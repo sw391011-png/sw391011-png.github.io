@@ -601,7 +601,7 @@ function drawBallAt(n, x, y, r, rot) {
 var canvas = $('#drum');
 var ctx = canvas.getContext('2d');
 var balls = [];
-var time = 0, blowCur = 0.68, blowTarget = 0.68;
+var time = 0, blowCur = 0.8, blowTarget = 0.8;
 var fly = null;
 var dpr = 1, viewScale = 1;
 
@@ -683,7 +683,7 @@ function collideWalls() {
       if (vn > 0) {
         b.vx -= 1.62 * vn * nx;
         b.vy -= 1.62 * vn * ny;
-        if (vn > 140 && blowCur > 0.3) ping(clamp(vn / 1500, 0, 1));
+        if (vn > 150 && blowCur > 0.9) ping(clamp(vn / 1500, 0, 1));
       }
     }
   }
@@ -711,7 +711,7 @@ function collideBalls() {
         var imp = -(1 + 0.55) * vn * 0.5;
         a.vx -= imp * nx; a.vy -= imp * ny;
         b.vx += imp * nx; b.vy += imp * ny;
-        if (-vn > 170 && blowCur > 0.3) ping(clamp(-vn / 1400, 0, 1));
+        if (-vn > 190 && blowCur > 0.9) ping(clamp(-vn / 1400, 0, 1));
       }
     }
   }
@@ -998,7 +998,9 @@ function update(dt) {
   time += dt;
   blowCur += (blowTarget - blowCur) * Math.min(1, dt * 3.2);
   if (AC && windGain) {
-    try { windGain.gain.setTargetAtTime(blowCur * 0.075, AC.currentTime, 0.15); } catch (e) {}
+    /* 대기 중에는 바람 소리를 죽이고 실제 추첨 때만 들리게 */
+    var wg = clamp((blowCur - 0.78) / 0.22, 0, 1) * 0.095;
+    try { windGain.gain.setTargetAtTime(wg, AC.currentTime, 0.15); } catch (e) {}
   }
   if (fly) {
     fly.u = Math.min(1, fly.u + dt * 1000 / fly.dur);
@@ -1416,7 +1418,7 @@ function finishGame() {
   setStatus(g.letter + '게임 완료! 6개 번호' + (row.bonus ? ' + 보너스' : ''), 'done');
   fanfare();
   vibrate([35, 55, 35, 55, 150]);
-  blowTarget = 0.66;
+  blowTarget = 0.8;
 }
 
 /* =========================================================
@@ -1516,7 +1518,7 @@ function resetForNewGame() {
   tray = [];
   renderTray(-1);
   returnBalls();
-  blowTarget = 0.66;
+  blowTarget = 0.8;
   updateUI();
   setStatus('준비 완료 · 버튼을 눌러 시작하세요', '');
 }
@@ -1896,7 +1898,7 @@ function bind() {
     refreshTicket();
     returnBalls();
     updateUI();
-    blowTarget = 0.66;
+    blowTarget = 0.8;
     setStatus('새 용지를 준비했어요', '');
     toast('새 용지');
   });
