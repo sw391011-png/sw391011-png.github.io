@@ -515,7 +515,7 @@ function vibrate(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch
 /* =========================================================
    ball sprites (pre-rendered)
    ========================================================= */
-var sprites = {}, spriteCss = 0;
+var sprites = {}, nums = {}, spriteCss = 0;
 
 function buildSprites() {
   var P = Math.ceil(BR * 2 * SPRITE_SS) + 8;
@@ -557,15 +557,21 @@ function buildSprites() {
     g.beginPath(); g.ellipse(0, 0, R * 0.26, R * 0.17, 0, 0, TAU); g.fill();
     g.restore();
 
-    g.fillStyle = col.text;
-    g.font = '800 ' + Math.round(R * 0.92) + 'px "Helvetica Neue","Apple SD Gothic Neo",Arial,sans-serif';
-    g.textAlign = 'center';
-    g.textBaseline = 'middle';
-    g.shadowColor = 'rgba(0,0,0,0.22)';
-    g.shadowBlur = R * 0.07;
-    g.shadowOffsetY = R * 0.035;
-    g.fillText(String(n), cx, cy + R * 0.03);
     sprites[n] = c;
+
+    /* 숫자는 따로 그려 항상 똑바로 보이게 한다 */
+    var nc = document.createElement('canvas');
+    nc.width = P; nc.height = P;
+    var ng = nc.getContext('2d');
+    ng.fillStyle = col.text;
+    ng.font = '800 ' + Math.round(R * 0.92) + 'px "Helvetica Neue","Apple SD Gothic Neo",Arial,sans-serif';
+    ng.textAlign = 'center';
+    ng.textBaseline = 'middle';
+    ng.shadowColor = 'rgba(0,0,0,0.22)';
+    ng.shadowBlur = R * 0.07;
+    ng.shadowOffsetY = R * 0.035;
+    ng.fillText(String(n), cx, cy + R * 0.03);
+    nums[n] = nc;
   }
 }
 
@@ -576,8 +582,16 @@ function drawBallAt(n, x, y, r, rot) {
   var sz = spriteCss * k;
   ctx.save();
   ctx.translate(x, y);
-  if (rot) ctx.rotate(rot);
-  ctx.drawImage(spr, -sz / 2, -sz / 2, sz, sz);
+  if (rot) {
+    ctx.save();
+    ctx.rotate(rot);
+    ctx.drawImage(spr, -sz / 2, -sz / 2, sz, sz);
+    ctx.restore();
+  } else {
+    ctx.drawImage(spr, -sz / 2, -sz / 2, sz, sz);
+  }
+  var nm = nums[n];
+  if (nm) ctx.drawImage(nm, -sz / 2, -sz / 2, sz, sz);
   ctx.restore();
 }
 
