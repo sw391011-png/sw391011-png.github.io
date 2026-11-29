@@ -198,8 +198,8 @@
   #chart{width:100%; height:auto; display:block}
 
   .bars{margin-top:14px; display:flex; flex-direction:column; gap:8px}
-  .barrow{display:grid; grid-template-columns:64px minmax(0,1fr) 92px; gap:9px; align-items:center; font-size:12.5px}
-  .barrow .bl{color:#41544a; font-weight:700}
+  .barrow{display:grid; grid-template-columns:78px minmax(0,1fr) 92px; gap:9px; align-items:center; font-size:12.5px}
+  .barrow .bl{color:#41544a; font-weight:700; white-space:nowrap; font-size:12px}
   .barrow .bt{background:#eef3f0; border-radius:999px; height:9px; overflow:hidden}
   .barrow .bf{display:block; height:100%; background:linear-gradient(90deg,#19a874,#0f8a5f); border-radius:999px; min-width:0}
   .barrow .bv{text-align:right; font-weight:800; color:var(--green-d); font-variant-numeric:tabular-nums; white-space:nowrap}
@@ -332,7 +332,7 @@
 <main class="wrap" id="top">
 
   <div class="note">
-    <span>아래에는 이해를 돕기 위한 <b>예시 값</b>이 들어 있어요. 내 숫자로 바꾸면 결과가 바로 다시 계산됩니다.</span>
+    <span id="noteText">아래에는 이해를 돕기 위한 <b>예시 값</b>이 들어 있어요. 내 숫자로 바꾸면 결과가 바로 다시 계산됩니다.</span>
     <button type="button" class="linkbtn" id="resetBtn">입력값 초기화</button>
   </div>
 
@@ -484,7 +484,7 @@
   <!-- 체크리스트 -->
   <section class="card" id="checklist">
     <div class="card-head">
-      <span class="step">2</span>
+      <span class="step">5</span>
       <div>
         <h2>절약 실행 체크리스트</h2>
         <p class="sub">실행한 항목을 체크하세요. 이 브라우저에 저장되어 다음에 와도 남아 있습니다.</p>
@@ -650,8 +650,7 @@
   setAmount($('#delTip'), state.del.tip);
 
   /* ---------- 구독 행 ---------- */
-  function subRow(sub) {
-    var row = document.createElement('div');
+  function subRow(sub) {    var row = document.createElement('div');
     row.className = 'row sub';
     row.innerHTML =
       '<label class="chk"><input type="checkbox" class="sub-check"' + (sub.on ? ' checked' : '') + ' aria-label="이 구독 해지"><span class="box"></span></label>' +
@@ -736,7 +735,7 @@
       telSave: telSave, subSave: subSave, delSave: delSave, cardSave: cardSave,
       orders: orders, tip: tip, cut: cut,
       subCount: subs.filter(function (s) { return s.on; }).length,
-      unusedCards: cards.filter(function (c) { return !c.used; }).length,
+      unusedCards: cards.filter(function (c) { return !c.used && c.fee > 0; }).length,
       monthly: monthly, firstYear: firstYear, threeYear: threeYear, be: be
     };
   }
@@ -1078,7 +1077,7 @@
     update();
   });
   $('#addCard').addEventListener('click', function () {
-    var row = cardRow({ name: '', fee: 0, used: false });
+    var row = cardRow({ name: '', fee: 0, used: true });
     $('#cardRows').appendChild(row);
     var nm = $('.card-name', row); if (nm) { nm.focus(); }
     update();
@@ -1139,6 +1138,10 @@
   }
 
   /* ---------- 시작 ---------- */
+  if (saved) {
+    var nt = $('#noteText');
+    if (nt) { nt.innerHTML = '지난번에 입력한 값이 그대로 남아 있어요. 이어서 고치거나, 위의 <b>초기화</b>로 예시 값부터 다시 시작할 수 있어요.'; }
+  }
   buildChecks();
   update();
 })();
