@@ -104,6 +104,42 @@ summary .cnt{font-size:11.5px;color:#8492ae;font-weight:800}
 .freset{border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:#a9b6cf;border-radius:9px;
   font-size:11.5px;font-weight:800;padding:6px 10px;font-family:inherit;margin-bottom:12px;cursor:pointer}
 
+/* fortune */
+.fortune{background:linear-gradient(180deg,rgba(122,92,255,.14),rgba(255,255,255,.03));
+  border:1px solid rgba(160,140,255,.22);border-radius:16px;padding:12px 13px;margin-bottom:13px}
+.fhead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.fhead .ft{font-size:13.5px;font-weight:800;color:#d9d2ff;letter-spacing:-.2px}
+.fzodiac{font-size:11.5px;color:#9c92c8;font-weight:800}
+.frow{display:flex;gap:7px;align-items:center;margin-top:9px}
+#birthInput{flex:1;min-width:0;background:rgba(0,0,0,.38);border:1px solid rgba(255,255,255,.13);
+  border-radius:11px;color:#e8eefc;padding:10px 11px;font-size:13.5px;font-family:inherit;color-scheme:dark}
+.seg.sm button{padding:6px 9px;font-size:11.5px;min-width:0}
+.fres{display:none;margin-top:11px}
+.fres.on{display:block}
+.fline{font-size:12.5px;line-height:1.62;color:#cfd8ee;background:rgba(0,0,0,.22);border-radius:11px;
+  padding:9px 11px;margin-bottom:9px}
+.fline b{color:#e6dcff}
+.foh{display:flex;gap:5px;margin-bottom:9px}
+.fo{flex:1;text-align:center;font-size:10px;color:#8b93b0;font-weight:800}
+.fobar{height:5px;border-radius:99px;background:rgba(255,255,255,.09);margin-top:3px;overflow:hidden}
+.fobar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#8f7cff,#5fd0ff)}
+.fnumrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.flab{font-size:11px;color:#8b93b0;font-weight:800}
+.fballs{display:flex;gap:4px}
+.fb{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;
+  color:#f2ecff;background:radial-gradient(circle at 33% 27%,#bdaaff,#6a4ee0 60%,#382781);
+  box-shadow:0 0 0 1.5px rgba(194,176,255,.55),0 3px 9px rgba(90,60,220,.45)}
+.fends{font-size:12.5px;color:#c9bfff;font-weight:800;letter-spacing:.5px}
+.fsw{display:flex;align-items:center;gap:9px;margin-top:12px;cursor:pointer;-webkit-user-select:none;user-select:none}
+.fsw input{position:absolute;opacity:0;width:0;height:0}
+.fsw-track{width:42px;height:24px;border-radius:99px;background:rgba(255,255,255,.13);position:relative;
+  transition:.2s;flex:none}
+.fsw-knob{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s}
+.fsw input:checked + .fsw-track{background:linear-gradient(90deg,#7c5cff,#4aa8e2)}
+.fsw input:checked + .fsw-track .fsw-knob{left:21px}
+.fsw-txt{font-size:12px;color:#c3cbe4;font-weight:800}
+.fnote{font-size:11px;color:#8b93b0;margin-top:6px;line-height:1.55}
+
 /* ticket */
 .ticket{position:relative;background:linear-gradient(180deg,#fdfdff,#eef1f8);border-radius:18px;
   padding:13px 15px 8px;color:#101828;box-shadow:0 20px 40px -20px rgba(0,0,0,.85);margin-bottom:10px}
@@ -198,6 +234,33 @@ summary .cnt{font-size:11.5px;color:#8492ae;font-weight:800}
     </div>
   </div>
 
+  <section class="fortune" id="fortuneBox">
+    <div class="fhead">
+      <span class="ft">🔮 생년월일 운세</span>
+      <span class="fzodiac" id="fZodiac">생일을 넣어보세요</span>
+    </div>
+    <div class="frow">
+      <input type="date" id="birthInput" min="1900-01-01" aria-label="생년월일">
+      <div class="seg sm" id="calSeg"><button data-c="s" class="on">양력</button><button data-c="l">음력</button></div>
+    </div>
+    <div class="fres" id="fres">
+      <div class="fline" id="fLine"></div>
+      <div class="foh" id="fElements"></div>
+      <div class="fnumrow">
+        <span class="flab">행운 숫자</span>
+        <div class="fballs" id="fBalls"></div>
+        <span class="flab" style="margin-left:4px">추천 끝수</span>
+        <span class="fends" id="fEnds"></span>
+      </div>
+      <label class="fsw">
+        <input type="checkbox" id="useFortune">
+        <span class="fsw-track"><span class="fsw-knob"></span></span>
+        <span class="fsw-txt">운세 번호 반영해 추첨</span>
+      </label>
+      <div class="fnote" id="fNote"></div>
+    </div>
+  </section>
+
   <details class="filters" id="filters">
     <summary>
       <span>고정수 · 제외수 설정</span>
@@ -289,9 +352,12 @@ var S = {
   rows: null,
   current: null,  // {main, bonus, drawn, total, row, done}
   history: [],
-  ticketNo: 1
+  ticketNo: 1,
+  useFortune: false,
+  fortuneNums: []
 };
 var tray = [];
+var F = { birth: '', cal: 's', data: null };   // 생년월일 운세
 
 /* =========================================================
    storage
@@ -690,7 +756,16 @@ function draw() {
       ctx.stroke();
     }
     if (showFilters) {
-      if (S.fixed[b.n]) {
+      if (S.useFortune && S.fortuneNums && S.fortuneNums.indexOf(b.n) >= 0) {
+        ctx.beginPath(); ctx.arc(b.x, b.y, BR + 3, 0, TAU);
+        ctx.strokeStyle = 'rgba(186,160,255,0.95)';
+        ctx.lineWidth = 2.4;
+        ctx.stroke();
+        ctx.beginPath(); ctx.arc(b.x, b.y, BR + 6.5, 0, TAU);
+        ctx.strokeStyle = 'rgba(186,160,255,0.28)';
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+      } else if (S.fixed[b.n]) {
         ctx.beginPath(); ctx.arc(b.x, b.y, BR + 2.5, 0, TAU);
         ctx.strokeStyle = 'rgba(120,190,255,0.95)';
         ctx.lineWidth = 2.2;
@@ -932,11 +1007,21 @@ function shuffled(arr) {
   }
   return a;
 }
+function fixedNumbers() {
+  var list = [];
+  if (S.useFortune && S.fortuneNums) {
+    S.fortuneNums.forEach(function (n) { if (!S.excluded[n] && list.indexOf(n) < 0) list.push(n); });
+  }
+  for (var n = 1; n <= 45 && list.length < MAX_FIX; n++) {
+    if (S.fixed[n] && !S.excluded[n] && list.indexOf(n) < 0) list.push(n);
+  }
+  return list.slice(0, MAX_FIX);
+}
+
 function computeGame() {
-  var fixed = [];
-  for (var n = 1; n <= 45; n++) if (S.fixed[n] && !S.excluded[n]) fixed.push(n);
+  var fixed = fixedNumbers();
   var pool = [];
-  for (var m = 1; m <= 45; m++) if (!S.excluded[m] && !S.fixed[m]) pool.push(m);
+  for (var m = 1; m <= 45; m++) if (!S.excluded[m] && fixed.indexOf(m) < 0) pool.push(m);
   var need = 6 - fixed.length;
   var picked = shuffled(pool).slice(0, need);
   var main = fixed.concat(picked).sort(function (a, b) { return a - b; });
@@ -959,6 +1044,176 @@ function pickBonus(used) {
 }
 
 /* =========================================================
+   fortune · 생년월일 운세
+   ========================================================= */
+var STEM_EL = [0, 0, 1, 1, 2, 2, 3, 3, 4, 4];        // 갑을병정무기경신임계 → 목화토금수
+var BRANCH_EL = [4, 2, 0, 0, 2, 1, 1, 2, 3, 3, 2, 4]; // 자축인묘진사오미신유술해
+var EL_NAME = ['목', '화', '토', '금', '수'];
+var EL_HANJA = ['木', '火', '土', '金', '水'];
+var ZODIAC = ['쥐', '소', '호랑이', '토끼', '용', '뱀', '말', '양', '원숭이', '닭', '개', '돼지'];
+var EL_NUM = [[3, 8], [2, 7], [5, 10], [4, 9], [1, 6]];
+
+var TXT_WEALTH = [
+  ['새로 벌인 일에 첫 수확이 붙는 흐름이에요', '작게 시작한 씨앗이 눈에 보이게 자라는 날이에요', '고집을 살짝 꺾으면 길이 열려요', '남에게 베푼 만큼 돌아오는 날이에요'],
+  ['재물의 흐름이 밝고 빠르게 도는 날이에요', '말이 곧 돈이 되는 자리이니 약속을 챙기세요', '작은 지출이 큰 인연으로 바뀌어요', '속도를 내면 두 배로 돌아오는 날이에요'],
+  ['묵묵히 쌓아둔 것이 값을 하는 날이에요', '땅을 다지듯 기반을 다지면 운이 붙어요', '급하게 움직이면 놓치니 한 박자 쉬어가세요', '안정 쪽으로 기울이면 손해가 없어요'],
+  ['정리와 결단이 곧 돈이 되는 날이에요', '맺어둔 인연에서 반가운 소식이 와요', '불필요한 것을 덜어내면 이익이 남아요', '원칙을 지키면 오히려 더 남는 날이에요'],
+  ['흐르는 곳에 재물이 모이는 날이에요', '생각이 깊어지고 판단이 정확해져요', '물처럼 유연하게 움직이면 길이 열려요', '조용히 준비한 일이 결실을 맺어요']
+];
+var TXT_LUCK = [
+  ['아침에 만난 사람이 오늘의 행운을 건네요', '초록색 소품이 기운을 도와줘요', '동쪽에서 반가운 연락이 와요', '첫 번째로 고른 것이 정답이 되는 날이에요'],
+  ['밝은 색 옷이 기운을 끌어올려요', '먼저 인사한 사람이 기회를 잡아요', '따뜻한 음식 한 끼가 행운을 붙여줘요', '남쪽에서 좋은 소식이 와요'],
+  ['익숙한 길보다 한 번 돌아가는 길에 복이 있어요', '베이지·갈색 계열이 기운을 잡아줘요', '오후 세 시 이후가 특히 길한 시간이에요', '정리한 책상에서 답이 나와요'],
+  ['끝자리에 4가 붙은 자리가 반가운 결과로 이어져요', '흰색 계열이 기운을 맑게 해줘요', '서쪽에서 온 제안을 가볍게 여기지 마세요', '메모 한 장이 하루를 바꿔요'],
+  ['밤에 떠오른 생각이 정답이에요', '검정·남색이 기운을 북돋아요', '물을 마주한 자리에서 좋은 기운이 와요', '조용한 곳에서 운이 시작돼요']
+];
+
+function jdn(y, m, d) {
+  var a = Math.floor((14 - m) / 12);
+  var yy = y + 4800 - a;
+  var mm = m + 12 * a - 3;
+  return d + Math.floor((153 * mm + 2) / 5) + 365 * yy + Math.floor(yy / 4) - Math.floor(yy / 100) + Math.floor(yy / 400) - 32045;
+}
+function hashSeed(s) {
+  var h = 2166136261;
+  for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    var t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+function loadFortune() {
+  var st = loadLS('lotto645_birth_v1', null);
+  if (st) {
+    F.birth = typeof st.birth === 'string' ? st.birth : '';
+    F.cal = st.cal === 'l' ? 'l' : 's';
+    S.useFortune = !!st.use;
+  }
+}
+function saveFortune() { saveLS('lotto645_birth_v1', { birth: F.birth, cal: F.cal, use: S.useFortune }); }
+
+function computeFortune() {
+  if (!F.birth) { F.data = null; return; }
+  var p = F.birth.split('-');
+  var y = parseInt(p[0], 10), m = parseInt(p[1], 10), d = parseInt(p[2], 10);
+  if (!y || !m || !d) { F.data = null; return; }
+
+  var lunar = F.cal === 'l';
+  var jd = jdn(y, m, d) + (lunar ? 30 : 0);   // 음력은 +30일 근사 보정
+  var now = new Date();
+  var tj = jdn(now.getFullYear(), now.getMonth() + 1, now.getDate());
+
+  var zhi = ((y - 4) % 12 + 12) % 12;
+  var yStem = ((y - 4) % 10 + 10) % 10;
+  var dStem = ((jd + 9) % 10 + 10) % 10;
+  var dBranch = ((jd + 1) % 12 + 12) % 12;
+  var tStem = ((tj + 9) % 10 + 10) % 10;
+  var tBranch = ((tj + 1) % 12 + 12) % 12;
+
+  var cnt = [0, 0, 0, 0, 0];
+  cnt[STEM_EL[yStem]]++; cnt[BRANCH_EL[zhi]]++;
+  cnt[STEM_EL[dStem]]++; cnt[BRANCH_EL[dBranch]]++;
+  cnt[STEM_EL[tStem]]++; cnt[BRANCH_EL[tBranch]]++;
+
+  var weak = 0, strong = 0;
+  for (var i = 1; i < 5; i++) {
+    if (cnt[i] < cnt[weak]) weak = i;
+    if (cnt[i] > cnt[strong]) strong = i;
+  }
+  var gen = (weak + 4) % 5;   // 상생: gen → weak
+
+  var seedStr = [y, m, d, F.cal, now.getFullYear(), now.getMonth() + 1, now.getDate()].join('-');
+  var rnd = mulberry32(hashSeed(seedStr));
+
+  /* 행운 숫자: 부족한 오행 + 그 기운을 낳는 오행 + 날짜에서 3개 */
+  function expand(idx) {
+    var out = [];
+    EL_NUM[idx].forEach(function (v) {
+      for (var k = 0; k < 5; k++) { var n = v + k * 10; if (n >= 1 && n <= 45) out.push(n); }
+    });
+    return out;
+  }
+  var weakNums = expand(weak), genNums = expand(gen);
+  var nums = [];
+  function push(n) { if (n >= 1 && n <= 45 && nums.indexOf(n) < 0) nums.push(n); }
+  push(weakNums[Math.floor(rnd() * weakNums.length)]);
+  push(genNums[Math.floor(rnd() * genNums.length)]);
+  var guard = 0;
+  while (nums.length < 3 && guard++ < 60) {
+    var cand = (now.getDate() + Math.floor(rnd() * 12)) % 45 + 1;
+    push(cand);
+  }
+  nums.sort(function (a, b) { return a - b; });
+
+  var ends = [];
+  nums.forEach(function (n) { var e = n % 10; if (ends.indexOf(e) < 0) ends.push(e); });
+  ends = ends.slice(0, 2);
+
+  var wealth = TXT_WEALTH[strong][Math.floor(rnd() * 4)];
+  var luck = TXT_LUCK[weak][Math.floor(rnd() * 4)];
+  var head = (lunar ? '음력 ' : '') + y + '.' + pad2(m) + '.' + pad2(d) + ' ' + ZODIAC[zhi] + '띠';
+  var flow = EL_NAME[weak] + '(' + EL_HANJA[weak] + ') 기운이 모자란 날, '
+    + EL_NAME[gen] + '(' + EL_HANJA[gen] + ') 기운으로 채워보세요.';
+
+  F.data = {
+    zodiac: ZODIAC[zhi], head: head, cnt: cnt, weak: weak, gen: gen, strong: strong,
+    nums: nums, ends: ends,
+    line: '<b>' + flow + '</b><br>재물운 — ' + wealth + '. ' + luck + '.'
+  };
+}
+
+function applyFortuneNums() {
+  S.fortuneNums = (F.data && S.useFortune)
+    ? F.data.nums.filter(function (n) { return !S.excluded[n]; })
+    : [];
+}
+
+function renderFortune() {
+  var d = F.data;
+  var box = $('#fres');
+  if (!d) {
+    box.classList.remove('on');
+    $('#fZodiac').textContent = '생일을 넣어보세요';
+    return;
+  }
+  box.classList.add('on');
+  $('#fZodiac').textContent = d.zodiac + '띠';
+  $('#fLine').innerHTML = d.line;
+
+  var max = 1;
+  d.cnt.forEach(function (c) { if (c > max) max = c; });
+  var html = '';
+  for (var i = 0; i < 5; i++) {
+    html += '<div class="fo">' + EL_NAME[i] +
+      '<div class="fobar"><i style="width:' + Math.round(100 * d.cnt[i] / max) + '%"></i></div></div>';
+  }
+  $('#fElements').innerHTML = html;
+
+  $('#fBalls').innerHTML = d.nums.map(function (n) { return '<span class="fb">' + n + '</span>'; }).join('');
+  $('#fEnds').textContent = d.ends.join(' · ');
+  $('#useFortune').checked = !!S.useFortune;
+  updateFortuneNote();
+}
+
+function updateFortuneNote() {
+  var el = $('#fNote');
+  if (!F.data) { el.textContent = ''; return; }
+  if (!S.useFortune) {
+    el.textContent = '켜면 위 행운 숫자가 고정수처럼 반영돼 실제 드럼에서 뽑혀 나옵니다.';
+    return;
+  }
+  var dropped = F.data.nums.length - S.fortuneNums.length;
+  el.textContent = '지금 ' + S.fortuneNums.join('·') + ' 번이 고정수로 반영 중'
+    + (dropped > 0 ? ' (제외수로 뺀 번호 ' + dropped + '개는 빠졌어요)' : '') + '.';
+}
+
+/* =========================================================
    game flow
    ========================================================= */
 function newRows() {
@@ -966,6 +1221,7 @@ function newRows() {
 }
 
 function hasFilters() {
+  if (S.useFortune && S.fortuneNums && S.fortuneNums.length) return true;
   for (var n = 1; n <= 45; n++) if (S.fixed[n] || S.excluded[n]) return true;
   return false;
 }
@@ -1356,6 +1612,8 @@ function onChipClick(e) {
   }
   updateChips();
   saveSettings();
+  applyFortuneNums();
+  updateFortuneNote();
   if (Object.keys(S.excluded).length > 39) {
     // 안전장치: 6개 이상은 남겨둔다
     var keys = Object.keys(S.excluded).map(Number);
@@ -1492,9 +1750,61 @@ function bind() {
     saveSettings();
   });
 
+  /* ---- 생년월일 운세 ---- */
+  var birthInput = $('#birthInput');
+  birthInput.addEventListener('change', function () {
+    F.birth = birthInput.value || '';
+    computeFortune();
+    applyFortuneNums();
+    saveFortune();
+    renderFortune();
+    updateUI();
+  });
+  birthInput.addEventListener('input', function () {
+    if (birthInput.value && birthInput.value.length === 10) {
+      F.birth = birthInput.value;
+      computeFortune();
+      applyFortuneNums();
+      saveFortune();
+      renderFortune();
+    }
+  });
+
+  $('#calSeg').addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b) return;
+    F.cal = b.dataset.c === 'l' ? 'l' : 's';
+    [].forEach.call(this.children, function (c) { c.classList.toggle('on', c === b); });
+    computeFortune();
+    applyFortuneNums();
+    saveFortune();
+    renderFortune();
+  });
+
+  $('#useFortune').addEventListener('change', function (e) {
+    if (e.target.checked && !F.data) {
+      e.target.checked = false;
+      S.useFortune = false;
+      toast('생년월일을 먼저 넣어 주세요');
+      return;
+    }
+    S.useFortune = e.target.checked;
+    applyFortuneNums();
+    saveFortune();
+    updateFortuneNote();
+    updateUI();
+    if (S.useFortune) {
+      var mid = S.current && !S.current.done && S.current.drawn > 0;
+      toast(mid ? '다음 게임부터 반영돼요' : '운세 번호를 반영했어요');
+    } else {
+      toast('운세 번호 반영을 껐어요');
+    }
+  });
+
   $('#filterReset').addEventListener('click', function () {
     S.fixed = {}; S.excluded = {};
     updateChips(); saveSettings();
+    applyFortuneNums(); updateFortuneNote();
     toast('고정수·제외수를 초기화했어요');
   });
 
@@ -1548,6 +1858,9 @@ function bind() {
    ========================================================= */
 function boot() {
   loadSettings();
+  loadFortune();
+  computeFortune();
+  applyFortuneNums();
   buildSprites();
   initBalls();
   S.rows = newRows();
@@ -1558,6 +1871,13 @@ function boot() {
   renderTray(-1);
   renderHistory();
   renderTicketMeta();
+
+  if (F.birth) $('#birthInput').value = F.birth;
+  [].forEach.call($('#calSeg').children, function (c) {
+    c.classList.toggle('on', (c.dataset.c === 'l') === (F.cal === 'l'));
+  });
+  renderFortune();
+
   updateUI();
 
   /* 세그먼트 초기 상태 반영 */
