@@ -676,16 +676,17 @@
   state.cards.forEach(function (c) { $('#cardRows').appendChild(cardRow(c)); });
 
   /* ---------- 배달 슬라이더 ---------- */
+  var cutPref = 4;
   function syncRange() {
     var orders = nOf($('#delOrders'));
     var range = $('#delCut');
     range.max = String(Math.max(orders, 0));
-    if (Number(range.value) > orders) { range.value = String(orders); }
-    if (orders === 0) { range.value = '0'; range.disabled = true; } else { range.disabled = false; }
+    range.value = String(Math.min(cutPref, Math.max(orders, 0)));
+    range.disabled = orders === 0;
     $('#cutOut').textContent = range.value + '건';
   }
   if (state.del && state.del.cut != null) {
-    $('#delCut').value = String(Math.max(0, Math.min(parseInt(state.del.cut, 10) || 0, nOf($('#delOrders')))));
+    cutPref = Math.max(0, parseInt(state.del.cut, 10) || 0);
   }
   syncRange();
 
@@ -848,6 +849,7 @@
         return '위에서 해지할 구독을 체크해 보세요';
       case 'del':
         if (c.delSave > 0) { return '배달팁 월 ' + won(c.delSave) + ' 절약'; }
+        if (c.orders > 0 && c.tip > 0) { return '줄일 주문 수를 올리면 계산돼요'; }
         return '주문 횟수·배달팁을 입력해 보세요';
       case 'card':
         if (c.cardSave > 0) { return '안 쓰는 카드 ' + c.unusedCards + '장 · 연 ' + won(c.cardSave); }
@@ -917,7 +919,7 @@
         localStorage.setItem(DATA_KEY, JSON.stringify({
           tel: { now: nOf($('#telNow')), next: nOf($('#telNext')), penalty: nOf($('#telPenalty')) },
           subs: readSubs(),
-          del: { orders: nOf($('#delOrders')), tip: nOf($('#delTip')), cut: parseInt($('#delCut').value, 10) || 0 },
+          del: { orders: nOf($('#delOrders')), tip: nOf($('#delTip')), cut: cutPref },
           cards: readCards()
         }));
         localStorage.setItem(CHK_KEY, JSON.stringify(Object.keys(checks).filter(function (k) { return checks[k]; })));
@@ -1028,7 +1030,7 @@
       t.value = d ? fmt(parseInt(d, 10)) : '';
     }
     if (t.id === 'delOrders') { syncRange(); }
-    if (t.id === 'delCut') { $('#cutOut').textContent = t.value + '건'; }
+    if (t.id === 'delCut') { cutPref = parseInt(t.value, 10) || 0; $('#cutOut').textContent = t.value + '건'; }
     update();
   });
 
