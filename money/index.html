@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="google-adsense-account" content="ca-pub-1228559005793652">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1228559005793652" crossorigin="anonymous"></script>
+<title>돈샘체크 · 생활비 절약 손익분기 계산기 (통신비·구독·배달·카드)</title>
+<script>window.__errs=[];window.addEventListener('error',function(e){window.__errs.push(String((e&&(e.message||e.error))||'error'));});window.addEventListener('unhandledrejection',function(e){window.__errs.push('promise:'+String(e&&e.reason));});</script>
+<meta name="description" content="매달 새는 돈은 얼마일까요? 통신비·구독료·배달비·카드 연회비를 입력하면 위약금까지 넣은 손익분기(몇 개월 후 본전)와 1년·3년 절약액을 바로 계산합니다. 가입 없이 무료, 입력값은 내 브라우저에만 저장.">
+<meta property="og:title" content="돈샘체크 · 생활비 절약 손익분기 계산기">
+<meta property="og:description" content="통신비·구독·배달비·카드 연회비, 바꾸면 1년에 얼마 남는지 3분 만에 확인하세요. 위약금 회수 시점까지 계산합니다.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sw391011-png.github.io/money/">
+<meta name="theme-color" content="#0b3d2e">
+<link rel="canonical" href="https://sw391011-png.github.io/money/">
+<style>
+  :root{
+    --bg:#f4f7f5; --card:#ffffff; --ink:#111c17; --muted:#68766e; --line:#e2e9e4;
+    --green:#0f8a5f; --green-d:#0b6b49; --mint:#e9f8f0; --mint-2:#d8f2e6;
+    --amber:#b45309; --red:#c2410c; --grey:#8a988f;
+    --radius:18px; --shadow:0 1px 2px rgba(16,40,28,.04), 0 10px 26px rgba(16,40,28,.055);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html{ -webkit-text-size-adjust:100%; scroll-behavior:smooth }
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Segoe UI",Roboto,sans-serif;
+    line-height:1.6; -webkit-font-smoothing:antialiased;
+    padding-bottom:calc(96px + env(safe-area-inset-bottom));
+  }
+  h1,h2,h3{margin:0; letter-spacing:-.02em; line-height:1.3}
+  p{margin:0}
+  button{font-family:inherit}
+  a{color:#0b6b49; text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:760px; margin:0 auto; padding:0 16px}
+
+  /* ---------- hero ---------- */
+  .hero{
+    background:linear-gradient(160deg,#0a2f24 0%,#0d5a40 55%,#0f8a5f 100%);
+    color:#fff; padding:30px 0 26px; margin-bottom:18px;
+  }
+  .hero .eyebrow{font-size:12px; letter-spacing:.14em; color:#a9e6c9; font-weight:700; margin-bottom:8px}
+  .hero h1{font-size:clamp(28px,8vw,38px); font-weight:800}
+  .hero .lede{margin-top:10px; font-size:15px; color:#e3f4ec; max-width:560px}
+  .hero .lede b{color:#fff}
+  .hero-chips{display:flex; flex-wrap:wrap; gap:6px; margin-top:16px}
+  .hero-chips span{
+    font-size:11.5px; color:#d7f5e8; background:rgba(255,255,255,.12);
+    border:1px solid rgba(255,255,255,.18); padding:4px 10px; border-radius:999px;
+  }
+
+  /* ---------- cards ---------- */
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    box-shadow:var(--shadow); padding:18px; margin-bottom:14px;
+  }
+  .card-head{display:flex; gap:12px; align-items:flex-start; margin-bottom:14px}
+  .step{
+    flex:0 0 auto; width:28px; height:28px; border-radius:10px; background:var(--mint);
+    color:var(--green-d); font-weight:800; font-size:14px; display:flex; align-items:center; justify-content:center;
+    margin-top:2px;
+  }
+  .card-head h2{font-size:18px; font-weight:800}
+  .card-head .sub{font-size:13px; color:var(--muted); margin-top:2px}
+
+  .note{
+    display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; justify-content:space-between;
+    background:#fffbf0; border:1px solid #f3e3bd; color:#7a5314;
+    border-radius:14px; padding:10px 14px; font-size:12.5px; margin-bottom:14px;
+  }
+  .note b{color:#5c3d0a}
+  .linkbtn{
+    appearance:none; border:0; background:none; color:#7a5314; text-decoration:underline;
+    font-size:12.5px; cursor:pointer; padding:2px; font-weight:600;
+  }
+
+  /* ---------- fields ---------- */
+  .field{display:flex; flex-direction:column; gap:6px; min-width:0}
+  .field + .field{margin-top:12px}
+  .field label{font-size:12.5px; font-weight:700; color:#41544a}
+  .field .hint{font-size:11.5px; color:var(--grey); font-weight:500}
+  .inwrap{position:relative; display:flex; align-items:center}
+  .inwrap input{
+    width:100%; height:50px; border:1.5px solid var(--line); border-radius:13px;
+    background:#fbfdfc; padding:0 44px 0 14px; font-size:17px; font-weight:700;
+    color:var(--ink); text-align:right; font-variant-numeric:tabular-nums;
+    outline:none; transition:border-color .15s, background .15s;
+  }
+  .inwrap input:focus{border-color:var(--green); background:#fff; box-shadow:0 0 0 3px rgba(15,138,95,.10)}
+  .inwrap .unit{position:absolute; right:14px; font-size:12.5px; color:var(--grey); font-weight:600; pointer-events:none}
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+  .grid2 .field + .field{margin-top:0}
+  @media (max-width:430px){ .grid2{grid-template-columns:1fr} }
+
+  .chips{display:flex; flex-wrap:wrap; gap:6px; margin-top:8px}
+  .chipbtn{
+    appearance:none; border:1px solid var(--line); background:#fff; color:#41544a;
+    padding:6px 11px; border-radius:999px; font-size:12px; font-weight:700; cursor:pointer; transition:.15s;
+  }
+  .chipbtn:hover{border-color:#bcd8c9; background:#f7fcf9}
+
+  /* ---------- live strip ---------- */
+  .live{
+    margin-top:14px; background:var(--mint); border-radius:13px; padding:11px 13px;
+    font-size:13px; color:#1d5138; display:flex; flex-wrap:wrap; gap:4px 10px; align-items:baseline;
+  }
+  .live b{font-size:15px; color:var(--green-d); font-variant-numeric:tabular-nums}
+  .live.muted{background:#f5f7f6; color:var(--muted)}
+  .live.muted b{color:#5d6b63}
+
+  /* ---------- rows ---------- */
+  .colhead{
+    display:grid; gap:8px; font-size:11px; color:var(--grey); font-weight:700;
+    padding:0 2px 6px; letter-spacing:.02em;
+  }
+  .row{display:grid; gap:8px; align-items:center; padding:9px 0; border-bottom:1px dashed var(--line)}
+  .row:last-of-type{border-bottom:0}
+  .rows .colhead.gridsub, .row.sub{grid-template-columns:26px minmax(0,1fr) 92px 26px}
+  .rows .colhead.gridcard, .row.cardrow{grid-template-columns:minmax(0,1fr) 84px 72px 26px}
+  .row input.txt{
+    height:42px; border:1.5px solid var(--line); border-radius:11px; background:#fbfdfc;
+    padding:0 10px; font-size:14.5px; font-weight:600; color:var(--ink); width:100%; min-width:0; outline:none;
+  }
+  .row input.txt:focus{border-color:var(--green); background:#fff}
+  .row input.amt{
+    height:42px; border:1.5px solid var(--line); border-radius:11px; background:#fbfdfc;
+    padding:0 8px; font-size:14.5px; font-weight:700; text-align:right; width:100%;
+    font-variant-numeric:tabular-nums; color:var(--ink); outline:none;
+  }
+  .row input.amt:focus{border-color:var(--green); background:#fff}
+  .row .del{
+    appearance:none; border:0; background:#f2f5f3; color:#8a988f; width:26px; height:26px;
+    border-radius:8px; font-size:15px; line-height:1; cursor:pointer; padding:0;
+  }
+  .row .del:hover{background:#fbe9e7; color:#c2410c}
+  .chk{display:flex; align-items:center; justify-content:center; cursor:pointer; margin:0}
+  .chk input{position:absolute; opacity:0; width:1px; height:1px}
+  .chk .box{
+    width:22px; height:22px; border:2px solid #cbd8d1; border-radius:7px; background:#fff;
+    display:block; position:relative; transition:.15s;
+  }
+  .chk input:checked + .box{background:var(--green); border-color:var(--green)}
+  .chk input:checked + .box::after{
+    content:""; position:absolute; left:6px; top:2px; width:5px; height:10px;
+    border:solid #fff; border-width:0 2px 2px 0; transform:rotate(42deg);
+  }
+  .chk input:focus-visible + .box{box-shadow:0 0 0 3px rgba(15,138,95,.25)}
+
+  .used{display:flex; align-items:center; gap:6px; cursor:pointer; font-size:11.5px; font-weight:700; color:var(--green-d); justify-content:flex-end; margin:0}
+  .used input{position:absolute; opacity:0; width:1px; height:1px}
+  .used .sw{
+    display:inline-block; padding:5px 9px; border-radius:999px; background:#f1f4f2;
+    color:#8a988f; border:1px solid var(--line); white-space:nowrap;
+  }
+  .used input:checked + .sw{background:var(--mint); color:var(--green-d); border-color:#bfe6d4}
+  .used input:checked + .sw::after{content:"사용 중"}
+  .used input:not(:checked) + .sw::after{content:"안 씀"}
+  .used input:focus-visible + .sw{box-shadow:0 0 0 3px rgba(15,138,95,.22)}
+
+  .add{
+    appearance:none; width:100%; margin-top:12px; padding:10px; border:1.5px dashed #cbd8d1;
+    background:#fbfdfc; color:#4b6156; border-radius:12px; font-size:13px; font-weight:700; cursor:pointer;
+  }
+  .add:hover{border-color:var(--green); color:var(--green-d); background:#f4fbf7}
+
+  /* range */
+  .rangebox{display:flex; align-items:center; gap:12px; margin-top:6px}
+  .rangebox input[type=range]{flex:1; accent-color:var(--green); height:28px; min-width:0}
+  .rangebox output{
+    flex:0 0 auto; font-size:14px; font-weight:800; color:var(--green-d); background:var(--mint);
+    padding:5px 11px; border-radius:9px; font-variant-numeric:tabular-nums;
+  }
+
+  /* ---------- result ---------- */
+  .result{border-color:#cfe9db; background:linear-gradient(180deg,#ffffff 0%,#f7fdfa 100%)}
+  .big{text-align:center; padding:6px 0 16px}
+  .big-label{font-size:13px; color:var(--muted); font-weight:600}
+  .big-amount{
+    margin-top:4px; font-size:clamp(30px,8.6vw,44px); font-weight:800; color:var(--green-d);
+    letter-spacing:-.03em; line-height:1.2; font-variant-numeric:tabular-nums;
+  }
+  .big-amount.neg{color:var(--red)}
+  .big-tail{display:block; font-size:14px; font-weight:700; color:#26382f; letter-spacing:0; margin-top:2px}
+  .big-sub{font-size:12.5px; color:var(--muted); margin-top:8px}
+
+  .metrics{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:4px 0 16px}
+  .metric{background:#fff; border:1px solid var(--line); border-radius:13px; padding:10px 12px}
+  .m-label{display:block; font-size:11.5px; color:var(--muted); font-weight:600}
+  .metric b{display:block; margin-top:2px; font-size:15.5px; font-weight:800; font-variant-numeric:tabular-nums; letter-spacing:-.01em}
+  .metric b.neg{color:var(--red)}
+
+  .chart-wrap{margin-top:6px}
+  .chart-head{display:flex; flex-wrap:wrap; gap:2px 10px; justify-content:space-between; align-items:baseline; margin-bottom:4px}
+  .chart-head b{font-size:13px}
+  .chart-head span{font-size:11.5px; color:var(--grey)}
+  #chart{width:100%; height:auto; display:block}
+
+  .bars{margin-top:14px; display:flex; flex-direction:column; gap:8px}
+  .barrow{display:grid; grid-template-columns:64px minmax(0,1fr) 92px; gap:9px; align-items:center; font-size:12.5px}
+  .barrow .bl{color:#41544a; font-weight:700}
+  .barrow .bt{background:#eef3f0; border-radius:999px; height:9px; overflow:hidden}
+  .barrow .bf{display:block; height:100%; background:linear-gradient(90deg,#19a874,#0f8a5f); border-radius:999px; min-width:0}
+  .barrow .bv{text-align:right; font-weight:800; color:var(--green-d); font-variant-numeric:tabular-nums; white-space:nowrap}
+
+  /* share */
+  .share{margin-top:18px; background:#fbfdfc; border:1px solid var(--line); border-radius:14px; padding:12px 13px}
+  .share-head{display:flex; align-items:center; gap:8px; font-size:12.5px; font-weight:800; color:#41544a}
+  .share-head .sp{flex:1}
+  .btn-copy, .btn-share{
+    appearance:none; border:0; background:var(--green); color:#fff; font-size:12.5px; font-weight:800;
+    padding:8px 14px; border-radius:10px; cursor:pointer;
+  }
+  .btn-copy:active, .btn-share:active{transform:translateY(1px)}
+  .btn-share{background:#1f2937}
+  #shareText{
+    margin:10px 0 0; white-space:pre-wrap; word-break:break-word;
+    font-family:inherit; font-size:12.5px; line-height:1.7; color:#3a4c42; background:#fff;
+    border:1px dashed var(--line); border-radius:10px; padding:10px 12px;
+  }
+
+  /* ---------- checklist ---------- */
+  .progress-head{display:flex; flex-wrap:wrap; gap:4px 14px; justify-content:space-between; font-size:12.5px; color:var(--muted); margin-bottom:6px}
+  .progress-head b{color:var(--ink); font-size:14px; font-variant-numeric:tabular-nums}
+  .progress-head .right b{color:var(--green-d)}
+  .progress{height:12px; background:#eef3f0; border-radius:999px; overflow:hidden; margin-bottom:14px}
+  #progressBar{height:100%; width:0%; background:linear-gradient(90deg,#19a874,#0b6b49); border-radius:999px; transition:width .45s cubic-bezier(.22,.8,.3,1)}
+  .checks{display:flex; flex-direction:column}
+  .check{
+    display:grid; grid-template-columns:26px minmax(0,1fr) auto; gap:10px; align-items:center;
+    padding:11px 2px; border-bottom:1px dashed var(--line); cursor:pointer; margin:0;
+  }
+  .check:last-child{border-bottom:0}
+  .check .cbox{
+    width:24px; height:24px; border:2px solid #cbd8d1; border-radius:8px; background:#fff;
+    display:block; position:relative; transition:.15s;
+  }
+  .check input{position:absolute; opacity:0; width:1px; height:1px}
+  .check input:checked + .cbox{background:var(--green); border-color:var(--green)}
+  .check input:checked + .cbox::after{
+    content:""; position:absolute; left:7px; top:2.5px; width:5px; height:11px;
+    border:solid #fff; border-width:0 2px 2px 0; transform:rotate(42deg);
+  }
+  .check input:focus-visible + .cbox{box-shadow:0 0 0 3px rgba(15,138,95,.25)}
+  .check .ctitle{display:block; font-size:14px; font-weight:700}
+  .check .chint{display:block; font-size:11.5px; color:var(--grey); margin-top:1px}
+  .check .cval{font-size:13.5px; font-weight:800; color:var(--green-d); font-variant-numeric:tabular-nums; white-space:nowrap}
+  .check .cval.zero{color:#a8b3ac; font-weight:700}
+  .check .cval.neg{color:var(--red)}
+  .check.checked .ctitle{color:#4b6156}
+  .badge{
+    margin-top:12px; background:var(--mint); color:var(--green-d); border-radius:12px;
+    padding:10px 13px; font-size:13px; font-weight:700; text-align:center;
+  }
+  .tiny{font-size:11.5px; color:var(--grey); margin-top:10px; line-height:1.65}
+
+  /* ---------- details / how ---------- */
+  details.how{background:#fff; border:1px solid var(--line); border-radius:var(--radius); padding:0; margin-bottom:14px; box-shadow:var(--shadow)}
+  details.how > summary{
+    list-style:none; cursor:pointer; padding:16px 18px; font-size:14.5px; font-weight:800;
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+  }
+  details.how > summary::-webkit-details-marker{display:none}
+  details.how > summary::after{content:"＋"; color:var(--green); font-weight:800; font-size:16px}
+  details.how[open] > summary::after{content:"−"}
+  .how-body{padding:0 18px 18px; font-size:13px; color:#37493f; line-height:1.75}
+  .how-body h3{font-size:13.5px; margin:14px 0 6px; color:var(--ink)}
+  .how-body ul{margin:6px 0 0; padding-left:18px}
+  .how-body li{margin:3px 0}
+  .how-body .ex{background:#f7fbf9; border:1px solid var(--line); border-radius:10px; padding:10px 12px; margin-top:8px}
+  .how-body dl{margin:6px 0 0}
+  .how-body dt{font-weight:800; margin-top:10px; font-size:13px}
+  .how-body dd{margin:2px 0 0; color:#4a5c52}
+
+  .warn{background:#fff8f3; border:1px solid #f3ddcd; border-radius:var(--radius); padding:16px 18px; margin-bottom:14px}
+  .warn h2{font-size:14.5px; margin-bottom:6px; color:#7c3d10}
+  .warn ul{margin:6px 0 0; padding-left:18px; font-size:12.5px; color:#6b4a30; line-height:1.7}
+  .warn li{margin:3px 0}
+
+  footer{border-top:1px solid var(--line); margin-top:8px; padding:18px 0 26px; font-size:12px; color:var(--muted); line-height:1.75}
+  footer nav{display:flex; flex-wrap:wrap; gap:6px 14px; margin-bottom:10px; font-weight:700; font-size:12.5px}
+  footer p + p{margin-top:6px}
+
+  /* ---------- bottom bar ---------- */
+  .bottombar{
+    position:fixed; left:0; right:0; bottom:0; z-index:40;
+    background:rgba(255,255,255,.96); backdrop-filter:saturate(160%) blur(10px);
+    border-top:1px solid var(--line); box-shadow:0 -6px 20px rgba(16,40,28,.07);
+    padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+    display:flex; align-items:center; gap:12px;
+  }
+  .bb-item{display:flex; flex-direction:column; line-height:1.25; min-width:0}
+  .bb-item span{font-size:10.5px; color:var(--muted); font-weight:700}
+  .bb-item b{font-size:15px; font-weight:800; color:var(--green-d); font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .bottombar .sp{flex:1}
+  .bb-btn{
+    flex:0 0 auto; background:var(--green); color:#fff; font-size:13px; font-weight:800;
+    padding:10px 16px; border-radius:11px; white-space:nowrap;
+  }
+  .bb-btn:hover{text-decoration:none; background:var(--green-d)}
+
+  /* toast */
+  #toast{
+    position:fixed; left:50%; bottom:calc(84px + env(safe-area-inset-bottom)); transform:translate(-50%,10px);
+    background:#111c17; color:#fff; font-size:13px; font-weight:600; padding:10px 16px; border-radius:999px;
+    opacity:0; pointer-events:none; transition:.25s; z-index:60; max-width:88vw; text-align:center;
+  }
+  #toast.on{opacity:1; transform:translate(-50%,0)}
+
+  @media (min-width:700px){
+    .card{padding:22px}
+    .metrics{grid-template-columns:repeat(4,1fr)}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none !important; transition:none !important; scroll-behavior:auto}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">생활비 절약 시뮬레이터</p>
+    <h1>💸 돈샘체크</h1>
+    <p class="lede">매달 나도 모르게 새고 있는 돈은 얼마일까요?<br>
+    통신비·구독료·배달비·카드 연회비를 <b>3분만</b> 점검하고, 바꾸면 <b>1년에 얼마 남는지</b> 확인해 보세요.</p>
+    <div class="hero-chips"><span>가입·로그인 없음</span><span>입력값은 내 폰에만</span><span>위약금 회수까지 계산</span></div>
+  </div>
+</header>
+
+<main class="wrap" id="top">
+
+  <div class="note">
+    <span>아래에는 이해를 돕기 위한 <b>예시 값</b>이 들어 있어요. 내 숫자로 바꾸면 결과가 바로 다시 계산됩니다.</span>
+    <button type="button" class="linkbtn" id="resetBtn">입력값 초기화</button>
+  </div>
+
+  <!-- 1. 통신비 -->
+  <section class="card" id="sec-tel">
+    <div class="card-head">
+      <span class="step">1</span>
+      <div>
+        <h2>통신비</h2>
+        <p class="sub">지금 내는 요금과, 바꾼 뒤 요금을 넣어 보세요.</p>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="field">
+        <label for="telNow">지금 내는 월 요금</label>
+        <div class="inwrap"><input id="telNow" class="amt" type="text" inputmode="numeric" autocomplete="off" value="69,000" aria-label="현재 월 통신 요금"><span class="unit">원</span></div>
+      </div>
+      <div class="field">
+        <label for="telNext">바꾼 뒤 월 요금</label>
+        <div class="inwrap"><input id="telNext" class="amt" type="text" inputmode="numeric" autocomplete="off" value="19,000" aria-label="바꾼 뒤 월 통신 요금"><span class="unit">원</span></div>
+      </div>
+    </div>
+    <div class="chips" id="telPresets">
+      <button type="button" class="chipbtn" data-tel="19000">알뜰폰 19,000원</button>
+      <button type="button" class="chipbtn" data-tel="33000">알뜰폰 33,000원</button>
+      <button type="button" class="chipbtn" data-tel="39000">요금제 변경 39,000원</button>
+      <button type="button" class="chipbtn" data-tel="55000">약정 할인 55,000원</button>
+    </div>
+
+    <div class="field" style="margin-top:14px">
+      <label for="telPenalty">위약금·할인반환금 <span class="hint">(없으면 0원)</span></label>
+      <div class="inwrap"><input id="telPenalty" class="amt" type="text" inputmode="numeric" autocomplete="off" value="150,000" aria-label="통신사 위약금 또는 할인반환금"><span class="unit">원</span></div>
+    </div>
+
+    <p class="live" id="telLive"></p>
+  </section>
+
+  <!-- 2. 구독 -->
+  <section class="card" id="sec-sub">
+    <div class="card-head">
+      <span class="step">2</span>
+      <div>
+        <h2>구독 서비스</h2>
+        <p class="sub">해지할 구독을 체크하세요. 안 쓰는 것만 골라도 됩니다.</p>
+      </div>
+    </div>
+
+    <div class="rows" id="subRows">
+      <div class="colhead gridsub"><span></span><span>서비스</span><span style="text-align:right">월 요금(원)</span><span></span></div>
+    </div>
+    <button type="button" class="add" id="addSub">＋ 구독 추가</button>
+    <p class="live" id="subLive"></p>
+  </section>
+
+  <!-- 3. 배달비 -->
+  <section class="card" id="sec-del">
+    <div class="card-head">
+      <span class="step">3</span>
+      <div>
+        <h2>배달비</h2>
+        <p class="sub">배달 주문을 몇 번 줄이면 얼마가 남는지 계산합니다.</p>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="field">
+        <label for="delOrders">한 달 배달 주문 횟수</label>
+        <div class="inwrap"><input id="delOrders" class="amt" type="text" inputmode="numeric" autocomplete="off" value="12" aria-label="한 달 배달 주문 횟수"><span class="unit">회</span></div>
+      </div>
+      <div class="field">
+        <label for="delTip">주문 1건당 배달팁</label>
+        <div class="inwrap"><input id="delTip" class="amt" type="text" inputmode="numeric" autocomplete="off" value="3,000" aria-label="주문 1건당 배달팁"><span class="unit">원</span></div>
+      </div>
+    </div>
+    <div class="chips" id="tipPresets">
+      <button type="button" class="chipbtn" data-tip="2000">2,000원</button>
+      <button type="button" class="chipbtn" data-tip="3000">3,000원</button>
+      <button type="button" class="chipbtn" data-tip="4000">4,000원</button>
+      <button type="button" class="chipbtn" data-tip="5000">5,000원</button>
+    </div>
+
+    <div class="field" style="margin-top:14px">
+      <label for="delCut">한 달에 줄일 주문 수</label>
+      <div class="rangebox">
+        <input id="delCut" type="range" min="0" max="12" step="1" value="4" aria-label="한 달에 줄일 배달 주문 수">
+        <output id="cutOut">4건</output>
+      </div>
+      <p class="hint" style="font-size:11.5px;color:var(--grey)">포장·직접 요리로 바꿀 주문 수를 골라 보세요. 음식값은 빼고 배달팁만 계산합니다.</p>
+    </div>
+
+    <p class="live" id="delLive"></p>
+  </section>
+
+  <!-- 4. 카드 연회비 -->
+  <section class="card" id="sec-card">
+    <div class="card-head">
+      <span class="step">4</span>
+      <div>
+        <h2>카드 연회비</h2>
+        <p class="sub">사용하지 않는 카드의 연회비를 정리하면 그만큼 아낄 수 있어요.</p>
+      </div>
+    </div>
+
+    <div class="rows" id="cardRows">
+      <div class="colhead gridcard"><span>카드 이름</span><span style="text-align:right">연회비(원)</span><span style="text-align:right">사용 여부</span><span></span></div>
+    </div>
+    <button type="button" class="add" id="addCard">＋ 카드 추가</button>
+    <p class="live" id="cardLive"></p>
+  </section>
+
+  <!-- 결과 -->
+  <section class="card result" id="result">
+    <div class="card-head">
+      <span class="step">✓</span>
+      <div>
+        <h2>점검 결과</h2>
+        <p class="sub">입력한 값으로 계산한 <b>예상</b> 절약액입니다. 실제 청구서와 다를 수 있어요.</p>
+      </div>
+    </div>
+
+    <div class="big">
+      <p class="big-label">생활비를 이렇게 바꾸면</p>
+      <p class="big-amount" id="bigYear">0원</p>
+      <span class="big-tail" id="bigTail">을 1년에 아낄 수 있어요</span>
+      <p class="big-sub" id="bigSub"></p>
+    </div>
+
+    <div class="metrics">
+      <div class="metric"><span class="m-label">월 절약액</span><b id="mMonthly">0원</b></div>
+      <div class="metric"><span class="m-label">위약금 회수</span><b id="mBreakeven">—</b></div>
+      <div class="metric"><span class="m-label">첫해 순절약</span><b id="mFirst">0원</b></div>
+      <div class="metric"><span class="m-label">3년 누적</span><b id="mThree">0원</b></div>
+    </div>
+
+    <div class="chart-wrap">
+      <div class="chart-head"><b>36개월 누적 절약액</b><span id="chartCap"></span></div>
+      <svg id="chart" viewBox="0 0 340 160" role="img" aria-label="36개월 누적 절약액 그래프"></svg>
+    </div>
+
+    <div class="bars" id="bars"></div>
+
+    <div class="share">
+      <div class="share-head"><span>공유 문구</span><span class="sp"></span><button type="button" class="btn-copy" id="copyBtn">복사</button><button type="button" class="btn-share" id="shareBtn" hidden>공유</button></div>
+      <pre id="shareText"></pre>
+    </div>
+  </section>
+
+  <!-- 체크리스트 -->
+  <section class="card" id="checklist">
+    <div class="card-head">
+      <span class="step">2</span>
+      <div>
+        <h2>절약 실행 체크리스트</h2>
+        <p class="sub">실행한 항목을 체크하세요. 이 브라우저에 저장되어 다음에 와도 남아 있습니다.</p>
+      </div>
+    </div>
+
+    <div class="progress-head">
+      <span>달성률 <b id="pct">0%</b></span>
+      <span class="right">확보한 연간 절약액 <b id="secured">0원</b></span>
+    </div>
+    <div class="progress" role="progressbar" aria-labelledby="pct" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressTrack"><div id="progressBar"></div></div>
+
+    <div id="checkItems" class="checks"></div>
+    <div class="badge" id="badge" hidden></div>
+    <p class="tiny">체크한 항목의 연간 절약액 합계입니다(위약금 반영). 위 금액을 바꾸면 함께 다시 계산됩니다. 체크 기록은 이 기기의 브라우저(localStorage)에만 저장됩니다.</p>
+  </section>
+
+  <!-- 계산 원리 -->
+  <details class="how">
+    <summary>이렇게 계산했어요 · 계산 원리와 예시</summary>
+    <div class="how-body">
+      <p>모든 금액은 <b>직접 입력한 값</b>으로만 계산합니다. 서버로 보내지 않고, 통계 평균을 끼워 넣지도 않습니다.</p>
+
+      <h3>① 통신비 — 위약금 회수 시점</h3>
+      <ul>
+        <li>월 절약액 = 현재 월 요금 − 바꾼 뒤 월 요금</li>
+        <li>위약금 회수 = 위약금 ÷ 월 절약액 (올림) → 몇 개월 지나면 본전인지</li>
+        <li>첫해 순절약 = 월 절약액 × 12 − 위약금</li>
+        <li>3년 누적 = 월 절약액 × 36 − 위약금</li>
+      </ul>
+      <div class="ex">예: 69,000원 → 19,000원, 위약금 150,000원이면<br>
+      월 50,000원 절약 · 150,000 ÷ 50,000 = <b>3개월 후 본전</b> · 첫해 450,000원 · 3년 1,650,000원</div>
+
+      <h3>② 구독 서비스</h3>
+      <p>해지하기로 체크한 구독의 월 요금을 모두 더합니다. 자주 쓰는 구독은 그대로 두고, 결제만 되고 있던 것만 골라도 효과가 큽니다.</p>
+
+      <h3>③ 배달비</h3>
+      <p>줄일 주문 수 × 건당 배달팁입니다. 음식값은 계산에서 빼서, 실제로 아끼는 <b>배달팁</b>만 보여 줍니다. 최소 주문 금액 때문에 오히려 더 쓰는 경우는 따로 살펴보세요.</p>
+
+      <h3>④ 카드 연회비</h3>
+      <p>'안 씀'으로 표시한 카드의 연회비를 1년 절약액으로 잡습니다. 연회비는 보통 1년에 한 번 청구되므로, 청구 시점 전에 정리하면 그해 연회비를 아낄 수 있습니다.</p>
+
+      <h3>합계</h3>
+      <p>월 절약액 = ①+②+③+④의 월 환산 합계. 1년·3년 누적은 여기에 12·36을 곱하고 위약금을 한 번 뺀 값입니다. 그래프는 위약금을 먼저 내고(0개월), 그 뒤로 절약액이 쌓이는 모습을 보여 줍니다.</p>
+
+      <h3>자주 묻는 질문</h3>
+      <dl>
+        <dt>위약금이 큰데 바꿔도 되나요?</dt>
+        <dd>위약금 회수 개월 수를 보고 판단하세요. 남은 약정이 짧다면 기다렸다 바꾸는 편이 낫습니다. 할인반환금은 통신사·가입 시점·요금제에 따라 계산 방식이 달라, 해지 전 고객센터에서 정확한 금액을 확인하는 것이 안전합니다.</dd>
+        <dt>알뜰폰은 통화·데이터 품질이 떨어지나요?</dt>
+        <dd>알뜰폰(MVNO)은 통신 3사의 망을 빌려 쓰므로 지역과 요금제에 따라 차이가 있습니다. 무료 체험이나 유심만 바꿔 보는 방식으로 먼저 확인할 수 있습니다.</dd>
+        <dt>구독을 다 해지해야 하나요?</dt>
+        <dd>아니요. 실제로 자주 쓰는 것은 유지하고, '결제만 되고 있는' 구독만 정리하는 편이 만족도가 높습니다. 이 도구도 체크한 것만 계산합니다.</dd>
+        <dt>연회비는 언제 청구되나요?</dt>
+        <dd>카드사마다 다르며 보통 발급월 또는 매년 1회 청구됩니다. 해지 시 이미 납부한 연회비의 일부가 환급되는 경우도 있으니 카드사 앱에서 확인하세요.</dd>
+      </dl>
+    </div>
+  </details>
+
+  <!-- 주의 -->
+  <section class="warn">
+    <h2>알아 두세요</h2>
+    <ul>
+      <li>모든 숫자는 <b>입력값으로 계산한 예상치</b>이며, 실제 청구서·약관과 다를 수 있습니다.</li>
+      <li>이 계산은 <b>절약 '가능액'</b>입니다. 실제로 아끼려면 해지·번호이동 같은 실행이 필요합니다.</li>
+      <li>위약금(할인반환금)은 통신사·가입 시점·요금제에 따라 달라 해지 전 확인이 필요합니다.</li>
+      <li>사용 중인 카드를 해지하면 혜택·실적이 끊길 수 있습니다. '안 쓰는 카드'만 정리하세요.</li>
+      <li>보험·연금처럼 해지 시 손실이 큰 계약은 이 계산의 대상이 아니며, 해지를 권하지 않습니다.</li>
+    </ul>
+  </section>
+
+  <footer>
+    <nav>
+      <a href="https://sw391011-png.github.io/">홈</a>
+      <a href="https://sw391011-png.github.io/lotto/">로또 6/45 리얼 추첨기</a>
+      <a href="https://sw391011-png.github.io/terms-watch/">약관·혜택 변경 비교</a>
+      <a href="https://sw391011-png.github.io/privacy.html">개인정보 처리방침</a>
+    </nav>
+    <p>돈샘체크는 입력한 값을 서버로 보내지 않습니다. 입력값과 체크 기록은 이 브라우저(localStorage)에만 저장되며, 위의 '입력값 초기화'로 언제든 지울 수 있습니다.</p>
+    <p>광고는 Google AdSense를 통해 표시되며 Google의 광고 정책이 적용됩니다. <a href="https://policies.google.com/technologies/ads?hl=ko" target="_blank" rel="noopener">광고 및 쿠키 안내</a></p>
+    <p>© 2026 돈샘체크 · 개인이 만든 무료 생활 계산 도구입니다.</p>
+  </footer>
+</main>
+
+<div class="bottombar" id="bottombar">
+  <div class="bb-item"><span>월 절약</span><b id="bbMonth">0원</b></div>
+  <div class="bb-item"><span>1년 순절약</span><b id="bbYear">0원</b></div>
+  <div class="sp"></div>
+  <a class="bb-btn" href="#result">결과 보기</a>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- 오류 수집(자체 점검용) ---------- */
+  window.__errs = window.__errs || [];
+
+  var DATA_KEY = 'moneysaem_inputs_v1';
+  var CHK_KEY = 'moneysaem_checks_v1';
+  var SHARE_URL = 'https://sw391011-png.github.io/money/';
+
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function digits(v) { return String(v == null ? '' : v).replace(/[^0-9]/g, '').slice(0, 12); }
+  function nOf(el) { return parseInt(digits(el && el.value), 10) || 0; }
+  function fmt(v) { return (Math.round(v || 0)).toLocaleString('ko-KR'); }
+  function won(v) { var n = Math.round(v || 0); return (n < 0 ? '-' : '') + Math.abs(n).toLocaleString('ko-KR') + '원'; }
+  function man(v) {
+    var n = Math.round(Math.abs(v || 0)), s;
+    if (n >= 10000) {
+      var m = Math.floor(n / 10000), r = n % 10000;
+      s = m + '만' + (r ? ' ' + r.toLocaleString('ko-KR') : '');
+    } else { s = n.toLocaleString('ko-KR'); }
+    return (v < 0 ? '-' : '') + s + '원';
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function setAmount(el, v) { if (el) { el.value = v ? fmt(v) : ''; } }
+
+  /* ---------- 기본값(예시) ---------- */
+  var DEFAULTS = {
+    tel: { now: 69000, next: 19000, penalty: 150000 },
+    subs: [
+      { name: '넷플릭스', price: 17000, on: false },
+      { name: '유튜브 프리미엄', price: 14900, on: false },
+      { name: '쿠팡 와우 멤버십', price: 7890, on: false },
+      { name: '멜론', price: 10900, on: false }
+    ],
+    del: { orders: 12, tip: 3000, cut: 4 },
+    cards: [
+      { name: '주로 쓰는 카드', fee: 15000, used: true },
+      { name: '예비 카드', fee: 10000, used: false },
+      { name: '체크카드', fee: 0, used: true }
+    ]
+  };
+
+  /* ---------- 상태 복원 ---------- */
+  var saved = null;
+  try { saved = JSON.parse(localStorage.getItem(DATA_KEY) || 'null'); } catch (e) { saved = null; }
+  var state = {
+    tel: (saved && saved.tel) || DEFAULTS.tel,
+    subs: (saved && Array.isArray(saved.subs) && saved.subs.length) ? saved.subs : DEFAULTS.subs,
+    del: (saved && saved.del) || DEFAULTS.del,
+    cards: (saved && Array.isArray(saved.cards) && saved.cards.length) ? saved.cards : DEFAULTS.cards
+  };
+  var checks = {};
+  try {
+    var arr = JSON.parse(localStorage.getItem(CHK_KEY) || '[]');
+    if (Array.isArray(arr)) { arr.forEach(function (id) { checks[id] = true; }); }
+  } catch (e) { checks = {}; }
+
+  /* ---------- 필드 채우기 ---------- */
+  setAmount($('#telNow'), state.tel.now);
+  setAmount($('#telNext'), state.tel.next);
+  setAmount($('#telPenalty'), state.tel.penalty);
+  setAmount($('#delOrders'), state.del.orders);
+  setAmount($('#delTip'), state.del.tip);
+
+  /* ---------- 구독 행 ---------- */
+  function subRow(sub) {
+    var row = document.createElement('div');
+    row.className = 'row sub';
+    row.innerHTML =
+      '<label class="chk"><input type="checkbox" class="sub-check"' + (sub.on ? ' checked' : '') + ' aria-label="이 구독 해지"><span class="box"></span></label>' +
+      '<input class="txt sub-name" type="text" maxlength="24" value="' + esc(sub.name) + '" aria-label="구독 서비스 이름" autocomplete="off">' +
+      '<input class="amt sub-price" type="text" inputmode="numeric" value="' + fmt(sub.price) + '" aria-label="구독 월 요금" autocomplete="off">' +
+      '<button type="button" class="del" aria-label="이 구독 삭제">×</button>';
+    return row;
+  }
+  state.subs.forEach(function (s) { $('#subRows').appendChild(subRow(s)); });
+
+  /* ---------- 카드 행 ---------- */
+  function cardRow(card) {
+    var row = document.createElement('div');
+    row.className = 'row cardrow';
+    row.innerHTML =
+      '<input class="txt card-name" type="text" maxlength="24" value="' + esc(card.name) + '" aria-label="카드 이름" autocomplete="off">' +
+      '<input class="amt card-fee" type="text" inputmode="numeric" value="' + fmt(card.fee) + '" aria-label="카드 연회비" autocomplete="off">' +
+      '<label class="used"><input type="checkbox" class="card-used"' + (card.used ? ' checked' : '') + ' aria-label="이 카드 사용 중"><span class="sw"></span></label>' +
+      '<button type="button" class="del" aria-label="이 카드 삭제">×</button>';
+    return row;
+  }
+  state.cards.forEach(function (c) { $('#cardRows').appendChild(cardRow(c)); });
+
+  /* ---------- 배달 슬라이더 ---------- */
+  function syncRange() {
+    var orders = nOf($('#delOrders'));
+    var range = $('#delCut');
+    range.max = String(Math.max(orders, 0));
+    if (Number(range.value) > orders) { range.value = String(orders); }
+    if (orders === 0) { range.value = '0'; range.disabled = true; } else { range.disabled = false; }
+    $('#cutOut').textContent = range.value + '건';
+  }
+  if (state.del && state.del.cut != null) {
+    $('#delCut').value = String(Math.max(0, Math.min(parseInt(state.del.cut, 10) || 0, nOf($('#delOrders')))));
+  }
+  syncRange();
+
+  /* ---------- 읽기 ---------- */
+  function readSubs() {
+    return $$('#subRows .row').map(function (r) {
+      return {
+        name: ($('.sub-name', r) || {}).value || '',
+        price: nOf($('.sub-price', r)),
+        on: !!($('.sub-check', r) && $('.sub-check', r).checked)
+      };
+    });
+  }
+  function readCards() {
+    return $$('#cardRows .row').map(function (r) {
+      return {
+        name: ($('.card-name', r) || {}).value || '',
+        fee: nOf($('.card-fee', r)),
+        used: !!($('.card-used', r) && $('.card-used', r).checked)
+      };
+    });
+  }
+
+  /* ---------- 계산 ---------- */
+  function calc() {
+    var telNow = nOf($('#telNow'));
+    var telNext = nOf($('#telNext'));
+    var pen = nOf($('#telPenalty'));
+    var subs = readSubs();
+    var cards = readCards();
+    var orders = nOf($('#delOrders'));
+    var tip = nOf($('#delTip'));
+    var cut = Math.min(parseInt($('#delCut').value, 10) || 0, orders);
+
+    var telSave = Math.max(0, telNow - telNext);
+    var subSave = subs.reduce(function (a, s) { return a + (s.on ? s.price : 0); }, 0);
+    var delSave = cut * tip;
+    var cardSave = cards.reduce(function (a, c) { return a + (c.used ? 0 : c.fee); }, 0);
+
+    var monthly = telSave + subSave + delSave + cardSave / 12;
+    var firstYear = monthly * 12 - pen;
+    var threeYear = monthly * 36 - pen;
+    var be = (pen > 0 && monthly > 0) ? Math.ceil(pen / monthly) : 0;
+
+    return {
+      telNow: telNow, telNext: telNext, pen: pen,
+      telSave: telSave, subSave: subSave, delSave: delSave, cardSave: cardSave,
+      orders: orders, tip: tip, cut: cut,
+      subCount: subs.filter(function (s) { return s.on; }).length,
+      unusedCards: cards.filter(function (c) { return !c.used; }).length,
+      monthly: monthly, firstYear: firstYear, threeYear: threeYear, be: be
+    };
+  }
+
+  /* ---------- 그래프 ---------- */
+  function renderChart(c) {
+    var svg = $('#chart');
+    var W = 340, H = 160, padL = 6, padR = 12, padT = 18, padB = 26, N = 36, m;
+    if (!(c.monthly > 0) && !(c.pen > 0)) {
+      svg.innerHTML = '<text x="170" y="82" text-anchor="middle" fill="#8a988f" font-size="12">금액을 입력하면 누적 절약 그래프가 나타나요</text>';
+      return;
+    }
+    var vals = [];
+    for (m = 0; m <= N; m++) { vals.push(-c.pen + c.monthly * m); }
+    var maxV = Math.max.apply(null, vals); maxV = Math.max(maxV, 1);
+    var minV = Math.min.apply(null, vals); minV = Math.min(minV, 0);
+    if (maxV - minV < 1) { maxV = minV + 1; }
+
+    function X(i) { return padL + (W - padL - padR) * (i / N); }
+    function Y(v) { return padT + (H - padT - padB) * (1 - (v - minV) / (maxV - minV)); }
+    var y0 = Y(0);
+    var line = vals.map(function (v, i) { return (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(v).toFixed(1); }).join(' ');
+    var area = line + ' L' + X(N).toFixed(1) + ' ' + y0.toFixed(1) + ' L' + X(0).toFixed(1) + ' ' + y0.toFixed(1) + ' Z';
+
+    var out = '<defs><linearGradient id="gm" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0" stop-color="#0f8a5f" stop-opacity=".26"/>' +
+      '<stop offset="1" stop-color="#0f8a5f" stop-opacity="0"/></linearGradient></defs>';
+    out += '<line x1="' + padL + '" y1="' + y0.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + y0.toFixed(1) + '" stroke="#cbd8d1" stroke-width="1" stroke-dasharray="3 3"/>';
+    out += '<path d="' + area + '" fill="url(#gm)"/>';
+    out += '<path d="' + line + '" fill="none" stroke="#0f8a5f" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>';
+    out += '<text x="' + padL + '" y="' + (H - 8) + '" font-size="10" fill="#8a988f">지금</text>';
+    out += '<text x="' + X(12).toFixed(1) + '" y="' + (H - 8) + '" font-size="10" fill="#8a988f" text-anchor="middle">12개월</text>';
+    out += '<text x="' + X(24).toFixed(1) + '" y="' + (H - 8) + '" font-size="10" fill="#8a988f" text-anchor="middle">24개월</text>';
+    out += '<text x="' + (W - padR) + '" y="' + (H - 8) + '" font-size="10" fill="#8a988f" text-anchor="end">36개월</text>';
+
+    if (vals[N] > 0) {
+      out += '<text x="' + (W - padR) + '" y="' + (Y(vals[N]) - 7).toFixed(1) + '" font-size="10.5" font-weight="700" fill="#0b6b49" text-anchor="end">' + esc(man(vals[N])) + '</text>';
+    }
+    if (c.pen > 0 && c.monthly > 0) {
+      var be = c.pen / c.monthly;
+      if (be <= N) {
+        var bx = X(be);
+        out += '<line x1="' + bx.toFixed(1) + '" y1="' + padT + '" x2="' + bx.toFixed(1) + '" y2="' + (H - padB) + '" stroke="#0f8a5f" stroke-opacity=".45" stroke-dasharray="2 3"/>';
+        out += '<circle cx="' + bx.toFixed(1) + '" cy="' + y0.toFixed(1) + '" r="4" fill="#fff" stroke="#0f8a5f" stroke-width="2"/>';
+        var anchor = bx > W * 0.68 ? 'end' : 'start';
+        var lx = bx + (anchor === 'end' ? -7 : 7);
+        out += '<text x="' + lx.toFixed(1) + '" y="' + (y0 - 9).toFixed(1) + '" font-size="10" font-weight="700" fill="#0b6b49" text-anchor="' + anchor + '">본전 ' + Math.ceil(be) + '개월</text>';
+      }
+    }
+    svg.innerHTML = out;
+  }
+
+  /* ---------- 카테고리 막대 ---------- */
+  function renderBars(c) {
+    var items = [
+      { n: '통신비', v: c.telSave },
+      { n: '구독료', v: c.subSave },
+      { n: '배달비', v: c.delSave },
+      { n: '카드 연회비', v: c.cardSave / 12 }
+    ];
+    var max = Math.max.apply(null, items.map(function (i) { return i.v; }).concat([0]));
+    $('#bars').innerHTML = items.map(function (i) {
+      var w = max > 0 && i.v > 0 ? Math.max(3, Math.round(i.v / max * 100)) : 0;
+      var val = i.v > 0 ? won(Math.round(i.v)) + '/월' : '—';
+      return '<div class="barrow"><span class="bl">' + i.n + '</span><span class="bt"><span class="bf" style="width:' + w + '%"></span></span><b class="bv">' + val + '</b></div>';
+    }).join('');
+  }
+
+  /* ---------- 공유 문구 ---------- */
+  function shareText(c) {
+    var lines = [];
+    lines.push('💸 돈샘체크로 새는 돈을 점검했어요.');
+    if (c.firstYear > 0) {
+      lines.push('생활비를 이렇게 바꾸면 1년에 ' + won(c.firstYear) + ' 아낄 수 있대요.');
+    } else if (c.threeYear > 0) {
+      lines.push('첫해는 위약금 때문에 본전 전이지만, 3년이면 ' + won(c.threeYear) + ' 아낄 수 있대요.');
+    } else {
+      lines.push('아직 절약액보다 위약금이 커요. 남은 약정 기간을 확인해 보세요.');
+    }
+    lines.push('');
+    lines.push('· 월 절약: ' + won(c.monthly));
+    if (c.telSave > 0) { lines.push('· 통신비 알뜰폰·요금제 변경: 월 ' + won(c.telSave)); }
+    if (c.subSave > 0) { lines.push('· 구독 정리: 월 ' + won(c.subSave)); }
+    if (c.delSave > 0) { lines.push('· 배달 대신 포장: 월 ' + won(c.delSave)); }
+    if (c.cardSave > 0) { lines.push('· 안 쓰는 카드 정리: 연 ' + won(c.cardSave)); }
+    if (c.pen > 0 && c.monthly > 0) { lines.push('위약금 ' + won(c.pen) + '은 ' + c.be + '개월이면 본전!'); }
+    lines.push('');
+    lines.push('3분이면 나도 계산해 볼 수 있어요 👉 ' + SHARE_URL);
+    return lines.join('\n');
+  }
+
+  /* ---------- 체크리스트 정의 ---------- */
+  var CHECKS = [
+    { id: 'tel', title: '알뜰폰·요금제로 바꾸기', hint: '', val: function (c) { return c.telSave * 12 - c.pen; } },
+    { id: 'sub', title: '안 쓰는 구독 해지하기', hint: '', val: function (c) { return c.subSave * 12; } },
+    { id: 'del', title: '배달 대신 포장·직접 요리', hint: '', val: function (c) { return c.delSave * 12; } },
+    { id: 'card', title: '안 쓰는 카드 해지하기', hint: '', val: function (c) { return c.cardSave; } },
+    { id: 'audit', title: '고정 지출 목록 만들고 3개월마다 점검', hint: '통신·구독·보험·멤버십을 메모에 적어 두기', val: function () { return 0; } },
+    { id: 'alarm', title: '월급날에 구독·통신 점검 알림 맞추기', hint: '월 1회 3분이면 충분해요', val: function () { return 0; } },
+    { id: 'benefit', title: '카드 혜택·포인트 적립 챙기기', hint: '실적·한도 확인하고 혜택 받기', val: function () { return 0; } }
+  ];
+
+  function hintFor(id, c) {
+    switch (id) {
+      case 'tel':
+        if (c.telSave > 0) { return '월 ' + won(c.telSave) + ' 절약' + (c.pen > 0 ? ' · 위약금 ' + c.be + '개월 회수' : ' · 위약금 없음'); }
+        return '통신비 요금을 입력하면 금액이 계산돼요';
+      case 'sub':
+        if (c.subSave > 0) { return '해지 예정 구독 ' + c.subCount + '개 · 월 ' + won(c.subSave); }
+        return '위에서 해지할 구독을 체크해 보세요';
+      case 'del':
+        if (c.delSave > 0) { return '배달팁 월 ' + won(c.delSave) + ' 절약'; }
+        return '주문 횟수·배달팁을 입력해 보세요';
+      case 'card':
+        if (c.cardSave > 0) { return '안 쓰는 카드 ' + c.unusedCards + '장 · 연 ' + won(c.cardSave); }
+        return '안 쓰는 카드가 없다면 그대로 두세요';
+      default:
+        return '';
+    }
+  }
+
+  function buildChecks() {
+    var wrap = $('#checkItems');
+    wrap.innerHTML = '';
+    CHECKS.forEach(function (it) {
+      var lab = document.createElement('label');
+      lab.className = 'check';
+      lab.setAttribute('data-id', it.id);
+      lab.innerHTML =
+        '<input type="checkbox" aria-label="' + esc(it.title) + '">' +
+        '<span class="cbox"></span>' +
+        '<span class="ctext"><b class="ctitle">' + esc(it.title) + '</b><span class="chint"></span></span>' +
+        '<b class="cval">—</b>';
+      wrap.appendChild(lab);
+    });
+  }
+
+  function renderChecks(c) {
+    var wrap = $('#checkItems');
+    var total = CHECKS.length, done = 0, secured = 0;
+    CHECKS.forEach(function (it) {
+      var el = $('.check[data-id="' + it.id + '"]', wrap);
+      if (!el) { return; }
+      var cb = $('input', el);
+      var v = it.val(c);
+      var on = !!checks[it.id];
+      cb.checked = on;
+      el.classList.toggle('checked', on);
+      if (on) { done++; secured += v; }
+      var hint = hintFor(it.id, c) || it.hint;
+      $('.chint', el).textContent = hint;
+      var valEl = $('.cval', el);
+      if (v > 0) { valEl.textContent = '+' + man(v); valEl.className = 'cval'; }
+      else if (v < 0) { valEl.textContent = man(v); valEl.className = 'cval neg'; }
+      else { valEl.textContent = '—'; valEl.className = 'cval zero'; }
+    });
+    var pct = Math.round(done / total * 100);
+    $('#pct').textContent = pct + '%';
+    $('#progressBar').style.width = pct + '%';
+    $('#progressTrack').setAttribute('aria-valuenow', String(pct));
+    $('#secured').textContent = won(secured);
+    var badge = $('#badge');
+    if (done === total) {
+      badge.hidden = false;
+      badge.textContent = '🏆 전부 실행했어요! 연 ' + man(secured) + ' 확보';
+    } else {
+      badge.hidden = true;
+      badge.textContent = '';
+    }
+    return secured;
+  }
+
+  /* ---------- 저장 ---------- */
+  var saveTimer = null;
+  function save() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(function () {
+      try {
+        localStorage.setItem(DATA_KEY, JSON.stringify({
+          tel: { now: nOf($('#telNow')), next: nOf($('#telNext')), penalty: nOf($('#telPenalty')) },
+          subs: readSubs(),
+          del: { orders: nOf($('#delOrders')), tip: nOf($('#delTip')), cut: parseInt($('#delCut').value, 10) || 0 },
+          cards: readCards()
+        }));
+        localStorage.setItem(CHK_KEY, JSON.stringify(Object.keys(checks).filter(function (k) { return checks[k]; })));
+      } catch (e) { /* 저장 불가(사생활 모드 등)여도 계산은 계속 */ }
+    }, 200);
+  }
+
+  /* ---------- 전체 갱신 ---------- */
+  function update() {
+    var c = calc();
+
+    /* 통신비 */
+    var t = $('#telLive');
+    if (c.telSave > 0) {
+      var recovery = c.pen > 0 ? ('위약금 <b>' + (c.monthly > 0 ? c.be + '개월</b>이면 회수') : '계산 불가</b>') : '위약금 없음';
+      t.className = 'live';
+      t.innerHTML = '월 <b>' + won(c.telSave) + '</b> 절약 · ' + recovery + ' · 첫해 <b>' + man(c.telSave * 12 - c.pen) + '</b>';
+    } else if (c.telNow > 0) {
+      t.className = 'live muted';
+      t.innerHTML = '바꾼 뒤 요금이 지금보다 높거나 같아요. 숫자를 확인해 보세요.';
+    } else {
+      t.className = 'live muted';
+      t.innerHTML = '지금 내는 요금을 입력하면 계산됩니다.';
+    }
+
+    /* 구독 */
+    var s = $('#subLive');
+    if (c.subSave > 0) {
+      s.className = 'live';
+      s.innerHTML = '해지하면 월 <b>' + won(c.subSave) + '</b> · 1년 <b>' + man(c.subSave * 12) + '</b> 절약';
+    } else {
+      s.className = 'live muted';
+      s.innerHTML = '해지할 구독을 체크하면 월·연 절약액이 계산됩니다.';
+    }
+
+    /* 배달 */
+    var d = $('#delLive');
+    if (c.delSave > 0) {
+      d.className = 'live';
+      d.innerHTML = '월 <b>' + won(c.delSave) + '</b> · 1년 <b>' + man(c.delSave * 12) + '</b> 절약 <span style="font-size:11.5px">(배달팁 ' + fmt(c.tip) + '원 × ' + c.cut + '건)</span>';
+    } else {
+      d.className = 'live muted';
+      d.innerHTML = '줄일 주문 수를 올리면 배달팁 절약액이 계산됩니다.';
+    }
+
+    /* 카드 */
+    var k = $('#cardLive');
+    if (c.cardSave > 0) {
+      k.className = 'live';
+      k.innerHTML = '안 쓰는 카드 정리 시 연 <b>' + won(c.cardSave) + '</b> · 월 환산 <b>' + won(c.cardSave / 12) + '</b> 절약';
+    } else {
+      k.className = 'live muted';
+      k.innerHTML = '사용하지 않는 카드로 표시하면 연회비가 절약액에 더해집니다.';
+    }
+
+    /* 결과 */
+    var big = $('#bigYear');
+    big.textContent = man(c.firstYear);
+    big.className = 'big-amount' + (c.firstYear < 0 ? ' neg' : '');
+    $('#bigTail').textContent = c.firstYear >= 0
+      ? '을 1년에 아낄 수 있어요'
+      : ' — 첫해는 위약금 때문에 본전 전이에요';
+    var subParts = ['매달 약 ' + won(c.monthly), '3년이면 ' + man(c.threeYear)];
+    if (c.pen > 0) { subParts.push('위약금 ' + won(c.pen) + ' 반영'); }
+    $('#bigSub').textContent = subParts.join(' · ');
+    if (c.firstYear < 0 && c.monthly > 0) {
+      $('#bigSub').textContent += ' · ' + c.be + '개월 뒤부터 이득이에요';
+    }
+
+    $('#mMonthly').textContent = won(Math.round(c.monthly));
+    var beEl = $('#mBreakeven');
+    if (c.pen <= 0) { beEl.textContent = '없음'; beEl.className = ''; }
+    else if (c.monthly > 0) { beEl.textContent = c.be + '개월 후'; beEl.className = ''; }
+    else { beEl.textContent = '계산 불가'; beEl.className = 'neg'; }
+    $('#mFirst').textContent = man(c.firstYear);
+    $('#mFirst').className = c.firstYear < 0 ? 'neg' : '';
+    $('#mThree').textContent = man(c.threeYear);
+    $('#mThree').className = c.threeYear < 0 ? 'neg' : '';
+
+    $('#chartCap').textContent = c.pen > 0
+      ? '위약금 ' + won(c.pen) + '을 먼저 내고, 그 뒤로 쌓여요'
+      : '월 절약액이 그대로 쌓여요';
+
+    renderChart(c);
+    renderBars(c);
+    $('#shareText').textContent = shareText(c);
+
+    /* 하단 바 */
+    $('#bbMonth').textContent = won(Math.round(c.monthly));
+    $('#bbYear').textContent = man(c.firstYear);
+
+    renderChecks(c);
+    save();
+  }
+
+  /* ---------- 이벤트 ---------- */
+  document.addEventListener('input', function (e) {
+    var t = e.target;
+    if (!t) { return; }
+    if (t.type === 'checkbox') { return; }
+    if (t.classList && t.classList.contains('amt')) {
+      var d = digits(t.value);
+      t.value = d ? fmt(parseInt(d, 10)) : '';
+    }
+    if (t.id === 'delOrders') { syncRange(); }
+    if (t.id === 'delCut') { $('#cutOut').textContent = t.value + '건'; }
+    update();
+  });
+
+  document.addEventListener('change', function (e) {
+    var t = e.target;
+    if (!t) { return; }
+    if (t.matches && t.matches('#checkItems input[type=checkbox]')) {
+      var id = t.closest('.check').getAttribute('data-id');
+      if (t.checked) { checks[id] = true; } else { delete checks[id]; }
+      update();
+      return;
+    }
+    update();
+  });
+
+  /* 체크박스는 change로도 잡히지만, 라벨 클릭 시 확실히 하기 위해 click 위임도 둔다 */
+  $('#checkItems').addEventListener('change', function (e) {
+    var t = e.target;
+    if (!t || t.type !== 'checkbox') { return; }
+    var id = t.closest('.check').getAttribute('data-id');
+    if (t.checked) { checks[id] = true; } else { delete checks[id]; }
+    update();
+  });
+
+  /* 삭제 버튼 */
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('.del') : null;
+    if (btn) {
+      var row = btn.closest('.row');
+      if (row) { row.parentNode.removeChild(row); update(); }
+      return;
+    }
+    var chip = e.target.closest ? e.target.closest('.chipbtn') : null;
+    if (chip) {
+      if (chip.hasAttribute('data-tel')) { setAmount($('#telNext'), parseInt(chip.getAttribute('data-tel'), 10)); update(); }
+      if (chip.hasAttribute('data-tip')) { setAmount($('#delTip'), parseInt(chip.getAttribute('data-tip'), 10)); update(); }
+    }
+  });
+
+  /* 추가 버튼 */
+  $('#addSub').addEventListener('click', function () {
+    var row = subRow({ name: '', price: 0, on: true });
+    $('#subRows').appendChild(row);
+    var nm = $('.sub-name', row); if (nm) { nm.focus(); }
+    update();
+  });
+  $('#addCard').addEventListener('click', function () {
+    var row = cardRow({ name: '', fee: 0, used: false });
+    $('#cardRows').appendChild(row);
+    var nm = $('.card-name', row); if (nm) { nm.focus(); }
+    update();
+  });
+
+  /* 초기화 */
+  $('#resetBtn').addEventListener('click', function () {
+    var ok = true;
+    try { ok = window.confirm('입력한 값과 체크 기록을 모두 지우고 예시 값으로 되돌릴까요?'); } catch (e) { ok = true; }
+    if (!ok) { return; }
+    try {
+      localStorage.removeItem(DATA_KEY);
+      localStorage.removeItem(CHK_KEY);
+    } catch (e) { /* 무시 */ }
+    window.location.reload();
+  });
+
+  /* 복사 / 공유 */
+  function toast(msg) {
+    var el = $('#toast');
+    el.textContent = msg;
+    el.classList.add('on');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { el.classList.remove('on'); }, 2200);
+  }
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text);
+    }
+    return new Promise(function (resolve, reject) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed'; ta.style.top = '-1000px'; ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      ok ? resolve() : reject(new Error('copy failed'));
+    });
+  }
+  $('#copyBtn').addEventListener('click', function () {
+    var text = $('#shareText').textContent;
+    copyText(text).then(function () {
+      toast('복사했어요. 카톡·스레드에 붙여넣기 하세요.');
+    }).catch(function () {
+      toast('복사가 안 되면 문구를 길게 눌러 직접 복사해 주세요.');
+    });
+  });
+  if (navigator.share) {
+    var sb = $('#shareBtn');
+    sb.hidden = false;
+    sb.addEventListener('click', function () {
+      var text = $('#shareText').textContent;
+      navigator.share({ title: '돈샘체크 · 생활비 절약 계산', text: text }).catch(function () { /* 취소 */ });
+    });
+  }
+
+  /* ---------- 시작 ---------- */
+  buildChecks();
+  update();
+})();
+</script>
+</body>
+</html>
