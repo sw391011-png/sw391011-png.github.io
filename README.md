@@ -10,8 +10,20 @@ OTT·배달·멤버십 같은 생활서비스의 **요금·혜택 조건이 언�
 
 GitHub Pages로 `main` 브랜치 루트(`/`)를 배포합니다.
 
-- 사이트: <https://sw391011-png.github.io/terms-watch/>
-- 저장소: <https://github.com/sw391011-png/terms-watch>
+- 사이트(루트·애드센스 확인용): <https://sw391011-png.github.io/>
+- 사이트(프로젝트): <https://sw391011-png.github.io/terms-watch/>
+- 저장소 2개에 같은 내용이 올라갑니다: `sw391011-png/sw391011-png.github.io`(루트), `sw391011-png/terms-watch`
+- 수정 후에는 두 저장소 모두에 push해야 두 주소가 함께 갱신됩니다:
+
+```
+git push origin main && git push root main:main
+```
+
+## 애드센스
+
+- 게시자 ID: `ca-pub-1228559005793652`
+- `index.html`의 `<head>`에 애드센스 코드 스니펫과 `google-adsense-account` 메타 태그를 넣었고, 루트에 `ads.txt`를 두었습니다.
+- AdSense 사이트 등록·소유권 확인 완료(2026-11-30). 사이트 검토는 아직 요청하지 않았습니다.
 
 ## 데이터 출처와 한계
 

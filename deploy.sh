@@ -8,7 +8,7 @@ OWNER_REPO="${1:-sw391011-png/terms-watch}"
 OWNER="${OWNER_REPO%%/*}"
 REPO="${OWNER_REPO##*/}"
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-URL="https://${OWNER}.github.io/${REPO}/"
+URL="https://${OWNER}.github.io/"
 
 echo "== 1) 저장소 확인: ${OWNER_REPO}"
 if ! gh api "repos/${OWNER_REPO}" --jq '.full_name' 2>/dev/null; then
