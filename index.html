@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>뭐가 바뀌었지? — 생활서비스 요금·혜택 변경 비교 (프로토타입)</title>
+<meta name="description" content="OTT·배달·멤버십의 요금과 혜택이 언제, 어떻게 바뀌었는지 변경 전후로 비교해 보여주는 무료 서비스 프로토타입">
+<style>
+  :root{
+    --bg:#f6f7f9; --card:#ffffff; --ink:#16181d; --muted:#6b7280; --line:#e5e7eb;
+    --up:#d92d20; --down:#067647; --hold:#b54708; --plan:#175cd3; --grey:#475467;
+    --accent:#111827; --accent-soft:#eef2ff;
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Segoe UI",Roboto,sans-serif;
+    line-height:1.55; -webkit-font-smoothing:antialiased;
+  }
+  a{color:#1d4ed8; text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:1080px; margin:0 auto; padding:0 16px 64px}
+
+  /* header */
+  header.top{
+    background:linear-gradient(180deg,#111827 0%,#1f2937 100%);
+    color:#fff; padding:28px 0 22px; margin-bottom:20px;
+  }
+  header.top .wrap{padding-bottom:0}
+  .brand{display:flex; align-items:baseline; gap:10px; flex-wrap:wrap}
+  .brand h1{font-size:26px; margin:0; letter-spacing:-.02em}
+  .brand .tag{font-size:13px; color:#c7d2fe}
+  .lede{margin:10px 0 0; font-size:14.5px; color:#e5e7eb; max-width:720px}
+  .meta-line{margin-top:12px; font-size:12px; color:#9ca3af}
+  .proto-flag{
+    display:inline-block; margin-top:14px; padding:4px 10px; border-radius:999px;
+    background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.22);
+    font-size:11.5px; color:#e5e7eb;
+  }
+
+  /* controls */
+  .controls{
+    position:sticky; top:0; z-index:20; background:rgba(246,247,249,.94);
+    backdrop-filter:saturate(160%) blur(8px); border-bottom:1px solid var(--line);
+    padding:12px 0; margin-bottom:18px;
+  }
+  .chips{display:flex; gap:8px; overflow-x:auto; scrollbar-width:none; padding-bottom:2px}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{
+    appearance:none; border:1px solid var(--line); background:#fff; color:var(--grey);
+    padding:8px 14px; border-radius:999px; font-size:13.5px; font-weight:600; white-space:nowrap;
+    cursor:pointer; transition:.15s;
+  }
+  .chip:hover{border-color:#cbd5e1}
+  .chip[aria-pressed="true"]{background:var(--accent); border-color:var(--accent); color:#fff}
+  .searchrow{margin-top:10px; display:flex; gap:8px; align-items:center}
+  .searchrow input{
+    flex:1; min-width:0; padding:10px 12px; border:1px solid var(--line); border-radius:10px;
+    font-size:14px; background:#fff; color:var(--ink);
+  }
+  .searchrow input:focus{outline:2px solid #c7d2fe; border-color:#a5b4fc}
+  .count{font-size:12.5px; color:var(--muted); white-space:nowrap}
+
+  /* summary strip */
+  .strip{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:18px}
+  .strip .box{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px 14px}
+  .strip .k{font-size:11.5px; color:var(--muted)}
+  .strip .v{font-size:19px; font-weight:800; letter-spacing:-.02em; margin-top:2px}
+
+  /* cards */
+  .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(330px,1fr)); gap:14px}
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    padding:16px; display:flex; flex-direction:column; gap:12px;
+    box-shadow:0 1px 2px rgba(16,24,40,.04);
+  }
+  .card-head{display:flex; justify-content:space-between; gap:10px; align-items:flex-start}
+  .svc{font-size:17px; font-weight:800; letter-spacing:-.01em; margin:0}
+  .svc small{display:block; font-size:12px; font-weight:600; color:var(--muted); margin-top:3px}
+  .badge{
+    font-size:11.5px; font-weight:700; padding:4px 9px; border-radius:999px; white-space:nowrap;
+    border:1px solid transparent;
+  }
+  .b-plan{background:#eff8ff; color:var(--plan); border-color:#b2ddff}      /* 시행 예정 */
+  .b-done{background:#f2f4f7; color:var(--grey); border-color:#e4e7ec}       /* 시행 완료 */
+  .b-check{background:#fffaeb; color:var(--hold); border-color:#fedf89}     /* 확인 필요 */
+  .b-press{background:#f9f5ff; color:#6941c6; border-color:#d9d6fe}         /* 보도 기준 */
+
+  .rowmeta{display:flex; gap:10px; flex-wrap:wrap; font-size:12.5px; color:var(--muted)}
+  .rowmeta b{color:var(--ink); font-weight:700}
+
+  .compare{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+  .side{border:1px solid var(--line); border-radius:12px; padding:10px 12px; background:#fcfcfd}
+  .side.now{border-color:#fecdca; background:#fffbfa}
+  .side .lab{font-size:11px; font-weight:700; color:var(--muted); letter-spacing:.02em}
+  .side .val{font-size:15.5px; font-weight:800; margin-top:4px; line-height:1.35}
+  .side .sub{font-size:12px; color:var(--muted); margin-top:3px}
+  .arrow{display:none}
+
+  .impact{font-size:13px; font-weight:700; padding:8px 10px; border-radius:10px; background:#fef3f2; color:var(--up)}
+  .impact.flat{background:#f2f4f7; color:var(--grey)}
+  .impact.mild{background:#fffaeb; color:var(--hold)}
+
+  details{border-top:1px dashed var(--line); padding-top:10px; margin-top:auto}
+  details summary{cursor:pointer; font-size:13px; font-weight:700; color:var(--grey); list-style:none}
+  details summary::-webkit-details-marker{display:none}
+  details summary::after{content:" ▾"; font-size:11px}
+  details[open] summary::after{content:" ▴"}
+  .detail{font-size:12.5px; color:var(--muted); margin-top:8px; display:grid; gap:4px}
+  .detail dt{display:inline; font-weight:700; color:var(--grey)}
+  .detail-k{font-weight:700; color:var(--grey); margin-right:4px}
+  .links{display:flex; gap:8px; flex-wrap:wrap; margin-top:10px}
+  .btn{
+    display:inline-flex; align-items:center; gap:6px; font-size:12.5px; font-weight:700;
+    padding:8px 12px; border-radius:10px; border:1px solid var(--line); background:#fff; color:var(--ink);
+  }
+  .btn.primary{background:var(--accent); color:#fff; border-color:var(--accent)}
+  .btn:hover{text-decoration:none; filter:brightness(.97)}
+
+  /* calculator */
+  .panel{
+    background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    padding:18px; margin-top:26px;
+  }
+  .panel h2{font-size:18px; margin:0 0 4px; letter-spacing:-.01em}
+  .panel p.sub{margin:0 0 14px; font-size:13px; color:var(--muted)}
+  .calc-list{display:grid; gap:8px}
+  .calc-item{
+    display:flex; align-items:center; gap:10px; border:1px solid var(--line);
+    border-radius:12px; padding:10px 12px; cursor:pointer; background:#fcfcfd;
+  }
+  .calc-item:hover{border-color:#cbd5e1}
+  .calc-item input{width:18px; height:18px; accent-color:#111827; flex:none}
+  .calc-item .nm{flex:1; font-size:13.5px; font-weight:600}
+  .calc-item .amt{font-size:13px; font-weight:800; color:var(--up); white-space:nowrap}
+  .calc-total{
+    display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px;
+  }
+  .calc-total .t{border:1px solid var(--line); border-radius:12px; padding:14px; background:#111827; color:#fff}
+  .calc-total .t .k{font-size:11.5px; color:#c7d2fe}
+  .calc-total .t .v{font-size:24px; font-weight:900; letter-spacing:-.02em; margin-top:2px}
+  .calc-note{font-size:11.5px; color:var(--muted); margin-top:10px}
+
+  /* watch table */
+  table{width:100%; border-collapse:collapse; font-size:13px}
+  th,td{text-align:left; padding:10px 8px; border-bottom:1px solid var(--line); vertical-align:top}
+  th{font-size:11.5px; color:var(--muted); font-weight:700; letter-spacing:.02em; background:#fbfbfc}
+  td .mode{font-size:11px; font-weight:800; padding:3px 7px; border-radius:6px; white-space:nowrap}
+  .m-auto{background:#ecfdf3; color:var(--down)}
+  .m-cond{background:#fffaeb; color:var(--hold)}
+  .m-manual{background:#f2f4f7; color:var(--grey)}
+  .m-out{background:#fef3f2; color:var(--up)}
+  .urlcell{font-size:11.5px; color:var(--muted); word-break:break-all}
+  .table-scroll{overflow-x:auto}
+
+  /* footer */
+  footer{margin-top:30px; border-top:1px solid var(--line); padding-top:18px; font-size:12.5px; color:var(--muted)}
+  footer strong{color:var(--ink)}
+  footer ul{margin:8px 0 0; padding-left:18px}
+  footer li{margin:3px 0}
+  .empty{padding:36px 12px; text-align:center; color:var(--muted); font-size:14px}
+
+  @media (max-width:640px){
+    .grid{grid-template-columns:1fr}
+    .strip{grid-template-columns:1fr 1fr}
+    .strip .box:last-child{grid-column:span 2}
+    .compare{grid-template-columns:1fr}
+    .calc-total{grid-template-columns:1fr}
+    .brand h1{font-size:22px}
+  }
+  @media print{
+    header.top{background:#fff; color:#000; border-bottom:1px solid #000}
+    .lede,.brand .tag{color:#333}
+    .controls{display:none}
+    .card,.panel{break-inside:avoid; box-shadow:none}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <h1>뭐가 바뀌었지?</h1>
+      <span class="tag">생활서비스 요금·혜택 변경 비교</span>
+    </div>
+    <p class="lede">가격은 오르고, 혜택은 줄고. 모르고 손해 보지 않도록 — 내가 쓰는 구독·멤버십의 <b>가격, 혜택, 이용 조건</b> 변화를 공식 자료를 바탕으로 비교해 드립니다.</p>
+    <div class="meta-line">기준 확인일 2026-11-29 · 표시된 변경은 공식 공지 또는 언론 보도로 확인한 것만 수록</div>
+    <span class="proto-flag">1단계 검증용 프로토타입 · 실제 서비스 아님 · 결제·회원가입 없음</span>
+  </div>
+</header>
+
+<div class="controls">
+  <div class="wrap" style="padding-bottom:0">
+    <div class="chips" id="chips" role="group" aria-label="카테고리 필터">
+      <button class="chip" data-cat="all" aria-pressed="true">전체</button>
+      <button class="chip" data-cat="ott" aria-pressed="false">OTT·영상</button>
+      <button class="chip" data-cat="shop" aria-pressed="false">쇼핑·멤버십</button>
+      <button class="chip" data-cat="delivery" aria-pressed="false">배달·식음료</button>
+      <button class="chip" data-cat="life" aria-pressed="false">생활·편의점</button>
+    </div>
+    <div class="searchrow">
+      <input id="q" type="search" placeholder="서비스명이나 키워드로 찾기 (예: 넷플릭스, 별, 배달비)" aria-label="검색">
+      <span class="count" id="count"></span>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <div class="strip">
+    <div class="box"><div class="k">수록된 변경</div><div class="v" id="s1">-</div></div>
+    <div class="box"><div class="k">감시 대상</div><div class="v" id="s2">10개</div></div>
+
+    <div class="box"><div class="k">시행 예정</div><div class="v" id="s3">-</div></div>
+  </div>
+
+  <main class="grid" id="grid" aria-live="polite"></main>
+
+  <!-- 내 구독 영향 계산 -->
+  <section class="panel" id="calc">
+    <h2>내가 쓰는 서비스는 얼마나 올랐을까?</h2>
+    <p class="sub">아래 변경 중 해당하는 항목을 체크하면 월·연 추가 부담을 계산합니다. 결제 금액이 그대로인 '혜택 축소' 항목은 금액으로 환산하지 않았습니다.</p>
+    <div class="calc-list" id="calcList"></div>
+    <div class="calc-total">
+      <div class="t"><div class="k">월 추가 부담</div><div class="v" id="mTotal">0원</div></div>
+      <div class="t"><div class="k">연 추가 부담</div><div class="v" id="yTotal">0원</div></div>
+    </div>
+    <p class="calc-note">※ 공시된 인상액만 단순 합산한 값입니다. 실제 청구 금액은 요금제·할인·적용 시점에 따라 다릅니다. 프로모션 종료, 부가세, 가족 결합 등은 반영하지 않았습니다.</p>
+  </section>
+
+  <!-- 감시 대상 -->
+  <section class="panel" id="targets">
+    <h2>감시 대상 10개 · 수집 상태</h2>
+    <p class="sub">2026-11-29 직접 확인한 결과입니다. <b>HTTP 200(페이지가 열림)은 자동수집 허용을 뜻하지 않습니다.</b> robots.txt와 이용약관을 함께 본 판정입니다.</p>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr><th>서비스</th><th>카테고리</th><th>공식 확인 페이지</th><th>수집 모드</th></tr>
+        </thead>
+        <tbody id="targetRows"></tbody>
+      </table>
+    </div>
+    <p class="calc-note">자동 = robots 경로 허용(이용약관 확인 전제) · 조건부 = 허용 범위가 제한적이거나 약관 확인 필요 · 수동 = 담당자가 직접 확인 · 제외 = 자동수집 금지 또는 접근 차단</p>
+  </section>
+
+  <footer>
+    <p><strong>이 페이지는 독립적으로 만든 정보 비교 페이지입니다.</strong> 각 서비스와 제휴·후원 관계가 없으며, 해당 회사의 공식 페이지가 아닙니다.</p>
+    <ul>
+      <li>약관 전문을 복제하지 않고, <b>사실과 수치만 요약</b>해 공식 원문으로 연결합니다.</li>
+      <li>모든 변경에는 <b>공지일·시행일·확인일</b>과 <b>적용 대상</b>을 구분해 표시합니다.</li>
+      <li>보도만 확인된 사안은 '보도 기준'으로 표시하며, 확정되지 않은 전망은 싣지 않습니다.</li>
+      <li>오류를 발견하면 알려 주세요. 정정 시 정정 이력을 함께 남깁니다.</li>
+    </ul>
+    <p style="margin-top:12px">프로토타입 제작 2026-11-29 · 데이터 출처: 각 서비스 공식 고객센터·약관·공지 페이지 및 언론 보도</p>
+  </footer>
+</div>
+
+<script>
+/* ---------------- 데이터 ---------------- */
+const CATS = { ott:"OTT·영상", shop:"쇼핑·멤버십", delivery:"배달·식음료", life:"생활·편의점" };
+
+const CHANGES = [
+  {
+    id:"netflix-ads",
+    svc:"넷플릭스", plan:"광고형 스탠다드",
+    cat:"ott",
+    kind:"가격 인상",
+    status:"done", statusText:"시행 완료",
+    effective:"2025-05-09", target:"광고형 스탠다드 이용자 (신규 가입 즉시, 기존 회원 순차 적용)",
+    before:{val:"월 5,500원", sub:"광고형 요금제 출시가"},
+    after:{val:"월 7,000원", sub:"인상률 27.3%"},
+    impact:{type:"up", text:"연 18,000원 추가 부담"},
+    monthly:1500,
+    notice:"2025-05 (요금 안내 갱신)", checked:"2026-11-29",
+    basis:"넷플릭스 고객센터 요금 안내 · 언론 보도(2025-05 인상, 2026-03 재확인)",
+    links:[
+      {t:"넷플릭스 요금 안내", u:"https://help.netflix.com/ko/node/24926"},
+      {t:"이용약관", u:"https://help.netflix.com/legal/termsofuse"}
+    ]
+  },
+  {
+    id:"netflix-basic",
+    svc:"넷플릭스", plan:"베이식",
+    cat:"ott",
+    kind:"가격 인상",
+    status:"done", statusText:"시행 완료",
+    effective:"2025-05-09", target:"베이식 이용자 (신규·재가입 중단 요금제)",
+    before:{val:"월 9,500원", sub:"기존 베이식 요금"},
+    after:{val:"월 12,000원", sub:"인상률 26.3%"},
+    impact:{type:"up", text:"연 30,000원 추가 부담"},
+    monthly:2500,
+    notice:"2025-05 (요금 안내 갱신)", checked:"2026-11-29",
+    basis:"넷플릭스 고객센터 요금 안내 · 언론 보도",
+    links:[
+      {t:"넷플릭스 요금 안내", u:"https://help.netflix.com/ko/node/24926"}
+    ]
+  },
+  {
+    id:"starbucks-star",
+    svc:"스타벅스", plan:"리워드(별 적립)",
+    cat:"delivery",
+    kind:"혜택 변경",
+    status:"done", statusText:"시행 완료",
+    effective:"2025-06-17", target:"스타벅스 리워드 회원 전체",
+    before:{val:"1,000원 이상 결제 시 별 1개", sub:"무료 엑스트라 혜택도 제공"},
+    after:{val:"3,000원 이상 결제 시 별 1개", sub:"무료 엑스트라 종료 · Gold 유지 30→25별"},
+    impact:{type:"mild", text:"결제액은 그대로인데 적립 조건만 강화 — 결제내역으로는 안 잡히는 손해"},
+    monthly:0,
+    notice:"2025-05 (약관·공지)", checked:"2026-11-29",
+    basis:"스타벅스 리워드 약관(제11조·제12조) 및 공지 · 언론 보도(2025-05-14)",
+    links:[
+      {t:"스타벅스 카드·리워드 약관", u:"https://www.starbucks.co.kr/app/footer/etc/rules_msr16.do"},
+      {t:"공지사항", u:"https://www.starbucks.co.kr/whats_new/notice_list.do"}
+    ]
+  },
+  {
+    id:"baemin-han",
+    svc:"배달의민족", plan:"'한 그릇' 소량 주문",
+    cat:"delivery",
+    kind:"조건 변경(유료화)",
+    status:"press", statusText:"보도 기준 · 시행 완료",
+    effective:"2026-04-22", target:"배민클럽 미구독 일반 이용자 (구독자는 계속 무료)",
+    before:{val:"무료", sub:"최소 주문금액 없이 소량 주문"},
+    after:{val:"건당 500원", sub:"비구독자에 한해 부과"},
+    impact:{type:"up", text:"월 8회 이용 시 연 48,000원 추가"},
+    monthly:4000,
+    notice:"2026-04-22 보도", checked:"2026-11-29",
+    basis:"언론 보도(연합뉴스 2026-04-22). 배민 공식 공지 원문은 별도 확인 필요",
+    links:[
+      {t:"배민 이용약관(버전별)", u:"https://terms.baemin.com/"}
+    ]
+  },
+  {
+    id:"disney-standard",
+    svc:"디즈니+", plan:"스탠다드",
+    cat:"ott",
+    kind:"가격 인상",
+    status:"press", statusText:"보도 기준 · 신규가입",
+    effective:"2026-11-10", target:"2026-11-10 이후 신규 가입자",
+    before:{val:"월 9,900원", sub:"기존 스탠다드"},
+    after:{val:"월 11,500원", sub:"인상률 16.2% · 광고형 신설"},
+    impact:{type:"up", text:"연 19,200원 추가 부담"},
+    monthly:1600,
+    notice:"2026-10-30 보도", checked:"2026-11-29",
+    basis:"언론 보도(이슈인사이트 2026-11-18, 바이라인네트워크 인용). 디즈니+ robots가 전체 Disallow라 정기 자동 감시 대상에서는 제외",
+    links:[
+      {t:"디즈니+ 이용약관", u:"https://www.disneyplus.com/ko-kr/legal/subscriber-agreement"}
+    ]
+  },
+  {
+    id:"oliveyoung-terms",
+    svc:"올리브영", plan:"이용약관 개정",
+    cat:"shop",
+    kind:"약관 개정",
+    status:"plan", statusText:"시행 예정",
+    effective:"2026-12-21", target:"전체 회원(가입 연령 기준 변경)",
+    before:{val:"만 14세 미만 가입 불가", sub:"연령별 서비스 제한 근거 없음"},
+    after:{val:"만 12~14세도 법정대리인 동의 시 가입", sub:"연령에 따른 서비스·결제수단 제한 조항 신설"},
+    impact:{type:"flat", text:"금액 영향 없음 · 약관 구조 변경"},
+    monthly:0,
+    notice:"2026-11-20", checked:"2026-11-29",
+    basis:"올리브영 공지 '이용약관 개정 안내'(2026-11-20) · 현행 약관 v4.1(2026-08-20 시행)",
+    links:[
+      {t:"개정 공지", u:"https://www.oliveyoung.co.kr/store/counsel/getNoticeList.do?ntcClssCd=01"},
+      {t:"이용약관(v4.1 및 이전 버전)", u:"https://www.oliveyoung.co.kr/store/company/terms.do"}
+    ]
+  },
+  {
+    id:"tving-wavve",
+    svc:"티빙 · 웨이브", plan:"요금 유지 의무 종료",
+    cat:"ott",
+    kind:"변경 가능 시점",
+    status:"check", statusText:"확인 필요",
+    effective:"2026-12-31", target:"티빙·웨이브 이용자 (요금 개편 가능 시점)",
+    before:{val:"공정위 '현행 요금제 유지' 의무 적용 중", sub:"베이직 5,500원 등 현행 유지"},
+    after:{val:"의무 종료", sub:"2027년 요금표 미발표"},
+    impact:{type:"flat", text:"인상 확정 아님 — 발표가 나오면 그때 등록"},
+    monthly:0,
+    notice:"2025-06-10 공정위 보도자료(의무 부과)", checked:"2026-11-29",
+    basis:"공정거래위원회 보도자료(2025-06-10) 및 언론 보도(2026-11-18). 요금 변경 발표는 아직 없음",
+    links:[
+      {t:"티빙 이용약관", u:"https://www.tving.com/policy/terms"},
+      {t:"티빙 공지", u:"https://www.tving.com/help/notice"},
+      {t:"웨이브 이용약관", u:"https://member.wavve.com/signup/terms?category=service"}
+    ]
+  },
+  {
+    id:"kurly-terms",
+    svc:"컬리", plan:"이용약관 개정",
+    cat:"shop",
+    kind:"약관 개정",
+    status:"check", statusText:"확인 필요",
+    effective:"2026-11-25", target:"전체 회원",
+    before:{val:"2026-05-06 시행 약관", sub:"이전 버전"},
+    after:{val:"2026-11-25 시행 약관", sub:"개정 세부 내용 확인 중"},
+    impact:{type:"flat", text:"금액 영향 미확인 · 개정 항목 확인 중"},
+    monthly:0,
+    notice:"미확인", checked:"2026-11-29",
+    basis:"컬리 이용약관 부칙(2026-11-25 시행) 확인. 개정 공지 원문은 아직 확인하지 못함",
+    links:[
+      {t:"컬리 이용약관", u:"https://www.kurly.com/user-terms/agreement"}
+    ]
+  },
+  {
+    id:"musinsa-grade",
+    svc:"무신사", plan:"회원 등급 제도",
+    cat:"shop",
+    kind:"혜택 개편",
+    status:"done", statusText:"시행 완료",
+    effective:"2025-06-01 (개편 공지)", target:"무신사 회원 전체",
+    before:{val:"기존 등급 산정·혜택", sub:"등급별 쿠폰·적립"},
+    after:{val:"등급 제도 개편", sub:"등급 산정 기준·혜택 조정"},
+    impact:{type:"flat", text:"세부 수치 확인 필요 · 자동수집 제외(robots 전체 Disallow)"},
+    monthly:0,
+    notice:"2025-06-01", checked:"2026-11-29",
+    basis:"무신사 스토어 공지 목록 '2025년 무신사 회원 등급 제도 개편 안내'(2025-06-01) 확인. robots가 전체 Disallow라 수동 확인 대상",
+    links:[
+      {t:"무신사 공지사항", u:"https://www.musinsa.com/cs/notice"},
+      {t:"회원 혜택 FAQ", u:"https://www.musinsa.com/cs/faq?ids=15"}
+    ]
+  }
+];
+
+const TARGETS = [
+  {svc:"넷플릭스", cat:"OTT", url:"help.netflix.com/legal/termsofuse", mode:"auto", note:"help 고객센터 경로만 허용"},
+  {svc:"유튜브 프리미엄", cat:"OTT", url:"support.google.com/youtube/answer/6308278", mode:"auto", note:"/t/terms는 Disallow, 고객센터 허용"},
+  {svc:"티빙", cat:"OTT", url:"www.tving.com/policy/terms", mode:"auto", note:"Allow / (서비스 뉴스 제외)"},
+  {svc:"웨이브", cat:"OTT", url:"www.wavve.com/customer/agreement.html", mode:"cond", note:"Allow /customer/ 경로 한정"},
+  {svc:"네이버플러스 멤버십", cat:"쇼핑", url:"help.naver.com/service/23168/contents/23782", mode:"cond", note:"고객센터 경로 허용"},
+  {svc:"컬리", cat:"쇼핑", url:"www.kurly.com/user-terms/agreement", mode:"auto", note:"Allow / (마이페이지 제외)"},
+  {svc:"배달의민족(배민클럽)", cat:"배달", url:"terms.baemin.com", mode:"cond", note:"terms 도메인만 · 약관 확인 필요"},
+  {svc:"스타벅스 리워드", cat:"식음료", url:"www.starbucks.co.kr/app/footer/etc/rules_msr16.do", mode:"auto", note:"Allow /"},
+  {svc:"우리동네GS(GS ALL)", cat:"생활", url:"www.gsall.com/gsall.html", mode:"auto", note:"허용 3개 페이지 중 하나"},
+  {svc:"올리브영", cat:"쇼핑", url:"www.oliveyoung.co.kr/store/company/terms.do", mode:"manual", note:"robots 403 · 브라우저 열람만 확인"}
+];
+
+const MODE_LABEL = { auto:["자동","m-auto"], cond:["조건부","m-cond"], manual:["수동","m-manual"], out:["제외","m-out"] };
+
+/* ---------------- 렌더 ---------------- */
+const state = { cat:"all", q:"" };
+const grid = document.getElementById("grid");
+const countEl = document.getElementById("count");
+
+function won(n){ return n.toLocaleString("ko-KR") + "원"; }
+function href(u){ return u.startsWith("http") ? u : "https://" + u; }
+
+function match(c){
+  const catOk = state.cat === "all" || c.cat === state.cat;
+  const q = state.q.trim().toLowerCase();
+  const qOk = !q || (c.svc + " " + c.plan + " " + c.kind + " " + (c.after.val||"")).toLowerCase().includes(q)
+                   || (CATS[c.cat]||"").toLowerCase().includes(q)
+                   || (c.basis||"").toLowerCase().includes(q);
+  return catOk && qOk;
+}
+
+function cardHTML(c){
+  const badgeClass = { plan:"b-plan", done:"b-done", check:"b-check", press:"b-press" }[c.status] || "b-done";
+  const impClass = c.impact.type === "up" ? "" : (c.impact.type === "mild" ? "mild" : "flat");
+  const links = c.links.map(l => `<a class="btn" href="${l.u}" target="_blank" rel="noopener noreferrer">${l.t} ↗</a>`).join("");
+  return `
+  <article class="card" data-id="${c.id}">
+    <div class="card-head">
+      <h2 class="svc">${c.svc}<small>${c.plan} · ${c.kind}</small></h2>
+      <span class="badge ${badgeClass}">${c.statusText}</span>
+    </div>
+
+    <div class="rowmeta">
+      <span>시행 <b>${c.effective}</b></span>
+      <span>적용 <b>${c.target}</b></span>
+    </div>
+
+    <div class="compare">
+      <div class="side">
+        <div class="lab">변경 전</div>
+        <div class="val">${c.before.val}</div>
+        <div class="sub">${c.before.sub}</div>
+      </div>
+      <div class="side now">
+        <div class="lab">변경 후</div>
+        <div class="val">${c.after.val}</div>
+        <div class="sub">${c.after.sub}</div>
+      </div>
+    </div>
+
+    <div class="impact ${impClass}">${c.impact.text}</div>
+
+    <details>
+      <summary>상세 정보 · 근거</summary>
+      <div class="detail">
+        <div><span class="detail-k">공지일</span> ${c.notice}</div>
+        <div><span class="detail-k">최종 확인일</span> ${c.checked}</div>
+        <div><span class="detail-k">근거</span> ${c.basis}</div>
+        <div><span class="detail-k">분류</span> ${CATS[c.cat]} · ${c.kind}</div>
+      </div>
+      <div class="links">${links}</div>
+    </details>
+  </article>`;
+}
+
+function render(){
+  const list = CHANGES.filter(match);
+  grid.innerHTML = list.length ? list.map(cardHTML).join("")
+    : `<div class="empty">조건에 맞는 변경이 없습니다. 필터를 바꾸거나 검색어를 지워 보세요.</div>`;
+  countEl.textContent = `${list.length}건`;
+  document.getElementById("s1").textContent = CHANGES.length + "건";
+  document.getElementById("s2").textContent = TARGETS.length + "개";
+  document.getElementById("s3").textContent = CHANGES.filter(c=>c.status==="plan").length + "건";
+}
+
+function renderTargets(){
+  document.getElementById("targetRows").innerHTML = TARGETS.map(t=>{
+    const [label, cls] = MODE_LABEL[t.mode];
+    return `<tr>
+      <td><b>${t.svc}</b><div class="urlcell">${t.note}</div></td>
+      <td>${t.cat}</td>
+      <td class="urlcell"><a href="${href(t.url)}" target="_blank" rel="noopener noreferrer">${t.url} ↗</a></td>
+      <td><span class="mode ${cls}">${label}</span></td>
+    </tr>`;
+  }).join("");
+}
+
+function renderCalc(){
+  const items = CHANGES.filter(c => c.monthly > 0);
+  document.getElementById("calcList").innerHTML = items.map(c=>`
+    <label class="calc-item">
+      <input type="checkbox" data-monthly="${c.monthly}" data-name="${c.svc} ${c.plan}">
+      <span class="nm">${c.svc} · ${c.plan}</span>
+      <span class="amt">+${won(c.monthly)}/월</span>
+    </label>`).join("");
+  const boxes = document.querySelectorAll('#calcList input[type=checkbox]');
+  boxes.forEach(b => b.addEventListener("change", updateTotals));
+  updateTotals();
+}
+
+function updateTotals(){
+  let m = 0;
+  document.querySelectorAll('#calcList input[type=checkbox]:checked')
+    .forEach(b => { m += Number(b.dataset.monthly); });
+  document.getElementById("mTotal").textContent = won(m);
+  document.getElementById("yTotal").textContent = won(m * 12);
+}
+
+/* ---------------- 이벤트 ---------------- */
+document.getElementById("chips").addEventListener("click", e=>{
+  const btn = e.target.closest(".chip");
+  if(!btn) return;
+  document.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed","false"));
+  btn.setAttribute("aria-pressed","true");
+  state.cat = btn.dataset.cat;
+  render();
+});
+
+let timer;
+document.getElementById("q").addEventListener("input", e=>{
+  clearTimeout(timer);
+  timer = setTimeout(()=>{ state.q = e.target.value; render(); }, 120);
+});
+
+render();
+renderTargets();
+renderCalc();
+</script>
+</body>
+</html>
