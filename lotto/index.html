@@ -1050,7 +1050,10 @@ function drawOneStep() {
   var isBonus = g.drawn >= 6;
   if (isBonus && g.bonus == null) g.bonus = pickBonus(g.seq);
   var target = isBonus ? g.bonus : g.seq[g.drawn];
-  if (target == null) return Promise.resolve(false);
+  if (target == null) {
+    if (isBonus) g.total = 6;   // 보너스를 뽑을 공이 없는 극단 설정에서는 6구로 마무리
+    return Promise.resolve(false);
+  }
   return revealBall(target, isBonus).then(function () {
     g.drawn++;
     updateUI();
