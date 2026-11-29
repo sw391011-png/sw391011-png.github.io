@@ -782,7 +782,7 @@
     out += '<text x="' + (W - padR) + '" y="' + (H - 8) + '" font-size="10" fill="#8a988f" text-anchor="end">36개월</text>';
 
     if (vals[N] > 0) {
-      out += '<text x="' + (W - padR) + '" y="' + (Y(vals[N]) - 7).toFixed(1) + '" font-size="10.5" font-weight="700" fill="#0b6b49" text-anchor="end">' + esc(man(vals[N])) + '</text>';
+      out += '<text x="' + (W - padR) + '" y="' + (Y(vals[N]) - 7).toFixed(1) + '" font-size="10.5" font-weight="700" fill="#0b6b49" text-anchor="end" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">' + esc(man(vals[N])) + '</text>';
     }
     if (c.pen > 0 && c.monthly > 0) {
       var be = c.pen / c.monthly;
@@ -792,7 +792,7 @@
         out += '<circle cx="' + bx.toFixed(1) + '" cy="' + y0.toFixed(1) + '" r="4" fill="#fff" stroke="#0f8a5f" stroke-width="2"/>';
         var anchor = bx > W * 0.68 ? 'end' : 'start';
         var lx = bx + (anchor === 'end' ? -7 : 7);
-        out += '<text x="' + lx.toFixed(1) + '" y="' + (y0 - 9).toFixed(1) + '" font-size="10" font-weight="700" fill="#0b6b49" text-anchor="' + anchor + '">본전 ' + Math.ceil(be) + '개월</text>';
+        out += '<text x="' + lx.toFixed(1) + '" y="' + (y0 - 10).toFixed(1) + '" font-size="10" font-weight="700" fill="#0b6b49" text-anchor="' + anchor + '" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">본전 ' + Math.ceil(be) + '개월</text>';
       }
     }
     svg.innerHTML = out;
