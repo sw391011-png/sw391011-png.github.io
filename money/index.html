@@ -932,7 +932,12 @@
     /* 통신비 */
     var t = $('#telLive');
     if (c.telSave > 0) {
-      var recovery = c.pen > 0 ? ('위약금 <b>' + (c.monthly > 0 ? c.be + '개월</b>이면 회수') : '계산 불가</b>') : '위약금 없음';
+      var recovery;
+      if (c.pen > 0) {
+        recovery = c.monthly > 0 ? ('위약금 <b>' + c.be + '개월</b>이면 회수') : '위약금 계산 불가';
+      } else {
+        recovery = '위약금 없음';
+      }
       t.className = 'live';
       t.innerHTML = '월 <b>' + won(c.telSave) + '</b> 절약 · ' + recovery + ' · 첫해 <b>' + man(c.telSave * 12 - c.pen) + '</b>';
     } else if (c.telNow > 0) {
