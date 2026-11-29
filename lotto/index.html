@@ -1,0 +1,1575 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="google-adsense-account" content="ca-pub-1228559005793652">
+<title>로또 6/45 리얼 추첨기 · 공이 굴러서 뽑는 번호</title>
+<meta name="description" content="공이 굴러서 하나씩 뽑히는 한국 로또 6/45 번호 추첨기. 한 개씩 뽑기, 전체 자동 추첨, 고정수·제외수, 보너스 번호, 1~5게임, 최근 기록 저장.">
+<meta name="theme-color" content="#05080f">
+<meta property="og:title" content="로또 6/45 리얼 추첨기">
+<meta property="og:description" content="유리 드럼 속 45개 공이 부딪히며 섞이고, 한 개씩 뽑혀 나옵니다.">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;min-height:100dvh;background:#05080f;color:#eaf0fb;
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Segoe UI",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;overscroll-behavior-y:contain;
+  padding-bottom:calc(20px + env(safe-area-inset-bottom));
+}
+body::before{content:'';position:fixed;inset:0;z-index:-1;
+  background:radial-gradient(120% 62% at 50% -8%,#1d2f52 0%,#0a1120 46%,#04060c 100%)}
+.wrap{max-width:660px;margin:0 auto;padding:8px 14px 0}
+
+/* header */
+.top{display:flex;align-items:center;justify-content:space-between;padding:6px 2px 10px}
+.brand{display:flex;align-items:baseline;gap:8px}
+.brand b{font-size:19px;letter-spacing:-.6px;
+  background:linear-gradient(180deg,#fff 10%,#ffd76a 95%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand span{font-size:11.5px;color:#7d8aa5;font-weight:800;letter-spacing:.4px}
+.sound{border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#dfe7f7;
+  width:42px;height:42px;border-radius:13px;font-size:17px;display:grid;place-items:center;cursor:pointer;padding:0;font-family:inherit}
+.sound.off{opacity:.45}
+
+/* stage */
+.stage{position:relative;border-radius:26px;overflow:hidden;
+  background:radial-gradient(78% 62% at 50% 18%,rgba(64,104,175,.18),rgba(8,13,24,.45) 58%,rgba(4,7,13,.78));
+  border:1px solid rgba(255,255,255,.07);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 22px 46px -24px #000}
+canvas{display:block;width:100%;touch-action:manipulation}
+
+.status{display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;color:#a9b6cf;
+  padding:9px 4px 11px;min-height:22px;font-weight:700;text-align:center}
+.dot{width:7px;height:7px;border-radius:50%;background:#4de08c;box-shadow:0 0 10px #4de08c;flex:none}
+.status.busy .dot{background:#ffd24a;box-shadow:0 0 10px #ffd24a;animation:pulse 1s infinite}
+.status.done .dot{background:#7ab6ff;box-shadow:0 0 10px #7ab6ff}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* tray */
+.tray{display:flex;align-items:center;justify-content:center;gap:6px;padding:2px 0 14px;min-height:46px}
+.slot{width:40px;height:40px;border-radius:50%;border:1.5px dashed rgba(255,255,255,.17);flex:none}
+.tb{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14.5px;flex:none;
+  box-shadow:inset -2px -3px 7px rgba(0,0,0,.32),inset 2px 2px 5px rgba(255,255,255,.55),0 5px 12px rgba(0,0,0,.4)}
+.tb.pop{animation:dropIn .46s cubic-bezier(.2,1.5,.4,1)}
+@keyframes dropIn{0%{transform:translateY(-48px) scale(.5);opacity:0}62%{transform:translateY(4px) scale(1.08);opacity:1}100%{transform:none}}
+.tplus{color:#93a0bd;font-weight:800;font-size:14px;padding:0 1px}
+
+/* balls colors */
+.c1{background:radial-gradient(circle at 33% 27%,#ffe99a,#f7c600 56%,#b58900);color:#231a00}
+.c2{background:radial-gradient(circle at 33% 27%,#c2ecff,#45a8e2 56%,#1f6c9e);color:#04121c}
+.c3{background:radial-gradient(circle at 33% 27%,#ffb6b6,#ef5a5a 56%,#a52626);color:#fff}
+.c4{background:radial-gradient(circle at 33% 27%,#e6ebf1,#9aa3ad 56%,#5c656f);color:#fff}
+.c5{background:radial-gradient(circle at 33% 27%,#dcf59a,#8fbf3c 56%,#587f18);color:#102000}
+
+/* buttons */
+.actions{display:flex;gap:9px;padding-bottom:11px}
+.btn{flex:1;min-height:58px;border-radius:18px;border:0;font-size:16.5px;font-weight:800;letter-spacing:-.5px;
+  font-family:inherit;cursor:pointer;transition:transform .08s ease,filter .2s ease;padding:0 8px}
+.btn:active{transform:scale(.975)}
+.btn:disabled{filter:saturate(.35) brightness(.72);cursor:default;transform:none}
+.btn-main{background:linear-gradient(180deg,#ffe284,#f6b900);color:#241a00;
+  box-shadow:0 12px 26px -10px rgba(246,185,0,.75),inset 0 1px 0 rgba(255,255,255,.8),inset 0 -3px 0 rgba(150,100,0,.22)}
+.btn-main.done{background:linear-gradient(180deg,#93ecb7,#2fc177);color:#04220f;
+  box-shadow:0 12px 26px -10px rgba(47,193,119,.6),inset 0 1px 0 rgba(255,255,255,.55)}
+.btn-auto{background:linear-gradient(180deg,#2d4067,#141d33);color:#dce8ff;border:1px solid rgba(120,165,255,.42);
+  box-shadow:0 12px 26px -14px rgba(70,120,255,.8),inset 0 1px 0 rgba(255,255,255,.14)}
+
+/* options */
+.opts{display:flex;flex-direction:column;gap:7px;padding-bottom:12px}
+.optrow{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:7px 11px}
+.optrow .lbl{font-size:12.5px;color:#93a1bd;font-weight:800;letter-spacing:-.2px}
+.seg{display:flex;gap:2px;background:rgba(0,0,0,.38);padding:3px;border-radius:11px;flex:none}
+.seg button{border:0;background:transparent;color:#8d9ab5;font-weight:800;font-size:12.5px;padding:7px 10px;border-radius:8px;
+  font-family:inherit;cursor:pointer;min-width:34px}
+.seg button.on{background:#e9eefb;color:#0b1222;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+
+/* filters */
+details.filters{background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07);border-radius:16px;
+  padding:0 13px;margin-bottom:13px}
+details.filters summary{list-style:none;cursor:pointer;padding:13px 0;font-weight:800;font-size:13.5px;color:#cbd6ea;
+  display:flex;align-items:center;justify-content:space-between;letter-spacing:-.2px}
+summary::-webkit-details-marker{display:none}
+summary .cnt{font-size:11.5px;color:#8492ae;font-weight:800}
+.flegend{display:flex;gap:12px;font-size:11px;color:#8492ae;padding:2px 0 8px;font-weight:700}
+.flegend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+.chips{display:grid;grid-template-columns:repeat(9,1fr);gap:5px;padding:2px 0 10px}
+.chip{aspect-ratio:1;border-radius:50%;border:1px solid rgba(255,255,255,.13);background:rgba(255,255,255,.05);
+  color:#c9d4e8;font-weight:800;font-size:11.5px;font-family:inherit;display:grid;place-items:center;padding:0;cursor:pointer}
+.chip.fix{background:rgba(90,168,255,.24);border-color:#5aa8ff;color:#dcefff;box-shadow:0 0 0 2px rgba(90,168,255,.18)}
+.chip.exc{background:rgba(255,90,90,.15);border-color:#ff6b6b;color:#ffb0b0;text-decoration:line-through}
+.fnote{font-size:11px;color:#7b88a2;padding:0 0 12px;line-height:1.55}
+.fnote b{color:#9fb0d0}
+.freset{border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:#a9b6cf;border-radius:9px;
+  font-size:11.5px;font-weight:800;padding:6px 10px;font-family:inherit;margin-bottom:12px;cursor:pointer}
+
+/* ticket */
+.ticket{position:relative;background:linear-gradient(180deg,#fdfdff,#eef1f8);border-radius:18px;
+  padding:13px 15px 8px;color:#101828;box-shadow:0 20px 40px -20px rgba(0,0,0,.85);margin-bottom:10px}
+.ticket::before,.ticket::after{content:'';position:absolute;width:16px;height:16px;border-radius:50%;
+  background:#080d18;top:50%;margin-top:-8px;z-index:2}
+.hplus{color:#7c89a4;font-weight:800;font-size:11px;padding:0 1px}
+.ticket::before{left:-8px}.ticket::after{right:-8px}
+.thead{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1.5px dashed rgba(20,35,60,.22);padding-bottom:8px}
+.thead b{font-size:14.5px;letter-spacing:-.4px}
+.thead .sub{font-size:10.5px;color:#5d6a86;font-weight:800;letter-spacing:.2px}
+.trow{display:flex;align-items:center;gap:7px;padding:6px 0;border-bottom:1px dashed rgba(20,35,60,.13)}
+.trow:last-child{border-bottom:0}
+.tletter{width:16px;font-weight:900;font-size:12.5px;color:#3a4763;flex:none}
+.tnums{flex:1;display:flex;align-items:center;gap:4px}
+.rb{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:12px;flex:none;
+  box-shadow:inset -2px -2px 5px rgba(0,0,0,.22),inset 2px 2px 4px rgba(255,255,255,.5)}
+.rb.empty{border:1.4px dashed #c2cadd;background:transparent;box-shadow:none}
+.tplus{color:#8b98b5;font-weight:800;font-size:11.5px}
+.tcopy{border:0;background:rgba(20,35,60,.07);color:#3a4763;border-radius:8px;width:27px;height:27px;font-size:12px;
+  font-family:inherit;cursor:pointer;flex:none}
+.tfoot{font-size:10px;color:#6b7897;padding-top:7px;text-align:center;letter-spacing:.3px;font-weight:700}
+.ticket-actions{display:flex;gap:8px;margin-bottom:18px}
+.tbtn{flex:1;min-height:46px;border-radius:13px;border:1px solid rgba(255,255,255,.1);
+  background:rgba(255,255,255,.06);color:#d7e2f7;font-weight:800;font-size:13px;font-family:inherit;cursor:pointer}
+.tbtn:active{transform:scale(.98)}
+
+/* history */
+.sect{display:flex;align-items:center;justify-content:space-between;padding:2px 2px 8px}
+.sect .t{font-size:13px;color:#8f9cb8;font-weight:800;letter-spacing:-.2px}
+.sect .x{font-size:11.5px;color:#66738e;background:transparent;border:0;font-family:inherit;font-weight:800;cursor:pointer}
+.hlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.hitem{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.035);
+  border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:8px 10px}
+.hitem .time{font-size:10.5px;color:#7c89a4;font-weight:800;white-space:nowrap;flex:none}
+.hitem .balls{display:flex;gap:3px;flex-wrap:wrap;align-items:center;flex:1}
+.hb{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:10.5px;font-weight:800;
+  box-shadow:inset -1px -1px 3px rgba(0,0,0,.25),inset 1px 1px 2px rgba(255,255,255,.45)}
+.hitem .hdel{border:0;background:transparent;color:#5d6a85;font-size:13px;padding:4px;cursor:pointer;font-family:inherit;flex:none}
+.empty-history{font-size:12.5px;color:#6f7c96;text-align:center;padding:18px 0;line-height:1.6}
+
+.foot{font-size:10.5px;color:#586480;text-align:center;line-height:1.7;padding-top:18px}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,18px);background:#1b2540;color:#eaf1ff;
+  border:1px solid rgba(255,255,255,.13);padding:11px 18px;border-radius:12px;font-size:13px;font-weight:800;
+  opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;z-index:50;box-shadow:0 14px 34px rgba(0,0,0,.55)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media (max-width:380px){
+  .tb,.slot{width:36px;height:36px;font-size:13px}
+  .rb{width:25px;height:25px;font-size:11px}
+  .btn{font-size:15px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <div class="brand"><b>로또 6/45</b><span>리얼 추첨기</span></div>
+    <button class="sound" id="soundBtn" aria-label="소리 켜기/끄기" title="소리">🔊</button>
+  </div>
+
+  <div class="stage">
+    <canvas id="drum" width="640" height="700"></canvas>
+  </div>
+
+  <div class="status" id="status"><span class="dot"></span><span id="statusText">준비 완료 · 버튼을 눌러 시작하세요</span></div>
+
+  <div class="tray" id="tray"></div>
+
+  <div class="actions">
+    <button class="btn btn-main" id="oneBtn">한 개씩 뽑기 (0/6)</button>
+    <button class="btn btn-auto" id="autoBtn">전체 자동 추첨</button>
+  </div>
+
+  <div class="opts">
+    <div class="optrow">
+      <span class="lbl">게임 수 (A~E)</span>
+      <div class="seg" id="gameSeg">
+        <button data-g="1" class="on">1</button><button data-g="2">2</button><button data-g="3">3</button><button data-g="4">4</button><button data-g="5">5</button>
+      </div>
+    </div>
+    <div class="optrow">
+      <span class="lbl">보너스 번호</span>
+      <div class="seg" id="bonusSeg">
+        <button data-b="1" class="on">ON</button><button data-b="0">OFF</button>
+      </div>
+    </div>
+    <div class="optrow">
+      <span class="lbl">추첨 속도</span>
+      <div class="seg" id="speedSeg">
+        <button data-s="real" class="on">리얼</button><button data-s="fast">빠르게</button>
+      </div>
+    </div>
+  </div>
+
+  <details class="filters" id="filters">
+    <summary>
+      <span>고정수 · 제외수 설정</span>
+      <span class="cnt" id="filterCnt">고정 0 · 제외 0</span>
+    </summary>
+    <div class="flegend">
+      <span><i style="background:rgba(90,168,255,.85)"></i>고정수</span>
+      <span><i style="background:#ff6b6b"></i>제외수</span>
+      <span>번호를 눌러 3단계로 전환</span>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div class="fnote">고정수는 매 게임 반드시 포함되고, 제외수는 절대 나오지 않습니다. <b>고정수 최대 5개</b>까지 고를 수 있어요.</div>
+    <button class="freset" id="filterReset">전체 초기화</button>
+  </details>
+
+  <div class="ticket">
+    <div class="thead">
+      <b>로또 6/45</b>
+      <span class="sub" id="ticketMeta">자동 추첨 · 용지 1</span>
+    </div>
+    <div id="ticketRows"></div>
+    <div class="tfoot">본 추첨기는 오락용이며 실제 복권 구매·당첨과 무관합니다</div>
+  </div>
+
+  <div class="ticket-actions">
+    <button class="tbtn" id="copyAll">전체 번호 복사</button>
+    <button class="tbtn" id="newTicket">새 용지</button>
+  </div>
+
+  <div class="sect"><span class="t">최근 추첨 기록</span><button class="x" id="clearHist">전체 삭제</button></div>
+  <ul class="hlist" id="hist"></ul>
+
+  <div class="foot">created by Pickle · 45개 공 · crypto.getRandomValues 공정 추첨</div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+'use strict';
+
+/* =========================================================
+   helpers
+   ========================================================= */
+var $ = function (s) { return document.querySelector(s); };
+var TAU = Math.PI * 2;
+var clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
+var sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+var pad2 = function (n) { return n < 10 ? '0' + n : '' + n; };
+var easeOut = function (t) { return 1 - Math.pow(1 - t, 3); };
+var easeIn = function (t) { return t * t * t; };
+var smoothS = function (t) { return t * t * (3 - 2 * t); };
+
+/* =========================================================
+   constants
+   ========================================================= */
+var CW = 640, CH = 700;
+var DRUM = { cx: 320, cy: 300, r: 262 };
+var BR = 17;                       // 공 반지름(논리 px)
+var TUBE_TOP = DRUM.cy + DRUM.r - 24;
+var LETTERS = ['A', 'B', 'C', 'D', 'E'];
+var MAX_FIX = 5;
+var LS_HIST = 'lotto645_history_v1';
+var LS_SET = 'lotto645_settings_v1';
+var SPRITE_SS = 3;
+
+var COLORS = [
+  { max: 10, main: '#f7c600', light: '#ffe990', dark: '#a87b00', text: '#241a00' },
+  { max: 20, main: '#45a8e2', light: '#c2ecff', dark: '#1b6291', text: '#04121c' },
+  { max: 30, main: '#ef5a5a', light: '#ffb6b6', dark: '#9d2424', text: '#ffffff' },
+  { max: 40, main: '#9aa3ad', light: '#e6ebf1', dark: '#5c656f', text: '#ffffff' },
+  { max: 45, main: '#8fbf3c', light: '#dcf59a', dark: '#557a16', text: '#102000' }
+];
+function colorFor(n) { for (var i = 0; i < COLORS.length; i++) if (n <= COLORS[i].max) return COLORS[i]; return COLORS[4]; }
+function classFor(n) { for (var i = 0; i < COLORS.length; i++) if (n <= COLORS[i].max) return 'c' + (i + 1); return 'c5'; }
+
+/* =========================================================
+   state
+   ========================================================= */
+var S = {
+  speed: 'real',
+  sound: true,
+  bonus: true,
+  gameCount: 1,
+  fixed: {},      // number -> true
+  excluded: {},
+  busy: false,
+  autoRun: false,
+  cursor: 0,
+  rows: null,
+  current: null,  // {main, bonus, drawn, total, row, done}
+  history: [],
+  ticketNo: 1
+};
+var tray = [];
+
+/* =========================================================
+   storage
+   ========================================================= */
+function loadLS(k, def) {
+  try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : def; } catch (e) { return def; }
+}
+function saveLS(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+
+function loadSettings() {
+  var st = loadLS(LS_SET, null);
+  if (st) {
+    if (st.speed === 'fast' || st.speed === 'real') S.speed = st.speed;
+    if (typeof st.sound === 'boolean') S.sound = st.sound;
+    if (typeof st.bonus === 'boolean') S.bonus = st.bonus;
+    if (st.gameCount >= 1 && st.gameCount <= 5) S.gameCount = st.gameCount;
+    if (st.fixed && st.fixed.length) st.fixed.forEach(function (n) { if (n >= 1 && n <= 45) S.fixed[n] = true; });
+    if (st.excluded && st.excluded.length) st.excluded.forEach(function (n) { if (n >= 1 && n <= 45) S.excluded[n] = true; });
+  }
+  S.history = loadLS(LS_HIST, []);
+  if (!Array.isArray(S.history)) S.history = [];
+}
+function saveSettings() {
+  saveLS(LS_SET, {
+    speed: S.speed, sound: S.sound, bonus: S.bonus, gameCount: S.gameCount,
+    fixed: Object.keys(S.fixed).map(Number), excluded: Object.keys(S.excluded).map(Number)
+  });
+}
+function saveHistory() { saveLS(LS_HIST, S.history.slice(0, 40)); }
+
+/* =========================================================
+   audio (Web Audio API, no external files)
+   ========================================================= */
+var AC = null, master = null, windGain = null, noiseBuf = null, lastPing = 0;
+
+function initAudio() {
+  if (AC) { if (AC.state === 'suspended') AC.resume(); return; }
+  var Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) return;
+  try { AC = new Ctx(); } catch (e) { AC = null; return; }
+  master = AC.createGain();
+  master.gain.value = S.sound ? 0.85 : 0;
+  master.connect(AC.destination);
+
+  var len = Math.floor(AC.sampleRate * 2);
+  noiseBuf = AC.createBuffer(1, len, AC.sampleRate);
+  var d = noiseBuf.getChannelData(0);
+  for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+
+  var src = AC.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
+  var bp = AC.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 540; bp.Q.value = 0.7;
+  var lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1900;
+  windGain = AC.createGain(); windGain.gain.value = 0;
+  src.connect(bp); bp.connect(lp); lp.connect(windGain); windGain.connect(master);
+  src.start();
+}
+
+function ping(vol) {
+  if (!AC || !S.sound) return;
+  var now = AC.currentTime;
+  if (now - lastPing < 0.03) return;
+  lastPing = now;
+  var s = AC.createBufferSource(); s.buffer = noiseBuf;
+  s.playbackRate.value = 0.8 + Math.random() * 0.9;
+  var bp = AC.createBiquadFilter(); bp.type = 'bandpass';
+  bp.frequency.value = 1700 + Math.random() * 2800; bp.Q.value = 1.5;
+  var g = AC.createGain();
+  g.gain.setValueAtTime(0, now);
+  g.gain.linearRampToValueAtTime(Math.min(0.09, 0.015 + vol * 0.055), now + 0.004);
+  g.gain.exponentialRampToValueAtTime(0.0001, now + 0.06);
+  s.connect(bp); bp.connect(g); g.connect(master);
+  s.start(now); s.stop(now + 0.08);
+}
+
+function whoosh() {
+  if (!AC || !S.sound) return;
+  var now = AC.currentTime;
+  var s = AC.createBufferSource(); s.buffer = noiseBuf;
+  var bp = AC.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 1.1;
+  bp.frequency.setValueAtTime(280, now);
+  bp.frequency.exponentialRampToValueAtTime(2400, now + 0.35);
+  var g = AC.createGain();
+  g.gain.setValueAtTime(0, now);
+  g.gain.linearRampToValueAtTime(0.13, now + 0.06);
+  g.gain.exponentialRampToValueAtTime(0.0008, now + 0.42);
+  s.connect(bp); bp.connect(g); g.connect(master);
+  s.start(now); s.stop(now + 0.45);
+}
+
+function thump() {
+  if (!AC || !S.sound) return;
+  var now = AC.currentTime;
+  var o = AC.createOscillator(); o.type = 'sine';
+  o.frequency.setValueAtTime(190, now);
+  o.frequency.exponentialRampToValueAtTime(46, now + 0.22);
+  var g = AC.createGain();
+  g.gain.setValueAtTime(0, now);
+  g.gain.linearRampToValueAtTime(0.5, now + 0.012);
+  g.gain.exponentialRampToValueAtTime(0.0008, now + 0.3);
+  o.connect(g); g.connect(master); o.start(now); o.stop(now + 0.34);
+
+  var s = AC.createBufferSource(); s.buffer = noiseBuf; s.playbackRate.value = 1.2;
+  var hp = AC.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 900;
+  var g2 = AC.createGain();
+  g2.gain.setValueAtTime(0.22, now);
+  g2.gain.exponentialRampToValueAtTime(0.0008, now + 0.1);
+  s.connect(hp); hp.connect(g2); g2.connect(master);
+  s.start(now); s.stop(now + 0.12);
+}
+
+function fanfare() {
+  if (!AC || !S.sound) return;
+  var now = AC.currentTime;
+  var notes = [523.25, 659.25, 783.99, 1046.50, 1318.51];
+  notes.forEach(function (f, i) {
+    var t0 = now + i * 0.085;
+    var o = AC.createOscillator(); o.type = 'triangle'; o.frequency.value = f;
+    var o2 = AC.createOscillator(); o2.type = 'sine'; o2.frequency.value = f * 2;
+    var g = AC.createGain();
+    g.gain.setValueAtTime(0, t0);
+    g.gain.linearRampToValueAtTime(0.15, t0 + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0006, t0 + 0.6);
+    o.connect(g); o2.connect(g); g.connect(master);
+    o.start(t0); o2.start(t0); o.stop(t0 + 0.65); o2.stop(t0 + 0.65);
+  });
+  [523.25, 659.25, 783.99, 1046.5].forEach(function (f) {
+    var t0 = now + 0.5;
+    var o = AC.createOscillator(); o.type = 'triangle'; o.frequency.value = f;
+    var g = AC.createGain();
+    g.gain.setValueAtTime(0, t0);
+    g.gain.linearRampToValueAtTime(0.085, t0 + 0.04);
+    g.gain.exponentialRampToValueAtTime(0.0005, t0 + 1.2);
+    o.connect(g); g.connect(master); o.start(t0); o.stop(t0 + 1.3);
+  });
+}
+
+function setMuted() {
+  if (master) master.gain.setTargetAtTime(S.sound ? 0.85 : 0, AC.currentTime, 0.05);
+}
+
+function vibrate(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
+
+/* =========================================================
+   ball sprites (pre-rendered)
+   ========================================================= */
+var sprites = {}, spriteCss = 0;
+
+function buildSprites() {
+  var P = Math.ceil(BR * 2 * SPRITE_SS) + 8;
+  spriteCss = P / SPRITE_SS;
+  for (var n = 1; n <= 45; n++) {
+    var c = document.createElement('canvas');
+    c.width = P; c.height = P;
+    var g = c.getContext('2d');
+    var cx = P / 2, cy = P / 2, R = BR * SPRITE_SS;
+    var col = colorFor(n);
+
+    var body = g.createRadialGradient(cx - R * 0.38, cy - R * 0.44, R * 0.05, cx, cy, R * 1.02);
+    body.addColorStop(0, col.light);
+    body.addColorStop(0.42, col.main);
+    body.addColorStop(0.87, col.main);
+    body.addColorStop(1, col.dark);
+    g.fillStyle = body;
+    g.beginPath(); g.arc(cx, cy, R, 0, TAU); g.fill();
+
+    g.strokeStyle = 'rgba(0,0,0,0.20)';
+    g.lineWidth = R * 0.05;
+    g.beginPath(); g.arc(cx, cy, R * 0.975, 0, TAU); g.stroke();
+
+    var hl = g.createRadialGradient(cx - R * 0.34, cy - R * 0.40, 0, cx - R * 0.34, cy - R * 0.40, R * 0.72);
+    hl.addColorStop(0, 'rgba(255,255,255,0.92)');
+    hl.addColorStop(0.42, 'rgba(255,255,255,0.28)');
+    hl.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = hl;
+    g.beginPath(); g.arc(cx, cy, R, 0, TAU); g.fill();
+
+    g.save();
+    g.globalAlpha = 0.9;
+    g.translate(cx - R * 0.33, cy - R * 0.42);
+    g.rotate(-0.55);
+    var spec = g.createRadialGradient(0, 0, 0, 0, 0, R * 0.22);
+    spec.addColorStop(0, 'rgba(255,255,255,0.95)');
+    spec.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = spec;
+    g.beginPath(); g.ellipse(0, 0, R * 0.26, R * 0.17, 0, 0, TAU); g.fill();
+    g.restore();
+
+    g.fillStyle = col.text;
+    g.font = '800 ' + Math.round(R * 0.92) + 'px "Helvetica Neue","Apple SD Gothic Neo",Arial,sans-serif';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.shadowColor = 'rgba(0,0,0,0.22)';
+    g.shadowBlur = R * 0.07;
+    g.shadowOffsetY = R * 0.035;
+    g.fillText(String(n), cx, cy + R * 0.03);
+    sprites[n] = c;
+  }
+}
+
+function drawBallAt(n, x, y, r, rot) {
+  var spr = sprites[n];
+  if (!spr) return;
+  var k = r / BR;
+  var sz = spriteCss * k;
+  ctx.save();
+  ctx.translate(x, y);
+  if (rot) ctx.rotate(rot);
+  ctx.drawImage(spr, -sz / 2, -sz / 2, sz, sz);
+  ctx.restore();
+}
+
+/* =========================================================
+   physics
+   ========================================================= */
+var canvas = $('#drum');
+var ctx = canvas.getContext('2d');
+var balls = [];
+var time = 0, blowCur = 0.6, blowTarget = 0.62;
+var fly = null;
+var dpr = 1, viewScale = 1;
+
+function initBalls() {
+  balls = [];
+  for (var n = 1; n <= 45; n++) {
+    var x = DRUM.cx, y = DRUM.cy, ok = false;
+    for (var t = 0; t < 800; t++) {
+      var a = Math.random() * TAU;
+      var rad = Math.sqrt(Math.random()) * (DRUM.r - BR - 8);
+      x = DRUM.cx + Math.cos(a) * rad;
+      y = DRUM.cy + Math.sin(a) * rad;
+      ok = true;
+      for (var j = 0; j < balls.length; j++) {
+        var dx = balls[j].x - x, dy = balls[j].y - y;
+        if (dx * dx + dy * dy < BR * BR * 4.12) { ok = false; break; }
+      }
+      if (ok) break;
+    }
+    balls.push({
+      n: n, x: x, y: y, vx: 0, vy: 0, r: BR,
+      rot: Math.random() * TAU, vrot: 0,
+      state: 'in', phase: Math.random() * TAU, glow: 0
+    });
+  }
+}
+
+function step(h) {
+  var G = 1600;
+  var w = blowCur;
+
+  for (var i = 0; i < balls.length; i++) {
+    var b = balls[i];
+    if (b.state !== 'in') continue;
+    b.vy += G * h;
+    if (w > 0.002) {
+      var dx = b.x - DRUM.cx, dy = b.y - DRUM.cy;
+      var d = Math.sqrt(dx * dx + dy * dy) || 1;
+      var tx = -dy / d, ty = dx / d;                       // 소용돌이 접선 방향
+      var nz = Math.sin(time * 6.7 + b.phase) * 0.6 + Math.sin(time * 2.9 + b.phase * 1.7) * 0.4;
+      b.vx += (tx * 1500 + nz * 900) * w * h;
+      b.vy += (ty * 1500 + nz * 700 - 2350) * w * h;
+    }
+    var damp = Math.exp(-1.15 * h);
+    b.vx *= damp; b.vy *= damp;
+    var sp = Math.sqrt(b.vx * b.vx + b.vy * b.vy);
+    if (sp > 2400) { b.vx *= 2400 / sp; b.vy *= 2400 / sp; }
+    b.x += b.vx * h; b.y += b.vy * h;
+
+    b.vrot += (b.vx * 0.0035 - b.vrot) * 0.1;
+    b.rot += b.vrot * h;
+  }
+  collideWalls();
+  collideBalls();
+}
+
+function collideWalls() {
+  var lim = DRUM.r - BR - 3;
+  for (var i = 0; i < balls.length; i++) {
+    var b = balls[i];
+    if (b.state !== 'in') continue;
+    var dx = b.x - DRUM.cx, dy = b.y - DRUM.cy;
+    var d = Math.sqrt(dx * dx + dy * dy) || 1;
+    if (d > lim) {
+      var nx = dx / d, ny = dy / d;
+      b.x = DRUM.cx + nx * lim;
+      b.y = DRUM.cy + ny * lim;
+      var vn = b.vx * nx + b.vy * ny;
+      if (vn > 0) {
+        b.vx -= 1.62 * vn * nx;
+        b.vy -= 1.62 * vn * ny;
+        if (vn > 140 && blowCur > 0.3) ping(clamp(vn / 1500, 0, 1));
+      }
+    }
+  }
+}
+
+function collideBalls() {
+  var minD = BR * 2;
+  for (var i = 0; i < balls.length; i++) {
+    var a = balls[i];
+    if (a.state !== 'in') continue;
+    for (var j = i + 1; j < balls.length; j++) {
+      var b = balls[j];
+      if (b.state !== 'in') continue;
+      var dx = b.x - a.x, dy = b.y - a.y;
+      var d2 = dx * dx + dy * dy;
+      if (d2 > minD * minD || d2 === 0) continue;
+      var d = Math.sqrt(d2);
+      var nx = dx / d, ny = dy / d;
+      var ov = (minD - d) * 0.5;
+      a.x -= nx * ov; a.y -= ny * ov;
+      b.x += nx * ov; b.y += ny * ov;
+      var rvx = b.vx - a.vx, rvy = b.vy - a.vy;
+      var vn = rvx * nx + rvy * ny;
+      if (vn < 0) {
+        var imp = -(1 + 0.55) * vn * 0.5;
+        a.vx -= imp * nx; a.vy -= imp * ny;
+        b.vx += imp * nx; b.vy += imp * ny;
+        if (-vn > 170 && blowCur > 0.3) ping(clamp(-vn / 1400, 0, 1));
+      }
+    }
+  }
+}
+
+/* =========================================================
+   rendering
+   ========================================================= */
+function applyTransform() {
+  var cssW = canvas.clientWidth || CW;
+  viewScale = cssW / CW;
+  ctx.setTransform(dpr * viewScale, 0, 0, dpr * viewScale, 0, 0);
+}
+
+function resize() {
+  var cssW = canvas.clientWidth || CW;
+  var cssH = cssW * CH / CW;
+  dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+  canvas.width = Math.round(cssW * dpr);
+  canvas.height = Math.round(cssH * dpr);
+  canvas.style.height = cssH + 'px';
+  applyTransform();
+}
+
+function roundRect(g, x, y, w, h, r) {
+  g.beginPath();
+  g.moveTo(x + r, y);
+  g.lineTo(x + w - r, y);
+  g.quadraticCurveTo(x + w, y, x + w, y + r);
+  g.lineTo(x + w, y + h - r);
+  g.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  g.lineTo(x + r, y + h);
+  g.quadraticCurveTo(x, y + h, x, y + h - r);
+  g.lineTo(x, y + r);
+  g.quadraticCurveTo(x, y, x + r, y);
+  g.closePath();
+}
+
+function draw() {
+  applyTransform();
+  ctx.clearRect(0, 0, CW, CH);
+
+  var cx = DRUM.cx, cy = DRUM.cy, R = DRUM.r;
+
+  /* 바닥 그림자 */
+  ctx.save();
+  var sh = ctx.createRadialGradient(cx, cy + R * 0.92, 10, cx, cy + R * 0.92, R * 0.95);
+  sh.addColorStop(0, 'rgba(40,90,180,0.20)');
+  sh.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = sh;
+  ctx.beginPath(); ctx.ellipse(cx, cy + R * 0.9, R * 0.85, R * 0.2, 0, 0, TAU); ctx.fill();
+  ctx.restore();
+
+  /* 드럼 내부 유리(뒤) */
+  var glass = ctx.createRadialGradient(cx - R * 0.3, cy - R * 0.36, R * 0.1, cx, cy, R * 1.08);
+  glass.addColorStop(0, 'rgba(126,176,255,0.13)');
+  glass.addColorStop(0.55, 'rgba(26,44,80,0.42)');
+  glass.addColorStop(1, 'rgba(6,11,22,0.66)');
+  ctx.fillStyle = glass;
+  ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.fill();
+
+  /* 내부 클립: 바람 + 공 */
+  ctx.save();
+  ctx.beginPath(); ctx.arc(cx, cy, R - 2, 0, TAU); ctx.clip();
+
+  drawWind();
+
+  var showFilters = hasFilters();
+  for (var i = 0; i < balls.length; i++) {
+    var b = balls[i];
+    if (b.state === 'out') continue;
+    if (b.state === 'flying') continue;
+    drawBallAt(b.n, b.x, b.y, b.r, b.rot);
+    if (b.glow > 0) {
+      ctx.beginPath(); ctx.arc(b.x, b.y, BR + 6 + b.glow * 10, 0, TAU);
+      ctx.strokeStyle = 'rgba(160,210,255,' + (b.glow * 0.7) + ')';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+    if (showFilters) {
+      if (S.fixed[b.n]) {
+        ctx.beginPath(); ctx.arc(b.x, b.y, BR + 2.5, 0, TAU);
+        ctx.strokeStyle = 'rgba(120,190,255,0.95)';
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+      } else if (S.excluded[b.n]) {
+        ctx.beginPath(); ctx.arc(b.x, b.y, BR, 0, TAU);
+        ctx.fillStyle = 'rgba(4,7,14,0.62)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,90,90,0.9)';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(b.x - 5, b.y - 5); ctx.lineTo(b.x + 5, b.y + 5);
+        ctx.moveTo(b.x + 5, b.y - 5); ctx.lineTo(b.x - 5, b.y + 5);
+        ctx.stroke();
+      }
+    }
+  }
+  ctx.restore();
+
+  /* 유리 앞면 광택 + 테두리 */
+  ctx.save();
+  ctx.beginPath(); ctx.arc(cx, cy, R - 10, Math.PI * 1.05, Math.PI * 1.55);
+  ctx.lineWidth = 22;
+  var gl = ctx.createLinearGradient(cx - R, cy - R, cx + R * 0.2, cy);
+  gl.addColorStop(0, 'rgba(255,255,255,0.16)');
+  gl.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.strokeStyle = gl;
+  ctx.lineCap = 'round';
+  ctx.stroke();
+
+  ctx.beginPath(); ctx.arc(cx, cy, R - 4, Math.PI * 1.62, Math.PI * 1.92);
+  ctx.lineWidth = 8;
+  ctx.strokeStyle = 'rgba(255,255,255,0.10)';
+  ctx.stroke();
+  ctx.restore();
+
+  /* 금속 림 */
+  var rim = ctx.createLinearGradient(cx - R, cy - R, cx + R, cy + R);
+  rim.addColorStop(0, '#dbe6f8');
+  rim.addColorStop(0.22, '#6d7c96');
+  rim.addColorStop(0.42, '#b8c6dd');
+  rim.addColorStop(0.62, '#3f4d66');
+  rim.addColorStop(0.82, '#96a8c4');
+  rim.addColorStop(1, '#cfdaee');
+  ctx.beginPath(); ctx.arc(cx, cy, R - 1, 0, TAU);
+  ctx.lineWidth = 11; ctx.strokeStyle = rim; ctx.stroke();
+
+  ctx.beginPath(); ctx.arc(cx, cy, R - 7, 0, TAU);
+  ctx.lineWidth = 1.6; ctx.strokeStyle = 'rgba(255,255,255,0.16)'; ctx.stroke();
+
+  /* 림 볼트 */
+  for (var k = 0; k < 12; k++) {
+    var ang = (k / 12) * TAU + time * 0.12;
+    var bx = cx + Math.cos(ang) * (R - 1);
+    var by = cy + Math.sin(ang) * (R - 1);
+    ctx.beginPath(); ctx.arc(bx, by, 3.2, 0, TAU);
+    ctx.fillStyle = 'rgba(220,232,250,0.55)'; ctx.fill();
+  }
+
+  drawTube();
+
+  /* 슈트로 빨려나가는 공(클로즈업) */
+  drawFlying();
+}
+
+function drawWind() {
+  if (blowCur < 0.06) return;
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  for (var i = 0; i < 16; i++) {
+    var dir = (i % 3 === 0) ? -1 : 1;
+    var ang = time * (1.0 + (i % 5) * 0.18) * dir + i * 1.71;
+    var rad = 46 + ((i * 53) % 175);
+    ctx.beginPath();
+    ctx.arc(DRUM.cx, DRUM.cy, rad, ang, ang + 0.55 + 0.4 * Math.abs(Math.sin(i * 1.3)));
+    ctx.strokeStyle = 'rgba(150,195,255,' + (0.03 + 0.09 * blowCur) + ')';
+    ctx.lineWidth = 1.6 + (i % 3);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawTube() {
+  var w2 = BR * 1.98;
+  var x0 = DRUM.cx - w2, x1 = DRUM.cx + w2;
+  var top = TUBE_TOP;
+
+  var g = ctx.createLinearGradient(x0, 0, x1, 0);
+  g.addColorStop(0, 'rgba(150,180,230,0.10)');
+  g.addColorStop(0.16, 'rgba(16,24,42,0.92)');
+  g.addColorStop(0.5, 'rgba(34,48,74,0.95)');
+  g.addColorStop(0.84, 'rgba(16,24,42,0.92)');
+  g.addColorStop(1, 'rgba(150,180,230,0.10)');
+  ctx.save();
+  roundRect(ctx, x0, top, w2 * 2, CH - top + 30, 16);
+  ctx.fillStyle = g;
+  ctx.fill();
+  ctx.lineWidth = 1.6;
+  ctx.strokeStyle = 'rgba(160,195,245,0.28)';
+  ctx.stroke();
+  ctx.restore();
+
+  /* 관 안쪽 하이라이트 */
+  ctx.beginPath();
+  ctx.moveTo(x0 + 7, top + 18);
+  ctx.lineTo(x0 + 7, CH);
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = 'rgba(190,215,255,0.16)';
+  ctx.stroke();
+
+  /* 깔때기 입구 */
+  ctx.save();
+  ctx.beginPath();
+  ctx.ellipse(DRUM.cx, top + 2, w2 + 8, 11, 0, 0, TAU);
+  ctx.fillStyle = 'rgba(20,30,52,0.95)';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(170,205,255,0.30)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.restore();
+
+  /* 출구 글로우 */
+  var eg = ctx.createLinearGradient(0, CH - 90, 0, CH);
+  eg.addColorStop(0, 'rgba(120,190,255,0)');
+  eg.addColorStop(1, 'rgba(120,190,255,0.18)');
+  ctx.save();
+  roundRect(ctx, x0 + 2, top, w2 * 2 - 4, CH - top + 30, 14);
+  ctx.fillStyle = eg;
+  ctx.fill();
+  ctx.restore();
+}
+
+function flyPath(p0, u) {
+  var C = { x: DRUM.cx, y: DRUM.cy - 34 };
+  if (u < 0.32) {
+    var t = u / 0.32;
+    var k = smoothS(t);
+    var mx = (p0.x + C.x) / 2 + (p0.y < DRUM.cy ? -72 : 72);
+    var my = (p0.y + C.y) / 2 - 62;
+    var x = (1 - k) * (1 - k) * p0.x + 2 * (1 - k) * k * mx + k * k * C.x;
+    var y = (1 - k) * (1 - k) * p0.y + 2 * (1 - k) * k * my + k * k * C.y;
+    return { x: x, y: y, s: 1 + 1.28 * easeOut(t) };
+  }
+  if (u < 0.50) {
+    var h = (u - 0.32) / 0.18;
+    return { x: C.x, y: C.y + Math.sin(h * Math.PI) * 5, s: 2.28 + Math.sin(h * Math.PI) * 0.07 };
+  }
+  if (u < 0.70) {
+    var t2 = (u - 0.50) / 0.20;
+    var k2 = easeIn(t2);
+    var x2 = C.x + (DRUM.cx - C.x) * k2;
+    var y2 = C.y + (TUBE_TOP + 8 - C.y) * k2;
+    return { x: x2, y: y2, s: 2.28 - 1.15 * easeOut(t2) };
+  }
+  var t3 = (u - 0.70) / 0.30;
+  var y3 = (TUBE_TOP + 8) + (CH + 40 - (TUBE_TOP + 8)) * (0.45 * t3 + 0.55 * t3 * t3);
+  return { x: DRUM.cx, y: y3, s: 1.13 - 0.11 * t3 };
+}
+
+function drawFlying() {
+  if (!fly) return;
+  var p = flyPath(fly.p0, fly.u);
+  var spot = Math.sin(clamp((fly.u - 0.26) / 0.44, 0, 1) * Math.PI);
+
+  if (spot > 0.02) {
+    var vg = ctx.createRadialGradient(DRUM.cx, DRUM.cy, 12, DRUM.cx, DRUM.cy, DRUM.r);
+    vg.addColorStop(0, 'rgba(3,6,14,' + (0.66 * spot) + ')');
+    vg.addColorStop(0.62, 'rgba(3,6,14,' + (0.78 * spot) + ')');
+    vg.addColorStop(1, 'rgba(3,6,14,0)');
+    ctx.save();
+    ctx.beginPath(); ctx.arc(DRUM.cx, DRUM.cy, DRUM.r, 0, TAU); ctx.clip();
+    ctx.fillStyle = vg;
+    ctx.fillRect(DRUM.cx - DRUM.r, DRUM.cy - DRUM.r, DRUM.r * 2, DRUM.r * 2);
+    ctx.restore();
+
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, BR * p.s + 12 + Math.sin(time * 7) * 4, 0, TAU);
+    ctx.strokeStyle = 'rgba(255,210,74,' + (0.55 * spot) + ')';
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
+  }
+
+  ctx.save();
+  ctx.shadowColor = colorFor(fly.n).main;
+  ctx.shadowBlur = 34 + 26 * spot;
+  drawBallAt(fly.n, p.x, p.y, BR * p.s, time * 2.2);
+  ctx.restore();
+}
+
+/* =========================================================
+   update loop
+   ========================================================= */
+function update(dt) {
+  time += dt;
+  blowCur += (blowTarget - blowCur) * Math.min(1, dt * 3.2);
+  if (AC && windGain) {
+    try { windGain.gain.setTargetAtTime(blowCur * 0.075, AC.currentTime, 0.15); } catch (e) {}
+  }
+  if (fly) {
+    fly.u = Math.min(1, fly.u + dt * 1000 / fly.dur);
+    if (fly.u >= 1) {
+      var f = fly; fly = null; f.resolve();
+    }
+  }
+  var sub = 2, h = dt / sub;
+  for (var i = 0; i < sub; i++) step(h);
+  for (var j = 0; j < balls.length; j++) {
+    if (balls[j].glow > 0) balls[j].glow = Math.max(0, balls[j].glow - dt * 2.2);
+  }
+}
+
+var lastT = 0;
+function loop(now) {
+  if (!lastT) lastT = now;
+  var dt = Math.min(0.05, (now - lastT) / 1000);
+  lastT = now;
+  update(dt);
+  draw();
+  requestAnimationFrame(loop);
+}
+
+/* =========================================================
+   random (crypto)
+   ========================================================= */
+function cryptoInt(n) {
+  var buf = new Uint32Array(1);
+  var win = window.crypto || window.msCrypto;
+  if (!win || !win.getRandomValues) return Math.floor(Math.random() * n);
+  var lim = Math.floor(4294967296 / n) * n;
+  var v;
+  do { win.getRandomValues(buf); v = buf[0]; } while (v >= lim);
+  return v % n;
+}
+function shuffled(arr) {
+  var a = arr.slice();
+  for (var i = a.length - 1; i > 0; i--) {
+    var j = cryptoInt(i + 1);
+    var t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+function computeGame() {
+  var fixed = [];
+  for (var n = 1; n <= 45; n++) if (S.fixed[n] && !S.excluded[n]) fixed.push(n);
+  var pool = [];
+  for (var m = 1; m <= 45; m++) if (!S.excluded[m] && !S.fixed[m]) pool.push(m);
+  var need = 6 - fixed.length;
+  var picked = shuffled(pool).slice(0, need);
+  var main = fixed.concat(picked).sort(function (a, b) { return a - b; });
+  /* 뽑히는 순서는 따로 섞는다 (오름차순으로 나오면 연출이 가짜처럼 보임) */
+  var seq = shuffled(main);
+  var bonus = null;
+  if (S.bonus) {
+    var rest = pool.filter(function (x) { return picked.indexOf(x) < 0; });
+    if (rest.length) bonus = rest[cryptoInt(rest.length)];
+  }
+  return { main: main, seq: seq, bonus: bonus };
+}
+
+function pickBonus(used) {
+  var pool = [];
+  for (var n = 1; n <= 45; n++) {
+    if (!S.excluded[n] && used.indexOf(n) < 0) pool.push(n);
+  }
+  return pool.length ? pool[cryptoInt(pool.length)] : null;
+}
+
+/* =========================================================
+   game flow
+   ========================================================= */
+function newRows() {
+  return LETTERS.map(function (L) { return { letter: L, nums: [], bonus: null, done: false, ts: null }; });
+}
+
+function hasFilters() {
+  for (var n = 1; n <= 45; n++) if (S.fixed[n] || S.excluded[n]) return true;
+  return false;
+}
+
+function beginGame() {
+  if (S.cursor > 4) {
+    S.rows = newRows();
+    S.cursor = 0;
+    S.ticketNo++;
+    renderTicketMeta();
+  }
+  var row = S.rows[S.cursor];
+  row.nums = []; row.bonus = null; row.done = false; row.ts = null;
+  var g = computeGame();
+  S.current = {
+    main: g.main,
+    seq: g.seq,
+    bonus: g.bonus,
+    drawn: 0,
+    total: 6 + (S.bonus ? 1 : 0),
+    row: S.cursor,
+    done: false,
+    letter: row.letter
+  };
+  tray = [];
+  renderTray(-1);
+  refreshTicket();
+  updateUI();
+  setStatus(row.letter + '게임 · 공을 섞는 중', 'busy');
+}
+
+function returnBalls() {
+  for (var i = 0; i < balls.length; i++) {
+    var b = balls[i];
+    if (b.state === 'out' || b.state === 'flying') {
+      b.state = 'in';
+      var a = Math.random() * TAU;
+      var rad = Math.random() * (DRUM.r * 0.55);
+      b.x = DRUM.cx + Math.cos(a) * rad;
+      b.y = DRUM.cy + DRUM.r * 0.45 + Math.sin(a) * rad * 0.5;
+      b.vx = (Math.random() - 0.5) * 500;
+      b.vy = -Math.random() * 500;
+      b.glow = 1;
+    }
+  }
+}
+
+function flyBall(n, p0, dur) {
+  return new Promise(function (resolve) {
+    fly = { n: n, p0: p0, u: 0, dur: dur, resolve: resolve };
+  });
+}
+
+function revealBall(n, isBonus) {
+  var b = null;
+  for (var i = 0; i < balls.length; i++) {
+    if (balls[i].n === n && balls[i].state === 'in') { b = balls[i]; break; }
+  }
+  if (!b) {
+    b = { n: n, x: DRUM.cx, y: DRUM.cy + DRUM.r * 0.3, state: 'in' };
+    balls.push(b);
+  }
+  b.state = 'flying';
+  var p0 = { x: b.x, y: b.y };
+  var dur = S.speed === 'fast' ? 430 : 1250;
+  whoosh();
+  return flyBall(n, p0, dur).then(function () {
+    b.state = 'out';
+    tray.push(n);
+    renderTray(tray.length - 1);
+    var row = S.rows[S.current.row];
+    if (isBonus) row.bonus = n; else row.nums.push(n);
+    refreshTicket();
+    thump();
+    vibrate(45);
+  });
+}
+
+function drawOneStep() {
+  var g = S.current;
+  if (!g || g.done) return Promise.resolve(false);
+  var isBonus = g.drawn >= 6;
+  if (isBonus && g.bonus == null) g.bonus = pickBonus(g.seq);
+  var target = isBonus ? g.bonus : g.seq[g.drawn];
+  if (target == null) return Promise.resolve(false);
+  return revealBall(target, isBonus).then(function () {
+    g.drawn++;
+    updateUI();
+    setStatus(g.letter + '게임 · ' + g.drawn + '/' + g.total + ' 추첨', 'busy');
+    return true;
+  });
+}
+
+function finishGame() {
+  var g = S.current;
+  if (!g) return;
+  var row = S.rows[g.row];
+  row.done = true;
+  row.ts = Date.now();
+  g.done = true;
+  S.cursor = g.row + 1;
+
+  S.history.unshift({ ts: row.ts, letter: row.letter, nums: row.nums.slice(), bonus: row.bonus });
+  if (S.history.length > 40) S.history.length = 40;
+  saveHistory();
+
+  refreshTicket();
+  renderHistory();
+  updateUI();
+  setStatus(g.letter + '게임 완료! 6개 번호' + (row.bonus ? ' + 보너스' : ''), 'done');
+  fanfare();
+  vibrate([35, 55, 35, 55, 150]);
+  blowTarget = 0.62;
+}
+
+/* =========================================================
+   main actions
+   ========================================================= */
+function onOneClick() {
+  initAudio();
+  if (S.busy) return;
+
+  if (S.current && S.current.done) {     // 「새 게임」 상태
+    resetForNewGame();
+    return;
+  }
+  if (!S.current) {
+    beginGame();
+    blowTarget = 0.95;
+  }
+
+  S.busy = true;
+  blowTarget = 1;
+  updateUI();
+
+  var g = S.current;
+  drawOneStep().then(function () {
+    S.busy = false;
+    if (g.drawn >= g.total) {
+      finishGame();
+    } else {
+      setStatus(g.letter + '게임 · 한 개 더 뽑아보세요 (' + g.drawn + '/' + g.total + ')', 'idle');
+    }
+    updateUI();
+  }).catch(function (e) {
+    S.busy = false; updateUI();
+    setStatus('추첨 중 오류가 발생했어요', '');
+  });
+}
+
+function onAutoClick() {
+  initAudio();
+  if (S.busy) return;
+
+  if (!S.current || S.current.done) beginGame();
+  S.busy = true;
+  S.autoRun = true;
+  blowTarget = 1;
+  updateUI();
+
+  var gamesLeft = S.gameCount;
+  var gap = S.speed === 'fast' ? 420 : 1150;
+  var perBall = S.speed === 'fast' ? 120 : 380;
+
+  function runGame() {
+    var g = S.current;
+    if (!g) { finishAll(); return; }
+    var step = function () {
+      if (S.current.drawn >= S.current.total) {
+        finishGame();
+        return sleep(gap);
+      }
+      return drawOneStep().then(function (ok) {
+        if (!ok) { finishGame(); return sleep(gap); }
+        return sleep(perBall).then(step);
+      });
+    };
+    return step();
+  }
+
+  function loopGames(i) {
+    if (i >= gamesLeft) { finishAll(); return; }
+    runGame().then(function () {
+      if (i + 1 < gamesLeft) {
+        sleep(200).then(function () {
+          returnBalls();
+          tray = [];
+          renderTray(-1);
+          beginGame();
+          loopGames(i + 1);
+        });
+      } else {
+        finishAll();
+      }
+    });
+  }
+
+  function finishAll() {
+    S.busy = false;
+    S.autoRun = false;
+    blowTarget = 0.55;
+    updateUI();
+  }
+
+  loopGames(0);
+}
+
+function resetForNewGame() {
+  S.current = null;
+  tray = [];
+  renderTray(-1);
+  returnBalls();
+  blowTarget = 0.62;
+  updateUI();
+  setStatus('준비 완료 · 버튼을 눌러 시작하세요', '');
+}
+
+/* =========================================================
+   UI render
+   ========================================================= */
+var trayEl = $('#tray');
+var oneBtn = $('#oneBtn');
+var autoBtn = $('#autoBtn');
+var statusEl = $('#status');
+var statusText = $('#statusText');
+
+function setStatus(txt, tone) {
+  if (txt) statusText.textContent = txt;
+  statusEl.className = 'status' + (tone === 'busy' ? ' busy' : tone === 'done' ? ' done' : '');
+}
+
+function renderTray(popIdx) {
+  trayEl.innerHTML = '';
+  var total = 6 + (S.bonus ? 1 : 0);
+  for (var i = 0; i < total; i++) {
+    if (i === 6) {
+      var p = document.createElement('span');
+      p.className = 'tplus'; p.textContent = '+';
+      trayEl.appendChild(p);
+    }
+    var v = tray[i];
+    var d = document.createElement('div');
+    if (v != null) {
+      d.className = 'tb ' + classFor(v) + (i === popIdx ? ' pop' : '');
+      d.textContent = v;
+    } else {
+      d.className = 'slot';
+    }
+    trayEl.appendChild(d);
+  }
+}
+
+function renderTicketMeta() {
+  $('#ticketMeta').textContent = '자동 추첨 · 용지 ' + S.ticketNo;
+}
+
+var ticketRowsEl = $('#ticketRows');
+var rowEls = [];
+
+function buildTicket() {
+  ticketRowsEl.innerHTML = '';
+  rowEls = [];
+  S.rows.forEach(function (row, i) {
+    var el = document.createElement('div');
+    el.className = 'trow';
+    var lab = document.createElement('div');
+    lab.className = 'tletter'; lab.textContent = row.letter;
+
+    var nums = document.createElement('div');
+    nums.className = 'tnums';
+    var cells = [];
+    for (var k = 0; k < 6; k++) {
+      var s = document.createElement('span');
+      s.className = 'rb empty';
+      nums.appendChild(s); cells.push(s);
+    }
+    var plus = document.createElement('span');
+    plus.className = 'tplus'; plus.textContent = '+';
+    nums.appendChild(plus);
+    var bo = document.createElement('span');
+    bo.className = 'rb empty';
+    nums.appendChild(bo); cells.push(bo);
+
+    var cp = document.createElement('button');
+    cp.className = 'tcopy'; cp.textContent = '⧉'; cp.title = '이 게임 번호 복사';
+    cp.style.visibility = 'hidden';
+    cp.addEventListener('click', function () { copyRow(i); });
+
+    el.appendChild(lab); el.appendChild(nums); el.appendChild(cp);
+    ticketRowsEl.appendChild(el);
+    rowEls.push({ el: el, cells: cells, cp: cp });
+  });
+  refreshTicket();
+}
+
+function refreshTicket() {
+  S.rows.forEach(function (row, i) {
+    var r = rowEls[i];
+    if (!r) return;
+    for (var k = 0; k < 6; k++) {
+      var c = r.cells[k];
+      var v = row.nums[k];
+      if (v != null) { c.className = 'rb ' + classFor(v); c.textContent = v; }
+      else { c.className = 'rb empty'; c.textContent = ''; }
+    }
+    var b = row.bonus;
+    var bc = r.cells[6];
+    if (b != null) { bc.className = 'rb ' + classFor(b); bc.textContent = b; }
+    else { bc.className = 'rb empty'; bc.textContent = ''; }
+    r.cp.style.visibility = row.done ? 'visible' : 'hidden';
+  });
+}
+
+function renderHistory() {
+  var el = $('#hist');
+  el.innerHTML = '';
+  if (!S.history.length) {
+    var d = document.createElement('li');
+    d.className = 'empty-history';
+    d.textContent = '아직 기록이 없어요. 추첨을 완료하면 자동으로 저장됩니다.';
+    el.appendChild(d);
+    return;
+  }
+  S.history.forEach(function (h, idx) {
+    var li = document.createElement('li');
+    li.className = 'hitem';
+    var d = new Date(h.ts);
+    var t = document.createElement('span');
+    t.className = 'time';
+    t.textContent = pad2(d.getMonth() + 1) + '.' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ' ' + h.letter;
+    var balls = document.createElement('div');
+    balls.className = 'balls';
+    h.nums.forEach(function (n) {
+      var s = document.createElement('span');
+      s.className = 'hb ' + classFor(n); s.textContent = n;
+      balls.appendChild(s);
+    });
+    if (h.bonus) {
+      var p = document.createElement('span');
+      p.className = 'hplus';
+      p.textContent = '+';
+      balls.appendChild(p);
+      var s2 = document.createElement('span');
+      s2.className = 'hb ' + classFor(h.bonus); s2.textContent = h.bonus;
+      balls.appendChild(s2);
+    }
+    var del = document.createElement('button');
+    del.className = 'hdel'; del.textContent = '✕'; del.title = '이 기록 삭제';
+    del.addEventListener('click', function () {
+      S.history.splice(idx, 1);
+      saveHistory();
+      renderHistory();
+    });
+    li.appendChild(t); li.appendChild(balls); li.appendChild(del);
+    el.appendChild(li);
+  });
+}
+
+function renderChips() {
+  var el = $('#chips');
+  if (!el.children.length) {
+    for (var n = 1; n <= 45; n++) {
+      var b = document.createElement('button');
+      b.className = 'chip';
+      b.textContent = n;
+      b.dataset.n = n;
+      b.addEventListener('click', onChipClick);
+      el.appendChild(b);
+    }
+  }
+  updateChips();
+}
+
+function onChipClick(e) {
+  var n = Number(e.currentTarget.dataset.n);
+  if (S.excluded[n]) {
+    delete S.excluded[n];
+  } else if (S.fixed[n]) {
+    delete S.fixed[n];
+    S.excluded[n] = true;
+  } else {
+    var cnt = Object.keys(S.fixed).length;
+    if (cnt >= MAX_FIX) { toast('고정수는 최대 ' + MAX_FIX + '개까지 가능해요'); return; }
+    S.fixed[n] = true;
+  }
+  updateChips();
+  saveSettings();
+  if (Object.keys(S.excluded).length > 39) {
+    // 안전장치: 6개 이상은 남겨둔다
+    var keys = Object.keys(S.excluded).map(Number);
+    while (keys.length > 39) { var k = keys.pop(); delete S.excluded[k]; }
+    updateChips();
+    saveSettings();
+  }
+}
+
+function updateChips() {
+  var el = $('#chips');
+  var fx = 0, ex = 0;
+  for (var i = 0; i < el.children.length; i++) {
+    var b = el.children[i];
+    var n = Number(b.dataset.n);
+    b.className = 'chip' + (S.fixed[n] ? ' fix' : S.excluded[n] ? ' exc' : '');
+    if (S.fixed[n]) fx++;
+    if (S.excluded[n]) ex++;
+  }
+  $('#filterCnt').textContent = '고정 ' + fx + ' · 제외 ' + ex;
+}
+
+function updateUI() {
+  var g = S.current;
+  var done = !!(g && g.done);
+  var total = 6 + (S.bonus ? 1 : 0);
+  var drawn = g ? g.drawn : 0;
+
+  if (done) {
+    oneBtn.textContent = '새 게임 시작';
+    oneBtn.classList.add('done');
+  } else {
+    oneBtn.textContent = '한 개씩 뽑기 (' + drawn + '/' + total + ')';
+    oneBtn.classList.remove('done');
+  }
+  oneBtn.disabled = S.busy;
+
+  if (S.busy && S.autoRun) autoBtn.textContent = '추첨 중…';
+  else autoBtn.textContent = '전체 자동 추첨';
+  autoBtn.disabled = S.busy;
+
+  $('#soundBtn').textContent = S.sound ? '🔊' : '🔇';
+  $('#soundBtn').classList.toggle('off', !S.sound);
+  $('#ticketMeta').textContent = '자동 추첨 · 용지 ' + S.ticketNo;
+}
+
+/* =========================================================
+   copy / toast
+   ========================================================= */
+var toastTimer = null;
+function toast(msg) {
+  var t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { t.classList.remove('show'); }, 1800);
+}
+
+function rowText(row) {
+  var s = row.letter + '  ' + row.nums.map(function (n) { return n < 10 ? ' ' + n : '' + n; }).join(' ');
+  if (row.bonus != null) s += '  + ' + (row.bonus < 10 ? ' ' + row.bonus : row.bonus);
+  return s;
+}
+
+function copyText(text) {
+  if (!text) { toast('복사할 번호가 없어요'); return; }
+  var done = function () { toast('번호를 복사했어요!'); };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done).catch(function () { fallbackCopy(text, done); });
+  } else {
+    fallbackCopy(text, done);
+  }
+}
+function fallbackCopy(text, done) {
+  try {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    done();
+  } catch (e) { toast('복사가 안 됐어요. 길게 눌러 선택해 주세요'); }
+}
+
+function copyRow(i) {
+  var row = S.rows[i];
+  if (!row.done) return;
+  copyText(rowText(row));
+}
+
+/* =========================================================
+   bindings
+   ========================================================= */
+function bind() {
+  oneBtn.addEventListener('click', onOneClick);
+  autoBtn.addEventListener('click', onAutoClick);
+
+  $('#soundBtn').addEventListener('click', function () {
+    S.sound = !S.sound;
+    initAudio();
+    setMuted();
+    saveSettings();
+    updateUI();
+    toast(S.sound ? '소리 켜짐' : '소리 꺼짐');
+  });
+
+  $('#gameSeg').addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b || S.busy) return;
+    S.gameCount = Number(b.dataset.g);
+    [].forEach.call(this.children, function (c) { c.classList.toggle('on', c === b); });
+    saveSettings();
+  });
+
+  $('#bonusSeg').addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b || S.busy) return;
+    S.bonus = b.dataset.b === '1';
+    [].forEach.call(this.children, function (c) { c.classList.toggle('on', c === b); });
+    if (S.current && !S.current.done) S.current.total = 6 + (S.bonus ? 1 : 0);
+    renderTray(-1);
+    updateUI();
+    saveSettings();
+  });
+
+  $('#speedSeg').addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b) return;
+    S.speed = b.dataset.s;
+    [].forEach.call(this.children, function (c) { c.classList.toggle('on', c === b); });
+    saveSettings();
+  });
+
+  $('#filterReset').addEventListener('click', function () {
+    S.fixed = {}; S.excluded = {};
+    updateChips(); saveSettings();
+    toast('고정수·제외수를 초기화했어요');
+  });
+
+  $('#copyAll').addEventListener('click', function () {
+    var lines = S.rows.filter(function (r) { return r.done; }).map(rowText);
+    copyText(lines.join('\n'));
+  });
+
+  $('#newTicket').addEventListener('click', function () {
+    if (S.busy) return;
+    S.rows = newRows();
+    S.cursor = 0;
+    S.current = null;
+    S.ticketNo++;
+    tray = [];
+    renderTray(-1);
+    refreshTicket();
+    returnBalls();
+    updateUI();
+    blowTarget = 0.62;
+    setStatus('새 용지를 준비했어요', '');
+    toast('새 용지');
+  });
+
+  $('#clearHist').addEventListener('click', function () {
+    if (!S.history.length) { toast('기록이 없어요'); return; }
+    S.history = [];
+    saveHistory();
+    renderHistory();
+    toast('기록을 모두 지웠어요');
+  });
+
+  document.addEventListener('pointerdown', function once() {
+    initAudio();
+    document.removeEventListener('pointerdown', once);
+  }, { once: true });
+
+  window.addEventListener('resize', resize);
+  window.addEventListener('orientationchange', function () { setTimeout(resize, 250); });
+  if (window.ResizeObserver) {
+    var lastW = 0;
+    new ResizeObserver(function () {
+      var w = canvas.clientWidth;
+      if (w && Math.abs(w - lastW) > 1) { lastW = w; resize(); }
+    }).observe(canvas.parentElement || canvas);
+  }
+}
+
+/* =========================================================
+   boot
+   ========================================================= */
+function boot() {
+  loadSettings();
+  buildSprites();
+  initBalls();
+  S.rows = newRows();
+  S.ticketNo = 1;
+
+  buildTicket();
+  renderChips();
+  renderTray(-1);
+  renderHistory();
+  renderTicketMeta();
+  updateUI();
+
+  /* 세그먼트 초기 상태 반영 */
+  [].forEach.call($('#gameSeg').children, function (c) { c.classList.toggle('on', Number(c.dataset.g) === S.gameCount); });
+  [].forEach.call($('#bonusSeg').children, function (c) { c.classList.toggle('on', (c.dataset.b === '1') === S.bonus); });
+  [].forEach.call($('#speedSeg').children, function (c) { c.classList.toggle('on', c.dataset.s === S.speed); });
+
+  resize();
+  setTimeout(resize, 60);
+  requestAnimationFrame(loop);
+}
+
+boot();
+
+})();
+</script>
+</body>
+</html>
