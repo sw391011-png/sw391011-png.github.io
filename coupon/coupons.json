@@ -3,24 +3,54 @@
     "siteName": "쿠폰픽",
     "tagline": "오늘 바로 쓸 수 있는 할인만 모았어요",
     "timezone": "Asia/Seoul",
-    "lastUpdated": "2026-11-30",
+    "lastUpdated": "2026-12-01",
     "submitFormUrl": ""
   },
   "coupons": [
     {
-      "id": "gs25-wine-npay",
-      "brand": "GS25",
-      "emoji": "🍷",
-      "category": "편의점·마트",
-      "title": "와인·위스키 20% 할인",
-      "benefit": "이달의 와인·위스키를 네이버페이 포인트·머니 QR로 결제하면 20% 현장 할인",
-      "conditions": "Npay 포인트·머니 QR 결제만 적용 · 한 번 결제에 한 병 · 공항·휴게소 등 특수점포 제외 · 카드·복합결제 불가",
-      "starts_at": "2026-11-01",
-      "expires_at": "2026-11-30",
-      "verified_at": "2026-11-30",
+      "id": "oliveyoung-dec-sale",
+      "brand": "올리브영",
+      "emoji": "🛍️",
+      "category": "쇼핑·패션",
+      "title": "12월 올영세일 최대 70% · 선착순 쿠폰",
+      "benefit": "전국 매장·앱 최대 70% 할인, 매일 00시·12시·18시 선착순 2,000원 쿠폰(4만원 이상), 앱 첫 구매 최대 6,000원 쿠폰팩",
+      "conditions": "선착순 쿠폰은 발급 당일 23:59까지 사용 · KB국민·롯데카드 오프라인 5만원 이상 3천원 즉시할인(기간 내 1회) 등 결제 혜택 중복 가능",
+      "starts_at": "2026-11-29",
+      "expires_at": "2026-12-05",
+      "verified_at": "2026-12-01",
       "code": null,
-      "url": "https://pay.naver.com/benefit/payment/detail/24278798653564",
-      "source": "네이버페이 이벤트 상세"
+      "url": "https://www.oliveyoung.co.kr/store/main/getEventList.do?evtType=10&pageIdx=1",
+      "source": "올리브영 공식 이벤트 목록"
+    },
+    {
+      "id": "kt-daldal-dec",
+      "brand": "KT멤버십",
+      "emoji": "🎁",
+      "category": "배달·외식",
+      "title": "12월 달.달.혜택 — 베이커리 4천원·도미노 50%·스벅 1+1",
+      "benefit": "파리바게뜨·뚜레쥬르 중 택1(1만원 이상 4,000원 할인), 도미노피자 온라인 방문포장 50% 쿠폰(20만장), 스타벅스 아메리카노 1+1 쿠폰(10만장)",
+      "conditions": "KT멤버십 전 등급 이용 가능 · 달달초이스는 제휴사 통합 1회, 달달스페셜은 별도 이용 · KT멤버십 앱에서 쿠폰 다운로드 · 선착순 수량 소진 시 종료",
+      "starts_at": "2026-12-01",
+      "expires_at": "2026-12-31",
+      "verified_at": "2026-12-01",
+      "code": null,
+      "url": "https://membership.kt.com/discount/benefit/DaldalBenefit.do",
+      "source": "KT멤버십 공식 달달혜택 · KT 발표 2026-11-30"
+    },
+    {
+      "id": "cu-supersale-dec",
+      "brand": "CU",
+      "emoji": "🏪",
+      "category": "편의점·마트",
+      "title": "12월 쓔퍼세일 & 1+1·2+1 결제 행사",
+      "benefit": "12월 한 달간 1+1·2+1 인기 상품 행사와 CU Pay·제휴카드 결제 할인 통합 진행",
+      "conditions": "포켓CU 앱 및 전국 CU 매장(일부 특수점포 제외) · 행사 품목·재고는 매장별 상이",
+      "starts_at": "2026-12-01",
+      "expires_at": "2026-12-31",
+      "verified_at": "2026-12-01",
+      "code": null,
+      "url": "https://cu.bgfretail.com/brand_info/news_listAjax.do",
+      "source": "CU 공식 소식(2026-12-01 게시)"
     },
     {
       "id": "seveneleven-holiday",
@@ -47,7 +77,7 @@
       "conditions": "신세계포인트 적립 시 적용 · 행사상품 입점점포 한정 · 행사 조기 종료 가능",
       "starts_at": "2026-11-26",
       "expires_at": "2026-12-02",
-      "verified_at": "2026-11-30",
+      "verified_at": "2026-12-01",
       "code": null,
       "url": "https://store.emart.com/news/event/progress_list.do?trcknCode=header_event",
       "source": "이마트 공식 이벤트 목록"
@@ -62,7 +92,7 @@
       "conditions": "매장 카운터 직접 주문(POS)만 · 매일 14~20시 · 1인 1회 최대 2잔 · 사이렌오더·DT·배달 제외 · 일별 수량 소진 시 종료",
       "starts_at": "2026-11-30",
       "expires_at": "2026-12-03",
-      "verified_at": "2026-11-30",
+      "verified_at": "2026-12-01",
       "code": null,
       "url": "https://www.starbucks.co.kr/whats_new/store_event_list.do",
       "source": "스타벅스 공식 이벤트 페이지"
@@ -76,7 +106,7 @@
       "benefit": "미션 음료 3잔을 포함해 제조 음료 17잔 구매 후 e-스티커를 완성하면 증정품 예약·수령",
       "conditions": "스타벅스 앱 회원 대상 · e-스티커 적립 방식 · 증정품별 수량 소진 시 조기 종료",
       "expires_at": "2026-12-31",
-      "verified_at": "2026-11-30",
+      "verified_at": "2026-12-01",
       "code": null,
       "url": "https://www.starbucks.co.kr/whats_new/store_event_list.do",
       "source": "스타벅스 공식 이벤트 페이지"
@@ -121,7 +151,7 @@
       "conditions": "12/1부터 새로 발급되는 쿠폰에 적용 · 이디야멤버스 앱 주문 시에만 사용 · 유효기간 발급일로부터 60일(12/1 발급분은 2027-01-30까지) · 스낵류 제외",
       "starts_at": "2026-12-01",
       "expires_at": "2027-01-30",
-      "verified_at": "2026-11-30",
+      "verified_at": "2026-12-01",
       "code": null,
       "url": "https://members.ediya.com/guide/membership",
       "source": "이디야커피 공식 멤버십 안내·앱 공지"
@@ -136,7 +166,7 @@
       "conditions": "배민 앱에서 주문 · 주차별 테마딜은 선착순 수량 소진 시 종료 · 요일별 핫딜·인기 브랜드 할인 최대 30% 별도 운영",
       "starts_at": "2026-11-30",
       "expires_at": "2026-12-31",
-      "verified_at": "2026-11-30",
+      "verified_at": "2026-12-01",
       "code": null,
       "url": "https://www.baemin.com/",
       "source": "우아한형제들 발표 2026-11-30 · 배민 앱 내 이벤트"
@@ -151,7 +181,7 @@
       "conditions": "무신사 회원 · 쿠폰은 마이>쿠폰에서 확인 · 일부 브랜드·상품 적용 제외 · 특가는 수량 소진 시 종료",
       "starts_at": "2026-11-22",
       "expires_at": "2026-12-02",
-      "verified_at": "2026-11-30",
+      "verified_at": "2026-12-01",
       "code": null,
       "url": "https://www.musinsa.com/campaign/mujinjangsale/time",
       "source": "무신사 공식 캠페인 페이지"
@@ -166,7 +196,7 @@
       "conditions": "1건 결제가 10만원 이상이어야 함(합산 불가) · 실명인증 기준 1인 1회 · 선착순 예산 소진 시 조기 종료 · 적립일 2026-12-18",
       "starts_at": "2026-11-30",
       "expires_at": "2026-12-04",
-      "verified_at": "2026-11-30",
+      "verified_at": "2026-12-01",
       "code": null,
       "url": "https://pay.naver.com/member/notice/200022343",
       "source": "네이버페이 공식 이벤트 공지"
@@ -181,7 +211,7 @@
       "conditions": "주문당 할인 한도 100만원 · 실명인증 기준 1인 1회 · 예산 초과 시 조기 종료 · 상품권·기프티콘 제외",
       "starts_at": "2026-12-01",
       "expires_at": "2026-12-31",
-      "verified_at": "2026-11-30",
+      "verified_at": "2026-12-01",
       "code": null,
       "url": "https://pay.naver.com/member/notice/200022310",
       "source": "네이버페이 공식 이벤트 공지"
@@ -196,7 +226,7 @@
       "conditions": "1건 결제가 1.5만원 이상 · 실명인증 기준 1인 1회 · 지급일 2027-01-22 · 상품권 결제 제외",
       "starts_at": "2026-12-01",
       "expires_at": "2026-12-31",
-      "verified_at": "2026-11-30",
+      "verified_at": "2026-12-01",
       "code": null,
       "url": "https://pay.naver.com/member/notice/200022309",
       "source": "네이버페이 공식 이벤트 공지"
@@ -211,7 +241,7 @@
       "conditions": "1건 결제 기준(합산 불가) · 가맹점별 1인 1회 · 어드벤처 부산·아쿠아리움·워터파크 제외 · 지급일 2027-01-15",
       "starts_at": "2026-11-25",
       "expires_at": "2026-12-25",
-      "verified_at": "2026-11-30",
+      "verified_at": "2026-12-01",
       "code": null,
       "url": "https://pay.naver.com/member/notice/200022300",
       "source": "네이버페이 공식 이벤트 공지"
