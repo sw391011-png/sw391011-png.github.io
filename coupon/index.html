@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#ffffff" />
+<title>쿠폰픽 — 오늘 바로 쓸 수 있는 할인 모음</title>
+<meta name="description" content="편의점·카페·배달·쇼핑·페이 혜택까지, 오늘 실제로 진행 중인 할인만 직접 확인해 모았습니다. 마감 임박순으로 보고 공식 페이지로 바로 이동하세요." />
+<meta property="og:title" content="쿠폰픽 — 오늘 바로 쓸 수 있는 할인 모음" />
+<meta property="og:description" content="오늘 실제로 진행 중인 국내 할인·프로모션을 매일 확인해 정리합니다." />
+<meta property="og:type" content="website" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏷️</text></svg>" />
+<link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+<a class="skip-link" href="#couponList">쿠폰 목록으로 바로가기</a>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="logo" href="./" aria-label="쿠폰픽 홈">
+      <span class="logo-mark" aria-hidden="true">🏷️</span>
+      <span class="logo-text">쿠폰픽<small>COUPON PICK</small></span>
+    </a>
+    <button class="ghost-btn" id="openReport" type="button">쿠폰 제보하기</button>
+  </div>
+</header>
+
+<main class="wrap" id="main">
+  <section class="hero">
+    <p class="eyebrow">매일 직접 확인해서 올리는 할인</p>
+    <h1>오늘 바로 쓸 수 있는<br class="br-mobile" /> 할인만 모았어요</h1>
+    <p class="hero-sub">편의점·카페·배달·쇼핑·페이 혜택을 한곳에서. 조건과 마감일을 확인하고 공식 페이지로 이동하세요.</p>
+
+    <div class="search-box">
+      <span class="search-icon" aria-hidden="true">🔍</span>
+      <input id="search" type="search" inputmode="search" autocomplete="off"
+             placeholder="브랜드·혜택·조건으로 검색 (예: 스타벅스, 1+1, 20%)"
+             aria-label="쿠폰 검색" />
+      <button class="clear-btn" id="clearSearch" type="button" aria-label="검색어 지우기" hidden>✕</button>
+    </div>
+
+    <dl class="stats" id="stats">
+      <div class="stat"><dt>진행 중</dt><dd id="statTotal">–</dd></div>
+      <div class="stat"><dt>오늘 마감</dt><dd id="statToday" class="warn">–</dd></div>
+      <div class="stat"><dt>이번 주 마감</dt><dd id="statWeek">–</dd></div>
+      <div class="stat"><dt>최종 확인</dt><dd id="statUpdated" class="small">–</dd></div>
+    </dl>
+  </section>
+
+  <section class="filters" aria-label="필터">
+    <div class="chips" id="categoryChips" role="tablist" aria-label="카테고리"></div>
+
+    <div class="toolbar">
+      <p class="result-meta" id="resultMeta" aria-live="polite">불러오는 중…</p>
+      <div class="toolbar-right">
+        <label class="switch">
+          <input type="checkbox" id="showExpired" />
+          <span>지난 쿠폰 보기</span>
+        </label>
+        <label class="select-wrap">
+          <span class="sr-only">정렬</span>
+          <select id="sort">
+            <option value="deadline">마감 임박순</option>
+            <option value="verified">최신 확인순</option>
+            <option value="brand">브랜드 가나다순</option>
+          </select>
+        </label>
+      </div>
+    </div>
+  </section>
+
+  <section id="couponList" class="grid" aria-label="쿠폰 목록"></section>
+
+  <section class="empty" id="emptyState" hidden>
+    <p class="empty-emoji" aria-hidden="true">🧾</p>
+    <p class="empty-title">조건에 맞는 쿠폰이 없어요</p>
+    <p class="empty-sub">검색어를 줄이거나 필터를 초기화해 보세요.</p>
+    <button class="ghost-btn" id="resetFilters" type="button">필터 초기화</button>
+  </section>
+
+  <section class="how" aria-label="이용 안내">
+    <h2>이렇게 쓰면 돼요</h2>
+    <ol>
+      <li><strong>마감일 먼저 보기</strong> — <em>오늘 마감</em>·<em>이번 주 마감</em> 배지가 붙은 쿠폰부터 챙기세요.</li>
+      <li><strong>조건 확인</strong> — 최소 결제 금액, 결제 수단, 제외 매장이 카드마다 적혀 있어요.</li>
+      <li><strong>공식 페이지로 이동</strong> — 버튼을 누르면 해당 브랜드의 공식 이벤트 페이지가 새 탭으로 열립니다. 공개된 프로모션 코드가 있는 쿠폰은 <em>코드 복사</em> 버튼으로 복사할 수 있어요.</li>
+    </ol>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p class="foot-brand"><span aria-hidden="true">🏷️</span> 쿠폰픽</p>
+    <p class="foot-note">쿠폰과 프로모션 조건은 제휴사 사정에 따라 예고 없이 변경되거나 조기 종료될 수 있습니다. 결제 전 각 브랜드의 공식 안내를 다시 확인해 주세요. 이 사이트는 정보를 정리해 안내할 뿐, 할인 적용이나 재고를 보장하지 않습니다.</p>
+    <p class="foot-note">표시된 혜택 중 일부는 제휴·광고 링크를 통해 안내될 수 있으며, 이 경우 사이트 운영자가 일정한 대가를 받을 수 있습니다. (현재 제휴 링크 없음)</p>
+    <p class="foot-note muted">최종 확인일 <span id="footUpdated">–</span> · 쿠폰 정보는 매일 갱신됩니다. 잘못된 정보는 <button class="link-btn" id="openReportFoot" type="button">제보</button>해 주세요.</p>
+  </div>
+</footer>
+
+<!-- 제보 모달 -->
+<div class="modal-backdrop" id="reportModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="reportTitle">
+    <div class="modal-head">
+      <h2 id="reportTitle">쿠폰 제보하기</h2>
+      <button class="icon-btn" id="closeReport" type="button" aria-label="닫기">✕</button>
+    </div>
+    <p class="modal-desc">새로 알게 된 할인을 알려주세요. 확인 후 목록에 반영합니다. 입력한 내용은 이 브라우저 안에서만 정리되며 서버로 전송되지 않습니다.</p>
+
+    <form id="reportForm" autocomplete="off">
+      <label class="field">
+        <span>브랜드 <b aria-hidden="true">*</b></span>
+        <input id="rBrand" name="brand" type="text" required maxlength="40" placeholder="예: 스타벅스" />
+      </label>
+      <label class="field">
+        <span>할인 내용 <b aria-hidden="true">*</b></span>
+        <textarea id="rBenefit" name="benefit" rows="3" required maxlength="300" placeholder="예: 아메리카노 1+1, 앱 쿠폰 다운로드 후 사용"></textarea>
+      </label>
+      <div class="field-row">
+        <label class="field">
+          <span>마감일</span>
+          <input id="rExpires" name="expires" type="date" />
+        </label>
+        <label class="field">
+          <span>출처 링크</span>
+          <input id="rUrl" name="url" type="url" inputmode="url" placeholder="https://" />
+        </label>
+      </div>
+
+      <p class="privacy">개인정보(이름·연락처·이메일)는 적지 마세요. 제보 내용에는 브랜드와 혜택 정보만 담깁니다.</p>
+
+      <div class="modal-actions">
+        <button class="primary-btn" id="copyReport" type="submit">제보 내용 복사</button>
+        <a class="ghost-btn" id="formLink" href="#" target="_blank" rel="noopener noreferrer" hidden>제보 폼 열기</a>
+        <button class="ghost-btn" id="cancelReport" type="button">닫기</button>
+      </div>
+      <p class="form-hint" id="formHint">복사한 내용을 운영자에게 전달해 주세요. 제출 폼이 준비되면 이 창에서 바로 보낼 수 있게 연결됩니다.</p>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="./app.js" defer></script>
+</body>
+</html>
