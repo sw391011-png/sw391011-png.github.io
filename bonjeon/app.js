@@ -370,7 +370,7 @@
         <div class="card-metric">
           <span class="metric-label">1회당</span>
           <strong class="metric-value" data-cost>${won(cost)}</strong>
-          <span class="delta-float" data-delta hidden></span>
+          <span class="delta-float" data-delta aria-hidden="true" hidden></span>
         </div>
 
         <div class="bar" role="progressbar" aria-label="${esc(item.name)} 본전 달성률"
@@ -463,6 +463,7 @@
         d.classList.remove('delta-float');
         void d.offsetWidth;
         d.classList.add('delta-float');
+        d.addEventListener('animationend', () => { d.hidden = true; }, { once: true });
       }
     }
 

@@ -1,5 +1,5 @@
 /* 본전뽑기 서비스워커 — 앱 껍데기를 캐시해서 오프라인에서도 열립니다 */
-const CACHE = 'bonjeon-v1.0.4';
+const CACHE = 'bonjeon-v1.0.5';
 const ASSETS = [
   './',
   './index.html',
