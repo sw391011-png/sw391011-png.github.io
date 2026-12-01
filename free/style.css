@@ -813,6 +813,7 @@ html[data-theme="dark"] .btn--primary {
 }
 
 .bar__track {
+  display: block;
   height: 8px;
   border-radius: var(--r-pill);
   background: rgba(255, 255, 255, 0.14);
@@ -820,6 +821,7 @@ html[data-theme="dark"] .btn--primary {
 }
 
 .bar__fill {
+  display: block;
   height: 100%;
   width: 0%;
   border-radius: inherit;
