@@ -492,13 +492,13 @@
 
     if (now.length) {
       parts.push(`<h3 class="section-head__title" style="font-size:var(--fs-14);margin:6px 0 10px">
-        지금 바로 받을 수 있어요 <span style="color:var(--ink-3);font-weight:700">${now.length}</span>
+        지금 바로 받을 수 있어요 <span style="margin-left:8px;color:var(--ink-3);font-weight:700">${now.length}</span>
       </h3>
       <div class="grid">${now.map((x, i) => cardHtml(x.b, x.status, i)).join('')}</div>`);
     }
     if (later.length) {
       parts.push(`<h3 class="section-head__title" style="font-size:var(--fs-14);margin:22px 0 10px">
-        조건을 맞추면 받을 수 있어요 <span style="color:var(--ink-3);font-weight:700">${later.length}</span>
+        조건을 맞추면 받을 수 있어요 <span style="margin-left:8px;color:var(--ink-3);font-weight:700">${later.length}</span>
       </h3>
       <div class="grid">${later.map((x, i) => cardHtml(x.b, x.status, now.length + i)).join('')}</div>`);
     }
