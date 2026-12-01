@@ -465,7 +465,7 @@
       ],
       "official_url": "https://www.mcst.go.kr/site/s_policy/subPolicy/cultureart/cultureart06.jsp",
       "verified_at": "2026-12-01",
-      "requires": { "carrier": null, "min_rank": 0, "membership": null, "birth_month_only": false }
+      "requires": { "carrier": null, "min_rank": 0, "membership": null, "birth_month_only": false, "check": true }
     },
     {
       "id": "national-museum",
