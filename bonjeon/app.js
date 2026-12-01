@@ -637,7 +637,9 @@
     return `
       <div class="chart-wrap">
         <svg viewBox="0 0 ${W} ${H}" role="img"
-             aria-label="사용 횟수가 늘수록 1회당 비용이 ${won(price)}에서 ${won(perUse(item))}까지 줄어드는 그래프">
+             aria-label="${uses
+               ? `사용 ${uses.toLocaleString('ko-KR')}회 기준, 1회당 비용이 ${won(price)}에서 ${won(perUse(item))}까지 줄어드는 그래프`
+               : `목표 ${item.target.toLocaleString('ko-KR')}회까지 1회당 비용이 ${won(price)}에서 ${won(price / item.target)}으로 줄어드는 그래프`}">
           <defs>
             <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stop-color="#3182f6" stop-opacity=".22" />
@@ -665,10 +667,16 @@
   function costChipsHTML(item) {
     const price = item.price;
     const uses = item.uses.length;
-    const milestones = [1, 10, 50, 100].filter(n => n < Math.max(uses, 1));
-    const chips = milestones.map(n =>
-      `<span class="cost-chip">${n}회 <b>${won(price / n)}</b></span>`);
-    chips.push(`<span class="cost-chip now">지금 ${uses.toLocaleString('ko-KR')}회 <b>${won(perUse(item))}</b></span>`);
+    let chips;
+    if (uses === 0) {
+      chips = [1, 10].filter(n => n < item.target).map(n =>
+        `<span class="cost-chip">${n}회 <b>${won(price / n)}</b></span>`);
+      chips.push(`<span class="cost-chip now">목표 ${item.target.toLocaleString('ko-KR')}회 <b>${won(price / item.target)}</b></span>`);
+    } else {
+      chips = [1, 10, 50, 100].filter(n => n < uses).map(n =>
+        `<span class="cost-chip">${n}회 <b>${won(price / n)}</b></span>`);
+      chips.push(`<span class="cost-chip now">지금 ${uses.toLocaleString('ko-KR')}회 <b>${won(perUse(item))}</b></span>`);
+    }
     return `<div class="cost-chips">${chips.join('')}</div>`;
   }
 
