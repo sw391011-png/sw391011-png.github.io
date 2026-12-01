@@ -3,28 +3,88 @@
   "version": 1,
   "notice": "2026년 12월 1일 각 브랜드·기관 공식 안내를 확인해 정리했습니다. 혜택과 조건은 예고 없이 바뀔 수 있으니 사용 전 공식 페이지를 한 번 더 확인하세요.",
   "carriers": [
-    { "id": "skt", "label": "SKT", "example": "T 멤버십" },
-    { "id": "kt", "label": "KT", "example": "KT 멤버십" },
-    { "id": "lgu", "label": "LG U+", "example": "U+ 멤버십" }
+    {
+      "id": "skt",
+      "label": "SKT",
+      "example": "T 멤버십"
+    },
+    {
+      "id": "kt",
+      "label": "KT",
+      "example": "KT 멤버십"
+    },
+    {
+      "id": "lgu",
+      "label": "LG U+",
+      "example": "U+ 멤버십"
+    }
   ],
   "ranks": [
-    { "value": 0, "label": "일반" },
-    { "value": 1, "label": "실버·골드" },
-    { "value": 2, "label": "VIP" },
-    { "value": 3, "label": "VVIP" }
+    {
+      "value": 0,
+      "label": "일반"
+    },
+    {
+      "value": 1,
+      "label": "실버·골드"
+    },
+    {
+      "value": 2,
+      "label": "VIP"
+    },
+    {
+      "value": 3,
+      "label": "VVIP"
+    }
   ],
   "memberships": [
-    { "id": "starbucks", "label": "스타벅스 리워드", "note": "Green·Gold" },
-    { "id": "twosome", "label": "투썸하트", "note": "RED" },
-    { "id": "hollys", "label": "할리스 멤버십", "note": "RED·DIAMOND" },
-    { "id": "coffeebean", "label": "커피빈 멤버스", "note": "GOLD·VVIP" },
-    { "id": "cjone", "label": "CJ ONE", "note": "누구나" }
+    {
+      "id": "starbucks",
+      "label": "스타벅스 리워드",
+      "note": "Green·Gold"
+    },
+    {
+      "id": "twosome",
+      "label": "투썸하트",
+      "note": "RED"
+    },
+    {
+      "id": "hollys",
+      "label": "할리스 멤버십",
+      "note": "RED·DIAMOND"
+    },
+    {
+      "id": "coffeebean",
+      "label": "커피빈 멤버스",
+      "note": "GOLD·VVIP"
+    },
+    {
+      "id": "cjone",
+      "label": "CJ ONE",
+      "note": "누구나"
+    }
   ],
   "categories": [
-    { "id": "birthday", "label": "생일 혜택", "emoji": "🎂" },
-    { "id": "membership", "label": "멤버십", "emoji": "💳" },
-    { "id": "public", "label": "공공·무료", "emoji": "🏛️" },
-    { "id": "culture", "label": "문화·생활", "emoji": "🎟️" }
+    {
+      "id": "birthday",
+      "label": "생일 혜택",
+      "emoji": "🎂"
+    },
+    {
+      "id": "membership",
+      "label": "멤버십",
+      "emoji": "💳"
+    },
+    {
+      "id": "public",
+      "label": "공공·무료",
+      "emoji": "🏛️"
+    },
+    {
+      "id": "culture",
+      "label": "문화·생활",
+      "emoji": "🎟️"
+    }
   ],
   "benefits": [
     {
@@ -47,7 +107,12 @@
       ],
       "official_url": "https://www.starbucks.co.kr/msr/msreward/level_benefit01.do",
       "verified_at": "2026-12-01",
-      "requires": { "carrier": null, "min_rank": 0, "membership": "starbucks", "birth_month_only": true }
+      "requires": {
+        "carrier": null,
+        "min_rank": 0,
+        "membership": "starbucks",
+        "birth_month_only": true
+      }
     },
     {
       "id": "twosome-anniversary",
@@ -69,7 +134,12 @@
       ],
       "official_url": "https://www.twosome.co.kr/mo/twMobileGrade.do",
       "verified_at": "2026-12-01",
-      "requires": { "carrier": null, "min_rank": 0, "membership": "twosome", "birth_month_only": true }
+      "requires": {
+        "carrier": null,
+        "min_rank": 0,
+        "membership": "twosome",
+        "birth_month_only": true
+      }
     },
     {
       "id": "hollys-birthday",
@@ -91,7 +161,12 @@
       ],
       "official_url": "https://m.hollys.co.kr/myHollys/benefit.do",
       "verified_at": "2026-12-01",
-      "requires": { "carrier": null, "min_rank": 0, "membership": "hollys", "birth_month_only": true }
+      "requires": {
+        "carrier": null,
+        "min_rank": 0,
+        "membership": "hollys",
+        "birth_month_only": true
+      }
     },
     {
       "id": "coffeebean-birthday",
@@ -113,7 +188,12 @@
       ],
       "official_url": "https://www.coffeebeankorea.com/card/membersclub2024.asp",
       "verified_at": "2026-12-01",
-      "requires": { "carrier": null, "min_rank": 0, "membership": "coffeebean", "birth_month_only": true }
+      "requires": {
+        "carrier": null,
+        "min_rank": 0,
+        "membership": "coffeebean",
+        "birth_month_only": true
+      }
     },
     {
       "id": "cjone-birthday",
@@ -135,7 +215,12 @@
       ],
       "official_url": "https://m.cjone.com/cjmmobile/guide/guidePrsCpnInfo.do",
       "verified_at": "2026-12-01",
-      "requires": { "carrier": null, "min_rank": 0, "membership": "cjone", "birth_month_only": true }
+      "requires": {
+        "carrier": null,
+        "min_rank": 0,
+        "membership": "cjone",
+        "birth_month_only": true
+      }
     },
     {
       "id": "kt-birthday",
@@ -157,7 +242,12 @@
       ],
       "official_url": "https://help.kt.com/servicetip/ServiceTipInfo.do?idx=1050",
       "verified_at": "2026-12-01",
-      "requires": { "carrier": "kt", "min_rank": 0, "membership": null, "birth_month_only": true }
+      "requires": {
+        "carrier": "kt",
+        "min_rank": 0,
+        "membership": null,
+        "birth_month_only": true
+      }
     },
     {
       "id": "skt-vip-cgv",
@@ -179,7 +269,12 @@
       ],
       "official_url": "https://sktmembership.tworld.co.kr/mps/pc-bff/program/vippick.do",
       "verified_at": "2026-12-01",
-      "requires": { "carrier": "skt", "min_rank": 2, "membership": null, "birth_month_only": false }
+      "requires": {
+        "carrier": "skt",
+        "min_rank": 2,
+        "membership": null,
+        "birth_month_only": false
+      }
     },
     {
       "id": "kt-vip-starbucks",
@@ -201,7 +296,12 @@
       ],
       "official_url": "https://membership.kt.com/discount/benefit/DaldalBenefit.do",
       "verified_at": "2026-12-01",
-      "requires": { "carrier": "kt", "min_rank": 2, "membership": null, "birth_month_only": false }
+      "requires": {
+        "carrier": "kt",
+        "min_rank": 2,
+        "membership": null,
+        "birth_month_only": false
+      }
     },
     {
       "id": "kt-vvip-baskin",
@@ -223,7 +323,12 @@
       ],
       "official_url": "https://membership.kt.com/discount/benefit/DaldalBenefit.do",
       "verified_at": "2026-12-01",
-      "requires": { "carrier": "kt", "min_rank": 3, "membership": null, "birth_month_only": false }
+      "requires": {
+        "carrier": "kt",
+        "min_rank": 3,
+        "membership": null,
+        "birth_month_only": false
+      }
     },
     {
       "id": "lgu-vip-cgv",
@@ -243,9 +348,14 @@
         "2D 일반 영화만 되고 특별관·특별좌석은 제외돼요.",
         "무료 예매와 1+1은 횟수를 따로 계산해요."
       ],
-      "official_url": "https://www.lguplus.com/benefit-membership/movie-booking/user",
+      "official_url": "https://www.lguplus.com/benefit-membership",
       "verified_at": "2026-12-01",
-      "requires": { "carrier": "lgu", "min_rank": 2, "membership": null, "birth_month_only": false }
+      "requires": {
+        "carrier": "lgu",
+        "min_rank": 2,
+        "membership": null,
+        "birth_month_only": false
+      }
     },
     {
       "id": "lgu-vvip-starbucks",
@@ -267,29 +377,39 @@
       ],
       "official_url": "https://www.lguplus.com/benefit-membership",
       "verified_at": "2026-12-01",
-      "requires": { "carrier": "lgu", "min_rank": 3, "membership": null, "birth_month_only": false }
+      "requires": {
+        "carrier": "lgu",
+        "min_rank": 3,
+        "membership": null,
+        "birth_month_only": false
+      }
     },
     {
       "id": "lgu-vip-naverplus",
       "brand": "LG U+",
-      "title": "네이버플러스 멤버십 1개월 무료",
+      "title": "네이버 멤버십 1개월 무료",
       "category": "membership",
-      "summary": "VIP콕으로 네이버플러스 멤버십을 1개월 무료로 이용해요.",
+      "summary": "VIP콕으로 네이버 멤버십을 1개월 무료로 이용해요.",
       "condition": "U+ 멤버십 VIP·VVIP 등급",
       "value_won": 4900,
       "how_to": [
-        "U+one 앱에서 VIP콕 > 네이버플러스 멤버십을 열어요.",
+        "U+one 앱에서 VIP콕 > 네이버 멤버십을 열어요.",
         "이용권을 받아 생년월일을 입력하고 등록해요.",
         "네이버 마이 멤버십에서 등록된 이용권을 확인해요."
       ],
       "cautions": [
         "정기결제를 등록했다면 무료 기간 뒤 자동 유료 전환될 수 있어요.",
         "제휴사 정책상 이용권을 쓴 뒤에는 취소할 수 없어요.",
-        "기존 이용자는 적용 방식이 달라요."
+        "기존 네이버 멤버십 이용자는 적용 방식이 달라요."
       ],
       "official_url": "https://www.lguplus.com/benefit-membership",
       "verified_at": "2026-12-01",
-      "requires": { "carrier": "lgu", "min_rank": 2, "membership": null, "birth_month_only": false }
+      "requires": {
+        "carrier": "lgu",
+        "min_rank": 2,
+        "membership": null,
+        "birth_month_only": false
+      }
     },
     {
       "id": "lgu-vip-baskin",
@@ -311,7 +431,12 @@
       ],
       "official_url": "https://www.lguplus.com/benefit-membership",
       "verified_at": "2026-12-01",
-      "requires": { "carrier": "lgu", "min_rank": 2, "membership": null, "birth_month_only": false }
+      "requires": {
+        "carrier": "lgu",
+        "min_rank": 2,
+        "membership": null,
+        "birth_month_only": false
+      }
     },
     {
       "id": "culture-day",
@@ -333,7 +458,12 @@
       ],
       "official_url": "https://www.culture.go.kr/local/wday/cltrDay.do",
       "verified_at": "2026-12-01",
-      "requires": { "carrier": null, "min_rank": 0, "membership": null, "birth_month_only": false }
+      "requires": {
+        "carrier": null,
+        "min_rank": 0,
+        "membership": null,
+        "birth_month_only": false
+      }
     },
     {
       "id": "mmca-free",
@@ -355,7 +485,12 @@
       ],
       "official_url": "https://mmca.go.kr/visitingInfo/seoulInfo.do",
       "verified_at": "2026-12-01",
-      "requires": { "carrier": null, "min_rank": 0, "membership": null, "birth_month_only": false }
+      "requires": {
+        "carrier": null,
+        "min_rank": 0,
+        "membership": null,
+        "birth_month_only": false
+      }
     },
     {
       "id": "palaces-wednesday",
@@ -377,7 +512,12 @@
       ],
       "official_url": "https://royal.khs.go.kr/ROYAL/contents/R705000000.do",
       "verified_at": "2026-12-01",
-      "requires": { "carrier": null, "min_rank": 0, "membership": null, "birth_month_only": false }
+      "requires": {
+        "carrier": null,
+        "min_rank": 0,
+        "membership": null,
+        "birth_month_only": false
+      }
     },
     {
       "id": "gyeongbokgung-hanbok",
@@ -399,7 +539,12 @@
       ],
       "official_url": "https://royal.khs.go.kr/ROYAL/contents/R705000000.do",
       "verified_at": "2026-12-01",
-      "requires": { "carrier": null, "min_rank": 0, "membership": null, "birth_month_only": false }
+      "requires": {
+        "carrier": null,
+        "min_rank": 0,
+        "membership": null,
+        "birth_month_only": false
+      }
     },
     {
       "id": "palace-youth-free",
@@ -421,7 +566,12 @@
       ],
       "official_url": "https://www.heritage.go.kr/heri/html/HtmlPage.do?pg=%2Fpalaces%2Fwatch_info%2FpalacesDeokGuide.jsp",
       "verified_at": "2026-12-01",
-      "requires": { "carrier": null, "min_rank": 0, "membership": null, "birth_month_only": false }
+      "requires": {
+        "carrier": null,
+        "min_rank": 0,
+        "membership": null,
+        "birth_month_only": false
+      }
     },
     {
       "id": "seoul-library-ebook",
@@ -443,7 +593,12 @@
       ],
       "official_url": "https://lib.seoul.go.kr/rwww/html/ko/eLibHome.jsp",
       "verified_at": "2026-12-01",
-      "requires": { "carrier": null, "min_rank": 0, "membership": null, "birth_month_only": false }
+      "requires": {
+        "carrier": null,
+        "min_rank": 0,
+        "membership": null,
+        "birth_month_only": false
+      }
     },
     {
       "id": "culture-voucher",
@@ -465,7 +620,13 @@
       ],
       "official_url": "https://www.mcst.go.kr/site/s_policy/subPolicy/cultureart/cultureart06.jsp",
       "verified_at": "2026-12-01",
-      "requires": { "carrier": null, "min_rank": 0, "membership": null, "birth_month_only": false, "check": true }
+      "requires": {
+        "carrier": null,
+        "min_rank": 0,
+        "membership": null,
+        "birth_month_only": false,
+        "check": true
+      }
     },
     {
       "id": "national-museum",
@@ -487,7 +648,12 @@
       ],
       "official_url": "https://www.museum.go.kr/",
       "verified_at": "2026-12-01",
-      "requires": { "carrier": null, "min_rank": 0, "membership": null, "birth_month_only": false }
+      "requires": {
+        "carrier": null,
+        "min_rank": 0,
+        "membership": null,
+        "birth_month_only": false
+      }
     },
     {
       "id": "sema-free",
@@ -509,7 +675,12 @@
       ],
       "official_url": "https://sema.seoul.go.kr/kr/visit/seosomun",
       "verified_at": "2026-12-01",
-      "requires": { "carrier": null, "min_rank": 0, "membership": null, "birth_month_only": false }
+      "requires": {
+        "carrier": null,
+        "min_rank": 0,
+        "membership": null,
+        "birth_month_only": false
+      }
     }
   ]
 }
