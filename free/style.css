@@ -475,6 +475,7 @@ html[data-theme="dark"] .btn--primary {
   border-radius: var(--r-2xl);
   background: var(--hero-bg);
   color: var(--hero-ink);
+  border: 1px solid var(--hero-line);
   box-shadow: var(--shadow-lg);
   overflow: hidden;
   isolation: isolate;
@@ -812,9 +813,9 @@ html[data-theme="dark"] .btn--primary {
 }
 
 .bar__track {
-  height: 7px;
+  height: 8px;
   border-radius: var(--r-pill);
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.14);
   overflow: hidden;
 }
 
@@ -825,10 +826,10 @@ html[data-theme="dark"] .btn--primary {
   transition: width var(--dur-3) var(--ease-out);
 }
 
-.bar--birthday .bar__fill { background: #ffb26b; }
-.bar--membership .bar__fill { background: #9b8dff; }
-.bar--public .bar__fill { background: #5ad2a8; }
-.bar--culture .bar__fill { background: #7fb2ff; }
+.bar--birthday .bar__fill { background: #ffc078; }
+.bar--membership .bar__fill { background: #b0a2ff; }
+.bar--public .bar__fill { background: #5fe0b2; }
+.bar--culture .bar__fill { background: #8cc0ff; }
 
 .bar__value {
   text-align: right;
@@ -892,6 +893,13 @@ html[data-theme="dark"] .btn--primary {
 
 .search__input::placeholder {
   color: var(--ink-4);
+}
+
+.search__input::-webkit-search-cancel-button,
+.search__input::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+  display: none;
 }
 
 .search__input:focus {
@@ -1571,6 +1579,16 @@ html[data-theme="dark"] .badge--now { color: var(--brand-ink); }
   border-top: 1px solid var(--line);
   background: var(--surface);
   border-radius: 0 0 var(--r-2xl) var(--r-2xl);
+}
+
+.sheet__foot .btn {
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+
+.sheet__foot .btn--block {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 @media (min-width: 760px) {
