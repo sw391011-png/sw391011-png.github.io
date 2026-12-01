@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#f2f4f6" />
+<title>본전뽑기 — 내가 산 물건, 본전은 뽑았을까?</title>
+<meta name="description" content="무선 헤드폰, 커피머신, 러닝화… 산 물건을 쓸 때마다 1회당 비용이 얼마나 줄었는지 한눈에. 오늘도 썼다 +1로 본전까지 남은 횟수를 확인하세요. 회원가입 없이 무료." />
+<meta name="keywords" content="본전뽑기, 1회당 비용, 가성비 계산기, 물건 사용 기록, 본전 계산, 생활경제" />
+<meta name="author" content="본전뽑기" />
+<meta property="og:title" content="본전뽑기 — 내가 산 물건, 본전은 뽑았을까?" />
+<meta property="og:description" content="쓸 때마다 +1. 1회당 비용이 줄어드는 걸 눈으로 확인하고, 본전까지 남은 횟수를 세어 보세요." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://sw391011-png.github.io/bonjeon/" />
+<meta property="og:site_name" content="본전뽑기" />
+<meta property="og:image" content="https://sw391011-png.github.io/bonjeon/og.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:locale" content="ko_KR" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="본전뽑기 — 내가 산 물건, 본전은 뽑았을까?" />
+<meta name="twitter:description" content="쓸 때마다 +1. 1회당 비용이 줄어드는 걸 눈으로 확인하세요." />
+<meta name="twitter:image" content="https://sw391011-png.github.io/bonjeon/og.png" />
+<link rel="canonical" href="https://sw391011-png.github.io/bonjeon/" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🪙</text></svg>" />
+<link rel="apple-touch-icon" href="./icon-180.png" />
+<link rel="manifest" href="./manifest.webmanifest" />
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+<a class="skip-link" href="#listSection">물건 목록으로 바로가기</a>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="logo" href="./" aria-label="본전뽑기 홈">
+      <span class="logo-mark" aria-hidden="true">🪙</span>
+      <span class="logo-text">본전뽑기<small>BREAK-EVEN</small></span>
+    </a>
+    <button class="icon-btn" id="openSettings" type="button" aria-label="설정, 백업, 앱 설치">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="wrap" id="main">
+
+  <!-- 상단 요약 대시보드 -->
+  <section class="hero" aria-labelledby="heroTitle">
+    <div class="hero-top">
+      <div class="hero-main">
+        <span class="grade-chip"><span class="coin-dot" aria-hidden="true">🪙</span><span id="gradeChip">알뜰 입문자</span></span>
+        <h1 id="heroTitle">내 물건들,<br class="br-mobile" /> 본전은 뽑았을까?</h1>
+        <p class="hero-sub">쓸 때마다 <strong>+1</strong>. 1회당 비용이 얼마나 내려갔는지 바로 보여요.</p>
+      </div>
+      <div class="hero-ring" role="img" aria-labelledby="ringValue">
+        <svg viewBox="0 0 120 120" width="112" height="112" aria-hidden="true">
+          <defs>
+            <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#ffd166" />
+              <stop offset="100%" stop-color="#f59e0b" />
+            </linearGradient>
+          </defs>
+          <circle cx="60" cy="60" r="48" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="10" />
+          <circle id="ringArc" cx="60" cy="60" r="48" fill="none" stroke="url(#ringGrad)" stroke-width="10"
+                  stroke-linecap="round" stroke-dasharray="301.6" stroke-dashoffset="301.6"
+                  transform="rotate(-90 60 60)" />
+        </svg>
+        <span class="ring-center"><strong id="ringValue">0%</strong><small>평균 달성률</small></span>
+      </div>
+    </div>
+
+    <div class="hero-grade">
+      <div class="hero-grade-row">
+        <span class="hero-grade-name" id="gradeName">알뜰 입문자</span>
+        <span class="hero-grade-next" id="gradeNext">본전 2건이면 본전 헌터</span>
+      </div>
+      <div class="bar bar-light" aria-hidden="true"><span id="gradeBar" style="width:0%"></span></div>
+    </div>
+
+    <dl class="hero-stats">
+      <div><dt>등록 물건</dt><dd id="statItems">0개</dd></div>
+      <div><dt>총 구매 금액</dt><dd id="statSpent">0원</dd></div>
+      <div><dt>누적 사용</dt><dd id="statUses">0회</dd></div>
+      <div><dt>본전 달성</dt><dd id="statDone">0건</dd></div>
+    </dl>
+  </section>
+
+  <!-- 필터·정렬·추가 -->
+  <section class="toolbar" aria-label="목록 도구">
+    <div class="chips" id="categoryChips" role="tablist" aria-label="카테고리 필터"></div>
+    <div class="toolbar-row">
+      <p class="result-meta" id="resultMeta" aria-live="polite">불러오는 중…</p>
+      <div class="toolbar-actions">
+        <label class="select-wrap" for="sortSelect">
+          <span class="sr-only">정렬 방식</span>
+          <select id="sortSelect">
+            <option value="imminent">본전 임박순</option>
+            <option value="cost">1회당 비용 높은순</option>
+            <option value="recent">최신순</option>
+            <option value="done">달성 완료</option>
+          </select>
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+        </label>
+        <button class="primary-btn small" id="openAdd" type="button">
+          <span aria-hidden="true">＋</span> 물건 추가
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 물건 카드 리스트 -->
+  <section id="listSection" aria-label="내 물건 목록">
+    <div class="grid" id="itemGrid"></div>
+
+    <div class="empty" id="emptyState" hidden>
+      <p class="empty-icon" aria-hidden="true">🪙</p>
+      <h2>아직 등록한 물건이 없어요</h2>
+      <p>산 물건과 목표 사용 횟수를 넣으면<br />1회당 비용이 얼마인지 바로 계산해 드려요.</p>
+      <div class="empty-actions">
+        <button class="primary-btn" id="emptyAdd" type="button">첫 물건 추가하기</button>
+        <button class="ghost-btn" id="emptySeed" type="button">샘플 3개로 시작하기</button>
+      </div>
+    </div>
+
+    <button class="add-card" id="addCard" type="button" hidden>
+      <span class="add-card-plus" aria-hidden="true">＋</span>
+      <span>새 물건 추가하기<small>구매가와 목표 횟수만 넣으면 끝</small></span>
+    </button>
+  </section>
+
+  <section class="how" aria-labelledby="howTitle">
+    <h2 id="howTitle">이렇게 쓰면 돼요</h2>
+    <ol class="how-list">
+      <li>
+        <span class="how-num" aria-hidden="true">1</span>
+        <strong>물건과 목표 횟수를 등록</strong>
+        <p>구매가와 “몇 번쯤 쓸 것 같다”를 넣으면 목표가 정해져요. 주 3회 1년이면 150회처럼요.</p>
+      </li>
+      <li>
+        <span class="how-num" aria-hidden="true">2</span>
+        <strong>쓸 때마다 +1</strong>
+        <p>오늘도 썼다 버튼을 누를 때마다 사용 기록이 쌓이고, 1회당 비용이 다시 계산돼요.</p>
+      </li>
+      <li>
+        <span class="how-num" aria-hidden="true">3</span>
+        <strong>목표에 닿으면 본전</strong>
+        <p>100%가 되면 본전 달성 배지가 붙어요. 남은 횟수와 사용 이력은 상세에서 확인하세요.</p>
+      </li>
+    </ol>
+    <p class="privacy-note"><span aria-hidden="true">🔒</span> 기록은 서버로 보내지 않고 <strong>이 브라우저에만</strong> 저장돼요. 설정에서 JSON으로 백업할 수 있어요.</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap foot-inner">
+    <p class="foot-brand"><span aria-hidden="true">🪙</span> 본전뽑기</p>
+    <nav class="foot-nav" aria-label="다른 서비스 바로가기">
+      <a href="https://sw391011-png.github.io/">홈</a>
+      <a href="https://sw391011-png.github.io/coupon/">쿠폰픽</a>
+      <a href="https://sw391011-png.github.io/free/">오늘 뭐 받지?</a>
+      <a href="https://sw391011-png.github.io/money/">돈샘체크</a>
+      <a href="https://sw391011-png.github.io/lotto/">로또 추첨기</a>
+    </nav>
+    <p class="foot-note">본전뽑기는 사용 기록을 사용자의 기기에만 저장하는 무료 도구입니다. 기기·브라우저를 바꾸거나 저장 공간을 정리하면 기록이 사라질 수 있으니 설정에서 백업해 두세요. 물건의 실제 가치나 중고 시세를 평가하지 않습니다.</p>
+    <p class="foot-note muted">© <span id="footYear">2026</span> 본전뽑기 · 기록은 이 기기에만 저장됩니다.</p>
+  </div>
+</footer>
+
+<!-- 딤 배경 -->
+<div class="backdrop" id="backdrop" hidden></div>
+
+<!-- 물건 상세 바텀시트 -->
+<section class="sheet" id="detailSheet" role="dialog" aria-modal="true" aria-labelledby="detailTitle" hidden>
+  <div class="sheet-grab" aria-hidden="true"></div>
+  <div class="sheet-head">
+    <div class="sheet-head-text">
+      <p class="sheet-eyebrow" id="detailCategory">전자기기</p>
+      <h2 id="detailTitle">물건</h2>
+    </div>
+    <button class="icon-btn close-btn" type="button" data-close aria-label="상세 닫기">✕</button>
+  </div>
+  <div class="sheet-body" id="detailBody"></div>
+</section>
+
+<!-- 물건 추가/수정 바텀시트 -->
+<section class="sheet" id="formSheet" role="dialog" aria-modal="true" aria-labelledby="formTitle" hidden>
+  <div class="sheet-grab" aria-hidden="true"></div>
+  <div class="sheet-head">
+    <h2 id="formTitle">물건 추가</h2>
+    <button class="icon-btn close-btn" type="button" data-close aria-label="입력 창 닫기">✕</button>
+  </div>
+  <form class="sheet-body form" id="itemForm" novalidate>
+    <div class="field">
+      <label for="fName">물건 이름 <span class="req" aria-hidden="true">*</span></label>
+      <input id="fName" name="name" type="text" maxlength="40" placeholder="예: 무선 헤드폰" autocomplete="off" required data-autofocus />
+      <p class="field-error" id="errName" hidden></p>
+    </div>
+
+    <fieldset class="field">
+      <legend>카테고리</legend>
+      <div class="cat-options" id="catOptions" role="radiogroup" aria-label="카테고리"></div>
+    </fieldset>
+
+    <div class="field">
+      <label for="fPrice">구매가 <span class="req" aria-hidden="true">*</span></label>
+      <div class="input-suffix">
+        <input id="fPrice" name="price" type="text" inputmode="numeric" placeholder="300,000" autocomplete="off" required />
+        <span class="suffix" aria-hidden="true">원</span>
+      </div>
+      <p class="field-error" id="errPrice" hidden></p>
+    </div>
+
+    <div class="field">
+      <label for="fTarget">목표 사용 횟수 <span class="req" aria-hidden="true">*</span></label>
+      <div class="preset-row" id="targetPresets"></div>
+      <div class="input-suffix">
+        <input id="fTarget" name="target" type="number" inputmode="numeric" min="1" max="99999" step="1" placeholder="150" required />
+        <span class="suffix" aria-hidden="true">회</span>
+      </div>
+      <p class="field-hint" id="targetHint">목표는 “이만큼 쓰면 본전”이라고 생각하는 횟수예요.</p>
+      <p class="field-error" id="errTarget" hidden></p>
+    </div>
+
+    <div class="field">
+      <label for="fDate">구매일</label>
+      <input id="fDate" name="purchaseDate" type="date" />
+    </div>
+
+    <div class="field">
+      <label for="fMemo">메모 <span class="opt">(선택)</span></label>
+      <textarea id="fMemo" name="memo" rows="2" maxlength="120" placeholder="예: 출퇴근길 노이즈 캔슬링 필수템"></textarea>
+    </div>
+
+    <p class="form-error" id="formError" role="alert" hidden></p>
+
+    <div class="form-actions">
+      <button type="button" class="ghost-btn wide" data-close>취소</button>
+      <button type="submit" class="primary-btn wide" id="formSubmit">저장하기</button>
+    </div>
+  </form>
+</section>
+
+<!-- 설정 · 백업 바텀시트 -->
+<section class="sheet" id="settingsSheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" hidden>
+  <div class="sheet-grab" aria-hidden="true"></div>
+  <div class="sheet-head">
+    <h2 id="settingsTitle">설정 · 백업</h2>
+    <button class="icon-btn close-btn" type="button" data-close aria-label="설정 닫기">✕</button>
+  </div>
+  <div class="sheet-body">
+    <section class="setting-group" aria-labelledby="setData">
+      <h3 id="setData">데이터</h3>
+      <button class="setting-row" id="exportBtn" type="button">
+        <span class="setting-icon" aria-hidden="true">💾</span>
+        <span class="setting-text"><strong>JSON으로 내보내기</strong><small>백업 파일을 내려받아요</small></span>
+        <span class="chevron" aria-hidden="true">›</span>
+      </button>
+      <button class="setting-row" id="importBtn" type="button">
+        <span class="setting-icon" aria-hidden="true">📥</span>
+        <span class="setting-text"><strong>백업 불러오기</strong><small>내보낸 JSON 파일로 복원해요</small></span>
+        <span class="chevron" aria-hidden="true">›</span>
+      </button>
+      <input type="file" id="importFile" accept="application/json,.json" hidden />
+      <button class="setting-row" id="seedBtn" type="button">
+        <span class="setting-icon" aria-hidden="true">🌱</span>
+        <span class="setting-text"><strong>샘플 3개로 되돌리기</strong><small>지금 기록은 사라져요</small></span>
+        <span class="chevron" aria-hidden="true">›</span>
+      </button>
+      <button class="setting-row danger" id="resetBtn" type="button">
+        <span class="setting-icon" aria-hidden="true">🗑️</span>
+        <span class="setting-text"><strong>전체 초기화</strong><small>모든 물건과 기록을 지워요</small></span>
+        <span class="chevron" aria-hidden="true">›</span>
+      </button>
+    </section>
+
+    <section class="setting-group" aria-labelledby="setApp">
+      <h3 id="setApp">앱</h3>
+      <button class="setting-row" id="installBtn" type="button">
+        <span class="setting-icon" aria-hidden="true">📲</span>
+        <span class="setting-text"><strong>홈 화면에 추가</strong><small id="installHint">앱처럼 전체 화면으로 열 수 있어요</small></span>
+        <span class="chevron" aria-hidden="true">›</span>
+      </button>
+      <div class="setting-info">
+        <p><strong>기록은 이 브라우저에만 저장됩니다.</strong> 서버로 전송하지 않으며, 시크릿 모드나 브라우저 데이터 삭제 시 사라질 수 있어요.</p>
+        <p>기기를 바꾸기 전에는 <em>JSON으로 내보내기</em>로 백업해 두세요.</p>
+      </div>
+    </section>
+
+    <p class="version-line">본전뽑기 v1.0 · <a href="https://sw391011-png.github.io/privacy.html" target="_blank" rel="noopener">개인정보처리방침</a></p>
+  </div>
+</section>
+
+<!-- 확인 대화상자 -->
+<div class="dialog" id="confirmDialog" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmMessage" hidden>
+  <div class="dialog-card">
+    <h2 id="confirmTitle">확인</h2>
+    <p id="confirmMessage"></p>
+    <div class="dialog-actions">
+      <button class="ghost-btn wide" type="button" id="confirmCancel">취소</button>
+      <button class="primary-btn wide" type="button" id="confirmOk">확인</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-stack" id="toasts" aria-live="polite" aria-atomic="false"></div>
+<canvas id="confetti" aria-hidden="true"></canvas>
+
+<script src="./app.js" defer></script>
+</body>
+</html>
