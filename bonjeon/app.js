@@ -40,6 +40,7 @@
     detailId: null,
   };
   let formCategory = 'electronics';
+  let logLimit = 30;
 
   const $  = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
@@ -59,6 +60,7 @@
     form: $('#itemForm'),
     formTitle: $('#formTitle'),
     formSubmit: $('#formSubmit'),
+    formError: $('#formError'),
     fName: $('#fName'),
     fPrice: $('#fPrice'),
     fTarget: $('#fTarget'),
@@ -259,10 +261,11 @@
   }
 
   function gradeOf(done) {
-    let g = GRADES[0];
-    for (const x of GRADES) if (done >= x.min) g = x;
+    let idx = 0;
+    for (let i = 0; i < GRADES.length; i++) if (done >= GRADES[i].min) idx = i;
+    const g = GRADES[idx];
     const pct = g.next == null ? 100 : ((done - g.min) / (g.next - g.min)) * 100;
-    return { ...g, pct: clamp(pct, 0, 100), remain: g.next == null ? 0 : g.next - done };
+    return { ...g, level: idx + 1, pct: clamp(pct, 0, 100), remain: g.next == null ? 0 : g.next - done };
   }
 
   function sortItems(list) {
@@ -309,7 +312,7 @@
     doneEl.classList.toggle('is-done', s.done > 0);
 
     $('#gradeChip').textContent = g.name;
-    $('#gradeName').textContent = `${g.name} · Lv.${GRADES.indexOf(g) + 1}`;
+    $('#gradeName').textContent = `${g.name} · Lv.${g.level}`;
     $('#gradeNext').textContent = g.next == null
       ? '최고 등급이에요'
       : s.count === 0
@@ -652,7 +655,6 @@
         <div class="chart-legend">
           <span><i style="background:#3182f6"></i>사용할수록 1회당 비용</span>
           ${uses ? `<span><i style="background:#f5a623"></i>지금 ${uses.toLocaleString('ko-KR')}회 · ${won(perUse(item))}</span>` : ''}
-          <span>가로는 사용 횟수에 비례해 늘어나요</span>
         </div>
       </div>`;
   }
@@ -673,13 +675,13 @@
     const pct = achievedPct(item);
     const done = isDone(item);
     const cost = perUse(item);
-    const saved = item.price - cost;
     const log = groupLog(item);
+    const shownLog = log.slice(0, logLimit);
+    const moreLog = log.length - shownLog.length;
     const bodyScroll = el.detailBody.scrollTop;
 
     el.detailTitle.textContent = item.name;
     el.detailCategory.innerHTML = `<span aria-hidden="true">${cat.icon}</span> ${esc(cat.label)}`;
-    el.detailSheet.setAttribute('aria-label', `${item.name} 상세`);
 
     const C = 2 * Math.PI * 32;
     const ringOffset = C * (1 - pct / 100);
@@ -689,7 +691,7 @@
         <div>
           <span class="dh-label">지금 1회당 비용</span>
           <strong class="dh-value">${won(cost)}</strong>
-          <span class="dh-down">구매가 대비 ${uses ? `${(100 - (cost / item.price) * 100).toFixed(1)}% 절감` : '아직 0%'}</span>
+          <span class="dh-down">${uses ? `구매가 대비 ${(100 - (cost / item.price) * 100).toFixed(1)}% 절감` : '아직 사용 기록이 없어요'}</span>
         </div>
         <div class="dh-ring" role="img" aria-label="본전 달성률 ${Math.round(pct)}퍼센트">
           <svg viewBox="0 0 74 74" width="74" height="74" aria-hidden="true">
@@ -718,10 +720,18 @@
         </div>
       </div>
 
+      <div class="detail-actions">
+        <button class="minus-btn" type="button" data-act="minus" aria-label="사용 1회 되돌리기" ${uses === 0 ? 'disabled' : ''}>−</button>
+        <button class="use-btn" type="button" data-act="plus">
+          <span class="plus-anim" aria-hidden="true"></span>오늘도 썼다 <b>+1</b>
+        </button>
+        <button class="ghost-btn" type="button" data-act="share" aria-label="본전 현황 공유하기" style="width:54px;padding:0;font-size:17px">↗</button>
+      </div>
+
       ${item.memo ? `<p class="memo-box">📝 ${esc(item.memo)}</p>` : ''}
 
       <section class="detail-section" aria-labelledby="chartTitle">
-        <h3 id="chartTitle">1회당 비용 변화 <span>지금까지 ${won(saved)}만큼 나눠 쓴 셈</span></h3>
+        <h3 id="chartTitle">1회당 비용 변화 <span>${won(item.price)} → ${won(cost)}</span></h3>
         ${chartHTML(item)}
         ${costChipsHTML(item)}
       </section>
@@ -730,7 +740,7 @@
         <h3 id="logTitle">사용 이력 <span>${log.length ? `${log.length}일 · ${uses}회` : '기록 없음'}</span></h3>
         ${log.length ? `
           <ul class="log">
-            ${log.map(g => `
+            ${shownLog.map(g => `
               <li>
                 <span class="log-date">${g.date.getMonth() + 1}월 ${g.date.getDate()}일 <small>${WEEKDAYS[g.date.getDay()]}</small></span>
                 <span class="log-right">
@@ -738,19 +748,13 @@
                   <span class="log-cost">1회당 ${won(g.cost)}</span>
                 </span>
               </li>`).join('')}
-          </ul>` : `
+          </ul>
+          ${moreLog ? `<button class="ghost-btn wide more-log" type="button" data-act="more-log">이전 기록 ${moreLog}일 더 보기</button>` : ''}` : `
           <div class="log">
-            <div class="log-empty"><strong>아직 사용 기록이 없어요</strong>아래 “오늘도 썼다”를 누르면 오늘 날짜로 쌓여요.</div>
+            <div class="log-empty"><strong>아직 사용 기록이 없어요</strong>위의 “오늘도 썼다”를 누르면 오늘 날짜로 쌓여요.</div>
           </div>`}
       </section>
 
-      <div class="detail-actions">
-        <button class="minus-btn" type="button" data-act="minus" aria-label="사용 1회 되돌리기" ${uses === 0 ? 'disabled' : ''}>−</button>
-        <button class="use-btn" type="button" data-act="plus">
-          <span class="plus-anim" aria-hidden="true"></span>오늘도 썼다 <b>+1</b>
-        </button>
-        <button class="ghost-btn" type="button" data-act="share" aria-label="본전 현황 공유하기" style="width:52px;padding:0;font-size:17px">↗</button>
-      </div>
       <div class="detail-foot">
         <button class="ghost-btn" type="button" data-act="edit">수정</button>
         <button class="danger-btn" type="button" data-act="delete">삭제</button>
@@ -766,6 +770,7 @@
     const item = getItem(id);
     if (!item) return;
     state.detailId = id;
+    logLimit = 30;
     renderDetail(item);
     openSheet(el.detailSheet, { focus: true });
   }
@@ -1353,6 +1358,7 @@
       if (act === 'plus') addUse(id, btn);
       else if (act === 'minus') removeUse(id);
       else if (act === 'share') { const it = getItem(id); if (it) shareItem(it); }
+      else if (act === 'more-log') { logLimit += 60; renderDetail(getItem(id), { keepScroll: true }); }
       else if (act === 'edit') openForm(id);
       else if (act === 'delete') deleteItem(id);
     });
