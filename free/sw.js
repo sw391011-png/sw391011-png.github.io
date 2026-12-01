@@ -1,6 +1,6 @@
 /* 오늘 뭐 받지? — service worker
    정적 자산은 캐시 우선, 데이터(benefits.json)는 네트워크 우선으로 최신성을 지킵니다. */
-const VERSION = 'v1.0.0';
+const VERSION = 'v1.0.1';
 const CACHE = `oneul-mwo-badji-${VERSION}`;
 const CORE = [
   './',

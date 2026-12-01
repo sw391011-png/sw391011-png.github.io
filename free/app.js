@@ -192,6 +192,8 @@
   function statusFor(b) {
     const r = b.requires || {};
 
+    if (r.check) return { code: 'check', label: '자격 확인', cls: 'wait' };
+
     if (r.birth_month_only) {
       if (!state.birthMonth) return { code: 'need-birthday', label: '생일 등록', cls: 'lock' };
       if (state.birthMonth !== CURRENT_MONTH) {
