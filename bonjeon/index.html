@@ -4,6 +4,11 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="theme-color" content="#f2f4f6" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="본전뽑기" />
+<meta name="format-detection" content="telephone=no" />
 <title>본전뽑기 — 내가 산 물건, 본전은 뽑았을까?</title>
 <meta name="description" content="무선 헤드폰, 커피머신, 러닝화… 산 물건을 쓸 때마다 1회당 비용이 얼마나 줄었는지 한눈에. 오늘도 썼다 +1로 본전까지 남은 횟수를 확인하세요. 회원가입 없이 무료." />
 <meta name="keywords" content="본전뽑기, 1회당 비용, 가성비 계산기, 물건 사용 기록, 본전 계산, 생활경제" />
@@ -54,7 +59,7 @@
         <h1 id="heroTitle">내 물건들,<br class="br-mobile" /> 본전은 뽑았을까?</h1>
         <p class="hero-sub">쓸 때마다 <strong>+1</strong>. 1회당 비용이 얼마나 내려갔는지 바로 보여요.</p>
       </div>
-      <div class="hero-ring" role="img" aria-labelledby="ringValue">
+      <div class="hero-ring" role="img" aria-label="전체 물건 평균 본전 달성률">
         <svg viewBox="0 0 120 120" width="112" height="112" aria-hidden="true">
           <defs>
             <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
@@ -67,7 +72,7 @@
                   stroke-linecap="round" stroke-dasharray="301.6" stroke-dashoffset="301.6"
                   transform="rotate(-90 60 60)" />
         </svg>
-        <span class="ring-center"><strong id="ringValue">0%</strong><small>평균 달성률</small></span>
+        <span class="ring-center" aria-hidden="true"><strong id="ringValue">0%</strong><small>평균 달성률</small></span>
       </div>
     </div>
 

@@ -456,9 +456,10 @@
       const d = $('[data-delta]', card);
       if (d) {
         d.hidden = false;
+        const up = diff.delta.startsWith('+');
         d.textContent = diff.delta;
-        d.style.color = diff.delta.startsWith('−') ? 'var(--ok)' : 'var(--danger)';
-        d.style.left = '';
+        d.style.color = up ? 'var(--danger)' : 'var(--ok)';
+        d.style.background = up ? 'var(--danger-soft)' : 'var(--ok-soft)';
         d.classList.remove('delta-float');
         void d.offsetWidth;
         d.classList.add('delta-float');
@@ -699,7 +700,7 @@
             <circle cx="37" cy="37" r="32" fill="none" stroke="${done ? '#f5a623' : '#3182f6'}" stroke-width="7"
                     stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${ringOffset.toFixed(1)}" />
           </svg>
-          <strong>${Math.round(pct)}%</strong>
+          <strong aria-hidden="true">${Math.round(pct)}%</strong>
         </div>
       </div>
 
