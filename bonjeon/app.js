@@ -405,7 +405,7 @@
       el.addCard.hidden = state.filter !== 'all' || total === 0;
       const filteredEmpty = total > 0;
       $('.empty h2', el.empty).textContent = filteredEmpty ? '이 카테고리에는 물건이 없어요' : '아직 등록한 물건이 없어요';
-      $('.empty p', el.empty).innerHTML = filteredEmpty
+      $('.empty-desc', el.empty).innerHTML = filteredEmpty
         ? '다른 카테고리를 골라 보거나<br />새 물건을 추가해 보세요.'
         : '산 물건과 목표 사용 횟수를 넣으면<br />1회당 비용이 얼마인지 바로 계산해 드려요.';
       $('#emptyAdd').textContent = filteredEmpty ? '물건 추가하기' : '첫 물건 추가하기';
@@ -655,7 +655,9 @@
         </svg>
         <div class="chart-legend">
           <span><i style="background:#3182f6"></i>사용할수록 1회당 비용</span>
-          ${uses ? `<span><i style="background:#f5a623"></i>지금 ${uses.toLocaleString('ko-KR')}회 · ${won(perUse(item))}</span>` : ''}
+          ${uses
+            ? `<span><i style="background:#f5a623"></i>지금 ${uses.toLocaleString('ko-KR')}회 · ${won(perUse(item))}</span>`
+            : `<span><i style="background:#f5a623"></i>목표 ${item.target.toLocaleString('ko-KR')}회면 ${won(item.price / item.target)}</span>`}
         </div>
       </div>`;
   }
@@ -692,7 +694,7 @@
         <div>
           <span class="dh-label">지금 1회당 비용</span>
           <strong class="dh-value">${won(cost)}</strong>
-          <span class="dh-down">${uses ? `구매가 대비 ${(100 - (cost / item.price) * 100).toFixed(1)}% 절감` : '아직 사용 기록이 없어요'}</span>
+          <span class="dh-down${uses ? '' : ' muted'}">${uses ? `구매가 대비 ${(100 - (cost / item.price) * 100).toFixed(1)}% 절감` : '아직 사용 기록이 없어요'}</span>
         </div>
         <div class="dh-ring" role="img" aria-label="본전 달성률 ${Math.round(pct)}퍼센트">
           <svg viewBox="0 0 74 74" width="74" height="74" aria-hidden="true">
@@ -732,7 +734,7 @@
       ${item.memo ? `<p class="memo-box">📝 ${esc(item.memo)}</p>` : ''}
 
       <section class="detail-section" aria-labelledby="chartTitle">
-        <h3 id="chartTitle">1회당 비용 변화 <span>${won(item.price)} → ${won(cost)}</span></h3>
+        <h3 id="chartTitle">1회당 비용 변화 <span>${uses ? `${won(item.price)} → ${won(cost)}` : `목표 ${item.target.toLocaleString('ko-KR')}회까지`}</span></h3>
         ${chartHTML(item)}
         ${costChipsHTML(item)}
       </section>

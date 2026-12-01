@@ -1,10 +1,10 @@
 /* 본전뽑기 서비스워커 — 앱 껍데기를 캐시해서 오프라인에서도 열립니다 */
-const CACHE = 'bonjeon-v1.0.2';
+const CACHE = 'bonjeon-v1.0.3';
 const ASSETS = [
   './',
   './index.html',
-  './style.css?v=1.0.2',
-  './app.js?v=1.0.2',
+  './style.css?v=1.0.3',
+  './app.js?v=1.0.3',
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png',
