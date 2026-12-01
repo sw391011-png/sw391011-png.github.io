@@ -1,0 +1,515 @@
+{
+  "updated_at": "2026-12-01",
+  "version": 1,
+  "notice": "2026년 12월 1일 각 브랜드·기관 공식 안내를 확인해 정리했습니다. 혜택과 조건은 예고 없이 바뀔 수 있으니 사용 전 공식 페이지를 한 번 더 확인하세요.",
+  "carriers": [
+    { "id": "skt", "label": "SKT", "example": "T 멤버십" },
+    { "id": "kt", "label": "KT", "example": "KT 멤버십" },
+    { "id": "lgu", "label": "LG U+", "example": "U+ 멤버십" }
+  ],
+  "ranks": [
+    { "value": 0, "label": "일반" },
+    { "value": 1, "label": "실버·골드" },
+    { "value": 2, "label": "VIP" },
+    { "value": 3, "label": "VVIP" }
+  ],
+  "memberships": [
+    { "id": "starbucks", "label": "스타벅스 리워드", "note": "Green·Gold" },
+    { "id": "twosome", "label": "투썸하트", "note": "RED" },
+    { "id": "hollys", "label": "할리스 멤버십", "note": "RED·DIAMOND" },
+    { "id": "coffeebean", "label": "커피빈 멤버스", "note": "GOLD·VVIP" },
+    { "id": "cjone", "label": "CJ ONE", "note": "누구나" }
+  ],
+  "categories": [
+    { "id": "birthday", "label": "생일 혜택", "emoji": "🎂" },
+    { "id": "membership", "label": "멤버십", "emoji": "💳" },
+    { "id": "public", "label": "공공·무료", "emoji": "🏛️" },
+    { "id": "culture", "label": "문화·생활", "emoji": "🎟️" }
+  ],
+  "benefits": [
+    {
+      "id": "starbucks-birthday",
+      "brand": "스타벅스",
+      "title": "생일 무료 음료 쿠폰",
+      "category": "birthday",
+      "summary": "생일에 파트너가 제조하는 Tall 사이즈 음료 1잔을 무료로 받아요.",
+      "condition": "스타벅스 리워드 Green·Gold 등급",
+      "value_won": 5600,
+      "how_to": [
+        "스타벅스 앱에서 리워드 회원으로 가입하고 카드를 등록해요.",
+        "회원정보에 생일을 입력하고, 1년 안에 별 5개를 모아 Green 등급이 돼요.",
+        "생일 14일 전에 발급된 쿠폰을 생일 후 14일까지 사용해요."
+      ],
+      "cautions": [
+        "Welcome 등급은 생일 쿠폰 발급 대상이 아니에요.",
+        "병음료·푸드·MD 상품은 교환 대상이 아니에요.",
+        "쿠폰 주문을 취소했을 때 유효기간이 지났다면 쿠폰은 돌아오지 않아요."
+      ],
+      "official_url": "https://www.starbucks.co.kr/msr/msreward/level_benefit01.do",
+      "verified_at": "2026-12-01",
+      "requires": { "carrier": null, "min_rank": 0, "membership": "starbucks", "birth_month_only": true }
+    },
+    {
+      "id": "twosome-anniversary",
+      "brand": "투썸플레이스",
+      "title": "기념일 조각 케이크 무료 쿠폰",
+      "category": "birthday",
+      "summary": "생일(기념일)에 조각 케이크 또는 떠먹는 케이크 1개를 무료로 받아요.",
+      "condition": "투썸하트 RED 등급 (하트 20개 적립)",
+      "value_won": 7500,
+      "how_to": [
+        "투썸하트 앱에 가입하고 결제할 때마다 하트를 적립해요.",
+        "하트 20개를 모아 RED 등급이 되면 기념일 14일 전에 쿠폰이 자동 발급돼요.",
+        "마이페이지에서 기념일을 확인하고, 쿠폰 유효기간 안에 매장에서 사용해요."
+      ],
+      "cautions": [
+        "조각 케이크·떠먹는 케이크만 대상이고 다른 디저트는 제외돼요.",
+        "기념일을 따로 등록하지 않으면 법정 생년월일 기준으로 발급돼요.",
+        "RED 등급은 승급 후 1년 안에 하트 20개를 유지해야 계속 유지돼요."
+      ],
+      "official_url": "https://www.twosome.co.kr/mo/twMobileGrade.do",
+      "verified_at": "2026-12-01",
+      "requires": { "carrier": null, "min_rank": 0, "membership": "twosome", "birth_month_only": true }
+    },
+    {
+      "id": "hollys-birthday",
+      "brand": "할리스",
+      "title": "생일 축하 미니 케이크 무료 쿠폰",
+      "category": "birthday",
+      "summary": "생일에 미니 케이크 1개를 무료로 받아요. 발행일부터 30일간 사용할 수 있어요.",
+      "condition": "할리스 멤버십 RED·DIAMOND 등급",
+      "value_won": 6900,
+      "how_to": [
+        "할리스 멤버십 카드를 발급받고 앱에 등록해요.",
+        "1년 안에 크라운 12개로 GOLD, 이어서 48개로 RED 등급이 돼요.",
+        "생일 10일 전에 발급된 쿠폰을 앱 주문에서 '나의 쿠폰'으로 불러와 사용해요."
+      ],
+      "cautions": [
+        "홀케이크와 일부 시즌 미니 케이크는 제외될 수 있어요.",
+        "쿠폰 유효기간은 연장되지 않아요.",
+        "생일 정보가 멤버십 회원정보에 등록돼 있어야 발급돼요."
+      ],
+      "official_url": "https://m.hollys.co.kr/myHollys/benefit.do",
+      "verified_at": "2026-12-01",
+      "requires": { "carrier": null, "min_rank": 0, "membership": "hollys", "birth_month_only": true }
+    },
+    {
+      "id": "coffeebean-birthday",
+      "brand": "커피빈",
+      "title": "Birthday 무료 음료권",
+      "category": "birthday",
+      "summary": "생일에 바리스타가 제조한 음료 1잔 무료 e쿠폰을 받아요.",
+      "condition": "커피빈 멤버스클럽 GOLD·VVIP 등급 (콩 60개)",
+      "value_won": 6000,
+      "how_to": [
+        "매장에서 커피빈 카드를 사서 앱이나 홈페이지에 등록해요.",
+        "카드로 결제할 때마다 콩이 쌓이고, 60개를 모으면 GOLD 등급이 돼요.",
+        "앱에 자동 등록된 Birthday 무료음료권을 커피빈 카드 결제로 사용해요."
+      ],
+      "cautions": [
+        "쿠폰은 커피빈 카드로 결제할 때만 사용할 수 있어요.",
+        "병입 음료는 대상이 아니에요.",
+        "다른 할인·쿠폰과 중복 적용되지 않아요."
+      ],
+      "official_url": "https://www.coffeebeankorea.com/card/membersclub2024.asp",
+      "verified_at": "2026-12-01",
+      "requires": { "carrier": null, "min_rank": 0, "membership": "coffeebean", "birth_month_only": true }
+    },
+    {
+      "id": "cjone-birthday",
+      "brand": "CJ ONE",
+      "title": "생일 축하 쿠폰 10종",
+      "category": "birthday",
+      "summary": "엔버거 프렌치프라이, 엔테라스 고구마스틱, 더플레이스 샐러드 등 10종 쿠폰을 받아요.",
+      "condition": "CJ ONE 회원이면 누구나 (연 1회)",
+      "value_won": 3000,
+      "how_to": [
+        "CJ ONE 앱에서 회원가입하고 회원정보에 생일을 입력해요.",
+        "생일 15일 전에 쿠폰함으로 10종 쿠폰이 들어와요.",
+        "매장에서 CJ ONE 앱·카드를 제시하고 쿠폰별 조건을 확인해 사용해요."
+      ],
+      "cautions": [
+        "쿠폰마다 최소 주문 금액과 사용 기간이 달라요.",
+        "일부 쿠폰은 할인이라 무료 증정이 아니에요.",
+        "화면 캡처 이미지로는 사용할 수 없어요."
+      ],
+      "official_url": "https://m.cjone.com/cjmmobile/guide/guidePrsCpnInfo.do",
+      "verified_at": "2026-12-01",
+      "requires": { "carrier": null, "min_rank": 0, "membership": "cjone", "birth_month_only": true }
+    },
+    {
+      "id": "kt-birthday",
+      "brand": "KT 멤버십",
+      "title": "생일 축하 쿠폰",
+      "category": "birthday",
+      "summary": "생일을 맞은 KT 멤버십 고객 모두에게 생일 쿠폰을 줘요. 등급 조건이 없어요.",
+      "condition": "KT 멤버십 고객 전 등급",
+      "value_won": 4500,
+      "how_to": [
+        "KT 멤버십 앱에서 회원정보에 생일이 등록돼 있는지 확인해요.",
+        "생일이 있는 달에 앱 생일 배너를 열어요.",
+        "원하는 쿠폰을 내려받아 유효기간 안에 사용해요."
+      ],
+      "cautions": [
+        "쿠폰은 생일이 있는 달에만 쓸 수 있어요.",
+        "내려받은 쿠폰은 취소·복구가 되지 않아요.",
+        "쿠폰 구성은 매달 달라질 수 있어요."
+      ],
+      "official_url": "https://help.kt.com/servicetip/ServiceTipInfo.do?idx=1050",
+      "verified_at": "2026-12-01",
+      "requires": { "carrier": "kt", "min_rank": 0, "membership": null, "birth_month_only": true }
+    },
+    {
+      "id": "skt-vip-cgv",
+      "brand": "SKT T 멤버십",
+      "title": "CGV 영화 관람권 무료 (연 3회)",
+      "category": "membership",
+      "summary": "VIP PICK으로 CGV 영화 관람권 1장을 연 3회 무료로 예매해요.",
+      "condition": "T 멤버십 VIP 등급",
+      "value_won": 14000,
+      "how_to": [
+        "T 멤버십 앱에서 VIP PICK 메뉴를 열어요.",
+        "CGV 혜택을 선택하고 영화 관람권 무료 예매를 눌러요.",
+        "CGV 앱·웹에서 예매하며 T 멤버십 할인을 적용해요."
+      ],
+      "cautions": [
+        "무료 관람은 연 3회, 평일·주말 1+1은 연 9회까지예요.",
+        "PICK 혜택은 달마다 1개만 고를 수 있어요.",
+        "2D 일반 영화만 대상이고 특별관은 제외돼요."
+      ],
+      "official_url": "https://sktmembership.tworld.co.kr/mps/pc-bff/program/vippick.do",
+      "verified_at": "2026-12-01",
+      "requires": { "carrier": "skt", "min_rank": 2, "membership": null, "birth_month_only": false }
+    },
+    {
+      "id": "kt-vip-starbucks",
+      "brand": "KT 멤버십",
+      "title": "스타벅스 아메리카노 Short 무료",
+      "category": "membership",
+      "summary": "VIP 초이스로 스타벅스 아메리카노 Short 1잔을 무료로 받아요.",
+      "condition": "KT 멤버십 VIP·VVIP 등급",
+      "value_won": 4500,
+      "how_to": [
+        "KT 멤버십 앱에서 이번 달 VIP 초이스를 열어요.",
+        "스타벅스 혜택을 선택하고 쿠폰을 내려받아요.",
+        "매장에서 멤버십 바코드를 제시하고 주문해요."
+      ],
+      "cautions": [
+        "VIP 초이스는 월 1회, VIP는 연 6회까지예요.",
+        "Short 사이즈만 되고 아이스는 선택할 수 없어요.",
+        "사이즈업(월 1회)과 같은 결제에 함께 쓸 수 없어요."
+      ],
+      "official_url": "https://membership.kt.com/discount/benefit/DaldalBenefit.do",
+      "verified_at": "2026-12-01",
+      "requires": { "carrier": "kt", "min_rank": 2, "membership": null, "birth_month_only": false }
+    },
+    {
+      "id": "kt-vvip-baskin",
+      "brand": "KT 멤버십",
+      "title": "배스킨라빈스 레디팩 1개 무료",
+      "category": "membership",
+      "summary": "VVIP 초이스로 배스킨라빈스 레디팩 1개(정가 10,800원)를 무료로 받아요.",
+      "condition": "KT 멤버십 VVIP 등급",
+      "value_won": 10800,
+      "how_to": [
+        "KT 멤버십 앱의 이번 달 VVIP 초이스를 열어요.",
+        "배스킨라빈스 레디팩 무료 혜택을 선택해 쿠폰을 내려받아요.",
+        "매장에서 쿠폰 바코드를 스캔하고 현장 구매해요."
+      ],
+      "cautions": [
+        "현장 구매만 되고 앱 배달 주문은 안 돼요.",
+        "쿠폰을 내려받은 뒤에는 취소할 수 없어요.",
+        "매달 선착순으로 제공될 수 있어요."
+      ],
+      "official_url": "https://membership.kt.com/discount/benefit/DaldalBenefit.do",
+      "verified_at": "2026-12-01",
+      "requires": { "carrier": "kt", "min_rank": 3, "membership": null, "birth_month_only": false }
+    },
+    {
+      "id": "lgu-vip-cgv",
+      "brand": "LG U+",
+      "title": "CGV 무료 예매 (연 3회)",
+      "category": "membership",
+      "summary": "VIP콕으로 CGV 영화를 연 3회 무료 예매하고, 1+1 예매도 연 9회 이용해요.",
+      "condition": "U+ 멤버십 VIP·VVIP 등급",
+      "value_won": 14000,
+      "how_to": [
+        "U+one 앱에서 VIP콕 > CGV 혜택을 열어요.",
+        "CGV 예매로 이동해 원하는 영화와 좌석을 골라요.",
+        "결제 단계에서 'LG U+ 할인'을 선택하고 생년월일·카드번호를 입력해요."
+      ],
+      "cautions": [
+        "오프라인 매장 예매에는 적용되지 않아요.",
+        "2D 일반 영화만 되고 특별관·특별좌석은 제외돼요.",
+        "무료 예매와 1+1은 횟수를 따로 계산해요."
+      ],
+      "official_url": "https://www.lguplus.com/benefit-membership/movie-booking/user",
+      "verified_at": "2026-12-01",
+      "requires": { "carrier": "lgu", "min_rank": 2, "membership": null, "birth_month_only": false }
+    },
+    {
+      "id": "lgu-vvip-starbucks",
+      "brand": "LG U+",
+      "title": "스타벅스 아메리카노 Tall 무료",
+      "category": "membership",
+      "summary": "VVIP는 아메리카노 Tall 1잔 무료, VIP 이상은 더블 사이즈업을 골라요.",
+      "condition": "U+ 멤버십 VVIP (무료 음료) · VIP 이상 (사이즈업)",
+      "value_won": 4700,
+      "how_to": [
+        "U+one 앱에서 VIP콕 > 스타벅스 혜택을 열어요.",
+        "VVIP는 아메리카노 무료, VIP는 더블 사이즈업 중 하나를 골라요.",
+        "매장에서 멤버십 바코드를 제시하거나 사이렌오더 결제 화면에서 인증해요."
+      ],
+      "cautions": [
+        "VIP콕은 달마다 1개만 쓸 수 있어요.",
+        "일부 공항·입점 매장에서는 사용할 수 없어요.",
+        "딜리버스 주문에는 적용되지 않아요."
+      ],
+      "official_url": "https://www.lguplus.com/benefit-membership",
+      "verified_at": "2026-12-01",
+      "requires": { "carrier": "lgu", "min_rank": 3, "membership": null, "birth_month_only": false }
+    },
+    {
+      "id": "lgu-vip-naverplus",
+      "brand": "LG U+",
+      "title": "네이버플러스 멤버십 1개월 무료",
+      "category": "membership",
+      "summary": "VIP콕으로 네이버플러스 멤버십을 1개월 무료로 이용해요.",
+      "condition": "U+ 멤버십 VIP·VVIP 등급",
+      "value_won": 4900,
+      "how_to": [
+        "U+one 앱에서 VIP콕 > 네이버플러스 멤버십을 열어요.",
+        "이용권을 받아 생년월일을 입력하고 등록해요.",
+        "네이버 마이 멤버십에서 등록된 이용권을 확인해요."
+      ],
+      "cautions": [
+        "정기결제를 등록했다면 무료 기간 뒤 자동 유료 전환될 수 있어요.",
+        "제휴사 정책상 이용권을 쓴 뒤에는 취소할 수 없어요.",
+        "기존 이용자는 적용 방식이 달라요."
+      ],
+      "official_url": "https://www.lguplus.com/benefit-membership",
+      "verified_at": "2026-12-01",
+      "requires": { "carrier": "lgu", "min_rank": 2, "membership": null, "birth_month_only": false }
+    },
+    {
+      "id": "lgu-vip-baskin",
+      "brand": "LG U+",
+      "title": "배스킨라빈스 블록팩 1개 무료",
+      "category": "membership",
+      "summary": "VIP콕으로 배스킨라빈스 블록팩 1개를 무료로 교환해요.",
+      "condition": "U+ 멤버십 VIP·VVIP 등급",
+      "value_won": 8900,
+      "how_to": [
+        "U+one 앱에서 VIP콕 > 배스킨라빈스 혜택을 열어요.",
+        "블록팩 무료 교환 쿠폰을 내려받아요.",
+        "매장에서 U+ 멤버십 바코드를 스캔하고 교환해요."
+      ],
+      "cautions": [
+        "현장 교환만 되고 배달 주문은 안 돼요.",
+        "쿠폰을 사용하면 그 달 VIP콕은 소진돼요.",
+        "제휴사 사정에 따라 구성이 바뀔 수 있어요."
+      ],
+      "official_url": "https://www.lguplus.com/benefit-membership",
+      "verified_at": "2026-12-01",
+      "requires": { "carrier": "lgu", "min_rank": 2, "membership": null, "birth_month_only": false }
+    },
+    {
+      "id": "culture-day",
+      "brand": "문화체육관광부",
+      "title": "문화가 있는 날 (매주 수요일)",
+      "category": "culture",
+      "summary": "매주 수요일 전국 2천여 개 문화시설이 무료 개방·할인되고, 도서관은 두 배로 대출돼요.",
+      "condition": "누구나 (2026년 4월부터 매주 수요일)",
+      "value_won": 5000,
+      "how_to": [
+        "문화가 있는 날 누리집에서 내 주변 참여시설을 찾아요.",
+        "수요일에 맞춰 미술관·박물관·공연장을 방문해요.",
+        "영화는 매달 둘째·마지막 수요일 17~21시에 성인 1만 원이에요."
+      ],
+      "cautions": [
+        "기관마다 할인 요일과 조건이 달라요. 매주 하는 곳과 마지막 주만 하는 곳이 섞여 있어요.",
+        "미술관 등 일부 기관은 현장 구매만 할인돼요.",
+        "방문 전 휴관일을 확인하세요."
+      ],
+      "official_url": "https://www.culture.go.kr/local/wday/cltrDay.do",
+      "verified_at": "2026-12-01",
+      "requires": { "carrier": null, "min_rank": 0, "membership": null, "birth_month_only": false }
+    },
+    {
+      "id": "mmca-free",
+      "brand": "국립현대미술관",
+      "title": "수·토 야간 무료 관람",
+      "category": "culture",
+      "summary": "서울관은 수·토요일 18~21시 야간개장이 무료이고, 매월 마지막 수요일은 종일 무료예요.",
+      "condition": "누구나",
+      "value_won": 10000,
+      "how_to": [
+        "국립현대미술관 서울관 관람안내에서 그날 운영 시간을 확인해요.",
+        "수요일 또는 토요일 18시 이후에 방문해요.",
+        "매표소에서 무료 관람 안내를 받아 입장해요."
+      ],
+      "cautions": [
+        "무료 관람은 오후 6시부터 9시까지예요. 낮 시간에는 관람권이 필요해요.",
+        "임시 휴관일이 있을 수 있어 방문 전 공지를 확인하세요.",
+        "기획전 통합관람권은 10,000원이에요."
+      ],
+      "official_url": "https://mmca.go.kr/visitingInfo/seoulInfo.do",
+      "verified_at": "2026-12-01",
+      "requires": { "carrier": null, "min_rank": 0, "membership": null, "birth_month_only": false }
+    },
+    {
+      "id": "palaces-wednesday",
+      "brand": "국가유산청 궁능유적본부",
+      "title": "궁궐·종묘 수요일 무료 개방",
+      "category": "culture",
+      "summary": "창덕궁·창경궁·종묘·덕수궁은 수요일에 입장료 없이 들어갈 수 있어요.",
+      "condition": "누구나 (경복궁은 현재 제외)",
+      "value_won": 3000,
+      "how_to": [
+        "궁능유적본부 누리집에서 궁별 수요일 개방 안내를 확인해요.",
+        "수요일에 맞춰 창덕궁·창경궁·종묘·덕수궁을 찾아요.",
+        "정기 휴관일(월·화)을 피해서 방문해요."
+      ],
+      "cautions": [
+        "경복궁은 관람객 안전과 혼잡 때문에 수요일 무료 대상에서 빠져 있어요.",
+        "창덕궁 후원 특별관람은 무료에서 제외돼요.",
+        "행사 기간에는 무료 개방 범위가 달라질 수 있어요."
+      ],
+      "official_url": "https://royal.khs.go.kr/ROYAL/contents/R705000000.do",
+      "verified_at": "2026-12-01",
+      "requires": { "carrier": null, "min_rank": 0, "membership": null, "birth_month_only": false }
+    },
+    {
+      "id": "gyeongbokgung-hanbok",
+      "brand": "경복궁",
+      "title": "한복 입으면 입장료 무료",
+      "category": "culture",
+      "summary": "저고리와 치마·바지를 갖춰 입으면 내국인·외국인 모두 경복궁에 무료 입장해요.",
+      "condition": "한복 착용자 (상·하의를 갖춰 입어야 인정)",
+      "value_won": 3000,
+      "how_to": [
+        "저고리와 치마 또는 바지를 갖춰 입어요.",
+        "매표소에서 한복 착용을 확인받고 무료 관람권을 받아요.",
+        "화요일 휴궁일을 피해서 방문해요."
+      ],
+      "cautions": [
+        "두루마기만 걸치거나 청바지에 저고리만 입으면 인정되지 않아요.",
+        "티셔츠처럼 입는 생활한복 상의는 인정되지 않아요.",
+        "과도한 노출은 제한될 수 있어요."
+      ],
+      "official_url": "https://royal.khs.go.kr/ROYAL/contents/R705000000.do",
+      "verified_at": "2026-12-01",
+      "requires": { "carrier": null, "min_rank": 0, "membership": null, "birth_month_only": false }
+    },
+    {
+      "id": "palace-youth-free",
+      "brand": "국가유산청 궁능유적본부",
+      "title": "만 24세 이하·65세 이상 궁궐 무료",
+      "category": "public",
+      "summary": "신분증만 보여주면 요일과 상관없이 4대궁과 종묘에 무료로 들어갈 수 있어요.",
+      "condition": "내국인 만 24세 이하 또는 만 65세 이상",
+      "value_won": 3000,
+      "how_to": [
+        "신분증(주민등록증·운전면허증 등)을 챙겨요.",
+        "매표소에서 나이를 확인받고 무료 관람권을 발급받아요.",
+        "궁별 휴관일만 피해서 방문해요."
+      ],
+      "cautions": [
+        "만 25세부터는 대인 요금이 적용돼요.",
+        "외국인은 만 18세 이하·만 65세 이상이 무료예요.",
+        "무료 대상도 매표소에서 증명서류를 제시해야 해요."
+      ],
+      "official_url": "https://www.heritage.go.kr/heri/html/HtmlPage.do?pg=%2Fpalaces%2Fwatch_info%2FpalacesDeokGuide.jsp",
+      "verified_at": "2026-12-01",
+      "requires": { "carrier": null, "min_rank": 0, "membership": null, "birth_month_only": false }
+    },
+    {
+      "id": "seoul-library-ebook",
+      "brand": "서울도서관",
+      "title": "전자책·오디오북 무료 대출",
+      "category": "public",
+      "summary": "서울 시민이면 전자책 2만 4천여 종과 오디오북을 무료로 빌려 읽고 들을 수 있어요.",
+      "condition": "서울시민 또는 서울 소재 직장·학교 생활권자",
+      "value_won": 12000,
+      "how_to": [
+        "서울도서관 누리집에서 회원가입하고 비대면 자격인증을 해요.",
+        "전자도서관(elib.seoul.go.kr)에 로그인해 책을 검색해요.",
+        "1인 20권까지 15일간 대출하고, 반납일이 되면 자동 반납돼요."
+      ],
+      "cautions": [
+        "전자책 서비스는 정회원만 이용할 수 있어요.",
+        "국외 전자책은 1인 3권까지예요.",
+        "최초 1회는 PC·모바일 웹·공식 앱 중 한 곳에 로그인해야 해요."
+      ],
+      "official_url": "https://lib.seoul.go.kr/rwww/html/ko/eLibHome.jsp",
+      "verified_at": "2026-12-01",
+      "requires": { "carrier": null, "min_rank": 0, "membership": null, "birth_month_only": false }
+    },
+    {
+      "id": "culture-voucher",
+      "brand": "문화체육관광부",
+      "title": "문화누리카드 연 15만 원",
+      "category": "public",
+      "summary": "기초생활수급자·차상위계층이면 문화·여행·체육에 쓸 수 있는 연 15만 원을 받아요.",
+      "condition": "6세 이상 기초생활수급자·차상위계층 (2026년 11월 30일까지 발급)",
+      "value_won": 150000,
+      "how_to": [
+        "문화누리카드 누리집이나 앱에서 자격을 확인해요.",
+        "주민센터 방문, 온라인, ARS(1544-3412) 중 편한 방법으로 신청해요.",
+        "12월 31일까지 문화·관광·체육 가맹점에서 사용해요."
+      ],
+      "cautions": [
+        "2026년 발급 기간은 11월 30일에 끝나 재충전은 지난 상태예요. 내년 발급 일정을 확인하세요.",
+        "지역 예산이 소진되면 조기에 마감될 수 있어요.",
+        "기간 안에 쓰지 않은 금액은 자동 소멸돼요."
+      ],
+      "official_url": "https://www.mcst.go.kr/site/s_policy/subPolicy/cultureart/cultureart06.jsp",
+      "verified_at": "2026-12-01",
+      "requires": { "carrier": null, "min_rank": 0, "membership": null, "birth_month_only": false }
+    },
+    {
+      "id": "national-museum",
+      "brand": "국립중앙박물관",
+      "title": "상설전시·어린이박물관 무료",
+      "category": "public",
+      "summary": "상설전시관과 어린이박물관은 언제나 무료예요. 수·토요일은 밤 9시까지 열어요.",
+      "condition": "누구나 (유료 특별전만 별도)",
+      "value_won": 0,
+      "how_to": [
+        "국립중앙박물관 누리집에서 관람 시간과 휴실일을 확인해요.",
+        "예약 없이 상설전시관에 입장해요.",
+        "수·토요일에는 21시까지 관람할 수 있어요."
+      ],
+      "cautions": [
+        "매년 3·6·9·12월 첫째 월요일은 상설전시관 휴실이에요.",
+        "유료 특별전은 별도 관람권이 필요해요.",
+        "특별전은 만 65세 이상·문화누리카드 소지자 등이 무료예요."
+      ],
+      "official_url": "https://www.museum.go.kr/",
+      "verified_at": "2026-12-01",
+      "requires": { "carrier": null, "min_rank": 0, "membership": null, "birth_month_only": false }
+    },
+    {
+      "id": "sema-free",
+      "brand": "서울시립미술관",
+      "title": "상설·기획전 무료 관람",
+      "category": "public",
+      "summary": "서소문본관과 북서울미술관은 관람료가 무료예요. 금요일은 밤 9시까지 열어요.",
+      "condition": "누구나 (특별전만 유료)",
+      "value_won": 0,
+      "how_to": [
+        "서울시립미술관 누리집에서 전시별 관람료를 확인해요.",
+        "사전 예약 없이 현장에서 관람해요.",
+        "금요일 연장 운영(21시)을 활용하면 퇴근 후에도 볼 수 있어요."
+      ],
+      "cautions": [
+        "특별전은 유료일 수 있어요.",
+        "매주 월요일과 1월 1일은 휴관이에요.",
+        "관람 종료 1시간 전까지 입장해야 해요."
+      ],
+      "official_url": "https://sema.seoul.go.kr/kr/visit/seosomun",
+      "verified_at": "2026-12-01",
+      "requires": { "carrier": null, "min_rank": 0, "membership": null, "birth_month_only": false }
+    }
+  ]
+}

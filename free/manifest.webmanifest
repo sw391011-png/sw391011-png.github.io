@@ -1,0 +1,26 @@
+{
+  "name": "오늘 뭐 받지? — 무료 혜택 모아보기",
+  "short_name": "오늘 뭐 받지?",
+  "description": "생일 쿠폰부터 통신사 멤버십, 궁궐·미술관 무료 입장까지. 조건만 맞으면 공짜인 혜택만 모아 내 조건에 맞춰 골라드려요.",
+  "lang": "ko",
+  "dir": "ltr",
+  "id": "/free/",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui", "browser"],
+  "orientation": "portrait-primary",
+  "background_color": "#f3f4f6",
+  "theme_color": "#171b23",
+  "categories": ["lifestyle", "utilities", "shopping"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "생일 혜택 보기", "short_name": "생일", "url": "./#starbucks-birthday" },
+    { "name": "문화·무료 혜택", "short_name": "문화", "url": "./#culture-day" },
+    { "name": "내 조건 설정", "short_name": "내 조건", "url": "./?settings=1" }
+  ]
+}

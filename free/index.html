@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>오늘 뭐 받지? — 생일·멤버십·공공 무료 혜택 모아보기</title>
+<meta name="description" content="생일 쿠폰부터 통신사 멤버십, 궁궐·미술관 무료 입장까지. 구매 조건 없이 공짜로 받을 수 있는 혜택만 모아 내 조건에 맞춰 골라드립니다. 2026년 12월 기준 공식 안내 확인.">
+<meta name="keywords" content="생일 쿠폰, 무료 혜택, 멤버십 혜택, 문화가 있는 날, 궁궐 무료입장, 통신사 멤버십, 공짜">
+<meta name="author" content="오늘 뭐 받지?">
+<meta name="theme-color" content="#f3f4f6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d0f13" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://sw391011-png.github.io/free/">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="오늘 뭐 받지?">
+<meta property="og:title" content="오늘 뭐 받지? — 생일·멤버십·공공 무료 혜택 모아보기">
+<meta property="og:description" content="생일 쿠폰부터 통신사 멤버십, 궁궐·미술관 무료 입장까지. 조건만 맞으면 공짜인 혜택 22건을 내 조건에 맞춰 골라보세요.">
+<meta property="og:url" content="https://sw391011-png.github.io/free/">
+<meta property="og:image" content="https://sw391011-png.github.io/free/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="오늘 뭐 받지? 생일·멤버십·공공 무료 혜택 모아보기">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="오늘 뭐 받지? — 생일·멤버십·공공 무료 혜택">
+<meta name="twitter:description" content="조건만 맞으면 공짜인 혜택만 모았어요. 생일·통신사·멤버십을 설정하면 바로 받을 수 있는 혜택을 골라드려요.">
+<meta name="twitter:image" content="https://sw391011-png.github.io/free/og-image.png">
+
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip-link" href="#benefitList">혜택 목록으로 바로 가기</a>
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true" focusable="false">
+  <symbol id="i-gift" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4.5 10.5h15V20a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1z"/>
+    <path d="M3 7.2h18v3.3H3z"/>
+    <path d="M12 7.2V21"/>
+    <path d="M12 7.2S10.4 3 8.3 3a2.1 2.1 0 0 0 0 4.2zM12 7.2S13.6 3 15.7 3a2.1 2.1 0 0 1 0 4.2z"/>
+  </symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+    <circle cx="12" cy="12" r="4"/>
+    <path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/>
+  </symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M21 12.9A8.6 8.6 0 1 1 11.1 3a6.7 6.7 0 0 0 9.9 9.9z"/>
+  </symbol>
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+    <circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/>
+  </symbol>
+  <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+    <path d="M6 6l12 12M18 6L6 18"/>
+  </symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m4.5 12.5 5 5 10-11"/>
+  </symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m9 5 7 7-7 7"/>
+  </symbol>
+  <symbol id="i-external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M14 4h6v6M20 4l-8.5 8.5"/>
+    <path d="M18.5 14.5V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6.5a1 1 0 0 1 1-1h4.5"/>
+  </symbol>
+  <symbol id="i-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 3v12M8 6.5 12 3l4 3.5"/>
+    <path d="M5 12v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7"/>
+  </symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+    <path d="M4 7h10M18 7h2M4 17h4M12 17h8"/>
+    <circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/>
+  </symbol>
+  <symbol id="i-sparkle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 3.5 13.9 9 19.5 11l-5.6 2L12 18.5 10.1 13 4.5 11 10.1 9z"/>
+    <path d="M18.5 3.5v3M20 5h-3"/>
+  </symbol>
+  <symbol id="i-ticket" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 9V7a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2a3 3 0 0 0 0 6v2a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-2a3 3 0 0 0 0-6z"/>
+    <path d="M13 8v1M13 12v1M13 16v1" stroke-dasharray="0.1 3"/>
+  </symbol>
+  <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+    <circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.6v.1"/>
+  </symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 3 19 5.8v5.9c0 4.4-2.9 7.4-7 8.9-4.1-1.5-7-4.5-7-8.9V5.8z"/>
+    <path d="m9 12 2.2 2.2L15.5 10"/>
+  </symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+    <path d="M12 5v14M5 12h14"/>
+  </symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M20 11a8 8 0 1 0-2.4 6.4"/><path d="M20 4.5V11h-6"/>
+  </symbol>
+  <symbol id="i-won" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m3.5 7 3 10 3-10 3 10 3-10 3 10"/>
+    <path d="M4.5 12.5h15"/>
+  </symbol>
+</svg>
+
+<header class="header">
+  <div class="app header__inner">
+    <a class="brand" href="./" aria-label="오늘 뭐 받지? 처음 화면">
+      <span class="brand__mark" aria-hidden="true"><svg><use href="#i-gift"></use></svg></span>
+      <span class="brand__text">
+        <span class="brand__name">오늘 뭐 받지?</span>
+        <span class="brand__tag">생일·멤버십·공공 무료 혜택</span>
+      </span>
+    </a>
+    <div class="header__actions">
+      <button type="button" class="btn btn--primary btn--install" id="installBtn" hidden>
+        <svg aria-hidden="true"><use href="#i-plus"></use></svg><span>앱 설치</span>
+      </button>
+      <button type="button" class="icon-btn icon-btn--ghost" id="themeBtn" aria-label="다크 모드로 전환" aria-pressed="false">
+        <svg aria-hidden="true" id="themeIcon"><use href="#i-moon"></use></svg>
+      </button>
+      <button type="button" class="icon-btn" id="reportBtn" aria-label="혜택 제보하기">
+        <svg aria-hidden="true"><use href="#i-info"></use></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="app" id="main">
+  <section class="hero" aria-labelledby="heroTitle">
+    <div class="hero__body">
+      <div class="hero__intro">
+        <p class="hero__eyebrow"><span class="dot" aria-hidden="true"></span><span id="todayLabel">오늘의 무료 혜택</span></p>
+        <h1 class="hero__title" id="heroTitle">오늘 뭐 받지?<br><em>공짜만 모았어요</em></h1>
+        <p class="hero__sub">생일·통신사·멤버십만 알려주면, 지금 바로 챙길 수 있는 혜택을 골라드려요.</p>
+
+        <div class="hero__stats">
+          <div class="stat">
+            <p class="stat__label"><svg width="13" height="13" aria-hidden="true"><use href="#i-ticket"></use></svg>지금 받을 수 있어요</p>
+            <p class="stat__value"><span id="availableCount">–</span><small>건</small></p>
+          </div>
+          <div class="stat">
+            <p class="stat__label"><svg width="13" height="13" aria-hidden="true"><use href="#i-won"></use></svg>합계 예상 가치</p>
+            <p class="stat__value"><span id="availableValue">–</span><small>원</small></p>
+          </div>
+        </div>
+
+        <div class="cond">
+          <div class="cond__head">
+            <p class="cond__title">내 맞춤 조건</p>
+            <button type="button" class="cond__edit" id="openSettings">
+              <svg aria-hidden="true"><use href="#i-sliders"></use></svg>설정
+            </button>
+          </div>
+          <div class="cond__list" id="condList"></div>
+        </div>
+      </div>
+
+      <aside class="savings" aria-labelledby="savingsLabel">
+        <div class="savings__top">
+          <p class="savings__label" id="savingsLabel">지금까지 아낀 공짜 혜택</p>
+          <span class="tier-badge" id="tierBadge">혜택 탐색 중</span>
+        </div>
+        <p class="savings__amount"><span id="savedAmount">0</span><span>원</span></p>
+        <div class="progress">
+          <div class="progress__track" role="progressbar" id="tierProgress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-labelledby="savingsLabel">
+            <div class="progress__fill" id="tierFill"></div>
+          </div>
+          <div class="progress__meta">
+            <span id="tierNext">첫 혜택을 체크해 보세요</span>
+            <span><b id="checkedCount">0</b>개 받음</span>
+          </div>
+        </div>
+        <div class="chart">
+          <div class="chart__head">
+            <p class="chart__title">카테고리별 절약</p>
+            <span class="chart__title" id="chartTotal">0원</span>
+          </div>
+          <div class="bars" id="chartBars"></div>
+          <p class="chart__empty" id="chartEmpty">받은 혜택을 체크하면 여기에 쌓여요.</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <div class="toolbar">
+    <div class="toolbar__row">
+      <div class="search">
+        <svg class="search__icon" aria-hidden="true"><use href="#i-search"></use></svg>
+        <label class="visually-hidden" for="searchInput">혜택 검색</label>
+        <input class="search__input" id="searchInput" type="search" inputmode="search" autocomplete="off"
+               placeholder="브랜드·혜택 검색 (예: 스타벅스, 궁궐)" aria-describedby="searchHint">
+        <button type="button" class="search__clear" id="searchClear" aria-label="검색어 지우기" hidden>
+          <svg aria-hidden="true"><use href="#i-x"></use></svg>
+        </button>
+        <span class="visually-hidden" id="searchHint">브랜드 이름이나 혜택 종류로 검색할 수 있어요.</span>
+      </div>
+      <button type="button" class="toolbar__filter" id="nowFilter" aria-pressed="false" aria-label="지금 받을 수 있는 혜택만 보기">
+        <svg aria-hidden="true"><use href="#i-ticket"></use></svg><span>지금만</span>
+      </button>
+    </div>
+    <div class="tabs" id="tabs" role="tablist" aria-label="혜택 카테고리">
+      <button type="button" class="tab" role="tab" id="tab-all" aria-selected="true" aria-controls="benefitList" data-category="all">전체 <span class="tab__count" data-count="all">0</span></button>
+    </div>
+  </div>
+
+  <section aria-labelledby="listTitle">
+    <div class="section-head">
+      <div>
+        <h2 class="section-head__title" id="listTitle">혜택 모아보기</h2>
+        <p class="section-head__sub" id="listSub">공식 안내로 확인한 혜택만 담았어요.</p>
+      </div>
+      <p class="section-head__count" id="resultCount">–</p>
+    </div>
+
+    <div id="benefitList" tabindex="-1">
+      <div class="skeleton-grid" id="skeleton" aria-hidden="true">
+        <div class="skel"></div><div class="skel"></div><div class="skel"></div>
+        <div class="skel"></div><div class="skel"></div><div class="skel"></div>
+      </div>
+      <div id="listMount"></div>
+    </div>
+
+    <p class="visually-hidden" id="liveRegion" role="status" aria-live="polite"></p>
+  </section>
+
+  <footer class="footer">
+    <div class="footer__brand">
+      <span class="brand__mark" aria-hidden="true"><svg><use href="#i-gift"></use></svg></span>
+      오늘 뭐 받지?
+    </div>
+    <nav class="footer__links" aria-label="다른 서비스">
+      <a class="footer__link" href="https://sw391011-png.github.io/"><em aria-hidden="true">🏠</em>홈<svg aria-hidden="true"><use href="#i-chevron"></use></svg></a>
+      <a class="footer__link" href="https://sw391011-png.github.io/coupon/"><em aria-hidden="true">🎫</em>쿠폰픽<svg aria-hidden="true"><use href="#i-chevron"></use></svg></a>
+      <a class="footer__link" href="https://sw391011-png.github.io/money/"><em aria-hidden="true">💧</em>돈샘체크<svg aria-hidden="true"><use href="#i-chevron"></use></svg></a>
+      <a class="footer__link" href="https://sw391011-png.github.io/lotto/"><em aria-hidden="true">🎱</em>로또 추첨기<svg aria-hidden="true"><use href="#i-chevron"></use></svg></a>
+    </nav>
+    <p class="footer__note">
+      <b>혜택은 바뀔 수 있어요.</b> 방문·사용 전에 각 브랜드나 기관의 공식 안내를 한 번 더 확인해 주세요.
+      이 사이트는 정보를 모아 보여주는 곳으로, 혜택 제공 주체가 아닙니다. 결제·예약은 공식 페이지에서 진행돼요.
+    </p>
+    <p class="footer__meta">
+      <span>최종 확인 <time id="updatedAt" datetime="2026-12-01">2026년 12월 1일</time></span>
+      <span aria-hidden="true">·</span>
+      <span>수록 혜택 <span id="totalCount">0</span>건</span>
+      <span aria-hidden="true">·</span>
+      <a href="https://sw391011-png.github.io/">만든 곳</a>
+    </p>
+  </footer>
+</main>
+
+<div class="scrim" id="scrim" hidden></div>
+
+<section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" tabindex="-1" hidden>
+  <div class="sheet__grab" aria-hidden="true"><i></i></div>
+  <div class="sheet__head">
+    <div class="sheet__titles">
+      <div class="sheet__kicker" id="sheetKicker"></div>
+      <h2 class="sheet__title" id="sheetTitle">혜택 상세</h2>
+    </div>
+    <button type="button" class="icon-btn icon-btn--ghost" id="sheetShare" aria-label="이 혜택 공유하기">
+      <svg aria-hidden="true"><use href="#i-share"></use></svg>
+    </button>
+    <button type="button" class="icon-btn icon-btn--ghost" data-close aria-label="상세 닫기">
+      <svg aria-hidden="true"><use href="#i-x"></use></svg>
+    </button>
+  </div>
+  <div class="sheet__scroll" id="sheetBody"></div>
+  <div class="sheet__foot" id="sheetFoot"></div>
+</section>
+
+<div class="modal" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" tabindex="-1" hidden>
+  <div class="modal__head">
+    <div style="flex:1;min-width:0">
+      <h2 class="modal__title" id="settingsTitle">내 맞춤 조건</h2>
+      <p class="modal__desc">생일과 멤버십만 알려주면 받을 수 있는 혜택을 바로 골라드려요. 저장한 정보는 이 브라우저에만 남아요.</p>
+    </div>
+    <button type="button" class="icon-btn icon-btn--ghost" data-close aria-label="조건 설정 닫기">
+      <svg aria-hidden="true"><use href="#i-x"></use></svg>
+    </button>
+  </div>
+  <div class="modal__scroll">
+    <div class="field">
+      <span class="field__label" id="monthLabel">태어난 달</span>
+      <div class="months" id="monthGrid" role="group" aria-labelledby="monthLabel"></div>
+      <span class="field__hint">생일 쿠폰은 보통 생일 1~2주 전에 발급돼요. 달만 알아도 미리 준비할 수 있어요.</span>
+    </div>
+    <div class="field">
+      <span class="field__label" id="carrierLabel">통신사</span>
+      <div class="segmented" id="carrierSeg" role="group" aria-labelledby="carrierLabel"></div>
+    </div>
+    <div class="field">
+      <span class="field__label" id="rankLabel">통신사 멤버십 등급</span>
+      <div class="chips" id="rankSeg" role="group" aria-labelledby="rankLabel"></div>
+      <span class="field__hint">등급은 통신사 앱에서 확인할 수 있어요. 모르면 '모름'으로 두세요.</span>
+    </div>
+    <div class="field">
+      <span class="field__label" id="membershipLabel">등급을 채운 멤버십</span>
+      <div class="chips" id="membershipChips" role="group" aria-labelledby="membershipLabel"></div>
+      <span class="field__hint">표시된 등급 이상일 때 생일 혜택이 나와요.</span>
+    </div>
+  </div>
+  <div class="modal__foot">
+    <button type="button" class="btn btn--soft" id="resetSettings">초기화</button>
+    <button type="button" class="btn btn--brand btn--block" data-close>완료</button>
+  </div>
+</div>
+
+<div class="modal" id="reportModal" role="dialog" aria-modal="true" aria-labelledby="reportTitle" tabindex="-1" hidden>
+  <div class="modal__head">
+    <div style="flex:1;min-width:0">
+      <h2 class="modal__title" id="reportTitle">혜택 제보하기</h2>
+      <p class="modal__desc">새로 알게 된 무료 혜택이 있다면 알려주세요. 확인해서 다음 업데이트에 담을게요.</p>
+    </div>
+    <button type="button" class="icon-btn icon-btn--ghost" data-close aria-label="제보 창 닫기">
+      <svg aria-hidden="true"><use href="#i-x"></use></svg>
+    </button>
+  </div>
+  <div class="modal__scroll">
+    <div class="field">
+      <label class="field__label" for="reportTitleInput">혜택 이름</label>
+      <input class="input" id="reportTitleInput" type="text" maxlength="80" placeholder="예: OO카페 생일 케이크 무료">
+    </div>
+    <div class="field">
+      <label class="field__label" for="reportUrlInput">공식 안내 링크 (선택)</label>
+      <input class="input" id="reportUrlInput" type="url" maxlength="300" inputmode="url" placeholder="https://">
+    </div>
+    <div class="field">
+      <label class="field__label" for="reportDescInput">어떤 혜택인가요?</label>
+      <textarea class="textarea" id="reportDescInput" maxlength="500" placeholder="받는 조건과 방법을 적어주세요."></textarea>
+    </div>
+    <p class="privacy-note">
+      <svg aria-hidden="true"><use href="#i-shield"></use></svg>
+      이름·전화번호 같은 개인정보는 적지 마세요. 제보 내용은 복사해서 직접 보내는 방식이라 서버로 전송되지 않아요.
+    </p>
+  </div>
+  <div class="modal__foot">
+    <button type="button" class="btn btn--soft" data-close>닫기</button>
+    <button type="button" class="btn btn--brand btn--block" id="copyReport">제보 내용 복사</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <svg aria-hidden="true"><use href="#i-check"></use></svg>
+  <span class="toast__text" id="toastText"></span>
+</div>
+<div class="confetti" id="confetti" aria-hidden="true"></div>
+
+<noscript>
+  <div style="padding:24px;margin:16px;border-radius:16px;background:#fff;color:#171b23;font-family:sans-serif">
+    <strong>자바스크립트가 꺼져 있어요.</strong><br>
+    혜택 목록과 맞춤 기능을 쓰려면 브라우저에서 자바스크립트를 켜 주세요. 수록된 혜택 원본은
+    <a href="benefits.json" style="color:#f04e22">benefits.json</a>에서 볼 수 있어요.
+  </div>
+</noscript>
+
+<script src="app.js" defer></script>
+</body>
+</html>
