@@ -337,6 +337,15 @@ img, svg {
   white-space: nowrap;
 }
 
+@media (max-width: 430px) {
+  .brand__tag {
+    display: none;
+  }
+  .brand__name {
+    font-size: var(--fs-15);
+  }
+}
+
 .header__actions {
   display: flex;
   align-items: center;
