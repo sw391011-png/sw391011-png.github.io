@@ -97,18 +97,17 @@ export function generateLine({ room, member, memberIndex = 0, round = 1, prev = 
   let opener = '';
   let quote = null;
   const lastMember = [...prev].reverse().find(m => m.type === 'member' && m.name !== name);
+  const seed = hash(room.id + name) + round * 7 + (room.messages || []).length;
 
   if (mention && userMsg) {
     opener = MENTION_ACK[hash(room.id + name + round) % MENTION_ACK.length](snippet(userMsg.text, 34));
   } else if (userMsg) {
     opener = USER_ACK[hash(room.id + name + round + 1) % USER_ACK.length](snippet(userMsg.text, 34));
   } else if (lastMember) {
-    quote = { name: lastMember.name, emoji: lastMember.emoji, color: lastMember.color, text: lastMember.text };
-    const f = OPENERS[hash(room.id + name + round) % OPENERS.length];
-    const s = body.charAt(0);
-    // 이미 문장이 "~습니다/~해요"로 시작하면 앞 구절을 떼고 이어 붙인다
-    opener = f(lastMember.name, snippet(lastMember.text, 24));
-    body = body;
+    const core = lastMember.core || lastMember.text;
+    quote = { name: lastMember.name, emoji: lastMember.emoji, color: lastMember.color, text: core };
+    const f = OPENERS[seed % OPENERS.length];
+    opener = f(lastMember.name, snippet(core, 24));
   } else {
     opener = round === 1 ? '' : '앞선 이야기를 정리하면, ';
   }
@@ -125,11 +124,11 @@ export function generateLine({ room, member, memberIndex = 0, round = 1, prev = 
   }
 
   let text = `${stance}${opener}${body}`;
-  if (!mention && !userMsg && round >= 2 && hash(room.id + name + round) % 3 === 0) {
-    text += ' ' + CLOSERS[hash(name + round) % CLOSERS.length];
+  if (!mention && !userMsg && round >= 2 && seed % 3 === 0) {
+    text += ' ' + CLOSERS[seed % CLOSERS.length];
   }
   text = text.replace(/\s+/g, ' ').trim();
-  return { text, quote };
+  return { text, quote, core: body };
 }
 
 function composePreview(t) { return t.replace(/\s+/g, ' ').trim(); }

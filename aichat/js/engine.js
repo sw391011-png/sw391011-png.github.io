@@ -232,7 +232,7 @@ export class DebateEngine {
     if (this.paused) await this.waitIfPaused();
     if (this.stopped) { this.hooks.onTyping?.(null); return true; }
 
-    const { text, quote } = generateLine({
+    const { text, quote, core } = generateLine({
       room: this.room, member, memberIndex: this.room.members.indexOf(member),
       round, prev: this.room.messages, userMsg, mention, used: this.usedLines
     });
@@ -240,7 +240,7 @@ export class DebateEngine {
     const msg = {
       id: uid(), type: 'member', memberId: member.id, name: member.name,
       emoji: member.emoji || persona.emoji, color: member.color || persona.color,
-      role: member.role || persona.role, text: '', quote, ts: Date.now(), round,
+      role: member.role || persona.role, text: '', quote, core, ts: Date.now(), round,
       demo: true, streaming: true
     };
     this.pushMsg(msg);
