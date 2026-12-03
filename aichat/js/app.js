@@ -1,9 +1,9 @@
 /* AI 단체톡 — 앱 UI */
-import { APP, PERSONAS, MODES, PROVIDERS, MODEL_PRESETS, SPEEDS } from './data.js?v=119';
-import { listRooms, putRoom, deleteRoom, clearRooms } from './db.js?v=119';
-import { DebateEngine, uid, buildMidSummary, detectTopic } from './engine.js?v=119';
-import { buildSummary, topicSuggestions } from './demo.js?v=119';
-import { providerReady, testProvider } from './providers.js?v=119';
+import { APP, PERSONAS, MODES, PROVIDERS, MODEL_PRESETS, SPEEDS } from './data.js?v=120';
+import { listRooms, putRoom, deleteRoom, clearRooms } from './db.js?v=120';
+import { DebateEngine, uid, buildMidSummary, detectTopic } from './engine.js?v=120';
+import { buildSummary, topicSuggestions } from './demo.js?v=120';
+import { providerReady, testProvider } from './providers.js?v=120';
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -971,6 +971,8 @@ async function init() {
   bindEvents();
   renderNewModes();
   renderNewSuggest();
+  const about = $('#aboutVersion');
+  if (about) about.textContent = `${APP.name} v${APP.version} · 정적 웹앱 (GitHub Pages)`;
   state.rooms = await listRooms().catch(() => []);
   renderRoomList();
   renderHeader();

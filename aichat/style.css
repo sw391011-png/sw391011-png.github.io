@@ -317,6 +317,7 @@ hr{border:none;border-top:1px solid var(--line);margin:8px 0}
 .btn-primary:hover{filter:brightness(1.07)}
 .btn-primary.big{padding:13px 22px;font-size:14.5px;border-radius:13px}
 .btn-primary.danger,.btn-secondary.danger{background:rgba(239,68,68,.15);color:#fca5a5;border-color:rgba(239,68,68,.4);box-shadow:none}
+[data-theme="light"] .btn-primary.danger,[data-theme="light"] .btn-secondary.danger{color:#b91c1c;background:rgba(239,68,68,.10);border-color:rgba(239,68,68,.32)}
 .btn-secondary{
   background:var(--panel);border:1px solid var(--line-2);color:var(--text-2);font-weight:600;
   padding:10px 14px;border-radius:11px;font-size:13px;
