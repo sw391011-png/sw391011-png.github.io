@@ -254,6 +254,8 @@ export class TerminalChart {
   }
 
   onWheel(e) {
+    /* 페이지 스크롤을 빼앗지 않는다. 확대는 Ctrl(⌘)+휠 또는 두 손가락 핀치. */
+    if (!e.ctrlKey && !e.metaKey) return;
     e.preventDefault();
     const x = this.localX(e);
     const factor = e.deltaY > 0 ? 1.14 : 0.88;
