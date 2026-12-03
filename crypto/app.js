@@ -44,6 +44,8 @@ const state = {
   bithumb: null,
   radarView: 'all',
   radarAt: 0,
+  marketSource: 'upbit',
+  marketRetried: false,
   lastMarketAt: 0,
   lastCompareAt: 0,
   autoInt: 10,
@@ -403,29 +405,48 @@ function updateMarketChips() {
   if (b) {
     $('#chipBreadth [data-value]').innerHTML = `<b class="up">${b.up}</b><span class="mkt-slash">/</span><b class="down">${b.down}</b>`;
     $('#chipBreadth [data-label]').textContent = `상승 ${b.upPct.toFixed(0)}% · 보합 ${b.flat}`;
-    $('#chipBreadth').title = `업비트 원화 ${b.total}종목 중 상승 ${b.up} · 하락 ${b.down} · 보합 ${b.flat}`;
+    $('#chipBreadth').title = `${state.marketSource === 'bithumb' ? '빗썸' : '업비트'} 원화 ${b.total}종목 중 상승 ${b.up} · 하락 ${b.down} · 보합 ${b.flat}`;
   }
 }
 
 async function refreshMarket({ force = false } = {}) {
   const [g, all] = await Promise.allSettled([getGlobal(), getAllKrwTickers({ force })]);
   if (g.status === 'fulfilled' && g.value) state.global = g.value;
-  if (all.status === 'fulfilled' && Array.isArray(all.value) && all.value.length) {
-    state.allMarkets = all.value;
-    const up = all.value.filter((r) => r.changeRate > 0).length;
-    const down = all.value.filter((r) => r.changeRate < 0).length;
+
+  let rows = all.status === 'fulfilled' && Array.isArray(all.value) && all.value.length ? all.value : null;
+  let source = 'upbit';
+  if (!rows) {
+    // 업비트 전체 시세가 429 등으로 싶패하면 빗썸 전체 시세로 대체(집계 기준을 함께 표기)
+    try {
+      const map = await getBithumbAll(45000);
+      if (map && map.size) { rows = [...map.values()]; source = 'bithumb'; }
+    } catch (e) { /* noop */ }
+  }
+
+  if (rows) {
+    state.allMarkets = rows;
+    state.marketSource = source;
+    const up = rows.filter((r) => r.changeRate > 0).length;
+    const down = rows.filter((r) => r.changeRate < 0).length;
     state.breadth = {
       up,
       down,
-      flat: all.value.length - up - down,
-      total: all.value.length,
-      upPct: (up / all.value.length) * 100
+      flat: rows.length - up - down,
+      total: rows.length,
+      upPct: (up / rows.length) * 100
     };
     state.radarAt = Date.now();
     renderRadar();
+    if (source === 'upbit') state.marketRetried = false;
   }
+
   updateMarketChips();
   updateCompare();
+
+  if (state.marketSource === 'bithumb' && !state.marketRetried) {
+    state.marketRetried = true;
+    setTimeout(() => refreshMarket({ force: true }), 20000);
+  }
 }
 
 /* ---------- 시장 레이더 (거래대금·급등·급락 TOP 5) ---------- */
@@ -459,7 +480,8 @@ function renderRadar() {
   });
   const note = $('#radarNote');
   if (note && state.allMarkets) {
-    note.textContent = `업비트 원화 ${state.allMarkets.length}종목 · 24h 거래대금 1억 이상${state.radarAt ? ' · ' + fmtTime(new Date(state.radarAt)) + ' 갱신' : ''}`;
+    const src = state.marketSource === 'bithumb' ? '빗썸' : '업비트';
+    note.textContent = `${src} 원화 ${state.allMarkets.length}종목 · 24h 거래대금 1억 이상${state.radarAt ? ' · ' + fmtTime(new Date(state.radarAt)) + ' 갱신' : ''}`;
   }
 }
 
