@@ -770,16 +770,17 @@ b, strong { font-weight: 700; }
   .scanner-table th:nth-child(5), .scanner-table td:nth-child(5),
   .scanner-table th:nth-child(9), .scanner-table td:nth-child(9),
   .scanner-table th:nth-child(10), .scanner-table td:nth-child(10) { display: none; }
-  .scanner-table thead th { padding: 7px 4px; font-size: 9.5px; }
-  .scanner-table td { padding: 7px 4px; font-size: 11px; }
-  .scanner-table .th-star { width: 22px; }
-  .td-coin { gap: 5px; }
-  .td-coin .sym { min-width: 26px; height: 19px; padding: 0 3px; font-size: 9px; }
+  .scanner-table thead th { padding: 7px 3px; font-size: 9px; }
+  .scanner-table td { padding: 7px 3px; font-size: 10.5px; }
+  .scanner-table .th-star { width: 18px; }
+  .td-coin { gap: 4px; }
+  .td-coin .sym { min-width: 22px; height: 18px; padding: 0 2px; font-size: 8.5px; }
+  .sources { overflow-wrap: anywhere; }
   .td-coin .nm b { font-size: 11px; }
   .td-coin .nm small { display: none; }
   .rsi-bar { display: none; }
   .pct-badge { min-width: 0; }
-  .trend-chip { font-size: 9.5px; padding: 1px 5px; }
+  .trend-chip { font-size: 9px; padding: 1px 4px; }
   .scanner-tools { gap: 6px; }
   .chips button { height: 22px; padding: 0 7px; font-size: 10px; }
   .footer { margin-top: 10px; }
