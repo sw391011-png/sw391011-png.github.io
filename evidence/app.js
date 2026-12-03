@@ -409,7 +409,7 @@
     $$("#docTabs .doc-tab").forEach(function (b) { b.setAttribute("aria-selected", b.dataset.doc === state.docId ? "true" : "false"); });
     var pages = paginate(DOC.sheet(state.docId, buildCtx()));
     $("#paper").innerHTML = pages.map(function (p, i) {
-      return '<div class="paper-sheet"><div class="paper-clip"><div class="paper-flow" style="transform:translateY(-' + Math.round(p.start) + 'px)">' + p.html + "</div></div>" +
+      return '<div class="paper-sheet"><div class="paper-clip" style="height:' + Math.min(1003, Math.ceil(p.height)) + 'px"><div class="paper-flow" style="transform:translateY(-' + Math.round(p.start) + 'px)">' + p.html + "</div></div>" +
         '<span class="page-no">' + (i + 1) + " / " + pages.length + "</span></div>";
     }).join("");
     $("#docToolbarTitle").textContent = meta.title;
@@ -980,7 +980,7 @@
     var pagesHTML = [];
     ids.forEach(function (id) {
       paginate(DOC.sheet(id, ctx)).forEach(function (p) {
-        pagesHTML.push('<section class="sheet"><div class="paper-clip"><div class="paper-flow" style="transform:translateY(-' + Math.round(p.start) + 'px)">' + p.html + "</div></div></section>");
+        pagesHTML.push('<section class="sheet"><div class="paper-clip" style="height:' + Math.min(1003, Math.ceil(p.height)) + 'px"><div class="paper-flow" style="transform:translateY(-' + Math.round(p.start) + 'px)">' + p.html + "</div></div></section>");
       });
     });
     root.innerHTML = pagesHTML.join("");

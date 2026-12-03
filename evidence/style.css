@@ -785,7 +785,7 @@ body[data-state="loading"] .layout{opacity:.35; pointer-events:none}
     page-break-after:always; break-after:page;
   }
   #printRoot .sheet:last-child{page-break-after:auto; break-after:auto}
-  #printRoot .paper-clip{height:100%; overflow:hidden; position:relative}
+  #printRoot .paper-clip{overflow:hidden; position:relative}
   #printRoot .paper-flow{width:100%; will-change:auto}
   #printRoot .page-no{display:none}
   #printRoot .d-foot{position:static}
