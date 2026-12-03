@@ -6,12 +6,12 @@ import {
   getMarkets, getTickers, getCandles, getFx, getFearGreed, getUsdPrices,
   getBithumbCandles, getBithumbAll, getAllKrwTickers, getGlobal, pruneCache, aggregate,
   getOkxFutures, getOkxLiquidations
-} from './js/api.js?v=1.0.28';
+} from './js/api.js?v=1.0.29';
 import {
   rsi, macd, bollinger, atr, trendOf, volumeRatio, percentile, classifyVolume,
   stochRsi, pivotLevels, rangePosition
-} from './js/indicators.js?v=1.0.28';
-import { TerminalChart } from './js/chart.js?v=1.0.28';
+} from './js/indicators.js?v=1.0.29';
+import { TerminalChart } from './js/chart.js?v=1.0.29';
 
 /* ---------- 상수 ---------- */
 const BASE_COINS = ['BTC', 'ETH', 'XRP', 'DOGE', 'XLM', 'A', 'SOL'];
@@ -668,7 +668,7 @@ function renderLiquidations() {
     ? `최근 1시간 ${rows.length}건 · 롱 ${lPct.toFixed(0)}% / 숏 ${(100 - lPct).toFixed(0)}% · OKX 청산 주문(체결) 기준, 거래소 전체 합산이 아닙니다.`
     : '최근 1시간 청산 주문이 없습니다 · OKX 청산 주문(체결) 기준';
 
-  const top = rows.slice().sort((a, b) => (b.usd || 0) - (a.usd || 0)).slice(0, 10);
+  const top = rows.slice().sort((a, b) => (b.usd || 0) - (a.usd || 0)).slice(0, 8);
   feed.innerHTML = top.length
     ? top.map((r) => `<li><button data-fut-sym="${esc(r.coin)}" title="${r.side === 'long' ? '롱' : '숏'} 청산 · ${fmtUsd(r.usd)} · ${fmtPrice(r.px)} USDT">
         <span class="t">${fmtTime(new Date(r.t)).slice(0, 5)}</span><span class="c">${esc(r.coin)}</span>
