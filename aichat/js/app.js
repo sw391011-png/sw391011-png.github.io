@@ -183,7 +183,7 @@ function openRoom(id) {
   const started = (room.messages || []).length > 0 || room.status !== 'idle';
   $('#chatScroll').classList.toggle('hidden', !started);
   $('#roomIntro').classList.toggle('hidden', started);
-  $('#composer').classList.remove('hidden');
+  $('#composer').classList.toggle('hidden', room.status === 'idle');
 
   renderHeader();
   renderIntro();
