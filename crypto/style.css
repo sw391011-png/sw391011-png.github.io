@@ -765,8 +765,23 @@ b, strong { font-weight: 700; }
   .analysis .panel-head, .analysis .axis-list, .analysis .axis-summary,
   .analysis .gauge-card, .analysis .stat-grid, .analysis .mtf-card, .analysis .fng-card { grid-column: auto; }
 
-  .scanner-table { min-width: 820px; }
+  /* 모바일: 핵심 열(종목·현재가·24h·김프·RSI·추세)만 남겨 가로 스크롤 없이 보이게 */
+  .scanner-table { min-width: 0; width: 100%; }
+  .scanner-table th:nth-child(5), .scanner-table td:nth-child(5),
+  .scanner-table th:nth-child(9), .scanner-table td:nth-child(9),
+  .scanner-table th:nth-child(10), .scanner-table td:nth-child(10) { display: none; }
+  .scanner-table thead th { padding: 7px 4px; font-size: 9.5px; }
+  .scanner-table td { padding: 7px 4px; font-size: 11px; }
+  .scanner-table .th-star { width: 22px; }
+  .td-coin { gap: 5px; }
+  .td-coin .sym { min-width: 26px; height: 19px; padding: 0 3px; font-size: 9px; }
+  .td-coin .nm b { font-size: 11px; }
+  .td-coin .nm small { display: none; }
+  .rsi-bar { display: none; }
+  .pct-badge { min-width: 0; }
+  .trend-chip { font-size: 9.5px; padding: 1px 5px; }
   .scanner-tools { gap: 6px; }
+  .chips button { height: 22px; padding: 0 7px; font-size: 10px; }
   .footer { margin-top: 10px; }
 
   .statusbar { display: none; }
