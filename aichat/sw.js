@@ -1,5 +1,5 @@
 /* AI 단체톡 — 오프라인 껍데기 서비스워커 */
-const VERSION = 'aichat-v1.0.8';
+const VERSION = 'aichat-v1.0.9';
 const SHELL = [
   './',
   './index.html',

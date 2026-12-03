@@ -69,6 +69,71 @@ const MENTION_ACK = [
   (q) => `“${q}” 질문, 정면으로 답하죠. `
 ];
 
+
+/* 사용자 질문 의도별 즉답 (체험 모드) */
+const INTENTS = [
+  { id: 'ads', keys: ['광고', '애드센스', '애드포스트', '수익', '돈벌'],
+    answers: {
+      strategist: '광고는 트래픽이 붙은 뒤에 붙이는 게 순서입니다. 지금은 노출보다 “재방문하는 사람 수”를 먼저 확인하는 게 맞아요.',
+      critic: '광고를 붙이기 전에 계산부터 하죠. 방문 300명 규모면 광고 수익은 한 달 커피값도 안 됩니다. 지금 붙이면 체류만 줄어요.',
+      doer: '광고는 마지막 단계로 미루고, 이번 주엔 재방문 20%와 핵심 기능 사용률 두 숫자만 보세요. 그게 광고보다 먼저예요.',
+      planner: '광고 대신 “결과물 저장·공유”에서 결제를 붙여 보세요. 사용자가 가치를 느낀 순간이 가장 자연스러운 수익 지점입니다.'
+    } },
+  { id: 'cost', keys: ['비용', '가격', '예산', '얼마', '지출', '돈이'],
+    answers: {
+      strategist: '예산은 “상한”을 먼저 정하고 그 안에서 고르세요. 총소유비용으로 보면 순서가 바뀌는 경우가 많습니다.',
+      critic: '숨은 비용을 빼먹으면 계산이 틀어집니다. 수수료·유지비·수리비까지 넣어야 실제 숫자가 나옵니다.',
+      doer: '예산을 세 줄로 나누죠. 고정비 60%, 실행비 30%, 예비비 10%. 예비비를 안 남기면 중간에 멈춥니다.',
+      planner: '돈을 줄이는 것보다 “작게 시작해 확인”하는 쪽이 낫습니다. 3주 파일럿이면 예산의 20%로 판단할 수 있어요.'
+    } },
+  { id: 'time', keys: ['시간', '기간', '언제', '몇 주', '얼마나', '주에'],
+    answers: {
+      strategist: '기간은 “확인 가능한 단위”로 자르세요. 3주 안에 첫 결과가 안 나오면 방향을 바꾸는 게 맞습니다.',
+      critic: '일정은 늘 낙관적입니다. 준비에 2주, 실행에 2주, 점검에 1주로 잡아야 실제로 지켜집니다.',
+      doer: '주 5시간이면 2주 안에 첫 결과를 볼 수 있습니다. 평일 1시간, 주말 2시간으로 나누면 됩니다.',
+      planner: '한 번에 몰아서 하기보다 “주 1회 점검”을 넣으세요. 그 자리가 다음 주 계획을 정리해 줍니다.'
+    } },
+  { id: 'users', keys: ['사용자', '고객', '사람', '트래픽', '방문', '회원'],
+    answers: {
+      strategist: '숫자보다 “누가 반복해서 오는가”가 중요합니다. 300명 중 다시 온 사람이 몇 명인지부터 보세요.',
+      critic: '사용자 수는 착시가 있습니다. 신규보다 재방문과 핵심 기능 사용률을 같이 봐야 진짜예요.',
+      doer: '지금 단계에선 지표 세 개면 충분합니다. 첫 방문 후 핵심 기능 사용, 7일 재방문, 공유 수입니다.',
+      planner: '사용자가 적을 때는 한 명씩 인터뷰하는 게 가장 빠릅니다. 5명만 들어도 패턴이 보여요.'
+    } },
+  { id: 'risk', keys: ['위험', '리스크', '실패', '문제', '걱정'],
+    answers: {
+      strategist: '리스크는 “잃을 수 있는 최대치”를 먼저 정하면 관리됩니다. 손실 상한을 정하고 시작하세요.',
+      critic: '가장 흔한 실패는 준비만 하다 끝나는 것입니다. 3주 안에 결과물을 하나 내는 걸 조건으로 거세요.',
+      doer: '실패해도 남는 구조로 짜세요. 되팔 수 있는 것, 짧은 계약, 기록으로 남는 것 중심입니다.',
+      planner: '작게 두 번 시도하는 게 안전합니다. 한 번 잘된 건 운일 수 있으니 재현되는지 확인하세요.'
+    } },
+  { id: 'start', keys: ['시작', '첫', '어떻게', '방법', '준비'],
+    answers: {
+      strategist: '시작은 “이번 주에 할 수 있는 한 가지”로 좁히세요. 크게 잡으면 3일 만에 멈춥니다.',
+      critic: '시작 전에 확인할 게 있습니다. 이걸 안 하면 2주 뒤에 다시 원점입니다. 시간·돈·사람 세 가지예요.',
+      doer: '1일차 후보 3개, 2일차 비교표, 3일차 하나 선택. 이 순서면 이번 주에 시작할 수 있습니다.',
+      planner: '첫 화면이나 첫 결과물을 먼저 만들어 보세요. 손에 잡히는 게 생기면 다음이 빨라집니다.'
+    } },
+  { id: 'pick', keys: ['추천', '뭐가', '어떤', '골라', '나을까', '맞을까'],
+    answers: {
+      strategist: '하나만 고르는 게 좋습니다. 세 개를 동시에 하면 3개월 뒤에 셋 다 애매해져요.',
+      critic: '추천 전에 조건을 봐야 합니다. 되돌리기 쉬운 것부터 고르는 게 안전합니다.',
+      doer: '후보 3개를 표로 만들고 첫 결과가 빨리 나오는 순서로 고르세요. 30분이면 결정됩니다.',
+      planner: '이미 하고 있는 사람의 실패담을 보세요. 거기서 답이 나오는 경우가 많습니다.'
+    } }
+];
+
+function detectIntent(text) {
+  const t = String(text || '');
+  let best = null, bestScore = 0;
+  for (const it of INTENTS) {
+    let score = 0;
+    for (const k of it.keys) if (t.includes(k)) score += k.length;
+    if (score > bestScore) { bestScore = score; best = it; }
+  }
+  return best;
+}
+
 function personaKeyOf(member, index = 0) {
   if (member && member.personaKey) return member.personaKey;
   return PERSONAS[index % PERSONAS.length].key;
@@ -85,15 +150,18 @@ export function generateLine({ room, member, memberIndex = 0, round = 1, prev = 
   // 라운드 3에서 r3가 비어 있으면 r2 사용
   if (!bank || !bank.length) bank = (topic.r2 && topic.r2[key]) || topic.r1.strategist;
 
+  const cleanQ = String(userMsg?.text || '').replace(/^\s*@\S+\s*/, '').trim();
+  const intent = (mention || userMsg) ? detectIntent(cleanQ) : null;
+
   const useKey = `${topic.id}:${round}:${key}`;
   const idx = used[useKey] || 0;
-  let body = pick(bank, idx + hash(room.id + key));
+  let body = intent ? (intent.answers[key] || pick(bank, idx + hash(room.id + key))) : pick(bank, idx + hash(room.id + key));
   used[useKey] = idx + 1;
 
   // 중복 방지: 같은 문장이 이미 방에 있으면 다음 후보
   const existing = new Set((room.messages || []).filter(m => m.type === 'member').map(m => m.text));
   let guard = 0;
-  while ([...existing].some(t => t.includes(body)) && guard < bank.length * 2) {
+  while (!intent && [...existing].some(t => t.includes(body)) && guard < bank.length * 2) {
     used[useKey] = (used[useKey] || 1) + 1;
     body = pick(bank, used[useKey] + hash(room.id + key));
     guard++;
@@ -105,9 +173,9 @@ export function generateLine({ room, member, memberIndex = 0, round = 1, prev = 
   const seed = hash(room.id + name) + round * 7 + (room.messages || []).length;
 
   if (mention && userMsg) {
-    opener = MENTION_ACK[hash(room.id + name + round) % MENTION_ACK.length](snippet(userMsg.text, 34));
+    opener = MENTION_ACK[hash(room.id + name + round) % MENTION_ACK.length](snippet(cleanQ, 34));
   } else if (userMsg) {
-    opener = USER_ACK[hash(room.id + name + round + 1) % USER_ACK.length](snippet(userMsg.text, 34));
+    opener = USER_ACK[hash(room.id + name + round + 1) % USER_ACK.length](snippet(cleanQ, 34));
   } else if (lastMember) {
     const core = lastMember.core || lastMember.text;
     quote = { name: lastMember.name, emoji: lastMember.emoji, color: lastMember.color, text: core };
