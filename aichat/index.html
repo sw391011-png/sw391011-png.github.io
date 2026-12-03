@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1117">
+<title>AI 단체톡 — 여러 AI가 같이 토의하는 회의방</title>
+<meta name="description" content="전략가·비평가·실행가·기획자 AI가 한 방에서 서로 반박하고 보완하며 결론과 할 일까지 정리합니다. API 키 없이 체험 모드로 바로 사용할 수 있습니다.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta property="og:title" content="AI 단체톡 — 여러 AI가 같이 토의하는 회의방">
+<meta property="og:description" content="4명의 AI가 서로 반박·보완하며 회의록과 액션아이템까지. 키 없이 체험 가능.">
+<meta property="og:image" content="og.png">
+<meta property="og:type" content="website">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- ── 사이드바: 회의 목록 ─────────────────────────────── -->
+  <aside id="sidebar" aria-label="회의 목록">
+    <div class="side-head">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">💬</div>
+        <div class="brand-text">
+          <strong>AI 단체톡</strong>
+          <span id="modeBadge" class="badge-demo">체험 모드</span>
+        </div>
+      </div>
+      <button class="icon-btn" id="btnCloseSidebar" title="닫기" aria-label="목록 닫기">✕</button>
+    </div>
+
+    <button class="btn-new" id="btnNew">
+      <span class="plus">＋</span> 새 회의
+    </button>
+
+    <div class="search-wrap">
+      <span aria-hidden="true">🔎</span>
+      <input id="roomSearch" type="search" placeholder="회의 검색" autocomplete="off">
+    </div>
+
+    <div class="room-list" id="roomList"></div>
+
+    <div class="side-foot">
+      <button class="side-btn" id="btnTheme"><span id="themeIcon">🌙</span> <span id="themeLabel">다크</span></button>
+      <button class="side-btn" id="btnSettings">⚙️ 설정</button>
+      <a class="side-btn" href="../index.html">🏠 홈</a>
+    </div>
+  </aside>
+
+  <!-- ── 메인 ────────────────────────────────────────────── -->
+  <main id="main">
+    <header id="roomHeader" class="hidden">
+      <button class="icon-btn only-mobile" id="btnOpenSidebar" aria-label="목록 열기">☰</button>
+      <div class="head-main">
+        <h1 id="roomTitle">회의</h1>
+        <p id="roomSub">—</p>
+      </div>
+      <div class="head-right">
+        <div class="avatar-stack" id="headAvatars"></div>
+        <button class="icon-btn" id="btnMembers" title="참가자" aria-label="참가자">👥</button>
+        <button class="icon-btn" id="btnMenu" title="더보기" aria-label="더보기">⋯</button>
+      </div>
+      <div class="menu-pop" id="menuPop" hidden>
+        <button data-act="export-md">📄 회의록 마크다운 복사</button>
+        <button data-act="download-md">⬇️ 회의록 .md 다운로드</button>
+        <button data-act="download-json">🗄️ 회의 JSON 백업</button>
+        <button data-act="rename">✏️ 제목 바꾸기</button>
+        <button data-act="members">👥 참가자 편집</button>
+        <hr>
+        <button data-act="delete" class="danger">🗑️ 회의 삭제</button>
+      </div>
+    </header>
+
+    <!-- 컨트롤 바 -->
+    <div id="controlBar" class="hidden">
+      <div class="ctrl-left">
+        <span class="pill" id="roundPill">라운드 0 / 3</span>
+        <span class="pill soft" id="modePill">자유 라운드테이블</span>
+        <span class="pill dot" id="statusPill">대기</span>
+      </div>
+      <div class="ctrl-right">
+        <select id="speedSelect" class="mini-select" title="진행 속도">
+          <option value="0.5">0.5×</option>
+          <option value="1" selected>1×</option>
+          <option value="1.5">1.5×</option>
+          <option value="2">2×</option>
+        </select>
+        <button class="ctrl-btn" id="btnPause">⏸ 일시정지</button>
+        <button class="ctrl-btn" id="btnStop">⏹ 종료</button>
+        <button class="ctrl-btn ghost" id="btnMid">📝 중간 요약</button>
+      </div>
+    </div>
+
+    <!-- 채팅 -->
+    <div id="chatScroll" class="hidden">
+      <div id="messages" class="messages" aria-live="polite"></div>
+      <div id="typing" class="typing hidden"></div>
+      <div class="scroll-bottom hidden" id="btnScrollBottom">▼</div>
+    </div>
+
+    <!-- 시작 전 상태 -->
+    <section id="roomIntro" class="hidden">
+      <div class="intro-card">
+        <div class="intro-label">회의 준비 완료</div>
+        <h2 id="introTitle">회의 주제</h2>
+        <p id="introDesc"></p>
+        <div class="intro-members" id="introMembers"></div>
+        <div class="intro-topic-list" id="introTopicList"></div>
+        <div class="intro-actions">
+          <button class="btn-primary big" id="btnStart">토론 시작 ▶</button>
+          <button class="btn-secondary" id="btnIntroEdit">참가자·설정 바꾸기</button>
+        </div>
+        <p class="fineprint">체험 모드는 사람이 미리 설계한 시나리오로 진행됩니다. 실제 AI 응답이 아닙니다.<br>설정에서 API 키를 넣으면 진짜 AI가 발언합니다.</p>
+      </div>
+    </section>
+
+    <!-- 빈 상태 (회의 미선택) -->
+    <section id="emptyState">
+      <div class="hero">
+        <div class="hero-mark">💬</div>
+        <h1>여러 AI가 <em>같이</em> 토의하는 방</h1>
+        <p>한 명씩 답하는 챗봇이 아니라, 서로의 말을 읽고 반박·보완하는 <b>회의</b>입니다.<br>전략가·비평가·실행가·기획자가 3라운드 토론 끝에 결론과 할 일을 정리합니다.</p>
+        <button class="btn-primary big" id="btnHeroNew">새 회의 만들기</button>
+        <div class="hero-chips" id="heroChips"></div>
+        <div class="hero-cols">
+          <div><b>🗣️ 진짜 단체톡</b><span>타이핑·인용·@멘션·중간 개입</span></div>
+          <div><b>🧩 3가지 진행 모드</b><span>라운드테이블 · 찬반 · 의사결정</span></div>
+          <div><b>📋 결과물</b><span>합의·쟁점·액션아이템 회의록</span></div>
+          <div><b>🔑 BYOK</b><span>키 없이 체험 / 있으면 실제 AI</span></div>
+        </div>
+        <p class="fineprint">키는 이 브라우저(localStorage)에만 저장되며 서버로 전송되지 않습니다. 채팅 기록은 IndexedDB에 남습니다.</p>
+      </div>
+    </section>
+
+    <!-- 입력 -->
+    <div id="composer" class="hidden">
+      <div class="mention-bar" id="mentionBar"></div>
+      <div class="composer-row">
+        <textarea id="input" rows="1" placeholder="회의에 의견을 추가하거나 @이름 으로 특정 AI를 부르세요" maxlength="1200"></textarea>
+        <button class="btn-send" id="btnSend" title="보내기" aria-label="보내기">➤</button>
+      </div>
+      <div class="composer-hint">
+        <span>Enter 전송 · Shift+Enter 줄바꿈</span>
+        <span id="composerNote"></span>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div id="scrim" class="hidden"></div>
+
+<!-- ── 새 회의 모달 ─────────────────────────────────────── -->
+<div class="modal hidden" id="newModal" role="dialog" aria-modal="true" aria-labelledby="newTitle">
+  <div class="modal-card wide">
+    <div class="modal-head">
+      <h2 id="newTitle">새 회의 만들기</h2>
+      <button class="icon-btn" data-close="newModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <label class="field">
+        <span class="field-label">회의 주제</span>
+        <input id="newTopic" type="text" placeholder="예: 초기 자본 없이 시작할 부업 아이템은?" maxlength="120">
+      </label>
+      <div class="chip-row" id="newSuggest"></div>
+
+      <div class="field-label" style="margin-top:18px">진행 방식</div>
+      <div class="mode-grid" id="newModes"></div>
+
+      <div class="two-col">
+        <label class="field">
+          <span class="field-label">라운드</span>
+          <select id="newRounds">
+            <option value="1">1라운드 (빠른 의견)</option>
+            <option value="2">2라운드</option>
+            <option value="3" selected>3라운드 (권장)</option>
+            <option value="4">4라운드</option>
+            <option value="5">5라운드 (깊게)</option>
+          </select>
+        </label>
+        <label class="field">
+          <span class="field-label">사용 조건 (선택)</span>
+          <input id="newConstraints" type="text" placeholder="예: 주 10시간, 예산 50만 원" maxlength="120">
+        </label>
+      </div>
+
+      <div class="members-preview">
+        <div class="field-label">참가 AI <button class="link-btn" id="btnEditMembersNew">편집</button></div>
+        <div class="member-chips" id="newMembers"></div>
+      </div>
+
+      <p class="fineprint" id="newModeNote">체험 모드로 시작합니다. 설정에서 API 키를 넣으면 멤버별로 다른 모델을 쓸 수 있습니다.</p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-secondary" data-close="newModal">취소</button>
+      <button class="btn-primary" id="btnCreateRoom">회의 만들기</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── 설정 모달 ────────────────────────────────────────── -->
+<div class="modal hidden" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+  <div class="modal-card wide">
+    <div class="modal-head">
+      <h2 id="setTitle">설정</h2>
+      <button class="icon-btn" data-close="settingsModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="settings-note">
+        <b>BYOK (개인 API 키)</b>
+        <p>키는 이 기기의 <code>localStorage</code>에만 저장되고, 발언 생성 시 해당 제공자에게 <b>브라우저에서 직접</b> 전송됩니다. 서버는 없습니다. 공용 PC에서는 저장을 끄세요.</p>
+      </div>
+
+      <label class="switch-row">
+        <input type="checkbox" id="setSaveKeys" checked>
+        <span>이 기기에 키 저장 (끄면 탭을 닫을 때 사라짐)</span>
+      </label>
+
+      <div class="provider-list" id="providerList"></div>
+
+      <div class="two-col" style="margin-top:14px">
+        <label class="field">
+          <span class="field-label">기본 제공자 (새 멤버 / 사회자)</span>
+          <select id="setDefaultProvider"></select>
+        </label>
+        <label class="field">
+          <span class="field-label">기본 모델</span>
+          <input id="setDefaultModel" type="text" placeholder="gemini-2.5-flash" list="modelPresets">
+          <datalist id="modelPresets"></datalist>
+        </label>
+      </div>
+
+      <div class="divider"></div>
+      <div class="field-label">데이터</div>
+      <div class="data-row">
+        <button class="btn-secondary" id="btnBackup">전체 JSON 백업</button>
+        <button class="btn-secondary" id="btnRestore">JSON 복원</button>
+        <input type="file" id="fileRestore" accept="application/json" hidden>
+        <button class="btn-secondary danger" id="btnWipe">모든 회의 삭제</button>
+      </div>
+      <p class="fineprint">회의 기록은 이 브라우저의 IndexedDB에만 있습니다. 브라우저 데이터를 지우면 함께 사라지니 백업을 권장합니다.</p>
+      <div class="divider"></div>
+      <div class="about-row">
+        <span>AI 단체톡 v1.0.0 · 정적 웹앱 (GitHub Pages)</span>
+        <a href="../privacy.html" target="_blank" rel="noopener">개인정보 안내</a>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-primary" data-close="settingsModal">완료</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── 참가자 편집 모달 ─────────────────────────────────── -->
+<div class="modal hidden" id="membersModal" role="dialog" aria-modal="true" aria-labelledby="memTitle">
+  <div class="modal-card wide">
+    <div class="modal-head">
+      <h2 id="memTitle">참가 AI 편집</h2>
+      <button class="icon-btn" data-close="membersModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <p class="fineprint" style="margin-top:0">이름·이모지·역할·말투·시스템 프롬프트·모델을 멤버마다 따로 정할 수 있습니다. (최대 8명)</p>
+      <div id="memberEditor" class="member-editor"></div>
+      <button class="btn-secondary" id="btnAddMember">＋ 멤버 추가</button>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-secondary" data-close="membersModal">닫기</button>
+      <button class="btn-primary" id="btnSaveMembers">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── 확인 모달 ────────────────────────────────────────── -->
+<div class="modal hidden" id="confirmModal" role="dialog" aria-modal="true">
+  <div class="modal-card small">
+    <div class="modal-head"><h2 id="confirmTitle">확인</h2></div>
+    <div class="modal-body"><p id="confirmText"></p></div>
+    <div class="modal-foot">
+      <button class="btn-secondary" id="confirmNo">취소</button>
+      <button class="btn-primary danger" id="confirmYes">확인</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── 오류 패널 ────────────────────────────────────────── -->
+<div class="toast-wrap" id="toasts" aria-live="polite"></div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
