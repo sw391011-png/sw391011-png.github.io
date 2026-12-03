@@ -781,20 +781,19 @@ body[data-state="loading"] .layout{opacity:.35; pointer-events:none}
 /* ---------- 인쇄 ---------- */
 #printRoot{display:none}
 @media print{
-  @page{size:A4; margin:0}
+  @page{size:A4; margin:16mm 18mm 15mm}
   html,body{background:#fff !important; margin:0 !important; padding:0 !important}
   body > *:not(#printRoot){display:none !important}
   #printRoot{display:block !important}
   #printRoot .sheet{
-    display:block; position:relative; width:210mm; height:297mm; box-sizing:border-box; overflow:hidden;
-    padding:16.93mm 17.99mm 14.81mm; background:#fff;
+    display:block; width:auto; height:auto; overflow:visible; padding:0;
     page-break-after:always; break-after:page;
   }
   #printRoot .sheet:last-child{page-break-after:auto; break-after:auto}
-  #printRoot .paper-clip{overflow:hidden; position:relative}
-  #printRoot .paper-flow{width:100%; will-change:auto}
-  #printRoot .page-no{display:none}
-  #printRoot .d-foot{position:static}
+  #printRoot .page-no,#printRoot .page-run{display:none}
+  #printRoot .d-foot{margin-top:18px}
+  #printRoot .d-ev,.d-table tr,.d-sign{break-inside:avoid; page-break-inside:avoid}
+  #printRoot .d-sec h2{break-after:avoid; page-break-after:avoid}
 }
 
 /* ---------- 반응형 ---------- */

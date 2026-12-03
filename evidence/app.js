@@ -979,15 +979,7 @@
     var c = currentCase(); if (!c) return;
     var ctx = buildCtx();
     var root = $("#printRoot");
-    var pagesHTML = [];
-    ids.forEach(function (id) {
-      var m = DOC.meta(id);
-      var run = '<div class="page-run"><span>증거함 · ' + ESC(m.title) + " (계속)</span><span>" + txt(c.title) + "</span></div>";
-      paginate(DOC.sheet(id, ctx)).forEach(function (p, i) {
-        pagesHTML.push('<section class="sheet"><div class="paper-clip" style="height:' + Math.min(1003, Math.ceil(p.height)) + 'px"><div class="paper-flow" style="transform:translateY(-' + Math.round(p.start) + 'px)">' + p.html + "</div></div>" + (i > 0 ? run : "") + "</section>");
-      });
-    });
-    root.innerHTML = pagesHTML.join("");
+    root.innerHTML = ids.map(function (id) { return '<section class="sheet">' + DOC.sheet(id, ctx) + "</section>"; }).join("");
     document.title = "증거함 · " + c.title;
     setTimeout(function () {
       window.print();
