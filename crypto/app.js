@@ -747,8 +747,13 @@ async function loadExtras() {
 
 async function refreshUsd() {
   try {
-    state.usd = await getUsdPrices(state.watch);
+    const next = await getUsdPrices(state.watch);
+    if (next && next.size) state.usd = next;
   } catch (e) { /* noop */ }
+  // 해외 가격이 도착하면 김치프리미엄 열을 다시 그린다
+  state.watch.forEach((sym) => patchScannerRow(sym));
+  updateMarketBar();
+  updateChartHeader();
 }
 
 /* ---------- 코인 선택 ---------- */
