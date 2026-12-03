@@ -578,9 +578,6 @@ html[data-theme="dark"] .toast { background: #f0f2f8; color: #12151d; }
     display: flex; flex-direction: column; padding-right: 2px;
   }
   .note-list-wrap { overflow-y: auto; margin: 0 -6px; padding: 0 6px 10px; }
-  body[data-view="record"] .studio,
-  body[data-view="review"] .studio,
-  body[data-view="saved"] .studio { display: block; }
   .pane { display: block !important; }
   .studio { display: grid; gap: 20px; grid-template-columns: 1fr; }
   .sheet-panel { width: min(620px, 100%); }

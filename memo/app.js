@@ -158,8 +158,12 @@
     const gap = 3;
     const n = Math.max(24, Math.floor(w / 6));
     const barW = Math.max(2, (w - gap * (n - 1)) / n);
-    const lv = Rec.levels.slice(-n);
+    let lv = Rec.levels.slice(-n);
     while (lv.length < n) lv.unshift(0);
+    if (!live && !lv.some((v) => v > 0.02)) {
+      const idle = [0.14, 0.26, 0.44, 0.68, 0.38, 0.58, 0.82, 0.46, 0.3, 0.56, 0.36, 0.2];
+      for (let i = 0; i < n; i++) lv[i] = idle[i % idle.length] * 0.55;
+    }
 
     const grad = wctx.createLinearGradient(0, 0, w, 0);
     grad.addColorStop(0, live ? recCol : accent);

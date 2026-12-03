@@ -36,8 +36,8 @@
   ];
 
   /* ── 3. 할 일 추출 패턴 ──────────────────────────────────────────── */
-  const ACTION_VERBS = /확인|준비|검토|제출|작성|공유|전달|수정|점검|예약|구매|요청|연락|보고|테스트|조치|설치|교체|정리|보완|마무리|회신|발송|업로드|등록|측정|신청|납부|결제|세팅|셋팅|배포|작업/;
-  const ACTION_ENDINGS = /(?:하기로\s*(?:했|하|함|결정)|해야\s*(?:한다|합니다|해요|돼요|됨|지|할)|할\s*것|할\s*예정|해\s*주세요|해주시|해\s*드릴|부탁드립|바랍니다|하겠습니다|하기$|하기로|하도록|할래|할게요|해야지|할\s*수\s*있도록)/;
+  const ACTION_VERBS = /확인|준비|검토|제출|작성|공유|전달|수정|점검|예약|구매|요청|연락|보고|테스트|조치|설치|교체|정리|보완|마무리|회신|발송|업로드|등록|측정|신청|납부|결제|세팅|셋팅|배포|작업|처리|진행|마련|정돈/;
+  const ACTION_ENDINGS = /(?:하기로\s*(?:했|하|함|결정)|해야\s*(?:한다|합니다|해요|돼요|됨|지|할)|할\s*것|할\s*예정|해\s*주세요|해주시|해\s*드릴|부탁드립|바랍니다|하기$|하기로|하도록|할래|할게요|해야지|할\s*수\s*있도록)/;
   const DEADLINE = /(?:(?:오늘|내일|모레|글피)\s*(?:까지|전까지|안으로|내로)|(?:이번|다음)\s*주(?:\s*[월화수목금토일]요일)?\s*(?:까지|전까지|안으로|내로)|(?:이번|다음)\s*달(?:\s*말)?\s*(?:까지|전까지|안으로|내로)|월말\s*까지|주말\s*까지|(?:(?:\d{1,2})\s*월\s*)?\d{1,2}\s*일\s*(?:까지|전까지|안으로|내로)|\d{1,2}\/\d{1,2}\s*(?:까지|전까지)|\d{4}[-\/.]\d{1,2}[-\/.]\d{1,2}\s*(?:까지|전까지))/;
   const COMPLETED = /완료했|완료됐|완료되었|이미\s*(?:제출|처리|확인|끝)|처리했|끝났|마쳤|다\s*했|해놨어|해놨/;
   const NEGATIVE_TODO = /하지\s*않기로|하지\s*마|할\s*필요\s*없|안\s*하기로|보류하기로|취소하기로/;
@@ -222,6 +222,22 @@
     if (/^내일/.test(text)) return add(1);
     if (/^모레/.test(text)) return add(2);
     if (/^글피/.test(text)) return add(3);
+    if (/^이번\s*달/.test(text)) {
+      const x = new Date(d.getFullYear(), d.getMonth() + 1, 0);
+      return fmtDate(x);
+    }
+    if (/^다음\s*달/.test(text)) {
+      const x = new Date(d.getFullYear(), d.getMonth() + 2, 0);
+      return fmtDate(x);
+    }
+    if (/^(?:이번\s*)?월말/.test(text)) {
+      const x = new Date(d.getFullYear(), d.getMonth() + 1, 0);
+      return fmtDate(x);
+    }
+    if (/^(?:이번\s*)?주말/.test(text)) {
+      const diff = (6 - d.getDay() + 7) % 7;
+      return add(diff);
+    }
     const w = text.match(/이번\s*주(?:\s*([월화수목금토일])요일)?/);
     if (w) {
       if (!w[1]) return add(0);
@@ -387,6 +403,7 @@
     facts.keywords = [...freq.entries()]
       .filter(([w, c]) => c >= 2 && w.length >= 2 && !KEEP_NEGATION.test(w))
       .filter(([w]) => !/^\d/.test(w))
+      .filter(([w]) => !/^(?:만원|천원|백만원|십만원|억원|원|개|명|건|시|분|초|일|월|년|주|번|회|대|곳|종|퍼센트|프로|정도|이상|이하|미만)$/.test(w))
       .filter(([w]) => !VERBISH.test(w))
       .filter(([w]) => !STOP_WORDS.has(w))
       .sort((a, b) => b[1] - a[1] || b[0].length - a[0].length)
