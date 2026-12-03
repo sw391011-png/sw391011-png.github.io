@@ -721,11 +721,17 @@ b, strong { font-weight: 700; }
   }
 
   /* 관심종목: 남는 세로 공간을 리스트가 채우고 넘치면 스크롤 */
-  .watch-list { padding: 5px 8px 8px; }
+  .watch-list {
+    display: flex;
+    flex-direction: column;
+    padding: 5px 8px 8px;
+  }
+  .watch-row { flex: 1 1 auto; min-height: 42px; }
   .watch-item {
+    height: 100%;
     grid-template-columns: 36px minmax(0, 1fr) auto;
     gap: 9px;
-    padding: 8px 26px 8px 8px;
+    padding: 5px 26px 5px 8px;
   }
   .watch-sym { width: 36px; height: 27px; font-size: 10.5px; }
   .watch-name b { font-size: 12.8px; }
