@@ -470,6 +470,12 @@ function patchScannerRow(sym) {
 }
 
 /* ---------- 지표 계산 ---------- */
+function trendFor(closes) {
+  // 봉이 적으면 짧은 이동평균으로 추세를 판정(60봉 미만에서도 유효)
+  const opts = closes.length < 80 ? { fast: 5, slow: 20, long: 60 } : { fast: 20, slow: 60, long: 120 };
+  return trendOf(closes, opts);
+}
+
 function limited(items, limit, worker) {
   let idx = 0;
   const runners = Array.from({ length: Math.min(limit, items.length) }, async () => {
@@ -492,7 +498,7 @@ async function computeMetrics(sym, tf) {
   const closes = bars.map((b) => b.c);
   const rsiSeries = rsi(closes, 14);
   const r = [...rsiSeries].reverse().find((v) => v !== null);
-  const trend = trendOf(closes).state;
+  const trend = trendFor(closes).state;
   const vr = volumeRatio(bars);
   const spark = (hourBars || []).slice(-24).map((b) => b.c);
   return {
@@ -536,7 +542,7 @@ function updateAnalysis(bars, tf) {
   const widthPct = percentile(bb.bandwidth.slice(-120), width);
   const atrSeries = atr(bars, 14);
   const atrVal = [...atrSeries].reverse().find((v) => v !== null) ?? null;
-  const trend = trendOf(closes);
+  const trend = trendFor(closes);
   const vr = volumeRatio(bars, 20);
   const fng = state.fng;
 
@@ -665,7 +671,7 @@ async function loadMtf(sym) {
     chips.forEach((chip) => {
       const bars = sets[chip.dataset.mtf];
       if (!bars || bars.length < 25) { chip.querySelector('b').textContent = '—'; return; }
-      const t = trendOf(bars.map((b) => b.c));
+      const t = trendFor(bars.map((b) => b.c));
       const meta = trendMeta(t.state);
       chip.className = meta.cls;
       chip.querySelector('b').textContent = meta.label;

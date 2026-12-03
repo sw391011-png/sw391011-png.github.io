@@ -195,12 +195,21 @@ export async function getBithumbAll() {
       const d = data[sym];
       const price = Number(d.closing_price);
       if (!Number.isFinite(price) || price <= 0) return;
+      // 빗썸 응답은 버전에 따라 24H 필드명이 다르고, 없을 때도 있어 직전 종가로 보정
+      const prevClose = Number(d.prev_closing_price);
+      let rate = Number(d.fluctate_rate_24H ?? d.fluctate_rate);
+      let diff = Number(d.fluctate_24H ?? d.fluctate);
+      if (!Number.isFinite(rate) && Number.isFinite(prevClose) && prevClose > 0) {
+        diff = price - prevClose;
+        rate = (diff / prevClose) * 100;
+      }
+      if (!Number.isFinite(diff)) diff = 0;
       rows.push({
         market: 'KRW-' + sym,
         symbol: sym,
         price,
-        changeRate: Number(d.fluctate_rate_24H ?? d.fluctate_rate) || 0,
-        changePrice: Number(d.fluctate_24H ?? d.fluctate) || 0,
+        changeRate: Number.isFinite(rate) ? rate : 0,
+        changePrice: diff,
         high: Number(d.max_price),
         low: Number(d.min_price),
         open24h: Number(d.opening_price),
