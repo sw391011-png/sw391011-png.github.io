@@ -1,9 +1,9 @@
 /* AI 단체톡 — 앱 UI */
-import { APP, PERSONAS, MODES, PROVIDERS, MODEL_PRESETS, SPEEDS } from './data.js?v=115';
-import { listRooms, putRoom, deleteRoom, clearRooms } from './db.js?v=115';
-import { DebateEngine, uid, buildMidSummary, detectTopic } from './engine.js?v=115';
-import { buildSummary, topicSuggestions } from './demo.js?v=115';
-import { providerReady, testProvider } from './providers.js?v=115';
+import { APP, PERSONAS, MODES, PROVIDERS, MODEL_PRESETS, SPEEDS } from './data.js?v=116';
+import { listRooms, putRoom, deleteRoom, clearRooms } from './db.js?v=116';
+import { DebateEngine, uid, buildMidSummary, detectTopic } from './engine.js?v=116';
+import { buildSummary, topicSuggestions } from './demo.js?v=116';
+import { providerReady, testProvider } from './providers.js?v=116';
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -170,7 +170,10 @@ function renderRoomList() {
 function openRoom(id) {
   const room = state.rooms.find(r => r.id === id);
   if (!room) return;
-  if (state.engine) { state.engine.stop(); state.engine = null; }
+  if (state.engine) {
+    if (state.room && ['running', 'paused'].includes(state.room.status)) state.engine.stop();
+    state.engine = null;
+  }
   state.room = room;
   state.typing = null;
   state.room.topicData = state.room.topicData || detectTopic(state.room.topic);
@@ -870,7 +873,10 @@ function bindEvents() {
     if (act === 'delete') {
       const ok = await confirmDialog('회의를 삭제할까요?', '이 회의의 기록이 이 브라우저에서 삭제됩니다. 되돌릴 수 없습니다.');
       if (!ok) return;
-      if (state.engine) { state.engine.stop(); state.engine = null; }
+      if (state.engine) {
+    if (state.room && ['running', 'paused'].includes(state.room.status)) state.engine.stop();
+    state.engine = null;
+  }
       await deleteRoom(state.room.id);
       state.rooms = state.rooms.filter(r => r.id !== state.room.id);
       state.room = null;

@@ -1,5 +1,5 @@
 /* AI 단체톡 — 오프라인 껍데기 서비스워커 */
-const VERSION = 'aichat-v1.0.15';
+const VERSION = 'aichat-v1.0.16';
 const SHELL = ['./', './index.html', './favicon.svg', './icon-192.png'];
 
 self.addEventListener('install', (e) => {
