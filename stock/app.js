@@ -137,9 +137,9 @@ function fmtSigned(v, currency = 'KRW') {
 function fmtCompact(v) {
   if (!Number.isFinite(v)) return '—';
   const a = Math.abs(v);
-  if (a >= 1e12) return (v / 1e12).toFixed(2) + '조';
-  if (a >= 1e8) return (v / 1e8).toFixed(1) + '억';
-  if (a >= 1e4) return (v / 1e4).toFixed(0) + '만';
+  if (a >= 1e12) return (v / 1e12).toFixed(2).replace(/\.00$/, '') + '조';
+  if (a >= 1e8) return (v / 1e8).toFixed(1).replace(/\.0$/, '') + '억';
+  if (a >= 1e4) return Math.round(v / 1e4).toLocaleString('ko-KR') + '만';
   return nf(v, a < 10 ? 1 : 0);
 }
 function fmtShares(v) {
@@ -308,7 +308,12 @@ async function loadCandles(ticker, { force = false } = {}) {
 }
 
 async function ensureAllCandles() {
-  const missing = ALL_LIST.map((x) => x[0]).filter((t) => !state.candles.has(t) && !state.candleLoading.has(t));
+  const all = ALL_LIST.map((x) => x[0]);
+  all.forEach((t) => {
+    const hit = state.candles.get(t);
+    if (hit && !state.metrics.has(t)) rememberMetrics(t, hit.bars);
+  });
+  const missing = all.filter((t) => !state.metrics.has(t) && !state.candleLoading.has(t));
   let i = 0;
   const worker = async () => {
     while (i < missing.length) {
@@ -400,6 +405,7 @@ async function loadChart({ silent = false } = {}) {
     $('#chartState').textContent = '차트 데이터를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.';
     return;
   }
+  rememberMetrics(sym, barsRaw);
   const bars = barsForTf(barsRaw);
   state.chartBars = bars;
   state.chartTicker = sym;
@@ -537,7 +543,7 @@ function updateAnalysis(bars, tf, sym) {
   /* 1) 추세 */
   const tr = trendMeta(trend.state);
   const maNote = trend.fast !== null && trend.slow !== null
-    ? `현재가 ${trend.price > trend.fast ? '>' : '<'} MA20 ${trend.fast > trend.slow ? '>' : '<'} MA60`
+    ? `현재가 ${trend.price > trend.fast ? '>' : '<'} MA20 · MA20 ${trend.fast > trend.slow ? '>' : '<'} MA60`
     : '이동평균 계산 중';
   setAxis('trend', tr.label, tr.cls, maNote);
 
@@ -670,7 +676,8 @@ function updateAnalysis(bars, tf, sym) {
     const b = cell.querySelector('b');
     const from = daily[daily.length - 1 - n];
     if (!from || !lastD) { b.textContent = '—'; cell.className = ''; return; }
-    const pct = (lastD.c / from.c - 1) * 100;
+    const qChange = state.quotes.get(sym)?.changePct;
+    const pct = key === '1d' && Number.isFinite(qChange) ? qChange : (lastD.c / from.c - 1) * 100;
     b.textContent = fmtPct(pct, 1);
     cell.className = classOf(pct);
   });
