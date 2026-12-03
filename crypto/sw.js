@@ -1,12 +1,14 @@
 /* 코인 터미널 — service worker
-   앱 껍데기(HTML/CSS/JS/아이콘)는 캐시 우선, 시세 API는 네트워크 전용입니다. */
-const VERSION = 'v1.0.5';
+   · 코드(HTML/JS/CSS)는 네트워크 우선(no-cache 재검증) → 오프라인일 때만 캐시
+   · 이미지·아이콘은 캐시 우선(stale-while-revalidate)
+   · 시세 API(다른 도메인)는 건드리지 않습니다. */
+const VERSION = 'v1.0.6';
 const CACHE = `coin-terminal-${VERSION}`;
 const CORE = [
   './',
   './index.html',
-  './style.css?v=1.0.5',
-  './app.js?v=1.0.5',
+  './style.css?v=1.0.6',
+  './app.js?v=1.0.6',
   './js/api.js',
   './js/chart.js',
   './js/indicators.js',
@@ -20,6 +22,7 @@ const CORE = [
 ];
 
 const abs = (path) => new URL(path, self.location).href;
+const isCode = (pathname) => /\.(?:js|mjs|css|html|webmanifest)$/i.test(pathname) || pathname.endsWith('/');
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -40,14 +43,14 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-async function networkFirst(request) {
+async function networkFirst(request, { revalidate = false } = {}) {
   const cache = await caches.open(CACHE);
   try {
-    const response = await fetch(request);
+    const response = await fetch(request, revalidate ? { cache: 'no-cache' } : undefined);
     if (response && response.ok) cache.put(request, response.clone());
     return response;
   } catch (err) {
-    const cached = await cache.match(request);
+    const cached = (await cache.match(request)) || (await cache.match(request, { ignoreSearch: true }));
     if (cached) return cached;
     const shell = await cache.match(abs('./index.html'));
     if (shell) return shell;
@@ -78,8 +81,8 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
   if (!url.pathname.startsWith(new URL('./', self.location).pathname)) return;
 
-  if (request.mode === 'navigate') {
-    event.respondWith(networkFirst(request));
+  if (request.mode === 'navigate' || isCode(url.pathname)) {
+    event.respondWith(networkFirst(request, { revalidate: isCode(url.pathname) }));
     return;
   }
   event.respondWith(staleWhileRevalidate(request));
