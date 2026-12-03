@@ -10,6 +10,7 @@ const BITHUMB = 'https://api.bithumb.com';
 const FX_URL = 'https://open.er-api.com/v6/latest/USD';
 const FNG_URL = 'https://api.alternative.me/fng/?limit=30';
 const CG_URL = 'https://api.coingecko.com/api/v3/simple/price';
+const CG_GLOBAL_URL = 'https://api.coingecko.com/api/v3/global';
 
 export const TIMEFRAMES = {
   '15m': { label: '15분', ms: 900000, upbit: 'minutes/15', bithumb: '5m', agg: 3, ttl: 20000 },
@@ -182,8 +183,8 @@ export async function getTickers(markets, metaMap) {
 }
 
 /* 빗썸 전체 원화 시세 (1회 호출) */
-export async function getBithumbAll() {
-  const cached = cacheGet('bithumb.all', 8000);
+export async function getBithumbAll(ttl = 8000) {
+  const cached = cacheGet('bithumb.all', ttl);
   if (cached) return new Map(cached.map((r) => [r.symbol, r]));
   await slot();
   try {
@@ -223,6 +224,53 @@ export async function getBithumbAll() {
     return new Map(rows.map((r) => [r.symbol, r]));
   } catch (e) {
     return new Map();
+  } finally { release(); }
+}
+
+/* ---------- 업비트 원화 전체 시세 (전 종목 1회 호출) ---------- */
+export async function getAllKrwTickers({ force = false } = {}) {
+  const cached = cacheGet('upbit.all.krw', 60 * 1000);
+  if (cached && !force) return cached;
+  await slot();
+  try {
+    const rows = await fetchJson(`${UPBIT}/v1/ticker/all?quote_currencies=KRW`, { retries: 1, backoff: 900 });
+    const list = (Array.isArray(rows) ? rows : [])
+      .map((t) => ({
+        market: t.market,
+        symbol: String(t.market || '').slice(4),
+        price: Number(t.trade_price),
+        changeRate: Number(t.signed_change_rate) * 100,
+        value24h: Number(t.acc_trade_price_24h),
+        volume24h: Number(t.acc_trade_volume_24h),
+        source: 'upbit'
+      }))
+      .filter((r) => r.symbol && Number.isFinite(r.price) && r.price > 0);
+    if (!list.length) throw new Error('전체 시세 없음');
+    cacheSet('upbit.all.krw', list);
+    return list;
+  } finally { release(); }
+}
+
+/* ---------- 전체 시장 규모 (CoinGecko /global, 12분 캐시) ---------- */
+export async function getGlobal() {
+  const cached = cacheGet('global.market', 12 * 60 * 1000);
+  if (cached) return cached;
+  await slot();
+  try {
+    const res = await fetchJson(CG_GLOBAL_URL, { retries: 1, backoff: 2000 });
+    const d = res && res.data;
+    if (!d || !d.total_market_cap) throw new Error('전체 시장 데이터 없음');
+    const value = {
+      mcapUsd: Number(d.total_market_cap.usd),
+      volumeUsd: Number(d.total_volume && d.total_volume.usd),
+      mcapChange24h: Number(d.market_cap_change_percentage_24h_usd),
+      btcDom: Number(d.market_cap_percentage && d.market_cap_percentage.btc),
+      ethDom: Number(d.market_cap_percentage && d.market_cap_percentage.eth),
+      updatedAt: Number(d.updated_at) * 1000 || Date.now(),
+      at: Date.now()
+    };
+    cacheSet('global.market', value);
+    return value;
   } finally { release(); }
 }
 

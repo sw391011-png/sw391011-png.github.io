@@ -619,6 +619,104 @@ b, strong { font-weight: 700; }
 
 .table-note { margin: 0; padding: 10px 14px; font-size: 10.5px; color: var(--text-3); border-top: 1px solid var(--border-soft); }
 
+/* ---------- 참고 스트립 (차트 하단 4칸) ---------- */
+.ref-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  padding: 8px 14px 10px;
+  border-top: 1px solid var(--border-soft);
+  background: color-mix(in srgb, var(--panel-2) 55%, transparent);
+}
+.ref-cell {
+  display: flex; flex-direction: column; gap: 2px;
+  min-width: 0; padding: 6px 9px;
+  background: var(--panel-2);
+  border: 1px solid var(--border-soft);
+  border-radius: 8px;
+}
+.ref-label {
+  display: block;
+  font-size: 9.5px; color: var(--text-3); letter-spacing: 0.02em;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.ref-label em { font-style: normal; font-size: 9px; color: var(--text-3); opacity: 0.72; margin-left: 4px; }
+.ref-value {
+  display: block;
+  font-size: 12.5px; font-weight: 700; letter-spacing: -0.01em;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+.ref-sub {
+  display: block;
+  font-size: 9.5px; font-style: normal; color: var(--text-3);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+.ref-bar {
+  position: relative; height: 3px; margin: 3px 0 2px;
+  border-radius: 2px; opacity: 0.55;
+  background: linear-gradient(90deg, var(--down) 0%, var(--panel-3) 50%, var(--up) 100%);
+}
+.ref-bar i {
+  position: absolute; top: -2px; left: 50%;
+  width: 5px; height: 7px; border-radius: 2px;
+  background: var(--text); transform: translateX(-2.5px);
+  box-shadow: 0 0 0 1px var(--panel-2);
+  transition: left 0.25s ease;
+}
+
+/* ---------- 스토캐스틱 RSI (stat-grid 한 줄) ---------- */
+.stat-cell.wide {
+  grid-column: 1 / -1;
+  flex-direction: row; align-items: baseline; justify-content: space-between;
+  gap: 8px; flex-wrap: wrap;
+}
+.stat-cell.wide span { flex: 0 0 auto; }
+.stat-cell.wide span em { font-style: normal; font-size: 9px; color: var(--text-3); opacity: 0.8; margin-left: 3px; }
+.stat-cell.wide em { text-align: right; }
+
+/* ---------- 시장 레이더 (스캐너 상단) ---------- */
+.radar {
+  padding: 10px 14px 11px;
+  border-bottom: 1px solid var(--border-soft);
+  background: color-mix(in srgb, var(--panel-2) 42%, transparent);
+}
+.radar-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+.radar-title { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.radar-title h3 { font-size: 11.5px; font-weight: 700; color: var(--text-2); }
+.radar-note { font-size: 10px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.radar-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.radar-col {
+  display: none; min-width: 0; padding: 6px 8px 7px;
+  background: var(--panel-2); border: 1px solid var(--border-soft); border-radius: 8px;
+}
+.radar-col.is-active { display: block; }
+.radar-col-head {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 6px;
+  margin-bottom: 3px; font-size: 10px; font-weight: 700; color: var(--text-2); letter-spacing: 0.01em;
+}
+.radar-col-head b { font-size: 9px; font-weight: 600; color: var(--text-3); }
+.radar-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; }
+.radar-list li { min-width: 0; }
+.radar-list button {
+  display: grid;
+  grid-template-columns: 13px 34px minmax(0, 1fr) auto auto;
+  align-items: center; gap: 6px;
+  width: 100%; padding: 3px 4px; border-radius: 5px; text-align: left;
+}
+.radar-list button:hover { background: var(--panel-3); }
+.radar-list .rk { font-size: 9px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+.radar-list .sym { font-size: 9.5px; font-weight: 700; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.radar-list .nm { font-size: 11px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.radar-list .pr { font-size: 10.5px; color: var(--text-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.radar-list .pct { font-size: 10.5px; font-weight: 700; font-variant-numeric: tabular-nums; min-width: 50px; text-align: right; white-space: nowrap; }
+.radar-empty { padding: 8px 4px; font-size: 10.5px; color: var(--text-3); list-style: none; }
+
+/* 단일 랭킹 보기: 한 줄 전체를 쓰지 않고 2열로 */
+.radar:not([data-view="all"]) .radar-grid { grid-template-columns: minmax(0, 1fr); }
+.radar:not([data-view="all"]) .radar-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 12px; }
+
 /* ---------- 푸터 · 상태바 ---------- */
 .footer { margin-top: 14px; padding: 0 4px; }
 .disclaimer { margin: 0 0 6px; font-size: 10.5px; line-height: 1.65; color: var(--text-3); }
@@ -758,6 +856,8 @@ b, strong { font-weight: 700; }
 @media (max-width: 1179px) {
   .grid { grid-template-columns: minmax(0, 1fr); }
   .chart-panel { grid-column: 1; }
+  .marketbar { overflow-x: auto; scroll-snap-type: x proximity; }
+  .mkt-chip { flex: 0 0 auto; min-width: 126px; scroll-snap-align: start; }
   .watch-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .analysis {
     grid-column: 1; grid-row: 2;
@@ -822,6 +922,17 @@ b, strong { font-weight: 700; }
   .analysis { display: flex; max-height: none; }
   .analysis .panel-head, .analysis .axis-list, .analysis .axis-summary,
   .analysis .gauge-card, .analysis .stat-grid, .analysis .mtf-card, .analysis .fng-card { grid-column: auto; }
+
+  .ref-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding: 8px 10px 10px; }
+  .ref-cell { padding: 6px 8px; }
+
+  .radar { padding: 9px 10px 10px; }
+  .radar-note { display: none; }
+  .radar-grid { grid-template-columns: minmax(0, 1fr); }
+  .radar:not([data-view="all"]) .radar-list { grid-template-columns: minmax(0, 1fr); }
+  .radar-list { grid-template-columns: minmax(0, 1fr); }
+  .radar-list button { grid-template-columns: 13px 34px minmax(0, 1fr) auto; padding: 4px 4px; }
+  .radar-list .nm { display: none; }
 
   /* 모바일: 핵심 열(종목·현재가·24h·김프·RSI·추세)만 남겨 가로 스크롤 없이 보이게 */
   .scanner-table { min-width: 0; width: 100%; }

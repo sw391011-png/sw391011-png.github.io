@@ -175,6 +175,92 @@ export function trendOf(closes, { fast = 20, slow = 60, long = 120 } = {}) {
   return { state, price, fast: f, slow: s, long: l, slope };
 }
 
+function smoothNulls(values, period) {
+  const out = new Array(values.length).fill(null);
+  if (period <= 1) return values.slice();
+  for (let i = 0; i < values.length; i++) {
+    if (values[i] === null) continue;
+    const from = i - period + 1;
+    if (from < 0) continue;
+    let sum = 0;
+    let ok = true;
+    for (let j = from; j <= i; j++) {
+      if (values[j] === null) { ok = false; break; }
+      sum += values[j];
+    }
+    if (ok) out[i] = sum / period;
+  }
+  return out;
+}
+
+/** 스토캐스틱 RSI: RSI(14)를 다시 14구간으로 정규화한 뒤 %K·%D를 3봉 평활 */
+export function stochRsi(closes, rsiPeriod = 14, stochPeriod = 14, kSmooth = 3, dSmooth = 3) {
+  const r = rsi(closes, rsiPeriod);
+  const raw = new Array(closes.length).fill(null);
+  for (let i = 0; i < r.length; i++) {
+    if (r[i] === null) continue;
+    const from = i - stochPeriod + 1;
+    if (from < 0) continue;
+    let min = Infinity;
+    let max = -Infinity;
+    let ok = true;
+    for (let j = from; j <= i; j++) {
+      const v = r[j];
+      if (v === null) { ok = false; break; }
+      if (v < min) min = v;
+      if (v > max) max = v;
+    }
+    if (!ok) continue;
+    raw[i] = max === min ? 50 : ((r[i] - min) / (max - min)) * 100;
+  }
+  const k = smoothNulls(raw, kSmooth);
+  const d = smoothNulls(k, dSmooth);
+  return { k, d, raw };
+}
+
+/** 클래식 피벗: 직전 확정봉(마지막 봉 직전)의 고가·저가·종가 기준 */
+export function pivotLevels(bars) {
+  if (!Array.isArray(bars) || bars.length < 2) return null;
+  const b = bars[bars.length - 2];
+  const { h, l, c } = b;
+  if (![h, l, c].every((v) => Number.isFinite(v))) return null;
+  const p = (h + l + c) / 3;
+  const range = h - l;
+  return {
+    p,
+    r1: 2 * p - l,
+    r2: p + range,
+    s1: 2 * p - h,
+    s2: p - range,
+    high: h,
+    low: l,
+    close: c,
+    t: b.t
+  };
+}
+
+/** 최근 구간(기본 = 전달받은 봉 전체) 고점·저점 대비 현재 위치 */
+export function rangePosition(bars, price) {
+  if (!Array.isArray(bars) || bars.length < 5) return null;
+  let high = -Infinity;
+  let low = Infinity;
+  bars.forEach((b) => {
+    if (Number.isFinite(b.h) && b.h > high) high = b.h;
+    if (Number.isFinite(b.l) && b.l < low) low = b.l;
+  });
+  const cur = Number.isFinite(price) ? price : bars[bars.length - 1].c;
+  const span = high - low;
+  if (!Number.isFinite(span) || span <= 0 || !Number.isFinite(cur)) return null;
+  return {
+    high,
+    low,
+    price: cur,
+    pos: ((cur - low) / span) * 100,
+    fromHigh: (cur / high - 1) * 100,
+    fromLow: (cur / low - 1) * 100
+  };
+}
+
 export function classifyVolume(ratio) {
   if (ratio === null || !Number.isFinite(ratio)) return { key: 'unknown', label: '—' };
   if (ratio < 0.5) return { key: 'low', label: '감소' };

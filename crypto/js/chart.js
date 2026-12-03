@@ -4,7 +4,7 @@
    십자선·툴팁·휠 확대·드래그 이동·핀치 줌을 지원합니다.
    ========================================================================== */
 
-import { sma, bollinger, rsi, macd } from './indicators.js';
+import { sma, bollinger, rsi, macd, pivotLevels } from './indicators.js';
 
 const TF_LABEL = { '15m': '15분', '1h': '1시간', '4h': '4시간', '1d': '일봉', '1w': '주봉' };
 
@@ -25,7 +25,8 @@ export class TerminalChart {
     this.series = null;
     this.tf = '1h';
     this.symbol = '';
-    this.overlays = { ma5: true, ma20: true, ma60: true, ma120: false, bb: false, volume: true };
+    this.overlays = { ma5: true, ma20: true, ma60: true, ma120: false, bb: false, volume: true, pivot: false };
+    this.pivots = null;
     this.view = { count: 100, end: 0 };
     this.hover = null;
     this.drag = null;
@@ -92,6 +93,7 @@ export class TerminalChart {
 
   computeSeries() {
     const closes = this.bars.map((b) => b.c);
+    this.pivots = pivotLevels(this.bars);
     this.series = {
       ma5: sma(closes, 5),
       ma20: sma(closes, 20),
@@ -389,6 +391,40 @@ export class TerminalChart {
     if (this.overlays.ma20) this.drawLine(s.ma20, start, end, xAt, priceY, this.colors.ma20, 1.2);
     if (this.overlays.ma60) this.drawLine(s.ma60, start, end, xAt, priceY, this.colors.ma60, 1.2);
     if (this.overlays.ma120) this.drawLine(s.ma120, start, end, xAt, priceY, this.colors.ma120, 1.2);
+
+    /* --- 피벗 지지·저항 (직전 확정봉) --- */
+    if (this.overlays.pivot && this.pivots) {
+      const pv = this.pivots;
+      const levels = [
+        ['R2', pv.r2, this.colors.up],
+        ['R1', pv.r1, this.colors.up],
+        ['P', pv.p, this.colors.accent],
+        ['S1', pv.s1, this.colors.down],
+        ['S2', pv.s2, this.colors.down]
+      ];
+      ctx.font = '600 10px Pretendard, "Inter", system-ui, sans-serif';
+      levels.forEach(([name, val, color]) => {
+        if (!Number.isFinite(val)) return;
+        const y = priceY(val);
+        if (y < L.price.y + 3 || y > L.price.y + L.price.h - 3) return;
+        ctx.strokeStyle = this.alpha(color, 0.42);
+        ctx.setLineDash([2, 4]);
+        ctx.beginPath();
+        ctx.moveTo(this.pad.left, Math.round(y) + 0.5);
+        ctx.lineTo(this.pad.left + L.plotW, Math.round(y) + 0.5);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        const txt = `${name} ${this.formatPrice(val)}`;
+        const tw = ctx.measureText(txt).width + 8;
+        ctx.fillStyle = this.alpha(color, 0.16);
+        ctx.fillRect(this.pad.left + L.plotW - tw - 2, y - 7, tw, 14);
+        ctx.fillStyle = color;
+        ctx.textAlign = 'right';
+        ctx.fillText(txt, this.pad.left + L.plotW - 6, y);
+      });
+      ctx.textAlign = 'left';
+      ctx.font = '11px Pretendard, "Inter", system-ui, sans-serif';
+    }
 
     /* --- 거래량 --- */
     if (this.overlays.volume && L.vol.h) {

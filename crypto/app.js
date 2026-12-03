@@ -4,9 +4,12 @@
 
 import {
   getMarkets, getTickers, getCandles, getFx, getFearGreed, getUsdPrices,
-  getBithumbCandles, pruneCache, aggregate
+  getBithumbCandles, getBithumbAll, getAllKrwTickers, getGlobal, pruneCache, aggregate
 } from './js/api.js';
-import { rsi, macd, bollinger, atr, trendOf, volumeRatio, percentile, classifyVolume } from './js/indicators.js';
+import {
+  rsi, macd, bollinger, atr, trendOf, volumeRatio, percentile, classifyVolume,
+  stochRsi, pivotLevels, rangePosition
+} from './js/indicators.js';
 import { TerminalChart } from './js/chart.js';
 
 /* ---------- 상수 ---------- */
@@ -35,6 +38,14 @@ const state = {
   fng: null,
   fx: null,
   usd: new Map(),
+  global: null,
+  breadth: null,
+  allMarkets: null,
+  bithumb: null,
+  radarView: 'all',
+  radarAt: 0,
+  lastMarketAt: 0,
+  lastCompareAt: 0,
   autoInt: 10,
   theme: 'dark',
   updown: 'kr',
@@ -230,6 +241,7 @@ async function loadChart({ force = false, silent = false } = {}) {
     state.failures = 0;
     renderLegend();
     updateAnalysis(res.bars, tf);
+    updateRefStrip(res.bars, tf);
     updateChartHeader();
   } catch (err) {
     stateEl.hidden = false;
@@ -360,6 +372,202 @@ function updateMarketBar() {
     $('#chipKimchi [data-value]').className = 'mkt-value ' + classOf(k.pct);
     $('#chipKimchi [data-label]').textContent = '해외 대비';
   }
+
+  updateMarketChips();
+}
+
+/* ---------- 시장 전체 온도 (도미넌스·시총·상승하락) ---------- */
+function fmtJo(v) {
+  if (!Number.isFinite(v)) return '—';
+  if (v >= 1e12) return Math.round(v / 1e12).toLocaleString('ko-KR') + '조';
+  if (v >= 1e8) return Math.round(v / 1e8).toLocaleString('ko-KR') + '억';
+  return '—';
+}
+
+function updateMarketChips() {
+  const g = state.global;
+  if (g && Number.isFinite(g.btcDom)) {
+    $('#chipDom [data-value]').textContent = g.btcDom.toFixed(1) + '%';
+    $('#chipDom [data-label]').textContent = Number.isFinite(g.ethDom) ? `ETH ${g.ethDom.toFixed(1)}%` : '시총 비중';
+  }
+  if (g && Number.isFinite(g.mcapUsd) && g.mcapUsd > 0) {
+    const rate = state.fx && state.fx.rate ? state.fx.rate : 0;
+    $('#chipMcap [data-value]').textContent = rate ? fmtJo(g.mcapUsd * rate) : `$${(g.mcapUsd / 1e12).toFixed(2)}T`;
+    const sub = $('#chipMcap [data-label]');
+    if (Number.isFinite(g.mcapChange24h)) {
+      sub.textContent = `24h ${fmtPct(g.mcapChange24h)}`;
+      sub.className = 'mkt-sub ' + classOf(g.mcapChange24h);
+    }
+  }
+  const b = state.breadth;
+  if (b) {
+    $('#chipBreadth [data-value]').innerHTML = `<b class="up">${b.up}</b><span class="mkt-slash">/</span><b class="down">${b.down}</b>`;
+    $('#chipBreadth [data-label]').textContent = `상승 ${b.upPct.toFixed(0)}% · 보합 ${b.flat}`;
+    $('#chipBreadth').title = `업비트 원화 ${b.total}종목 중 상승 ${b.up} · 하락 ${b.down} · 보합 ${b.flat}`;
+  }
+}
+
+async function refreshMarket({ force = false } = {}) {
+  const [g, all] = await Promise.allSettled([getGlobal(), getAllKrwTickers({ force })]);
+  if (g.status === 'fulfilled' && g.value) state.global = g.value;
+  if (all.status === 'fulfilled' && Array.isArray(all.value) && all.value.length) {
+    state.allMarkets = all.value;
+    const up = all.value.filter((r) => r.changeRate > 0).length;
+    const down = all.value.filter((r) => r.changeRate < 0).length;
+    state.breadth = {
+      up,
+      down,
+      flat: all.value.length - up - down,
+      total: all.value.length,
+      upPct: (up / all.value.length) * 100
+    };
+    state.radarAt = Date.now();
+    renderRadar();
+  }
+  updateMarketChips();
+  updateCompare();
+}
+
+/* ---------- 시장 레이더 (거래대금·급등·급락 TOP 5) ---------- */
+function radarItems() {
+  const all = (state.allMarkets || []).filter((r) => Number.isFinite(r.price) && Number.isFinite(r.value24h) && r.value24h >= 1e8);
+  const byValue = [...all].sort((a, b) => b.value24h - a.value24h).slice(0, 5);
+  const byUp = [...all].filter((r) => Number.isFinite(r.changeRate)).sort((a, b) => b.changeRate - a.changeRate).slice(0, 5);
+  const byDown = [...all].filter((r) => Number.isFinite(r.changeRate)).sort((a, b) => a.changeRate - b.changeRate).slice(0, 5);
+  return { value: byValue, up: byUp, down: byDown };
+}
+
+function radarRowHtml(r, i, mode) {
+  const m = state.marketMap.get('KRW-' + r.symbol);
+  const name = m ? m.korean : r.symbol;
+  const fig = mode === 'value' ? fmtValue(r.value24h) : fmtPrice(r.price);
+  return `<li><button data-rank-sym="${esc(r.symbol)}" title="${esc(name)} · ${fmtPrice(r.price)}원">
+    <span class="rk">${i + 1}</span><span class="sym">${esc(r.symbol)}</span><span class="nm">${esc(name)}</span>
+    <span class="pr">${fig}</span><span class="pct ${pctClass(r.changeRate)}">${fmtPct(r.changeRate)}</span>
+  </button></li>`;
+}
+
+function renderRadar() {
+  const items = radarItems();
+  [['value', '#radarValue'], ['up', '#radarUp'], ['down', '#radarDown']].forEach(([mode, sel]) => {
+    const box = $(sel);
+    if (!box) return;
+    const list = items[mode];
+    box.innerHTML = list.length
+      ? list.map((r, i) => radarRowHtml(r, i, mode)).join('')
+      : '<li class="radar-empty">집계 중…</li>';
+  });
+  const note = $('#radarNote');
+  if (note && state.allMarkets) {
+    note.textContent = `업비트 원화 ${state.allMarkets.length}종목 · 24h 거래대금 1억 이상${state.radarAt ? ' · ' + fmtTime(new Date(state.radarAt)) + ' 갱신' : ''}`;
+  }
+}
+
+function setRadarView(view) {
+  const radar = $('#marketRadar');
+  if (!radar) return;
+  state.radarView = view;
+  radar.dataset.view = view;
+  $$('#radarTabs button').forEach((b) => {
+    const on = b.dataset.rank === view;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-selected', String(on));
+  });
+  $$('#radarGrid .radar-col').forEach((col) => {
+    col.classList.toggle('is-active', view === 'all' || col.dataset.col === view);
+  });
+}
+
+/* ---------- 3사 시세 비교 · 참고 스트립 ---------- */
+async function refreshCompare() {
+  try {
+    const map = await getBithumbAll(45000);
+    if (map && map.size) state.bithumb = map;
+  } catch (e) { /* noop */ }
+  updateCompare();
+}
+
+function updateCompare() {
+  const sym = state.selected;
+  const t = tickerOf(sym);
+  const base = t && t.source === 'upbit' && Number.isFinite(t.price) ? t.price : null;
+  const bith = state.bithumb ? state.bithumb.get(sym) : null;
+  const usd = state.usd.get(sym);
+  const fx = state.fx;
+  const overseas = usd && fx && fx.rate ? usd.usd * fx.rate : null;
+
+  const bVal = $('#refBithumbValue');
+  const bNote = $('#refBithumbNote');
+  if (bith && Number.isFinite(bith.price)) {
+    bVal.textContent = fmtPrice(bith.price) + '원';
+    if (base) {
+      const d = (base / bith.price - 1) * 100;
+      bNote.textContent = `업비트 ${fmtPct(d)}`;
+      bNote.className = 'ref-sub ' + classOf(d);
+    } else {
+      bNote.textContent = '업비트 시세 없음';
+      bNote.className = 'ref-sub';
+    }
+  } else {
+    bVal.textContent = '—';
+    bNote.textContent = '빗썸 시세 없음';
+    bNote.className = 'ref-sub';
+  }
+
+  const oVal = $('#refOverseasValue');
+  const oNote = $('#refOverseasNote');
+  if (Number.isFinite(overseas)) {
+    oVal.textContent = fmtPrice(overseas) + '원';
+    if (base) {
+      const d = (base / overseas - 1) * 100;
+      oNote.textContent = `업비트 ${fmtPct(d)}`;
+      oNote.className = 'ref-sub ' + classOf(d);
+    } else {
+      oNote.textContent = '업비트 시세 없음';
+      oNote.className = 'ref-sub';
+    }
+    $('#refOverseas').title = usd.source === 'upbit-usdt'
+      ? '업비트 USDT 마켓 환산 — USDT/USD 괴리가 포함된 참고값입니다.'
+      : `해외 USD 가격 $${usd.usd} × 환율 ${fmtPrice(fx.rate)}원`;
+  } else {
+    oVal.textContent = '—';
+    oNote.textContent = '해외 가격 없음';
+    oNote.className = 'ref-sub';
+  }
+}
+
+function updateRefStrip(bars, tf) {
+  const list = bars && bars.length ? bars : state.chartBars;
+  if (!list || !list.length) return;
+  const t = tickerOf(state.selected);
+  const price = t && Number.isFinite(t.price) ? t.price : list[list.length - 1].c;
+  const tfLabel = TF_LABEL[tf] || tf;
+
+  const rp = rangePosition(list, price);
+  $('#refPosTf').textContent = `${list.length}봉 · ${tfLabel}`;
+  if (rp) {
+    $('#refPosValue').textContent = `${Math.max(0, Math.round(rp.pos))}%`;
+    $('#refPosValue').className = 'ref-value ' + (rp.pos >= 80 ? 'up' : rp.pos <= 20 ? 'down' : '');
+    $('#refPosMark').style.left = `${Math.max(0, Math.min(100, rp.pos))}%`;
+    $('#refPosNote').textContent = `고점 ${fmtPct(rp.fromHigh)} · 저점 ${fmtPct(rp.fromLow)}`;
+    $('#refPos').title = `${list.length}봉 최고 ${fmtPrice(rp.high)}원 · 최저 ${fmtPrice(rp.low)}원 · 현재 ${fmtPrice(price)}원`;
+  } else {
+    $('#refPosValue').textContent = '—';
+    $('#refPosNote').textContent = '데이터 부족';
+  }
+
+  const pv = pivotLevels(list);
+  $('#refPivotTf').textContent = `직전 ${tfLabel}`;
+  if (pv) {
+    $('#refPivotValue').textContent = `R1 ${fmtPrice(pv.r1)}`;
+    $('#refPivotNote').textContent = `S1 ${fmtPrice(pv.s1)} · P ${fmtPrice(pv.p)}`;
+    $('#refPivot').title = `R2 ${fmtPrice(pv.r2)} · R1 ${fmtPrice(pv.r1)} · P ${fmtPrice(pv.p)} · S1 ${fmtPrice(pv.s1)} · S2 ${fmtPrice(pv.s2)} (직전 ${tfLabel} 고·저·종가 기준)`;
+  } else {
+    $('#refPivotValue').textContent = '—';
+    $('#refPivotNote').textContent = '데이터 부족';
+  }
+
+  updateCompare();
 }
 
 function fngLabel(raw) {
@@ -674,6 +882,26 @@ function updateAnalysis(bars, tf) {
   $('#atrValue').textContent = Number.isFinite(atrVal) ? fmtPrice(atrVal) : '—';
   $('#atrNote').textContent = Number.isFinite(atrVal) && last.c ? `현재가의 ${((atrVal / last.c) * 100).toFixed(2)}%` : '—';
 
+  /* 스토캐스틱 RSI */
+  const st = stochRsi(closes, 14, 14, 3, 3);
+  const kNow = [...st.k].reverse().find((v) => v !== null);
+  const dNow = [...st.d].reverse().find((v) => v !== null);
+  const stochEl = $('#stochValue');
+  if (stochEl) {
+    if (Number.isFinite(kNow)) {
+      stochEl.textContent = `K ${kNow.toFixed(1)}`;
+      stochEl.className = kNow >= 80 ? 'up' : kNow <= 20 ? 'down' : '';
+      $('#stochNote').textContent = Number.isFinite(dNow)
+        ? `D ${dNow.toFixed(1)} · ${kNow >= 80 ? '과매수권' : kNow <= 20 ? '과매도권' : '중립'} · ${kNow >= dNow ? 'K>D' : 'K<D'}`
+        : '—';
+      $('#stochValue').title = 'RSI(14)를 14구간으로 정규화한 %K를 3봉 평활, %D는 %K를 다시 3봉 평활한 값(14·14·3·3).';
+    } else {
+      stochEl.textContent = '—';
+      stochEl.className = '';
+      $('#stochNote').textContent = '봉 부족';
+    }
+  }
+
   /* 공포·탐욕 */
   if (fng) {
     $('#fngValue').textContent = `${fng.now.value} · ${fngLabel(fng.now.label).ko}`;
@@ -730,6 +958,8 @@ async function refreshTickers({ force = false } = {}) {
       const t = tickerOf(state.selected);
       if (t && t.source === state.chartSource) chart.updateLastPrice(t.price);
     }
+    if (state.chartBars.length) updateRefStrip(state.chartBars, state.tf);
+    updateCompare();
     $('#statusUpdate').textContent = `업데이트 ${fmtTime()}`;
     $('#statusSource').textContent = `출처 ${[...map.values()][0]?.source === 'bithumb' ? '빗썸' : '업비트'}`;
   } catch (e) {
@@ -755,6 +985,7 @@ async function loadExtras() {
   } catch (e) { /* noop */ }
   await refreshUsd();
   updateMarketBar();
+  updateCompare();
   if (state.chartBars.length) updateAnalysis(state.chartBars, state.tf);
 }
 
@@ -776,6 +1007,7 @@ function selectCoin(sym, { scroll = false } = {}) {
   renderWatch();
   renderScanner();
   updateChartHeader();
+  updateCompare();
   loadChart();
   loadMtf(sym);
   if (scroll && window.matchMedia('(max-width: 899px)').matches) {
@@ -884,6 +1116,8 @@ function bindEvents() {
       chart.setOverlays({ ['ma' + btn.dataset.ma]: on });
     } else if (btn.dataset.ind === 'bb') {
       chart.setOverlays({ bb: on });
+    } else if (btn.dataset.ind === 'pivot') {
+      chart.setOverlays({ pivot: on });
     } else if (btn.dataset.ind === 'volume') {
       chart.setOverlays({ volume: on });
       chart._resize();
@@ -893,6 +1127,20 @@ function bindEvents() {
   });
 
   $('#chartReset').addEventListener('click', () => chart.resetView());
+
+  $('#radarTabs').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-rank]');
+    if (!b) return;
+    setRadarView(b.dataset.rank);
+  });
+
+  $('#radarGrid').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-rank-sym]');
+    if (!btn) return;
+    const sym = btn.dataset.rankSym;
+    if (state.watch.includes(sym)) selectCoin(sym, { scroll: true });
+    else addCoin(sym);
+  });
 
   $('#refreshBtn').addEventListener('click', async () => {
     const btn = $('#refreshBtn');
@@ -1027,6 +1275,14 @@ function startTimer() {
   state.timer = setInterval(async () => {
     if (document.hidden) return;
     await refreshTickers();
+    if (Date.now() - state.lastMarketAt > 120000) {
+      state.lastMarketAt = Date.now();
+      refreshMarket();
+    }
+    if (Date.now() - state.lastCompareAt > 60000) {
+      state.lastCompareAt = Date.now();
+      refreshCompare();
+    }
     if (Date.now() - (state.lastChartRefresh || 0) > 25000) {
       state.lastChartRefresh = Date.now();
       loadChart({ silent: true });
@@ -1056,12 +1312,18 @@ async function boot() {
     state.marketMap = new Map(list.map((m) => [m.market, m]));
     renderSearchResults($('#searchInput').value);
     renderWatch();
+    renderRadar();
     refreshTickers();
     $('#scannerNote').textContent = `업비트 원화 마켓 ${list.length}개 중 관심종목 ${state.watch.length}개를 표시합니다. 검색으로 원하는 코인을 추가하세요.`;
   }).catch(() => { /* 목록 실패는 치명적이지 않음 */ });
 
   refreshTickers();
   refreshMetrics();
+  state.lastMarketAt = Date.now();
+  state.lastCompareAt = Date.now();
+  refreshMarket();
+  refreshCompare();
+  if (window.matchMedia('(max-width: 899px)').matches) setRadarView('value');
   loadExtras().then(() => updateChartHeader());
 
   if ('serviceWorker' in navigator) {
