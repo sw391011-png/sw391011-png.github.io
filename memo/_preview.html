@@ -24,9 +24,12 @@
   </div>
 </div>
 <script>
-  document.getElementById('b').addEventListener('load', (e) => {
-    try { e.target.contentDocument.body.dataset.view = 'saved'; } catch (err) {}
-  });
+  setInterval(() => {
+    try {
+      const d = document.getElementById('b').contentDocument;
+      if (d && d.body) d.body.dataset.view = 'saved';
+    } catch (err) {}
+  }, 400);
 </script>
 </body>
 </html>
