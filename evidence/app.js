@@ -372,7 +372,7 @@ function normalizeCase(c) {
         '<div class="check-text"><span class="check-label">' + ESC(it.def.label) + badge + "</span>" + reason + "</div></div>";
     }
     return '<div class="check-item' + (it.done ? " done" : "") + '">' +
-      '<label><input type="checkbox" class="check-input" data-check="' + id + '" ' + (it.done ? "checked" : "") + ' hidden>' +
+      '<label><input type="checkbox" class="check-input" data-check="' + id + '" ' + (it.done ? "checked" : "") + ' aria-label="' + ESC(it.def.label) + '">' +
       '<span class="check-box">' + TPL.icon("check") + "</span>" +
       '<span class="check-text"><span class="check-label">' + ESC(it.def.label) + "</span>" + reason + "</span></label></div>";
   }

@@ -47,7 +47,7 @@ body{
   font-family:var(--font);
   font-size:15px; line-height:1.6;
   -webkit-font-smoothing:antialiased;
-  word-break:keep-all; overflow-wrap:break-word;
+  word-break:keep-all; overflow-wrap:normal;
   min-height:100vh;
 }
 h1,h2,h3,h4,p,ul,ol,figure{margin:0}
@@ -374,7 +374,9 @@ a:hover{text-decoration:underline}
 }
 .check-item:hover{border-color:var(--line-2)}
 .check-item.done{background:var(--accent-soft); border-color:var(--accent-line)}
-.check-item label{display:flex; gap:12px; align-items:flex-start; cursor:pointer; flex:1; min-width:0}
+.check-item label{display:flex; gap:12px; align-items:flex-start; cursor:pointer; flex:1; min-width:0; position:relative}
+.check-input{position:absolute; opacity:0; width:1px; height:1px; margin:0; pointer-events:none}
+.check-input:focus-visible + .check-box{outline:2px solid var(--accent); outline-offset:2px}
 .check-box{
   width:22px; height:22px; border-radius:7px; border:1.6px solid var(--line-2); background:#fff;
   flex:none; display:grid; place-items:center; margin-top:1px; transition:.16s;
