@@ -1,0 +1,448 @@
+/* ==========================================================================
+   api.js — 데이터 계층
+   국내 시세·캔들: 업비트(1순위) / 빗썸(백업·보조지표용)
+   해외 USD 가격: CoinGecko(일괄) → Coinbase(개별) → 업비트 USDT(최후)
+   환율: open.er-api.com / 심리: alternative.me
+   ========================================================================== */
+
+const UPBIT = 'https://api.upbit.com';
+const BITHUMB = 'https://api.bithumb.com';
+const FX_URL = 'https://open.er-api.com/v6/latest/USD';
+const FNG_URL = 'https://api.alternative.me/fng/?limit=30';
+const CG_URL = 'https://api.coingecko.com/api/v3/simple/price';
+
+export const TIMEFRAMES = {
+  '15m': { label: '15분', ms: 900000, upbit: 'minutes/15', bithumb: '5m', agg: 3, ttl: 20000 },
+  '1h': { label: '1시간', ms: 3600000, upbit: 'minutes/60', bithumb: '1h', agg: 1, ttl: 30000 },
+  '4h': { label: '4시간', ms: 14400000, upbit: 'minutes/240', bithumb: '1h', agg: 4, ttl: 60000 },
+  '1d': { label: '일봉', ms: 86400000, upbit: 'days', bithumb: '24h', agg: 1, ttl: 120000 },
+  '1w': { label: '주봉', ms: 604800000, upbit: 'weeks', bithumb: '24h', agg: 7, ttl: 300000 }
+};
+
+export const COINGECKO_IDS = {
+  BTC: 'bitcoin', ETH: 'ethereum', XRP: 'ripple', DOGE: 'dogecoin', XLM: 'stellar',
+  A: 'vaulta', SOL: 'solana', ADA: 'cardano', SUI: 'sui', AVAX: 'avalanche-2',
+  TRX: 'tron', LINK: 'chainlink', BCH: 'bitcoin-cash', LTC: 'litecoin', ETC: 'ethereum-classic',
+  XTZ: 'tezos', DOT: 'polkadot', ATOM: 'cosmos', NEAR: 'near', APT: 'aptos',
+  HBAR: 'hedera-hashgraph', TON: 'the-open-network', PEPE: 'pepe', SHIB: 'shiba-inu',
+  ARB: 'arbitrum', OP: 'optimism', SEI: 'sei-network', INJ: 'injective-protocol',
+  STX: 'blockstack', FIL: 'filecoin', SAND: 'the-sandbox', MANA: 'decentraland',
+  IMX: 'immutable-x', GALA: 'gala', WLD: 'worldcoin-wld', ONDO: 'ondo-finance',
+  ENA: 'ethena', JUP: 'jupiter-exchange-solana', PYTH: 'pyth-network', RENDER: 'render-token',
+  TAO: 'bittensor', ICP: 'internet-computer', KAS: 'kaspa', FLOW: 'flow',
+  EGLD: 'elrond-erd-2', WAVES: 'waves', QTUM: 'qtum', BTG: 'bitcoin-gold',
+  '1INCH': '1inch', AAVE: 'aave', SNX: 'havven', CRV: 'curve-dao-token',
+  MKR: 'maker', COMP: 'compound-governance-token', SUSHI: 'sushi', YFI: 'yearn-finance'
+};
+
+/* ---------- 작은 도구 ---------- */
+export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+const memory = new Map();
+
+function cacheGet(key, ttl) {
+  const hit = memory.get(key);
+  if (hit && Date.now() - hit.at < ttl) return hit.value;
+  try {
+    const raw = localStorage.getItem('coin.cache.' + key);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed.at !== 'number') return null;
+    if (Date.now() - parsed.at > ttl) return null;
+    memory.set(key, parsed);
+    return parsed.value;
+  } catch (e) { return null; }
+}
+
+function cacheSet(key, value) {
+  const rec = { at: Date.now(), value };
+  memory.set(key, rec);
+  try { localStorage.setItem('coin.cache.' + key, JSON.stringify(rec)); } catch (e) { /* 용량 초과 무시 */ }
+}
+
+export function pruneCache(maxAge = 6 * 3600 * 1000) {
+  try {
+    const keys = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith('coin.cache.')) keys.push(k);
+    }
+    keys.forEach((k) => {
+      try {
+        const rec = JSON.parse(localStorage.getItem(k));
+        if (!rec || Date.now() - rec.at > maxAge) localStorage.removeItem(k);
+      } catch (e) { localStorage.removeItem(k); }
+    });
+  } catch (e) { /* noop */ }
+}
+
+/* ---------- 요율 제한을 지키는 요청 ---------- */
+const pool = { active: 0, limit: 3, lastStart: 0, gap: 90 };
+
+async function slot() {
+  while (pool.active >= pool.limit) await sleep(40);
+  const wait = pool.lastStart + pool.gap - Date.now();
+  if (wait > 0) await sleep(wait);
+  pool.active++;
+  pool.lastStart = Date.now();
+}
+function release() { pool.active = Math.max(0, pool.active - 1); }
+
+export function setPoolLimit(n) { pool.limit = Math.max(1, n); }
+
+async function fetchJson(url, { retries = 2, backoff = 900, timeout = 12000 } = {}) {
+  let lastError;
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeout);
+    try {
+      const res = await fetch(url, { signal: controller.signal, headers: { Accept: 'application/json' }, cache: 'no-store' });
+      clearTimeout(timer);
+      if (res.status === 429) {
+        lastError = new Error('429 요청 한도');
+        await sleep(backoff * Math.pow(2, attempt));
+        continue;
+      }
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return await res.json();
+    } catch (err) {
+      clearTimeout(timer);
+      lastError = err;
+      if (attempt < retries) await sleep(backoff * Math.pow(2, attempt));
+    }
+  }
+  throw lastError || new Error('요청 실패');
+}
+
+/* ---------- 마켓 목록 ---------- */
+export async function getMarkets() {
+  const cached = cacheGet('markets', 6 * 3600 * 1000);
+  if (cached) return cached;
+  const list = await fetchJson(`${UPBIT}/v1/market/all`);
+  const krw = list
+    .filter((m) => m.market.startsWith('KRW-'))
+    .map((m) => ({
+      market: m.market,
+      symbol: m.market.slice(4),
+      korean: m.korean_name,
+      english: m.english_name || m.market.slice(4)
+    }));
+  cacheSet('markets', krw);
+  return krw;
+}
+
+/* ---------- 현재 시세 ---------- */
+function normalizeUpbitTicker(t, meta) {
+  return {
+    market: t.market,
+    symbol: t.market.slice(4),
+    price: t.trade_price,
+    changeRate: t.signed_change_rate * 100,
+    changePrice: t.signed_change_price,
+    high: t.high_price,
+    low: t.low_price,
+    volume24h: t.acc_trade_volume_24h,
+    value24h: t.acc_trade_price_24h,
+    open24h: t.opening_price,
+    high52: t.highest_52_week_price,
+    low52: t.lowest_52_week_price,
+    time: t.trade_timestamp,
+    korean: meta ? meta.korean : t.market.slice(4),
+    english: meta ? meta.english : t.market.slice(4),
+    source: 'upbit'
+  };
+}
+
+export async function getTickers(markets, metaMap) {
+  const unique = [...new Set(markets)].filter(Boolean);
+  if (!unique.length) return new Map();
+  const out = new Map();
+  const chunks = [];
+  for (let i = 0; i < unique.length; i += 100) chunks.push(unique.slice(i, i + 100));
+  let failed = 0;
+  for (const chunk of chunks) {
+    await slot();
+    try {
+      const rows = await fetchJson(`${UPBIT}/v1/ticker?markets=${chunk.join(',')}`, { retries: 1, backoff: 700 });
+      rows.forEach((t) => out.set(t.market, normalizeUpbitTicker(t, metaMap && metaMap.get(t.market))));
+    } catch (e) {
+      failed++;
+    } finally { release(); }
+  }
+  if (out.size) return out;
+
+  // 업비트 전체 실패 → 빗썸 전체 시세로 대체
+  const all = await getBithumbAll();
+  unique.forEach((market) => {
+    const sym = market.slice(4);
+    const row = all.get(sym);
+    if (row) out.set(market, row);
+  });
+  return out;
+}
+
+/* 빗썸 전체 원화 시세 (1회 호출) */
+export async function getBithumbAll() {
+  const cached = cacheGet('bithumb.all', 8000);
+  if (cached) return new Map(cached.map((r) => [r.symbol, r]));
+  await slot();
+  try {
+    const res = await fetchJson(`${BITHUMB}/public/ticker/ALL_KRW`, { retries: 1 });
+    const data = res && res.data ? res.data : {};
+    const rows = [];
+    Object.keys(data).forEach((sym) => {
+      if (sym === 'date') return;
+      const d = data[sym];
+      const price = Number(d.closing_price);
+      if (!Number.isFinite(price) || price <= 0) return;
+      rows.push({
+        market: 'KRW-' + sym,
+        symbol: sym,
+        price,
+        changeRate: Number(d.fluctate_rate) || 0,
+        changePrice: Number(d.fluctate) || 0,
+        high: Number(d.max_price),
+        low: Number(d.min_price),
+        open24h: Number(d.opening_price),
+        volume24h: Number(d.units_traded),
+        value24h: Number(d.acc_trade_value),
+        time: Number(d.date) || Date.now(),
+        source: 'bithumb'
+      });
+    });
+    cacheSet('bithumb.all', rows);
+    return new Map(rows.map((r) => [r.symbol, r]));
+  } catch (e) {
+    return new Map();
+  } finally { release(); }
+}
+
+/* ---------- 캔들 ---------- */
+const candleCache = new Map();
+
+function candlesKey(market, tf) { return `candles.${market}.${tf}`; }
+
+function upbitCandleToBar(c) {
+  const utc = c.candle_date_time_utc ? Date.parse(c.candle_date_time_utc + 'Z') : c.timestamp;
+  return {
+    t: Number.isFinite(utc) ? utc : c.timestamp,
+    o: c.opening_price,
+    h: c.high_price,
+    l: c.low_price,
+    c: c.trade_price,
+    v: c.candle_acc_trade_volume
+  };
+}
+
+async function fetchUpbitCandles(market, tf) {
+  const conf = TIMEFRAMES[tf];
+  await slot();
+  try {
+    const url = `${UPBIT}/v1/candles/${conf.upbit}?market=${market}&count=200`;
+    const rows = await fetchJson(url, { retries: 1, backoff: 1200 });
+    const bars = rows.map(upbitCandleToBar).filter((b) => b && Number.isFinite(b.t));
+    bars.sort((a, b) => a.t - b.t);
+    return bars;
+  } finally { release(); }
+}
+
+async function fetchBithumbRaw(symbol, interval) {
+  await slot();
+  try {
+    const res = await fetchJson(`${BITHUMB}/public/candlestick/${symbol}_KRW/${interval}`, { retries: 1 });
+    const rows = (res && res.data) || [];
+    return rows
+      .filter((r) => Array.isArray(r) && r.length >= 6)
+      .map((r) => ({ t: Number(r[0]), o: Number(r[1]), c: Number(r[2]), h: Number(r[3]), l: Number(r[4]), v: Number(r[5]) }))
+      .filter((b) => Number.isFinite(b.t) && b.c > 0)
+      .sort((a, b) => a.t - b.t);
+  } finally { release(); }
+}
+
+const bithumbCandleCache = new Map();
+
+/** 빗썸 캔들(200봉)을 주기별로 캐시해 사용. 스캐너 지표·스파크라인 전용. */
+export async function getBithumbCandles(symbol, interval, ttl = 180000) {
+  const key = `bithumb.candles.${symbol}.${interval}`;
+  const hit = bithumbCandleCache.get(key);
+  if (hit && Date.now() - hit.at < ttl) return hit.bars;
+  const stored = cacheGet(key, ttl);
+  if (stored) {
+    bithumbCandleCache.set(key, { at: Date.now(), bars: stored });
+    return stored;
+  }
+  const bars = await fetchBithumbRaw(symbol, interval);
+  if (!bars.length) throw new Error('빗썸 캔들 없음');
+  bithumbCandleCache.set(key, { at: Date.now(), bars });
+  cacheSet(key, bars);
+  return bars;
+}
+
+export function aggregate(bars, factor) {
+  if (factor <= 1) return bars;
+  const out = [];
+  for (let i = 0; i < bars.length; i += factor) {
+    const group = bars.slice(i, i + factor);
+    if (!group.length) continue;
+    out.push({
+      t: group[0].t,
+      o: group[0].o,
+      h: Math.max(...group.map((b) => b.h)),
+      l: Math.min(...group.map((b) => b.l)),
+      c: group[group.length - 1].c,
+      v: group.reduce((s, b) => s + b.v, 0)
+    });
+  }
+  return out;
+}
+
+/**
+ * 캔들 조회. 업비트 우선, 실패 시 빗썸 캔들을 목표 주기로 집계해 대체.
+ * @returns {Promise<{bars:Array, source:'upbit'|'bithumb', at:number}>}
+ */
+export async function getCandles(market, tf, { force = false } = {}) {
+  const conf = TIMEFRAMES[tf];
+  const key = candlesKey(market, tf);
+  const hit = candleCache.get(key);
+  if (!force && hit && Date.now() - hit.at < conf.ttl) return hit;
+
+  const stored = cacheGet(key, conf.ttl);
+  if (!force && stored) {
+    candleCache.set(key, stored);
+    return stored;
+  }
+
+  let bars = null;
+  let source = 'upbit';
+  try {
+    bars = await fetchUpbitCandles(market, tf);
+  } catch (e) {
+    source = 'bithumb';
+  }
+
+  if (!bars || bars.length < 30) {
+    try {
+      const raw = await fetchBithumbRaw(market.slice(4), conf.bithumb);
+      const agg = aggregate(raw, conf.agg);
+      if (agg.length >= 20) { bars = agg; source = 'bithumb'; }
+    } catch (e) { /* 아래에서 실패 처리 */ }
+  }
+
+  if (!bars || !bars.length) {
+    if (hit) return hit;           // 마지막 정상 데이터 유지
+    throw new Error('캔들을 불러오지 못했습니다');
+  }
+
+  const result = { bars, source, at: Date.now() };
+  candleCache.set(key, result);
+  cacheSet(key, result);
+  return result;
+}
+
+export function getCachedCandles(market, tf) {
+  const hit = candleCache.get(candlesKey(market, tf));
+  return hit || null;
+}
+
+/* ---------- 환율 ---------- */
+export async function getFx() {
+  const cached = cacheGet('fx.usdkrw', 60 * 60 * 1000);
+  if (cached) return cached;
+  try {
+    const res = await fetchJson(FX_URL, { retries: 1 });
+    const rate = res && res.rates ? Number(res.rates.KRW) : 0;
+    if (Number.isFinite(rate) && rate > 0) {
+      const value = { rate, at: Date.now(), source: 'open.er-api' };
+      cacheSet('fx.usdkrw', value);
+      return value;
+    }
+  } catch (e) { /* noop */ }
+  // 대체: 업비트 KRW-USDT 시세를 환율로 사용
+  try {
+    await slot();
+    const rows = await fetchJson(`${UPBIT}/v1/ticker?markets=KRW-USDT`, { retries: 1 });
+    const rate = rows && rows[0] ? Number(rows[0].trade_price) : 0;
+    if (rate > 0) {
+      const value = { rate, at: Date.now(), source: 'upbit-usdt' };
+      cacheSet('fx.usdkrw', value);
+      return value;
+    }
+  } catch (e) { /* noop */ } finally { release(); }
+  return { rate: 0, at: 0, source: 'none' };
+}
+
+/* ---------- 공포·탐욕 지수 ---------- */
+export async function getFearGreed() {
+  const cached = cacheGet('fng', 30 * 60 * 1000);
+  if (cached) return cached;
+  const res = await fetchJson(FNG_URL, { retries: 1 });
+  const rows = (res && res.data ? res.data : []).map((d) => ({
+    value: Number(d.value),
+    label: d.value_classification,
+    t: Number(d.timestamp) * 1000
+  }));
+  if (!rows.length) throw new Error('심리 지수를 불러오지 못했습니다');
+  const value = { now: rows[0], history: rows.slice(0, 30).reverse() };
+  cacheSet('fng', value);
+  return value;
+}
+
+/* ---------- 해외 USD 가격 ---------- */
+export async function getUsdPrices(symbols) {
+  const cached = cacheGet('usd.prices', 60 * 1000);
+  const out = new Map();
+  if (cached) cached.forEach(([k, v]) => out.set(k, v));
+
+  const missing = symbols.filter((s) => !out.has(s));
+
+  // 1) CoinGecko 일괄
+  if (missing.length) {
+    const ids = missing.map((s) => COINGECKO_IDS[s]).filter(Boolean);
+    if (ids.length) {
+      try {
+        await slot();
+        const url = `${CG_URL}?ids=${ids.join(',')}&vs_currencies=usd`;
+        const res = await fetchJson(url, { retries: 1, backoff: 1500 });
+        missing.forEach((s) => {
+          const id = COINGECKO_IDS[s];
+          if (id && res[id] && Number(res[id].usd) > 0) out.set(s, { usd: Number(res[id].usd), source: 'coingecko' });
+        });
+      } catch (e) { /* 다음 소스 */ } finally { release(); }
+    }
+    // 2) Coinbase 개별
+    const still = missing.filter((s) => !out.has(s));
+    for (const sym of still) {
+      try {
+        await slot();
+        const res = await fetchJson(`https://api.exchange.coinbase.com/products/${sym}-USD/ticker`, { retries: 0 });
+        const price = Number(res && res.price);
+        if (Number.isFinite(price) && price > 0) out.set(sym, { usd: price, source: 'coinbase' });
+      } catch (e) { /* 다음 소스 */ } finally { release(); }
+    }
+    // 3) 업비트 USDT 마켓 (최후 수단, 괴리율 성격)
+    const last = missing.filter((s) => !out.has(s));
+    if (last.length) {
+      const markets = last.map((s) => 'USDT-' + s);
+      try {
+        await slot();
+        const rows = await fetchJson(`${UPBIT}/v1/ticker?markets=${markets.join(',')}`, { retries: 0 });
+        rows.forEach((r) => {
+          const sym = r.market.slice(5);
+          if (Number(r.trade_price) > 0) out.set(sym, { usd: Number(r.trade_price), source: 'upbit-usdt' });
+        });
+      } catch (e) { /* noop */ } finally { release(); }
+    }
+  }
+
+  cacheSet('usd.prices', [...out.entries()]);
+  return out;
+}
+
+/* ---------- 데이터 상태 ---------- */
+export const apiState = {
+  lastTick: 0,
+  degraded: new Set(),
+  note(source) {
+    if (source && source !== 'upbit') this.degraded.add(source);
+  }
+};

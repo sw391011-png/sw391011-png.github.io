@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark" data-updown="kr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>코인 터미널 — 비트코인·이더리움·리플 실시간 시세와 지표</title>
+<meta name="description" content="비트코인·이더리움·리플·도지코인·스텔라루멘·볼타·솔라나 등 국내 원화 시세를 실시간으로. RSI·MACD·볼린저밴드·이동평균·김치프리미엄·공포탐욕지수를 한 화면에서 비교하는 무료 코인 지표 대시보드.">
+<meta name="keywords" content="비트코인 시세, 이더리움 시세, 리플, 도지코인, 스텔라루멘, 볼타, 솔라나, 김치프리미엄, RSI, MACD, 볼린저밴드, 공포탐욕지수, 코인 지표">
+<meta name="theme-color" content="#0b0f16" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)">
+<meta name="color-scheme" content="dark light">
+<link rel="canonical" href="https://sw391011-png.github.io/crypto/">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="코인 터미널">
+<meta property="og:title" content="코인 터미널 — 실시간 시세·지표 대시보드">
+<meta property="og:description" content="국내 원화 시세, 김치프리미엄, RSI·MACD·볼린저밴드, 공포탐욕지수를 한 화면에서. 설치 없이 무료.">
+<meta property="og:url" content="https://sw391011-png.github.io/crypto/">
+<meta property="og:image" content="https://sw391011-png.github.io/crypto/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="코인 터미널 — 실시간 시세·지표 대시보드">
+<meta name="twitter:description" content="비트코인부터 볼타까지, 원화 시세와 기술적 지표를 한 화면에서 비교하세요.">
+<meta name="twitter:image" content="https://sw391011-png.github.io/crypto/og-image.png">
+
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="style.css?v=1.0.0">
+</head>
+<body>
+<a class="skip-link" href="#scannerTable">마켓 스캐너로 바로 가기</a>
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true" focusable="false">
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-.6 4"/><path d="M20 4v7h-7"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.9A8.6 8.6 0 1 1 11.1 3a6.7 6.7 0 0 0 9.9 9.9z"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H10a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V10a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m12 3.6 2.6 5.3 5.9.8-4.3 4.1 1.1 5.8-5.3-2.9-5.3 2.9 1.1-5.8L3.5 9.7l5.9-.8z"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M6.5 20V9.5M11.5 20V5M16.5 20v-7"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.2"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.2"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.2"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.2"/></symbol>
+  <symbol id="i-pulse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5-6 4 12 2.5-6H21"/></symbol>
+</svg>
+
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">◈</span>
+      <span class="brand-text"><strong>코인 터미널</strong><small>실시간 시세 · 지표</small></span>
+    </div>
+    <div class="topbar-actions">
+      <button class="icon-btn" id="searchBtn" title="코인 검색" aria-label="코인 검색"><svg width="18" height="18"><use href="#i-search"/></svg></button>
+      <div class="live-state" id="liveState" data-state="connecting">
+        <span class="dot"></span><span id="liveText">연결 중</span>
+      </div>
+      <button class="icon-btn" id="refreshBtn" title="새로고침" aria-label="새로고침"><svg width="18" height="18"><use href="#i-refresh"/></svg></button>
+      <button class="icon-btn" id="themeBtn" title="테마 전환" aria-label="테마 전환"><svg width="18" height="18"><use href="#i-sun"/></svg></button>
+      <button class="icon-btn" id="settingsBtn" title="설정·데이터 안내" aria-label="설정"><svg width="18" height="18"><use href="#i-gear"/></svg></button>
+    </div>
+  </header>
+
+  <section class="marketbar" aria-label="시장 요약">
+    <div class="mkt-chip" id="chipBtc">
+      <span class="mkt-label">BTC</span>
+      <strong class="mkt-value" data-price>—</strong>
+      <span class="mkt-sub" data-change>—</span>
+    </div>
+    <div class="mkt-chip" id="chipEth">
+      <span class="mkt-label">ETH</span>
+      <strong class="mkt-value" data-price>—</strong>
+      <span class="mkt-sub" data-change>—</span>
+    </div>
+    <div class="mkt-chip" id="chipFng">
+      <span class="mkt-label">공포·탐욕</span>
+      <strong class="mkt-value" data-value>—</strong>
+      <span class="mkt-sub" data-label>—</span>
+    </div>
+    <div class="mkt-chip" id="chipFx">
+      <span class="mkt-label">USD/KRW</span>
+      <strong class="mkt-value" data-value>—</strong>
+      <span class="mkt-sub" data-label>환율</span>
+    </div>
+    <div class="mkt-chip" id="chipKimchi">
+      <span class="mkt-label">BTC 김프</span>
+      <strong class="mkt-value" data-value>—</strong>
+      <span class="mkt-sub" data-label>해외 대비</span>
+    </div>
+  </section>
+
+  <main class="grid">
+    <!-- 좌: 관심종목 -->
+    <aside class="panel watch" id="watchPanel" aria-label="관심종목">
+      <div class="panel-head">
+        <h2>관심종목 <span class="count" id="watchCount">7</span></h2>
+        <button class="mini-btn" id="addCoinBtn"><svg width="13" height="13"><use href="#i-plus"/></svg> 추가</button>
+      </div>
+      <div class="watch-search">
+        <svg width="14" height="14" aria-hidden="true"><use href="#i-search"/></svg>
+        <input type="search" id="watchFilter" placeholder="종목 필터" autocomplete="off" spellcheck="false">
+      </div>
+      <ul class="watch-list" id="watchList"></ul>
+      <p class="watch-note">★ 를 눌러 관심종목을 고정할 수 있어요. 고정한 종목은 스캐너 상단에 유지됩니다.</p>
+    </aside>
+
+    <!-- 중앙: 차트 -->
+    <section class="panel chart-panel" id="chartPanel" aria-label="차트">
+      <div class="chart-head">
+        <div class="coin-id">
+          <span class="coin-badge" id="chartSymbol">BTC</span>
+          <div class="coin-title">
+            <h1 id="chartName">비트코인</h1>
+            <span class="coin-meta" id="chartMeta">업비트 · 원화</span>
+          </div>
+        </div>
+        <div class="coin-price">
+          <strong id="chartPrice">—</strong>
+          <span id="chartChange" class="change">—</span>
+        </div>
+        <dl class="coin-facts" id="chartFacts">
+          <div><dt>24h 고가</dt><dd id="factHigh">—</dd></div>
+          <div><dt>24h 저가</dt><dd id="factLow">—</dd></div>
+          <div><dt>24h 거래대금</dt><dd id="factValue">—</dd></div>
+          <div><dt>김치프리미엄</dt><dd id="factKimchi">—</dd></div>
+        </dl>
+      </div>
+      <div class="chart-toolbar">
+        <div class="seg" id="tfTabs" role="tablist" aria-label="시간봉">
+          <button data-tf="15m" role="tab">15분</button>
+          <button data-tf="1h" class="active" role="tab" aria-selected="true">1시간</button>
+          <button data-tf="4h" role="tab">4시간</button>
+          <button data-tf="1d" role="tab">일봉</button>
+          <button data-tf="1w" role="tab">주봉</button>
+        </div>
+        <div class="toggles" id="overlayToggles" aria-label="보조지표 표시">
+          <button data-ma="5" class="on">MA5</button>
+          <button data-ma="20" class="on">MA20</button>
+          <button data-ma="60" class="on">MA60</button>
+          <button data-ma="120">MA120</button>
+          <button data-ind="bb">BB</button>
+          <button data-ind="volume" class="on">거래량</button>
+        </div>
+        <button class="mini-btn reset" id="chartReset" title="화면 배율 초기화">리셋</button>
+      </div>
+      <div class="chart-wrap" id="chartWrap">
+        <canvas id="chart" aria-label="가격 차트"></canvas>
+        <div class="chart-tip" id="chartTip" aria-hidden="true"></div>
+        <div class="chart-state" id="chartState">차트를 불러오는 중입니다…</div>
+        <div class="chart-src" id="chartSource" hidden></div>
+      </div>
+      <div class="chart-legend" id="chartLegend">
+        <span class="lg ma5">MA5 <b>—</b></span>
+        <span class="lg ma20">MA20 <b>—</b></span>
+        <span class="lg ma60">MA60 <b>—</b></span>
+        <span class="lg ma120">MA120 <b>—</b></span>
+        <span class="lg bb">BB(20,2) <b>—</b></span>
+        <span class="lg rsi">RSI14 <b>—</b></span>
+        <span class="lg macd">MACD <b>—</b></span>
+      </div>
+    </section>
+
+    <!-- 우: 분석 -->
+    <aside class="panel analysis" id="analysisPanel" aria-label="지표 분석">
+      <div class="panel-head">
+        <h2>지표 진단</h2>
+        <span class="badge-soft" id="analysisTf">1시간봉</span>
+      </div>
+      <div class="axis-list" id="axisList">
+        <div class="axis-row" data-axis="trend"><span class="axis-name">추세</span><span class="axis-badge">—</span><em class="axis-note">계산 중</em></div>
+        <div class="axis-row" data-axis="momentum"><span class="axis-name">모멘텀</span><span class="axis-badge">—</span><em class="axis-note">계산 중</em></div>
+        <div class="axis-row" data-axis="volatility"><span class="axis-name">변동성</span><span class="axis-badge">—</span><em class="axis-note">계산 중</em></div>
+        <div class="axis-row" data-axis="volume"><span class="axis-name">거래량</span><span class="axis-badge">—</span><em class="axis-note">계산 중</em></div>
+        <div class="axis-row" data-axis="sentiment"><span class="axis-name">심리</span><span class="axis-badge">—</span><em class="axis-note">계산 중</em></div>
+      </div>
+      <p class="axis-summary" id="axisSummary">지표를 계산하고 있습니다.</p>
+
+      <div class="gauge-card">
+        <div class="gauge-head"><h3>RSI (14)</h3><span id="rsiValue">—</span></div>
+        <div class="gauge-wrap">
+          <svg viewBox="0 0 200 112" class="gauge" id="rsiGauge" aria-label="RSI 게이지">
+            <path class="gauge-track" d="M18 100 A82 82 0 0 1 182 100" />
+            <path class="gauge-zone zone-down" d="M18 100 A82 82 0 0 1 38.6 51.5" />
+            <path class="gauge-zone zone-up" d="M161.4 51.5 A82 82 0 0 1 182 100" />
+            <g class="gauge-ticks">
+              <line x1="18" y1="100" x2="26" y2="100"/><line x1="100" y1="18" x2="100" y2="26"/><line x1="182" y1="100" x2="174" y2="100"/>
+            </g>
+            <line id="rsiNeedle" class="gauge-needle" x1="100" y1="100" x2="100" y2="34"/>
+            <circle id="rsiKnob" class="gauge-knob" cx="100" cy="34" r="4"/>
+          </svg>
+          <div class="gauge-scale"><span>과매도 30</span><span>중립</span><span>과매수 70</span></div>
+        </div>
+        <p class="gauge-note" id="rsiNote">RSI는 최근 14개 봉의 상승·하락 폭 비율입니다.</p>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat-cell"><span>MACD</span><b id="macdValue">—</b><em id="macdSignal">—</em></div>
+        <div class="stat-cell"><span>볼린저 %B</span><b id="bbValue">—</b><em id="bbNote">—</em></div>
+        <div class="stat-cell"><span>밴드폭</span><b id="bbWidth">—</b><em id="bbWidthNote">—</em></div>
+        <div class="stat-cell"><span>ATR (14)</span><b id="atrValue">—</b><em id="atrNote">—</em></div>
+      </div>
+
+      <div class="mtf-card">
+        <h3>멀티 타임프레임</h3>
+        <div class="mtf-row" id="mtfRow">
+          <span data-mtf="1h">1시간 <b>—</b></span>
+          <span data-mtf="4h">4시간 <b>—</b></span>
+          <span data-mtf="1d">일봉 <b>—</b></span>
+          <span data-mtf="1w">주봉 <b>—</b></span>
+        </div>
+        <p class="hint">빗썸 캔들 기준 · 이동평균 배열로 판정</p>
+      </div>
+
+      <div class="fng-card">
+        <div class="gauge-head"><h3>공포·탐욕 지수</h3><span id="fngValue">—</span></div>
+        <div class="fng-bar"><div class="fng-needle" id="fngNeedle"></div></div>
+        <div class="fng-labels"><span>극단적 공포</span><span>중립</span><span>극단적 탐욕</span></div>
+        <div class="fng-history" id="fngHistory" aria-label="최근 30일 추이"></div>
+        <p class="hint" id="fngNote">전체 암호화폐 시장 심리 지수(Alternative.me) · 모든 종목에 동일 적용</p>
+      </div>
+    </aside>
+
+    <!-- 하단: 스캐너 -->
+    <section class="panel scanner" id="scannerPanel" aria-label="마켓 스캐너">
+      <div class="panel-head scanner-head">
+        <div>
+          <h2>마켓 스캐너</h2>
+          <p class="panel-sub">업비트 원화 시세 · 기술적 지표는 <b id="scannerBasis">빗썸 일봉</b> 기준</p>
+        </div>
+        <div class="scanner-tools">
+          <div class="seg small" id="scannerTf" role="tablist" aria-label="지표 시간봉">
+            <button data-stf="1h" role="tab">1시간</button>
+            <button data-stf="4h" role="tab">4시간</button>
+            <button data-stf="1d" class="active" role="tab" aria-selected="true">일봉</button>
+          </div>
+          <div class="chips" id="scannerFilters" role="group" aria-label="필터">
+            <button data-filter="all" class="on">전체</button>
+            <button data-filter="fav">관심</button>
+            <button data-filter="oversold">RSI≤30</button>
+            <button data-filter="overbought">RSI≥70</button>
+            <button data-filter="surge">거래량 급증</button>
+            <button data-filter="uptrend">상승 추세</button>
+          </div>
+        </div>
+      </div>
+      <div class="table-scroll">
+        <table class="scanner-table" id="scannerTable">
+          <thead>
+            <tr>
+              <th class="th-star" aria-label="관심"></th>
+              <th data-sort="symbol" class="sortable">종목</th>
+              <th data-sort="price" class="sortable num">현재가 (KRW)</th>
+              <th data-sort="change" class="sortable num">24h</th>
+              <th data-sort="value" class="sortable num">24h 거래대금</th>
+              <th data-sort="kimchi" class="sortable num">김치프리미엄</th>
+              <th data-sort="rsi" class="sortable num">RSI(14)</th>
+              <th data-sort="trend" class="sortable">이동평균 추세</th>
+              <th data-sort="volratio" class="sortable num">거래량 비율</th>
+              <th class="th-spark">24h 흐름</th>
+            </tr>
+          </thead>
+          <tbody id="scannerBody"></tbody>
+        </table>
+      </div>
+      <p class="table-note" id="scannerNote">업비트 원화 마켓 303개 중 관심종목을 표시합니다. 검색으로 원하는 코인을 추가하세요.</p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p class="disclaimer">
+      <b>투자 유의</b> 본 서비스는 공개 시세 데이터를 가공한 <b>정보 제공용 도구</b>이며, 특정 코인의 매수·매도를 권유하지 않습니다.
+      모든 지표는 후행적이며 미래 가격을 예측하지 못합니다. 표시된 가격·지표에는 지연이나 오류가 있을 수 있으니
+      실제 거래 전 거래소 공식 화면을 확인하세요. 투자 판단과 그 결과는 이용자 본인에게 있습니다.
+    </p>
+    <p class="sources" id="sources">데이터: 업비트 · 빗썸 · CoinGecko/Coinbase · open.er-api.com · Alternative.me</p>
+  </footer>
+
+  <div class="statusbar" id="statusBar">
+    <span id="statusUpdate">업데이트 —</span>
+    <span class="sep">·</span>
+    <span id="statusSource">출처 업비트</span>
+    <span class="sep">·</span>
+    <span id="statusAuto">자동 갱신 10초</span>
+  </div>
+</div>
+
+<nav class="mobile-nav" aria-label="화면 전환">
+  <button data-view="scanner" class="active"><svg width="18" height="18"><use href="#i-grid"/></svg><span>시세</span></button>
+  <button data-view="chart"><svg width="18" height="18"><use href="#i-chart"/></svg><span>차트</span></button>
+  <button data-view="analysis"><svg width="18" height="18"><use href="#i-pulse"/></svg><span>지표</span></button>
+</nav>
+
+<!-- 검색 모달 -->
+<div class="modal" id="searchModal" hidden>
+  <div class="modal-card wide" role="dialog" aria-modal="true" aria-labelledby="searchTitle">
+    <div class="modal-head">
+      <h2 id="searchTitle">코인 검색 · 추가</h2>
+      <button class="icon-btn" data-close aria-label="닫기"><svg width="16" height="16"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="modal-search">
+      <svg width="16" height="16" aria-hidden="true"><use href="#i-search"/></svg>
+      <input type="search" id="searchInput" placeholder="코인 이름 또는 심볼 (예: 수이, SUI, 볼타)" autocomplete="off" spellcheck="false">
+    </div>
+    <ul class="search-results" id="searchResults"></ul>
+    <p class="hint">업비트 원화(KRW) 마켓 기준입니다. 선택하면 관심종목에 추가되고 차트가 열립니다.</p>
+  </div>
+</div>
+
+<!-- 설정 모달 -->
+<div class="modal" id="settingsModal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-head">
+      <h2 id="settingsTitle">설정 · 데이터 안내</h2>
+      <button class="icon-btn" data-close aria-label="닫기"><svg width="16" height="16"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="settings-body">
+      <div class="set-row">
+        <span>테마</span>
+        <div class="seg small" id="themeSeg">
+          <button data-theme-opt="dark">다크</button>
+          <button data-theme-opt="light">라이트</button>
+        </div>
+      </div>
+      <div class="set-row">
+        <span>등락 색상</span>
+        <div class="seg small" id="updownSeg">
+          <button data-updown-opt="kr">국내형 (상승 빨강)</button>
+          <button data-updown-opt="global">글로벌형 (상승 초록)</button>
+        </div>
+      </div>
+      <div class="set-row">
+        <span>자동 갱신</span>
+        <div class="seg small" id="intervalSeg">
+          <button data-int="0">끔</button>
+          <button data-int="10">10초</button>
+          <button data-int="15">15초</button>
+          <button data-int="30">30초</button>
+        </div>
+      </div>
+      <div class="set-note">
+        <h3>계산 방식</h3>
+        <ul>
+          <li><b>시세</b> — 업비트 원화 마켓(실패 시 빗썸) 10초 갱신.</li>
+          <li><b>김치프리미엄</b> — (업비트 원화가 ÷ (해외 USD 가격 × USD/KRW 환율) − 1) × 100. 해외 가격은 CoinGecko 우선, 없으면 Coinbase, 그래도 없으면 업비트 USDT 마켓 환산(괴리율 성격)입니다.</li>
+          <li><b>기술적 지표</b> — 스캐너는 빗썸 캔들, 차트는 업비트 캔들 기준. RSI는 Wilder 방식, MACD는 EMA(12,26,9), 볼린저밴드는 20봉 단순이동평균 ± 2×모집단 표준편차입니다.</li>
+          <li><b>봉 개수</b> — 캔들은 최대 200봉을 사용하므로 MA120은 유효 구간(81봉)부터 표시됩니다.</li>
+          <li><b>공포·탐욕</b> — Alternative.me 시장 전체 심리 지수(30분 갱신).</li>
+        </ul>
+        <p class="hint">본 화면의 어떤 수치도 투자 권유가 아닙니다.</p>
+      </div>
+      <div class="set-actions">
+        <button class="mini-btn" id="resetSettings">관심종목 초기화</button>
+        <button class="mini-btn primary" data-close>닫기</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="app.js?v=1.0.0"></script>
+</body>
+</html>

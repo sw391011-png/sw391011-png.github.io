@@ -1,0 +1,25 @@
+{
+  "name": "코인 터미널 — 실시간 시세·지표",
+  "short_name": "코인 터미널",
+  "description": "비트코인·이더리움·리플·도지·스텔라루멘·볼타·솔라나 등 원화 시세와 RSI·MACD·볼린저밴드·김치프리미엄·공포탐욕지수를 한 화면에서 보는 무료 지표 대시보드.",
+  "lang": "ko",
+  "dir": "ltr",
+  "id": "/crypto/",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui", "browser"],
+  "orientation": "any",
+  "background_color": "#0b0f16",
+  "theme_color": "#0b0f16",
+  "categories": ["finance", "utilities", "productivity"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "비트코인 차트", "short_name": "BTC", "url": "./?coin=BTC" },
+    { "name": "마켓 스캐너", "short_name": "스캐너", "url": "./#scanner" }
+  ]
+}
