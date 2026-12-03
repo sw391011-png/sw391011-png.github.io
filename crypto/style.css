@@ -192,7 +192,7 @@ b, strong { font-weight: 700; }
 }
 .chart-panel { grid-column: 1; grid-row: 1; }
 .analysis { grid-column: 2; grid-row: 1; }
-.scanner { grid-column: 1 / -1; grid-row: 2; }
+.scanner { grid-column: 1 / -1; grid-row: 3; }
 /* 표·레이더의 최소 폭이 패널을 밀어내지 않게 */
 .chart-panel, .analysis, .scanner { min-width: 0; }
 
@@ -719,6 +719,59 @@ b, strong { font-weight: 700; }
 .radar:not([data-view="all"]) .radar-grid { grid-template-columns: minmax(0, 1fr); }
 .radar:not([data-view="all"]) .radar-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 12px; }
 
+/* ---------- 선물 · 청산 현황 ---------- */
+.futures { grid-column: 1 / -1; grid-row: 2; }
+.fut-head { flex-wrap: wrap; gap: 10px; }
+.fut-links { display: flex; gap: 6px; flex-wrap: wrap; }
+.fut-links .mini-btn { text-decoration: none; }
+.fut-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 0.95fr) minmax(0, 1.4fr);
+  gap: 10px;
+  padding: 10px 14px 12px;
+}
+.fut-card {
+  min-width: 0; padding: 9px 11px;
+  background: var(--panel-2); border: 1px solid var(--border-soft); border-radius: 9px;
+}
+.fut-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.fut-card-head h3 { font-size: 11.5px; color: var(--text-2); font-weight: 700; }
+.fut-coins { font-size: 9.5px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fut-kpi {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline; column-gap: 8px; padding: 5px 0;
+  border-top: 1px dashed var(--border-soft);
+}
+.fut-kpi:first-of-type { border-top: 0; padding-top: 2px; }
+.fut-kpi span { grid-column: 1; font-size: 10.5px; color: var(--text-3); }
+.fut-kpi b { grid-column: 2; font-size: 14px; font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.fut-kpi em { grid-column: 1 / -1; font-size: 9.5px; font-style: normal; color: var(--text-3); text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fut-split { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.fut-side { display: flex; flex-direction: column; gap: 1px; padding: 6px 8px; border-radius: 7px; background: var(--panel-3); }
+.fut-side span { font-size: 10px; color: var(--text-3); }
+.fut-side b { font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.fut-side em { font-size: 9.5px; font-style: normal; color: var(--text-3); }
+.fut-bar { display: flex; height: 5px; border-radius: 3px; overflow: hidden; margin: 9px 0 2px; background: var(--panel-3); }
+.fut-bar i, .fut-bar u { display: block; height: 100%; }
+.fut-bar i { background: var(--down); }
+.fut-bar u { background: var(--up); }
+.fut-feed-card { display: flex; flex-direction: column; }
+.fut-feed { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; max-height: 150px; overflow-y: auto; }
+.fut-feed li { min-width: 0; }
+.fut-feed li button {
+  display: grid; grid-template-columns: 42px 46px 36px minmax(0, 1fr) auto;
+  align-items: center; gap: 6px; width: 100%; padding: 3px 4px; border-radius: 5px; text-align: left;
+}
+.fut-feed li button:hover { background: var(--panel-3); }
+.fut-feed .t { font-size: 9.5px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+.fut-feed .c { font-size: 9.5px; font-weight: 700; color: var(--text-2); }
+.fut-feed .s { font-size: 9.5px; font-weight: 700; text-align: center; border-radius: 4px; padding: 1px 0; }
+.fut-feed .s.long { color: var(--down); background: color-mix(in srgb, var(--down) 14%, transparent); }
+.fut-feed .s.short { color: var(--up); background: color-mix(in srgb, var(--up) 14%, transparent); }
+.fut-feed .p { font-size: 10px; color: var(--text-2); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fut-feed .a { font-size: 10.5px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fut-empty { padding: 10px 4px; font-size: 10.5px; color: var(--text-3); list-style: none; }
+
 /* ---------- 푸터 · 상태바 ---------- */
 .footer { margin-top: 14px; padding: 0 4px; }
 .disclaimer { margin: 0 0 6px; font-size: 10.5px; line-height: 1.65; color: var(--text-3); }
@@ -876,7 +929,8 @@ b, strong { font-weight: 700; }
   .analysis .mtf-card { grid-column: 1; }
   .analysis .fng-card { grid-column: 2; }
   .analysis .gauge-wrap { max-width: 240px; margin: 0 auto; }
-  .scanner { grid-column: 1 / -1; grid-row: 3; }
+  .scanner { grid-column: 1 / -1; grid-row: 4; }
+  .futures { grid-row: 3; }
   .chart-wrap { height: 420px; }
 }
 
@@ -933,12 +987,16 @@ b, strong { font-weight: 700; }
   .ref-cell { padding: 6px 8px; }
 
   .radar { padding: 9px 10px 10px; }
-  .radar-note { display: none; }
-  .radar-grid { grid-template-columns: minmax(0, 1fr); }
+  .radar-note { display: none; }  .radar-grid { grid-template-columns: minmax(0, 1fr); }
   .radar:not([data-view="all"]) .radar-list { grid-template-columns: minmax(0, 1fr); }
   .radar-list { grid-template-columns: minmax(0, 1fr); }
   .radar-list button { grid-template-columns: 13px 34px minmax(0, 1fr) auto; padding: 4px 4px; }
   .radar-list .nm { display: none; }
+
+  .fut-grid { grid-template-columns: minmax(0, 1fr); padding: 9px 10px 10px; gap: 8px; }
+  .fut-feed { max-height: none; }
+  .fut-head { align-items: flex-start; }
+  .fut-links .mini-btn { height: 24px; font-size: 10.5px; }
 
   /* 모바일: 핵심 열(종목·현재가·24h·김프·RSI·추세)만 남겨 가로 스크롤 없이 보이게 */
   .scanner-table { min-width: 0; width: 100%; }

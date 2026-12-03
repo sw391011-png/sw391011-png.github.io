@@ -4,13 +4,14 @@
 
 import {
   getMarkets, getTickers, getCandles, getFx, getFearGreed, getUsdPrices,
-  getBithumbCandles, getBithumbAll, getAllKrwTickers, getGlobal, pruneCache, aggregate
-} from './js/api.js?v=1.0.26';
+  getBithumbCandles, getBithumbAll, getAllKrwTickers, getGlobal, pruneCache, aggregate,
+  getOkxFutures, getOkxLiquidations
+} from './js/api.js?v=1.0.27';
 import {
   rsi, macd, bollinger, atr, trendOf, volumeRatio, percentile, classifyVolume,
   stochRsi, pivotLevels, rangePosition
-} from './js/indicators.js?v=1.0.26';
-import { TerminalChart } from './js/chart.js?v=1.0.26';
+} from './js/indicators.js?v=1.0.27';
+import { TerminalChart } from './js/chart.js?v=1.0.27';
 
 /* ---------- 상수 ---------- */
 const BASE_COINS = ['BTC', 'ETH', 'XRP', 'DOGE', 'XLM', 'A', 'SOL'];
@@ -46,6 +47,9 @@ const state = {
   radarAt: 0,
   marketSource: 'upbit',
   marketRetried: false,
+  futures: null,
+  liquidations: null,
+  lastFutAt: 0,
   lastMarketAt: 0,
   lastCompareAt: 0,
   autoInt: 10,
@@ -592,6 +596,103 @@ function updateRefStrip(bars, tf) {
   updateCompare();
 }
 
+/* ---------- 선물 · 청산 (OKX) ---------- */
+const FUT_COINS = ['BTC', 'ETH', 'SOL', 'XRP', 'DOGE'];
+
+function fmtUsd(v) {
+  if (!Number.isFinite(v)) return '—';
+  if (v >= 1e9) return '$' + (v / 1e9).toFixed(2) + 'B';
+  if (v >= 1e6) return '$' + (v / 1e6).toFixed(2) + 'M';
+  if (v >= 1e3) return '$' + (v / 1e3).toFixed(1) + 'K';
+  return '$' + Math.round(v).toLocaleString('ko-KR');
+}
+
+function remainText(ts) {
+  if (!Number.isFinite(ts)) return '';
+  const diff = ts - Date.now();
+  if (diff <= 0) return '정산 임박';
+  const h = Math.floor(diff / 3600000);
+  const m = Math.round((diff % 3600000) / 60000);
+  return h >= 1 ? `약 ${h}시간 ${m}분 후` : `약 ${m}분 후`;
+}
+
+function renderFutures() {
+  const f = state.futures;
+  $('#futSymbol').textContent = state.selected;
+  const rate = f && Number.isFinite(f.fundingRate) ? f.fundingRate * 100 : null;
+  const el = $('#futFundingRate');
+  if (rate !== null) {
+    el.textContent = `${rate > 0 ? '+' : ''}${rate.toFixed(4)}%`;
+    el.className = rate > 0 ? 'up' : rate < 0 ? 'down' : '';
+    $('#futFundingNote').textContent = f.fundingTime ? `다음 정산 ${fmtTime(new Date(f.fundingTime))} · ${remainText(f.fundingTime)}` : 'OKX USDT 무기한';
+  } else {
+    el.textContent = '—';
+    el.className = '';
+    $('#futFundingNote').textContent = f && f.at ? 'OKX에 이 종목 선물 없음' : '불러오는 중';
+  }
+  const oi = f && Number.isFinite(f.oiUsd) ? f.oiUsd : null;
+  $('#futOi').textContent = oi !== null ? fmtUsd(oi) : '—';
+  $('#futOiNote').textContent = oi !== null ? 'OKX USDT 무기한 · 실시간' : 'OKX USDT 무기한';
+}
+
+function renderLiquidations() {
+  const data = state.liquidations;
+  const feed = $('#futFeed');
+  if (!data || !Array.isArray(data.rows)) {
+    feed.innerHTML = '<li class="fut-empty">청산 데이터를 불러오지 못했습니다.</li>';
+    return;
+  }
+  const now = data.at || Date.now();
+  const rows = data.rows.filter((r) => now - r.t <= 3600000);
+  const longs = rows.filter((r) => r.side === 'long');
+  const shorts = rows.filter((r) => r.side === 'short');
+  const sum = (arr) => arr.reduce((s, r) => s + (Number.isFinite(r.usd) ? r.usd : 0), 0);
+  const lUsd = sum(longs);
+  const sUsd = sum(shorts);
+  const total = lUsd + sUsd;
+  $('#futLongUsd').textContent = fmtUsd(lUsd);
+  $('#futShortUsd').textContent = fmtUsd(sUsd);
+  $('#futLongCnt').textContent = `${longs.length}건`;
+  $('#futShortCnt').textContent = `${shorts.length}건`;
+  const lPct = total > 0 ? (lUsd / total) * 100 : 50;
+  $('#futLongBar').style.width = `${lPct.toFixed(1)}%`;
+  $('#futShortBar').style.width = `${(100 - lPct).toFixed(1)}%`;
+  $('#futCoins').textContent = (data.coins || FUT_COINS).join('·');
+  $('#futSummaryNote').textContent = total > 0
+    ? `최근 1시간 ${rows.length}건 · 롱 ${lPct.toFixed(0)}% / 숏 ${(100 - lPct).toFixed(0)}% · OKX 청산 주문(체결) 기준, 거래소 전체 합산이 아닙니다.`
+    : '최근 1시간 청산 주문이 없습니다 · OKX 청산 주문(체결) 기준';
+
+  const top = rows.slice().sort((a, b) => (b.usd || 0) - (a.usd || 0)).slice(0, 10);
+  feed.innerHTML = top.length
+    ? top.map((r) => `<li><button data-fut-sym="${esc(r.coin)}" title="${r.side === 'long' ? '롱' : '숏'} 청산 · ${fmtUsd(r.usd)} · ${fmtPrice(r.px)} USDT">
+        <span class="t">${fmtTime(new Date(r.t)).slice(0, 5)}</span><span class="c">${esc(r.coin)}</span>
+        <span class="s ${r.side}">${r.side === 'long' ? '롱' : '숏'}</span>
+        <span class="p">$${fmtPrice(r.px)}</span>
+        <span class="a ${r.side === 'long' ? 'down' : 'up'}">${fmtUsd(r.usd)}</span>
+      </button></li>`).join('')
+    : '<li class="fut-empty">최근 1시간 청산 없음</li>';
+
+  const stamp = $('#futUpdated');
+  if (stamp) stamp.textContent = `${fmtTime(new Date(now))} 갱신`;
+}
+
+async function refreshFutures({ force = false } = {}) {
+  const sym = state.selected;
+  try {
+    const fut = await getOkxFutures(sym);
+    if (sym === state.selected) {
+      state.futures = fut;
+      renderFutures();
+    }
+  } catch (e) { /* noop */ }
+  try {
+    state.liquidations = await getOkxLiquidations(FUT_COINS);
+    renderLiquidations();
+  } catch (e) {
+    if (!state.liquidations) renderLiquidations();
+  }
+}
+
 function fngLabel(raw) {
   const map = {
     'Extreme Fear': { ko: '극단적 공포', band: 'extreme-fear' },
@@ -1031,6 +1132,7 @@ function selectCoin(sym, { scroll = false } = {}) {
   updateChartHeader();
   updateCompare();
   loadChart();
+  refreshFutures();
   loadMtf(sym);
   if (scroll && window.matchMedia('(max-width: 899px)').matches) {
     $('#chartPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -1160,6 +1262,14 @@ function bindEvents() {
     const btn = e.target.closest('[data-rank-sym]');
     if (!btn) return;
     const sym = btn.dataset.rankSym;
+    if (state.watch.includes(sym)) selectCoin(sym, { scroll: true });
+    else addCoin(sym);
+  });
+
+  $('#futFeed').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-fut-sym]');
+    if (!btn) return;
+    const sym = btn.dataset.futSym;
     if (state.watch.includes(sym)) selectCoin(sym, { scroll: true });
     else addCoin(sym);
   });
@@ -1305,6 +1415,10 @@ function startTimer() {
       state.lastCompareAt = Date.now();
       refreshCompare();
     }
+    if (Date.now() - state.lastFutAt > 60000) {
+      state.lastFutAt = Date.now();
+      refreshFutures();
+    }
     if (Date.now() - (state.lastChartRefresh || 0) > 25000) {
       state.lastChartRefresh = Date.now();
       loadChart({ silent: true });
@@ -1346,6 +1460,8 @@ async function boot() {
   // 첫 화면(차트·관심종목) 요청이 끝난 뒤 시장 전체 집계를 부른다 — 업비트 429 방지
   setTimeout(() => refreshMarket(), 1400);
   setTimeout(() => refreshCompare(), 2400);
+  state.lastFutAt = Date.now();
+  setTimeout(() => refreshFutures(), 3000);
   if (window.matchMedia('(max-width: 899px)').matches) setRadarView('value');
   loadExtras().then(() => updateChartHeader());
 

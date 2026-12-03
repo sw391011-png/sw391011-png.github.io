@@ -495,6 +495,89 @@ export async function getUsdPrices(symbols) {
   return out;
 }
 
+/* ---------- OKX 선물·청산 ---------- */
+const OKX = 'https://www.okx.com';
+
+/** OKX 무기한 선물 계약 규격(ctVal) — 청산 규모를 USD로 환산하는 데 사용, 24시간 캐시 */
+export async function getOkxInstrument(uly) {
+  const key = `okx.inst.${uly}`;
+  const cached = cacheGet(key, 24 * 3600 * 1000);
+  if (cached) return cached;
+  await slot();
+  try {
+    const res = await fetchJson(`${OKX}/api/v5/public/instruments?instType=SWAP&uly=${uly}-USD`, { retries: 1, backoff: 800 });
+    const it = (res && res.data ? res.data[0] : null);
+    if (!it) throw new Error('계약 정보 없음');
+    const value = { instId: it.instId, ctVal: Number(it.ctVal), ctValCcy: it.ctValCcy, ctType: it.ctType };
+    if (!Number.isFinite(value.ctVal) || value.ctVal <= 0) throw new Error('ctVal 없음');
+    cacheSet(key, value);
+    return value;
+  } finally { release(); }
+}
+
+/** OKX 청산 주문(최근 체결) — 코인별로 조회해 합칩니다. 45초 캐시 */
+export async function getOkxLiquidations(coins) {
+  const cached = cacheGet('okx.liq', 45 * 1000);
+  if (cached) return cached;
+  const insts = {};
+  for (const coin of coins) {
+    try { insts[coin] = await getOkxInstrument(coin); } catch (e) { /* 규격 없으면 계약 수만 */ }
+  }
+  const rows = [];
+  let ok = 0;
+  for (const coin of coins) {
+    await slot();
+    try {
+      const res = await fetchJson(`${OKX}/api/v5/public/liquidation-orders?instType=SWAP&state=filled&uly=${coin}-USD&limit=100`, { retries: 1, backoff: 700 });
+      const group = res && res.data ? res.data[0] : null;
+      const details = group && group.details ? group.details : (res && Array.isArray(res.data) ? res.data : []);
+      const inst = insts[coin] || null;
+      details.forEach((d) => {
+        const px = Number(d.bkPx);
+        const sz = Number(d.sz);
+        const t = Number(d.ts || d.time);
+        if (!Number.isFinite(px) || !Number.isFinite(sz) || !Number.isFinite(t)) return;
+        let usd = null;
+        if (inst) usd = inst.ctType === 'inverse' ? sz * inst.ctVal : sz * inst.ctVal * px;
+        rows.push({ coin, instId: group && group.instId ? group.instId : `${coin}-USD-SWAP`, side: d.posSide === 'long' ? 'long' : 'short', px, sz, usd, t });
+      });
+      ok++;
+    } catch (e) { /* 개별 코인 실패는 건너뜀 */ } finally { release(); }
+  }
+  if (!ok) throw new Error('청산 데이터 없음');
+  rows.sort((a, b) => b.t - a.t);
+  const value = { rows, coins: coins.slice(), at: Date.now() };
+  cacheSet('okx.liq', value);
+  return value;
+}
+
+/** OKX 펀딩비·미결제약정 (심볼별) */
+export async function getOkxFutures(symbol) {
+  const instId = `${symbol}-USDT-SWAP`;
+  const cached = cacheGet('okx.fut.' + symbol, 45 * 1000);
+  if (cached) return cached;
+  const out = { instId, fundingRate: null, fundingTime: null, nextFundingTime: null, oiUsd: null, premium: null, at: Date.now() };
+  await slot();
+  try {
+    const res = await fetchJson(`${OKX}/api/v5/public/funding-rate?instId=${instId}`, { retries: 1, backoff: 700 });
+    const r = res && res.data ? res.data[0] : null;
+    if (r) {
+      out.fundingRate = Number(r.fundingRate);
+      out.fundingTime = Number(r.fundingTime) || null;
+      out.nextFundingTime = Number(r.nextFundingTime) || null;
+      out.premium = Number(r.premium);
+    }
+  } catch (e) { /* noop */ } finally { release(); }
+  await slot();
+  try {
+    const res = await fetchJson(`${OKX}/api/v5/public/open-interest?instType=SWAP&instId=${instId}`, { retries: 1, backoff: 700 });
+    const r = res && res.data ? res.data[0] : null;
+    if (r) out.oiUsd = Number(r.oiUsd);
+  } catch (e) { /* noop */ } finally { release(); }
+  if (out.fundingRate !== null || out.oiUsd !== null) cacheSet('okx.fut.' + symbol, out);
+  return out;
+}
+
 /* ---------- 데이터 상태 ---------- */
 export const apiState = {
   lastTick: 0,
