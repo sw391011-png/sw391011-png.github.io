@@ -6,12 +6,12 @@ import {
   getMarkets, getTickers, getCandles, getFx, getFearGreed, getUsdPrices,
   getBithumbCandles, getBithumbAll, getAllKrwTickers, getGlobal, pruneCache, aggregate,
   getOkxFutures, getOkxLiquidations
-} from './js/api.js?v=1.0.27';
+} from './js/api.js?v=1.0.28';
 import {
   rsi, macd, bollinger, atr, trendOf, volumeRatio, percentile, classifyVolume,
   stochRsi, pivotLevels, rangePosition
-} from './js/indicators.js?v=1.0.27';
-import { TerminalChart } from './js/chart.js?v=1.0.27';
+} from './js/indicators.js?v=1.0.28';
+import { TerminalChart } from './js/chart.js?v=1.0.28';
 
 /* ---------- 상수 ---------- */
 const BASE_COINS = ['BTC', 'ETH', 'XRP', 'DOGE', 'XLM', 'A', 'SOL'];
@@ -633,6 +633,12 @@ function renderFutures() {
   const oi = f && Number.isFinite(f.oiUsd) ? f.oiUsd : null;
   $('#futOi').textContent = oi !== null ? fmtUsd(oi) : '—';
   $('#futOiNote').textContent = oi !== null ? 'OKX USDT 무기한 · 실시간' : 'OKX USDT 무기한';
+  const premEl = $('#futPremium');
+  if (premEl) {
+    const prem = f && Number.isFinite(f.premium) ? f.premium * 100 : null;
+    premEl.textContent = prem !== null ? `${prem > 0 ? '+' : ''}${prem.toFixed(4)}%` : '—';
+    premEl.className = prem !== null ? (prem > 0 ? 'up' : prem < 0 ? 'down' : '') : '';
+  }
 }
 
 function renderLiquidations() {
