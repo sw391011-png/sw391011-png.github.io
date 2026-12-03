@@ -1,9 +1,9 @@
 /* AI 단체톡 — 앱 UI */
-import { APP, PERSONAS, MODES, PROVIDERS, MODEL_PRESETS, SPEEDS } from './data.js?v=116';
-import { listRooms, putRoom, deleteRoom, clearRooms } from './db.js?v=116';
-import { DebateEngine, uid, buildMidSummary, detectTopic } from './engine.js?v=116';
-import { buildSummary, topicSuggestions } from './demo.js?v=116';
-import { providerReady, testProvider } from './providers.js?v=116';
+import { APP, PERSONAS, MODES, PROVIDERS, MODEL_PRESETS, SPEEDS } from './data.js?v=117';
+import { listRooms, putRoom, deleteRoom, clearRooms } from './db.js?v=117';
+import { DebateEngine, uid, buildMidSummary, detectTopic } from './engine.js?v=117';
+import { buildSummary, topicSuggestions } from './demo.js?v=117';
+import { providerReady, testProvider } from './providers.js?v=117';
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -208,12 +208,13 @@ function renderIntro() {
   $('#introDesc').textContent = `${mode.desc} ${r.rounds}라운드로 진행합니다.`;
   const members = (r.members || []).filter(m => m.active !== false);
   $('#introMembers').innerHTML = members.map(m => `<span class="mchip"><span class="e">${esc(m.emoji || '🤖')}</span>${esc(m.name)} <small>${esc(m.role || '')}</small></span>`).join('');
-  $('#introTopicList').innerHTML = (r.mode === 'debate'
-    ? ['찬성: 전략가·실행가', '반대: 비평가·기획자', `${r.rounds}라운드 입론·반박·변론`]
-    : r.mode === 'decision'
-      ? ['1라운드 후보 제시', '2라운드 비용·효과 비교', '3라운드 권고안']
-      : ['1라운드 자유 의견', '2라운드 반박·보완', '3라운드 종합']
-  ).map(t => `<span>${esc(t)}</span>`).join('');
+  const plans = {
+    debate: ['찬성: 전략가·실행가', '반대: 비평가·기획자', '1라운드 입론', '2라운드 교차 반박', '3라운드 최종 변론'],
+    decision: ['1라운드 후보 제시', '2라운드 비용·효과 비교', '3라운드 권고안 확정', '4라운드 추가 검토', '5라운드 최종 정리'],
+    roundtable: ['1라운드 자유 의견', '2라운드 반박·보완', '3라운드 종합', '4라운드 심화', '5라운드 마무리']
+  }[r.mode] || [];
+  const list = r.mode === 'debate' ? plans.slice(0, 2).concat(plans.slice(2, 2 + r.rounds)) : plans.slice(0, r.rounds);
+  $('#introTopicList').innerHTML = list.map(t => `<span>${esc(t)}</span>`).join('');
 }
 
 function renderHeader() {
@@ -466,8 +467,8 @@ function toMarkdown(room) {
     if (msg.type === 'user') { lines.push(`**나:** ${msg.text}`); lines.push(''); continue; }
     if (msg.type === 'error') continue;
     if (msg.round && msg.round !== round) { round = msg.round; }
-    const quote = msg.quote ? `\n> ↪ ${msg.quote.name}: ${String(msg.quote.text).slice(0, 80)}` : '';
-    lines.push(`**${msg.name}**${msg.role ? ` (${msg.role})` : ''}: ${msg.text}${quote}`);
+    lines.push(`**${msg.name}**${msg.role ? ` (${msg.role})` : ''}: ${msg.text}`);
+    if (msg.quote) lines.push('', `> ↪ ${msg.quote.name}: ${String(msg.quote.text).slice(0, 80)}`);
     lines.push('');
   }
   const s = room.summary;

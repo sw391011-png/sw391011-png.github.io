@@ -1,7 +1,7 @@
 /* AI 단체톡 — API 어댑터 (브라우저 직접 호출, BYOK)
    Gemini는 전용 REST, OpenAI·OpenRouter·Groq는 OpenAI 호환 엔드포인트를 공유한다. */
 
-import { PROVIDERS } from './data.js?v=116';
+import { PROVIDERS } from './data.js?v=117';
 
 const ENDPOINTS = {
   openai: 'https://api.openai.com/v1/chat/completions',

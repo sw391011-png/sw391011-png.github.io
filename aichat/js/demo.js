@@ -2,7 +2,7 @@
    키 없이도 실제 토론처럼 보이도록 주제 분류 + 발언 데이터 + 반응 규칙을 조합한다.
    ※ 체험 모드임은 UI에 항상 표시된다. 실제 API 오류를 이 엔진으로 조용히 대체하지 않는다. */
 
-import { TOPICS, GENERIC, PERSONAS } from './data.js?v=116';
+import { TOPICS, GENERIC, PERSONAS } from './data.js?v=117';
 
 const STOP = ['어떻게', '무엇을', '뭐가', '좋을까', '할까', '인가요', '일까요', '대해', '관한', '우리', '지금', '제일', '가장'];
 
@@ -223,7 +223,7 @@ export function buildSummary(room) {
   const doubtFirst = (topic.doubt || [])[0];
   const conclusion = [
     agreeFirst ? `참가자들은 “${agreeFirst}” 쪽으로 의견을 모았습니다.` : '',
-    doubtFirst ? `다만 “${doubtFirst}”는 결론을 내리지 못하고 남은 쟁점으로 두었습니다.` : ''
+    doubtFirst ? `다만 “${doubtFirst}” 부분은 결론을 내리지 못해 남은 쟁점으로 두었습니다.` : ''
   ].filter(Boolean).join(' ') || '참가자들이 각자의 관점에서 의견을 냈고, 다음 단계에서 확인할 항목을 정리했습니다.';
 
   return {
