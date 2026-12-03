@@ -193,6 +193,8 @@ b, strong { font-weight: 700; }
 .chart-panel { grid-column: 1; grid-row: 1; }
 .analysis { grid-column: 2; grid-row: 1; }
 .scanner { grid-column: 1 / -1; grid-row: 2; }
+/* 표·레이더의 최소 폭이 패널을 밀어내지 않게 */
+.chart-panel, .analysis, .scanner { min-width: 0; }
 
 #chartPanel, #analysisPanel, #scannerPanel { scroll-margin-top: 64px; }
 
@@ -941,8 +943,8 @@ b, strong { font-weight: 700; }
   .scanner-table th:nth-child(5), .scanner-table td:nth-child(5),
   .scanner-table th:nth-child(9), .scanner-table td:nth-child(9),
   .scanner-table th:nth-child(10), .scanner-table td:nth-child(10) { display: none; }
-  .scanner-table thead th { padding: 7px 3px; font-size: 9px; }
-  .scanner-table td { padding: 7px 3px; font-size: 10.5px; }
+  .scanner-table thead th { padding: 7px 2px; font-size: 9px; }
+  .scanner-table td { padding: 7px 2px; font-size: 10.5px; }
   .scanner-table .th-star { width: 18px; }
   .td-coin { gap: 4px; }
   .td-coin .sym { min-width: 22px; height: 18px; padding: 0 2px; font-size: 8.5px; }
