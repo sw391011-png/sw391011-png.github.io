@@ -697,7 +697,7 @@ b, strong { font-weight: 700; }
   .coin-facts { display: flex; }
 
   /* 차트·지표 패널 높이를 하나로 맞춘다 */
-  .grid { --col-h: 700px; }
+  .grid { --col-h: 640px; }
 
   .chart-panel {
     display: flex;
@@ -726,11 +726,27 @@ b, strong { font-weight: 700; }
   .analysis .axis-list,
   .analysis .axis-summary { grid-column: 1 / -1; }
   .analysis .gauge-card { grid-column: 1; }
-  .analysis .stat-grid { grid-column: 2; align-content: start; }
-  .analysis .mtf-card { grid-column: 1; }
-  .analysis .fng-card { grid-column: 2; }
+  .analysis .stat-grid { grid-column: 2; align-content: start; align-self: start; }
+  .analysis .mtf-card { grid-column: 1; align-self: start; }
+  .analysis .fng-card { grid-column: 2; align-self: start; }
   .analysis .gauge-wrap { max-width: 240px; margin: 0 auto; }
+  .analysis .axis-row { padding: 4px 2px; }
+  .analysis .axis-summary { margin: 4px 12px 10px; padding: 8px 10px; font-size: 11px; line-height: 1.5; }
+  .analysis .fng-card .gauge-head { flex-direction: column; align-items: flex-start; gap: 1px; }
   .analysis::-webkit-scrollbar { width: 6px; }
+}
+
+/* 넓은 화면: 칩을 한 줄로 펼쳐 더 짧게 */
+@media (min-width: 1400px) {
+  .watch-chip {
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 24px 6px 10px;
+  }
+  .chip-line { flex: 0 1 auto; }
+  .chip-line.fig { flex: 1 1 auto; justify-content: flex-end; gap: 10px; }
+  .watch-price, .watch-change { flex: 0 0 auto; }
 }
 
 @media (max-width: 1179px) {
