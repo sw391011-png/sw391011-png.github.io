@@ -1,9 +1,9 @@
 /* AI 단체톡 — 앱 UI */
-import { APP, PERSONAS, MODES, PROVIDERS, MODEL_PRESETS, SPEEDS } from './data.js?v=118';
-import { listRooms, putRoom, deleteRoom, clearRooms } from './db.js?v=118';
-import { DebateEngine, uid, buildMidSummary, detectTopic } from './engine.js?v=118';
-import { buildSummary, topicSuggestions } from './demo.js?v=118';
-import { providerReady, testProvider } from './providers.js?v=118';
+import { APP, PERSONAS, MODES, PROVIDERS, MODEL_PRESETS, SPEEDS } from './data.js?v=119';
+import { listRooms, putRoom, deleteRoom, clearRooms } from './db.js?v=119';
+import { DebateEngine, uid, buildMidSummary, detectTopic } from './engine.js?v=119';
+import { buildSummary, topicSuggestions } from './demo.js?v=119';
+import { providerReady, testProvider } from './providers.js?v=119';
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -28,7 +28,8 @@ const state = {
   draftMembers: null,
   newMode: 'roundtable',
   confirmResolve: null,
-  search: ''
+  search: '',
+  follow: true
 };
 
 /* ── 저장 ─────────────────────────────────── */
@@ -177,6 +178,7 @@ function openRoom(id) {
   }
   state.room = room;
   state.typing = null;
+  state.follow = true;
   state.room.topicData = state.room.topicData || detectTopic(state.room.topic);
   if (state.room.status === 'running') state.room.status = 'paused';
   if (state.room.status === 'stopped' && state.room.summary) state.room.status = 'done';
@@ -207,7 +209,7 @@ function renderIntro() {
   if (!r) return;
   $('#introTitle').textContent = r.topic;
   const mode = modeOf(r.mode);
-  $('#introDesc').textContent = `${mode.desc} ${r.rounds}라운드로 진행합니다.`;
+  $('#introDesc').textContent = `${mode.desc} ${r.rounds}라운드로 진행합니다.${r.userConstraints ? ' 사용 조건: ' + r.userConstraints + '.' : ''}`;
   const members = (r.members || []).filter(m => m.active !== false);
   $('#introMembers').innerHTML = members.map(m => `<span class="mchip"><span class="e">${esc(m.emoji || '🤖')}</span>${esc(m.name)} <small>${esc(m.role || '')}</small></span>`).join('');
   const plans = {
@@ -328,10 +330,9 @@ let rafPending = null;
 function renderMessages() {
   const box = $('#messages');
   if (!state.room) return;
-  const nearBottom = isNearBottom();
   box.innerHTML = (state.room.messages || []).map(messageHtml).join('');
   bindMessageActions(box);
-  if (nearBottom) scrollToBottom();
+  if (state.follow) scrollToBottom(true);
   renderHeader();
 }
 function bindMessageActions(box) {
@@ -373,7 +374,7 @@ function renderTyping() {
   if (!t) { box.classList.add('hidden'); box.innerHTML = ''; return; }
   box.classList.remove('hidden');
   box.innerHTML = `<div class="t-inner"><span>${esc(t.emoji || '🤖')}</span><b style="color:${t.color || 'var(--text)'}">${esc(t.name)}</b> 입력 중 <span class="dots"><i></i><i></i><i></i></span></div>`;
-  if (isNearBottom()) scrollToBottom();
+  if (state.follow) scrollToBottom(true);
 }
 
 function renderMentionBar() {
@@ -419,7 +420,7 @@ function ensureEngine() {
       if (el) {
         const m = state.room.messages.find(x => x.id === id);
         el.innerHTML = (m?.quote ? `<div class="quote"><b>${esc(m.quote.name)}</b>${esc(String(m.quote.text).slice(0, 60))}…</div>` : '') + fmt(text) + (done ? '' : '<span class="stream-caret"></span>');
-        if (isNearBottom()) scrollToBottom();
+        if (state.follow) scrollToBottom(true);
       }
       updateComposerNote();
     },
@@ -442,6 +443,7 @@ async function startDebate() {
   }
   $('#roomIntro').classList.add('hidden');
   $('#chatScroll').classList.remove('hidden');
+  state.follow = true;
   await engine.run();
   renderControl();
 }
@@ -947,8 +949,9 @@ function bindEvents() {
   $('#roomSearch').oninput = (e) => { state.search = e.target.value; renderRoomList(); };
 
   $('#chatScroll').addEventListener('scroll', () => {
-    const show = !isNearBottom();
-    $('#btnScrollBottom').classList.toggle('hidden', !show);
+    const near = isNearBottom();
+    state.follow = near;
+    $('#btnScrollBottom').classList.toggle('hidden', near);
   });
   $('#btnScrollBottom').onclick = () => scrollToBottom(true);
 
