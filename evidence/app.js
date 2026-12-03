@@ -134,6 +134,30 @@
     return out;
   }
 
+function normalizeCase(c) {
+    c = c || {};
+    var known = TPL.types.some(function (t) { return t.id === c.type; });
+    c.id = c.id || "case-" + uid();
+    c.type = known ? c.type : "custom";
+    c.title = c.title || "제목 없는 사건";
+    c.summary = c.summary || "";
+    c.my = c.my || {}; c.other = c.other || {};
+    c.checks = c.checks || {};
+    c.stage = Math.max(0, Math.min(3, Number(c.stage) || 0));
+    c.replyDays = Math.max(3, Math.min(60, Number(c.replyDays) || 14));
+    c.events = Array.isArray(c.events) ? c.events.filter(function (e) { return e && e.at; }).map(function (e) {
+      var okType = TPL.eventTypes.some(function (t) { return t.id === e.type; });
+      return {
+        id: e.id || "ev-" + uid(), at: String(e.at).slice(0, 16), type: okType ? e.type : "memo",
+        title: e.title || "", detail: e.detail || "", amount: Math.max(0, Number(e.amount) || 0),
+        images: Array.isArray(e.images) ? e.images : []
+      };
+    }) : [];
+    if (!c.createdAt) c.createdAt = new Date().toISOString();
+    if (!c.updatedAt) c.updatedAt = c.createdAt;
+    return c;
+  }
+
   function persist(c) {
     c = c || currentCase(); if (!c) return Promise.resolve();
     c.updatedAt = new Date().toISOString();
@@ -499,7 +523,7 @@
     state.tab = tab;
     $$(".tab").forEach(function (b) { b.setAttribute("aria-selected", b.dataset.tab === tab ? "true" : "false"); });
     $$(".tab-panel").forEach(function (p) { p.hidden = p.id !== "panel-" + tab; });
-    if (tab === "docs") setTimeout(fitPaper, 30);
+    if (tab === "docs") { renderPaper(); setTimeout(fitPaper, 30); }
     if (window.scrollY > 220) window.scrollTo({ top: 0, behavior: "smooth" });
     try { localStorage.setItem("eb.tab", tab); } catch (e) {}
   }
@@ -758,6 +782,7 @@
       if (state.caseId) await loadImages(state.caseId);
     }
     renderAll();
+    if (!$("#modalCases").hidden) renderCaseList();
     toast("사건을 삭제했습니다.");
   }
 
@@ -935,7 +960,7 @@
       var imported = 0;
       for (var i = 0; i < data.cases.length; i++) {
         var src = data.cases[i];
-        var nc = JSON.parse(JSON.stringify(src));
+        var nc = normalizeCase(JSON.parse(JSON.stringify(src)));
         nc.id = "case-" + uid(); nc.isSample = !!src.isSample; nc.backupAt = src.backupAt || null;
         var map = {};
         var srcImages = (data.images || []).filter(function (im) { return im.caseId === src.id; });
@@ -1217,6 +1242,7 @@
     await STORE.init();
     try {
       state.cases = await STORE.getAllCases();
+      state.cases = state.cases.map(normalizeCase);
       state.cases.sort(function (a, b) { return (a.updatedAt || "") < (b.updatedAt || "") ? 1 : -1; });
     } catch (e) { state.cases = []; }
     var saved = null;

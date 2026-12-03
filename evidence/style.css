@@ -582,7 +582,8 @@ body[data-state="empty"] .casebar,
 body[data-state="empty"] .tabbar,
 body[data-state="empty"] .layout,
 body[data-state="empty"] .fab{display:none}
-body[data-state="empty"] .top-actions{display:none}
+body[data-state="empty"] #btnPrivacy,
+body[data-state="empty"] #btnNewEventTop{display:none}
 body[data-state="loading"] .layout{opacity:.35; pointer-events:none}
 
 .empty-state{
