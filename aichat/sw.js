@@ -1,5 +1,5 @@
 /* AI 단체톡 — 오프라인 껍데기 서비스워커 */
-const VERSION = 'aichat-v1.0.4';
+const VERSION = 'aichat-v1.0.5';
 const SHELL = [
   './',
   './index.html',
@@ -47,13 +47,14 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
+  // 네트워크 우선(항상 최신 코드), 오프라인일 때만 캐시 사용
   e.respondWith(
-    caches.match(req).then(hit => {
-      const net = fetch(req).then(res => {
-        if (res.ok) caches.open(VERSION).then(c => c.put(req, res.clone())).catch(() => {});
-        return res;
-      }).catch(() => hit);
-      return hit || net;
-    })
+    fetch(req).then(res => {
+      if (res.ok) {
+        const copy = res.clone();
+        caches.open(VERSION).then(c => c.put(req, copy)).catch(() => {});
+      }
+      return res;
+    }).catch(() => caches.match(req).then(hit => hit || caches.match('./index.html')))
   );
 });
