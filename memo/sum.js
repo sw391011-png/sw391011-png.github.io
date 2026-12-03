@@ -14,6 +14,8 @@
     합니다 했습니다 됩니다 있습니다 입니다 하겠습니다 이고 하고 해서 하면 하니 하여 합니다만 습니다 세요
     있는 없는 같다 같아요 같습니다 위해서 통해 대해 관련 대한 이런 그런 어떤 무슨 각 여러 모든 다른 같은
     하나 둘 첫 두 세 번 때 것들 거기서 그러니까 뭐냐 하면 그렇죠 그렇고 그래가지고 이렇게 저렇게 요렇게
+    다음 이번 지난 오늘 내일 모레 어제 지금 먼저 나중 서로 계속 점 더욱 아직 벌써 다시 한번 정도 부분 경우
+    생각 내용 이야기 말씀 때것 거시기 뭔가 어느 이제는 한다 했다 된다 됐다 있다 없다 하는 하게 하지 하며
   `.trim().split(/\s+/));
 
   /* 부정·예외 표현은 절대 제거하지 않습니다 (요약이 반대 의미가 되는 것을 막기 위해) */
@@ -34,9 +36,9 @@
   ];
 
   /* ── 3. 할 일 추출 패턴 ──────────────────────────────────────────── */
-  const ACTION_VERBS = /확인|준비|검토|제출|작성|공유|전달|수정|점검|예약|구매|요청|연락|보고|테스트|조치|설치|교체|정리|보완|마무리|회신|발송|업로드|등록|측정|점검|교육|미팅|회의|면담|안내|모집|신청|납부|결제|세팅|셋팅/;
-  const ACTION_ENDINGS = /(?:하기로\s*(?:했|하|함|결정)|해야\s*(?:한다|합니다|해요|돼요|됨|지|할)|할\s*것|할\s*예정|해\s*주세요|해주시|부탁드립|바랍니다|하겠습니다|하기$|하기로|하도록|할래|할게요|해야지|할\s*수\s*있도록)/;
-  const DEADLINE = /(?:오늘|내일|모레|이번\s*주|다음\s*주|이번\s*달|다음\s*달|월말|주말|[월화수목금토일]요일|(?:\d{1,2}\s*월\s*)?\d{1,2}\s*일|\d{1,2}\/\d{1,2}|\d{4}[-\/.]\d{1,2}[-\/.]\d{1,2})\s*(?:까지|전까지|안으로|내로)/;
+  const ACTION_VERBS = /확인|준비|검토|제출|작성|공유|전달|수정|점검|예약|구매|요청|연락|보고|테스트|조치|설치|교체|정리|보완|마무리|회신|발송|업로드|등록|측정|신청|납부|결제|세팅|셋팅|배포|작업/;
+  const ACTION_ENDINGS = /(?:하기로\s*(?:했|하|함|결정)|해야\s*(?:한다|합니다|해요|돼요|됨|지|할)|할\s*것|할\s*예정|해\s*주세요|해주시|해\s*드릴|부탁드립|바랍니다|하겠습니다|하기$|하기로|하도록|할래|할게요|해야지|할\s*수\s*있도록)/;
+  const DEADLINE = /(?:(?:오늘|내일|모레|글피)\s*(?:까지|전까지|안으로|내로)|(?:이번|다음)\s*주(?:\s*[월화수목금토일]요일)?\s*(?:까지|전까지|안으로|내로)|(?:이번|다음)\s*달(?:\s*말)?\s*(?:까지|전까지|안으로|내로)|월말\s*까지|주말\s*까지|(?:(?:\d{1,2})\s*월\s*)?\d{1,2}\s*일\s*(?:까지|전까지|안으로|내로)|\d{1,2}\/\d{1,2}\s*(?:까지|전까지)|\d{4}[-\/.]\d{1,2}[-\/.]\d{1,2}\s*(?:까지|전까지))/;
   const COMPLETED = /완료했|완료됐|완료되었|이미\s*(?:제출|처리|확인|끝)|처리했|끝났|마쳤|다\s*했|해놨어|해놨/;
   const NEGATIVE_TODO = /하지\s*않기로|하지\s*마|할\s*필요\s*없|안\s*하기로|보류하기로|취소하기로/;
   const OWNER = /([가-힣]{2,4})\s*(?:님|씨|대리|과장|차장|부장|팀장|사원|주임|실장|소장|원장|매니저|담당자|선생님)\s*(?:이|가|께서|는|은)?/;
@@ -101,7 +103,7 @@
       .map((s) => restore(s, saved).trim())
       .map((s) => s.replace(/^[-•·*]\s*/, '').trim())
       .filter((s) => s.replace(/[\s.,!?~…]/g, '').length >= 4)
-      .filter((s) => !/^(?:네|예|아니요|아니|음+|어+|그래요|맞아요|알겠습니다|감사합니다|수고하셨습니다)[.!?]?$/.test(s));
+      .filter((s) => !/^(?:네|예|아니요|아니|음+|어+|그래요|맞아요|알겠습니다|감사합니다|수고하셨습니다|안녕하세요|안녕하십니까|반갑습니다)[.!?]?$/.test(s));
   }
 
   function splitByEnding(part) {
@@ -134,6 +136,16 @@
     if (typeof Intl !== 'undefined' && Intl.Segmenter) segmenter = new Intl.Segmenter('ko', { granularity: 'word' });
   } catch (_) { /* 미지원 환경은 공백 분리로 대체 */ }
 
+  const PARTICLES = ['에서는', '에서도', '으로는', '에게는', '이라고', '이라고는', '에서', '으로', '에게', '한테', '부터', '까지', '처럼', '보다', '라고', '라는', '이라', '으로서', '에는', '에도', '에서의', '와는', '과는', '은', '는', '이', '가', '을', '를', '의', '에', '도', '만', '로', '와', '과'];
+  const VERBISH = /(?:해서|하여|하고|하면|되어|되는|하기|하며|해서는|드리|겠습니다|합니다|했습니다|됩니다|이다|했다|된다|하죠|해요|했어요|에는)$/;
+
+  function stripParticle(w) {
+    for (const p of PARTICLES) {
+      if (w.length - p.length >= 2 && w.endsWith(p)) return w.slice(0, w.length - p.length);
+    }
+    return w;
+  }
+
   function tokenize(text) {
     const words = [];
     if (segmenter) {
@@ -147,6 +159,9 @@
       .map((w) => w.replace(/[.,!?"'()\[\]{}·…]/g, ''))
       .filter((w) => w.length >= 2)
       .filter((w) => !/^\d+$/.test(w))
+      .map(stripParticle)
+      .filter((w) => w.length >= 2)
+      .filter((w) => !VERBISH.test(w))
       .filter((w) => !STOP_WORDS.has(w) || KEEP_NEGATION.test(w));
   }
 
@@ -239,26 +254,30 @@
   function todoScore(sentence) {
     let score = 0;
     const notes = [];
+    if (/^(?:안녕하|안녕하십|반갑|감사|고맙|수고하|오늘\s*회의|회의\s*시작|회의를\s*시작)/.test(sentence)) return { score: -99, notes: ['인사·인트로'] };
     if (ACTION_VERBS.test(sentence)) { score += 3; notes.push('행동'); }
     if (ACTION_ENDINGS.test(sentence)) { score += 4; notes.push('의무·요청'); }
     if (DEADLINE.test(sentence)) { score += 3; notes.push('기한'); }
     const owner = sentence.match(OWNER);
     if (owner) { score += 2; notes.push('담당자'); }
     else if (OWNER_SELF.test(sentence)) { score += 2; notes.push('담당자'); }
-    if (/(?:서류|보고서|견적서|자료|일정|프로그램|설비|부품|계정|링크|파일|사진|결과|내용|목록|장비|배포|점검표|체크리스트|주소|연락처)/.test(sentence)) {
+    if (/(?:서류|보고서|견적서|자료|일정|프로그램|설비|부품|계정|링크|파일|사진|결과|내용|목록|장비|배포|점검표|체크리스트|주소|연락처|데이터|시안|글|영상|문서|회의록)/.test(sentence)) {
       score += 2; notes.push('대상');
     }
     if (COMPLETED.test(sentence)) { score -= 8; notes.push('완료됨'); }
     if (NEGATIVE_TODO.test(sentence)) { score -= 4; notes.push('부정·보류'); }
+    // 행동·의무 표현이 전혀 없으면 할 일로 보지 않습니다
+    if (!(notes.indexOf('행동') >= 0 || notes.indexOf('의무·요청') >= 0)) score = Math.min(score, 2);
     return { score, notes };
   }
 
   function parseDue(sentence, baseDate) {
     const m = sentence.match(DEADLINE);
     if (!m) return '';
-    let raw = m[0].replace(/\s*까지$/, '').replace(/\s*전까지$/, '').trim();
+    let raw = m[0].replace(/\s*까지$/, '').replace(/\s*전까지$/, '').replace(/\s*(?:안으로|내로)$/, '').trim();
     const abs = resolveRelativeDate(raw, baseDate);
-    return abs ? abs + ' (' + raw + '까지)' : raw + '까지';
+    if (abs) return abs + ' (' + raw + '까지)';
+    return raw + '까지';
   }
 
   function parseOwner(sentence) {
@@ -367,6 +386,9 @@
     Object.keys(sets).forEach((k) => { facts[k] = [...sets[k]].slice(0, 8); });
     facts.keywords = [...freq.entries()]
       .filter(([w, c]) => c >= 2 && w.length >= 2 && !KEEP_NEGATION.test(w))
+      .filter(([w]) => !/^\d/.test(w))
+      .filter(([w]) => !VERBISH.test(w))
+      .filter(([w]) => !STOP_WORDS.has(w))
       .sort((a, b) => b[1] - a[1] || b[0].length - a[0].length)
       .slice(0, 8)
       .map(([w]) => w);
