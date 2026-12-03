@@ -6,12 +6,12 @@ import {
   getMarkets, getTickers, getCandles, getFx, getFearGreed, getUsdPrices,
   getBithumbCandles, getBithumbAll, getAllKrwTickers, getGlobal, pruneCache, aggregate,
   getOkxFutures, getOkxLiquidations
-} from './js/api.js?v=1.0.29';
+} from './js/api.js?v=1.0.30';
 import {
   rsi, macd, bollinger, atr, trendOf, volumeRatio, percentile, classifyVolume,
   stochRsi, pivotLevels, rangePosition
-} from './js/indicators.js?v=1.0.29';
-import { TerminalChart } from './js/chart.js?v=1.0.29';
+} from './js/indicators.js?v=1.0.30';
+import { TerminalChart } from './js/chart.js?v=1.0.30';
 
 /* ---------- 상수 ---------- */
 const BASE_COINS = ['BTC', 'ETH', 'XRP', 'DOGE', 'XLM', 'A', 'SOL'];
