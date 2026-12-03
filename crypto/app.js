@@ -5,9 +5,9 @@
 import {
   getMarkets, getTickers, getCandles, getFx, getFearGreed, getUsdPrices,
   getBithumbCandles, pruneCache, aggregate
-} from './api.js';
-import { rsi, macd, bollinger, atr, trendOf, volumeRatio, percentile, classifyVolume } from './indicators.js';
-import { TerminalChart } from './chart.js';
+} from './js/api.js';
+import { rsi, macd, bollinger, atr, trendOf, volumeRatio, percentile, classifyVolume } from './js/indicators.js';
+import { TerminalChart } from './js/chart.js';
 
 /* ---------- 상수 ---------- */
 const BASE_COINS = ['BTC', 'ETH', 'XRP', 'DOGE', 'XLM', 'A', 'SOL'];
