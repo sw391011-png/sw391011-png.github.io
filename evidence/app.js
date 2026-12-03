@@ -367,7 +367,7 @@ function normalizeCase(c) {
     var badge = it.auto ? '<span class="auto-badge">기록에서 자동</span>' : "";
     var reason = it.def.why ? '<span class="check-why">' + ESC(it.def.why) + "</span>" : "";
     if (it.auto) {
-      return '<div class="check-item done locked" data-check="' + id + '">' +
+      return '<div class="check-item done locked" data-check="' + id + '" role="checkbox" aria-checked="true" aria-disabled="true" tabindex="-1">' +
         '<div class="check-box">' + TPL.icon("check") + "</div>" +
         '<div class="check-text"><span class="check-label">' + ESC(it.def.label) + badge + "</span>" + reason + "</div></div>";
     }
@@ -434,7 +434,7 @@ function normalizeCase(c) {
     var pages = paginate(DOC.sheet(state.docId, buildCtx()));
     var run = '<div class="page-run"><span>증거함 · ' + ESC(meta.title) + " (계속)</span><span>" + txt(c.title) + "</span></div>";
     $("#paper").innerHTML = pages.map(function (p, i) {
-      return '<div class="paper-sheet">' + (i > 0 ? run : "") + '<div class="paper-clip" style="height:' + Math.min(1003, Math.ceil(p.height)) + 'px"><div class="paper-flow" style="transform:translateY(-' + Math.round(p.start) + 'px)">' + p.html + "</div></div>" +
+      return '<div class="paper-sheet"' + (i > 0 ? ' aria-hidden="true"' : '') + '>' + (i > 0 ? run : "") + '<div class="paper-clip" style="height:' + Math.min(1003, Math.ceil(p.height)) + 'px"><div class="paper-flow" style="transform:translateY(-' + Math.round(p.start) + 'px)">' + p.html + "</div></div>" +
         '<span class="page-no">' + (i + 1) + " / " + pages.length + "</span></div>";
     }).join("");
     $("#replyWrap").hidden = state.docId !== "certify";
@@ -443,7 +443,7 @@ function normalizeCase(c) {
     $("#paperHint").className = "paper-hint" + (state.privacy ? "" : " off");
     $("#paperHint").innerHTML = TPL.icon(state.privacy ? "lock" : "eyeOff") +
       (state.privacy ? "개인정보 가림이 켜져 있어 전화번호·계좌·상세 주소가 가려집니다." : "개인정보 가림이 꺼져 있습니다. 인쇄·공유 전에 확인하세요.") +
-      (window.innerWidth < 760 ? " <span style=\"color:var(--muted-2)\">· 좌우로 밀어 크게 보세요</span>" : "");
+      (window.innerWidth < 760 ? " <span style=\"color:var(--muted-2)\">· 두 손가락으로 확대할 수 있습니다</span>" : "");
     fitPaper();
   }
 
@@ -492,7 +492,6 @@ function normalizeCase(c) {
     var padT = parseFloat(cs.paddingTop) || 0, padB = parseFloat(cs.paddingBottom) || 0;
     var avail = stage.clientWidth - padL - padR;
     var s = Math.min(1, avail / 794);
-    if (window.innerWidth < 760) s = Math.max(0.52, s);
     var h = stack.offsetHeight;
     fit.style.width = Math.ceil(794 * s) + "px";
     fit.style.height = Math.ceil(h * s) + "px";
@@ -521,6 +520,7 @@ function normalizeCase(c) {
   /* ================= 탭 ================= */
   function switchTab(tab) {
     state.tab = tab;
+    document.body.dataset.tab = tab;
     $$(".tab").forEach(function (b) { b.setAttribute("aria-selected", b.dataset.tab === tab ? "true" : "false"); });
     $$(".tab-panel").forEach(function (p) { p.hidden = p.id !== "panel-" + tab; });
     if (tab === "docs") { renderPaper(); setTimeout(fitPaper, 30); }
