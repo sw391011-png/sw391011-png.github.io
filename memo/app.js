@@ -1522,12 +1522,21 @@ PLC 프로그램 백업은 이미 완료했습니다.
       </div>
 
       <div class="card">
+        <div class="card-head"><h2>${ic('plus')}홈 화면에 앱처럼 추가</h2></div>
+        <p class="modal-note">
+          안드로이드 Chrome: 오른쪽 위 ⋮ → <b>홈 화면에 추가</b><br>
+          아이폰 Safari: 공유 → <b>홈 화면에 추가</b><br>
+          설치하면 주소창 없이 전체 화면으로 열리고, 한 번 연 뒤에는 오프라인에서도 화면이 열립니다.
+        </p>
+      </div>
+
+      <div class="card">
         <div class="card-head"><h2>${ic('warn')}전체 삭제</h2></div>
         <p class="modal-note" style="margin-bottom:10px">모든 노트와 녹음이 이 기기에서 지워집니다. 되돌릴 수 없으니 먼저 백업하세요.</p>
         <button class="btn danger" type="button" id="btnWipe">${ic('trash')}모든 노트 삭제</button>
       </div>
 
-      <p class="modal-note" style="text-align:center;padding:6px 0">보이스노트 v1.0.8 · 서버 없이 동작하는 무료 도구</p>
+      <p class="modal-note" style="text-align:center;padding:6px 0">보이스노트 v1.0.9 · 서버 없이 동작하는 무료 도구</p>
     `;
 
     $('#btnBackup').addEventListener('click', async () => {
