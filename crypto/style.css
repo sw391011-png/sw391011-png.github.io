@@ -894,7 +894,7 @@ b, strong { font-weight: 700; }
   .mkt-chip { flex: 0 0 auto; min-width: 116px; padding: 8px 11px; scroll-snap-align: start; }
   .mkt-value { font-size: 13.5px; }
 
-  .grid { display: flex; flex-direction: column; gap: 10px; }
+  .grid { display: flex; flex-direction: column; gap: 10px; align-items: stretch; }
 
   /* 관심종목: 한 줄 가로 스크롤 칩 바 — 바로 아래에 차트가 보인다 */
   .watchbar { padding: 8px 8px 9px; }
