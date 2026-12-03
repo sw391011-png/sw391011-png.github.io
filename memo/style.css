@@ -67,6 +67,8 @@ html[data-theme="dark"] {
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
+svg { width: 1em; height: 1em; flex: none; }
+.opt .tag svg { width: 11px; height: 11px; vertical-align: -1px; }
 html, body { margin: 0; padding: 0; }
 html { -webkit-text-size-adjust: 100%; }
 body {

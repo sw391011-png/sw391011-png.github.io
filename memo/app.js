@@ -645,7 +645,8 @@ PLC 프로그램 백업은 이미 완료했습니다.
     ta.value = s.text;
     autoGrow();
     ta.focus();
-    ta.selectionStart = ta.selectionEnd = ta.value.length;
+    ta.selectionStart = ta.selectionEnd = 0;
+    ta.scrollTop = 0;
     toast('「' + s.name + '」 샘플을 불러왔어요. 정리하기를 눌러 보세요.');
     scheduleDraft(400);
   });
@@ -658,6 +659,8 @@ PLC 프로그램 백업은 이미 완료했습니다.
   $('#manualText').addEventListener('input', () => {
     if (!S.session) S.session = { id: uid(), startedAt: Date.now(), durationMs: 0, lines: [], audio: null, mime: '' };
     autoGrow();
+    const ph = $('#transcriptPh');
+    if (ph) ph.hidden = (($('#manualText').value || '').trim().length > 0) || !!(S.session && S.session.lines.length);
     scheduleDraft(900);
     setRecUI(Rec.state);
   });
@@ -1524,7 +1527,7 @@ PLC 프로그램 백업은 이미 완료했습니다.
         <button class="btn danger" type="button" id="btnWipe">${ic('trash')}모든 노트 삭제</button>
       </div>
 
-      <p class="modal-note" style="text-align:center;padding:6px 0">보이스노트 v1.0.7 · 서버 없이 동작하는 무료 도구</p>
+      <p class="modal-note" style="text-align:center;padding:6px 0">보이스노트 v1.0.8 · 서버 없이 동작하는 무료 도구</p>
     `;
 
     $('#btnBackup').addEventListener('click', async () => {
