@@ -33,8 +33,13 @@
   var fr2 = document.getElementById('fr2');
   fr2.addEventListener('load', function () {
     setTimeout(function () {
-      try { fr2.contentWindow.scrollTo(0, 980); } catch (e) {}
-    }, 4200);
+      try {
+        var d = fr2.contentDocument;
+        var target = d.querySelector('#scannerPanel');
+        var y = target ? target.getBoundingClientRect().top + fr2.contentWindow.scrollY - 8 : 980;
+        fr2.contentWindow.scrollTo(0, y);
+      } catch (e) {}
+    }, 5200);
   });
 </script>
 </body>
