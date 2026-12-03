@@ -946,6 +946,7 @@ function bindEvents() {
 /* ── 시작 ─────────────────────────────────── */
 async function init() {
   applyTheme(localStorage.getItem(LS_THEME) || 'dark');
+  document.body.dataset.build = APP.version;
   bindEvents();
   renderNewModes();
   renderNewSuggest();
