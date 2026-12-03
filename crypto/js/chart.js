@@ -4,7 +4,7 @@
    십자선·툴팁·휠 확대·드래그 이동·핀치 줌을 지원합니다.
    ========================================================================== */
 
-import { sma, bollinger, rsi, macd, pivotLevels } from './indicators.js?v=1.0.22';
+import { sma, bollinger, rsi, macd, pivotLevels } from './indicators.js?v=1.0.23';
 
 const TF_LABEL = { '15m': '15분', '1h': '1시간', '4h': '4시간', '1d': '일봉', '1w': '주봉' };
 
@@ -392,50 +392,27 @@ export class TerminalChart {
     if (this.overlays.ma60) this.drawLine(s.ma60, start, end, xAt, priceY, this.colors.ma60, 1.2);
     if (this.overlays.ma120) this.drawLine(s.ma120, start, end, xAt, priceY, this.colors.ma120, 1.2);
 
-    /* --- 피벗 지지·저항 (직전 확정봉) --- */
+    /* --- 피벗 지지·저항 (직전 확정봉) — 선만 긋고 수치는 하단 카드에 표시 --- */
     if (this.overlays.pivot && this.pivots) {
       const pv = this.pivots;
       const levels = [
-        ['R2', pv.r2, this.colors.up],
-        ['R1', pv.r1, this.colors.up],
-        ['P', pv.p, this.colors.accent],
-        ['S1', pv.s1, this.colors.down],
-        ['S2', pv.s2, this.colors.down]
-      ].filter((l) => Number.isFinite(l[1]));
-      const lastPrice = this.bars[this.bars.length - 1].c;
-      // 가격에 가까운 레벨부터 라벨을 달고, 13px 안에서 겹치는 라벨은 선만 긋고 생략
-      const ordered = [...levels].sort((a, b) => Math.abs(a[1] - lastPrice) - Math.abs(b[1] - lastPrice));
-      const usedY = [];
-      const labels = new Map();
-      ctx.font = '600 9.5px Pretendard, "Inter", system-ui, sans-serif';
-      ordered.forEach(([name, val]) => {
+        [pv.r2, this.colors.up],
+        [pv.r1, this.colors.up],
+        [pv.p, this.colors.text],
+        [pv.s1, this.colors.down],
+        [pv.s2, this.colors.down]
+      ].filter((l) => Number.isFinite(l[0]));
+      levels.forEach(([val, color]) => {
         const y = priceY(val);
         if (y < L.price.y + 3 || y > L.price.y + L.price.h - 3) return;
-        if (usedY.some((u) => Math.abs(u - y) < 13)) return;
-        usedY.push(y);
-        labels.set(name, y);
-      });
-      levels.forEach(([name, val, color]) => {
-        const y = priceY(val);
-        if (y < L.price.y + 3 || y > L.price.y + L.price.h - 3) return;
-        ctx.strokeStyle = this.alpha(color, 0.42);
+        ctx.strokeStyle = this.alpha(color, val === pv.p ? 0.32 : 0.5);
         ctx.setLineDash([2, 4]);
         ctx.beginPath();
         ctx.moveTo(this.pad.left, Math.round(y) + 0.5);
         ctx.lineTo(this.pad.left + L.plotW, Math.round(y) + 0.5);
         ctx.stroke();
         ctx.setLineDash([]);
-        if (!labels.has(name)) return;
-        const txt = `${name} ${this.formatPrice(val)}`;
-        const tw = ctx.measureText(txt).width + 8;
-        ctx.fillStyle = this.alpha(color, 0.16);
-        ctx.fillRect(this.pad.left + L.plotW - tw - 2, y - 6.5, tw, 13);
-        ctx.fillStyle = color;
-        ctx.textAlign = 'right';
-        ctx.fillText(txt, this.pad.left + L.plotW - 6, y);
       });
-      ctx.textAlign = 'left';
-      ctx.font = '11px Pretendard, "Inter", system-ui, sans-serif';
     }
 
     /* --- 거래량 --- */
