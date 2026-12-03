@@ -11,7 +11,7 @@
     cases: [], caseId: null, tab: "record",
     filter: "all", sort: "asc", docId: "statement",
     privacy: true, eventType: "photo",
-    editingEventId: null, pending: [], removedIds: [],
+    editingEventId: null, pending: [], removedIds: [], caseMode: "edit",
     lb: { list: [], index: 0 }
   };
   var imgCache = {};      // id -> {blob, thumbUrl, url, name, size, type}
@@ -702,6 +702,7 @@ function normalizeCase(c) {
   function openCaseForm(mode) {
     var c = mode === "new" ? null : currentCase();
     if (!c && mode !== "new") return;
+    state.caseMode = c ? "edit" : "new";
     $("#caseModalTitle").textContent = c ? "사건 정보" : "새 사건";
     $("#btnDeleteCase").hidden = !c;
     $("#caseError").hidden = true;
@@ -740,7 +741,7 @@ function normalizeCase(c) {
       demand: $("#caseDemand").value.trim()
     };
     var c = currentCase();
-    if (c) {
+    if (c && state.caseMode === "edit") {
       Object.keys(data).forEach(function (k) { c[k] = data[k]; });
       await persist(c);
       closeModal("modalCase");
@@ -757,6 +758,7 @@ function normalizeCase(c) {
       state.caseId = nc.id; activeStore();
       await STORE.putCase(nc);
       revokeUrls(); imgCache = {};
+      state.caseMode = "edit";
       closeModal("modalCase");
       renderAll(); switchTab("record");
       toast("새 사건을 만들었습니다. 기록을 추가해 보세요.");

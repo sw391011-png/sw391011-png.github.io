@@ -1,14 +1,14 @@
 /* 증거함 서비스워커 — 앱 껍데기를 캐시해 오프라인에서도 기록을 열 수 있습니다.
    기록 자체는 IndexedDB에 저장되며, 이 캐시와는 별개입니다. */
-const CACHE = "evidence-v1.0.5";
+const CACHE = "evidence-v1.0.6";
 const ASSETS = [
   "./",
   "./index.html",
-  "./style.css?v=1.0.5",
-  "./templates.js?v=1.0.5",
-  "./store.js?v=1.0.5",
-  "./docs.js?v=1.0.5",
-  "./app.js?v=1.0.5",
+  "./style.css?v=1.0.6",
+  "./templates.js?v=1.0.6",
+  "./store.js?v=1.0.6",
+  "./docs.js?v=1.0.6",
+  "./app.js?v=1.0.6",
   "./manifest.webmanifest",
   "./icon-180.png",
   "./icon-192.png",
