@@ -1,0 +1,26 @@
+{
+  "name": "주식 터미널 — 국장·미장 지연 시세와 지표",
+  "short_name": "주식 터미널",
+  "description": "코스피·코스닥·나스닥·S&P500과 국장 10종·미장 6종의 캔들·이동평균·볼린저밴드·RSI·MACD·피벗, 기업 가치(PER·PBR·EPS·배당), 외국인·기관 수급, 마켓 스캐너를 한 화면에서 보는 무료 지표 대시보드. 지연 시세·참고용.",
+  "lang": "ko",
+  "dir": "ltr",
+  "id": "/stock/",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui", "browser"],
+  "orientation": "any",
+  "background_color": "#0b0f16",
+  "theme_color": "#0b0f16",
+  "categories": ["finance", "utilities", "productivity"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "국장 (코스피)", "short_name": "국장", "url": "./?market=kr&symbol=005930" },
+    { "name": "미장 (나스닥)", "short_name": "미장", "url": "./?market=us&symbol=NVDA" },
+    { "name": "마켓 스캐너", "short_name": "스캐너", "url": "./#scannerPanel" }
+  ]
+}

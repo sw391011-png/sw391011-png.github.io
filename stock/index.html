@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark" data-updown="kr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>주식 터미널 — 코스피·나스닥 지연 시세와 기술적 지표</title>
+<meta name="description" content="코스피·코스닥·나스닥·S&P500과 국장 10종·미장 6종을 한 화면에서. 캔들·이동평균·볼린저밴드·RSI·MACD·피벗 지지저항, 기업 가치(PER·PBR·EPS·배당), 외국인·기관 수급, 마켓 스캐너까지 무료로 보는 주식 지표 대시보드. 지연 시세·참고용.">
+<meta name="keywords" content="코스피, 코스닥, 나스닥, S&P500, 삼성전자, SK하이닉스, 한국항공우주, NVDA, 테슬라, RSI, MACD, 볼린저밴드, 이동평균, 피벗, 지지선, 저항선, PER, PBR, 외국인 순매수, 기관 순매수, 주식 지표">
+<meta name="theme-color" content="#0b0f16" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)">
+<meta name="color-scheme" content="dark light">
+<link rel="canonical" href="https://sw391011-png.github.io/stock/">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="주식 터미널">
+<meta property="og:title" content="주식 터미널 — 국장·미장 지연 시세와 지표 대시보드">
+<meta property="og:description" content="코스피·나스닥과 대표 종목의 캔들·지표·기업가치·수급을 한 화면에서. 설치 없이 무료, 지연 시세.">
+<meta property="og:url" content="https://sw391011-png.github.io/stock/">
+<meta property="og:image" content="https://sw391011-png.github.io/stock/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="주식 터미널 — 국장·미장 지연 시세와 지표">
+<meta name="twitter:description" content="코스피·나스닥, 대표 종목 16개. 지표·기업가치·수급을 한 화면에서.">
+<meta name="twitter:image" content="https://sw391011-png.github.io/stock/og-image.png">
+
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="style.css?v=1.0.0">
+</head>
+<body>
+<a class="skip-link" href="#scannerTable">마켓 스캐너로 바로 가기</a>
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true" focusable="false">
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-.6 4"/><path d="M20 4v7h-7"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.9A8.6 8.6 0 1 1 11.1 3a6.7 6.7 0 0 0 9.9 9.9z"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H10a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V10a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13l-3-3"/><path d="M20 16H7l3 3"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M6.5 20V9.5M11.5 20V5M16.5 20v-7"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.2"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.2"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.2"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.2"/></symbol>
+  <symbol id="i-pulse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5-6 4 12 2.5-6H21"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 2.8 19.5h18.4z"/><path d="M12 9v4.5M12 17h.01"/></symbol>
+</svg>
+
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">◪</span>
+      <span class="brand-text"><strong>주식 터미널</strong><small>국장 · 미장 지연 시세</small></span>
+    </div>
+    <button class="market-toggle" id="marketToggle" data-market="all" aria-label="시장 전환: 전체 → 국장 → 미장" title="누르면 전체 → 국장 → 미장 순서로 바뀝니다">
+      <span class="mt-flag" id="mtFlag" aria-hidden="true">🌐</span>
+      <span class="mt-text">
+        <b id="mtLabel">전체</b>
+        <small id="mtSub">국장 + 미장</small>
+      </span>
+      <svg width="15" height="15" aria-hidden="true"><use href="#i-swap"/></svg>
+    </button>
+    <div class="topbar-actions">
+      <button class="icon-btn" id="refreshBtn" title="데이터 새로고침" aria-label="데이터 새로고침"><svg width="18" height="18"><use href="#i-refresh"/></svg></button>
+      <button class="icon-btn" id="themeBtn" title="테마 전환" aria-label="테마 전환"><svg width="18" height="18"><use href="#i-sun"/></svg></button>
+      <button class="icon-btn" id="settingsBtn" title="설정·데이터 안내" aria-label="설정"><svg width="18" height="18"><use href="#i-gear"/></svg></button>
+    </div>
+  </header>
+
+  <div class="data-strip" id="dataStrip" data-stale="false">
+    <span class="ds-badge">지연 시세</span>
+    <span class="ds-text" id="dsText">마지막 수집 —</span>
+    <span class="ds-sep">·</span>
+    <span class="ds-text" id="dsMarket">—</span>
+    <span class="ds-note">참고용 지표 시각화 · 투자 권유 아님</span>
+    <span class="ds-warn" id="dsWarn" hidden><svg width="11" height="11" aria-hidden="true"><use href="#i-alert"/></svg> 갱신 지연</span>
+  </div>
+
+  <section class="marketbar" id="marketBar" aria-label="시장 요약">
+    <!-- 시장 모드에 따라 JS가 채웁니다 -->
+  </section>
+
+  <section class="panel watchbar" id="watchPanel" aria-label="관심종목">
+    <div class="wb-head">
+      <h2>관심종목 <span class="count" id="watchCount">16</span></h2>
+      <p class="wb-hint" id="wbHint">종목을 누르면 차트가 바뀝니다 · 시장 버튼으로 국장/미장만 보기</p>
+      <div class="watch-search">
+        <svg width="13" height="13" aria-hidden="true"><use href="#i-search"/></svg>
+        <input type="search" id="watchFilter" placeholder="종목 필터" autocomplete="off" spellcheck="false">
+      </div>
+    </div>
+    <ul class="watch-list" id="watchList"></ul>
+  </section>
+
+  <main class="grid">
+    <section class="panel chart-panel" id="chartPanel" aria-label="차트">
+      <div class="chart-head">
+        <div class="coin-id">
+          <span class="coin-badge" id="chartSymbol">005930</span>
+          <div class="coin-title">
+            <h1 id="chartName">삼성전자</h1>
+            <span class="coin-meta" id="chartMeta">코스피 · KRW · 지연 시세</span>
+          </div>
+        </div>
+        <div class="coin-price">
+          <strong id="chartPrice">—</strong>
+          <span id="chartChange" class="change">—</span>
+        </div>
+        <dl class="coin-facts" id="chartFacts">
+          <div><dt>전일 종가</dt><dd id="factPrev">—</dd></div>
+          <div><dt>시가</dt><dd id="factOpen">—</dd></div>
+          <div><dt>고가 / 저가</dt><dd id="factRange">—</dd></div>
+          <div><dt>거래량</dt><dd id="factVolume">—</dd></div>
+        </dl>
+      </div>
+      <div class="chart-toolbar">
+        <div class="seg small" id="tfTabs" role="tablist" aria-label="봉 주기">
+          <button data-tf="1d" class="active" role="tab" aria-selected="true">일봉</button>
+          <button data-tf="1w" role="tab">주봉</button>
+        </div>
+        <div class="seg small ghost" id="rangeTabs" aria-label="보기 기간">
+          <button data-range="22">1개월</button>
+          <button data-range="66">3개월</button>
+          <button data-range="132" class="active">6개월</button>
+          <button data-range="252">1년</button>
+          <button data-range="0">전체</button>
+        </div>
+        <div class="toggles" id="overlayToggles" aria-label="보조지표 표시">
+          <button data-ma="5" class="on">MA5</button>
+          <button data-ma="20" class="on">MA20</button>
+          <button data-ma="60" class="on">MA60</button>
+          <button data-ma="120">MA120</button>
+          <button data-ind="bb">BB</button>
+          <button data-ind="pivot" title="직전 확정봉 기준 피벗 지지·저항선 (R2·R1·P·S1·S2)">피벗</button>
+          <button data-ind="volume" class="on">거래량</button>
+        </div>
+        <button class="mini-btn reset" id="chartReset" title="화면 배율 초기화">리셋</button>
+      </div>
+      <div class="chart-wrap" id="chartWrap">
+        <canvas id="chart" aria-label="가격 차트"></canvas>
+        <div class="chart-tip" id="chartTip" aria-hidden="true"></div>
+        <div class="chart-state" id="chartState">차트를 불러오는 중입니다…</div>
+        <div class="chart-src" id="chartSource" hidden></div>
+      </div>
+      <div class="chart-legend" id="chartLegend">
+        <span class="lg ma5">MA5 <b>—</b></span>
+        <span class="lg ma20">MA20 <b>—</b></span>
+        <span class="lg ma60">MA60 <b>—</b></span>
+        <span class="lg ma120">MA120 <b>—</b></span>
+        <span class="lg bb">BB(20,2) <b>—</b></span>
+        <span class="lg rsi">RSI14 <b>—</b></span>
+        <span class="lg macd">MACD <b>—</b></span>
+      </div>
+      <div class="ref-strip" id="refStrip" aria-label="종목 참고 지표">
+        <div class="ref-cell" id="refPos">
+          <span class="ref-label">가격 위치 <em id="refPosTf">보이는 구간</em></span>
+          <b class="ref-value" id="refPosValue">—</b>
+          <div class="ref-bar"><i id="refPosMark"></i></div>
+          <em class="ref-sub" id="refPosNote">—</em>
+        </div>
+        <div class="ref-cell" id="refPivot">
+          <span class="ref-label">피벗 <em>직전 확정봉</em></span>
+          <b class="ref-value" id="refPivotValue">—</b>
+          <em class="ref-sub" id="refPivotNote">—</em>
+        </div>
+        <div class="ref-cell" id="ref52w">
+          <span class="ref-label">52주 레인지 <em>현재 위치</em></span>
+          <b class="ref-value" id="ref52Value">—</b>
+          <div class="ref-bar"><i id="ref52Mark"></i></div>
+          <em class="ref-sub" id="ref52Note">—</em>
+        </div>
+        <div class="ref-cell" id="refVolume">
+          <span class="ref-label">거래량 <em>20봉 평균 대비</em></span>
+          <b class="ref-value" id="refVolumeValue">—</b>
+          <em class="ref-sub" id="refVolumeNote">—</em>
+        </div>
+      </div>
+    </section>
+
+    <aside class="panel analysis" id="analysisPanel" aria-label="지표 분석">
+      <div class="panel-head">
+        <h2>지표 진단</h2>
+        <span class="badge-soft" id="analysisTf">일봉</span>
+      </div>
+      <div class="axis-list" id="axisList">
+        <div class="axis-row" data-axis="trend"><span class="axis-name">추세</span><span class="axis-badge">—</span><em class="axis-note">계산 중</em></div>
+        <div class="axis-row" data-axis="momentum"><span class="axis-name">모멘텀</span><span class="axis-badge">—</span><em class="axis-note">계산 중</em></div>
+        <div class="axis-row" data-axis="volatility"><span class="axis-name">변동성</span><span class="axis-badge">—</span><em class="axis-note">계산 중</em></div>
+        <div class="axis-row" data-axis="supply"><span class="axis-name">수급</span><span class="axis-badge">—</span><em class="axis-note">계산 중</em></div>
+        <div class="axis-row" data-axis="value"><span class="axis-name">가치</span><span class="axis-badge">—</span><em class="axis-note">계산 중</em></div>
+      </div>
+      <p class="axis-summary" id="axisSummary">지표를 계산하고 있습니다.</p>
+
+      <div class="gauge-card">
+        <div class="gauge-head"><h3>RSI (14)</h3><span id="rsiValue">—</span></div>
+        <div class="gauge-wrap">
+          <svg viewBox="0 0 200 112" class="gauge" id="rsiGauge" aria-label="RSI 게이지">
+            <path class="gauge-track" d="M18 100 A82 82 0 0 1 182 100" />
+            <path class="gauge-zone zone-down" d="M18 100 A82 82 0 0 1 38.6 51.5" />
+            <path class="gauge-zone zone-up" d="M161.4 51.5 A82 82 0 0 1 182 100" />
+            <g class="gauge-ticks">
+              <line x1="18" y1="100" x2="26" y2="100"/><line x1="100" y1="18" x2="100" y2="26"/><line x1="182" y1="100" x2="174" y2="100"/>
+            </g>
+            <line id="rsiNeedle" class="gauge-needle" x1="100" y1="100" x2="100" y2="34"/>
+            <circle id="rsiKnob" class="gauge-knob" cx="100" cy="34" r="4"/>
+          </svg>
+          <div class="gauge-scale"><span>과매도 30</span><span>중립</span><span>과매수 70</span></div>
+        </div>
+        <p class="gauge-note" id="rsiNote">RSI는 최근 14개 봉의 상승·하락 폭 비율입니다.</p>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat-cell"><span>MACD</span><b id="macdValue">—</b><em id="macdSignal">—</em></div>
+        <div class="stat-cell"><span>볼린저 %B</span><b id="bbValue">—</b><em id="bbNote">—</em></div>
+        <div class="stat-cell"><span>밴드폭</span><b id="bbWidth">—</b><em id="bbWidthNote">—</em></div>
+        <div class="stat-cell"><span>ATR (14)</span><b id="atrValue">—</b><em id="atrNote">—</em></div>
+        <div class="stat-cell wide"><span>스토캐스틱 RSI <em>14·14·3·3</em></span><b id="stochValue">—</b><em id="stochNote">—</em></div>
+      </div>
+
+      <div class="perf-card">
+        <div class="gauge-head"><h3>기간 수익률</h3><span id="perfAt">—</span></div>
+        <div class="perf-row" id="perfRow">
+          <span data-perf="1d">1일 <b>—</b></span>
+          <span data-perf="1w">1주 <b>—</b></span>
+          <span data-perf="1m">1개월 <b>—</b></span>
+          <span data-perf="3m">3개월 <b>—</b></span>
+          <span data-perf="6m">6개월 <b>—</b></span>
+          <span data-perf="1y">1년 <b>—</b></span>
+        </div>
+        <p class="hint">수정주가 아님 · 일봉 종가 기준 단순 등락률</p>
+      </div>
+
+      <div class="fund-card" id="fundCard">
+        <div class="gauge-head"><h3>기업 가치</h3><span id="fundMcap">—</span></div>
+        <div class="fund-grid">
+          <div><span>PER</span><b id="fundPer">—</b><em id="fundPerNote">—</em></div>
+          <div><span>PBR</span><b id="fundPbr">—</b><em>—</em></div>
+          <div><span>EPS</span><b id="fundEps">—</b><em>주당순이익</em></div>
+          <div><span>배당수익률</span><b id="fundDiv">—</b><em>연간</em></div>
+          <div><span>52주 최고</span><b id="fundHigh">—</b><em>—</em></div>
+          <div><span>52주 최저</span><b id="fundLow">—</b><em>—</em></div>
+          <div class="wide"><span>컨센서스 목표가</span><b id="fundTarget">—</b><em id="fundTargetNote">—</em></div>
+        </div>
+      </div>
+
+      <div class="flow-card" id="flowCard">
+        <div class="gauge-head"><h3>수급 <em id="flowDate">—</em></h3><span id="flowNote">순매수(주)</span></div>
+        <div class="flow-split">
+          <div class="flow-side"><span>외국인</span><b id="flowForeign">—</b><em id="flowForeignNote">—</em></div>
+          <div class="flow-side"><span>기관</span><b id="flowOrgan">—</b><em id="flowOrganNote">—</em></div>
+          <div class="flow-side"><span>개인</span><b id="flowIndiv">—</b><em id="flowIndivNote">—</em></div>
+        </div>
+        <div class="flow-bar" aria-hidden="true"><i id="flowBarF"></i><u id="flowBarO"></u></div>
+        <p class="hint" id="flowHint">네이버 금융 투자자별 순매수(잠정) · 국장만 제공</p>
+      </div>
+    </aside>
+
+    <section class="panel scanner" id="scannerPanel" aria-label="마켓 스캐너">
+      <div class="panel-head scanner-head">
+        <div>
+          <h2>마켓 스캐너</h2>
+          <p class="panel-sub">관심종목 16개 · 기술적 지표는 <b>일봉</b> 기준 · 지연 시세</p>
+        </div>
+        <div class="scanner-tools">
+          <div class="watch-search scanner-search">
+            <svg width="13" height="13" aria-hidden="true"><use href="#i-search"/></svg>
+            <input type="search" id="scannerFilter" placeholder="종목·티커 검색" autocomplete="off" spellcheck="false">
+          </div>
+          <div class="chips" id="scannerFilters" role="group" aria-label="필터">
+            <button data-filter="all" class="on">전체</button>
+            <button data-filter="kr">국장</button>
+            <button data-filter="us">미장</button>
+            <button data-filter="oversold">RSI≤30</button>
+            <button data-filter="overbought">RSI≥70</button>
+            <button data-filter="surge">거래량 급증</button>
+            <button data-filter="uptrend">상승 추세</button>
+          </div>
+        </div>
+      </div>
+      <div class="table-scroll">
+        <table class="scanner-table" id="scannerTable">
+          <thead>
+            <tr>
+              <th data-sort="name" class="sortable">종목</th>
+              <th data-sort="price" class="sortable num">현재가</th>
+              <th data-sort="changePct" class="sortable num">등락</th>
+              <th data-sort="volume" class="sortable num">거래량</th>
+              <th data-sort="marketValue" class="sortable num">시가총액</th>
+              <th data-sort="rsi" class="sortable num">RSI(14)</th>
+              <th data-sort="trend" class="sortable">추세</th>
+              <th data-sort="volratio" class="sortable num">거래량 비율</th>
+              <th class="th-spark">최근 3개월</th>
+            </tr>
+          </thead>
+          <tbody id="scannerBody"></tbody>
+        </table>
+      </div>
+      <p class="table-note" id="scannerNote">지연 시세 기준입니다. 행을 누르면 차트가 바뀝니다.</p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p class="disclaimer">
+      <b>투자 유의</b> 본 서비스는 공개 시세 데이터를 가공한 <b>지연 시세 · 참고용 지표 시각화</b> 도구이며, 특정 종목의 매수·매도를 권유하지 않습니다.
+      모든 지표는 후행적이며 미래 가격을 예측하지 못합니다. 표시된 가격·지표에는 지연이나 오류가 있을 수 있으니 실제 거래 전 증권사 공식 화면을 확인하세요.
+      투자 판단과 그 결과는 이용자 본인에게 있습니다.
+    </p>
+    <p class="sources" id="sources">데이터: 네이버 금융(국장 시세·재무·수급·일봉) · Yahoo Finance(미장·지수·환율·재무) · 10분 주기 수집(장중)</p>
+  </footer>
+
+  <div class="statusbar" id="statusBar">
+    <span id="statusUpdate">마지막 수집 —</span>
+    <span class="sep">·</span>
+    <span id="statusSource">지연 시세 · 참고용</span>
+    <span class="sep">·</span>
+    <span id="statusAuto">자동 확인 60초</span>
+  </div>
+</div>
+
+<nav class="mobile-nav" aria-label="화면 전환">
+  <button data-view="scanner" class="active"><svg width="18" height="18"><use href="#i-grid"/></svg><span>시세</span></button>
+  <button data-view="chart"><svg width="18" height="18"><use href="#i-chart"/></svg><span>차트</span></button>
+  <button data-view="analysis"><svg width="18" height="18"><use href="#i-pulse"/></svg><span>지표</span></button>
+</nav>
+
+<div class="modal" id="settingsModal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-head">
+      <h2 id="settingsTitle">설정 · 데이터 안내</h2>
+      <button class="icon-btn" data-close aria-label="닫기"><svg width="16" height="16"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="settings-body">
+      <div class="set-row">
+        <span>테마</span>
+        <div class="seg small" id="themeSeg">
+          <button data-theme-opt="dark">다크</button>
+          <button data-theme-opt="light">라이트</button>
+        </div>
+      </div>
+      <div class="set-row">
+        <span>등락 색상</span>
+        <div class="seg small" id="updownSeg">
+          <button data-updown-opt="kr">국내형 (상승 빨강)</button>
+          <button data-updown-opt="global">글로벌형 (상승 초록)</button>
+        </div>
+      </div>
+      <div class="set-row">
+        <span>자동 확인</span>
+        <div class="seg small" id="intervalSeg">
+          <button data-int="0">끔</button>
+          <button data-int="60">60초</button>
+          <button data-int="180">3분</button>
+          <button data-int="600">10분</button>
+        </div>
+      </div>
+      <div class="set-note">
+        <h3>계산 방식과 한계</h3>
+        <ul>
+          <li><b>시세</b> — 국장은 네이버 금융, 미장·지수·환율은 Yahoo Finance에서 <b>장중 10분 주기</b>로 수집한 값입니다. 지연 시세이며 실시간 호가가 아닙니다.</li>
+          <li><b>기준 시각</b> — 상단에 마지막 수집 시각과 경과 시간을 표시합니다. 30분 이상 지나면 경고가 뜹니다. 장 마감 뒤에는 확정 종가가 남습니다.</li>
+          <li><b>기술적 지표</b> — 일봉 종가 기준. RSI는 Wilder 방식, MACD는 EMA(12,26,9), 볼린저밴드는 20봉 단순이동평균 ± 2×모집단 표준편차, ATR은 Wilder 평활(14)입니다.</li>
+          <li><b>피벗</b> — 직전 확정봉의 고가·저가·종가로 계산한 클래식 피벗(P=(H+L+C)/3, R1=2P−L, S1=2P−H, R2=P+(H−L), S2=P−(H−L))입니다. 차트의 ‘피벗’ 토글로 지지·저항선을 표시합니다.</li>
+          <li><b>기업 가치</b> — 네이버 금융(국장)과 Yahoo(미장)의 PER·PBR·EPS·배당수익률·52주 고저입니다. PER이 음수이거나 없으면 N/A로 표시합니다. 컨센서스 목표가는 국장만 제공됩니다.</li>
+          <li><b>수급</b> — 국장의 외국인·기관·개인 순매수(주)와 외국인 보유율입니다. 잠정치이며 확정치와 다를 수 있습니다. 미장은 제공하지 않습니다.</li>
+          <li><b>주봉</b> — 일봉을 월~금 기준으로 묶어 만든 주봉입니다(거래일 기준). 배당·분할 조정은 반영하지 않습니다.</li>
+          <li><b>스캐너</b> — 관심종목 16개 전체를 같은 일봉 기준으로 계산합니다. 시가총액은 원화·달러가 섞여 있어 정렬 시 단위를 확인하세요.</li>
+        </ul>
+        <p class="hint">본 화면의 어떤 수치도 투자 권유가 아닙니다.</p>
+      </div>
+      <div class="set-actions">
+        <button class="mini-btn" id="resetSettings">설정 초기화</button>
+        <button class="mini-btn primary" data-close>닫기</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* 앱 초기화 실패를 화면에 남기는 최소 진단 장치 */
+window.addEventListener('error', function (e) {
+  var msg = (e.message || '') + (e.filename ? ' @' + e.filename.split('/').pop() + ':' + (e.lineno || '') : '');
+  document.documentElement.setAttribute('data-boot-error', msg);
+  window.__bootError = msg;
+}, true);
+window.addEventListener('unhandledrejection', function (e) {
+  var r = e.reason || {};
+  var msg = 'promise: ' + (r.message || String(e.reason));
+  document.documentElement.setAttribute('data-boot-error', msg);
+  window.__bootError = msg;
+});
+</script>
+<script type="module" src="app.js?v=1.0.0"></script>
+</body>
+</html>
