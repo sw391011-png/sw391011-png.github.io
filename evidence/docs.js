@@ -247,7 +247,7 @@ window.EBD = (function () {
         rows.map(function (e, i) {
           var imgs = (e.images || []).length;
           return "<tr><td class=\"c-no\">" + (i + 1) + "</td><td><b>" + T(e.title) + "</b>" +
-            (e.detail ? '<div class="d-sub">' + T(clip(e.detail, 60)) + "</div>" : "") +
+            (e.detail ? '<div class="d-sub">' + T(clip(e.detail, 44)) + "</div>" : "") +
             "</td><td>" + dateTime(e.at) + "</td><td class=\"c-type\">" + T(ctx.eventLabel(e.type)) + "</td><td class=\"c-attach\">" +
             (imgs ? "파일 " + imgs : "원본 보관") + "</td></tr>";
         }).join("") + "</tbody></table>"
@@ -265,7 +265,7 @@ window.EBD = (function () {
         ["작성일", todayText()]
       ], T) +
       '<section class="d-sec"><p class="d-p">아래 자료는 위 사건과 관련하여 본인이 수집·보관한 기록입니다. 총 <b>' + rows.length + "건</b>" +
-      (summary ? " (" + summary + ")" : "") + "이며, 첨부 표시가 있는 자료는 이미지 파일로 함께 보관하고 있습니다. 표시가 없는 자료의 원본은 휴대폰·PC에 보관 중입니다.</p></section>" +
+      (summary ? " (" + summary + ")" : "") + "이며, ‘첨부’ 표시가 있는 자료는 이미지 파일로 함께 보관하고 있습니다.</p></section>" +
       '<section class="d-sec">' + table + "</section>" +
       '<p class="d-note">※ 제출 시 사진 파일 이름과 촬영 일시가 함께 남도록 원본을 첨부하세요. 상대방의 개인정보가 포함된 자료는 제출 범위를 확인한 뒤 첨부하세요.</p>' +
       signBlock(T, ctx.caseObj.my.name) +

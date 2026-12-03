@@ -549,8 +549,8 @@ a:hover{text-decoration:underline}
 .d-ev-type{font-size:8pt; color:#6b706c; margin-left:auto}
 .d-ev-body{margin:3px 0 0; font-size:9.4pt; color:#333; line-height:1.72}
 .d-ev-foot{display:flex; gap:12px; font-size:8.4pt; color:#6b706c; margin-top:2px}
-.d-table{width:100%; border-collapse:collapse; font-size:9pt; margin-top:4px}
-.d-table th,.d-table td{border:1px solid #cfc8ba; padding:6px 8px; vertical-align:top; text-align:left}
+.d-table{width:100%; border-collapse:collapse; font-size:8.8pt; margin-top:4px}
+.d-table th,.d-table td{border:1px solid #cfc8ba; padding:5px 7px; vertical-align:top; text-align:left}
 .d-table th{background:#f5f2ea; font-size:8.4pt; font-weight:700; color:#3a3f3b; letter-spacing:.02em}
 .d-table .c-no{width:7%; text-align:center; color:#5b605c}
 .d-table .c-date{width:19%; white-space:nowrap; font-variant-numeric:tabular-nums}
@@ -569,12 +569,12 @@ a:hover{text-decoration:underline}
   border:1.4px solid rgba(163,52,43,.5); color:rgba(163,52,43,.85);
   font-size:8.2pt; letter-spacing:.12em; padding:2px 9px; border-radius:4px; font-weight:700;
 }
-.d-sign{display:flex; flex-direction:column; align-items:flex-end; gap:8px; margin-top:30px; font-size:10pt}
+.d-sign{display:flex; flex-direction:column; align-items:flex-end; gap:6px; margin-top:24px; font-size:10pt}
 .d-sign-date{color:#333; font-variant-numeric:tabular-nums}
 .d-sign-name{display:flex; align-items:baseline; gap:6px}
 .d-sign-line{font-size:8.6pt; color:#8a8f8b; border-bottom:1px solid #8a8f8b; padding:0 2px 1px}
 .d-foot{
-  margin-top:22px; border-top:1px solid #ddd6c7; padding-top:7px;
+  margin-top:16px; border-top:1px solid #ddd6c7; padding-top:7px;
   display:flex; justify-content:space-between; gap:12px; font-size:7.4pt; color:#8a8f8b;
 }
 .d-foot-note{font-size:7.6pt; color:#767b77; margin-top:4px; line-height:1.55}
