@@ -2,7 +2,7 @@
    키 없이도 실제 토론처럼 보이도록 주제 분류 + 발언 데이터 + 반응 규칙을 조합한다.
    ※ 체험 모드임은 UI에 항상 표시된다. 실제 API 오류를 이 엔진으로 조용히 대체하지 않는다. */
 
-import { TOPICS, GENERIC, PERSONAS } from './data.js?v=111';
+import { TOPICS, GENERIC, PERSONAS } from './data.js?v=112';
 
 const STOP = ['어떻게', '무엇을', '뭐가', '좋을까', '할까', '인가요', '일까요', '대해', '관한', '우리', '지금', '제일', '가장'];
 
