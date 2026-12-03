@@ -890,7 +890,9 @@ b, strong { font-weight: 700; }
   .marketbar {
     overflow-x: auto; scroll-snap-type: x mandatory;
     margin: 8px 0;
+    scrollbar-width: none;
   }
+  .marketbar::-webkit-scrollbar { display: none; }
   .mkt-chip { flex: 0 0 auto; min-width: 116px; padding: 8px 11px; scroll-snap-align: start; }
   .mkt-value { font-size: 13.5px; }
 
@@ -941,6 +943,7 @@ b, strong { font-weight: 700; }
   /* 모바일: 핵심 열(종목·현재가·24h·김프·RSI·추세)만 남겨 가로 스크롤 없이 보이게 */
   .scanner-table { min-width: 0; width: 100%; }
   .scanner-table th:nth-child(5), .scanner-table td:nth-child(5),
+  .scanner-table th:nth-child(8), .scanner-table td:nth-child(8),
   .scanner-table th:nth-child(9), .scanner-table td:nth-child(9),
   .scanner-table th:nth-child(10), .scanner-table td:nth-child(10) { display: none; }
   .scanner-table thead th { padding: 7px 2px; font-size: 9px; }
