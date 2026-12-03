@@ -306,7 +306,8 @@ hr{border:none;border-top:1px solid var(--line);margin:8px 0}
   color:#fff;font-size:15px;display:grid;place-items:center;flex:none;
 }
 .btn-send:disabled{opacity:.4}
-.composer-hint{display:flex;justify-content:space-between;max-width:900px;margin:6px auto 0;font-size:10.5px;color:var(--text-3);padding:0 4px}
+.composer-hint{display:flex;gap:12px;justify-content:space-between;max-width:900px;margin:6px auto 0;font-size:10.5px;color:var(--text-3);padding:0 4px}
+.composer-hint span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 
 /* ── 버튼 공통 ─────────────────────────────── */
 .btn-primary{
@@ -412,6 +413,9 @@ hr{border:none;border-top:1px solid var(--line);margin:8px 0}
   .msg-body{max-width:calc(100% - 46px)}
   .msg.user .msg-body{max-width:calc(100% - 46px)}
   #composer{padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
+  .composer-hint span:first-child{display:none}
+  .composer-hint{justify-content:flex-end}
+  #input{font-size:13.5px}
   #roomHeader{padding:10px 12px}
   #controlBar{padding:7px 12px}
   .mode-grid{grid-template-columns:1fr}

@@ -1,9 +1,9 @@
 /* AI 단체톡 — 앱 UI */
-import { APP, PERSONAS, MODES, PROVIDERS, MODEL_PRESETS, SPEEDS } from './data.js?v=114';
-import { listRooms, putRoom, deleteRoom, clearRooms } from './db.js?v=114';
-import { DebateEngine, uid, buildMidSummary, detectTopic } from './engine.js?v=114';
-import { buildSummary, topicSuggestions } from './demo.js?v=114';
-import { providerReady, testProvider } from './providers.js?v=114';
+import { APP, PERSONAS, MODES, PROVIDERS, MODEL_PRESETS, SPEEDS } from './data.js?v=115';
+import { listRooms, putRoom, deleteRoom, clearRooms } from './db.js?v=115';
+import { DebateEngine, uid, buildMidSummary, detectTopic } from './engine.js?v=115';
+import { buildSummary, topicSuggestions } from './demo.js?v=115';
+import { providerReady, testProvider } from './providers.js?v=115';
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];

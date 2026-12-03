@@ -1,9 +1,9 @@
 /* AI 단체톡 — 토론 진행 엔진 (오케스트레이터)
    순차 발언: 앞 사람의 응답이 끝난 뒤 다음 사람을 호출한다. 병렬 호출 금지. */
 
-import { PERSONAS, PROMPT_RULES, MODES } from './data.js?v=114';
-import { detectTopic, generateLine, buildSummary, buildMidSummary, stanceOf } from './demo.js?v=114';
-import { streamChat, completeChat, resolveProvider, providerReady } from './providers.js?v=114';
+import { PERSONAS, PROMPT_RULES, MODES } from './data.js?v=115';
+import { detectTopic, generateLine, buildSummary, buildMidSummary, stanceOf } from './demo.js?v=115';
+import { streamChat, completeChat, resolveProvider, providerReady } from './providers.js?v=115';
 
 export const uid = (p = 'm') => p + '_' + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-3);
 
