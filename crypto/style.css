@@ -827,12 +827,14 @@ b, strong { font-weight: 700; }
   .analysis .stat-grid { grid-column: 2; align-content: start; align-self: start; }
   .analysis .mtf-card { grid-column: 1; align-self: start; }
   .analysis .fng-card { grid-column: 2; align-self: start; }
-  .analysis .gauge-wrap { max-width: 240px; margin: 0 auto; }
   .analysis .panel-head { padding: 10px 14px; }
   .analysis .axis-list { padding-top: 6px; padding-bottom: 2px; }
   .analysis .gauge-card, .analysis .mtf-card, .analysis .fng-card { padding: 9px 11px; }
-  .analysis .axis-row { padding: 3px 2px; }
-  .analysis .axis-summary { margin: 4px 12px 8px; padding: 7px 9px; font-size: 10.8px; line-height: 1.45; }
+  .analysis .stat-cell { padding: 6px 9px; }
+  .analysis .stat-grid { gap: 6px; }
+  .analysis .gauge-wrap { max-width: 210px; margin: 0 auto; }
+  .analysis .axis-row { padding: 2px; }
+  .analysis .axis-summary { margin: 4px 12px 6px; padding: 6px 9px; font-size: 10.8px; line-height: 1.45; }
   .analysis .gauge-note { font-size: 10px; line-height: 1.4; }
   .analysis .hint { font-size: 9.5px; line-height: 1.4; }
   .analysis .fng-history { height: 28px; margin-top: 6px; }
