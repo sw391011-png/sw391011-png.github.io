@@ -98,7 +98,9 @@
     levels: new Array(90).fill(0),
     chunks: [],
     elapsed: 0,
-    segStart: 0,
+    startedAt: 0,
+    pauseAccum: 0,
+    pauseAt: 0,
     timerId: 0,
     mime: '',
     state: 'idle',
@@ -183,7 +185,11 @@
   }
 
   function currentElapsed() {
-    if (Rec.state === 'recording') return Rec.elapsed + (performance.now() - Rec.segStart);
+    if (Rec.state === 'recording' || Rec.state === 'paused') {
+      const now = performance.now();
+      const paused = Rec.pauseAccum + (Rec.pauseAt ? now - Rec.pauseAt : 0);
+      return Math.max(0, now - Rec.startedAt - paused);
+    }
     return Rec.elapsed;
   }
 
@@ -322,7 +328,9 @@
     Rec.mr.start(1000);
 
     Rec.elapsed = 0;
-    Rec.segStart = performance.now();
+    Rec.startedAt = performance.now();
+    Rec.pauseAccum = 0;
+    Rec.pauseAt = 0;
     Rec.levels = new Array(90).fill(0);
     setRecUI('recording');
     startTimer();
@@ -352,7 +360,7 @@
 
   function pauseRecording() {
     if (Rec.state !== 'recording' || !Rec.mr) return;
-    Rec.elapsed += performance.now() - Rec.segStart;
+    Rec.pauseAt = performance.now();
     try { Rec.mr.pause(); } catch (_) {}
     cancelAnimationFrame(Rec.raf);
     stopTimer();
@@ -365,7 +373,7 @@
   function resumeRecording() {
     if (Rec.state !== 'paused' || !Rec.mr) return;
     try { Rec.mr.resume(); } catch (_) {}
-    Rec.segStart = performance.now();
+    if (Rec.pauseAt) { Rec.pauseAccum += performance.now() - Rec.pauseAt; Rec.pauseAt = 0; }
     setRecUI('recording');
     startTimer();
     loopWave();
@@ -376,7 +384,7 @@
 
   function stopRecording() {
     if (Rec.state !== 'recording' && Rec.state !== 'paused') return;
-    if (Rec.state === 'recording') Rec.elapsed += performance.now() - Rec.segStart;
+    Rec.elapsed = currentElapsed();
     S.session && (S.session.durationMs = Math.round(Rec.elapsed));
     try { if (Rec.mr && Rec.mr.state !== 'inactive') Rec.mr.stop(); } catch (_) { finalizeRecording(); }
     stopTimer();
@@ -386,6 +394,7 @@
   }
 
   function finalizeRecording() {
+    if (!Rec.elapsed) Rec.elapsed = currentElapsed();
     cleanupStream();
     const mime = Rec.mime || (Rec.chunks[0] && Rec.chunks[0].type) || 'audio/webm';
     const blob = new Blob(Rec.chunks, { type: mime });
@@ -1505,7 +1514,7 @@ PLC 프로그램 백업은 이미 완료했습니다.
         <button class="btn danger" type="button" id="btnWipe">${ic('trash')}모든 노트 삭제</button>
       </div>
 
-      <p class="modal-note" style="text-align:center;padding:6px 0">보이스노트 v1.0.0 · 서버 없이 동작하는 무료 도구</p>
+      <p class="modal-note" style="text-align:center;padding:6px 0">보이스노트 v1.0.6 · 서버 없이 동작하는 무료 도구</p>
     `;
 
     $('#btnBackup').addEventListener('click', async () => {
@@ -1599,7 +1608,7 @@ PLC 프로그램 백업은 이미 완료했습니다.
     renderTranscript();
     $('#timer').innerHTML = fmtTime(Rec.elapsed, false);
     setRecUI(d.audio ? 'ready' : 'idle');
-    if (d.lines && d.lines.length) analyzeCurrent(false);
+    if ((d.lines && d.lines.length) || ($('#manualText').value || '').trim()) analyzeCurrent(true);
     else { setView('record'); toast('초안을 불러왔어요'); }
   }
 
@@ -1638,5 +1647,5 @@ PLC 프로그램 백업은 이미 완료했습니다.
   boot();
 
   /* 디버그용 (테스트 자동화에서 사용) */
-  window.__vn = { S, analyzeCurrent, renderReview, saveNote, VNSum, VNDB };
+  window.__vn = { S, Rec, analyzeCurrent, renderReview, saveNote, VNSum, VNDB };
 })();

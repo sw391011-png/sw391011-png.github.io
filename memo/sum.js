@@ -464,16 +464,16 @@
     if (meta) lines.push('*' + meta + '*', '');
     if (note.tags && note.tags.length) lines.push(note.tags.map((t) => '`#' + t + '`').join(' '), '');
     if (note.sel && note.sel.headline) lines.push('> ' + note.summary.headline, '');
-    const sec = (title, arr) => {
+    const sec = (title, arr, checkable) => {
       if (!arr || !arr.length) return;
       lines.push('## ' + title, '');
-      arr.forEach((x) => lines.push('- ' + (x.done ? '[x] ' : '[ ] ') + x.text + meta2(x)));
+      arr.forEach((x) => lines.push('- ' + (checkable ? (x.done ? '[x] ' : '[ ] ') : '') + x.text + (checkable ? meta2(x) : '')));
       lines.push('');
     };
     const meta2 = (x) => [x.due ? '  · 기한 ' + x.due : '', x.owner ? '  · 담당 ' + x.owner : ''].join('');
     sec('결정사항', note.decisions);
     sec('주요 포인트', note.points);
-    sec('할 일', note.todos);
+    sec('할 일', note.todos, true);
     sec('원문에서 고른 문장', note.pickedSentences);
     if (note.extra && note.extra.length) {
       lines.push('## 직접 추가', '');
