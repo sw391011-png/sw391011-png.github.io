@@ -3,7 +3,7 @@
 export const APP = {
   name: 'AI 단체톡',
   tagline: '여러 AI가 한 방에서 토의하고, 결론과 할 일까지 정리합니다',
-  version: '1.0.17'
+  version: '1.0.18'
 };
 
 export const PERSONAS = [
