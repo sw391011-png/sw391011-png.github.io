@@ -84,7 +84,6 @@
     setView('record');
     setTimeout(() => $('#btnRec').focus(), 60);
   });
-  $('#btnLibNew').addEventListener('click', () => $('#btnNew').click());
 
   /* ═══════════════════════════════════════════════════════
      1. 녹음 + 파형
@@ -1189,7 +1188,7 @@ PLC 프로그램 백업은 이미 완료했습니다.
     noteSheet.hidden = false;
     document.body.style.overflow = 'hidden';
     history.replaceState(null, '', '#note=' + encodeURIComponent(id));
-    setTimeout(() => $('.sheet-head [data-close]', noteSheet)?.focus(), 80);
+    setTimeout(() => { const b = $('.sheet-head [data-close]', noteSheet); if (b) b.focus(); }, 80);
   }
 
   function closeNote() {
