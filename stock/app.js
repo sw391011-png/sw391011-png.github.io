@@ -883,6 +883,11 @@ function renderScanner() {
   const body = $('#scannerBody');
   if (!body) return;
   const rows = scannerRows();
+  const sub = $('#scannerSub');
+  if (sub) {
+    const total = state.mode === 'kr' ? KR_LIST.length : state.mode === 'us' ? US_LIST.length : ALL_LIST.length;
+    sub.innerHTML = `관심종목 ${total}개 중 ${rows.length}개 표시 · 기술적 지표는 <b>일봉</b> 기준 · 지연 시세`;
+  }
   if (!rows.length) {
     body.innerHTML = '<tr><td colspan="9" class="empty-note">조건에 맞는 종목이 없습니다.</td></tr>';
     return;

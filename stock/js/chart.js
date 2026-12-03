@@ -337,7 +337,7 @@ export class TerminalChart {
       const val = yMax - ((yMax - yMin) / rows) * i;
       ctx.fillStyle = this.colors.text;
       ctx.textAlign = 'left';
-      ctx.fillText(this.formatPrice(val), this.pad.left + L.plotW + 8, y);
+      ctx.fillText(this.formatAxis(val), this.pad.left + L.plotW + 8, y);
     }
 
     /* --- 시간축 --- */
@@ -510,7 +510,7 @@ export class TerminalChart {
       ctx.stroke();
       ctx.setLineDash([]);
     }
-    const tag = this.formatPrice(lastBar.c);
+    const tag = this.formatAxis(lastBar.c);
     ctx.font = '600 11px Pretendard, "Inter", system-ui, sans-serif';
     const tagW = ctx.measureText(tag).width + 10;
     ctx.fillStyle = lastColor;
@@ -539,7 +539,7 @@ export class TerminalChart {
         ctx.setLineDash([]);
         ctx.fillStyle = this.colors.panel;
         ctx.strokeStyle = this.colors.border;
-        const label = this.formatPrice(val);
+        const label = this.formatAxis(val);
         const lw = ctx.measureText(label).width + 10;
         ctx.fillRect(this.pad.left + L.plotW + 2, this.hover.y - 9, lw, 18);
         ctx.strokeRect(this.pad.left + L.plotW + 2.5, this.hover.y - 8.5, lw, 17);
@@ -598,6 +598,14 @@ export class TerminalChart {
       return `rgba(${r},${g},${b},${a})`;
     }
     return color;
+  }
+
+  formatAxis(v) {
+    if (!Number.isFinite(v)) return '—';
+    const abs = Math.abs(v);
+    if (this.currency === 'KRW' || abs >= 1000) return new Intl.NumberFormat('ko-KR', { maximumFractionDigits: 0 }).format(v);
+    if (abs >= 100) return new Intl.NumberFormat('ko-KR', { maximumFractionDigits: 1 }).format(v);
+    return new Intl.NumberFormat('ko-KR', { maximumFractionDigits: 2 }).format(v);
   }
 
   formatPrice(v) {
