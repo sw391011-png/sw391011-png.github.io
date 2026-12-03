@@ -697,7 +697,7 @@ b, strong { font-weight: 700; }
   .coin-facts { display: flex; }
 
   /* 차트·지표 패널 높이를 하나로 맞춘다 */
-  .grid { --col-h: 640px; }
+  .grid { --col-h: 648px; }
 
   .chart-panel {
     display: flex;
@@ -730,6 +730,9 @@ b, strong { font-weight: 700; }
   .analysis .mtf-card { grid-column: 1; align-self: start; }
   .analysis .fng-card { grid-column: 2; align-self: start; }
   .analysis .gauge-wrap { max-width: 240px; margin: 0 auto; }
+  .analysis .panel-head { padding: 10px 14px; }
+  .analysis .axis-list { padding-top: 6px; padding-bottom: 2px; }
+  .analysis .gauge-card, .analysis .mtf-card, .analysis .fng-card { padding: 9px 11px; }
   .analysis .axis-row { padding: 3px 2px; }
   .analysis .axis-summary { margin: 4px 12px 8px; padding: 7px 9px; font-size: 10.8px; line-height: 1.45; }
   .analysis .gauge-note { font-size: 10px; line-height: 1.4; }
