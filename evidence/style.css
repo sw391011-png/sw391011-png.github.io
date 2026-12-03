@@ -525,8 +525,8 @@ a:hover{text-decoration:underline}
 .d-meta{width:100%; border-collapse:collapse; margin:16px 0 20px; font-size:9.4pt}
 .d-meta th,.d-meta td{border:1px solid #cfc8ba; padding:7px 10px; text-align:left; vertical-align:top}
 .d-meta th{width:21%; background:#f5f2ea; font-weight:700; color:#3a3f3b; white-space:nowrap}
-.d-sec{margin-top:16px}
-.d-sec h2{font-size:10.6pt; font-weight:800; margin:0 0 7px; padding-bottom:4px; border-bottom:1px solid #ddd6c7; color:#123f36}
+.d-sec{margin-top:14px}
+.d-sec h2{font-size:10.6pt; font-weight:800; margin:0 0 6px; padding-bottom:3px; border-bottom:1px solid #ddd6c7; color:#123f36}
 .d-sec h2::before{content:""; display:inline-block; width:4px; height:11px; background:#123f36; margin-right:6px; vertical-align:-1px; border-radius:1px}
 .d-p{margin:0 0 7px; text-align:justify; line-height:1.8}
 .d-p.d-small{font-size:8.8pt; color:#5a5f5b}
@@ -536,7 +536,7 @@ a:hover{text-decoration:underline}
 .d-ul-dense li{font-size:9.3pt; color:#333}
 .d-total{text-align:right; font-size:10.5pt; border-top:1.4px solid #1f2422; padding-top:6px; margin-top:8px}
 .d-total b{font-size:12pt}
-.d-note{font-size:8.4pt; color:#666b67; line-height:1.6; margin-top:9px}
+.d-note{font-size:8.4pt; color:#666b67; line-height:1.6; margin-top:7px}
 .d-evs{display:grid; gap:9px}
 .d-ev{border-left:2px solid #d9d3c5; padding:1px 0 1px 11px}
 .d-ev-h{display:flex; align-items:baseline; gap:7px; flex-wrap:wrap}
@@ -550,7 +550,7 @@ a:hover{text-decoration:underline}
 .d-ev-body{margin:3px 0 0; font-size:9.4pt; color:#333; line-height:1.72}
 .d-ev-foot{display:flex; gap:12px; font-size:8.4pt; color:#6b706c; margin-top:2px}
 .d-table{width:100%; border-collapse:collapse; font-size:8.8pt; margin-top:4px}
-.d-table th,.d-table td{border:1px solid #cfc8ba; padding:5px 7px; vertical-align:top; text-align:left}
+.d-table th,.d-table td{border:1px solid #cfc8ba; padding:4px 7px; vertical-align:top; text-align:left}
 .d-table th{background:#f5f2ea; font-size:8.4pt; font-weight:700; color:#3a3f3b; letter-spacing:.02em}
 .d-table .c-no{width:7%; text-align:center; color:#5b605c}
 .d-table .c-date{width:19%; white-space:nowrap; font-variant-numeric:tabular-nums}
