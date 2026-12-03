@@ -1,9 +1,9 @@
 /* AI 단체톡 — 앱 UI */
-import { APP, PERSONAS, MODES, PROVIDERS, MODEL_PRESETS, SPEEDS } from './data.js?v=110';
-import { listRooms, putRoom, deleteRoom, clearRooms } from './db.js?v=110';
-import { DebateEngine, uid, buildMidSummary, detectTopic } from './engine.js?v=110';
-import { buildSummary, topicSuggestions } from './demo.js?v=110';
-import { providerReady, testProvider } from './providers.js?v=110';
+import { APP, PERSONAS, MODES, PROVIDERS, MODEL_PRESETS, SPEEDS } from './data.js?v=111';
+import { listRooms, putRoom, deleteRoom, clearRooms } from './db.js?v=111';
+import { DebateEngine, uid, buildMidSummary, detectTopic } from './engine.js?v=111';
+import { buildSummary, topicSuggestions } from './demo.js?v=111';
+import { providerReady, testProvider } from './providers.js?v=111';
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -765,6 +765,13 @@ async function sendMessage() {
   engine.interject(text);
   renderMessages();
   if (state.room.status === 'done' || state.room.status === 'stopped') {
+    const target = engine.findMention(text);
+    if (target) {
+      // 종료된 회의에서 @멘션 → 그 AI만 답변
+      await engine.replyOnce(target.id);
+      renderControl();
+      return;
+    }
     state.room.rounds = Math.max(1, (state.room.currentRound || 0) + 1);
     state.room.status = 'running';
     renderControl();

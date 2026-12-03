@@ -1,9 +1,9 @@
 /* AI 단체톡 — 토론 진행 엔진 (오케스트레이터)
    순차 발언: 앞 사람의 응답이 끝난 뒤 다음 사람을 호출한다. 병렬 호출 금지. */
 
-import { PERSONAS, PROMPT_RULES, MODES } from './data.js?v=110';
-import { detectTopic, generateLine, buildSummary, buildMidSummary, stanceOf } from './demo.js?v=110';
-import { streamChat, completeChat, resolveProvider, providerReady } from './providers.js?v=110';
+import { PERSONAS, PROMPT_RULES, MODES } from './data.js?v=111';
+import { detectTopic, generateLine, buildSummary, buildMidSummary, stanceOf } from './demo.js?v=111';
+import { streamChat, completeChat, resolveProvider, providerReady } from './providers.js?v=111';
 
 export const uid = (p = 'm') => p + '_' + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-3);
 
@@ -181,7 +181,7 @@ export class DebateEngine {
           if (this.room.pendingMention) {
             const target = members.find(m => m.id === this.room.pendingMention);
             this.room.pendingMention = null;
-            if (target && target.id !== this.room.lastSpeakerId) { member = target; mention = true; }
+            if (target) { member = target; mention = true; }
           }
           if (!member) member = members.find(m => !this.room.spokenInRound.includes(m.id));
           if (!member) break;
@@ -322,6 +322,26 @@ export class DebateEngine {
     } finally {
       this.controller?.signal.removeEventListener('abort', onAbort);
     }
+  }
+
+  /** 회의 종료 후 @멘션 1건만 답변 (새 라운드/요약 없이) */
+  async replyOnce(memberId) {
+    const member = this.room.members.find(m => m.id === memberId);
+    if (!member) return;
+    this.paused = false;
+    this.stopped = false;
+    this.room.status = 'running';
+    this.notify();
+    this.controller = this.controller || new AbortController();
+    const ok = await this.speak(member, this.room.currentRound || 1, true);
+    if (ok) {
+      this.hooks.onTyping?.(null);
+      this.room.status = 'done';
+    } else {
+      this.paused = true;
+      this.room.status = 'paused';
+    }
+    this.notify();
   }
 
   /** 오류 난 멤버로 다시 시도 */
