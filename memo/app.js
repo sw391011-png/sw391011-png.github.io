@@ -552,6 +552,8 @@
     }
     const toText = $('#btnToText');
     if (toText) toText.hidden = lines.length === 0;
+    const ph = $('#transcriptPh');
+    if (ph) ph.hidden = lines.length > 0 || (($('#manualText') || {}).value || '').trim().length > 0;
     setRecUI(Rec.state);
   }
 
@@ -622,14 +624,21 @@ PLC 프로그램 백업은 이미 완료했습니다.
     if (!S.session) S.session = { id: uid(), startedAt: Date.now(), durationMs: 0, lines: [], audio: null, mime: '' };
     const ta = $('#manualText');
     ta.value = s.text;
+    autoGrow();
     ta.focus();
     ta.selectionStart = ta.selectionEnd = ta.value.length;
     toast('「' + s.name + '」 샘플을 불러왔어요. 정리하기를 눌러 보세요.');
     scheduleDraft(400);
   });
 
+  function autoGrow() {
+    const ta = $('#manualText');
+    ta.style.height = 'auto';
+    ta.style.height = Math.min(280, Math.max(92, ta.scrollHeight)) + 'px';
+  }
   $('#manualText').addEventListener('input', () => {
     if (!S.session) S.session = { id: uid(), startedAt: Date.now(), durationMs: 0, lines: [], audio: null, mime: '' };
+    autoGrow();
     scheduleDraft(900);
     setRecUI(Rec.state);
   });
@@ -1095,6 +1104,7 @@ PLC 프로그램 백업은 이미 완료했습니다.
     S.includeTranscript = true;
     S.sel = emptySel();
     $('#manualText').value = '';
+    autoGrow();
     $('#transcriptLines').innerHTML = '';
     $('#interimLine').textContent = '';
     $('#transcriptPh').hidden = false;
@@ -1585,6 +1595,7 @@ PLC 프로그램 백업은 이미 완료했습니다.
     };
     Rec.elapsed = d.durationMs || 0;
     $('#manualText').value = d.manual || (d.lines || []).map((l) => l.text).join('\n');
+    autoGrow();
     renderTranscript();
     $('#timer').innerHTML = fmtTime(Rec.elapsed, false);
     setRecUI(d.audio ? 'ready' : 'idle');

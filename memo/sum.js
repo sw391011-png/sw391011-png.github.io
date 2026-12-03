@@ -271,6 +271,7 @@
     let score = 0;
     const notes = [];
     if (/^(?:안녕하|안녕하십|반갑|감사|고맙|수고하|오늘\s*회의|회의\s*시작|회의를\s*시작)/.test(sentence)) return { score: -99, notes: ['인사·인트로'] };
+    if (/(?:회의|미팅|통화|자리)\s*(?:를\s*)?(?:시작|하겠|합니다|할게요)/.test(sentence) && !DEADLINE.test(sentence)) return { score: -99, notes: ['회의 시작'] };
     if (ACTION_VERBS.test(sentence)) { score += 3; notes.push('행동'); }
     if (ACTION_ENDINGS.test(sentence)) { score += 4; notes.push('의무·요청'); }
     if (DEADLINE.test(sentence)) { score += 3; notes.push('기한'); }
@@ -281,6 +282,7 @@
       score += 2; notes.push('대상');
     }
     if (COMPLETED.test(sentence)) { score -= 8; notes.push('완료됨'); }
+    if (/(?:예상(?:하고|됩|되|입니다)|정도로\s*(?:보|예상|잡))/.test(sentence)) { score -= 3; notes.push('추정치'); }
     if (NEGATIVE_TODO.test(sentence)) { score -= 4; notes.push('부정·보류'); }
     // 행동·의무 표현이 전혀 없으면 할 일로 보지 않습니다
     if (!(notes.indexOf('행동') >= 0 || notes.indexOf('의무·요청') >= 0)) score = Math.min(score, 2);
