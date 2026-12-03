@@ -375,6 +375,7 @@ html[data-theme="dark"] .opt input[type="checkbox"]::after { border-color: #0b09
   opacity: 0; transition: opacity .15s;
 }
 .opt:hover .edit, .opt .edit:focus { opacity: 1; }
+@media (hover: none) { .opt .edit { opacity: .5; } }
 .opt .edit svg { width: 14px; height: 14px; }
 .opt .edit:hover { color: var(--accent); background: var(--surface-2); }
 .opt.editing .txt { display: none; }
@@ -519,7 +520,7 @@ html[data-theme="dark"] .tagbar button[aria-pressed="true"] { color: #0b0918; }
   border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--bg); z-index: 2;
 }
 .sheet-head h2 { font-size: 15px; font-weight: 800; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sheet-body { flex: 1; overflow-y: auto; padding: 16px; }
+.sheet-body { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 16px; }
 .sheet-body .card + .card { margin-top: 12px; }
 
 .detail-title { font-size: 21px; font-weight: 850; letter-spacing: -.03em; line-height: 1.35; }

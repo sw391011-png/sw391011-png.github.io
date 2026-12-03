@@ -6,6 +6,16 @@
 (function () {
   'use strict';
 
+  /* 예상치 못한 오류를 조용히 삼키지 않고 알려 줍니다 */
+  window.addEventListener('error', (e) => {
+    window.__vnErrors = window.__vnErrors || [];
+    window.__vnErrors.push(String((e && e.message) || e));
+  });
+  window.addEventListener('unhandledrejection', (e) => {
+    window.__vnErrors = window.__vnErrors || [];
+    window.__vnErrors.push('promise: ' + String((e && e.reason && e.reason.message) || (e && e.reason) || e));
+  });
+
   const $ = (sel, root) => (root || document).querySelector(sel);
   const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
   const ic = (name, extra) => '<svg aria-hidden="true"' + (extra ? ' class="' + extra + '"' : '') + '><use href="#i-' + name + '"></use></svg>';
@@ -1514,7 +1524,7 @@ PLC 프로그램 백업은 이미 완료했습니다.
         <button class="btn danger" type="button" id="btnWipe">${ic('trash')}모든 노트 삭제</button>
       </div>
 
-      <p class="modal-note" style="text-align:center;padding:6px 0">보이스노트 v1.0.6 · 서버 없이 동작하는 무료 도구</p>
+      <p class="modal-note" style="text-align:center;padding:6px 0">보이스노트 v1.0.7 · 서버 없이 동작하는 무료 도구</p>
     `;
 
     $('#btnBackup').addEventListener('click', async () => {

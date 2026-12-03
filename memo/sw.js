@@ -1,13 +1,13 @@
 /* 보이스노트 서비스워커 — 앱 껍데기를 캐시해 오프라인에서도 열립니다.
    새 버전을 배포할 때는 CACHE 이름의 버전을 올려 주세요. */
-const CACHE = 'voicenote-v1.0.6';
+const CACHE = 'voicenote-v1.0.7';
 const ASSETS = [
   './',
   './index.html',
-  './style.css?v=1.0.6',
-  './sum.js?v=1.0.6',
-  './db.js?v=1.0.6',
-  './app.js?v=1.0.6',
+  './style.css?v=1.0.7',
+  './sum.js?v=1.0.7',
+  './db.js?v=1.0.7',
+  './app.js?v=1.0.7',
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png',
