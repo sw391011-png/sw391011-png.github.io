@@ -406,28 +406,72 @@
   function renderPaper() {
     var c = currentCase(); if (!c) return;
     var meta = DOC.meta(state.docId);
-    $("#docToolbarTitle").textContent = meta.title;
-    $("#docToolbarNote").textContent = meta.note;
     $$("#docTabs .doc-tab").forEach(function (b) { b.setAttribute("aria-selected", b.dataset.doc === state.docId ? "true" : "false"); });
-    $("#paper").innerHTML = DOC.sheet(state.docId, buildCtx());
-    $("#paper").style.animation = "none";
-    void $("#paper").offsetWidth;
-    $("#paper").style.animation = "";
+    var pages = paginate(DOC.sheet(state.docId, buildCtx()));
+    $("#paper").innerHTML = pages.map(function (p, i) {
+      return '<div class="paper-sheet"><div class="paper-clip"><div class="paper-flow" style="transform:translateY(-' + Math.round(p.start) + 'px)">' + p.html + "</div></div>" +
+        '<span class="page-no">' + (i + 1) + " / " + pages.length + "</span></div>";
+    }).join("");
+    $("#docToolbarTitle").textContent = meta.title;
+    $("#docToolbarNote").textContent = meta.note + (pages.length > 1 ? " · " + pages.length + "페이지" : "");
     $("#paperHint").className = "paper-hint" + (state.privacy ? "" : " off");
     $("#paperHint").innerHTML = TPL.icon(state.privacy ? "lock" : "eyeOff") +
-      (state.privacy ? "개인정보 가림이 켜져 있어 전화번호·계좌·상세 주소가 가려집니다." : "개인정보 가림이 꺼져 있습니다. 인쇄·공유 전에 확인하세요.");
+      (state.privacy ? "개인정보 가림이 켜져 있어 전화번호·계좌·상세 주소가 가려집니다." : "개인정보 가림이 꺼져 있습니다. 인쇄·공유 전에 확인하세요.") +
+      (window.innerWidth < 760 ? " <span style=\"color:var(--muted-2)\">· 좌우로 밀어 크게 보세요</span>" : "");
     fitPaper();
   }
+
+  /* 한 장의 긴 문서를 A4 페이지 경계에서 잘라 여러 장으로 나눕니다.
+     화면과 인쇄가 같은 잘린 내용을 사용하므로 미리본 그대로 인쇄됩니다. */
+  var PAGE_USABLE = 1000;
+  function paginate(innerHTML) {
+    var measure = $("#measure");
+    measure.innerHTML = '<div class="paper-sheet"><div class="paper-clip"><div class="paper-flow">' + innerHTML + "</div></div></div>";
+    var flow = measure.querySelector(".paper-flow");
+    var H = flow.scrollHeight;
+    if (H <= PAGE_USABLE + 2) { measure.innerHTML = ""; return [{ html: innerHTML, start: 0, height: H }]; }
+
+    var flowTop = flow.getBoundingClientRect().top;
+    var sel = ".d-head,.d-title,.d-subtitle,.d-meta,.d-sec,.d-p,.d-ul,.d-ev,.d-table tbody tr,.d-sign,.d-foot,.d-note";
+    var cands = [].slice.call(flow.querySelectorAll(sel)).map(function (el) {
+      return { y: el.getBoundingClientRect().top - flowTop, el: el };
+    }).filter(function (c) { return c.y > 100; });
+    cands.sort(function (a, b) { return a.y - b.y; });
+
+    var cuts = [], start = 0, guard = 0;
+    while (H - start > PAGE_USABLE + 2 && guard++ < 80) {
+      var limit = start + PAGE_USABLE, best = null;
+      for (var i = 0; i < cands.length; i++) {
+        var cd = cands[i];
+        if (cd.y > start + 140 && cd.y <= limit) best = cd;
+        else if (cd.y > limit) break;
+      }
+      var cut = best ? best.y : limit;
+      if (best && best.el.previousElementSibling && best.el.previousElementSibling.tagName === "H2") {
+        var hy = best.el.previousElementSibling.getBoundingClientRect().top - flowTop;
+        if (hy > start + 120) cut = hy;
+      }
+      cuts.push({ start: start, end: cut });
+      start = cut;
+    }
+    cuts.push({ start: start, end: H });
+    measure.innerHTML = "";
+    return cuts.map(function (c) { return { html: innerHTML, start: c.start, height: c.end - c.start }; });
+  }
   function fitPaper() {
-    var stage = $("#paperStage"), paper = $("#paper");
-    if (!stage || !paper || $("#panel-docs").hidden) return;
+    var stage = $("#paperStage"), stack = $("#paper"), fit = $("#paperFit");
+    if (!stage || !stack || !fit || $("#panel-docs").hidden) return;
     var cs = getComputedStyle(stage);
     var padL = parseFloat(cs.paddingLeft) || 0, padR = parseFloat(cs.paddingRight) || 0;
     var padT = parseFloat(cs.paddingTop) || 0, padB = parseFloat(cs.paddingBottom) || 0;
     var avail = stage.clientWidth - padL - padR;
     var s = Math.min(1, avail / 794);
-    paper.style.transform = "scale(" + s.toFixed(4) + ")";
-    stage.style.height = Math.ceil(paper.offsetHeight * s + padT + padB) + "px";
+    if (window.innerWidth < 760) s = Math.max(0.52, s);
+    var h = stack.offsetHeight;
+    fit.style.width = Math.ceil(794 * s) + "px";
+    fit.style.height = Math.ceil(h * s) + "px";
+    stack.style.transform = "scale(" + s.toFixed(4) + ")";
+    stage.style.height = Math.ceil(h * s + padT + padB) + "px";
   }
 
   /* ================= 전체 렌더 ================= */
@@ -933,7 +977,13 @@
     var c = currentCase(); if (!c) return;
     var ctx = buildCtx();
     var root = $("#printRoot");
-    root.innerHTML = ids.map(function (id) { return '<section class="sheet">' + DOC.sheet(id, ctx) + "</section>"; }).join("");
+    var pagesHTML = [];
+    ids.forEach(function (id) {
+      paginate(DOC.sheet(id, ctx)).forEach(function (p) {
+        pagesHTML.push('<section class="sheet"><div class="paper-clip"><div class="paper-flow" style="transform:translateY(-' + Math.round(p.start) + 'px)">' + p.html + "</div></div></section>");
+      });
+    });
+    root.innerHTML = pagesHTML.join("");
     document.title = "증거함 · " + c.title;
     setTimeout(function () {
       window.print();

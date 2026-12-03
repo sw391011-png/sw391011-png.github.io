@@ -34,8 +34,9 @@ window.EBD = (function () {
     t = t.replace(/(^|[^\d*])(0\d{1,2})[-.\s]?(\d{3,4})[-.\s]?(\d{4})/g, function (m, pre, a, b, c) {
       return pre + a + "-****-" + c;
     });
-    // 계좌번호 (숫자-숫자-숫자)
+    // 계좌번호 (숫자-숫자-숫자) — 날짜(2026-11-25)는 제외
     t = t.replace(/(^|[^\d*])(\d{2,6})-(\d{2,6})-(\d{2,8})(?!\d)/g, function (m, pre, a, b, c) {
+      if (/^(19|20)\d{2}$/.test(a) && b.length <= 2 && c.length <= 2) return m;
       return pre + a + "-" + new Array(Math.min(b.length, 6) + 1).join("*") + "-****" + c.slice(-2);
     });
     // 주민등록번호
