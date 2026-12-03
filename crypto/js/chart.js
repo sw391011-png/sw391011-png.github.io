@@ -31,7 +31,7 @@ export class TerminalChart {
     this.drag = null;
     this.pointers = new Map();
     this.pinch = null;
-    this.pad = { left: 8, right: 66, top: 10, bottom: 22 };
+    this.pad = { left: 8, right: 80, top: 10, bottom: 22 };
     this.colors = this.readColors();
     this.dpr = Math.max(1, Math.min(3, window.devicePixelRatio || 1));
     this._bind();
