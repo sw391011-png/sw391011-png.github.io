@@ -520,7 +520,7 @@ function normalizeCase(c) {
   /* ================= 탭 ================= */
   function switchTab(tab) {
     state.tab = tab;
-    document.body.dataset.tab = tab;
+    document.body.dataset.view = tab;
     $$(".tab").forEach(function (b) { b.setAttribute("aria-selected", b.dataset.tab === tab ? "true" : "false"); });
     $$(".tab-panel").forEach(function (p) { p.hidden = p.id !== "panel-" + tab; });
     if (tab === "docs") { renderPaper(); setTimeout(fitPaper, 30); }
@@ -1022,7 +1022,7 @@ function normalizeCase(c) {
       var closer = t.closest("[data-close]");
       if (closer) { closeModal(); return; }
 
-      var tab = t.closest("[data-tab]");
+      var tab = t.closest(".tab[data-tab]");
       if (tab) { switchTab(tab.dataset.tab); return; }
 
       if (t.closest("#btnPrivacy")) { togglePrivacy(); return; }

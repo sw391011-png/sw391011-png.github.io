@@ -863,7 +863,7 @@ body[data-state="loading"] .layout{opacity:.35; pointer-events:none}
   .panel-head p{font-size:12.2px}
   .hide-mobile{display:none !important}
   .fab{display:flex}
-  body[data-tab="docs"] .fab{display:none}
+  body[data-view="docs"] .fab{display:none}
   .timeline{padding-left:24px}
   .timeline::before{left:7px}
   .ev::before{left:-21px}
