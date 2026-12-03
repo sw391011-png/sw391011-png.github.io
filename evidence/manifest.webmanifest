@@ -1,0 +1,21 @@
+{
+  "name": "증거함 — 생활 분쟁 기록·서류",
+  "short_name": "증거함",
+  "description": "층간소음·누수·임대차·하자·중고거래 분쟁의 기록을 날짜순으로 모으고, 사건 경위서·피해 내역서·내용증명 초안·증거 자료 목록을 만들어 주는 무료 도구입니다. 모든 기록은 기기에만 저장됩니다.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "id": "/evidence/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui", "browser"],
+  "orientation": "any",
+  "background_color": "#f4f1ea",
+  "theme_color": "#123f36",
+  "categories": ["productivity", "lifestyle", "utilities"],
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
