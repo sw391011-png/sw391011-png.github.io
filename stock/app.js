@@ -830,6 +830,11 @@ function renderWatch() {
       </span>
     </button></li>`;
   }).join('');
+  /* 모바일에서 선택된 칩이 화면 밖이면 가로 스크롤로 보이게 */
+  if (window.matchMedia('(max-width: 899px)').matches) {
+    const active = list.querySelector('.watch-chip.active');
+    if (active) active.scrollIntoView({ block: 'nearest', inline: 'center' });
+  }
 }
 
 /* ---------- 스캐너 ---------- */
