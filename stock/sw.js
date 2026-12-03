@@ -2,13 +2,13 @@
    · 코드(HTML/JS/CSS)는 네트워크 우선(no-cache 재검증) → 오프라인일 때만 캐시
    · 이미지·아이콘은 캐시 우선(stale-while-revalidate)
    · data/ 시세 JSON은 캐시하지 않습니다(항상 최신 수집본을 그대로 요청). */
-const VERSION = 'v1.0.0';
+const VERSION = 'v1.0.1';
 const CACHE = `stock-terminal-${VERSION}`;
 const CORE = [
   './',
   './index.html',
-  './style.css?v=1.0.0',
-  './app.js?v=1.0.0',
+  './style.css?v=1.0.1',
+  './app.js?v=1.0.1',
   './js/chart.js',
   './js/indicators.js',
   './manifest.webmanifest',
