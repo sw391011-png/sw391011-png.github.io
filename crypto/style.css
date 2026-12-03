@@ -795,7 +795,7 @@ b, strong { font-weight: 700; }
   .coin-facts { display: flex; }
 
   /* 차트·지표 패널 높이를 하나로 맞춘다 */
-  .grid { --col-h: 648px; }
+  .grid { --col-h: 660px; }
 
   .chart-panel {
     display: flex;
