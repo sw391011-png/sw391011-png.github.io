@@ -78,7 +78,7 @@ export function pruneCache(maxAge = 6 * 3600 * 1000) {
 }
 
 /* ---------- 요율 제한을 지키는 요청 ---------- */
-const pool = { active: 0, limit: 3, lastStart: 0, gap: 90 };
+const pool = { active: 0, limit: 3, lastStart: 0, gap: 140 };
 
 async function slot() {
   while (pool.active >= pool.limit) await sleep(40);

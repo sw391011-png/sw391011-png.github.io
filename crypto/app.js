@@ -1343,8 +1343,9 @@ async function boot() {
   refreshMetrics();
   state.lastMarketAt = Date.now();
   state.lastCompareAt = Date.now();
-  refreshMarket();
-  refreshCompare();
+  // 첫 화면(차트·관심종목) 요청이 끝난 뒤 시장 전체 집계를 부른다 — 업비트 429 방지
+  setTimeout(() => refreshMarket(), 1400);
+  setTimeout(() => refreshCompare(), 2400);
   if (window.matchMedia('(max-width: 899px)').matches) setRadarView('value');
   loadExtras().then(() => updateChartHeader());
 
