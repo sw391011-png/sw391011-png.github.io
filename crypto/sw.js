@@ -1,12 +1,12 @@
 /* 코인 터미널 — service worker
    앱 껍데기(HTML/CSS/JS/아이콘)는 캐시 우선, 시세 API는 네트워크 전용입니다. */
-const VERSION = 'v1.0.4';
+const VERSION = 'v1.0.5';
 const CACHE = `coin-terminal-${VERSION}`;
 const CORE = [
   './',
   './index.html',
-  './style.css?v=1.0.4',
-  './app.js?v=1.0.4',
+  './style.css?v=1.0.5',
+  './app.js?v=1.0.5',
   './js/api.js',
   './js/chart.js',
   './js/indicators.js',
@@ -60,7 +60,7 @@ async function networkFirst(request) {
 
 async function staleWhileRevalidate(request) {
   const cache = await caches.open(CACHE);
-  const cached = await cache.match(request, { ignoreSearch: true });
+  const cached = await cache.match(request);
   const network = fetch(request)
     .then((response) => {
       if (response && response.ok) cache.put(request, response.clone());
