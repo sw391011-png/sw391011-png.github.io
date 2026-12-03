@@ -1,12 +1,12 @@
 /* 코인 터미널 — service worker
    앱 껍데기(HTML/CSS/JS/아이콘)는 캐시 우선, 시세 API는 네트워크 전용입니다. */
-const VERSION = 'v1.0.1';
+const VERSION = 'v1.0.2';
 const CACHE = `coin-terminal-${VERSION}`;
 const CORE = [
   './',
   './index.html',
-  './style.css?v=1.0.1',
-  './app.js?v=1.0.1',
+  './style.css?v=1.0.2',
+  './app.js?v=1.0.2',
   './js/api.js',
   './js/chart.js',
   './js/indicators.js',

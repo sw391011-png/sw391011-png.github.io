@@ -199,13 +199,13 @@ export async function getBithumbAll() {
         market: 'KRW-' + sym,
         symbol: sym,
         price,
-        changeRate: Number(d.fluctate_rate) || 0,
-        changePrice: Number(d.fluctate) || 0,
+        changeRate: Number(d.fluctate_rate_24H ?? d.fluctate_rate) || 0,
+        changePrice: Number(d.fluctate_24H ?? d.fluctate) || 0,
         high: Number(d.max_price),
         low: Number(d.min_price),
         open24h: Number(d.opening_price),
-        volume24h: Number(d.units_traded),
-        value24h: Number(d.acc_trade_value),
+        volume24h: Number(d.units_traded_24H ?? d.units_traded),
+        value24h: Number(d.acc_trade_value_24H ?? d.acc_trade_value),
         time: Number(d.date) || Date.now(),
         source: 'bithumb'
       });
