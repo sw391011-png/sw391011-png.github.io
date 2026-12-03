@@ -186,6 +186,7 @@ function openRoom(id) {
   $('#composer').classList.remove('hidden');
 
   renderHeader();
+  renderIntro();
   renderControl();
   renderMessages();
   renderTyping();
@@ -194,6 +195,22 @@ function openRoom(id) {
   updateComposerNote();
   if (window.innerWidth <= 900) closeSidebar();
   setTimeout(() => { if (started) scrollToBottom(true); }, 30);
+}
+
+function renderIntro() {
+  const r = state.room;
+  if (!r) return;
+  $('#introTitle').textContent = r.topic;
+  const mode = modeOf(r.mode);
+  $('#introDesc').textContent = `${mode.desc} ${r.rounds}라운드로 진행합니다.`;
+  const members = (r.members || []).filter(m => m.active !== false);
+  $('#introMembers').innerHTML = members.map(m => `<span class="mchip"><span class="e">${esc(m.emoji || '🤖')}</span>${esc(m.name)} <small>${esc(m.role || '')}</small></span>`).join('');
+  $('#introTopicList').innerHTML = (r.mode === 'debate'
+    ? ['찬성: 전략가·실행가', '반대: 비평가·기획자', `${r.rounds}라운드 입론·반박·변론`]
+    : r.mode === 'decision'
+      ? ['1라운드 후보 제시', '2라운드 비용·효과 비교', '3라운드 권고안']
+      : ['1라운드 자유 의견', '2라운드 반박·보완', '3라운드 종합']
+  ).map(t => `<span>${esc(t)}</span>`).join('');
 }
 
 function renderHeader() {
@@ -229,7 +246,7 @@ function renderControl() {
   $('#btnStop').disabled = !(running || paused);
   $('#btnMid').disabled = !(running || paused || r.status === 'done');
   if (r.speed) $('#speedSelect').value = String(r.speed);
-  $('#composer').classList.toggle('hidden', false);
+  $('#composer').classList.toggle('hidden', r.status === 'idle');
 }
 
 /* ── 메시지 렌더 ───────────────────────────── */
@@ -385,9 +402,11 @@ function ensureEngine() {
     onChange: (room) => {
       persist(room);
       renderRoomList();
+      renderHeader();
       renderControl();
       updateComposerNote();
     },
+    onMessage: () => { renderMessages(); },
     onTyping: (t) => { state.typing = t; renderTyping(); },
     onStream: ({ id, text, done }) => {
       const el = document.querySelector(`[data-mid="${id}"] .bubble`);

@@ -80,6 +80,12 @@ export class DebateEngine {
     this.demoRun = true;
   }
 
+  pushMsg(msg) {
+    this.room.messages.push(msg);
+    this.hooks.onMessage?.(msg);
+    return msg;
+  }
+
   notify(patch = {}) {
     Object.assign(this.room, patch);
     this.room.updatedAt = Date.now();
@@ -117,7 +123,7 @@ export class DebateEngine {
       id: uid('u'), type: 'user', name: '나', text: text.trim(), ts: Date.now(),
       round: this.room.currentRound || 1
     };
-    this.room.messages.push(msg);
+    this.pushMsg(msg);
     const mention = this.findMention(text);
     if (mention) this.room.pendingMention = mention.id;
     this.notify();
@@ -162,7 +168,7 @@ export class DebateEngine {
         if (enteringNewRound) {
           this.room.spokenInRound = [];
           if (round > 1) {
-            this.room.messages.push({ id: uid('r'), type: 'round', text: `라운드 ${round} / ${this.room.rounds}`, ts: Date.now(), round });
+            this.pushMsg({ id: uid('r'), type: 'round', text: `라운드 ${round} / ${this.room.rounds}`, ts: Date.now(), round });
             this.notify();
             await sleep(500 / this.speed());
           }
@@ -237,7 +243,7 @@ export class DebateEngine {
       role: member.role || persona.role, text: '', quote, ts: Date.now(), round,
       demo: true, streaming: true
     };
-    this.room.messages.push(msg);
+    this.pushMsg(msg);
     this.notify();
 
     const step = Math.max(1, Math.round(text.length / 60));
@@ -268,7 +274,7 @@ export class DebateEngine {
       role: member.role || persona.role, text: '', ts: Date.now(), round,
       provider, model, streaming: true
     };
-    this.room.messages.push(msg);
+    this.pushMsg(msg);
     this.notify();
 
     const ctrl = new AbortController();
@@ -304,7 +310,7 @@ export class DebateEngine {
     } catch (err) {
       if (this.stopped) { this.hooks.onTyping?.(null); return true; }
       this.room.messages = this.room.messages.filter(m => m.id !== msg.id);
-      this.room.messages.push({
+      this.pushMsg({
         id: uid('e'), type: 'error', name: member.name, memberId: member.id,
         text: `${member.name} 발언 실패: ${err.message}`,
         hint: err.hint || '', ts: Date.now(), round
@@ -338,7 +344,7 @@ export class DebateEngine {
     try {
       const summary = await this.makeSummary();
       this.room.summary = summary;
-      this.room.messages.push({
+      this.pushMsg({
         id: uid('s'), type: 'summary', name: '사회자', emoji: '📋', color: '#64748b',
         summary, ts: Date.now(), round: this.room.rounds
       });
