@@ -696,6 +696,47 @@ b, strong { font-weight: 700; }
 /* ---------- 반응형 ---------- */
 @media (min-width: 1180px) {
   .coin-facts { display: flex; }
+
+  /* 3열(관심종목·차트·지표) 상·하단 높이를 하나로 맞춘다 */
+  .grid {
+    --col-h: 676px;
+    grid-template-columns: 280px minmax(0, 1fr) 304px;
+  }
+  .watch,
+  .analysis {
+    height: var(--col-h);
+    max-height: none;
+    min-height: 0;
+  }
+  .chart-panel {
+    display: flex;
+    flex-direction: column;
+    height: var(--col-h);
+    min-height: 0;
+  }
+  .chart-wrap {
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 320px;
+  }
+
+  /* 관심종목: 남는 세로 공간을 리스트가 채우고 넘치면 스크롤 */
+  .watch-list { padding: 5px 8px 8px; }
+  .watch-item {
+    grid-template-columns: 36px minmax(0, 1fr) auto;
+    gap: 9px;
+    padding: 8px 26px 8px 8px;
+  }
+  .watch-sym { width: 36px; height: 27px; font-size: 10.5px; }
+  .watch-name b { font-size: 12.8px; }
+  .watch-name small { font-size: 10.2px; }
+  .watch-price { font-size: 12.5px; }
+  .watch-change { font-size: 10.8px; }
+  .watch-star { right: 5px; }
+
+  /* 지표 패널은 같은 높이 안에서 스크롤 */
+  .analysis { overflow-y: auto; overscroll-behavior: contain; }
+  .analysis::-webkit-scrollbar { width: 6px; }
 }
 
 @media (max-width: 1179px) {

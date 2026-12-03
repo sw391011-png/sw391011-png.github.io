@@ -158,8 +158,9 @@ export class TerminalChart {
     if (this._ro) this._ro.disconnect();
     this._ro = new ResizeObserver(() => {
       const before = this.width;
+      const beforeH = this.height;
       this._resize();
-      if (Math.abs(before - this.width) > 1) this.render();
+      if (Math.abs(before - this.width) > 1 || Math.abs(beforeH - this.height) > 1) this.render();
     });
     this._ro.observe(this.canvas);
   }
