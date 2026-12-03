@@ -31,7 +31,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="style.css?v=1.0.14">
+<link rel="stylesheet" href="style.css?v=1.0.15">
 </head>
 <body>
 <a class="skip-link" href="#scannerTable">마켓 스캐너로 바로 가기</a>
@@ -95,22 +95,22 @@
     </div>
   </section>
 
-  <main class="grid">
-    <!-- 좌: 관심종목 -->
-    <aside class="panel watch" id="watchPanel" aria-label="관심종목">
-      <div class="panel-head">
-        <h2>관심종목 <span class="count" id="watchCount">7</span></h2>
-        <button class="mini-btn" id="addCoinBtn"><svg width="13" height="13"><use href="#i-plus"/></svg> 추가</button>
-      </div>
+  <!-- 관심종목: 차트 위 가로 바 -->
+  <section class="panel watchbar" id="watchPanel" aria-label="관심종목">
+    <div class="wb-head">
+      <h2>관심종목 <span class="count" id="watchCount">12</span></h2>
+      <p class="wb-hint">종목을 누르면 차트가 바뀝니다 · ★는 스캐너 상단 고정</p>
       <div class="watch-search">
-        <svg width="14" height="14" aria-hidden="true"><use href="#i-search"/></svg>
+        <svg width="13" height="13" aria-hidden="true"><use href="#i-search"/></svg>
         <input type="search" id="watchFilter" placeholder="종목 필터" autocomplete="off" spellcheck="false">
       </div>
-      <ul class="watch-list" id="watchList"></ul>
-      <p class="watch-note">★ 를 눌러 관심종목을 고정할 수 있어요. 고정한 종목은 스캐너 상단에 유지됩니다.</p>
-    </aside>
+      <button class="mini-btn" id="addCoinBtn" title="코인 검색해서 관심종목에 추가"><svg width="12" height="12"><use href="#i-search"/></svg> 추가</button>
+    </div>
+    <ul class="watch-list" id="watchList"></ul>
+  </section>
 
-    <!-- 중앙: 차트 -->
+  <main class="grid">
+    <!-- 좌: 차트 -->
     <section class="panel chart-panel" id="chartPanel" aria-label="차트">
       <div class="chart-head">
         <div class="coin-id">
@@ -166,7 +166,7 @@
       </div>
     </section>
 
-    <!-- 우: 분석 -->
+    <!-- 우: 지표 진단 -->
     <aside class="panel analysis" id="analysisPanel" aria-label="지표 분석">
       <div class="panel-head">
         <h2>지표 진단</h2>
@@ -376,6 +376,6 @@ window.addEventListener('unhandledrejection', function (e) {
   window.__bootError = msg;
 });
 </script>
-<script type="module" src="app.js?v=1.0.14"></script>
+<script type="module" src="app.js?v=1.0.15"></script>
 </body>
 </html>

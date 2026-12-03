@@ -276,16 +276,16 @@ function watchRowHtml(sym) {
   const t = tickerOf(sym);
   const active = sym === state.selected;
   const fav = state.favs.has(sym);
+  const ch = t ? changeOf(sym) : null;
   const price = t ? fmtPrice(t.price) : '<span class="skel"></span>';
-  const change = t ? fmtPct(changeOf(sym)) : '—';
+  const change = t ? fmtPct(ch) : '—';
   return `<li class="watch-row">
-    <button class="watch-item${active ? ' active' : ''}" data-sym="${sym}" aria-pressed="${active}">
-      <span class="watch-sym">${esc(sym)}</span>
-      <span class="watch-name"><b>${nameHtml(sym)}</b><small>${englishHtml(sym)}</small></span>
-      <span class="watch-fig"><b class="watch-price">${price}</b><small class="watch-change ${t ? pctClass(changeOf(sym)) : ''}">${change}</small></span>
+    <button class="watch-chip${active ? ' active' : ''}" data-sym="${sym}" aria-pressed="${active}" title="${nameHtml(sym)} ${englishHtml(sym)}">
+      <span class="chip-line"><span class="watch-sym">${esc(sym)}</span><b class="watch-name">${nameHtml(sym)}</b></span>
+      <span class="chip-line fig"><b class="watch-price">${price}</b><small class="watch-change ${t ? pctClass(ch) : ''}">${change}</small></span>
     </button>
-    <button class="watch-star${fav ? ' on' : ''}" data-star="${sym}" aria-label="${nameHtml(sym)} 관심 고정" aria-pressed="${fav}">
-      <svg width="13" height="13"><use href="#i-star"/></svg>
+    <button class="chip-star${fav ? ' on' : ''}" data-star="${sym}" aria-label="${nameHtml(sym)} 관심 고정" aria-pressed="${fav}" title="스캐너 상단에 고정">
+      <svg width="12" height="12"><use href="#i-star"/></svg>
     </button>
   </li>`;
 }
@@ -301,7 +301,7 @@ function renderWatch() {
 }
 
 function patchWatchRow(sym) {
-  const current = $(`#watchList .watch-item[data-sym="${sym}"]`);
+  const current = $(`#watchList .watch-chip[data-sym="${sym}"]`);
   if (!current) return;
   const t = tickerOf(sym);
   if (!t) return;
