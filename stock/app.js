@@ -200,6 +200,43 @@ function kstDate(v) {
 function kstDay(v) {
   return new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', month: '2-digit', day: '2-digit' }).format(new Date(v));
 }
+function tzDateStr(tz, t = Date.now()) {
+  try {
+    return new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(t));
+  } catch (e) {
+    return new Date(t).toISOString().slice(0, 10);
+  }
+}
+
+/** 장중에는 일봉 파일이 확정 종가가 아니므로, 지금 시세로 당일 봉을 채워 차트에 보여 준다. */
+function mergeLiveBar(bars, sym) {
+  if (!Array.isArray(bars) || !bars.length) return bars;
+  if (!KR_TICKERS.has(sym) && !US_TICKERS.has(sym)) return bars;
+  const q = state.quotes.get(sym);
+  if (!q || !Number.isFinite(q.price) || !Number.isFinite(bars[bars.length - 1].c)) return bars;
+  const isKR = q.market === 'KR';
+  const today = tzDateStr(isKR ? 'Asia/Seoul' : 'America/New_York');
+  const last = bars[bars.length - 1];
+  const lastStr = new Date(last.t).toISOString().slice(0, 10);
+  const st = isKR ? krState() : usState();
+  const live = st.key === 'open' || st.key === 'after';
+  const px = q.price;
+  const open = Number.isFinite(q.open) ? q.open : px;
+  const high = Number.isFinite(q.dayHigh) ? Math.max(q.dayHigh, px) : Math.max(last.h, px);
+  const low = Number.isFinite(q.dayLow) ? Math.min(q.dayLow, px) : Math.min(last.l, px);
+  if (lastStr === today) {
+    bars[bars.length - 1] = {
+      t: last.t, o: open,
+      h: Math.max(high, last.h), l: Math.min(low, last.l), c: px,
+      v: Number.isFinite(q.volume) ? q.volume : last.v
+    };
+  } else if (lastStr < today && live) {
+    bars.push({ t: Date.parse(today + 'T00:00:00Z'), o: open, h: high, l: low, c: px,
+      v: Number.isFinite(q.volume) ? q.volume : 0 });
+  }
+  return bars;
+}
+
 function relativeTime(ms) {
   if (!Number.isFinite(ms)) return '—';
   const m = Math.floor(Math.max(0, ms) / 60000);
@@ -311,7 +348,7 @@ async function ensureAllCandles() {
   const all = ALL_LIST.map((x) => x[0]);
   all.forEach((t) => {
     const hit = state.candles.get(t);
-    if (hit && !state.metrics.has(t)) rememberMetrics(t, hit.bars);
+    if (hit && !state.metrics.has(t)) rememberMetrics(t, mergeLiveBar(hit.bars, t));
   });
   const missing = all.filter((t) => !state.metrics.has(t) && !state.candleLoading.has(t));
   let i = 0;
@@ -319,7 +356,7 @@ async function ensureAllCandles() {
     while (i < missing.length) {
       const t = missing[i++];
       const bars = await loadCandles(t);
-      rememberMetrics(t, bars);
+      rememberMetrics(t, mergeLiveBar(bars, t));
       renderScannerRowsOnly(t);
     }
   };
@@ -405,6 +442,7 @@ async function loadChart({ silent = false } = {}) {
     $('#chartState').textContent = '차트 데이터를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.';
     return;
   }
+  mergeLiveBar(barsRaw, sym);
   rememberMetrics(sym, barsRaw);
   const bars = barsForTf(barsRaw);
   state.chartBars = bars;
