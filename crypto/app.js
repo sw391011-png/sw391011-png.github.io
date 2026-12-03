@@ -207,6 +207,7 @@ async function loadChart({ force = false, silent = false } = {}) {
     const res = await getCandles(market, tf, { force });
     if (state.selected !== sym || state.tf !== tf) return;
     state.chartBars = res.bars;
+    state.chartSource = res.source;
     chart.setTimeframe(tf);
     chart.setData(res.bars, { tf, symbol: sym });
     stateEl.hidden = true;
@@ -687,9 +688,10 @@ async function refreshTickers({ force = false } = {}) {
     state.watch.forEach((sym) => { patchWatchRow(sym); patchScannerRow(sym); });
     updateMarketBar();
     updateChartHeader();
+    // 캔들과 같은 거래소 시세일 때만 마지막 봉을 실시간으로 갱신(거래소 혼합 방지)
     if (chart && state.chartBars.length) {
       const t = tickerOf(state.selected);
-      if (t) chart.updateLastPrice(t.price);
+      if (t && t.source === state.chartSource) chart.updateLastPrice(t.price);
     }
     $('#statusUpdate').textContent = `업데이트 ${fmtTime()}`;
     $('#statusSource').textContent = `출처 ${[...map.values()][0]?.source === 'bithumb' ? '빗썸' : '업비트'}`;
@@ -1000,7 +1002,8 @@ async function boot() {
   startTimer();
   pruneCache();
 
-  // 차트 먼저 (선택 코인)
+  // 첫 화면은 차트를 가장 먼저, 나머지는 백그라운드로 채운다
+  loadChart();
   loadMtf(state.selected);
 
   // 마켓 목록
@@ -1013,11 +1016,9 @@ async function boot() {
     $('#scannerNote').textContent = `업비트 원화 마켓 ${list.length}개 중 관심종목 ${state.watch.length}개를 표시합니다. 검색으로 원하는 코인을 추가하세요.`;
   }).catch(() => { /* 목록 실패는 치명적이지 않음 */ });
 
-  await refreshTickers();
+  refreshTickers();
   refreshMetrics();
-  await loadExtras();
-  updateChartHeader();
-  loadChart({ silent: true });
+  loadExtras().then(() => updateChartHeader());
 
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
