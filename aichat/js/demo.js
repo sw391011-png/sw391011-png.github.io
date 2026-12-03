@@ -23,7 +23,10 @@ export function detectTopic(text = '') {
 function pick(arr, i) { return arr[i % arr.length]; }
 
 function snippet(text, n = 26) {
-  const clean = String(text).replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '').replace(/\s+/g, ' ').trim();
+  const clean = String(text)
+    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '')
+    .replace(/[“”"‘’']/g, '')
+    .replace(/\s+/g, ' ').trim();
   return clean.length > n ? clean.slice(0, n) + '…' : clean;
 }
 
@@ -34,12 +37,14 @@ function hash(str) {
 }
 
 const OPENERS = [
-  (p, s) => `${p} 말에 동의합니다. 다만 ${s}`,
+  (p) => `${p} 말에 동의합니다. 다만 한 가지 덧붙이면, `,
   (p, s) => `방금 ${p} 님이 “${s}”라고 했는데, 거기서 조건 하나가 빠졌어요. `,
-  (p, s) => `${p} 의견 좋습니다. 제가 보태면 ${s}`,
+  (p) => `${p} 의견 좋습니다. 제가 보태면 `,
   (p, s) => `조금 다른 각도인데요, ${p} 말한 “${s}”는 맞지만 순서가 반대입니다. `,
-  (p, s) => `${p} 지적에 한 표 보태고 싶습니다. ${s}`,
-  (p, s) => `저는 ${p} 쪽보다 한 발 물러서 보고 싶어요. ${s}`
+  (p) => `${p} 지적에 한 표 보태고 싶습니다. `,
+  (p) => `저는 ${p} 쪽보다 한 발 물러서 보고 싶어요. `,
+  (p) => `${p} 말을 듣고 제 생각이 조금 바뀌었습니다. `,
+  (p) => `${p} 의견과 겹치는 부분이 있는데, 제 쪽에서 하나만 더하면 `
 ];
 
 const CLOSERS = [
@@ -146,10 +151,17 @@ export function buildSummary(room) {
   const memberMsgs = (room.messages || []).filter(m => m.type === 'member');
   const highlights = memberMsgs.slice(-4).map(m => ({ name: m.name, emoji: m.emoji, text: m.text })).slice(0, 3);
 
+  const agreeFirst = (topic.agree || [])[0];
+  const doubtFirst = (topic.doubt || [])[0];
+  const conclusion = [
+    agreeFirst ? `참가자들은 “${agreeFirst}” 쪽으로 의견을 모았습니다.` : '',
+    doubtFirst ? `다만 “${doubtFirst}”는 결론을 내리지 못하고 남은 쟁점으로 두었습니다.` : ''
+  ].filter(Boolean).join(' ') || '참가자들이 각자의 관점에서 의견을 냈고, 다음 단계에서 확인할 항목을 정리했습니다.';
+
   return {
     status,
     title: topic.label || '회의 요약',
-    summary: topic.recommend || '참가자들이 각자의 관점에서 의견을 냈고, 다음 단계에서 확인할 항목을 정리했습니다.',
+    summary: conclusion,
     agreements: pickN(topic.agree, 3),
     disagreements: pickN(topic.doubt, 3),
     recommendation: topic.recommend,
