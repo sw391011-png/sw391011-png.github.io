@@ -298,6 +298,19 @@ function renderWatch() {
   });
   $('#watchList').innerHTML = list.map(watchRowHtml).join('') || '<li class="empty-note">검색 결과가 없습니다.</li>';
   $('#watchCount').textContent = String(state.watch.length);
+  balanceWatchGrid();
+}
+
+/** 칩 줄이 마지막에 하나만 남지 않도록 열 수를 맞춘다(예: 13개 → 5·5·3) */
+function balanceWatchGrid() {
+  const list = $('#watchList');
+  const n = list.querySelectorAll('.watch-row').length;
+  if (!n) { list.style.gridTemplateColumns = ''; return; }
+  const maxCols = window.matchMedia('(min-width: 1180px)').matches ? 6 : window.matchMedia('(min-width: 900px)').matches ? 4 : 0;
+  if (!maxCols) { list.style.gridTemplateColumns = ''; return; }
+  const rows = Math.ceil(n / maxCols);
+  const cols = Math.ceil(n / rows);
+  list.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
 }
 
 function patchWatchRow(sym) {
@@ -1003,6 +1016,7 @@ function bindEvents() {
 
   window.addEventListener('resize', () => {
     if ($('#chartWrap')) renderLegend();
+    balanceWatchGrid();
   });
 }
 
