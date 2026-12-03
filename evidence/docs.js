@@ -73,6 +73,15 @@ window.EBD = (function () {
     return d.getFullYear() + ". " + (d.getMonth() + 1) + ". " + d.getDate() + ". " + pad(d.getHours()) + ":" + pad(d.getMinutes());
   }
 
+  function clip(s, n) {
+    var t = String(s == null ? "" : s).replace(/\s+/g, " ").trim();
+    if (t.length <= n) return t;
+    var cut = t.slice(0, n);
+    var sp = cut.lastIndexOf(" ");
+    if (sp > n * 0.55) cut = cut.slice(0, sp);
+    return cut.replace(/[.,;:]$/, "") + "…";
+  }
+
   function money(n) {
     var v = Number(n) || 0;
     return v.toLocaleString("ko-KR") + "원";
@@ -178,7 +187,7 @@ window.EBD = (function () {
     var table = rows.length ? '<table class="d-table"><thead><tr><th class="c-no">연번</th><th class="c-date">발생 일시</th><th>피해 내용</th><th class="c-type">구분</th><th class="c-money">금액</th></tr></thead><tbody>' +
       rows.map(function (e, i) {
         return "<tr><td class=\"c-no\">" + (i + 1) + "</td><td>" + dateTime(e.at) + "</td><td>" + T(e.title) +
-          (e.detail ? '<div class="d-sub">' + nl2br(T(String(e.detail).slice(0, 160))) + "</div>" : "") +
+          (e.detail ? '<div class="d-sub">' + nl2br(T(clip(e.detail, 150))) + "</div>" : "") +
           "</td><td class=\"c-type\">" + T(ctx.eventLabel(e.type)) + "</td><td class=\"c-money\">" + money(e.amount) + "</td></tr>";
       }).join("") +
       '</tbody><tfoot><tr><td colspan="4" class="d-sum-label">합계</td><td class="c-money d-sum">' + money(ctx.total) + "</td></tr></tfoot></table>"
@@ -219,7 +228,7 @@ window.EBD = (function () {
       '<section class="d-sec"><h2>1. 사실관계</h2><p class="d-p">' +
       nl2br(T(ctx.caseObj.summary || "").trim() || "본인은 귀하와 관련하여 아래와 같은 사실이 있음을 알려드립니다.") + "</p>" +
       (rows.length ? '<ul class="d-ul d-ul-dense">' + rows.slice(0, 20).map(function (e) {
-        return "<li>" + dateTime(e.at) + " — " + T(e.title) + (e.detail ? " (" + T(String(e.detail).slice(0, 70)) + ")" : "") + "</li>";
+        return "<li>" + dateTime(e.at) + " — " + T(e.title) + (e.detail ? " (" + T(clip(e.detail, 55)) + ")" : "") + "</li>";
       }).join("") + "</ul>" : "") +
       "</section>" +
       '<section class="d-sec"><h2>2. 요구 사항</h2><p class="d-p">' + nl2br(T(demand || "________________")) + "</p></section>" +
@@ -238,7 +247,7 @@ window.EBD = (function () {
         rows.map(function (e, i) {
           var imgs = (e.images || []).length;
           return "<tr><td class=\"c-no\">" + (i + 1) + "</td><td><b>" + T(e.title) + "</b>" +
-            (e.detail ? '<div class="d-sub">' + T(String(e.detail).slice(0, 90)) + "</div>" : "") +
+            (e.detail ? '<div class="d-sub">' + T(clip(e.detail, 60)) + "</div>" : "") +
             "</td><td>" + dateTime(e.at) + "</td><td class=\"c-type\">" + T(ctx.eventLabel(e.type)) + "</td><td class=\"c-attach\">" +
             (imgs ? "파일 " + imgs : "원본 보관") + "</td></tr>";
         }).join("") + "</tbody></table>"
@@ -278,7 +287,7 @@ window.EBD = (function () {
   }
 
   return {
-    DOCS: DOCS, maskText: maskText, esc: esc, makeText: makeText,
+    DOCS: DOCS, maskText: maskText, esc: esc, makeText: makeText, clip: clip,
     dateOnly: dateOnly, dateTime: dateTime, money: money, todayText: todayText,
     sheet: sheet, meta: meta
   };

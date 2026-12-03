@@ -408,10 +408,12 @@
     var meta = DOC.meta(state.docId);
     $$("#docTabs .doc-tab").forEach(function (b) { b.setAttribute("aria-selected", b.dataset.doc === state.docId ? "true" : "false"); });
     var pages = paginate(DOC.sheet(state.docId, buildCtx()));
+    var run = '<div class="page-run"><span>증거함 · ' + ESC(meta.title) + " (계속)</span><span>" + txt(c.title) + "</span></div>";
     $("#paper").innerHTML = pages.map(function (p, i) {
-      return '<div class="paper-sheet"><div class="paper-clip" style="height:' + Math.min(1003, Math.ceil(p.height)) + 'px"><div class="paper-flow" style="transform:translateY(-' + Math.round(p.start) + 'px)">' + p.html + "</div></div>" +
+      return '<div class="paper-sheet">' + (i > 0 ? run : "") + '<div class="paper-clip" style="height:' + Math.min(1003, Math.ceil(p.height)) + 'px"><div class="paper-flow" style="transform:translateY(-' + Math.round(p.start) + 'px)">' + p.html + "</div></div>" +
         '<span class="page-no">' + (i + 1) + " / " + pages.length + "</span></div>";
     }).join("");
+    $("#replyWrap").hidden = state.docId !== "certify";
     $("#docToolbarTitle").textContent = meta.title;
     $("#docToolbarNote").textContent = meta.note + (pages.length > 1 ? " · " + pages.length + "페이지" : "");
     $("#paperHint").className = "paper-hint" + (state.privacy ? "" : " off");
@@ -979,8 +981,10 @@
     var root = $("#printRoot");
     var pagesHTML = [];
     ids.forEach(function (id) {
-      paginate(DOC.sheet(id, ctx)).forEach(function (p) {
-        pagesHTML.push('<section class="sheet"><div class="paper-clip" style="height:' + Math.min(1003, Math.ceil(p.height)) + 'px"><div class="paper-flow" style="transform:translateY(-' + Math.round(p.start) + 'px)">' + p.html + "</div></div></section>");
+      var m = DOC.meta(id);
+      var run = '<div class="page-run"><span>증거함 · ' + ESC(m.title) + " (계속)</span><span>" + txt(c.title) + "</span></div>";
+      paginate(DOC.sheet(id, ctx)).forEach(function (p, i) {
+        pagesHTML.push('<section class="sheet"><div class="paper-clip" style="height:' + Math.min(1003, Math.ceil(p.height)) + 'px"><div class="paper-flow" style="transform:translateY(-' + Math.round(p.start) + 'px)">' + p.html + "</div></div>" + (i > 0 ? run : "") + "</section>");
       });
     });
     root.innerHTML = pagesHTML.join("");
