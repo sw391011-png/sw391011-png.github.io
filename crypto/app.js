@@ -138,6 +138,15 @@ function drawSpark(cv) {
 }
 function tickerOf(sym) { return state.tickers.get('KRW-' + sym) || null; }
 
+/** 24h 등락률: 거래소 시세 우선, 없으면 같은 거래소(빗썸) 시간봉에서 계산한 값 */
+function changeOf(sym) {
+  const t = tickerOf(sym);
+  if (t && Number.isFinite(t.changeRate)) return t.changeRate;
+  const m = state.metrics.get(sym);
+  if (m && Number.isFinite(m.change24h)) return m.change24h;
+  return null;
+}
+
 /* ---------- 김치프리미엄 ---------- */
 function kimchiOf(sym) {
   const t = tickerOf(sym);
@@ -240,9 +249,13 @@ function updateChartHeader() {
   $('#chartMeta').textContent = `${t && t.source === 'bithumb' ? '빗썸' : '업비트'} · 원화 (KRW)`;
   if (t) {
     $('#chartPrice').textContent = fmtPrice(t.price);
-    const ch = $('#chartChange');
-    ch.textContent = `${fmtPct(t.changeRate)}  ${t.changePrice > 0 ? '▲' : t.changePrice < 0 ? '▼' : ''} ${fmtPrice(Math.abs(t.changePrice))}`;
-    ch.className = 'change ' + classOf(t.changeRate);
+    const chEl = $('#chartChange');
+    const chg = changeOf(sym);
+    const diff = Number.isFinite(t.changePrice) ? t.changePrice : null;
+    chEl.textContent = Number.isFinite(chg)
+      ? `${fmtPct(chg)}  ${diff > 0 ? '▲' : diff < 0 ? '▼' : ''} ${diff === null ? '' : fmtPrice(Math.abs(diff))}`
+      : '—';
+    chEl.className = 'change ' + classOf(chg);
     $('#factHigh').textContent = fmtPrice(t.high);
     $('#factLow').textContent = fmtPrice(t.low);
     $('#factValue').textContent = fmtValue(t.value24h) + '원';
@@ -264,12 +277,12 @@ function watchRowHtml(sym) {
   const active = sym === state.selected;
   const fav = state.favs.has(sym);
   const price = t ? fmtPrice(t.price) : '<span class="skel"></span>';
-  const change = t ? fmtPct(t.changeRate) : '—';
+  const change = t ? fmtPct(changeOf(sym)) : '—';
   return `<li class="watch-row">
     <button class="watch-item${active ? ' active' : ''}" data-sym="${sym}" aria-pressed="${active}">
       <span class="watch-sym">${esc(sym)}</span>
       <span class="watch-name"><b>${nameHtml(sym)}</b><small>${englishHtml(sym)}</small></span>
-      <span class="watch-fig"><b class="watch-price">${price}</b><small class="watch-change ${t ? pctClass(t.changeRate) : ''}">${change}</small></span>
+      <span class="watch-fig"><b class="watch-price">${price}</b><small class="watch-change ${t ? pctClass(changeOf(sym)) : ''}">${change}</small></span>
     </button>
     <button class="watch-star${fav ? ' on' : ''}" data-star="${sym}" aria-label="${nameHtml(sym)} 관심 고정" aria-pressed="${fav}">
       <svg width="13" height="13"><use href="#i-star"/></svg>
@@ -296,8 +309,9 @@ function patchWatchRow(sym) {
   const changeEl = current.querySelector('.watch-change');
   if (priceEl) priceEl.textContent = fmtPrice(t.price);
   if (changeEl) {
-    changeEl.textContent = fmtPct(t.changeRate);
-    changeEl.className = 'watch-change ' + pctClass(t.changeRate);
+    const ch = changeOf(sym);
+    changeEl.textContent = fmtPct(ch);
+    changeEl.className = 'watch-change ' + pctClass(ch);
   }
 }
 
@@ -309,8 +323,9 @@ function updateMarketBar() {
     if (!t) return;
     chip.querySelector('[data-price]').textContent = fmtPrice(t.price) + '원';
     const c = chip.querySelector('[data-change]');
-    c.textContent = fmtPct(t.changeRate);
-    c.className = 'mkt-sub ' + pctClass(t.changeRate);
+    const ch = changeOf(sym);
+    c.textContent = fmtPct(ch);
+    c.className = 'mkt-sub ' + pctClass(ch);
   });
 
   const fng = state.fng;
@@ -380,7 +395,7 @@ function scannerRows() {
       switch (key) {
         case 'symbol': va = a; vb = b; break;
         case 'price': va = ta?.price ?? -1; vb = tb?.price ?? -1; break;
-        case 'change': va = ta?.changeRate ?? -999; vb = tb?.changeRate ?? -999; break;
+        case 'change': va = changeOf(a) ?? -999; vb = changeOf(b) ?? -999; break;
         case 'value': va = ta?.value24h ?? -1; vb = tb?.value24h ?? -1; break;
         case 'kimchi': va = kimchiOf(a)?.pct ?? -999; vb = kimchiOf(b)?.pct ?? -999; break;
         case 'rsi': va = ma.rsi ?? -1; vb = mb.rsi ?? -1; break;
@@ -411,8 +426,9 @@ function scannerRowHtml(sym) {
   const fav = state.favs.has(sym);
 
   const price = t ? fmtPrice(t.price) : '<span class="skel"></span>';
-  const change = t ? `<span class="pct-badge ${pctClass(t.changeRate)}">${fmtPct(t.changeRate)}</span>` : '<span class="skel"></span>';
-  const value = t ? fmtValue(t.value24h) : '<span class="skel"></span>';
+  const ch = changeOf(sym);
+  const change = t ? `<span class="pct-badge ${pctClass(ch)}">${fmtPct(ch)}</span>` : '<span class="skel"></span>';
+  const value = t && Number.isFinite(t.value24h) ? fmtValue(t.value24h) : (t ? '—' : '<span class="skel"></span>');
   const kimchi = k ? `<span class="pct-badge ${classOf(k.pct)}">${fmtPct(k.pct)}</span>` : '<span class="flat">—</span>';
 
   const rsiCell = Number.isFinite(m.rsi)
@@ -501,11 +517,13 @@ async function computeMetrics(sym, tf) {
   const trend = trendFor(closes).state;
   const vr = volumeRatio(bars);
   const spark = (hourBars || []).slice(-24).map((b) => b.c);
+  const change24h = spark.length > 2 && spark[0] ? ((spark[spark.length - 1] / spark[0]) - 1) * 100 : null;
   return {
     rsi: Number.isFinite(r) ? r : null,
     trend,
     volRatio: vr,
     spark,
+    change24h,
     at: Date.now()
   };
 }
@@ -792,6 +810,7 @@ function renderSearchResults(q = '') {
   const query = q.trim().toLowerCase();
   const list = state.markets
     .filter((m) => !query || m.symbol.toLowerCase().includes(query) || m.korean.toLowerCase().includes(query) || m.english.toLowerCase().includes(query))
+    .sort((a, b) => a.korean.localeCompare(b.korean, 'ko'))
     .slice(0, 80);
   const box = $('#searchResults');
   if (!list.length) {
