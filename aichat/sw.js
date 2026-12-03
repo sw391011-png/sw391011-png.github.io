@@ -1,20 +1,6 @@
 /* AI 단체톡 — 오프라인 껍데기 서비스워커 */
-const VERSION = 'aichat-v1.0.9';
-const SHELL = [
-  './',
-  './index.html',
-  './style.css',
-  './js/app.js',
-  './js/data.js',
-  './js/db.js',
-  './js/demo.js',
-  './js/engine.js',
-  './js/providers.js',
-  './manifest.webmanifest',
-  './favicon.svg',
-  './icon-192.png',
-  './icon-512.png'
-];
+const VERSION = 'aichat-v1.0.10';
+const SHELL = ['./', './index.html', './favicon.svg', './icon-192.png'];
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
