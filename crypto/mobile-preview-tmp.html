@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>코인 터미널 모바일 미리보기(임시)</title>
+<style>
+  html, body { margin: 0; background: #14171c; font-family: sans-serif; }
+  .wrap { display: flex; justify-content: center; gap: 28px; padding: 20px; }
+  .phone {
+    width: 390px; height: 844px; border-radius: 40px;
+    border: 9px solid #2a2f38; overflow: hidden; background: #0b0f16;
+    box-shadow: 0 18px 50px rgba(0,0,0,.6);
+    flex: 0 0 auto;
+  }
+  .phone iframe { width: 390px; height: 844px; border: 0; display: block; }
+  .cap { color: #7d8b9e; font-size: 12px; text-align: center; margin-top: 8px; }
+  .col { display: flex; flex-direction: column; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="col">
+    <div class="phone"><iframe id="fr1" src="./" title="모바일 상단"></iframe></div>
+    <div class="cap">상단(요약바·관심종목·차트)</div>
+  </div>
+  <div class="col">
+    <div class="phone"><iframe id="fr2" src="./" title="모바일 스캐너"></iframe></div>
+    <div class="cap">스캐너·시장 레이더</div>
+  </div>
+</div>
+<script>
+  var fr2 = document.getElementById('fr2');
+  fr2.addEventListener('load', function () {
+    setTimeout(function () {
+      try { fr2.contentWindow.scrollTo(0, 980); } catch (e) {}
+    }, 4200);
+  });
+</script>
+</body>
+</html>
