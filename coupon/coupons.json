@@ -3,7 +3,7 @@
     "siteName": "쿠폰픽",
     "tagline": "오늘 바로 쓸 수 있는 할인만 모았어요",
     "timezone": "Asia/Seoul",
-    "lastUpdated": "2026-12-04",
+    "lastUpdated": "2026-12-05",
     "submitFormUrl": ""
   },
   "coupons": [
@@ -17,7 +17,7 @@
       "conditions": "선착순 쿠폰은 발급 당일 23:59까지 사용 · KB국민·롯데카드 오프라인 5만원 이상 3천원 즉시할인(기간 내 1회) 등 결제 혜택 중복 가능",
       "starts_at": "2026-11-29",
       "expires_at": "2026-12-05",
-      "verified_at": "2026-12-04",
+      "verified_at": "2026-12-05",
       "code": null,
       "url": "https://www.oliveyoung.co.kr/store/main/getEventList.do?evtType=10&pageIdx=1",
       "source": "올리브영 공식 이벤트 목록"
@@ -32,7 +32,7 @@
       "conditions": "KT멤버십 전 등급 이용 가능 · 달달초이스는 제휴사 통합 1회, 달달스페셜은 별도 이용 · KT멤버십 앱에서 쿠폰 다운로드 · 선착순 수량 소진 시 종료",
       "starts_at": "2026-12-01",
       "expires_at": "2026-12-31",
-      "verified_at": "2026-12-03",
+      "verified_at": "2026-12-05",
       "code": null,
       "url": "https://membership.kt.com/discount/benefit/DaldalBenefit.do",
       "source": "KT멤버십 공식 달달혜택 · KT 발표 2026-11-30"
@@ -157,21 +157,6 @@
       "source": "우아한형제들 발표 2026-11-30 · 배민 앱 내 이벤트"
     },
     {
-      "id": "npay-oliveyoung",
-      "brand": "올리브영 × 네이버페이",
-      "emoji": "💚",
-      "category": "쇼핑·패션",
-      "title": "10만원 이상 결제 시 7,000원 적립",
-      "benefit": "올리브영 온라인몰에서 네이버페이로 10만원 이상 결제하면 7,000원 포인트 적립",
-      "conditions": "1건 결제가 10만원 이상이어야 함(합산 불가) · 실명인증 기준 1인 1회 · 선착순 예산 소진 시 조기 종료 · 적립일 2026-12-18",
-      "starts_at": "2026-11-30",
-      "expires_at": "2026-12-04",
-      "verified_at": "2026-12-04",
-      "code": null,
-      "url": "https://pay.naver.com/member/notice/200022343",
-      "source": "네이버페이 공식 이벤트 공지"
-    },
-    {
       "id": "npay-himart",
       "brand": "하이마트 × 네이버페이",
       "emoji": "🔌",
@@ -241,7 +226,7 @@
       "conditions": "신세계포인트 적립 또는 행사카드 결제 조건 상품별 상이 · 5K 프라이스·노브랜드·피코크 등 일부 제외 · 입점 점포 한정",
       "starts_at": "2026-12-03",
       "expires_at": "2026-12-06",
-      "verified_at": "2026-12-04",
+      "verified_at": "2026-12-05",
       "code": null,
       "url": "https://store.emart.com/news/event/progress_list.do?trcknCode=header_event",
       "source": "이마트 공식 전단·이벤트 목록"
@@ -290,6 +275,21 @@
       "code": null,
       "url": "https://www.burgerking.co.kr/event/detail/1838",
       "source": "버거킹 공식 이벤트 페이지"
+    },
+    {
+      "id": "emarteveryday-goraeit-dec",
+      "brand": "이마트에브리데이",
+      "emoji": "🛒",
+      "category": "편의점·마트",
+      "title": "고래잇 페스타 — 감귤 9,980원·한우 40%·청정원 백원딜",
+      "benefit": "당도선별 감귤 3kg 신세계포인트 적립 시 9,980원(6천원 할인), 12/6까지 한우 등심 1등급 이상 300g 행사카드 40% 할인(29,970원), 청정원 2만원 이상 결제 시 알룰로스 500g 100원",
+      "conditions": "행사카드(삼성·신한·국민·롯데, 일부 BC 제외) 또는 신세계포인트 적립 조건 상품별 상이 · 12/6(일) 정상영업 · 일부 점포 제외",
+      "starts_at": "2026-12-03",
+      "expires_at": "2026-12-09",
+      "verified_at": "2026-12-05",
+      "code": null,
+      "url": "https://emile.emarteveryday.co.kr/exhibition/ExhibitionView?uid=bKjFpmF2vyaVSccZdlrK",
+      "source": "이마트에브리데이 공식 전단 기획전"
     }
   ]
 }
