@@ -203,7 +203,8 @@
     }
     if (it.delta > 0) return '<span class="delta up" title="이전 집계 대비">▲' + num(it.delta) + "</span>";
     if (it.delta < 0) return '<span class="delta down" title="이전 집계 대비">▼' + num(-it.delta) + "</span>";
-    return '<span class="delta same" title="이전 집계와 같음">―</span>';
+    if (it.delta === 0) return '<span class="delta same" title="이전 집계와 같음">―</span>';
+    return "";
   }
 
   function badgeHTML(p, it) {
@@ -294,6 +295,8 @@
       deltaLine = '<div class="delta-line up">이전 집계 대비 <b>▲' + num(it.delta) + "</b> 상승한 순위입니다.</div>";
     } else if (it.delta < 0) {
       deltaLine = '<div class="delta-line down">이전 집계 대비 <b>▼' + num(-it.delta) + "</b> 하락한 순위입니다.</div>";
+    } else if (it.delta === null || it.delta === undefined) {
+      deltaLine = '<div class="delta-line">이 랭킹에서 처음 기록된 순위입니다. 다음 갱신부터 이전 집계 대비 변동이 표시됩니다.</div>';
     }
 
     var specRows = (p.specs || []).map(function (s) {
