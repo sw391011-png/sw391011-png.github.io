@@ -297,6 +297,7 @@
     if (p.pickup) ship.push("매장픽업");
     if (ship.length) specRows += "<tr><th>이용</th><td>" + esc(ship.join(" · ")) + "</td></tr>";
     if (p.soldOut) specRows += '<tr><th>재고</th><td>품절</td></tr>';
+    specRows += '<tr><th>품번</th><td>' + esc(p.pdNo) + " <span style=\"color:#b0b0b8\">· 매장에서 품번으로 찾을 수 있어요</span></td></tr>";
 
     var official = p.official
       ? '<details class="more"><summary>다이소몰 공식 상품설명 보기</summary><div class="official">' +

@@ -91,6 +91,8 @@ ol,ul{margin:0;padding:0;list-style:none}
   display:flex;gap:6px;overflow-x:auto;padding:9px 0 10px;
   scrollbar-width:none;-webkit-overflow-scrolling:touch;
   scroll-snap-type:x proximity;
+  -webkit-mask-image:linear-gradient(90deg,#000 92%,transparent 100%);
+  mask-image:linear-gradient(90deg,#000 92%,transparent 100%);
 }
 .chips::-webkit-scrollbar{display:none}
 .chip{
@@ -363,18 +365,20 @@ details.more .official{font-size:11.5px;color:#5c5c66;line-height:1.65;white-spa
 @media (min-width:760px){
   body{background:#f2f2f4}
   .appbar{
-    max-width:720px;margin:0 auto;border-radius:0 0 18px 18px;
+    max-width:860px;margin:0 auto;border-radius:0 0 18px 18px;
     border:1px solid var(--line);border-top:0;
     padding:12px 18px 0;
   }
-  main,.footer{max-width:720px;margin:0 auto;background:#fff}
+  main,.footer{max-width:860px;margin:0 auto;background:#fff}
   main{border-left:1px solid var(--line);border-right:1px solid var(--line);min-height:60vh}
   .footer{border:1px solid var(--line);border-top:1px solid var(--line);margin-top:0}
   .cards{padding:0 18px}
   .list-head,.active-filters{padding-left:18px;padding-right:18px}
-  .card{grid-template-columns:34px 96px minmax(0,1fr);padding:15px 0}
-  .thumb{width:96px;height:96px}
-  .name{font-size:15px}
+  .card{grid-template-columns:36px 108px minmax(0,1fr);padding:16px 0;gap:14px}
+  .thumb{width:108px;height:108px}
+  .name{font-size:15.5px}
+  .rank{font-size:19px}
+  .summary{font-size:12.5px}
   .summary{font-size:12.5px;-webkit-line-clamp:1}
   .hero{grid-template-columns:128px minmax(0,1fr)}
   .hero-img{width:128px;height:128px}
@@ -387,9 +391,9 @@ details.more .official{font-size:11.5px;color:#5c5c66;line-height:1.65;white-spa
   .sheet-grab{display:none}
   .sheet-close{top:10px}
   .appbar.small{padding-top:10px}
-  .to-top{right:calc(50% - 350px)}
+  .to-top{right:calc(50% - 420px)}
 }
-@media (min-width:760px) and (max-width:780px){ .to-top{right:14px} }
+@media (min-width:760px) and (max-width:900px){ .to-top{right:14px} }
 
 @media (prefers-reduced-motion:reduce){
   *{animation-duration:.001ms!important;transition-duration:.001ms!important}
