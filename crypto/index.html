@@ -31,7 +31,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="style.css?v=1.0.30">
+<link rel="stylesheet" href="style.css?v=1.0.31">
 </head>
 <body>
 <a class="skip-link" href="#scannerTable">마켓 스캐너로 바로 가기</a>
@@ -209,8 +209,13 @@
     <aside class="panel analysis" id="analysisPanel" aria-label="지표 분석">
       <div class="panel-head">
         <h2>지표 진단</h2>
+        <div class="seg small" id="analysisMode" role="tablist" aria-label="진단 종류">
+          <button data-mode="tech" class="active" role="tab" aria-selected="true">기술지표</button>
+          <button data-mode="cycle" role="tab" aria-selected="false">BTC 사이클 <b id="modeCycleDd">—</b></button>
+        </div>
         <span class="badge-soft" id="analysisTf">1시간봉</span>
       </div>
+      <div id="techBody">
       <div class="axis-list" id="axisList">
         <div class="axis-row" data-axis="trend"><span class="axis-name">추세</span><span class="axis-badge">—</span><em class="axis-note">계산 중</em></div>
         <div class="axis-row" data-axis="momentum"><span class="axis-name">모멘텀</span><span class="axis-badge">—</span><em class="axis-note">계산 중</em></div>
@@ -263,6 +268,83 @@
         <div class="fng-labels"><span>극단적 공포</span><span>중립</span><span>극단적 탐욕</span></div>
         <div class="fng-history" id="fngHistory" aria-label="최근 30일 추이"></div>
         <p class="hint" id="fngNote">전체 암호화폐 시장 심리 지수(Alternative.me) · 모든 종목에 동일 적용</p>
+      </div>
+      </div>
+
+      <!-- 역대 BTC 사이클 & 연도별 패턴 (기술지표 탭과 전환) -->
+      <div id="cycleBody" hidden>
+        <section class="cyc-hero" aria-label="현재 비트코인 사이클 위치">
+          <div class="cyc-hero-top">
+            <span class="cyc-hero-title">4차 반감기 사이클 <em>2024-04-20</em></span>
+            <span class="cyc-tag" id="cycState" title="저점은 사후에만 확정됩니다">저점 미확정</span>
+          </div>
+          <div class="cyc-kpis">
+            <div class="cyc-kpi"><span>ATH 대비</span><b id="cycDd">—</b><em id="cycDdSub">장중 최고 $126,198</em></div>
+            <div class="cyc-kpi"><span>2026 YTD</span><b id="cycYtd">—</b><em>2025 종가 $87,509</em></div>
+            <div class="cyc-kpi"><span>반감기 이후</span><b id="cycMonths">—</b><em id="cycDays">—</em></div>
+            <div class="cyc-kpi"><span>고점 이후</span><b id="cycPeakDays">—</b><em>2025-10-06 ATH</em></div>
+          </div>
+          <ol class="cyc-steps" id="cycSteps" aria-label="사이클 단계(잠정)">
+            <li data-step="0"><i></i><span>상승</span><em>0~12개월</em></li>
+            <li data-step="1"><i></i><span>과열·고점</span><em>12~18개월</em></li>
+            <li data-step="2"><i></i><span>하락·저점</span><em>18개월~</em></li>
+            <li data-step="3"><i></i><span>회복</span><em>구조 확인 후</em></li>
+          </ol>
+          <p class="cyc-status" id="cycStatus">계산 중…</p>
+          <p class="cyc-note">USD 기준 · 단계는 과거 사이클을 겹쳐 본 잠정 표시입니다</p>
+        </section>
+
+        <details class="cyc-fold">
+          <summary><span>반감기 사이클 비교</span><em>1~4차 고점·저점·낙폭</em></summary>
+          <div class="cyc-fold-body">
+            <div class="cyc-table-scroll">
+              <table class="cyc-table">
+                <thead>
+                  <tr><th>사이클</th><th class="num">고점</th><th class="num">저점</th><th class="num">최대 낙폭</th></tr>
+                </thead>
+                <tbody>
+                  <tr><th>1차<em>2012.11</em></th><td class="num">2013.12<em>+12개월</em></td><td class="num">2015.01<em>+26개월</em></td><td class="num down">-84.5%<em>406일</em></td></tr>
+                  <tr><th>2차<em>2016.07</em></th><td class="num">2017.12<em>+17개월</em></td><td class="num">2018.12<em>+29개월</em></td><td class="num down">-83.4%<em>364일</em></td></tr>
+                  <tr><th>3차<em>2020.05</em></th><td class="num">2021.11<em>+18개월</em></td><td class="num">2022.11<em>+30개월</em></td><td class="num down">-76.6%<em>378일</em></td></tr>
+                  <tr class="is-now"><th>4차<em>2024.04</em></th><td class="num">2025.10<em>+18개월</em></td><td class="num">2026.12<em>+31개월 · 미확정</em></td><td class="num down">-59.8%<em>424일 진행</em></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="cyc-formula">반감기 → 12~18개월 상승·과열 → 고점 → 반감기 후 26~30개월 저점 → 회복</p>
+            <p class="hint">고점·저점은 일봉 종가 기준입니다. 고점 회복까지는 1차 1,127일 · 2차 1,080일 · 3차 847일, 4차는 미회복입니다.</p>
+          </div>
+        </details>
+
+        <details class="cyc-fold">
+          <summary><span>연도별 수익률</span><em>2013~2026 · 2026 YTD</em></summary>
+          <div class="cyc-fold-body">
+            <div class="cyc-years" id="cycYears"></div>
+            <p class="cyc-legend"><i class="up"></i>상승 <i class="down"></i>하락 <b>◇</b>반감기 해 · 막대는 로그 스케일</p>
+            <p class="hint">연도를 누르면 시가·종가와 연중 고·저가가 펼쳐집니다. 2026년은 연말 확정치가 아니라 현재 YTD입니다.</p>
+          </div>
+        </details>
+
+        <details class="cyc-fold">
+          <summary><span>ETF 이후 달라진 것</span><em>2025~2026</em></summary>
+          <div class="cyc-fold-body">
+            <dl class="cyc-diff">
+              <div><dt>고점 시점</dt><dd>반감기 후 18개월 — 과거 12~18개월 주기와 같음</dd></div>
+              <div><dt>최대 낙폭</dt><dd>-59.8% — 과거 -76~-84%보다 얕음(진행 중)</dd></div>
+              <div><dt>하락 기간</dt><dd>424일+ — 과거 364~406일보다 김</dd></div>
+              <div><dt>연간 수익률</dt><dd>2025 -6.3% — 반감기 다음 해 첫 마이너스</dd></div>
+            </dl>
+            <h4>다음에 확인할 것</h4>
+            <ol class="cyc-checks">
+              <li><b>가격 구조</b><span>이전 저점을 지키고 저점·고점이 함께 높아지는지</span></li>
+              <li><b>200일 이동평균</b><span>일시 돌파가 아닌 회복 후 안착</span></li>
+              <li><b>현물 ETF 자금</b><span>하루 반등이 아닌 지속적 순유입 전환</span></li>
+            </ol>
+            <p class="hint">공포·탐욕과 거래량은 보조, 반감기 경과는 참고입니다. 1순위인 가격 구조가 무너지면 나머지가 좋아져도 추세 전환으로 보지 않습니다.</p>
+          </div>
+        </details>
+
+        <p class="cyc-disclaimer">과거 사이클 기반 참고 정보이며 매수·매도 신호가 아닙니다. 완료된 사이클이 3회뿐이라 ‘법칙’이 아니라 ‘경향’입니다. ETF의 완충 효과도 순유입이 이어질 때만 성립합니다.</p>
+        <p class="cyc-src">데이터 CoinGlass · CoinGecko (2026-12-04) · USD 기준 · ATH는 장중 최고가</p>
       </div>
     </aside>
 
@@ -472,6 +554,7 @@
           <li><b>가격 위치</b> — 현재 차트에 로드된 최근 봉(최대 200봉)의 최고가·최저가 사이에서 현재가가 차지하는 비율입니다.</li>
           <li><b>스토캐스틱 RSI</b> — RSI(14)를 14구간으로 정규화한 %K를 3봉 평활하고, 그 %K를 다시 3봉 평활해 %D를 계산합니다(14·14·3·3).</li>
           <li><b>3사 가격</b> — 빗썸 원화 시세와 해외 USD 가격×환율을 업비트 원화가와 비교한 괴리율입니다. 수수료·호가 차이는 반영되지 않습니다.</li>
+          <li><b>BTC 사이클</b> — 반감기(2024-04-20)·사이클 ATH($126,198, 2025-10-06 장중 최고)·2025 종가($87,509)를 기준으로 현재 낙폭·2026 YTD·경과일을 USD로 계산합니다. 표와 연도별 수익률은 CoinGlass·CoinGecko(2026-12-04) 기준이며 현재가 행만 실시간으로 갱신됩니다. 단계 표시는 과거 사이클을 겹쳐 본 잠정값이고, 저점·회복은 사후에만 확정됩니다.</li>
           <li><b>시장 레이더</b> — 업비트 원화 전체 종목의 24시간 누적 거래대금과 등락률 순위입니다. 거래대금 1억 원 미만 종목은 급등·급락에서 제외합니다.</li>
           <li><b>선물·청산</b> — OKX 무기한 선물 공개 API의 펀딩비·미결제약정·청산 주문(체결)입니다. 청산 금액은 계약 규격(ctVal)을 곱해 USD로 환산한 근사값이며, OKX 한 거래소의 최근 주문만 담깁니다(전체 거래소 합산 아님). 바이낸스·바이비트 공개 API는 접근이 차단되어 사용하지 않습니다.</li>
         </ul>
@@ -499,6 +582,6 @@ window.addEventListener('unhandledrejection', function (e) {
   window.__bootError = msg;
 });
 </script>
-<script type="module" src="app.js?v=1.0.30"></script>
+<script type="module" src="app.js?v=1.0.31"></script>
 </body>
 </html>

@@ -845,6 +845,119 @@ b, strong { font-weight: 700; }
 .set-note li b { color: var(--text-2); }
 .set-actions { display: flex; justify-content: space-between; gap: 8px; margin-top: 14px; }
 
+/* ---------- 역대 BTC 사이클 & 연도별 패턴 ---------- */
+#analysisMode button { display: inline-flex; align-items: center; gap: 4px; }
+#analysisMode button b { font-size: 9.5px; font-weight: 700; color: var(--text-3); font-variant-numeric: tabular-nums; }
+#analysisMode button.active b { color: rgba(255, 255, 255, 0.9); }
+.analysis[data-mode="cycle"] #analysisTf { display: none; }
+#techBody[hidden] { display: none !important; }
+
+#cycleBody {
+  display: flex; flex-direction: column; gap: 9px;
+  padding: 10px 12px 12px;
+}
+
+.cyc-hero { background: var(--panel-2); border: 1px solid var(--border-soft); border-radius: 9px; padding: 10px 11px; }
+.cyc-hero-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.cyc-hero-title { font-size: 12px; font-weight: 700; color: var(--text); }
+.cyc-hero-title em { font-style: normal; font-size: 9.5px; font-weight: 600; color: var(--text-3); margin-left: 5px; }
+.cyc-tag {
+  font-size: 9.5px; font-weight: 700; color: var(--warn); white-space: nowrap;
+  padding: 2px 7px; border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--warn) 42%, transparent);
+  background: color-mix(in srgb, var(--warn) 12%, transparent);
+}
+
+.cyc-kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.cyc-kpi { background: var(--panel); border: 1px solid var(--border-soft); border-radius: 7px; padding: 6px 8px 7px; min-width: 0; }
+.cyc-kpi span { display: block; font-size: 9.5px; color: var(--text-3); }
+.cyc-kpi b { display: block; font-size: 18px; line-height: 1.3; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.cyc-kpi em { display: block; font-style: normal; font-size: 9px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.cyc-steps { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin: 10px 0 0; padding: 0; }
+.cyc-steps li { position: relative; padding-top: 9px; text-align: center; font-size: 9.5px; color: var(--text-3); }
+.cyc-steps li i { position: absolute; top: 0; left: 0; right: 0; height: 3px; border-radius: 2px; background: var(--panel-3); }
+.cyc-steps li span { display: block; font-weight: 600; line-height: 1.3; }
+.cyc-steps li em { display: block; font-style: normal; font-size: 8.5px; color: var(--text-3); }
+.cyc-steps li.is-done i { background: color-mix(in srgb, var(--accent) 42%, var(--panel-3)); }
+.cyc-steps li.is-done span { color: var(--text-2); }
+.cyc-steps li.is-now i { background: var(--warn); }
+.cyc-steps li.is-now span { color: var(--warn); }
+.cyc-steps li.is-next span { opacity: 0.72; }
+
+.cyc-status { margin: 9px 0 0; font-size: 11.5px; line-height: 1.5; color: var(--text-2); }
+.cyc-note { margin: 6px 0 0; font-size: 9px; color: var(--text-3); }
+
+.cyc-fold { border: 1px solid var(--border-soft); border-radius: 8px; background: var(--panel-2); }
+.cyc-fold > summary {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 10px; list-style: none; cursor: pointer;
+  font-size: 11.5px; font-weight: 700; color: var(--text);
+}
+.cyc-fold > summary::-webkit-details-marker { display: none; }
+.cyc-fold > summary:hover { color: var(--accent); }
+.cyc-fold > summary em { margin-left: auto; font-style: normal; font-size: 9.5px; font-weight: 500; color: var(--text-3); white-space: nowrap; }
+.cyc-fold > summary::after { content: "+"; font-size: 12px; font-weight: 600; color: var(--text-3); width: 10px; text-align: center; }
+.cyc-fold[open] > summary::after { content: "\2212"; }
+.cyc-fold[open] > summary { border-bottom: 1px solid var(--border-soft); }
+.cyc-fold-body { padding: 9px 10px 10px; }
+.cyc-fold-body h4 { margin: 9px 0 4px; font-size: 10.5px; font-weight: 700; color: var(--text-2); }
+
+.cyc-table-scroll { overflow-x: auto; }
+.cyc-table { width: 100%; border-collapse: collapse; font-size: 10.5px; }
+.cyc-table th, .cyc-table td { padding: 5px 3px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--border-soft); }
+.cyc-table thead th { font-size: 9px; font-weight: 600; color: var(--text-3); white-space: nowrap; }
+.cyc-table tbody th { font-weight: 700; color: var(--text); white-space: nowrap; }
+.cyc-table td { color: var(--text-2); }
+.cyc-table td em, .cyc-table tbody th em { display: block; font-style: normal; font-size: 8.5px; font-weight: 500; color: var(--text-3); }
+.cyc-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+.cyc-table tbody tr.is-now { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+.cyc-table tbody tr:last-child th, .cyc-table tbody tr:last-child td { border-bottom: 0; }
+.cyc-formula { margin: 8px 0 0; padding: 6px 8px; border-radius: 6px; background: var(--panel); font-size: 9.5px; line-height: 1.5; color: var(--text-2); }
+
+.cyc-years { display: flex; flex-direction: column; }
+.cyc-year > summary {
+  display: grid; grid-template-columns: 42px minmax(0, 1fr) 62px;
+  align-items: center; gap: 6px;
+  padding: 3px 2px; border-radius: 5px; list-style: none; cursor: pointer;
+}
+.cyc-year > summary::-webkit-details-marker { display: none; }
+.cyc-year > summary:hover { background: var(--panel); }
+.cyc-year[open] > summary { background: var(--panel); }
+.cyc-y { font-size: 10.5px; font-weight: 700; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.cyc-y i { font-style: normal; font-size: 8px; color: var(--accent); margin-left: 2px; }
+.cyc-bar { position: relative; height: 7px; }
+.cyc-bar::before { content: ""; position: absolute; left: 50%; top: -2px; bottom: -2px; width: 1px; background: var(--border); }
+.cyc-bar i { position: absolute; top: 0; height: 7px; border-radius: 2px; min-width: 2px; }
+.cyc-bar i.pos { left: 50%; background: var(--up); }
+.cyc-bar i.neg { right: 50%; background: var(--down); }
+.cyc-pct { text-align: right; font-size: 10.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.cyc-year-detail {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 10px;
+  margin: 0 0 3px; padding: 6px 8px 7px;
+  background: var(--panel); border-radius: 6px;
+  font-size: 10px; color: var(--text-3);
+}
+.cyc-year-detail span { display: flex; justify-content: space-between; gap: 6px; }
+.cyc-year-detail span b { color: var(--text); font-variant-numeric: tabular-nums; font-weight: 600; }
+.cyc-year-detail b em { font-style: normal; font-size: 8.5px; font-weight: 500; color: var(--text-3); margin-left: 4px; }
+.cyc-year-detail .full { grid-column: 1 / -1; display: block; padding-top: 2px; color: var(--text-3); }
+.cyc-legend { display: flex; align-items: center; gap: 7px; margin: 8px 0 0; font-size: 9px; color: var(--text-3); flex-wrap: wrap; }
+.cyc-legend i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; }
+.cyc-legend i.up { background: var(--up); }
+.cyc-legend i.down { background: var(--down); }
+.cyc-legend b { color: var(--accent); font-weight: 700; }
+
+.cyc-diff { margin: 0; display: grid; gap: 5px; }
+.cyc-diff div { display: grid; grid-template-columns: 60px minmax(0, 1fr); gap: 6px; font-size: 10.5px; }
+.cyc-diff dt { font-weight: 600; color: var(--text-3); }
+.cyc-diff dd { margin: 0; color: var(--text-2); }
+.cyc-checks { display: grid; gap: 4px; margin: 6px 0 0; padding-left: 15px; font-size: 10.5px; color: var(--text-2); }
+.cyc-checks b { color: var(--text); font-weight: 700; }
+.cyc-checks span { display: block; font-size: 9.5px; color: var(--text-3); }
+.cyc-disclaimer { margin: 0; padding-top: 8px; border-top: 1px dashed var(--border-soft); font-size: 9.5px; line-height: 1.55; color: var(--text-3); }
+.cyc-src { margin: 0; font-size: 8.5px; color: var(--text-3); }
+
 /* ---------- 반응형 ---------- */
 @media (min-width: 1180px) {
   .coin-facts { display: flex; }
@@ -913,6 +1026,8 @@ b, strong { font-weight: 700; }
 @media (max-width: 1179px) {
   .grid { grid-template-columns: minmax(0, 1fr); }
   .chart-panel { grid-column: 1; }
+  #techBody { display: contents; }
+  #cycleBody { grid-column: 1 / -1; }
   .marketbar { overflow-x: auto; scroll-snap-type: x proximity; }
   .mkt-chip { flex: 0 0 auto; min-width: 126px; scroll-snap-align: start; }
   .watch-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -994,6 +1109,9 @@ b, strong { font-weight: 700; }
   .radar-list .nm { display: none; }
 
   .fut-grid { grid-template-columns: minmax(0, 1fr); padding: 9px 10px 10px; gap: 8px; }
+  .cyc-kpi b { font-size: 20px; }
+  .cyc-year > summary { grid-template-columns: 38px minmax(0, 1fr) 58px; }
+  #analysisPanel .panel-head { flex-wrap: wrap; row-gap: 6px; }
   .fut-feed { max-height: none; }
   .fut-head { align-items: flex-start; }
   .fut-links .mini-btn { height: 24px; font-size: 10.5px; }

@@ -4,7 +4,7 @@
    십자선·툴팁·휠 확대·드래그 이동·핀치 줌을 지원합니다.
    ========================================================================== */
 
-import { sma, bollinger, rsi, macd, pivotLevels } from './indicators.js?v=1.0.30';
+import { sma, bollinger, rsi, macd, pivotLevels } from './indicators.js?v=1.0.31';
 
 const TF_LABEL = { '15m': '15분', '1h': '1시간', '4h': '4시간', '1d': '일봉', '1w': '주봉' };
 

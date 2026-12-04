@@ -6,12 +6,12 @@ import {
   getMarkets, getTickers, getCandles, getFx, getFearGreed, getUsdPrices,
   getBithumbCandles, getBithumbAll, getAllKrwTickers, getGlobal, pruneCache, aggregate,
   getOkxFutures, getOkxLiquidations
-} from './js/api.js?v=1.0.30';
+} from './js/api.js?v=1.0.31';
 import {
   rsi, macd, bollinger, atr, trendOf, volumeRatio, percentile, classifyVolume,
   stochRsi, pivotLevels, rangePosition
-} from './js/indicators.js?v=1.0.30';
-import { TerminalChart } from './js/chart.js?v=1.0.30';
+} from './js/indicators.js?v=1.0.31';
+import { TerminalChart } from './js/chart.js?v=1.0.31';
 
 /* ---------- 상수 ---------- */
 const BASE_COINS = ['BTC', 'ETH', 'XRP', 'DOGE', 'XLM', 'A', 'SOL'];
@@ -380,6 +380,7 @@ function updateMarketBar() {
   }
 
   updateMarketChips();
+  updateCycle();
 }
 
 /* ---------- 시장 전체 온도 (도미넌스·시총·상승하락) ---------- */
@@ -697,6 +698,191 @@ async function refreshFutures({ force = false } = {}) {
   } catch (e) {
     if (!state.liquidations) renderLiquidations();
   }
+}
+
+/* ---------- 역대 BTC 사이클 & 연도별 패턴 ---------- */
+const CYCLE = {
+  halvingAt: Date.parse('2024-04-20T00:00:00Z'),
+  athUsd: 126198,
+  athAt: Date.parse('2025-10-06T00:00:00Z'),
+  close2025Usd: 87509,
+  low2026Usd: 50785,
+  modeKey: 'coin.analysisMode'
+};
+
+/* 연도별 확정치 (CoinGlass·CoinGecko 2026-12-04 조회, 일봉 종가 기준) */
+const CYCLE_YEARS = [
+  { y: 2013, open: 13.55, close: 754.01, pct: 5463, high: 1156, highAt: '11/30', low: 11.59, lowAt: '1/13', tag: '1차 반감기 후 과열' },
+  { y: 2014, open: 754.97, close: 320.19, pct: -57.6, high: 1017, highAt: '1/6', low: 289, lowAt: '10/5', tag: 'Mt.Gox 붕괴 후 하락' },
+  { y: 2015, open: 320.43, close: 430.57, pct: 34.4, high: 496, highAt: '11/4', low: 172, lowAt: '1/14', tag: '바닥 다지기 → 회복' },
+  { y: 2016, open: 430.72, close: 963.74, pct: 123.8, high: 979, highAt: '12/29', low: 355, lowAt: '1/16', tag: '2차 반감기(7/9) · 재상승', halving: true },
+  { y: 2017, open: 963.66, close: 14156, pct: 1369, high: 20089, highAt: '12/17', low: 756, lowAt: '1/12', tag: '2차 반감기 후 대과열' },
+  { y: 2018, open: 14112, close: 3743, pct: -73.5, high: 17712, highAt: '1/6', low: 3191, lowAt: '12/15', tag: '장기 하락' },
+  { y: 2019, open: 3747, close: 7194, pct: 92.0, high: 13797, highAt: '6/26', low: 3391, lowAt: '2/8', tag: '회복 반등' },
+  { y: 2020, open: 7195, close: 29002, pct: 303.1, high: 29245, highAt: '12/31', low: 4107, lowAt: '3/13', tag: '코로나 급락 → 3차 반감기(5/11)', halving: true },
+  { y: 2021, open: 28994, close: 46306, pct: 59.7, high: 68790, highAt: '11/10', low: 28723, lowAt: '1/4', tag: '3차 반감기 후 고점' },
+  { y: 2022, open: 46312, close: 16548, pct: -64.3, high: 48087, highAt: '3/28', low: 15599, lowAt: '11/21', tag: 'LUNA·FTX 붕괴' },
+  { y: 2023, open: 16548, close: 42265, pct: 155.4, high: 44706, highAt: '12/8', low: 16521, lowAt: '1/1', tag: '회복' },
+  { y: 2024, open: 42280, close: 93429, pct: 121.0, high: 108268, highAt: '12/17', low: 38522, lowAt: '1/23', tag: '현물 ETF(1/10) · 4차 반감기(4/20)', halving: true },
+  { y: 2025, open: 93425, close: 87509, pct: -6.3, high: 126198, highAt: '10/6 ATH', low: 74437, lowAt: '4/7', tag: '신고가 → 반락 · 첫 마이너스 반감기 해' },
+  { y: 2026, open: 87508, close: null, pct: null, high: 97861, highAt: '1/14', low: 50785, lowAt: '12/3', tag: '하락 지속', live: true }
+];
+
+const CYC_POS_MAX = Math.log10(1 + 5463);
+const CYC_NEG_MAX = Math.log10(1 + 73.5);
+
+function usdAmt(v) {
+  if (!Number.isFinite(v)) return '—';
+  if (v >= 1000) return '$' + Math.round(v).toLocaleString('en-US');
+  if (v >= 1) return '$' + v.toLocaleString('en-US', { maximumFractionDigits: 2 });
+  return '$' + v.toFixed(2);
+}
+
+function btcUsdNow() {
+  const u = state.usd.get('BTC');
+  if (u && Number.isFinite(u.usd) && u.usd > 0) return u.usd;
+  const t = tickerOf('BTC');
+  const rate = state.fx && state.fx.rate;
+  if (t && Number.isFinite(t.price) && rate) return t.price / rate;
+  return null;
+}
+
+function cycBarWidth(pct) {
+  if (!Number.isFinite(pct)) return 0;
+  const max = pct >= 0 ? CYC_POS_MAX : CYC_NEG_MAX;
+  return Math.max(1.5, Math.min(50, (Math.log10(1 + Math.abs(pct)) / max) * 50));
+}
+
+function cycYearStats(row) {
+  const usd = btcUsdNow();
+  if (!row.live) return { pct: row.pct, close: row.close, low: row.low, live: false };
+  return {
+    pct: usd ? (usd / CYCLE.close2025Usd - 1) * 100 : null,
+    close: usd,
+    low: usd ? Math.min(row.low, usd) : row.low,
+    live: true
+  };
+}
+
+function renderCycleYears() {
+  const box = $('#cycYears');
+  if (!box) return;
+  box.innerHTML = CYCLE_YEARS.map((row) => {
+    const s = cycYearStats(row);
+    const cls = s.pct === null ? 'flat' : s.pct >= 0 ? 'up' : 'down';
+    const barCls = s.pct === null ? '' : s.pct >= 0 ? 'pos' : 'neg';
+    const pctText = s.pct === null ? '—' : `${s.pct > 0 ? '+' : ''}${s.pct.toFixed(1)}%`;
+    const closeText = Number.isFinite(s.close) ? usdAmt(s.close) : '—';
+    return `<details class="cyc-year"${s.live ? ' id="cycYearNow"' : ''}>
+      <summary>
+        <span class="cyc-y">${row.y}${row.halving ? '<i title="반감기 해">◇</i>' : ''}</span>
+        <span class="cyc-bar"><i class="${barCls}" style="width:${cycBarWidth(s.pct).toFixed(1)}%"${s.live ? ' data-live="bar"' : ''}></i></span>
+        <span class="cyc-pct ${cls}"${s.live ? ' data-live="pct"' : ''}>${pctText}</span>
+      </summary>
+      <div class="cyc-year-detail">
+        <span>시가 <b>${usdAmt(row.open)}</b></span>
+        <span>종가 <b${s.live ? ' data-live="close"' : ''}>${closeText}</b></span>
+        <span>연중 고 <b>${usdAmt(row.high)}<em>${row.highAt}</em></b></span>
+        <span>연중 저 <b${s.live ? ' data-live="low"' : ''}>${usdAmt(s.low)}<em>${row.lowAt}</em></b></span>
+        <span class="full">${row.tag}${s.live ? ' · 현재 YTD' : ''}</span>
+      </div>
+    </details>`;
+  }).join('');
+}
+
+function updateCycle() {
+  const ddEl = $('#cycDd');
+  if (!ddEl) return;
+  const usd = btcUsdNow();
+  const dd = usd ? (usd / CYCLE.athUsd - 1) * 100 : null;
+  const ytd = usd ? (usd / CYCLE.close2025Usd - 1) * 100 : null;
+  const days = Math.max(0, Math.floor((Date.now() - CYCLE.halvingAt) / 86400000));
+  const months = days / 30.4375;
+  const peakDays = Math.max(0, Math.floor((Date.now() - CYCLE.athAt) / 86400000));
+
+  ddEl.textContent = dd === null ? '—' : fmtPct(dd, 1);
+  ddEl.className = dd === null ? '' : classOf(dd);
+  const ddSub = $('#cycDdSub');
+  if (ddSub) ddSub.textContent = usd ? `현재 ${usdAmt(usd)}` : '장중 최고 $126,198';
+
+  const ytdEl = $('#cycYtd');
+  if (ytdEl) {
+    ytdEl.textContent = ytd === null ? '—' : fmtPct(ytd, 1);
+    ytdEl.className = ytd === null ? '' : classOf(ytd);
+  }
+  const monthsEl = $('#cycMonths');
+  if (monthsEl) monthsEl.textContent = `${months.toFixed(1)}개월`;
+  const daysEl = $('#cycDays');
+  if (daysEl) daysEl.textContent = `${days.toLocaleString('ko-KR')}일 경과`;
+  const peakEl = $('#cycPeakDays');
+  if (peakEl) peakEl.textContent = `${peakDays.toLocaleString('ko-KR')}일`;
+
+  const step = days < 365 ? 0 : days < 548 ? 1 : 2;
+  $$('#cycSteps li').forEach((li) => {
+    const i = Number(li.dataset.step);
+    li.classList.toggle('is-done', i < step);
+    li.classList.toggle('is-now', i === step);
+    li.classList.toggle('is-next', i > step);
+  });
+
+  let zone;
+  if (step === 0) zone = '과거 사이클의 상승 구간(반감기 후 0~12개월)입니다.';
+  else if (step === 1) zone = '과거 사이클의 고점 형성 구간(반감기 후 12~18개월)입니다.';
+  else if (months < 26) zone = '과거 사이클의 하락·저점 탐색 구간(반감기 후 18~30개월)에 있습니다.';
+  else if (months <= 30.5) zone = '과거 저점 형성 시기(반감기 후 26~30개월)에 들어선 구간입니다.';
+  else zone = '과거 저점 형성 시기(26~30개월)를 지난 구간입니다.';
+  const statusEl = $('#cycStatus');
+  if (statusEl) {
+    const head = dd === null ? `${months.toFixed(1)}개월` : `${months.toFixed(1)}개월 · ATH 대비 ${fmtPct(dd, 1)}`;
+    statusEl.textContent = `${head} — ${zone} 저점은 사후에만 확정됩니다.`;
+  }
+
+  const badge = $('#modeCycleDd');
+  if (badge) {
+    badge.textContent = dd === null ? '—' : fmtPct(dd, 1);
+    badge.closest('button')?.setAttribute('title', '사이클 탭 · ATH 대비 현재 낙폭(USD)');
+  }
+
+  const nowRow = $('#cycYearNow');
+  if (nowRow && usd) {
+    const pct = (usd / CYCLE.close2025Usd - 1) * 100;
+    const pctEl = nowRow.querySelector('[data-live="pct"]');
+    if (pctEl) {
+      pctEl.textContent = `${pct > 0 ? '+' : ''}${pct.toFixed(1)}%`;
+      pctEl.className = 'cyc-pct ' + pctClass(pct);
+    }
+    const bar = nowRow.querySelector('[data-live="bar"]');
+    if (bar) {
+      bar.className = pct >= 0 ? 'pos' : 'neg';
+      bar.style.width = `${cycBarWidth(pct).toFixed(1)}%`;
+    }
+    const closeEl = nowRow.querySelector('[data-live="close"]');
+    if (closeEl) closeEl.textContent = usdAmt(usd);
+    const lowEl = nowRow.querySelector('[data-live="low"]');
+    if (lowEl) lowEl.textContent = usdAmt(Math.min(CYCLE.low2026Usd, usd));
+  }
+}
+
+function setAnalysisMode(mode) {
+  const panel = $('#analysisPanel');
+  if (!panel) return;
+  const useCycle = mode === 'cycle';
+  panel.dataset.mode = useCycle ? 'cycle' : 'tech';
+  $$('#analysisMode button').forEach((b) => {
+    const on = b.dataset.mode === (useCycle ? 'cycle' : 'tech');
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  const tech = $('#techBody');
+  const cyc = $('#cycleBody');
+  if (tech) tech.hidden = useCycle;
+  if (cyc) cyc.hidden = !useCycle;
+  try { localStorage.setItem(CYCLE.modeKey, useCycle ? 'cycle' : 'tech'); } catch (e) { /* noop */ }
+  if (useCycle) updateCycle();
+}
+
+function savedAnalysisMode() {
+  try { return localStorage.getItem(CYCLE.modeKey) === 'cycle' ? 'cycle' : 'tech'; } catch (e) { return 'tech'; }
 }
 
 function fngLabel(raw) {
@@ -1314,6 +1500,17 @@ function bindEvents() {
     else if (btn.dataset.remove) { removeCoin(btn.dataset.remove); renderSearchResults($('#searchInput').value); }
   });
 
+  $('#analysisMode').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-mode]');
+    if (b) setAnalysisMode(b.dataset.mode);
+  });
+  $('#analysisMode').addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault();
+    setAnalysisMode($('#analysisPanel').dataset.mode === 'cycle' ? 'tech' : 'cycle');
+    $('#analysisMode button.active')?.focus();
+  });
+
   $('#themeSeg').addEventListener('click', (e) => {
     const b = e.target.closest('[data-theme-opt]');
     if (!b) return;
@@ -1439,6 +1636,8 @@ async function boot() {
   bindEvents();
   renderWatch();
   renderScanner();
+  renderCycleYears();
+  setAnalysisMode(savedAnalysisMode());
   setLive('connecting');
   $('#chartMeta').textContent = '업비트 · 원화 (KRW)';
   startTimer();
