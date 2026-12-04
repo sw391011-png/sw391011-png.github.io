@@ -197,10 +197,13 @@
   }
 
   /* ── 목록 렌더 ───────────────────────── */
-  function deltaHTML(it, compact) {
-    if (it.delta > 0) return '<span class="delta up">▲' + num(it.delta) + "</span>";
-    if (it.delta < 0) return '<span class="delta down">▼' + num(-it.delta) + "</span>";
-    return '<span class="delta same">―</span>';
+  function deltaHTML(it) {
+    if (state.period === "rising" && it.rise > 0) {
+      return '<span class="delta up" title="다이소몰 지난 집계 대비 순위 상승">▲' + num(it.rise) + "</span>";
+    }
+    if (it.delta > 0) return '<span class="delta up" title="이전 집계 대비">▲' + num(it.delta) + "</span>";
+    if (it.delta < 0) return '<span class="delta down" title="이전 집계 대비">▼' + num(-it.delta) + "</span>";
+    return '<span class="delta same" title="이전 집계와 같음">―</span>';
   }
 
   function badgeHTML(p, it) {
@@ -281,12 +284,17 @@
       '<div class="stat"><b>' + num(p.wish) + "</b><span>찜</span></div>" +
       "</div>";
 
-    var deltaCls = it.delta > 0 ? " up" : (it.delta < 0 ? " down" : "");
-    var deltaTxt = it.delta > 0 ? "▲" + num(it.delta) : (it.delta < 0 ? "▼" + num(-it.delta) : "변동 없음");
-    var deltaLine = (it.prevRank && it.nowRank)
-      ? '<div class="delta-line' + deltaCls + '">지난 집계 <b>' + num(it.prevRank) + "위</b> → 현재 <b>" + num(it.nowRank) +
-        "위</b> · " + deltaTxt + "</div>"
-      : "";
+    var deltaLine = "";
+    if (state.period === "rising" && it.prevRank && it.nowRank) {
+      deltaLine = '<div class="delta-line up">다이소몰 지난 집계 <b>' + num(it.prevRank) + "위</b> → 현재 <b>" +
+        num(it.nowRank) + "위</b> · ▲" + num(it.rise) + "</div>";
+    } else if (it.delta === 0) {
+      deltaLine = '<div class="delta-line">이전 집계와 같은 순위입니다.</div>';
+    } else if (it.delta > 0) {
+      deltaLine = '<div class="delta-line up">이전 집계 대비 <b>▲' + num(it.delta) + "</b> 상승한 순위입니다.</div>";
+    } else if (it.delta < 0) {
+      deltaLine = '<div class="delta-line down">이전 집계 대비 <b>▼' + num(-it.delta) + "</b> 하락한 순위입니다.</div>";
+    }
 
     var specRows = (p.specs || []).map(function (s) {
       return "<tr><th>" + esc(s.label) + "</th><td>" + esc(s.value) + "</td></tr>";
