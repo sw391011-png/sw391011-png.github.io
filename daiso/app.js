@@ -254,6 +254,9 @@
     for (var i = start; i < end; i++) html += cardHTML(state.filtered[i], i);
     el.cards.insertAdjacentHTML("beforeend", html);
     state.shown = end;
+    el.loading.innerHTML = state.shown >= state.filtered.length
+      ? ""
+      : '<span class="spinner"></span> 스크롤하면 ' + state.filtered.length + "위까지 이어집니다";
     el.loading.hidden = state.shown >= state.filtered.length;
     el.cards.querySelectorAll(".card:not([data-bound])").forEach(function (c) {
       c.setAttribute("data-bound", "1");
