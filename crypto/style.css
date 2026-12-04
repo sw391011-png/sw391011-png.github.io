@@ -856,6 +856,7 @@ b, strong { font-weight: 700; }
   display: flex; flex-direction: column; gap: 9px;
   padding: 10px 12px 12px;
 }
+#cycleBody[hidden] { display: none !important; }
 
 .cyc-hero { background: var(--panel-2); border: 1px solid var(--border-soft); border-radius: 9px; padding: 10px 11px; }
 .cyc-hero-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
