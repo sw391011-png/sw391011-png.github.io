@@ -416,7 +416,6 @@ b, strong { font-weight: 700; }
 .analysis { display: flex; flex-direction: column; max-height: 640px; overflow-y: auto; }
 .analysis::-webkit-scrollbar { width: 6px; }
 .analysis::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
-.analysis > .panel-head { position: sticky; top: 0; z-index: 3; background: var(--panel); }
 
 .badge-soft {
   font-size: 10.5px; color: var(--text-2);
@@ -1112,7 +1111,8 @@ b, strong { font-weight: 700; }
 
   .fut-grid { grid-template-columns: minmax(0, 1fr); padding: 9px 10px 10px; gap: 8px; }
   .cyc-kpi b { font-size: 20px; }
-  .cyc-year > summary { grid-template-columns: 38px minmax(0, 1fr) 58px; }
+  .cyc-year > summary { grid-template-columns: 40px minmax(0, 1fr) 64px; }
+  .cyc-pct { font-size: 10px; }
   #analysisPanel .panel-head { flex-wrap: wrap; row-gap: 6px; }
   .fut-feed { max-height: none; }
   .fut-head { align-items: flex-start; }
