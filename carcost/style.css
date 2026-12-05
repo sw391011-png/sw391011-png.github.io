@@ -516,7 +516,8 @@ b, strong { font-weight: 750; }
 .acc.is-open .acc-chev { background: var(--navy); }
 .acc.is-open .acc-chev::before, .acc.is-open .acc-chev::after { background: #fff; }
 .acc.is-open .acc-chev::after { transform: translate(-50%, -50%) rotate(0); opacity: 0; }
-.acc-body { padding: 0 2px 20px; animation: accIn .24s ease; }
+.acc-body { display: none; padding: 0 2px 20px; }
+.acc.is-open > .acc-body { display: block; animation: accIn .24s ease; }
 @keyframes accIn { from { opacity: 0; transform: translateY(-3px); } to { opacity: 1; transform: none; } }
 
 /* Fields */
@@ -593,6 +594,8 @@ b, strong { font-weight: 750; }
 .fuel-grid button.is-active::before { background: #9fe7d8; }
 
 .field-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.acc-body > .field { margin-top: 12px; }
+.acc-body > .field-pair + .field { margin-top: 14px; }
 .field { display: block; min-width: 0; }
 .input-wrap {
   display: flex; align-items: center; gap: 4px;

@@ -858,7 +858,7 @@
     if (window.innerWidth > 899) { stickyBar.classList.remove("is-shown"); return; }
     if (document.body.classList.contains("is-typing")) { stickyBar.classList.remove("is-shown"); return; }
     var rect = resultPanel.getBoundingClientRect();
-    var show = window.scrollY > 320 && rect.top > window.innerHeight * 0.55;
+    var show = window.scrollY > 320 && rect.top > window.innerHeight - 110;
     stickyBar.classList.toggle("is-shown", show);
   }
   window.addEventListener("scroll", updateStickyVisibility, { passive: true });
