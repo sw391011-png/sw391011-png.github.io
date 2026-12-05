@@ -1253,8 +1253,8 @@
           '<div class="weight-top"><span class="weight-name">' + esc(nameOf(id)) + '</span>' +
             '<button type="button" class="noalc-toggle' + (noAlc ? ' is-on' : '') + '" data-act="toggleNoAlc" data-rid="' + rid + '" data-pid="' + id + '" aria-pressed="' + noAlc + '">술 제외</button>' +
           '</div>' +
-          '<div class="seg">' + WEIGHTS.map(function (wv) {
-            return '<button type="button" data-act="setWeight" data-rid="' + rid + '" data-pid="' + id + '" data-w="' + wv + '" class="' + (w === wv ? 'is-on' : '') + '">' + (wv === 0 ? '면제' : wv + '배') + '</button>';
+          '<div class="seg" role="group" aria-label="' + esc(nameOf(id)) + ' 먹은 양 가중치">' + WEIGHTS.map(function (wv) {
+            return '<button type="button" data-act="setWeight" data-rid="' + rid + '" data-pid="' + id + '" data-w="' + wv + '" aria-pressed="' + (w === wv) + '" class="' + (w === wv ? 'is-on' : '') + '">' + (wv === 0 ? '면제' : wv + '배') + '</button>';
           }).join('') + '</div>' +
         '</div>';
       }).join('') + '</div>' +
