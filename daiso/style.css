@@ -66,13 +66,24 @@ ol,ul{margin:0;padding:0;list-style:none}
   backdrop-filter:saturate(1.4) blur(12px);
   margin:8px -14px 0;padding:2px 14px 6px;border-bottom:1px solid rgba(235,235,238,.9);
 }
-.malls{display:flex;gap:5px;padding:0 0 6px}
+.malls{display:flex;gap:6px;padding:2px 0 6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 18px),transparent 100%);
+  mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 18px),transparent 100%)}
+.malls::-webkit-scrollbar{display:none}
 .mall{
-  flex:1;height:36px;border:1px solid var(--line);background:#fff;border-radius:11px;
-  font-size:13px;font-weight:700;letter-spacing:-.3px;color:#5c5c66;
+  flex:0 0 auto;height:40px;padding:0 14px;border:1px solid var(--line);background:#fff;border-radius:10px;
+  font-size:14px;font-weight:700;letter-spacing:-.3px;color:#5c5c66;
   display:inline-flex;align-items:center;justify-content:center;gap:4px;
+  white-space:nowrap;scroll-snap-align:center;
   transition:all .15s;
 }
+@media (min-width:900px){
+  .malls{overflow:visible;justify-content:center;
+    -webkit-mask-image:none;mask-image:none}
+}
+.tabs.single{background:transparent;padding:0;height:44px;align-items:center;overflow:visible}
+.tab-single{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:800;color:var(--text);letter-spacing:-.3px}
+.tab-single .n{font-size:12px;font-weight:600;color:var(--muted)}
 .mall.is-on{background:#17171b;border-color:#17171b;color:#fff;box-shadow:0 3px 10px rgba(17,17,27,.14)}
 .mall:active{transform:scale(.985)}
 
@@ -175,7 +186,7 @@ main{padding-bottom:12px}
   white-space:nowrap;
 }
 .card-buy:active{transform:scale(.97)}
-.mall-tag{display:inline-block;font-size:10px;font-weight:800;color:#0f6b3f;background:#e9f7ef;border-radius:5px;padding:2px 5px;margin-bottom:4px}
+.mall-tag{display:block;font-size:10.5px;font-weight:700;color:#7a7a85;margin:0 0 3px;letter-spacing:-.2px}
 .was{font-size:11.5px;color:#a2a2ab;text-decoration:line-through;margin-left:8px;font-weight:600}
 
 .rank-box{display:flex;flex-direction:column;align-items:center;gap:3px;padding-top:1px}
