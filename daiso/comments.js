@@ -12,6 +12,8 @@
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: "rk.auth" }
   });
 
+  window.__rkSb = sb;
+  window.__rkDbg = window.__rkDbg || { events: 0, state: null, last: null };
   var session = null;
   var current = null; // { mall, id }
   var channel = null;
