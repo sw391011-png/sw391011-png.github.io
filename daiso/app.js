@@ -8,10 +8,15 @@
   var LS_TAB = "rk.tab.";
   var LS_VIEW = "rk.view";
   var LS_REVIEWS = "rk.reviews";
+  var LS_MCAT = "rk.mcat";
+  var LS_MALL_BY_CAT = "rk.mallcat";
 
   var state = {
     index: null,
     mall: "daiso",
+    mcat: "all",
+    mallByCat: {},
+    searchCat: "all",
     tabByMall: {},
     data: {},          // mallKey -> data (lazy)
     q: "",
@@ -30,7 +35,7 @@
   };
 
   var el = {};
-  ["updatedLabel", "footUpdated", "reloadBtn", "malls", "tabs", "q", "clearQ", "allToggle",
+  ["updatedLabel", "footUpdated", "reloadBtn", "malls", "mcat", "tabs", "q", "clearQ", "allToggle",
    "categoryChips", "countText", "periodDesc", "basisLine", "filterBtn", "filterDot",
    "activeFilters", "cards", "empty", "resetAll", "sentinel", "loading", "sheetBackdrop",
    "sheet", "sheetClose", "sheetBody", "ctaLink", "ctaReview", "filterBackdrop", "filterSheet",
@@ -62,6 +67,16 @@
     var m = mallMeta(key);
     return m ? m.label : key;
   }
+  function mallCat(key) {
+    var m = mallMeta(key);
+    return (m && m.cat) || "living";
+  }
+  function mallsIn(cat) {
+    return (state.index.malls || []).filter(function (m) {
+      return cat === "all" || m.cat === cat;
+    }).map(function (m) { return m.key; });
+  }
+  function catOf(key) { return mallCat(key); }
   function currentData() { return state.data[state.mall]; }
   function currentTab() {
     var m = currentData();
@@ -85,6 +100,7 @@
     var mall = p.m || state.mall;
     var tab = p.t || state.tabByMall[mall];
     var bits = ["m=" + encodeURIComponent(mall)];
+    if (state.mcat && state.mcat !== "all") bits.unshift("c=" + encodeURIComponent(state.mcat));
     if (tab) bits.push("t=" + encodeURIComponent(tab));
     if (p.p) bits.push("p=" + encodeURIComponent(p.p));
     try { history.pushState({ rk: 1 }, "", "#" + bits.join("&")); } catch (e) {}
@@ -94,6 +110,7 @@
     var mall = p.m || state.mall;
     var tab = p.t || state.tabByMall[mall];
     var bits = ["m=" + encodeURIComponent(mall)];
+    if (state.mcat && state.mcat !== "all") bits.unshift("c=" + encodeURIComponent(state.mcat));
     if (tab) bits.push("t=" + encodeURIComponent(tab));
     try { history.replaceState({ rk: 1 }, "", "#" + bits.join("&")); } catch (e) {}
   }
@@ -109,8 +126,15 @@
         el.footUpdated.textContent = idx.updatedLabel;
         var h = parseHash();
         var savedMall = store(LS_MALL);
-        var mall = h.m && mallMeta(h.m) ? h.m : (savedMall && mallMeta(savedMall) ? savedMall : "daiso");
-        renderMalls();
+        var cats = (idx.mallCategories || []).map(function (c) { return c.key; });
+        if (h.c && cats.indexOf(h.c) >= 0) state.mcat = h.c;
+        else if (store(LS_MCAT) && cats.indexOf(store(LS_MCAT)) >= 0) state.mcat = store(LS_MCAT);
+        state.mallByCat = readJSON(LS_MALL_BY_CAT, {}) || {};
+        renderCategories();
+        var inCat = function (k) { return k && mallsIn(state.mcat).indexOf(k) >= 0; };
+        var mall = h.m && mallMeta(h.m) && inCat(h.m) ? h.m
+          : (savedMall && inCat(savedMall) ? savedMall
+            : (inCat(state.mallByCat[state.mcat]) ? state.mallByCat[state.mcat] : mallsIn(state.mcat)[0]));
         return selectMall(mall, h.t || store(LS_TAB + mall), { hash: false, scroll: false });
       })
       .catch(function () {
@@ -132,13 +156,65 @@
     return state.loadingMall[key];
   }
 
+  function renderCategories() {
+    if (!el.mcat) return;
+    var cats = state.index.mallCategories || [{ key: "all", label: "전체" }];
+    var cur = state.allMode ? state.searchCat : state.mcat;
+    var counts = {};
+    if (state.allMode && state.searchIndex) {
+      (state.searchIndex.items || []).forEach(function (x) { counts[mallCat(x.m)] = (counts[mallCat(x.m)] || 0) + 1; });
+    } else {
+      (state.index.malls || []).forEach(function (m) { counts[m.cat] = (counts[m.cat] || 0) + 1; });
+    }
+    var html = cats.filter(function (c) {
+      return c.key === "all" || mallsIn(c.key).length > 0;
+    }).map(function (c) {
+      var n = c.key === "all" ? (state.index.malls || []).length : (counts[c.key] || 0);
+      if (state.allMode && c.key === "all") n = (state.searchIndex && state.searchIndex.items || []).length;
+      return '<button class="mcat-btn' + (c.key === cur ? " is-on" : "") + '" type="button" role="tab" data-mcat="' +
+        esc(c.key) + '" aria-selected="' + (c.key === cur) + '">' + esc(c.label) +
+        (state.allMode ? ' <span class="n">' + n + "</span>" : "") + "</button>";
+    }).join("");
+    el.mcat.innerHTML = html;
+    el.mcat.querySelectorAll(".mcat-btn").forEach(function (b) {
+      b.addEventListener("click", function () { selectCat(b.getAttribute("data-mcat")); });
+    });
+    var on = el.mcat.querySelector(".mcat-btn.is-on");
+    if (on) { try { on.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" }); } catch (e) {} }
+  }
+
+  function selectCat(cat) {
+    if (cat === (state.allMode ? state.searchCat : state.mcat)) return;
+    if (state.allMode) {
+      state.searchCat = cat;
+      renderCategories();
+      apply();
+      return;
+    }
+    state.mcat = cat;
+    store(LS_MCAT, cat);
+    renderCategories();
+    var list = mallsIn(cat);
+    if (!list.length) { renderMalls(); return; }
+    if (cat !== "all" && mallCat(state.mall) === cat) { renderMalls(); pushHash({}); return; }
+    var last = state.mallByCat[cat];
+    var target = (last && list.indexOf(last) >= 0) ? last : list[0];
+    selectMall(target, state.tabByMall[target], { hash: true });
+  }
+
   function renderMalls() {
-    if (!el.malls.getAttribute("data-built")) {
-      el.malls.innerHTML = (state.index.malls || []).map(function (m) {
+    if (!el.malls) return;
+    var list = state.allMode ? [] : mallsIn(state.mcat);
+    el.malls.hidden = state.allMode;
+    var stamp = list.join(",");
+    if (el.malls.getAttribute("data-built") !== stamp) {
+      el.malls.innerHTML = list.map(function (key) {
+        var m = mallMeta(key);
+        if (!m) return "";
         return '<button class="mall" type="button" role="tab" data-mall="' + esc(m.key) + '">' +
           (m.emoji ? esc(m.emoji) + " " : "") + esc(m.label) + "</button>";
       }).join("");
-      el.malls.setAttribute("data-built", "1");
+      el.malls.setAttribute("data-built", stamp);
     }
     el.malls.querySelectorAll(".mall").forEach(function (b) {
       var on = b.getAttribute("data-mall") === state.mall;
@@ -193,6 +269,9 @@
     var switching = state.mall !== key;
     state.mall = key;
     store(LS_MALL, key);
+    state.mallByCat[meta.cat || "living"] = key;
+    if (state.mcat !== "all") state.mallByCat[state.mcat] = key;
+    writeJSON(LS_MALL_BY_CAT, state.mallByCat);
     renderMalls();
     el.countText.textContent = "불러오는 중…";
     el.periodDesc.textContent = "";
@@ -252,6 +331,7 @@
     var out = [];
     (idx.items || []).forEach(function (it) {
       if (state.mallFilter !== "all" && it.m !== state.mallFilter) return;
+      if (state.searchCat !== "all" && mallCat(it.m) !== state.searchCat) return;
       var ranks = it.t || [];
       var top = ranks[0] || ["", 0];
       out.push({
@@ -327,7 +407,10 @@
 
   function renderBasis() {
     if (state.allMode) {
-      el.basisLine.textContent = "수집된 " + ((state.index.malls || []).length) + "개 몰의 랭킹 상품 안에서 검색한 결과입니다(몰마다 집계 기준이 다릅니다).";
+      var catName = "";
+      (state.index.mallCategories || []).forEach(function (c) { if (c.key === state.searchCat) catName = c.label; });
+      el.basisLine.textContent = "수집된 " + ((state.index.malls || []).length) + "개 몰의 랭킹 상품 안에서 검색한 결과입니다" +
+        (state.searchCat !== "all" ? "(분류: " + catName + ")" : "") + " · 몰마다 집계 기준이 다릅니다.";
       return;
     }
     var m = currentData();
@@ -375,10 +458,14 @@
       var idx = state.searchIndex;
       if (!idx) { el.categoryChips.innerHTML = ""; el.categoryChips.hidden = true; return; }
       var counts = {};
-      (idx.items || []).forEach(function (x) { counts[x.m] = (counts[x.m] || 0) + 1; });
-      var total = (idx.items || []).length;
+      var total = 0;
+      (idx.items || []).forEach(function (x) {
+        if (state.searchCat !== "all" && mallCat(x.m) !== state.searchCat) return;
+        counts[x.m] = (counts[x.m] || 0) + 1;
+        total += 1;
+      });
       var mhtml = '<button type="button" class="chip' + (state.mallFilter === "all" ? " is-on" : "") +
-        '" data-mallf="all">전체 <span class="n">' + total + "</span></button>";
+        '" data-mallf="all">모든 몰 <span class="n">' + total + "</span></button>";
       (state.index.malls || []).forEach(function (m) {
         if (!counts[m.key]) return;
         mhtml += '<button type="button" class="chip' + (state.mallFilter === m.key ? " is-on" : "") +
@@ -795,9 +882,14 @@
     if (state.allMode) {
       state.allMode = false;
       state.mallFilter = "all";
+      state.searchCat = "all";
       el.allToggle.classList.remove("is-on");
       el.allToggle.setAttribute("aria-pressed", "false");
       el.allToggle.textContent = "전체 통합";
+      state.mcat = catOf(k);
+      store(LS_MCAT, state.mcat);
+      renderCategories();
+      renderMalls();
     }
     selectMall(k, state.tabByMall[k], { hash: true });
   });
@@ -814,7 +906,10 @@
 
   el.allToggle.addEventListener("click", function () {
     var turnOn = !state.allMode;
-    if (!turnOn) { state.allMode = false; state.mallFilter = "all"; buildChips(); apply(); pushHash({}); return; }
+    if (!turnOn) {
+      state.allMode = false; state.mallFilter = "all"; state.searchCat = "all";
+      renderCategories(); renderMalls(); buildChips(); apply(); pushHash({}); return;
+    }
     el.allToggle.textContent = "불러오는 중";
     loadSearchIndex().then(function () {
       el.allToggle.textContent = "전체 통합";
@@ -823,8 +918,11 @@
       state.maxPrice = 0;
       state.extra = {};
       state.mallFilter = "all";
+      state.searchCat = state.mcat;
       el.tabs.innerHTML = "";
       el.tabs.className = "tabs single";
+      renderCategories();
+      renderMalls();
       buildChips();
       apply();
       pushHash({});
@@ -868,8 +966,12 @@
     state.maxPrice = 0; state.extra = {};
     state.allMode = false;
     state.mallFilter = "all";
+    state.searchCat = "all";
+    state.mcat = "all";
+    store(LS_MCAT, "all");
     el.allToggle.textContent = "전체 통합";
     el.allToggle.classList.remove("is-on");
+    renderCategories();
     selectMall(state.mall, state.tabByMall[state.mall], { hash: false });
   });
 
@@ -883,6 +985,12 @@
   window.addEventListener("popstate", function () {
     var h = parseHash();
     if (!h.p) closeSheet(true);
+    if (h.c && h.c !== state.mcat && !state.allMode && mallMeta(h.m || state.mall)) {
+      state.mcat = h.c;
+      store(LS_MCAT, h.c);
+      renderCategories();
+      renderMalls();
+    }
     if (h.m && mallMeta(h.m) && h.m !== state.mall) {
       selectMall(h.m, h.t, { hash: false, scroll: false });
     } else if (h.t && h.t !== currentTab() && state.data[state.mall] && state.data[state.mall].tabs[h.t]) {

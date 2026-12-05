@@ -552,3 +552,30 @@ details.more .official{font-size:11.5px;color:#5c5c66;line-height:1.65;white-spa
   .rk-who{max-width:62px}
   .rk-c-sum b{font-size:17px}
 }
+
+/* ── 쇼핑몰 대분류 탭 (11개 몰) ───────────── */
+.mcat{
+  display:flex;gap:4px;padding:1px 0 3px;
+  overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;
+}
+.mcat::-webkit-scrollbar{display:none}
+.mcat-btn{
+  flex:0 0 auto;height:32px;padding:0 10px;border:0;background:transparent;border-radius:8px;
+  font-size:12.5px;font-weight:700;color:#6c6c76;letter-spacing:-.3px;white-space:nowrap;
+  display:inline-flex;align-items:center;gap:3px;transition:background .15s,color .15s;
+}
+.mcat-btn .n{font-size:10.5px;font-weight:600;color:var(--muted)}
+.mcat-btn.is-on{background:#17171b;color:#fff}
+.mcat-btn.is-on .n{color:rgba(255,255,255,.6)}
+.mcat-btn:active{transform:scale(.98)}
+.malls[hidden]{display:none}
+.sticky-top{padding-bottom:5px}
+.sticky-top .malls{padding:3px 0 4px}
+.tabs{margin-top:8px}
+@media (min-width:900px){
+  .mcat{justify-content:center;overflow:visible}
+}
+@media (min-width:900px){
+  .malls{flex-wrap:wrap;row-gap:6px}
+  .sticky-top .malls{padding-top:4px}
+}
