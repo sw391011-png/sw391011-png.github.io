@@ -1109,6 +1109,7 @@ function setupPinUi() {
     pinRecord = null;
     try { localStorage.removeItem(PIN_KEY); localStorage.removeItem(FAIL_KEY); } catch {}
     unlockApp();
+    renderPinPanel();
     notice('PIN 잠금을 껐어요. 설정에서 다시 켤 수 있어요.');
   });
   window.addEventListener('keydown', event => {
