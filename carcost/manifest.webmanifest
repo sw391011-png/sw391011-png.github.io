@@ -1,0 +1,21 @@
+{
+  "name": "카체크 — 내 차 실구매가·월 유지비 계산기",
+  "short_name": "카체크",
+  "description": "취득세·자동차세·보험·연료·정비·할부이자·감가상각까지 반영한 월 실질 유지비와 3년·5년 총소유비용을 계산하는 무료 도구입니다.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "id": "/carcost/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui", "browser"],
+  "orientation": "any",
+  "background_color": "#f4f3ee",
+  "theme_color": "#0e1b2d",
+  "categories": ["finance", "utilities", "lifestyle"],
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
