@@ -209,7 +209,7 @@ input[type=text]:focus,input[type=number]:focus,input[type=date]:focus,select:fo
 .people-grid{display:flex;flex-wrap:wrap;gap:8px;min-height:8px}
 .people-grid:empty::before{
   content:'아직 아무도 없어요. 아래에 이름을 넣어 주세요.';
-  font-size:13px;color:var(--muted-2);padding:10px 2px;
+  flex:1 1 100%;font-size:13px;color:var(--muted-2);padding:8px 2px 6px;
 }
 .person-chip{
   display:inline-flex;align-items:center;gap:2px;
@@ -323,6 +323,10 @@ input[type=text]:focus,input[type=number]:focus,input[type=date]:focus,select:fo
 .switch[aria-checked=true] .switch-track{background:var(--brand-2)}
 .switch[aria-checked=true] .switch-track::after{transform:translateX(16px)}
 .switch-hint{font-size:11.5px;color:var(--muted);flex:1 1 140px;min-width:0}
+@media (max-width:520px){
+  .switch-row{flex-direction:column;align-items:flex-start;gap:3px}
+  .switch-hint{padding-left:46px;flex:0 0 auto}
+}
 
 .alc-field{display:flex;align-items:center;gap:10px;margin-top:8px;padding:10px 12px;background:#FCF7EE;border:1px solid #F0E2C6;border-radius:12px;animation:slideIn .2s ease}
 .alc-field .amount-label{color:#8A6320}
