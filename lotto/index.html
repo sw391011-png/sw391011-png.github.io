@@ -416,10 +416,10 @@ details.barcard>summary .cnt{font-size:10.5px;color:#8492ae;font-weight:800}
   .brand b{font-size:22px}
   .tabbar{position:static;margin-bottom:18px}
   .pane-draw.on{display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr);gap:22px;align-items:start}
-  .pane-draw .drumcol{grid-column:1;grid-row:1}
+  .pane-draw .drumcol{grid-column:1;grid-row:1 / span 3}
   .pane-draw .ctrlcol{grid-column:2;grid-row:1}
-  .pane-draw .ticketzone{grid-column:1/-1;grid-row:2;margin-top:2px}
-  .pane-draw .histcard{grid-column:1/-1;grid-row:3}
+  .pane-draw .ticketzone{grid-column:2;grid-row:2;margin-top:0}
+  .pane-draw .histcard{grid-column:2;grid-row:3}
   .pane-stats.on{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
   .pane-sim.on{display:block;max-width:860px;margin:0 auto}
   .sheet{max-width:680px}
@@ -2348,6 +2348,7 @@ function bind() {
     S.gameCount = Number(b.dataset.g);
     [].forEach.call(this.children, function (c) { c.classList.toggle('on', c === b); });
     saveSettings();
+    updateOptSummary();
   });
 
   $('#bonusSeg').addEventListener('click', function (e) {
@@ -2358,6 +2359,7 @@ function bind() {
     if (S.current && !S.current.done) S.current.total = 6 + (S.bonus ? 1 : 0);
     renderTray(-1);
     updateUI();
+    updateOptSummary();
     saveSettings();
   });
 
@@ -2367,6 +2369,7 @@ function bind() {
     S.speed = b.dataset.s;
     [].forEach.call(this.children, function (c) { c.classList.toggle('on', c === b); });
     saveSettings();
+    updateOptSummary();
   });
 
   /* ---- 생년월일 운세 ---- */
