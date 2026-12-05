@@ -760,16 +760,8 @@
       ? ""
       : '<span class="spinner"></span> 스크롤하면 ' + state.filtered.length + "위까지 이어집니다";
     el.loading.hidden = state.shown >= state.filtered.length;
-    el.cards.querySelectorAll(".card:not([data-bound])").forEach(function (c) {
-      c.setAttribute("data-bound", "1");
-      c.querySelector(".card-hit").addEventListener("click", function () {
-        var mk = c.getAttribute("data-mall"), pid = c.getAttribute("data-id");
-        if (state.data[mk]) { openSheet(mk, pid); return; }
-        loadMall(mk).then(function () { openSheet(mk, pid); }).catch(function () {});
-      });
-      var buy = c.querySelector(".card-buy");
-      if (buy) buy.addEventListener("click", function (e) { e.stopPropagation(); });
-    });
+    /* 카드 클릭·찜·구매 링크 바인딩은 bindCardNodes 한 곳에서만 처리한다.
+       (여기서 data-bound 를 먼저 찍으면 찜 버튼 리스너가 붙지 않는다) */
     bindCardNodes(el.cards);
   }
 
