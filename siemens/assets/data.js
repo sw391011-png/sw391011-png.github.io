@@ -1055,6 +1055,15 @@
       kw: ['ZSW1', '상태워드', 'r0899']
     },
     {
+      id: 'zsw2', cat: 'pc', type: 'param', codes: ['ZSW2', '상태워드2'],
+      title: 'ZSW2 — 텔레그램별 제조사 정의', sub: 'PROFIdrive · SINAMICS',
+      meaning: 'ZSW1과 달리 ZSW2는 PROFIdrive에 고정된 공통 정의가 적고 텔레그램·제조사별로 비트 의미가 달라집니다. 그래서 이 앱은 ZSW2 비트를 임의로 해석하지 않습니다.',
+      causes: [],
+      steps: ['사용 중인 텔레그램 번호(p0922)를 확인합니다.', '해당 텔레그램의 리스트 매뉴얼 기능도에서 ZSW2 비트 정의를 확인합니다.', 'Startdrive의 Control/status words 화면에서 실제 비트 이름을 확인합니다.', '텔레그램을 바꾸면 ZSW2 정의도 함께 바뀌므로 프로그램도 재확인합니다.'],
+      tia: 'Startdrive → Communication → Telegram(p0922), Control/status words.', params: ['p0922'], ack: '—', src: [S.zsw],
+      kw: ['ZSW2', '상태워드2', '텔레그램']
+    },
+    {
       id: 'stw1', cat: 'pc', type: 'param', codes: ['STW1', '제어워드'],
       title: 'STW1 제어워드 비트', sub: 'PROFIdrive · PLC → 드라이브',
       meaning: 'PLC가 드라이브에 보내는 16비트 제어입니다. ON/OFF 계열과 인에이블, 리셋 비트를 구분합니다.',
