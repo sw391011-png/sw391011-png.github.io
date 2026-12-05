@@ -379,13 +379,6 @@
         esc(pp.name) + flags + '</button>';
     }).join('');
 
-    var exc = [];
-    attendees.forEach(function (id) {
-      var w = (r.weights && r.weights[id] != null) ? Number(r.weights[id]) : 1;
-      if (w !== 1) exc.push('<span class="exc-chip"><b>' + esc(nameOf(id)) + '</b> ' + (w === 0 ? '면제' : w + '배') + '</span>');
-      if (noAlc.indexOf(id) >= 0) exc.push('<span class="exc-chip"><b>' + esc(nameOf(id)) + '</b> 술 제외</span>');
-    });
-
     var per = attendees.length ? Math.round(amount / attendees.length) : 0;
     var missingAlcHint = (r.alcOn && noAlc.length && alc === 0)
       ? '<p class="alc-missing">술 제외한 사람이 있어요. 술값을 넣으면 그 금액은 마신 사람끼리만 나눠요.</p>' : '';
@@ -428,7 +421,6 @@
           (idx > 0 ? '<button type="button" class="link-btn" data-act="copyPrevAttend" data-rid="' + r.id + '">이전 차수와 같게</button>' : '') +
         '</div>' +
         '<div class="attend-chips">' + chips + '</div>' +
-        (exc.length ? '<div class="exceptions">' + exc.join('') + '</div>' : '') +
       '</div>' +
       '<div class="round-foot">' +
         '<span class="round-sum">' + (attendees.length ? attendees.length + '명 참석 · 1인 약 <b>' + fmt(per) + '원</b>' : '참석자를 체크해 주세요') + '</span>' +
