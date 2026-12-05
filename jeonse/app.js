@@ -88,11 +88,11 @@
     var n = Math.round(Math.abs(v));
     if (n >= 100000000) {
       var eok = n / 100000000;
-      return (eok % 1 === 0 ? eok.toFixed(0) : eok.toFixed(1)) + "억";
+      return (Math.round(eok * 10) / 10) + "억";
     }
     if (n >= 10000) {
       var m = n / 10000;
-      return (m % 1 === 0 ? m.toFixed(0) : (m >= 100 ? m.toFixed(0) : m.toFixed(1))) + "만";
+      return (Math.round(m * 10) / 10) + "만";
     }
     return n.toLocaleString("ko-KR") + "원";
   }
@@ -308,7 +308,7 @@
     $("#metricGrid").innerHTML = [
       metric("월 실질 주거비 차이", C.wonShort(Math.abs(r.diffMonthly)), "전세 " + man(r.jeonse.monthly) + " · 월세 " + man(r.wolse.monthly), r.cheaper === "same" ? "" : (r.cheaper === "jeonse" ? "down" : "up")),
       metric("2년 총비용 차이", C.wonShort(Math.abs(r.diffTwoYear)), "전세 " + man(r.jeonse.twoYear) + " · 월세 " + man(r.wolse.twoYear), ""),
-      metric("필요 자기자금", C.wonShort(Math.abs(r.capitalDiff)), r.capitalDiff >= 0 ? "전세가 " + man(r.capitalDiff) + " 더 필요" : "월세가 " + man(-r.capitalDiff) + " 더 필요", "")
+      metric("자기자금 차이", C.wonShort(Math.abs(r.capitalDiff)), r.capitalDiff >= 0 ? "전세가 " + man(r.capitalDiff) + " 더 필요" : "월세가 " + man(-r.capitalDiff) + " 더 필요", "")
     ].join("");
 
     function metric(label, value, sub, cls) {

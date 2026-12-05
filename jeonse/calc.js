@@ -458,9 +458,9 @@
       return eok + "억" + (man > 0 ? " " + man.toLocaleString("ko-KR") + "만" : "") + " 원";
     }
     if (v >= 10000) {
-      var m = v / 10000;
-      var ms = m >= 100 ? Math.round(m).toLocaleString("ko-KR") : String(Math.round(m * 10) / 10);
-      return ms + "만 원";
+      var m2 = Math.floor(v / 10000);
+      var w2 = v % 10000;
+      return m2.toLocaleString("ko-KR") + "만" + (w2 > 0 ? " " + w2.toLocaleString("ko-KR") + "원" : " 원");
     }
     return v.toLocaleString("ko-KR") + "원";
   }
