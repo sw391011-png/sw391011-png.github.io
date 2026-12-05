@@ -580,3 +580,4 @@ details.more .official{font-size:11.5px;color:#5c5c66;line-height:1.65;white-spa
   .sticky-top .malls{padding-top:4px}
 }
 .tabs[hidden]{display:none}
+.cards.mixed .card.norank{grid-template-columns:84px minmax(0,1fr)}

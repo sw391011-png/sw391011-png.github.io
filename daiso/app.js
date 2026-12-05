@@ -602,8 +602,10 @@
       : "";
     var priceExtra = (p.basePrice && p.discountRate)
       ? '<span class="was">' + num(p.basePrice) + "원</span>" : "";
-    return '<li class="card" data-mall="' + esc(x.mall) + '" data-id="' + esc(p.id) + '">' +
-      '<div class="rank-box"><span class="' + rankCls + '">' + it.rank + "</span>" + deltaHTML(it) + "</div>" +
+    var rankBox = state.allMode ? "" :
+      '<div class="rank-box"><span class="' + rankCls + '">' + it.rank + "</span>" + deltaHTML(it) + "</div>";
+    return '<li class="card' + (state.allMode ? " norank" : "") + '" data-mall="' + esc(x.mall) + '" data-id="' + esc(p.id) + '">' +
+      rankBox +
       '<div class="thumb">' + '<img src="' + esc(p.image) + '" alt="" width="96" height="96"' + lazy +
         ' decoding="async" referrerpolicy="no-referrer">' + badgeHTML(p, it) + "</div>" +
       '<div class="info">' +
