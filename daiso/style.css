@@ -760,3 +760,109 @@ body.mode-coupon .ad-wrap,body.mode-coupon .howto{display:none!important}
 @media (prefers-reduced-motion:reduce){
   *{animation-duration:.001ms!important;transition-duration:.001ms!important}
 }
+
+/* ── v10: 퀵 필터 칩 (기존 카테고리 줄에 통합) ───── */
+.chip.q{
+  height:26px;padding:0 9px;border:1px solid var(--line);border-radius:8px;background:var(--surface);
+  font-size:12px;font-weight:500;color:var(--text-2);
+}
+.chip.q:hover{background:var(--soft);border-color:var(--line-strong)}
+.chip.q.is-on{background:var(--accent-soft);border-color:transparent;color:var(--accent);font-weight:700}
+.chip-sep{flex:0 0 1px;height:16px;background:var(--line-strong);margin:0 4px;align-self:center}
+
+/* 급상승·내 활동 하위 탭 (3개 대응) */
+.feed-tabs{max-width:460px}
+.act-tabs{margin-top:12px}
+.feed-more{display:flex;justify-content:center;padding:18px 16px 6px;max-width:1200px;margin:0 auto}
+.recent-actions{display:flex;justify-content:center;padding:16px 16px 6px}
+.recent-actions .link-btn{font-size:12px}
+
+/* ── v10: 상세 시트 공유 · 비교 담기 ─────────────── */
+.hero-acts{display:flex;align-items:center;gap:4px;flex:0 0 auto}
+.sheet-share{
+  flex:0 0 auto;width:36px;height:36px;border:0;background:var(--soft);border-radius:50%;
+  display:grid;place-items:center;color:var(--text-2);
+}
+.sheet-share:hover{background:var(--soft-2)}
+.sheet-share svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cmp-add{
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  height:44px;margin:14px 20px 0;border:1px solid var(--line);border-radius:10px;
+  background:var(--surface);font-size:13px;font-weight:700;letter-spacing:-.02em;color:var(--text-2);
+  transition:background .15s ease,border-color .15s ease,color .15s ease;
+}
+.cmp-add:hover{border-color:var(--line-strong)}
+.cmp-add.is-on{border-color:transparent;background:var(--accent-soft);color:var(--accent)}
+.cmp-add:disabled{opacity:.5}
+
+/* ── v10: 비교함 플로팅 바 ──────────────────────── */
+.cmp-tray{
+  position:fixed;left:16px;right:16px;bottom:calc(12px + var(--safe-b));z-index:30;
+  display:flex;align-items:center;gap:10px;height:56px;padding:0 10px;
+  background:rgba(255,255,255,.98);border:1px solid var(--line);border-radius:14px;
+  box-shadow:0 10px 30px rgba(17,17,19,.14);animation:up .2s cubic-bezier(.2,.8,.2,1) both;
+}
+.cmp-tray-thumbs{display:flex;gap:4px;flex:0 0 auto}
+.cmp-thumb{width:32px;height:32px;border-radius:8px;background:var(--image);overflow:hidden;flex:0 0 auto}
+.cmp-thumb img{width:100%;height:100%;object-fit:contain;display:block}
+.cmp-tray-info{flex:1 1 auto;min-width:0;line-height:1.2}
+.cmp-tray-info b{display:block;font-size:12.5px;font-weight:800;letter-spacing:-.02em}
+.cmp-tray-info span{display:block;font-size:10.5px;color:var(--muted);white-space:nowrap}
+.cmp-tray-go{
+  flex:0 0 auto;height:36px;padding:0 14px;border:0;border-radius:10px;
+  background:var(--text);color:#fff;font-size:12.5px;font-weight:800;letter-spacing:-.02em;
+}
+.cmp-tray-go:disabled{opacity:.4;pointer-events:none}
+.cmp-tray-x{flex:0 0 auto;width:30px;height:30px;border:0;background:transparent;border-radius:8px;font-size:12px;color:var(--muted)}
+.cmp-tray-x:hover{background:var(--soft)}
+body.has-cmp .to-top{bottom:calc(80px + var(--safe-b))}
+
+/* ── v10: 비교 시트 표 ──────────────────────────── */
+.cmp-sheet .sheet-body{padding-top:2px}
+.cmp-count{font-size:12px;font-weight:700;color:var(--muted-2);margin-left:4px}
+.cmp-scroll{overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;padding:6px 16px 12px}
+.cmp-table{border-collapse:separate;border-spacing:0;width:max-content;min-width:100%}
+.cmp-table th,.cmp-table td{
+  border-bottom:1px solid var(--line);padding:10px 8px;text-align:center;vertical-align:middle;
+  font-size:12.5px;letter-spacing:-.02em;background:var(--surface);
+}
+.cmp-table thead th{vertical-align:top;padding:4px 8px 10px;border-bottom:1px solid var(--line-strong)}
+.cmp-table .rowh{
+  position:sticky;left:0;z-index:1;width:78px;min-width:78px;
+  text-align:left;font-size:11.5px;font-weight:700;color:var(--muted);background:var(--surface);
+  white-space:nowrap;
+}
+.cmp-table thead .rowh{z-index:3;vertical-align:bottom;padding-bottom:12px}
+.cmp-table .cmp-col{width:144px;min-width:144px;max-width:144px}
+.cmp-col-top{position:relative;width:72px;height:72px;margin:0 auto 6px;border-radius:10px;background:var(--image);overflow:hidden}
+.cmp-col-top img{width:100%;height:100%;object-fit:contain;display:block}
+.cmp-remove{
+  position:absolute;top:-2px;right:-2px;width:22px;height:22px;border:1px solid var(--line);
+  border-radius:50%;background:rgba(255,255,255,.96);font-size:9px;line-height:1;color:var(--muted);
+  display:grid;place-items:center;
+}
+.cmp-name{
+  font-size:11.5px;font-weight:600;color:var(--text);line-height:1.4;letter-spacing:-.02em;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all;
+}
+.cmp-price{font-size:13px;font-weight:800;letter-spacing:-.03em;white-space:nowrap}
+.cmp-disc{font-weight:800;color:var(--sale);font-size:12.5px}
+.cmp-best{display:inline-block;margin-left:3px;font-size:9.5px;font-weight:800;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:1px 5px;vertical-align:middle}
+.cmp-table .btn.sm{height:30px;padding:0 10px;font-size:11.5px}
+.cmp-note{font-size:10.5px;color:var(--muted-2);line-height:1.6;margin-top:10px;letter-spacing:-.01em;text-align:left}
+
+@media (min-width:700px){
+  .cmp-tray{left:50%;right:auto;transform:translateX(-50%);width:min(560px,calc(100vw - 48px))}
+  .cmp-scroll{padding-left:20px;padding-right:20px}
+}
+@media (min-width:1100px){
+  .cmp-sheet{width:min(960px,calc(100vw - 64px));max-height:88vh}
+  .cmp-sheet .sheet-body{padding-top:14px}
+}
+
+/* 토스트는 시트 하단 CTA를 가리지 않도록 위로 올린다 */
+body.no-scroll .rk-toast{bottom:calc(104px + var(--safe-b))}
+
+/* 비교 바가 떠 있을 때 목록 마지막 줄이 가려지지 않게 */
+body.has-cmp main{padding-bottom:calc(76px + var(--safe-b))}
+body.has-cmp .footer{padding-bottom:calc(96px + var(--safe-b))}
