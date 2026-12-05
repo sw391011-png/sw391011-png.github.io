@@ -704,7 +704,9 @@
     var priceMain = p.metricText
       ? '<span class="price">' + esc(p.metricText) + '</span>' +
         (p.metricLabel ? '<span class="metric-note">' + esc(p.metricLabel) + "</span>" : "")
-      : '<span class="price">' + num(p.price) + "<span>원</span></span>" + priceExtra + ratingHTML(p);
+      : (p.price
+        ? '<span class="price">' + num(p.price) + "<span>원</span></span>" + priceExtra + ratingHTML(p)
+        : '<span class="price-none">가격 정보 없음</span>' + ratingHTML(p));
     var rankBox = state.allMode ? "" :
       '<div class="rank-box"><span class="' + rankCls + '">' + it.rank + "</span>" + deltaHTML(it) + "</div>";
     var favOn = !!(window.RKFav && window.RKFav.has(x.mall, p.id));
@@ -905,8 +907,10 @@
             "</button></div>" +
           (p.metricText
             ? '<p class="price">' + esc(p.metricText) + (p.metricLabel ? '<span class="was">' + esc(p.metricLabel) + "</span>" : "") + "</p>"
-            : '<p class="price">' + num(p.price) + "<span>원</span>" +
-              (p.basePrice && p.discountRate ? '<span class="was">' + num(p.basePrice) + "원</span>" : "") + "</p>") +
+            : (p.price
+              ? '<p class="price">' + num(p.price) + "<span>원</span>" +
+                (p.basePrice && p.discountRate ? '<span class="was">' + num(p.basePrice) + "원</span>" : "") + "</p>"
+              : '<p class="price-none">가격 정보 없음</p>')) +
           '<p class="cat">' + esc(p.categoryText) + (p.brand ? " · " + esc(p.brand) : "") + "</p>" +
         "</div>" +
       "</div>" +
