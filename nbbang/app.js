@@ -45,6 +45,11 @@
     return (d.getMonth() + 1) + '/' + d.getDate();
   }
   function initial(name) { return String(name || '?').trim().charAt(0) || '?'; }
+  function avatarClass(name) {
+    var h = 0, s = String(name || '');
+    for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 6;
+    return 'av' + h;
+  }
   function debounce(fn, ms) {
     var t;
     return function () {
@@ -275,7 +280,7 @@
       var me = p.id === myId();
       return '<span class="person-chip' + (me ? ' is-me' : '') + '">' +
         '<button type="button" class="person-main" data-act="setMe" data-pid="' + p.id + '" aria-pressed="' + me + '" title="' + (me ? '지금 나' : '나로 지정') + '">' +
-        '<span class="person-avatar" aria-hidden="true">' + esc(initial(p.name)) + '</span>' +
+        '<span class="person-avatar ' + avatarClass(p.name) + '" aria-hidden="true">' + esc(initial(p.name)) + '</span>' +
         '<span class="person-name">' + esc(p.name) + '</span>' +
         (me ? '<span class="me-tag">나</span>' : '') +
         '</button>' +
@@ -538,7 +543,7 @@
       html += '<div class="transfer-list">' + res.transfers.map(function (t) {
         var mine = t.from === me || t.to === me;
         return '<div class="transfer-row' + (mine ? ' is-mine' : '') + '">' +
-          '<span class="avatar' + (t.from === me ? ' mine' : '') + '" aria-hidden="true">' + esc(initial(t.fromName)) + '</span>' +
+          '<span class="avatar ' + (t.from === me ? 'mine' : avatarClass(t.fromName)) + '" aria-hidden="true">' + esc(initial(t.fromName)) + '</span>' +
           '<span class="t-name">' + esc(t.fromName) + '</span>' +
           '<span class="flow" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>' +
           '<span class="t-name">' + esc(t.toName) + '</span>' +
@@ -787,6 +792,26 @@
       case 'openWeights':
         openWeights(rid);
         break;
+      case 'openMatrix':
+        openMatrix();
+        break;
+      case 'matrixToggle': {
+        round = state.rounds.filter(function (r) { return r.id === rid; })[0];
+        if (!round) break;
+        var has = (round.attendees || []).indexOf(pid) >= 0;
+        if (has) {
+          round.attendees = round.attendees.filter(function (id) { return id !== pid; });
+          round.noAlc = (round.noAlc || []).filter(function (id) { return id !== pid; });
+          if (round.weights) delete round.weights[pid];
+        } else {
+          round.attendees = (round.attendees || []).concat([pid]);
+        }
+        touch();
+        rerenderRound(rid);
+        refreshNumbers();
+        openMatrix(true);
+        break;
+      }
       case 'setWeight': {
         var w = Number(el.getAttribute('data-w'));
         round = state.rounds.filter(function (r) { return r.id === rid; })[0];
@@ -1188,6 +1213,35 @@
         '<button type="button" class="btn btn-light" data-act="closeSheet">닫기</button>' +
         '<button type="button" class="btn btn-dark" data-act="delRound" data-rid="' + round.id + '">이 차수 삭제</button>' +
       '</div>');
+  }
+
+  function matrixHTML() {
+    var rounds = state.rounds;
+    var head = '<tr><th scope="col">이름</th>' + rounds.map(function (r) {
+      return '<th scope="col">' + esc((r.title || '차수').replace(/\s+/g, ' ')) + '</th>';
+    }).join('') + '</tr>';
+    var body = state.people.map(function (p) {
+      return '<tr><th scope="row">' + esc(p.name) + '</th>' + rounds.map(function (r) {
+        var on = (r.attendees || []).indexOf(p.id) >= 0;
+        return '<td><button type="button" class="mtx' + (on ? ' is-on' : '') + '" data-act="matrixToggle" data-rid="' + r.id + '" data-pid="' + p.id + '" aria-pressed="' + on + '" aria-label="' + esc(p.name) + ' ' + esc(r.title || '차수') + ' 참석">✓</button></td>';
+      }).join('') + '</tr>';
+    }).join('');
+    var foot = '<tr><th scope="row">참석 인원</th>' + rounds.map(function (r) {
+      var n = (r.attendees || []).filter(function (id) { return personById(id); }).length;
+      return '<td>' + n + '명</td>';
+    }).join('') + '</tr>';
+    return '<div class="matrix-wrap"><table class="matrix"><thead>' + head + '</thead><tbody>' + body +
+      '</tbody><tfoot>' + foot + '</tfoot></table></div>' +
+      '<p class="sheet-note">칸을 눌러 참석을 바꿔요. 술 제외·가중치는 각 차수의 <b>인원별 조정</b>에서 정해요.</p>';
+  }
+
+  function openMatrix(keepOpen) {
+    var html = matrixHTML();
+    if (keepOpen && !overlay.hidden) {
+      $('#sheetBody').innerHTML = html;
+    } else {
+      openSheet('참석 매트릭스', html);
+    }
   }
 
   function openWeights(rid, keepOpen) {

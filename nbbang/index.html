@@ -35,7 +35,7 @@
 <link rel="manifest" href="./manifest.webmanifest" />
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="./style.css?v=1.0.2" />
+<link rel="stylesheet" href="./style.css?v=1.0.3" />
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebApplication","name":"딱정산 — 모임 N빵 정산기","url":"https://sw391011-png.github.io/nbbang/","applicationCategory":"FinanceApplication","operatingSystem":"Web","inLanguage":"ko","description":"1차·2차·중간합류, 술 제외, 인원별 가중치와 절사 단위를 반영해 모임 비용을 최소 이체로 정산하는 무료 도구. 카톡 복사용 텍스트와 영수증 이미지를 제공합니다.","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"}}
 </script>
@@ -142,6 +142,10 @@
           <span>총 결제액</span><strong>0원</strong>
         </div>
       </div>
+      <div class="matrix-bar">
+        <span>사람별 참석 차수를 표로 한 번에 볼 수 있어요</span>
+        <button type="button" class="btn-mini" data-act="openMatrix">참석 매트릭스</button>
+      </div>
       <div class="round-list" id="roundList"></div>
       <button type="button" class="btn btn-dashed" id="btnAddRound">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
@@ -210,7 +214,7 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="./settle.js?v=1.0.2"></script>
-<script src="./app.js?v=1.0.2"></script>
+<script src="./settle.js?v=1.0.3"></script>
+<script src="./app.js?v=1.0.3"></script>
 </body>
 </html>

@@ -1,11 +1,11 @@
 /* 딱정산 서비스워커 — 앱 껍데기를 캐시해 오프라인에서도 정산됩니다 */
-const CACHE = 'nbbang-v1.0.2';
+const CACHE = 'nbbang-v1.0.3';
 const ASSETS = [
   './',
   './index.html',
-  './style.css?v=1.0.2',
-  './settle.js?v=1.0.2',
-  './app.js?v=1.0.2',
+  './style.css?v=1.0.3',
+  './settle.js?v=1.0.3',
+  './app.js?v=1.0.3',
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png',
