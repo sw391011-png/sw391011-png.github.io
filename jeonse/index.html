@@ -32,7 +32,7 @@
 <link rel="apple-touch-icon" href="./icon-180.png">
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="stylesheet" href="./style.css?v=1.0.1">
+<link rel="stylesheet" href="./style.css?v=1.0.2">
 <script>
   window.__JC_ERRORS = [];
   window.addEventListener("error", function (e) { try { window.__JC_ERRORS.push(String(e.message || e.error)); } catch (_) {} });
@@ -227,7 +227,7 @@
           </article>
         </div>
 
-        <div class="results-col" aria-live="polite" id="compareResults">
+        <div class="results-col" id="compareResults">
           <div class="verdict" id="verdictCard">
             <div class="verdict-top">
               <span class="verdict-badge" id="verdictBadge">계산 중</span>
@@ -353,7 +353,7 @@
           </div>
 
           <div class="card" id="convertCompareCard">
-            <div class="card-head"><div><h3>전환 전후 비교</h3><p>보증금은 줄고 월세는 늘어납니다</p></div></div>
+            <div class="card-head"><div><h3>전환 전후 비교</h3><p>월 환산 주거비 = 보증금 × 5.25% ÷ 12 + 월세</p></div></div>
             <div class="table-scroll">
               <table class="compare-table two" id="convertTable">
                 <thead><tr><th scope="col">구분</th><th scope="col">전환 전</th><th scope="col">전환 후</th></tr></thead>
@@ -546,6 +546,7 @@
 
             <ul class="checklist-mini" id="hugChecks"></ul>
             <p class="hint" id="hugNote"></p>
+            <p class="hint">HF·SGI는 보증료와 심사 기준이 달라 같은 집이라도 가입 결과가 다를 수 있습니다.</p>
           </div>
 
           <div class="card">
@@ -623,8 +624,8 @@
 
 <noscript><div class="noscript">이 계산기는 JavaScript가 필요합니다. 브라우저 설정에서 JavaScript를 켜 주세요.</div></noscript>
 
-<script src="./data.js?v=1.0.1"></script>
-<script src="./calc.js?v=1.0.1"></script>
-<script src="./app.js?v=1.0.1"></script>
+<script src="./data.js?v=1.0.2"></script>
+<script src="./calc.js?v=1.0.2"></script>
+<script src="./app.js?v=1.0.2"></script>
 </body>
 </html>

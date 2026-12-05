@@ -378,7 +378,7 @@ svg { display: block; }
 
 /* ---------------- panels ---------------- */
 .panels { padding-top: 34px; padding-bottom: 80px; }
-.panel { min-width: 0; }
+.panel { min-width: 0; scroll-margin-top: 148px; }
 .panel.is-active { animation: panelIn .32s cubic-bezier(.2, .7, .3, 1); }
 @keyframes panelIn {
   from { opacity: 0; transform: translateY(8px); }
@@ -1205,6 +1205,7 @@ input.money::placeholder { color: var(--muted-2); font-weight: 500; }
 }
 
 @media (max-width: 720px) {
+  .panel { scroll-margin-top: 128px; }
   .wrap { padding: 0 16px; }
   .topbar-in { height: 56px; }
   .brand-text small { display: none; }

@@ -1,13 +1,13 @@
 /* 집체크 서비스워커 — 계산기 껍데기를 캐시해 오프라인에서도 열립니다.
    입력값과 체크 상태는 localStorage에 저장되며 이 캐시와는 별개입니다. */
-const CACHE = "jipcheck-v1.0.1";
+const CACHE = "jipcheck-v1.0.2";
 const ASSETS = [
   "./",
   "./index.html",
-  "./style.css?v=1.0.1",
-  "./data.js?v=1.0.1",
-  "./calc.js?v=1.0.1",
-  "./app.js?v=1.0.1",
+  "./style.css?v=1.0.2",
+  "./data.js?v=1.0.2",
+  "./calc.js?v=1.0.2",
+  "./app.js?v=1.0.2",
   "./manifest.webmanifest",
   "./favicon.svg",
   "./icon-180.png",

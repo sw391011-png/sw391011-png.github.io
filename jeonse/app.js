@@ -91,8 +91,8 @@
       return (Math.round(eok * 10) / 10) + "억";
     }
     if (n >= 10000) {
-      var m = n / 10000;
-      return (Math.round(m * 10) / 10) + "만";
+      var m = Math.round(n / 1000) / 10;
+      return m.toLocaleString("ko-KR", { minimumFractionDigits: m % 1 === 0 ? 0 : 1, maximumFractionDigits: 1 }) + "만";
     }
     return n.toLocaleString("ko-KR") + "원";
   }
@@ -299,7 +299,7 @@
     foot.push("<span>전세 월 <b>" + C.wonShort(r.jeonse.monthly) + "</b></span>");
     foot.push("<span>월세 월 <b>" + C.wonShort(r.wolse.monthly) + "</b></span>");
     if (r.breakEven != null) foot.push("<span>손익분기 금리 <b>" + pct(r.breakEven) + "</b></span>");
-    foot.push("<span>필요 자기자금 <b>" + C.wonShort(r.jeonse.capital) + " / " + C.wonShort(r.wolse.capital) + "</b></span>");
+    foot.push("<span>자기자금 <b>전세 " + C.wonShort(r.jeonse.capital) + " · 월세 " + C.wonShort(r.wolse.capital) + "</b></span>");
     $("#verdictFoot").innerHTML = foot.join("");
 
     /* metrics */
@@ -563,7 +563,7 @@
       if (r.over) {
         card.className = "verdict is-warn";
         badge.textContent = "법정 상한 초과";
-        main.textContent = "요구 전환율 " + pct(r.impliedRate) + ", 상한 " + pct(r.capRate) + "보다 " + pct(r.impliedRate - r.capRate) + " 높아요";
+        main.textContent = "요구 전환율 " + pct(r.impliedRate) + ", 상한 " + pct(r.capRate) + "보다 " + pct(r.impliedRate - r.capRate) + "p 높아요";
         sub.textContent = "법정 상한대로라면 월세는 " + C.won(r.legalRent) + "까지입니다. 요구안은 월 " + C.won(r.excess) + "을 더 받는 셈입니다.";
       } else {
         card.className = "verdict is-good";
@@ -582,10 +582,12 @@
       ]);
 
       var tb = $("#convertTable tbody");
+      var preMonthly = r.deposit * (r.capRate / 100) / 12 + r.rent;
+      var postMonthly = r.newDeposit * (r.capRate / 100) / 12 + r.newRent;
       tb.innerHTML = [
         '<tr><td>보증금</td><td>' + C.won(r.deposit) + '</td><td>' + C.won(r.newDeposit) + '</td></tr>',
         '<tr><td>월세</td><td>' + C.won(r.rent) + '</td><td><b>' + C.won(r.newRent) + '</b></td></tr>',
-        '<tr class="row-strong"><td>월 주거비 합계</td><td>' + C.won(r.deposit + r.rent) + '</td><td>' + C.won(r.newDeposit + r.newRent) + '</td></tr>'
+        '<tr class="row-strong"><td>월 환산 주거비</td><td>' + C.won(preMonthly) + '</td><td>' + C.won(postMonthly) + '</td></tr>'
       ].join("");
     } else {
       card.className = "verdict";
