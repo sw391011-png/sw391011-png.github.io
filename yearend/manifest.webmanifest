@@ -1,0 +1,24 @@
+{
+  "name": "13월의 월급 — 연말정산 역전 계산기",
+  "short_name": "13월의 월급",
+  "description": "2026년 귀속 연말정산 기준으로 카드 25% 문턱, 연금저축·IRP, 고향사랑기부, 월세 세액공제를 반영해 12월에 더 돌려받을 세금을 계산합니다.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui", "browser"],
+  "orientation": "portrait-primary",
+  "background_color": "#F5F7FA",
+  "theme_color": "#101E30",
+  "categories": ["finance", "productivity", "utilities"],
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "12월 시뮬레이터", "url": "./#secSim" },
+    { "name": "놓친 공제 찾기", "url": "./#secCheck" }
+  ]
+}
