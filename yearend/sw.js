@@ -1,10 +1,10 @@
 /* 13월의 월급 서비스워커 — 앱 껍데기를 캐시해 오프라인에서도 계산됩니다 */
-const CACHE = 'yearend-v1.0.3';
+const CACHE = 'yearend-v1.0.4';
 const ASSETS = [
   './',
   './index.html',
-  './style.css?v=1.0.3',
-  './app.js?v=1.0.3',
+  './style.css?v=1.0.4',
+  './app.js?v=1.0.4',
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png',

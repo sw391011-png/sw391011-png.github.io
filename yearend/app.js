@@ -587,20 +587,25 @@ function renderSim(base, withSim, hasInput) {
   const pSim = $('simPension');
   pSim.max = Math.max(0, pensionMax);
   if (sim.pension > pensionMax) { state.sim.pension = pensionMax; pSim.value = pensionMax; }
+  const noTaxLeft = hasInput && base.determined <= 0;
+
   const pHint = $('simPensionHint');
   if (!hasInput) pHint.textContent = '총급여를 먼저 입력해 주세요.';
+  else if (noTaxLeft) pHint.textContent = '이미 결정세액이 0원이라 더 넣어도 환급이 늘지 않아요.';
   else if (pensionMax <= 0) pHint.textContent = '올해 900만원을 이미 다 채웠어요. 더 넣어도 공제는 늘지 않아요.';
   else pHint.textContent = `남은 공제 한도 ${man(pensionMax)} · 만 55세까지 묶여요.`;
   pSim.disabled = pensionMax <= 0;
 
   const dHint = $('simDebitHint');
   if (!hasInput) dHint.textContent = '총급여를 먼저 입력해 주세요.';
+  else if (noTaxLeft) dHint.textContent = '이미 결정세액이 0원이라 더 써도 환급이 늘지 않아요.';
   else if (base.card.ded >= base.card.baseLimit + base.card.addLimit) dHint.textContent = '카드 공제 한도를 이미 다 채웠어요.';
   else if (!base.card.above) dHint.textContent = `문턱까지 ${man(Math.max(0, base.card.minUse - base.card.total))} 남았어요. 그 전엔 공제 0원.`;
   else dHint.textContent = `지금 초과분에 30% 적용 중 · 남은 한도 ${man(Math.max(0, base.card.baseLimit + base.card.addLimit - base.card.ded))}`;
 
   const hHint = $('simHometownHint');
   if (!hasInput) hHint.textContent = '총급여를 먼저 입력해 주세요.';
+  else if (noTaxLeft) hHint.textContent = '이미 결정세액이 0원이라 더 기부해도 환급이 늘지 않아요.';
   else hHint.textContent = base.hometownPaid >= 200000
     ? '20만원을 넘으면 그 위는 16.5%로 줄어요.'
     : '10만원까지 전액, 20만원까지 44% 공제.';
@@ -722,13 +727,24 @@ function buildPlan(base, s) {
     if (amt <= 0) return;
     alloc[seg.key] += amt;
     left -= amt;
-    plan.items.push({ name: seg.name, type: seg.type, amount: amt, rate: seg.rate, note: seg.note });
+    plan.items.push({ key: seg.key, name: seg.name, type: seg.type, amount: amt, rate: seg.rate, note: seg.note });
   });
 
   plan.alloc = alloc;
-  plan.actual = compute(s, alloc).total - base.total;
+  // 단계별 실제 절세액을 순서대로 측정 (세액공제 한도에 걸리면 0원이 될 수 있어요)
+  const acc = { debit: 0, pension: 0, hometown: 0 };
+  let prev = base.total;
+  plan.items.forEach((it) => {
+    acc[it.key] += it.amount;
+    const now = compute(s, acc).total;
+    it.save = now - prev;
+    prev = now;
+  });
+  plan.actual = prev - base.total;
 
-  if (left > 0) plan.note = `${won(left)}은 더 넣을 곳이 없어 남았어요.`;
+  if (plan.actual <= 0) {
+    plan.note = '이미 결정세액이 0원이라 더 넣어도 환급은 늘지 않아요.';
+  } else if (left > 0) plan.note = `${won(left)}은 더 넣을 곳이 없어 남았어요.`;
   else if (!base.card.above && base.card.minUse > 0) plan.note = `카드는 문턱까지 ${man(base.card.minUse - base.card.total)} 남아서, 지금은 더 써도 공제가 0원이에요.`;
   return plan;
 }
@@ -747,6 +763,7 @@ function renderPlan(base, hasInput) {
   if (!plan.items.length) {
     list.innerHTML = '<li class="plan-empty">넣을 수 있는 한도를 이미 다 채웠어요. 올해는 여기까지!</li>';
     btn.disabled = true;
+    btn.textContent = '지금은 더 줄일 세금이 없어요';
     return;
   }
   const rows = [];
@@ -754,19 +771,19 @@ function renderPlan(base, hasInput) {
     const prev = rows[rows.length - 1];
     if (prev && prev.name === it.name) {
       prev.amount += it.amount;
-      prev.save += it.amount * it.rate;
+      prev.save += it.save;
     } else {
-      rows.push({ name: it.name, type: it.type, note: it.note, amount: it.amount, save: it.amount * it.rate });
+      rows.push({ name: it.name, type: it.type, note: it.note, amount: it.amount, save: it.save });
     }
   });
   list.innerHTML = rows.map((it, i) => `
     <li>
       <span class="plan-rank">${i + 1}</span>
       <span class="plan-body"><strong>${it.name}</strong> ${man(it.amount)} ${it.type}<br><span style="color:var(--muted-2);font-size:11px">${it.note}</span></span>
-      <span class="plan-save">+${won(it.save)}</span>
+      <span class="plan-save">+${won(Math.max(0, it.save))}</span>
     </li>`).join('') + (plan.note ? `<li class="plan-empty" style="font-size:11.5px">${plan.note}</li>` : '');
-  btn.disabled = false;
-  btn.textContent = `이 배분안 적용하면 +${won(plan.actual)}`;
+  btn.disabled = plan.actual <= 0;
+  btn.textContent = plan.actual > 0 ? `이 배분안 적용하면 +${won(plan.actual)}` : '지금은 더 줄일 세금이 없어요';
 }
 
 function applyPlan() {
