@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="google-adsense-account" content="ca-pub-1228559005793652">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1228559005793652" crossorigin="anonymous"></script>
+<meta name="theme-color" content="#182A21" />
+<meta name="color-scheme" content="light" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="딱정산" />
+<meta name="format-detection" content="telephone=no" />
+<title>딱정산 — 1차·2차·중간합류 모임 N빵 정산기</title>
+<meta name="description" content="1차는 A가, 2차는 B가 냈어도 중간합류·술 제외·가중치까지 반영해 누가 누구에게 얼마 보내면 되는지 한 번에. 최소 이체로 정리하고 카톡 복사·영수증 이미지까지, 회원가입 없이 무료." />
+<meta name="keywords" content="N빵, 더치페이, 모임 정산, 회식 정산, 1차 2차 정산, 중간합류, 술값 분리, 더치페이 계산기, 정산 계산기, 딱정산" />
+<meta name="author" content="딱정산" />
+<meta property="og:title" content="딱정산 — 1차·2차·중간합류 모임 N빵 정산기" />
+<meta property="og:description" content="누가 어느 차수에 왔고, 누가 얼마를 냈는지만 넣으면 최소 이체로 딱 맞춰 정산. 카톡 복사·영수증 이미지까지 한 번에." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://sw391011-png.github.io/nbbang/" />
+<meta property="og:site_name" content="딱정산" />
+<meta property="og:image" content="https://sw391011-png.github.io/nbbang/og.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:locale" content="ko_KR" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="딱정산 — 모임 N빵 정산기" />
+<meta name="twitter:description" content="1차·2차·중간합류, 술 제외, 절사까지. 누가 누구에게 얼마 보낼지 최소 이체로 정리합니다." />
+<meta name="twitter:image" content="https://sw391011-png.github.io/nbbang/og.png" />
+<link rel="canonical" href="https://sw391011-png.github.io/nbbang/" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='26' fill='%23182A21'/><circle cx='50' cy='50' r='33' fill='%23E9A93F'/><text x='50' y='63' font-size='36' font-weight='800' text-anchor='middle' fill='%23182A21' font-family='sans-serif'>₩</text></svg>" />
+<link rel="apple-touch-icon" href="./icon-180.png" />
+<link rel="manifest" href="./manifest.webmanifest" />
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<link rel="stylesheet" href="./style.css?v=1.0.0" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"딱정산 — 모임 N빵 정산기","url":"https://sw391011-png.github.io/nbbang/","applicationCategory":"FinanceApplication","operatingSystem":"Web","inLanguage":"ko","description":"1차·2차·중간합류, 술 제외, 인원별 가중치와 절사 단위를 반영해 모임 비용을 최소 이체로 정산하는 무료 도구. 카톡 복사용 텍스트와 영수증 이미지를 제공합니다.","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"}}
+</script>
+</head>
+<body>
+<a class="skip-link" href="#step1">정산 입력으로 바로가기</a>
+<noscript><div class="wrap" style="padding:16px"><div class="notice"><strong>자바스크립트를 켜 주세요</strong><p>딱정산은 브라우저 안에서만 계산합니다. 자바스크립트를 켜면 바로 사용할 수 있어요.</p></div></div></noscript>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="./" aria-label="딱정산 홈">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="32" height="32"><rect width="32" height="32" rx="10" fill="#E9A93F"/><circle cx="16" cy="16" r="10.5" fill="none" stroke="#182A21" stroke-width="2"/><path d="M11.6 20.4 20.4 11.6" stroke="#182A21" stroke-width="2" stroke-linecap="round"/></svg>
+      </span>
+      <span class="brand-text">딱정산<small>모임 N빵</small></span>
+    </a>
+    <div class="header-actions">
+      <button type="button" class="btn-ghost" id="btnRecent" aria-label="최근 모임 열기">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 8v4.3l3 1.8"/></svg>
+        <span>최근 모임</span>
+      </button>
+      <button type="button" class="btn-ghost" id="btnNew" aria-label="새 모임 시작">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        <span>새 모임</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<nav class="stepper wrap" aria-label="정산 진행 단계">
+  <button type="button" class="step-tab is-current" data-go="1" aria-current="step"><span class="step-num">1</span><span class="step-label">참석자</span></button>
+  <span class="step-line" aria-hidden="true"></span>
+  <button type="button" class="step-tab" data-go="2"><span class="step-num">2</span><span class="step-label">차수별 비용</span></button>
+  <span class="step-line" aria-hidden="true"></span>
+  <button type="button" class="step-tab" data-go="3"><span class="step-num">3</span><span class="step-label">정산 결과</span></button>
+</nav>
+
+<main class="wrap shell">
+  <div class="col-main">
+
+    <!-- ── 1. 참석자 ─────────────────────────────────── -->
+    <section class="step" id="step1" data-step="1" aria-labelledby="step1Title">
+      <div class="card">
+        <div class="card-head">
+          <h2 id="step1Title">모임 정보</h2>
+          <span class="card-sub">이름과 날짜만 있으면 충분해요</span>
+        </div>
+        <div class="field-grid">
+          <label class="field">
+            <span class="field-label">모임 이름</span>
+            <input type="text" id="meetingName" maxlength="40" placeholder="연말 모임" autocomplete="off" enterkeyhint="next">
+          </label>
+          <label class="field">
+            <span class="field-label">날짜</span>
+            <input type="date" id="meetingDate">
+          </label>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>참석자 <em class="count" id="peopleCount">0명</em></h2>
+          <div class="card-actions">
+            <button type="button" class="btn-mini" id="btnRecent2">최근 모임</button>
+          </div>
+        </div>
+        <div class="people-grid" id="peopleList"></div>
+        <form class="add-row" id="personForm" autocomplete="off">
+          <input type="text" id="personInput" maxlength="12" placeholder="이름 입력 (예: 지훈)" enterkeyhint="done" aria-label="참석자 이름">
+          <button type="submit" class="btn btn-dark">추가</button>
+        </form>
+        <p class="hint" id="personHint">이름을 넣고 Enter를 누르면 계속 추가돼요. 중간에 온 사람도 모두 넣어 주세요.</p>
+        <div class="role-grid" id="roleFields" hidden>
+          <label class="field">
+            <span class="field-label">내 이름 <em class="field-note">결과에서 내 돈을 크게 보여줘요</em></span>
+            <select id="mySelect"></select>
+          </label>
+          <label class="field">
+            <span class="field-label">총무 <em class="field-note">절사 차액을 맡아요</em></span>
+            <select id="treasurerSelect"></select>
+          </label>
+        </div>
+        <div class="tip" id="resumeTip" hidden>
+          <span class="tip-icon" aria-hidden="true">↩</span>
+          <p><strong id="resumeName">최근 모임</strong>을 이어서 할까요?</p>
+          <button type="button" class="btn-mini btn-mini-solid" id="btnResume">이어서</button>
+        </div>
+      </div>
+
+      <div class="notice" id="peopleEmptyNotice">
+        <strong>참석자를 2명 이상 넣어 주세요.</strong>
+        <p>이름을 누르면 ‘나’로 지정할 수 있고, 총무는 절사 차액을 부담해요.</p>
+      </div>
+    </section>
+
+    <!-- ── 2. 차수별 비용 ────────────────────────────── -->
+    <section class="step" id="step2" data-step="2" aria-labelledby="step2Title" hidden>
+      <div class="step-head">
+        <div>
+          <h2 id="step2Title">차수별로 얼마 냈나요?</h2>
+          <p>결제한 사람과 참석한 사람만 체크하면 끝이에요.</p>
+        </div>
+        <div class="step-total" id="step2Total" aria-live="polite">
+          <span>총 결제액</span><strong>0원</strong>
+        </div>
+      </div>
+      <div class="round-list" id="roundList"></div>
+      <button type="button" class="btn btn-dashed" id="btnAddRound">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        차수 추가
+      </button>
+      <div class="notice soft">
+        <strong>중간합류·중간퇴장은 참석한 차수만 체크</strong>
+        <p>2차부터 온 사람은 1차 참석을 빼면 됩니다. 술을 안 마신 사람은 <b>인원별 조정</b>에서 ‘술 제외’를 켜 주세요.</p>
+      </div>
+    </section>
+
+    <!-- ── 3. 정산 결과 ──────────────────────────────── -->
+    <section class="step" id="step3" data-step="3" aria-labelledby="step3Title" hidden>
+      <h2 class="sr-only" id="step3Title">정산 결과</h2>
+      <div id="resultRoot"></div>
+    </section>
+
+  </div>
+
+  <aside class="col-side" id="aside" aria-label="실시간 정산 요약"></aside>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <div class="footer-brand">
+      <span class="brand-mark sm" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="28" height="28"><rect width="32" height="32" rx="9" fill="#E9A93F"/><circle cx="16" cy="16" r="10.5" fill="none" stroke="#182A21" stroke-width="2"/><path d="M11.6 20.4 20.4 11.6" stroke="#182A21" stroke-width="2" stroke-linecap="round"/></svg>
+      </span>
+      <div>
+        <strong>딱정산</strong>
+        <p>1차·2차·중간합류 모임 N빵 정산기</p>
+      </div>
+    </div>
+    <nav class="footer-links" aria-label="다른 도구">
+      <a href="https://sw391011-png.github.io/">홈</a>
+      <a href="https://sw391011-png.github.io/bonjeon/">본전뽑기</a>
+      <a href="https://sw391011-png.github.io/yearend/">13월의 월급</a>
+      <a href="https://sw391011-png.github.io/privacy.html" target="_blank" rel="noopener">개인정보처리방침</a>
+    </nav>
+    <p class="footer-note">© 2026 딱정산 · 입력한 모임 정보는 서버로 전송되지 않고 이 브라우저에만 저장됩니다.</p>
+  </div>
+</footer>
+
+<!-- 모바일 하단 바 -->
+<div class="sticky-bar" id="stickyBar" hidden>
+  <div class="sticky-info">
+    <span id="stickyLabel">총 결제액</span>
+    <strong id="stickyValue">0원</strong>
+    <em id="stickyMeta"></em>
+  </div>
+  <button type="button" class="btn btn-primary" id="stickyBtn">차수 입력하기</button>
+</div>
+
+<!-- 바텀시트 -->
+<div class="overlay" id="overlay" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <header class="sheet-head">
+      <h3 id="sheetTitle">제목</h3>
+      <button type="button" class="icon-btn" id="sheetClose" aria-label="닫기">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </header>
+    <div class="sheet-body" id="sheetBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="./settle.js?v=1.0.0"></script>
+<script src="./app.js?v=1.0.0"></script>
+</body>
+</html>
