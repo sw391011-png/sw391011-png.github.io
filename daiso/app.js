@@ -651,9 +651,14 @@
           : '<p class="body-text">이 상품은 공개된 후기 요약이 없습니다.</p>') +
         '<a class="inline-link" href="' + esc(p.reviewUrl) + '" target="_blank" rel="noopener noreferrer">' +
           esc(mallLabel) + " 상품 페이지에서 후기 보기 ↗</a>" +
-        '<p class="note">' + (mall === "daiso"
-          ? "다이소몰 상품 페이지의 ‘리뷰’ 탭에서 실제 구매 후기를 볼 수 있습니다."
-          : "무신사 상품 페이지의 ‘스냅·후기’ 영역에서 실제 구매 후기를 볼 수 있습니다.") + "</p></div>";
+        '<p class="note">' + (
+          mall === "daiso" ? "다이소몰 상품 페이지의 ‘리뷰’ 탭에서 실제 구매 후기를 볼 수 있습니다."
+          : mall === "musinsa" ? "무신사 상품 페이지의 ‘스냅·후기’ 영역에서 실제 구매 후기를 볼 수 있습니다."
+          : mall === "uniqlo" ? "유니클로 상품 페이지의 리뷰 영역에서 실제 구매 후기를 볼 수 있습니다."
+          : mall === "naver" ? "스마트스토어 상품 페이지의 구매평에서 실제 후기를 볼 수 있습니다."
+          : mall === "costco" ? "코스트코 상품 페이지의 후기(리뷰) 영역에서 실제 후기를 볼 수 있습니다."
+          : "SSG 상품 페이지의 상품평에서 실제 후기를 볼 수 있습니다."
+        ) + "</p></div>";
     }
 
     var specRows = (p.specs || []).map(function (s) {
@@ -667,7 +672,7 @@
         (p.caution ? "\n\n[취급·주의]\n" + esc(p.caution) : "") + "</div></details>"
       : (mall === "musinsa"
         ? '<p class="note">무신사는 상품 설명을 이미지로 제공합니다. 자세한 설명은 상품 페이지에서 확인하세요.</p>'
-        : '<p class="note">이 상품의 공식 설명은 이미지로 제공되어, 이름·스펙·카테고리로 확인되는 정보만 정리했습니다.</p>');
+        : '<p class="note">자세한 상품 설명은 공식몰 상품 페이지에서 확인하세요.</p>');
 
     return '<div class="hero">' +
         '<div class="hero-img"><img src="' + esc(p.image) + '" alt="" decoding="async" referrerpolicy="no-referrer"></div>' +
@@ -737,7 +742,15 @@
     if (!p) return;
     var tabKey = state.tabByMall[mall] || Object.keys(d.tabs)[0];
     var tab = d.tabs[tabKey];
-    var it = (tab.items.filter(function (x) { return x.id === id; })[0]) || { rank: 0, delta: null, badges: [] };
+    var it = (tab.items.filter(function (x) { return x.id === id; })[0]);
+    if (!it) {
+      Object.keys(d.tabs).some(function (k) {
+        var found = (d.tabs[k].items || []).filter(function (x) { return x.id === id; })[0];
+        if (found) { tabKey = k; tab = d.tabs[k]; it = found; return true; }
+        return false;
+      });
+    }
+    if (!it) it = { rank: 0, delta: null, badges: [] };
     sheetCtx = { mall: mall, id: id };
     lastFocus = document.activeElement;
     el.sheetBody.innerHTML = sheetHTML(p, it, mall, tab.label);
