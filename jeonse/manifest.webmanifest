@@ -1,0 +1,21 @@
+{
+  "name": "집체크 — 전세·월세 비교 & 계약 안전 체크",
+  "short_name": "집체크",
+  "description": "전세와 월세의 월 실질 주거비·2년 총비용을 비교하고, 법정 전환율·중개보수·HUG 보증금 기준과 계약 체크리스트를 한 번에 점검하는 무료 도구입니다.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "id": "/jeonse/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui", "browser"],
+  "orientation": "any",
+  "background_color": "#f1f2ee",
+  "theme_color": "#16455f",
+  "categories": ["finance", "utilities", "lifestyle"],
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

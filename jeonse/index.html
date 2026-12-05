@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="google-adsense-account" content="ca-pub-1228559005793652">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1228559005793652" crossorigin="anonymous"></script>
+<title>집체크 — 전세·월세 비교 &amp; 계약 안전 체크</title>
+<meta name="description" content="전세와 월세의 월 실질 주거비·2년 총비용을 비교하고, 법정 전월세 전환율(5.25%)·중개보수 상한·HUG 보증금 126% 기준까지 한 번에 점검하는 무료 계산기. 계약 전·당일·잔금 후 체크리스트와 필수 특약 10개를 제공합니다.">
+<meta name="keywords" content="전세 월세 비교 계산기, 전월세 전환율 계산, 중개보수 계산기, 복비 계산, 전세보증금 반환보증 HUG 126%, 소액임차인 최우선변제, 임대차 계약 체크리스트, 필수 특약">
+<meta name="author" content="집체크">
+<meta name="theme-color" content="#16455f">
+<meta name="format-detection" content="telephone=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="집체크">
+<link rel="canonical" href="https://sw391011-png.github.io/jeonse/">
+<meta property="og:title" content="집체크 — 전세·월세 비교 &amp; 계약 안전 체크">
+<meta property="og:description" content="월 실질 주거비·2년 총비용 비교부터 법정 복비, 전환율 상한, HUG 126% 진단, 계약 체크리스트까지. 회원가입 없이 3분 점검.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sw391011-png.github.io/jeonse/">
+<meta property="og:site_name" content="집체크">
+<meta property="og:image" content="https://sw391011-png.github.io/jeonse/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="집체크 — 전세·월세 비교 &amp; 계약 안전 체크">
+<meta name="twitter:description" content="전세가 나을까, 월세가 나을까? 법정 요율과 보증금 위험까지 한 번에 점검하세요.">
+<meta name="twitter:image" content="https://sw391011-png.github.io/jeonse/og.png">
+<link rel="apple-touch-icon" href="./icon-180.png">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="stylesheet" href="./style.css?v=1.0.0">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"집체크","url":"https://sw391011-png.github.io/jeonse/","applicationCategory":"FinanceApplication","operatingSystem":"Any","browserRequirements":"JavaScript 지원 브라우저","inLanguage":"ko","description":"전세와 월세의 월 실질 주거비·2년 총비용을 비교하고 법정 전월세 전환율, 중개보수 상한, HUG 전세보증금반환보증 기준을 점검하는 무료 도구입니다.","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"featureList":["전세 vs 월세 2년 총비용 비교와 손익분기 대출금리","대출금리 스트레스 테스트","법정 전월세 전환율 상한 경고","법정 중개보수(복비) 계산","HUG 보증금 126% 사전 진단","계약 전·당일·잔금 후 24항목 체크리스트","필수 특약 10개 원클릭 복사","오프라인 사용"]}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"전월세 전환율 상한은 얼마인가요?","acceptedAnswer":{"@type":"Answer","text":"주택임대차보호법 시행령 제9조에 따라 연 10%와 한국은행 기준금리 + 2%p 중 낮은 비율입니다. 2026년 11월 26일 기준금리 3.25% 인상으로 현재 상한은 연 5.25%입니다."}},{"@type":"Question","name":"전세 월세 비교에서 보증금은 비용인가요?","acceptedAnswer":{"@type":"Answer","text":"보증금은 돌려받는 자산이므로 비용에 넣지 않습니다. 대신 자기자금의 기회비용(예금이자)과 전세대출 이자를 나누어 월 실질 주거비를 계산합니다."}},{"@type":"Question","name":"HUG 전세보증금반환보증의 126% 기준은 무엇인가요?","acceptedAnswer":{"@type":"Answer","text":"빌라 등 공시가격으로 주택가격을 산정할 때 공시가격의 140%를 주택가격으로 인정하고 담보인정비율 90%를 적용해, 보증금과 선순위채권의 합계가 공시가격의 126%를 넘으면 가입이 어렵습니다. 실제 가입 여부는 HUG 심사로 정해집니다."}}]}
+</script>
+</head>
+<body>
+<a class="skip-link" href="#main">본문으로 바로가기</a>
+
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="./" aria-label="집체크 홈">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none"><path d="M5.5 14.2 16 5.4l10.5 8.8V26a1.8 1.8 0 0 1-1.8 1.8H7.3A1.8 1.8 0 0 1 5.5 26V14.2Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M11.8 18.4l3 3 5.6-6.2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+      <span class="brand-text"><strong>집체크</strong><small>전월세 계약 안전 계산기</small></span>
+    </a>
+    <div class="top-actions">
+      <span class="asof" title="법정 요율·금리 기준일">기준일 <b>2026.12.05</b></span>
+      <button class="icon-btn" id="themeBtn" type="button" aria-label="다크 모드로 전환" aria-pressed="false">
+        <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M18.8 5.2l-1.6 1.6M6.8 17.2l-1.6 1.6"/></svg>
+        <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 14.6A8.4 8.4 0 0 1 9.4 3.8a8.4 8.4 0 1 0 10.8 10.8Z"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="hero-grid" aria-hidden="true"></div>
+    <div class="wrap hero-in">
+      <p class="eyebrow"><span class="pulse"></span> 2026년 12월 법정 요율 반영 · 회원가입 없이 무료</p>
+      <h1>전세가 나을까,<br><span class="hl">월세</span>가 나을까?</h1>
+      <p class="lede">보증금·대출·월세만 넣으면 <strong>월 실질 주거비</strong>와 <strong>2년 총비용</strong>을 비교합니다. 법정 복비와 전환율 상한, 보증금 위험, 계약 전 확인 사항까지 한 번에 정리하세요.</p>
+      <div class="hero-chips">
+        <span class="hchip"><b>3.25%</b> 기준금리</span>
+        <span class="hchip"><b>5.25%</b> 전환율 상한</span>
+        <span class="hchip"><b>0.3~0.6%</b> 중개보수 상한</span>
+        <span class="hchip"><b>126%</b> HUG 공시가 기준</span>
+      </div>
+      <div class="hero-cta">
+        <button class="btn primary" type="button" data-goto="compare">내 조건으로 비교하기</button>
+        <button class="btn ghost" type="button" data-goto="check">계약 전 점검부터</button>
+      </div>
+    </div>
+  </section>
+
+  <nav class="tabbar" aria-label="도구 선택">
+    <div class="wrap">
+      <div class="tabs" role="tablist" aria-label="집체크 도구">
+        <button class="tab is-active" id="tab-compare" role="tab" aria-selected="true" aria-controls="panel-compare" data-tab="compare" type="button">
+          <span class="tab-ic" aria-hidden="true">⚖️</span><span class="tab-label"><b>전월세 비교</b><small>2년 총비용</small></span>
+        </button>
+        <button class="tab" id="tab-convert" role="tab" aria-selected="false" aria-controls="panel-convert" data-tab="convert" type="button" tabindex="-1">
+          <span class="tab-ic" aria-hidden="true">🔄</span><span class="tab-label"><b>전환 계산</b><small>법정 상한</small></span>
+        </button>
+        <button class="tab" id="tab-fee" role="tab" aria-selected="false" aria-controls="panel-fee" data-tab="fee" type="button" tabindex="-1">
+          <span class="tab-ic" aria-hidden="true">🧾</span><span class="tab-label"><b>중개보수</b><small>복비 계산</small></span>
+        </button>
+        <button class="tab" id="tab-check" role="tab" aria-selected="false" aria-controls="panel-check" data-tab="check" type="button" tabindex="-1">
+          <span class="tab-ic" aria-hidden="true">🛡️</span><span class="tab-label"><b>계약 안전</b><small>체크리스트</small></span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="wrap panels">
+
+    <!-- ============================= 1. 전월세 비교 ============================= -->
+    <section class="panel is-active" id="panel-compare" role="tabpanel" aria-labelledby="tab-compare" tabindex="0">
+      <div class="panel-head">
+        <div>
+          <p class="kicker">01 · 총비용 비교</p>
+          <h2>전세와 월세, 2년 동안 얼마가 나갈까요?</h2>
+          <p class="panel-desc">보증금은 돌려받는 돈이라 비용에서 빼고, <strong>전세대출 이자</strong>와 <strong>자기자금의 기회비용</strong>, 관리비만 월 비용으로 계산합니다.</p>
+        </div>
+        <button class="btn tiny ghost" id="resetCompare" type="button">입력 초기화</button>
+      </div>
+
+      <div class="compare-layout">
+        <div class="inputs-col">
+          <div class="common-bar">
+            <label class="inline-field" for="saveRate">
+              <span>예금금리 <i>(기회비용)</i></span>
+              <span class="pct-input"><input id="saveRate" class="rate" type="text" inputmode="decimal" value="3.0" autocomplete="off" aria-describedby="saveRateHint"><span>%</span></span>
+            </label>
+            <label class="checkline" for="includeBrokerage">
+              <input type="checkbox" id="includeBrokerage" checked>
+              <span>2년 총비용에 중개보수 포함</span>
+            </label>
+          </div>
+          <p class="hint" id="saveRateHint">세후 예금금리 기준. 실제 운용 수익률에 따라 달라집니다.</p>
+
+          <article class="option-card opt-jeonse">
+            <header class="opt-head">
+              <span class="opt-mark" aria-hidden="true">전</span>
+              <div><h3>전세</h3><p>보증금 + 전세대출</p></div>
+              <span class="opt-badge" id="jBadge">월 —</span>
+            </header>
+            <div class="field">
+              <label class="field-label" for="jDeposit">전세 보증금</label>
+              <div class="money-input">
+                <input id="jDeposit" class="money" type="text" inputmode="numeric" value="300,000,000" autocomplete="off">
+                <span class="unit">원</span>
+              </div>
+              <div class="field-foot">
+                <span class="reading" id="jDepositRead">3억 원</span>
+                <span class="quick">
+                  <button type="button" data-add="1000000" data-target="jDeposit">+100만</button>
+                  <button type="button" data-add="10000000" data-target="jDeposit">+1천만</button>
+                  <button type="button" data-add="100000000" data-target="jDeposit">+1억</button>
+                </span>
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label class="field-label" for="jLoan">전세대출</label>
+                <div class="money-input">
+                  <input id="jLoan" class="money" type="text" inputmode="numeric" value="150,000,000" autocomplete="off">
+                  <span class="unit">원</span>
+                </div>
+                <div class="field-foot"><span class="reading" id="jLoanRead">1억 5,000만 원</span></div>
+              </div>
+              <div class="field">
+                <label class="field-label" for="jLoanRate">대출금리</label>
+                <div class="money-input">
+                  <input id="jLoanRate" class="rate" type="text" inputmode="decimal" value="3.8" autocomplete="off">
+                  <span class="unit">%</span>
+                </div>
+                <div class="field-foot"><span class="reading">연 이자율</span></div>
+              </div>
+            </div>
+            <div class="field">
+              <label class="field-label" for="jMaint">월 관리비</label>
+              <div class="money-input">
+                <input id="jMaint" class="money" type="text" inputmode="numeric" value="120,000" autocomplete="off">
+                <span class="unit">원</span>
+              </div>
+              <div class="field-foot"><span class="reading" id="jMaintRead">12만 원</span><span class="hint-inline">양쪽 관리비가 같으면 결과에 영향이 없습니다.</span></div>
+            </div>
+          </article>
+
+          <article class="option-card opt-wolse">
+            <header class="opt-head">
+              <span class="opt-mark" aria-hidden="true">월</span>
+              <div><h3>월세 <small>(반전세 포함)</small></h3><p>보증금 + 월세</p></div>
+              <span class="opt-badge" id="wBadge">월 —</span>
+            </header>
+            <div class="field">
+              <label class="field-label" for="wDeposit">월세 보증금</label>
+              <div class="money-input">
+                <input id="wDeposit" class="money" type="text" inputmode="numeric" value="50,000,000" autocomplete="off">
+                <span class="unit">원</span>
+              </div>
+              <div class="field-foot">
+                <span class="reading" id="wDepositRead">5,000만 원</span>
+                <span class="quick">
+                  <button type="button" data-add="1000000" data-target="wDeposit">+100만</button>
+                  <button type="button" data-add="10000000" data-target="wDeposit">+1천만</button>
+                </span>
+              </div>
+            </div>
+            <div class="field">
+              <label class="field-label" for="wRent">월세</label>
+              <div class="money-input">
+                <input id="wRent" class="money" type="text" inputmode="numeric" value="900,000" autocomplete="off">
+                <span class="unit">원</span>
+              </div>
+              <div class="field-foot">
+                <span class="reading" id="wRentRead">90만 원</span>
+                <span class="quick">
+                  <button type="button" data-add="50000" data-target="wRent">+5만</button>
+                  <button type="button" data-add="100000" data-target="wRent">+10만</button>
+                </span>
+              </div>
+            </div>
+            <div class="field">
+              <label class="field-label" for="wMaint">월 관리비</label>
+              <div class="money-input">
+                <input id="wMaint" class="money" type="text" inputmode="numeric" value="120,000" autocomplete="off">
+                <span class="unit">원</span>
+              </div>
+              <div class="field-foot"><span class="reading" id="wMaintRead">12만 원</span></div>
+            </div>
+          </article>
+        </div>
+
+        <div class="results-col" aria-live="polite" id="compareResults">
+          <div class="verdict" id="verdictCard">
+            <div class="verdict-top">
+              <span class="verdict-badge" id="verdictBadge">계산 중</span>
+              <span class="verdict-side" id="verdictSide"></span>
+            </div>
+            <p class="verdict-main" id="verdictMain">—</p>
+            <p class="verdict-sub" id="verdictSub"></p>
+            <div class="verdict-foot" id="verdictFoot"></div>
+          </div>
+
+          <div class="metric-grid" id="metricGrid"></div>
+
+          <div class="card chart-card">
+            <div class="card-head">
+              <div><h3>월 실질 주거비 구성</h3><p>현금으로 나가는 돈과 자기자금의 기회비용</p></div>
+              <div class="legend" aria-hidden="true"><span class="lg cash"></span>현금 <span class="lg opp"></span>기회비용</div>
+            </div>
+            <div id="barChart" class="chart"></div>
+            <p class="chart-note">막대 길이는 두 선택지 중 큰 금액을 100%로 표시했습니다.</p>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div><h3>대출금리 스트레스 테스트</h3><p>금리가 오르면 전세 쪽 부담만 커집니다</p></div>
+            </div>
+            <div id="stressTable" class="stress"></div>
+            <div id="rateChart" class="chart chart-line"></div>
+          </div>
+
+          <div class="card table-card">
+            <div class="card-head"><div><h3>항목별 비교</h3><p>2년 기준 · 단위 원</p></div></div>
+            <div class="table-scroll">
+              <table class="compare-table" id="compareTable">
+                <thead><tr><th scope="col">항목</th><th scope="col">전세</th><th scope="col">월세</th><th scope="col">차이</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <div class="card-foot">
+              <button class="btn tiny ghost" id="copySummary" type="button">결과 문장 복사</button>
+              <span class="hint">전월세 신고·상담에 붙여 넣을 수 있는 요약입니다.</span>
+            </div>
+          </div>
+
+          <div class="card saved-card">
+            <div class="card-head">
+              <div><h3>매물 저장 <small>최대 6개</small></h3><p>지금 조건을 저장해 두고 나중에 다시 불러오세요.</p></div>
+            </div>
+            <div class="save-row">
+              <input type="text" id="saveLabel" maxlength="24" placeholder="예: 래미안 24평" aria-label="저장할 매물 이름">
+              <button class="btn small primary" id="saveProperty" type="button">저장</button>
+            </div>
+            <div class="saved-list" id="savedList"></div>
+          </div>
+        </div>
+      </div>
+
+      <p class="disclaimer"><strong>참고용 시뮬레이션입니다.</strong> 실제 대출 금리·한도, 관리비, 중개보수 협의 결과에 따라 달라질 수 있으며 법률·세무 자문이 아닙니다.</p>
+    </section>
+
+    <!-- ============================= 2. 전환 계산 ============================= -->
+    <section class="panel" id="panel-convert" role="tabpanel" aria-labelledby="tab-convert" tabindex="0" hidden>
+      <div class="panel-head">
+        <div>
+          <p class="kicker">02 · 보증금 ↔ 월세</p>
+          <h2>집주인이 요구한 전환율, 법정 상한을 넘었나요?</h2>
+          <p class="panel-desc">보증금을 월세로 돌릴 때는 <strong>연 10%와 기준금리+2%p 중 낮은 비율</strong>을 넘을 수 없습니다. 지금은 <strong id="capRateLabel">연 5.25%</strong>입니다.</p>
+        </div>
+      </div>
+
+      <div class="split-layout">
+        <div class="card form-card">
+          <div class="seg" role="group" aria-label="전환 방향">
+            <button class="seg-btn is-active" type="button" data-cmode="toMonthly" aria-pressed="true">보증금 → 월세</button>
+            <button class="seg-btn" type="button" data-cmode="toDeposit" aria-pressed="false">월세 → 보증금</button>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="cDeposit">현재 보증금</label>
+            <div class="money-input"><input id="cDeposit" class="money" type="text" inputmode="numeric" value="200,000,000" autocomplete="off"><span class="unit">원</span></div>
+            <div class="field-foot"><span class="reading" id="cDepositRead">2억 원</span></div>
+          </div>
+          <div class="field">
+            <label class="field-label" for="cRent">현재 월세</label>
+            <div class="money-input"><input id="cRent" class="money" type="text" inputmode="numeric" value="300,000" autocomplete="off"><span class="unit">원</span></div>
+            <div class="field-foot"><span class="reading" id="cRentRead">30만 원</span></div>
+          </div>
+          <div class="field" id="cAmountField">
+            <label class="field-label" for="cAmount"><span id="cAmountLabel">월세로 돌릴 보증금</span></label>
+            <div class="money-input"><input id="cAmount" class="money" type="text" inputmode="numeric" value="100,000,000" autocomplete="off"><span class="unit">원</span></div>
+            <div class="field-foot"><span class="reading" id="cAmountRead">1억 원</span></div>
+          </div>
+
+          <div id="targetBlock">
+            <div class="seg small" role="group" aria-label="집주인 제시 방식">
+              <button class="seg-btn is-active" type="button" data-tmode="rent" aria-pressed="true">월세로 제시</button>
+              <button class="seg-btn" type="button" data-tmode="rate" aria-pressed="false">전환율로 제시</button>
+            </div>
+            <div class="field" id="targetRentField">
+              <label class="field-label" for="cTargetRent">집주인이 요구한 전환 후 월세</label>
+              <div class="money-input"><input id="cTargetRent" class="money" type="text" inputmode="numeric" value="850,000" autocomplete="off"><span class="unit">원</span></div>
+              <div class="field-foot"><span class="reading" id="cTargetRentRead">85만 원</span></div>
+            </div>
+            <div class="field" id="targetRateField" hidden>
+              <label class="field-label" for="cTargetRate">집주인이 요구한 전환율</label>
+              <div class="money-input"><input id="cTargetRate" class="rate" type="text" inputmode="decimal" value="6.0" autocomplete="off"><span class="unit">%</span></div>
+              <div class="field-foot"><span class="reading">연 이율</span></div>
+            </div>
+          </div>
+
+          <p class="hint" id="convertHint">전환할 보증금을 0원으로 두면 현재 조건 그대로 비교합니다.</p>
+        </div>
+
+        <div class="result-col">
+          <div class="verdict" id="convertVerdict">
+            <div class="verdict-top"><span class="verdict-badge" id="convertBadge">계산 중</span></div>
+            <p class="verdict-main" id="convertMain">—</p>
+            <p class="verdict-sub" id="convertSub"></p>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><div><h3>법정 상한 계산</h3><p>주택임대차보호법 제7조의2 · 시행령 제9조</p></div></div>
+            <dl class="kv" id="convertKv"></dl>
+          </div>
+
+          <div class="card" id="convertCompareCard">
+            <div class="card-head"><div><h3>전환 전후 비교</h3><p>보증금은 줄고 월세는 늘어납니다</p></div></div>
+            <div class="table-scroll">
+              <table class="compare-table two" id="convertTable">
+                <thead><tr><th scope="col">구분</th><th scope="col">전환 전</th><th scope="col">전환 후</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="callout info" id="convertNote">
+            <strong>알아두세요</strong>
+            <p>법정 상한은 <b>계약 중이거나 갱신할 때</b> 보증금을 월세로 바꾸는 경우에 적용됩니다. 새 계약의 월세는 시세로 정할 수 있지만, 갱신 시 차임 증액은 별도로 5% 상한이 적용됩니다.</p>
+          </div>
+        </div>
+      </div>
+      <p class="disclaimer">전환율 상한은 한국은행 기준금리가 바뀌면 함께 달라집니다. 이 앱은 2026.11.26 기준금리 3.25%를 반영했습니다.</p>
+    </section>
+
+    <!-- ============================= 3. 중개보수 ============================= -->
+    <section class="panel" id="panel-fee" role="tabpanel" aria-labelledby="tab-fee" tabindex="0" hidden>
+      <div class="panel-head">
+        <div>
+          <p class="kicker">03 · 법정 중개보수</p>
+          <h2>이 복비, 법정 상한 안인가요?</h2>
+          <p class="panel-desc">주택 중개보수는 거래금액 구간별 상한 요율과 한도액이 정해져 있습니다. <strong>부가가치세는 별도</strong>이며, 상한 안에서 중개의뢰인과 협의해 정합니다.</p>
+        </div>
+      </div>
+
+      <div class="split-layout">
+        <div class="card form-card">
+          <div class="seg" role="group" aria-label="거래 종류">
+            <button class="seg-btn is-active" type="button" data-bkind="lease" aria-pressed="true">전세·월세</button>
+            <button class="seg-btn" type="button" data-bkind="sale" aria-pressed="false">매매</button>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="bProperty">중개 대상</label>
+            <select id="bProperty" class="select">
+              <option value="house">주택 (아파트·빌라·다가구 등)</option>
+              <option value="officetel">오피스텔 (전용 85㎡ 이하 등)</option>
+              <option value="other">주택 외 (상가·토지 등)</option>
+            </select>
+          </div>
+
+          <div id="leaseFields">
+            <div class="field">
+              <label class="field-label" for="bDeposit">보증금</label>
+              <div class="money-input"><input id="bDeposit" class="money" type="text" inputmode="numeric" value="300,000,000" autocomplete="off"><span class="unit">원</span></div>
+              <div class="field-foot"><span class="reading" id="bDepositRead">3억 원</span></div>
+            </div>
+            <div class="field">
+              <label class="field-label" for="bMonthly">월세 <i>(전세면 0)</i></label>
+              <div class="money-input"><input id="bMonthly" class="money" type="text" inputmode="numeric" value="0" autocomplete="off"><span class="unit">원</span></div>
+              <div class="field-foot"><span class="reading" id="bMonthlyRead">0원</span></div>
+            </div>
+          </div>
+
+          <div id="saleFields" hidden>
+            <div class="field">
+              <label class="field-label" for="bPrice">매매가</label>
+              <div class="money-input"><input id="bPrice" class="money" type="text" inputmode="numeric" value="500,000,000" autocomplete="off"><span class="unit">원</span></div>
+              <div class="field-foot"><span class="reading" id="bPriceRead">5억 원</span></div>
+            </div>
+          </div>
+
+          <div class="callout soft" id="feeQuick">
+            <strong>환산보증금이란?</strong>
+            <p>월세 계약은 <b>보증금 + (월세 × 100)</b>으로 거래금액을 계산합니다. 이 금액이 5천만 원 미만이면 <b>보증금 + (월세 × 70)</b>으로 다시 계산합니다.</p>
+          </div>
+        </div>
+
+        <div class="result-col">
+          <div class="fee-hero" id="feeHero">
+            <p class="fee-label">법정 최대 중개보수 <span>(VAT 별도)</span></p>
+            <p class="fee-amount" id="feeAmount">—</p>
+            <p class="fee-sub" id="feeSub"></p>
+            <div class="fee-split" id="feeSplit"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><div><h3>계산 내역</h3></div></div>
+            <dl class="kv" id="feeKv"></dl>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><div><h3>적용 요율표</h3><p id="feeTableCaption">주택 임대차 · 공인중개사법 시행규칙 별표1</p></div></div>
+            <div class="table-scroll">
+              <table class="fee-table" id="feeTable">
+                <thead><tr><th scope="col">거래금액</th><th scope="col">상한요율</th><th scope="col">한도액</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="disclaimer">중개보수는 한도액 이내에서 의뢰인과 개업공인중개사가 협의해 결정합니다. 상한을 넘는 금액은 지급 의무가 없으며, 시·도 조례로 요율을 달리 정할 수 있습니다.</p>
+    </section>
+
+    <!-- ============================= 4. 계약 안전 ============================= -->
+    <section class="panel" id="panel-check" role="tabpanel" aria-labelledby="tab-check" tabindex="0" hidden>
+      <div class="panel-head">
+        <div>
+          <p class="kicker">04 · 계약 안전 점검</p>
+          <h2>계약 전·당일·잔금 후, 24개 항목</h2>
+          <p class="panel-desc">체크 상태는 이 기기에만 저장됩니다. 필수 항목을 모두 확인하기 전에는 '안전'으로 표시하지 않습니다.</p>
+        </div>
+        <div class="head-actions">
+          <button class="btn tiny ghost" id="printCheck" type="button">인쇄·PDF</button>
+          <button class="btn tiny ghost" id="resetCheck" type="button">전체 초기화</button>
+        </div>
+      </div>
+
+      <div class="check-layout">
+        <div class="check-main">
+          <div class="progress-card">
+            <div class="ring-wrap">
+              <svg class="ring" viewBox="0 0 120 120" role="img" aria-label="체크리스트 진행률">
+                <circle class="ring-bg" cx="60" cy="60" r="50"></circle>
+                <circle class="ring-fg" id="ringFg" cx="60" cy="60" r="50"></circle>
+              </svg>
+              <div class="ring-text"><b id="progressPct">0%</b><span id="progressCount">0 / 24</span></div>
+            </div>
+            <div class="progress-copy">
+              <p class="progress-title" id="progressTitle">아직 확인하지 않은 항목이 많아요</p>
+              <p class="progress-sub" id="progressSub">필수 항목 15개를 먼저 확인하세요.</p>
+              <div class="stage-bars" id="stageBars"></div>
+            </div>
+          </div>
+
+          <div id="checkStages" class="stages"></div>
+
+          <div class="callout warn" id="riskNote">
+            <strong>이 앱은 '안전'을 보증하지 않습니다</strong>
+            <p>체크리스트는 확인을 빠뜨리지 않도록 돕는 도구입니다. 등기부등본·건축물대장의 실제 내용과 임대인의 신용 상태는 계약 전에 직접 확인하세요.</p>
+          </div>
+        </div>
+
+        <aside class="check-side">
+          <div class="card hug-card">
+            <div class="card-head">
+              <div><h3>보증금 위험 진단</h3><p>HUG 반환보증 기준으로 미리 계산</p></div>
+              <span class="badge-soft">HUG</span>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label class="field-label" for="hugType">주택 유형</label>
+                <select id="hugType" class="select">
+                  <option value="other">빌라·다세대·단독 등</option>
+                  <option value="apartment">아파트</option>
+                </select>
+              </div>
+              <div class="field">
+                <label class="field-label" for="hugMetro">지역</label>
+                <select id="hugMetro" class="select">
+                  <option value="true">수도권 (한도 7억)</option>
+                  <option value="false">그 외 (한도 5억)</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label class="field-label" for="hugOfficial">공시가격</label>
+              <div class="money-input"><input id="hugOfficial" class="money" type="text" inputmode="numeric" value="260,000,000" autocomplete="off"><span class="unit">원</span></div>
+              <div class="field-foot"><span class="reading" id="hugOfficialRead">2억 6,000만 원</span></div>
+            </div>
+            <div class="field" id="hugMarketField" hidden>
+              <label class="field-label" for="hugMarket">KB시세 등 시세 <i>(없으면 0)</i></label>
+              <div class="money-input"><input id="hugMarket" class="money" type="text" inputmode="numeric" value="0" autocomplete="off"><span class="unit">원</span></div>
+              <div class="field-foot"><span class="hint-inline">아파트는 시세가 있으면 시세를 먼저 적용합니다.</span></div>
+            </div>
+            <div class="field">
+              <label class="field-label" for="hugDeposit">전세보증금</label>
+              <div class="money-input"><input id="hugDeposit" class="money" type="text" inputmode="numeric" value="300,000,000" autocomplete="off"><span class="unit">원</span></div>
+              <div class="field-foot"><span class="reading" id="hugDepositRead">3억 원</span></div>
+            </div>
+            <div class="field">
+              <label class="field-label" for="hugMonthly">월세 <i>(반전세만)</i></label>
+              <div class="money-input"><input id="hugMonthly" class="money" type="text" inputmode="numeric" value="0" autocomplete="off"><span class="unit">원</span></div>
+              <div class="field-foot"><span class="hint-inline">월세는 연 6.5% 전환율로 환산합니다.</span></div>
+            </div>
+            <div class="field">
+              <label class="field-label" for="hugSenior">선순위채권 <i>(근저당 채권최고액)</i></label>
+              <div class="money-input"><input id="hugSenior" class="money" type="text" inputmode="numeric" value="20,000,000" autocomplete="off"><span class="unit">원</span></div>
+              <div class="field-foot"><span class="reading" id="hugSeniorRead">2,000만 원</span></div>
+            </div>
+
+            <div class="hug-gauge">
+              <div class="gauge-top"><span>전세가율</span><b id="hugRatio">—</b></div>
+              <div class="gauge"><div class="gauge-fill" id="hugGaugeFill"></div><span class="gauge-mark" title="90% 기준"></span></div>
+              <div class="gauge-foot"><span>0%</span><span>90% 기준</span></div>
+            </div>
+
+            <ul class="checklist-mini" id="hugChecks"></ul>
+            <p class="hint" id="hugNote"></p>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><div><h3>소액임차인 최우선변제</h3><p>경매 시 다른 채권자보다 먼저 받는 금액</p></div></div>
+            <div class="field">
+              <label class="field-label" for="smallRegion">지역</label>
+              <select id="smallRegion" class="select">
+                <option value="seoul">서울특별시</option>
+                <option value="metro">과밀억제권역(서울 제외)·세종·용인·화성·김포</option>
+                <option value="city">광역시·안산·광주·파주·이천·평택</option>
+                <option value="other">그 밖의 지역</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="field-label" for="smallDeposit">보증금</label>
+              <div class="money-input"><input id="smallDeposit" class="money" type="text" inputmode="numeric" value="150,000,000" autocomplete="off"><span class="unit">원</span></div>
+              <div class="field-foot"><span class="reading" id="smallDepositRead">1억 5,000만 원</span></div>
+            </div>
+            <div class="small-result" id="smallResult"></div>
+            <p class="hint">대항요건(입주+전입신고)을 경매신청 등기 전에 갖춰야 하며, 실제 금액은 주택가액의 1/2 한도와 다른 임차인 수에 따라 달라집니다.</p>
+          </div>
+        </aside>
+      </div>
+
+      <div class="clauses-section">
+        <div class="section-head">
+          <div>
+            <p class="kicker">필수 특약</p>
+            <h3>계약서에 넣을 특약 10개</h3>
+            <p class="panel-desc">그대로 복사해 계약서 특약사항에 붙여 넣고, 상황에 맞게 고쳐 쓰세요.</p>
+          </div>
+          <button class="btn small ghost" id="copyAllClauses" type="button">전체 복사</button>
+        </div>
+        <div class="clauses" id="clauseList"></div>
+        <p class="disclaimer">특약 예시이며 법률 자문이 아닙니다. 계약 조건과 이해관계에 따라 문구를 조정하고, 필요하면 전문가 확인을 받으세요.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-in">
+    <div class="footer-brand">
+      <span class="brand-mark small" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none"><path d="M5.5 14.2 16 5.4l10.5 8.8V26a1.8 1.8 0 0 1-1.8 1.8H7.3A1.8 1.8 0 0 1 5.5 26V14.2Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M11.8 18.4l3 3 5.6-6.2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+      <div><strong>집체크</strong><p>전월세 계약, 숫자로 먼저 확인하세요. 모든 계산은 이 기기에서만 이루어지고 입력값은 서버로 전송되지 않습니다.</p></div>
+    </div>
+    <div class="footer-links">
+      <a href="https://sw391011-png.github.io/">다른 도구</a>
+      <a href="https://sw391011-png.github.io/privacy.html">개인정보처리방침</a>
+      <button type="button" class="linkbtn" id="openSources">법정 기준 출처</button>
+    </div>
+    <div class="footer-note">
+      <p><strong>기준일 2026.12.05</strong> · 한국은행 기준금리 3.25%(2026.11.26) · 전환율 상한 5.25% · 공인중개사법 시행규칙 별표1(2021.10.19 시행) · 주택임대차보호법 시행령 제10·11조</p>
+      <p>이 서비스는 참고용 시뮬레이션이며 법률·세무·투자 자문이 아닙니다. 실제 계약 조건과 기관 심사 결과가 우선합니다.</p>
+    </div>
+  </div>
+</footer>
+
+<!-- 출처 모달 -->
+<div class="modal" id="sourcesModal" hidden>
+  <div class="modal-backdrop" data-close="sourcesModal"></div>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="sourcesTitle">
+    <div class="modal-head">
+      <h2 id="sourcesTitle">법정 기준 출처</h2>
+      <button class="icon-btn" type="button" data-close="sourcesModal" aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-body" id="sourcesBody"></div>
+    <div class="modal-foot"><p>기준일 2026.12.05. 법령·금리는 바뀔 수 있으니 계약 전 원문을 다시 확인하세요.</p></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<noscript><div class="noscript">이 계산기는 JavaScript가 필요합니다. 브라우저 설정에서 JavaScript를 켜 주세요.</div></noscript>
+
+<script src="./data.js?v=1.0.0"></script>
+<script src="./calc.js?v=1.0.0"></script>
+<script src="./app.js?v=1.0.0"></script>
+</body>
+</html>
