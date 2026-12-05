@@ -1317,7 +1317,10 @@
     pushHash({ m: mall, t: tabKey, p: id });
     bindSheet(mall, p);
     renderPriceHistory(mall, p);
-    el.sheetClose.focus({ preventScroll: true });
+    try {
+      el.sheet.setAttribute("tabindex", "-1");
+      el.sheet.focus({ preventScroll: true });
+    } catch (e) { el.sheetClose.focus({ preventScroll: true }); }
   }
 
   function closeSheet(fromHistory) {

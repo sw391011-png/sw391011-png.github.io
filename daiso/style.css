@@ -366,6 +366,7 @@ main{max-width:1200px;margin:0 auto;padding-bottom:12px}
   padding-bottom:var(--safe-b);
 }
 @keyframes up{from{transform:translateY(18px);opacity:.5}to{transform:none;opacity:1}}
+.sheet:focus{outline:none}
 .sheet-grab{width:36px;height:4px;border-radius:99px;background:var(--line-strong);margin:8px auto 2px;flex:0 0 auto}
 .sheet-close{
   position:absolute;right:12px;top:10px;z-index:3;width:34px;height:34px;border-radius:50%;
