@@ -492,6 +492,7 @@
       counts[k] = (counts[k] || 0) + 1;
     });
     var order = Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a]; });
+    if (order.length < 2) { el.categoryChips.innerHTML = ""; el.categoryChips.hidden = true; return; }
     var html = '<button type="button" class="chip is-on" data-cat="all">전체 <span class="n">' + items.length + "</span></button>";
     order.forEach(function (c) {
       html += '<button type="button" class="chip" data-cat="' + esc(c) + '">' + esc(c) +
@@ -744,6 +745,10 @@
           : mall === "uniqlo" ? "유니클로 상품 페이지의 리뷰 영역에서 실제 구매 후기를 볼 수 있습니다."
           : mall === "naver" ? "스마트스토어 상품 페이지의 구매평에서 실제 후기를 볼 수 있습니다."
           : mall === "costco" ? "코스트코 상품 페이지의 후기(리뷰) 영역에서 실제 후기를 볼 수 있습니다."
+          : mall === "kakao" ? "상품 후기는 카카오톡 선물하기에서 확인할 수 있어요."
+          : mall === "kurly" ? "자세한 상품 후기는 컬리 상품 페이지에서 확인해 주세요."
+          : mall === "samsung" ? "상품 후기 및 구매 정보는 삼성닷컴에서 확인해 주세요."
+          : mall === "nike" ? "상품 리뷰 및 착용 관련 정보는 나이키 공식몰에서 확인해 주세요."
           : "SSG 상품 페이지의 상품평에서 실제 후기를 볼 수 있습니다."
         ) + "</p></div>";
     }
