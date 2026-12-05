@@ -20,6 +20,10 @@
   var listReq = 0;
   var authMode = "login";
   var busy = false;
+  var authSubs = [];
+  var sortMode = "new";
+  var likeRows = [];      // {comment_id,user_id}
+  var commentRows = [];
 
   /* ── helpers ─────────────────────────── */
   function esc(s) {
@@ -252,6 +256,10 @@
         '<div class="rk-c-sum" id="rkSummary"></div>' +
       "</div>" +
       '<p class="note rk-c-intro">랭킹킹 사용자들이 함께 보는 댓글이에요. 공식몰 후기와는 별개입니다.</p>' +
+      '<div class="rk-c-tools"><div class="rk-c-sort" role="tablist" aria-label="댓글 정렬">' +
+        '<button type="button" data-rksort="new" class="on">최신순</button>' +
+        '<button type="button" data-rksort="top">추천순</button>' +
+      "</div></div>" +
       '<div id="rkComposer" class="rk-composer"></div>' +
       '<div id="rkList" class="rk-list" aria-live="polite"><p class="rk-empty">댓글을 불러오는 중…</p></div>' +
     "</section>";
@@ -285,16 +293,7 @@
     var composer = document.getElementById("rkComposer");
     if (composer) {
       composer.addEventListener("click", function (e) {
-        if (e.target.closest("#rkLoginCta")) { openModal("login"); }
-      });
-      composer.addEventListener("submit", function (e) { e.preventDefault(); postComment(); });
-      composer.addEventListener("input", function (e) {
-        if (e.target.id === "rkText") {
-          var c = document.getElementById("rkCount");
-          if (c) c.textContent = e.target.value.length + "/300";
-        }
-      });
-      composer.addEventListener("click", function (e) {
+        if (e.target.closest("#rkLoginCta")) { openModal("login"); return; }
         var b = e.target.closest(".rk-rate-btn");
         if (!b) return;
         var v = Number(b.getAttribute("data-rate"));
@@ -304,7 +303,24 @@
         });
         wrapEl.setAttribute("data-rate", String(v));
       });
+      composer.addEventListener("submit", function (e) { e.preventDefault(); postComment(); });
+      composer.addEventListener("input", function (e) {
+        if (e.target.id === "rkText") {
+          var c = document.getElementById("rkCount");
+          if (c) c.textContent = e.target.value.length + "/300";
+        }
+      });
     }
+    var sortBox = document.querySelector("#rkComments .rk-c-sort");
+    if (sortBox) sortBox.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-rksort]");
+      if (!b) return;
+      var v = b.getAttribute("data-rksort");
+      if (v === sortMode) return;
+      sortMode = v;
+      sortBox.querySelectorAll("button").forEach(function (x) { x.classList.toggle("on", x === b); });
+      renderList(commentRows);
+    });
     loadComments();
     if (pollTimer) clearInterval(pollTimer);
     pollTimer = setInterval(function () { if (document.getElementById("rkList")) loadComments(); }, 12000);
@@ -338,10 +354,24 @@
     return '<p class="rk-empty">' + esc(msg) + (sub ? '<span>' + esc(sub) + "</span>" : "") + "</p>";
   }
 
+  function likeCount(id) {
+    var n = 0;
+    for (var i = 0; i < likeRows.length; i++) if (likeRows[i].comment_id === id) n++;
+    return n;
+  }
+  function likedByMe(id) {
+    if (!session) return false;
+    return likeRows.some(function (r) { return r.comment_id === id && r.user_id === session.user.id; });
+  }
+
   function commentHTML(c) {
     var me = session && c.user_id === session.user.id;
     var hidden = c.is_hidden;
     var stars = c.rating ? '<span class="rk-stars" aria-label="별점 ' + c.rating + '점">' + starStr(c.rating) + "</span>" : "";
+    var cnt = likeCount(c.id);
+    var liked = likedByMe(c.id);
+    var likeBtn = '<button type="button" class="rk-like' + (liked ? " on" : "") + '" data-like="' + c.id + '"' +
+      (me ? ' disabled title="본인 댓글은 추천할 수 없어요"' : '') + '>👍 도움돼요 <b>' + cnt + "</b></button>";
     var actions = "";
     if (me) {
       actions = '<button type="button" class="rk-act rk-del" data-id="' + c.id + '">삭제</button>';
@@ -361,7 +391,7 @@
       stars +
       '<p class="rk-body">' + esc(c.content) + "</p>" +
       hiddenNote +
-      (actions ? '<div class="rk-item-foot">' + actions + "</div>" : "") +
+      '<div class="rk-item-foot">' + likeBtn + (actions ? '<span class="rk-foot-right">' + actions + "</span>" : "") + "</div>" +
     "</article>";
   }
 
@@ -382,7 +412,21 @@
           return;
         }
         var rows = res.data || [];
-        renderList(rows);
+        commentRows = rows;
+        loadLikes(rows).then(function () {
+          if (reqId !== listReq) return;
+          renderList(rows);
+        });
+      });
+  }
+
+  function loadLikes(rows) {
+    likeRows = [];
+    if (!rows.length) return Promise.resolve();
+    var ids = rows.map(function (c) { return c.id; });
+    return sb.from("comment_likes").select("comment_id,user_id").in("comment_id", ids)
+      .then(function (res) {
+        if (!res.error) likeRows = res.data || [];
       });
   }
 
@@ -407,7 +451,14 @@
       box.innerHTML = emptyList("아직 댓글이 없어요.", "이 상품에 대한 첫 번째 이야기를 남겨보세요.");
       return;
     }
-    box.innerHTML = rows.map(commentHTML).join("");
+    var ordered = rows.slice();
+    if (sortMode === "top") {
+      ordered.sort(function (a, b) {
+        var d = likeCount(b.id) - likeCount(a.id);
+        return d !== 0 ? d : String(b.created_at).localeCompare(String(a.created_at));
+      });
+    }
+    box.innerHTML = ordered.map(commentHTML).join("");
     connectRealtime();
   }
 
@@ -512,7 +563,28 @@
       var rep = e.target.closest(".rk-report");
       if (rep) { reportComment(rep.getAttribute("data-id")); return; }
       var del = e.target.closest(".rk-del");
-      if (del) { deleteComment(del.getAttribute("data-id")); }
+      if (del) { deleteComment(del.getAttribute("data-id")); return; }
+      var like = e.target.closest(".rk-like");
+      if (like) toggleLike(like.getAttribute("data-like"));
+    });
+  }
+
+  function toggleLike(id) {
+    if (!session) { openModal("login"); return; }
+    var mine = likedByMe(id);
+    var req = mine
+      ? sb.from("comment_likes").delete().eq("comment_id", id).eq("user_id", session.user.id)
+      : sb.from("comment_likes").insert({ comment_id: id, user_id: session.user.id });
+    req.then(function (res) {
+      if (res.error) {
+        if (res.error.code === "23505") toast("이미 추천한 댓글입니다.");
+        else if (res.error.code === "42501") toast("본인 댓글은 추천할 수 없어요.");
+        else toast("추천을 반영하지 못했어요. 잠시 후 다시 시도해 주세요.");
+        return;
+      }
+      if (mine) likeRows = likeRows.filter(function (r) { return !(r.comment_id === id && r.user_id === session.user.id); });
+      else likeRows.push({ comment_id: id, user_id: session.user.id });
+      renderList(commentRows);
     });
   }
 
@@ -558,11 +630,13 @@
     sb.auth.getSession().then(function (res) {
       session = (res.data && res.data.session) || null;
       renderAuthSlot();
+      notifyAuth();
       if (current && document.getElementById("rkComments")) { renderComposer(); loadComments(); }
     });
     sb.auth.onAuthStateChange(function (_event, s) {
       session = s || null;
       renderAuthSlot();
+      notifyAuth();
       if (current && document.getElementById("rkComments")) {
         renderComposer();
         bindList();
@@ -570,6 +644,18 @@
       }
     });
   }
+
+  function notifyAuth() {
+    authSubs.forEach(function (cb) { try { cb(session); } catch (e) {} });
+  }
+
+  window.RKAuth = {
+    sb: sb,
+    session: function () { return session; },
+    nickname: nickname,
+    open: function (mode) { openModal(mode || "login"); },
+    onChange: function (cb) { if (typeof cb === "function") authSubs.push(cb); }
+  };
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
   else start();

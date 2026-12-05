@@ -7,15 +7,67 @@
   var DATA_URLS = ["../coupon/coupons.json", "/coupon/coupons.json"];
   var CAT_ORDER = ["편의점·마트", "카페·간식", "배달·외식", "쇼핑·패션", "페이·적립"];
 
-  /* 몰 랭킹 → 관련 쿠폰 띠 배너 (브랜드 문자열이 실제로 겹치는 몰만) */
+  /* 몰 랭킹 → 관련 쿠폰 띠 배너 (브랜드·사용처가 실제로 확인되는 몰만, 오매칭 금지) */
   var MALL_MATCH = {
     emart: {
-      keys: ["이마트"], text: "이마트 오프라인 매장·에브리데이 관련 혜택", label: "이마트몰",
-      test: function (c) { return /^이마트/.test(String(c.brand || "")); }
+      label: "이마트몰", text: "이마트 오프라인 매장 관련 혜택",
+      test: function (c) { return /^이마트(?!에브리)/.test(String(c.brand || "")); }
     },
     naver: {
-      keys: ["네이버"], text: "네이버페이 관련 혜택", label: "네이버",
+      label: "네이버", text: "네이버페이 결제 혜택 · 적용 조건 확인",
       test: function (c) { return /네이버페이/.test(String(c.brand || "")); }
+    },
+    oliveyoung: {
+      label: "올리브영", text: "올리브영 앱·매장 할인혜택",
+      test: function (c) { return String(c.brand || "").trim() === "올리브영"; }
+    },
+    musinsa: {
+      label: "무신사", text: "무신사머니·멤버십 혜택",
+      test: function (c) { return /무신사/.test([c.brand, c.title, c.benefit, c.conditions].join(" ")); }
+    },
+    kurly: {
+      label: "마켓컬리", text: "컬리 주문 전 받을 수 있는 혜택",
+      test: function (c) { return /마켓컬리|컬리페이/.test([c.brand, c.title, c.benefit].join(" ")); }
+    },
+    kakao: {
+      label: "카카오", text: "카카오톡 선물하기 관련 혜택",
+      test: function (c) { return /카카오톡 선물하기|카카오페이/.test([c.brand, c.benefit].join(" ")); }
+    },
+    daiso: {
+      label: "다이소", text: "다이소 매장 관련 혜택",
+      test: function (c) { return /다이소/.test([c.brand, c.title, c.benefit].join(" ")); }
+    },
+    costco: {
+      label: "코스트코", text: "코스트코 관련 혜택",
+      test: function (c) { return /코스트코/.test([c.brand, c.title, c.benefit].join(" ")); }
+    },
+    uniqlo: {
+      label: "유니클로", text: "유니클로 관련 혜택",
+      test: function (c) { return /유니클로/.test([c.brand, c.title, c.benefit].join(" ")); }
+    },
+    nike: {
+      label: "나이키", text: "나이키 관련 혜택",
+      test: function (c) { return /나이키/.test([c.brand, c.title, c.benefit].join(" ")); }
+    },
+    samsung: {
+      label: "삼성", text: "삼성닷컴 관련 혜택",
+      test: function (c) { return /삼성닷컴|삼성전자/.test([c.brand, c.title, c.benefit].join(" ")); }
+    },
+    hanssem: {
+      label: "한샘", text: "한샘몰 관련 혜택",
+      test: function (c) { return /한샘/.test([c.brand, c.title, c.benefit].join(" ")); }
+    },
+    yes24: {
+      label: "예스24", text: "예스24 관련 혜택",
+      test: function (c) { return /예스24/.test([c.brand, c.title, c.benefit].join(" ")); }
+    },
+    aladin: {
+      label: "알라딘", text: "알라딘 관련 혜택",
+      test: function (c) { return /알라딘/.test([c.brand, c.title, c.benefit].join(" ")); }
+    },
+    hwahae: {
+      label: "화해", text: "화해 관련 혜택",
+      test: function (c) { return String(c.brand || "").trim() === "화해"; }
     }
   };
 
@@ -474,6 +526,25 @@
     }
   }
 
+  window.RKCoupon = {
+    show: function (opts) { setMode("coupon", opts || {}); },
+    hide: function (opts) { if (state.mode === "coupon") setMode("rank", opts || { hash: false }); },
+    matchCount: function (key) {
+      if (!state.loaded || !MALL_MATCH[key]) return 0;
+      var today = todayKST();
+      return state.coupons.filter(function (c) {
+        return !decorate(c, today).expired && MALL_MATCH[key].test(c);
+      }).length;
+    },
+    openFrom: function (key) {
+      if (!MALL_MATCH[key]) return;
+      state.from = key;
+      state.cat = "전체";
+      setMode("coupon", { keep: true, hash: true });
+    },
+    loaded: function () { return state.loaded; }
+  };
+
   function applyCouponHash(h, opts) {
     var incomingCat = h.cat || "전체";
     state.cat = incomingCat;
@@ -534,12 +605,7 @@
 
   /* ── 이벤트 ───────────────────────────── */
   function bind() {
-    el.modes.addEventListener("click", function (e) {
-      var b = e.target.closest(".mode-btn");
-      if (!b) return;
-      setMode(b.getAttribute("data-mode"));
-    });
-
+    /* 모드 버튼은 app.js가 통합 관리한다(window.RKCoupon.show/hide). */
     el.cpChips.addEventListener("click", function (e) {
       var clear = e.target.closest("[data-clear-from]");
       if (clear) {
@@ -653,7 +719,7 @@
         if (state.mode !== "coupon") setMode("coupon", { hash: false, keep: true });
         applyCouponHash(h, { resetQuery: !h.from });
       } else if (state.mode === "coupon") {
-        setMode("rank", { hash: false });
+        setMode("rank", { hash: false, silent: true });
         closeSheet({ silent: true });
       }
     });

@@ -6,10 +6,10 @@
 <meta name="google-adsense-account" content="ca-pub-1228559005793652" />
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1228559005793652" crossorigin="anonymous"></script>
 <meta name="theme-color" content="#ffffff" />
-<title>랭킹킹 — 14개 몰·브랜드 인기 랭킹 &amp; 오늘의 할인쿠폰</title>
-<meta name="description" content="다이소몰·네이버·카카오톡 선물하기·코스트코·이마트몰·노브랜드·마켓컬리·유니클로·무신사·나이키·삼성닷컴의 공개 랭킹과 오늘 바로 쓸 수 있는 할인쿠폰을 한곳에서. 몰별 랭킹·상품 특징·구매 링크와 마감 임박 쿠폰까지 확인하세요." />
-<meta property="og:title" content="랭킹킹 — 14개 몰·브랜드 인기 랭킹과 오늘의 할인쿠폰" />
-<meta property="og:description" content="생활·종합, 마트·식품, 패션·스포츠, 디지털·가전, 자동차·모빌리티 14개 몰·브랜드의 공개 랭킹과 매일 갱신되는 할인쿠폰을 한 화면에서. 상품별 특징·공식 링크까지." />
+<title>랭킹킹 — 18개 몰·브랜드 인기 랭킹 · 오늘 급상승 · 할인쿠폰</title>
+<meta name="description" content="다이소몰·네이버·카카오톡 선물하기·올리브영·화해·코스트코·이마트몰·노브랜드·마켓컬리·유니클로·무신사·나이키·삼성닷컴·한샘몰·예스24·알라딘·기아·현대자동차의 공개 랭킹과 오늘 바로 쓸 수 있는 할인쿠폰을 한곳에서. 전 몰 급상승 모아보기와 찜한 상품 추적까지." />
+<meta property="og:title" content="랭킹킹 — 18개 몰·브랜드 인기 랭킹과 오늘의 할인쿠폰" />
+<meta property="og:description" content="생활·종합, 뷰티·헬스, 마트·식품, 패션·스포츠, 디지털·가전, 리빙·인테리어, 도서·문화, 자동차·모빌리티 18개 몰·브랜드의 공개 랭킹과 매일 갱신되는 할인쿠폰을 한 화면에서. 전 몰 급상승과 찜 추적까지." />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://sw391011-png.github.io/daiso/" />
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%231f1f26'/><text y='70' x='50' font-size='52' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'>킹</text></svg>" />
@@ -24,11 +24,15 @@
       <span class="brand-mark" aria-hidden="true">킹</span>
       <div class="brand-text">
         <h1>랭킹킹</h1>
-        <p>14개 몰·브랜드 랭킹 · 할인쿠폰</p>
+        <p>18개 몰·브랜드 랭킹 · 급상승 · 할인쿠폰</p>
       </div>
     </div>
     <div class="bar-meta">
       <span class="updated" id="updatedLabel">불러오는 중…</span>
+      <button class="icon-btn wish-btn" id="wishBtn" type="button" aria-label="내 찜 목록 열기" title="내 찜">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.5-9A5.4 5.4 0 0 1 12 6.5 5.4 5.4 0 0 1 21.5 12c-2 4.4-9.5 9-9.5 9Z"/></svg>
+        <span class="wish-count" id="wishCount" hidden>0</span>
+      </button>
       <button class="icon-btn" id="reloadBtn" type="button" aria-label="새로고침">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7Z"/></svg>
       </button>
@@ -37,6 +41,7 @@
 
   <div class="modes" id="modes" role="tablist" aria-label="보기 모드">
     <button class="mode-btn is-on" type="button" role="tab" data-mode="rank" aria-selected="true">인기 랭킹</button>
+    <button class="mode-btn" type="button" role="tab" data-mode="rising" aria-selected="false">🔥 오늘 급상승</button>
     <button class="mode-btn" type="button" role="tab" data-mode="coupon" aria-selected="false">🏷️ 할인쿠폰</button>
   </div>
 
@@ -108,18 +113,71 @@
     <p class="cp-foot-note">쿠폰 정보는 <strong>쿠폰픽</strong>이 매일 아침 6시 30분에 확인해 갱신합니다. 조건·기간은 브랜드 사정에 따라 바뀔 수 있으니 결제 전 공식 안내를 다시 확인하세요.</p>
   </section>
 
+  <section class="feed-panel" id="feedPanel" aria-label="오늘 급상승" hidden>
+    <div class="feed-head">
+      <div>
+        <h2 id="feedTitle">🔥 오늘 급상승</h2>
+        <p class="feed-sub" id="feedSub">전일 같은 랭킹 기준 대비 순위가 오른 상품을 모았어요.</p>
+      </div>
+      <span class="feed-date" id="feedDate"></span>
+    </div>
+    <div class="feed-tabs" id="feedTabs" role="tablist" aria-label="모아보기 종류">
+      <button class="feed-tab is-on" type="button" role="tab" data-ft="rising" aria-selected="true">순위 급상승</button>
+      <button class="feed-tab" type="button" role="tab" data-ft="talk" aria-selected="false">댓글 인기</button>
+    </div>
+    <p class="feed-note" id="feedNote"></p>
+    <div id="feedList" class="cards"></div>
+    <div class="empty" id="feedEmpty" hidden>
+      <p class="empty-emoji" aria-hidden="true">🌱</p>
+      <p><strong id="feedEmptyTitle">아직 반응이 쌓이고 있어요</strong></p>
+      <p class="muted" id="feedEmptySub">댓글과 추천이 모이면 인기 상품으로 보여드릴게요.</p>
+      <button class="btn ghost" id="feedToRank" type="button">인기 랭킹 보기</button>
+    </div>
+  </section>
+
+  <section class="wish-panel" id="wishPanel" aria-label="내 찜" hidden>
+    <div class="feed-head">
+      <div>
+        <h2>❤️ 내 찜</h2>
+        <p class="feed-sub" id="wishSub">찜한 상품의 현재 순위·가격·관련 쿠폰을 한눈에 추적합니다.</p>
+      </div>
+      <button class="btn ghost sm" id="wishClose" type="button">닫기</button>
+    </div>
+    <p class="feed-note" id="wishNote"></p>
+    <div id="wishList" class="cards"></div>
+    <div class="empty" id="wishEmpty" hidden>
+      <p class="empty-emoji" aria-hidden="true">🤍</p>
+      <p><strong>아직 찜한 상품이 없어요</strong></p>
+      <p class="muted">상품 카드나 상세 화면의 하트를 누르면 여기에 모입니다.</p>
+      <button class="btn ghost" id="wishToRank" type="button">인기 랭킹 보기</button>
+    </div>
+  </section>
+
   <section class="list-head" id="listSection">
     <div class="list-count">
       <strong id="countText">–</strong>
       <span id="periodDesc" class="muted"></span>
     </div>
-    <button class="filter-btn" id="filterBtn" type="button" aria-haspopup="dialog">
+    <div class="list-tools">
+      <label class="sort-wrap" id="sortWrap" hidden><span class="sr-only">정렬</span>
+        <select id="sortSel" class="sort-sel">
+          <option value="rel">관련도순</option>
+          <option value="priceAsc">가격 낮은순</option>
+          <option value="priceDesc">가격 높은순</option>
+          <option value="ratingDesc">평점 높은순</option>
+          <option value="reviewDesc">후기 많은순</option>
+        </select>
+      </label>
+      <button class="filter-btn" id="compareBtn" type="button" aria-pressed="false" hidden>⚖️ 몰별 비교</button>
+      <button class="filter-btn" id="filterBtn" type="button" aria-haspopup="dialog">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v2H3V5Zm4 6h10v2H7v-2Zm3 6h4v2h-4v-2Z"/></svg>
       <span>필터</span>
       <i class="dot" id="filterDot" hidden></i>
     </button>
+    </div>
   </section>
 
+  <div class="compare-panel" id="comparePanel" hidden></div>
   <p class="basis" id="basisLine"></p>
   <div class="active-filters" id="activeFilters" hidden></div>
   <button class="cp-banner" id="cpBanner" type="button" hidden></button>
@@ -142,10 +200,11 @@
   <section class="howto">
     <h2>랭킹킹 이렇게 쓰세요</h2>
     <ul>
-      <li>위에서 <strong>분류</strong>(생활·종합 / 마트·식품 / 패션·스포츠 / 디지털·가전 / 자동차·모빌리티)를 고르고, 그 아래 <strong>쇼핑몰</strong>을 고른 뒤 탭에서 <strong>랭킹 종류</strong>를 바꿉니다.</li>
-      <li>상품을 누르면 <strong>한 줄 특징 · 쓰임 · 활용 팁</strong>과 <strong>공식몰 구매·후기 링크</strong>를 볼 수 있어요.</li>
-      <li>상세 화면에서 <strong>내 별점·한줄 후기</strong>와 <strong>랭킹킹 공유 댓글</strong>을 남길 수 있습니다.</li>
-      <li>검색은 기본으로 <strong>지금 고른 몰</strong> 안에서 하고, <strong>전체 통합</strong>을 켜면 14개 몰을 함께 찾습니다. 통합 검색에서는 위 <strong>분류·몰 칩</strong>으로 결과를 좁힐 수 있어요.</li>
+      <li>위에서 <strong>분류</strong>(생활·종합 / 뷰티·헬스 / 마트·식품 / 패션·스포츠 / 디지털·가전 / 리빙·인테리어 / 도서·문화 / 자동차·모빌리티)를 고르고, 그 아래 <strong>몰</strong>을 고른 뒤 탭에서 <strong>랭킹 종류</strong>를 바꿉니다.</li>
+      <li>상품을 누르면 <strong>한 줄 특징 · 쓰임 · 활용 팁</strong>과 <strong>공식몰 구매·후기 링크</strong>를 볼 수 있어요. 하트를 누르면 <strong>내 찜</strong>에 담겨 현재 순위·가격·관련 쿠폰을 추적합니다.</li>
+      <li><strong>🔥 오늘 급상승</strong>에서는 모든 몰에서 전일보다 순위가 오른 상품을 모아 봅니다. 첫 집계날처럼 비교 데이터가 없으면 각 몰의 하이라이트를 보여 줍니다.</li>
+      <li>상세 화면에서 <strong>내 별점·한 줄 후기</strong>와 <strong>랭킹킹 공유 댓글</strong>을 남길 수 있고, 다른 사람 댓글에 <strong>👍 도움돼요</strong>를 눌러 추천할 수 있습니다. 추천이 많은 상품은 <strong>댓글 인기</strong> 탭에 모입니다.</li>
+      <li>검색은 기본으로 <strong>지금 고른 몰</strong> 안에서 하고, <strong>전체 통합</strong>을 켜면 18개 몰을 함께 찾습니다. 통합 검색에서는 <strong>가격·평점·후기 순 정렬</strong>과 <strong>몰별 비교</strong>를 쓸 수 있어요.</li>
       <li>몰마다 랭킹 기준이 달라요. 코스트코·컬리처럼 공식 판매 순위가 없는 몰은 <strong>공식 리뷰 수·평점·추천순으로 정리</strong>했다고 화면에 표시합니다.</li>
       <li>기아·현대는 매일이 아니라 <strong>매월 발표되는 국내 판매 실적</strong>(도매 기준)의 차종별 대수로 순위를 만듭니다. 제조사가 이름을 밝힌 차종만 들어가고, 제네시스는 별도 브랜드라 빠집니다.</li>
       <li><strong>🏷️ 할인쿠폰</strong>을 누르면 오늘 바로 쓸 수 있는 쿠폰만 마감 임박순으로 모아 봅니다. 조건·기간을 확인하고 <strong>공식 혜택 페이지</strong>로 바로 이동하세요. 쿠폰은 매일 아침 6시 30분에 자동 갱신됩니다.</li>
@@ -155,11 +214,11 @@
 
 <footer class="footer">
   <p class="foot-brand"><span aria-hidden="true">👑</span> 랭킹킹</p>
-  <p class="foot-note">본 사이트는 <strong>다이소몰·네이버플러스 스토어·카카오톡 선물하기·코스트코·이마트몰·노브랜드·마켓컬리·유니클로·무신사·나이키·삼성닷컴의 공식 서비스가 아닙니다.</strong> 각 몰이 공개한 랭킹·상품 정보를 정리해 안내하는 비공식 정보 사이트이며, 상품 정보·가격·재고는 각 몰 사정에 따라 달라질 수 있습니다. 구매 전 공식몰에서 다시 확인하세요.</p>
-  <p class="foot-note">몰마다 공개하는 순위 기준이 다릅니다. 코스트코는 공식 판매 순위를 제공하지 않아 공식 리뷰 수·평점으로, 마켓컬리는 컬리의 '실시간 인기랭킹' 추천순으로, 삼성닷컴은 카테고리별 판매량순으로 정리했습니다. ‘한 줄 특징’과 ‘활용 팁’은 상품명·카테고리·공식 표기에서 확인되는 정보를 바탕으로 정리한 안내로, 공식 상품설명과 구분됩니다.</p>
-  <p class="foot-note">쿠팡·아디다스는 자동 데이터 수집 제한으로, 애플은 국내 공식 판매 랭킹을 제공하지 않아 서비스 대상에서 제외했습니다.</p>
+  <p class="foot-note">본 사이트는 <strong>다이소몰·네이버플러스 스토어·카카오톡 선물하기·올리브영·화해·코스트코·이마트몰·노브랜드·마켓컬리·유니클로·무신사·나이키·삼성닷컴·한샘몰·예스24·알라딘·기아·현대자동차의 공식 서비스가 아닙니다.</strong> 각 몰이 공개한 랭킹·상품 정보를 정리해 안내하는 비공식 정보 사이트이며, 상품 정보·가격·재고는 각 몰 사정에 따라 달라질 수 있습니다. 구매 전 공식몰에서 다시 확인하세요.</p>
+  <p class="foot-note">몰마다 공개하는 순위 기준이 다릅니다. 코스트코는 공식 판매 순위를 제공하지 않아 공식 리뷰 수·평점으로, 마켓컬리는 컬리의 '실시간 인기랭킹' 추천순으로, 삼성닷컴은 카테고리별 판매량순으로 정리했습니다. 예스24·알라딘·화해·한샘몰의 순위는 각 몰이 공개한 베스트·인기 화면의 순서이며, 평점은 10점 만점을 5점으로 환산한 경우가 있습니다. ‘한 줄 특징’과 ‘활용 팁’은 상품명·카테고리·공식 표기에서 확인되는 정보를 바탕으로 정리한 안내로, 공식 상품설명과 구분됩니다.</p>
+  <p class="foot-note">쿠팡·아디다스·오늘의집·에이블리는 자동 데이터 수집 제한으로, 애플·이케아는 국내 공식 베스트·판매 순위를 제공하지 않아, 교보문고는 베스트 API가 라이선스 키를 요구해 서비스 대상에서 제외했습니다.</p>
   <p class="foot-note">쿠폰 정보는 <strong>쿠폰픽(sw391011-png.github.io/coupon/)</strong>이 매일 아침 6시 30분에 확인해 갱신한 자료를 그대로 불러와 보여줍니다. 쿠폰 조건·기간은 각 브랜드 사정에 따라 예고 없이 바뀌거나 조기 종료될 수 있으며, 이 사이트는 할인 적용을 보장하지 않습니다.</p>
-  <p class="foot-note muted">출처: 다이소몰 판매 랭킹 · 네이버플러스 스토어 베스트 · 카카오톡 선물하기 랭킹 · 코스트코 온라인몰 · SSG 이마트몰·노브랜드 베스트 · 마켓컬리 실시간 인기랭킹 · 유니클로 코리아 베스트셀러 · 무신사 랭킹 · 나이키 Best Sellers · 삼성닷컴 판매량순 · 갱신 <span id="footUpdated">–</span></p>
+  <p class="foot-note muted">출처: 다이소몰 판매 랭킹 · 네이버플러스 스토어 베스트 · 카카오톡 선물하기 랭킹 · 올리브영 판매 랭킹 · 화해 인기 랭킹 · 코스트코 온라인몰 · SSG 이마트몰·노브랜드 베스트 · 마켓컬리 실시간 인기랭킹 · 유니클로 코리아 베스트셀러 · 무신사 랭킹 · 나이키 Best Sellers · 삼성닷컴 판매량순 · 한샘 인기랭킹 · 예스24 베스트 · 알라딘 주간 베스트 · 갱신 <span id="footUpdated">–</span></p>
 </footer>
 
 <!-- 상품 상세 (바텀시트 / 데스크톱 모달) -->
@@ -220,8 +279,9 @@
 <button class="to-top" id="toTop" type="button" aria-label="맨 위로">↑</button>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app.js?v=12"></script>
-<script src="coupon.js?v=1"></script>
-<script src="comments.js?v=7"></script>
+<script src="app.js?v=13"></script>
+<script src="coupon.js?v=2"></script>
+<script src="comments.js?v=8"></script>
+<script src="features.js?v=1"></script>
 </body>
 </html>
