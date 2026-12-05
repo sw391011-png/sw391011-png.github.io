@@ -3,25 +3,10 @@
     "siteName": "쿠폰픽",
     "tagline": "오늘 바로 쓸 수 있는 할인만 모았어요",
     "timezone": "Asia/Seoul",
-    "lastUpdated": "2026-12-05",
+    "lastUpdated": "2026-12-06",
     "submitFormUrl": ""
   },
   "coupons": [
-    {
-      "id": "oliveyoung-dec-sale",
-      "brand": "올리브영",
-      "emoji": "🛍️",
-      "category": "쇼핑·패션",
-      "title": "12월 올영세일 최대 70% · 선착순 쿠폰",
-      "benefit": "전국 매장·앱 최대 70% 할인, 매일 00시·12시·18시 선착순 2,000원 쿠폰(4만원 이상), 앱 첫 구매 최대 6,000원 쿠폰팩",
-      "conditions": "선착순 쿠폰은 발급 당일 23:59까지 사용 · KB국민·롯데카드 오프라인 5만원 이상 3천원 즉시할인(기간 내 1회) 등 결제 혜택 중복 가능",
-      "starts_at": "2026-11-29",
-      "expires_at": "2026-12-05",
-      "verified_at": "2026-12-05",
-      "code": null,
-      "url": "https://www.oliveyoung.co.kr/store/main/getEventList.do?evtType=10&pageIdx=1",
-      "source": "올리브영 공식 이벤트 목록"
-    },
     {
       "id": "kt-daldal-dec",
       "brand": "KT멤버십",
@@ -211,7 +196,7 @@
       "conditions": "딸기 반값은 1일 1인 2팩 한정 · 행사카드(롯데·삼성·신한·비씨·NH농협) 또는 엘포인트 적립 조건 상품별 상이 · 조기 소진 가능",
       "starts_at": "2026-12-03",
       "expires_at": "2026-12-06",
-      "verified_at": "2026-12-04",
+      "verified_at": "2026-12-06",
       "code": null,
       "url": "https://lottemartzetta.com/",
       "source": "롯데마트 공식 발표(2026-12-02)"
@@ -226,7 +211,7 @@
       "conditions": "신세계포인트 적립 또는 행사카드 결제 조건 상품별 상이 · 5K 프라이스·노브랜드·피코크 등 일부 제외 · 입점 점포 한정",
       "starts_at": "2026-12-03",
       "expires_at": "2026-12-06",
-      "verified_at": "2026-12-05",
+      "verified_at": "2026-12-06",
       "code": null,
       "url": "https://store.emart.com/news/event/progress_list.do?trcknCode=header_event",
       "source": "이마트 공식 전단·이벤트 목록"
@@ -256,7 +241,7 @@
       "conditions": "최소 주문금액 2만원 이상 · 배달특급 앱 내 쿠폰 다운로드 · 지역화폐·신규 고객 별도 쿠폰 병행",
       "starts_at": "2026-12-04",
       "expires_at": "2026-12-10",
-      "verified_at": "2026-12-04",
+      "verified_at": "2026-12-06",
       "code": null,
       "url": "https://gnews.gg.go.kr/briefing/brief_gongbo_view.do?BS_CODE=S017&number=72134",
       "source": "경기도청 공식 보도자료(2026-12-03)"
@@ -271,7 +256,7 @@
       "conditions": "매장 주문만(딜리버리·예약·단체주문 제외) · 1인 최대 5개 · 다른 할인·쿠폰·제휴 적립 불가 · 일부 제외 매장 확인 필요",
       "starts_at": "2026-11-30",
       "expires_at": "2026-12-13",
-      "verified_at": "2026-12-04",
+      "verified_at": "2026-12-06",
       "code": null,
       "url": "https://www.burgerking.co.kr/event/detail/1838",
       "source": "버거킹 공식 이벤트 페이지"
@@ -290,6 +275,36 @@
       "code": null,
       "url": "https://emile.emarteveryday.co.kr/exhibition/ExhibitionView?uid=bKjFpmF2vyaVSccZdlrK",
       "source": "이마트에브리데이 공식 전단 기획전"
+    },
+    {
+      "id": "cjthemarket-salefesta-dec",
+      "brand": "CJ더마켓",
+      "emoji": "🥟",
+      "category": "편의점·마트",
+      "title": "12월 더세페 — 최대 14,000원 중복 쿠폰팩",
+      "benefit": "매일 오전 10시 선착순 3,000명 7만원 이상 14,000원 보너스 쿠폰, 매일 받는 4천원(4만원↑)·6천원(5만원↑)·1만원(6만원↑) 중복 쿠폰팩",
+      "conditions": "로그인 후 모바일 웹·앱에서만 발급 및 사용(ID당 하루 1회, 결제 건당 1장) · 임직원 및 일부 상품 제외",
+      "starts_at": "2026-12-01",
+      "expires_at": "2026-12-10",
+      "verified_at": "2026-12-06",
+      "code": null,
+      "url": "https://www.cjthemarket.com/the/event/cjsalefesta",
+      "source": "CJ더마켓 공식 기획전"
+    },
+    {
+      "id": "npay-kream-dec",
+      "brand": "KREAM × 네이버페이",
+      "emoji": "👟",
+      "category": "쇼핑·패션",
+      "title": "10~120만원 결제 시 최대 3만원 Npay 적립",
+      "benefit": "1차(12/5~7)·2차(12/14~16)·3차(12/22~24) 기간 중 10/40/80/120만원 이상 결제 시 0.3/1/2/3만원 네이버페이 포인트 적립",
+      "conditions": "가맹점 결제창에서 네이버페이 직접 선택(합산 불가·상품권/e쿠폰 제외) · 1·2차 인당 최대 5회, 3차 최대 3회 · 2027-01-13 지급",
+      "starts_at": "2026-12-05",
+      "expires_at": "2026-12-24",
+      "verified_at": "2026-12-06",
+      "code": null,
+      "url": "https://pay.naver.com/member/notice/200022314",
+      "source": "네이버페이 공식 이벤트 공지"
     }
   ]
 }
