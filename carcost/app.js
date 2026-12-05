@@ -659,10 +659,17 @@
       { name: "유지비", v: B5.runYear * 5 - A5.runYear * 5 },
       { name: "할부 이자", v: B5.interestPeriod - A5.interestPeriod }
     ].sort(function (a, b) { return Math.abs(b.v) - Math.abs(a.v); });
-    var topDriver = drivers[0];
-    var driverText = Math.abs(topDriver.v) < 10000
-      ? ""
-      : "B가 " + topDriver.name + "에서 " + man(Math.abs(topDriver.v)) + " 더 " + (topDriver.v > 0 ? "많이" : "적게") + " 씁니다.";
+    var d1 = drivers[0], d2 = drivers[1];
+    var driverText = "";
+    if (Math.abs(d1.v) >= 10000) {
+      var part1 = "B는 " + d1.name + "에서 " + man(Math.abs(d1.v)) + (d1.v > 0 ? " 더 쓰고" : " 덜 쓰고");
+      if (Math.abs(d2.v) >= 10000) {
+        driverText = part1 + ", " + d2.name + "에서는 " + man(Math.abs(d2.v)) + (d2.v > 0 ? " 더 씁니다" : " 덜 씁니다");
+      } else {
+        driverText = part1.replace(" 쓰고", " 씁니다");
+      }
+      driverText += ". 그래서 5년 총액은 " + winner + "가 " + man(saveAmt) + " 적습니다.";
+    }
 
     function stackRow(car, r, years, max, letter, cls) {
       var segs = [
@@ -726,7 +733,7 @@
         "</div>" +
         '<p class="cmp-note">' + line3 + "</p>" +
         '<div class="cmp-win"><span>' + winner + ' · ' + typeLabel(winnerCar) + '를 고르면 5년에</span><strong>' + krw(saveAmt) + ' 절약</strong><small>월 평균 ' + krw(saveAmt / 60) + ' 차이 · 5년 기준</small></div>' +
-        (driverText ? '<p class="cmp-note">차이의 핵심은 ' + driverText + "</p>" : "") +
+        (driverText ? '<p class="cmp-note">차이를 보면 ' + driverText + "</p>" : "") +
         '<p class="cmp-note">TCO는 차량가·취득세·유지비·이자에서 예상 매각가를 뺀 값입니다. 두 차의 주행거리·유가는 각각 입력값을 씁니다.</p>' +
       "</div>";
   }
