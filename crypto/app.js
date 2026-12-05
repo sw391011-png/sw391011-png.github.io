@@ -6,12 +6,13 @@ import {
   getMarkets, getTickers, getCandles, getFx, getFearGreed, getUsdPrices,
   getBithumbCandles, getBithumbAll, getAllKrwTickers, getGlobal, pruneCache, aggregate,
   getOkxFutures, getOkxLiquidations
-} from './js/api.js?v=1.0.31';
+} from './js/api.js?v=1.0.32';
 import {
   rsi, macd, bollinger, atr, trendOf, volumeRatio, percentile, classifyVolume,
   stochRsi, pivotLevels, rangePosition
-} from './js/indicators.js?v=1.0.31';
-import { TerminalChart } from './js/chart.js?v=1.0.31';
+} from './js/indicators.js?v=1.0.32';
+import { TerminalChart } from './js/chart.js?v=1.0.32';
+import { BTC_HOLDERS, HOLDER_CATS, BTC_SUPPLY_CAP } from './js/holders.js?v=1.0.32';
 
 /* ---------- 상수 ---------- */
 const BASE_COINS = ['BTC', 'ETH', 'XRP', 'DOGE', 'XLM', 'A', 'SOL'];
@@ -59,7 +60,10 @@ const state = {
   chartBars: [],
   chartBusy: false,
   lastTickAt: 0,
-  failures: 0
+  failures: 0,
+  holderCat: 'all',
+  holderAll: false,
+  holderOpen: new Set()
 };
 
 /* ---------- 저장 ---------- */
@@ -381,6 +385,7 @@ function updateMarketBar() {
 
   updateMarketChips();
   updateCycle();
+  if ($('#holdersBody') && !$('#holdersBody').hidden) updateHolderValues();
 }
 
 /* ---------- 시장 전체 온도 (도미넌스·시총·상승하락) ---------- */
@@ -863,26 +868,174 @@ function updateCycle() {
   }
 }
 
+/* ---------- 비트코인 보유 순위 ---------- */
+const HOLDER_LIMIT = 10;
+const HOLDER_MODE_ORDER = ['tech', 'cycle', 'holders'];
+
+const HOLDER_RANK = (() => {
+  const map = new Map();
+  const byCat = new Map();
+  BTC_HOLDERS.forEach((h) => {
+    if (!byCat.has(h.cat)) byCat.set(h.cat, []);
+    byCat.get(h.cat).push(h);
+  });
+  byCat.forEach((rows) => {
+    rows.slice().sort((a, b) => b.btc - a.btc).forEach((h, i) => map.set(h, i + 1));
+  });
+  return map;
+})();
+const HOLDER_ORDER = [...BTC_HOLDERS].sort((a, b) => b.btc - a.btc);
+
+function fmtBtcAmt(v) {
+  if (!Number.isFinite(v)) return '—';
+  if (Math.abs(v) >= 1000) return Math.round(v).toLocaleString('en-US');
+  return v.toFixed(1);
+}
+
+function fmtUsdCompact(v) {
+  if (!Number.isFinite(v)) return '—';
+  if (v >= 1e9) return '$' + (v / 1e9).toFixed(1) + 'B';
+  if (v >= 1e6) return '$' + (v / 1e6).toFixed(0) + 'M';
+  if (v >= 1e3) return '$' + Math.round(v / 1e3) + 'K';
+  return '$' + Math.round(v);
+}
+
+function fmtShare(btc) {
+  const pct = (btc / BTC_SUPPLY_CAP) * 100;
+  if (!Number.isFinite(pct)) return '—';
+  if (pct > 0 && pct < 0.01) return '<0.01%';
+  return pct.toFixed(2) + '%';
+}
+
+function holderRowsFor(cat) {
+  return cat === 'all' ? HOLDER_ORDER : HOLDER_ORDER.filter((h) => h.cat === cat);
+}
+
+function renderHolderCards() {
+  const box = $('#holdCards');
+  if (!box) return;
+  box.innerHTML = ['company', 'etf', 'country', 'other'].map((key) => {
+    const c = HOLDER_CATS[key];
+    const count = c.count ? `${c.count}${c.unit}` : `주요 ${BTC_HOLDERS.filter((h) => h.cat === key).length}곳`;
+    return `<button type="button" class="hold-card" data-hcat="${key}">
+      <span class="hc-top"><b>${c.label}</b><em>${count}</em></span>
+      <strong class="hc-btc">${fmtBtcAmt(c.total)}</strong>
+      <span class="hc-sub"><i>${fmtShare(c.total)}</i><em data-hcard-val="${key}">—</em></span>
+    </button>`;
+  }).join('');
+}
+
+function renderHolderSource() {
+  const dl = $('#holdSrcList');
+  if (!dl) return;
+  dl.innerHTML = ['company', 'etf', 'country', 'other'].map((key) => {
+    const c = HOLDER_CATS[key];
+    return `<div><dt>${c.label}</dt><dd><a href="${c.url}" target="_blank" rel="noopener noreferrer">${c.source}</a><br>${c.totalLabel} ${fmtBtcAmt(c.total)} BTC · ${c.asOf}</dd></div>`;
+  }).join('');
+}
+
+function updateHolderAsOf() {
+  const el = $('#holdAsOf');
+  if (!el) return;
+  if (state.holderCat === 'all') {
+    el.innerHTML = '<b>범주별 출처·기준일이 다릅니다</b> · 보유량 내림차순';
+    return;
+  }
+  const c = HOLDER_CATS[state.holderCat];
+  el.innerHTML = `<b>${c.source}</b> · 기준일 ${c.asOf} · 보유량 내림차순`;
+}
+
+function renderHolderList() {
+  const list = $('#holdList');
+  if (!list) return;
+  const rows = holderRowsFor(state.holderCat);
+  const shown = state.holderAll ? rows.length : Math.min(rows.length, HOLDER_LIMIT);
+  const all = state.holderCat === 'all';
+  list.innerHTML = rows.slice(0, shown).map((h, i) => {
+    const cat = HOLDER_CATS[h.cat];
+    const idx = BTC_HOLDERS.indexOf(h);
+    const open = state.holderOpen.has(h);
+    const badge = all
+      ? `<i class="hr-type is-${h.cat}">${cat.label}</i>`
+      : (h.ticker ? `<em class="hr-ticker">${h.ticker}</em>` : '');
+    return `<li class="hold-item${open ? ' is-open' : ''}" data-cat="${h.cat}">
+      <button type="button" class="hold-row" data-holder="${idx}" aria-expanded="${open ? 'true' : 'false'}">
+        <span class="hr-rank">${all ? i + 1 : HOLDER_RANK.get(h)}</span>
+        <span class="hr-name"><span class="hr-title">${h.name}</span>${badge}</span>
+        <span class="hr-btc">${fmtBtcAmt(h.btc)}</span>
+      </button>
+      <div class="hold-detail"${open ? '' : ' hidden'}>
+        <dl>
+          <div><dt>유형</dt><dd>${cat.label}${h.ticker ? ' · ' + h.ticker : ''}</dd></div>
+          <div><dt>보유 성격</dt><dd>${h.kind || '—'}</dd></div>
+          <div><dt>21M 대비</dt><dd>${fmtShare(h.btc)}</dd></div>
+          <div><dt>평가액</dt><dd data-hval="${idx}">—</dd></div>
+          <div><dt>출처</dt><dd>${cat.source}</dd></div>
+          <div><dt>기준일</dt><dd>${cat.asOf}</dd></div>
+        </dl>
+        ${h.note ? `<p class="hd-note">${h.note}</p>` : ''}
+      </div>
+    </li>`;
+  }).join('');
+  const more = $('#holdMore');
+  if (more) {
+    const rest = rows.length - shown;
+    more.hidden = state.holderAll || rest <= 0;
+    more.textContent = `더 보기 (${rest}곳)`;
+  }
+  updateHolderValues();
+}
+
+function updateHolderValues() {
+  const usd = btcUsdNow();
+  $$('[data-hcard-val]').forEach((el) => {
+    const c = HOLDER_CATS[el.dataset.hcardVal];
+    el.textContent = usd && c ? fmtUsdCompact(c.total * usd) : '—';
+  });
+  $$('[data-hval]').forEach((el) => {
+    const h = BTC_HOLDERS[Number(el.dataset.hval)];
+    el.textContent = usd && h ? fmtUsdCompact(h.btc * usd) : '—';
+  });
+}
+
+function renderHolders() {
+  if (!$('#holdersBody')) return;
+  const cards = $('#holdCards');
+  if (cards && !cards.childElementCount) renderHolderCards();
+  const src = $('#holdSrcList');
+  if (src && !src.childElementCount) renderHolderSource();
+  $$('#holdFilters button').forEach((b) => b.classList.toggle('on', b.dataset.hcat === state.holderCat));
+  $$('#holdCards .hold-card').forEach((b) => b.classList.toggle('on', b.dataset.hcat === state.holderCat));
+  updateHolderAsOf();
+  renderHolderList();
+}
+
 function setAnalysisMode(mode) {
   const panel = $('#analysisPanel');
   if (!panel) return;
-  const useCycle = mode === 'cycle';
-  panel.dataset.mode = useCycle ? 'cycle' : 'tech';
+  const m = HOLDER_MODE_ORDER.includes(mode) ? mode : 'tech';
+  panel.dataset.mode = m;
   $$('#analysisMode button').forEach((b) => {
-    const on = b.dataset.mode === (useCycle ? 'cycle' : 'tech');
+    const on = b.dataset.mode === m;
     b.classList.toggle('active', on);
     b.setAttribute('aria-selected', on ? 'true' : 'false');
   });
   const tech = $('#techBody');
   const cyc = $('#cycleBody');
-  if (tech) tech.hidden = useCycle;
-  if (cyc) cyc.hidden = !useCycle;
-  try { localStorage.setItem(CYCLE.modeKey, useCycle ? 'cycle' : 'tech'); } catch (e) { /* noop */ }
-  if (useCycle) updateCycle();
+  const hold = $('#holdersBody');
+  if (tech) tech.hidden = m !== 'tech';
+  if (cyc) cyc.hidden = m !== 'cycle';
+  if (hold) hold.hidden = m !== 'holders';
+  try { localStorage.setItem(CYCLE.modeKey, m); } catch (e) { /* noop */ }
+  if (m === 'cycle') updateCycle();
+  if (m === 'holders') renderHolders();
 }
 
 function savedAnalysisMode() {
-  try { return localStorage.getItem(CYCLE.modeKey) === 'cycle' ? 'cycle' : 'tech'; } catch (e) { return 'tech'; }
+  try {
+    const v = localStorage.getItem(CYCLE.modeKey);
+    return HOLDER_MODE_ORDER.includes(v) ? v : 'tech';
+  } catch (e) { return 'tech'; }
 }
 
 function fngLabel(raw) {
@@ -1507,8 +1660,44 @@ function bindEvents() {
   $('#analysisMode').addEventListener('keydown', (e) => {
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
     e.preventDefault();
-    setAnalysisMode($('#analysisPanel').dataset.mode === 'cycle' ? 'tech' : 'cycle');
+    const cur = $('#analysisPanel').dataset.mode || 'tech';
+    const i = HOLDER_MODE_ORDER.indexOf(cur);
+    const step = e.key === 'ArrowRight' ? 1 : -1;
+    setAnalysisMode(HOLDER_MODE_ORDER[(i + step + HOLDER_MODE_ORDER.length) % HOLDER_MODE_ORDER.length]);
     $('#analysisMode button.active')?.focus();
+  });
+
+  $('#holdFilters').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-hcat]');
+    if (!b) return;
+    state.holderCat = b.dataset.hcat;
+    state.holderAll = false;
+    state.holderOpen.clear();
+    renderHolders();
+  });
+
+  $('#holdCards').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-hcat]');
+    if (!b) return;
+    state.holderCat = state.holderCat === b.dataset.hcat ? 'all' : b.dataset.hcat;
+    state.holderAll = false;
+    state.holderOpen.clear();
+    renderHolders();
+  });
+
+  $('#holdList').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-holder]');
+    if (!btn) return;
+    const h = BTC_HOLDERS[Number(btn.dataset.holder)];
+    if (!h) return;
+    if (state.holderOpen.has(h)) state.holderOpen.delete(h);
+    else state.holderOpen.add(h);
+    renderHolderList();
+  });
+
+  $('#holdMore').addEventListener('click', () => {
+    state.holderAll = true;
+    renderHolderList();
   });
 
   $('#themeSeg').addEventListener('click', (e) => {

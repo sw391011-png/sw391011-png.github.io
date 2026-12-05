@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>코인 터미널 — 비트코인·이더리움·리플 실시간 시세와 지표</title>
-<meta name="description" content="비트코인·이더리움·리플·도지코인·스텔라루멘·볼타·솔라나 등 국내 원화 시세를 실시간으로. RSI·MACD·볼린저밴드·스토캐스틱 RSI·피벗 지지저항·김치프리미엄·BTC 도미넌스·공포탐욕지수를 한 화면에서 비교하는 무료 코인 지표 대시보드.">
-<meta name="keywords" content="비트코인 시세, 이더리움 시세, 리플, 도지코인, 스텔라루멘, 볼타, 솔라나, 김치프리미엄, BTC 도미넌스, 전체 시가총액, 피벗, 지지선, 저항선, 스토캐스틱 RSI, RSI, MACD, 볼린저밴드, 공포탐욕지수, 코인 지표">
+<meta name="description" content="비트코인·이더리움·리플·도지코인·스텔라루멘·볼타·솔라나 등 국내 원화 시세를 실시간으로. RSI·MACD·볼린저밴드·스토캐스틱 RSI·피벗 지지저항·김치프리미엄·BTC 도미넌스·공포탐욕지수와 함께 비트코인 보유 순위(상장사·현물 ETF·국가)까지 한 화면에서 비교하는 무료 코인 지표 대시보드.">
+<meta name="keywords" content="비트코인 시세, 비트코인 보유 순위, 비트코인 ETF 보유량, 기관 비트코인 보유량, 이더리움 시세, 리플, 도지코인, 스텔라루멘, 볼타, 솔라나, 김치프리미엄, BTC 도미넌스, 전체 시가총액, 피벗, 지지선, 저항선, 스토캐스틱 RSI, RSI, MACD, 볼린저밴드, 공포탐욕지수, 코인 지표">
 <meta name="theme-color" content="#0b0f16" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)">
 <meta name="color-scheme" content="dark light">
@@ -31,7 +31,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="style.css?v=1.0.31">
+<link rel="stylesheet" href="style.css?v=1.0.32">
 </head>
 <body>
 <a class="skip-link" href="#scannerTable">마켓 스캐너로 바로 가기</a>
@@ -207,13 +207,14 @@
 
     <!-- 우: 지표 진단 -->
     <aside class="panel analysis" id="analysisPanel" aria-label="지표 분석">
-      <div class="panel-head">
+      <div class="panel-head analysis-head">
         <h2>지표 진단</h2>
+        <span class="badge-soft" id="analysisTf">1시간봉</span>
         <div class="seg small" id="analysisMode" role="tablist" aria-label="진단 종류">
           <button data-mode="tech" class="active" role="tab" aria-selected="true">기술지표</button>
-          <button data-mode="cycle" role="tab" aria-selected="false">BTC 사이클 <b id="modeCycleDd">—</b></button>
+          <button data-mode="cycle" role="tab" aria-selected="false"><span class="tab-long">BTC 사이클</span><span class="tab-short">사이클</span> <b id="modeCycleDd">—</b></button>
+          <button data-mode="holders" role="tab" aria-selected="false"><span class="tab-long">보유 순위</span><span class="tab-short">보유</span></button>
         </div>
-        <span class="badge-soft" id="analysisTf">1시간봉</span>
       </div>
       <div id="techBody">
       <div class="axis-list" id="axisList">
@@ -345,6 +346,40 @@
 
         <p class="cyc-disclaimer">과거 사이클 기반 참고 정보이며 매수·매도 신호가 아닙니다. 완료된 사이클이 3회뿐이라 ‘법칙’이 아니라 ‘경향’입니다. ETF의 완충 효과도 순유입이 이어질 때만 성립합니다.</p>
         <p class="cyc-src">데이터 CoinGlass · CoinGecko (2026-12-04) · USD 기준 · ATH는 장중 최고가</p>
+      </div>
+
+      <!-- 비트코인 보유 순위 (기술지표·BTC 사이클과 전환) -->
+      <div id="holdersBody" hidden>
+        <section class="hold-hero" aria-label="비트코인 보유 현황 요약">
+          <div class="hold-hero-top">
+            <span class="hold-hero-title">비트코인 보유 현황 <em>BTC · USD</em></span>
+            <span class="hold-hero-sub">발행 한도 2,100만 개 대비</span>
+          </div>
+          <div class="hold-cards" id="holdCards"></div>
+          <p class="hold-hero-note">보유량은 출처별 마지막 집계값이고, 평가액만 앱의 실시간 BTC 시세로 계산합니다.</p>
+        </section>
+        <div class="chips hold-filters" id="holdFilters" role="group" aria-label="보유 주체 범주">
+          <button data-hcat="all" class="on">전체</button>
+          <button data-hcat="company">상장사</button>
+          <button data-hcat="etf">ETF</button>
+          <button data-hcat="country">국가</button>
+          <button data-hcat="other">기타</button>
+        </div>
+        <p class="hold-asof" id="holdAsOf">—</p>
+        <div class="hold-list-head" aria-hidden="true">
+          <span>#</span><span>보유 주체</span><span>보유량 (BTC)</span>
+        </div>
+        <ol class="hold-list" id="holdList"></ol>
+        <button class="hold-more" id="holdMore" type="button" hidden>더 보기</button>
+        <details class="hold-src" id="holdSrc">
+          <summary>출처 · 기준일 · 주의</summary>
+          <div class="hold-src-body">
+            <dl id="holdSrcList"></dl>
+            <p>보유량은 각 출처의 마지막 집계값이며 실시간이 아닙니다. 평가액만 앱의 실시간 BTC/USD 시세로 계산합니다.</p>
+            <p>현물 ETF 보유분은 펀드(신탁) 자산으로 운용사 자체 보유가 아니고, 국가 보유분에는 압수·몰수 자산이 포함됩니다. 범주마다 집계 기준과 소유 관계가 달라 네 범주를 단순 합산한 전체 점유율은 표시하지 않습니다.</p>
+            <p class="hint">순위는 참고용이며 매수·매도 신호가 아닙니다.</p>
+          </div>
+        </details>
       </div>
     </aside>
 
@@ -555,6 +590,7 @@
           <li><b>스토캐스틱 RSI</b> — RSI(14)를 14구간으로 정규화한 %K를 3봉 평활하고, 그 %K를 다시 3봉 평활해 %D를 계산합니다(14·14·3·3).</li>
           <li><b>3사 가격</b> — 빗썸 원화 시세와 해외 USD 가격×환율을 업비트 원화가와 비교한 괴리율입니다. 수수료·호가 차이는 반영되지 않습니다.</li>
           <li><b>BTC 사이클</b> — 반감기(2024-04-20)·사이클 ATH($126,198, 2025-10-06 장중 최고)·2025 종가($87,509)를 기준으로 현재 낙폭·2026 YTD·경과일을 USD로 계산합니다. 표와 연도별 수익률은 CoinGlass·CoinGecko(2026-12-04) 기준이며 현재가 행만 실시간으로 갱신됩니다. 단계 표시는 과거 사이클을 겹쳐 본 잠정값이고, 저점·회복은 사후에만 확정됩니다.</li>
+          <li><b>비트코인 보유 순위</b> — 기업·ETF·국가·비상장 보유량은 각 출처의 마지막 집계값(상장사 CoinGecko 2026-12-05, 미국 현물 ETF cryptoetf.today·발행사 공시 2026-12-04, 국가·비상장 bitbo.io 2026-12-03)입니다. 실시간 보유량이 아니며, 평가액만 앱의 실시간 BTC/USD 시세로 계산합니다. 2,100만 개 대비 비중은 보유량 ÷ 21,000,000입니다. 범주마다 소유·수탁 관계가 달라 전체 합산 점유율은 표시하지 않습니다.</li>
           <li><b>시장 레이더</b> — 업비트 원화 전체 종목의 24시간 누적 거래대금과 등락률 순위입니다. 거래대금 1억 원 미만 종목은 급등·급락에서 제외합니다.</li>
           <li><b>선물·청산</b> — OKX 무기한 선물 공개 API의 펀딩비·미결제약정·청산 주문(체결)입니다. 청산 금액은 계약 규격(ctVal)을 곱해 USD로 환산한 근사값이며, OKX 한 거래소의 최근 주문만 담깁니다(전체 거래소 합산 아님). 바이낸스·바이비트 공개 API는 접근이 차단되어 사용하지 않습니다.</li>
         </ul>
@@ -582,6 +618,6 @@ window.addEventListener('unhandledrejection', function (e) {
   window.__bootError = msg;
 });
 </script>
-<script type="module" src="app.js?v=1.0.31"></script>
+<script type="module" src="app.js?v=1.0.32"></script>
 </body>
 </html>
