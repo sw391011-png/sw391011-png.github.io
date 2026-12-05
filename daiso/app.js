@@ -799,6 +799,293 @@
     return '<div class="stars' + (size ? " " + size : "") + '">' + out + "</div>";
   }
 
+  /* ── 📈 가격 변화 그래프 (실제 수집가만) ───────────────── */
+  var HIST_URL = "data/price-history/";
+
+  function loadPriceHistory(mall) {
+    state.priceHist = state.priceHist || {};
+    state.loadingHist = state.loadingHist || {};
+    if (state.priceHist[mall]) return Promise.resolve(state.priceHist[mall]);
+    if (state.loadingHist[mall]) return state.loadingHist[mall];
+    var p = fetch(HIST_URL + encodeURIComponent(mall) + ".json", { cache: "no-cache" })
+      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then(function (d) { state.priceHist[mall] = d; delete state.loadingHist[mall]; return d; })
+      .catch(function (e) { delete state.loadingHist[mall]; throw e; });
+    state.loadingHist[mall] = p;
+    return p;
+  }
+
+  function won(v) { return num(v) + "원"; }
+
+  function mdLabel(iso) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ""));
+    return m ? (Number(m[2]) + "." + m[3]) : String(iso || "");
+  }
+  function ymdLabel(iso) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ""));
+    return m ? (m[1] + "." + m[2] + "." + m[3]) : String(iso || "");
+  }
+
+  function priceWindow(hist, pid, period) {
+    var days = (hist && hist.days) || [];
+    var series = ((hist && hist.series) || {})[pid] || [];
+    var start = 0;
+    if (period && period !== "all") {
+      var n = parseInt(period, 10);
+      if (n > 0) start = Math.max(0, days.length - n);
+    }
+    var outDays = [], outVals = [];
+    for (var i = start; i < days.length; i++) {
+      outDays.push(days[i]);
+      var v = series[i];
+      outVals.push(typeof v === "number" && v > 0 ? v : null);
+    }
+    return { days: outDays, vals: outVals };
+  }
+
+  function histSummary(w) {
+    var vals = w.vals.filter(function (v) { return v !== null; });
+    if (!vals.length) return null;
+    var first = vals[0], last = vals[vals.length - 1];
+    return {
+      count: vals.length, min: Math.min.apply(null, vals), max: Math.max.apply(null, vals),
+      first: first, last: last, diff: last - first,
+      pct: first ? ((last - first) / first) * 100 : 0
+    };
+  }
+
+  function histChangeHTML(s) {
+    if (!s) return "";
+    if (s.diff === 0) return '<p class="ph-change">가격 변동 없음<small>기간 첫 기록 대비</small></p>';
+    var down = s.diff < 0;
+    return '<p class="ph-change ' + (down ? "down" : "up") + '">' +
+      (down ? "▼" : "▲") + " " + num(Math.abs(s.diff)) + "원 (" +
+      (s.pct > 0 ? "+" : "") + s.pct.toFixed(1) + "%)" +
+      '<small>기간 첫 기록 대비</small></p>';
+  }
+
+  function histChipsHTML(s, isToday) {
+    return '<div class="ph-chips">' +
+      '<div class="ph-chip"><span>기간 최저가</span><b>' + won(s.min) + "</b></div>" +
+      '<div class="ph-chip"><span>기간 최고가</span><b>' + won(s.max) + "</b></div>" +
+      '<div class="ph-chip is-cur"><span>' + (isToday ? "현재 판매가" : "최근 기록가") + "</span><b>" + won(s.last) + "</b></div>" +
+      "</div>";
+  }
+
+  function histRangeHTML(totalDays, period) {
+    if (totalDays < 8) return "";
+    var opts = [["7", "7일"], ["30", "30일"], ["all", "전체"]];
+    return '<div class="ph-range">' + opts.map(function (o) {
+      return '<button type="button" data-period="' + o[0] + '"' + (period === o[0] ? ' class="is-on"' : "") + ">" + o[1] + "</button>";
+    }).join("") + "</div>";
+  }
+
+  function histFirstHTML(w) {
+    var i = w.vals.length - 1;
+    while (i >= 0 && w.vals[i] === null) i--;
+    var val = i >= 0 ? w.vals[i] : null;
+    var date = i >= 0 ? w.days[i] : "";
+    var isToday = date === new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+    var priceLine = val !== null
+      ? '<div class="ph-first-price"><span>' + (isToday ? "오늘 판매가" : "최근 기록가") + "</span><b>" + won(val) + "</b></div>"
+      : '<div class="ph-first-price"><span>판매가</span><b>-</b></div>';
+    return '<div class="ph-first">' +
+      '<span class="ph-badge">기록 1일차</span>' +
+      '<p class="ph-first-title">오늘부터 가격을 기록해요.</p>' +
+      '<p class="ph-first-sub">가격 기록이 쌓이면 변화 그래프가 표시됩니다.</p>' +
+      priceLine +
+      '<p class="ph-note-line">' + ymdLabel(date) + " 기록 시작</p></div>";
+  }
+
+  function histTableHTML(w) {
+    var rows = "";
+    for (var i = 0; i < w.days.length; i++) {
+      rows += "<tr><th>" + ymdLabel(w.days[i]) + "</th><td>" +
+        (w.vals[i] === null ? "기록 없음" : won(w.vals[i])) + "</td></tr>";
+    }
+    return '<details class="ph-table"><summary>날짜별 기록 표 보기</summary>' +
+      '<table class="spec"><tbody>' + rows + "</tbody></table></details>";
+  }
+
+  function histSVG(w, selected) {
+    var W = histSVG.width || 320;
+    var H = 140, pl = 44, pr = 14, pt = 12, pb = 22;
+    var plotW = Math.max(40, W - pl - pr), plotH = H - pt - pb;
+    var vals = w.vals.filter(function (v) { return v !== null; });
+    var min = Math.min.apply(null, vals), max = Math.max.apply(null, vals);
+    var lo = min, hi = max;
+    if (min === max) { var pad = Math.max(1, Math.round(max * 0.05)); lo = min - pad; hi = max + pad; }
+    var N = w.days.length;
+    function x(i) { return N <= 1 ? pl + plotW / 2 : pl + (plotW * i) / (N - 1); }
+    function y(v) { return pt + plotH - (hi === lo ? plotH / 2 : (plotH * (v - lo)) / (hi - lo)); }
+
+    var grid = "", ticks = [hi, (hi + lo) / 2, lo];
+    ticks.forEach(function (t) {
+      var yy = y(t);
+      grid += '<line x1="' + pl + '" y1="' + yy.toFixed(1) + '" x2="' + (pl + plotW) + '" y2="' + yy.toFixed(1) + '" stroke="#E5E7EB" stroke-width="1"/>';
+      grid += '<text x="' + (pl - 6) + '" y="' + (yy + 3).toFixed(1) + '" text-anchor="end" font-size="9.5" fill="#9a9aa3">' + num(Math.round(t)) + "</text>";
+    });
+
+    // null 구간은 선을 끊는다(보간 금지).
+    var runs = [], cur = [];
+    for (var i = 0; i < N; i++) {
+      if (w.vals[i] === null) { if (cur.length) { runs.push(cur); cur = []; } }
+      else cur.push(i);
+    }
+    if (cur.length) runs.push(cur);
+
+    var area = "", line = "", dots = "";
+    runs.forEach(function (run) {
+      var d = run.map(function (i, k) { return (k ? "L" : "M") + x(i).toFixed(1) + " " + y(w.vals[i]).toFixed(1); }).join(" ");
+      if (run.length > 1) {
+        area += '<path d="' + d + " L" + x(run[run.length - 1]).toFixed(1) + " " + (pt + plotH) + " L" + x(run[0]).toFixed(1) + " " + (pt + plotH) + ' Z" fill="url(#phGrad)"/>';
+        line += '<path d="' + d + '" fill="none" stroke="#2563EB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>';
+      }
+      if (N <= 14 || run.length === 1) {
+        run.forEach(function (i) {
+          dots += '<circle cx="' + x(i).toFixed(1) + '" cy="' + y(w.vals[i]).toFixed(1) + '" r="3" fill="#fff" stroke="#2563EB" stroke-width="2"/>';
+        });
+      }
+    });
+
+    var selIdx = -1;
+    if (selected !== null && selected !== undefined && w.vals[selected] !== null) selIdx = selected;
+    var sel = '<g class="ph-selg" style="display:none">' +
+      '<line class="ph-selline" x1="0" y1="' + pt + '" x2="0" y2="' + (pt + plotH) + '" stroke="#2563EB" stroke-width="1" stroke-dasharray="3 3" opacity=".5"/>' +
+      '<circle class="ph-selpt" cx="0" cy="0" r="5" fill="#2563EB" stroke="#fff" stroke-width="2"/>' +
+      "</g>";
+    if (selIdx >= 0) {
+      var sx = x(selIdx).toFixed(1), sy = y(w.vals[selIdx]).toFixed(1);
+      sel = '<g class="ph-selg">' +
+        '<line class="ph-selline" x1="' + sx + '" y1="' + pt + '" x2="' + sx + '" y2="' + (pt + plotH) + '" stroke="#2563EB" stroke-width="1" stroke-dasharray="3 3" opacity=".5"/>' +
+        '<circle class="ph-selpt" cx="' + sx + '" cy="' + sy + '" r="5" fill="#2563EB" stroke="#fff" stroke-width="2"/>' +
+        "</g>";
+    }
+
+    var labels = "", picks = N <= 1 ? [0] : (N === 2 ? [0, N - 1] : [0, Math.floor((N - 1) / 2), N - 1]);
+    picks.forEach(function (i, k) {
+      var anchor = k === 0 ? "start" : (k === picks.length - 1 ? "end" : "middle");
+      labels += '<text x="' + x(i).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="' + anchor + '" font-size="9.5" fill="#9a9aa3">' + mdLabel(w.days[i]) + "</text>";
+    });
+
+    var aria = "가격 기록 " + vals.length + "건. 최저 " + won(min) + ", 최고 " + won(max) + ", 최근 " + won(vals[vals.length - 1]) + ".";
+    return '<svg viewBox="0 0 ' + W + " " + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="' + esc(aria) + '">' +
+      '<defs><linearGradient id="phGrad" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0%" stop-color="#2563EB" stop-opacity=".15"/><stop offset="100%" stop-color="#2563EB" stop-opacity="0"/></linearGradient></defs>' +
+      grid + area + line + dots + sel + labels +
+      '<rect class="ph-hit" x="' + pl + '" y="0" width="' + plotW + '" height="' + (pt + plotH) + '" fill="transparent"/>' +
+      "</svg><div class=\"ph-tip\" hidden></div>";
+  }
+
+  function drawPriceChart(box, w, sel) {
+    var W = Math.max(240, Math.floor(box.clientWidth || 300));
+    histSVG.width = W;
+    box.innerHTML = histSVG(w, sel);
+    var svg = box.querySelector("svg"), tip = box.querySelector(".ph-tip");
+    if (!svg || !tip) return;
+    var pl = 44, pr = 14, H = 140, pt = 12, pb = 22, plotH = H - pt - pb, N = w.days.length;
+    function px(i) {
+      var plotW = Math.max(40, W - pl - pr);
+      return N <= 1 ? pl + plotW / 2 : pl + (plotW * i) / (N - 1);
+    }
+    function py(v) {
+      var vals = w.vals.filter(function (x) { return x !== null; });
+      var min = Math.min.apply(null, vals), max = Math.max.apply(null, vals);
+      var lo = min, hi = max, plotW = 1;
+      if (min === max) { var pad = Math.max(1, Math.round(max * 0.05)); lo = min - pad; hi = max + pad; }
+      var plotWid = Math.max(40, W - pl - pr);
+      return pt + plotH - (hi === lo ? plotH / 2 : (plotH * (v - lo)) / (hi - lo));
+    }
+    function placeSel(i) {
+      var g = svg.querySelector(".ph-selg");
+      if (!g) return;
+      if (i === null || w.vals[i] === null || w.vals[i] === undefined) { g.style.display = "none"; return; }
+      g.style.display = "";
+      var lx = px(i).toFixed(1), ly = py(w.vals[i]).toFixed(1);
+      var ln = g.querySelector(".ph-selline"), ptg = g.querySelector(".ph-selpt");
+      if (ln) { ln.setAttribute("x1", lx); ln.setAttribute("x2", lx); }
+      if (ptg) { ptg.setAttribute("cx", lx); ptg.setAttribute("cy", ly); }
+    }
+    function nearest(clientX) {
+      var rect = svg.getBoundingClientRect();
+      var plotW = Math.max(1, rect.width - pl - pr);
+      var r = (clientX - rect.left - pl) / plotW;
+      r = Math.min(1, Math.max(0, r));
+      var i = Math.round(r * Math.max(1, N - 1));
+      if (w.vals[i] === null) {
+        for (var k = 1; k < N; k++) {
+          if (i - k >= 0 && w.vals[i - k] !== null) { i = i - k; break; }
+          if (i + k < N && w.vals[i + k] !== null) { i = i + k; break; }
+        }
+      }
+      return i;
+    }
+    function show(ev) {
+      var i = nearest(ev.clientX);
+      if (w.vals[i] === null || w.vals[i] === undefined) return;
+      var pw = px(i);
+      tip.innerHTML = won(w.vals[i]) + "<small>" + ymdLabel(w.days[i]) + "</small>";
+      tip.hidden = false;
+      tip.style.left = Math.min(W - 28, Math.max(28, pw)) + "px";
+      placeSel(i);
+    }
+    placeSel(sel);
+    svg.addEventListener("pointerdown", show);
+    svg.addEventListener("pointermove", function (ev) { if (ev.pointerType === "mouse" || ev.buttons) show(ev); });
+    svg.addEventListener("pointerleave", function () { tip.hidden = true; placeSel(sel); });
+  }
+
+  function renderPriceHistory(mall, p) {
+    var sec = el.sheetBody.querySelector("#priceHist");
+    if (!sec) return;
+    var body = sec.querySelector(".ph-body");
+    loadPriceHistory(mall).then(function (h) {
+      if (!sec.isConnected || !el.sheetBody.contains(sec)) return;
+      var all = priceWindow(h, p.id, "all");
+      var s = histSummary(all);
+      if (!s) {
+        body.innerHTML = '<p class="ph-empty">아직 이 상품의 가격 기록이 없어요. 다음 자동 갱신부터 기록됩니다.</p>' +
+          '<p class="note">랭킹킹이 실제 수집한 판매가만 기록합니다.</p>';
+        return;
+      }
+      if (s.count < 2) {
+        body.innerHTML = histFirstHTML(all) +
+          '<p class="note">랭킹킹이 실제 수집한 판매가 기록입니다. 개인별 쿠폰, 배송비 및 옵션에 따라 실제 결제 금액은 달라질 수 있습니다.</p>';
+        return;
+      }
+      var totalDays = (h.days || []).length;
+      var period = totalDays >= 8 ? "30" : "all";
+      function paint() {
+        var w = priceWindow(h, p.id, period);
+        var ss = histSummary(w) || s;
+        var today = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+        var isToday = w.days[w.days.length - 1] === today;
+        body.innerHTML =
+          '<div class="ph-top">' + histRangeHTML(totalDays, period) + "</div>" +
+          histChipsHTML(ss, isToday) + histChangeHTML(ss) +
+          '<div class="ph-chart" id="phChart"></div>' +
+          histTableHTML(w) +
+          '<p class="note">랭킹킹이 실제 수집한 판매가 기록입니다. 개인별 쿠폰, 배송비 및 옵션에 따라 실제 결제 금액은 달라질 수 있습니다.</p>';
+        body.querySelectorAll(".ph-range button").forEach(function (b) {
+          b.addEventListener("click", function () {
+            var next = b.getAttribute("data-period");
+            if (next === period) return;
+            period = next;
+            paint();
+          });
+        });
+        var box = body.querySelector("#phChart");
+        if (box) {
+          requestAnimationFrame(function () { drawPriceChart(box, w, w.vals.length - 1); });
+        }
+      }
+      paint();
+    }).catch(function () {
+      if (!sec.isConnected) return;
+      body.innerHTML = '<p class="ph-empty">가격 기록을 불러오지 못했어요. 잠시 후 다시 열어 주세요.</p>';
+    });
+  }
+
   function sheetHTML(p, it, mall, tabLabel) {
     var meta = mallMeta(mall);
     var mallLabel = meta ? meta.label : mall;
@@ -827,6 +1114,13 @@
     if (it.delta > 0) deltaLine = '<div class="delta-line up">이전 집계 대비 <b>▲' + num(it.delta) + "</b> 상승</div>";
     else if (it.delta < 0) deltaLine = '<div class="delta-line down">이전 집계 대비 <b>▼' + num(-it.delta) + "</b> 하락</div>";
     else if (it.delta === null || it.delta === undefined) deltaLine = '<div class="delta-line">이 랭킹에서 처음 기록된 순위입니다. 다음 갱신부터 변동이 표시됩니다.</div>';
+
+    var chartSec = (p.price && p.type !== "vehicle")
+      ? '<div class="sec price-hist" id="priceHist" data-mall="' + esc(mall) + '" data-id="' + esc(p.id) + '">' +
+          '<h3><span class="ico">📈</span>가격 변화</h3>' +
+          '<div class="ph-body"><p class="ph-loading">가격 기록을 불러오는 중…</p></div>' +
+        "</div>"
+      : "";
 
     var mine = myReview(mall, p.id) || { rate: 0, text: "" };
     var mineHTML = '<div class="sec mine" id="mineSec">' +
@@ -914,7 +1208,7 @@
           '<p class="cat">' + esc(p.categoryText) + (p.brand ? " · " + esc(p.brand) : "") + "</p>" +
         "</div>" +
       "</div>" +
-      stats + deltaLine +
+      stats + chartSec + deltaLine +
       '<div class="sec"><h3><span class="ico">💡</span>' + (p.type === "vehicle" ? "이 차종은" : "한눈에 보는 상품 특징") + '</h3><p class="lead">' + esc(p.summary) + "</p></div>" +
       (p.use ? '<div class="sec"><h3><span class="ico">🧭</span>어디에 쓰면 좋을까요?</h3><p class="body-text">' + esc(p.use) + "</p></div>" : "") +
       ((p.tips || []).length ? '<div class="sec"><h3><span class="ico">✅</span>활용 팁</h3><ul class="tips">' +
@@ -1009,6 +1303,7 @@
     document.body.classList.add("no-scroll");
     pushHash({ m: mall, t: tabKey, p: id });
     bindSheet(mall, p);
+    renderPriceHistory(mall, p);
     el.sheetClose.focus({ preventScroll: true });
   }
 
