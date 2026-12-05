@@ -1,11 +1,11 @@
 /* 겨울 전기요금 계산기 서비스워커 — 앱 껍데기를 캐시해 오프라인에서도 계산됩니다 */
-const CACHE = 'kwh-v1.0.0';
+const CACHE = 'kwh-v1.0.1';
 const ASSETS = [
   './',
   './index.html',
-  './style.css?v=1.0.0',
-  './tariff.js?v=1.0.0',
-  './app.js?v=1.0.0',
+  './style.css?v=1.0.1',
+  './tariff.js?v=1.0.1',
+  './app.js?v=1.0.1',
   './manifest.webmanifest',
   './favicon.svg',
   './icon-192.png',

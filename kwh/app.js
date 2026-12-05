@@ -34,9 +34,8 @@
     { id: 'convector', name: '컨벡터', short: '컨벡터', icon: ICONS.convector, mode: 'hours', w: 1000, hours: 4, presets: [2, 4, 6, 8], note: '라디에이터·컨벡터는 1,000~2,000W 제품이 많아요.' },
     { id: 'humidifier', name: '가습기', short: '가습기', icon: ICONS.humidifier, mode: 'hours', w: 40, hours: 8, presets: [4, 8, 12, 24], note: '초음파는 30~50W, 물을 끓이는 가열식은 300W 안팎이에요.' },
     { id: 'dryer', name: '건조기', short: '건조기', icon: ICONS.dryer, mode: 'cycles', perCycle: 2.5, cycles: 3, presets: [2, 3, 5, 7], note: '히터식은 1회 3kWh, 히트펌프식은 1.5kWh 정도예요.' },
-    { id: 'ac', name: '에어컨 난방', short: '에어컨', icon: ICONS.ac, mode: 'hours', w: 1000, hours: 4, presets: [2, 4, 6, 8], note: '인verter 평균 소비전력이에요. 정격은 2,000W를 넘기도 해요.' }
+    { id: 'ac', name: '에어컨 난방', short: '에어컨', icon: ICONS.ac, mode: 'hours', w: 1000, hours: 4, presets: [2, 4, 6, 8], note: '인버터 평균 소비전력이에요. 정격은 2,000W를 넘기도 해요.' }
   ];
-  DEVICES.forEach(function (d) { if (d.id === 'ac') d.note = '인버터 평균 소비전력이에요. 정격은 2,000W를 넘기도 해요.'; });
 
   var defaultState = function () {
     var m = new Date().getMonth() + 1;
