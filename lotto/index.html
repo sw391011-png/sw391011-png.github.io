@@ -2955,8 +2955,9 @@ function renderSimResult() {
 
 /* ---------------- OMR 용지 이미지 ---------------- */
 function drawOrm() {
-  var rows = (S.rows || []).filter(function (r) { return r.done && r.nums.length === 6; });
-  if (!rows.length) { toast('먼저 추첨을 완료해 주세요'); return null; }
+  var allRows = S.rows || [];
+  var doneRows = allRows.filter(function (r) { return r.done && r.nums.length === 6; });
+  if (!doneRows.length) { toast('먼저 추첨을 완료해 주세요'); return null; }
 
   var W = 1080, H = 1920;
   var c = document.createElement('canvas');
@@ -2983,7 +2984,7 @@ function drawOrm() {
   g.textAlign = 'right';
   g.font = '800 21px ' + KR;
   g.fillText(now.getFullYear() + '.' + pad2s(now.getMonth() + 1) + '.' + pad2s(now.getDate()) + ' 추첨', W - 92, 152);
-  g.fillText(rows.length + '게임 / 5게임', W - 92, 186);
+  g.fillText(doneRows.length + '게임 / 5게임', W - 92, 186);
 
   g.strokeStyle = '#dde4f0'; g.lineWidth = 2;
   g.beginPath(); g.moveTo(92, 216); g.lineTo(W - 92, 216); g.stroke();
@@ -2993,27 +2994,30 @@ function drawOrm() {
   g.fillStyle = '#8a6a12'; g.font = '800 19px ' + KR; g.textAlign = 'center'; g.textBaseline = 'middle';
   g.fillText('가상 추첨 결과입니다 · 실제 복권 구매 및 당첨 증빙용이 아닙니다', W / 2, 257);
 
-  var top = 298, blockH = 292, gap = 6;
-  rows.slice(0, 5).forEach(function (row, idx) {
+  var top = 298, blockH = 286, gap = 6;
+  allRows.slice(0, 5).forEach(function (row, idx) {
+    var done = row.done && row.nums.length === 6;
     var y = top + idx * (blockH + gap);
     roundRect(g, 92, y, W - 184, blockH, 18);
-    g.fillStyle = '#f7f9fd'; g.fill();
+    g.fillStyle = done ? '#f7f9fd' : '#fbfcfe'; g.fill();
     g.strokeStyle = '#e3e9f4'; g.lineWidth = 2; g.stroke();
 
     g.beginPath(); g.arc(142, y + 42, 23, 0, TAU);
-    g.fillStyle = '#0b1220'; g.fill();
+    g.fillStyle = done ? '#0b1220' : '#c8d2e4'; g.fill();
     g.fillStyle = '#ffffff'; g.textAlign = 'center'; g.textBaseline = 'middle';
     g.font = '900 25px Arial';
     g.fillText(row.letter, 142, y + 43);
 
-    g.textAlign = 'left'; g.font = '800 25px ' + KR; g.fillStyle = '#26324a';
-    g.fillText(row.nums.join('  ·  ') + (row.bonus ? '   +  ' + row.bonus : ''), 182, y + 43);
+    g.textAlign = 'left'; g.font = '800 25px ' + KR; g.fillStyle = done ? '#26324a' : '#aab6ca';
+    g.fillText(done
+      ? row.nums.slice().sort(function (a, b) { return a - b; }).join('  ·  ') + (row.bonus ? '   +  ' + row.bonus : '')
+      : '미추첨', 182, y + 43);
 
     var gx = 108, gy = y + 70, cw = (W - 216) / 9;
     for (var i = 0; i < 45; i++) {
       var col = i % 9, rw = Math.floor(i / 9), n = i + 1;
       var cx = gx + cw * col + cw / 2, cy = gy + 20 + rw * 42;
-      var on = row.nums.indexOf(n) >= 0;
+      var on = done && row.nums.indexOf(n) >= 0;
       g.beginPath(); g.arc(cx, cy, 16, 0, TAU);
       if (on) {
         var col2 = colorFor(n);
@@ -3025,8 +3029,8 @@ function drawOrm() {
         g.fillText(String(n), cx, cy + 1);
       } else {
         g.fillStyle = '#ffffff'; g.fill();
-        g.strokeStyle = '#ccd6e6'; g.lineWidth = 1.6; g.stroke();
-        g.fillStyle = '#93a0b8'; g.font = '700 13px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.strokeStyle = done ? '#ccd6e6' : '#e4eaf4'; g.lineWidth = 1.6; g.stroke();
+        g.fillStyle = done ? '#93a0b8' : '#c3ccdd'; g.font = '700 13px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle';
         g.fillText(String(n), cx, cy + 1);
       }
     }
