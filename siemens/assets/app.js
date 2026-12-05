@@ -285,6 +285,7 @@
         notes[id] = { text: ta.value, ts: Date.now() };
         write(LS.notes, notes);
         $('#dNoteMeta').textContent = '저장됨 ' + new Date(notes[id].ts).toLocaleString('ko-KR');
+        updateSaveMeta();
       }, 450);
     });
     renderDetailActions();
@@ -329,7 +330,11 @@
     $$('.view').forEach(function (v) { v.hidden = true; v.classList.remove('is-on'); });
     var el = $('#view-' + view); if (el) { el.hidden = false; el.classList.add('is-on'); }
     $$('.navbtn').forEach(function (b) { b.classList.toggle('is-on', b.getAttribute('data-view') === view); });
-    if (!keepQ && view !== 'search') { qEl.value = ''; state.q = ''; $('#qClear').hidden = true; }
+    if (!keepQ && view !== 'search') {
+      qEl.value = ''; state.q = ''; $('#qClear').hidden = true;
+      $('#queryHint').textContent = '';
+      renderInterp();
+    }
     if (view === 'led') renderLed();
     if (view === 'triage') renderTriageStart();
     if (view === 'zsw') renderZsw();
@@ -545,8 +550,12 @@
         b.closest('.checkitem').classList.toggle('done', b.checked);
       });
     });
+    updateSaveMeta();
+  }
+  function updateSaveMeta() {
+    var el = $('#saveMeta'); if (!el) return;
     var noteCount = Object.keys(notes).filter(function (k) { return notes[k] && notes[k].text; }).length;
-    $('#saveMeta').textContent = '저장 ' + ids.length + '개 · 메모 ' + noteCount + '개 · 이 기기에만 보관';
+    el.textContent = '저장 ' + saved.size + '개 · 메모 ' + noteCount + '개 · 이 기기에만 보관';
   }
   $('#exportBtn').addEventListener('click', function () {
     var data = { app: 'plc-doctor', version: 1, exportedAt: new Date().toISOString(), saved: Array.from(saved), notes: notes, checks: checks };

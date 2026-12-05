@@ -167,6 +167,46 @@
       params: ['r0949', 'p0404'], ack: 'PULSE INHIBIT', src: [S.s120list], kw: ['엔코더 전원', 'EnDat', 'SMC30']
     },
     {
+      id: 'drive-f31110', cat: 'drive', type: 'fault',
+      codes: ['F31110', '31110'],
+      title: '엔코더 1: 직렬 통신 오류', sub: 'SINAMICS S120/S150',
+      meaning: '엔코더와 평가 모듈 사이의 직렬 통신 프로토콜 전송에 오류가 생겼습니다. r0949을 2진수로 읽으면 CRC 오류·무응답 등 원인이 비트로 나옵니다.',
+      causes: ['엔코더 케이블 EMC·차폐 불량', '커넥터 접촉 불량', '엔코더 또는 Sensor Module 결함', '엔코더 형식·파라미터 불일치'],
+      steps: ['엔코더 케이블 차폐와 접지를 확인합니다.', '커넥터를 재체결하고 핀 손상을 확인합니다.', 'r0949 비트로 원인을 구분합니다.', '엔코더·케이블·Sensor Module을 순서대로 교체 시험합니다.', 'Sensor Module 펌웨어와 엔코더 형식을 확인합니다.'],
+      tia: 'Startdrive → r0949(2진 표시), Sensor Module 진단.',
+      params: ['r0949', 'p0404', 'p0491'], ack: 'PULSE INHIBIT', src: [S.s120list], kw: ['엔코더 통신', 'CRC', 'Sensor Module']
+    },
+    {
+      id: 'drive-f31115', cat: 'drive', type: 'fault',
+      codes: ['F31115', '31115'],
+      title: '엔코더 1: A/B 트랙 진폭 오류(낮음)', sub: 'SINAMICS S120/S150',
+      meaning: 'A·B 트랙 합성 신호 레벨(A²+B²의 제곱근)이 허용 하한 아래로 내려갔습니다. r0949은 yyyyxxxx 16진수로, xxxx가 A트랙·yyyy가 B트랙 레벨입니다.',
+      causes: ['엔코더 케이블·차폐 불량', '커넥터 접촉 불량', '엔코더 또는 케이블 손상', 'Sensor Module 접점 불량', '측정 헤드 간격·베어링 이상'],
+      steps: ['r0949을 16진수로 읽어 A/B 트랙 레벨을 확인합니다(500mV ≈ 5333 hex).', '케이블 차폐·접지와 커넥터를 확인합니다.', 'Sensor Module 접점을 점검합니다.', '자체 베어링이 없는 측정기는 스캔 헤드를 조정하고, 있는 측은 축방향 힘이 걸리지 않게 합니다.', '엔코더·케이블을 교체합니다.'],
+      tia: 'Startdrive → r0949, 엔코더 진단.',
+      params: ['r0949', 'p0491'], ack: 'PULSE INHIBIT', src: [S.s120list], kw: ['엔코더 진폭', 'A/B 트랙', '신호 레벨']
+    },
+    {
+      id: 'drive-f31125', cat: 'drive', type: 'fault',
+      codes: ['F31125', '31125'],
+      title: '엔코더 1: A/B 트랙 신호 레벨 과대', sub: 'SINAMICS S120/S150',
+      meaning: 'A·B 트랙 합성 신호 레벨이 허용 상한(약 750mV)을 넘었습니다. r0949은 yyyyxxxx로 A/B 트랙 레벨을 담습니다.',
+      causes: ['엔코더 신호 레벨 과대', '케이블·차폐 불량', '엔코더 또는 케이블 손상', '아날로그/디지털 변환기 과입력'],
+      steps: ['r0949을 16진수로 읽어 트랙 레벨을 확인합니다.', '케이블 차폐·접지를 확인합니다.', '엔코더 또는 케이블을 교체합니다.'],
+      tia: 'Startdrive → r0949, 엔코더 진단.',
+      params: ['r0949', 'p0491'], ack: 'PULSE INHIBIT', src: [S.s120list], kw: ['엔코더 진폭', '과대']
+    },
+    {
+      id: 'drive-f31150', cat: 'drive', type: 'fault',
+      codes: ['F31150', '31150'],
+      title: '엔코더 1: 초기화 오류', sub: 'SINAMICS S120/S150',
+      meaning: 'p0404에 설정한 엔코더 기능을 실행할 수 없어 초기화에 실패했습니다. r0949을 16진수로 읽으면 p0404와 같은 비트 배열로 고장 트랙이 표시됩니다(예: bit5 = C/D 트랙 오류).',
+      causes: ['p0404 엔코더 구성 오류', '엔코더 형식(증분/절대) 불일치', 'SMCxx 엔코더 케이블 불량', '엔코더 교체·파킹 후 초기화 실패'],
+      steps: ['p0404 설정이 실제 엔코더와 맞는지 확인합니다.', '엔코더 형식과 SMCxx 케이블을 확인합니다.', 'r0949 비트로 어느 트랙인지 확인합니다.', '함께 발생한 다른 엔코더 폴트를 확인합니다.', '엔코더 교체 후 재 커미셔닝하고 리셋합니다.'],
+      tia: 'Startdrive → p0404, r0949, 엔코더 커미셔닝.',
+      params: ['p0404', 'r0949', 'p0491'], ack: 'PULSE INHIBIT', src: [S.s120list], kw: ['엔코더 초기화', 'p0404', 'C/D 트랙']
+    },
+    {
       id: 'drive-f07900', cat: 'drive', type: 'fault',
       codes: ['F07900', '07900'],
       title: '드라이브: 모터 블록(속도제어기 한계)', sub: 'SINAMICS S120/S150 · G120 (서보는 블록/속도제어기 포화)',
@@ -1167,7 +1207,7 @@
     },
     results: {
       'drive-power': { title: '전력부·DC링크 폴트', d: '전원 차단과 방전 확인이 먼저입니다. 모터·케이블 절연, 모터 데이터, 램프 시간 순으로 보세요.', cards: ['drive-f30001', 'drive-f30002', 'drive-f30003', 'drive-f30021'] },
-      'drive-enc': { title: '엔코더 폴트', d: 'r0949 값(비트/간격)을 먼저 읽고, 케이블·커넥터·엔코더 타입 순으로 확인합니다.', cards: ['drive-f31100', 'drive-f31120', 'tech-411'] },
+      'drive-enc': { title: '엔코더 폴트', d: 'r0949 값(비트/간격)을 먼저 읽고, 케이블·커넥터·엔코더 타입 순으로 확인합니다.', cards: ['drive-f31100', 'drive-f31110', 'drive-f31115', 'drive-f31120', 'drive-f31125', 'drive-f31150', 'tech-411'] },
       'drive-motion': { title: '모터/위치 제어 폴트', d: '토크 한계·기계 걸림·엔코더 실제값 방향을 확인합니다.', cards: ['drive-f07900', 'drive-f07410', 'drive-f07412', 'drive-f07452'] },
       'drive-cu': { title: 'CU·필드버스·안전 폴트', d: '필드버스 타임아웃과 안전 STOP을 구분합니다. 안전 기능은 우회하지 않습니다.', cards: ['drive-f01910', 'drive-f01600', 'drive-f30600'] },
       a07400: { title: 'DC링크 최대 전압 컨트롤러', d: '감속 램프를 늘리거나 Vdc_max 설정을 확인합니다.', cards: ['drive-a07400', 'drive-f30002'] },
