@@ -223,6 +223,14 @@
     });
     var cur = el.malls.querySelector(".mall.is-on");
     if (cur) { try { cur.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" }); } catch (e) {} }
+    mallFade();
+  }
+
+  function mallFade() {
+    if (!el.malls || el.malls.hidden) return;
+    var max = el.malls.scrollWidth - el.malls.clientWidth;
+    el.malls.classList.toggle("fade-l", el.malls.scrollLeft > 2);
+    el.malls.classList.toggle("fade-r", max > 2 && el.malls.scrollLeft < max - 2);
   }
 
   function renderTabs() {
@@ -882,6 +890,7 @@
   }
 
   /* ── 이벤트 ──────────────────────────── */
+  el.malls.addEventListener("scroll", mallFade, { passive: true });
   el.malls.addEventListener("click", function (e) {
     var b = e.target.closest(".mall");
     if (!b) return;
