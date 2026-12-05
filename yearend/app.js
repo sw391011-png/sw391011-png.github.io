@@ -421,11 +421,11 @@ function renderHero(base, withSim, hasInput) {
   if (!hasInput) {
     chipRefund.textContent = '예상 환급 —';
     chipRefund.className = 'chip';
-  } else if (base.total > 0) {
-    chipRefund.textContent = '예상 환급 ' + compact(base.total);
+  } else if (withSim.total > 0) {
+    chipRefund.textContent = '예상 환급 ' + compact(withSim.total);
     chipRefund.className = 'chip good';
-  } else if (base.total < 0) {
-    chipRefund.textContent = '예상 추납 ' + compact(Math.abs(base.total));
+  } else if (withSim.total < 0) {
+    chipRefund.textContent = '예상 추납 ' + compact(Math.abs(withSim.total));
     chipRefund.className = 'chip warn';
   } else {
     chipRefund.textContent = '환급·추납 없음';
