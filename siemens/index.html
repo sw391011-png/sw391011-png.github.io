@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="google-adsense-account" content="ca-pub-1228559005793652">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1228559005793652" crossorigin="anonymous"></script>
+<title>PLC 닥터 — 지멘스 서보·통신·ET200·CPU 현장 진단</title>
+<meta name="description" content="지멘스 SINAMICS F/A 코드, PROFINET·Modbus STATUS, MC_Power ErrorID, SINA 블록, ET 200SP BaseUnit, S7-1500 LED·진단버퍼를 한 검색창에서 10진수·16진수로 찾는 현장용 트러블슈팅 웹앱. 오프라인 사용 가능.">
+<meta name="keywords" content="지멘스 트러블슈팅, SINAMICS F30001, F07900, PROFINET BF, 80C4, MC_Power ErrorID, 16#8001, ET 200SP BaseUnit, S7-1500 STOP, 진단버퍼, ZSW1">
+<meta name="author" content="PLC 닥터">
+<meta name="theme-color" content="#0b0f14">
+<meta name="format-detection" content="telephone=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PLC 닥터">
+<link rel="canonical" href="https://sw391011-png.github.io/siemens/">
+<meta property="og:title" content="PLC 닥터 — 지멘스 현장 진단">
+<meta property="og:description" content="서보 F/A 코드부터 MC ErrorID·통신 STATUS·ET 200SP·CPU STOP까지. 10진수·16진수 통합 검색과 LED 진단기.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sw391011-png.github.io/siemens/">
+<meta property="og:site_name" content="PLC 닥터">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230b0f14'/%3E%3Cpath d='M22 34h56M22 50h56M22 66h56' stroke='%23f5a524' stroke-width='7' stroke-linecap='round'/%3E%3Ccircle cx='36' cy='34' r='9' fill='%230b0f14' stroke='%2300c2a8' stroke-width='5'/%3E%3Ccircle cx='64' cy='50' r='9' fill='%230b0f14' stroke='%2300c2a8' stroke-width='5'/%3E%3Ccircle cx='44' cy='66' r='9' fill='%230b0f14' stroke='%2300c2a8' stroke-width='5'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="./icon-180.png">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="stylesheet" href="./assets/style.css?v=1.0.0">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"PLC 닥터","url":"https://sw391011-png.github.io/siemens/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","browserRequirements":"JavaScript 지원 브라우저","inLanguage":"ko","description":"지멘스 SINAMICS 서보 F/A 코드, PROFINET·Modbus TCP STATUS, S7-1500 Motion Control ErrorID, ET 200SP BaseUnit, CPU LED·진단버퍼를 통합 검색하는 현장용 트러블슈팅 도구입니다.","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"featureList":["10진수·16진수 통합 코드 검색","LED 상태 진단기","증상 기반 트리아지","ZSW1 상태워드 해석기","오프라인 PWA","점검 메모·JSON 백업"]}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">본문으로</a>
+
+<header class="topbar" id="topbar">
+  <a class="brand" href="./" aria-label="PLC 닥터 홈">
+    <span class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 40 40" width="30" height="30"><rect width="40" height="40" rx="10" fill="#111820"/><path d="M8 13h24M8 20h24M8 27h24" stroke="#f5a524" stroke-width="3" stroke-linecap="round"/><circle cx="14" cy="13" r="4" fill="#111820" stroke="#00c2a8" stroke-width="2.5"/><circle cx="26" cy="20" r="4" fill="#111820" stroke="#00c2a8" stroke-width="2.5"/><circle cx="18" cy="27" r="4" fill="#111820" stroke="#00c2a8" stroke-width="2.5"/></svg>
+    </span>
+    <span class="brand-text"><strong>PLC 닥터</strong><small>SIEMENS FIELD KIT</small></span>
+  </a>
+
+  <div class="searchwrap" id="searchwrap">
+    <svg class="search-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    <input id="q" type="search" inputmode="search" autocomplete="off" spellcheck="false" placeholder="F30001 · 30001 · 80C4 · 16#8001 · BF · BaseUnit · OB86" aria-label="코드·증상 통합 검색">
+    <button id="qClear" class="q-clear" type="button" aria-label="지우기" hidden>×</button>
+    <kbd class="kbd" id="slashHint">/</kbd>
+  </div>
+
+  <nav class="topnav" aria-label="주요 화면">
+    <button class="navbtn is-on" data-view="search" type="button">검색</button>
+    <button class="navbtn" data-view="led" type="button">LED 진단</button>
+    <button class="navbtn" data-view="triage" type="button">증상 진단</button>
+    <button class="navbtn" data-view="zsw" type="button">상태워드</button>
+    <button class="navbtn" data-view="save" type="button">내 점검<span class="badge" id="saveBadge" hidden>0</span></button>
+  </nav>
+
+  <button id="themeBtn" class="iconbtn" type="button" aria-label="밝기 전환" title="밝기 전환">
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+  </button>
+</header>
+
+<main id="main">
+
+  <!-- ================= 검색 ================= -->
+  <section class="view is-on" id="view-search" aria-label="코드 검색">
+    <div class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">FIELD DIAGNOSTICS · 2026-12-05 검증</p>
+        <h1>설비가 멈춘 뒤 <em>30초</em>,<br>원인 후보부터.</h1>
+        <p class="lede">드라이브 패널의 <b>F코드</b>와 TIA Portal에서 보이는 <b>16#ErrorID</b>, 통신 <b>STATUS</b>를 같은 검색창에서 찾습니다. 10진수로 쳐도, <code>0x</code>를 붙여도 됩니다.</p>
+        <div class="quickcodes" id="quickCodes" aria-label="자주 찾는 코드"></div>
+      </div>
+      <div class="hero-stats" id="heroStats" aria-hidden="true"></div>
+    </div>
+
+    <div class="filters">
+      <div class="chips" id="catChips" role="toolbar" aria-label="영역 필터"></div>
+      <div class="chips typechips" id="typeChips" role="toolbar" aria-label="코드 종류 필터"></div>
+    </div>
+
+    <div class="resultbar">
+      <div class="resultlabel"><span id="resultCount">전체</span><span id="queryHint" class="hint"></span></div>
+      <div class="resulttools">
+        <label class="switch"><input type="checkbox" id="savedOnly"><span>저장만</span></label>
+        <select id="sortSel" aria-label="정렬">
+          <option value="relevance">관련도순</option>
+          <option value="cat">영역순</option>
+          <option value="code">코드순</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="interp" class="interp" hidden></div>
+    <div id="grid" class="grid" aria-live="polite"></div>
+    <div id="empty" class="empty" hidden>
+      <strong>일치하는 항목이 없습니다.</strong>
+      <p>이 앱은 공식 매뉴얼로 확인한 코드만 수록합니다. 미등록 코드를 추측해서 보여주지 않습니다.</p>
+      <ul>
+        <li>접두어를 바꿔 보세요 — <code>F30001</code> ↔ <code>30001</code>, <code>16#80C4</code> ↔ <code>80C4</code></li>
+        <li>증상으로 찾기 — <button class="linkbtn" data-goto="triage" type="button">증상 진단</button></li>
+        <li>LED로 찾기 — <button class="linkbtn" data-goto="led" type="button">LED 진단</button></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ================= LED 진단 ================= -->
+  <section class="view" id="view-led" aria-label="LED 진단" hidden>
+    <div class="pagehead">
+      <p class="eyebrow">LED FIRST</p>
+      <h2>코드를 모를 때는 <em>불빛</em>부터</h2>
+      <p>장비를 고르고 지금 보이는 LED 상태를 그대로 선택하세요. 조합에 맞는 원인과 첫 점검만 보여줍니다. 모든 판정표는 해당 장비 매뉴얼 기준입니다.</p>
+    </div>
+    <div class="led-tabs" id="ledTabs" role="tablist"></div>
+    <div class="led-wrap">
+      <div class="led-panel" id="ledPanel"></div>
+      <div class="led-result" id="ledResult"></div>
+    </div>
+    <div class="led-tables" id="ledTables"></div>
+  </section>
+
+  <!-- ================= 증상 진단 ================= -->
+  <section class="view" id="view-triage" aria-label="증상 진단" hidden>
+    <div class="pagehead">
+      <p class="eyebrow">SYMPTOM TRIAGE</p>
+      <h2>코드도 없고, <em>증상</em>만 있을 때</h2>
+      <p>3~4번의 질문으로 원인 후보를 좁힙니다. 안전 인터록·STO는 우회 방법을 안내하지 않습니다. 상태 확인과 공식 절차만 제시합니다.</p>
+    </div>
+    <div class="triage-wrap">
+      <div class="triage-start" id="triageStart"></div>
+      <div class="triage-box" id="triageBox" hidden></div>
+    </div>
+  </section>
+
+  <!-- ================= 상태워드 ================= -->
+  <section class="view" id="view-zsw" aria-label="상태워드 해석" hidden>
+    <div class="pagehead">
+      <p class="eyebrow">PROFIDRIVE ZSW1 / STW1</p>
+      <h2>모니터링 테이블의 <em>WORD</em>를 그대로</h2>
+      <p>TIA Portal·Startdrive에서 읽은 ZSW1(상태워드1) 값을 16진수·10진수·2진수 어느 쪽으로 넣어도 16비트를 풀어 줍니다.</p>
+    </div>
+    <div class="zsw-wrap">
+      <div class="zsw-input card-panel">
+        <label for="zswIn">ZSW1 값</label>
+        <div class="zsw-row">
+          <input id="zswIn" type="text" value="0637" spellcheck="false" autocomplete="off" aria-describedby="zswFmt">
+          <div class="seg" id="zswBase" role="group" aria-label="진법">
+            <button type="button" data-base="hex" class="is-on">HEX</button>
+            <button type="button" data-base="dec">DEC</button>
+            <button type="button" data-base="bin">BIN</button>
+          </div>
+        </div>
+        <p class="mini" id="zswFmt"></p>
+        <div class="zsw-quick">
+          <button type="button" data-zsw="0637">0637 운전 중</button>
+          <button type="button" data-zsw="0040">0040 스위치온 금지</button>
+          <button type="button" data-zsw="0008">0008 폴트</button>
+          <button type="button" data-zsw="0080">0080 경고</button>
+        </div>
+        <p class="mini warn">비트 11~15는 제조사 정의입니다. 드라이브·텔레그램별 정의를 함께 확인하세요.</p>
+      </div>
+      <div class="zsw-bits card-panel">
+        <div class="bits" id="zswBits"></div>
+        <div class="bits-legend" id="zswLegend"></div>
+      </div>
+    </div>
+    <div class="zsw-table card-panel">
+      <h3>ZSW1 비트 정의 <span class="src-tag">SINAMICS · PROFIdrive</span></h3>
+      <div id="zswTable"></div>
+      <h3 class="mt">STW1 제어워드 — 같은 번호, 반대 방향</h3>
+      <div id="stwTable"></div>
+    </div>
+  </section>
+
+  <!-- ================= 내 점검 ================= -->
+  <section class="view" id="view-save" aria-label="내 점검" hidden>
+    <div class="pagehead">
+      <p class="eyebrow">MY CHECKLIST</p>
+      <h2>저장한 코드와 <em>현장 메모</em></h2>
+      <p>기기에만 저장됩니다(localStorage). 서버로 보내지 않으며, JSON으로 백업해 다른 기기로 옮길 수 있습니다.</p>
+    </div>
+    <div class="save-tools">
+      <button class="btn" id="exportBtn" type="button">JSON 백업</button>
+      <label class="btn ghost" for="importFile">JSON 복원</label>
+      <input type="file" id="importFile" accept="application/json,.json" hidden>
+      <button class="btn danger ghost" id="resetBtn" type="button">전체 초기화</button>
+      <span class="mini" id="saveMeta"></span>
+    </div>
+    <div class="save-grid">
+      <div class="card-panel">
+        <h3>저장한 코드 <span id="savedCount" class="src-tag">0</span></h3>
+        <div id="savedList" class="saved-list"></div>
+      </div>
+      <div class="card-panel">
+        <h3>현장 공통 체크리스트</h3>
+        <div id="commonChecks" class="checklist"></div>
+        <p class="mini">전원 차단·잔류전압 확인 등 안전 절차는 현장 규정을 따르세요.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <div>
+      <strong>PLC 닥터</strong>
+      <p>지멘스 공식 매뉴얼(SINAMICS S120/S150 List Manual, S7-1500 Function Manual, ET 200SP Manual Collection, TIA Portal 문서)로 확인한 코드만 수록했습니다. 펌웨어·제품군에 따라 문구와 반응이 다를 수 있으니, 조치 전 해당 장비의 매뉴얼 판본을 확인하세요.</p>
+    </div>
+    <div class="foot-links">
+      <a href="https://eeelect.tistory.com/" target="_blank" rel="noopener">전기전기전기 블로그</a>
+      <a href="https://sw391011-png.github.io/" target="_blank" rel="noopener">다른 도구</a>
+      <span>검증일 2026-12-05</span>
+    </div>
+  </footer>
+</main>
+
+<aside class="detail" id="detail" aria-label="상세 진단" aria-hidden="true">
+  <div class="detail-head">
+    <div class="detail-crumb" id="detailCrumb">코드 상세</div>
+    <button class="iconbtn" id="detailClose" type="button" aria-label="닫기">×</button>
+  </div>
+  <div class="detail-body" id="detailBody"></div>
+</aside>
+<div class="overlay" id="overlay" hidden></div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="./assets/data.js?v=1.0.0"></script>
+<script src="./assets/app.js?v=1.0.0"></script>
+</body>
+</html>
