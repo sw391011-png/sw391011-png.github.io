@@ -679,6 +679,7 @@
   function updateFilterUI(all) {
     var meta = mallMeta(state.mall);
     var tiers = (meta && meta.priceTiers) || [];
+    if (state.maxPrice && tiers.indexOf(state.maxPrice) < 0) tiers = [state.maxPrice].concat(tiers);
     var html = '<button type="button" class="opt' + (state.maxPrice === 0 ? " is-on" : "") +
       '" data-price="0"><span>전체 가격</span><span class="n">' + all.length + "</span></button>";
     tiers.forEach(function (t) {
