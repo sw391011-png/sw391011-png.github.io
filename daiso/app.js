@@ -156,6 +156,11 @@
     return state.loadingMall[key];
   }
 
+  function catLabel(c) {
+    if (c && c.short && typeof window !== "undefined" && window.innerWidth <= 560) return c.short;
+    return (c && c.label) || "";
+  }
+
   function renderCategories() {
     if (!el.mcat) return;
     var cats = state.index.mallCategories || [{ key: "all", label: "전체" }];
@@ -172,7 +177,7 @@
       var n = c.key === "all" ? (state.index.malls || []).length : (counts[c.key] || 0);
       if (state.allMode && c.key === "all") n = (state.searchIndex && state.searchIndex.items || []).length;
       return '<button class="mcat-btn' + (c.key === cur ? " is-on" : "") + '" type="button" role="tab" data-mcat="' +
-        esc(c.key) + '" aria-selected="' + (c.key === cur) + '">' + esc(c.label) +
+        esc(c.key) + '" aria-selected="' + (c.key === cur) + '">' + esc(catLabel(c)) +
         (state.allMode ? ' <span class="n">' + n + "</span>" : "") + "</button>";
     }).join("");
     el.mcat.innerHTML = html;
@@ -346,8 +351,9 @@
       out.push({
         it: { id: it.i, rank: top[1] || 0, delta: null, badges: [] },
         p: {
-          id: it.i, name: it.n, price: it.p, image: it.im, brand: "",
+          id: it.i, name: it.n, price: it.p, image: it.im, brand: it.br || "",
           rating: it.r || 0, reviews: it.rv || 0, discountRate: it.d || 0, basePrice: null,
+          metricText: it.mx || "", metricLabel: it.ml || "", type: it.k || "",
           category: { large: "", middle: "", small: "" }, categoryText: "",
           summary: "", tips: [], flags: it.f || [], productUrl: "", reviewUrl: "",
           specs: [], stats: {}, extra: {}
@@ -610,6 +616,10 @@
       : "";
     var priceExtra = (p.basePrice && p.discountRate)
       ? '<span class="was">' + num(p.basePrice) + "원</span>" : "";
+    var priceMain = p.metricText
+      ? '<span class="price">' + esc(p.metricText) + '</span>' +
+        (p.metricLabel ? '<span class="metric-note">' + esc(p.metricLabel) + "</span>" : "")
+      : '<span class="price">' + num(p.price) + "<span>원</span></span>" + priceExtra + ratingHTML(p);
     var rankBox = state.allMode ? "" :
       '<div class="rank-box"><span class="' + rankCls + '">' + it.rank + "</span>" + deltaHTML(it) + "</div>";
     return '<li class="card' + (state.allMode ? " norank" : "") + '" data-mall="' + esc(x.mall) + '" data-id="' + esc(p.id) + '">' +
@@ -619,12 +629,12 @@
       '<div class="info">' +
         mallTag +
         '<p class="name">' + markName(p.name) + "</p>" +
-        '<p class="summary">' + esc(p.summary) + "</p>" +
-        '<div class="meta-row"><span class="price">' + num(p.price) + "<span>원</span></span>" +
-          priceExtra + ratingHTML(p) +
+        (p.type === "vehicle" ? "" : '<p class="summary">' + esc(p.summary) + "</p>") +
+        '<div class="meta-row">' + priceMain +
           (p.productUrl
             ? '<a class="card-buy" href="' + esc(p.productUrl) + '" target="_blank" rel="noopener noreferrer" ' +
-              'aria-label="' + esc(p.name) + ' 공식몰에서 구매">구매↗</a>'
+              'aria-label="' + esc(p.name) + (p.type === "vehicle" ? ' 공식 차종 정보 보기"' : ' 공식몰에서 구매"') + '>' +
+              (p.type === "vehicle" ? "정보↗" : "구매↗") + "</a>"
             : "") + "</div>" +
         '<p class="cat">' + esc(p.categoryText) + (p.brand ? " · " + esc(p.brand) : "") + "</p>" +
       "</div>" +
@@ -707,11 +717,17 @@
     if (flags.indexOf("품절") !== -1) badges.push('<span class="bdg sold">품절</span>');
     badges.push('<span class="bdg pick">' + esc(mallLabel) + " " + esc(tabLabel || "") + " " + it.rank + "위</span>");
 
-    var stats = '<div class="stats">' +
-      '<div class="stat"><b>' + (p.rating ? Number(p.rating).toFixed(1) : "-") + "</b><span>공식 별점</span></div>" +
-      '<div class="stat"><b>' + (p.reviews ? num(p.reviews) : "-") + "</b><span>공식 후기</span></div>" +
-      '<div class="stat"><b>' + num(p.price) + "</b><span>판매가(원)</span></div>" +
-      "</div>";
+    var stats = p.type === "vehicle"
+      ? '<div class="stats">' +
+          '<div class="stat"><b>' + esc(p.metricText || "-") + "</b><span>" + esc(p.metricLabel || "국내 판매") + "</span></div>" +
+          '<div class="stat"><b>' + esc(p.rankMonth || "-") + "</b><span>집계 기준월</span></div>" +
+          '<div class="stat"><b>' + esc(p.maker || "-") + "</b><span>발표 회사</span></div>" +
+          "</div>"
+      : '<div class="stats">' +
+        '<div class="stat"><b>' + (p.rating ? Number(p.rating).toFixed(1) : "-") + "</b><span>공식 별점</span></div>" +
+        '<div class="stat"><b>' + (p.reviews ? num(p.reviews) : "-") + "</b><span>공식 후기</span></div>" +
+        '<div class="stat"><b>' + num(p.price) + "</b><span>판매가(원)</span></div>" +
+        "</div>";
 
     var deltaLine = "";
     if (it.delta > 0) deltaLine = '<div class="delta-line up">이전 집계 대비 <b>▲' + num(it.delta) + "</b> 상승</div>";
@@ -745,13 +761,16 @@
         '<p class="note">유니클로가 공개한 실제 구매 후기 중 최신 3건을 그대로 옮겼습니다.</p></div>';
     } else {
       officialReview = '<div class="sec"><h3><span class="ico">💬</span>공식 후기</h3>' +
-        (p.reviews
+        (p.type === "vehicle"
+          ? '<p class="body-text">공식 별점·후기 데이터는 제공되지 않습니다. 판매 대수는 제조사가 발표한 월간 실적 숫자입니다.</p>'
+          : p.reviews
           ? '<p class="body-text">공식 별점 <b>' + Number(p.rating).toFixed(1) + "</b> · 후기 <b>" + num(p.reviews) + "건</b>이 등록되어 있습니다.</p>"
           : '<p class="body-text">이 상품은 공개된 후기 요약이 없습니다.</p>') +
         '<a class="inline-link" href="' + esc(p.reviewUrl) + '" target="_blank" rel="noopener noreferrer">' +
-          esc(mallLabel) + " 상품 페이지에서 후기 보기 ↗</a>" +
+          esc(mallLabel) + (p.type === "vehicle" ? " 공식 차종 정보 보기 ↗</a>" : " 상품 페이지에서 후기 보기 ↗</a>") +
         '<p class="note">' + (
-          mall === "daiso" ? "다이소몰 상품 페이지의 ‘리뷰’ 탭에서 실제 구매 후기를 볼 수 있습니다."
+          p.type === "vehicle" ? "판매 대수는 제조사가 월간 판매 실적 보도자료로 발표한 숫자입니다(도매 기준)."
+          : mall === "daiso" ? "다이소몰 상품 페이지의 ‘리뷰’ 탭에서 실제 구매 후기를 볼 수 있습니다."
           : mall === "musinsa" ? "무신사 상품 페이지의 ‘스냅·후기’ 영역에서 실제 구매 후기를 볼 수 있습니다."
           : mall === "uniqlo" ? "유니클로 상품 페이지의 리뷰 영역에서 실제 구매 후기를 볼 수 있습니다."
           : mall === "naver" ? "스마트스토어 상품 페이지의 구매평에서 실제 후기를 볼 수 있습니다."
@@ -767,13 +786,15 @@
     var specRows = (p.specs || []).map(function (s) {
       return "<tr><th>" + esc(s.label) + "</th><td>" + esc(s.value) + "</td></tr>";
     }).join("");
-    if (p.categoryText) specRows += "<tr><th>카테고리</th><td>" + esc(p.categoryText) + "</td></tr>";
-    if (p.brand) specRows += "<tr><th>브랜드</th><td>" + esc(p.brand) + "</td></tr>";
+    if (p.categoryText && p.type !== "vehicle") specRows += "<tr><th>카테고리</th><td>" + esc(p.categoryText) + "</td></tr>";
+    if (p.brand && p.type !== "vehicle") specRows += "<tr><th>브랜드</th><td>" + esc(p.brand) + "</td></tr>";
 
     var officialBlock = p.official
       ? '<details class="more"><summary>공식 상품 설명 보기</summary><div class="official">' + esc(p.official) +
         (p.caution ? "\n\n[취급·주의]\n" + esc(p.caution) : "") + "</div></details>"
-      : (mall === "musinsa"
+      : (p.type === "vehicle"
+        ? '<p class="note">차종 제원·가격·옵션은 각 제조사 공식 차종 페이지에서 확인하세요.</p>'
+        : mall === "musinsa"
         ? '<p class="note">무신사는 상품 설명을 이미지로 제공합니다. 자세한 설명은 상품 페이지에서 확인하세요.</p>'
         : '<p class="note">자세한 상품 설명은 공식몰 상품 페이지에서 확인하세요.</p>');
 
@@ -782,13 +803,15 @@
         "<div>" +
           '<div class="hero-badges">' + badges.join("") + "</div>" +
           '<h2 id="sheetTitle">' + esc(p.name) + "</h2>" +
-          '<p class="price">' + num(p.price) + "<span>원</span>" +
-            (p.basePrice && p.discountRate ? '<span class="was">' + num(p.basePrice) + "원</span>" : "") + "</p>" +
+          (p.metricText
+            ? '<p class="price">' + esc(p.metricText) + (p.metricLabel ? '<span class="was">' + esc(p.metricLabel) + "</span>" : "") + "</p>"
+            : '<p class="price">' + num(p.price) + "<span>원</span>" +
+              (p.basePrice && p.discountRate ? '<span class="was">' + num(p.basePrice) + "원</span>" : "") + "</p>") +
           '<p class="cat">' + esc(p.categoryText) + (p.brand ? " · " + esc(p.brand) : "") + "</p>" +
         "</div>" +
       "</div>" +
       stats + deltaLine +
-      '<div class="sec"><h3><span class="ico">💡</span>한눈에 보는 상품 특징</h3><p class="lead">' + esc(p.summary) + "</p></div>" +
+      '<div class="sec"><h3><span class="ico">💡</span>' + (p.type === "vehicle" ? "이 차종은" : "한눈에 보는 상품 특징") + '</h3><p class="lead">' + esc(p.summary) + "</p></div>" +
       (p.use ? '<div class="sec"><h3><span class="ico">🧭</span>어디에 쓰면 좋을까요?</h3><p class="body-text">' + esc(p.use) + "</p></div>" : "") +
       ((p.tips || []).length ? '<div class="sec"><h3><span class="ico">✅</span>활용 팁</h3><ul class="tips">' +
         p.tips.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul>" +
@@ -860,6 +883,14 @@
     el.sheetBody.scrollTop = 0;
     el.ctaLink.href = p.productUrl;
     el.ctaReview.href = p.reviewUrl;
+    if (p.type === "vehicle") {
+      el.ctaLink.textContent = "공식 차종 페이지 보기 ↗";
+      el.ctaReview.textContent = "판매 실적 보도자료 보기 ↗";
+      el.ctaReview.href = (currentData() && currentData().meta.sourceUrl) || p.reviewUrl;
+    } else {
+      el.ctaLink.textContent = "공식몰에서 구매하기 ↗";
+      el.ctaReview.textContent = "공식몰 후기 보기 ↗";
+    }
     el.sheet.hidden = false;
     el.sheetBackdrop.hidden = false;
     document.body.classList.add("no-scroll");
@@ -1031,6 +1062,12 @@
     });
   }, { passive: true });
   el.toTop.addEventListener("click", function () { window.scrollTo({ top: 0, behavior: "smooth" }); });
+
+  var lastNarrow = window.innerWidth <= 560;
+  window.addEventListener("resize", function () {
+    var narrow = window.innerWidth <= 560;
+    if (narrow !== lastNarrow) { lastNarrow = narrow; renderCategories(); }
+  }, { passive: true });
 
   /* ── 시작 ────────────────────────────── */
   var savedView = store(LS_VIEW);
