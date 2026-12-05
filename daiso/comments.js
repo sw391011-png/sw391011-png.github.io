@@ -15,6 +15,8 @@
   var session = null;
   var current = null; // { mall, id }
   var channel = null;
+  var eventChannel = null;
+  var pollTimer = null;
   var reloadTimer = null;
   var listReq = 0;
   var authMode = "login";
@@ -305,6 +307,8 @@
       });
     }
     loadComments();
+    if (pollTimer) clearInterval(pollTimer);
+    pollTimer = setInterval(function () { if (document.getElementById("rkList")) loadComments(); }, 30000);
   }
 
   function renderComposer() {
@@ -418,11 +422,24 @@
         reloadTimer = setTimeout(loadComments, 250);
       })
       .subscribe();
+    // 비공개 전환은 RLS 때문에 댓글 row 이벤트가 오지 않으므로,
+    // 내용이 없는 공개 이벤트 테이블을 따로 구독해 즉시 다시 불러온다.
+    eventChannel = sb.channel("rk-comment-events-" + current.mall)
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "comment_events", filter: "mall=eq." + current.mall }, function (payload) {
+        var row = payload.new || {};
+        if (!current || row.product_id !== current.id) return;
+        clearTimeout(reloadTimer);
+        reloadTimer = setTimeout(loadComments, 120);
+      })
+      .subscribe();
   }
   function dropRealtime() {
     if (channel) { try { sb.removeChannel(channel); } catch (e) {} }
+    if (eventChannel) { try { sb.removeChannel(eventChannel); } catch (e) {} }
     channel = null;
+    eventChannel = null;
     clearTimeout(reloadTimer);
+    if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
   }
 
   function postComment() {
