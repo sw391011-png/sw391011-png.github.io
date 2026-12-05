@@ -587,3 +587,158 @@ details.more .official{font-size:11.5px;color:#5c5c66;line-height:1.65;white-spa
   .malls.fade-r{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 16px),transparent 100%);mask-image:linear-gradient(90deg,#000 calc(100% - 16px),transparent 100%)}
   .malls.fade-l.fade-r{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 16px,#000 calc(100% - 16px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 16px,#000 calc(100% - 16px),transparent 100%)}
 }
+
+/* ── 모드 전환 · 쿠폰 (coupon.js) ─────────── */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.modes{display:flex;gap:6px;margin-top:8px}
+.mode-btn{
+  flex:1;height:42px;border:1px solid var(--line);background:#fff;border-radius:11px;
+  font-size:13.5px;font-weight:800;letter-spacing:-.3px;color:#5c5c66;
+  display:inline-flex;align-items:center;justify-content:center;gap:4px;
+}
+.mode-btn.is-on{background:#17171b;border-color:#17171b;color:#fff;box-shadow:0 3px 10px rgba(17,17,27,.14)}
+.mode-btn:active{transform:scale(.985)}
+@media (min-width:760px){ .modes{max-width:400px;margin:10px auto 0} }
+
+body.mode-coupon .sticky-top,
+body.mode-coupon .tabs,
+body.mode-coupon .search-row,
+body.mode-coupon .chips,
+body.mode-coupon .list-head,
+body.mode-coupon #basisLine,
+body.mode-coupon #activeFilters,
+body.mode-coupon #cpBanner,
+body.mode-coupon #cards,
+body.mode-coupon #empty,
+body.mode-coupon #sentinel,
+body.mode-coupon #loading,
+body.mode-coupon .ad-wrap,
+body.mode-coupon .howto{display:none!important}
+
+.coupon-panel{padding:0 0 4px}
+.cp-head{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;padding:12px 14px 2px;flex-wrap:wrap}
+.cp-head h2{font-size:16px;font-weight:900;letter-spacing:-.45px;line-height:1.3}
+.cp-sub{font-size:10.5px;color:var(--muted);margin-top:3px;letter-spacing:-.2px}
+.cp-stats{display:flex;gap:12px;flex:0 0 auto;margin-left:auto}
+@media (max-width:520px){ .cp-stats{width:100%;margin:6px 0 0;gap:20px} }
+.cp-stat{text-align:right;line-height:1.15}
+.cp-stat b{font-size:16px;font-weight:900;letter-spacing:-.4px;font-variant-numeric:tabular-nums}
+.cp-stat span{display:block;font-size:9.5px;color:var(--muted);margin-top:1px;white-space:nowrap}
+.cp-tools{display:flex;gap:7px;padding:9px 14px 0}
+.cp-tools .cp-search{flex:1;min-width:0;height:44px}
+
+.cp-chips{
+  display:flex;gap:6px;overflow-x:auto;padding:9px 14px 8px;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch;
+  position:sticky;top:0;z-index:30;background:#fff;
+}
+.cp-chips::-webkit-scrollbar{display:none}
+.cp-chip{
+  flex:0 0 auto;border:1px solid var(--line);background:#fff;color:#4a4a54;
+  height:32px;padding:0 12px;border-radius:999px;font-size:12.5px;font-weight:700;
+  letter-spacing:-.2px;white-space:nowrap;
+}
+.cp-chip .n{color:var(--muted);font-weight:600;font-size:10.5px;margin-left:4px}
+.cp-chip.is-on{background:#17171b;border-color:#17171b;color:#fff}
+.cp-chip.is-on .n{color:rgba(255,255,255,.65)}
+
+.cp-meta-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 14px 8px}
+.cp-meta-row p{font-size:10.5px;color:#a2a2ab;letter-spacing:-.2px;min-width:0;line-height:1.4}
+.cp-meta-row p b{color:#5c5c66;font-weight:800}
+.cp-meta-right{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.cp-toggle{
+  height:30px;padding:0 10px;border:1px solid var(--line);border-radius:999px;background:#fff;
+  font-size:11px;font-weight:700;color:#5c5c66;white-space:nowrap;
+}
+.cp-toggle.is-on{background:var(--bg-soft-2);border-color:#dcdce1;color:#17171b}
+.cp-sort{
+  height:30px;max-width:104px;border:1px solid var(--line);border-radius:999px;background:#fff;
+  font-size:11px;font-weight:700;color:#5c5c66;padding:0 22px 0 9px;
+  appearance:none;-webkit-appearance:none;
+  background-image:linear-gradient(45deg,transparent 50%,#8b8b95 50%),linear-gradient(135deg,#8b8b95 50%,transparent 50%);
+  background-position:calc(100% - 13px) 13px,calc(100% - 9px) 13px;
+  background-size:4px 4px,4px 4px;background-repeat:no-repeat;
+}
+
+.cp-list{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:0 14px}
+@media (min-width:760px){ .cp-list{grid-template-columns:repeat(2,minmax(0,1fr));padding:0 18px} }
+@media (min-width:900px){ .cp-list{grid-template-columns:repeat(3,minmax(0,1fr))} }
+.cp-card{
+  position:relative;display:flex;flex-direction:column;gap:6px;
+  border:1px solid var(--line);border-radius:14px;background:#fff;padding:12px 13px 11px;
+  animation:fade .22s ease both;
+}
+.cp-card:hover{border-color:#dcdce1}
+.cp-card.is-expired{opacity:.62;background:#fafafb}
+.cp-card-hit{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;border-radius:14px;z-index:1}
+.cp-card-hit:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
+.cp-card-hit:hover{background:rgba(23,23,27,.015)}
+.cp-top{display:flex;align-items:center;gap:5px;min-width:0;flex-wrap:wrap}
+.cp-emoji{font-size:14px;line-height:1}
+.cp-brand{font-size:12px;font-weight:800;letter-spacing:-.25px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:112px}
+.cp-cat{font-size:9.5px;font-weight:600;color:#7a7a85;background:var(--bg-soft);border-radius:6px;padding:2px 6px;white-space:nowrap}
+.cp-dday{margin-left:auto;font-size:10px;font-weight:800;letter-spacing:-.2px;border-radius:999px;padding:2.5px 7px;background:var(--bg-soft);color:#5c5c66;white-space:nowrap}
+.cp-dday.today{background:#fdeceb;color:#c0260f}
+.cp-dday.d3{background:#fff4e5;color:#b45309}
+.cp-dday.week{background:#fff8e6;color:#8a6100}
+.cp-dday.soon{background:#eef2f8;color:#41546e}
+.cp-dday.up{background:#eef4ff;color:#1d4ed8}
+.cp-title{font-size:14.5px;font-weight:800;letter-spacing:-.4px;line-height:1.35;word-break:keep-all}
+.cp-benefit{
+  font-size:12px;color:#4a4a54;line-height:1.5;letter-spacing:-.2px;word-break:keep-all;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
+}
+.cp-cond{
+  font-size:10.5px;color:#8b8b95;line-height:1.45;letter-spacing:-.2px;word-break:keep-all;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.cp-foot{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:auto;padding-top:7px}
+.cp-verified{font-size:9.5px;color:#a2a2ab;white-space:nowrap}
+.cp-cta{
+  position:relative;z-index:2;display:inline-flex;align-items:center;justify-content:center;
+  height:31px;padding:0 10px;border-radius:9px;border:1px solid var(--line);
+  background:#fff;font-size:11px;font-weight:800;letter-spacing:-.2px;color:#3d3d45;
+  text-decoration:none;white-space:nowrap;flex:0 0 auto;
+}
+.cp-cta.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.cp-cta.is-off{color:#a2a2ab;background:var(--bg-soft);border-color:transparent}
+.cp-cta:active{transform:scale(.97)}
+
+.cp-foot-note{padding:12px 14px 6px;font-size:10px;color:#a2a2ab;line-height:1.6;letter-spacing:-.2px}
+.cp-foot-note strong{color:#7a7a85;font-weight:700}
+.cp-empty{padding:36px 20px}
+
+/* 몰 랭킹 관련 쿠폰 배너 */
+.cp-banner{
+  display:flex;align-items:center;gap:9px;width:calc(100% - 28px);margin:2px 14px 9px;
+  padding:10px 12px;border:1px solid #f3d6c8;background:#fff7f3;border-radius:12px;
+  text-align:left;min-height:52px;
+}
+.cp-banner-ico{font-size:17px;flex:0 0 auto}
+.cp-banner-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+.cp-banner-txt b{font-size:12px;font-weight:800;color:#8a3b12;letter-spacing:-.25px;line-height:1.3}
+.cp-banner-txt span{font-size:10.5px;color:#a2684f;letter-spacing:-.2px;line-height:1.3}
+.cp-banner-go{font-size:15px;font-weight:800;color:#c0562f;flex:0 0 auto}
+@media (min-width:760px){ .cp-banner{width:calc(100% - 36px);margin-left:18px;margin-right:18px} }
+
+/* 쿠폰 상세 시트 */
+.cp-sheet .sheet-body{padding-top:4px}
+.cp-hero{display:flex;gap:12px;padding:10px 16px 0}
+.cp-hero-emoji{width:64px;height:64px;flex:0 0 64px;border-radius:16px;background:var(--bg-soft);display:grid;place-items:center;font-size:30px}
+.cp-hero-badges{display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin-bottom:4px}
+.cp-hero h2{font-size:17px;font-weight:900;letter-spacing:-.45px;line-height:1.3}
+.cp-hero-title{font-size:12.5px;color:#4a4a54;font-weight:600;letter-spacing:-.25px;line-height:1.45;margin-top:3px}
+.cp-benefit-box{margin:12px 16px 0;padding:12px 13px;border-radius:12px;background:var(--accent-weak);font-size:13.5px;font-weight:700;color:#22222a;line-height:1.55;letter-spacing:-.3px}
+.cp-code{margin:12px 16px 0;border:1px dashed #d9d9de;border-radius:12px;padding:9px 11px;display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fcfcfd}
+.cp-code code{font-size:15px;font-weight:900;letter-spacing:1px;color:#17171b}
+.btn.is-off{opacity:.5;pointer-events:none}
+@media (min-width:760px){ .cp-sheet{width:480px} }
+
+.cp-toast{
+  position:fixed;left:50%;bottom:calc(24px + var(--safe-b));transform:translate(-50%,16px);z-index:120;
+  background:#17171b;color:#fff;font-size:12.5px;font-weight:700;line-height:1.4;padding:10px 16px;border-radius:12px;
+  box-shadow:0 10px 30px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:.22s;
+  max-width:calc(100vw - 32px);text-align:center;
+}
+.cp-toast.show{opacity:1;transform:translate(-50%,0)}
+body.mode-coupon #updatedLabel{display:none}

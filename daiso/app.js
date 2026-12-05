@@ -1003,6 +1003,7 @@
   });
   window.addEventListener("popstate", function () {
     var h = parseHash();
+    if (h.view === "coupon") { closeSheet(true); return; }  /* 쿠폰 모드 해시는 coupon.js가 처리 */
     if (!h.p) closeSheet(true);
     if (h.c && h.c !== state.mcat && !state.allMode && mallMeta(h.m || state.mall)) {
       state.mcat = h.c;
