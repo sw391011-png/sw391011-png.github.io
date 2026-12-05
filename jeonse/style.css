@@ -5,6 +5,8 @@
 
 :root {
   color-scheme: light;
+  --verdict-a: #16455f;
+  --verdict-b: #0c3044;
   --bg: #f1f2ee;
   --bg-2: #e8eae4;
   --card: #ffffff;
@@ -44,6 +46,8 @@
 
 [data-theme="dark"] {
   color-scheme: dark;
+  --verdict-a: #1b4c63;
+  --verdict-b: #081e2a;
   --bg: #0b1216;
   --bg-2: #0f1a20;
   --card: #131f25;
@@ -251,6 +255,7 @@ svg { display: block; }
   color: var(--primary);
   position: relative;
   white-space: nowrap;
+  z-index: 1;
 }
 .hero h1 .hl::after {
   content: "";
@@ -370,8 +375,9 @@ svg { display: block; }
   color: var(--ink);
   box-shadow: var(--shadow);
 }
-.tab-ic { font-size: 20px; line-height: 1; flex: none; filter: grayscale(.35); }
-.tab.is-active .tab-ic { filter: none; }
+.tab-ic { display: grid; place-items: center; flex: none; color: var(--muted); }
+.tab-ic svg { width: 21px; height: 21px; }
+.tab.is-active .tab-ic { color: var(--primary); }
 .tab-label { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; }
 .tab-label b { font-size: 14.5px; font-weight: 750; letter-spacing: -0.03em; white-space: nowrap; }
 .tab-label small { font-size: 11px; color: var(--muted-2); font-weight: 500; margin-top: 2px; white-space: nowrap; }
@@ -589,7 +595,7 @@ input.money::placeholder { color: var(--muted-2); font-weight: 500; }
 
 /* ---------------- verdict ---------------- */
 .verdict {
-  background: linear-gradient(160deg, var(--primary) 0%, var(--primary-deep) 100%);
+  background: linear-gradient(160deg, var(--verdict-a) 0%, var(--verdict-b) 100%);
   color: #fff;
   border-radius: var(--radius);
   padding: 22px 22px 20px;
@@ -1302,4 +1308,12 @@ input.money::placeholder { color: var(--muted-2); font-weight: 500; }
   .clause { break-inside: avoid; border: 1px solid #999; margin-bottom: 6px; }
   .clause p { color: #222; }
   a { color: #000; text-decoration: none; }
+}
+
+/* mobile refinements */
+@media (max-width: 560px) {
+  .card-head .legend { display: none; }
+  .saved-item { flex-wrap: wrap; gap: 6px 8px; }
+  .saved-item .si-body { flex: 1 1 100%; }
+  .saved-item .si-diff { flex: 1 1 auto; text-align: left; }
 }

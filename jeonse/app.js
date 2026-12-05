@@ -357,37 +357,53 @@
   }
 
   function barChart(r) {
-    var W = 640, H = 148, x0 = 52, barW = 520, bh = 28;
+    var host = document.getElementById("barChart");
+    var compact = (host && host.clientWidth ? host.clientWidth : window.innerWidth) < 520;
+    var W = compact ? 360 : 640;
+    var H = compact ? 152 : 148;
+    var x0 = compact ? 42 : 52;
+    var barW = W - x0 - (compact ? 8 : 68);
+    var bh = 28;
     var max = Math.max(r.jeonse.monthly, r.wolse.monthly, 1);
-    var scale = barW / (max * 1.0);
+    var scale = barW / max;
+    var fsLabel = compact ? 15 : 11.5;
+    var fsValue = compact ? 14 : 12;
+    var fsInner = compact ? 13 : 11;
     var rows = [
       { label: "전세", v: r.jeonse, y: 30 },
       { label: "월세", v: r.wolse, y: 94 }
     ];
     var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="전세와 월세의 월 실질 주거비 구성 비교">';
-    rows.forEach(function (row, i) {
+    rows.forEach(function (row) {
       var cashW = Math.max(0, row.v.cash * scale);
       var oppW = Math.max(0, row.v.opportunity * scale);
-      var totalW = cashW + oppW;
-      svg += '<text x="0" y="' + (row.y + 19) + '" class="bar-label" font-weight="700">' + row.label + '</text>';
+      svg += '<text x="0" y="' + (row.y + 19) + '" class="bar-label" font-size="' + fsLabel + '" font-weight="700">' + row.label + '</text>';
       svg += '<rect x="' + x0 + '" y="' + row.y + '" width="' + barW + '" height="' + bh + '" rx="7" class="bar-track"></rect>';
       svg += '<rect x="' + x0 + '" y="' + row.y + '" width="' + Math.max(2, cashW) + '" height="' + bh + '" rx="7" class="bar-cash"></rect>';
       if (oppW > 1) {
         svg += '<rect x="' + (x0 + cashW) + '" y="' + row.y + '" width="' + Math.max(2, oppW) + '" height="' + bh + '" rx="7" class="bar-opp"></rect>';
       }
-      svg += '<text x="' + (x0 + barW) + '" y="' + (row.y - 8) + '" text-anchor="end" class="bar-value">' + C.wonShort(row.v.monthly) + '</text>';
-      if (cashW > 60) {
-        svg += '<text x="' + (x0 + 10) + '" y="' + (row.y + 18.5) + '" class="bar-value inverse">현금 ' + man(row.v.cash) + '</text>';
+      svg += '<text x="' + (x0 + barW) + '" y="' + (row.y - 8) + '" text-anchor="end" class="bar-value" font-size="' + fsValue + '">' + C.wonShort(row.v.monthly) + '</text>';
+      if (cashW > (compact ? 100 : 70)) {
+        svg += '<text x="' + (x0 + 10) + '" y="' + (row.y + 18.5) + '" class="bar-value inverse" font-size="' + fsInner + '">현금 ' + man(row.v.cash) + '</text>';
       }
     });
-    svg += '<line x1="' + x0 + '" y1="138" x2="' + (x0 + barW) + '" y2="138" class="axis-line"></line>';
+    svg += '<line x1="' + x0 + '" y1="' + (H - 12) + '" x2="' + (x0 + barW) + '" y2="' + (H - 12) + '" class="axis-line"></line>';
     svg += '</svg>';
     return svg;
   }
 
   function rateChart(input, res) {
     var pts = C.sensitivity(input, 1, 10, 0.25);
-    var W = 640, H = 236, padL = 50, padR = 14, padT = 20, padB = 38;
+    var host = document.getElementById("rateChart");
+    var compact = (host && host.clientWidth ? host.clientWidth : window.innerWidth) < 520;
+    var W = compact ? 360 : 640;
+    var H = compact ? 236 : 236;
+    var padL = compact ? 40 : 50;
+    var padR = compact ? 6 : 14;
+    var padT = compact ? 30 : 20;
+    var padB = 38;
+    var fs = compact ? 12 : 10.5;
     var maxV = 1;
     pts.forEach(function (p) { maxV = Math.max(maxV, p.jeonse, p.wolse); });
     maxV = maxV * 1.12;
@@ -398,10 +414,10 @@
     [0, 0.5, 1].forEach(function (f) {
       var vy = y(maxV * f);
       svg += '<line x1="' + padL + '" y1="' + vy + '" x2="' + (W - padR) + '" y2="' + vy + '" class="grid-line"></line>';
-      svg += '<text x="' + (padL - 8) + '" y="' + (vy + 3.5) + '" text-anchor="end" class="axis-text">' + man(maxV * f) + '</text>';
+      svg += '<text x="' + (padL - 6) + '" y="' + (vy + 3.5) + '" text-anchor="end" class="axis-text" font-size="' + fs + '">' + man(maxV * f) + '</text>';
     });
-    [1, 3, 5, 7, 10].forEach(function (rt) {
-      svg += '<text x="' + x(rt) + '" y="' + (H - padB + 18) + '" text-anchor="middle" class="axis-text">' + rt + '%</text>';
+    (compact ? [1, 5, 10] : [1, 3, 5, 7, 10]).forEach(function (rt) {
+      svg += '<text x="' + x(rt) + '" y="' + (H - padB + 18) + '" text-anchor="middle" class="axis-text" font-size="' + fs + '">' + rt + '%</text>';
     });
 
     var jPath = pts.map(function (p, i) { return (i ? "L" : "M") + x(p.rate).toFixed(1) + "," + y(p.jeonse).toFixed(1); }).join(" ");
@@ -414,10 +430,13 @@
       var bx = x(ber);
       svg += '<line x1="' + bx + '" y1="' + padT + '" x2="' + bx + '" y2="' + (H - padB) + '" class="crossover-line" stroke-width="1.4" stroke-dasharray="2 4"></line>';
       svg += '<circle cx="' + bx + '" cy="' + y(res.wolse.monthly) + '" r="5" class="crossover-dot" stroke-width="2"></circle>';
-      var labelX = Math.min(bx + 8, W - 120);
-      svg += '<text x="' + labelX + '" y="' + (padT - 4) + '" class="chart-title" font-weight="700">손익분기 ' + pct(ber) + '</text>';
+      var anchor = bx > W - 90 ? "end" : "start";
+      var lx = bx > W - 90 ? bx - 8 : bx + 8;
+      svg += '<text x="' + lx + '" y="' + (padT - 6) + '" text-anchor="' + anchor + '" class="chart-title" font-size="' + (compact ? 13 : 11.5) + '" font-weight="700">손익분기 ' + pct(ber) + '</text>';
     }
-    svg += '<text x="' + (W - padR) + '" y="' + (padT + 2) + '" text-anchor="end" class="chart-title">실선 전세 · 점선 월세</text>';
+    if (!compact) {
+      svg += '<text x="' + (W - padR) + '" y="' + (padT + 2) + '" text-anchor="end" class="chart-title">실선 전세 · 점선 월세</text>';
+    }
     svg += '</svg>';
     return svg;
   }
