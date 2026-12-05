@@ -1,0 +1,24 @@
+{
+  "name": "겨울 전기요금 계산기 — 난방 누진 시뮬레이터",
+  "short_name": "겨울 전기요금",
+  "description": "한국전력 주택용 요금표로 이번 달 전기요금과 전기장판·온풍기 등 난방가전을 추가했을 때의 누진 단계·추가 요금을 계산합니다.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui", "browser"],
+  "orientation": "portrait-primary",
+  "background_color": "#F4F7FB",
+  "theme_color": "#1B3A57",
+  "categories": ["utilities", "finance", "lifestyle"],
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "난방가전 시뮬레이터", "url": "./#devices" },
+    { "name": "요금표 보기", "url": "./#tariff" }
+  ]
+}

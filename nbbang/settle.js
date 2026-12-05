@@ -273,8 +273,9 @@
       bearer = people[0] && people[0].id;
     }
 
-    var leftover = totalPaid - flooredSum;
-    if (leftover < 0) leftover = 0; // 결제 합계가 어긋난 경우는 위에서 차단된다
+    var distributed = 0;
+    people.forEach(function (p) { distributed += exact[p.id]; });
+    var leftover = Math.max(0, Math.round(distributed - flooredSum));
     if (bearer) finalShare[bearer] = (finalShare[bearer] || 0) + leftover;
 
     var result = people.map(function (p) {

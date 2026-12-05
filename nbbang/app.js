@@ -453,6 +453,7 @@
 
     html += '<div class="result-hero">' +
       '<div class="hero-top">' + badge + '<span class="hero-date">' + esc(fmtDateLong(state.date)) + '</span></div>' +
+      '<div class="hero-name">' + esc(state.name || '모임 정산') + '</div>' +
       '<div class="hero-total"><span>모임 총 결제액</span><b>' + fmt(total) + '<em>원</em></b></div>' +
       '<div class="hero-meta">' +
         '<span class="hero-pill">참석 <b>' + res.people.length + '</b>명</span>' +
@@ -487,9 +488,11 @@
       '<div class="bearer-row"><label for="bearerSelect">차액 부담</label>' +
         '<select id="bearerSelect" data-act="setBearer">' + bearerOpts + '</select>' +
       '</div>' +
-      '<p class="round-note">' + (res.unit === 1
-        ? '1원 단위로 맞춰요. 나눠떨어지지 않는 <b>' + fmt(res.leftover) + '원</b>은 ' + esc(nameOf(res.bearerId)) + '님이 부담해요.'
-        : fmt(res.unit) + '원 단위로 내림해요. 차액 <b>' + fmt(res.leftover) + '원</b>은 ' + esc(nameOf(res.bearerId)) + '님이 부담해요.') +
+      '<p class="round-note">' + (!res.valid
+        ? '확인할 항목을 고치면 절사 차액까지 정리돼요.'
+        : res.leftover > 0
+          ? (res.unit === 1 ? '1원 단위로 맞춰요. ' : fmt(res.unit) + '원 단위로 내림해요. ') + '차액 <b>' + fmt(res.leftover) + '원</b>은 ' + esc(nameOf(res.bearerId)) + '님이 부담해요.'
+          : (res.unit === 1 ? '1원 단위로 딱 맞췄어요.' : fmt(res.unit) + '원 단위로 내렸지만 차액이 없어요.')) +
       '</p>' +
     '</div>';
 
@@ -872,7 +875,6 @@
       case 'recentDup': {
         var mid2 = el.getAttribute('data-mid');
         duplicateMeeting(mid2);
-        openRecent();
         break;
       }
       case 'recentDel': {
@@ -1105,6 +1107,7 @@
   function duplicateMeeting(id) {
     var m = store.meetings.filter(function (x) { return x.id === id; })[0];
     if (!m) return;
+    persistMeeting();
     var copy = deepCopy(m);
     copy.id = uid('m');
     copy.name = (m.name || '모임') + ' (복제)';
