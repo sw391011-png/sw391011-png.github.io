@@ -854,8 +854,9 @@ function toast(msg) {
 
 function renderDday() {
   const now = new Date();
-  const end = new Date(2026, 11, 31, 23, 59, 59);
-  const days = Math.ceil((end - now) / 86400000);
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const end = new Date(2026, 11, 31);
+  const days = Math.round((end - today) / 86400000);
   const el = $('dday');
   if (!el) return;
   if (days > 1) el.textContent = `12월 31일까지 ${days}일`;
