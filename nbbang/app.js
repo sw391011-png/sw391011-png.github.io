@@ -352,10 +352,10 @@
         return '<option value="' + pp.id + '"' + (pp.id === p.personId ? ' selected' : '') + '>' + esc(pp.name) + '</option>';
       }).join('');
       return '<div class="payer-row" data-payer="' + p.id + '">' +
-        '<select class="payer-select" data-act="payerPick" data-payer="' + p.id + '" aria-label="결제한 사람 ' + (i + 1) + '">' + options + '</select>' +
+        '<select class="payer-select" data-act="payerPick" data-rid="' + r.id + '" data-payer="' + p.id + '" aria-label="결제한 사람 ' + (i + 1) + '">' + options + '</select>' +
         (multi
-          ? '<div class="payer-amount"><input type="text" inputmode="numeric" data-act="payerAmount" data-payer="' + p.id + '" value="' + esc(amountText(p.amount)) + '" placeholder="0" aria-label="결제 금액"><span class="won">원</span></div>' +
-            '<button type="button" class="icon-btn payer-del" data-act="delPayer" data-payer="' + p.id + '" aria-label="이 결제 줄 삭제">×</button>'
+          ? '<div class="payer-amount"><input type="text" inputmode="numeric" data-act="payerAmount" data-rid="' + r.id + '" data-payer="' + p.id + '" value="' + esc(amountText(p.amount)) + '" placeholder="0" aria-label="결제 금액"><span class="won">원</span></div>' +
+            '<button type="button" class="icon-btn payer-del" data-act="delPayer" data-rid="' + r.id + '" data-payer="' + p.id + '" aria-label="이 결제 줄 삭제">×</button>'
           : '') +
         '</div>';
     }).join('');
@@ -370,7 +370,7 @@
       var flags = '';
       if (on && w !== 1) flags += '<span class="chip-flag">' + (w === 0 ? '면제' : w + '배') + '</span>';
       if (on && noAlc.indexOf(pp.id) >= 0) flags += '<span class="chip-flag blue">술 제외</span>';
-      return '<button type="button" class="chip' + (on ? ' is-on' : '') + '" data-act="toggleAttendee" data-pid="' + pp.id + '" aria-pressed="' + on + '">' +
+      return '<button type="button" class="chip' + (on ? ' is-on' : '') + '" data-act="toggleAttendee" data-rid="' + r.id + '" data-pid="' + pp.id + '" aria-pressed="' + on + '">' +
         esc(pp.name) + flags + '</button>';
     }).join('');
 
