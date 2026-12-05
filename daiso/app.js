@@ -505,11 +505,11 @@
 
   function cardHTML(x, idx) {
     var it = x.it, p = x.p;
-    var mallLabel = mallMeta(x.mall) ? mallMeta(x.mall).label : x.mall;
+    var mLabel = mallMeta(x.mall) ? mallMeta(x.mall).label : x.mall;
     var rankCls = it.rank <= 3 ? "rank r1" : "rank";
     var lazy = idx < 4 ? "" : ' loading="lazy"';
     var mallTag = state.allMode
-      ? '<span class="mall-tag">' + esc(mallLabel(x.mall)) + (x.tab ? " · " + esc(x.tab) : "") + "</span>"
+      ? '<span class="mall-tag">' + esc(mLabel) + (x.tab ? " · " + esc(x.tab) : "") + "</span>"
       : "";
     var priceExtra = (p.basePrice && p.discountRate)
       ? '<span class="was">' + num(p.basePrice) + "원</span>" : "";
