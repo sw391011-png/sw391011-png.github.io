@@ -251,7 +251,7 @@
 
     var timeRow = '<div class="dcard-time">' +
       '<span class="t-val" data-out="val">' + (isHours ? c.hours + '<small>시간/일</small>' : c.cycles + '<small>회/주</small>') + '</span>' +
-      '<span class="t-cost" data-out="cost">+0원</span></div>';
+      '<span class="t-cost"><i>이 기기만</i> <span data-out="cost">+0원</span></span></div>';
 
     var presets = '<div class="dcard-presets">' + d.presets.map(function (p) {
       return '<button type="button" data-act="preset" data-v="' + p + '"' + (Number(isHours ? c.hours : c.cycles) === p ? ' class="is-active"' : '') + '>' + p + (isHours ? '시간' : '회') + '</button>';
@@ -344,8 +344,7 @@
         if (isHoursMode(d)) valEl.innerHTML = fmt1(c.hours).replace('.0', '') + '<small>시간/일</small>';
         else valEl.innerHTML = Math.round(c.cycles) + '<small>회/주</small>';
       }
-      if (costEl) costEl.textContent = signed(cost);
-      if (kwhEl) kwhEl.innerHTML = '월 <b>+' + fmt1(kwh) + 'kWh</b>';
+      if (costEl) costEl.textContent = signed(cost);      if (kwhEl) kwhEl.innerHTML = '월 <b>+' + fmt1(kwh) + 'kWh</b>';
       if (rangeEl) {
         var want = isHoursMode(d) ? c.hours : c.cycles;
         if (Number(rangeEl.value) !== want) rangeEl.value = want;

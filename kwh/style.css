@@ -91,7 +91,7 @@ output,dd,.num{font-variant-numeric:tabular-nums;font-feature-settings:'tnum' 1}
     linear-gradient(180deg,#F2F7FC 0%,var(--bg) 100%);
   padding:20px 0 4px;
 }
-.hero-in{max-width:780px}
+.hero-in{max-width:none}
 .eyebrow{
   display:inline-flex;align-items:center;gap:7px;
   font-size:12px;font-weight:700;color:var(--main);letter-spacing:.01em;
@@ -356,6 +356,7 @@ output,dd,.num{font-variant-numeric:tabular-nums;font-feature-settings:'tnum' 1}
 .dcard-time .t-val{font-size:20px;font-weight:800;letter-spacing:-.02em}
 .dcard-time .t-val small{font-size:12px;font-weight:600;color:var(--muted);margin-left:2px}
 .dcard-time .t-cost{font-size:12px;font-weight:700;color:var(--warn)}
+.dcard-time .t-cost i{font-style:normal;font-size:10px;font-weight:600;color:var(--muted);margin-right:2px}
 .dcard-presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .dcard-presets button{
   font-size:11.5px;font-weight:700;color:var(--ink-2);background:var(--bg);
