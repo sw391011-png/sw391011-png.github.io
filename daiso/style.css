@@ -171,7 +171,8 @@ main{padding-bottom:12px}
 .card-buy{
   font-size:11px;font-weight:800;letter-spacing:-.2px;text-decoration:none;
   color:var(--accent);border:1px solid #f3c9c1;background:#fff7f5;border-radius:999px;
-  padding:3px 8px;line-height:1.25;position:relative;z-index:2;margin-left:2px;
+  padding:3px 8px;line-height:1.25;position:relative;z-index:2;margin-left:auto;flex:0 0 auto;
+  white-space:nowrap;
 }
 .card-buy:active{transform:scale(.97)}
 .mall-tag{display:inline-block;font-size:10px;font-weight:800;color:#0f6b3f;background:#e9f7ef;border-radius:5px;padding:2px 5px;margin-bottom:4px}
@@ -213,7 +214,7 @@ main{padding-bottom:12px}
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
   word-break:keep-all;
 }
-.meta-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px}
+.meta-row{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;margin-top:6px}
 .price{font-size:15px;font-weight:800;letter-spacing:-.4px}
 .price span{font-size:11.5px;font-weight:600;margin-left:1px}
 .rating{font-size:11.5px;color:#6f6f79;display:inline-flex;align-items:center;gap:2px}
@@ -242,6 +243,7 @@ main{padding-bottom:12px}
 .cards.grid .cat{display:none}
 .cards.grid .badges{left:auto;right:6px;top:6px;flex-direction:row}
 .cards.grid .card-buy{position:absolute;right:8px;bottom:9px;margin:0}
+@media (max-width:430px){.was{display:none}}
 .cards.grid .meta-row{padding-right:56px}
 
 /* ── 광고 · 안내 ─────────────────────────── */
