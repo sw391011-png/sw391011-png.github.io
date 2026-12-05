@@ -30,7 +30,7 @@
     if (clear) localStorage.removeItem('yearend.v1.0.0');
     else localStorage.setItem('yearend.v1.0.0', JSON.stringify(demo));
   } catch (e) {}
-  var q = clear ? '?qc=1' : '';
+  var q = '?t=' + Date.now();
   document.getElementById('d').src = './index.html' + q;
   document.getElementById('m').src = './index.html' + q;
 </script>
