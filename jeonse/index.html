@@ -33,6 +33,12 @@
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="stylesheet" href="./style.css?v=1.0.0">
+<script>
+  window.__JC_ERRORS = [];
+  window.addEventListener("error", function (e) { try { window.__JC_ERRORS.push(String(e.message || e.error)); } catch (_) {} });
+  window.addEventListener("unhandledrejection", function (e) { try { window.__JC_ERRORS.push("promise: " + String(e.reason && e.reason.message || e.reason)); } catch (_) {} });
+  (function () { var ce = console.error; console.error = function () { try { window.__JC_ERRORS.push("console: " + Array.prototype.slice.call(arguments).join(" ")); } catch (_) {} return ce.apply(console, arguments); }; })();
+</script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebApplication","name":"집체크","url":"https://sw391011-png.github.io/jeonse/","applicationCategory":"FinanceApplication","operatingSystem":"Any","browserRequirements":"JavaScript 지원 브라우저","inLanguage":"ko","description":"전세와 월세의 월 실질 주거비·2년 총비용을 비교하고 법정 전월세 전환율, 중개보수 상한, HUG 전세보증금반환보증 기준을 점검하는 무료 도구입니다.","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"featureList":["전세 vs 월세 2년 총비용 비교와 손익분기 대출금리","대출금리 스트레스 테스트","법정 전월세 전환율 상한 경고","법정 중개보수(복비) 계산","HUG 보증금 126% 사전 진단","계약 전·당일·잔금 후 24항목 체크리스트","필수 특약 10개 원클릭 복사","오프라인 사용"]}
 </script>
