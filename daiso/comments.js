@@ -307,7 +307,7 @@
     }
     loadComments();
     if (pollTimer) clearInterval(pollTimer);
-    pollTimer = setInterval(function () { if (document.getElementById("rkList")) loadComments(); }, 30000);
+    pollTimer = setInterval(function () { if (document.getElementById("rkList")) loadComments(); }, 12000);
   }
 
   function renderComposer() {
@@ -413,22 +413,17 @@
 
   function connectRealtime() {
     if (channel || !current) return;
-    channel = sb.channel("rk-comments-" + current.mall + "-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6))
-      .on("postgres_changes", { event: "*", schema: "public", table: "product_comments", filter: "mall=eq." + current.mall }, function (payload) {
-        var row = payload.new || payload.old || {};
-        if (!current || row.product_id !== current.id) return;
-        clearTimeout(reloadTimer);
-        reloadTimer = setTimeout(loadComments, 250);
-      })
-      // 비공개 전환은 RLS 때문에 댓글 row 이벤트가 오지 않으므로,
-      // 내용이 없는 공개 이벤트 테이블도 같은 채널에서 함께 구독한다.
+    // 댓글 내용이 없는 공개 이벤트(비공개 전환·삭제)를 구독한다.
+    // RLS 때문에 비공개로 바뀐 댓글 row는 다른 사용자에게 이벤트가 오지 않는다.
+    channel = sb.channel("rk-events-" + current.mall + "-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6))
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "comment_events", filter: "mall=eq." + current.mall }, function (payload) {
         var row = payload.new || {};
+        if (window.__rkDbg) { window.__rkDbg.events++; window.__rkDbg.last = row; }
         if (!current || row.product_id !== current.id) return;
         clearTimeout(reloadTimer);
-        reloadTimer = setTimeout(loadComments, 120);
+        reloadTimer = setTimeout(loadComments, 80);
       })
-      .subscribe();
+      .subscribe(function (s) { if (window.__rkDbg) window.__rkDbg.state = s; });
   }
   function dropRealtime() {
     if (channel) { try { sb.removeChannel(channel); } catch (e) {} }
