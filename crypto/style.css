@@ -1177,6 +1177,7 @@ b, strong { font-weight: 700; }
 #analysisMode .tab-short { display: none; }
 
 #holdersBody {
+  grid-column: 1 / -1;
   display: flex; flex-direction: column; gap: 9px;
   padding: 10px 12px 12px;
 }
@@ -1187,7 +1188,6 @@ b, strong { font-weight: 700; }
 .hold-hero-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .hold-hero-title { font-size: 12px; font-weight: 700; color: var(--text); white-space: nowrap; }
 .hold-hero-title em { font-style: normal; font-size: 9.5px; font-weight: 600; color: var(--text-3); margin-left: 3px; }
-.hold-hero-sub { font-size: 9.5px; color: var(--text-3); text-align: right; }
 .hold-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; margin-top: 8px; }
 .hold-card {
   display: flex; flex-direction: column; gap: 1px; min-width: 0;
@@ -1231,6 +1231,7 @@ b, strong { font-weight: 700; }
 .hr-btc { text-align: right; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .hold-detail { padding: 0 9px 8px 33px; }
 .hold-detail dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 3px 8px; margin: 7px 0 0; padding-top: 7px; border-top: 1px dashed var(--border-soft); font-size: 10.5px; }
+.hold-detail dl > div, .hold-src-body dl > div { display: contents; }
 .hold-detail dt { color: var(--text-3); white-space: nowrap; }
 .hold-detail dd { margin: 0; color: var(--text-2); font-variant-numeric: tabular-nums; }
 .hold-detail .hd-note { margin: 6px 0 0; font-size: 10px; line-height: 1.45; color: var(--text-3); }
