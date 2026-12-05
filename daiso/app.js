@@ -24,7 +24,7 @@
     category: "all",
     maxPrice: 0,
     extra: {},
-    view: "list",
+    view: "grid",
     filtered: [],
     shown: 0,
     io: null,
@@ -43,7 +43,7 @@
   };
 
   var el = {};
-  ["updatedLabel", "footUpdated", "reloadBtn", "wishBtn", "wishCount", "malls", "mcat", "tabs", "q", "clearQ", "allToggle",
+  ["updatedLabel", "footUpdated", "reloadBtn", "wishBtn", "wishCount", "searchBtn", "searchRow", "malls", "mcat", "tabs", "q", "clearQ", "allToggle",
    "categoryChips", "countText", "periodDesc", "basisLine", "filterBtn", "filterDot",
    "activeFilters", "cards", "empty", "resetAll", "sentinel", "loading", "sheetBackdrop",
    "sheet", "sheetClose", "sheetBody", "ctaLink", "ctaReview", "filterBackdrop", "filterSheet",
@@ -180,30 +180,21 @@
   }
 
   function renderCategories() {
-    if (!el.mcat) return;
-    var cats = state.index.mallCategories || [{ key: "all", label: "전체" }];
+    if (!el.mcat || !state.index) return;
+    var cats = (state.index.mallCategories || [{ key: "all", label: "전체" }]).filter(function (c) {
+      return c.key === "all" || mallsIn(c.key).length > 0;
+    });
     var cur = state.mode === "rising" ? state.feedCat : (state.allMode ? state.searchCat : state.mcat);
     var counts = {};
     if (state.allMode && state.searchIndex) {
       (state.searchIndex.items || []).forEach(function (x) { counts[mallCat(x.m)] = (counts[mallCat(x.m)] || 0) + 1; });
-    } else {
-      (state.index.malls || []).forEach(function (m) { counts[m.cat] = (counts[m.cat] || 0) + 1; });
     }
-    var html = cats.filter(function (c) {
-      return c.key === "all" || mallsIn(c.key).length > 0;
-    }).map(function (c) {
-      var n = c.key === "all" ? (state.index.malls || []).length : (counts[c.key] || 0);
-      if (state.allMode && c.key === "all") n = (state.searchIndex && state.searchIndex.items || []).length;
-      return '<button class="mcat-btn' + (c.key === cur ? " is-on" : "") + '" type="button" role="tab" data-mcat="' +
-        esc(c.key) + '" aria-selected="' + (c.key === cur) + '">' + esc(catLabel(c)) +
-        (state.allMode ? ' <span class="n">' + n + "</span>" : "") + "</button>";
+    el.mcat.innerHTML = cats.map(function (c) {
+      var label = catLabel(c);
+      if (state.allMode && c.key !== "all") label += " " + (counts[c.key] || 0);
+      return '<option value="' + esc(c.key) + '"' + (c.key === cur ? " selected" : "") + ">" + esc(label) + "</option>";
     }).join("");
-    el.mcat.innerHTML = html;
-    el.mcat.querySelectorAll(".mcat-btn").forEach(function (b) {
-      b.addEventListener("click", function () { selectCat(b.getAttribute("data-mcat")); });
-    });
-    var on = el.mcat.querySelector(".mcat-btn.is-on");
-    if (on) { try { on.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" }); } catch (e) {} }
+    el.mcat.value = cur;
   }
 
   function selectCat(cat) {
@@ -243,7 +234,7 @@
         var m = mallMeta(key);
         if (!m) return "";
         return '<button class="mall" type="button" role="tab" data-mall="' + esc(m.key) + '">' +
-          (m.emoji ? esc(m.emoji) + " " : "") + esc(m.label) + "</button>";
+          esc(m.label) + "</button>";
       }).join("");
       el.malls.setAttribute("data-built", stamp);
     }
@@ -257,11 +248,18 @@
     mallFade();
   }
 
+  function edgeFade(node) {
+    if (!node) return;
+    var max = node.scrollWidth - node.clientWidth;
+    node.classList.toggle("fade-l", node.scrollLeft > 2);
+    node.classList.toggle("fade-r", max > 2 && node.scrollLeft < max - 2);
+  }
+
   function mallFade() {
     if (!el.malls || el.malls.hidden) return;
-    var max = el.malls.scrollWidth - el.malls.clientWidth;
-    el.malls.classList.toggle("fade-l", el.malls.scrollLeft > 2);
-    el.malls.classList.toggle("fade-r", max > 2 && el.malls.scrollLeft < max - 2);
+    edgeFade(el.malls);
+    edgeFade(el.tabs);
+    edgeFade(el.categoryChips);
   }
 
   function renderTabs() {
@@ -284,6 +282,7 @@
         esc(k) + '" aria-selected="' + (k === cur) + '">' + esc(t.label) + "</button>";
     });
     el.tabs.innerHTML = html;
+    setTimeout(mallFade, 0);
     el.tabs.querySelectorAll(".tab").forEach(function (b) {
       b.addEventListener("click", function () {
         var k = b.getAttribute("data-tab");
@@ -434,6 +433,7 @@
       el.empty.hidden = true;
       appendChunk();
     }
+    setTimeout(mallFade, 0);
   }
 
   function sortFiltered(list) {
@@ -516,8 +516,7 @@
     var m = currentData();
     var t = m && m.tabs[currentTab()];
     if (!m || !t) { el.basisLine.textContent = ""; return; }
-    var note = (m.meta && m.meta.note) ? " · " + m.meta.note : "";
-    el.basisLine.textContent = "기준: " + t.basis + " · 출처: " + m.label + " 공식 정보" + note;
+    el.basisLine.textContent = "기준: " + t.basis;
   }
 
   function renderActive() {
@@ -694,42 +693,55 @@
   function cardHTML(x, idx) {
     var it = x.it, p = x.p;
     var mLabel = mallMeta(x.mall) ? mallMeta(x.mall).label : x.mall;
+    var lazy = idx < 8 ? "" : ' loading="lazy"';
+    var rankNum = it.rank ? (it.rank < 10 ? "0" + it.rank : String(it.rank)) : "";
     var rankCls = it.rank <= 3 ? "rank r1" : "rank";
-    var lazy = idx < 4 ? "" : ' loading="lazy"';
+    var rankBox = (state.allMode || !it.rank) ? "" :
+      '<div class="rank-box"><span class="' + rankCls + '">' + rankNum + "</span>" + deltaHTML(it) + "</div>";
     var mallTag = state.allMode
       ? '<span class="mall-tag">' + esc(mLabel) + (x.tab ? " · " + esc(x.tab) : "") + "</span>"
       : "";
-    var priceExtra = (p.basePrice && p.discountRate)
-      ? '<span class="was">' + num(p.basePrice) + "원</span>" : "";
-    var priceMain = p.metricText
-      ? '<span class="price">' + esc(p.metricText) + '</span>' +
-        (p.metricLabel ? '<span class="metric-note">' + esc(p.metricLabel) + "</span>" : "")
-      : (p.price
-        ? '<span class="price">' + num(p.price) + "<span>원</span></span>" + priceExtra + ratingHTML(p)
-        : '<span class="price-none">가격 정보 없음</span>' + ratingHTML(p));
-    var rankBox = state.allMode ? "" :
-      '<div class="rank-box"><span class="' + rankCls + '">' + it.rank + "</span>" + deltaHTML(it) + "</div>";
+    var priceRow;
+    if (p.metricText) {
+      priceRow = '<div class="price-row"><span class="price metric">' + esc(p.metricText) + "</span>" +
+        (p.metricLabel ? '<span class="metric-note">' + esc(p.metricLabel) + "</span>" : "") + "</div>";
+    } else if (p.price) {
+      priceRow = '<div class="price-row">' +
+        (p.discountRate ? '<span class="disc">' + p.discountRate + "%</span>" : "") +
+        '<span class="price">' + num(p.price) + "<span>원</span></span>" +
+        ((p.basePrice && p.discountRate) ? '<span class="was">' + num(p.basePrice) + "원</span>" : "") +
+        "</div>";
+    } else {
+      priceRow = '<div class="price-row"><span class="price-none">가격 정보 없음</span></div>';
+    }
+    var sub = [];
+    var ratingBit = ratingHTML(p);
+    if (ratingBit) sub.push(ratingBit);
+    var sales = p.extra && p.extra["누적 판매"];
+    if (sales) sub.push('<span class="sales">' + esc(sales) + "</span>");
     var favOn = !!(window.RKFav && window.RKFav.has(x.mall, p.id));
-    return '<li class="card' + (state.allMode ? " norank" : "") + '" data-mall="' + esc(x.mall) + '" data-id="' + esc(p.id) + '">' +
-      rankBox +
-      '<div class="thumb">' + '<img src="' + esc(p.image) + '" alt="" width="96" height="96"' + lazy +
-        ' decoding="async" referrerpolicy="no-referrer">' + badgeHTML(p, it) +
+    var buy = "";
+    if (p.productUrl) {
+      buy = '<a class="card-buy" href="' + esc(p.productUrl) + '" target="_blank" rel="noopener noreferrer" ' +
+        'aria-label="' + esc(p.name) + (p.type === "vehicle" ? ' 공식 차종 정보 보기"' : ' 공식몰에서 구매"') + ">" +
+        (p.type === "vehicle" ? "정보 보기" : "구매하기") + "</a>";
+    }
+    return '<li class="card' + ((state.allMode || !it.rank) ? " norank" : "") + '" data-mall="' + esc(x.mall) + '" data-id="' + esc(p.id) + '">' +
+      '<div class="thumb"><img src="' + esc(p.image) + '" alt="" width="320" height="320"' + lazy +
+        ' decoding="async" referrerpolicy="no-referrer">' + rankBox + badgeHTML(p, it) +
         '<button class="card-fav' + (favOn ? " on" : "") + '" type="button" data-fav="' + esc(x.mall) + ':' + esc(p.id) + '"' +
           ' aria-pressed="' + favOn + '" aria-label="' + esc(p.name) + ' 찜하기">' +
           '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.5-9A5.4 5.4 0 0 1 12 6.5 5.4 5.4 0 0 1 21.5 12c-2 4.4-9.5 9-9.5 9Z"/></svg>' +
-        "</button>" + "</div>" +
+        "</button></div>" +
       '<div class="info">' +
         mallTag +
         '<p class="name">' + markName(p.name) + "</p>" +
         (p.type === "vehicle" ? "" : '<p class="summary">' + esc(p.summary) + "</p>") +
-        '<div class="meta-row">' + priceMain +
-          (p.productUrl
-            ? '<a class="card-buy" href="' + esc(p.productUrl) + '" target="_blank" rel="noopener noreferrer" ' +
-              'aria-label="' + esc(p.name) + (p.type === "vehicle" ? ' 공식 차종 정보 보기"' : ' 공식몰에서 구매"') + '>' +
-              (p.type === "vehicle" ? "정보↗" : "구매↗") + "</a>"
-            : "") + "</div>" +
+        priceRow +
+        (sub.length ? '<div class="sub-row">' + sub.join("") + "</div>" : "") +
         '<p class="cat">' + esc(p.categoryText) + (p.brand ? " · " + esc(p.brand) : "") + "</p>" +
         (x.note ? '<p class="wish-note">' + esc(x.note) + "</p>" : "") +
+        buy +
       "</div>" +
       '<button class="card-hit" type="button" aria-label="' + esc(p.name) + ' 상세 보기"></button>' +
       "</li>";
@@ -1171,6 +1183,7 @@
           : mall === "hanssem" ? "한샘몰 상품 페이지의 포토리뷰·상품평에서 실제 후기를 볼 수 있습니다."
           : mall === "yes24" ? "예스24 상품 페이지의 회원리뷰에서 실제 독자 후기를 볼 수 있습니다."
           : mall === "aladin" ? "알라딘 상품 페이지의 마이리뷰·한줄평에서 실제 독자 후기를 볼 수 있습니다."
+          : mall === "aliexpress" ? "알리익스프레스 상품 페이지의 리뷰 영역에서 실제 구매 후기를 볼 수 있습니다."
           : "SSG 상품 페이지의 상품평에서 실제 후기를 볼 수 있습니다."
         ) + "</p></div>";
     }
@@ -1427,7 +1440,7 @@
       b.setAttribute("aria-selected", on ? "true" : "false");
     });
     if (state.feedTab === "talk") { renderTalk(); return; }
-    el.feedTitle.textContent = "🔥 오늘 급상승";
+    el.feedTitle.textContent = "오늘 급상승";
     el.feedSub.textContent = "전일 같은 랭킹 기준 대비 순위가 오른 상품을 모았어요.";
     el.feedList.innerHTML = '<div class="loading"><span class="spinner"></span> 불러오는 중…</div>';
     loadRising().then(function (d) {
@@ -1477,7 +1490,7 @@
   }
 
   function renderTalk() {
-    el.feedTitle.textContent = "💬 댓글 인기";
+    el.feedTitle.textContent = "댓글 인기";
     el.feedSub.textContent = "최근 7일 랭킹킹 댓글과 추천이 많은 상품을 모았어요.";
     el.feedNote.textContent = "순위 상승폭과 댓글 반응은 하나의 점수로 합치지 않고 따로 보여드립니다.";
     el.feedDate.textContent = "";
@@ -1569,7 +1582,7 @@
           else if (f.price && p && p.price && p.price < f.price) note = "찜할 때보다 " + num(f.price - p.price) + "원 인하";
           else if (f.price && p && p.price && p.price > f.price) note = "찜할 때보다 " + num(p.price - f.price) + "원 상승";
           var cnt = window.RKCoupon && window.RKCoupon.matchCount ? window.RKCoupon.matchCount(f.m) : 0;
-          if (cnt) note = (note ? note + " · " : "") + "🏷️ 관련 쿠폰 " + cnt + "건";
+          if (cnt) note = (note ? note + " · " : "") + "관련 쿠폰 " + cnt + "건";
           if (!p) p = { id: f.i, name: f.name || "상품 정보 없음", price: f.price || 0, priceText: num(f.price || 0),
             image: f.image || "", brand: "", rating: 0, reviews: 0, discountRate: 0, basePrice: null,
             flags: [], category: { large: "", middle: "", small: "" }, categoryText: mallLabel(f.m),
@@ -1618,6 +1631,26 @@
 
   /* ── 이벤트 ──────────────────────────── */
   el.malls.addEventListener("scroll", mallFade, { passive: true });
+  if (el.tabs) el.tabs.addEventListener("scroll", mallFade, { passive: true });
+  if (el.categoryChips) el.categoryChips.addEventListener("scroll", mallFade, { passive: true });
+  window.addEventListener("resize", function () { setTimeout(mallFade, 60); }, { passive: true });
+
+  if (el.mcat) el.mcat.addEventListener("change", function () {
+    selectCat(el.mcat.value);
+  });
+
+  /* 헤더 검색 토글 */
+  var appbarEl = document.getElementById("appbar");
+  var searchRowEl = document.getElementById("searchRow");
+  function setSearchOpen(open) {
+    searchRowEl.hidden = !open;
+    if (el.searchBtn) el.searchBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    if (open) setTimeout(function () { try { el.q.focus({ preventScroll: true }); } catch (e) {} }, 40);
+  }
+  if (el.searchBtn) el.searchBtn.addEventListener("click", function () {
+    if (state.mode !== "rank") setMode("rank", { hash: false });
+    setSearchOpen(searchRowEl.hidden);
+  });
 
   document.querySelectorAll(".mode-btn").forEach(function (b) {
     b.addEventListener("click", function () { setMode(b.getAttribute("data-mode")); });
@@ -1718,14 +1751,14 @@
   el.filterBackdrop.addEventListener("click", closeFilter);
   el.filterApply.addEventListener("click", function () {
     var on = el.viewOpts.querySelector(".seg-btn.is-on");
-    state.view = on ? on.getAttribute("data-view") : "list";
+    state.view = on ? on.getAttribute("data-view") : "grid";
     store(LS_VIEW, state.view);
     closeFilter();
     apply();
   });
   el.filterReset.addEventListener("click", function () {
-    state.maxPrice = 0; state.extra = {}; state.view = "list";
-    store(LS_VIEW, "list");
+    state.maxPrice = 0; state.extra = {}; state.view = "grid";
+    store(LS_VIEW, "grid");
     updateFilterUI(currentItems());
     closeFilter();
     apply();
@@ -1789,6 +1822,7 @@
     requestAnimationFrame(function () {
       el.toTop.classList.toggle("show", window.scrollY > 900);
       document.body.classList.toggle("scrolled", window.scrollY > 60);
+      if (appbarEl) appbarEl.classList.toggle("is-compact", window.scrollY > 110);
       ticking = false;
     });
   }, { passive: true });
@@ -1802,7 +1836,7 @@
 
   /* ── 시작 ────────────────────────────── */
   var savedView = store(LS_VIEW);
-  if (savedView === "grid") state.view = "grid";
+  if (savedView !== "list") state.view = "grid";
   observe();
   loadIndex();
 })();
