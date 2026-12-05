@@ -524,8 +524,9 @@
         '<div class="result-card-head"><h3>내 정산</h3><span class="muted">이름을 누르면 바뀌어요</span></div>' +
         '<div class="my-pick">' + pills + '</div>' +
         '<div class="my-box ' + boxClass + '">' +
-          '<div><div class="my-label">' + label + '</div><div class="my-sub">' + esc(sub) + '</div></div>' +
+          '<div class="my-label">' + label + '</div>' +
           (myRow ? '<div class="my-amount">' + fmt(amt) + '<em>원</em></div>' : '') +
+          '<div class="my-sub">' + esc(sub) + '</div>' +
         '</div>' +
         (myLines ? '<div class="my-lines">' + myLines + '</div>' : '') +
       '</div>';

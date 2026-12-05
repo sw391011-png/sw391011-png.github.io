@@ -450,7 +450,7 @@ input[type=text]:focus,input[type=number]:focus,input[type=date]:focus,select:fo
   font-size:13px;font-weight:700;color:var(--muted);border:1px solid transparent;
 }
 .person-pill.is-on{background:var(--brand);color:#fff}
-.my-box{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 15px;border-radius:16px;background:#FBFAF6;border:1px solid var(--line-2)}
+.my-box{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px;padding:14px 15px;border-radius:16px;background:#FBFAF6;border:1px solid var(--line-2)}
 .my-box.is-recv{background:var(--recv-soft);border-color:#CBE7DD}
 .my-box.is-send{background:var(--send-soft);border-color:#F3D6CD}
 .my-box.is-even{background:var(--brand-soft);border-color:#D5E2D8}
@@ -459,7 +459,7 @@ input[type=text]:focus,input[type=number]:focus,input[type=date]:focus,select:fo
 .my-box.is-recv .my-amount{color:var(--recv)}
 .my-box.is-send .my-amount{color:var(--send)}
 .my-amount em{font-size:.46em;font-weight:700;margin-left:3px;letter-spacing:0;color:inherit;opacity:.75}
-.my-sub{font-size:11.5px;color:var(--muted);margin-top:3px;font-variant-numeric:tabular-nums}
+.my-sub{flex:1 0 100%;order:3;font-size:11.5px;color:var(--muted);margin-top:2px;font-variant-numeric:tabular-nums}
 .my-lines{display:flex;flex-direction:column;gap:6px;margin-top:12px}
 .my-line{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-2)}
 .my-line .dir{font-size:10.5px;font-weight:800;padding:2px 6px;border-radius:5px;flex:0 0 auto}
