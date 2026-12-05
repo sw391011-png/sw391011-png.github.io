@@ -1395,7 +1395,9 @@
     }
     if (res.unit > 1 || res.leftover > 0) {
       lines.push('');
-      lines.push(fmt(res.unit) + '원 단위 절사 · 차액 ' + fmt(res.leftover) + '원은 ' + nameOf(res.bearerId) + ' 부담');
+      var note = res.unit > 1 ? fmt(res.unit) + '원 단위 절사' : '1원 단위 정산';
+      if (res.leftover > 0) note += ' · 차액 ' + fmt(res.leftover) + '원은 ' + nameOf(res.bearerId) + ' 부담';
+      lines.push(note);
     }
     lines.push('');
     lines.push('딱정산');
