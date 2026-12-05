@@ -658,8 +658,8 @@
     $("#feeAmount").textContent = C.won(r.fee);
     var subBits = [];
     subBits.push("VAT 포함 " + C.won(r.total));
-    if (kind === "lease") subBits.push((num("bMonthly") > 0 ? "환산보증금 " + C.won(r.tradeValue) : "거래금액 " + C.won(r.tradeValue)));
-    else subBits.push("매매가 " + C.won(r.tradeValue));
+    if (kind === "lease") subBits.push((num("bMonthly") > 0 ? "환산보증금 " + C.wonShort(r.tradeValue) : "거래금액 " + C.wonShort(r.tradeValue)));
+    else subBits.push("매매가 " + C.wonShort(r.tradeValue));
     subBits.push("상한요율 " + pct(r.rate * 100));
     $("#feeSub").textContent = subBits.join(" · ");
 
