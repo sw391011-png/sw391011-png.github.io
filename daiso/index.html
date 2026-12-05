@@ -6,13 +6,13 @@
 <meta name="google-adsense-account" content="ca-pub-1228559005793652" />
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1228559005793652" crossorigin="anonymous"></script>
 <meta name="theme-color" content="#ffffff" />
-<title>다이소 랭킹 — 오늘 잘 팔리는 다이소템 TOP 100</title>
-<meta name="description" content="다이소몰 공식 판매 랭킹(급상승·일간·주간)을 보기 쉽게 정리했습니다. 상품별 한 줄 특징과 실생활 활용 팁까지 함께 확인하고 다이소몰로 바로 이동하세요." />
-<meta property="og:title" content="다이소 랭킹 — 오늘 잘 팔리는 다이소템 TOP 100" />
-<meta property="og:description" content="급상승·일간·주간 다이소몰 판매 랭킹 100위와 상품별 특징·활용 팁." />
+<title>랭킹킹 — 다이소·유니클로·무신사 인기 상품 랭킹</title>
+<meta name="description" content="다이소몰·유니클로 코리아·무신사의 공식 랭킹을 한곳에서. 급상승·일간·주간, 여성·남성·키즈, 실시간·1일·1주 랭킹과 상품별 특징·구매 링크·후기를 확인하세요." />
+<meta property="og:title" content="랭킹킹 — 다이소·유니클로·무신사 인기 상품 랭킹" />
+<meta property="og:description" content="세 쇼핑몰의 공식 판매 랭킹을 한 화면에서. 상품별 특징·구매 링크·공식 후기까지." />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://sw391011-png.github.io/daiso/" />
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23e8402a'/><text y='72' x='50' font-size='58' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'>다</text></svg>" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%231f1f26'/><text y='70' x='50' font-size='52' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'>킹</text></svg>" />
 <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -21,10 +21,10 @@
 <header class="appbar">
   <div class="bar-top">
     <div class="brand">
-      <span class="brand-mark" aria-hidden="true">다</span>
+      <span class="brand-mark" aria-hidden="true">킹</span>
       <div class="brand-text">
-        <h1>다이소 랭킹</h1>
-        <p>잘 팔리는 다이소템 TOP 100</p>
+        <h1>랭킹킹</h1>
+        <p>다이소 · 유니클로 · 무신사 인기 랭킹</p>
       </div>
     </div>
     <div class="bar-meta">
@@ -35,19 +35,24 @@
     </div>
   </div>
 
-  <div class="search-row">
-    <label class="search" for="q">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4a6 6 0 1 0 3.5 10.9l4.3 4.3 1.4-1.4-4.3-4.3A6 6 0 0 0 10 4Zm0 2a4 4 0 1 1 0 8 4 4 0 0 1 0-8Z"/></svg>
-      <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="상품명·용도로 검색 (예: 물티슈, 자취, 정리)" />
-      <button class="search-clear" id="clearQ" type="button" aria-label="검색어 지우기" hidden>✕</button>
-    </label>
+  <div class="sticky-top">
+    <div class="malls" id="malls" role="tablist" aria-label="쇼핑몰 선택">
+      <button class="mall is-on" type="button" role="tab" data-mall="daiso" aria-selected="true">🛒 다이소</button>
+      <button class="mall" type="button" role="tab" data-mall="uniqlo" aria-selected="false">🧥 유니클로</button>
+      <button class="mall" type="button" role="tab" data-mall="musinsa" aria-selected="false">👟 무신사</button>
+    </div>
+
+    <nav class="tabs" id="tabs" aria-label="랭킹 종류"></nav>
   </div>
 
-  <nav class="tabs" id="tabs" aria-label="랭킹 기간">
-    <button class="tab is-on" type="button" data-period="rising" aria-pressed="true">🔥 급상승</button>
-    <button class="tab" type="button" data-period="daily" aria-pressed="false">일간</button>
-    <button class="tab" type="button" data-period="weekly" aria-pressed="false">주간</button>
-  </nav>
+  <div class="search-row">
+      <label class="search" for="q">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4a6 6 0 1 0 3.5 10.9l4.3 4.3 1.4-1.4-4.3-4.3A6 6 0 0 0 10 4Zm0 2a4 4 0 1 1 0 8 4 4 0 0 1 0-8Z"/></svg>
+        <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="상품명·브랜드로 검색" />
+        <button class="search-clear" id="clearQ" type="button" aria-label="검색어 지우기" hidden>✕</button>
+      </label>
+      <button class="all-toggle" id="allToggle" type="button" aria-pressed="false" title="세 쇼핑몰에서 함께 검색">3사 통합</button>
+  </div>
 
   <div class="chips" id="categoryChips" role="group" aria-label="카테고리 필터"></div>
 </header>
@@ -65,6 +70,7 @@
     </button>
   </section>
 
+  <p class="basis" id="basisLine"></p>
   <div class="active-filters" id="activeFilters" hidden></div>
 
   <ol class="cards" id="cards" aria-live="polite"></ol>
@@ -83,20 +89,21 @@
   </div>
 
   <section class="howto">
-    <h2>이렇게 쓰세요</h2>
+    <h2>랭킹킹 이렇게 쓰세요</h2>
     <ul>
-      <li><strong>급상승</strong>은 최근 순위가 크게 오른 상품, <strong>일간·주간</strong>은 판매량 순위입니다.</li>
-      <li>상품을 누르면 <strong>한 줄 특징 · 쓰임 · 활용 팁</strong>을 볼 수 있어요.</li>
-      <li>1,000원·2,000원 필터로 가볍게 담을 것만 골라 보세요.</li>
+      <li>위에서 <strong>쇼핑몰</strong>을 고르고, 그 아래 탭에서 <strong>랭킹 종류</strong>를 바꿉니다.</li>
+      <li>상품을 누르면 <strong>한 줄 특징 · 쓰임 · 활용 팁</strong>과 <strong>공식몰 구매·후기 링크</strong>를 볼 수 있어요.</li>
+      <li>상세 화면에서 <strong>내 별점·한줄 후기</strong>를 남길 수 있습니다(이 기기에만 저장).</li>
+      <li>검색은 기본으로 <strong>지금 고른 몰</strong> 안에서 하고, <strong>3사 통합</strong>을 켜면 세 몰을 함께 찾습니다.</li>
     </ul>
   </section>
 </main>
 
 <footer class="footer">
-  <p class="foot-brand"><span aria-hidden="true">🛒</span> 다이소 랭킹</p>
-  <p class="foot-note">본 사이트는 <strong>다이소몰 공식 서비스가 아닙니다.</strong> 다이소몰이 공개한 판매 랭킹을 정리해 안내하는 비공식 정보 사이트이며, 상품 정보·가격·재고는 다이소몰 사정에 따라 달라질 수 있습니다. 구매 전 <a href="https://www.daisomall.co.kr/ds/rank/C105" target="_blank" rel="noopener">다이소몰 공식 랭킹</a>에서 다시 확인하세요.</p>
-  <p class="foot-note">‘한 줄 특징’과 ‘활용 팁’은 상품명·규격·카테고리에서 확인되는 정보를 바탕으로 정리한 안내로, 공식 상품설명과 구분됩니다. 표시된 순위·별점·구매수는 수집 시점 기준입니다.</p>
-  <p class="foot-note muted">출처: 다이소몰 공식 판매 랭킹 · 갱신 <span id="footUpdated">–</span></p>
+  <p class="foot-brand"><span aria-hidden="true">👑</span> 랭킹킹</p>
+  <p class="foot-note">본 사이트는 <strong>다이소몰·유니클로·무신사의 공식 서비스가 아닙니다.</strong> 각 몰이 공개한 랭킹을 정리해 안내하는 비공식 정보 사이트이며, 상품 정보·가격·재고는 각 몰 사정에 따라 달라질 수 있습니다. 구매 전 공식몰에서 다시 확인하세요.</p>
+  <p class="foot-note">‘한 줄 특징’과 ‘활용 팁’은 상품명·카테고리·공식 설명에서 확인되는 정보를 바탕으로 정리한 안내로, 공식 상품설명과 구분됩니다. 표시된 순위·별점·후기 수는 수집 시점 기준입니다.</p>
+  <p class="foot-note muted">출처: 다이소몰 판매 랭킹 · 유니클로 코리아 베스트셀러 · 무신사 랭킹 · 갱신 <span id="footUpdated">–</span></p>
 </footer>
 
 <!-- 상품 상세 (바텀시트 / 데스크톱 모달) -->
@@ -106,8 +113,8 @@
   <button class="sheet-close" id="sheetClose" type="button" aria-label="닫기">✕</button>
   <div class="sheet-body" id="sheetBody"></div>
   <div class="sheet-cta">
-    <div class="cta-price"><strong id="ctaPrice">–</strong><span>원</span></div>
-    <a class="btn primary" id="ctaLink" href="#" target="_blank" rel="noopener">다이소몰에서 보기</a>
+    <a class="btn ghost" id="ctaReview" href="#" target="_blank" rel="noopener noreferrer">공식몰 후기 보기 ↗</a>
+    <a class="btn primary" id="ctaLink" href="#" target="_blank" rel="noopener noreferrer">공식몰에서 구매하기 ↗</a>
   </div>
 </div>
 
@@ -124,14 +131,7 @@
     </div>
     <div class="filter-group">
       <h3>조건</h3>
-      <label class="switch-row">
-        <input type="checkbox" id="optPickup" />
-        <span>매장 픽업 가능 상품만</span>
-      </label>
-      <label class="switch-row">
-        <input type="checkbox" id="optInStock" />
-        <span>품절 상품 제외</span>
-      </label>
+      <div id="extraOpts"></div>
     </div>
     <div class="filter-group">
       <h3>보기 방식</h3>

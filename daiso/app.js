@@ -1,33 +1,37 @@
-/* 다이소 랭킹 — app.js
-   데이터: data/ranking.json (급상승·일간·주간 각 100개 + 상품 상세/활용 콘텐츠) */
+/* 랭킹킹 — app.js
+   데이터: data/index.json + data/{daiso|uniqlo|musinsa}.json */
 (function () {
   "use strict";
 
-  var PRICE_TIERS = [1000, 2000, 3000, 5000];
   var CHUNK = 20;
-  var LS_VIEW = "daiso.view";
-  var LS_OFFER = "daiso.filters";
+  var LS_MALL = "rk.mall";
+  var LS_TAB = "rk.tab.";
+  var LS_VIEW = "rk.view";
+  var LS_REVIEWS = "rk.reviews";
 
   var state = {
-    data: null,
-    period: "rising",
-    category: "all",
+    index: null,
+    mall: "daiso",
+    tabByMall: {},
+    data: {},          // mallKey -> data (lazy)
     q: "",
+    allMode: false,
+    category: "all",
     maxPrice: 0,
-    pickup: false,
-    inStock: false,
+    extra: {},
     view: "list",
     filtered: [],
     shown: 0,
-    io: null
+    io: null,
+    loadingMall: {}
   };
 
   var el = {};
-  ["updatedLabel", "footUpdated", "reloadBtn", "q", "clearQ", "tabs", "categoryChips",
-   "countText", "periodDesc", "filterBtn", "filterDot", "activeFilters", "cards", "empty",
-   "resetAll", "sentinel", "loading", "sheetBackdrop", "sheet", "sheetClose", "sheetBody",
-   "ctaPrice", "ctaLink", "filterBackdrop", "filterSheet", "filterClose", "priceOpts",
-   "optPickup", "optInStock", "viewOpts", "filterReset", "filterApply", "toTop", "adSlotBottom"
+  ["updatedLabel", "footUpdated", "reloadBtn", "malls", "tabs", "q", "clearQ", "allToggle",
+   "categoryChips", "countText", "periodDesc", "basisLine", "filterBtn", "filterDot",
+   "activeFilters", "cards", "empty", "resetAll", "sentinel", "loading", "sheetBackdrop",
+   "sheet", "sheetClose", "sheetBody", "ctaLink", "ctaReview", "filterBackdrop", "filterSheet",
+   "filterClose", "priceOpts", "extraOpts", "viewOpts", "filterReset", "filterApply", "toTop"
   ].forEach(function (id) { el[id] = document.getElementById(id); });
 
   /* ── utils ───────────────────────────── */
@@ -42,18 +46,65 @@
     try { if (val === undefined) return localStorage.getItem(key); localStorage.setItem(key, val); }
     catch (e) { return null; }
   }
+  function readJSON(key, dflt) {
+    try { var v = localStorage.getItem(key); return v ? JSON.parse(v) : dflt; } catch (e) { return dflt; }
+  }
+  function writeJSON(key, v) {
+    try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) {}
+  }
+  function mallMeta(key) {
+    return (state.index.malls || []).filter(function (m) { return m.key === key; })[0];
+  }
+  function currentData() { return state.data[state.mall]; }
+  function currentTab() {
+    var m = currentData();
+    if (!m) return null;
+    return state.tabByMall[state.mall] || Object.keys(m.tabs)[0];
+  }
+
+  /* ── 해시 라우팅 (#m=uniqlo&t=men&p=ID) ───── */
+  function parseHash() {
+    var out = {};
+    (location.hash || "").replace(/^#/, "").split("&").forEach(function (kv) {
+      if (!kv) return;
+      var i = kv.indexOf("=");
+      if (i < 0) return;
+      out[decodeURIComponent(kv.slice(0, i))] = decodeURIComponent(kv.slice(i + 1));
+    });
+    return out;
+  }
+  function pushHash(extra) {
+    var p = extra || {};
+    var mall = p.m || state.mall;
+    var tab = p.t || state.tabByMall[mall];
+    var bits = ["m=" + encodeURIComponent(mall)];
+    if (tab) bits.push("t=" + encodeURIComponent(tab));
+    if (p.p) bits.push("p=" + encodeURIComponent(p.p));
+    try { history.pushState({ rk: 1 }, "", "#" + bits.join("&")); } catch (e) {}
+  }
+  function replaceHash(extra) {
+    var p = extra || {};
+    var mall = p.m || state.mall;
+    var tab = p.t || state.tabByMall[mall];
+    var bits = ["m=" + encodeURIComponent(mall)];
+    if (tab) bits.push("t=" + encodeURIComponent(tab));
+    try { history.replaceState({ rk: 1 }, "", "#" + bits.join("&")); } catch (e) {}
+  }
 
   /* ── 데이터 ──────────────────────────── */
-  function load() {
+  function loadIndex() {
     el.reloadBtn.classList.add("spin");
-    fetch("data/ranking.json?v=" + Date.now(), { cache: "no-store" })
+    fetch("data/index.json?v=" + Date.now(), { cache: "no-store" })
       .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
-      .then(function (data) {
-        state.data = data;
-        el.updatedLabel.textContent = data.meta.updatedLabel;
-        el.footUpdated.textContent = data.meta.updatedLabel;
-        buildChips();
-        apply();
+      .then(function (idx) {
+        state.index = idx;
+        el.updatedLabel.textContent = idx.updatedLabel;
+        el.footUpdated.textContent = idx.updatedLabel;
+        var h = parseHash();
+        var savedMall = store(LS_MALL);
+        var mall = h.m && mallMeta(h.m) ? h.m : (savedMall && mallMeta(savedMall) ? savedMall : "daiso");
+        renderMalls();
+        return selectMall(mall, h.t || store(LS_TAB + mall), { hash: false, scroll: false });
       })
       .catch(function () {
         el.updatedLabel.textContent = "데이터를 불러오지 못했어요";
@@ -64,51 +115,113 @@
       .then(function () { el.reloadBtn.classList.remove("spin"); });
   }
 
-  function catList() {
-    return (state.data.meta.categories || []).map(function (c) { return c[0]; });
+  function loadMall(key) {
+    if (state.data[key]) return Promise.resolve(state.data[key]);
+    if (state.loadingMall[key]) return state.loadingMall[key];
+    state.loadingMall[key] = fetch("data/" + key + ".json?v=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then(function (d) { state.data[key] = d; delete state.loadingMall[key]; return d; })
+      .catch(function (e) { delete state.loadingMall[key]; throw e; });
+    return state.loadingMall[key];
   }
 
-  function buildChips() {
-    var counts = {};
-    var items = state.data.periods[state.period].items;
-    items.forEach(function (it) {
-      var p = state.data.products[it.pdNo];
-      var k = (p.category && p.category.large) || "기타";
-      counts[k] = (counts[k] || 0) + 1;
+  function renderMalls() {
+    el.malls.querySelectorAll(".mall").forEach(function (b) {
+      var on = b.getAttribute("data-mall") === state.mall;
+      b.classList.toggle("is-on", on);
+      b.setAttribute("aria-selected", on ? "true" : "false");
     });
-    var html = '<button type="button" class="chip is-on" data-cat="all">전체 <span class="n">' + items.length + "</span></button>";
-    catList().forEach(function (c) {
-      if (!counts[c]) return;
-      html += '<button type="button" class="chip" data-cat="' + esc(c) + '">' + esc(c) +
-        ' <span class="n">' + counts[c] + "</span></button>";
+  }
+
+  function renderTabs() {
+    var m = currentData();
+    if (!m) { el.tabs.innerHTML = ""; return; }
+    var cur = currentTab();
+    var html = "";
+    Object.keys(m.tabs).forEach(function (k) {
+      var t = m.tabs[k];
+      html += '<button class="tab' + (k === cur ? " is-on" : "") + '" type="button" role="tab" data-tab="' +
+        esc(k) + '" aria-selected="' + (k === cur) + '">' + esc(t.label) + "</button>";
     });
-    el.categoryChips.innerHTML = html;
-    el.categoryChips.querySelectorAll(".chip").forEach(function (b) {
+    el.tabs.innerHTML = html;
+    el.tabs.querySelectorAll(".tab").forEach(function (b) {
       b.addEventListener("click", function () {
-        el.categoryChips.querySelectorAll(".chip").forEach(function (x) { x.classList.remove("is-on"); });
-        b.classList.add("is-on");
-        state.category = b.getAttribute("data-cat");
+        var k = b.getAttribute("data-tab");
+        if (k === currentTab()) return;
+        state.tabByMall[state.mall] = k;
+        store(LS_TAB + state.mall, k);
+        state.category = "all";
+        state.maxPrice = 0; state.extra = {};
+        pushHash({ m: state.mall, t: k });
+        renderTabs();
+        buildChips();
         apply();
-        el.categoryChips.scrollTo({ left: b.offsetLeft - 60, behavior: "smooth" });
+        window.scrollTo({ top: 0, behavior: "smooth" });
       });
     });
   }
 
-  /* ── 필터/검색 ───────────────────────── */
-  function currentItems() {
-    return state.data.periods[state.period].items
-      .map(function (it) { return { it: it, p: state.data.products[it.pdNo] }; })
-      .filter(function (x) { return x.p; });
+  function selectMall(key, tab, opts) {
+    opts = opts || {};
+    var meta = mallMeta(key);
+    if (!meta) return Promise.resolve();
+    var switching = state.mall !== key;
+    state.mall = key;
+    store(LS_MALL, key);
+    renderMalls();
+    el.countText.textContent = "불러오는 중…";
+    el.periodDesc.textContent = "";
+    return loadMall(key).then(function (d) {
+      var tabs = Object.keys(d.tabs);
+      if (tab && tabs.indexOf(tab) >= 0) state.tabByMall[key] = tab;
+      else if (!state.tabByMall[key] || tabs.indexOf(state.tabByMall[key]) < 0) state.tabByMall[key] = tabs[0];
+      store(LS_TAB + key, state.tabByMall[key]);
+      if (switching) { state.category = "all"; state.maxPrice = 0; state.extra = {}; }
+      renderTabs();
+      buildChips();
+      apply();
+      if (opts.hash !== false) replaceHash({ m: key, t: state.tabByMall[key] });
+      if (opts.scroll !== false && switching) window.scrollTo({ top: 0, behavior: "smooth" });
+    }).catch(function () {
+      el.countText.textContent = "데이터를 불러오지 못했어요";
+      el.cards.innerHTML = "";
+    });
   }
 
-  function passes(x, ignorePrice) {
+  /* ── 목록 소스 ───────────────────────── */
+  function itemsOf(mallKey, tabKey) {
+    var d = state.data[mallKey];
+    if (!d) return [];
+    var t = d.tabs[tabKey] || d.tabs[Object.keys(d.tabs)[0]];
+    if (!t) return [];
+    return t.items.map(function (it) {
+      return { it: it, p: d.products[it.id], mall: mallKey, tab: t.label };
+    }).filter(function (x) { return x.p; });
+  }
+
+  function currentItems() {
+    if (state.allMode) {
+      var out = [];
+      (state.index.malls || []).forEach(function (m) {
+        if (!state.data[m.key]) return;
+        var tabKey = state.tabByMall[m.key] || Object.keys(state.data[m.key].tabs)[0];
+        out = out.concat(itemsOf(m.key, tabKey));
+      });
+      return out;
+    }
+    return itemsOf(state.mall, currentTab());
+  }
+
+  function passes(x) {
     var p = x.p, it = x.it;
     if (state.category !== "all" && (p.category.large || "기타") !== state.category) return false;
-    if (!ignorePrice && state.maxPrice && p.price > state.maxPrice) return false;
-    if (state.pickup && !p.pickup) return false;
-    if (state.inStock && (p.soldOut || p.stock === 0)) return false;
+    if (state.maxPrice && p.price > state.maxPrice) return false;
+    if (state.extra.soldout && ((p.flags || []).indexOf("품절") !== -1)) return false;
+    if (state.extra.pickup && !(x.mall === "daiso" ? (p.extra && p.extra["픽업"] === "가능") : true)) return false;
+    if (state.extra.storeonly && (p.flags || []).indexOf("일부매장제품") !== -1) return false;
+    if (state.extra.discount && !p.discountRate) return false;
     if (state.q) {
-      var hay = norm([p.name, p.summary, p.categoryText, p.audience, p.pair, (p.tags || []).join(" ")].join(" "));
+      var hay = norm([p.name, p.brand, p.categoryText, p.summary, p.use, (p.tips || []).join(" ")].join(" "));
       var toks = norm(state.q).split(/[,]/).filter(Boolean);
       for (var i = 0; i < toks.length; i++) { if (hay.indexOf(toks[i]) === -1) return false; }
     }
@@ -117,13 +230,16 @@
 
   function apply() {
     var all = currentItems();
-    state.filtered = all.filter(function (x) { return passes(x, false); });
+    state.filtered = all.filter(passes);
     state.shown = 0;
     el.cards.innerHTML = "";
-    el.cards.className = "cards" + (state.view === "grid" ? " grid" : "");
+    el.cards.className = "cards" + (state.view === "grid" ? " grid" : "") + (state.allMode ? " mixed" : "");
     renderCount(all.length);
+    renderBasis();
     renderActive();
     updateFilterUI(all);
+    el.allToggle.classList.toggle("is-on", state.allMode);
+    el.allToggle.setAttribute("aria-pressed", state.allMode ? "true" : "false");
     if (state.filtered.length === 0) {
       el.empty.hidden = false;
       el.loading.hidden = true;
@@ -134,10 +250,26 @@
   }
 
   function renderCount(total) {
-    var p = state.data.periods[state.period];
     var n = state.filtered.length;
     el.countText.textContent = n === total ? "전체 " + n + "개" : n + "개 / " + total + "개";
-    el.periodDesc.textContent = p.desc;
+    if (state.allMode) {
+      el.periodDesc.textContent = "3사 통합 검색";
+      return;
+    }
+    var m = currentData();
+    var t = m && m.tabs[currentTab()];
+    el.periodDesc.textContent = t ? t.desc : "";
+  }
+
+  function renderBasis() {
+    if (state.allMode) {
+      el.basisLine.textContent = "세 쇼핑몰에서 수집한 랭킹 상품 안에서 검색한 결과입니다.";
+      return;
+    }
+    var m = currentData();
+    var t = m && m.tabs[currentTab()];
+    if (!m || !t) { el.basisLine.textContent = ""; return; }
+    el.basisLine.textContent = "기준: " + t.basis + " · 출처: " + m.label + " 공식 랭킹";
   }
 
   function renderActive() {
@@ -145,20 +277,22 @@
     if (state.q) bits.push('<button type="button" class="af" data-clear="q">검색 <b>' + esc(state.q) + "</b> ✕</button>");
     if (state.category !== "all") bits.push('<button type="button" class="af" data-clear="cat">' + esc(state.category) + " ✕</button>");
     if (state.maxPrice) bits.push('<button type="button" class="af" data-clear="price">' + num(state.maxPrice) + "원 이하 ✕</button>");
-    if (state.pickup) bits.push('<button type="button" class="af" data-clear="pickup">매장픽업 ✕</button>');
-    if (state.inStock) bits.push('<button type="button" class="af" data-clear="stock">품절제외 ✕</button>');
+    var labels = { soldout: "품절 제외", pickup: "매장픽업", storeonly: "일부매장 제외", discount: "할인만" };
+    Object.keys(state.extra).forEach(function (k) {
+      if (state.extra[k]) bits.push('<button type="button" class="af" data-clear="x:' + k + '">' + labels[k] + " ✕</button>");
+    });
     el.activeFilters.innerHTML = bits.join("");
     el.activeFilters.hidden = bits.length === 0;
-    el.filterBtn.classList.toggle("is-on", !!(state.maxPrice || state.pickup || state.inStock));
-    el.filterDot.hidden = !(state.maxPrice || state.pickup || state.inStock);
+    var on = !!(state.maxPrice || Object.keys(state.extra).some(function (k) { return state.extra[k]; }));
+    el.filterBtn.classList.toggle("is-on", on);
+    el.filterDot.hidden = !on;
     el.activeFilters.querySelectorAll(".af").forEach(function (b) {
       b.addEventListener("click", function () {
         var k = b.getAttribute("data-clear");
         if (k === "q") { state.q = ""; el.q.value = ""; el.clearQ.hidden = true; }
         if (k === "cat") selectChip("all");
         if (k === "price") state.maxPrice = 0;
-        if (k === "pickup") state.pickup = false;
-        if (k === "stock") state.inStock = false;
+        if (k.indexOf("x:") === 0) state.extra[k.slice(2)] = false;
         apply();
       });
     });
@@ -171,15 +305,41 @@
     });
   }
 
+  function buildChips() {
+    if (state.allMode) { el.categoryChips.innerHTML = ""; el.categoryChips.hidden = true; return; }
+    el.categoryChips.hidden = false;
+    var items = currentItems();
+    var counts = {};
+    items.forEach(function (x) {
+      var k = (x.p.category && x.p.category.large) || "기타";
+      counts[k] = (counts[k] || 0) + 1;
+    });
+    var order = Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a]; });
+    var html = '<button type="button" class="chip is-on" data-cat="all">전체 <span class="n">' + items.length + "</span></button>";
+    order.forEach(function (c) {
+      html += '<button type="button" class="chip" data-cat="' + esc(c) + '">' + esc(c) +
+        ' <span class="n">' + counts[c] + "</span></button>";
+    });
+    el.categoryChips.innerHTML = html;
+    el.categoryChips.querySelectorAll(".chip").forEach(function (b) {
+      b.addEventListener("click", function () {
+        el.categoryChips.querySelectorAll(".chip").forEach(function (x) { x.classList.remove("is-on"); });
+        b.classList.add("is-on");
+        state.category = b.getAttribute("data-cat");
+        apply();
+      });
+    });
+  }
+
   function updateFilterUI(all) {
-    // 가격대별 개수는 카테고리·검색·기타 조건을 반영해 계산
-    var base = all.filter(function (x) { return passes(x, true); });
+    var meta = mallMeta(state.mall);
+    var tiers = (meta && meta.priceTiers) || [];
     var html = '<button type="button" class="opt' + (state.maxPrice === 0 ? " is-on" : "") +
-      '" data-price="0"><span>전체 가격</span><span class="n">' + base.length + "</span></button>";
-    PRICE_TIERS.forEach(function (t) {
-      var c = base.filter(function (x) { return x.p.price <= t; }).length;
+      '" data-price="0"><span>전체 가격</span><span class="n">' + all.length + "</span></button>";
+    tiers.forEach(function (t) {
+      var c = all.filter(function (x) { return x.p.price <= t; }).length;
       html += '<button type="button" class="opt' + (state.maxPrice === t ? " is-on" : "") +
-        '" data-price="' + t + '"><span>' + num(t) + "원 이하</span><span class=\"n\">" + c + "</span></button>";
+        '" data-price="' + t + '"><span>' + num(t) + '원 이하</span><span class="n">' + c + "</span></button>";
     });
     el.priceOpts.innerHTML = html;
     el.priceOpts.querySelectorAll(".opt").forEach(function (b) {
@@ -189,18 +349,30 @@
         state.maxPrice = parseInt(b.getAttribute("data-price"), 10) || 0;
       });
     });
-    el.optPickup.checked = state.pickup;
-    el.optInStock.checked = state.inStock;
+
+    var extras = [];
+    if (state.mall === "daiso") {
+      extras = [["pickup", "매장 픽업 가능 상품만"], ["soldout", "품절 상품 제외"]];
+    } else if (state.mall === "uniqlo") {
+      extras = [["storeonly", "일부 매장 전용 상품 제외"]];
+    } else {
+      extras = [["discount", "할인 중인 상품만"], ["soldout", "품절 상품 제외"]];
+    }
+    el.extraOpts.innerHTML = extras.map(function (x) {
+      return '<label class="switch-row"><input type="checkbox" data-x="' + x[0] + '"' +
+        (state.extra[x[0]] ? " checked" : "") + " /><span>" + x[1] + "</span></label>";
+    }).join("");
+    el.extraOpts.querySelectorAll("input").forEach(function (inp) {
+      inp.addEventListener("change", function () { state.extra[inp.getAttribute("data-x")] = inp.checked; });
+    });
+
     el.viewOpts.querySelectorAll(".seg-btn").forEach(function (b) {
       b.classList.toggle("is-on", b.getAttribute("data-view") === state.view);
     });
   }
 
-  /* ── 목록 렌더 ───────────────────────── */
+  /* ── 카드 ───────────────────────────── */
   function deltaHTML(it) {
-    if (state.period === "rising" && it.rise > 0) {
-      return '<span class="delta up" title="다이소몰 지난 집계 대비 순위 상승">▲' + num(it.rise) + "</span>";
-    }
     if (it.delta > 0) return '<span class="delta up" title="이전 집계 대비">▲' + num(it.delta) + "</span>";
     if (it.delta < 0) return '<span class="delta down" title="이전 집계 대비">▼' + num(-it.delta) + "</span>";
     if (it.delta === 0) return '<span class="delta same" title="이전 집계와 같음">―</span>';
@@ -209,8 +381,10 @@
 
   function badgeHTML(p, it) {
     var out = "";
-    if (p.newProduct) out += '<span class="bdg newm">NEW</span>';
-    if (it.badges.indexOf("급상승") !== -1 && !p.newProduct) out += '<span class="bdg rising">급상승</span>';
+    var flags = p.flags || [];
+    if (it.badges && it.badges.indexOf("NEW") !== -1) out += '<span class="bdg newm">NEW</span>';
+    if (it.badges && it.badges.indexOf("급상승") !== -1) out += '<span class="bdg rising">급상승</span>';
+    if (flags.indexOf("품절") !== -1) out += '<span class="bdg sold">품절</span>';
     return out ? '<div class="badges">' + out + "</div>" : "";
   }
 
@@ -225,28 +399,40 @@
     } catch (e) { return safe; }
   }
 
+  function ratingHTML(p) {
+    if (!p.rating) return "";
+    return '<span class="rating"><span class="star">★</span><b>' + Number(p.rating).toFixed(1) +
+      "</b>" + (p.reviews ? "(" + num(p.reviews) + ")" : "") + "</span>";
+  }
+
   function cardHTML(x, idx) {
     var it = x.it, p = x.p;
+    var mallLabel = mallMeta(x.mall) ? mallMeta(x.mall).label : x.mall;
     var rankCls = it.rank <= 3 ? "rank r1" : "rank";
-    var buy = p.purchaseLabel ? '<span class="buy">구매 <b>' + esc(p.purchaseLabel) + "</b></span>" : "";
-    var rating = p.rating ? '<span class="rating"><span class="star">★</span><b>' + p.rating.toFixed(1) +
-      "</b>(" + num(p.reviews) + ")</span>" : "";
     var lazy = idx < 4 ? "" : ' loading="lazy"';
-    return '<li class="card" data-pd="' + esc(p.pdNo) + '">' +
+    var mallTag = state.allMode ? '<span class="mall-tag">' + esc(mallLabel) + " " + esc(x.tab) + " " + it.rank + "위</span>" : "";
+    var priceExtra = (p.basePrice && p.discountRate)
+      ? '<span class="was">' + num(p.basePrice) + "원</span>" : "";
+    return '<li class="card" data-mall="' + esc(x.mall) + '" data-id="' + esc(p.id) + '">' +
       '<div class="rank-box"><span class="' + rankCls + '">' + it.rank + "</span>" + deltaHTML(it) + "</div>" +
-      '<div class="thumb">' + '<img src="' + esc(p.image) + '" alt="" width="96" height="96"' + lazy + ' decoding="async" referrerpolicy="no-referrer">' + badgeHTML(p, it) + "</div>" +
+      '<div class="thumb">' + '<img src="' + esc(p.image) + '" alt="" width="96" height="96"' + lazy +
+        ' decoding="async" referrerpolicy="no-referrer">' + badgeHTML(p, it) + "</div>" +
       '<div class="info">' +
+        mallTag +
         '<p class="name">' + markName(p.name) + "</p>" +
         '<p class="summary">' + esc(p.summary) + "</p>" +
-        '<div class="meta-row"><span class="price">' + num(p.price) + "<span>원</span></span>" + rating + buy + "</div>" +
-        '<p class="cat">' + esc(p.categoryText) + "</p>" +
+        '<div class="meta-row"><span class="price">' + num(p.price) + "<span>원</span></span>" +
+          priceExtra + ratingHTML(p) +
+          '<a class="card-buy" href="' + esc(p.productUrl) + '" target="_blank" rel="noopener noreferrer" ' +
+            'aria-label="' + esc(p.name) + ' 공식몰에서 구매">구매↗</a>' + "</div>" +
+        '<p class="cat">' + esc(p.categoryText) + (p.brand ? " · " + esc(p.brand) : "") + "</p>" +
       "</div>" +
-      '<button class="card-hit" type="button" aria-label="' + esc(p.name) + " 상세 보기\"></button>" +
+      '<button class="card-hit" type="button" aria-label="' + esc(p.name) + ' 상세 보기"></button>' +
       "</li>";
   }
 
   function appendChunk() {
-    if (!state.data) return;
+    if (!state.index) return;
     var start = state.shown;
     var end = Math.min(start + CHUNK, state.filtered.length);
     if (start >= end) { el.loading.hidden = true; return; }
@@ -261,8 +447,9 @@
     el.cards.querySelectorAll(".card:not([data-bound])").forEach(function (c) {
       c.setAttribute("data-bound", "1");
       c.querySelector(".card-hit").addEventListener("click", function () {
-        openSheet(c.getAttribute("data-pd"));
+        openSheet(c.getAttribute("data-mall"), c.getAttribute("data-id"));
       });
+      c.querySelector(".card-buy").addEventListener("click", function (e) { e.stopPropagation(); });
     });
   }
 
@@ -274,87 +461,189 @@
     state.io.observe(el.sentinel);
   }
 
+  /* ── 내 후기 (localStorage) ─────────────── */
+  function reviewKey(mall, id) { return mall + ":" + id; }
+  function myReview(mall, id) {
+    var all = readJSON(LS_REVIEWS, {});
+    return all[reviewKey(mall, id)] || null;
+  }
+  function saveMyReview(mall, id, rate, text) {
+    var all = readJSON(LS_REVIEWS, {});
+    all[reviewKey(mall, id)] = { rate: rate, text: text, ts: Date.now() };
+    writeJSON(LS_REVIEWS, all);
+  }
+  function deleteMyReview(mall, id) {
+    var all = readJSON(LS_REVIEWS, {});
+    delete all[reviewKey(mall, id)];
+    writeJSON(LS_REVIEWS, all);
+  }
+
   /* ── 상세 시트 ───────────────────────── */
   var lastFocus = null;
+  var sheetCtx = null;
 
-  function sheetHTML(p, it) {
+  function starsHTML(rate, size) {
+    var out = "";
+    for (var i = 1; i <= 5; i++) {
+      out += '<button type="button" class="star-btn' + (i <= rate ? " on" : "") + '" data-rate="' + i +
+        '" aria-label="' + i + '점">★</button>';
+    }
+    return '<div class="stars' + (size ? " " + size : "") + '">' + out + "</div>";
+  }
+
+  function sheetHTML(p, it, mall, tabLabel) {
+    var meta = mallMeta(mall);
+    var mallLabel = meta ? meta.label : mall;
+    var flags = p.flags || [];
     var badges = [];
-    if (p.newProduct) badges.push('<span class="bdg newm">NEW</span>');
-    if (it.badges.indexOf("급상승") !== -1) badges.push('<span class="bdg rising">급상승</span>');
+    (it.badges || []).forEach(function (b) {
+      if (b === "NEW") badges.push('<span class="bdg newm">NEW</span>');
+      if (b === "급상승") badges.push('<span class="bdg rising">급상승</span>');
+    });
+    if (flags.indexOf("품절") !== -1) badges.push('<span class="bdg sold">품절</span>');
+    badges.push('<span class="bdg pick">' + esc(mallLabel) + " " + esc(tabLabel || "") + " " + it.rank + "위</span>");
 
     var stats = '<div class="stats">' +
-      '<div class="stat"><b>' + (p.rating ? p.rating.toFixed(1) : "-") + "</b><span>별점 · 리뷰 " + num(p.reviews) + "</span></div>" +
-      '<div class="stat"><b>' + esc(p.purchaseLabel || num(p.purchases) + "개") + "</b><span>누적 구매</span></div>" +
-      '<div class="stat"><b>' + num(p.wish) + "</b><span>찜</span></div>" +
+      '<div class="stat"><b>' + (p.rating ? Number(p.rating).toFixed(1) : "-") + "</b><span>공식 별점</span></div>" +
+      '<div class="stat"><b>' + (p.reviews ? num(p.reviews) : "-") + "</b><span>공식 후기</span></div>" +
+      '<div class="stat"><b>' + num(p.price) + "</b><span>판매가(원)</span></div>" +
       "</div>";
 
     var deltaLine = "";
-    if (state.period === "rising" && it.prevRank && it.nowRank) {
-      deltaLine = '<div class="delta-line up">다이소몰 지난 집계 <b>' + num(it.prevRank) + "위</b> → 현재 <b>" +
-        num(it.nowRank) + "위</b> · ▲" + num(it.rise) + "</div>";
-    } else if (it.delta === 0) {
-      deltaLine = '<div class="delta-line">이전 집계와 같은 순위입니다.</div>';
-    } else if (it.delta > 0) {
-      deltaLine = '<div class="delta-line up">이전 집계 대비 <b>▲' + num(it.delta) + "</b> 상승한 순위입니다.</div>";
-    } else if (it.delta < 0) {
-      deltaLine = '<div class="delta-line down">이전 집계 대비 <b>▼' + num(-it.delta) + "</b> 하락한 순위입니다.</div>";
-    } else if (it.delta === null || it.delta === undefined) {
-      deltaLine = '<div class="delta-line">이 랭킹에서 처음 기록된 순위입니다. 다음 갱신부터 이전 집계 대비 변동이 표시됩니다.</div>';
+    if (it.delta > 0) deltaLine = '<div class="delta-line up">이전 집계 대비 <b>▲' + num(it.delta) + "</b> 상승</div>";
+    else if (it.delta < 0) deltaLine = '<div class="delta-line down">이전 집계 대비 <b>▼' + num(-it.delta) + "</b> 하락</div>";
+    else if (it.delta === null || it.delta === undefined) deltaLine = '<div class="delta-line">이 랭킹에서 처음 기록된 순위입니다. 다음 갱신부터 변동이 표시됩니다.</div>';
+
+    var mine = myReview(mall, p.id) || { rate: 0, text: "" };
+    var mineHTML = '<div class="sec mine" id="mineSec">' +
+      "<h3><span class=\"ico\">✍️</span>내 한줄 후기 &amp; 별점</h3>" +
+      starsHTML(mine.rate || 0) +
+      '<textarea id="myText" rows="2" maxlength="200" placeholder="이 상품, 어땠나요? (한 줄)">' + esc(mine.text || "") + "</textarea>" +
+      '<div class="mine-actions">' +
+        '<button class="btn primary sm" type="button" id="mySave">저장</button>' +
+        '<button class="btn ghost sm" type="button" id="myDel"' + (myReview(mall, p.id) ? "" : " hidden") + ">삭제</button>" +
+        '<span class="mine-saved" id="mySaved" hidden>저장됨</span>' +
+      "</div>" +
+      '<p class="note">내 후기는 이 기기에만 저장되며, 다른 사람과 공유되지 않습니다. 공식 후기는 아래 ‘공식몰 후기’에서 확인하세요.</p>' +
+      "</div>";
+
+    var officialReview = "";
+    if ((p.reviewSample || []).length) {
+      officialReview = '<div class="sec"><h3><span class="ico">💬</span>공식 후기 발췌</h3><ul class="reviews">' +
+        p.reviewSample.map(function (r) {
+          return '<li><div class="rv-top"><span class="rv-rate">★ ' + (r.rate || "-") + "</span>" +
+            '<span class="rv-meta">' + esc(r.meta || "") + "</span></div>" +
+            '<p class="rv-body">' + esc(r.body) + "</p></li>";
+        }).join("") +
+        "</ul>" +
+        '<a class="inline-link" href="' + esc(p.reviewUrl) + '" target="_blank" rel="noopener noreferrer">' +
+          esc(mallLabel) + " 공식 후기 전체 보기 ↗</a>" +
+        '<p class="note">유니클로가 공개한 실제 구매 후기 중 최신 3건을 그대로 옮겼습니다.</p></div>';
+    } else {
+      officialReview = '<div class="sec"><h3><span class="ico">💬</span>공식 후기</h3>' +
+        (p.reviews
+          ? '<p class="body-text">공식 별점 <b>' + Number(p.rating).toFixed(1) + "</b> · 후기 <b>" + num(p.reviews) + "건</b>이 등록되어 있습니다.</p>"
+          : '<p class="body-text">이 상품은 공개된 후기 요약이 없습니다.</p>') +
+        '<a class="inline-link" href="' + esc(p.reviewUrl) + '" target="_blank" rel="noopener noreferrer">' +
+          esc(mallLabel) + " 상품 페이지에서 후기 보기 ↗</a>" +
+        '<p class="note">' + (mall === "daiso"
+          ? "다이소몰 상품 페이지의 ‘리뷰’ 탭에서 실제 구매 후기를 볼 수 있습니다."
+          : "무신사 상품 페이지의 ‘스냅·후기’ 영역에서 실제 구매 후기를 볼 수 있습니다.") + "</p></div>";
     }
 
     var specRows = (p.specs || []).map(function (s) {
       return "<tr><th>" + esc(s.label) + "</th><td>" + esc(s.value) + "</td></tr>";
     }).join("");
-    specRows += "<tr><th>카테고리</th><td>" + esc(p.categoryText) + "</td></tr>";
-    var ship = [];
-    if (p.delivery) ship.push("택배배송");
-    if (p.pickup) ship.push("매장픽업");
-    if (ship.length) specRows += "<tr><th>이용</th><td>" + esc(ship.join(" · ")) + "</td></tr>";
-    if (p.soldOut) specRows += '<tr><th>재고</th><td>품절</td></tr>';
-    specRows += '<tr><th>품번</th><td>' + esc(p.pdNo) + " <span style=\"color:#b0b0b8\">· 매장에서 품번으로 찾을 수 있어요</span></td></tr>";
+    if (p.categoryText) specRows += "<tr><th>카테고리</th><td>" + esc(p.categoryText) + "</td></tr>";
+    if (p.brand) specRows += "<tr><th>브랜드</th><td>" + esc(p.brand) + "</td></tr>";
 
-    var official = p.official
-      ? '<details class="more"><summary>다이소몰 공식 상품설명 보기</summary><div class="official">' +
-        esc(p.official) + (p.caution ? "\n\n[사용 시 주의사항]\n" + esc(p.caution) : "") + "</div></details>"
-      : '<p class="note">이 상품의 공식 설명은 다이소몰에서 이미지로 제공되어, 여기에는 이름·규격·카테고리로 확인되는 정보만 정리했습니다.</p>';
+    var officialBlock = p.official
+      ? '<details class="more"><summary>공식 상품 설명 보기</summary><div class="official">' + esc(p.official) +
+        (p.caution ? "\n\n[취급·주의]\n" + esc(p.caution) : "") + "</div></details>"
+      : (mall === "musinsa"
+        ? '<p class="note">무신사는 상품 설명을 이미지로 제공합니다. 자세한 설명은 상품 페이지에서 확인하세요.</p>'
+        : '<p class="note">이 상품의 공식 설명은 이미지로 제공되어, 이름·스펙·카테고리로 확인되는 정보만 정리했습니다.</p>');
 
     return '<div class="hero">' +
         '<div class="hero-img"><img src="' + esc(p.image) + '" alt="" decoding="async" referrerpolicy="no-referrer"></div>' +
         "<div>" +
-          '<div class="hero-badges">' + badges.join("") + '<span class="bdg pick">' + esc(state.data.periods[state.period].label) + " " + it.rank + "위</span></div>" +
-          "<h2 id=\"sheetTitle\">" + esc(p.name) + "</h2>" +
-          '<p class="price">' + num(p.price) + "<span>원</span></p>" +
+          '<div class="hero-badges">' + badges.join("") + "</div>" +
+          '<h2 id="sheetTitle">' + esc(p.name) + "</h2>" +
+          '<p class="price">' + num(p.price) + "<span>원</span>" +
+            (p.basePrice && p.discountRate ? '<span class="was">' + num(p.basePrice) + "원</span>" : "") + "</p>" +
           '<p class="cat">' + esc(p.categoryText) + (p.brand ? " · " + esc(p.brand) : "") + "</p>" +
         "</div>" +
       "</div>" +
       stats + deltaLine +
       '<div class="sec"><h3><span class="ico">💡</span>한눈에 보는 상품 특징</h3><p class="lead">' + esc(p.summary) + "</p></div>" +
-      '<div class="sec"><h3><span class="ico">🧽</span>어디에 쓰면 좋을까요?</h3><p class="body-text">' + esc(p.use) + "</p></div>" +
-      '<div class="sec"><h3><span class="ico">✅</span>실생활 활용 팁</h3><ul class="tips">' +
-        (p.tips || []).map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul>" +
-        '<p class="note">활용 팁은 상품명·규격·카테고리에서 확인되는 정보를 바탕으로 정리한 안내이며, 공식 상품설명과 다를 수 있습니다.</p>' +
-      "</div>" +
-      '<div class="sec"><h3><span class="ico">🙋</span>이런 분께 좋아요 · 함께 쓰면 좋은 것</h3>' +
-        '<div class="pill-row"><span class="pill">' + esc(p.audience) + '</span><span class="pill">+ ' + esc(p.pair) + "</span></div>" +
-      "</div>" +
-      '<div class="sec"><h3><span class="ico">📦</span>상품 정보</h3><table class="spec"><tbody>' + specRows + "</tbody></table>" + official + "</div>" +
-      '<div class="sec" style="padding-bottom:8px"><p class="note">가격·재고·순위는 수집 시점(' + esc(state.data.meta.updatedLabel) + ") 기준입니다. 구매 전 다이소몰에서 다시 확인하세요.</p></div>";
+      (p.use ? '<div class="sec"><h3><span class="ico">🧭</span>어디에 쓰면 좋을까요?</h3><p class="body-text">' + esc(p.use) + "</p></div>" : "") +
+      ((p.tips || []).length ? '<div class="sec"><h3><span class="ico">✅</span>활용 팁</h3><ul class="tips">' +
+        p.tips.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul>" +
+        '<p class="note">활용 팁은 상품명·카테고리·공식 설명에서 확인되는 정보를 바탕으로 정리한 안내이며, 공식 설명과 다를 수 있습니다.</p>' +
+        "</div>" : "") +
+      mineHTML +
+      officialReview +
+      '<div class="sec"><h3><span class="ico">📦</span>상품 정보</h3><table class="spec"><tbody>' + specRows + "</tbody></table>" + officialBlock + "</div>" +
+      '<div class="sec" style="padding-bottom:8px"><p class="note">가격·순위·후기 수는 수집 시점(' +
+        esc((currentData() && currentData().meta.updatedLabel) || "") + ") 기준입니다. 구매 전 공식몰에서 다시 확인하세요.</p></div>";
   }
 
-  function openSheet(pdNo) {
-    var p = state.data.products[pdNo];
+  function bindSheet(mall, p) {
+    var rate = 0;
+    var stars = el.sheetBody.querySelector(".stars");
+    if (stars) {
+      stars.querySelectorAll(".star-btn").forEach(function (b) {
+        b.addEventListener("click", function () {
+          rate = parseInt(b.getAttribute("data-rate"), 10);
+          stars.querySelectorAll(".star-btn").forEach(function (x) {
+            x.classList.toggle("on", parseInt(x.getAttribute("data-rate"), 10) <= rate);
+          });
+        });
+      });
+    }
+    var save = el.sheetBody.querySelector("#mySave");
+    if (save) {
+      save.addEventListener("click", function () {
+        var text = (el.sheetBody.querySelector("#myText").value || "").trim();
+        if (!rate && !text) { el.sheetBody.querySelector("#myText").focus(); return; }
+        saveMyReview(mall, p.id, rate, text);
+        var saved = el.sheetBody.querySelector("#mySaved");
+        var del = el.sheetBody.querySelector("#myDel");
+        if (saved) { saved.hidden = false; setTimeout(function () { saved.hidden = true; }, 1600); }
+        if (del) del.hidden = false;
+      });
+    }
+    var delBtn = el.sheetBody.querySelector("#myDel");
+    if (delBtn) {
+      delBtn.addEventListener("click", function () {
+        deleteMyReview(mall, p.id);
+        el.sheetBody.querySelector("#myText").value = "";
+        rate = 0;
+        el.sheetBody.querySelectorAll(".star-btn").forEach(function (x) { x.classList.remove("on"); });
+        delBtn.hidden = true;
+      });
+    }
+  }
+
+  function openSheet(mall, id) {
+    var d = state.data[mall] || currentData();
+    if (!d) return;
+    var p = d.products[id];
     if (!p) return;
-    var it = state.data.periods[state.period].items.filter(function (x) { return x.pdNo === pdNo; })[0] || { rank: 0, delta: 0 };
+    var tabKey = state.tabByMall[mall] || Object.keys(d.tabs)[0];
+    var tab = d.tabs[tabKey];
+    var it = (tab.items.filter(function (x) { return x.id === id; })[0]) || { rank: 0, delta: null, badges: [] };
+    sheetCtx = { mall: mall, id: id };
     lastFocus = document.activeElement;
-    el.sheetBody.innerHTML = sheetHTML(p, it);
+    el.sheetBody.innerHTML = sheetHTML(p, it, mall, tab.label);
     el.sheetBody.scrollTop = 0;
-    el.ctaPrice.textContent = num(p.price);
-    el.ctaLink.href = p.detailUrl;
+    el.ctaLink.href = p.productUrl;
+    el.ctaReview.href = p.reviewUrl;
     el.sheet.hidden = false;
     el.sheetBackdrop.hidden = false;
     document.body.classList.add("no-scroll");
-    if (history.state && history.state.sheet === pdNo) return;
-    try { history.pushState({ sheet: pdNo }, "", "#p=" + pdNo); } catch (e) {}
+    pushHash({ m: mall, t: tabKey, p: id });
+    bindSheet(mall, p);
     el.sheetClose.focus({ preventScroll: true });
   }
 
@@ -363,9 +652,7 @@
     el.sheet.hidden = true;
     el.sheetBackdrop.hidden = true;
     document.body.classList.remove("no-scroll");
-    if (!fromHistory && history.state && history.state.sheet) {
-      try { history.back(); } catch (e) {}
-    }
+    sheetCtx = null;
     if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
   }
 
@@ -382,21 +669,12 @@
   }
 
   /* ── 이벤트 ──────────────────────────── */
-  el.tabs.addEventListener("click", function (e) {
-    var b = e.target.closest(".tab");
+  el.malls.addEventListener("click", function (e) {
+    var b = e.target.closest(".mall");
     if (!b) return;
-    var p = b.getAttribute("data-period");
-    if (p === state.period) return;
-    state.period = p;
-    el.tabs.querySelectorAll(".tab").forEach(function (x) {
-      x.classList.toggle("is-on", x === b);
-      x.setAttribute("aria-pressed", x === b ? "true" : "false");
-    });
-    buildChips();
-    state.category = "all";
-    selectChip("all");
-    apply();
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    var k = b.getAttribute("data-mall");
+    if (k === state.mall) return;
+    selectMall(k, state.tabByMall[k], { hash: true });
   });
 
   var t = null;
@@ -409,17 +687,35 @@
     el.q.value = ""; state.q = ""; el.clearQ.hidden = true; apply(); el.q.focus();
   });
 
+  el.allToggle.addEventListener("click", function () {
+    var turnOn = !state.allMode;
+    if (!turnOn) { state.allMode = false; buildChips(); apply(); pushHash({}); return; }
+    el.allToggle.textContent = "불러오는 중";
+    var keys = (state.index.malls || []).map(function (m) { return m.key; });
+    Promise.all(keys.map(loadMall)).then(function () {
+      el.allToggle.textContent = "3사 통합";
+      state.allMode = true;
+      state.category = "all";
+      buildChips();
+      apply();
+      pushHash({});
+    }).catch(function () {
+      el.allToggle.textContent = "3사 통합";
+      state.allMode = false;
+      apply();
+    });
+  });
+
   el.reloadBtn.addEventListener("click", function () {
     if (el.reloadBtn.classList.contains("spin")) return;
-    load();
+    state.data = {};
+    loadIndex();
   });
 
   el.filterBtn.addEventListener("click", openFilter);
   el.filterClose.addEventListener("click", closeFilter);
   el.filterBackdrop.addEventListener("click", closeFilter);
   el.filterApply.addEventListener("click", function () {
-    state.pickup = el.optPickup.checked;
-    state.inStock = el.optInStock.checked;
     var on = el.viewOpts.querySelector(".seg-btn.is-on");
     state.view = on ? on.getAttribute("data-view") : "list";
     store(LS_VIEW, state.view);
@@ -427,7 +723,7 @@
     apply();
   });
   el.filterReset.addEventListener("click", function () {
-    state.maxPrice = 0; state.pickup = false; state.inStock = false; state.view = "list";
+    state.maxPrice = 0; state.extra = {}; state.view = "list";
     store(LS_VIEW, "list");
     updateFilterUI(currentItems());
     closeFilter();
@@ -440,8 +736,10 @@
   });
   el.resetAll.addEventListener("click", function () {
     state.q = ""; el.q.value = ""; el.clearQ.hidden = true;
-    state.maxPrice = 0; state.pickup = false; state.inStock = false;
+    state.maxPrice = 0; state.extra = {};
+    state.allMode = false;
     selectChip("all");
+    buildChips();
     apply();
   });
 
@@ -452,7 +750,17 @@
     if (!el.filterSheet.hidden) { closeFilter(); return; }
     closeSheet(false);
   });
-  window.addEventListener("popstate", function () { closeSheet(true); });
+  window.addEventListener("popstate", function () {
+    var h = parseHash();
+    if (!h.p) closeSheet(true);
+    if (h.m && mallMeta(h.m) && h.m !== state.mall) {
+      selectMall(h.m, h.t, { hash: false, scroll: false });
+    } else if (h.t && h.t !== currentTab() && state.data[state.mall] && state.data[state.mall].tabs[h.t]) {
+      state.tabByMall[state.mall] = h.t;
+      renderTabs(); buildChips(); apply();
+    }
+    if (h.p && state.data[h.m || state.mall]) openSheet(h.m || state.mall, h.p);
+  });
 
   var ticking = false;
   window.addEventListener("scroll", function () {
@@ -460,6 +768,7 @@
     ticking = true;
     requestAnimationFrame(function () {
       el.toTop.classList.toggle("show", window.scrollY > 900);
+      document.body.classList.toggle("scrolled", window.scrollY > 60);
       ticking = false;
     });
   }, { passive: true });
@@ -469,5 +778,5 @@
   var savedView = store(LS_VIEW);
   if (savedView === "grid") state.view = "grid";
   observe();
-  load();
+  loadIndex();
 })();
