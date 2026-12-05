@@ -12,8 +12,6 @@
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: "rk.auth" }
   });
 
-  window.__rkSb = sb;
-  window.__rkDbg = window.__rkDbg || { events: 0, state: null, last: null };
   var session = null;
   var current = null; // { mall, id }
   var channel = null;
@@ -420,12 +418,11 @@
     channel = sb.channel("rk-events-" + current.mall + "-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6))
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "comment_events", filter: "mall=eq." + current.mall }, function (payload) {
         var row = payload.new || {};
-        if (window.__rkDbg) { window.__rkDbg.events++; window.__rkDbg.last = row; }
         if (!current || row.product_id !== current.id) return;
         clearTimeout(reloadTimer);
         reloadTimer = setTimeout(loadComments, 80);
       })
-      .subscribe(function (s) { if (window.__rkDbg) window.__rkDbg.state = s; });
+      .subscribe();
   }
   function dropRealtime() {
     if (channel) { try { sb.removeChannel(channel); } catch (e) {} }
