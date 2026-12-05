@@ -268,6 +268,7 @@
     if (!meta) return Promise.resolve();
     var switching = state.mall !== key;
     state.mall = key;
+    el.tabs.hidden = false;
     store(LS_MALL, key);
     state.mallByCat[meta.cat || "living"] = key;
     if (state.mcat !== "all") state.mallByCat[state.mcat] = key;
@@ -913,7 +914,8 @@
     var turnOn = !state.allMode;
     if (!turnOn) {
       state.allMode = false; state.mallFilter = "all"; state.searchCat = "all";
-      renderCategories(); renderMalls(); buildChips(); apply(); pushHash({}); return;
+      el.tabs.hidden = false;
+      renderCategories(); renderMalls(); renderTabs(); buildChips(); apply(); pushHash({}); return;
     }
     el.allToggle.textContent = "불러오는 중";
     loadSearchIndex().then(function () {
@@ -926,6 +928,7 @@
       state.searchCat = state.mcat;
       el.tabs.innerHTML = "";
       el.tabs.className = "tabs single";
+      el.tabs.hidden = true;
       renderCategories();
       renderMalls();
       buildChips();
