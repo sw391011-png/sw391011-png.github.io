@@ -119,15 +119,16 @@
     if (/^[FA]\d{5}$/.test(q)) {
       parts.push('<b>' + esc(q) + '</b> — 드라이브 ' + (q[0] === 'F' ? 'Fault' : 'Alarm') + ' 코드. 숫자만 <b>' + esc(q.slice(1)) + '</b>로 쳐도 찾습니다.');
       parts.push('<button type="button" data-setq="' + esc(q.slice(1)) + '">' + esc(q.slice(1)) + '로 검색</button>');
-    } else if (/^\d{1,5}$/.test(q)) {
-      if (/^\d{1,4}$/.test(q)) parts.push('같은 입력을 두 가지로 해석합니다 — <b>16진수 16#' + esc(q) + '</b> (MC ErrorID·통신 STATUS) / <b>10진수 ' + num + '</b>');
-      var fcode = 'F' + q.padStart(5, '0');
-      parts.push('드라이브 코드 <b>' + esc(fcode) + '</b>로도 검색할 수 있습니다.');
+    } else if (/^\d{5}$/.test(q)) {
+      var fcode5 = 'F' + q;
+      parts.push('드라이브 코드 <b>' + esc(fcode5) + '</b> 또는 16진수 <b>16#' + esc(q) + '</b>로도 검색할 수 있습니다.');
+      parts.push('<button type="button" data-setq="' + esc(fcode5) + '">' + esc(fcode5) + '</button>');
       parts.push('<button type="button" data-setq="16#' + esc(q) + '">16#' + esc(q) + '</button>');
-      parts.push('<button type="button" data-setq="' + esc(fcode) + '">' + esc(fcode) + '</button>');
+    } else if (/^\d{1,4}$/.test(q)) {
+      parts.push('입력한 <b>' + esc(q) + '</b>을(를) 10진수 <b>' + Number(q) + '</b>로도, 16진수 <b>16#' + esc(q) + '</b>(' + num + ')로도 해석해 함께 보여줍니다.');
+      parts.push('<button type="button" data-setq="16#' + esc(q) + '">16#' + esc(q) + '</button>');
     } else if (/^[0-9A-F]{1,4}$/.test(q) && num <= 0xFFFF) {
-      parts.push('같은 입력을 두 가지로 해석합니다 — <b>16진수 16#' + esc(q) + '</b> (MC ErrorID·통신 STATUS) / <b>10진수 ' + num + '</b>');
-      parts.push('<button type="button" data-setq="16#' + esc(q) + '">16#' + esc(q) + '</button>');
+      parts.push('입력한 <b>' + esc(q) + '</b>을(를) 16진수 <b>16#' + esc(q) + '</b>(' + num + ')로 해석했습니다.');
     }
     if (!parts.length) { box.hidden = true; box.innerHTML = ''; return; }
     box.innerHTML = parts.join(' ');

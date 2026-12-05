@@ -1,11 +1,11 @@
 /* PLC 닥터 service worker — 오프라인 현장 사용 */
-var CACHE = 'plc-doctor-v1.0.0';
+var CACHE = 'plc-doctor-v1.0.1';
 var ASSETS = [
   './',
   './index.html',
-  './assets/style.css?v=1.0.0',
-  './assets/data.js?v=1.0.0',
-  './assets/app.js?v=1.0.0',
+  './assets/style.css?v=1.0.1',
+  './assets/data.js?v=1.0.1',
+  './assets/app.js?v=1.0.1',
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png'
