@@ -1,6 +1,6 @@
-const cacheName = 'haru-end-shell-v5';
+const cacheName = 'haru-end-shell-v6';
 const base = new URL('./',self.location);
-const files = ['./','index.html','style.css','app.js?v=5','db.js','sound.js','insight.js','questions.js','config.js','manifest.json','icon-192.png','icon-512.png','twilight.webp'];
+const files = ['./','index.html','style.css','app.js?v=6','db.js','sound.js','insight.js','questions.js','config.js','manifest.json','icon-192.png','icon-512.png','twilight.webp'];
 const paths = new Set(files.map(file => new URL(file,base).href));
 self.addEventListener('install',event => {
   event.waitUntil(caches.open(cacheName).then(cache=>cache.addAll(files)));
