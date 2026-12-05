@@ -413,7 +413,7 @@
 
   function connectRealtime() {
     if (channel || !current) return;
-    channel = sb.channel("rk-comments-" + current.mall)
+    channel = sb.channel("rk-comments-" + current.mall + "-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6))
       .on("postgres_changes", { event: "*", schema: "public", table: "product_comments", filter: "mall=eq." + current.mall }, function (payload) {
         var row = payload.new || payload.old || {};
         if (!current || row.product_id !== current.id) return;
