@@ -234,11 +234,22 @@ if (typeof document !== 'undefined') {
     $('input-status').textContent = '새 공고를 붙여넣을 수 있어요.';
     $('notice').focus();
   };
+  function sampleText() {
+    const base = new Date();
+    const at = n => new Date(base.getFullYear(), base.getMonth(), base.getDate() + n);
+    const f = x => x.getFullYear() + '년 ' + (x.getMonth() + 1) + '월 ' + x.getDate() + '일';
+    return '[가상 예시입니다. 실제 모집 공고가 아닙니다.]\n'
+      + '신청기간: ' + f(at(2)) + ' 09:00 ~ ' + f(at(8)) + ' 18:00\n'
+      + '선정 발표: ' + f(at(15)) + ' 예정\n'
+      + '[지원자격]\n○ 예시동 거주자 중 만 19세 이상\n○ 이전 기수 수료자는 신청 불가\n'
+      + '[제출서류]\n- 참가 신청서 1부\n- 개인정보 동의서 1부\n- 거주 확인서 1부 (발급 기준일은 별도 안내)\n'
+      + '[신청방법]\n온라인 신청: 예시 공고의 신청 양식으로 접수\n문의처: 실제 운영 기관 없는 가상 예시';
+  }
   $('sample').onclick = () => {
     if (!sample && ($('notice').value || rows.length) && !confirm('현재 입력을 지우고 가상 예시를 불러올까요?')) return;
     wipe(); sample = true;
     $('title').value = '가상 예시 · 동네 기록학교 1기';
-    $('notice').value = '[가상 예시입니다. 실제 모집 공고가 아닙니다.]\n신청기간: 2099년 4월 3일 09:00 ~ 2099년 4월 12일 18:00\n선정 발표: 2099년 4월 19일 예정\n[지원자격]\n○ 예시동 거주자 중 만 19세 이상\n○ 이전 기수 수료자는 신청 불가\n[제출서류]\n- 참가 신청서 1부\n- 개인정보 동의서 1부\n- 거주 확인서 1부 (발급 기준일은 별도 안내)\n[신청방법]\n온라인 신청: 예시 공고의 신청 양식으로 접수\n문의처: 실제 운영 기관 없는 가상 예시';
+    $('notice').value = sampleText();
     run();
   };
   const listText = () => [sample ? '가상 예시 · 실제 공고 아님' : '공고 체크리스트', $('title').value.trim(), validSource() || '', '체크는 지원 자격 충족을 의미하지 않습니다.', '', ...rows.map(r => [r.done ? '[x]' : '[ ]', tags[r.tag], r.manual ? '직접 추가' : '원문 ' + r.line + '번째 줄', r.excerpt, r.memo ? ' / 메모: ' + r.memo : ''].join(' '))].join('\n');
