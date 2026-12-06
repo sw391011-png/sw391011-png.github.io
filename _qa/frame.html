@@ -26,7 +26,8 @@
   const out = document.getElementById('out');
   f.width = w;
   f.height = h;
-  f.src = '/' + u + '/?qa=' + Date.now();
+  const hash = p.get('hash') ? '#' + p.get('hash') : '';
+  f.src = '/' + u + '/?qa=' + Date.now() + hash;
   f.addEventListener('load', () => {
     setTimeout(() => {
       try {
