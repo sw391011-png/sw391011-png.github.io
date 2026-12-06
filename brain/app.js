@@ -103,6 +103,7 @@
     heroScore: $('#heroScore'), heroGrade: $('#heroGrade'), heroFoot: $('#heroFoot'),
     heroR: $('#heroR'), heroW: $('#heroW'), heroS: $('#heroS'),
     recTodayScore: $('#recTodayScore'), recTodayGrade: $('#recTodayGrade'), recTodayUnit: $('#recTodayUnit'),
+    recTodayLabel: $('#recTodayLabel'),
     recDelta: $('#recDelta'), recStats: $('#recStats'),
     chart: $('#chart'), chartEmpty: $('#chartEmpty'),
     chart2: $('#chart2'), chart2Empty: $('#chart2Empty'),
@@ -219,9 +220,11 @@
 
     els.recordPanel.hidden = reps.length === 0;
     if (reps.length) {
-      els.recTodayScore.textContent = today ? today.score : '아직';
-      els.recTodayUnit.hidden = !today;
-      els.recTodayGrade.textContent = today ? grade.name : '측정 전';
+      var showRec = today || reps[reps.length - 1];
+      els.recTodayLabel.textContent = today ? '오늘 대표 기록' : '마지막 기록 · ' + showRec.date.slice(5).replace('-', '/');
+      els.recTodayScore.textContent = showRec.score;
+      els.recTodayUnit.hidden = false;
+      els.recTodayGrade.textContent = gradeOf(showRec.score).name;
       els.recTodayGrade.style.display = '';
 
       var prev = today ? reps.filter(function (r) { return r.date < today.date; }) : [];

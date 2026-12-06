@@ -44,7 +44,7 @@
     try { window.__BRAIN_ERRORS.push('promise: ' + String(e.reason && e.reason.message || e.reason)); } catch (_) {}
   });
 </script>
-<link rel="stylesheet" href="./styles.css?v=1.0.2">
+<link rel="stylesheet" href="./styles.css?v=1.0.3">
 </head>
 <body>
 
@@ -122,7 +122,7 @@
       </div>
       <div class="record-top">
         <div class="record-today">
-          <span class="record-label">오늘 대표 기록</span>
+          <span class="record-label" id="recTodayLabel">오늘 대표 기록</span>
           <strong id="recTodayScore">--</strong><span class="unit" id="recTodayUnit">점</span>
           <em id="recTodayGrade"></em>
         </div>
@@ -322,6 +322,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="./app.js?v=1.0.2"></script>
+<script src="./app.js?v=1.0.3"></script>
 </body>
 </html>
