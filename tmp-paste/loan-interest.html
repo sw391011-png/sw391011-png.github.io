@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>loan-interest</title>
+<style>
+body{font-family:-apple-system,"Malgun Gothic",sans-serif;font-size:16px;line-height:1.7;color:#222;margin:0;padding:8px 16px;max-width:900px}
+img{max-width:100%;height:auto;display:block;margin:8px auto}
+table{border-collapse:collapse;width:100%} td,th{border:1px solid #999;padding:6px 8px}
+h2{font-size:1.35em;margin:1.2em 0 .4em}
+</style></head><body><div id="post">
+<img src="img/loan-interest_guide_1.png" alt="대출이자 계산기 화면 — 2,000만 원·연 6%·36개월 예시 입력과 상환 결과">
+<p data-ke-size="size16">실제 &lsquo;대출이자 계산기&rsquo; 화면 &mdash; 2,000만 원&middot;연 6%&middot;36개월을 넣은 예시예요.</p>
+<p data-ke-size="size16">&ldquo;월 60만 원만 내면 된다는데, 정말 3년 내내 그 금액일까?&rdquo; 대출을 비교할 때는 <b>첫 달 납입액, 마지막 달 납입액, 기간 전체 이자</b>를 같이 봐야 해요. 총이자가 적다고 첫 달 부담이 작은 것도 아니고, 월 납입액이 작다고 만기에 갚을 돈이 없는 것도 아니거든요.</p>
+<p data-ke-size="size16"><a href="https://sw391011-png.github.io/loan-interest/"><b>대출이자 계산기 바로 열기</b></a> &middot; 회원가입&middot;앱 설치 없이 휴대폰 브라우저에서 바로 열려요. 입력한 조건은 서버로 보내지 않고, 다음에 다시 열면 마지막 조건이 그대로 남아 있어요.</p>
+<h2 data-ke-size="size26">어떤 값을 넣나요?</h2>
+<ol style="list-style-type: decimal;" data-ke-list-type="decimal">
+<li><b>대출금액:</b> 2,000만 원이면 &lsquo;2,000&rsquo;을 적고 단위를 &lsquo;만원&rsquo;으로 골라요. 입력칸 아래에 20,000,000원이 맞게 표시되는지 확인하세요.</li>
+<li><b>연 이자율:</b> 약정서나 견적서에 적힌 연 금리를 그대로 적어요. 6%라면 &lsquo;6&rsquo;이고, 12로 나눈 월 이율을 넣는 칸이 아니에요. 4.85%처럼 소수도 그대로 쓸 수 있어요.</li>
+<li><b>상환 기간:</b> &lsquo;3년&rsquo; 또는 &lsquo;36개월&rsquo; 중 편한 단위로 넣어요. 기간 빠른 선택에서 1&middot;3&middot;5&middot;10&middot;20년을 한 번에 고를 수도 있어요.</li>
+<li><b>거치기간(선택):</b> 처음 몇 달 동안 이자만 내는 조건이면 그 개월 수를 적어요. 없으면 0으로 두면 돼요. 거치가 끝난 뒤 남은 기간으로 원금을 나눠 갚는 것까지 반영해요.</li>
+</ol>
+<p data-ke-size="size16">조건을 넣으면 오른쪽 &lsquo;상환 결과&rsquo;가 바로 바뀌고, 아래 &lsquo;같은 조건으로 세 방식 비교&rsquo;에서 원리금균등&middot;원금균등&middot;만기일시를 나란히 볼 수 있어요. 막대 길이는 총이자 크기예요.</p>
+<h2 data-ke-size="size26">예시 1. 처음 내는 돈은 적은데 총이자는 더 많을 수 있어요</h2>
+<p data-ke-size="size16"><b>2,000만 원, 연 6%, 36개월</b> 조건이에요. 웹에서 &lsquo;이 조건으로 3가지 비교&rsquo;를 누르면 같은 값이 들어가요.</p>
+<p data-ke-size="size16">&nbsp;</p>
+<table style="border-collapse: collapse; width: 100%;" border="1" data-ke-align="alignLeft">
+<tr><td><b>상환 방식</b></td><td><b>첫 달 납입액</b></td><td><b>마지막 달 납입액</b></td><td><b>총이자</b></td></tr>
+<tbody>
+<tr>
+<td>원리금균등</td>
+<td>608,439원</td>
+<td>608,439원</td>
+<td>1,903,794원</td>
+</tr>
+<tr>
+<td>원금균등</td>
+<td>655,556원</td>
+<td>558,334원</td>
+<td>1,850,000원</td>
+</tr>
+<tr>
+<td>만기일시</td>
+<td>100,000원</td>
+<td>20,100,000원</td>
+<td>3,600,000원</td>
+</tr>
+</tbody>
+</table>
+<p data-ke-size="size16">원금균등은 원리금균등보다 첫 달에 <b>47,117원</b>을 더 내지만 총이자는 <b>53,794원</b> 적어요. 월 납입액이 매달 조금씩 줄어드는 대신 초반 부담이 커지는 구조예요. 만기일시는 첫 달에 10만 원만 내도 되지만, 마지막 달에 원금까지 2,010만 원을 준비해야 해요.</p>
+<img src="img/loan-interest_guide_2.png" alt="대출이자 계산기 화면 — 원리금균등·원금균등·만기일시 세 방식 비교 카드">
+<p data-ke-size="size16">세 방식의 첫 달&middot;마지막 달&middot;총이자를 나란히 비교한 화면 &mdash; 카드의 &lsquo;이 방식의 상환표&rsquo;를 누르면 아래 표가 그 방식으로 바뀌어요.</p>
+<h2 data-ke-size="size26">예시 2. 거치기간이 있으면 얼마나 더 낼까?</h2>
+<p data-ke-size="size16">거치기간은 처음 몇 달 동안 <b>이자만 내고 원금은 그대로 두는</b> 기간이에요. 그래서 당장의 월 부담은 줄지만, 원금이 줄지 않아 전체 이자는 늘어나요.</p>
+<p data-ke-size="size16"><b>3,000만 원, 연 5.2%, 60개월, 12개월 거치</b>를 넣어 보면 첫 12개월은 매달 이자 <b>130,000원</b>만 내요. 13회차부터는 원리금 <b>693,600원</b>을 48번 내고, 총이자는 <b>4,852,803원</b>이에요. 같은 조건에서 거치가 없으면 월 568,890원씩 60번, 총이자 4,133,401원이니까 <b>719,402원</b>을 더 내는 셈이에요.</p>
+<p data-ke-size="size16">&lsquo;거치 12개월 예시 적용&rsquo;을 누르면 이 조건이 그대로 들어가고, 상환표 첫 12행은 원금이 0원으로 표시돼요. 거치가 언제 끝나는지, 그다음 달부터 얼마가 빠져나가는지 눈으로 확인하세요.</p>
+<img src="img/loan-interest_guide_3.png" alt="대출이자 계산기 화면 — 회차별 원금·이자·남은 원금 상환표">
+<p data-ke-size="size16">회차별 원금&middot;이자&middot;남은 원금 표 &mdash; 12회씩 넘겨 보거나 &lsquo;전체 CSV 내려받기&rsquo;로 모든 회차를 저장할 수 있어요.</p>
+<h2 data-ke-size="size26">결과는 어떻게 남기나요?</h2>
+<ol style="list-style-type: decimal;" data-ke-list-type="decimal">
+<li><b>결과 복사:</b> 세 방식의 첫 달&middot;마지막 달&middot;총이자&middot;총상환액을 글자로 복사해요. 은행 상담이나 가족과 비교할 때 메모장&middot;카톡에 그대로 붙여넣으면 돼요.</li>
+<li><b>링크 복사:</b> 지금 넣은 조건이 주소에 담겨 복사돼요. 나중에 다시 열거나 다른 사람에게 보낼 때 같은 조건으로 시작할 수 있어요.</li>
+<li><b>전체 CSV 내려받기:</b> 화면에 보이는 12행이 아니라 전체 회차의 납입액&middot;원금&middot;이자&middot;잔액을 저장해요. 엑셀에서 열어 상환 계획표로 쓸 수 있어요.</li>
+</ol>
+<h2 data-ke-size="size26">숫자가 약정서와 다를 수 있어요</h2>
+<p data-ke-size="size16">고정 명목 연이자율을 12로 나눈 월 이율, 같은 길이의 납입 기간, 거치 중에는 이자만 내고 원금이 줄지 않는다는 가정으로 계산해요. <b>실제 일수에 따른 이자, 변동금리, 중도상환, 연체이자와 수수료는 반영하지 않아요.</b> 0% 대출도 계산되지만, 최종 금액은 금융사가 발급한 상환표와 약정서로 꼭 확인하세요.</p>
+<h2 data-ke-size="size26">짧은 사용 영상</h2>
+<p data-ke-size="size16"><a href="https://sw391011-png.github.io/loan-interest/demo.mp4"><b>20초 한글 자막 영상 보기</b></a> &middot; <a href="https://sw391011-png.github.io/loan-interest/">앱에서 직접 따라 하기</a></p>
+<p data-ke-size="size16">영상은 2,000만 원&middot;연 6%&middot;36개월 예시로 조건 넣기부터 세 방식 비교, 상환표 확인까지의 순서만 보여줘요. 실제 금액은 본인 조건으로 다시 계산해 보세요.</p>
+
+</div></body></html>
