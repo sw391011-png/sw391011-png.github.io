@@ -120,6 +120,7 @@ td.cat-cell{white-space:normal;min-width:96px;font-weight:600}
 
 /* 상품 표 */
 .tw-main{margin-top:14px}
+#sellerTable{scroll-margin-top:64px}
 #mainTable th,#mainTable td{padding:10px}
 .c-rank{width:52px}
 .td-rank{font-weight:800;font-variant-numeric:tabular-nums;color:var(--text-2)}
@@ -174,6 +175,7 @@ td.cat-cell{white-space:normal;min-width:96px;font-weight:600}
 .result-line strong{color:var(--text);font-weight:800;font-size:13.5px;font-variant-numeric:tabular-nums}
 .chip{display:inline-flex;align-items:center;gap:6px;background:var(--accent-soft);border:1px solid var(--accent-line);color:#1E3A8A;border-radius:999px;padding:4px 4px 4px 10px;font-size:11px;font-weight:800;letter-spacing:-.01em}
 .chip button{display:grid;place-items:center;width:18px;height:18px;border:0;border-radius:999px;background:rgba(30,58,138,.1);color:#1E3A8A;font-size:10px;line-height:1;padding:0}
+.chip.warn{background:#FFFBEB;border-color:#FDE68A;color:#92400E;padding:4px 10px}
 
 /* ── 버튼─토스트 ─────────────────────────── */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:38px;padding:0 13px;border-radius:10px;border:1px solid var(--line-strong);background:var(--surface);font-size:12.5px;font-weight:700;letter-spacing:-.02em;white-space:nowrap;transition:background .14s ease,border-color .14s ease}

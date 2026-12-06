@@ -617,17 +617,17 @@
       $("moreBtn").hidden = next >= rows.length;
       $("moreBtn").textContent = "더 보기 (" + fmtN(rows.length - next) + "개 남음)";
     }
-    renderResultLine(rows.length);
+    renderResultLine(rows);
   }
 
-  function renderResultLine(n) {
-    var out = ['<strong>' + fmtN(n) + "개</strong>"];
+  function renderResultLine(rows) {
+    var out = ['<strong>' + fmtN(rows.length) + "개</strong>"];
     if (state.source === "trend") {
       out.push('<span class="chip">🔥 급상승·가격변동<button type="button" id="chipTrendOff" aria-label="급상승 조건 끄기">✕</button></span>');
     }
-    if (state.preset) {
-      var names = { blue: "💎 블루오션", hot: "🔥 급상승·가격변동", deal: "🏷️ 고할인", gem: "⭐ 고평점 저리뷰" };
-      out.push('<span class="chip">' + names[state.preset] + "<button type=\"button\" id=\"chipPresetOff\" aria-label=\"프리셋 조건 끄기\">✕</button></span>");
+    if (state.preset && state.preset !== "hot") {
+      var names = { blue: "💎 블루오션", deal: "🏷️ 고할인", gem: "⭐ 고평점 저리뷰" };
+      out.push('<span class="chip">' + (names[state.preset] || "") + "<button type=\"button\" id=\"chipPresetOff\" aria-label=\"프리셋 조건 끄기\">✕</button></span>");
     }
     var conds = [];
     if (state.minP !== null || state.maxP !== null) {
@@ -643,6 +643,12 @@
       var riser = ((DATA.rising && DATA.rising.items) || []).filter(function (x) { return x.d > 0; }).length;
       var down = ((DATA.trends && DATA.trends.priceDown) || []).length;
       out.push('<span class="muted">전일 대비 상승 ' + fmtN(riser) + "개 · 가격 인하 " + fmtN(down) + "개</span>");
+    }
+    if (state.maxRev !== null || state.minRating !== null) {
+      var unknown = rows.filter(function (r) { return !DATA.hasReviews[r.mallKey]; }).length;
+      if (unknown) {
+        out.push('<span class="chip warn" title="리뷰 수를 공개하지 않는 몰의 상품은 리뷰 0으로 집계돼 조건을 통과하지만 경쟁도를 알 수 없습니다.">리뷰 미공개 몰 ' + fmtN(unknown) + "개 포함</span>");
+      }
     }
     if (state.preset || conds.length || state.source === "trend") {
       out.push('<button class="btn sm" type="button" id="clearFilters" style="height:28px;padding:0 9px;font-size:11px">조건 초기화</button>');
