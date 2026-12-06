@@ -850,9 +850,9 @@
     $('#resSummary').textContent = g.summary;
     var bt = brainType(sc);
     if (sc.total >= 55) {
-      $('#resType').innerHTML = '오늘의 뇌 유형 · <b>' + bt.icon + ' ' + bt.name + '</b> — ' + bt.desc;
+      $('#resType').innerHTML = '오늘의 뇌 유형 · <b>' + bt.icon + ' ' + bt.name + '</b>';
     } else {
-      $('#resType').textContent = '오늘은 유형보다 회복이 먼저예요 — 물 한 잔, 15분 눈 감기';
+      $('#resType').textContent = '오늘은 회복이 먼저예요 · 물 한 잔, 짧은 휴식';
     }
     $('#resScore').textContent = '0';
 
