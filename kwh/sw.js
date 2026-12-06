@@ -1,5 +1,5 @@
 /* 겨울 전기요금 계산기 서비스워커 — 앱 껍데기를 캐시해 오프라인에서도 계산됩니다 */
-const CACHE = 'kwh-v1.0.1';
+const CACHE = 'kwh-v1.0.1-seo1';
 const ASSETS = [
   './',
   './index.html',

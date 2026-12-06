@@ -1,5 +1,5 @@
 /* 딱정산 서비스워커 — 앱 껍데기를 캐시해 오프라인에서도 정산됩니다 */
-const CACHE = 'nbbang-v1.0.9';
+const CACHE = 'nbbang-v1.0.9-seo1';
 const ASSETS = [
   './',
   './index.html',

@@ -1627,6 +1627,31 @@
   function init() {
     store = readStore();
     render();
+    $('#splitExample')?.addEventListener('click', function () {
+      if (hasContent(state)) {
+        toast('입력 중인 모임을 먼저 마무리해 주세요.');
+        return;
+      }
+      state.name = '회식 정산 예시';
+      state.people = ['가람', '나래', '다온', '라온', '마루'].map(function (name) {
+        return { id: uid('p'), name: name };
+      });
+      var ids = state.people.map(function (person) { return person.id; });
+      state.myId = ids[0];
+      state.settings.treasurerId = ids[0];
+      var first = blankRound(0);
+      first.amount = '80000';
+      first.attendees = ids.slice(0, 4);
+      var second = blankRound(1);
+      second.amount = '80000';
+      second.alcOn = true;
+      second.alcohol = '30000';
+      second.noAlc = [ids[3], ids[4]];
+      second.payers[0].personId = ids[1];
+      state.rounds = [first, second];
+      invalidate();
+      setStep(3);
+    });
     // 오프라인 설치 (PWA)
     if ('serviceWorker' in navigator && location.protocol === 'https:') {
       window.addEventListener('load', function () {

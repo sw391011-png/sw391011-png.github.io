@@ -360,6 +360,13 @@
     <p>12~2월에는 한 달 1,000kWh를 넘는 사용분에 <b>슈퍼유저 요금</b>(저압 736.2원/kWh)이 붙어요. 전기로만 난방하는 집이라면 이 선을 넘지 않는 게 가장 중요해요. 위 계산기에서 기기와 시간을 조절하면 400kWh·1,000kWh 경계까지 얼마나 남았는지 바로 볼 수 있어요.</p>
   </section>
 
+<section class="action-tool" aria-labelledby="heater-example-title">
+  <h2 id="heater-example-title">2,000W 온풍기를 하루 3시간 켜면 전기요금은?</h2>
+  <p>정격 소비전력 2,000W로 하루 3시간씩 30일 계속 가동하면 180kWh를 더 써요. 같은 조건의 1,000W 온풍기는 90kWh를 사용해요.</p>
+  <p>추가 요금은 기존 사용량에 따라 달라요. 평소 350kWh를 쓰는 집이라면 180kWh가 더해져 총 530kWh가 됩니다. <a href="#calc">기존 사용량과 난방기 설정으로 계산하기</a> · <a href="#tariff">적용 요금표 확인</a></p>
+  <button type="button" id="heaterExample">1,000W·2,000W 비교 예시 입력</button>
+</section>
+
 <details class="action-tool" id="action-tool" data-app="kwh" data-kind="calc">
   <summary>난방기 사용량 빠르게 비교</summary>
   <div class="action-body">
@@ -426,6 +433,13 @@
     const second = b * c * d / 1000;
     status.textContent = 'A ' + format.format(first) + ' kWh · B ' + format.format(second) + ' kWh · 차이 ' + format.format(Math.abs(first - second)) + ' kWh';
   };
+  document.getElementById('heaterExample').addEventListener('click', () => {
+    if (fields.some(field => field.value !== '') && !window.confirm('비교 항목을 예시 값으로 바꿀까요?')) return;
+    [1000, 2000, 3, 30].forEach((value, index) => { fields[index].value = value; });
+    tool.open = true;
+    refresh();
+    tool.querySelector('summary').focus();
+  });
   tool.addEventListener('input', refresh);
   refresh();
 })();
