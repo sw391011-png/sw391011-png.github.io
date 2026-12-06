@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="google-adsense-account" content="ca-pub-1228559005793652">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1228559005793652" crossorigin="anonymous"></script>
+<title>이사 견적 비교표 | 사다리차·추가비를 같은 조건으로 비교</title>
+<meta name="description" content="업체마다 다른 이사 견적을 같은 조건으로 맞춰 비교합니다. 기본가·확정 추가비·조건부 비용을 나눠 확정 금액과 최대 금액을 보여주고, 미확인 항목은 업체에 물어볼 질문으로 정리합니다.">
+<meta name="keywords" content="이사 견적 비교, 이사비 비교, 사다리차 비용, 이사 추가비, 포장이사 견적, 원룸 이사비, 이사 견적서 비교표, 이사비 계산">
+<meta name="author" content="견적 한 장 비교">
+<meta name="theme-color" content="#171515">
+<meta name="format-detection" content="telephone=no">
+<link rel="canonical" href="https://sw391011-png.github.io/quote-compare/">
+<meta property="og:title" content="이사 견적 비교 — 기본가 말고 내가 낼 금액">
+<meta property="og:description" content="사다리차·포장·가전 설치·폐기물까지, 업체별 견적을 같은 기준으로 맞춰 확정 금액과 조건부 비용을 한눈에 비교하세요.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sw391011-png.github.io/quote-compare/">
+<meta property="og:site_name" content="견적 한 장 비교">
+<meta property="og:image" content="https://sw391011-png.github.io/quote-compare/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="이사 견적 비교 — 기본가 말고 내가 낼 금액">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="이사 견적 비교 — 기본가 말고 내가 낼 금액">
+<meta name="twitter:description" content="업체별 이사 견적을 같은 조건으로 맞춰 비교하는 무료 도구.">
+<link rel="icon" href="./assets/app-icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./quote.css?v=2">
+<script defer src="./quote.js?v=2"></script>
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="top">
+  <div class="wrap head">
+    <a href="./" class="brand"><span aria-hidden="true">≡</span> 견적 한 장 비교</a>
+    <a class="nav" href="#guide">비교 기준</a>
+  </div>
+</header>
+
+<main class="wrap" id="main">
+  <section class="hero">
+    <p class="kicker">이사 견적 비교</p>
+    <h1>기본가 말고,<br>내가 낼 금액.</h1>
+    <p>업체마다 다른 견적서를 같은 기준으로 맞춰요. <strong>확정된 금액</strong>과 <strong>붙을 수 있는 비용</strong>을 따로 보여드려요.</p>
+    <div class="actions">
+      <button id="add" class="primary" type="button">+ 업체 추가</button>
+      <button id="sample" type="button">예시 보기</button>
+      <button id="reset" class="plain" type="button">새 비교 시작</button>
+    </div>
+  </section>
+
+  <section id="conditions" aria-labelledby="cond-heading">
+    <div class="section-title">
+      <div><p class="kicker">모든 업체에 똑같이</p><h2 id="cond-heading">공통 이사 조건</h2></div>
+      <span class="badge">먼저 맞춰두기</span>
+    </div>
+    <p class="support">날짜·출발지·도착지·짐 양이 다르면 같은 견적이 아니에요. 여기 적은 조건은 모든 업체에 같은 말로 전하고, 비교표·내려받기 파일에도 함께 남아요.</p>
+    <div class="cond-grid">
+      <label>이사 날짜<input type="date" id="c-date"></label>
+      <label>출발지<input type="text" id="c-from" maxlength="40" placeholder="예: 서울 마포구 아현동"></label>
+      <label>도착지<input type="text" id="c-to" maxlength="40" placeholder="예: 경기 성남시 분당구"></label>
+      <label>짐 양<select id="c-size"><option value="">선택</option><option>원룸</option><option>투룸</option><option>쓰리룸</option><option>사무실</option><option>기타</option></select></label>
+      <label>엘리베이터<select id="c-elev"><option value="">선택</option><option>양쪽 있음</option><option>한쪽만 있음</option><option>없음</option></select></label>
+    </div>
+    <div class="cond-copy">
+      <p id="cond-line" class="cond-line">조건을 입력하면 업체에 보낼 문장이 만들어져요.</p>
+      <button type="button" id="copy-cond">조건 복사</button>
+    </div>
+  </section>
+
+  <section id="comparison" aria-labelledby="compare-heading">
+    <div class="section-title">
+      <div><p class="kicker">같은 조건끼리</p><h2 id="compare-heading">비교 결과</h2></div>
+      <span id="mode" class="badge">내 견적</span>
+    </div>
+    <p id="compare-note" class="prompt" role="status"></p>
+    <div id="summary" class="summary"></div>
+  </section>
+
+  <section aria-labelledby="quotes-heading">
+    <div class="section-title"><div><p class="kicker">견적서 옆에 두고</p><h2 id="quotes-heading">업체별 견적 입력</h2></div></div>
+    <p class="support">기본가는 받은 견적서의 금액을 적어요. 기본가에 이미 포함된 항목은 한 번 더 더하지 않아요.</p>
+    <div id="quotes"></div>
+  </section>
+
+  <section aria-labelledby="ask-heading" class="note">
+    <h2 id="ask-heading">업체에 확인할 질문</h2>
+    <ul id="questions"></ul>
+    <div class="actions">
+      <button type="button" id="copy">비교 결과 복사</button>
+      <button type="button" id="download">비교표 내려받기</button>
+      <button type="button" id="print">인쇄 / PDF</button>
+    </div>
+    <p id="save-status" class="small" role="status"></p>
+  </section>
+
+  <section id="guide" class="guide">
+    <h2>어떻게 계산하나요?</h2>
+    <dl>
+      <dt>확정 기준</dt><dd>기본가와 확정 추가비를 더한 금액. 모르는 값이 있으면 확정 총액으로 보지 않아요.</dd>
+      <dt>발생 시</dt><dd>입력된 조건부 추가비가 전부 붙을 때의 참고 금액. 모르는 비용은 포함되지 않아요.</dd>
+      <dt>최저 표시</dt><dd>기본가를 입력한 업체 가운데 확정 금액이 가장 낮은 곳에 표시해요. 미확인 항목이 남아 있으면 그만큼 실제 금액은 올라갈 수 있어요.</dd>
+    </dl>
+    <p>최종 결제액을 보장하지 않아요. 이사 날짜·출발지·도착지·작업 범위를 맞춰서 비교하세요. 입력값은 이 브라우저에만 저장돼요.</p>
+  </section>
+
+  <aside class="ad-slot" aria-label="광고">
+    <span class="ad-label">광고</span>
+    <ins class="adsbygoogle" style="display:block;width:100%;min-height:90px" data-ad-client="ca-pub-1228559005793652" data-ad-format="auto" data-full-width-responsive="true"></ins>
+  </aside>
+</main>
+
+<footer class="wrap">
+  <p>견적 한 장 비교 · 결제 전에 조건을 문서로 확인하세요.</p>
+  <p><a href="https://solve-anything.tistory.com/entry/moving-quote-extra-fees-guide">이사 견적 비교하는 법 (유정 블로그)</a></p>
+</footer>
+</body>
+</html>

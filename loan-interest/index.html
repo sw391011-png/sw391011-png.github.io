@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="google-adsense-account" content="ca-pub-1228559005793652">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1228559005793652" crossorigin="anonymous"></script>
+<title>대출이자 계산기 | 원리금균등·원금균등·만기일시 월 납입금·총이자 비교</title>
+<meta name="description" content="대출금액·연 금리·기간·거치기간을 넣으면 원리금균등, 원금균등, 만기일시상환의 첫 달·마지막 달 납입금과 총이자를 같은 조건으로 비교합니다. 월별 상환표 CSV, 결과 복사 지원.">
+<meta name="keywords" content="대출이자 계산기, 원리금균등, 원금균등, 만기일시상환, 대출 월 상환액, 총이자 계산, 거치기간, 상환 스케줄 CSV">
+<meta name="author" content="갚는금액">
+<meta name="theme-color" content="#121820">
+<meta name="format-detection" content="telephone=no">
+<link rel="canonical" href="https://sw391011-png.github.io/loan-interest/">
+<meta property="og:title" content="대출이자 계산기 — 세 가지 상환 방식 월 납입금·총이자 비교">
+<meta property="og:description" content="같은 대출 조건에서 원리금균등·원금균등·만기일시상환의 첫 달 부담과 총이자를 나란히 비교하고, 월별 상환표를 CSV로 받아보세요.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sw391011-png.github.io/loan-interest/">
+<meta property="og:site_name" content="갚는금액">
+<meta property="og:image" content="https://sw391011-png.github.io/loan-interest/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="대출이자 계산기 — 월 납입금·총이자 비교">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="대출이자 계산기 — 월 납입금·총이자 비교">
+<meta name="twitter:description" content="원리금균등·원금균등·만기일시상환을 같은 조건으로 비교하는 대출이자 계산기.">
+<link rel="icon" href="./assets/app-icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./style.css?v=2">
+<script defer src="./app.js?v=2"></script>
+</head>
+<body>
+<a class="skip" href="#main">본문 바로가기</a>
+<header class="mast">
+  <div class="shell bar">
+    <a class="brand" href="./"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5.5 16.5 10 12l3 3 5.5-6M14.5 9h4v4M4 4v16h16" stroke-linecap="round" stroke-linejoin="round"/></svg></span>갚는금액</a>
+    <nav aria-label="바로가기"><a href="#how">사용법</a><a href="#guide">계산 범위</a></nav>
+  </div>
+</header>
+
+<main id="main" class="shell">
+  <section class="hero">
+    <p class="tag">상환 부담 시뮬레이션</p>
+    <h1>대출이자 계산기</h1>
+    <p>같은 대출 조건이라도 갚는 방식마다 <strong>매달 낼 돈</strong>과 <strong>총이자</strong>가 달라요. 거치기간까지 넣어 실제 상환 흐름에 가깝게 비교하세요.</p>
+  </section>
+
+  <div class="workspace">
+    <section class="inputs panel" aria-labelledby="input-title">
+      <div class="heading"><h2 id="input-title">대출 조건</h2><span id="sample-label" class="tag">예시 입력</span></div>
+      <form id="loan-form" novalidate>
+        <div class="fields">
+          <div class="field">
+            <label for="amount">대출금액</label>
+            <div class="group">
+              <input id="amount" type="text" inputmode="decimal" maxlength="22" value="10000" autocomplete="off" aria-describedby="amount-read">
+              <select id="amount-unit" aria-label="대출금액 단위"><option value="10000">만원</option><option value="1">원</option></select>
+            </div>
+            <p id="amount-read" class="small">100,000,000원</p>
+          </div>
+          <div class="field">
+            <label for="apr">연 이자율</label>
+            <div class="group suffix"><input id="apr" type="text" inputmode="decimal" maxlength="11" value="5" autocomplete="off"><span aria-hidden="true">%</span></div>
+            <p class="small">약정서의 연 금리를 그대로</p>
+          </div>
+          <div class="field">
+            <label for="term">상환 기간</label>
+            <div class="group">
+              <input id="term" type="text" inputmode="numeric" maxlength="6" value="20" autocomplete="off">
+              <select id="term-unit" aria-label="상환 기간 단위"><option value="12">년</option><option value="1">개월</option></select>
+            </div>
+            <div class="chips" id="term-presets" role="group" aria-label="기간 빠른 선택">
+              <button type="button" data-term="12">1년</button><button type="button" data-term="36">3년</button><button type="button" data-term="60">5년</button><button type="button" data-term="120">10년</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="grace">거치기간 <span class="opt">선택</span></label>
+            <div class="group suffix"><input id="grace" type="text" inputmode="numeric" maxlength="3" value="0" autocomplete="off"><span aria-hidden="true">개월</span></div>
+            <p class="small">이자만 내는 기간 · 없으면 0</p>
+          </div>
+        </div>
+
+        <fieldset>
+          <legend>자세히 볼 상환 방식</legend>
+          <div id="methods" class="methods">
+            <label><input name="method" type="radio" value="annuity" checked><span>원리금균등</span></label>
+            <label><input name="method" type="radio" value="principal"><span>원금균등</span></label>
+            <label><input name="method" type="radio" value="bullet"><span>만기일시</span></label>
+          </div>
+        </fieldset>
+
+        <div class="form-actions">
+          <button class="sample" type="button" id="example">예시 불러오기</button>
+          <button type="button" id="clear">입력 지우기</button>
+        </div>
+        <p id="invalid" class="error" role="status" hidden></p>
+      </form>
+    </section>
+
+    <section class="result panel" aria-labelledby="result-title">
+      <div class="heading"><h2 id="result-title" tabindex="-1">상환 결과</h2><span id="method-tag" class="tag">원리금균등</span></div>
+      <div id="result-live" role="status" aria-live="polite" aria-atomic="true">
+        <p id="primary-caption">예상 첫 달 납입금</p>
+        <strong id="primary">–</strong>
+        <p id="primary-note" class="small"></p>
+        <dl id="metrics">
+          <div><dt>마지막 달 납입</dt><dd id="last-pay">–</dd></div>
+          <div><dt>월평균 납입</dt><dd id="avg-pay">–</dd></div>
+          <div><dt>총이자</dt><dd id="total-interest">–</dd></div>
+          <div><dt>원금 포함 총상환액</dt><dd id="total-paid">–</dd></div>
+        </dl>
+      </div>
+      <div class="result-actions">
+        <button type="button" id="copy">결과 복사</button>
+        <button type="button" id="share">링크 복사</button>
+      </div>
+      <p id="copy-status" class="small" role="status"></p>
+    </section>
+  </div>
+
+  <section id="compare" aria-labelledby="compare-title" hidden>
+    <div class="heading"><h2 id="compare-title">같은 조건으로 세 방식 비교</h2></div>
+    <p class="support">총이자가 적더라도 첫 달 또는 만기 부담은 다를 수 있어요. 납입액과 납입 시점을 함께 보세요.</p>
+    <div id="compare-grid" class="compare-grid"></div>
+    <p id="compare-note" class="small" aria-live="polite"></p>
+  </section>
+
+  <section id="schedule" aria-labelledby="schedule-title" hidden>
+    <div class="heading schedule-head">
+      <div><p class="tag">월별 내역 · 원 단위</p><h2 id="schedule-title" tabindex="-1">상환 스케줄</h2></div>
+      <button type="button" id="csv">전체 CSV 내려받기</button>
+    </div>
+    <div class="table-wrap" role="region" aria-label="월별 상환 스케줄. 모바일에서 가로 스크롤 가능" tabindex="0">
+      <table>
+        <caption id="table-caption">월별 상환 내역</caption>
+        <thead><tr><th scope="col">회차</th><th scope="col">납입액</th><th scope="col">원금</th><th scope="col">이자</th><th scope="col">남은 원금</th></tr></thead>
+        <tbody id="schedule-body"></tbody>
+      </table>
+    </div>
+    <div class="schedule-tools">
+      <p id="schedule-count" class="small" aria-live="polite"></p>
+      <button id="more" type="button">다음 12회 보기</button>
+    </div>
+    <p id="download-status" class="small" role="status"></p>
+  </section>
+
+  <section id="how" class="usage" aria-labelledby="how-title">
+    <p class="tag">처음 쓰는 분을 위한 안내</p>
+    <h2 id="how-title">대출이자 계산기 사용법</h2>
+    <ol class="steps">
+      <li><strong>같은 조건을 넣어요.</strong> 대출 원금, 계약서의 연 금리, 실제 상환 기간을 적으세요. 2,000만 원이면 &lsquo;2,000&rsquo;과 &lsquo;만원&rsquo;을 고르고, 3년은 &lsquo;3년&rsquo; 또는 &lsquo;36개월&rsquo;로 넣어요. 기간 칩(1년·3년·5년·10년)을 누르면 바로 바뀌어요.</li>
+      <li><strong>거치기간이 있다면 개월 수로 넣어요.</strong> 처음 몇 달 동안 이자만 내는 조건이면 그 기간을 적으세요. 거치 중에는 원금이 줄지 않아 전체 이자가 늘어나는 걸 표에서 바로 볼 수 있어요.</li>
+      <li><strong>세 방식의 부담을 나눠 봐요.</strong> 첫 달·마지막 달 납입액과 총이자를 같이 비교하세요. 월 납입액이 작아 보여도 만기 원금이 남을 수 있어요.</li>
+      <li><strong>필요한 상환표를 가져가요.</strong> 비교 카드의 &lsquo;이 방식의 상환표&rsquo;를 누르면 월별 원금·이자·잔액이 바뀌어요. &lsquo;전체 CSV 내려받기&rsquo;는 보이는 행뿐 아니라 전체 회차를 저장하고, &lsquo;결과 복사&rsquo;는 세 방식 요약을 글자로 복사해요.</li>
+    </ol>
+    <p class="how-links"><a href="#compare">세 방식 비교로 가기</a> · <a href="#schedule">상환 스케줄 보기</a></p>
+
+    <h3>활용 예시</h3>
+    <p class="guide-note">가상의 조건이에요. 예시를 누르면 현재 입력값이 바뀌어요.</p>
+    <div class="example-grid">
+      <article>
+        <h4>월 부담과 총이자 중 무엇을 먼저 볼까?</h4>
+        <p>2,000만 원, 연 6%, 36개월. 원리금균등은 첫 달 608,439원·총이자 1,903,794원, 원금균등은 첫 달 655,556원·총이자 1,850,000원이에요. 초기 월 부담과 전체 비용이 서로 다르게 움직이는 예예요.</p>
+        <button type="button" data-loan-example="compare">이 조건으로 3가지 비교</button>
+      </article>
+      <article>
+        <h4>만기에 목돈이 얼마나 필요할까?</h4>
+        <p>4,000만 원, 연 4.8%, 12개월 만기일시. 만기 전에는 월 160,000원이지만 마지막 달에는 원금까지 40,160,000원을 납입해요. 적은 월 이자만 보고 만기 준비금을 빠뜨리지 않도록 확인하세요.</p>
+        <button type="button" data-loan-example="maturity">만기 목돈 예시 적용</button>
+      </article>
+      <article>
+        <h4>거치기간이 있으면 얼마나 더 낼까?</h4>
+        <p>3,000만 원, 연 5.2%, 5년 원리금균등에 1년 거치를 넣으면 첫 12개월은 이자 130,000원만 내고, 이후 48개월 동안 원리금을 갚아요. 거치가 없는 경우와 총이자를 나란히 비교해 보세요.</p>
+        <button type="button" data-loan-example="grace">거치 12개월 예시 적용</button>
+      </article>
+    </div>
+  </section>
+
+  <section id="guide" class="guide" aria-labelledby="guide-title">
+    <p class="tag">계산 범위</p>
+    <h2 id="guide-title">약정서와 금액이 다를 수 있어요</h2>
+    <p>고정 명목 연이자율을 12로 나눈 월 이율과 같은 길이의 납입 기간을 가정해요. 월별 이자를 원 단위로 반올림하며 상환을 끝내는 회차에서 원금 잔액을 맞춰요. <strong>실제 일수에 따른 이자, 변동금리, 중도상환, 연체와 수수료는 반영하지 않아요.</strong> 거치기간 중에는 이자만 내고 원금은 그대로라고 봐요. 금융사의 약정과 상환표를 먼저 확인하세요.</p>
+    <div class="faq">
+      <details><summary>원리금균등과 원금균등은 무엇이 다른가요?</summary><p>원리금균등은 이자와 원금을 합친 금액이 대부분의 달에 비슷해요. 원금균등은 매달 원금을 고르게 나누므로 초반 납입액은 더 클 수 있지만, 갚을수록 이자가 줄어요. 원 단위 반올림이나 마지막 회차 조정으로 차이가 날 수 있어요.</p></details>
+      <details><summary>만기일시상환에서 마지막 달이 큰 이유는?</summary><p>기간 중에는 이자만 내다가 마지막 달에 이자와 원금 전액을 내요. 기간이 1개월이면 그 한 회차에서 둘 다 내요.</p></details>
+      <details><summary>거치기간은 어떻게 계산하나요?</summary><p>거치기간 동안에는 매달 이자만 내고 원금은 줄지 않아요. 거치가 끝난 뒤 남은 개월 수로 원금을 나눠 갚아요. 그래서 같은 기간이라도 거치가 길수록 총이자가 늘어나요.</p></details>
+      <details><summary>0% 대출이나 중도상환도 계산할 수 있나요?</summary><p>0%는 입력할 수 있고 총이자는 0원으로 계산해요. 만기일시상환이면 0%라도 마지막 회차에 원금을 갚아요. 중도상환이나 수수료는 반영하지 않아요.</p></details>
+    </div>
+    <p class="source"><a href="https://omoney.kbstar.com/quics?QSL=F&amp;page=C042003" target="_blank" rel="noopener noreferrer">상환 방식 참고: KB국민은행 금융계산기</a></p>
+  </section>
+
+  <aside class="ad-slot" aria-label="광고">
+    <span class="ad-label">광고</span>
+    <ins class="adsbygoogle" style="display:block;width:100%;min-height:90px" data-ad-client="ca-pub-1228559005793652" data-ad-format="auto" data-full-width-responsive="true"></ins>
+  </aside>
+</main>
+
+<footer class="shell">
+  <p>갚는금액 · 금융상품 추천이 아닌 참고용 계산 도구 · 입력한 조건은 브라우저 밖으로 나가지 않아요.</p>
+  <p class="foot-links"><a href="https://solve-anything.tistory.com/">유정 블로그의 다른 계산 도구</a> · <a href="https://sw391011-png.github.io/">전체 도구 모음</a></p>
+</footer>
+</body>
+</html>

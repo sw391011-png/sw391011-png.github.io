@@ -1,0 +1,308 @@
+'use strict';
+
+const F=[
+  ['ladder','사다리차·승강기'],
+  ['pack','포장·자재'],
+  ['install','가전 분리·설치'],
+  ['carry','층수·장거리 운반'],
+  ['dispose','폐기물 처리'],
+  ['tax','부가세 등 세금'],
+  ['other','기타 비용']
+];
+const C={unknown:'미확인',included:'기본가에 포함',fixed:'확정 추가',possible:'조건부 추가',na:'해당 없음'};
+const money=v=>v===null?'미입력':new Intl.NumberFormat('ko-KR').format(v)+'원';
+const digits=v=>String(v??'').replace(/[^\d]/g,'').slice(0,10);
+const parseMoney=v=>{
+  const d=digits(v);
+  if(d==='')return null;
+  const n=Number(d);
+  return Number.isSafeInteger(n)&&n<=9999999999?n:null;
+};
+const feeOf=(q,k)=>{const f=q&&q.fees&&q.fees[k];return Array.isArray(f)?f:['unknown',''];};
+
+/* 견적 계산: 확정 금액(known)과 조건부 최대(upper)를 분리 */
+function calc(q){
+  const base=parseMoney(q.base);
+  let fixed=0,possible=0;
+  const missing=[],conditional=[],invalid=[];
+  for(const [k,n] of F){
+    const [status,amount]=feeOf(q,k);
+    const m=parseMoney(amount);
+    if(status==='unknown'){missing.push(n);continue;}
+    if(status==='fixed'){
+      if(m===null)missing.push(n); else fixed+=m;
+      continue;
+    }
+    if(status==='possible'){
+      if(m===null)invalid.push(n);
+      else{possible+=m;conditional.push(n);}
+      continue;
+    }
+  }
+  if(base===null)missing.unshift('기본가');
+  const known=base===null?null:base+fixed;
+  const upper=base===null?null:base+fixed+possible;
+  return {base,fixed,possible,known,upper,missing,conditional,invalid};
+}
+
+function rankOf(quotes){
+  const ready=quotes.map((q,i)=>{const z=calc(q);return {i,known:z.known,complete:!z.missing.length&&!z.invalid.length};}).filter(x=>x.known!==null);
+  if(ready.length<2)return {best:-1,tied:true,complete:false};
+  const sorted=[...ready].sort((a,b)=>a.known-b.known);
+  const tied=sorted[0].known===sorted[1].known;
+  return {best:sorted[0].i,tied,complete:sorted[0].complete};
+}
+
+if(typeof module==='object'&&module.exports)module.exports={F,C,calc,money,parseMoney,rankOf,digits};
+
+if(typeof document!=='undefined'){
+  const K='move-quote-compare-v2', OLD='move-quote-compare-v1';
+  const $=id=>document.getElementById(id);
+  const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const blankQuote=(name='')=>({id:String(Date.now())+Math.random().toString(36).slice(2),name,base:'',fees:Object.fromEntries(F.map(([k])=>[k,['unknown','']]))});
+  const blankCond=()=>({date:'',from:'',to:'',size:'',elev:''});
+  let quotes=[], conditions=blankCond(), sample=false, opened=new Set();
+
+  /* ---------- 저장 / 복원 ---------- */
+  (function restore(){
+    let v=null;
+    try{v=JSON.parse(localStorage.getItem(K)||'null');}catch{}
+    if(!v){try{const o=JSON.parse(localStorage.getItem(OLD)||'null');if(Array.isArray(o?.quotes))v={quotes:o.quotes,sample:!!o.sample};}catch{}}
+    if(!v)return;
+    if(Array.isArray(v.quotes)){
+      quotes=v.quotes.filter(x=>x&&x.id).slice(0,8).map(q=>({
+        id:String(q.id),name:typeof q.name==='string'?q.name.slice(0,60):'',base:digits(q.base),
+        fees:Object.fromEntries(F.map(([k])=>{
+          const f=Array.isArray(q.fees?.[k])?q.fees[k]:['unknown',''];
+          return [k,[Object.hasOwn(C,f[0])?f[0]:'unknown',digits(f[1])]];
+        }))
+      }));
+    }
+    if(v.conditions&&typeof v.conditions==='object'){
+      conditions={...blankCond(),...Object.fromEntries(Object.entries(v.conditions).filter(([k,vv])=>k in blankCond()&&typeof vv==='string'))};
+    }
+    sample=!!v.sample;
+  })();
+  if(!quotes.length)quotes=[blankQuote()];
+  opened.add(quotes[0].id);
+
+  let saveTimer=null;
+  function save(){
+    try{
+      localStorage.setItem(K,JSON.stringify({quotes,conditions,sample}));
+      $('save-status').textContent='이 브라우저에 저장됨';
+    }catch{$('save-status').textContent='브라우저 저장을 사용할 수 없어요. 내려받기로 보관하세요.';}
+  }
+  function saveSoon(){clearTimeout(saveTimer);saveTimer=setTimeout(save,400);}
+
+  const title=(q,i)=>((q.name||'').trim())||'업체 '+(i+1);
+
+  /* ---------- 공통 조건 ---------- */
+  function condText(){
+    const c=conditions, parts=[];
+    if(c.date)parts.push(c.date);
+    const way=[c.from,c.to].filter(Boolean).join(' → ');
+    if(way)parts.push(way);
+    if(c.size)parts.push(c.size);
+    if(c.elev)parts.push('엘리베이터 '+c.elev);
+    return parts.join(' · ');
+  }
+  function condSentence(){const t=condText();return t?`${t} 조건으로 이사 견적을 요청드립니다. 같은 조건에서 기본가에 포함되는 항목과 추가로 발생할 수 있는 비용을 나눠서 알려주세요.`:'조건을 입력하면 업체에 보낼 문장이 만들어져요.';}
+  function renderCond(){
+    $('c-date').value=conditions.date;$('c-from').value=conditions.from;$('c-to').value=conditions.to;
+    $('c-size').value=conditions.size;$('c-elev').value=conditions.elev;
+    $('cond-line').textContent=condSentence();
+  }
+
+  /* ---------- 비교 결과 ---------- */
+  function summary(){
+    $('mode').textContent=sample?'가상 예시 · 실제 가격 아님':'내 견적';
+    const n=quotes.length;
+    $('compare-note').textContent=n>1
+      ?'확인되지 않은 비용은 0원으로 계산하지 않아요. 남은 조건을 맞춰서 비교하세요.'
+      :'업체를 두 곳 이상 입력하면 견적을 나란히 비교할 수 있어요.';
+    const {best,tied,complete}=rankOf(quotes);
+    const asks=[];
+    $('summary').innerHTML=quotes.map((q,i)=>{
+      const z=calc(q),name=title(q,i);
+      const unknown=[...z.missing,...z.invalid];
+      if(unknown.length)asks.push(`${name}: ${unknown.join(', ')}의 포함 여부와 실제 추가비는 얼마인가요?`);
+      if(z.conditional.length)asks.push(`${name}: ${z.conditional.join(', ')} 추가비가 적용되는 정확한 조건은 무엇인가요?`);
+      const isBest=i===best&&!tied;
+      return `<article class="result${isBest?' best':''}">
+        <h3>${E(name)}${isBest?` <span class="best-badge">확정 금액 최저${complete?'':' · 미확인 있음'}</span>`:''}</h3>
+        <span class="small">${unknown.length?'확인된 금액만 · 미확인 '+unknown.length+'개':'확정 기준 금액'}</span>
+        <strong class="money">${E(money(z.known))}</strong>
+        <dl>
+          <dt>확정 추가비(입력분)</dt><dd>${money(z.fixed)}</dd>
+          <dt>조건부 추가비(입력분)</dt><dd>${z.conditional.length?money(z.possible):'입력 없음'}</dd>
+          <dt>조건부까지 모두 발생하면</dt><dd>${(z.conditional.length&&z.upper!==null)?money(z.upper):'계산할 조건부 단가 없음'}</dd>
+        </dl>
+        <p class="missing">${unknown.length?'미확인 '+unknown.length+'개 · '+E(unknown.join(', ')):'모든 기본 항목의 확인 상태를 입력했어요.'}</p>
+      </article>`;
+    }).join('');
+    $('questions').innerHTML=(asks.length?asks:['예약금·취소 조건과 견적서에 적힌 작업 범위를 문서로 남겨 주실 수 있나요?']).map(a=>'<li>'+E(a)+'</li>').join('');
+    $('add').disabled=quotes.length>=8;
+    $('add').textContent=quotes.length>=8?'업체는 8곳까지':'+ 업체 추가';
+  }
+
+  /* ---------- 견적 입력 ---------- */
+  function draw(){
+    $('quotes').innerHTML=quotes.map((q,i)=>`
+      <details class="quote" data-id="${E(q.id)}" ${opened.has(q.id)?'open':''}>
+        <summary>${E(title(q,i))}</summary>
+        <div class="quote-body">
+          <div class="base">
+            <label>업체 이름<input data-field="name" value="${E(q.name)}" maxlength="60" placeholder="예: 한결이사"></label>
+            <label>기본가 (원)<input data-field="base" inputmode="numeric" maxlength="10" value="${E(q.base)}" placeholder="예: 450000"></label>
+          </div>
+          ${F.map(([k,n])=>{
+            const [s,m]=feeOf(q,k);
+            return `<div class="row">
+              <div class="line-label">${n}</div>
+              <label><span>포함 여부</span><select aria-label="${n} 포함 여부" data-item="${k}" data-side="0">${Object.entries(C).map(([a,b])=>`<option value="${a}" ${s===a?'selected':''}>${b}</option>`).join('')}</select></label>
+              <label><span>추가비 (원)</span><input aria-label="${n} 추가비" data-item="${k}" data-side="1" inputmode="numeric" maxlength="10" value="${E(m)}" ${['fixed','possible'].includes(s)?'':'disabled'} placeholder="${['fixed','possible'].includes(s)?'금액 입력':'입력 불필요'}"></label>
+            </div>`;
+          }).join('')}
+          <button data-delete type="button" class="del">이 업체 빼기</button>
+        </div>
+      </details>`).join('');
+    summary();
+  }
+
+  const qFor=t=>quotes.find(q=>q.id===t.closest('details')?.dataset.id);
+
+  $('quotes').addEventListener('toggle',e=>{
+    if(e.target.matches('details')){
+      if(e.target.open)opened.add(e.target.dataset.id);else opened.delete(e.target.dataset.id);
+    }
+  },true);
+
+  $('quotes').addEventListener('input',e=>{
+    const t=e.target,q=qFor(t);
+    if(!q)return;
+    if(t.dataset.field){
+      if(t.dataset.field==='base'){
+        const d=digits(t.value);
+        if(t.value!==d)t.value=d;
+        q.base=d;
+      }else{
+        q.name=t.value.slice(0,60);
+        t.closest('details').querySelector('summary').textContent=title(q,quotes.indexOf(q));
+      }
+    }else if(t.dataset.item){
+      const [s,m]=feeOf(q,t.dataset.item);
+      if(t.dataset.side==='0'){
+        q.fees[t.dataset.item]=[t.value,m];
+        const a=t.closest('.row').querySelector('input');
+        a.disabled=!['fixed','possible'].includes(t.value);
+        a.placeholder=a.disabled?'입력 불필요':'금액 입력';
+      }else{
+        const d=digits(t.value);
+        if(t.value!==d)t.value=d;
+        q.fees[t.dataset.item]=[s,d];
+      }
+    }else return;
+    summary();saveSoon();
+  });
+
+  $('quotes').addEventListener('change',e=>{if(e.target.matches('select'))summary();saveSoon();});
+
+  $('quotes').addEventListener('click',e=>{
+    if(!e.target.matches('[data-delete]'))return;
+    const q=qFor(e.target);
+    if(!q)return;
+    if(quotes.length>1&&!confirm(title(q,quotes.indexOf(q))+' 견적을 지울까요?'))return;
+    quotes=quotes.filter(x=>x!==q);
+    if(!quotes.length){quotes=[blankQuote()];opened.add(quotes[0].id);}
+    draw();save();$('add').focus();
+  });
+
+  $('add').onclick=()=>{
+    if(quotes.length>=8)return;
+    const q=blankQuote();quotes.push(q);opened.add(q.id);draw();save();
+    const box=document.querySelector(`[data-id="${q.id}"]`);
+    box.open=true;
+    box.querySelector('input')?.focus();
+    box.scrollIntoView({block:'nearest'});
+  };
+
+  $('sample').onclick=()=>{
+    const dirty=quotes.some(q=>q.name||q.base||Object.values(q.fees).some(f=>f[0]!=='unknown'));
+    if(!sample&&dirty&&!confirm('입력한 비교를 가상 예시로 바꿀까요? 먼저 내려받아 보관할 수 있어요.'))return;
+    const a=blankQuote('예시 A 업체'),b=blankQuote('예시 B 업체');
+    a.base='420000';b.base='475000';
+    a.fees.ladder=['fixed','65000'];a.fees.pack=['included',''];a.fees.install=['possible','25000'];a.fees.tax=['included',''];
+    b.fees.ladder=['included',''];b.fees.pack=['included',''];b.fees.install=['possible','30000'];b.fees.tax=['included',''];
+    quotes=[a,b];opened=new Set([a.id]);sample=true;
+    conditions={date:'',from:'서울 마포구',to:'경기 성남시',size:'투룸',elev:'없음'};
+    renderCond();draw();save();
+  };
+
+  $('reset').onclick=()=>{
+    if(!confirm('현재 견적을 지우고 새 비교를 시작할까요?'))return;
+    quotes=[blankQuote()];sample=false;conditions=blankCond();
+    opened=new Set([quotes[0].id]);renderCond();draw();save();
+  };
+
+  /* 공통 조건 입력 */
+  for(const [id,key] of [['c-date','date'],['c-from','from'],['c-to','to'],['c-size','size'],['c-elev','elev']]){
+    $(id).addEventListener('input',()=>{conditions[key]=$(id).value;renderCond();saveSoon();});
+    $(id).addEventListener('change',()=>{conditions[key]=$(id).value;renderCond();saveSoon();});
+  }
+
+  /* 내보내기 · 복사 */
+  function exportText(){
+    const lines=[];
+    if(sample)lines.push('가상 예시 · 실제 가격 아님');
+    const c=condText();
+    if(c)lines.push('공통 조건: '+c);
+    const {best,tied}=rankOf(quotes);
+    for(const [i,q] of quotes.entries()){
+      const z=calc(q),name=title(q,i),unknown=[...z.missing,...z.invalid];
+      lines.push('');
+      lines.push(`■ ${name}${i===best&&!tied?' (확정 금액 최저)':''}`);
+      lines.push(`기본가: ${money(z.base)}`);
+      lines.push(`확정 기준 금액: ${money(z.known)} (기본가+확정 추가비 ${money(z.fixed)})`);
+      if(z.conditional.length)lines.push(`조건부까지 발생 시: ${money(z.upper)} (${z.conditional.join(', ')})`);
+      if(unknown.length)lines.push(`미확인: ${unknown.join(', ')}`);
+      for(const [k,label] of F){const [st,am]=feeOf(q,k);lines.push(`  · ${label}: ${C[st]}${['fixed','possible'].includes(st)?' '+money(parseMoney(am)):''}`);}
+    }
+    return lines.join('\n').trim();
+  }
+
+  async function copyText(text,msg){
+    try{await navigator.clipboard.writeText(text);$('save-status').textContent=msg;return;}
+    catch{
+      const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';
+      document.body.append(ta);ta.select();
+      let ok=false;try{ok=document.execCommand('copy');}catch{}
+      ta.remove();$('save-status').textContent=ok?msg:'복사가 막혀 있어요. 비교표 내려받기를 사용하세요.';
+    }
+  }
+  $('copy').onclick=()=>copyText(exportText(),'비교 결과를 복사했어요.');
+  $('copy-cond').onclick=()=>copyText(condSentence(),'업체에 보낼 조건 문장을 복사했어요.');
+
+  $('download').onclick=()=>{
+    const rows=[['공통 조건',condText()||'미입력',],['업체','항목','상태','금액']];
+    const out=[];
+    if(sample)out.push(['가상 예시 · 실제 가격 아님','','','']);
+    if(condText())out.push(['공통 조건',condText(),'','']);
+    for(const [i,q] of quotes.entries()){
+      const n=title(q,i).replace(/[\t\r\n]/g,' '),z=calc(q);
+      out.push([n,'기본가',z.base===null?'미입력':'입력',money(z.base)]);
+      out.push([n,'확정 기준 금액','미확인 항목 제외',money(z.known)]);
+      out.push([n,'조건부까지',z.conditional.length?'입력분':'입력 없음',money(z.upper)]);
+      for(const [k,label] of F){const [st,am]=feeOf(q,k);out.push([n,label,C[st],['fixed','possible'].includes(st)?money(parseMoney(am)):'—']);}
+    }
+    const tsv=out.map(r=>r.join('\t')).join('\n');
+    const u=URL.createObjectURL(new Blob(['\ufeff'+tsv],{type:'text/tab-separated-values;charset=utf-8'}));
+    const a=document.createElement('a');a.href=u;a.download='이사-견적-비교.tsv';document.body.append(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(u),1000);
+    $('save-status').textContent='비교표를 내려받았어요. 엑셀에서 열 수 있어요.';
+  };
+
+  $('print').onclick=()=>window.print();
+
+  renderCond();draw();
+}

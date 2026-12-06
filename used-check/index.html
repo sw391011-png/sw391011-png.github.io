@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="google-adsense-account" content="ca-pub-1228559005793652">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1228559005793652" crossorigin="anonymous"></script>
+<title>중고거래 현장 체크 | 노트북 직거래 11가지 점검·보류 기준</title>
+<meta name="description" content="판매자 앞에서 바로 쓰는 중고 노트북 점검 도구. 전원·계정 잠금·배터리·화면·키보드까지 11개 항목을 정상·이상·미확인으로 기록하고, 결제 보류 기준과 판매자에게 보낼 확인 문구를 바로 뽑아냅니다.">
+<meta name="keywords" content="중고 노트북 직거래, 중고거래 체크리스트, 노트북 현장 점검, 배터리 성능, 활성화 잠금, 중고 노트북 사기 예방, 결제 보류">
+<meta name="author" content="중고거래 현장 체크">
+<meta name="theme-color" content="#111521">
+<meta name="format-detection" content="telephone=no">
+<link rel="canonical" href="https://sw391011-png.github.io/used-check/">
+<meta property="og:title" content="중고거래 현장 체크 — 노트북 직거래 11가지 점검">
+<meta property="og:description" content="전원·계정 잠금·본체·사양·충전부터 화면·키보드·단자까지 11개 항목을 현장에서 기록하고, 결제 전에 보류할 기준을 확인하세요.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sw391011-png.github.io/used-check/">
+<meta property="og:site_name" content="중고거래 현장 체크">
+<meta property="og:image" content="https://sw391011-png.github.io/used-check/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="중고거래 현장 체크 — 노트북 직거래 11가지 점검">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="중고거래 현장 체크 — 노트북 편">
+<meta name="twitter:description" content="판매자 앞에서 쓰는 중고 노트북 점검 도구. 11개 항목 기록과 결제 보류 판단.">
+<link rel="icon" href="./assets/app-icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./style.css?v=2">
+<script defer src="./check.js?v=2"></script>
+</head>
+<body>
+<a class="skip" href="#main">본문으로</a>
+<header>
+  <div class="shell mast">
+    <a class="brand" href="./"><i aria-hidden="true"></i>중고거래 현장 체크</a>
+    <span>노트북 편</span>
+  </div>
+</header>
+
+<main id="main" class="shell">
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow">구매 전 현장 점검</p>
+      <h1>보이는 것만<br><span>확인으로.</span></h1>
+      <p>안 본 항목은 미확인으로 남겨요. 계정 잠금이나 전원처럼 중요한 항목부터 보세요.</p>
+    </div>
+    <div class="hero-graphic" aria-hidden="true">
+      <div class="laptop"><div class="inner"><b></b><b></b><b></b><div><i></i><i></i><i></i></div></div></div>
+      <div class="stand"></div>
+    </div>
+  </section>
+
+  <section class="setup">
+    <div class="head"><h2>어떤 노트북인가요?</h2><span>선택별 별도 기록</span></div>
+    <div class="tabs" aria-label="운영체제">
+      <button type="button" data-os="windows" aria-pressed="true">Windows</button>
+      <button type="button" data-os="mac" aria-pressed="false">MacBook</button>
+    </div>
+    <div class="model-row">
+      <label for="model">모델명 <span>선택 사항</span></label>
+      <input type="text" id="model" maxlength="70" placeholder="예: 갤럭시북, MacBook Air">
+    </div>
+    <details class="deal" id="deal-box">
+      <summary>거래 정보 남기기 <span>선택 사항 · 기록에 함께 저장돼요</span></summary>
+      <div class="deal-grid">
+        <label>거래 날짜<input type="date" id="deal-date"></label>
+        <label>판매가(원)<input type="text" id="deal-price" inputmode="numeric" maxlength="12" placeholder="예: 620000"></label>
+        <label>만난 장소<input type="text" id="deal-place" maxlength="40" placeholder="예: 강남역 2번 출구"></label>
+      </div>
+    </details>
+  </section>
+
+  <div class="layout">
+    <aside class="result" aria-labelledby="result-heading">
+      <p class="eyebrow">점검 결과</p>
+      <h2 id="result-heading" aria-live="polite">아직 확인하지 않았어요</h2>
+      <p id="result-note"></p>
+      <div class="stats" aria-label="결과 개수">
+        <div><strong id="good">0</strong><span>정상</span></div>
+        <div><strong id="bad">0</strong><span>이상</span></div>
+        <div><strong id="open">0</strong><span>미확인</span></div>
+      </div>
+      <label for="progress" class="sr">확인 완료율</label>
+      <progress id="progress" value="0"></progress>
+      <p id="progress-text" class="small-progress"></p>
+      <div class="actions">
+        <button id="download" type="button">기록 저장</button>
+        <button id="copy" type="button">복사</button>
+        <button id="ask" type="button">판매자에게 보낼 문구</button>
+        <button id="print" type="button">인쇄 / PDF</button>
+        <button id="reset" type="button" class="ghost">초기화</button>
+      </div>
+      <p id="toast" role="status"></p>
+      <p class="local">기록은 이 기기의 브라우저에만 남아요. 점검 결과는 기기 전체 상태를 보증하지 않아요.</p>
+    </aside>
+
+    <section class="checks" aria-labelledby="check-heading">
+      <div class="head">
+        <h2 id="check-heading">현장 체크리스트</h2>
+        <label for="remaining" class="remaining"><input type="checkbox" id="remaining"> 미확인만</label>
+      </div>
+      <p class="tips">판매자 동의 없이 기기를 열거나 초기화하지 마세요. 아래 검사는 현장에서 권한을 받아 확인할 때만 진행하세요.</p>
+      <div id="rows"></div>
+      <p id="clear-state" hidden>미확인 항목이 없어요. 필터를 끄면 전체 기록을 볼 수 있어요.</p>
+      <noscript>점검 기록을 사용하려면 자바스크립트를 켜 주세요.</noscript>
+    </section>
+  </div>
+
+  <aside class="ad-slot" aria-label="광고">
+    <span class="ad-label">광고</span>
+    <ins class="adsbygoogle" style="display:block;width:100%;min-height:90px" data-ad-client="ca-pub-1228559005793652" data-ad-format="auto" data-full-width-responsive="true"></ins>
+  </aside>
+</main>
+
+<footer class="shell">
+  <p><strong>중고거래 현장 체크</strong> · 직접 확인한 부분만 기록하세요.</p>
+  <div>
+    <a href="https://support.microsoft.com/en-au/windows/experience/power-battery/caring-for-your-battery-in-windows" target="_blank" rel="noopener noreferrer">Windows 배터리 도움말</a>
+    <a href="https://support.apple.com/ko-kr/102541" target="_blank" rel="noopener noreferrer">Mac 활성화 잠금 도움말</a>
+    <a href="https://support.apple.com/ko-kr/102888" target="_blank" rel="noopener noreferrer">Mac 배터리 사이클 도움말</a>
+    <a href="https://solve-anything.tistory.com/entry/used-laptop-in-person-check">사용법 글 보기</a>
+  </div>
+</footer>
+</body>
+</html>
