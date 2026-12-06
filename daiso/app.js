@@ -1244,7 +1244,10 @@
     var valEl = el.sheetBody.querySelector("#rkMinValue");
     var perEl = el.sheetBody.querySelector("#rkMinPeriod");
     if (!labelEl || !valEl || !perEl) return;
-    var vals = (w.vals || []).filter(function (v) { return v !== null; });
+    var obsDays = [], vals = [];
+    for (var i = 0; i < (w.vals || []).length; i++) {
+      if (w.vals[i] !== null && w.vals[i] !== undefined) { obsDays.push(w.days[i]); vals.push(w.vals[i]); }
+    }
     if (!vals.length) {
       labelEl.textContent = "관측 최저가";
       valEl.textContent = "기록 없음";
@@ -1252,14 +1255,22 @@
       return;
     }
     var min = Math.min.apply(null, vals);
-    var label = rangeLabel(w, period) + " 관측 최저";
+    var label;
+    if (w.days.length >= 8 && (period === "7" || period === "30")) {
+      label = (period === "7" ? "최근 7일" : "최근 30일") + " 관측 최저";
+    } else if (obsDays.length <= 1) {
+      label = mdSlash(obsDays[0]) + " 관측가";
+    } else {
+      label = mdSlash(obsDays[0]) + "~" + mdSlash(obsDays[obsDays.length - 1]) + " 관측 최저";
+    }
     labelEl.textContent = label;
     valEl.textContent = won(min);
     var cur = w.vals[w.vals.length - 1];
-    var bits = ["기록 " + w.days.length + "일"];
+    var bits = [];
     if (cur !== null && cur !== undefined) {
-      bits.unshift(cur <= min ? "지금이 관측 최저가" : "지금 " + num(cur - min) + "원 높음");
+      bits.push(obsDays.length <= 1 ? "현재 판매가" : (cur <= min ? "지금이 관측 최저가" : "지금 " + num(cur - min) + "원 높음"));
     }
+    bits.push("기록 " + vals.length + "일");
     perEl.textContent = bits.join(" · ");
   }
 
