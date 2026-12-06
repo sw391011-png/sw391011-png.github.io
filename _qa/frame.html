@@ -27,11 +27,13 @@
   f.width = w;
   f.height = h;
   const hash = p.get('hash') ? '#' + p.get('hash') : '';
+  const scroll = Number(p.get('scroll') || 0);
   f.src = '/' + u + '/?qa=' + Date.now() + hash;
   f.addEventListener('load', () => {
     setTimeout(() => {
       try {
         const d = f.contentDocument;
+        if (scroll) f.contentWindow.scrollTo(0, scroll);
         const de = d.documentElement;
         const body = d.body;
         const over = Math.max(de.scrollWidth, body.scrollWidth) - f.contentWindow.innerWidth;
