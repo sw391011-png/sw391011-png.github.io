@@ -1,0 +1,16 @@
+{
+  "name": "랭킹킹 — 쇼핑몰 인기순위",
+  "short_name": "랭킹킹",
+  "description": "19개 몰·브랜드 인기순위와 오늘의 할인쿠폰. 목표가·관심 키워드 알림을 켜면 사이트를 닫아도 매일 08:00 알려드려요.",
+  "start_url": "/daiso/",
+  "scope": "/daiso/",
+  "display": "standalone",
+  "background_color": "#111113",
+  "theme_color": "#111113",
+  "lang": "ko",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

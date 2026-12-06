@@ -297,11 +297,144 @@
     kwNotify();
   }
 
+  /* ── 📲 웹 푸시 구독 (Service Worker + VAPID + Supabase) ──────────
+     사이트를 닫아 둔 상태에서도 매일 08:00 랭킹 갱신 뒤 목표가·관심 키워드 알림을 받는다.
+     구독 정보는 Supabase push_subscriptions 에 저장하고, 발송은 send_web_push.py 가 한다. */
+  var VAPID_PUBLIC_KEY = "BIlMIsYhidvdvKsOifRRdZHU-nYyg6dhDDFypev13SxOeqogMPWwFvPXHvMTseKVaNpcb11pMnKB31k7fnafwI0";
+  var SW_URL = "/daiso/sw.js";
+  var LS_PUSH_SYNC = "rk.pushSyncAt";
+  var pushSub = null;        // 현재 PushSubscription
+  var pushReg = null;        // ServiceWorkerRegistration
+  var pushSubs = [];         // 상태 변경 구독자
+  var pushTimer = null;
+
+  function pushEmit() {
+    var st = pushState();
+    pushSubs.forEach(function (cb) { try { cb(st); } catch (e) {} });
+    try { window.dispatchEvent(new CustomEvent("rkpushchange", { detail: st })); } catch (e) {}
+  }
+  function b64uToBytes(s) {
+    s = String(s || "").replace(/-/g, "+").replace(/_/g, "/");
+    while (s.length % 4) s += "=";
+    var bin = atob(s), out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  function bytesToB64u(buf) {
+    var b = new Uint8Array(buf), s = "";
+    for (var i = 0; i < b.length; i++) s += String.fromCharCode(b[i]);
+    return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+  function pushSupported() {
+    return ("serviceWorker" in navigator) && ("PushManager" in window) &&
+      ("Notification" in window) && window.isSecureContext !== false;
+  }
+  function pushState() {
+    if (!pushSupported()) return "unsupported";
+    if (pushSub) return "on";
+    if (Notification.permission === "denied") return "denied";
+    return "off";
+  }
+  function pushRefresh() {
+    if (!pushSupported() || !navigator.serviceWorker.getRegistration) { pushEmit(); return Promise.resolve(null); }
+    return navigator.serviceWorker.getRegistration(SW_URL)
+      .then(function (reg) {
+        pushReg = reg || null;
+        return reg ? reg.pushManager.getSubscription() : null;
+      })
+      .then(function (sub) { pushSub = sub || null; pushEmit(); return pushSub; })
+      .catch(function () { pushSub = null; pushEmit(); return null; });
+  }
+  function pushPayload() {
+    var W = window.RKWatch;
+    return {
+      p_targets: (W && W.targets()) || {},
+      p_keywords: (W && W.keywords()) || []
+    };
+  }
+  function pushSync() {
+    var sub = pushSub;
+    var client = sb();
+    if (!sub || !client) return Promise.resolve(false);
+    var d = pushPayload();
+    return client.rpc("push_upsert", {
+      p_endpoint: sub.endpoint,
+      p_p256dh: bytesToB64u(sub.getKey("p256dh")),
+      p_auth: bytesToB64u(sub.getKey("auth")),
+      p_targets: d.p_targets,
+      p_keywords: d.p_keywords,
+      p_ua: String(navigator.userAgent || "").slice(0, 180)
+    }).then(function (res) {
+      if (res && res.error) return false;
+      try { localStorage.setItem(LS_PUSH_SYNC, String(Date.now())); } catch (e) {}
+      return true;
+    }).catch(function () { return false; });
+  }
+  function pushScheduleSync() {
+    if (!pushSub) return;
+    clearTimeout(pushTimer);
+    pushTimer = setTimeout(function () { pushSync(); }, 1200);
+  }
+  function pushEnable() {
+    if (!pushSupported()) return Promise.resolve({ ok: false, reason: "unsupported" });
+    if (Notification.permission === "denied") return Promise.resolve({ ok: false, reason: "denied" });
+    return navigator.serviceWorker.register(SW_URL, { scope: "/daiso/" })
+      .then(function (reg) {
+        pushReg = reg;
+        return Notification.requestPermission().then(function (perm) {
+          if (perm !== "granted") return { ok: false, reason: "permission" };
+          return reg.pushManager.getSubscription().then(function (sub) {
+            if (sub) return sub;
+            return reg.pushManager.subscribe({
+              userVisibleOnly: true,
+              applicationServerKey: b64uToBytes(VAPID_PUBLIC_KEY)
+            });
+          }).then(function (sub) {
+            pushSub = sub;
+            return pushSync().then(function (ok) {
+              pushEmit();
+              return { ok: !!ok, reason: ok ? "" : "save" };
+            });
+          });
+        });
+      })
+      .catch(function (e) {
+        return { ok: false, reason: String((e && e.name) || e || "error") };
+      });
+  }
+  function pushDisable() {
+    var getReg = pushReg ? Promise.resolve(pushReg) : navigator.serviceWorker.getRegistration(SW_URL);
+    return Promise.resolve(getReg).catch(function () { return null; }).then(function (reg) {
+      var sub = pushSub;
+      if (!sub && reg) sub = reg.pushManager.getSubscription();
+      return Promise.resolve(sub).then(function (s) {
+        if (!s) { pushSub = null; pushEmit(); return true; }
+        var client = sb();
+        var del = client ? client.rpc("push_delete", { p_endpoint: s.endpoint }).catch(function () {}) : Promise.resolve();
+        return del.then(function () { return s.unsubscribe().catch(function () { return false; }); })
+          .then(function () { pushSub = null; pushEmit(); return true; });
+      });
+    });
+  }
+
   /* ── 시작 ───────────────────────────────── */
   function init() {
     if (!auth()) return;
     auth().onChange(function () { refresh(); });
     refresh();
+    /* 푸시: 상태 확인 → 목표가·키워드가 바뀌면 구독 정보 자동 동기화 */
+    pushRefresh().then(function (sub) {
+      if (!sub) return;
+      var last = 0;
+      try { last = parseInt(localStorage.getItem(LS_PUSH_SYNC) || "0", 10) || 0; } catch (e) {}
+      if (Date.now() - last > 3600 * 1000) pushSync();
+    });
+    kwSubs.push(pushScheduleSync);
+    if (document.addEventListener) {
+      document.addEventListener("visibilitychange", function () {
+        if (!document.hidden) pushRefresh();
+      });
+    }
   }
 
   window.RKFav = {
@@ -311,6 +444,16 @@
     onChange: function (cb) { if (typeof cb === "function") subs.push(cb); }
   };
   window.RKCommunity = { hot: hot };
+  window.RKPush = {
+    supported: pushSupported,
+    state: pushState,
+    current: function () { return pushSub; },
+    refresh: pushRefresh,
+    enable: pushEnable,
+    disable: pushDisable,
+    sync: pushSync,
+    onChange: function (cb) { if (typeof cb === "function") pushSubs.push(cb); }
+  };
   window.RKWatch = {
     targets: targets,
     targetOf: targetOf,

@@ -2038,6 +2038,8 @@
         '<div class="nt-sum-cell"><b>' + num(kwCount) + '</b><span>키워드 매칭</span></div>' +
       "</div>";
 
+    html += '<div class="nt-push" id="ntPushBox">' + pushNoteHTML() + "</div>";
+
     html += '<section class="nt-sec"><h3>🎯 목표가 도달 <span class="nt-n">' + out.targets.length + "</span></h3>" +
       (out.targets.length
         ? '<ul class="nt-list">' + out.targets.slice(0, 20).map(function (x) {
@@ -2068,7 +2070,7 @@
           }).join("")) +
       "</section>";
 
-    html += '<p class="note">알림은 오늘 수집된 랭킹·가격 기록을 기준으로 이 기기에서 계산합니다. 목표가·키워드는 이 기기에만 저장되고, 랭킹킹을 열 때 확인합니다.</p>';
+    html += '<p class="note">알림은 오늘 수집된 랭킹·가격 기록을 기준으로 이 기기에서 계산합니다. 목표가·키워드는 이 기기에 저장되고, 푸시를 켜 두면 사이트를 닫아도 매일 08:00 발송됩니다.</p>';
     return html;
   }
 
@@ -2117,26 +2119,70 @@
     if (el.sheet.hidden && el.filterSheet.hidden) document.body.classList.remove("no-scroll");
   }
 
+  /* ── 📲 푸시 알림 안내 문구 ───────────────── */
+  function pushNoteHTML() {
+    var P = window.RKPush;
+    if (!P) return "";
+    var st = P.state();
+    if (st === "on") {
+      return '<b>📲 푸시 구독 중</b><span>사이트를 닫아 둔 상태에서도 매일 08:00경 목표가·관심 키워드 알림이 와요.</span>';
+    }
+    if (st === "denied") {
+      return '<b>알림 차단됨</b><span>브라우저 설정에서 이 사이트의 알림을 허용하면 사이트를 닫아도 받을 수 있어요.</span>';
+    }
+    if (st === "unsupported") return "";
+    return '<b>📲 사이트 닫아도 알림 받기</b><span>아래 버튼을 누르면 매일 08:00 알림이 이 폰·PC로 와요. 아이폰은 홈 화면에 추가한 뒤 켜야 해요.</span>';
+  }
+
   function bindNotiPerm() {
     if (!el.notiPerm) return;
-    if (!("Notification" in window)) {
-      el.notiPerm.disabled = true;
-      el.notiPerm.textContent = "브라우저 알림 미지원";
-      return;
-    }
     function sync() {
-      var p = Notification.permission;
-      el.notiPerm.textContent = p === "granted" ? "브라우저 알림 켜짐 ✓" : p === "denied" ? "브라우저 알림 차단됨" : "브라우저 알림 켜기";
-      el.notiPerm.classList.toggle("is-off", p !== "granted");
+      var P = window.RKPush;
+      if (!P) {
+        el.notiPerm.disabled = true;
+        el.notiPerm.textContent = "브라우저 알림 미지원";
+        return;
+      }
+      var st = P.state();
+      el.notiPerm.disabled = st === "unsupported";
+      el.notiPerm.classList.toggle("is-off", st !== "on");
+      el.notiPerm.textContent = st === "on" ? "푸시 알림 끄기"
+        : st === "denied" ? "브라우저 알림 차단됨"
+        : st === "unsupported" ? "브라우저 알림 미지원"
+        : "브라우저 알림 켜기";
+      var box = document.getElementById("ntPushBox");
+      if (box) {
+        box.innerHTML = pushNoteHTML();
+        box.hidden = !box.innerHTML;
+      }
     }
     sync();
     el.notiPerm.addEventListener("click", function () {
-      if (Notification.permission === "granted") return;
-      try {
-        var r = Notification.requestPermission(function () { sync(); });
-        if (r && r.then) r.then(sync).catch(sync);
-      } catch (e) { sync(); }
+      var P = window.RKPush;
+      if (!P) return;
+      var st = P.state();
+      if (st === "on") {
+        if (!window.confirm("푸시 알림을 끌까요?\n끄면 사이트를 닫아 둔 동안 목표가·키워드 알림이 오지 않아요.")) return;
+        el.notiPerm.disabled = true;
+        P.disable().then(function () { el.notiPerm.disabled = false; sync(); appToast("푸시 알림을 껐어요."); });
+        return;
+      }
+      if (st === "denied") { appToast("브라우저 설정에서 이 사이트의 알림을 허용해 주세요."); return; }
+      if (st === "unsupported") return;
+      el.notiPerm.disabled = true;
+      el.notiPerm.textContent = "켜는 중…";
+      P.enable().then(function (r) {
+        el.notiPerm.disabled = false;
+        sync();
+        if (r && r.ok) appToast("📲 푸시 알림을 켰어요. 사이트를 닫아도 08:00에 알려드려요.");
+        else if (r && r.reason === "permission") appToast("브라우저 알림 권한을 허용해야 받을 수 있어요.");
+        else if (r && r.reason === "denied") appToast("브라우저 설정에서 이 사이트의 알림을 허용해 주세요.");
+        else appToast("푸시 알림을 켜지 못했어요. 잠시 후 다시 시도해 주세요.");
+      });
     });
+    window.addEventListener("rkpushchange", sync);
+    setTimeout(sync, 900);
+    setTimeout(sync, 2600);
   }
 
   function initNoti() {
