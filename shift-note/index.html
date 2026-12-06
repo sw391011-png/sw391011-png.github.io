@@ -134,8 +134,43 @@
 <label><input type="checkbox" value="주의사항과 연락할 담당자:" checked>주의사항과 연락할 담당자:</label>
 </div><label class="action-field">복사할 문장 미리보기<textarea readonly rows="4"></textarea></label><button type="button">선택한 문장 복사</button>
     <output role="status" aria-live="polite"></output>
+    <div>
+      <button type="button" data-share-link>이 기능 공유</button>
+      <p data-share-status role="status"></p>
+      <label class="action-field" hidden>공유 주소<textarea rows="2" readonly></textarea></label>
+    </div>
   </div>
 </details>
+<script>
+(() => {
+  const button = document.querySelector('#action-tool [data-share-link]');
+  const address = button.parentElement.querySelector('textarea');
+  const status = button.parentElement.querySelector('[data-share-status]');
+  const url = new URL(location.pathname.replace(/index\.html$/, ''), location.origin);
+  url.searchParams.set('tool', 'action');
+  url.hash = 'action-tool';
+  button.addEventListener('click', async () => {
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share({ title: document.title, url: url.href });
+        return;
+      } catch (error) {
+        if (error.name === 'AbortError') return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url.href);
+      status.textContent = '주소를 복사했어요. 카카오톡 대화에 붙여넣으세요.';
+    } catch {
+      address.value = url.href;
+      address.parentElement.hidden = false;
+      address.focus();
+      address.select();
+      status.textContent = '주소를 복사해 카카오톡 대화에 붙여넣으세요.';
+    }
+  });
+})();
+</script>
 <script>
 (() => {
   const tool = document.getElementById('action-tool');
