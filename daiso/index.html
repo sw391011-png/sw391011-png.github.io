@@ -12,6 +12,7 @@
 <meta property="og:description" content="생활·종합, 뷰티·헬스, 마트·식품, 패션·스포츠, 디지털·가전, 리빙·인테리어, 도서·문화, 자동차·모빌리티 19개 몰·브랜드의 공개 랭킹과 매일 갱신되는 할인쿠폰을 한 화면에서. 전 몰 급상승과 찜 추적까지." />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://sw391011-png.github.io/daiso/" />
+<link rel="canonical" href="https://sw391011-png.github.io/daiso/" />
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23111113'/><text y='70' x='50' font-size='52' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'>킹</text></svg>" />
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
@@ -49,7 +50,7 @@
   <div class="search-row" id="searchRow" hidden>
     <label class="search" for="q">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4a6 6 0 1 0 3.5 10.9l4.3 4.3 1.4-1.4-4.3-4.3A6 6 0 0 0 10 4Zm0 2a4 4 0 1 1 0 8 4 4 0 0 1 0-8Z"/></svg>
-      <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="상품명·브랜드로 검색" />
+      <input id="q" type="search" aria-label="상품명 또는 브랜드" inputmode="search" autocomplete="off" placeholder="상품명·브랜드로 검색" />
       <button class="search-clear" id="clearQ" type="button" aria-label="검색어 지우기" hidden>✕</button>
     </label>
     <button class="all-toggle" id="allToggle" type="button" aria-pressed="false" title="모든 몰에서 함께 검색">전체 통합</button>
@@ -76,6 +77,13 @@
 </header>
 
 <main>
+  <noscript>
+    <section class="howto" aria-labelledby="static-title">
+      <h2 id="static-title">쇼핑몰 인기 랭킹과 쿠폰 비교</h2>
+      <p>랭킹킹은 다이소몰, 올리브영, 컬리 등에서 공개한 상품 순위와 할인 정보를 한곳에 모아 보여줍니다. 상품 목록과 검색을 사용하려면 브라우저에서 자바스크립트를 켜 주세요.</p>
+      <p>최종 결제액과 재고를 확인하는 방법은 <a href="./guide.html">랭킹킹 구매 가이드</a>에서 볼 수 있어요.</p>
+    </section>
+  </noscript>
   <section class="coupon-panel" id="couponPanel" aria-label="오늘의 할인쿠폰" hidden>
     <div class="cp-head">
       <div>
@@ -92,7 +100,7 @@
     <div class="cp-tools">
       <label class="search cp-search" for="cpSearch">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4a6 6 0 1 0 3.5 10.9l4.3 4.3 1.4-1.4-4.3-4.3A6 6 0 0 0 10 4Zm0 2a4 4 0 1 1 0 8 4 4 0 0 1 0-8Z"/></svg>
-        <input id="cpSearch" type="search" inputmode="search" autocomplete="off" placeholder="브랜드·혜택으로 검색" />
+        <input id="cpSearch" type="search" aria-label="쿠폰 브랜드 또는 혜택" inputmode="search" autocomplete="off" placeholder="브랜드·혜택으로 검색" />
         <button class="search-clear" id="cpClear" type="button" aria-label="검색어 지우기" hidden>✕</button>
       </label>
     </div>
@@ -177,7 +185,7 @@
     </div>
   </section>
 
-  <section class="list-head" id="listSection">
+  <section class="list-head" id="listSection" tabindex="-1" aria-label="상품 목록">
     <div class="list-count">
       <strong id="countText">–</strong>
       <span id="periodDesc" class="muted"></span>
@@ -217,6 +225,7 @@
 
   <section class="howto">
     <h2>랭킹킹 이렇게 쓰세요</h2>
+    <p>가격·후기·쿠폰을 비교할 때는 <a href="./guide.html">랭킹킹 구매 가이드</a>를 참고하세요.</p>
     <ul>
       <li>왼쪽 <strong>분류</strong>(생활·종합 / 뷰티·헬스 / 마트·식품 / 패션·스포츠 / 디지털·가전 / 리빙·인테리어 / 도서·문화 / 자동차·모빌리티)를 고르고, 옆의 <strong>몰</strong>을 고른 뒤 탭에서 <strong>랭킹 종류</strong>를 바꿉니다.</li>
       <li>상품을 누르면 <strong>한 줄 특징 · 쓰임 · 활용 팁</strong>과 <strong>공식몰 구매·후기 링크</strong>를 볼 수 있어요. 하트를 누르면 <strong>내 활동 → 찜한 상품</strong>에 담기고, 상세를 열어 본 상품은 <strong>최근 본 상품</strong>에 자동으로 쌓입니다.</li>
@@ -235,6 +244,9 @@
 
 <footer class="footer">
   <p class="foot-brand">랭킹킹.</p>
+  <nav aria-label="랭킹킹 안내">
+    <a href="./guide.html">구매 가이드</a> · <a href="./privacy.html">개인정보처리방침</a>
+  </nav>
   <p class="foot-note">본 사이트는 <strong>다이소몰·네이버플러스 스토어·카카오톡 선물하기·알리익스프레스·올리브영·화해·코스트코·이마트몰·노브랜드·마켓컬리·유니클로·무신사·나이키·삼성닷컴·한샘몰·예스24·알라딘·기아·현대자동차의 공식 서비스가 아닙니다.</strong> 각 몰이 공개한 랭킹·상품 정보를 정리해 안내하는 비공식 정보 사이트이며, 상품 정보·가격·재고는 각 몰 사정에 따라 달라질 수 있습니다. 구매 전 공식몰에서 다시 확인하세요.</p>
   <p class="foot-note">몰마다 공개하는 순위 기준이 다릅니다. 코스트코는 공식 판매 순위를 제공하지 않아 공식 리뷰 수·평점으로, 마켓컬리는 컬리의 '실시간 인기랭킹' 추천순으로, 삼성닷컴은 카테고리별 판매량순으로 정리했습니다. 알리익스프레스는 각 카테고리 화면의 '인기상품'(누적 판매량) 정렬 순서를 그대로 옮겼고, 후기 수는 제공되지 않아 표시하지 않습니다. 예스24·알라딘·화해·한샘몰의 순위는 각 몰이 공개한 베스트·인기 화면의 순서이며, 평점은 10점 만점을 5점으로 환산한 경우가 있습니다. ‘한 줄 특징’과 ‘활용 팁’은 상품명·카테고리·공식 표기에서 확인되는 정보를 바탕으로 정리한 안내로, 공식 상품설명과 구분됩니다.</p>
   <p class="foot-note">쿠팡·아디다스·오늘의집·에이블리는 자동 데이터 수집 제한으로, 애플·이케아는 국내 공식 베스트·판매 순위를 제공하지 않아, 교보문고는 베스트 API가 라이선스 키를 요구해 서비스 대상에서 제외했습니다.</p>

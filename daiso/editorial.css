@@ -1,0 +1,60 @@
+:root {
+  color: #17171a;
+  background: #fafafa;
+  font-family: system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  line-height: 1.7;
+}
+
+body {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 1rem 1.25rem 3rem;
+}
+
+header,
+footer {
+  padding: .75rem 0;
+}
+
+header {
+  border-bottom: 1px solid #dadade;
+}
+
+h1,
+h2 {
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+h1 {
+  font-size: clamp(1.75rem, 5vw, 2.375rem);
+  margin: 2rem 0 .75rem;
+}
+
+h2 {
+  font-size: 1.25rem;
+  margin: 0 0 .5rem;
+}
+
+section,
+footer {
+  margin-top: 1.75rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid #dadade;
+}
+
+a {
+  color: #2548bb;
+  text-underline-offset: .18em;
+}
+
+a:focus-visible {
+  outline: 2px solid #2548bb;
+  outline-offset: 3px;
+}
+
+footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem 1.25rem;
+}
