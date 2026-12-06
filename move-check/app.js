@@ -431,6 +431,7 @@
 
   $('mobilebar').hidden = false;
   render();
+  if (localStorage.getItem(key)) $('save-state').textContent = '이 기기에 저장됨';
   actions();
   (async () => {
     try {

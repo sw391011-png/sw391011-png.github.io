@@ -68,6 +68,7 @@ button{border:1px solid transparent;border-radius:8px;padding:7px 11px;font-weig
 .danger{color:var(--danger)}
 .report{position:sticky;top:12px}
 .reporthead{padding-bottom:11px}
+#report-title:focus{outline:none}
 .reporthead p{margin-top:4px}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:1px 0 12px}
 .stats>div{padding:7px;background:#101921;border:1px solid var(--line);border-radius:8px}

@@ -58,6 +58,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #116f
 .guide-top{padding:19px 0 12px;flex-wrap:wrap}
 .guide-actions{display:flex;gap:7px;flex-wrap:wrap}
 .live-head #guide-title{font-size:clamp(2rem,6vw,4.15rem);line-height:1.13}
+#guide-title:focus{outline:none}
 .live-head p:last-child{color:var(--muted);margin:.35em 0 1em}
 .viewer-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.45fr);gap:14px}
 .step,.side{min-width:0;border:1px solid var(--stroke);border-radius:17px;background:white;padding:18px}
