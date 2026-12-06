@@ -35,8 +35,10 @@
     minDisc: null,
     sort: "rank",
     shown: 0,
+    catAll: false,
     filtered: []
   };
+  var CAT_LIMIT = 18;
 
   /* ── 공통 유틸 ─────────────────────────── */
   function esc(s) {
@@ -184,6 +186,7 @@
 
   function afterLoad() {
     buildRows();
+    buildReviewFlags();
     buildCatSelect();
     bind();
     syncControls();
@@ -240,6 +243,21 @@
     DATA.allRows = rows;
   }
 
+  /* 리뷰 수를 공개하는 몰인지 (몰 안에 리뷰가 있는 상품이 하나라도 있으면 공개) */
+  function buildReviewFlags() {
+    DATA.hasReviews = {};
+    DATA.order.forEach(function (key) {
+      var d = DATA.malls[key];
+      if (!d || !d.products) { DATA.hasReviews[key] = false; return; }
+      var ids = Object.keys(d.products);
+      var ok = false;
+      for (var i = 0; i < ids.length; i++) {
+        if (d.products[ids[i]].reviews > 0) { ok = true; break; }
+      }
+      DATA.hasReviews[key] = ok;
+    });
+  }
+
   /* ── 범위(몰·카테고리) ──────────────────── */
   function mallRows() {
     if (state.mall === "all") return DATA.allRows;
@@ -289,7 +307,7 @@
     } else if (DATA.index) {
       when = DATA.index.updatedLabel || "";
     }
-    if (when) $("stamp").textContent = "매일 08:00 기준 · " + when.replace(/^\d{4}년 /, "");
+    if (when) $("stamp").innerHTML = '매일 08:00 기준<span class="stamp-date"> · ' + esc(when.replace(/^\d{4}년 /, "")) + "</span>";
     $("footUpdated").textContent = when || "–";
     $("scopeLine").innerHTML = "선택 범위: <b>" + esc(mallLabel) + "</b> · " + esc(catLabel) +
       " · <b>" + fmtN(scope.length) + "개 상품</b>" + (when ? " · " + esc(when) + " 기준" : "");
@@ -327,22 +345,27 @@
     var map = {};
     scope.forEach(function (r) {
       var c = r.category || "미분류";
-      var g = map[c] || (map[c] = { cat: c, n: 0, prices: [], revs: [] });
+      var g = map[c] || (map[c] = { cat: c, n: 0, prices: [], revs: [], revKnown: 0 });
       g.n++;
       if (r.price > 0) g.prices.push(r.price);
       g.revs.push(r.reviews);
+      if (DATA.hasReviews[r.mallKey]) g.revKnown++;
     });
     var list = Object.keys(map).map(function (k) { return map[k]; });
     list.sort(function (a, b) { return (b.n - a.n) || a.cat.localeCompare(b.cat, "ko"); });
 
     if (!list.length) {
       $("catBody").innerHTML = '<tr><td colspan="7" class="cell-empty">조건에 맞는 카테고리가 없어요</td></tr>';
+      $("catMoreBtn").hidden = true;
       return;
     }
     var maxN = list[0].n;
-    var rows = list.map(function (g) {
+    var shown = state.catAll ? list : list.slice(0, CAT_LIMIT);
+    var rows = shown.map(function (g) {
       var avgRev = Math.round(mean(g.revs));
-      var level = avgRev < 50 ? ["low", "낮음"] : avgRev < 300 ? ["mid", "보통"] : ["high", "높음"];
+      var known = g.revKnown > 0;
+      var level = !known ? ["none", "확인 불가"]
+        : avgRev < 50 ? ["low", "낮음"] : avgRev < 300 ? ["mid", "보통"] : ["high", "높음"];
       var width = Math.max(4, Math.round((g.n / maxN) * 100));
       var min = g.prices.length ? Math.min.apply(null, g.prices) : 0;
       var max = g.prices.length ? Math.max.apply(null, g.prices) : 0;
@@ -352,11 +375,14 @@
         '<td class="num">' + won(Math.round(mean(g.prices))) + "</td>" +
         '<td class="num">' + won(Math.round(median(g.prices))) + "</td>" +
         '<td class="num">' + (g.prices.length ? fmtN(min) + "~" + fmtN(max) : "–") + "</td>" +
-        '<td class="num">' + fmtN(avgRev) + "</td>" +
+        '<td class="num">' + (known ? fmtN(avgRev) : '<span class="none">–</span>') + "</td>" +
         '<td><span class="badge ' + level[0] + '">' + level[1] + "</span></td>" +
         "</tr>";
     });
     $("catBody").innerHTML = rows.join("");
+    var btn = $("catMoreBtn");
+    btn.hidden = list.length <= CAT_LIMIT;
+    btn.textContent = state.catAll ? "접기" : "전체 카테고리 보기 (" + list.length + "개)";
   }
 
   /* ── 키워드 TOP 30 ──────────────────────── */
@@ -365,8 +391,11 @@
     "한정 행사 쿠폰 카드 적립 세일 정품 공식 국내 정식 발송 당일 출고 예약 판매 가격 구성 모음 묶음 " +
     "인기 신상 신제품 추천 무상 as a/s 공식몰 공식스토어 스토어 몰 ver 버전 컬러 색상 사이즈 옵션 " +
     "추가 선택 택1 택일 외 등 용 형 개입 상품 제품 배송 정가 할인가 특별 스페셜 한정판 리미티드 " +
-    "에디션 패키지 박스 증량 대용량 소용량 낱개 벌크 세트구성 총집합 모음전 기획전 단품 1개 2개 3개 " +
-    "무료증정 이벤트 사전예약 런칭 출시 신규 가성비 프리미엄 고급형 기본형").split(/\s+/).forEach(function (w) {
+    "에디션 패키지 박스 증량 대용량 소용량 낱개 벌크 총집합 모음전 기획전 단품 1개 2개 3개 " +
+    "무료증정 이벤트 사전예약 런칭 출시 신규 가성비 프리미엄 고급형 기본형 " +
+    "ml g kg mg l cm mm m ea 개 매 입 롤 팩 병 정 구 겹 인치 호 w v ah mah gb tb mb hz pk set pcs " +
+    "화이트 블랙 그레이 실버 " +
+    "용량 세트구성 수량 중량 규격").split(/\s+/).forEach(function (w) {
       if (w) STOPWORDS[w] = 1;
     });
 
@@ -824,6 +853,7 @@
       state.cat = "all";
       state.preset = "";
       state.source = "rank";
+      state.catAll = false;
       buildCatSelect();
       render();
     });
@@ -854,6 +884,10 @@
     $("fSort").addEventListener("change", readControls);
 
     $("moreBtn").addEventListener("click", function () { renderTable(false); });
+    $("catMoreBtn").addEventListener("click", function () {
+      state.catAll = !state.catAll;
+      renderCatTable(scopeRows());
+    });
     $("csvBtn").addEventListener("click", downloadCsv);
     $("tsvBtn").addEventListener("click", copyTsv);
     $("kwCopy").addEventListener("click", copyKeywords);
