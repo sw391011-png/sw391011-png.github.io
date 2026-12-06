@@ -1853,6 +1853,16 @@
         down: (d && d.diff < 0) ? (d.prevPrice - d.p) : 0
       });
     });
+    /* 오늘 랭킹에는 없지만 어제보다 가격이 내린 상품도 키워드 매칭에 넣는다. */
+    var seen = {};
+    out.forEach(function (x) { seen[x.m + ":" + x.i] = 1; });
+    ((state.trends && state.trends.priceDown) || []).forEach(function (c) {
+      var k = c.m + ":" + c.i;
+      if (seen[k] || norm(c.n).indexOf(needle) === -1) return;
+      seen[k] = 1;
+      out.push({ m: c.m, i: c.i, n: c.n, p: c.p || 0, im: c.im || "", d: c.dr || 0,
+                 down: Math.max(0, (c.prevPrice || 0) - (c.p || 0)) });
+    });
     out.sort(function (a, b) {
       return (b.down ? 1 : 0) - (a.down ? 1 : 0) || (b.d - a.d) || ((a.p || 0) - (b.p || 0));
     });
