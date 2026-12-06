@@ -16,7 +16,7 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23111113'/><text y='70' x='50' font-size='52' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'>킹</text></svg>" />
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="style.css?v=13" />
+<link rel="stylesheet" href="style.css?v=14" />
 </head>
 <body>
 <a class="skip" href="#listSection">상품 목록으로 바로가기</a>
@@ -140,7 +140,9 @@
       <span class="feed-date" id="feedDate"></span>
     </div>
     <div class="feed-tabs" id="feedTabs" role="tablist" aria-label="모아보기 종류">
-      <button class="feed-tab is-on" type="button" role="tab" data-ft="rising" aria-selected="true">오늘 급상승</button>
+      <button class="feed-tab is-on" type="button" role="tab" data-ft="rising" aria-selected="true">급상승</button>
+      <button class="feed-tab" type="button" role="tab" data-ft="priceDown" aria-selected="false">가격 내림</button>
+      <button class="feed-tab" type="button" role="tab" data-ft="newIn" aria-selected="false">신규 진입</button>
       <button class="feed-tab" type="button" role="tab" data-ft="deal" aria-selected="false">할인율 TOP</button>
       <button class="feed-tab" type="button" role="tab" data-ft="talk" aria-selected="false">댓글 인기</button>
     </div>
@@ -168,6 +170,7 @@
       <button class="feed-tab is-on" type="button" role="tab" data-at="wish" aria-selected="true">찜한 상품</button>
       <button class="feed-tab" type="button" role="tab" data-at="recent" aria-selected="false">최근 본 상품</button>
     </div>
+    <div class="wish-changed" id="wishChanged" hidden></div>
     <p class="feed-note" id="wishNote"></p>
     <div id="wishList" class="cards grid"></div>
     <div class="empty" id="wishEmpty" hidden>
@@ -196,6 +199,7 @@
           <option value="rel">관련도순</option>
           <option value="priceAsc">가격 낮은순</option>
           <option value="priceDesc">가격 높은순</option>
+          <option value="discountDesc">할인율 높은순</option>
           <option value="ratingDesc">평점 높은순</option>
           <option value="reviewDesc">후기 많은순</option>
         </select>
@@ -230,6 +234,8 @@
       <li>왼쪽 <strong>분류</strong>(생활·종합 / 뷰티·헬스 / 마트·식품 / 패션·스포츠 / 디지털·가전 / 리빙·인테리어 / 도서·문화 / 자동차·모빌리티)를 고르고, 옆의 <strong>몰</strong>을 고른 뒤 탭에서 <strong>랭킹 종류</strong>를 바꿉니다.</li>
       <li>상품을 누르면 <strong>한 줄 특징 · 쓰임 · 활용 팁</strong>과 <strong>공식몰 구매·후기 링크</strong>를 볼 수 있어요. 하트를 누르면 <strong>내 활동 → 찜한 상품</strong>에 담기고, 상세를 열어 본 상품은 <strong>최근 본 상품</strong>에 자동으로 쌓입니다.</li>
       <li><strong>트렌드 → 할인율 TOP</strong>에서는 각 몰이 표시한 실제 할인율이 있는 상품만 할인율 높은순으로 모아 봅니다. 할인율을 표시하지 않는 몰은 빠집니다.</li>
+      <li><strong>트렌드 → 가격 내림</strong>은 전 몰에서 어제보다 판매가가 내려간 상품을, <strong>신규 진입</strong>은 어제 랭킹에 없던 상품을 모아 보여 줍니다. 가격 기록이 하루치뿐인 상품은 비교에서 빠지고, 변동이 없는 날에는 그 사실을 그대로 안내합니다.</li>
+      <li>정렬에서 <strong>할인율 높은순</strong>을 고르고, 필터의 <strong>후기 100개 이상 · 평점 4.5 이상</strong>과 함께 쓰면 후기가 많은 상품만 골라 볼 수 있습니다.</li>
       <li>상세 화면의 <strong>비교함에 담기</strong>로 최대 4개를 담으면 화면 아래 비교 바가 뜹니다. <strong>비교하기</strong>를 누르면 몰·순위·가격·할인율·별점·후기 수를 나란히 볼 수 있어요.</li>
       <li>카테고리 칩 앞의 <strong>1만원 이하 · 3만원 이하 · ★4.5+ · 할인중</strong> 퀵 필터로 한 번에 좁혀 볼 수 있습니다. 상세 화면의 <strong>공유</strong> 버튼으로 상품 링크와 요약을 보낼 수 있어요.</li>
       <li><strong>오늘 급상승</strong>에서는 모든 몰에서 전일보다 순위가 오른 상품을 모아 봅니다. 첫 집계날처럼 비교 데이터가 없으면 각 몰의 하이라이트를 보여 줍니다.</li>
@@ -338,9 +344,9 @@
 <button class="to-top" id="toTop" type="button" aria-label="맨 위로">↑</button>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app.js?v=17"></script>
+<script src="app.js?v=18"></script>
 <script src="coupon.js?v=2"></script>
 <script src="comments.js?v=8"></script>
-<script src="features.js?v=1"></script>
+<script src="features.js?v=2"></script>
 </body>
 </html>

@@ -6,7 +6,9 @@
   "use strict";
 
   var LS_FAV = "rk.fav.local";
-  var favCache = [];          // [{m,i,name,price,image,ts}]
+  var LS_FAV_META = "rk.favmeta";   // { "mall:id": {price, rank, at} } — 찜 당시 가격·순위 스냅샷
+  var favCache = [];          // [{m,i,name,price,image,rank,ts}]
+  var metaCache = null;
   var signedIn = false;
   var remoteLoaded = false;
   var loadingRemote = null;
@@ -30,6 +32,48 @@
 
   function notify() {
     subs.forEach(function (cb) { try { cb(); } catch (e) {} });
+  }
+
+  /* ── 찜 시점 스냅샷(가격·순위) ───────────────
+     계정(Supabase) 저장에는 순위 열이 없어서 가격·순위·시각은 이 기기에 따로 남긴다.
+     예전에 찜한 상품은 저장되어 있던 가격을 찜 시점 가격으로 옮겨 쓴다(순위는 알 수 없어 비움). */
+  function metaAll() {
+    if (metaCache) return metaCache;
+    metaCache = readJSON(LS_FAV_META, {}) || {};
+    return metaCache;
+  }
+  function metaSave() { writeJSON(LS_FAV_META, metaCache || {}); }
+
+  function meta(m, i) {
+    var k = keyOf(m, i);
+    var all = metaAll();
+    var e = all[k];
+    if (e && typeof e === "object") return e;
+    var f = favCache.filter(function (x) { return keyOf(x.m, x.i) === k; })[0];
+    if (!f) f = localList().filter(function (x) { return keyOf(x.m, x.i) === k; })[0];
+    if (!f) return null;
+    var migrated = { price: f.price || 0, rank: f.rank || null, at: f.ts || null };
+    all[k] = migrated;
+    metaSave();
+    return migrated;
+  }
+
+  function metaSet(m, i, snap) {
+    var all = metaAll();
+    var k = keyOf(m, i);
+    var prev = all[k];
+    all[k] = {
+      price: (snap && snap.price) || (prev && prev.price) || 0,
+      rank: (snap && snap.rank) || (prev && prev.rank) || null,
+      at: Date.now()
+    };
+    metaSave();
+  }
+
+  function metaDel(m, i) {
+    var all = metaAll();
+    delete all[keyOf(m, i)];
+    metaSave();
   }
 
   /* ── 찜 ─────────────────────────────────── */
@@ -91,8 +135,9 @@
       var local = localList();
       if (exists) local = local.filter(function (f) { return keyOf(f.m, f.i) !== keyOf(m, i); });
       else local.unshift({ m: m, i: i, name: snap.name || "", price: snap.price || 0,
-                           image: snap.image || "", ts: Date.now() });
+                           image: snap.image || "", rank: snap.rank || null, ts: Date.now() });
       saveLocal(local);
+      if (exists) metaDel(m, i); else metaSet(m, i, snap);
       favCache = local;
       notify();
       if (window.RKApp && window.RKApp.onFavoritesChanged) window.RKApp.onFavoritesChanged();
@@ -114,8 +159,10 @@
       }
       favCache = exists
         ? favCache.filter(function (f) { return keyOf(f.m, f.i) !== keyOf(m, i); })
-        : [{ m: m, i: i, name: snap.name || "", price: snap.price || 0, image: snap.image || "", ts: new Date().toISOString() }]
+        : [{ m: m, i: i, name: snap.name || "", price: snap.price || 0, image: snap.image || "",
+             rank: snap.rank || null, ts: new Date().toISOString() }]
             .concat(favCache);
+      if (exists) metaDel(m, i); else metaSet(m, i, snap);
       notify();
       if (window.RKApp && window.RKApp.onFavoritesChanged) window.RKApp.onFavoritesChanged();
       toast(exists ? "찜을 해제했어요." : "찜한 상품에 추가했어요. 내 찜에서 순위를 추적해 보세요.");
@@ -189,7 +236,7 @@
   }
 
   window.RKFav = {
-    list: list, has: has, toggle: toggle,
+    list: list, has: has, toggle: toggle, meta: meta,
     signedIn: function () { return signedIn; },
     refresh: refresh,
     onChange: function (cb) { if (typeof cb === "function") subs.push(cb); }

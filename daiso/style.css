@@ -866,3 +866,48 @@ body.no-scroll .rk-toast{bottom:calc(104px + var(--safe-b))}
 /* 비교 바가 떠 있을 때 목록 마지막 줄이 가려지지 않게 */
 body.has-cmp main{padding-bottom:calc(76px + var(--safe-b))}
 body.has-cmp .footer{padding-bottom:calc(96px + var(--safe-b))}
+
+/* ── v14: 상세 순위·가격 요약 / 신규·어제 변동 배지 / 찜 변화 ───── */
+.rk-summary{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;
+  margin:14px 20px 0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--line);
+}
+.rks-cell{background:var(--surface);padding:11px 10px;min-width:0}
+.rks-cell>span{display:block;font-size:10.5px;color:var(--muted);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rks-cell>b{display:block;font-size:15px;font-weight:800;margin-top:3px;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.rks-cell>small{display:block;font-size:10px;color:var(--muted-2);margin-top:2px;letter-spacing:-.01em;line-height:1.35}
+.rks-delta{display:inline-block;margin-top:5px;font-size:10.5px;font-weight:700;border-radius:6px;padding:2px 5px;background:var(--soft);color:var(--muted);white-space:nowrap}
+.rks-delta.up{background:#FEF2F2;color:var(--up)}
+.rks-delta.down{background:#EFF6FF;color:var(--down)}
+.rks-note{grid-column:1/-1;margin:0;background:var(--soft);font-size:10.5px;color:var(--muted-2);padding:8px 11px;letter-spacing:-.01em;line-height:1.4}
+@media (max-width:420px){
+  .rk-summary{margin-left:14px;margin-right:14px}
+  .rks-cell{padding:10px 8px}
+  .rks-cell>b{font-size:14px}
+}
+
+.bdg.newin{background:var(--accent)}
+.bdg.yday-down{background:#0F766E}
+.bdg.yday-up{background:#B45309}
+
+/* 모아보기 탭: 5개까지 가로 스크롤 */
+.feed-tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;max-width:100%;width:fit-content}
+.feed-tabs::-webkit-scrollbar{display:none}
+.feed-tab{flex:0 0 auto;padding:0 12px;white-space:nowrap}
+
+/* 오늘 바뀐 찜 상품 */
+.wish-changed{
+  max-width:1200px;width:calc(100% - 32px);margin:12px auto 0;
+  border:1px solid var(--line);border-radius:12px;background:var(--surface);
+}
+.wc-head{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;padding:12px 14px 8px}
+.wc-head b{font-size:13px;font-weight:800;letter-spacing:-.03em}
+.wc-head span{font-size:11px;color:var(--muted);letter-spacing:-.01em}
+.wc-list{list-style:none;margin:0;padding:0 6px 6px}
+.wc-item{display:flex;width:100%;gap:10px;align-items:center;justify-content:space-between;background:none;border:0;border-top:1px solid var(--line);padding:9px 6px;font:inherit;text-align:left;cursor:pointer}
+.wc-list li:first-child .wc-item{border-top:0}
+.wc-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;color:var(--text-2)}
+.wc-move{flex:0 0 auto;font-size:11.5px;font-weight:700;letter-spacing:-.02em}
+.wc-move.down{color:#0F766E}
+.wc-move.up{color:var(--sale)}
+@media (min-width:700px){.wish-changed{width:calc(100% - 48px)}}
