@@ -18,13 +18,19 @@
   };
   let exampleActive = false, pending = null, savedAt = '';
   const values = () => fields.map(([id, label]) => [label, $(id).value.trim()]).filter(([, val]) => val);
+  const visitLabel = () => {
+    const v = $('visit').value;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return '';
+    const [y, m, d] = v.split('-');
+    return '진료 예정 ' + y + '년 ' + Number(m) + '월 ' + Number(d) + '일';
+  };
   const fullText = () => {
-    const meta = [$('hospital').value.trim(), $('visit').value ? '진료 예정 ' + $('visit').value : ''].filter(Boolean).join(' · ');
+    const meta = [$('hospital').value.trim(), visitLabel()].filter(Boolean).join(' · ');
     return ['진료 준비 메모', meta, exampleActive ? '[연습용 예시 · 실제 기록 아님]' : '', ...values().map(([label, text]) => label + '\n' + text)].filter(Boolean).join('\n\n');
   };
   function render() {
     const rows = values(), target = $('summary');
-    const meta = [$('hospital').value.trim(), $('visit').value ? '진료 예정 ' + $('visit').value : ''].filter(Boolean).join(' · ');
+    const meta = [$('hospital').value.trim(), visitLabel()].filter(Boolean).join(' · ');
     $('paper-meta').hidden = !meta;
     $('paper-meta').textContent = meta;
     target.replaceChildren();
