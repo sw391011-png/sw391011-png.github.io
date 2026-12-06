@@ -204,7 +204,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 .result-count{flex:0 0 auto;margin-left:auto;font-size:11.8px;color:var(--dim);white-space:nowrap;padding-left:8px}
 
 /* ── grid & card ── */
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:13px;align-items:start}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:13px;align-items:start}
 .card{
   position:relative;display:flex;flex-direction:column;gap:10px;min-width:0;
   background:linear-gradient(172deg,var(--panel),#0c131f);
@@ -382,12 +382,16 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
   .brand-text h1{font-size:15.5px}
   .tools{width:100%;justify-content:flex-start}
   .btn{padding:8px 11px;font-size:12.2px}
-  .stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-  .stat{padding:9px 10px}
-  .stat .v{font-size:19px}
-  .stat .k{font-size:10.5px}
+  .stats{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+  .stat{padding:8px 7px}
+  .stat .v{font-size:16px}
+  .stat .k{font-size:9.5px;letter-spacing:0}
   .stat em{display:none}
-  .filters{position:static;margin-bottom:12px}
+  .filters{position:static;margin-bottom:12px;padding:8px 6px 6px}
+  .searchrow{gap:7px}
+  .search{height:38px;flex:1 1 100%}
+  .sortwrap select{height:34px;font-size:12px;padding-left:10px}
+  .chip{padding:6px 11px;font-size:11.8px}
   .searchrow{flex-wrap:wrap}
   .search{height:40px;flex:1 1 100%}
   .clear-q{right:12px;top:20px}
