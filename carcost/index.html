@@ -67,6 +67,21 @@
 {"@type":"Question","name":"계산 결과를 그대로 믿고 계약해도 되나요?","acceptedAnswer":{"@type":"Answer","text":"참고용입니다. 실제 취득세는 지자체 조례와 과세표준, 감면 신청에 따라 달라지고, 보험료는 개인 이력·특약, 유지비는 주행 환경에 따라 크게 달라집니다. 계약 전 견적서와 자동차세 고지서, 보험 견적으로 확인하세요."}}
 ]}
 </script>
+<style>
+.action-tool { box-sizing:border-box; max-inline-size:min(100% - 24px, 65rem); margin:1rem auto; padding:.7rem .9rem; border:1px solid currentColor; border-color:color-mix(in srgb, currentColor 25%, transparent); border-radius:12px; overflow-wrap:anywhere; grid-column:1/-1; }
+.action-tool summary { cursor:pointer; font-weight:700; padding:.25rem 0; }
+.action-tool .action-body { display:grid; gap:.65rem; padding:.55rem 0 .2rem; }
+.action-tool p { margin:0; }
+.action-tool .action-fields { display:grid; gap:.55rem; }
+.action-tool label { display:flex; align-items:center; gap:.55rem; min-inline-size:0; }
+.action-tool .action-field { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%, 10rem), 1fr)); }
+.action-tool input:not([type=checkbox]), .action-tool textarea { box-sizing:border-box; width:100%; min-height:2.75rem; padding:.4rem; font:inherit; color:inherit; background:transparent; border:1px solid currentColor; border-radius:6px; }
+.action-tool textarea { min-height:5rem; }
+.action-tool input[type=checkbox] { inline-size:1.12rem; block-size:1.12rem; flex:none; }
+.action-tool button { justify-self:start; padding:.5rem .75rem; min-height:2.75rem; font:inherit; color:inherit; background:transparent; border:1px solid currentColor; border-radius:8px; cursor:pointer; }
+.action-tool [hidden] { display:none; }
+.action-tool output { font-weight:600; }
+</style>
 </head>
 <body>
 <a class="skip-link" href="#calculator">계산기로 바로가기</a>
@@ -582,6 +597,41 @@
       </div>
     </div>
   </section>
+
+<details class="action-tool" id="action-tool" data-app="carcost" data-kind="calc">
+  <summary>출퇴근 거리로 연간 주행거리 추정</summary>
+  <div class="action-body">
+    <p>계산한 값을 위 연간 주행거리에 넣어 차량 유지비를 비교하세요.</p>
+    <div class="action-fields"><label class="action-field">편도 거리(km)<input type="number" inputmode="decimal" min="0" max="10000" step="any" required></label>
+<label class="action-field">주당 출근일<input type="number" inputmode="decimal" min="0" max="7" step="any" required></label>
+<label class="action-field">연간 출근 주수<input type="number" inputmode="decimal" min="0" max="53" step="any" required></label>
+<label class="action-field">연간 기타 주행(km)<input type="number" inputmode="decimal" min="0" max="1000000" step="any" required></label>
+</div>
+    <output role="status" aria-live="polite"></output>
+  </div>
+</details>
+<script>
+(() => {
+  const tool = document.getElementById('action-tool');
+  const status = tool.querySelector('output');
+
+  if (location.hash === '#action-tool' || new URLSearchParams(location.search).get('tool') === 'action') tool.open = true;
+  const fields = [...tool.querySelectorAll('input')];
+  const format = new Intl.NumberFormat('ko-KR', {maximumFractionDigits:2});
+  const won = value => format.format(Math.round(value)) + '원';
+  const refresh = () => {
+    if (fields.some(field => field.value === '' || !field.validity.valid)) {
+      status.textContent = '각 항목을 범위에 맞게 입력하세요.';
+      return;
+    }
+    const [a, b, c, d] = fields.map(field => field.valueAsNumber);
+    status.textContent = '예상 연간 ' + format.format(a * 2 * b * c + d) + ' km';
+  };
+  tool.addEventListener('input', refresh);
+  refresh();
+})();
+</script>
+
 </main>
 
 <footer class="footer">

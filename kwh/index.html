@@ -45,6 +45,21 @@
 {"@type":"Question","name":"전기장판과 온풍기 중 무엇이 더 많이 나오나요?","acceptedAnswer":{"@type":"Answer","text":"보통 온풍기가 훨씬 많습니다. 전기장판은 100~250W지만 온풍기는 1,000~2,000W라 같은 시간을 켜도 10배 안팎의 전기를 씁니다. 다만 실제 요금은 우리 집 전체 사용량이 어느 누진 구간에 있느냐에 따라 달라집니다."}}
 ]}
 </script>
+<style>
+.action-tool { box-sizing:border-box; max-inline-size:min(100% - 24px, 65rem); margin:1rem auto; padding:.7rem .9rem; border:1px solid currentColor; border-color:color-mix(in srgb, currentColor 25%, transparent); border-radius:12px; overflow-wrap:anywhere; grid-column:1/-1; }
+.action-tool summary { cursor:pointer; font-weight:700; padding:.25rem 0; }
+.action-tool .action-body { display:grid; gap:.65rem; padding:.55rem 0 .2rem; }
+.action-tool p { margin:0; }
+.action-tool .action-fields { display:grid; gap:.55rem; }
+.action-tool label { display:flex; align-items:center; gap:.55rem; min-inline-size:0; }
+.action-tool .action-field { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%, 10rem), 1fr)); }
+.action-tool input:not([type=checkbox]), .action-tool textarea { box-sizing:border-box; width:100%; min-height:2.75rem; padding:.4rem; font:inherit; color:inherit; background:transparent; border:1px solid currentColor; border-radius:6px; }
+.action-tool textarea { min-height:5rem; }
+.action-tool input[type=checkbox] { inline-size:1.12rem; block-size:1.12rem; flex:none; }
+.action-tool button { justify-self:start; padding:.5rem .75rem; min-height:2.75rem; font:inherit; color:inherit; background:transparent; border:1px solid currentColor; border-radius:8px; cursor:pointer; }
+.action-tool [hidden] { display:none; }
+.action-tool output { font-weight:600; }
+</style>
 </head>
 <body>
 <a class="skip-link" href="#calc">계산기로 바로가기</a>
@@ -344,6 +359,43 @@
     <p>겨울에는 여기에 <b>난방가전</b>이 더해져요. 전기장판은 100~250W지만 온풍기·컨벡터는 1,000~2,000W라, 같은 시간을 켜도 사용량이 10배 가까이 차이 나요. 평소 350kWh를 쓰는 집에 1,500W 온풍기를 하루 3시간 더하면 한 달 135kWh가 늘어 485kWh가 되고, 3단계 단가와 기본요금 인상이 겹쳐 요금이 크게 올라요.</p>
     <p>12~2월에는 한 달 1,000kWh를 넘는 사용분에 <b>슈퍼유저 요금</b>(저압 736.2원/kWh)이 붙어요. 전기로만 난방하는 집이라면 이 선을 넘지 않는 게 가장 중요해요. 위 계산기에서 기기와 시간을 조절하면 400kWh·1,000kWh 경계까지 얼마나 남았는지 바로 볼 수 있어요.</p>
   </section>
+
+<details class="action-tool" id="action-tool" data-app="kwh" data-kind="calc">
+  <summary>난방기 사용량 빠르게 비교</summary>
+  <div class="action-body">
+    <p>A와 B를 같은 시간 사용했을 때의 전력량 차이를 확인하세요.</p>
+    <div class="action-fields"><label class="action-field">소비전력 A(W)<input type="number" inputmode="decimal" min="0" max="100000" step="any" required></label>
+<label class="action-field">소비전력 B(W)<input type="number" inputmode="decimal" min="0" max="100000" step="any" required></label>
+<label class="action-field">하루 사용(시간)<input type="number" inputmode="decimal" min="0" max="24" step="any" required></label>
+<label class="action-field">사용일(일)<input type="number" inputmode="decimal" min="0" max="366" step="any" required></label>
+</div>
+    <output role="status" aria-live="polite"></output>
+  </div>
+</details>
+<script>
+(() => {
+  const tool = document.getElementById('action-tool');
+  const status = tool.querySelector('output');
+
+  if (location.hash === '#action-tool' || new URLSearchParams(location.search).get('tool') === 'action') tool.open = true;
+  const fields = [...tool.querySelectorAll('input')];
+  const format = new Intl.NumberFormat('ko-KR', {maximumFractionDigits:2});
+  const won = value => format.format(Math.round(value)) + '원';
+  const refresh = () => {
+    if (fields.some(field => field.value === '' || !field.validity.valid)) {
+      status.textContent = '각 항목을 범위에 맞게 입력하세요.';
+      return;
+    }
+    const [a, b, c, d] = fields.map(field => field.valueAsNumber);
+    const first = a * c * d / 1000;
+    const second = b * c * d / 1000;
+    status.textContent = 'A ' + format.format(first) + ' kWh · B ' + format.format(second) + ' kWh · 차이 ' + format.format(Math.abs(first - second)) + ' kWh';
+  };
+  tool.addEventListener('input', refresh);
+  refresh();
+})();
+</script>
+
 </main>
 
 <div class="mobile-bar" id="mobileBar">

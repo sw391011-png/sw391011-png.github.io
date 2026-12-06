@@ -29,6 +29,21 @@
 <link rel="stylesheet" href="style.css?v=2">
 <script src="app.js?v=2" defer></script>
 <link rel="icon" href="assets/app-icon.svg" type="image/svg+xml">
+<style>
+.action-tool { box-sizing:border-box; max-inline-size:min(100% - 24px, 65rem); margin:1rem auto; padding:.7rem .9rem; border:1px solid currentColor; border-color:color-mix(in srgb, currentColor 25%, transparent); border-radius:12px; overflow-wrap:anywhere; grid-column:1/-1; }
+.action-tool summary { cursor:pointer; font-weight:700; padding:.25rem 0; }
+.action-tool .action-body { display:grid; gap:.65rem; padding:.55rem 0 .2rem; }
+.action-tool p { margin:0; }
+.action-tool .action-fields { display:grid; gap:.55rem; }
+.action-tool label { display:flex; align-items:center; gap:.55rem; min-inline-size:0; }
+.action-tool .action-field { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%, 10rem), 1fr)); }
+.action-tool input:not([type=checkbox]), .action-tool textarea { box-sizing:border-box; width:100%; min-height:2.75rem; padding:.4rem; font:inherit; color:inherit; background:transparent; border:1px solid currentColor; border-radius:6px; }
+.action-tool textarea { min-height:5rem; }
+.action-tool input[type=checkbox] { inline-size:1.12rem; block-size:1.12rem; flex:none; }
+.action-tool button { justify-self:start; padding:.5rem .75rem; min-height:2.75rem; font:inherit; color:inherit; background:transparent; border:1px solid currentColor; border-radius:8px; cursor:pointer; }
+.action-tool [hidden] { display:none; }
+.action-tool output { font-weight:600; }
+</style>
 </head>
 <body>
 <a class="skip" href="#main">본문으로 건너뛰기</a>
@@ -116,6 +131,47 @@
   <section id="print-zone" aria-label="인쇄 미리보기"></section>
 
   <noscript><p class="safety">카드 추가·저장은 자바스크립트가 필요해요. 브라우저 설정에서 자바스크립트를 켜 주세요.</p></noscript>
+
+<details class="action-tool" id="action-tool" data-app="home-manual" data-kind="copy">
+  <summary>가족에게 전달할 비상 위치</summary>
+  <div class="action-body">
+    <p>양식을 복사해 가족 채팅방에서 빈칸만 채우세요.</p>
+    <div class="action-fields"><label><input type="checkbox" value="수도 잠금밸브 위치:" checked>수도 잠금밸브 위치:</label>
+<label><input type="checkbox" value="전기 차단기 위치:" checked>전기 차단기 위치:</label>
+<label><input type="checkbox" value="관리실 연락처:" checked>관리실 연락처:</label>
+<label><input type="checkbox" value="가전 모델명 확인 위치:" checked>가전 모델명 확인 위치:</label>
+</div><label class="action-field">복사할 문장 미리보기<textarea readonly rows="4"></textarea></label><button type="button">선택한 문장 복사</button>
+    <output role="status" aria-live="polite"></output>
+  </div>
+</details>
+<script>
+(() => {
+  const tool = document.getElementById('action-tool');
+  const status = tool.querySelector('output');
+  const button = tool.querySelector('button');
+  if (location.hash === '#action-tool' || new URLSearchParams(location.search).get('tool') === 'action') tool.open = true;
+  const preview = tool.querySelector('textarea');
+  const selected = () => [...tool.querySelectorAll('input:checked')].map(input => input.value).join('\n');
+  const refresh = () => {
+    preview.value = selected();
+    button.disabled = !preview.value;
+    status.textContent = '';
+  };
+  tool.addEventListener('change', refresh);
+  button.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(preview.value);
+      status.textContent = '복사했어요.';
+    } catch {
+      preview.focus();
+      preview.select();
+      status.textContent = '선택된 문장을 직접 복사해 주세요.';
+    }
+  });
+  refresh();
+})();
+</script>
+
 </main>
 
 <footer class="wrap">우리집 안내서 · 위치와 연락처는 바뀔 수 있어요. 확인한 날짜를 함께 남겨 두세요.</footer>

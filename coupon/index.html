@@ -13,6 +13,21 @@
 <meta property="og:type" content="website" />
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏷️</text></svg>" />
 <link rel="stylesheet" href="./style.css" />
+<style>
+.action-tool { box-sizing:border-box; max-inline-size:min(100% - 24px, 65rem); margin:1rem auto; padding:.7rem .9rem; border:1px solid currentColor; border-color:color-mix(in srgb, currentColor 25%, transparent); border-radius:12px; overflow-wrap:anywhere; grid-column:1/-1; }
+.action-tool summary { cursor:pointer; font-weight:700; padding:.25rem 0; }
+.action-tool .action-body { display:grid; gap:.65rem; padding:.55rem 0 .2rem; }
+.action-tool p { margin:0; }
+.action-tool .action-fields { display:grid; gap:.55rem; }
+.action-tool label { display:flex; align-items:center; gap:.55rem; min-inline-size:0; }
+.action-tool .action-field { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%, 10rem), 1fr)); }
+.action-tool input:not([type=checkbox]), .action-tool textarea { box-sizing:border-box; width:100%; min-height:2.75rem; padding:.4rem; font:inherit; color:inherit; background:transparent; border:1px solid currentColor; border-radius:6px; }
+.action-tool textarea { min-height:5rem; }
+.action-tool input[type=checkbox] { inline-size:1.12rem; block-size:1.12rem; flex:none; }
+.action-tool button { justify-self:start; padding:.5rem .75rem; min-height:2.75rem; font:inherit; color:inherit; background:transparent; border:1px solid currentColor; border-radius:8px; cursor:pointer; }
+.action-tool [hidden] { display:none; }
+.action-tool output { font-weight:600; }
+</style>
 </head>
 <body>
 <a class="skip-link" href="#couponList">쿠폰 목록으로 바로가기</a>
@@ -88,6 +103,42 @@
       <li><strong>공식 페이지로 이동</strong> — 버튼을 누르면 해당 브랜드의 공식 이벤트 페이지가 새 탭으로 열립니다. 공개된 프로모션 코드가 있는 쿠폰은 <em>코드 복사</em> 버튼으로 복사할 수 있어요.</li>
     </ol>
   </section>
+
+<details class="action-tool" id="action-tool" data-app="coupon" data-kind="calc">
+  <summary>배송비 포함 실결제 비교</summary>
+  <div class="action-body">
+    <p>다른 판매처 금액도 배송비를 포함해 입력하세요.</p>
+    <div class="action-fields"><label class="action-field">쿠폰 적용 전 상품가(원)<input type="number" inputmode="decimal" min="0" max="1000000000000" step="any" required></label>
+<label class="action-field">실제 할인액(원)<input type="number" inputmode="decimal" min="0" max="1000000000000" step="any" required></label>
+<label class="action-field">배송비(원)<input type="number" inputmode="decimal" min="0" max="1000000000000" step="any" required></label>
+<label class="action-field">다른 판매처 총액(원)<input type="number" inputmode="decimal" min="0" max="1000000000000" step="any" required></label>
+</div>
+    <output role="status" aria-live="polite"></output>
+  </div>
+</details>
+<script>
+(() => {
+  const tool = document.getElementById('action-tool');
+  const status = tool.querySelector('output');
+
+  if (location.hash === '#action-tool' || new URLSearchParams(location.search).get('tool') === 'action') tool.open = true;
+  const fields = [...tool.querySelectorAll('input')];
+  const format = new Intl.NumberFormat('ko-KR', {maximumFractionDigits:2});
+  const won = value => format.format(Math.round(value)) + '원';
+  const refresh = () => {
+    if (fields.some(field => field.value === '' || !field.validity.valid)) {
+      status.textContent = '각 항목을 범위에 맞게 입력하세요.';
+      return;
+    }
+    const [a, b, c, d] = fields.map(field => field.valueAsNumber);
+    const total = a - b + c;
+    status.textContent = b > a ? '할인액은 상품가 이내로 입력하세요.' : '실결제 ' + won(total) + ' · ' + (total === d ? '같은 가격' : won(Math.abs(total-d)) + (total < d ? ' 저렴' : ' 비쌈'));
+  };
+  tool.addEventListener('input', refresh);
+  refresh();
+})();
+</script>
+
 </main>
 
 <footer class="site-footer">

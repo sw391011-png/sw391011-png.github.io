@@ -36,6 +36,21 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="style.css?v=1.0.7">
+<style>
+.action-tool { box-sizing:border-box; max-inline-size:min(100% - 24px, 65rem); margin:1rem auto; padding:.7rem .9rem; border:1px solid currentColor; border-color:color-mix(in srgb, currentColor 25%, transparent); border-radius:12px; overflow-wrap:anywhere; grid-column:1/-1; }
+.action-tool summary { cursor:pointer; font-weight:700; padding:.25rem 0; }
+.action-tool .action-body { display:grid; gap:.65rem; padding:.55rem 0 .2rem; }
+.action-tool p { margin:0; }
+.action-tool .action-fields { display:grid; gap:.55rem; }
+.action-tool label { display:flex; align-items:center; gap:.55rem; min-inline-size:0; }
+.action-tool .action-field { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%, 10rem), 1fr)); }
+.action-tool input:not([type=checkbox]), .action-tool textarea { box-sizing:border-box; width:100%; min-height:2.75rem; padding:.4rem; font:inherit; color:inherit; background:transparent; border:1px solid currentColor; border-radius:6px; }
+.action-tool textarea { min-height:5rem; }
+.action-tool input[type=checkbox] { inline-size:1.12rem; block-size:1.12rem; flex:none; }
+.action-tool button { justify-self:start; padding:.5rem .75rem; min-height:2.75rem; font:inherit; color:inherit; background:transparent; border:1px solid currentColor; border-radius:8px; cursor:pointer; }
+.action-tool [hidden] { display:none; }
+.action-tool output { font-weight:600; }
+</style>
 </head>
 <body>
 <a class="skip-link" href="#benefitList">혜택 목록으로 바로 가기</a>
@@ -249,6 +264,62 @@
       <a href="https://sw391011-png.github.io/">만든 곳</a>
     </p>
   </footer>
+
+<details class="action-tool" id="action-tool" data-app="free" data-kind="date">
+  <summary>혜택 사용일 저장</summary>
+  <div class="action-body">
+    <p>골라둔 생일·멤버십 혜택의 사용 기한을 캘린더에 담으세요.</p>
+    <form class="action-fields">
+      <label class="action-field">일정 제목<input name="title" type="text" maxlength="70" placeholder="혜택 사용일 저장" required></label>
+      <label class="action-field">혜택 만료일<input name="day" type="date" min="1900-01-01" max="9999-12-31" required></label>
+      <button type="submit">캘린더 일정 다운로드</button>
+    </form>
+    <output role="status" aria-live="polite"></output>
+  </div>
+</details>
+<script>
+(() => {
+  const tool = document.getElementById('action-tool');
+  const status = tool.querySelector('output');
+
+  if (location.hash === '#action-tool' || new URLSearchParams(location.search).get('tool') === 'action') tool.open = true;
+  const form = tool.querySelector('form');
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const title = form.elements.title.value.trim();
+    const day = form.elements.day.value;
+    if (!title || !/^\d{4}-\d{2}-\d{2}$/.test(day)) {
+      status.textContent = '일정 제목과 날짜를 입력해 주세요.';
+      return;
+    }
+    const safeTitle = [...title.replace(/[\u0000-\u001f\u007f]/g, ' ')].map(char => '\\,;'.includes(char) ? '\\' + char : char);
+    const encoder = new TextEncoder();
+    const lines = [];
+    let line = 'SUMMARY:';
+    for (const char of safeTitle) {
+      if (encoder.encode(line + char).length > 75) {
+        lines.push(line);
+        line = ' ';
+      }
+      line += char;
+    }
+    lines.push(line);
+    const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
+    const content = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Web Tools//Calendar//KO',
+      'BEGIN:VEVENT', 'UID:' + crypto.randomUUID() + '@sw391011-png.github.io',
+      'DTSTAMP:' + stamp, 'DTSTART;VALUE=DATE:' + day.replace(/-/g, ''),
+      ...lines, 'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n');
+    const url = URL.createObjectURL(new Blob([content], {type:'text/calendar;charset=utf-8'}));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = tool.dataset.app + '-calendar.ics';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    status.textContent = '일정 파일을 열어 캘린더에 추가하세요.';
+  });
+})();
+</script>
+
 </main>
 
 <div class="scrim" id="scrim" hidden></div>

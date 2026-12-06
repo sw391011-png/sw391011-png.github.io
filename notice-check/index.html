@@ -29,6 +29,21 @@
 <link rel="stylesheet" href="notice.css?v=2">
 <script defer src="notice.js?v=2"></script>
 <link rel="icon" href="assets/app-icon.svg" type="image/svg+xml">
+<style>
+.action-tool { box-sizing:border-box; max-inline-size:min(100% - 24px, 65rem); margin:1rem auto; padding:.7rem .9rem; border:1px solid currentColor; border-color:color-mix(in srgb, currentColor 25%, transparent); border-radius:12px; overflow-wrap:anywhere; grid-column:1/-1; }
+.action-tool summary { cursor:pointer; font-weight:700; padding:.25rem 0; }
+.action-tool .action-body { display:grid; gap:.65rem; padding:.55rem 0 .2rem; }
+.action-tool p { margin:0; }
+.action-tool .action-fields { display:grid; gap:.55rem; }
+.action-tool label { display:flex; align-items:center; gap:.55rem; min-inline-size:0; }
+.action-tool .action-field { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%, 10rem), 1fr)); }
+.action-tool input:not([type=checkbox]), .action-tool textarea { box-sizing:border-box; width:100%; min-height:2.75rem; padding:.4rem; font:inherit; color:inherit; background:transparent; border:1px solid currentColor; border-radius:6px; }
+.action-tool textarea { min-height:5rem; }
+.action-tool input[type=checkbox] { inline-size:1.12rem; block-size:1.12rem; flex:none; }
+.action-tool button { justify-self:start; padding:.5rem .75rem; min-height:2.75rem; font:inherit; color:inherit; background:transparent; border:1px solid currentColor; border-radius:8px; cursor:pointer; }
+.action-tool [hidden] { display:none; }
+.action-tool output { font-weight:600; }
+</style>
 </head>
 <body>
 <a class="skip" href="#main">본문으로 건너뛰기</a>
@@ -90,6 +105,62 @@
     <span class="ad-label">광고</span>
     <ins class="adsbygoogle" style="display:block;width:100%;min-height:90px" data-ad-client="ca-pub-1228559005793652" data-ad-format="auto" data-full-width-responsive="true"></ins>
   </aside>
+
+<details class="action-tool" id="action-tool" data-app="notice-check" data-kind="date">
+  <summary>공고 제출 마감일 저장</summary>
+  <div class="action-body">
+    <p>제출 마감을 캘린더에 담으세요. 접수 종료 시각은 공고 원문에서 확인하세요.</p>
+    <form class="action-fields">
+      <label class="action-field">일정 제목<input name="title" type="text" maxlength="70" placeholder="공고 제출 마감일 저장" required></label>
+      <label class="action-field">공고 제출 마감일<input name="day" type="date" min="1900-01-01" max="9999-12-31" required></label>
+      <button type="submit">캘린더 일정 다운로드</button>
+    </form>
+    <output role="status" aria-live="polite"></output>
+  </div>
+</details>
+<script>
+(() => {
+  const tool = document.getElementById('action-tool');
+  const status = tool.querySelector('output');
+
+  if (location.hash === '#action-tool' || new URLSearchParams(location.search).get('tool') === 'action') tool.open = true;
+  const form = tool.querySelector('form');
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const title = form.elements.title.value.trim();
+    const day = form.elements.day.value;
+    if (!title || !/^\d{4}-\d{2}-\d{2}$/.test(day)) {
+      status.textContent = '일정 제목과 날짜를 입력해 주세요.';
+      return;
+    }
+    const safeTitle = [...title.replace(/[\u0000-\u001f\u007f]/g, ' ')].map(char => '\\,;'.includes(char) ? '\\' + char : char);
+    const encoder = new TextEncoder();
+    const lines = [];
+    let line = 'SUMMARY:';
+    for (const char of safeTitle) {
+      if (encoder.encode(line + char).length > 75) {
+        lines.push(line);
+        line = ' ';
+      }
+      line += char;
+    }
+    lines.push(line);
+    const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
+    const content = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Web Tools//Calendar//KO',
+      'BEGIN:VEVENT', 'UID:' + crypto.randomUUID() + '@sw391011-png.github.io',
+      'DTSTAMP:' + stamp, 'DTSTART;VALUE=DATE:' + day.replace(/-/g, ''),
+      ...lines, 'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n');
+    const url = URL.createObjectURL(new Blob([content], {type:'text/calendar;charset=utf-8'}));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = tool.dataset.app + '-calendar.ics';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    status.textContent = '일정 파일을 열어 캘린더에 추가하세요.';
+  });
+})();
+</script>
+
 </main>
 <footer class="shell">공고 읽어주는 체크리스트 · 브라우저 안에서만 처리</footer>
 <noscript><p class="sub shell">체크리스트 정리는 자바스크립트가 필요해요. 브라우저 설정에서 자바스크립트를 켜 주세요.</p></noscript>

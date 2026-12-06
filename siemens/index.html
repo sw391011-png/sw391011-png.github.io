@@ -39,6 +39,21 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebApplication","name":"PLC 닥터","url":"https://sw391011-png.github.io/siemens/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","browserRequirements":"JavaScript 지원 브라우저","inLanguage":"ko","description":"지멘스 SINAMICS 서보 F/A 코드, PROFINET·Modbus TCP STATUS, S7-1500 Motion Control ErrorID, ET 200SP BaseUnit, CPU LED·진단버퍼를 통합 검색하는 현장용 트러블슈팅 도구입니다.","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"featureList":["10진수·16진수 통합 코드 검색","LED 상태 진단기","증상 기반 트리아지","ZSW1 상태워드 해석기","오프라인 PWA","점검 메모·JSON 백업"]}
 </script>
+<style>
+.action-tool { box-sizing:border-box; max-inline-size:min(100% - 24px, 65rem); margin:1rem auto; padding:.7rem .9rem; border:1px solid currentColor; border-color:color-mix(in srgb, currentColor 25%, transparent); border-radius:12px; overflow-wrap:anywhere; grid-column:1/-1; }
+.action-tool summary { cursor:pointer; font-weight:700; padding:.25rem 0; }
+.action-tool .action-body { display:grid; gap:.65rem; padding:.55rem 0 .2rem; }
+.action-tool p { margin:0; }
+.action-tool .action-fields { display:grid; gap:.55rem; }
+.action-tool label { display:flex; align-items:center; gap:.55rem; min-inline-size:0; }
+.action-tool .action-field { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%, 10rem), 1fr)); }
+.action-tool input:not([type=checkbox]), .action-tool textarea { box-sizing:border-box; width:100%; min-height:2.75rem; padding:.4rem; font:inherit; color:inherit; background:transparent; border:1px solid currentColor; border-radius:6px; }
+.action-tool textarea { min-height:5rem; }
+.action-tool input[type=checkbox] { inline-size:1.12rem; block-size:1.12rem; flex:none; }
+.action-tool button { justify-self:start; padding:.5rem .75rem; min-height:2.75rem; font:inherit; color:inherit; background:transparent; border:1px solid currentColor; border-radius:8px; cursor:pointer; }
+.action-tool [hidden] { display:none; }
+.action-tool output { font-weight:600; }
+</style>
 </head>
 <body>
 <a class="skip" href="#main">본문으로</a>
@@ -222,6 +237,47 @@
       <span>검증일 2026-12-05</span>
     </div>
   </footer>
+
+<details class="action-tool" id="action-tool" data-app="siemens" data-kind="copy">
+  <summary>지원 요청에 붙일 진단 항목</summary>
+  <div class="action-body">
+    <p>교대자나 기술지원에 보낼 정보 항목을 골라 복사하세요.</p>
+    <div class="action-fields"><label><input type="checkbox" value="장비 모델·주문번호 및 펌웨어:" checked>장비 모델·주문번호 및 펌웨어:</label>
+<label><input type="checkbox" value="화면에 표시된 원문 코드와 발생 시각:" checked>화면에 표시된 원문 코드와 발생 시각:</label>
+<label><input type="checkbox" value="발생 직전 동작과 반복 조건:" checked>발생 직전 동작과 반복 조건:</label>
+<label><input type="checkbox" value="이미 확인한 항목과 진단 화면:" checked>이미 확인한 항목과 진단 화면:</label>
+</div><label class="action-field">복사할 문장 미리보기<textarea readonly rows="4"></textarea></label><button type="button">선택한 문장 복사</button>
+    <output role="status" aria-live="polite"></output>
+  </div>
+</details>
+<script>
+(() => {
+  const tool = document.getElementById('action-tool');
+  const status = tool.querySelector('output');
+  const button = tool.querySelector('button');
+  if (location.hash === '#action-tool' || new URLSearchParams(location.search).get('tool') === 'action') tool.open = true;
+  const preview = tool.querySelector('textarea');
+  const selected = () => [...tool.querySelectorAll('input:checked')].map(input => input.value).join('\n');
+  const refresh = () => {
+    preview.value = selected();
+    button.disabled = !preview.value;
+    status.textContent = '';
+  };
+  tool.addEventListener('change', refresh);
+  button.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(preview.value);
+      status.textContent = '복사했어요.';
+    } catch {
+      preview.focus();
+      preview.select();
+      status.textContent = '선택된 문장을 직접 복사해 주세요.';
+    }
+  });
+  refresh();
+})();
+</script>
+
 </main>
 
 <aside class="detail" id="detail" aria-label="상세 진단" aria-hidden="true">

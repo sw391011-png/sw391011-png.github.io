@@ -22,6 +22,21 @@
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./icon-180.png">
 <link rel="stylesheet" href="./style.css?v=1.0.9">
+<style>
+.action-tool { box-sizing:border-box; max-inline-size:min(100% - 24px, 65rem); margin:1rem auto; padding:.7rem .9rem; border:1px solid currentColor; border-color:color-mix(in srgb, currentColor 25%, transparent); border-radius:12px; overflow-wrap:anywhere; grid-column:1/-1; }
+.action-tool summary { cursor:pointer; font-weight:700; padding:.25rem 0; }
+.action-tool .action-body { display:grid; gap:.65rem; padding:.55rem 0 .2rem; }
+.action-tool p { margin:0; }
+.action-tool .action-fields { display:grid; gap:.55rem; }
+.action-tool label { display:flex; align-items:center; gap:.55rem; min-inline-size:0; }
+.action-tool .action-field { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%, 10rem), 1fr)); }
+.action-tool input:not([type=checkbox]), .action-tool textarea { box-sizing:border-box; width:100%; min-height:2.75rem; padding:.4rem; font:inherit; color:inherit; background:transparent; border:1px solid currentColor; border-radius:6px; }
+.action-tool textarea { min-height:5rem; }
+.action-tool input[type=checkbox] { inline-size:1.12rem; block-size:1.12rem; flex:none; }
+.action-tool button { justify-self:start; padding:.5rem .75rem; min-height:2.75rem; font:inherit; color:inherit; background:transparent; border:1px solid currentColor; border-radius:8px; cursor:pointer; }
+.action-tool [hidden] { display:none; }
+.action-tool output { font-weight:600; }
+</style>
 </head>
 <body data-view="record">
 
@@ -169,6 +184,47 @@
       </div>
       <div id="reviewBody" hidden></div>
     </section>
+
+<details class="action-tool" id="action-tool" data-app="memo" data-kind="copy">
+  <summary>회의 요약 뒤 할 일 문장</summary>
+  <div class="action-body">
+    <p>녹음 내용을 정리한 후 회의 메시지에 붙일 양식을 만드세요.</p>
+    <div class="action-fields"><label><input type="checkbox" value="할 일:" checked>할 일:</label>
+<label><input type="checkbox" value="담당자:" checked>담당자:</label>
+<label><input type="checkbox" value="완료 기한:" checked>완료 기한:</label>
+<label><input type="checkbox" value="다음 회의에서 확인할 내용:" checked>다음 회의에서 확인할 내용:</label>
+</div><label class="action-field">복사할 문장 미리보기<textarea readonly rows="4"></textarea></label><button type="button">선택한 문장 복사</button>
+    <output role="status" aria-live="polite"></output>
+  </div>
+</details>
+<script>
+(() => {
+  const tool = document.getElementById('action-tool');
+  const status = tool.querySelector('output');
+  const button = tool.querySelector('button');
+  if (location.hash === '#action-tool' || new URLSearchParams(location.search).get('tool') === 'action') tool.open = true;
+  const preview = tool.querySelector('textarea');
+  const selected = () => [...tool.querySelectorAll('input:checked')].map(input => input.value).join('\n');
+  const refresh = () => {
+    preview.value = selected();
+    button.disabled = !preview.value;
+    status.textContent = '';
+  };
+  tool.addEventListener('change', refresh);
+  button.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(preview.value);
+      status.textContent = '복사했어요.';
+    } catch {
+      preview.focus();
+      preview.select();
+      status.textContent = '선택된 문장을 직접 복사해 주세요.';
+    }
+  });
+  refresh();
+})();
+</script>
+
   </main>
 </div>
 

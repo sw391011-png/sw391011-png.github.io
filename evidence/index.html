@@ -41,6 +41,21 @@
   window.addEventListener("error", function (e) { try { window.__EB_ERRORS.push(String(e.message || e.error)); } catch (_) {} });
   window.addEventListener("unhandledrejection", function (e) { try { window.__EB_ERRORS.push("promise: " + String(e.reason && e.reason.message || e.reason)); } catch (_) {} });
 </script>
+<style>
+.action-tool { box-sizing:border-box; max-inline-size:min(100% - 24px, 65rem); margin:1rem auto; padding:.7rem .9rem; border:1px solid currentColor; border-color:color-mix(in srgb, currentColor 25%, transparent); border-radius:12px; overflow-wrap:anywhere; grid-column:1/-1; }
+.action-tool summary { cursor:pointer; font-weight:700; padding:.25rem 0; }
+.action-tool .action-body { display:grid; gap:.65rem; padding:.55rem 0 .2rem; }
+.action-tool p { margin:0; }
+.action-tool .action-fields { display:grid; gap:.55rem; }
+.action-tool label { display:flex; align-items:center; gap:.55rem; min-inline-size:0; }
+.action-tool .action-field { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%, 10rem), 1fr)); }
+.action-tool input:not([type=checkbox]), .action-tool textarea { box-sizing:border-box; width:100%; min-height:2.75rem; padding:.4rem; font:inherit; color:inherit; background:transparent; border:1px solid currentColor; border-radius:6px; }
+.action-tool textarea { min-height:5rem; }
+.action-tool input[type=checkbox] { inline-size:1.12rem; block-size:1.12rem; flex:none; }
+.action-tool button { justify-self:start; padding:.5rem .75rem; min-height:2.75rem; font:inherit; color:inherit; background:transparent; border:1px solid currentColor; border-radius:8px; cursor:pointer; }
+.action-tool [hidden] { display:none; }
+.action-tool output { font-weight:600; }
+</style>
 </head>
 <body data-state="loading">
 
@@ -235,6 +250,47 @@
       <p class="foot-links"><a href="../about.html">사이트 소개</a><span>·</span><a href="../privacy.html">개인정보처리방침</a></p>
       <p class="foot-fine">법적 효력을 보장하는 법률 자문이 아닙니다. 제출 전 내용을 확인하고, 필요하면 법률구조공단(132) 등 전문 상담을 이용하세요.</p>
     </footer>
+
+<details class="action-tool" id="action-tool" data-app="evidence" data-kind="check">
+  <summary>상담 전에 확인할 기록 묶음</summary>
+  <div class="action-body">
+    <p>기록을 정리한 뒤 상담처에 어떤 자료가 필요한지 문의하세요.</p>
+    <div class="action-fields"><label><input type="checkbox" value="시간순으로 발생·연락 일자 정리" >시간순으로 발생·연락 일자 정리</label>
+<label><input type="checkbox" value="원본 사진·동영상과 제출용 사본 구분" >원본 사진·동영상과 제출용 사본 구분</label>
+<label><input type="checkbox" value="이전 답변과 조치 결과 확인" >이전 답변과 조치 결과 확인</label>
+<label><input type="checkbox" value="상담 때 묻고 싶은 내용 정리" >상담 때 묻고 싶은 내용 정리</label>
+</div><button type="button">체크 초기화</button>
+    <output role="status" aria-live="polite"></output>
+  </div>
+</details>
+<script>
+(() => {
+  const tool = document.getElementById('action-tool');
+  const status = tool.querySelector('output');
+  const button = tool.querySelector('button');
+  if (location.hash === '#action-tool' || new URLSearchParams(location.search).get('tool') === 'action') tool.open = true;
+  const checks = [...tool.querySelectorAll('input[type="checkbox"]')];
+  const key = 'action-tool:' + tool.dataset.app;
+  let cached;
+  try { cached = JSON.parse(localStorage.getItem(key)); } catch {}
+  if (Array.isArray(cached)) checks.forEach((check, index) => { check.checked = cached[index] === true; });
+  const refresh = () => {
+    const count = checks.filter(check => check.checked).length;
+    status.textContent = count + ' / ' + checks.length + '개 확인';
+  };
+  const save = () => {
+    try { localStorage.setItem(key, JSON.stringify(checks.map(check => check.checked))); } catch {}
+    refresh();
+  };
+  tool.addEventListener('change', save);
+  button.addEventListener('click', () => {
+    checks.forEach(check => { check.checked = false; });
+    save();
+  });
+  refresh();
+})();
+</script>
+
   </main>
 </div>
 

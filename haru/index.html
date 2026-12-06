@@ -1,4 +1,19 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#15142b"><meta name="description" content="하루를 마무리하며 감정을 기록하고, 소리와 호흡으로 쉬어 가세요. 감정 리포트와 타임캡슐 편지, PIN 잠금까지."><link rel="manifest" href="./manifest.json"><link rel="apple-touch-icon" href="./icon-192.png"><link rel="stylesheet" href="./style.css"><title>하루의 끝</title><script>try{if(localStorage.getItem('haru-end-pin'))document.documentElement.classList.add('locked')}catch(e){}</script><script type="module" src="./app.js?v=6"></script></head>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#15142b"><meta name="description" content="하루를 마무리하며 감정을 기록하고, 소리와 호흡으로 쉬어 가세요. 감정 리포트와 타임캡슐 편지, PIN 잠금까지."><link rel="manifest" href="./manifest.json"><link rel="apple-touch-icon" href="./icon-192.png"><link rel="stylesheet" href="./style.css"><title>하루의 끝</title><script>try{if(localStorage.getItem('haru-end-pin'))document.documentElement.classList.add('locked')}catch(e){}</script><script type="module" src="./app.js?v=6"></script><style>
+.action-tool { box-sizing:border-box; max-inline-size:min(100% - 24px, 65rem); margin:1rem auto; padding:.7rem .9rem; border:1px solid currentColor; border-color:color-mix(in srgb, currentColor 25%, transparent); border-radius:12px; overflow-wrap:anywhere; grid-column:1/-1; }
+.action-tool summary { cursor:pointer; font-weight:700; padding:.25rem 0; }
+.action-tool .action-body { display:grid; gap:.65rem; padding:.55rem 0 .2rem; }
+.action-tool p { margin:0; }
+.action-tool .action-fields { display:grid; gap:.55rem; }
+.action-tool label { display:flex; align-items:center; gap:.55rem; min-inline-size:0; }
+.action-tool .action-field { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%, 10rem), 1fr)); }
+.action-tool input:not([type=checkbox]), .action-tool textarea { box-sizing:border-box; width:100%; min-height:2.75rem; padding:.4rem; font:inherit; color:inherit; background:transparent; border:1px solid currentColor; border-radius:6px; }
+.action-tool textarea { min-height:5rem; }
+.action-tool input[type=checkbox] { inline-size:1.12rem; block-size:1.12rem; flex:none; }
+.action-tool button { justify-self:start; padding:.5rem .75rem; min-height:2.75rem; font:inherit; color:inherit; background:transparent; border:1px solid currentColor; border-radius:8px; cursor:pointer; }
+.action-tool [hidden] { display:none; }
+.action-tool output { font-weight:600; }
+</style>
+</head>
 <body>
 <div id="lockScreen" class="lock" hidden role="dialog" aria-modal="true" aria-label="PIN 잠금">
   <div class="lock-card">
@@ -81,4 +96,45 @@
 <section class="panel stack" id="pinPanel"><div class="split"><h2>PIN 잠금</h2><span id="pinState" class="badge">꺼짐</span></div><p class="muted">앱을 열 때 4자리 PIN을 물어봐요. PIN은 이 기기에만 해시로 저장되고 서버로 보내지 않아요.</p><div id="pinBody" class="stack"></div><p class="muted small">PIN은 화면 잠금이에요. 기기 자체의 암호화가 아니므로, 기기를 함께 쓰는 사람에게는 브라우저 저장소가 열려 있을 수 있어요. PIN을 잊으면 앱에서 기록을 열 수 없고, 미리 받아 둔 백업으로만 새로 복원할 수 있어요.</p></section>
 <section class="panel stack"><h2>홈 화면에 추가</h2><p>Chrome 메뉴의 앱 설치 또는 홈 화면에 추가를 사용하세요. iPhone Safari에서는 공유 메뉴에서 홈 화면에 추가를 선택하세요. 첫 접속을 마치면 오프라인에서도 기본 화면을 열 수 있어요.</p><button type="button" id="install" hidden>앱 설치</button><hr><h2>서비스 안내</h2><p>감정 달력과 리포트는 개인 기록을 돌아보기 위한 도구예요. 의료적 진단이나 치료를 제공하지 않아요.</p><div class="actions"><button type="button" id="wipe">내 기록 모두 삭제</button></div></section>
 </template>
+
+<details class="action-tool" id="action-tool" data-app="haru" data-kind="copy">
+  <summary>오늘을 마무리하는 질문</summary>
+  <div class="action-body">
+    <p>한두 문장을 골라 일기나 감사일기에 붙이고 답을 적어보세요.</p>
+    <div class="action-fields"><label><input type="checkbox" value="오늘 마음이 조금 편해진 순간은?" checked>오늘 마음이 조금 편해진 순간은?</label>
+<label><input type="checkbox" value="오늘 내가 통제할 수 있었던 일은?" checked>오늘 내가 통제할 수 있었던 일은?</label>
+<label><input type="checkbox" value="내일의 나를 위해 지금 하나만 한다면?" checked>내일의 나를 위해 지금 하나만 한다면?</label>
+<label><input type="checkbox" value="오늘 고마웠던 사람이나 일은?" checked>오늘 고마웠던 사람이나 일은?</label>
+</div><label class="action-field">복사할 문장 미리보기<textarea readonly rows="4"></textarea></label><button type="button">선택한 문장 복사</button>
+    <output role="status" aria-live="polite"></output>
+  </div>
+</details>
+<script>
+(() => {
+  const tool = document.getElementById('action-tool');
+  const status = tool.querySelector('output');
+  const button = tool.querySelector('button');
+  if (location.hash === '#action-tool' || new URLSearchParams(location.search).get('tool') === 'action') tool.open = true;
+  const preview = tool.querySelector('textarea');
+  const selected = () => [...tool.querySelectorAll('input:checked')].map(input => input.value).join('\n');
+  const refresh = () => {
+    preview.value = selected();
+    button.disabled = !preview.value;
+    status.textContent = '';
+  };
+  tool.addEventListener('change', refresh);
+  button.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(preview.value);
+      status.textContent = '복사했어요.';
+    } catch {
+      preview.focus();
+      preview.select();
+      status.textContent = '선택된 문장을 직접 복사해 주세요.';
+    }
+  });
+  refresh();
+})();
+</script>
+
 <footer><span>☾ 하루의 끝</span><a href="#settings">개인정보와 기록 관리</a></footer></body></html>

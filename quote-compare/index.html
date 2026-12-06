@@ -29,6 +29,21 @@
 <link rel="icon" href="./assets/app-icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="./quote.css?v=3">
 <script defer src="./quote.js?v=3"></script>
+<style>
+.action-tool { box-sizing:border-box; max-inline-size:min(100% - 24px, 65rem); margin:1rem auto; padding:.7rem .9rem; border:1px solid currentColor; border-color:color-mix(in srgb, currentColor 25%, transparent); border-radius:12px; overflow-wrap:anywhere; grid-column:1/-1; }
+.action-tool summary { cursor:pointer; font-weight:700; padding:.25rem 0; }
+.action-tool .action-body { display:grid; gap:.65rem; padding:.55rem 0 .2rem; }
+.action-tool p { margin:0; }
+.action-tool .action-fields { display:grid; gap:.55rem; }
+.action-tool label { display:flex; align-items:center; gap:.55rem; min-inline-size:0; }
+.action-tool .action-field { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%, 10rem), 1fr)); }
+.action-tool input:not([type=checkbox]), .action-tool textarea { box-sizing:border-box; width:100%; min-height:2.75rem; padding:.4rem; font:inherit; color:inherit; background:transparent; border:1px solid currentColor; border-radius:6px; }
+.action-tool textarea { min-height:5rem; }
+.action-tool input[type=checkbox] { inline-size:1.12rem; block-size:1.12rem; flex:none; }
+.action-tool button { justify-self:start; padding:.5rem .75rem; min-height:2.75rem; font:inherit; color:inherit; background:transparent; border:1px solid currentColor; border-radius:8px; cursor:pointer; }
+.action-tool [hidden] { display:none; }
+.action-tool output { font-weight:600; }
+</style>
 </head>
 <body>
 <a class="skip" href="#main">본문으로 건너뛰기</a>
@@ -110,6 +125,47 @@
     <span class="ad-label">광고</span>
     <ins class="adsbygoogle" style="display:block;width:100%;min-height:90px" data-ad-client="ca-pub-1228559005793652" data-ad-format="auto" data-full-width-responsive="true"></ins>
   </aside>
+
+<details class="action-tool" id="action-tool" data-app="quote-compare" data-kind="copy">
+  <summary>업체에 같은 조건으로 견적 요청</summary>
+  <div class="action-body">
+    <p>같은 질문을 업체별로 보내면 조건을 나란히 비교할 수 있어요.</p>
+    <div class="action-fields"><label><input type="checkbox" value="사다리차와 엘리베이터 비용이 포함인지 알려주세요." checked>사다리차와 엘리베이터 비용이 포함인지 알려주세요.</label>
+<label><input type="checkbox" value="주말·층수·주차 거리 추가비를 알려주세요." checked>주말·층수·주차 거리 추가비를 알려주세요.</label>
+<label><input type="checkbox" value="에어컨·가전 이동 및 설치 비용을 구분해 주세요." checked>에어컨·가전 이동 및 설치 비용을 구분해 주세요.</label>
+<label><input type="checkbox" value="현장에서 금액이 바뀌는 조건과 총액을 문자로 남겨주세요." checked>현장에서 금액이 바뀌는 조건과 총액을 문자로 남겨주세요.</label>
+</div><label class="action-field">복사할 문장 미리보기<textarea readonly rows="4"></textarea></label><button type="button">선택한 문장 복사</button>
+    <output role="status" aria-live="polite"></output>
+  </div>
+</details>
+<script>
+(() => {
+  const tool = document.getElementById('action-tool');
+  const status = tool.querySelector('output');
+  const button = tool.querySelector('button');
+  if (location.hash === '#action-tool' || new URLSearchParams(location.search).get('tool') === 'action') tool.open = true;
+  const preview = tool.querySelector('textarea');
+  const selected = () => [...tool.querySelectorAll('input:checked')].map(input => input.value).join('\n');
+  const refresh = () => {
+    preview.value = selected();
+    button.disabled = !preview.value;
+    status.textContent = '';
+  };
+  tool.addEventListener('change', refresh);
+  button.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(preview.value);
+      status.textContent = '복사했어요.';
+    } catch {
+      preview.focus();
+      preview.select();
+      status.textContent = '선택된 문장을 직접 복사해 주세요.';
+    }
+  });
+  refresh();
+})();
+</script>
+
 </main>
 
 <footer class="wrap">

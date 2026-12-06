@@ -35,6 +35,21 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
 <link rel="stylesheet" href="./style.css?v=1.0.5" />
+<style>
+.action-tool { box-sizing:border-box; max-inline-size:min(100% - 24px, 65rem); margin:1rem auto; padding:.7rem .9rem; border:1px solid currentColor; border-color:color-mix(in srgb, currentColor 25%, transparent); border-radius:12px; overflow-wrap:anywhere; grid-column:1/-1; }
+.action-tool summary { cursor:pointer; font-weight:700; padding:.25rem 0; }
+.action-tool .action-body { display:grid; gap:.65rem; padding:.55rem 0 .2rem; }
+.action-tool p { margin:0; }
+.action-tool .action-fields { display:grid; gap:.55rem; }
+.action-tool label { display:flex; align-items:center; gap:.55rem; min-inline-size:0; }
+.action-tool .action-field { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%, 10rem), 1fr)); }
+.action-tool input:not([type=checkbox]), .action-tool textarea { box-sizing:border-box; width:100%; min-height:2.75rem; padding:.4rem; font:inherit; color:inherit; background:transparent; border:1px solid currentColor; border-radius:6px; }
+.action-tool textarea { min-height:5rem; }
+.action-tool input[type=checkbox] { inline-size:1.12rem; block-size:1.12rem; flex:none; }
+.action-tool button { justify-self:start; padding:.5rem .75rem; min-height:2.75rem; font:inherit; color:inherit; background:transparent; border:1px solid currentColor; border-radius:8px; cursor:pointer; }
+.action-tool [hidden] { display:none; }
+.action-tool output { font-weight:600; }
+</style>
 </head>
 <body>
 <a class="skip-link" href="#listSection">물건 목록으로 바로가기</a>
@@ -158,6 +173,42 @@
     </ol>
     <p class="privacy-note"><span aria-hidden="true">🔒</span> 기록은 서버로 보내지 않고 <strong>이 브라우저에만</strong> 저장돼요. 설정에서 JSON으로 백업할 수 있어요.</p>
   </section>
+
+<details class="action-tool" id="action-tool" data-app="bonjeon" data-kind="calc">
+  <summary>사기 전에 사용 횟수 비교</summary>
+  <div class="action-body">
+    <p>구매 후 재판매 시 남는 지출을 예상 사용 횟수로 나눠 대여비와 비교하세요.</p>
+    <div class="action-fields"><label class="action-field">구매가(원)<input type="number" inputmode="decimal" min="0" max="1000000000000" step="any" required></label>
+<label class="action-field">판매할 때 받을 예상액(원)<input type="number" inputmode="decimal" min="0" max="1000000000000" step="any" required></label>
+<label class="action-field">예상 사용 횟수<input type="number" inputmode="decimal" min="1" max="1000000" step="1" required></label>
+<label class="action-field">대여 1회 비용(원)<input type="number" inputmode="decimal" min="0" max="1000000000000" step="any" required></label>
+</div>
+    <output role="status" aria-live="polite"></output>
+  </div>
+</details>
+<script>
+(() => {
+  const tool = document.getElementById('action-tool');
+  const status = tool.querySelector('output');
+
+  if (location.hash === '#action-tool' || new URLSearchParams(location.search).get('tool') === 'action') tool.open = true;
+  const fields = [...tool.querySelectorAll('input')];
+  const format = new Intl.NumberFormat('ko-KR', {maximumFractionDigits:2});
+  const won = value => format.format(Math.round(value)) + '원';
+  const refresh = () => {
+    if (fields.some(field => field.value === '' || !field.validity.valid)) {
+      status.textContent = '각 항목을 범위에 맞게 입력하세요.';
+      return;
+    }
+    const [a, b, c, d] = fields.map(field => field.valueAsNumber);
+    const net = a - b;
+    status.textContent = b > a ? '예상 재판매액은 구매가 이내로 입력하세요.' : '구매 실질 1회 ' + won(net/c) + ' · 대여 1회 ' + won(d) + (d > 0 ? ' · 대여비와 같아지거나 더 저렴해지는 최소 사용 횟수 ' + Math.max(1, Math.ceil(net/d)) + '회' : '');
+  };
+  tool.addEventListener('input', refresh);
+  refresh();
+})();
+</script>
+
 </main>
 
 <footer class="site-footer">
