@@ -871,6 +871,150 @@
   }
   function $$(sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); }
 
+  /* ───────── 랭킹킹 방문자 통계 (Supabase get_visit_stats) ───────── */
+  var VIS = {
+    url: 'https://tzhbjhojehlomjwqyufi.supabase.co/rest/v1/rpc/get_visit_stats',
+    key: 'sb_publishable_pirg3EnA1JhTNSN9CVRE7g_MhNz2Niu',
+    site: 'daiso',
+    data: null,
+    busy: false,
+    at: 0
+  };
+  var PAGE_LABEL = {
+    'index': '메인', 'index.html': '메인',
+    'seller.html': '셀러', 'ott.html': 'OTT',
+    'guide.html': '가이드', 'privacy.html': '정책'
+  };
+
+  function vnum(v) {
+    var n = Number(v);
+    if (!isFinite(n)) n = 0;
+    return n.toLocaleString('ko-KR');
+  }
+  function pageLabel(p) {
+    if (!p) return '기타';
+    return PAGE_LABEL[String(p).toLowerCase()] || String(p).replace(/^\//, '');
+  }
+  function visStamp(text, isErr) {
+    var s = $('#visUpdated');
+    if (!s) return;
+    s.textContent = text;
+    s.classList.toggle('is-err', !!isErr);
+  }
+
+  function paintVisits(d) {
+    var t = d || {};
+    $('#visTodayUv').textContent = vnum(t.today_uv);
+    $('#visTodayPv').textContent = vnum(t.today_pv);
+    $('#visTotalUv').textContent = vnum(t.total_uv);
+    $('#visTotalPv').textContent = vnum(t.total_pv);
+    var now = new Date();
+    var hm = pad(now.getHours()) + ':' + pad(now.getMinutes());
+    visStamp(hm + ' 갱신' + (t.date ? ' · ' + String(t.date).slice(5).replace('-', '/') + ' 기준' : ''), false);
+
+    /* 최근 7일 막대 */
+    var days = Array.isArray(t.last_7d) ? t.last_7d : [];
+    var wrap = $('#visBars');
+    wrap.textContent = '';
+    var max = 1;
+    days.forEach(function (x) {
+      max = Math.max(max, Number(x.pv) || 0, Number(x.uv) || 0);
+    });
+    days.forEach(function (x, i) {
+      var uvN = Number(x.uv) || 0, pvN = Number(x.pv) || 0;
+      var col = el('div', 'vbar-col');
+      if (i === days.length - 1) col.classList.add('is-today');
+      col.title = x.date ? x.date + ' · 방문자 ' + vnum(uvN) + '명 · 조회수 ' + vnum(pvN) : '';
+      col.appendChild(el('span', 'vbar-val', uvN ? vnum(uvN) : ''));
+      var pair = el('div', 'vbar-pair');
+      var bu = el('span', 'vbar uv');
+      bu.style.height = Math.max(uvN ? 4 : 0, Math.round(uvN / max * 100)) + '%';
+      var bp = el('span', 'vbar pv');
+      bp.style.height = Math.max(pvN ? 4 : 0, Math.round(pvN / max * 100)) + '%';
+      pair.appendChild(bu);
+      pair.appendChild(bp);
+      col.appendChild(pair);
+      var ds = String(x.date || '').slice(5).replace('-', '.');
+      col.appendChild(el('span', 'vbar-day', i === days.length - 1 ? '오늘' : ds));
+      wrap.appendChild(col);
+    });
+
+    /* 페이지별 */
+    var pages = Array.isArray(t.pages) ? t.pages : [];
+    var box = $('#visPages');
+    box.textContent = '';
+    if (!pages.length) {
+      box.appendChild(el('li', 'vis-empty', '아직 기록이 없습니다 — 랭킹킹에 방문이 쌓이면 표시됩니다'));
+    } else {
+      var pmax = 1;
+      pages.forEach(function (p) { pmax = Math.max(pmax, Number(p.pv) || 0); });
+      pages.forEach(function (p) {
+        var li = el('li', 'vp');
+        li.appendChild(el('span', 'vp-name', pageLabel(p.page)));
+        var bar = el('span', 'vp-bar');
+        var fill = el('span', 'vp-fill');
+        fill.style.width = Math.max(3, Math.round((Number(p.pv) || 0) / pmax * 100)) + '%';
+        bar.appendChild(fill);
+        li.appendChild(bar);
+        var cnt = el('span', 'vp-num', vnum(p.pv));
+        if (Number(p.today_pv) > 0) cnt.appendChild(el('em', 'vp-today', '오늘 ' + vnum(p.today_pv)));
+        li.appendChild(cnt);
+        box.appendChild(li);
+      });
+    }
+
+    /* 랭킹킹 카드 배지 */
+    var n = nodes['daiso'];
+    if (n) {
+      var badges = n.el.querySelector('.badges');
+      if (badges) {
+        var b = badges.querySelector('.badge.vis');
+        if (!b) {
+          b = el('span', 'badge vis');
+          badges.insertBefore(b, badges.firstChild);
+        }
+        b.textContent = '오늘 방문 ' + vnum(t.today_uv) + ' · 조회 ' + vnum(t.today_pv);
+        b.title = '랭킹킹 오늘 방문자(UV)와 조회수(PV)';
+      }
+    }
+  }
+
+  function loadVisits(silent) {
+    if (VIS.busy) return;
+    VIS.busy = true;
+    var btn = $('#visRefresh');
+    if (btn && !silent) btn.classList.add('is-busy');
+    if (!VIS.data && !silent) visStamp('불러오는 중…', false);
+
+    fetch(VIS.url, {
+      method: 'POST',
+      cache: 'no-store',
+      headers: {
+        'apikey': VIS.key,
+        'Authorization': 'Bearer ' + VIS.key,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ p_site: VIS.site })
+    }).then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    }).then(function (d) {
+      VIS.data = d || {};
+      VIS.at = Date.now();
+      paintVisits(VIS.data);
+    }).catch(function () {
+      visStamp(VIS.data ? '갱신 실패 · 이전 숫자 표시 중' : '통계를 불러오지 못했습니다', true);
+      var box = $('#visPages');
+      if (box && !VIS.data) {
+        box.textContent = '';
+        box.appendChild(el('li', 'vis-empty', '통계를 불러오지 못했습니다 — 새로고침을 눌러 주세요'));
+      }
+    }).then(function () {
+      VIS.busy = false;
+      if (btn) btn.classList.remove('is-busy');
+    });
+  }
+
   /* ───────── 시작 ───────── */
   load();
 
@@ -899,5 +1043,13 @@
     });
     bind();
     render();
+    loadVisits(false);
+    $('#visRefresh').addEventListener('click', function () { loadVisits(false); });
+    setInterval(function () {
+      if (!document.hidden) loadVisits(true);
+    }, 60000);
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden && Date.now() - VIS.at > 30000) loadVisits(true);
+    });
   });
 })();

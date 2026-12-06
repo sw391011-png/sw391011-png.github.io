@@ -144,6 +144,57 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 .stat.s-hold::after{background:linear-gradient(90deg,rgba(154,169,192,.8),transparent)}
 .stat.s-check::after{background:linear-gradient(90deg,rgba(122,162,255,.9),transparent)}
 
+/* ── 랭킹킹 방문자 현황 ── */
+.visitors{
+  margin:0 0 18px;padding:14px;
+  background:linear-gradient(170deg,var(--panel),#0c131f);
+  border:1px solid var(--line-soft);border-radius:var(--r);
+  box-shadow:0 1px 0 rgba(255,255,255,.02);
+}
+.vis-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.vis-head-l{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;min-width:0}
+.visitors h2{margin:0;font-size:14.5px;font-weight:800;letter-spacing:-.01em}
+.vis-stamp{font-size:11.5px;color:var(--dim)}
+.vis-stamp.is-err{color:#f8a5a5}
+.btn-sm{padding:6px 10px;font-size:12px}
+
+.vis-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.vk{background:#0b1220;border:1px solid #1a2537;border-radius:12px;padding:10px 12px;min-width:0}
+.vk-k{display:block;font-size:11px;font-weight:700;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vk-v{display:block;font-size:22px;font-weight:850;letter-spacing:-.03em;line-height:1.2;margin-top:1px}
+.vk-e{display:block;font-style:normal;font-size:10.5px;color:#55677f;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vk-main{border-color:#1b3a34;background:linear-gradient(160deg,#0d1b1a,#0b1220)}
+.vk-main .vk-v{color:var(--brand-2)}
+
+.vis-trend{margin-top:10px;background:#0b1220;border:1px solid #1a2537;border-radius:12px;padding:10px 12px 8px;display:flex;flex-direction:column;min-width:0}
+.vis-sub{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.vis-sub-t{font-size:11px;font-weight:700;color:var(--dim)}
+.vis-legend{display:inline-flex;align-items:center;font-size:10.5px;color:#6b7d97}
+.vis-legend .lg{width:8px;height:8px;border-radius:3px;display:inline-block;margin:0 4px 0 7px}
+.vis-legend .lg:first-child{margin-left:0}
+.lg-uv{background:var(--brand-2)}
+.lg-pv{background:#31507f}
+.vis-bars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;align-items:end;flex:1;min-height:118px}
+.vbar-col{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;min-width:0;height:100%}
+.vbar-val{font-size:10.5px;font-weight:800;color:#9fb2cc;line-height:1}
+.vbar-pair{display:flex;align-items:flex-end;justify-content:center;gap:4px;width:100%;height:84px}
+.vbar{display:block;width:12px;border-radius:5px 5px 2px 2px;min-height:2px;transition:height .25s ease}
+.vbar.uv{background:linear-gradient(180deg,#5eead4,#2b8f80)}
+.vbar.pv{background:#31507f}
+.vbar-day{font-size:9.8px;color:#55677f;white-space:nowrap}
+.vbar-col.is-today .vbar-day{color:#8fc0ff;font-weight:800}
+
+.vis-foot{margin-top:12px;padding-top:10px;border-top:1px dashed #1b2739}
+.vis-pages{list-style:none;margin:7px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:6px 18px}
+.vp{display:flex;align-items:center;gap:8px;min-width:0;font-size:11.6px}
+.vp-name{flex:0 0 auto;color:#b7c5d8;font-weight:700;min-width:36px}
+.vp-bar{flex:1 1 auto;height:6px;border-radius:4px;background:#141d2d;overflow:hidden;min-width:16px}
+.vp-fill{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#3f6bd8,#5eead4)}
+.vp-num{flex:0 0 auto;font-variant-numeric:tabular-nums;color:#e8eefb;font-weight:800;display:inline-flex;align-items:center;gap:5px}
+.vp-today{font-style:normal;font-size:9.6px;font-weight:700;color:#6ee7b7;background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.3);border-radius:6px;padding:1px 5px;white-space:nowrap}
+.vis-empty{list-style:none;font-size:11.6px;color:var(--dim);grid-column:1/-1}
+.badge.vis{color:#9ef0dd;border-color:#2a6156;background:#0d2320;font-weight:800}
+
 /* ── filters ── */
 .filters{
   position:sticky; top:var(--topbar-h,72px); z-index:40;
@@ -372,11 +423,21 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 
 /* ── responsive ── */
 @media (max-width:860px){
+  .vis-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
   .stats{grid-template-columns:repeat(3,minmax(0,1fr))}
   .stat.s-hold,.stat.s-check{grid-column:span 1}
 }
 @media (max-width:640px){
   body{font-size:14.5px}
+  .visitors{padding:12px}
+  .vis-head{margin-bottom:10px}
+  .vis-head-l{gap:6px}
+  .vk-v{font-size:19px}
+  .vk{padding:9px 10px}
+  .vis-bars{min-height:96px;gap:6px}
+  .vbar{width:9px}
+  .vbar-pair{height:64px}
+  .vis-pages{grid-template-columns:1fr}
   .topbar-inner{padding:11px 14px;gap:9px}
   .topbar{position:static}
   .brand{flex:1 1 100%}
