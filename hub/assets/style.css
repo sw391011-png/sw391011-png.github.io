@@ -48,7 +48,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 /* ── topbar ── */
 .topbar{
   position:sticky; top:0; z-index:60;
-  background:rgba(8,11,18,.82);
+  background:rgba(9,12,19,.95);
   backdrop-filter:saturate(160%) blur(14px);
   -webkit-backdrop-filter:saturate(160%) blur(14px);
   border-bottom:1px solid var(--line-soft);
@@ -148,7 +148,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 .filters{
   position:sticky; top:var(--topbar-h,72px); z-index:40;
   margin:0 -6px 16px; padding:10px 6px 8px;
-  background:rgba(8,11,18,.92);
+  background:rgba(9,12,19,.95);
   backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
 }
 .searchrow{display:flex;align-items:center;gap:8px;position:relative}
@@ -378,6 +378,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 @media (max-width:640px){
   body{font-size:14.5px}
   .topbar-inner{padding:11px 14px;gap:9px}
+  .topbar{position:static}
   .brand{flex:1 1 100%}
   .brand-text h1{font-size:15.5px}
   .tools{width:100%;justify-content:flex-start}
