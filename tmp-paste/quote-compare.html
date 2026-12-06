@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>quote-compare</title>
+<style>
+body{font-family:-apple-system,"Malgun Gothic",sans-serif;font-size:16px;line-height:1.7;color:#222;margin:0;padding:8px 16px;max-width:900px}
+img{max-width:100%;height:auto;display:block;margin:8px auto}
+table{border-collapse:collapse;width:100%} td,th{border:1px solid #999;padding:6px 8px}
+h2{font-size:1.35em;margin:1.2em 0 .4em}
+</style></head><body><div id="post">
+<img src="img/quote-compare_guide_1.png" alt="이사 견적 비교표 화면 — 공통 조건 입력과 업체별 비교 결과">
+<p data-ke-size="size16">실제 &lsquo;견적 한 장 비교&rsquo; 화면 &mdash; 공통 조건을 먼저 맞춰 두고 업체별 견적을 비교해요. (예시 데이터예요)</p>
+<p data-ke-size="size16">47만 5천 원과 48만 5천 원 중 어느 견적이 더 쌀까요? 한쪽만 사다리차비를 포함했다면 아직 비교할 수 없어요. <b>업체에 같은 조건을 준 뒤, 총액에 포함된 작업과 추가로 붙을 수 있는 비용을 따로 보는 것</b>이 먼저예요. 영상과 표의 금액은 모두 가상 예시예요.</p>
+<p data-ke-size="size16"><a href="https://sw391011-png.github.io/quote-compare/"><b>견적 한 장 비교 바로 열기</b></a> &middot; 회원가입 없이 브라우저에서 열고, 입력한 값은 이 브라우저에만 저장돼요. 업체는 최대 8곳까지 나란히 비교할 수 있어요.</p>
+<h2 data-ke-size="size26">먼저 공통 조건을 맞춰 두기</h2>
+<ol style="list-style-type: decimal;" data-ke-list-type="decimal">
+<li>이사 날짜, 출발지, 도착지, 짐 양(원룸&middot;투룸&middot;쓰리룸&middot;사무실), 엘리베이터 유무를 앱 위쪽 &lsquo;공통 이사 조건&rsquo;에 적어요.</li>
+<li>그 아래에 &lsquo;서울 마포구 → 경기 성남시 &middot; 투룸 &middot; 엘리베이터 없음 조건으로 이사 견적을 요청드립니다&hellip;&rsquo; 같은 문장이 자동으로 만들어져요. &lsquo;조건 복사&rsquo;를 누르면 모든 업체에 똑같이 보낼 수 있어요.</li>
+<li>층수와 주차 위치, 엘리베이터 사용 가능 여부, 사다리차가 필요한지까지 같은 말로 전해야 같은 견적이 돼요.</li>
+</ol>
+<h2 data-ke-size="size26">빈칸을 0원으로 적지 않기: 세 가지 상태</h2>
+<p data-ke-size="size16">견적서에는 금액만 적혀 있고 &lsquo;포함인지, 조건부인지&rsquo;가 빠진 경우가 많아요. 앱은 항목마다 다섯 가지로 나눠 기록해요.</p>
+<ol style="list-style-type: decimal;" data-ke-list-type="decimal">
+<li><b>기본가에 포함</b> &middot; <b>확정 추가</b> &middot; <b>조건부 추가</b> &middot; <b>해당 없음</b> &middot; <b>미확인</b></li>
+<li>비용 항목은 사다리차&middot;승강기, 포장&middot;자재, 가전 분리&middot;설치, 층수&middot;장거리 운반, 폐기물 처리, 부가세 등 세금, 기타로 나뉘어요.</li>
+<li>&lsquo;미확인&rsquo;은 무료가 아니라 <b>아직 답을 받지 못한 항목</b>이에요. 그래서 확정 금액에는 더하지 않고, 조건부 비용은 &lsquo;모두 발생하면&rsquo; 금액으로 따로 보여줘요.</li>
+</ol>
+<img src="img/quote-compare_guide_2.png" alt="이사 견적 비교표 화면 — 업체별 견적 항목 입력">
+<p data-ke-size="size16">예시 A는 모든 항목의 상태를 입력해 확정 금액 485,000원, 예시 B는 사다리차가 포함이지만 3개 항목이 미확인이라 475,000원으로 표시돼요.</p>
+<h2 data-ke-size="size26">숫자를 읽는 법: 예시 A와 B</h2>
+<p data-ke-size="size16">예시 A는 기본가 420,000원에 사다리차 확정 추가 65,000원을 더해 <b>확정 금액 485,000원</b>이에요. 가전 설치비는 &lsquo;조건부 추가&rsquo; 25,000원이라 모두 발생하면 510,000원까지 올라갈 수 있어요.</p>
+<p data-ke-size="size16">예시 B는 기본가 475,000원에 사다리차가 포함돼 있어 확정 금액이 <b>475,000원</b>이에요. 조건부 30,000원까지 붙으면 505,000원이 되고, 층수&middot;장거리 운반&middot;폐기물&middot;기타 3개 항목은 아직 <b>미확인</b>이에요.</p>
+<p data-ke-size="size16">그래서 앱은 B에 &lsquo;확정 금액 최저 &middot; 미확인 있음&rsquo; 표시를 붙여요. 숫자만 보면 B가 싸지만, 미확인 3개가 채워지면 순위가 뒤집힐 수 있다는 뜻이에요. 최저 표시는 <b>기본가를 입력한 업체가 두 곳 이상일 때</b>만 나타나요.</p>
+<img src="img/quote-compare_guide_3.png" alt="이사 견적 비교표 화면 — 추가 확인 질문과 내보내기">
+<p data-ke-size="size16">업체별 견적 입력 화면 &mdash; 기본가와 항목별 포함 여부&middot;추가비를 견적서 보면서 그대로 옮겨 적어요.</p>
+<h2 data-ke-size="size26">물어볼 질문과 비교표 남기기</h2>
+<ol style="list-style-type: decimal;" data-ke-list-type="decimal">
+<li><b>질문 자동 정리:</b> 미확인 항목과 조건부 비용을 &lsquo;○○업체: 사다리차의 포함 여부와 실제 추가비는 얼마인가요?&rsquo;처럼 문장으로 만들어 줘요. 통화할 때 그대로 읽으면 빠뜨리지 않아요.</li>
+<li><b>비교 결과 복사:</b> 조건과 업체별 확정&middot;조건부 금액, 미확인 항목을 글자로 복사해요. 가족에게 카톡으로 보낼 때 편해요.</li>
+<li><b>비교표 내려받기:</b> 엑셀에서 열리는 TSV 파일로 저장해요. 인쇄 / PDF로 종이에 남길 수도 있어요.</li>
+</ol>
+<h2 data-ke-size="size26">사용 전에 알아둘 점</h2>
+<p data-ke-size="size16">최종 결제액을 보장하지 않아요. 예약금&middot;취소 조건과 견적서에 적힌 작업 범위는 <b>업체가 보낸 계약 전 서면 견적서</b>에서 마지막으로 대조하세요. 앱의 요약은 비교를 돕는 계산일 뿐, 계약서를 대신하지 않아요.</p>
+<h2 data-ke-size="size26">짧은 사용 영상</h2>
+<p data-ke-size="size16"><a href="https://sw391011-png.github.io/quote-compare/demo.mp4"><b>20초 한글 자막 영상 보기</b></a> &middot; <a href="https://sw391011-png.github.io/quote-compare/">앱에서 직접 따라 하기</a></p>
+<p data-ke-size="size16">영상은 가상 예시로 공통 조건 입력부터 비교표 확인까지의 순서만 보여줘요. 실제 견적은 본인 조건으로 다시 입력해 보세요.</p>
+
+</div></body></html>
