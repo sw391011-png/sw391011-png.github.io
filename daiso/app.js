@@ -1966,13 +1966,12 @@
         list.push(x);
       });
       el.feedDate.textContent = d.date ? d.date + " 기준" : "";
-      el.feedNote.textContent = "각 몰이 공개한 판매가를 매일 한 번 기록해 어제 값과 비교했습니다. 어제 기록이 있는 상품만 들어가고, 쿠폰·회원가·배송비는 반영되지 않습니다.";
+      el.feedNote.textContent = "각 몰이 공개한 판매가를 매일 한 번 기록해 어제 값과 비교했습니다. 0.5% 미만·동전 단위 변동은 빼고, 쿠폰·회원가·배송비는 반영하지 않습니다.";
       if (!list.length) {
         el.feedList.innerHTML = "";
         el.feedEmpty.hidden = false;
         el.feedEmptyTitle.textContent = "오늘은 내려간 상품이 없어요";
-        el.feedEmptySub.textContent = "어제와 가격이 같거나, 비교할 어제 기록이 아직 없는 상태입니다. 내일 갱신분부터 다시 쌓입니다.";
-        return;
+        el.feedEmptySub.textContent = "어제와 가격이 같거나, 비교할 어제 기록이 아직 없는 상태입니다. 내일 갱신분부터 다시 쌓입니다.";        return;
       }
       renderFeedList(list);
     }).catch(function () {
