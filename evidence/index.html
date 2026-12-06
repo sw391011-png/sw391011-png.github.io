@@ -120,6 +120,46 @@
   </button>
 </nav>
 
+<details class="action-tool" id="action-tool" data-app="evidence" data-kind="check">
+  <summary>상담 전에 확인할 기록 묶음</summary>
+  <div class="action-body">
+    <p>기록을 정리한 뒤 상담처에 어떤 자료가 필요한지 문의하세요.</p>
+    <div class="action-fields"><label><input type="checkbox" value="시간순으로 발생·연락 일자 정리" >시간순으로 발생·연락 일자 정리</label>
+<label><input type="checkbox" value="원본 사진·동영상과 제출용 사본 구분" >원본 사진·동영상과 제출용 사본 구분</label>
+<label><input type="checkbox" value="이전 답변과 조치 결과 확인" >이전 답변과 조치 결과 확인</label>
+<label><input type="checkbox" value="상담 때 묻고 싶은 내용 정리" >상담 때 묻고 싶은 내용 정리</label>
+</div><button type="button">체크 초기화</button>
+    <output role="status" aria-live="polite"></output>
+  </div>
+</details>
+<script>
+(() => {
+  const tool = document.getElementById('action-tool');
+  const status = tool.querySelector('output');
+  const button = tool.querySelector('button');
+  if (location.hash === '#action-tool' || new URLSearchParams(location.search).get('tool') === 'action') tool.open = true;
+  const checks = [...tool.querySelectorAll('input[type="checkbox"]')];
+  const key = 'action-tool:' + tool.dataset.app;
+  let cached;
+  try { cached = JSON.parse(localStorage.getItem(key)); } catch {}
+  if (Array.isArray(cached)) checks.forEach((check, index) => { check.checked = cached[index] === true; });
+  const refresh = () => {
+    const count = checks.filter(check => check.checked).length;
+    status.textContent = count + ' / ' + checks.length + '개 확인';
+  };
+  const save = () => {
+    try { localStorage.setItem(key, JSON.stringify(checks.map(check => check.checked))); } catch {}
+    refresh();
+  };
+  tool.addEventListener('change', save);
+  button.addEventListener('click', () => {
+    checks.forEach(check => { check.checked = false; });
+    save();
+  });
+  refresh();
+})();
+</script>
+
 <div class="layout" id="layout">
 
   <aside class="side" aria-label="사건 요약">
@@ -251,45 +291,7 @@
       <p class="foot-fine">법적 효력을 보장하는 법률 자문이 아닙니다. 제출 전 내용을 확인하고, 필요하면 법률구조공단(132) 등 전문 상담을 이용하세요.</p>
     </footer>
 
-<details class="action-tool" id="action-tool" data-app="evidence" data-kind="check">
-  <summary>상담 전에 확인할 기록 묶음</summary>
-  <div class="action-body">
-    <p>기록을 정리한 뒤 상담처에 어떤 자료가 필요한지 문의하세요.</p>
-    <div class="action-fields"><label><input type="checkbox" value="시간순으로 발생·연락 일자 정리" >시간순으로 발생·연락 일자 정리</label>
-<label><input type="checkbox" value="원본 사진·동영상과 제출용 사본 구분" >원본 사진·동영상과 제출용 사본 구분</label>
-<label><input type="checkbox" value="이전 답변과 조치 결과 확인" >이전 답변과 조치 결과 확인</label>
-<label><input type="checkbox" value="상담 때 묻고 싶은 내용 정리" >상담 때 묻고 싶은 내용 정리</label>
-</div><button type="button">체크 초기화</button>
-    <output role="status" aria-live="polite"></output>
-  </div>
-</details>
-<script>
-(() => {
-  const tool = document.getElementById('action-tool');
-  const status = tool.querySelector('output');
-  const button = tool.querySelector('button');
-  if (location.hash === '#action-tool' || new URLSearchParams(location.search).get('tool') === 'action') tool.open = true;
-  const checks = [...tool.querySelectorAll('input[type="checkbox"]')];
-  const key = 'action-tool:' + tool.dataset.app;
-  let cached;
-  try { cached = JSON.parse(localStorage.getItem(key)); } catch {}
-  if (Array.isArray(cached)) checks.forEach((check, index) => { check.checked = cached[index] === true; });
-  const refresh = () => {
-    const count = checks.filter(check => check.checked).length;
-    status.textContent = count + ' / ' + checks.length + '개 확인';
-  };
-  const save = () => {
-    try { localStorage.setItem(key, JSON.stringify(checks.map(check => check.checked))); } catch {}
-    refresh();
-  };
-  tool.addEventListener('change', save);
-  button.addEventListener('click', () => {
-    checks.forEach(check => { check.checked = false; });
-    save();
-  });
-  refresh();
-})();
-</script>
+
 
   </main>
 </div>
