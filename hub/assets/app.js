@@ -135,22 +135,27 @@
     }, 2200);
   }
 
-  function copyText(text) {
-    if (navigator.clipboard && window.isSecureContext) {
-      return navigator.clipboard.writeText(text);
-    }
+  function legacyCopy(text) {
     return new Promise(function (resolve, reject) {
       var ta = document.createElement('textarea');
       ta.value = text;
       ta.setAttribute('readonly', '');
       ta.style.position = 'fixed';
       ta.style.top = '-1000px';
+      ta.style.opacity = '0';
       document.body.appendChild(ta);
+      ta.focus();
       ta.select();
       try { document.execCommand('copy') ? resolve() : reject(new Error('copy failed')); }
       catch (e) { reject(e); }
       document.body.removeChild(ta);
     });
+  }
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text).catch(function () { return legacyCopy(text); });
+    }
+    return legacyCopy(text);
   }
 
   /* ───────── 카드 ───────── */
@@ -868,7 +873,18 @@
 
   /* ───────── 시작 ───────── */
   load();
+
+  function syncTopbar() {
+    var tb = document.querySelector('.topbar');
+    if (tb) document.documentElement.style.setProperty('--topbar-h', tb.offsetHeight + 'px');
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
+    syncTopbar();
+    window.addEventListener('resize', syncTopbar);
+    if (window.ResizeObserver) {
+      new ResizeObserver(syncTopbar).observe(document.querySelector('.topbar'));
+    }
     $('#footUpdated').textContent = C.updated;
     $('#q').value = state.ui.q;
     $('#sort').value = 'default';

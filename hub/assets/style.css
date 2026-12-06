@@ -146,7 +146,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 
 /* ── filters ── */
 .filters{
-  position:sticky; top:0; z-index:40;
+  position:sticky; top:var(--topbar-h,72px); z-index:40;
   margin:0 -6px 16px; padding:10px 6px 8px;
   background:rgba(8,11,18,.92);
   backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
@@ -387,7 +387,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
   .stat .v{font-size:19px}
   .stat .k{font-size:10.5px}
   .stat em{display:none}
-  .filters{top:0}
+  .filters{position:static;margin-bottom:12px}
   .searchrow{flex-wrap:wrap}
   .search{height:40px;flex:1 1 100%}
   .clear-q{right:12px;top:20px}
