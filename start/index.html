@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#f7f5ef">
+<meta name="description" content="정산, 전기요금, 이사, 생활 도구를 찾아 열고 필요한 주소를 카카오톡에 공유하세요.">
+<meta property="og:title" content="생활 도구 모음">
+<meta property="og:description" content="정산·계산·이사·생활 도구 중 필요한 것만 바로 열어요.">
+<meta property="og:url" content="https://sw391011-png.github.io/start/">
+<link rel="canonical" href="https://sw391011-png.github.io/start/">
+<title>생활 도구 모음</title>
+<meta name="google-adsense-account" content="ca-pub-1228559005793652">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1228559005793652" crossorigin="anonymous"></script>
+<style>
+*{box-sizing:border-box}
+:root{font-family:system-ui,sans-serif;color:#172c27;background:#f7f5ef}
+body{margin:0}
+main{width:min(100% - 2rem,45rem);margin-inline:auto;padding-block:2rem 4rem}
+h1{font-size:clamp(1.85rem,7vw,2.7rem);letter-spacing:-.05em;margin:.2rem 0}
+h2{font-size:1.25rem;margin:2rem 0 .5rem}
+p{line-height:1.5}
+.intro{margin:0 0 1.25rem;color:#42544d}
+label{font-weight:700;display:block;margin-bottom:.4rem}
+input,button{font:inherit}
+input{width:100%;min-height:48px;border:1px solid #657970;border-radius:10px;padding:.625rem .75rem;background:#fff;color:#172c27}
+button{min-height:48px;min-width:56px;padding:.5rem .75rem;border:1px solid #74897d;border-radius:10px;background:#fff;color:#174c3f;cursor:pointer;font-weight:700}
+ul{padding:0;margin:0;list-style:none;border-top:1px solid #bfc9c1}
+li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.5rem;align-items:center;padding:.35rem 0;border-bottom:1px solid #bfc9c1}
+li a{display:flex;flex-direction:column;justify-content:center;min-height:56px;padding:.4rem .2rem;color:inherit;text-decoration:none;overflow-wrap:anywhere}
+li a:hover strong{text-decoration:underline}
+li .guide-link{grid-column:1;min-height:44px;width:max-content;max-width:100%;padding-inline:.3rem;text-decoration:underline;font-size:.9rem}
+li details{grid-column:1/-1;font-size:.9rem;color:#42544d}
+li summary{cursor:pointer;min-height:44px;padding:.65rem .2rem;color:#174c3f;font-weight:600}
+li ol li{display:list-item;border:0;padding:.2rem 0;line-height:1.5}
+li span{font-size:.9rem;line-height:1.45;color:#42544d}
+strong{font-size:1.02rem;color:#174c3f}
+:focus-visible{outline:3px solid #1356a0;outline-offset:2px}
+.share{margin-top:.75rem}
+#share-status{min-height:1.5em;margin:.5rem 0}
+.skip{position:absolute;left:1rem;top:-6rem}
+.skip:focus{top:1rem;background:white;padding:.75rem;z-index:2}
+[hidden]{display:none!important}
+dialog{width:min(90vw,28rem);padding:1rem;border:1px solid #74897d;border-radius:12px;color:inherit}
+dialog button{margin-top:.75rem}
+</style>
+</head>
+<body>
+<a class="skip" href="#tools">도구 목록으로 이동</a>
+<main>
+<h1>생활 도구 모음</h1>
+<p class="intro">이름을 누르면 앱이 열려요. 복사를 누르면 카톡에 붙여넣을 수 있어요.</p>
+<label for="search">도구 찾기</label>
+<input type="search" id="search" placeholder="정산, 이사, 전기요금…" autocomplete="off">
+<button type="button" id="share-page" class="share">목록 링크 복사</button>
+<p id="share-status" role="status"></p>
+<p id="results" role="status">32개 도구</p>
+<div id="tools" tabindex="-1">
+<section><h2>돈·계산</h2><ul>
+<li><a href="https://sw391011-png.github.io/money/"><strong>돈샘체크</strong><span>통신비·구독·배달비 등을 적어요.</span></a><button type="button" aria-label="돈샘체크 링크 복사">복사</button><a class="guide-link" href="videos/money-guide.mp4" aria-label="돈샘체크 사용법 영상">사용법 영상</a><details><summary aria-label="돈샘체크 사용 순서">사용 순서</summary><ol><li>매달 쓰는 항목 입력. 통신비·구독·배달비 등을 적어요.</li><li>예시: 매달 나가는 구독료. 바꿨을 때 비용도 입력해요.</li><li>절약액 비교. 매달 절약액과 누적 추이를 봐요. 다음 결제일은 일정 파일로 저장</li></ol></details></li>
+<li><a href="https://sw391011-png.github.io/kwh/"><strong>겨울 전기요금 계산기</strong><span>고지서의 평소 사용량을 넣어요.</span></a><button type="button" aria-label="겨울 전기요금 계산기 링크 복사">복사</button><a class="guide-link" href="videos/kwh-guide.mp4" aria-label="겨울 전기요금 계산기 사용법 영상">사용법 영상</a><details><summary aria-label="겨울 전기요금 계산기 사용 순서">사용 순서</summary><ol><li>우리 집 기준. 고지서의 평소 사용량을 넣어요.</li><li>예시: 350 kWh. 난방가전을 골라 사용 시간을 넣어요.</li><li>추가 요금과 누진 단계. 난방 전후 청구 예상액을 비교해요. 고지서와 같은 계약 종류 선택</li></ol></details></li>
+<li><a href="https://sw391011-png.github.io/carcost/"><strong>카체크</strong><span>신차·중고차를 고르고 가격을 넣어요.</span></a><button type="button" aria-label="카체크 링크 복사">복사</button><a class="guide-link" href="videos/carcost-guide.mp4" aria-label="카체크 사용법 영상">사용법 영상</a><details><summary aria-label="카체크 사용 순서">사용 순서</summary><ol><li>내 차 계산. 신차·중고차를 고르고 가격을 넣어요.</li><li>예시: 중고차 2,000만 원. 연비와 주행거리를 넣어요.</li><li>실구매가와 월 유지비. 세금·연료·보험 등 구성을 봐요. 차량가와 유지비를 함께 확인</li></ol></details></li>
+<li><a href="https://sw391011-png.github.io/jeonse/"><strong>집체크</strong><span>전세·월세 조건을 나란히 넣어요.</span></a><button type="button" aria-label="집체크 링크 복사">복사</button><a class="guide-link" href="videos/jeonse-guide.mp4" aria-label="집체크 사용법 영상">사용법 영상</a><details><summary aria-label="집체크 사용 순서">사용 순서</summary><ol><li>내 조건으로 비교하기. 전세·월세 조건을 나란히 넣어요.</li><li>예시: 보증금과 월세 입력. 대출금리와 관리비도 넣어요.</li><li>2년 비용 비교. 월 비용과 2년 총비용을 살펴봐요. 같은 계약 기간으로 비교</li></ol></details></li>
+<li><a href="https://sw391011-png.github.io/yearend/"><strong>13월의 월급</strong><span>총급여와 사용액을 입력해요.</span></a><button type="button" aria-label="13월의 월급 링크 복사">복사</button><a class="guide-link" href="videos/yearend-guide.mp4" aria-label="13월의 월급 사용법 영상">사용법 영상</a><details><summary aria-label="13월의 월급 사용 순서">사용 순서</summary><ol><li>내 12월 절세 가능액 확인하기. 총급여와 사용액을 입력해요.</li><li>예시: 세전 총급여 입력. 12월 추가 지출 조건을 바꿔 봐요.</li><li>예상 환급 차이 확인. 공제 항목과 준비할 서류를 확인해요. 실제 결정세액은 홈택스 기준</li></ol></details></li>
+<li><a href="https://sw391011-png.github.io/job-benefit/"><strong>실업급여 계산기</strong><span>질문 순서와 결과를 먼저 살펴봐요.</span></a><button type="button" aria-label="실업급여 계산기 링크 복사">복사</button><a class="guide-link" href="videos/job-benefit-guide.mp4" aria-label="실업급여 계산기 사용법 영상">사용법 영상</a><details><summary aria-label="실업급여 계산기 사용 순서">사용 순서</summary><ol><li>가상 예시로 체험하기. 질문 순서와 결과를 먼저 살펴봐요.</li><li>퇴사 시점과 가입기간. 실제 조건으로 바꿔 입력해요.</li><li>예상액 계산하기. 예상 지급일수와 총액을 봐요. 실제 수급 여부는 고용24에서 확인</li></ol></details></li>
+<li><a href="https://sw391011-png.github.io/loan-interest/"><strong>대출이자 계산기</strong><span>금액·기간·연금리를 적어요.</span></a><button type="button" aria-label="대출이자 계산기 링크 복사">복사</button><a class="guide-link" href="videos/loan-interest-guide.mp4" aria-label="대출이자 계산기 사용법 영상">사용법 영상</a><details><summary aria-label="대출이자 계산기 사용 순서">사용 순서</summary><ol><li>대출 조건. 금액·기간·연금리를 적어요.</li><li>예시: 3,000만 원, 5년. 상환 방식별 결과를 봐요.</li><li>월 납입액과 총이자. 두 수치를 나란히 비교해요. 같은 원금·기간·금리로 비교</li></ol></details></li>
+<li><a href="https://sw391011-png.github.io/nbbang/"><strong>딱정산</strong><span>모임에 온 사람을 먼저 추가해요.</span></a><button type="button" aria-label="딱정산 링크 복사">복사</button><a class="guide-link" href="videos/nbbang-guide.mp4" aria-label="딱정산 사용법 영상">사용법 영상</a><details><summary aria-label="딱정산 사용 순서">사용 순서</summary><ol><li>참석자. 모임에 온 사람을 먼저 추가해요.</li><li>예시: 세 명, 2차 중간 합류. 차수별 참석자와 선결제자를 골라요.</li><li>정산 결과. 누가 누구에게 보낼지 확인해요. 결과를 복사해 모임방에 붙여넣기</li></ol></details></li>
+<li><a href="https://sw391011-png.github.io/percent/"><strong>상위 몇 %?</strong><span>비교할 항목과 단위를 확인해요.</span></a><button type="button" aria-label="상위 몇 %? 링크 복사">복사</button><a class="guide-link" href="videos/percent-guide.mp4" aria-label="상위 몇 %? 사용법 영상">사용법 영상</a><details><summary aria-label="상위 몇 %? 사용 순서">사용 순서</summary><ol><li>내 값 입력. 비교할 항목과 단위를 확인해요.</li><li>예시: 내 연봉과 나이대. 세전 기준으로 값을 넣어요.</li><li>추정 구간 확인. 통계 기준과 평균 차이를 살펴봐요. 개인 소득과 가구 소득은 구분</li></ol></details></li>
+<li><a href="https://sw391011-png.github.io/bonjeon/"><strong>본전뽑기</strong><span>구매가와 목표 사용 횟수를 적어요.</span></a><button type="button" aria-label="본전뽑기 링크 복사">복사</button><a class="guide-link" href="videos/bonjeon-guide.mp4" aria-label="본전뽑기 사용법 영상">사용법 영상</a><details><summary aria-label="본전뽑기 사용 순서">사용 순서</summary><ol><li>물건 추가. 구매가와 목표 사용 횟수를 적어요.</li><li>예시: 12만 원, 목표 30회. 사용할 때마다 횟수를 기록해요.</li><li>1회당 비용을 확인해요.. 쓴 만큼 달라진 비용을 봐요. 30회 사용했다면 1회 4,000원</li></ol></details></li>
+</ul></section>
+<section><h2>쇼핑·혜택</h2><ul>
+<li><a href="https://sw391011-png.github.io/daiso/"><strong>랭킹킹</strong><span>몰 또는 상품 카테고리를 골라요.</span></a><button type="button" aria-label="랭킹킹 링크 복사">복사</button><a class="guide-link" href="videos/daiso-guide.mp4" aria-label="랭킹킹 사용법 영상">사용법 영상</a><details><summary aria-label="랭킹킹 사용 순서">사용 순서</summary><ol><li>인기 랭킹. 몰 또는 상품 카테고리를 골라요.</li><li>예시: 다이소 생활용품. 상품을 눌러 상세를 열어요.</li><li>가격과 랭킹 확인. 상품 비교 뒤 판매처로 이동해요. 실제 결제 가격은 판매처에서 확인</li></ol></details></li>
+<li><a href="https://sw391011-png.github.io/"><strong>뭐가 바뀌었지?</strong><span>확인할 서비스의 카드를 열어요.</span></a><button type="button" aria-label="뭐가 바뀌었지? 링크 복사">복사</button><a class="guide-link" href="videos/terms-watch-guide.mp4" aria-label="뭐가 바뀌었지? 사용법 영상">사용법 영상</a><details><summary aria-label="뭐가 바뀌었지? 사용 순서">사용 순서</summary><ol><li>변경 카드 선택. 확인할 서비스의 카드를 열어요.</li><li>예시: 멤버십 변경 공지. 변경 전후와 시행일을 비교해요.</li><li>내가 영향을 받는지 확인. 원문 공지에서 적용 대상을 읽어요. 시행일은 캘린더에 추가 가능</li></ol></details></li>
+<li><a href="https://sw391011-png.github.io/coupon/"><strong>쿠폰픽</strong><span>쓸 매장이나 종류의 쿠폰을 찾아요.</span></a><button type="button" aria-label="쿠폰픽 링크 복사">복사</button><a class="guide-link" href="videos/coupon-guide.mp4" aria-label="쿠폰픽 사용법 영상">사용법 영상</a><details><summary aria-label="쿠폰픽 사용 순서">사용 순서</summary><ol><li>쿠폰 목록에서 고르기. 쓸 매장이나 종류의 쿠폰을 찾아요.</li><li>예시: 장보기 쿠폰. 유효기간과 적용 조건을 확인해요.</li><li>배송비 포함 실결제 비교. 다른 판매처의 총액과 비교해요. 결제 직전 최종 가격 확인</li></ol></details></li>
+<li><a href="https://sw391011-png.github.io/free/"><strong>오늘 뭐 받지?</strong><span>내게 맞는 혜택을 골라요.</span></a><button type="button" aria-label="오늘 뭐 받지? 링크 복사">복사</button><a class="guide-link" href="videos/free-guide.mp4" aria-label="오늘 뭐 받지? 사용법 영상">사용법 영상</a><details><summary aria-label="오늘 뭐 받지? 사용 순서">사용 순서</summary><ol><li>혜택 모아보기. 내게 맞는 혜택을 골라요.</li><li>예시: 생일 혜택. 조건과 사용 기한을 확인해요.</li><li>혜택 사용일 저장. 필요한 날짜를 일정 파일로 받아요. 파일을 열어 내 캘린더에 추가</li></ol></details></li>
+</ul></section>
+<section><h2>생활·일</h2><ul>
+<li><a href="https://sw391011-png.github.io/quote-compare/"><strong>이사 견적 비교표</strong><span>비교할 업체 이름을 넣어요.</span></a><button type="button" aria-label="이사 견적 비교표 링크 복사">복사</button><a class="guide-link" href="videos/quote-compare-guide.mp4" aria-label="이사 견적 비교표 사용법 영상">사용법 영상</a><details><summary aria-label="이사 견적 비교표 사용 순서">사용 순서</summary><ol><li>업체 추가. 비교할 업체 이름을 넣어요.</li><li>예시: 업체 A와 업체 B. 기본가와 사다리차 등 추가비를 넣어요.</li><li>비교 결과. 조건과 최종 합계가 같은지 봐요. 업체에는 같은 질문을 보내기</li></ol></details></li>
+<li><a href="https://sw391011-png.github.io/move-check/"><strong>입주 첫날 점검표</strong><span>현관·방·욕실을 하나씩 열어요.</span></a><button type="button" aria-label="입주 첫날 점검표 링크 복사">복사</button><a class="guide-link" href="videos/move-check-guide.mp4" aria-label="입주 첫날 점검표 사용법 영상">사용법 영상</a><details><summary aria-label="입주 첫날 점검표 사용 순서">사용 순서</summary><ol><li>공간별 점검. 현관·방·욕실을 하나씩 열어요.</li><li>예시: 욕실 누수 흔적. 상태를 표기하고 필요한 사진을 남겨요.</li><li>이상 있음만 모아보기. 관리실에 전달할 항목을 확인해요. 계량기와 열쇠도 따로 기록</li></ol></details></li>
+<li><a href="https://sw391011-png.github.io/home-manual/"><strong>우리집 사용설명서</strong><span>가족이 자주 찾는 정보를 적어요.</span></a><button type="button" aria-label="우리집 사용설명서 링크 복사">복사</button><a class="guide-link" href="videos/home-manual-guide.mp4" aria-label="우리집 사용설명서 사용법 영상">사용법 영상</a><details><summary aria-label="우리집 사용설명서 사용 순서">사용 순서</summary><ol><li>새 카드. 가족이 자주 찾는 정보를 적어요.</li><li>예시: 수도 잠금밸브. 현관 안쪽처럼 실제 위치를 적어요.</li><li>선택한 카드만 공유. 공유할 카드만 골라 정리해요. 위치를 알면 한 번에 찾을 수 있어요</li></ol></details></li>
+<li><a href="https://sw391011-png.github.io/life-tools-kr/"><strong>버리기도구</strong><span>주소지의 시·군·구를 검색해요.</span></a><button type="button" aria-label="버리기도구 링크 복사">복사</button><a class="guide-link" href="videos/life-tools-kr-guide.mp4" aria-label="버리기도구 사용법 영상">사용법 영상</a><details><summary aria-label="버리기도구 사용 순서">사용 순서</summary><ol><li>내 지역의 배출 방법. 주소지의 시·군·구를 검색해요.</li><li>예시: 수원시. 지역 결과를 열고 품목을 찾아요.</li><li>신고·배출 순서 확인. 지역 공식 안내에서 날짜와 장소를 봐요. 배출 당일 확인도 활용</li></ol></details></li>
+<li><a href="https://sw391011-png.github.io/used-check/"><strong>중고거래 현장 체크</strong><span>Windows 또는 MacBook을 골라요.</span></a><button type="button" aria-label="중고거래 현장 체크 링크 복사">복사</button><a class="guide-link" href="videos/used-check-guide.mp4" aria-label="중고거래 현장 체크 사용법 영상">사용법 영상</a><details><summary aria-label="중고거래 현장 체크 사용 순서">사용 순서</summary><ol><li>어떤 노트북인가요?. Windows 또는 MacBook을 골라요.</li><li>예시: Windows 노트북. 현장에서 확인한 항목을 체크해요.</li><li>미확인 항목 정리. 구매 전 더 확인할 내용을 봐요. 미리 물어볼 질문도 복사 가능</li></ol></details></li>
+<li><a href="https://sw391011-png.github.io/phone-help/"><strong>부모님 폰 설명서</strong><span>하고 싶은 일을 검색하거나 골라요.</span></a><button type="button" aria-label="부모님 폰 설명서 링크 복사">복사</button><a class="guide-link" href="videos/phone-help-guide.mp4" aria-label="부모님 폰 설명서 사용법 영상">사용법 영상</a><details><summary aria-label="부모님 폰 설명서 사용 순서">사용 순서</summary><ol><li>무엇을 하고 싶으세요?. 하고 싶은 일을 검색하거나 골라요.</li><li>예시: 카톡 사진 보내기. 한 화면씩 순서대로 따라가요.</li><li>설명 링크 복사. 가족 채팅방에 붙여넣어요. 필요하면 더 큰 글씨로 보기</li></ol></details></li>
+<li><a href="https://sw391011-png.github.io/evidence/"><strong>증거함</strong><span>사건 유형과 제목을 선택해요.</span></a><button type="button" aria-label="증거함 링크 복사">복사</button><a class="guide-link" href="videos/evidence-guide.mp4" aria-label="증거함 사용법 영상">사용법 영상</a><details><summary aria-label="증거함 사용 순서">사용 순서</summary><ol><li>새 사건 시작하기. 사건 유형과 제목을 선택해요.</li><li>예시: 층간소음 기록. 일자별 사실과 자료를 추가해요.</li><li>증거 점검 · 서류. 준비 항목과 서류 초안을 확인해요. 필요하면 PDF로 저장</li></ol></details></li>
+<li><a href="https://sw391011-png.github.io/notice-check/"><strong>공고 읽어주는 체크리스트</strong><span>공고 원문을 복사해 넣어요.</span></a><button type="button" aria-label="공고 읽어주는 체크리스트 링크 복사">복사</button><a class="guide-link" href="videos/notice-check-guide.mp4" aria-label="공고 읽어주는 체크리스트 사용법 영상">사용법 영상</a><details><summary aria-label="공고 읽어주는 체크리스트 사용 순서">사용 순서</summary><ol><li>공고 본문 붙여넣기. 공고 원문을 복사해 넣어요.</li><li>예시: 접수 마감일과 제출서류. 체크 항목 찾기를 눌러요.</li><li>일정 · 자격 · 서류. 추린 내용을 원문과 대조해요. 마감일은 일정 파일로 저장</li></ol></details></li>
+<li><a href="https://sw391011-png.github.io/visit-note/"><strong>진료 전에 정리</strong><span>언제부터 어떤 변화가 있었는지 적어요.</span></a><button type="button" aria-label="진료 전에 정리 링크 복사">복사</button><a class="guide-link" href="videos/visit-note-guide.mp4" aria-label="진료 전에 정리 사용법 영상">사용법 영상</a><details><summary aria-label="진료 전에 정리 사용 순서">사용 순서</summary><ol><li>기록할 것. 언제부터 어떤 변화가 있었는지 적어요.</li><li>예시: 증상 시작일과 복용약. 진료실에서 물어볼 질문을 적어요.</li><li>정리본 보기. 한 장 메모로 진료 전에 확인해요. 메모를 복사해 개인 보관 가능</li></ol></details></li>
+<li><a href="https://sw391011-png.github.io/shift-note/"><strong>교대 인수인계 한 장</strong><span>설비 상태와 한 조치를 적어요.</span></a><button type="button" aria-label="교대 인수인계 한 장 링크 복사">복사</button><a class="guide-link" href="videos/shift-note-guide.mp4" aria-label="교대 인수인계 한 장 사용법 영상">사용법 영상</a><details><summary aria-label="교대 인수인계 한 장 사용 순서">사용 순서</summary><ol><li>인수인계 기록. 설비 상태와 한 조치를 적어요.</li><li>예시: 임시조치 후 관찰 중. 다음 근무자가 확인할 일을 적어요.</li><li>카톡용 짧게 복사. 완료 기준과 남은 일을 전달해요. 공유 전 민감한 설비 정보 확인</li></ol></details></li>
+<li><a href="https://sw391011-png.github.io/siemens/"><strong>PLC 닥터</strong><span>화면에 뜬 오류 코드를 입력해요.</span></a><button type="button" aria-label="PLC 닥터 링크 복사">복사</button><a class="guide-link" href="videos/siemens-guide.mp4" aria-label="PLC 닥터 사용법 영상">사용법 영상</a><details><summary aria-label="PLC 닥터 사용 순서">사용 순서</summary><ol><li>검색. 화면에 뜬 오류 코드를 입력해요.</li><li>예시: F30001. 해당 장비의 진단 카드를 열어요.</li><li>관련 자료와 진단 항목. 원인 후보와 확인할 정보를 봐요. 장비 모델·펌웨어도 함께 확인</li></ol></details></li>
+</ul></section>
+<section><h2>기록·테스트</h2><ul>
+<li><a href="https://sw391011-png.github.io/memo/"><strong>보이스노트</strong><span>녹음 없이도 흐름을 체험할 수 있어요.</span></a><button type="button" aria-label="보이스노트 링크 복사">복사</button><a class="guide-link" href="videos/memo-guide.mp4" aria-label="보이스노트 사용법 영상">사용법 영상</a><details><summary aria-label="보이스노트 사용 순서">사용 순서</summary><ol><li>샘플 불러오기. 녹음 없이도 흐름을 체험할 수 있어요.</li><li>예시: 샘플 회의 내용. 정리하기를 눌러 요약을 봐요.</li><li>필요한 내용만 저장. 핵심 내용과 할 일을 골라 남겨요. 실제 사용할 때는 녹음으로 시작</li></ol></details></li>
+<li><a href="https://sw391011-png.github.io/haru/"><strong>하루의 끝</strong><span>오늘 기분을 고르고 한 줄 적어요.</span></a><button type="button" aria-label="하루의 끝 링크 복사">복사</button><a class="guide-link" href="videos/haru-guide.mp4" aria-label="하루의 끝 사용법 영상">사용법 영상</a><details><summary aria-label="하루의 끝 사용 순서">사용 순서</summary><ol><li>일기 열기. 오늘 기분을 고르고 한 줄 적어요.</li><li>예시: 퇴근길에 마음이 편해졌다. 저장한 뒤 감정 달력을 열어요.</li><li>날짜별 기분 확인. 예전의 기록을 다시 읽어봐요. 한 줄부터 시작</li></ol></details></li>
+<li><a href="https://sw391011-png.github.io/brain/"><strong>오늘 내 뇌 상태</strong><span>기기를 편하게 잡고 시작해요.</span></a><button type="button" aria-label="오늘 내 뇌 상태 링크 복사">복사</button><a class="guide-link" href="videos/brain-guide.mp4" aria-label="오늘 내 뇌 상태 사용법 영상">사용법 영상</a><details><summary aria-label="오늘 내 뇌 상태 사용 순서">사용 순서</summary><ol><li>30초 컨디션 테스트 시작. 기기를 편하게 잡고 시작해요.</li><li>반응, 기억, 집중 세 가지. 화면에 나오는 과제를 진행해요.</li><li>최근 내 기록과 비교해요.. 가능하면 같은 기기로 측정해요. 개인 컨디션 기록용</li></ol></details></li>
+<li><a href="https://sw391011-png.github.io/lotto/"><strong>로또 6/45 리얼 추첨기</strong><span>원하는 게임 수와 추첨 방식을 골라요.</span></a><button type="button" aria-label="로또 6/45 리얼 추첨기 링크 복사">복사</button><a class="guide-link" href="videos/lotto-guide.mp4" aria-label="로또 6/45 리얼 추첨기 사용법 영상">사용법 영상</a><details><summary aria-label="로또 6/45 리얼 추첨기 사용 순서">사용 순서</summary><ol><li>게임 수와 옵션 고르기. 원하는 게임 수와 추첨 방식을 골라요.</li><li>예시: 1게임. 전체 자동 추첨을 눌러요.</li><li>추첨 결과 확인. 용지에 표시된 번호를 확인해요. 번호 무작위 생성 체험</li></ol></details></li>
+</ul></section>
+<section><h2>시장·AI</h2><ul>
+<li><a href="https://sw391011-png.github.io/stock/"><strong>주식 터미널</strong><span>보고 싶은 시장을 고르고 종목을 눌러요.</span></a><button type="button" aria-label="주식 터미널 링크 복사">복사</button><a class="guide-link" href="videos/stock-guide.mp4" aria-label="주식 터미널 사용법 영상">사용법 영상</a><details><summary aria-label="주식 터미널 사용 순서">사용 순서</summary><ol><li>전체 · 국장 · 미장. 보고 싶은 시장을 고르고 종목을 눌러요.</li><li>예시: 삼성전자 일봉. 기간과 표시 지표를 바꿔요.</li><li>차트와 지표 진단. 거래량과 갱신 시각을 함께 봐요. 관심 일정은 캘린더에 따로 저장</li></ol></details></li>
+<li><a href="https://sw391011-png.github.io/crypto/"><strong>코인 터미널</strong><span>보고 싶은 코인을 눌러요.</span></a><button type="button" aria-label="코인 터미널 링크 복사">복사</button><a class="guide-link" href="videos/crypto-guide.mp4" aria-label="코인 터미널 사용법 영상">사용법 영상</a><details><summary aria-label="코인 터미널 사용 순서">사용 순서</summary><ol><li>관심종목 선택. 보고 싶은 코인을 눌러요.</li><li>예시: BTC. 15분·1시간·일봉 등을 바꿔 봐요.</li><li>지표 진단. 차트와 변동 지표를 함께 봐요. 가격 기준과 갱신 시각 확인</li></ol></details></li>
+<li><a href="https://sw391011-png.github.io/aichat/"><strong>AI 단체톡</strong><span>질문이나 회의 주제를 적어요.</span></a><button type="button" aria-label="AI 단체톡 링크 복사">복사</button><a class="guide-link" href="videos/aichat-guide.mp4" aria-label="AI 단체톡 사용법 영상">사용법 영상</a><details><summary aria-label="AI 단체톡 사용 순서">사용 순서</summary><ol><li>새 회의. 질문이나 회의 주제를 적어요.</li><li>예시: 주말 부업 아이디어 비교. 토론을 시작해요.</li><li>참가자들의 의견과 이견을 읽어요.. 토론이 끝나면 결론을 정리해요. 합의·이견·다음 할 일을 확인해요.</li></ol></details></li>
+</ul></section>
+</div>
+</main>
+<dialog id="copy-dialog" aria-labelledby="copy-label">
+  <label id="copy-label" for="copy-value">이 주소를 직접 복사해 주세요</label>
+  <input type="url" id="copy-value" readonly>
+  <form method="dialog"><button>닫기</button></form>
+</dialog>
+<script>
+const search=document.querySelector('#search');
+const sections=[...document.querySelectorAll('#tools section')];
+const results=document.querySelector('#results');
+const status=document.querySelector('#share-status');
+const dialog=document.querySelector('#copy-dialog');
+const address=document.querySelector('#copy-value');
+function normalize(text) {
+  return text.toLocaleLowerCase('ko-KR').replace(/[^\p{L}\p{N}]/gu,'');
+}
+search.addEventListener('input',()=>{
+  const query=normalize(search.value);
+  let total=0;
+  for(const section of sections) {
+    let count=0;
+    for(const item of section.querySelectorAll(':scope > ul > li')) {
+      item.hidden=!normalize(section.querySelector('h2').textContent+item.querySelector('a').textContent).includes(query);
+      if(!item.hidden) count++;
+    }
+    section.hidden=count===0;
+    total+=count;
+  }
+  results.textContent=total ? total+'개 도구' : '검색 결과가 없어요.';
+});
+async function copy(url) {
+  try {
+    await navigator.clipboard.writeText(url);
+    status.textContent='링크를 복사했어요. 카톡에 붙여넣으세요.';
+  } catch {
+    address.value=url;
+    if(typeof dialog.showModal==='function') dialog.showModal();
+    else dialog.setAttribute('open','');
+    address.focus();
+    address.select();
+  }
+}
+document.querySelector('#share-page').addEventListener('click',()=>copy('https://sw391011-png.github.io/start/'));
+for(const item of document.querySelectorAll('#tools section > ul > li')) {
+  item.querySelector('button').addEventListener('click',()=>copy(item.querySelector('a').href));
+}
+</script>
+</body>
+</html>
