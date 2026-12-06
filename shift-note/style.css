@@ -128,3 +128,6 @@ footer{padding:5px 0 24px;color:var(--muted);font-size:.88rem}
   .card{break-inside:avoid}
   .reporthead .eyebrow{color:#333}
 }
+
+/* 광고가 채워지지 않으면 빈 영역을 남기지 않음 */
+.ad-slot:has(ins.adsbygoogle:empty){display:none}
