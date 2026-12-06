@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>다음 진료 전 한 장 메모 PDF 예시 | 진료 전에 정리</title>
+<style>
+* {box-sizing:border-box}
+body {margin:0;background:#f3f5f5;color:#162a31;font:1rem/1.65 system-ui,sans-serif}
+main {width:min(calc(100% - 24px),44rem);margin:1rem auto;padding:clamp(1rem,4vw,2.5rem);background:#fff;border:1px solid #b8c6ca;border-radius:14px;overflow-wrap:anywhere}
+nav {display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;margin-bottom:1rem}
+nav a,button {font:inherit;color:#034f50}
+button {min-height:44px;border:1px solid #507473;border-radius:7px;background:#fff;padding:.35rem .7rem;cursor:pointer}
+:focus-visible {outline:3px solid #1559aa;outline-offset:3px}
+h1 {font-size:clamp(1.65rem,5vw,2.2rem);line-height:1.25;margin:.5rem 0}
+h2 {font-size:1.1rem;margin:0 0 .3rem}
+p {margin:0;white-space:pre-line}
+section {border-top:1px solid #adbdc0;margin-top:1rem;padding-top:.75rem;break-inside:avoid}
+.brand {color:#355960;font-weight:700}
+.note {color:#465a64}
+@page {size:A4;margin:16mm}
+@media print {body {background:#fff;color:#111} main {width:auto;margin:0;padding:0;border:0} nav {display:none}}
+</style>
+</head>
+<body>
+<main>
+<nav aria-label="예시 문서 작업"><a href="./">앱으로 돌아가기</a><button type="button" id="print">인쇄 · PDF로 저장</button></nav>
+<p class="brand">진료 전에 정리 · 출력 예시</p>
+<h1>다음 진료 전 한 장 메모</h1>
+<p class="note">가상 데이터로 만든 예시 문서입니다.</p>
+<section><h2>기록할 변화</h2><p>가상 사례 · 1주 전부터 오래 앉아 있을 때 허리가 불편함.</p></section>
+<section><h2>복용 중인 약</h2><p>기억나는 이름을 적거나 약 봉투를 챙기기</p></section>
+<section><h2>질문</h2><p>어떤 변화가 생기면 다시 연락해야 하나요? 생활 중 피할 동작이 있나요?</p></section>
+<section><h2>가져갈 것</h2><p>증상 시작일 메모 · 복용약 목록</p></section>
+</main>
+<script>document.getElementById('print').addEventListener('click', () => window.print());</script>
+</body>
+</html>
