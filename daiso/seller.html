@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="google-adsense-account" content="ca-pub-1228559005793652" />
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1228559005793652" crossorigin="anonymous"></script>
+<meta name="theme-color" content="#ffffff" />
+<title>셀러용 소싱 보드 — 19개 몰 인기 상품 가격·리뷰·키워드 분석 | 랭킹킹</title>
+<meta name="description" content="랭킹킹 셀러용 보드. 다이소·네이버·올리브영·무신사 등 19개 몰 인기 상품의 평균가·중앙가·할인율·리뷰 수를 한눈에 보고, 블루오션·고할인·고평점 저리뷰 프리셋과 인기 키워드 TOP 30으로 소싱 후보를 고릅니다. 표는 CSV·TSV로 바로 내보낼 수 있습니다." />
+<meta property="og:title" content="셀러용 소싱 보드 — 19개 몰 인기 상품 분석 | 랭킹킹" />
+<meta property="og:description" content="평균가·중앙가·할인율·리뷰 경쟁도와 카테고리별 진입장벽, 블루오션 프리셋, 인기 키워드 TOP 30, CSV·TSV 내보내기까지. 매일 08:00 갱신되는 19개 몰 랭킹으로 소싱 후보를 고르세요." />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="랭킹킹" />
+<meta property="og:url" content="https://sw391011-png.github.io/daiso/seller.html" />
+<meta property="og:locale" content="ko_KR" />
+<link rel="canonical" href="https://sw391011-png.github.io/daiso/seller.html" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23111113'/><text y='70' x='50' font-size='52' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'>킹</text></svg>" />
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<link rel="stylesheet" href="seller.css?v=1" />
+</head>
+<body>
+<a class="skip" href="#sellerTable">상품 표로 바로가기</a>
+
+<header class="topbar">
+  <div class="top-in">
+    <a class="brand" href="./" aria-label="랭킹킹 홈">랭킹킹<span aria-hidden="true">.</span></a>
+    <div class="top-right">
+      <span class="stamp" id="stamp">매일 08:00 기준</span>
+      <a class="back" href="./">← 쇼핑 랭킹</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero" aria-labelledby="heroTitle">
+    <p class="kicker">SELLER BOARD</p>
+    <h1 id="heroTitle">셀러용 소싱 보드</h1>
+    <p class="lede">19개 몰 인기 상품의 <b>가격·할인·리뷰</b>를 모아 <b>블루오션</b>과 <b>잘 팔리는 키워드</b>를 찾는 셀러용 화면입니다. 랭킹은 매일 08:00에 갱신되고, 표는 CSV·TSV로 바로 내보낼 수 있어요.</p>
+
+    <div class="hero-controls">
+      <label class="field"><span>몰</span><select id="mallSel" aria-label="분석할 몰 선택"><option value="all">전체 19개 몰</option></select></label>
+      <label class="field"><span>카테고리</span><select id="catSel" aria-label="카테고리 선택"><option value="all">전체 카테고리</option></select></label>
+      <button class="btn sm ghost" id="scopeReset" type="button">범위 초기화</button>
+    </div>
+    <p class="scope-line" id="scopeLine" aria-live="polite">데이터를 불러오는 중…</p>
+  </section>
+
+  <noscript>
+    <section class="panel">
+      <h2>셀러용 보드 안내</h2>
+      <p class="sub">랭킹킹 셀러용 보드는 다이소몰·네이버플러스 스토어·올리브영·무신사 등 19개 몰이 공개한 인기 랭킹을 모아, 셀러가 소싱 후보를 고를 때 필요한 숫자로 다시 정리한 화면입니다. 브라우저에서 자바스크립트를 켜면 평균가·중앙가·할인율·리뷰 경쟁도, 카테고리별 진입장벽 표, 블루오션 필터, 인기 키워드 TOP 30, CSV 내보내기를 쓸 수 있습니다.</p>
+    </section>
+  </noscript>
+
+  <section class="kpis" id="kpis" aria-label="시장 요약" aria-live="polite">
+    <article class="kpi"><p class="kpi-k">총 상품</p><p class="kpi-v">–</p><p class="kpi-s">불러오는 중</p></article>
+  </section>
+
+  <div class="grid-2">
+    <section class="panel" aria-labelledby="catTitle">
+      <div class="panel-head">
+        <div>
+          <h2 id="catTitle">카테고리별 적정가·진입장벽</h2>
+          <p class="sub">같은 범위의 카테고리마다 평균가·중앙가·가격 폭과 평균 리뷰 수를 비교합니다. 평균 리뷰가 적을수록 새 상품이 들어갈 자리가 넓습니다.</p>
+        </div>
+      </div>
+      <div class="tw">
+        <table id="catTable">
+          <caption class="sr-only">카테고리별 상품 수, 평균가, 중앙가, 최저가와 최고가, 평균 리뷰 수, 진입장벽</caption>
+          <thead>
+            <tr><th scope="col">카테고리</th><th scope="col" class="num">상품</th><th scope="col" class="num">평균가</th><th scope="col" class="num">중앙가</th><th scope="col" class="num">가격 폭</th><th scope="col" class="num">평균 리뷰</th><th scope="col">진입장벽</th></tr>
+          </thead>
+          <tbody id="catBody"><tr><td colspan="7" class="cell-empty">불러오는 중…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="kwTitle">
+      <div class="panel-head">
+        <div>
+          <h2 id="kwTitle">인기 상품명 키워드 TOP 30</h2>
+          <p class="sub">선택한 몰·카테고리 상품명에서 <b>특가·단독·증정·1+1·용량·수량</b> 같은 프로모션·단위 표현을 걷어내고, 실제로 많이 붙는 핵심 단어만 셉니다.</p>
+        </div>
+      </div>
+      <div class="kw-cloud" id="kwCloud"><p class="cell-empty">불러오는 중…</p></div>
+      <div class="kw-actions">
+        <button class="btn sm" id="kwCopy" type="button">키워드 TOP 30 복사</button>
+        <span class="hint" id="kwHint"></span>
+      </div>
+    </section>
+  </div>
+
+  <section class="panel" aria-labelledby="oppTitle">
+    <div class="panel-head">
+      <div>
+        <h2 id="oppTitle">블루오션 · 소싱 기회 찾기</h2>
+        <p class="sub">프리셋을 누르면 아래 조건이 한 번에 걸립니다. 조건은 모두 화면에 그대로 남으니, 값을 직접 고쳐 더 좁혀도 됩니다.</p>
+      </div>
+    </div>
+
+    <div class="presets" id="presets" role="group" aria-label="소싱 프리셋">
+      <button class="preset" type="button" data-preset="blue">
+        <span class="preset-t">💎 블루오션</span><small>TOP 50 · 리뷰 50개 미만</small>
+      </button>
+      <button class="preset" type="button" data-preset="hot">
+        <span class="preset-t">🔥 급상승·가격변동</span><small>전일 대비 순위 상승 · 가격 인하</small>
+      </button>
+      <button class="preset" type="button" data-preset="deal">
+        <span class="preset-t">🏷️ 고할인</span><small>할인율 30% 이상</small>
+      </button>
+      <button class="preset" type="button" data-preset="gem">
+        <span class="preset-t">⭐ 고평점 저리뷰</span><small>평점 4.7+ · 리뷰 100개 미만</small>
+      </button>
+    </div>
+
+    <div class="filters">
+      <div class="f"><label for="fMinP">최저가</label><input id="fMinP" type="number" inputmode="numeric" min="0" step="100" placeholder="예: 3000" /></div>
+      <div class="f"><label for="fMaxP">최고가</label><input id="fMaxP" type="number" inputmode="numeric" min="0" step="100" placeholder="예: 30000" /></div>
+      <div class="f"><label for="fMaxRev">최대 리뷰 (미만)</label><input id="fMaxRev" type="number" inputmode="numeric" min="0" step="10" placeholder="예: 100" /></div>
+      <div class="f"><label for="fMaxRank">최대 순위</label><input id="fMaxRank" type="number" inputmode="numeric" min="1" step="10" placeholder="예: 50" /></div>
+      <div class="f"><label for="fMinRating">최소 평점</label><input id="fMinRating" type="number" inputmode="decimal" min="0" max="5" step="0.1" placeholder="예: 4.5" /></div>
+      <div class="f"><label for="fMinDisc">최소 할인율(%)</label><input id="fMinDisc" type="number" inputmode="numeric" min="0" max="100" step="5" placeholder="예: 30" /></div>
+      <div class="f wide"><label for="fQ">상품명·브랜드 검색</label><input id="fQ" type="search" inputmode="search" autocomplete="off" placeholder="예: 선크림, 무선 이어폰" /></div>
+      <div class="f"><label for="fSort">정렬</label>
+        <select id="fSort">
+          <option value="rank">순위순</option>
+          <option value="reviewsAsc">리뷰 적은순</option>
+          <option value="reviewsDesc">리뷰 많은순</option>
+          <option value="discountDesc">할인율순</option>
+          <option value="priceAsc">가격 낮은순</option>
+          <option value="priceDesc">가격 높은순</option>
+          <option value="ratingDesc">평점 높은순</option>
+        </select>
+      </div>
+    </div>
+
+    <p class="result-line" id="resultLine" aria-live="polite">조건을 불러오는 중…</p>
+  </section>
+
+  <section class="panel" id="sellerTable" aria-labelledby="tblTitle" tabindex="-1">
+    <div class="panel-head">
+      <div>
+        <h2 id="tblTitle">셀러 데이터 표</h2>
+        <p class="sub">순위·가격·할인·평점·리뷰를 한 줄로 보고, 공식몰과 유튜브 후기로 바로 넘어갑니다. 내보내기는 <b>지금 걸린 조건의 전체 결과</b>를 담습니다.</p>
+      </div>
+      <div class="exports">
+        <button class="btn sm primary" id="csvBtn" type="button">CSV 다운로드</button>
+        <button class="btn sm" id="tsvBtn" type="button">표 복사(TSV)</button>
+      </div>
+    </div>
+    <div class="tw tw-main">
+      <table id="mainTable">
+        <caption class="sr-only">몰별 인기 상품의 순위, 판매가, 할인율, 평점, 리뷰 수와 공식몰·유튜브 링크</caption>
+        <thead>
+          <tr>
+            <th scope="col" class="c-rank">순위</th>
+            <th scope="col" class="c-mall">몰</th>
+            <th scope="col" class="c-cat">카테고리</th>
+            <th scope="col" class="c-name">상품명</th>
+            <th scope="col" class="num c-price">판매가</th>
+            <th scope="col" class="num c-disc">할인</th>
+            <th scope="col" class="num c-rate">평점</th>
+            <th scope="col" class="num c-rev">리뷰</th>
+            <th scope="col" class="c-link">공식몰</th>
+            <th scope="col" class="c-link">유튜브</th>
+          </tr>
+        </thead>
+        <tbody id="mainBody"><tr><td colspan="10" class="cell-empty">불러오는 중…</td></tr></tbody>
+      </table>
+    </div>
+    <div class="more-row"><button class="btn sm" id="moreBtn" type="button" hidden>더 보기</button></div>
+    <p class="notes" id="dataNotes"></p>
+  </section>
+
+  <div class="ad-wrap"><span class="ad-label">광고</span><div class="ad-slot" id="adSlotSeller"></div></div>
+
+  <section class="howto">
+    <h2>셀러용 보드 이렇게 씁니다</h2>
+    <ul>
+      <li><b>평균가와 중앙가를 같이 보세요.</b> 비싼 상품 몇 개가 평균을 끌어올리기 때문에, 실제 중간값인 <b>중앙가</b>와 차이가 크면 가격대가 갈라진 시장입니다. 어느 가격대에 자리가 있는지 먼저 확인하세요.</li>
+      <li><b>진입장벽은 평균 리뷰 수로 봅니다.</b> 평균 리뷰가 50개 미만이면 새 상품이 노출될 여지가 크고, 300개를 넘으면 상위 상품이 이미 후기를 쌓아 둔 구간입니다.</li>
+      <li><b>💎 블루오션</b>은 각 몰 상위 50위 안이면서 리뷰가 50개 미만인 상품만 모아 줍니다. 이미 많이 팔리는데 후기 경쟁은 적은, 소싱 후보의 기본값입니다.</li>
+      <li><b>🔥 급상승·가격변동</b>은 전일 랭킹 대비 순위가 오른 상품과 가격이 내려간 상품을 모읍니다. 수요가 붙는 순간을 잡을 때 씁니다.</li>
+      <li><b>키워드 TOP 30</b>에서 단어를 누르면 그 단어가 들어간 상품만 표에 남습니다. 상세페이지 제목·태그를 잡을 때 실제로 많이 쓰이는 표현을 그대로 확인하세요.</li>
+      <li><b>CSV 다운로드</b>는 UTF-8 BOM으로 저장해 엑셀에서 한글이 깨지지 않고, <b>표 복사(TSV)</b>는 구글시트·엑셀에 바로 붙여넣을 수 있습니다. 조건을 좁힌 뒤 내보내면 그 결과만 담깁니다.</li>
+      <li>몰마다 공개하는 정보가 달라 <b>리뷰 수가 없는 몰</b>은 0으로 집계되고, 기아·현대처럼 차종 판매 대수만 공개하는 몰은 가격·리뷰가 없어 표에서 제외했습니다. 표 아래 안내에서 그 범위를 확인하세요.</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="footer">
+  <p class="foot-brand">랭킹킹.</p>
+  <nav aria-label="랭킹킹 안내">
+    <a href="./">인기 랭킹</a> · <a href="./guide.html">구매 가이드</a> · <a href="./privacy.html">개인정보처리방침</a>
+  </nav>
+  <p class="foot-note">본 사이트는 다이소몰·네이버플러스 스토어·카카오톡 선물하기·알리익스프레스·올리브영·화해·코스트코·이마트몰·노브랜드·마켓컬리·유니클로·무신사·나이키·삼성닷컴·한샘몰·예스24·알라딘·기아·현대자동차의 공식 서비스가 아닙니다. 각 몰이 공개한 랭킹·상품 정보를 정리한 비공식 정보 사이트이며, 가격·재고·후기 수는 각 몰 사정에 따라 달라질 수 있습니다. 구매·판매 결정 전 공식몰에서 다시 확인하세요.</p>
+  <p class="foot-note">셀러용 보드의 평균·중앙값은 각 몰 랭킹에 오른 상품만으로 계산한 값이라 전체 시장을 대표하지 않습니다. 순위 기준은 몰마다 다르고, 리뷰 수를 공개하지 않는 몰은 0으로 집계됩니다.</p>
+  <p class="foot-note muted">출처: 다이소몰 판매 랭킹 · 네이버플러스 스토어 베스트 · 카카오톡 선물하기 랭킹 · 알리익스프레스 카테고리 인기상품 · 올리브영 판매 랭킹 · 화해 인기 랭킹 · 코스트코 온라인몰 · SSG 이마트몰·노브랜드 베스트 · 마켓컬리 실시간 인기랭킹 · 유니클로 코리아 베스트셀러 · 무신사 랭킹 · 나이키 Best Sellers · 삼성닷컴 판매량순 · 한샘 인기랭킹 · 예스24 베스트 · 알라딘 주간 베스트 · 갱신 <span id="footUpdated">–</span></p>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="seller.js?v=1"></script>
+</body>
+</html>

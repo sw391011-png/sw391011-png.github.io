@@ -101,6 +101,8 @@ mark{background:#FFFBEA;color:inherit;padding:0 1px;border-radius:2px}
 }
 .mode-btn.is-on{color:var(--text);font-weight:700}
 .mode-btn.is-on::after{transform:scaleX(1)}
+a.mode-btn{text-decoration:none}
+a.mode-link:hover{color:var(--text)}
 
 .search-row{display:flex;gap:8px;align-items:center;padding:6px 16px 10px}
 .search-row .search{flex:1;min-width:0}
@@ -727,6 +729,8 @@ body.mode-coupon #updatedLabel{display:none}
   .cp-sheet{width:480px}
 }
 @media (max-width:420px){
+  .modes{gap:15px}
+  .mode-btn{font-size:14px}
   .updated{display:none}
   .name{font-size:13px}
   .price{font-size:14.5px}
