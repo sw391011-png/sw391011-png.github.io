@@ -21,6 +21,15 @@ section {border-top:1px solid #adbdc0;margin-top:1rem;padding-top:.75rem;break-i
 .note {color:#465a64}
 @page {size:A4;margin:16mm}
 @media print {body {background:#fff;color:#111} main {width:auto;margin:0;padding:0;border:0} nav {display:none}}
+figure{margin:1.1rem 0}
+figure img{display:block;width:100%;height:clamp(130px,32vw,230px);object-fit:cover;border-radius:10px}
+figcaption{font-size:.86rem;color:#465a64;padding-top:.25rem}
+.context{margin:1rem 0 1.1rem;padding:1rem 1.1rem;background:#edf4f3;border-left:4px solid #3e676e;border-radius:0 8px 8px 0}
+.context h2{font-size:1.15rem}
+.context p+p{margin-top:.65rem}
+.output-title{font-size:1.3rem;margin:1.4rem 0 .2rem}
+.next{background:#f1f5f6;padding:.8rem 1rem;border-radius:8px;margin-top:1rem}
+@media print{figure img{height:30mm}.context{margin:.5rem 0;padding:.5rem 0 .5rem .7rem}.next{padding:.5rem 0}.output-title{margin:.7rem 0 .2rem}section{margin-top:.6rem;padding-top:.4rem}}
 </style>
 </head>
 <body>
@@ -28,11 +37,15 @@ section {border-top:1px solid #adbdc0;margin-top:1rem;padding-top:.75rem;break-i
 <nav aria-label="예시 문서 작업"><a href="./">앱으로 돌아가기</a><button type="button" id="print">인쇄 · PDF로 저장</button></nav>
 <p class="brand">우리집 사용설명서 · 출력 예시</p>
 <h1>가족이 함께 보는 집 관리 카드</h1>
-<p class="note">가상 데이터로 만든 예시 문서입니다.</p>
+<p class="note">사용 흐름을 보여주는 가상 사례입니다.</p>
+<figure><img src="./pdf-example-photo.jpg" width="660" height="420" alt="아파트 분전반 위치를 확인하는 모습" decoding="async"><figcaption>예시 상황을 보여주는 연출 이미지</figcaption></figure>
+<div class="context"><h2>가족이 전화를 걸기 전에 찾을 수 있는 집 안내</h2><p>집에 혼자 있을 때 수도 밸브가 어디 있는지, 가전 모델명을 어디서 보는지 바로 기억하기는 어려워요. 평소에 가족끼리 물어보던 질문을 위치 카드 네 장으로 정리했어요.</p><p><strong>예시에 넣은 내용.</strong> 수도·전기·가전·연락처 카드를 각각 만들고, 제목에는 물건 이름을, 본문에는 현관이나 세탁기 문 안쪽처럼 다시 찾을 수 있는 위치를 적었어요.</p></div>
+<h2 class="output-title">출력 문서</h2>
 <section><h2>전기</h2><p>차단기 위치 · 현관 안쪽 신발장 위 분전반</p></section>
 <section><h2>수도</h2><p>잠금밸브 위치 · 현관 옆 계량기함</p></section>
 <section><h2>가전</h2><p>세탁기 모델명 · 문 안쪽 라벨에서 확인</p></section>
 <section><h2>관리실</h2><p>할 일 · 입주 안내문에서 운영 시간과 연락처 확인</p></section>
+<div class="next"><h2>출력 후 확인할 것</h2><p>출력물을 가족에게 보여주고 각 위치를 함께 확인해 보세요. 집을 옮기거나 가전을 바꾸면 해당 카드만 수정하면 돼요. 공유할 때는 비밀번호나 출입 정보가 섞여 있는지 확인하세요.</p></div>
 </main>
 <script>document.getElementById('print').addEventListener('click', () => window.print());</script>
 </body>

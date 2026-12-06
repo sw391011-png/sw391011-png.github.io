@@ -21,6 +21,15 @@ section {border-top:1px solid #adbdc0;margin-top:1rem;padding-top:.75rem;break-i
 .note {color:#465a64}
 @page {size:A4;margin:16mm}
 @media print {body {background:#fff;color:#111} main {width:auto;margin:0;padding:0;border:0} nav {display:none}}
+figure{margin:1.1rem 0}
+figure img{display:block;width:100%;height:clamp(130px,32vw,230px);object-fit:cover;border-radius:10px}
+figcaption{font-size:.86rem;color:#465a64;padding-top:.25rem}
+.context{margin:1rem 0 1.1rem;padding:1rem 1.1rem;background:#edf4f3;border-left:4px solid #3e676e;border-radius:0 8px 8px 0}
+.context h2{font-size:1.15rem}
+.context p+p{margin-top:.65rem}
+.output-title{font-size:1.3rem;margin:1.4rem 0 .2rem}
+.next{background:#f1f5f6;padding:.8rem 1rem;border-radius:8px;margin-top:1rem}
+@media print{figure img{height:30mm}.context{margin:.5rem 0;padding:.5rem 0 .5rem .7rem}.next{padding:.5rem 0}.output-title{margin:.7rem 0 .2rem}section{margin-top:.6rem;padding-top:.4rem}}
 </style>
 </head>
 <body>
@@ -28,11 +37,15 @@ section {border-top:1px solid #adbdc0;margin-top:1rem;padding-top:.75rem;break-i
 <nav aria-label="예시 문서 작업"><a href="./">앱으로 돌아가기</a><button type="button" id="print">인쇄 · PDF로 저장</button></nav>
 <p class="brand">교대 인수인계 한 장 · 출력 예시</p>
 <h1>설비 교대 인수인계 보고서</h1>
-<p class="note">가상 데이터로 만든 예시 문서입니다.</p>
+<p class="note">사용 흐름을 보여주는 가상 사례입니다.</p>
+<figure><img src="./pdf-example-photo.jpg" width="660" height="420" alt="포장 생산라인에서 인수인계 내용을 확인하는 작업자" decoding="async"><figcaption>예시 상황을 보여주는 연출 이미지</figcaption></figure>
+<div class="context"><h2>다음 근무자가 이어받을 일까지 남기기</h2><p>주간조에서 라벨 공급이 간헐적으로 지연됐어요. 조치 기록만 남기면 야간조가 문제가 끝난 건지, 재발을 지켜봐야 하는 건지 판단하기 어려워요.</p><p><strong>예시에 넣은 내용.</strong> 이미 한 일은 알람 원문과 발생 시각 기록이에요. 원인 확인은 미완료로 두고, 다음 조에는 다시 발생하면 시각과 생산 조건을 남기고 보전 담당에 전달하도록 적었어요.</p></div>
+<h2 class="output-title">출력 문서</h2>
 <section><h2>대상</h2><p>가상 포장라인 · 주간조 → 야간조</p></section>
 <section><h2>현재 상태</h2><p>라벨 공급부에서 간헐적인 급지 지연 발생. 현상 재발 여부 확인 중.</p></section>
 <section><h2>완료 및 임시조치</h2><p>발생 시각과 알람 원문 기록 완료. 원인 확정 및 보전 점검은 미완료.</p></section>
 <section><h2>다음 교대 할 일</h2><p>재현 시 시각과 생산 조건을 기록하고 보전 담당에 전달. 종결 여부 회신.</p></section>
+<div class="next"><h2>출력 후 확인할 것</h2><p>출력물에서 완료한 일과 다음 조가 할 일이 분리되어 있는지 보세요. 회신을 받아야 끝나는 일은 종결 판단 기준에 적어두면 인계가 모호해지지 않아요.</p></div>
 </main>
 <script>document.getElementById('print').addEventListener('click', () => window.print());</script>
 </body>
