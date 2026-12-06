@@ -18,9 +18,16 @@
   };
   let exampleActive = false, pending = null, savedAt = '';
   const values = () => fields.map(([id, label]) => [label, $(id).value.trim()]).filter(([, val]) => val);
+  const isoDate = s => {
+    const m = String(s || '').trim().match(/^(\d{4})[.\-\/\s]?(\d{1,2})[.\-\/\s]?(\d{1,2})\.?$/);
+    if (!m) return '';
+    const y = Number(m[1]), mo = Number(m[2]), da = Number(m[3]);
+    if (y < 1900 || y > 2100 || mo < 1 || mo > 12 || da < 1 || da > 31) return '';
+    return y + '-' + String(mo).padStart(2, '0') + '-' + String(da).padStart(2, '0');
+  };
   const visitLabel = () => {
-    const v = $('visit').value;
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return '';
+    const v = isoDate($('visit').value);
+    if (!v) return '';
     const [y, m, d] = v.split('-');
     return '진료 예정 ' + y + '년 ' + Number(m) + '월 ' + Number(d) + '일';
   };
@@ -73,12 +80,13 @@
   function fillDraft(v) {
     for (const [id] of fields) $(id).value = typeof v.fields[id] === 'string' ? v.fields[id].slice(0, 700) : '';
     $('hospital').value = typeof v.hospital === 'string' ? v.hospital.slice(0, 60) : '';
-    $('visit').value = /^\d{4}-\d{2}-\d{2}$/.test(v.visit || '') ? v.visit : '';
+    $('visit').value = isoDate(v.visit) || '';
     exampleActive = false;
     savedAt = typeof v.savedAt === 'string' ? v.savedAt : '';
     render();
   }
   $('form').addEventListener('submit', e => e.preventDefault());
+  $('visit').addEventListener('blur', () => { const v = isoDate($('visit').value); if (v) $('visit').value = v; render(); });
   $('form').addEventListener('input', () => { $('status').textContent = ''; render(); });
   $('review').addEventListener('click', () => { $('preview').focus(); $('status').textContent = '오른쪽 한 장 메모를 확인하세요.'; });
   $('sample').addEventListener('click', () => apply(() => {
@@ -100,7 +108,7 @@
   }));
   $('save').addEventListener('click', () => {
     if (!values().length && !$('hospital').value.trim()) { $('change').focus(); $('status').textContent = '저장할 내용을 먼저 적어 주세요.'; return; }
-    const data = {fields:{}, hospital:$('hospital').value.trim().slice(0, 60), visit:$('visit').value, savedAt:new Date().toISOString()};
+    const data = {fields:{}, hospital:$('hospital').value.trim().slice(0, 60), visit:isoDate($('visit').value), savedAt:new Date().toISOString()};
     for (const [id] of fields) data.fields[id] = $(id).value.slice(0, 700);
     try {
       localStorage.setItem(KEY, JSON.stringify(data));
