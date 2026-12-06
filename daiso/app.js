@@ -57,7 +57,7 @@
   ["updatedLabel", "footUpdated", "reloadBtn", "wishBtn", "wishCount", "searchBtn", "searchRow", "malls", "mcat", "tabs", "q", "clearQ", "allToggle",
    "categoryChips", "countText", "periodDesc", "basisLine", "filterBtn", "filterDot",
    "activeFilters", "cards", "empty", "resetAll", "sentinel", "loading", "sheetBackdrop",
-   "sheet", "sheetClose", "sheetBody", "ctaLink", "ctaReview", "filterBackdrop", "filterSheet",
+   "sheet", "sheetClose", "sheetBody", "ctaLink", "ctaReview", "ctaYt", "filterBackdrop", "filterSheet",
    "filterClose", "priceOpts", "extraOpts", "viewOpts", "filterReset", "filterApply", "toTop",
    "feedPanel", "feedTitle", "feedSub", "feedDate", "feedTabs", "feedNote", "feedList", "feedEmpty",
    "feedEmptyTitle", "feedEmptySub", "feedToRank", "wishPanel", "wishSub", "wishNote", "wishList", "wishChanged",
@@ -1709,6 +1709,51 @@
     }
   }
 
+  /* ── 유튜브 후기 검색어 ─────────────────── */
+  var YT_NO_PREFIX = { naver: 1, kakao: 1, musinsa: 1, yes24: 1, aladin: 1 };
+  var YT_FILLER = { "특가": 1, "단독": 1, "초특가": 1, "핫딜": 1, "역대급": 1, "증정": 1,
+    "증정품": 1, "사은품": 1, "무료배송": 1, "무료": 1, "세일": 1, "할인": 1, "최대": 1,
+    "한정": 1, "기획": 1, "리뉴얼": 1, "행사": 1, "쿠폰": 1, "카드": 1, "적립": 1, "1+1": 1, "2+1": 1, "3+1": 1 };
+
+  /* 상품명에서 프로모션 태그·모델명을 가볍게 걷어내고 검색어를 만듭니다. */
+  function ytQueryFor(p, mall) {
+    var meta = mallMeta(mall);
+    var cat = meta ? meta.cat : "";
+    var name = String((p && p.name) || (p && p.id) || "")
+      .replace(/\[[^\]]*\]|\([^)]*\)|【[^】]*】|\{[^}]*\}/g, " ");
+    /* 색상·옵션 나열이 붙는 “ - ” 뒤쪽은 보통 상품명이 아니므로 버립니다. */
+    var cut = name.split(/\s+[-–—]\s+/);
+    if (cut.length > 1 && cut[0].replace(/\s+/g, "").length >= 4) name = cut[0];
+    var words = [];
+    name.split(/\s+/).forEach(function (w) {
+      w.split(/[_\/]/).forEach(function (raw) {
+        var t = raw.replace(/^[,·~!?*"'’“”\-–—:\/]+|[,·~!?*"'’“”:]+$/g, "");
+        if (!t) return;
+        if (YT_FILLER[t]) return;                            // 특가·단독·증정·1+1 등
+        if (t.indexOf(":") !== -1) return;                  // 색상·옵션 나열
+        if (/^\d+\s*[+×x]\s*\d+$/i.test(t)) return;         // 1+1
+        if (/\d(?:[.,]\d+)?\s*(?:g|kg|mg|ml|l|cm|mm|m|매|개|입|롤|팩|병|정|구|겹|인치)$/i.test(t)) { words.push(t); return; } // 300ml·1.5kg 같은 규격
+        if (/^[A-Za-z0-9][A-Za-z0-9.\-]{4,}$/.test(t) && (t.match(/\d/g) || []).length >= 2) return; // 모델명
+        words.push(t);
+      });
+    });
+    var base = words.join(" ")
+      .replace(/(\d)\s+(g|kg|mg|ml|cm|mm|m|l)(?=\s|$)/gi, "$1$2")   // 35 g → 35g
+      .replace(/\s+/g, " ")
+      .replace(/^[\s\-–—·,\/]+|[\s\-–—·,\/]+$/g, "")
+      .replace(/["'’“”]/g, "")
+      .trim();
+    if (base.length > 45) base = base.slice(0, 45).replace(/\s+\S*$/, "").trim();
+    var label = meta ? meta.label : "";
+    var prefix = (!YT_NO_PREFIX[mall] && label && base.indexOf(label) !== 0) ? label : "";
+    var suffix = cat === "book" ? "리뷰" : cat === "auto" ? "후기 시승기" : "후기";
+    return [prefix, base || label, suffix].filter(Boolean).join(" ").replace(/\s+/g, " ").trim();
+  }
+
+  function ytSearchUrl(p, mall) {
+    return "https://www.youtube.com/results?search_query=" + encodeURIComponent(ytQueryFor(p, mall));
+  }
+
   function openSheet(mall, id) {
     var d = state.data[mall] || currentData();
     if (!d) return;
@@ -1731,6 +1776,10 @@
     el.sheetBody.scrollTop = 0;
     el.ctaLink.href = p.productUrl;
     el.ctaReview.href = p.reviewUrl;
+    var ytQ = ytQueryFor(p, mall);
+    el.ctaYt.href = ytSearchUrl(p, mall);
+    el.ctaYt.setAttribute("aria-label", "유튜브에서 " + ytQ + " 검색");
+    el.ctaYt.title = "유튜브에서 ‘" + ytQ + "’ 검색";
     if (p.type === "vehicle") {
       el.ctaLink.textContent = "공식 차종 페이지 보기 ↗";
       el.ctaReview.textContent = "판매 실적 보도자료 보기 ↗";
