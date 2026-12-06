@@ -67,6 +67,7 @@ label{font-size:.94rem;font-weight:690}
 textarea{resize:vertical;margin-top:4px}
 .actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
 .status{min-height:1.5em;margin:6px 0 0;color:var(--muted)}
+.field{min-width:0}
 .date-row{display:flex;gap:6px;align-items:center;margin-top:4px}
 .date-row input{flex:1}
 footer{color:var(--muted);font-size:.92rem;padding:7px 0 27px}
