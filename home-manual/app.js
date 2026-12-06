@@ -50,6 +50,13 @@
     }
   }
   const norm = v => String(v ?? '').normalize('NFKC').toLowerCase().trim();
+  const isoDate = s => {
+    const m = String(s || '').trim().match(/^(\d{4})[.\-\/\s]?(\d{1,2})[.\-\/\s]?(\d{1,2})\.?$/);
+    if (!m) return '';
+    const y = Number(m[1]), mo = Number(m[2]), da = Number(m[3]);
+    if (y < 1900 || y > 2100 || mo < 1 || mo > 12 || da < 1 || da > 31) return '';
+    return y + '-' + String(mo).padStart(2, '0') + '-' + String(da).padStart(2, '0');
+  };
   const match = (c, term, type) => (type === 'all' || c.type === type) && norm(term).split(/\s+/).every(q => norm([c.title, c.place, c.memo, types[c.type]].join(' ')).includes(q));
   const selection = () => cards.filter(x => selected.has(x.id));
   const name = x => x.title + (x.sample ? ' (예시)' : '');
@@ -150,11 +157,14 @@
     e.preventDefault();
     const title = $('#title').value.trim();
     if (!title) { $('#title').setCustomValidity('카드 이름을 입력하세요.'); $('#title').reportValidity(); return; }
+    const checkedRaw = $('#checked').value.trim();
+    const checked = isoDate(checkedRaw);
+    if (checkedRaw && !checked) { $('#checked').setCustomValidity('날짜는 2026-12-06처럼 입력해 주세요. 비워 두어도 됩니다.'); $('#checked').reportValidity(); return; }
     const c = clean({
       id: editedId || (globalThis.crypto?.randomUUID?.() || 'card-' + Date.now() + Math.random().toString(36).slice(2, 7)),
       type: $('#type').value, title,
       place: $('#place').value.trim(), memo: $('#memo').value.trim(),
-      checked: $('#checked').value,
+      checked,
       sample: cards.find(x => x.id === editedId)?.sample ?? false
     });
     if (editedId) cards = cards.map(x => x.id === editedId ? c : x);
@@ -165,6 +175,8 @@
     render();
   });
   $('#title').addEventListener('input', () => $('#title').setCustomValidity(''));
+  $('#checked').addEventListener('input', () => $('#checked').setCustomValidity(''));
+  $('#checked').addEventListener('blur', () => { const v = isoDate($('#checked').value); if (v) $('#checked').value = v; });
   $('#remove').addEventListener('click', () => {
     if (!editedId) return;
     const ix = cards.findIndex(x => x.id === editedId);
