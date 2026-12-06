@@ -824,6 +824,21 @@
     showView('result');
   }
 
+  function brainType(sc) {
+    var items = [
+      { k: 'r', v: sc.r, icon: '⚡', name: '순발력형', desc: '반응이 가장 살아 있는 날' },
+      { k: 'w', v: sc.w, icon: '🧩', name: '암기형', desc: '방금 본 것을 붙잡는 힘이 좋은 날' },
+      { k: 's', v: sc.s, icon: '🎯', name: '몰입형', desc: '한 가지에 집중하는 힘이 좋은 날' }
+    ];
+    var max = Math.max(sc.r, sc.w, sc.s);
+    var min = Math.min(sc.r, sc.w, sc.s);
+    var top = items.filter(function (i) { return i.v === max; });
+    if (top.length > 1 || max - min < 6) {
+      return { icon: '⚖️', name: '균형형', desc: '세 지표가 고르게 받쳐주는 날' };
+    }
+    return top[0];
+  }
+
   /* ---------------- result ---------------- */
   function renderResult(res) {
     var rec = res.rec, sc = res.sc, g = res.grade;
@@ -833,6 +848,12 @@
     $('#resIcon').textContent = g.icon;
     $('#resGrade').textContent = g.name;
     $('#resSummary').textContent = g.summary;
+    var bt = brainType(sc);
+    if (sc.total >= 55) {
+      $('#resType').innerHTML = '오늘의 뇌 유형 · <b>' + bt.icon + ' ' + bt.name + '</b> — ' + bt.desc;
+    } else {
+      $('#resType').textContent = '오늘은 유형보다 회복이 먼저예요 — 물 한 잔, 15분 눈 감기';
+    }
     $('#resScore').textContent = '0';
 
     var ring = $('#ringFg');
@@ -946,6 +967,7 @@
     if (!lastResult) return '';
     var g = lastResult.grade, sc = lastResult.sc;
     return '오늘 내 뇌 상태 ' + sc.total + '점 · ' + g.name + ' ' + g.icon + '\n' +
+      (sc.total >= 55 ? '오늘의 뇌 유형 · ' + brainType(sc).name + '\n' : '') +
       '반응 ' + sc.r + ' · 기억 ' + sc.w + ' · 집중 ' + sc.s + '\n' +
       '“' + g.plan[0].what + '”\n' +
       '30초로 내 컨디션 체크 → https://sw391011-png.github.io/brain/\n' +

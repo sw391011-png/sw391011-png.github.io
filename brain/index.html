@@ -44,7 +44,7 @@
     try { window.__BRAIN_ERRORS.push('promise: ' + String(e.reason && e.reason.message || e.reason)); } catch (_) {}
   });
 </script>
-<link rel="stylesheet" href="./styles.css?v=1.0.0">
+<link rel="stylesheet" href="./styles.css?v=1.0.1">
 </head>
 <body>
 
@@ -251,6 +251,7 @@
       </div>
 
       <h2 class="grade-line"><span id="resIcon">🔋</span> <span id="resGrade">보통</span></h2>
+      <p class="grade-type" id="resType"></p>
       <p class="grade-summary" id="resSummary"></p>
       <p class="grade-compare" id="resCompare" hidden></p>
 
@@ -321,6 +322,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="./app.js?v=1.0.0"></script>
+<script src="./app.js?v=1.0.1"></script>
 </body>
 </html>
