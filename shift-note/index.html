@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="google-adsense-account" content="ca-pub-1228559005793652">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1228559005793652" crossorigin="anonymous"></script>
+<title>교대 인수인계 한 장 — 임시조치·완료 구분해 다음 조에 전달</title>
+<meta name="description" content="설비 교대 인수인계를 한 장으로 정리하는 무료 도구. 관찰 내용, 임시조치, 다음 조 확인 사항을 나눠 적고 보고서를 복사·인쇄하세요. 회원가입 없이 이 기기에만 저장됩니다.">
+<meta name="keywords" content="교대 인수인계, 인수인계서, 인수인계 양식, 설비 점검, 임시조치, 교대노트, 현장 보고서">
+<meta name="theme-color" content="#121920">
+<meta name="color-scheme" content="dark">
+<meta name="format-detection" content="telephone=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="교대노트">
+<link rel="canonical" href="https://sw391011-png.github.io/shift-note/">
+<meta property="og:title" content="교대 인수인계 한 장 — 교대노트">
+<meta property="og:description" content="지금 상태, 내가 한 조치, 다음 사람이 확인할 일을 분리해 한 장으로. 보고서 복사·인쇄 지원.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sw391011-png.github.io/shift-note/">
+<meta property="og:site_name" content="교대노트">
+<meta property="og:image" content="https://sw391011-png.github.io/shift-note/og.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="720">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="교대 인수인계 한 장 — 교대노트">
+<meta name="twitter:description" content="임시조치와 완료를 구분해 다음 조에 전달하는 교대 인수인계 도구.">
+<meta name="twitter:image" content="https://sw391011-png.github.io/shift-note/og.png">
+<link rel="icon" href="assets/app-icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<a href="#main" class="skip">본문으로 건너뛰기</a>
+<header>
+  <div class="shell top">
+    <a href="./" class="brand"><span aria-hidden="true" class="mark">IN</span>교대노트</a>
+    <span class="save-state" id="save-state" role="status" aria-live="polite">이 기기에 저장</span>
+  </div>
+</header>
+<main class="shell" id="main">
+  <section class="intro">
+    <div class="eyebrow">현장용 인수인계 도구</div>
+    <h1>교대 인수인계 한 장</h1>
+    <p>다음 조가 제일 먼저 볼 일부터 정리하세요. <strong>임시조치와 완료를 구분</strong>해, 아직 끝나지 않은 일이 묻히지 않아요.</p>
+    <div class="intro-actions">
+      <button type="button" id="example" class="quiet">예시 내용 넣기</button>
+      <a href="#report-title">보고서로 이동</a>
+    </div>
+  </section>
+
+  <div class="layout">
+    <section class="editor" aria-labelledby="editor-title">
+      <h2 id="editor-title">인수인계 기록</h2>
+      <div class="panel shift meta">
+        <div><label for="day">교대 날짜</label><input id="day" type="date"></div>
+        <div><label for="shift">다음 교대</label><select id="shift"><option value="">선택</option><option>주간</option><option>오후</option><option>야간</option><option>기타</option></select></div>
+        <div><label for="area">대상 구역</label><input id="area" placeholder="예: 포장 구역" maxlength="80" autocomplete="off"></div>
+      </div>
+
+      <div class="section-line">
+        <h3>인계 항목 <span class="count" id="item-count">1개</span></h3>
+        <div class="line-actions">
+          <button class="quiet small" id="tidy" type="button">빈 항목 정리</button>
+          <button class="quiet" id="add" type="button">+ 항목 추가</button>
+        </div>
+      </div>
+      <div id="issues"></div>
+      <p class="muted" id="empty" hidden>아직 항목이 없어요. 인계할 일이 없으면 빈 보고서로 남길 수 있어요.</p>
+
+      <aside class="panel privacy">
+        <h2>기록 전 확인</h2>
+        <p>기록은 이 브라우저에만 저장되며, 브라우저 데이터를 지우면 사라져요. 설비 기밀, 출입 정보, 계정이나 개인정보는 적지 마세요. 이 도구는 사내 공식 인계 및 안전 절차를 대체하지 않아요.</p>
+        <button type="button" id="clear" class="quiet danger">이 기기의 기록 지우기</button>
+      </aside>
+    </section>
+
+    <section class="report panel" aria-labelledby="report-title">
+      <div class="reporthead">
+        <div class="eyebrow">다음 조가 보는 화면</div>
+        <h2 id="report-title" tabindex="-1">인수인계 보고서</h2>
+        <p id="report-meta" class="muted"></p>
+      </div>
+      <div class="stats">
+        <div><strong id="pending">0</strong><span>미완료</span></div>
+        <div><strong id="urgent">0</strong><span>우선 확인</span></div>
+        <div><strong id="done">0</strong><span>완료</span></div>
+      </div>
+      <div id="report-list"></div>
+      <div class="report-actions">
+        <button class="primary" id="copy" type="button">보고서 복사</button>
+        <button class="quiet" id="copy-brief" type="button">카톡용 짧게 복사</button>
+        <button class="quiet" id="print" type="button">인쇄 · PDF</button>
+      </div>
+      <p class="hint">복사한 내용은 사내에서 승인된 공유 수단으로 전달하세요. 이 링크를 보내는 것만으로는 작성 내용이 전달되지 않아요.</p>
+    </section>
+  </div>
+
+  <p id="status" class="live" role="status" aria-live="polite"></p>
+
+  <aside class="ad-slot" aria-label="광고">
+    <span class="ad-label">광고</span>
+    <ins class="adsbygoogle" style="display:block;width:100%;min-height:90px" data-ad-client="ca-pub-1228559005793652" data-ad-format="auto" data-full-width-responsive="true"></ins>
+  </aside>
+
+  <footer>
+    <p><strong>교대노트</strong> · 기록은 사용한 브라우저에만 남아요. 인쇄·PDF로 보관하거나 복사해 전달하세요.</p>
+  </footer>
+</main>
+
+<div class="mobilebar" id="mobilebar" hidden>
+  <span><b id="m-pending">0</b>건 미완료 · <b id="m-urgent">0</b>건 우선</span>
+  <button type="button" class="primary" id="m-copy">보고서 복사</button>
+</div>
+
+<template id="issue-template">
+  <fieldset class="panel issue">
+    <legend></legend>
+    <div class="issue-head">
+      <div><label>상태<select data-key="state"><option>확인 필요</option><option>임시조치</option><option>완료</option></select></label></div>
+      <label class="check"><input type="checkbox" data-key="priority"> 우선 확인</label>
+    </div>
+    <label>제목<input maxlength="100" data-key="title" placeholder="예: 라벨 출력 지연" autocomplete="off"></label>
+    <label>관찰 내용<textarea rows="2" maxlength="500" data-key="symptom" placeholder="무슨 일이 언제 시작됐는지"></textarea></label>
+    <label>조치 및 현재 상태<textarea rows="2" maxlength="500" data-key="action" placeholder="이미 한 일과 아직 남은 일을 구분하세요"></textarea></label>
+    <label>재발 조건 또는 관찰 기준<input maxlength="160" data-key="trigger" placeholder="예: 같은 메시지가 다시 뜨면 기록" autocomplete="off"></label>
+    <label>다음 조 확인 사항<textarea rows="2" maxlength="500" data-key="next" placeholder="누가 읽어도 할 일을 알 수 있도록"></textarea></label>
+    <div class="meta">
+      <label>다음 담당 역할<input maxlength="80" data-key="owner" placeholder="예: 다음 조 반장" autocomplete="off"></label>
+      <label>확인 기한<input type="datetime-local" data-key="due"></label>
+    </div>
+    <button class="quiet danger remove" type="button">이 항목 삭제</button>
+  </fieldset>
+</template>
+</body>
+</html>

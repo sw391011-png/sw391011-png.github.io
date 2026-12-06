@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="google-adsense-account" content="ca-pub-1228559005793652">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1228559005793652" crossorigin="anonymous"></script>
+<title>입주 첫날 점검표 — 방별 하자·계량기·열쇠 한 번에 기록</title>
+<meta name="description" content="입주 첫날 짐을 풀기 전에 공간별 상태와 계량기·열쇠를 기록하는 무료 점검표. 5개 공간 13개 항목, 사진 첨부, 전달 문구 만들기까지 회원가입 없이 이 기기에만 저장됩니다.">
+<meta name="keywords" content="입주 첫날 점검표, 입주 하자 점검, 전세 입주 체크리스트, 계량기 기록, 집 상태 점검, 하자 사진, 이사 점검">
+<meta name="theme-color" content="#202e45">
+<meta name="color-scheme" content="light">
+<meta name="format-detection" content="telephone=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="입주 점검표">
+<link rel="canonical" href="https://sw391011-png.github.io/move-check/">
+<meta property="og:title" content="입주 첫날 점검표 — 방별 하자·계량기·열쇠 기록">
+<meta property="og:description" content="공간별 상태와 계량기·열쇠를 기록하고 전달 문구까지. 짐을 풀기 전에 집 상태를 남겨두세요.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sw391011-png.github.io/move-check/">
+<meta property="og:site_name" content="입주 첫날 점검표">
+<meta property="og:image" content="https://sw391011-png.github.io/move-check/og.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="720">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="입주 첫날 점검표 — 방별 하자·계량기·열쇠 기록">
+<meta name="twitter:description" content="5개 공간 13개 항목을 확인하고 전달 문구를 만드세요.">
+<meta name="twitter:image" content="https://sw391011-png.github.io/move-check/og.png">
+<link rel="icon" href="assets/app-icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script defer src="app.js"></script>
+</head>
+<body>
+<a class="skip" href="#rooms">공간 점검으로 이동</a>
+<header class="hero">
+  <div class="frame">
+    <div class="hero-top">
+      <span class="logo" aria-hidden="true">▦</span>
+      <span>입주 첫날 점검표</span>
+      <span class="device" id="save-state" role="status" aria-live="polite">이 기기에 저장</span>
+    </div>
+    <p class="eyebrow">열쇠를 받은 날, 아직 짐을 풀기 전에</p>
+    <h1>집 상태를<br>먼저 남겨두세요.</h1>
+    <p>공간마다 확인하고, 계량기와 열쇠를 기록한 뒤<br class="wide"> 전달할 확인 목록을 만들어요.</p>
+    <a class="primary" href="#rooms">공간 점검 시작</a>
+  </div>
+</header>
+
+<main class="frame">
+  <section class="overview" aria-labelledby="progress-title">
+    <div class="overview-head">
+      <div>
+        <p class="eyebrow">점검 진행</p>
+        <h2 id="progress-title">공간별 현황</h2>
+      </div>
+      <p class="ratio" id="ratio" aria-live="polite">0 / 0개</p>
+    </div>
+    <progress id="progress" max="1" value="0" aria-label="점검 진행률"></progress>
+    <div class="markers">
+      <button type="button" class="marker" id="defects" data-jump="issue">이상 있음 0개</button>
+      <button type="button" class="marker" id="photos">사진 0장</button>
+      <button type="button" class="marker" id="unknown" data-jump="unknown">미확인 13개</button>
+    </div>
+    <div class="filters" role="group" aria-label="점검 항목 필터">
+      <button type="button" data-filter="all" aria-pressed="true">전체</button>
+      <button type="button" data-filter="unknown" aria-pressed="false">미확인</button>
+      <button type="button" data-filter="issue" aria-pressed="false">이상 있음</button>
+    </div>
+  </section>
+
+  <section id="rooms" aria-labelledby="rooms-title">
+    <div class="section-title">
+      <div>
+        <p class="eyebrow">문을 열고 둘러보기</p>
+        <h2 id="rooms-title">공간별 점검</h2>
+      </div>
+      <div class="room-tools">
+        <button id="expand" class="outline small" type="button">모두 펼치기</button>
+        <button id="example" class="outline small" type="button">예시 넣기</button>
+      </div>
+    </div>
+    <div id="room-list"></div>
+    <p class="status" id="status" role="status" aria-live="polite"></p>
+  </section>
+
+  <section class="utility" aria-labelledby="utility-title">
+    <p class="eyebrow">인계 기록</p>
+    <h2 id="utility-title">계량기·열쇠</h2>
+    <div class="fields">
+      <label>점검일 <span class="date-row"><input id="inspection-date" type="date"><button type="button" class="outline small" id="today">오늘</button></span></label>
+      <label>열쇠·카드 개수<input id="keys" maxlength="90" placeholder="예: 현관 카드 2장, 우편함 키 1개" autocomplete="off"></label>
+      <label>전기 계량기 표시<input id="electric" maxlength="55" placeholder="숫자와 단위를 그대로" autocomplete="off"></label>
+      <label>수도 계량기 표시<input id="water" maxlength="55" placeholder="숫자와 단위를 그대로" autocomplete="off"></label>
+      <label>가스 계량기 표시<input id="gas" maxlength="55" placeholder="숫자와 단위를 그대로" autocomplete="off"></label>
+    </div>
+  </section>
+
+  <section class="utility" id="report" aria-labelledby="report-title">
+    <p class="eyebrow">직접 확인하고 보내기</p>
+    <h2 id="report-title">전달 문구</h2>
+    <p>이상 항목과 계량기 기록을 문구로 만들어요. 확인하지 않은 항목은 따로 표시해요. 사진은 메시지에 자동 첨부되지 않아요.</p>
+    <label for="message">문구 미리보기 · 직접 수정 가능</label>
+    <textarea id="message" rows="10" maxlength="25000" placeholder="‘문구 만들기’를 누르면 점검 내용이 여기에 정리돼요."></textarea>
+    <div class="actions">
+      <button class="primary" id="make" type="button">문구 만들기</button>
+      <button class="outline" type="button" id="copy" disabled>복사</button>
+      <button class="outline" type="button" id="print" disabled>인쇄 / PDF</button>
+    </div>
+    <p class="status" id="report-status" role="status"></p>
+  </section>
+
+  <aside class="ad-slot" aria-label="광고">
+    <span class="ad-label">광고</span>
+    <ins class="adsbygoogle" style="display:block;width:100%;min-height:90px" data-ad-client="ca-pub-1228559005793652" data-ad-format="auto" data-full-width-responsive="true"></ins>
+  </aside>
+
+  <footer>
+    <p><strong>이 브라우저에만 저장돼요.</strong> 주소, 비밀번호, 주민번호는 입력하지 마세요. 사진에서 우편물이나 개인 정보가 보이지 않는지 확인하세요. 브라우저 데이터를 지우면 기록도 없어질 수 있어요. 전달은 직접 해주세요.</p>
+    <button id="clear" type="button" class="outline">이 기기의 기록 지우기</button>
+  </footer>
+</main>
+
+<div class="mobilebar" id="mobilebar" hidden>
+  <span id="m-progress">0 / 0개 확인</span>
+  <button type="button" class="primary" id="m-make">문구 만들기</button>
+</div>
+
+<section class="print-only">
+  <h2>입주 첫날 점검표</h2>
+  <div id="print-text"></div>
+</section>
+
+<template id="item-template">
+  <article class="item">
+    <div class="item-head">
+      <label class="item-label"></label>
+      <select class="item-status" aria-label="상태">
+        <option value="">미확인</option>
+        <option value="ok">정상</option>
+        <option value="issue">이상 있음</option>
+        <option value="na">해당 없음</option>
+      </select>
+    </div>
+    <div class="item-detail" hidden>
+      <label>확인 내용 <input class="item-notes" maxlength="240" placeholder="어디에 어떤 문제가 있는지" autocomplete="off"></label>
+      <label class="photo-pick">사진 추가<input type="file" class="photo-input" accept="image/*"></label>
+      <p class="photo-status" aria-live="polite"></p>
+      <div class="photo-list"></div>
+    </div>
+    <button type="button" class="detail-toggle outline" aria-expanded="false">메모·사진</button>
+  </article>
+</template>
+</body>
+</html>

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="google-adsense-account" content="ca-pub-1228559005793652">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1228559005793652" crossorigin="anonymous"></script>
+<title>부모님 폰 설명서 — 카톡 사진 보내기·글씨 크게 하기 단계별 안내</title>
+<meta name="description" content="갤럭시와 카카오톡에서 자주 묻는 10가지 일을 큰 글씨와 단계별 그림으로 안내합니다. 글씨 크게 하기, 카톡 사진 보내기, 와이파이 연결을 한 단계씩 따라 하세요.">
+<meta name="keywords" content="부모님 폰 설명서, 카톡 사진 보내기, 갤럭시 글씨 크게, 와이파이 연결, 카카오톡 사용법, 어르신 스마트폰">
+<meta name="theme-color" content="#fbf9f3">
+<meta name="color-scheme" content="light">
+<meta name="format-detection" content="telephone=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="부모님 폰 설명서">
+<link rel="canonical" href="https://sw391011-png.github.io/phone-help/">
+<meta property="og:title" content="부모님 폰 설명서 — 한 번에 한 단계">
+<meta property="og:description" content="카톡 사진 보내기, 글씨 크게 하기, 와이파이 연결을 큰 글씨와 그림으로 한 단계씩.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sw391011-png.github.io/phone-help/">
+<meta property="og:site_name" content="부모님 폰 설명서">
+<meta property="og:image" content="https://sw391011-png.github.io/phone-help/og.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="720">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="부모님 폰 설명서 — 한 번에 한 단계">
+<meta name="twitter:description" content="갤럭시·카톡에서 자주 묻는 10가지를 단계별 그림으로 안내.">
+<meta name="twitter:image" content="https://sw391011-png.github.io/phone-help/og.png">
+<link rel="icon" href="assets/app-icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script defer src="guide.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">본문으로</a>
+<header class="bar">
+  <div class="shell mast">
+    <a class="brand" href="./"><span class="logo">폰</span> 부모님 폰 설명서</a>
+    <button id="zoom" class="quiet" type="button" aria-pressed="false">더 큰 글씨</button>
+  </div>
+</header>
+<main id="main" class="shell">
+  <section id="start">
+    <div class="hero">
+      <div>
+        <p class="eyebrow">갤럭시 · 카카오톡 생활 안내</p>
+        <h1>한 번에<br><strong>한 단계씩.</strong></h1>
+        <p class="lede">글씨를 키우고, 카톡 사진을 보내고.<br>하고 싶은 일을 골라 천천히 따라 해보세요.</p>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="art-card">
+          <span>지금 누를 곳</span>
+          <strong>사진 보내기</strong>
+          <div class="art-line"><b>＋</b><div><i></i><i></i></div></div>
+          <div class="art-cta">다음 단계</div>
+        </div>
+        <b class="bubble">✓</b>
+      </div>
+    </div>
+
+    <section class="section" aria-labelledby="lookup-title">
+      <div class="head">
+        <h2 id="lookup-title">무엇을 하고 싶으세요?</h2>
+        <span id="count" role="status">10가지 안내</span>
+      </div>
+      <label class="search-label" for="search">하고 싶은 일 검색</label>
+      <div class="searchbox">
+        <input type="search" id="search" placeholder="예: 글씨, 사진, 와이파이" autocomplete="off">
+        <button type="button" id="clear" hidden>지우기</button>
+      </div>
+      <div class="pills" aria-label="안내 종류">
+        <button data-filter="all" aria-pressed="true">전체</button>
+        <button data-filter="galaxy" aria-pressed="false">갤럭시</button>
+        <button data-filter="kakao" aria-pressed="false">카카오톡</button>
+      </div>
+      <div id="guides" class="grid"></div>
+      <noscript>단계별 안내를 보려면 자바스크립트를 켜 주세요.</noscript>
+    </section>
+  </section>
+
+  <section id="viewer" hidden aria-labelledby="guide-title">
+    <div class="guide-top">
+      <a class="back" href="#/">‹ 전체 설명서</a>
+      <div class="guide-actions">
+        <button class="quiet" type="button" id="share">설명 링크 복사</button>
+        <button class="quiet" type="button" id="print">인쇄하기</button>
+      </div>
+    </div>
+    <div class="head live-head">
+      <div>
+        <p class="eyebrow" id="guide-category"></p>
+        <h2 id="guide-title" tabindex="-1"></h2>
+        <p id="guide-desc"></p>
+      </div>
+    </div>
+    <div class="viewer-grid">
+      <div id="step-panel" class="step" aria-live="polite">
+        <p class="step-no" id="step-no"></p>
+        <progress id="progress" aria-label="따라하기 진행률"></progress>
+        <h2 id="step-title"></h2>
+        <p id="step-body"></p>
+        <div class="screen">
+          <p class="diagram-label">설명용 그림 · 실제 화면과 다를 수 있어요</p>
+          <p class="target"><span>지금 누를 곳</span><b id="screen-title"></b></p>
+          <div id="screen-rows"></div>
+        </div>
+        <div class="done-box" id="done-box" hidden>
+          <p><b>잘 따라오셨어요!</b></p>
+          <p>진행한 내용을 다시 보거나, 다른 안내를 골라보세요.</p>
+          <div class="done-links" id="done-links"></div>
+        </div>
+        <div class="controls">
+          <button type="button" id="prev">이전</button>
+          <button type="button" id="next">다음 단계</button>
+        </div>
+      </div>
+      <aside class="side">
+        <h2>안내 목차</h2>
+        <ol id="toc"></ol>
+        <p id="guide-note"></p>
+        <a id="source" target="_blank" rel="noopener noreferrer">공식 도움말</a>
+      </aside>
+    </div>
+  </section>
+
+  <section class="print-guide" id="print-guide" aria-hidden="true"></section>
+
+  <p id="announce" class="sr" role="status"></p>
+
+  <aside class="ad-slot" aria-label="광고">
+    <span class="ad-label">광고</span>
+    <ins class="adsbygoogle" style="display:block;width:100%;min-height:90px" data-ad-client="ca-pub-1228559005793652" data-ad-format="auto" data-full-width-responsive="true"></ins>
+  </aside>
+</main>
+<footer class="shell footer">
+  <strong>부모님 폰 설명서</strong>
+  <p>갤럭시 안드로이드 기준이에요. 기종, One UI, 카카오톡 버전에 따라 메뉴 이름이나 버튼 위치가 달라질 수 있어요.</p>
+  <p>이 설명서는 휴대폰을 대신 조작하지 않아요. 화면을 보며 직접 눌러보세요.</p>
+</footer>
+</body>
+</html>

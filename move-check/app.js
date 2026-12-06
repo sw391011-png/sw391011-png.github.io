@@ -1,0 +1,446 @@
+'use strict';
+(() => {
+  const rooms = [
+    ['entry', '현관', ['현관문·도어록', '신발장·바닥']],
+    ['living', '거실·침실', ['벽·바닥·천장', '창문·방충망', '조명·콘센트 표시']],
+    ['kitchen', '주방', ['싱크대·수전', '수납장·상판', '포함된 가전 상태']],
+    ['bath', '욕실', ['수전·변기·세면대', '바닥·배수 상태', '환풍기·거울']],
+    ['utility', '베란다·다용도실', ['창문·결로 흔적', '세탁기 자리·배수']]
+  ];
+  const flat = rooms.flatMap(([id, room, items]) => items.map((name, i) => [id + '-' + i, room, name]));
+  const fields = ['inspection-date', 'keys', 'electric', 'water', 'gas'];
+  const label = { 'inspection-date': '점검일', keys: '열쇠·카드', electric: '전기 계량기', water: '수도 계량기', gas: '가스 계량기' };
+  const textBy = { ok: '정상', issue: '이상 있음', na: '해당 없음', '': '미확인' };
+  const blank = () => ({ fields: {}, items: {}, sample: false });
+  const key = 'move-day-check:v1';
+
+  let data;
+  try { data = JSON.parse(localStorage.getItem(key) || 'null') || blank(); } catch { data = blank(); }
+  if (!data.fields || !data.items) data = blank();
+
+  const objectURLs = new Set();
+  let pics = [];
+  let db = null;
+  let busy = false;
+  let dbError = false;
+  let filter = 'all';
+
+  const $ = (id) => document.getElementById(id);
+  const status = (text) => { const n = $('status'); if (n) n.textContent = text; };
+  const today = () => {
+    const n = new Date();
+    return [n.getFullYear(), String(n.getMonth() + 1).padStart(2, '0'), String(n.getDate()).padStart(2, '0')].join('-');
+  };
+  const clock = () => {
+    const n = new Date();
+    return String(n.getHours()).padStart(2, '0') + ':' + String(n.getMinutes()).padStart(2, '0');
+  };
+  function setSaveState(ok = true) {
+    const n = $('save-state');
+    if (!n) return;
+    n.dataset.error = String(!ok);
+    n.textContent = ok ? '저장됨 · ' + clock() : '저장 실패';
+  }
+  function store() {
+    try {
+      localStorage.setItem(key, JSON.stringify(data));
+      setSaveState(true);
+    } catch {
+      status('이 기기에 메모를 저장하지 못했어요. 현재 탭에서 문구를 만들어 복사해 두세요.');
+      setSaveState(false);
+    }
+  }
+
+  function open() {
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open('move-day-photos:v1', 1);
+      req.onupgradeneeded = () => req.result.createObjectStore('photos', { keyPath: 'id' });
+      req.onerror = () => reject(req.error);
+      req.onsuccess = () => resolve(req.result);
+    });
+  }
+  function tx(mode, command) {
+    return new Promise((resolve, reject) => {
+      if (!db) { reject(new Error('no-photo-storage')); return; }
+      const t = db.transaction('photos', mode);
+      const s = t.objectStore('photos');
+      const req = command(s);
+      t.oncomplete = () => resolve(req.result);
+      t.onerror = () => reject(t.error);
+      t.onabort = () => reject(t.error);
+    });
+  }
+  function part(id) {
+    if (!data.items[id]) data.items[id] = { status: '', note: '' };
+    return data.items[id];
+  }
+
+  const itemNodes = new Map();
+  const picBoxes = new Map();
+
+  function picUI(id, box) {
+    for (const img of box.querySelectorAll('img')) {
+      URL.revokeObjectURL(img.src);
+      objectURLs.delete(img.src);
+    }
+    box.replaceChildren();
+    const list = pics.filter((p) => p.item === id);
+    list.forEach((pic, i) => {
+      const fig = document.createElement('figure');
+      const img = document.createElement('img');
+      const del = document.createElement('button');
+      const dl = document.createElement('a');
+      img.alt = '점검 사진 ' + (i + 1);
+      img.src = URL.createObjectURL(pic.blob);
+      objectURLs.add(img.src);
+      dl.href = img.src;
+      dl.download = '입주점검-' + id + '-' + (i + 1) + '.jpg';
+      dl.className = 'outline';
+      dl.textContent = '사진 ' + (i + 1) + ' 저장';
+      del.type = 'button';
+      del.className = 'outline';
+      del.textContent = '사진 ' + (i + 1) + ' 삭제';
+      del.addEventListener('click', async () => {
+        if (busy) return;
+        try {
+          await tx('readwrite', (s) => s.delete(pic.id));
+          pics = pics.filter((p) => p.id !== pic.id);
+          picUI(id, box);
+          update();
+          status('사진을 삭제했어요.');
+        } catch { status('사진을 삭제하지 못했어요.'); }
+      });
+      fig.append(img, dl, del);
+      box.append(fig);
+    });
+  }
+
+  async function imageFile(file) {
+    if (file.size > 20 * 1024 * 1024) throw new Error('too-large');
+    const src = URL.createObjectURL(file);
+    try {
+      const img = new Image();
+      img.src = src;
+      await img.decode();
+      const ratio = Math.min(1, 1280 / Math.max(img.naturalWidth, img.naturalHeight));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(img.naturalWidth * ratio));
+      canvas.height = Math.max(1, Math.round(img.naturalHeight * ratio));
+      const c = canvas.getContext('2d');
+      c.fillStyle = '#fff';
+      c.fillRect(0, 0, canvas.width, canvas.height);
+      c.drawImage(img, 0, 0, canvas.width, canvas.height);
+      return await new Promise((yes, no) => canvas.toBlob((blob) => (blob ? yes(blob) : no(new Error('conversion'))), 'image/jpeg', 0.78));
+    } finally {
+      URL.revokeObjectURL(src);
+    }
+  }
+
+  function applyFilter() {
+    for (const [rid, , names] of rooms) {
+      const roomEl = document.querySelector('.room[data-room="' + rid + '"]');
+      if (!roomEl) continue;
+      let visible = 0;
+      names.forEach((_, n) => {
+        const id = rid + '-' + n;
+        const node = itemNodes.get(id);
+        if (!node) return;
+        const st = part(id).status;
+        const match = filter === 'all'
+          || (filter === 'unknown' && !st)
+          || (filter === 'issue' && st === 'issue');
+        node.hidden = !match;
+        if (match) visible++;
+      });
+      roomEl.hidden = visible === 0;
+      if (filter !== 'all') roomEl.open = true;
+    }
+  }
+
+  function update() {
+    const checked = flat.filter(([id]) => part(id).status).length;
+    const issues = flat.filter(([id]) => part(id).status === 'issue').length;
+    const unknown = flat.length - checked;
+    $('ratio').textContent = checked + ' / ' + flat.length + '개';
+    $('progress').max = flat.length;
+    $('progress').value = checked;
+    $('defects').textContent = '이상 있음 ' + issues + '개';
+    $('photos').textContent = '사진 ' + pics.length + '장';
+    $('unknown').textContent = '미확인 ' + unknown + '개';
+    $('m-progress').textContent = checked + ' / ' + flat.length + '개 확인';
+    for (const [rid, , names] of rooms) {
+      const n = names.filter((_, i) => part(rid + '-' + i).status).length;
+      const c = $('count-' + rid);
+      if (c) c.textContent = n + ' / ' + names.length;
+    }
+    applyFilter();
+  }
+
+  function render() {
+    for (const u of objectURLs) URL.revokeObjectURL(u);
+    objectURLs.clear();
+    itemNodes.clear();
+    picBoxes.clear();
+    const list = $('room-list');
+    list.replaceChildren();
+
+    rooms.forEach(([rid, room, names], ri) => {
+      const det = document.createElement('details');
+      const sum = document.createElement('summary');
+      const count = document.createElement('span');
+      const box = document.createElement('div');
+      det.className = 'room';
+      det.dataset.room = rid;
+      det.open = ri === 0;
+      sum.textContent = room;
+      count.id = 'count-' + rid;
+      count.className = 'room-count';
+      sum.append(count);
+      box.className = 'items';
+      det.append(sum, box);
+
+      names.forEach((name, n) => {
+        const id = rid + '-' + n;
+        const x = part(id);
+        const node = $('item-template').content.firstElementChild.cloneNode(true);
+        const title = node.querySelector('.item-label');
+        const select = node.querySelector('select');
+        const note = node.querySelector('.item-notes');
+        const detail = node.querySelector('.item-detail');
+        const toggle = node.querySelector('.detail-toggle');
+        const photo = node.querySelector('.photo-input');
+        const pbox = node.querySelector('.photo-list');
+        const pStatus = node.querySelector('.photo-status');
+        title.textContent = name;
+        title.htmlFor = 'state-' + id;
+        select.id = 'state-' + id;
+        select.setAttribute('aria-label', name + ' 상태');
+        select.value = x.status || '';
+        node.dataset.state = select.value;
+        note.value = x.note || '';
+        detail.id = 'detail-' + id;
+        toggle.setAttribute('aria-controls', detail.id);
+        itemNodes.set(id, node);
+        picBoxes.set(id, pbox);
+        const show = (open) => {
+          detail.hidden = !open;
+          toggle.setAttribute('aria-expanded', String(open));
+        };
+        show(x.status === 'issue' || Boolean(x.note) || pics.some((p) => p.item === id));
+
+        select.addEventListener('change', () => {
+          x.status = select.value;
+          node.dataset.state = x.status;
+          if (x.status === 'issue') show(true);
+          store(); update();
+        });
+        note.addEventListener('input', () => { x.note = note.value; store(); });
+        toggle.addEventListener('click', () => show(detail.hidden));
+        photo.addEventListener('change', async () => {
+          const file = photo.files && photo.files[0];
+          photo.value = '';
+          if (!file || busy) return;
+          if (dbError || !db) {
+            pStatus.textContent = dbError ? '이 브라우저에서 사진 저장을 사용할 수 없어요. 메모에 별도로 남겨주세요.' : '사진 저장을 준비 중이에요. 잠시 후 다시 선택하세요.';
+            return;
+          }
+          if (pics.length >= 25) { pStatus.textContent = '사진은 최대 25장까지 저장할 수 있어요.'; return; }
+          busy = true;
+          photo.disabled = true;
+          pStatus.textContent = '사진을 준비하는 중이에요.';
+          try {
+            const blob = await imageFile(file);
+            const p = { id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + '-' + Math.random(), item: id, blob };
+            await tx('readwrite', (s) => s.put(p));
+            pics.push(p);
+            picUI(id, pbox);
+            update();
+            pStatus.textContent = '사진을 이 기기에 저장했어요.';
+          } catch {
+            pStatus.textContent = '사진을 저장하지 못했어요. 20MB 이하의 JPG·PNG 등 일반 이미지인지 확인해 주세요.';
+          } finally {
+            busy = false;
+            photo.disabled = false;
+          }
+        });
+        picUI(id, pbox);
+        box.append(node);
+      });
+      list.append(det);
+    });
+
+    fields.forEach((id) => { $(id).value = data.fields[id] || ''; });
+    if (!data.fields['inspection-date']) {
+      data.fields['inspection-date'] = today();
+      $('inspection-date').value = today();
+      store();
+    }
+    update();
+  }
+
+  fields.forEach((id) => $(id).addEventListener('input', () => {
+    data.fields[id] = $(id).value;
+    store();
+  }));
+
+  function issueLine(id, room, name) {
+    const n = pics.filter((p) => p.item === id).length;
+    return '• ' + room + ' / ' + name + ': ' + (part(id).note.trim() || '세부 내용 미기재') + (n ? ' (사진 ' + n + '장, 별도 첨부)' : '');
+  }
+
+  function make() {
+    const issues = flat.filter(([id]) => part(id).status === 'issue');
+    const unknown = flat.filter(([id]) => !part(id).status);
+    const recorded = fields.filter((id) => (data.fields[id] || '').trim()).map((id) => label[id] + ': ' + data.fields[id].trim());
+    const lines = [
+      data.sample ? '[연습용 예시 · 실제 기록 아님]' : '',
+      '안녕하세요. 입주 시점에 확인한 내용을 공유드립니다.',
+      '',
+      ...recorded
+    ];
+    lines.push('', '[이상 항목]', ...(!issues.length
+      ? ['기록된 이상 항목 없음 (미확인 항목은 아래를 참고해 주세요).']
+      : issues.map(([id, room, name]) => issueLine(id, room, name))));
+    if (unknown.length) {
+      lines.push('', '[미확인 ' + unknown.length + '개]', unknown.map(([, r, n]) => r + ' / ' + n).join(', '));
+    }
+    lines.push('', '이상 항목의 확인과 조치 가능 일정을 알려주시면 감사하겠습니다.');
+    return lines.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+  }
+
+  const message = $('message');
+  function actions() {
+    const disabled = !message.value.trim();
+    $('copy').disabled = disabled;
+    $('print').disabled = disabled;
+  }
+  message.addEventListener('input', actions);
+  $('make').addEventListener('click', () => {
+    const next = make();
+    if (message.value.trim() && message.value !== next && !window.confirm('직접 편집한 문구가 있다면 새 문구로 바뀌어요. 계속할까요?')) return;
+    message.value = next;
+    actions();
+    message.focus();
+    $('report-status').textContent = '문구를 만들었어요. 보내기 전에 직접 확인하세요.';
+  });
+  $('copy').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(message.value);
+      $('report-status').textContent = '문구를 복사했어요.';
+    } catch {
+      message.focus();
+      message.select();
+      $('report-status').textContent = '선택된 문구를 직접 복사하세요.';
+    }
+  });
+
+  function checklistText() {
+    const lines = ['입주 첫날 점검표'];
+    if (data.fields['inspection-date']) lines.push('점검일: ' + data.fields['inspection-date']);
+    lines.push('');
+    for (const [rid, room, names] of rooms) {
+      lines.push('[' + room + ']');
+      names.forEach((name, i) => {
+        const id = rid + '-' + i;
+        const x = part(id);
+        const n = pics.filter((p) => p.item === id).length;
+        lines.push('- ' + name + ': ' + (textBy[x.status] || '미확인')
+          + (x.note.trim() ? ' — ' + x.note.trim() : '')
+          + (n ? ' (사진 ' + n + '장)' : ''));
+      });
+      lines.push('');
+    }
+    lines.push('[계량기·열쇠]');
+    for (const id of fields.slice(1)) if ((data.fields[id] || '').trim()) lines.push('- ' + label[id] + ': ' + data.fields[id].trim());
+    lines.push('', '[전달 문구]', message.value.trim() || '(문구를 만들지 않았어요)');
+    return lines.join('\n');
+  }
+  $('print').addEventListener('click', () => {
+    $('print-text').textContent = checklistText();
+    window.print();
+  });
+
+  function anything() {
+    return fields.some((id) => data.fields[id]) || flat.some(([id]) => part(id).status || part(id).note) || pics.length > 0;
+  }
+
+  $('example').addEventListener('click', () => {
+    if (busy || pics.length) {
+      status('저장된 사진이나 진행 중인 작업이 있으면 예시를 넣을 수 없어요.');
+      return;
+    }
+    if (anything() && !window.confirm('현재 점검 내용이 연습용 예시로 바뀝니다. 계속할까요?')) return;
+    data = blank();
+    data.sample = true;
+    data.fields = { 'inspection-date': today(), keys: '현관 카드 2장', electric: '00129 kWh' };
+    data.items = { 'entry-0': { status: 'ok', note: '' }, 'living-0': { status: 'issue', note: '거실 창가 아래 벽지에 기존 긁힘이 있음' } };
+    message.value = '';
+    actions();
+    store();
+    render();
+    status('연습용 예시를 넣었어요. 실제 점검 전에 기록을 지워주세요.');
+  });
+
+  $('clear').addEventListener('click', async () => {
+    if (busy || !window.confirm('이 브라우저에 저장한 기록과 사진을 전부 지울까요?')) return;
+    try {
+      if (db) await tx('readwrite', (s) => s.clear());
+      localStorage.removeItem(key);
+      data = blank();
+      pics = [];
+      message.value = '';
+      actions();
+      render();
+      status('이 기기의 기록을 지웠어요.');
+      setSaveState(true);
+    } catch {
+      status('일부 기록을 지우지 못했어요. 이 사이트의 브라우저 데이터 설정을 확인하세요.');
+    }
+  });
+
+  $('today').addEventListener('click', () => {
+    $('inspection-date').value = today();
+    data.fields['inspection-date'] = today();
+    store();
+  });
+
+  let expanded = false;
+  $('expand').addEventListener('click', () => {
+    expanded = !expanded;
+    document.querySelectorAll('.room').forEach((r) => { if (!r.hidden) r.open = expanded; });
+    $('expand').textContent = expanded ? '모두 접기' : '모두 펼치기';
+  });
+
+  document.querySelectorAll('[data-filter]').forEach((b) => b.addEventListener('click', () => {
+    filter = b.dataset.filter;
+    document.querySelectorAll('[data-filter]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    update();
+    if (filter !== 'all') $('rooms').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }));
+  document.querySelectorAll('[data-jump]').forEach((b) => b.addEventListener('click', () => {
+    filter = b.dataset.jump;
+    document.querySelectorAll('[data-filter]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.filter === filter)));
+    update();
+    $('rooms').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }));
+
+  $('m-make').addEventListener('click', () => {
+    $('make').click();
+    $('report').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  $('mobilebar').hidden = false;
+  render();
+  actions();
+  (async () => {
+    try {
+      db = await open();
+      pics = await tx('readonly', (s) => s.getAll());
+      render();
+    } catch {
+      dbError = true;
+      document.querySelectorAll('.photo-input').forEach((i) => { i.disabled = true; });
+      document.querySelectorAll('.photo-status').forEach((p) => { p.textContent = '이 브라우저에서는 사진 저장을 사용할 수 없어요. 메모로 남겨주세요.'; });
+    }
+  })();
+})();
