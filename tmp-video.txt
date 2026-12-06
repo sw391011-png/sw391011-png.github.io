@@ -1,0 +1,1 @@
+<p><video controls playsinline preload="metadata" style="width:100%;max-width:100%;" src="https://blog.kakaocdn.net/dna/eBbAHu/dJMb999P2zq/AAAAAAAAAAAAAAAAAAAAAEn9zJaLvGCh4PIHYV2lGQ7XzTa6BgzfcTz6niglo39K/tfile.mp4?credential=yqXZFxpELC7KVnFOS48ylbz2pIh7yKj8&expires=1798729199&allow_ip=&allow_referer=&signature=sZkG0266g4YbxxBA%2Fsjtb1D4LQg%3D"></video></p>
