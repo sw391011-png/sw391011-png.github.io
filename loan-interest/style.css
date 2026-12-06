@@ -159,13 +159,3 @@ footer p{margin:4px 0}
   .result dd,.card dd{font-size:.94rem}
   .schedule-head button{width:100%}
 }
-
-@media print{
-  :root{color-scheme:light}
-  body{background:#fff;color:#111}
-  .mast,.form-actions,.result-actions,.ad-slot,.presets,button{display:none!important}
-  .panel,.card,.table-wrap{background:#fff;border-color:#bbb}
-  #primary,#method-tag,.tag{color:#0b6b4f}
-  .table-wrap{overflow:visible}
-  .table-wrap table{min-width:0}
-}
