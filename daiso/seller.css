@@ -253,3 +253,7 @@ td.cat-cell{white-space:normal;min-width:96px;font-weight:600}
   .filters{gap:6px}
   .field select{max-width:150px}
 }
+
+/* 모바일 표 스크롤 안내 */
+.scroll-hint{display:none;margin-top:10px;font-size:11px;color:var(--muted-2);letter-spacing:-.01em}
+@media (max-width:640px){.scroll-hint{display:block}}
