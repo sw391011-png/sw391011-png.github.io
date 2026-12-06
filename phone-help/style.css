@@ -79,8 +79,8 @@ progress{width:100%;height:10px;accent-color:var(--green)}
 .controls button:first-child{background:white;color:var(--green);border-color:var(--stroke)}
 .controls button:disabled{opacity:.5;cursor:default}
 .done-box{margin:12px 0;padding:14px;border-radius:12px;background:var(--mint);border:1px solid #bcd6c2}
-.done-box p{margin:0 0 4px}
-.done-links{display:grid;gap:7px;margin-top:10px}
+.done-label{margin:0 0 8px;font-weight:850;color:var(--deep);font-size:.92rem}
+.done-links{display:grid;gap:7px}
 .done-link{display:flex;flex-direction:column;gap:1px;padding:10px 12px;border-radius:9px;background:#fff;border:1px solid var(--stroke);text-decoration:none}
 .done-link span{font-size:.78rem;color:var(--green);font-weight:800}
 .side ol{padding:0 0 0 1.2rem;margin:.5em 0}
