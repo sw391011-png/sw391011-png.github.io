@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f5f2e9">
+<meta name="description" content="음식 사진과 가격을 넣어 카페·식당 메뉴판을 만드세요. 세 가지 디자인을 고르고 A4로 인쇄하거나 PDF로 저장할 수 있습니다.">
+<link rel="canonical" href="https://sw391011-png.github.io/menu-maker/">
+<meta property="og:title" content="메뉴판 만들기 | 사진과 가격으로 A4 메뉴판 제작">
+<meta property="og:description" content="사진·가격을 넣고 세 가지 디자인으로 미리보기. A4 인쇄와 PDF 저장.">
+<meta property="og:url" content="https://sw391011-png.github.io/menu-maker/">
+<meta name="google-adsense-account" content="ca-pub-1228559005793652">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1228559005793652" crossorigin="anonymous"></script>
+<title>메뉴판 만들기 | 사진과 가격으로 A4 메뉴판 제작</title>
+<style>
+*{box-sizing:border-box}
+:root{font-family:system-ui,sans-serif;color:#272b22;background:#f5f2e9;--line:#c9c8b8;--ink:#272b22;--green:#35483c;--paper:#fffdf6}
+body{margin:0}
+button,input,textarea{font:inherit}
+button,a,input,textarea{-webkit-tap-highlight-color:transparent}
+button{border:1px solid #a9ad9e;border-radius:8px;background:#fffdf8;color:var(--ink);min-height:44px;padding:.45rem .75rem;cursor:pointer;font-weight:650}
+button:hover{background:#ebeee5}
+button:disabled{opacity:.52;cursor:default}
+:focus-visible{outline:3px solid #276198;outline-offset:3px}
+a{color:inherit}
+[hidden]{display:none!important}
+.bar{border-bottom:1px solid var(--line);background:#f5f2e9}
+.bar-content{max-width:1360px;margin:auto;padding:12px clamp(14px,3vw,38px);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.03em}
+.brand-mark{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--green);color:#fffdf6;font-family:Georgia,serif;font-style:italic}
+.primary{background:var(--green);border-color:var(--green);color:#fff}
+.primary:hover{background:#293b31}
+.shell{max-width:1360px;margin:auto;padding:clamp(16px,3vw,38px);display:grid;grid-template-columns:minmax(300px,400px) minmax(0,1fr);gap:clamp(20px,4vw,58px);align-items:start}
+.intro h1{font-size:clamp(1.95rem,5vw,3rem);margin:0;letter-spacing:-.065em;line-height:1.15}
+.intro p,.hint{color:#505848;line-height:1.55;font-size:.91rem}
+.field{display:grid;gap:5px;font-weight:650;font-size:.875rem;min-width:0}
+input:not([type=file]),textarea{width:100%;min-height:44px;border:1px solid var(--line);border-radius:7px;background:#fffdf8;color:var(--ink);padding:.55rem .6rem}
+textarea{resize:vertical;min-height:56px}
+fieldset{border:0;padding:0;margin:0;min-width:0}
+legend{font-weight:800;padding:0;margin-bottom:8px}
+.layouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.layout{min-width:0;text-align:center;padding:7px 4px;font-size:.84rem}
+.layout[aria-pressed=true]{background:#dce5d7;border:2px solid #405646}
+.layout-icon{height:25px;width:31px;border:1px solid #829181;border-radius:3px;margin:0 auto 4px;display:block;background:#f9f8ef;position:relative}
+.layout-icon::after{content:"";position:absolute;inset:4px;background:repeating-linear-gradient(to bottom,#758677 0 2px,transparent 2px 5px)}
+.layout[data-layout=photo] .layout-icon::after{background:linear-gradient(90deg,#758677 47%,transparent 47% 55%,#758677 55%)}
+.layout[data-layout=compact] .layout-icon::after{background:repeating-linear-gradient(to bottom,#758677 0 1px,transparent 1px 3px)}
+.editor{display:grid;gap:19px}
+.editor-header{display:grid;gap:10px}
+.entry-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.entry-head h2,.preview-head h2{font-size:1.12rem;margin:0}
+.entry{margin-top:8px;border:1px solid var(--line);border-radius:10px;background:#fcfaf3}
+.entry summary{cursor:pointer;min-height:44px;padding:10px 12px;font-weight:750;overflow-wrap:anywhere}
+.entry-body{display:grid;gap:9px;padding:0 12px 12px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.actions{display:flex;flex-wrap:wrap;gap:6px}
+.photo-label{display:grid;gap:6px;font-size:.84rem;font-weight:650}
+input[type=file]{width:100%;font-size:.82rem;min-height:33px}
+.thumb{width:68px;height:52px;object-fit:cover;border-radius:5px}
+.preview{min-width:0}
+.preview-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}
+.preview-head p{margin:0;color:#505848;font-size:.83rem}
+.stage{background:#e5e7dc;padding:clamp(8px,2vw,20px);border-radius:12px}
+.pages{display:grid;gap:12px;max-width:750px;margin:auto;container-type:inline-size}
+.menu-page{display:flex;flex-direction:column;position:relative;width:100%;aspect-ratio:210/297;padding:6% 6.5%;background:var(--paper);box-shadow:0 8px 20px #35483c21;color:#27362a;overflow-wrap:anywhere}
+.menu-page header{border-bottom:1px solid #a7aa91;padding-bottom:3%;margin-bottom:4%}
+.menu-page h3{font-family:Georgia,'Batang',serif;font-size:clamp(1rem,7.6cqw,3.4rem);letter-spacing:-.05em;line-height:1.07;margin:0}
+.menu-page .subtitle{font-size:clamp(.65rem,2.65cqw,1.1rem);margin:.5em 0 0;color:#455341;line-height:1.25}
+.menu-items{display:grid;align-content:start;gap:2.4cqw}
+.menu-item{min-width:0;break-inside:avoid}
+.item-head{display:flex;justify-content:space-between;gap:2cqw;align-items:baseline}
+.menu-item h4{font-size:clamp(.64rem,3cqw,1.28rem);line-height:1.2;margin:0;min-width:0}
+.price{font-size:clamp(.62rem,2.7cqw,1.13rem);font-weight:750;white-space:nowrap}
+.category{font-size:clamp(.58rem,2cqw,.87rem);font-weight:800;color:#536d4c;margin:0 0 .2em}
+.description{font-size:clamp(.58rem,2.25cqw,.94rem);line-height:1.3;margin:.3em 0 0;color:#3f4e40}
+.photo .menu-items{grid-template-columns:repeat(2,minmax(0,1fr));gap:4cqw}
+.photo .menu-item{display:flex;flex-direction:column}
+.photo .item-head{flex-wrap:wrap;gap:.2em .6em}
+.food{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:5px;margin-bottom:.48em}
+.photo .menu-item:not(:has(img)){border-top:1px solid #a7aa91;padding-top:2cqw}
+.restaurant .menu-item,.compact .menu-item{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:2cqw;border-bottom:1px solid #d5d7c7;padding-bottom:1.05cqw}
+.restaurant .food,.compact .food{grid-column:2;grid-row:1;width:10.7cqw;margin:0}
+.restaurant .item-info,.compact .item-info{grid-column:1;grid-row:1}
+.compact .menu-items{gap:1.55cqw}
+.compact .menu-page{background:#fcfbf3}
+.menu-foot{margin-top:auto;padding-top:3%;color:#475848;font-size:clamp(.56rem,2.05cqw,.88rem);border-top:1px solid #a7aa91;display:flex;justify-content:space-between;gap:1em}
+.status{color:#495748;font-size:.83rem;min-height:1.4em;margin:0}
+.mobile-preview{display:none}
+@media(max-width:740px){.shell{grid-template-columns:1fr;gap:22px}.mobile-preview{display:inline-flex;min-height:44px;align-items:center}.meta-actions{display:flex;align-items:center;gap:9px}.bar-content{position:static}.stage{padding:7px}}
+@page{size:A4;margin:0}
+@media print{
+html,body{margin:0!important;background:white!important}
+.bar,.editor,.preview-head,.preview>.hint{display:none!important}
+.shell,.preview,.stage,.pages{display:block;width:auto;max-width:none;margin:0;padding:0;background:white;border:0}
+.pages{container-type:inline-size;width:210mm}
+.menu-page{width:210mm;height:296.7mm;aspect-ratio:auto;margin:0;box-shadow:none;break-after:page;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.menu-page:last-child{break-after:auto}
+}
+</style>
+</head>
+<body>
+<header class="bar"><div class="bar-content">
+  <div class="brand"><span class="brand-mark" aria-hidden="true">m</span>메뉴판 만들기</div>
+  <div class="meta-actions"><a class="mobile-preview" href="#preview">미리보기</a> <button type="button" class="primary" id="print" disabled>A4 인쇄 · PDF</button></div>
+</div></header>
+<main class="shell">
+<section class="editor" aria-label="메뉴판 편집">
+  <div class="intro"><h1>우리 가게 메뉴판</h1><p>메뉴와 가격을 적고 사진을 골라 A4 메뉴판을 만들어 보세요.</p></div>
+  <div class="editor-header">
+    <label class="field">가게 이름<input id="shop" maxlength="30" placeholder="가게 이름"></label>
+    <label class="field">짧은 소개<input id="subtitle" maxlength="64" placeholder="영업시간이나 가게 소개"></label>
+    <label class="field">하단 안내<input id="footer" maxlength="60" placeholder="포장 안내, 주문 방법 등"></label>
+  </div>
+  <fieldset>
+    <legend>레이아웃</legend>
+    <div class="layouts">
+      <button class="layout" data-layout="photo" type="button" aria-pressed="true"><span class="layout-icon" aria-hidden="true"></span>사진형</button>
+      <button class="layout" data-layout="restaurant" type="button" aria-pressed="false"><span class="layout-icon" aria-hidden="true"></span>식당형</button>
+      <button class="layout" data-layout="compact" type="button" aria-pressed="false"><span class="layout-icon" aria-hidden="true"></span>간단형</button>
+    </div>
+  </fieldset>
+  <section aria-labelledby="entries-title">
+    <div class="entry-head"><h2 id="entries-title">메뉴 항목</h2><button id="add" type="button">메뉴 추가</button></div>
+    <div id="entries"></div>
+  </section>
+  <p class="status" id="status" role="status">편집 내용과 사진은 이 브라우저에 자동 저장돼요.</p>
+</section>
+<section class="preview" id="preview" aria-labelledby="preview-title">
+  <div class="preview-head"><h2 id="preview-title">A4 미리보기</h2><p id="page-count" aria-live="polite"></p></div>
+  <div class="stage"><div class="pages" id="pages"></div></div>
+  <p class="hint">PDF가 필요하면 인쇄 창에서 ‘PDF로 저장’을 선택하세요.</p>
+</section>
+</main>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const fields = ['shop', 'subtitle', 'footer'];
+  const limits = {photo: 4, restaurant: 7, compact: 10};
+  const maxMenus = 40;
+  const freshItem = () => ({id: crypto.randomUUID(), name: '', price: '', category: '', description: '', photo: ''});
+  let state = {shop: '', subtitle: '', footer: '', layout: 'photo', items: [freshItem()]};
+  let database;
+  let version = 0;
+  let saveTimer;
+  let activePhotos = 0;
+  const setStatus = message => { $('status').textContent = message; };
+  const node = (tag, cls, value) => {
+    const element = document.createElement(tag);
+    if (cls) element.className = cls;
+    if (value) element.textContent = value;
+    return element;
+  };
+  const add = (parent, tag, cls, value) => parent.appendChild(node(tag, cls, value));
+  const money = new Intl.NumberFormat('ko-KR');
+
+  function openDatabase() {
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open('menu-maker', 1);
+      req.onupgradeneeded = () => req.result.createObjectStore('drafts');
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+      req.onblocked = () => reject(new Error('blocked'));
+    });
+  }
+  function loadDraft(db) {
+    return new Promise((resolve, reject) => {
+      const req = db.transaction('drafts').objectStore('drafts').get('current');
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+  function persist() {
+    if (!database) return;
+    clearTimeout(saveTimer);
+    const pendingVersion = version;
+    try {
+      const tx = database.transaction('drafts', 'readwrite');
+      tx.objectStore('drafts').put(state, 'current');
+      tx.oncomplete = () => {
+        if (pendingVersion === version && !activePhotos) setStatus('이 브라우저에 저장됐어요.');
+      };
+      tx.onabort = () => setStatus('자동 저장에 실패했어요. 페이지를 닫기 전에 PDF로 저장하세요.');
+    } catch {
+      setStatus('자동 저장에 실패했어요. 페이지를 닫기 전에 PDF로 저장하세요.');
+    }
+  }
+  function changed() {
+    version++;
+    renderPreview();
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(persist, 260);
+  }
+  window.addEventListener('pagehide', persist);
+
+  function imageFromFile(file) {
+    if (!file.type.startsWith('image/') || file.size > 25 * 1024 * 1024) {
+      return Promise.reject(new Error('25MB 이하의 이미지 파일을 선택하세요.'));
+    }
+    return new Promise((resolve, reject) => {
+      const source = URL.createObjectURL(file);
+      const picture = new Image();
+      const fail = () => reject(new Error('사진을 읽지 못했어요. JPG, PNG, WebP 파일을 사용하세요.'));
+      picture.onload = () => {
+        try {
+          const scale = Math.min(1, 1600 / Math.max(picture.naturalWidth, picture.naturalHeight));
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.max(1, Math.round(picture.naturalWidth * scale));
+          canvas.height = Math.max(1, Math.round(picture.naturalHeight * scale));
+          const context = canvas.getContext('2d');
+          context.fillStyle = '#fff';
+          context.fillRect(0, 0, canvas.width, canvas.height);
+          context.drawImage(picture, 0, 0, canvas.width, canvas.height);
+          resolve(canvas.toDataURL('image/jpeg', .9));
+        } catch {
+          fail();
+        } finally {
+          URL.revokeObjectURL(source);
+        }
+      };
+      picture.onerror = () => { URL.revokeObjectURL(source); fail(); };
+      picture.src = source;
+    });
+  }
+
+  function editorField(parent, item, key, title, max, summary, multiline = false) {
+    const label = add(parent, 'label', 'field', title);
+    const input = add(label, multiline ? 'textarea' : 'input');
+    input.maxLength = max;
+    input.value = item[key];
+    if (key === 'price') { input.inputMode = 'numeric'; input.placeholder = '예: 6500'; }
+    input.addEventListener('input', () => {
+      if (key === 'price') input.value = input.value.replace(/[^0-9]/g, '').slice(0, max);
+      item[key] = input.value;
+      if (key === 'name') summary.textContent = item.name.trim() || '새 메뉴';
+      changed();
+    });
+    return input;
+  }
+  function editorButton(parent, title, action, disabled = false) {
+    const control = add(parent, 'button', '', title);
+    control.type = 'button';
+    control.disabled = disabled;
+    control.addEventListener('click', action);
+  }
+
+  function renderEntries(openId, focus = false) {
+    const openIds = new Set([...$('entries').querySelectorAll('details[open]')].map(item => item.dataset.id));
+    $('entries').replaceChildren();
+    state.items.forEach((item, index) => {
+      const details = add($('entries'), 'details', 'entry');
+      details.dataset.id = item.id;
+      details.open = item.id === openId || openIds.has(item.id) || state.items.length === 1;
+      const summary = add(details, 'summary', '', item.name.trim() || '새 메뉴');
+      const body = add(details, 'div', 'entry-body');
+      const title = editorField(body, item, 'name', '메뉴 이름', 32, summary);
+      const row = add(body, 'div', 'row');
+      editorField(row, item, 'price', '가격 (원)', 8, summary);
+      editorField(row, item, 'category', '분류', 15, summary);
+      editorField(body, item, 'description', '설명', 64, summary, true);
+      const photoLabel = add(body, 'label', 'photo-label', '메뉴 사진 (선택)');
+      const file = add(photoLabel, 'input');
+      file.type = 'file';
+      file.accept = 'image/*';
+      if (item.photo) {
+        const thumbnail = add(body, 'img', 'thumb');
+        thumbnail.src = item.photo;
+        thumbnail.alt = (item.name || '메뉴') + ' 첨부 사진';
+      }
+      file.addEventListener('change', async () => {
+        if (!file.files.length) return;
+        file.disabled = true;
+        activePhotos++;
+        renderPreview();
+        setStatus('사진을 불러오는 중이에요.');
+        try {
+          const photo = await imageFromFile(file.files[0]);
+          if (state.items.includes(item)) {
+            item.photo = photo;
+            renderEntries(item.id);
+            changed();
+          }
+        } catch (error) {
+          setStatus(error.message);
+        } finally {
+          activePhotos--;
+          file.disabled = false;
+          file.value = '';
+          renderPreview();
+        }
+      });
+      const controls = add(body, 'div', 'actions');
+      if (item.photo) editorButton(controls, '사진 제거', () => { item.photo = ''; renderEntries(item.id); changed(); });
+      editorButton(controls, '위로', () => moveItem(index, -1), index === 0);
+      editorButton(controls, '아래로', () => moveItem(index, 1), index === state.items.length - 1);
+      editorButton(controls, '메뉴 삭제', () => {
+        state.items.splice(index, 1);
+        if (!state.items.length) state.items.push(freshItem());
+        renderEntries(state.items[Math.min(index, state.items.length - 1)].id);
+        changed();
+        $('add').focus();
+      });
+      if (focus && item.id === openId) title.focus();
+    });
+    $('add').disabled = state.items.length >= maxMenus;
+  }
+
+  function moveItem(index, direction) {
+    const [item] = state.items.splice(index, 1);
+    state.items.splice(index + direction, 0, item);
+    renderEntries(item.id);
+    changed();
+    [...$('entries').querySelectorAll('details')].find(details => details.dataset.id === item.id).querySelector('summary').focus();
+  }
+
+  function renderItem(parent, item) {
+    const article = add(parent, 'article', 'menu-item');
+    if (item.photo) {
+      const food = add(article, 'img', 'food');
+      food.src = item.photo;
+      food.alt = item.name.trim() + ' 사진';
+    }
+    const info = add(article, 'div', 'item-info');
+    if (item.category.trim()) add(info, 'p', 'category', item.category.trim());
+    const heading = add(info, 'div', 'item-head');
+    add(heading, 'h4', '', item.name.trim());
+    if (item.price !== '') add(heading, 'span', 'price', money.format(Number(item.price)) + '원');
+    if (item.description.trim()) add(info, 'p', 'description', item.description.trim());
+  }
+
+  function renderPreview() {
+    const source = state.items.filter(item => item.name.trim());
+    const capacity = limits[state.layout];
+    const total = Math.max(1, Math.ceil(source.length / capacity));
+    $('pages').replaceChildren();
+    $('pages').className = 'pages ' + state.layout;
+    $('page-count').textContent = total + '장 · 메뉴 ' + source.length + '개';
+    $('print').disabled = !source.length || activePhotos > 0;
+    for (let index = 0; index < total; index++) {
+      const page = add($('pages'), 'article', 'menu-page');
+      page.setAttribute('aria-label', '메뉴판 ' + (index + 1) + '페이지');
+      const header = add(page, 'header');
+      add(header, 'h3', '', state.shop.trim() || '메뉴판');
+      if (state.subtitle.trim()) add(header, 'p', 'subtitle', state.subtitle.trim());
+      const items = add(page, 'div', 'menu-items');
+      source.slice(index * capacity, (index + 1) * capacity).forEach(item => renderItem(items, item));
+      if (!source.length) add(items, 'p', 'description', '메뉴 이름을 입력하면 여기에 표시돼요.');
+      if (state.footer.trim() || total > 1) {
+        const footer = add(page, 'footer', 'menu-foot');
+        add(footer, 'span', '', state.footer.trim());
+        if (total > 1) add(footer, 'span', '', (index + 1) + ' / ' + total);
+      }
+    }
+  }
+
+  function setLayout() {
+    document.querySelectorAll('.layout').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.layout === state.layout)));
+  }
+  fields.forEach(field => $(field).addEventListener('input', () => { state[field] = $(field).value; changed(); }));
+  document.querySelectorAll('.layout').forEach(button => button.addEventListener('click', () => {
+    state.layout = button.dataset.layout;
+    setLayout();
+    changed();
+  }));
+  $('add').addEventListener('click', () => {
+    if (state.items.length >= maxMenus) return;
+    const item = freshItem();
+    state.items.push(item);
+    renderEntries(item.id, true);
+    changed();
+  });
+  $('print').addEventListener('click', async () => {
+    const photos = [...$('pages').querySelectorAll('img')];
+    await Promise.allSettled(photos.map(photo => photo.decode()));
+    if (activePhotos === 0 && state.items.some(item => item.name.trim())) window.print();
+  });
+
+  renderEntries();
+  renderPreview();
+  (async () => {
+    try {
+      database = await openDatabase();
+      const draft = await loadDraft(database);
+      if (version === 0 && draft && Array.isArray(draft.items) && limits[draft.layout]) {
+        state = draft;
+        fields.forEach(field => { $(field).value = state[field]; });
+        setLayout();
+        renderEntries();
+        renderPreview();
+      }
+      if (version > 0) persist();
+    } catch {
+      setStatus('이 브라우저에 자동 저장할 수 없어요. 완성한 메뉴판은 PDF로 저장하세요.');
+    }
+  })();
+})();
+</script>
+</body>
+</html>
