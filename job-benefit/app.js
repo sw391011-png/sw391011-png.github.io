@@ -129,7 +129,7 @@
       $('roundBody').appendChild(tr);
     });
 
-    $('earlyText').textContent = `퇴사 직후 바로 재취업해 ${r.days}일이 모두 남아 있었다면, 그 절반인 ${r.early.keepDays}일분 ${won(r.early.amount)}이 최대 참고치예요. 실제로는 재취업 전날 남은 일수로 다시 계산돼요.`;
+    $('earlyText').textContent = `실업 신고 뒤 14일이 지나 바로 재취업해 ${r.days}일이 모두 남아 있었다면, 그 절반인 ${r.early.keepDays}일분 ${won(r.early.amount)}이 최대 참고치예요. 실제로는 재취업 전날 남은 일수로 다시 계산돼요.`;
 
     if (r.warning) {
       $('warning').textContent = r.warning;
@@ -262,5 +262,5 @@
   /* ── 시작 ─────────────────────────────────────────────── */
   syncMode();
   syncScope();
-  reset(HINTS.empty);
+  reset(HINTS.fill);
 })();

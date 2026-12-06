@@ -52,14 +52,13 @@
 
       <label for="year">이직(퇴사) 시점
         <select id="year" required aria-describedby="yearHelp yearNotice">
-          <option value="">선택해 주세요</option>
-          <option value="2026">2026년에 퇴사했어요 (퇴사 예정 포함)</option>
+          <option value="2026" selected>2026년에 퇴사했어요 (퇴사 예정 포함)</option>
           <option value="2025">2025년에 퇴사했어요</option>
           <option value="working">아직 다니는 중이에요</option>
           <option value="other">2024년 이전에 퇴사했어요</option>
         </select>
       </label>
-      <p class="help" id="yearHelp">이직은 새 직장에 들어간 날이 아니라, 다니던 직장의 고용이 끝난 날을 뜻해요. 그 날짜의 나이와 피보험기간, 그때 시행되던 상·하한액을 씁니다.</p>
+      <p class="help" id="yearHelp">기본값은 2026년이에요. 2025년에 퇴사했다면 위에서 꼭 바꿔 주세요. 이직은 새 직장에 들어간 날이 아니라 다니던 직장의 고용이 끝난 날을 뜻하고, 그 날짜의 나이·피보험기간과 그때 시행되던 상·하한액을 씁니다.</p>
       <div id="yearNotice" class="year-notice" role="status" hidden>
         <p id="yearMessage"></p>
         <a href="https://www.work24.go.kr/cm/c/f/1100/selecSimulate.do?systClId=SC00000010&amp;systId=SI00000001" target="_blank" rel="noopener">고용24 공식 모의계산 ↗</a>
@@ -177,7 +176,7 @@
             <tbody id="roundBody"></tbody>
           </table>
         </div>
-        <p class="notice">실업인정 주기(28일)로 나눈 계산이에요. 실제 입금일과 입금액은 관할 고용센터의 실업인정 결과에 따라 달라지고, 첫 입금까지는 대기기간이 있어요.</p>
+        <p class="notice">실업인정 주기를 28일로 가정한 계산이에요. 보통 1차는 인정대상 15일에서 대기기간 7일을 뺀 8일분이 지급되고, 이후 회차가 28일분씩이에요. 인정 주기와 실제 입금일·금액은 관할 고용센터가 정해요.</p>
 
         <div class="early">
           <h3>조기재취업수당 참고</h3>
