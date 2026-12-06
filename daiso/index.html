@@ -16,7 +16,7 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23111113'/><text y='70' x='50' font-size='52' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'>킹</text></svg>" />
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="style.css?v=16" />
+<link rel="stylesheet" href="style.css?v=17" />
 </head>
 <body>
 <a class="skip" href="#listSection">상품 목록으로 바로가기</a>
@@ -31,6 +31,10 @@
       <a class="icon-btn" href="./ott.html" aria-label="OTT 순위" title="OTT 순위">🎬</a>
       <button class="icon-btn" id="searchBtn" type="button" aria-label="상품 검색" aria-expanded="false" aria-controls="searchRow">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4a6 6 0 1 0 3.5 10.9l4.3 4.3 1.4-1.4-4.3-4.3A6 6 0 0 0 10 4Zm0 2a4 4 0 1 1 0 8 4 4 0 0 1 0-8Z"/></svg>
+      </button>
+      <button class="icon-btn noti-btn" id="notiBtn" type="button" aria-label="알림 열기" aria-haspopup="dialog" title="알림">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a5.5 5.5 0 0 0-5.5 5.5v3.2l-1.6 2.7a1 1 0 0 0 .86 1.5h12.48a1 1 0 0 0 .86-1.5l-1.6-2.7V8.5A5.5 5.5 0 0 0 12 3Zm0 16.9a2.4 2.4 0 0 1-2.28-1.7h4.56A2.4 2.4 0 0 1 12 19.9Z"/></svg>
+        <span class="wish-count noti-count" id="notiCount" hidden>0</span>
       </button>
       <button class="icon-btn wish-btn" id="wishBtn" type="button" aria-label="내 활동 열기" title="내 활동">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.5-9A5.4 5.4 0 0 1 12 6.5 5.4 5.4 0 0 1 21.5 12c-2 4.4-9.5 9-9.5 9Z"/></svg>
@@ -174,6 +178,7 @@
     </div>
     <div class="wish-changed" id="wishChanged" hidden></div>
     <p class="feed-note" id="wishNote"></p>
+    <div class="wish-keywords" id="wishKeywords" hidden></div>
     <div id="wishList" class="cards grid"></div>
     <div class="empty" id="wishEmpty" hidden>
       <p><strong>아직 찜한 상품이 없어요</strong></p>
@@ -242,6 +247,8 @@
       <li>카테고리 칩 앞의 <strong>1만원 이하 · 3만원 이하 · ★4.5+ · 할인중</strong> 퀵 필터로 한 번에 좁혀 볼 수 있습니다. 상세 화면의 <strong>공유</strong> 버튼으로 상품 링크와 요약을 보낼 수 있어요.</li>
       <li><strong>오늘 급상승</strong>에서는 모든 몰에서 전일보다 순위가 오른 상품을 모아 봅니다. 첫 집계날처럼 비교 데이터가 없으면 각 몰의 하이라이트를 보여 줍니다.</li>
       <li>상세 화면에서 <strong>내 별점·한 줄 후기</strong>와 <strong>랭킹킹 공유 댓글</strong>을 남길 수 있고, 다른 사람 댓글에 <strong>도움돼요</strong>를 눌러 추천할 수 있습니다. 추천이 많은 상품은 <strong>댓글 인기</strong> 탭에 모입니다.</li>
+      <li><strong>가격 변화</strong> 영역에서는 기록이 쌓인 상품의 <strong>관측 최저가·평균가·역대 최고가</strong> 위치를 막대로 보여주고, 지금이 살 때인지 신호로 알려 줍니다. 상품명에 용량이 적혀 있으면 <strong>100g·100ml·1개당 단위 가격</strong>도 함께 계산해 비교할 수 있어요.</li>
+      <li>상세 화면에서 <strong>🎯 목표가</strong>를 정해두거나 <strong>🔥 관심 키워드</strong>를 등록하면, 헤더의 <strong>🔔 알림 센터</strong>에 목표가 도달·관측 최저가·키워드 매칭 상품이 모입니다. 목표가와 키워드는 이 기기에만 저장됩니다.</li>
       <li>검색은 기본으로 <strong>지금 고른 몰</strong> 안에서 하고, <strong>전체 통합</strong>을 켜면 19개 몰을 함께 찾습니다. 통합 검색에서는 <strong>가격·평점·후기 순 정렬</strong>과 <strong>몰별 비교</strong>를 쓸 수 있어요.</li>
       <li>몰마다 랭킹 기준이 달라요. 코스트코·컬리처럼 공식 판매 순위가 없는 몰은 <strong>공식 리뷰 수·평점·추천순으로 정리</strong>했다고 화면에 표시합니다.</li>
       <li>기아·현대는 매일이 아니라 <strong>매월 발표되는 국내 판매 실적</strong>(도매 기준)의 차종별 대수로 순위를 만듭니다. 제조사가 이름을 밝힌 차종만 들어가고, 제네시스는 별도 브랜드라 빠집니다.</li>
@@ -316,6 +323,18 @@
   </div>
 </div>
 
+<!-- 🔔 알림 센터 (목표가·관측 최저가·관심 키워드) -->
+<div class="sheet-backdrop" id="notiBackdrop" hidden></div>
+<div class="sheet noti-sheet" id="notiSheet" role="dialog" aria-modal="true" aria-labelledby="notiTitle" hidden>
+  <div class="sheet-grab" aria-hidden="true"></div>
+  <button class="sheet-close" id="notiClose" type="button" aria-label="닫기">✕</button>
+  <div class="sheet-body" id="notiSheetBody"></div>
+  <div class="sheet-cta two">
+    <button class="btn ghost" id="notiPerm" type="button">브라우저 알림 켜기</button>
+    <button class="btn primary" id="notiDone" type="button">확인</button>
+  </div>
+</div>
+
 <div class="cp-toast" id="cpToast" role="status" aria-live="polite"></div>
 
 <!-- ⚖️ 비교함 플로팅 바 -->
@@ -347,9 +366,9 @@
 <button class="to-top" id="toTop" type="button" aria-label="맨 위로">↑</button>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app.js?v=19"></script>
+<script src="app.js?v=20"></script>
 <script src="coupon.js?v=2"></script>
 <script src="comments.js?v=8"></script>
-<script src="features.js?v=2"></script>
+<script src="features.js?v=3"></script>
 </body>
 </html>

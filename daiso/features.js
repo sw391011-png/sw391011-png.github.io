@@ -228,6 +228,75 @@
       .catch(function () { return []; });
   }
 
+  /* ── 🎯 목표가 · 🔥 관심 키워드 (이 기기에만 저장) ─────────
+     rk.targets  = { "m:id": {price, name, now, at} }
+     rk.watchKeywords = ["수면", "패딩", …] */
+  var LS_TARGETS = "rk.targets";
+  var LS_KEYWORDS = "rk.watchKeywords";
+  var KW_MAX = 12;
+  var kwSubs = [];
+
+  function kwNotify() { kwSubs.forEach(function (cb) { try { cb(); } catch (e) {} }); }
+
+  function targets() {
+    var o = readJSON(LS_TARGETS, {});
+    return (o && typeof o === "object" && !Array.isArray(o)) ? o : {};
+  }
+
+  function targetOf(m, i) {
+    var t = targets()[keyOf(m, i)];
+    return (t && t.price > 0) ? t : null;
+  }
+
+  function setTarget(m, i, price, snap) {
+    price = Math.round(Number(price) || 0);
+    if (!(price > 0)) return null;
+    var all = targets();
+    all[keyOf(m, i)] = {
+      price: price,
+      name: (snap && snap.name) || "",
+      now: Math.round(Number(snap && snap.price) || 0),
+      at: Date.now()
+    };
+    writeJSON(LS_TARGETS, all);
+    kwNotify();
+    return all[keyOf(m, i)];
+  }
+
+  function removeTarget(m, i) {
+    var all = targets();
+    delete all[keyOf(m, i)];
+    writeJSON(LS_TARGETS, all);
+    kwNotify();
+  }
+
+  function keywords() {
+    var a = readJSON(LS_KEYWORDS, []);
+    return Array.isArray(a) ? a.filter(function (k) { return typeof k === "string" && k; }) : [];
+  }
+
+  function cleanKeyword(s) {
+    return String(s || "").replace(/\s+/g, " ").replace(/^[#\s]+/, "").trim().slice(0, 20);
+  }
+
+  function addKeyword(k) {
+    k = cleanKeyword(k);
+    if (!k) return false;
+    var list = keywords();
+    if (list.length >= KW_MAX) return false;
+    if (list.some(function (x) { return x.toLowerCase() === k.toLowerCase(); })) return false;
+    list.push(k);
+    writeJSON(LS_KEYWORDS, list);
+    kwNotify();
+    return true;
+  }
+
+  function removeKeyword(k) {
+    var list = keywords().filter(function (x) { return x !== k; });
+    writeJSON(LS_KEYWORDS, list);
+    kwNotify();
+  }
+
   /* ── 시작 ───────────────────────────────── */
   function init() {
     if (!auth()) return;
@@ -242,6 +311,16 @@
     onChange: function (cb) { if (typeof cb === "function") subs.push(cb); }
   };
   window.RKCommunity = { hot: hot };
+  window.RKWatch = {
+    targets: targets,
+    targetOf: targetOf,
+    setTarget: setTarget,
+    removeTarget: removeTarget,
+    keywords: keywords,
+    addKeyword: addKeyword,
+    removeKeyword: removeKeyword,
+    onChange: function (cb) { if (typeof cb === "function") kwSubs.push(cb); }
+  };
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();

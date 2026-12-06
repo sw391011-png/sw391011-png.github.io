@@ -50,7 +50,9 @@
     minRating: 0,
     actTab: "wish",
     dealList: [],
-    dealShown: 0
+    dealShown: 0,
+    byKey: null,
+    noti: null
   };
 
   var el = {};
@@ -64,7 +66,9 @@
    "wishEmpty", "wishClose", "wishToRank", "sortWrap", "sortSel", "compareBtn", "comparePanel",
    "actTitle", "actTabs", "recentEmpty", "recentToRank", "recentActions", "recentClear",
    "feedMore", "feedMoreBtn", "cmpTray", "cmpThumbs", "cmpTrayCount", "cmpGo", "cmpClearTray",
-   "cmpBackdrop", "cmpSheet", "cmpClose", "cmpSheetBody", "cmpSheetCount", "cmpClear", "cmpDone"
+   "cmpBackdrop", "cmpSheet", "cmpClose", "cmpSheetBody", "cmpSheetCount", "cmpClear", "cmpDone",
+   "notiBtn", "notiCount", "notiSheet", "notiSheetBody", "notiClose", "notiBackdrop", "notiPerm", "notiDone",
+   "wishKeywords"
   ].forEach(function (id) { el[id] = document.getElementById(id); });
 
   /* ── utils ───────────────────────────── */
@@ -808,6 +812,8 @@
     if (ratingBit) sub.push(ratingBit);
     var sales = p.extra && p.extra["누적 판매"];
     if (sales) sub.push('<span class="sales">' + esc(sales) + "</span>");
+    var unitBit = unitBadgeHTML(p);
+    if (unitBit) sub.push(unitBit);
     var favOn = !!(window.RKFav && window.RKFav.has(x.mall, p.id));
     var extraBadges = ydayBadges(x);
     if (isNewItem(x.mall, x.tabKey, p.id)) extraBadges.unshift(["newin", "신규"]);
@@ -1452,19 +1458,21 @@
         return;
       }
       if (s.count < 2) {
-        body.innerHTML = histFirstHTML(all) +
+        body.innerHTML = signalHTML(all) + histFirstHTML(all) +
           '<p class="note">랭킹킹이 실제 수집한 판매가 기록입니다. 개인별 쿠폰, 배송비 및 옵션에 따라 실제 결제 금액은 달라질 수 있습니다.</p>';
         fillMinCell(all, "all");
         return;
       }
       var totalDays = (h.days || []).length;
       var period = totalDays >= 8 ? "30" : "all";
+      var allW = all;
       function paint() {
         var w = priceWindow(h, p.id, period);
         var ss = histSummary(w) || s;
         var today = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
         var isToday = w.days[w.days.length - 1] === today;
         body.innerHTML =
+          signalHTML(allW) +
           '<div class="ph-top">' + histRangeHTML(totalDays, period) + "</div>" +
           histChipsHTML(ss, isToday, rangeLabel(w, period)) + histChangeHTML(ss) +
           '<div class="ph-chart" id="phChart"></div>' +
@@ -1489,6 +1497,646 @@
       if (!sec.isConnected) return;
       body.innerHTML = '<p class="ph-empty">가격 기록을 불러오지 못했어요. 잠시 후 다시 열어 주세요.</p>';
     });
+  }
+
+  /* ══ 🟢 구매 타이밍 신호등 + 가격 구간 바 ══════════════ */
+  function signalStats(w) {
+    var days = [], vals = [];
+    for (var i = 0; i < (w.vals || []).length; i++) {
+      var v = w.vals[i];
+      if (typeof v === "number" && v > 0) { days.push(w.days[i]); vals.push(v); }
+    }
+    if (!vals.length) return null;
+    var min = Math.min.apply(null, vals), max = Math.max.apply(null, vals);
+    var sum = 0;
+    vals.forEach(function (x) { sum += x; });
+    return {
+      days: vals.length, min: min, max: max,
+      avg: Math.round(sum / vals.length),
+      cur: vals[vals.length - 1],
+      varies: min !== max
+    };
+  }
+
+  function signalBadgeHTML(s) {
+    if (s.days < 2) return '<span class="sig-badge neutral">기록 1일차 · 기준가 수집 중</span>';
+    if (!s.varies) return '<span class="sig-badge neutral">가격 변동 없음 · 기준가 수집 중</span>';
+    if (s.cur <= s.min) return '<span class="sig-badge good">🟢 지금이 관측 최저가! 구매 타이밍</span>';
+    if (s.cur < s.avg) {
+      return '<span class="sig-badge good">🟢 평균가(' + won(s.avg) + ')보다 ' +
+        Math.round((s.avg - s.cur) / s.avg * 100) + '% 저렴</span>';
+    }
+    if (s.cur > s.avg) {
+      return '<span class="sig-badge warn">🟠 평균가보다 ' +
+        Math.round((s.cur - s.avg) / s.avg * 100) + '% 높음 · 관망 추천</span>';
+    }
+    return '<span class="sig-badge neutral">평균가와 같은 가격이에요</span>';
+  }
+
+  function signalHTML(w) {
+    var s = signalStats(w);
+    if (!s) return "";
+    var html = '<div class="ph-signal"><div class="sig-head">' + signalBadgeHTML(s) +
+      (s.days >= 2 ? '<span class="sig-days">기록 ' + s.days + "일</span>" : "") + "</div>";
+    if (s.days >= 2 && s.varies) {
+      var lo = Math.min(s.min, s.avg, s.cur), hi = Math.max(s.max, s.avg, s.cur);
+      var pct = function (v) { return hi === lo ? 50 : Math.max(0, Math.min(100, (v - lo) / (hi - lo) * 100)); };
+      var curPct = Math.max(5, Math.min(95, pct(s.cur)));
+      html += '<div class="sig-bar" role="img" aria-label="' +
+        esc("관측 최저 " + won(s.min) + ", 평균 " + won(s.avg) + ", 현재 " + won(s.cur) + ", 역대 최고 " + won(s.max)) + '">' +
+        '<span class="sig-track"></span>' +
+        '<span class="sig-mark mark-min" style="left:' + pct(s.min).toFixed(1) + '%"></span>' +
+        '<span class="sig-mark mark-avg" style="left:' + pct(s.avg).toFixed(1) + '%"></span>' +
+        '<span class="sig-mark mark-max" style="left:' + pct(s.max).toFixed(1) + '%"></span>' +
+        '<span class="sig-cur" style="left:' + curPct.toFixed(1) + '%"><i></i><b>현재</b></span>' +
+        "</div>" +
+        '<div class="sig-legend">' +
+          '<span><i class="lg-min"></i>관측 최저 <b>' + won(s.min) + "</b></span>" +
+          '<span><i class="lg-avg"></i>평균가 <b>' + won(s.avg) + "</b></span>" +
+          '<span><i class="lg-cur"></i>현재가 <b>' + won(s.cur) + "</b></span>" +
+          '<span><i class="lg-max"></i>역대 최고 <b>' + won(s.max) + "</b></span>" +
+        "</div>";
+    } else if (s.days >= 2) {
+      html += '<p class="sig-flat">기록된 ' + s.days + '일 동안 가격이 ' + won(s.cur) +
+        ' 그대로였어요. 가격이 움직이면 최고·평균·최저 위치를 보여드려요.</p>';
+    }
+    return html + "</div>";
+  }
+
+  /* ══ 🔢 단위 가격 (100g · 100ml · 1개당) ═══════════════ */
+  var UNIT_WORD = {
+    ml: { kind: "vol", mul: 1, unit: "ml" }, mL: { kind: "vol", mul: 1, unit: "ml" }, ML: { kind: "vol", mul: 1, unit: "ml" },
+    l: { kind: "vol", mul: 1000, unit: "L" }, L: { kind: "vol", mul: 1000, unit: "L" },
+    kg: { kind: "mass", mul: 1000, unit: "kg" }, KG: { kind: "mass", mul: 1000, unit: "kg" },
+    mg: { kind: "mass", mul: 0.001, unit: "mg" }, MG: { kind: "mass", mul: 0.001, unit: "mg" },
+    g: { kind: "mass", mul: 1, unit: "g" }, G: { kind: "mass", mul: 1, unit: "g" }
+  };
+  var UNIT_ALT = "ml|mL|ML|kg|KG|mg|MG|g|G|l|L|ea|EA|개입|매입|캡슐|매|개|입|구|롤|팩|병|정|포|봉|장|족|쌍";
+  var UNIT_PACK_RE = new RegExp("(\\d+(?:[.,]\\d+)?)\\s*(" + UNIT_ALT + ")\\s*[x×*]\\s*(\\d{1,3})(?:\\s*(개입|매입|캡슐|매|개|입|구|롤|팩|병|정|포|봉|장|족|쌍|ea|EA|묶음|세트))?", "i");
+  var UNIT_PACK_B_RE = new RegExp("(\\d+(?:[.,]\\d+)?)\\s*(" + UNIT_ALT + ")\\s+(\\d{1,3})\\s*개입");
+  var UNIT_PACK_C_RE = new RegExp("(\\d+(?:[.,]\\d+)?)\\s*(" + UNIT_ALT + ")\\s+(\\d{1,3})\\s*(?:개|입)(?![\uAC00-\uD7A3])");
+  var UNIT_ONE_RE = new RegExp("(\\d+(?:[.,]\\d+)?)\\s*(" + UNIT_ALT + ")", "g");
+  var UNIT_TOTAL_RE = /(?:총|합계)\s*(\d{1,4})\s*(개입|개|입|롤|매|장|봉|팩|포|정|캡슐|구|족|쌍|세트)/;
+  var UNIT_AMBIG_RE = new RegExp("\\d\\s*(?:" + UNIT_ALT + ")\\s*\\+|\\d\\s*\\+\\s*\\d\\s*(?:개입|개|팩|세트|봉|묶음)|,\\s*\\d{1,3}\\s*(?:개|팩|세트|박스|묶음|통)|\\+\\s*\\d{1,4}(?:[.,]\\d+)?\\s*(?:" + UNIT_ALT + ")", "i");
+  var unitCache = {};
+
+  function unitNum(x) { return parseFloat(String(x).replace(/,/g, "")) || 0; }
+  function unitBadBefore(s, i) {
+    if (i <= 0) return false;
+    return /[0-9A-Za-z+\/×xX*.,~\-]/.test(s.charAt(i - 1));
+  }
+  function unitCountLabel(unit) { return unit === "개입" ? "개당" : unit + "당"; }
+  function unitBadges(base, qty, price, hint, qtyUnit) {
+    var info = UNIT_WORD[base.u];
+    var isCount = !info;
+    var unit = info ? info.unit : (base.u === "매입" ? "매" : base.u);
+    var one = base.v * (info ? info.mul : 1);
+    var pack = qty > 1 ? qty : 1;
+    var total, perPack;
+    if (isCount) {
+      total = hint || one * pack;
+      perPack = hint ? 0 : (pack > 1 ? pack : 0);
+    } else {
+      total = one * (hint || pack);
+      perPack = hint || pack;
+      if (perPack <= 1) perPack = 0;
+    }
+    var badges = [];
+    if (!isCount && info.kind === "mass" && total >= 10) {
+      badges.push({ label: "100g당", value: Math.round(price / total * 100) });
+    }
+    if (!isCount && info.kind === "vol" && total >= 10 && one < 20000) {
+      badges.push({ label: "100ml당", value: Math.round(price / total * 100) });
+    }
+    if (isCount && total >= 2) {
+      badges.push({ label: unitCountLabel(unit), value: Math.round(price / total) });
+    }
+    if (perPack) {
+      var pl;
+      if (isCount) pl = "묶음당";
+      else if (!qtyUnit || qtyUnit === "개" || qtyUnit === "ea" || qtyUnit === "EA") pl = "개당";
+      else if (qtyUnit === "개입") pl = "개당";
+      else pl = qtyUnit + "당";
+      badges.push({ label: pl, value: Math.round(price / perPack) });
+    }
+    var out = [];
+    badges.forEach(function (b) {
+      if (b.value < 1) return;
+      if (out.some(function (x) { return x.label === b.label; })) return;
+      out.push(b);
+    });
+    if (!out.length) return null;
+    var spec;
+    if (isCount && hint) {
+      spec = "총 " + hint + unit;
+    } else {
+      var specQty = hint || (pack > 1 ? pack : 1);
+      spec = base.v + unit + (specQty > 1 ? " × " + specQty + (qtyUnit || "개") : "");
+    }
+    return { badges: out, spec: spec };
+  }
+  function unitParse(name, price) {
+    price = Number(price) || 0;
+    if (!(price > 0)) return null;
+    var s = String(name || "");
+    if (!s) return null;
+    var key = s + "|" + price;
+    if (Object.prototype.hasOwnProperty.call(unitCache, key)) return unitCache[key];
+    var out = null, base = null, qty = 1, hint = 0;
+    var tm = UNIT_TOTAL_RE.exec(s);
+    if (tm) hint = parseInt(tm[1], 10) || 0;
+    /* "15매+중 15매", "24롤 2팩"처럼 묶음이 더 붙은 상품은 총량을 확신할 수 없어 표시하지 않는다. */
+    if (!hint && UNIT_AMBIG_RE.test(s)) {
+      unitCache[key] = null;
+      return null;
+    }
+    var m = UNIT_PACK_RE.exec(s), qtyUnit = "";
+    if (!m) {
+      m = UNIT_PACK_B_RE.exec(s);
+      if (m) qtyUnit = "개입";
+      else {
+        m = UNIT_PACK_C_RE.exec(s);
+        if (m) qtyUnit = "개";
+      }
+    } else {
+      qtyUnit = m[4] || "";
+    }
+    if (m && !unitBadBefore(s, m.index)) {
+      base = { v: unitNum(m[1]), u: m[2], name: s };
+      qty = parseInt(m[3], 10) || 1;
+      /* "500ml x 40 x 4팩"처럼 묶음이 한 번 더 붙으면 함께 곱한다. */
+      var more = /^\s*[x×*]\s*(\d{1,3})\s*(?:팩|박스|묶음|세트)?/.exec(s.slice(m.index + m[0].length));
+      if (more) {
+        var mq = parseInt(more[1], 10) || 0;
+        if (mq > 1 && mq <= 100) { qty *= mq; }
+      }
+    }
+    if (!base) {
+      UNIT_ONE_RE.lastIndex = 0;
+      var o;
+      while ((o = UNIT_ONE_RE.exec(s))) {
+        if (unitBadBefore(s, o.index)) continue;
+        var unit = o[2];
+        if (UNIT_WORD[unit]) {
+          var after = s.charAt(UNIT_ONE_RE.lastIndex);
+          if (/[A-Za-z]/.test(after)) continue;
+          if (after === "급") continue;
+          /* "10G SFP+"처럼 붙여 쓴 기술·모델 표기는 무게로 보지 않는다. */
+          if (unit === "G" && /\s/.test(after) && !/\s/.test(o[0])) continue;
+          /* "30ml 증정"처럼 사은품 용량은 상품 용량이 아니다. */
+          if (/^\s*(?:증정|사은품|서비스)/.test(s.slice(UNIT_ONE_RE.lastIndex))) continue;
+        } else if (unit === "ea" || unit === "EA") {
+          if (/[A-Za-z]/.test(s.charAt(UNIT_ONE_RE.lastIndex))) continue;
+        } else if (unit !== "개입" && unit !== "매입") {
+          /* "3개월", "3포트", "121G"처럼 수량이 아닌 말은 걸러낸다. */
+          var rest = s.charAt(UNIT_ONE_RE.lastIndex);
+          if (rest && (/[\uAC00-\uD7A3]/.test(rest) || /[A-Za-z0-9]/.test(rest))) continue;
+        }
+        base = { v: unitNum(o[1]), u: unit, name: s };
+        qty = 1;
+        break;
+      }
+    }
+    if (base && base.v > 0) out = unitBadges(base, qty, price, hint, qtyUnit);
+    if (Object.keys(unitCache).length > 4000) unitCache = {};
+    unitCache[key] = out;
+    return out;
+  }
+  function unitBadgeHTML(p) {
+    if (!p || p.type === "vehicle") return "";
+    var u = unitParse(p.name, p.price);
+    if (!u || !u.badges.length) return "";
+    return '<span class="unit-badge">' + esc(u.badges[0].label) + " " + won(u.badges[0].value) + "</span>";
+  }
+  function unitPriceHTML(p) {
+    if (!p || p.type === "vehicle") return "";
+    var u = unitParse(p.name, p.price);
+    if (!u) return "";
+    return '<div class="sec unit-sec"><h3><span class="ico">🔢</span>단위 가격</h3>' +
+      '<div class="up-row">' + u.badges.map(function (b) {
+        return '<div class="up-cell"><span>' + esc(b.label) + "</span><b>" + won(b.value) + "</b></div>";
+      }).join("") + "</div>" +
+      '<p class="up-note">상품명에 적힌 <b>' + esc(u.spec) + '</b> 표기로 계산했어요. 실제 구성·옵션에 따라 용량이 다를 수 있으니 상품 페이지를 확인하세요.</p></div>';
+  }
+
+  /* ══ 🎯 목표가 알림 설정 (상품 상세) ═════════════════ */
+  function targetHTML(mall, p) {
+    if (!p.price || p.type === "vehicle") return "";
+    var t = (window.RKWatch && window.RKWatch.targetOf) ? window.RKWatch.targetOf(mall, p.id) : null;
+    var sug = Math.max(1, Math.round((p.price || 0) * 0.9 / 10) * 10);
+    return '<div class="sec target-sec" id="targetSec" data-mall="' + esc(mall) + '" data-id="' + esc(p.id) + '">' +
+      '<h3><span class="ico">🎯</span>목표가 알림</h3>' +
+      '<p class="tg-lead">원하는 가격을 정해두면 이 가격 이하로 내려왔을 때 🔔 알림 센터에서 알려드려요.</p>' +
+      '<div class="tg-row">' +
+        '<label class="tg-input"><span class="sr-only">목표 가격</span>' +
+        '<input id="tgPrice" type="text" inputmode="numeric" autocomplete="off" placeholder="' + esc(num(sug)) + '" value="' + (t ? esc(num(t.price)) : "") + '">' +
+        '<span class="tg-won">원</span></label>' +
+        '<button class="btn primary sm" type="button" id="tgSave">' + (t ? "변경" : "설정") + "</button>" +
+      "</div>" +
+      '<div class="tg-quick">' +
+        '<button type="button" data-tg="p10">-10%</button>' +
+        '<button type="button" data-tg="p20">-20%</button>' +
+        '<button type="button" data-tg="min" disabled>관측최저가</button>' +
+      "</div>" +
+      '<p class="tg-note" id="tgNote">' + (t
+        ? "설정됨: " + won(t.price) + ' 이하 · 현재가 ' + won(p.price)
+        : "현재가 " + won(p.price) + " · 이 기기에만 저장돼요.") + "</p>" +
+      (t ? '<button type="button" class="tg-off" id="tgOff">목표가 알림 끄기</button>' : "") +
+      "</div>";
+  }
+
+  function bindTargetSec(mall, p) {
+    var sec = el.sheetBody.querySelector("#targetSec");
+    if (!sec) return;
+    var input = sec.querySelector("#tgPrice");
+    var save = sec.querySelector("#tgSave");
+    var note = sec.querySelector("#tgNote");
+    function toNum(v) { return parseInt(String(v).replace(/[^\d]/g, ""), 10) || 0; }
+    function doSave() {
+      var v = toNum(input.value);
+      if (!v) {
+        note.textContent = "원하는 가격을 숫자로 입력해 주세요.";
+        note.classList.add("warn");
+        input.focus();
+        return;
+      }
+      if (window.RKWatch) window.RKWatch.setTarget(mall, p.id, v, { name: p.name, price: p.price });
+      refreshTargetSec(mall, p);
+      appToast(v <= (p.price || 0)
+        ? "🎯 목표가 " + won(v) + " 설정 · 지금 가격이 이미 목표가 이하예요"
+        : "🎯 목표가 " + won(v) + " 설정 · 도달하면 🔔 알림에 모아드려요");
+      refreshNotiBadge();
+    }
+    if (input) {
+      input.addEventListener("focus", function () { input.value = input.value.replace(/[^\d]/g, ""); });
+      input.addEventListener("blur", function () { var v = toNum(input.value); input.value = v ? num(v) : ""; });
+      input.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); doSave(); } });
+    }
+    if (save) save.addEventListener("click", doSave);
+    sec.querySelectorAll("[data-tg]").forEach(function (b) {
+      var kind = b.getAttribute("data-tg");
+      if (kind === "min") {
+        loadPriceHistory(mall).then(function (h) {
+          var s = signalStats(priceWindow(h, p.id, "all"));
+          if (s && s.min) {
+            b.disabled = false;
+            b.setAttribute("data-min", String(s.min));
+            b.title = "관측 최저가 " + won(s.min);
+          }
+        }).catch(function () {});
+        b.addEventListener("click", function () {
+          var mv = parseInt(b.getAttribute("data-min"), 10) || 0;
+          if (mv && input) { input.value = num(mv); input.focus(); }
+        });
+        return;
+      }
+      b.addEventListener("click", function () {
+        var r = kind === "p10" ? 0.9 : 0.8;
+        var v = Math.max(1, Math.round((p.price || 0) * r / 10) * 10);
+        if (input) { input.value = num(v); input.focus(); }
+      });
+    });
+    var off = sec.querySelector("#tgOff");
+    if (off) off.addEventListener("click", function () {
+      if (window.RKWatch) window.RKWatch.removeTarget(mall, p.id);
+      refreshTargetSec(mall, p);
+      refreshNotiBadge();
+      appToast("목표가 알림을 껐어요.");
+    });
+  }
+
+  function refreshTargetSec(mall, p) {
+    var sec = el.sheetBody.querySelector("#targetSec");
+    if (!sec) return;
+    var holder = document.createElement("div");
+    holder.innerHTML = targetHTML(mall, p);
+    var next = holder.firstChild;
+    if (!next) return;
+    sec.parentNode.replaceChild(next, sec);
+    bindTargetSec(mall, p);
+  }
+
+  /* ══ 🔔 알림 센터 (목표가 · 관측 최저가 · 관심 키워드) ═════ */
+  var LS_NOTI_SEEN = "rk.notiSeen";
+
+  function kstToday() { return new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10); }
+
+  function itemIndexMap() {
+    if (state.byKey) return state.byKey;
+    if (!state.searchIndex) return null;
+    var map = {};
+    (state.searchIndex.items || []).forEach(function (x) {
+      if (x && x.m && x.i) map[x.m + ":" + x.i] = x;
+    });
+    state.byKey = map;
+    return map;
+  }
+
+  function ensureNotifyData() {
+    return Promise.all([loadSearchIndex(), loadTrends().catch(function () { return null; })])
+      .then(function () { return true; })
+      .catch(function () { return false; });
+  }
+
+  function keywordHits(kw) {
+    if (!state.searchIndex) return [];
+    var needle = norm(kw);
+    if (!needle) return [];
+    var down = {};
+    ((state.trends && state.trends.priceDown) || []).forEach(function (c) { down[c.m + ":" + c.i] = c; });
+    var out = [];
+    (state.searchIndex.items || []).forEach(function (x) {
+      if (norm(x.n).indexOf(needle) === -1) return;
+      var d = down[x.m + ":" + x.i];
+      out.push({
+        m: x.m, i: x.i, n: x.n, p: x.p || 0, im: x.im || "", d: x.d || 0,
+        down: (d && d.diff < 0) ? (d.prevPrice - d.p) : 0
+      });
+    });
+    out.sort(function (a, b) {
+      return (b.down ? 1 : 0) - (a.down ? 1 : 0) || (b.d - a.d) || ((a.p || 0) - (b.p || 0));
+    });
+    return out;
+  }
+
+  function buildNoti() {
+    var map = itemIndexMap();
+    var out = { targets: [], lows: [], kws: [], count: 0, ok: !!map };
+    if (!map) return Promise.resolve(out);
+    var W = window.RKWatch;
+    var t = (W && W.targets()) || {};
+    Object.keys(t).forEach(function (k) {
+      var x = map[k];
+      if (!x || !(x.p > 0)) return;
+      if (x.p <= t[k].price) out.targets.push({ m: x.m, i: x.i, n: x.n, p: x.p, im: x.im, target: t[k].price });
+    });
+    out.targets.sort(function (a, b) { return (b.target - b.p) - (a.target - a.p); });
+    ((W && W.keywords()) || []).forEach(function (kw) {
+      var hits = keywordHits(kw);
+      if (hits.length) out.kws.push({ kw: kw, hits: hits });
+    });
+    var favs = (window.RKFav && window.RKFav.list()) || [];
+    var malls = {};
+    favs.forEach(function (f) { malls[f.m] = 1; });
+    return Promise.all(Object.keys(malls).map(function (mk) {
+      return loadPriceHistory(mk)
+        .then(function (h) { return { m: mk, h: h }; })
+        .catch(function () { return { m: mk, h: null }; });
+    })).then(function (rows) {
+      var hist = {};
+      rows.forEach(function (r) { hist[r.m] = r.h; });
+      favs.forEach(function (f) {
+        var x = map[f.m + ":" + f.i], h = hist[f.m];
+        if (!x || !h || !(x.p > 0)) return;
+        var s = signalStats(priceWindow(h, f.i, "all"));
+        if (!s || s.days < 2 || !s.varies) return;
+        if (s.cur <= s.min) out.lows.push({ m: x.m, i: x.i, n: x.n, p: x.p, im: x.im, days: s.days });
+      });
+      out.count = out.targets.length + out.lows.length +
+        out.kws.reduce(function (a, k) { return a + k.hits.length; }, 0);
+      return out;
+    });
+  }
+
+  function setNotiBadge(n) {
+    if (!el.notiCount) return;
+    el.notiCount.textContent = n > 99 ? "99+" : String(n);
+    el.notiCount.hidden = !n;
+    if (el.notiBtn) el.notiBtn.setAttribute("aria-label", n ? "알림 " + (n > 99 ? "99+" : n) + "건 열기" : "알림 열기");
+  }
+
+  function maybeBrowserNotify(out) {
+    if (!("Notification" in window) || Notification.permission !== "granted") return;
+    var today = kstToday();
+    var seen = readJSON(LS_NOTI_SEEN, {}) || {};
+    var fresh = [];
+    out.targets.forEach(function (n) {
+      var k = "t:" + n.m + ":" + n.i + ":" + n.target;
+      if (seen[k] === today) return;
+      seen[k] = today;
+      fresh.push("🎯 " + String(n.n).slice(0, 24) + " " + won(n.p) + " (목표 " + won(n.target) + ")");
+    });
+    out.lows.forEach(function (n) {
+      var k = "l:" + n.m + ":" + n.i + ":" + today;
+      if (seen[k] === today) return;
+      seen[k] = today;
+      fresh.push("🔻 " + String(n.n).slice(0, 24) + " 관측 최저가 " + won(n.p));
+    });
+    if (!fresh.length) return;
+    var pruned = {};
+    Object.keys(seen).slice(-200).forEach(function (k) { pruned[k] = seen[k]; });
+    writeJSON(LS_NOTI_SEEN, pruned);
+    try {
+      new Notification("랭킹킹 알림 " + fresh.length + "건", {
+        body: fresh.slice(0, 3).join("\n") + (fresh.length > 3 ? "\n외 " + (fresh.length - 3) + "건" : ""),
+        tag: "rk-noti"
+      });
+    } catch (e) {}
+  }
+
+  function refreshNotiBadge() {
+    if (!window.RKWatch) { setNotiBadge(0); return Promise.resolve(null); }
+    return ensureNotifyData()
+      .then(buildNoti)
+      .then(function (out) {
+        state.noti = out;
+        setNotiBadge(out.count);
+        if (!el.notiSheet || el.notiSheet.hidden) maybeBrowserNotify(out);
+        return out;
+      })
+      .catch(function () { return null; });
+  }
+
+  function hitMetaText(x) {
+    if (x.down) return "어제보다 " + num(x.down) + "원↓";
+    if (x.d) return "할인 " + x.d + "%";
+    return "오늘 랭킹";
+  }
+
+  function notiRowHTML(x, sub) {
+    return '<li><button type="button" class="nt-item" data-open="' + esc(x.m + ":" + x.i) + '">' +
+      '<span class="nt-thumb"><img src="' + esc(x.im) + '" alt="" loading="lazy" referrerpolicy="no-referrer"></span>' +
+      '<span class="nt-txt"><span class="nt-name">' + esc(x.n) + '</span>' +
+      '<span class="nt-meta">' + esc(mallLabel(x.m)) + (sub ? " · " + esc(sub) : "") + '</span></span>' +
+      '<span class="nt-price">' + won(x.p) + '</span></button></li>';
+  }
+
+  function kwEditorHTML() {
+    var list = (window.RKWatch && window.RKWatch.keywords()) || [];
+    return '<div class="kw-editor">' +
+      '<div class="kw-chips">' + (list.length
+        ? list.map(function (k) {
+            return '<span class="kw-chip">#' + esc(k) + '<button type="button" data-kwrm="' + esc(k) +
+              '" aria-label="' + esc(k) + ' 삭제">✕</button></span>';
+          }).join("")
+        : '<span class="kw-empty">등록한 키워드가 없어요</span>') + "</div>" +
+      '<div class="kw-row"><input class="kw-input" type="search" maxlength="20" autocomplete="off" placeholder="관심 키워드 (예: 선크림)">' +
+        '<button type="button" class="kw-add">추가</button></div>' +
+      "</div>";
+  }
+
+  function renderWishKeywords() {
+    if (!el.wishKeywords) return;
+    if (!window.RKWatch) { el.wishKeywords.hidden = true; return; }
+    el.wishKeywords.hidden = false;
+    el.wishKeywords.innerHTML =
+      '<div class="wk-head"><b>🔥 관심 키워드</b>' +
+      '<span>등록하면 🔔 알림 센터에서 오늘의 매칭 상품을 모아 보여드려요.</span></div>' +
+      kwEditorHTML() +
+      '<div class="wk-foot"><button type="button" class="link-btn" id="wkOpenNoti">🔔 알림 센터 열기</button></div>';
+    bindKeywordUI(el.wishKeywords);
+    var b = el.wishKeywords.querySelector("#wkOpenNoti");
+    if (b) b.addEventListener("click", openNoti);
+  }
+
+  function bindKeywordUI(root) {
+    if (!root || !window.RKWatch) return;
+    root.querySelectorAll("[data-kwrm]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        window.RKWatch.removeKeyword(b.getAttribute("data-kwrm"));
+        afterKeywordChange(root);
+      });
+    });
+    var inp = root.querySelector(".kw-input");
+    var add = root.querySelector(".kw-add");
+    function submit() {
+      var v = inp ? inp.value : "";
+      if (!window.RKWatch.addKeyword(v)) {
+        appToast(v.trim() ? "이미 등록했거나 12개까지 등록할 수 있어요." : "관심 키워드를 입력해 주세요.");
+        return;
+      }
+      if (inp) inp.value = "";
+      afterKeywordChange(root);
+    }
+    if (add) add.addEventListener("click", submit);
+    if (inp) inp.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); submit(); } });
+  }
+
+  function afterKeywordChange(root) {
+    renderWishKeywords();
+    refreshNotiBadge();
+    if (el.notiSheet && !el.notiSheet.hidden && el.notiSheetBody.contains(root)) renderNoti();
+  }
+
+  function notiHTML(out) {
+    var kws = (window.RKWatch && window.RKWatch.keywords()) || [];
+    var kwCount = out.kws.reduce(function (a, k) { return a + k.hits.length; }, 0);
+    var html = '<h2 class="sheet-h2" id="notiTitle">🔔 알림 센터</h2>' +
+      '<div class="nt-sum">' +
+        '<div class="nt-sum-cell"><b>' + out.targets.length + '</b><span>목표가 도달</span></div>' +
+        '<div class="nt-sum-cell"><b>' + out.lows.length + '</b><span>관측 최저가</span></div>' +
+        '<div class="nt-sum-cell"><b>' + num(kwCount) + '</b><span>키워드 매칭</span></div>' +
+      "</div>";
+
+    html += '<section class="nt-sec"><h3>🎯 목표가 도달 <span class="nt-n">' + out.targets.length + "</span></h3>" +
+      (out.targets.length
+        ? '<ul class="nt-list">' + out.targets.slice(0, 20).map(function (x) {
+            return notiRowHTML(x, "목표 " + won(x.target) + " 이하");
+          }).join("") + "</ul>"
+        : '<p class="nt-empty">아직 목표가에 닿은 상품이 없어요. 상품 상세에서 목표가를 정해두면 여기에 모아드려요.</p>') +
+      "</section>";
+
+    html += '<section class="nt-sec"><h3>🔻 찜한 상품 관측 최저가 <span class="nt-n">' + out.lows.length + "</span></h3>" +
+      (out.lows.length
+        ? '<ul class="nt-list">' + out.lows.slice(0, 20).map(function (x) {
+            return notiRowHTML(x, "기록 " + x.days + "일 중 최저가");
+          }).join("") + "</ul>"
+        : '<p class="nt-empty">찜한 상품이 오늘 관측 최저가면 알려드려요. 기록이 2일 이상 쌓이고 가격이 움직인 상품만 비교합니다.</p>') +
+      "</section>";
+
+    html += '<section class="nt-sec"><h3>🔥 관심 키워드 핫딜 <span class="nt-n">' + kws.length + "</span></h3>" +
+      kwEditorHTML() +
+      (!kws.length
+        ? '<p class="nt-empty">수면·패딩·선크림처럼 관심 있는 말을 등록하면 오늘 랭킹·할인·가격 내림 상품 중 매칭되는 것을 모아 보여드려요.</p>'
+        : out.kws.map(function (k) {
+            return '<div class="nt-kw-group"><div class="nt-kw-head"><b>#' + esc(k.kw) + "</b><span>" +
+              num(k.hits.length) + "개 매칭</span></div><ul class=\"nt-list\">" +
+              k.hits.slice(0, 6).map(function (x) { return notiRowHTML(x, hitMetaText(x)); }).join("") +
+              "</ul>" + (k.hits.length > 6
+                ? '<p class="nt-more">외 ' + num(k.hits.length - 6) + '개 · 검색 탭에서 “' + esc(k.kw) + '”로 더 볼 수 있어요.</p>'
+                : "") + "</div>";
+          }).join("")) +
+      "</section>";
+
+    html += '<p class="note">알림은 오늘 수집된 랭킹·가격 기록을 기준으로 이 기기에서 계산합니다. 목표가·키워드는 이 기기에만 저장되고, 랭킹킹을 열 때 확인합니다.</p>';
+    return html;
+  }
+
+  function renderNoti() {
+    if (!el.notiSheetBody) return;
+    var top = el.notiSheetBody.scrollTop;
+    el.notiSheetBody.innerHTML = '<p class="ph-loading">알림을 확인하는 중…</p>';
+    ensureNotifyData().then(buildNoti).then(function (out) {
+      state.noti = out;
+      setNotiBadge(out.count);
+      if (el.notiSheet.hidden) return;
+      el.notiSheetBody.innerHTML = notiHTML(out);
+      el.notiSheetBody.scrollTop = top;
+      bindNotiBody();
+    }).catch(function () {
+      if (el.notiSheet.hidden) return;
+      el.notiSheetBody.innerHTML = '<p class="ph-empty">알림을 불러오지 못했어요. 잠시 후 다시 열어 주세요.</p>';
+    });
+  }
+
+  function bindNotiBody() {
+    el.notiSheetBody.querySelectorAll("[data-open]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var bits = (b.getAttribute("data-open") || "").split(":");
+        var mk = bits[0], pid = bits.slice(1).join(":");
+        closeNoti();
+        loadMall(mk).then(function () { openSheet(mk, pid); }).catch(function () {});
+      });
+    });
+    bindKeywordUI(el.notiSheetBody);
+  }
+
+  function openNoti() {
+    if (!el.notiSheet) return;
+    el.notiSheet.hidden = false;
+    el.notiBackdrop.hidden = false;
+    document.body.classList.add("no-scroll");
+    renderNoti();
+    try { el.notiClose.focus({ preventScroll: true }); } catch (e) {}
+  }
+
+  function closeNoti() {
+    if (!el.notiSheet || el.notiSheet.hidden) return;
+    el.notiSheet.hidden = true;
+    el.notiBackdrop.hidden = true;
+    if (el.sheet.hidden && el.filterSheet.hidden) document.body.classList.remove("no-scroll");
+  }
+
+  function bindNotiPerm() {
+    if (!el.notiPerm) return;
+    if (!("Notification" in window)) {
+      el.notiPerm.disabled = true;
+      el.notiPerm.textContent = "브라우저 알림 미지원";
+      return;
+    }
+    function sync() {
+      var p = Notification.permission;
+      el.notiPerm.textContent = p === "granted" ? "브라우저 알림 켜짐 ✓" : p === "denied" ? "브라우저 알림 차단됨" : "브라우저 알림 켜기";
+      el.notiPerm.classList.toggle("is-off", p !== "granted");
+    }
+    sync();
+    el.notiPerm.addEventListener("click", function () {
+      if (Notification.permission === "granted") return;
+      try {
+        var r = Notification.requestPermission(function () { sync(); });
+        if (r && r.then) r.then(sync).catch(sync);
+      } catch (e) { sync(); }
+    });
+  }
+
+  function initNoti() {
+    if (!window.RKWatch) return;
+    bindNotiPerm();
+    var run = function () { refreshNotiBadge(); };
+    if ("requestIdleCallback" in window) {
+      try { requestIdleCallback(run, { timeout: 5000 }); return; } catch (e) {}
+    }
+    setTimeout(run, 1500);
   }
 
   function deltaChipHTML(it) {
@@ -1643,7 +2291,7 @@
         "</div>" +
       "</div>" +
       '<button class="cmp-add" type="button" id="cmpAdd"><span aria-hidden="true">⚖️</span><span id="cmpAddText">비교함에 담기</span></button>' +
-      summaryBlock + stats + chartSec +
+      summaryBlock + stats + targetHTML(mall, p) + unitPriceHTML(p) + chartSec +
       '<div class="sec"><h3><span class="ico">💡</span>' + (p.type === "vehicle" ? "이 차종은" : "한눈에 보는 상품 특징") + '</h3><p class="lead">' + esc(p.summary) + "</p></div>" +
       (p.use ? '<div class="sec"><h3><span class="ico">🧭</span>어디에 쓰면 좋을까요?</h3><p class="body-text">' + esc(p.use) + "</p></div>" : "") +
       ((p.tips || []).length ? '<div class="sec"><h3><span class="ico">✅</span>활용 팁</h3><ul class="tips">' +
@@ -1707,6 +2355,7 @@
         delBtn.hidden = true;
       });
     }
+    bindTargetSec(mall, p);
   }
 
   /* ── 유튜브 후기 검색어 ─────────────────── */
@@ -2233,6 +2882,7 @@
     });
     el.wishList.innerHTML = "";
     if (el.wishChanged) { el.wishChanged.hidden = true; el.wishChanged.innerHTML = ""; }
+    renderWishKeywords();
     if (!favs.length) {
       el.wishEmpty.hidden = false;
       return;
@@ -2373,6 +3023,7 @@
     el.wishEmpty.hidden = true;
     el.recentEmpty.hidden = !!list.length;
     el.recentActions.hidden = !list.length;
+    if (el.wishKeywords) el.wishKeywords.hidden = true;
     el.wishList.innerHTML = "";
     if (!list.length) return;
     var malls = {};
@@ -2431,6 +3082,7 @@
       updateWishCount(((window.RKFav && window.RKFav.list()) || []).length);
       refreshHearts();
       if (state.mode === "wish" && state.actTab === "wish") renderWish();
+      refreshNotiBadge();
     },
     openProduct: function (mall, id) { loadMall(mall).then(function () { openSheet(mall, id); }); },
     mallLabel: mallLabel,
@@ -2487,6 +3139,10 @@
     setMode(state.mode === "wish" ? "rank" : "wish");
   });
   if (el.wishClose) el.wishClose.addEventListener("click", function () { setMode("rank"); });
+  if (el.notiBtn) el.notiBtn.addEventListener("click", openNoti);
+  if (el.notiClose) el.notiClose.addEventListener("click", closeNoti);
+  if (el.notiDone) el.notiDone.addEventListener("click", closeNoti);
+  if (el.notiBackdrop) el.notiBackdrop.addEventListener("click", closeNoti);
   if (el.wishToRank) el.wishToRank.addEventListener("click", function () { setMode("rank"); });
   if (el.feedToRank) el.feedToRank.addEventListener("click", function () { setMode("rank"); });
   if (el.feedTabs) el.feedTabs.addEventListener("click", function (e) {
@@ -2655,6 +3311,7 @@
   document.addEventListener("keydown", function (e) {
     if (e.key !== "Escape") return;
     if (!el.cmpSheet.hidden) { closeCmpSheet(); return; }
+    if (!el.notiSheet.hidden) { closeNoti(); return; }
     if (!el.filterSheet.hidden) { closeFilter(); return; }
     closeSheet(false);
   });
@@ -2717,4 +3374,5 @@
     appendChunk();
   }).catch(function () {});
   loadIndex();
+  initNoti();
 })();
