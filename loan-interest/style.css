@@ -52,8 +52,10 @@ h3{font-size:1.1rem}
 .group.suffix{position:relative}
 .group.suffix input{padding-right:44px}
 .group.suffix span{position:absolute;right:9px;top:11px;color:var(--soft);pointer-events:none;font-size:.9rem}
-.chips{display:flex;gap:4px;flex-wrap:wrap;margin-top:5px}
-.chips button{min-height:30px;padding:.12rem .45rem;font-size:.78rem;font-weight:660;border-radius:6px;background:transparent;color:var(--soft);border-color:#3f4f61}
+.presets{display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin:2px 0 8px}
+.presets>span{font-size:.82rem;color:var(--soft);font-weight:660;margin-right:2px}
+.presets button{min-height:32px;padding:.14rem .55rem;font-size:.82rem;font-weight:680;border-radius:6px;background:transparent;color:var(--soft);border-color:#3f4f61}
+.presets button:hover{color:var(--mint);border-color:var(--mint)}
 fieldset{border:0;padding:0;margin:9px 0 8px;min-width:0}
 .methods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;background:var(--deep);border:1px solid var(--line);border-radius:10px;padding:4px}
 .methods label{position:relative;min-width:0}
@@ -153,7 +155,7 @@ footer p{margin:4px 0}
   .field:first-child{grid-column:1/-1}
   .methods label span{font-size:.82rem}
   .hero h1{font-size:27px}
-  .chips button{min-height:32px}
+  .presets button{min-height:34px}
   .result dd,.card dd{font-size:.94rem}
   .schedule-head button{width:100%}
 }
@@ -161,7 +163,7 @@ footer p{margin:4px 0}
 @media print{
   :root{color-scheme:light}
   body{background:#fff;color:#111}
-  .mast,.form-actions,.result-actions,.ad-slot,.chips,button{display:none!important}
+  .mast,.form-actions,.result-actions,.ad-slot,.presets,button{display:none!important}
   .panel,.card,.table-wrap{background:#fff;border-color:#bbb}
   #primary,#method-tag,.tag{color:#0b6b4f}
   .table-wrap{overflow:visible}

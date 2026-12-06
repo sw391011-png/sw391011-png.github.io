@@ -232,7 +232,8 @@ if(typeof document!=='undefined'){
     if(!sample&&dirty&&!confirm('입력한 비교를 가상 예시로 바꿀까요? 먼저 내려받아 보관할 수 있어요.'))return;
     const a=blankQuote('예시 A 업체'),b=blankQuote('예시 B 업체');
     a.base='420000';b.base='475000';
-    a.fees.ladder=['fixed','65000'];a.fees.pack=['included',''];a.fees.install=['possible','25000'];a.fees.tax=['included',''];
+    a.fees.ladder=['fixed','65000'];a.fees.pack=['included',''];a.fees.install=['possible','25000'];
+    a.fees.carry=['na',''];a.fees.dispose=['na',''];a.fees.tax=['included',''];a.fees.other=['na',''];
     b.fees.ladder=['included',''];b.fees.pack=['included',''];b.fees.install=['possible','30000'];b.fees.tax=['included',''];
     quotes=[a,b];opened=new Set([a.id]);sample=true;
     conditions={date:'',from:'서울 마포구',to:'경기 성남시',size:'투룸',elev:'없음'};

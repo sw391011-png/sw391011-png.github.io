@@ -70,9 +70,6 @@
               <input id="term" type="text" inputmode="numeric" maxlength="6" value="20" autocomplete="off">
               <select id="term-unit" aria-label="상환 기간 단위"><option value="12">년</option><option value="1">개월</option></select>
             </div>
-            <div class="chips" id="term-presets" role="group" aria-label="기간 빠른 선택">
-              <button type="button" data-term="12">1년</button><button type="button" data-term="36">3년</button><button type="button" data-term="60">5년</button><button type="button" data-term="120">10년</button>
-            </div>
           </div>
           <div class="field">
             <label for="grace">거치기간 <span class="opt">선택</span></label>
@@ -80,7 +77,10 @@
             <p class="small">이자만 내는 기간 · 없으면 0</p>
           </div>
         </div>
-
+        <div class="presets" id="term-presets" role="group" aria-label="기간 빠른 선택">
+          <span>기간 빠른 선택</span>
+          <button type="button" data-term="12">1년</button><button type="button" data-term="36">3년</button><button type="button" data-term="60">5년</button><button type="button" data-term="120">10년</button><button type="button" data-term="240">20년</button>
+        </div>
         <fieldset>
           <legend>자세히 볼 상환 방식</legend>
           <div id="methods" class="methods">
