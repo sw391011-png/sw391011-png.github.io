@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="google-adsense-account" content="ca-pub-1228559005793652" />
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1228559005793652" crossorigin="anonymous"></script>
+<meta name="theme-color" content="#FAFAFA" />
+<title>OTT 순위 — 넷플릭스·티빙·웨이브·디즈니+·쿠팡플레이·왓챠 인기 랭킹 | 랭킹킹</title>
+<meta name="description" content="넷플릭스·티빙·웨이브·디즈니+·쿠팡플레이·왓챠의 오늘 인기 순위와 전일 대비 변동, 장르·연도·키노라이츠 평점을 한 화면에서. 예고편·리뷰 검색과 작품 상세 링크까지. 매일 아침 8시 자동 갱신." />
+<meta property="og:title" content="OTT 순위 — 넷플릭스·티빙·웨이브·디즈니+·쿠팡플레이·왓챠 인기 랭킹" />
+<meta property="og:description" content="6개 OTT의 오늘 인기 순위를 한 번에. 순위 변동·장르·평점·예고편 링크까지 매일 아침 갱신합니다." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://sw391011-png.github.io/daiso/ott.html" />
+<link rel="canonical" href="https://sw391011-png.github.io/daiso/ott.html" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23111113'/><text y='70' x='50' font-size='52' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'>킹</text></svg>" />
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+<link rel="preconnect" href="https://file.kinolights.com" crossorigin />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<link rel="stylesheet" href="./ott.css?v=1" />
+</head>
+<body>
+<a class="skip" href="#listSection">OTT 순위 목록으로 바로가기</a>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="back" href="./" aria-label="랭킹킹 홈으로">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.4 7.4 14 6l-6 6 6 6 1.4-1.4L10.8 12z"/></svg>
+      랭킹킹
+    </a>
+    <div class="top-title"><span class="wordmark">🎬 OTT <b>순위</b></span></div>
+    <span class="top-updated" id="topUpdated">불러오는 중…</span>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <h1>오늘의 <span>OTT 순위</span></h1>
+    <p>넷플릭스 · 티빙 · 웨이브 · 디즈니+ · 쿠팡플레이 · 왓챠에서 지금 인기 있는 작품을 한 화면에서 봅니다.</p>
+    <div class="source">
+      <span class="pill"><i></i> 출처 키노라이츠 · 매일 08:00 갱신</span>
+      <span class="pill" id="basisPill">기준일 불러오는 중</span>
+    </div>
+  </section>
+
+  <div class="tabs-wrap">
+    <div class="tabs" id="tabs" role="tablist" aria-label="OTT 플랫폼 선택"></div>
+  </div>
+  <div class="tools">
+    <label class="search" for="q">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4a6 6 0 1 0 3.5 10.9l4.3 4.3 1.4-1.4-4.3-4.3A6 6 0 0 0 10 4Zm0 2a4 4 0 1 1 0 8 4 4 0 0 1 0-8Z"/></svg>
+      <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="작품명·장르로 검색" aria-label="작품명 또는 장르로 검색" />
+      <button class="clear" id="clearQ" type="button" aria-label="검색어 지우기" hidden>✕</button>
+    </label>
+    <span class="count" id="tabNote"></span>
+  </div>
+
+  <section id="listSection" tabindex="-1" aria-label="OTT 순위 목록">
+    <div class="list-head">
+      <h2 id="listTitle">전체 통합 순위</h2>
+      <span id="listSub"></span>
+      <span class="stale" id="staleChip" hidden></span>
+    </div>
+    <ol class="list" id="list" aria-live="polite"></ol>
+    <div class="empty" id="empty" hidden>
+      <strong>조건에 맞는 작품이 없어요</strong>
+      검색어를 줄이거나 다른 플랫폼 탭을 골라 보세요.
+    </div>
+    <div class="empty" id="errorBox" hidden>
+      <strong>순위를 불러오지 못했어요</strong>
+      잠시 뒤 새로고침해 주세요. 데이터는 <a href="./data/ott.json" style="text-decoration:underline">data/ott.json</a>에 있습니다.
+    </div>
+  </section>
+
+  <div class="ad-wrap">
+    <span class="ad-label">광고</span>
+    <div class="ad-slot" id="adSlotBottom"></div>
+  </div>
+
+  <section class="note">
+    <p><b>순위 기준</b> — 키노라이츠가 공개한 OTT별 통합 실시간 랭킹을 그대로 옮겼습니다. 각 OTT의 공식 집계가 아니며 키노라이츠 자체 산정 방식에 따릅니다.</p>
+    <p><b>변동 표시</b> — ▲▼는 키노라이츠 <b>통합 랭킹</b>의 전일 대비 변동이고, NEW는 전일 통합 순위에 없던 작품입니다. 플랫폼 탭의 순위는 그 플랫폼 안에서의 순서이고, 둘째 날부터는 이 사이트가 저장한 전일 플랫폼 순위와 비교한 변동도 함께 표시합니다.</p>
+    <p><b>평점</b> — 키노라이츠 지수(0~100)이며 신호등 색은 키노라이츠 표기(초록·노랑·빨강)를 그대로 따릅니다. 장르·연도·평가 인원은 작품 상세 페이지에서 확인한 값입니다.</p>
+    <p><b>링크</b> — ▶ 예고편·리뷰는 유튜브 검색 결과로, ‘키노라이츠 상세’는 키노라이츠 작품 페이지로 이동합니다. 이 사이트는 키노라이츠와 무관한 비공식 정보 사이트입니다.</p>
+  </section>
+
+  <footer class="footer">
+    <nav aria-label="랭킹킹 안내">
+      <a href="./">랭킹킹 홈</a>
+      <a href="./guide.html">구매 가이드</a>
+      <a href="./privacy.html">개인정보처리방침</a>
+    </nav>
+    <p>출처: 키노라이츠 OTT별 인기 순위(<a href="https://kinolights.com/ranking/kino" target="_blank" rel="noopener noreferrer nofollow" style="text-decoration:underline">kinolights.com</a>) · 갱신 <span id="footUpdated">–</span></p>
+    <p>작품 정보·순위·평점은 키노라이츠 사정에 따라 달라질 수 있습니다. 예고편·리뷰 링크는 유튜브 검색 결과이며, 재생 가능 여부는 각 영상의 공개 설정을 따릅니다.</p>
+  </footer>
+</main>
+
+<script src="./ott.js?v=1" defer></script>
+</body>
+</html>
