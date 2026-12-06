@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="google-adsense-account" content="ca-pub-1228559005793652">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1228559005793652" crossorigin="anonymous"></script>
+<title>상위 몇 %? · 전국민 평균 비교 · 내 위치 판독기</title>
+<meta name="description" content="가구소득·순자산·연봉·수면·운동을 국가 공표통계와 비교해 동갑내기 중 상위 몇 %인지 추정 구간으로 보여줍니다. 2026년 가계금융복지조사(2026.12.3 발표) 반영, 출처와 기준연도 표기.">
+<meta name="theme-color" content="#070b14">
+<meta property="og:title" content="상위 몇 %? · 내 위치 판독기">
+<meta property="og:description" content="국가 공표통계로 보는 내 위치. 가구소득·순자산·연봉을 동갑내기와 비교합니다.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sw391011-png.github.io/percent/">
+<meta property="og:image" content="https://sw391011-png.github.io/percent/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="상위 몇 %? · 내 위치 판독기">
+<meta name="twitter:image" content="https://sw391011-png.github.io/percent/og.png">
+<link rel="canonical" href="https://sw391011-png.github.io/percent/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#070b14; --panel:#0e1522; --panel2:#111a29; --line:rgba(255,255,255,.085);
+  --text:#e9eefb; --muted:#8b97ae; --teal:#5eead4; --violet:#a78bfa; --gold:#fcd34d;
+  --good:#34d399; --warn:#fbbf24; --bad:#fb7185;
+  --r:18px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{
+  margin:0;min-height:100dvh;background:var(--ink);color:var(--text);
+  font-family:"Noto Sans KR",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Segoe UI",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;line-height:1.5;
+  padding-bottom:calc(28px + env(safe-area-inset-bottom));
+}
+body::before{content:'';position:fixed;inset:0;z-index:-1;
+  background:
+    radial-gradient(90% 50% at 50% -10%, rgba(94,234,212,.13) 0%, rgba(167,139,250,.10) 34%, rgba(7,11,20,0) 68%),
+    linear-gradient(180deg,#080d17 0%,#070b14 46%,#05080e 100%);}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+@media(min-width:720px){.wrap{padding:0 24px}}
+
+/* ---------- header ---------- */
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 0 8px}
+.brand{display:flex;align-items:center;gap:9px;text-decoration:none;min-width:0}
+.logo{width:34px;height:34px;border-radius:11px;flex:0 0 auto;
+  background:conic-gradient(from 210deg,#5eead4,#a78bfa,#fcd34d,#5eead4);
+  display:grid;place-items:center;font-weight:900;font-size:15px;color:#08121a;letter-spacing:-1px}
+.brand .txt{font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.2px;display:block;margin-top:-2px}
+.brand .name{display:block;font-size:17px;font-weight:900;letter-spacing:-.5px}
+.pill{font-size:11px;font-weight:800;color:#a7f3d0;background:rgba(94,234,212,.10);
+  border:1px solid rgba(94,234,212,.22);border-radius:999px;padding:6px 10px;white-space:nowrap}
+
+/* ---------- intro ---------- */
+.intro{padding:14px 0 18px}
+.intro h1{margin:0;font-size:32px;line-height:1.16;font-weight:900;letter-spacing:-1.2px}
+.intro h1 em{font-style:normal;background:linear-gradient(100deg,#fff 0%,#a7f3d0 42%,#fcd34d 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.intro p{margin:10px 0 0;color:var(--muted);font-size:14px;max-width:640px}
+.intro p b{color:#cbd5e1;font-weight:700}
+@media(min-width:720px){.intro h1{font-size:42px}.intro p{font-size:15px}}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:1fr;gap:16px;align-items:start}
+@media(min-width:1000px){
+  .layout{grid-template-columns:376px minmax(0,1fr);gap:22px}
+  .form-panel{position:sticky;top:16px}
+}
+
+/* ---------- form ---------- */
+.form-panel{background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.02));
+  border:1px solid var(--line);border-radius:22px;padding:16px}
+.fpanel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+.fpanel-head h2{margin:0;font-size:14px;font-weight:800;letter-spacing:-.2px}
+.sample-note{font-size:11.5px;color:var(--muted);margin:0 0 12px}
+.field{margin-bottom:13px}
+.field > label{display:block;font-size:12px;font-weight:800;color:#b6c2d6;margin-bottom:6px;letter-spacing:-.1px}
+.field .hint{font-weight:600;color:#6b7890;font-size:11px;margin-left:4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:rgba(255,255,255,.035);color:#c3cee0;
+  border-radius:11px;padding:9px 12px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;line-height:1;
+  transition:background .15s,border-color .15s,color .15s;flex:1 1 auto;text-align:center;min-width:58px}
+.chip:hover{background:rgba(255,255,255,.07)}
+.chip[aria-pressed="true"]{background:rgba(94,234,212,.14);border-color:rgba(94,234,212,.5);color:#d7fff7}
+.inp-row{display:flex;align-items:center;gap:8px}
+.inp-row .unit{font-size:12px;color:var(--muted);font-weight:700;white-space:nowrap}
+input[type=number]{flex:1 1 auto;min-width:0;width:100%;background:#0a1018;border:1px solid var(--line);
+  color:var(--text);border-radius:12px;padding:11px 12px;font-size:15px;font-weight:700;font-family:inherit;
+  appearance:none;-moz-appearance:textfield;outline:none;transition:border-color .15s,box-shadow .15s}
+input[type=number]:focus{border-color:rgba(94,234,212,.55);box-shadow:0 0 0 3px rgba(94,234,212,.10)}
+input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.quick{display:flex;gap:5px;margin-top:6px;flex-wrap:wrap}
+.quick button{border:1px dashed rgba(255,255,255,.13);background:transparent;color:#8b97ae;
+  font-size:11px;font-weight:700;border-radius:8px;padding:4px 7px;cursor:pointer;font-family:inherit}
+.quick button:hover{color:#d7fff7;border-color:rgba(94,234,212,.4)}
+.btn-main{width:100%;border:0;border-radius:14px;padding:14px;font-size:15px;font-weight:900;
+  font-family:inherit;cursor:pointer;color:#062019;letter-spacing:-.2px;
+  background:linear-gradient(100deg,#5eead4,#a7f3d0 45%,#fcd34d);margin-top:4px}
+.btn-main:active{transform:translateY(1px)}
+.mob-only{display:block}
+@media(min-width:1000px){.mob-only{display:none}}
+.form-foot{font-size:11px;color:#6b7890;margin:9px 0 0;line-height:1.55}
+
+/* ---------- results ---------- */
+.results{min-width:0}
+.hero{border:1px solid var(--line);border-radius:24px;padding:20px 18px 16px;position:relative;overflow:hidden;
+  background:
+    radial-gradient(110% 90% at 88% -20%, rgba(252,211,77,.14), rgba(7,11,20,0) 60%),
+    radial-gradient(90% 80% at 0% 0%, rgba(94,234,212,.12), rgba(7,11,20,0) 55%),
+    linear-gradient(180deg,#111a29,#0b1220)}
+.hero .cap{font-size:12px;font-weight:800;color:#9fb0c9;letter-spacing:.1px}
+.hero .cap b{color:#d7fff7}
+.hero .big{display:block;margin:8px 0 0}
+.hero .pre{display:block;font-size:12.5px;font-weight:800;color:#8fa0b8;letter-spacing:2px;margin-bottom:3px}
+.hero .num{display:block;font-size:78px;line-height:1;font-weight:900;letter-spacing:-3.5px;
+  background:linear-gradient(180deg,#ffffff 6%,#a7f3d0 56%,#5eead4 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .range{display:inline-block;font-size:12.5px;font-weight:800;color:#a7f3d0;
+  background:rgba(94,234,212,.10);border:1px solid rgba(94,234,212,.20);border-radius:8px;padding:4px 9px;margin-top:9px}
+.hero .range span{color:#8fb3ab;font-weight:700}
+@media(min-width:1000px){.hero .num{font-size:98px;letter-spacing:-4.5px}}
+.hero .vs{font-size:13px;color:#a9b6c9;margin-top:2px}
+.hero .vs b{color:#fff;font-weight:800}
+.hero .vs .up{color:#5eead4}.hero .vs .down{color:#fda4af}
+
+/* strip */
+.strip{margin:16px 0 4px;position:relative;height:44px}
+.strip .track{position:absolute;left:0;right:0;top:16px;height:9px;border-radius:99px;
+  background:linear-gradient(90deg,rgba(167,139,250,.30),rgba(94,234,212,.30) 50%,rgba(252,211,77,.30))}
+.strip .fill{position:absolute;left:0;top:16px;height:9px;border-radius:99px;
+  background:linear-gradient(90deg,rgba(167,139,250,.55),rgba(94,234,212,.85));transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.strip .mark{position:absolute;top:8px;width:4px;height:25px;border-radius:99px;background:#fff;
+  box-shadow:0 0 0 3px rgba(255,255,255,.14),0 0 16px rgba(94,234,212,.9);transition:left .5s cubic-bezier(.2,.8,.2,1);transform:translateX(-2px)}
+.strip .dot{position:absolute;top:14px;width:13px;height:13px;border-radius:50%;background:#5eead4;
+  border:3px solid #0b1220;box-shadow:0 0 0 1px rgba(94,234,212,.5);transform:translate(-5px,0);transition:left .5s cubic-bezier(.2,.8,.2,1)}
+.strip .lab{position:absolute;top:31px;font-size:10.5px;font-weight:700;color:#6b7890}
+.strip .lab.l{left:0}.strip .lab.c{left:50%;transform:translateX(-50%)}.strip .lab.r{right:0}
+
+/* cards */
+.grid{display:grid;grid-template-columns:1fr;gap:12px;margin-top:14px}
+@media(min-width:620px){.grid.two{grid-template-columns:1fr 1fr}.grid.three{grid-template-columns:1fr 1fr 1fr}}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.018));
+  border:1px solid var(--line);border-radius:18px;padding:15px}
+.card .k{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.card .k .name{font-size:12.5px;font-weight:800;color:#b6c2d6}
+.card .k .ico{font-size:14px;opacity:.9}
+.card .v{font-size:25px;font-weight:900;letter-spacing:-1px;margin-top:6px;line-height:1.15}
+.card .rank{font-size:18px;font-weight:900;letter-spacing:-.5px;color:#a7f3d0;margin-top:6px}
+.card .rank em{font-style:normal;font-size:11.5px;font-weight:700;color:#7d8aa5;margin-left:6px;letter-spacing:0}
+.card .r{font-size:12px;color:var(--muted);margin-top:3px;font-weight:600}
+.card .r b{color:#dfe7f7;font-weight:800}
+.card .mini{height:6px;border-radius:99px;background:rgba(255,255,255,.07);margin-top:11px;overflow:hidden;position:relative}
+.card .mini i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;
+  background:linear-gradient(90deg,rgba(167,139,250,.7),rgba(94,234,212,.95));transition:width .5s ease}
+.card .tag{display:inline-block;font-size:10px;font-weight:800;padding:3px 7px;border-radius:6px;
+  background:rgba(255,255,255,.06);color:#9fb0c9;margin-top:8px}
+.tag.est{background:rgba(167,139,250,.13);color:#c4b5fd}
+
+.sec-title{display:flex;align-items:center;gap:8px;margin:22px 0 2px}
+.sec-title h3{margin:0;font-size:14px;font-weight:900;letter-spacing:-.2px}
+.sec-title span{font-size:11.5px;color:#6b7890;font-weight:700}
+
+/* lifestyle rows */
+.life{display:grid;grid-template-columns:1fr;gap:10px;margin-top:10px}
+@media(min-width:620px){.life{grid-template-columns:1fr 1fr 1fr}}
+.lrow{background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:16px;padding:14px}
+.lrow .n{font-size:12px;font-weight:800;color:#b6c2d6;display:flex;align-items:center;gap:6px}
+.lrow .m{font-size:21px;font-weight:900;letter-spacing:-.8px;margin-top:7px}
+.lrow .m small{font-size:12px;font-weight:800;color:#9fb0c9;margin-left:3px;letter-spacing:0}
+.lrow .d{font-size:11.5px;color:var(--muted);margin-top:5px;font-weight:600;line-height:1.5}
+.lrow .d b{color:#dfe7f7}
+.badge{display:inline-block;font-size:10px;font-weight:800;border-radius:6px;padding:2px 6px;margin-left:4px;vertical-align:2px}
+.badge.ok{background:rgba(52,211,153,.15);color:#6ee7b7}
+.badge.mid{background:rgba(251,191,36,.14);color:#fcd34d}
+.badge.no{background:rgba(251,113,133,.14);color:#fda4af}
+
+/* tips */
+.tips{margin-top:10px;display:grid;gap:10px}
+.tip{display:flex;gap:11px;background:linear-gradient(100deg,rgba(94,234,212,.075),rgba(167,139,250,.055));
+  border:1px solid rgba(94,234,212,.16);border-radius:16px;padding:13px 14px}
+.tip .e{font-size:19px;line-height:1.2;flex:0 0 auto}
+.tip b{display:block;font-size:13px;font-weight:900;margin-bottom:2px;letter-spacing:-.2px}
+.tip p{margin:0;font-size:12.5px;color:#a9b6c9;line-height:1.55}
+.tip p strong{color:#e9eefb}
+
+/* share */
+.share{margin-top:16px;border:1px dashed rgba(255,255,255,.16);border-radius:18px;padding:14px}
+.share h4{margin:0 0 4px;font-size:13px;font-weight:900}
+.share p{margin:0 0 11px;font-size:11.5px;color:#6b7890;font-weight:600}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btns button{flex:1 1 120px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:#dfe7f7;
+  border-radius:12px;padding:12px 10px;font-size:12.5px;font-weight:800;cursor:pointer;font-family:inherit;
+  display:flex;align-items:center;justify-content:center;gap:6px;transition:background .15s}
+.btns button:hover{background:rgba(255,255,255,.09)}
+.btns button.primary{background:linear-gradient(100deg,#5eead4,#a7f3d0);color:#062019;border:0}
+.btns button:disabled{opacity:.6;cursor:progress}
+
+/* sources */
+.sources{margin-top:26px;border:1px solid var(--line);border-radius:20px;padding:16px;background:rgba(255,255,255,.02)}
+.sources h3{margin:0 0 4px;font-size:13.5px;font-weight:900}
+.sources .lead{margin:0 0 12px;font-size:11.5px;color:#6b7890;font-weight:600}
+.src{display:grid;grid-template-columns:64px 1fr;gap:10px;padding:9px 0;border-top:1px solid rgba(255,255,255,.06);font-size:12px}
+.src:first-of-type{border-top:0}
+.src .y{font-weight:900;color:#a7f3d0;font-size:11.5px;line-height:1.4}
+.src a{text-decoration:none;font-weight:800;color:#e3eaf6;display:block;line-height:1.45}
+.src a:hover{color:#5eead4}
+.src .meta{color:#6b7890;font-weight:600;font-size:11px;margin-top:1px}
+details.method{margin-top:12px;border-top:1px solid rgba(255,255,255,.06);padding-top:10px}
+details.method summary{cursor:pointer;font-size:12px;font-weight:800;color:#b6c2d6;list-style:none;display:flex;align-items:center;gap:6px}
+details.method summary::-webkit-details-marker{display:none}
+details.method summary::before{content:'＋';color:#5eead4;font-weight:900}
+details.method[open] summary::before{content:'−'}
+details.method .body{font-size:11.5px;color:#8b97ae;line-height:1.75;margin-top:8px}
+details.method .body b{color:#c3cee0}
+details.method .body li{margin-bottom:4px}
+details.method .body ul{margin:6px 0;padding-left:16px}
+
+/* footer */
+.foot{margin:22px 0 0;padding:16px 0 0;border-top:1px solid rgba(255,255,255,.06);
+  font-size:11px;color:#5c6880;line-height:1.7;display:flex;flex-wrap:wrap;gap:8px 14px;justify-content:space-between}
+.foot a{color:#8b97ae;text-decoration:none;font-weight:700}
+.foot a:hover{color:#5eead4}
+
+/* toast */
+#toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,18px);z-index:60;
+  background:#12202f;border:1px solid rgba(94,234,212,.35);color:#d7fff7;font-size:12.5px;font-weight:800;
+  padding:11px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:.25s;max-width:calc(100vw - 32px);text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* ad slot */
+.adslot{margin:22px 0 0;min-height:0;text-align:center}
+.adnote{font-size:10px;color:#4a5468;letter-spacing:.4px;margin-top:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="../" aria-label="홈으로">
+      <span class="logo">%</span>
+      <span><span class="name">상위 몇 %?</span><span class="txt">전국민 평균 비교 · 내 위치 판독기</span></span>
+    </a>
+    <div class="pill" id="stamp">2026.12.3 통계 반영</div>
+  </header>
+
+  <section class="intro">
+    <h1>나는 <em>상위 몇 %</em>일까?</h1>
+    <p>가구소득·순자산·연봉을 <b>국가 공표통계</b>와 비교해 동갑내기 중 내 위치를 추정 구간으로 보여줍니다.
+       수면·운동은 평균과 나란히 놓고 봅니다. 값은 저장되지 않고 브라우저에서만 계산됩니다.</p>
+  </section>
+
+  <div class="layout">
+    <!-- ================= FORM ================= -->
+    <section class="form-panel" aria-label="입력">
+      <div class="fpanel-head"><h2>내 값 입력</h2><span class="pill" style="font-size:10px;padding:4px 8px">자동 계산</span></div>
+      <p class="sample-note">처음엔 <b style="color:#c3cee0">예시 값</b>이 채워져 있어요. 내 값으로 바꾸면 바로 다시 계산됩니다.</p>
+
+      <div class="field">
+        <label>나이대</label>
+        <div class="chips" id="ageChips" role="group" aria-label="나이대"></div>
+      </div>
+
+      <div class="field">
+        <label>가구 월소득 (세전) <span class="hint">가구 전체 합계</span></label>
+        <div class="inp-row">
+          <input type="number" id="inIncome" aria-label="가구 월소득 만원" inputmode="numeric" min="0" max="100000" step="10" value="500">
+          <span class="unit">만원 / 월</span>
+        </div>
+        <div class="quick" data-target="inIncome">
+          <button data-v="200">200</button><button data-v="300">300</button><button data-v="400">400</button>
+          <button data-v="600">600</button><button data-v="800">800</button><button data-v="1200">1,200</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>내 연봉 (세전) <span class="hint">총급여, 개인</span></label>
+        <div class="inp-row">
+          <input type="number" id="inSalary" aria-label="내 연봉 만원" inputmode="numeric" min="0" max="100000" step="100" value="4500">
+          <span class="unit">만원 / 년</span>
+        </div>
+        <div class="quick" data-target="inSalary">
+          <button data-v="3000">3,000</button><button data-v="4000">4,000</button><button data-v="5000">5,000</button>
+          <button data-v="7000">7,000</button><button data-v="10000">1억</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>가구 순자산 <span class="hint">자산 − 부채</span></label>
+        <div class="inp-row">
+          <input type="number" id="inAsset" aria-label="가구 순자산 만원" inputmode="numeric" min="0" max="1000000" step="500" value="15000">
+          <span class="unit">만원</span>
+        </div>
+        <div class="quick" data-target="inAsset">
+          <button data-v="5000">5,000</button><button data-v="15000">1.5억</button><button data-v="30000">3억</button>
+          <button data-v="50000">5억</button><button data-v="100000">10억</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>하루 수면시간 <span class="hint">주말 포함 평균</span></label>
+        <div class="inp-row">
+          <input type="number" id="inSleep" aria-label="하루 수면시간" inputmode="decimal" min="0" max="16" step="0.5" value="7">
+          <span class="unit">시간</span>
+        </div>
+        <div class="quick" data-target="inSleep">
+          <button data-v="6">6시간</button><button data-v="6.5">6.5</button><button data-v="7">7시간</button>
+          <button data-v="8">8시간</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>규칙적 운동 <span class="hint">주 1회 30분 이상</span></label>
+        <div class="chips" id="exChips" role="group" aria-label="규칙적 운동"></div>
+      </div>
+
+      <div class="field" style="margin-bottom:6px">
+        <label>OTT·구독료 <span class="hint">한 달 합계</span></label>
+        <div class="inp-row">
+          <input type="number" id="inOtt" aria-label="OTT 구독료 원" inputmode="numeric" min="0" max="1000000" step="1000" value="12000">
+          <span class="unit">원 / 월</span>
+        </div>
+      </div>
+
+      <button class="btn-main mob-only" id="btnGo" type="button" style="margin-top:12px">내 위치 보기 ↓</button>
+      <p class="form-foot">입력값은 서버로 전송되지 않습니다. 통계는 세전 금액 기준이며, 가구 통계는 <b>가구주 연령</b>으로 나뉩니다.</p>
+    </section>
+
+    <!-- ================= RESULTS ================= -->
+    <section class="results" id="results" aria-live="polite">
+      <div class="hero">
+        <div class="cap" id="heroCap">30대 가구 · 가구소득 기준</div>
+        <div class="big">
+          <span class="pre">상위</span><span class="num" id="heroNum">--%</span>
+        </div>
+        <div class="range" id="heroRange"></div>
+        <div class="vs" id="heroVs"></div>
+        <div class="strip" aria-hidden="true">
+          <div class="track"></div><div class="fill" id="stripFill"></div>
+          <div class="dot" id="stripDot"></div>
+          <div class="lab l">하위</div><div class="lab c">중앙값</div><div class="lab r">상위</div>
+        </div>
+      </div>
+
+      <div class="grid two">
+        <div class="card" id="cardAsset">
+          <div class="k"><span class="name">가구 순자산</span><span class="ico">🏠</span></div>
+          <div class="v" id="assetV">--</div>
+          <div class="rank" id="assetTop"></div>
+          <div class="r" id="assetR"></div>
+          <div class="mini"><i id="assetBar" style="width:0%"></i></div>
+          <span class="tag est">연령대 근사</span>
+        </div>
+        <div class="card" id="cardSalary">
+          <div class="k"><span class="name">내 연봉</span><span class="ico">💼</span></div>
+          <div class="v" id="salaryV">--</div>
+          <div class="rank" id="salaryTop"></div>
+          <div class="r" id="salaryR"></div>
+          <div class="mini"><i id="salaryBar" style="width:0%"></i></div>
+          <span class="tag est">임금근로자 기준</span>
+        </div>
+      </div>
+
+      <div class="sec-title"><h3>생활 습관</h3><span>분포가 공표되지 않아 순위 대신 평균과 비교합니다</span></div>
+      <div class="life">
+        <div class="lrow">
+          <div class="n">🌙 수면</div>
+          <div class="m" id="sleepM">--</div>
+          <div class="d" id="sleepD"></div>
+        </div>
+        <div class="lrow">
+          <div class="n">🏃 규칙적 운동</div>
+          <div class="m" id="exM">--</div>
+          <div class="d" id="exD"></div>
+        </div>
+        <div class="lrow">
+          <div class="n">📺 OTT 구독료</div>
+          <div class="m" id="ottM">--</div>
+          <div class="d" id="ottD"></div>
+        </div>
+      </div>
+
+      <div class="sec-title"><h3>개선 포인트</h3><span>지금 값에서 바로 바꿀 수 있는 것</span></div>
+      <div class="tips" id="tips"></div>
+
+      <div class="share">
+        <h4>결과 공유</h4>
+        <p>금액은 빼고 상위 %만 담은 1080×1350 카드로 저장됩니다.</p>
+        <div class="btns">
+          <button class="primary" id="btnPng">🖼 카드 이미지 저장</button>
+          <button id="btnCopy">📋 텍스트 복사</button>
+          <button id="btnLink">🔗 링크 복사</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 읽는 법 -->
+  <section class="sources" style="margin-top:16px">
+    <h3>결과 읽는 법</h3>
+    <p class="lead">숫자를 오해하지 않도록 네 가지만 짚어둡니다.</p>
+    <details class="method" open>
+      <summary>평균과 중앙값, 어느 쪽을 봐야 하나</summary>
+      <div class="body">2025년 전체 가구 평균 소득은 7,587만원이지만 중앙값은 5,833만원입니다. 소수의 고소득 가구가 평균을 끌어올리기 때문입니다. 내 위치를 볼 때는 중앙값을 먼저 보세요. 중앙값을 넘으면 상위 절반 안쪽입니다.</div>
+    </details>
+    <details class="method">
+      <summary>가구소득과 내 연봉은 비교 대상이 다릅니다</summary>
+      <div class="body">가구소득은 같이 사는 가구원의 근로·사업·재산·이전소득을 모두 더한 세전 금액입니다. 내 연봉은 임금근로자 개인의 총급여입니다. 맞벌이라면 가구소득은 높고 개인 연봉은 중간일 수 있고, 둘 다 정상입니다.</div>
+    </details>
+    <details class="method">
+      <summary>왜 '상위 28%'처럼 딱 떨어지지 않고 구간인가요</summary>
+      <div class="body">전국 분위는 공표값이라 그대로 쓸 수 있지만, 연령대별 분위 경계값은 공표되지 않습니다. 연령대 중앙값과 평균에 맞춰 곡선을 옮겨 추정하기 때문에 범위로 보여줍니다. 같은 값을 넣어도 ±3%p 정도 차이가 날 수 있습니다.</div>
+    </details>
+    <details class="method">
+      <summary>수면·운동에는 왜 순위가 없나요</summary>
+      <div class="body">평균과 참여율만 공표되고 개인별 분포는 없어서, 순위를 만들면 근거 없는 숫자가 됩니다. 게다가 수면은 많을수록 좋은 지표가 아니고 적정 구간이 있습니다. 그래서 평균과의 차이, 권장 범위 해당 여부만 보여줍니다.</div>
+    </details>
+  </section>
+
+  <!-- sources -->
+  <section class="sources">
+    <h3>통계 출처와 기준연도</h3>
+    <p class="lead">모든 수치는 아래 공표자료에서 확인했고, 화면에는 기준연도를 함께 표시합니다.</p>
+    <div class="src">
+      <div class="y">2026.12.3<br>발표</div>
+      <div>
+        <a href="https://mods.go.kr/board.es?act=view&bid=215&list_no=448199&mid=a10301040300" target="_blank" rel="noopener">국가데이터처·한국은행·금융감독원 「2026년 가계금융복지조사 결과」</a>
+        <div class="meta">가구소득 2025년 귀속 · 자산·부채 2026.3.31 기준 · 연령대별 중앙값·평균 및 소득/순자산 분위 경계값(P10~P90)</div>
+      </div>
+    </div>
+    <div class="src">
+      <div class="y">2026.2.23<br>발표</div>
+      <div>
+        <a href="https://mods.go.kr/board.es?act=view&bid=11113&list_no=443648&mid=a10301010000" target="_blank" rel="noopener">국가데이터처 「2024년 임금근로일자리 소득(보수) 결과」</a>
+        <div class="meta">2024년 12월 기준 월평균·중위 보수, 연령대별 (연봉 비교는 ×12 환산)</div>
+      </div>
+    </div>
+    <div class="src">
+      <div class="y">2024년<br>귀속</div>
+      <div>
+        <a href="https://www.data.go.kr/data/15082063/fileData.do" target="_blank" rel="noopener">국세청 「근로소득 백분위(천분위) 자료」</a>
+        <div class="meta">연말정산 신고 2,108만 명 · 평균 총급여 4,475만원 · 중위 3,387만원 · 분위 경계값</div>
+      </div>
+    </div>
+    <div class="src">
+      <div class="y">2025.7.28<br>발표</div>
+      <div>
+        <a href="https://www.mods.go.kr/board.es?act=view&amp;bid=220&amp;list_no=437764" target="_blank" rel="noopener">국가데이터처 「2024년 생활시간조사 결과」</a>
+        <div class="meta">10세 이상 시간일지 · 연령대별 요일평균 수면시간 (20대 8:15 ~ 50대 7:40)</div>
+      </div>
+    </div>
+    <div class="src">
+      <div class="y">2026.1.20<br>발표</div>
+      <div>
+        <a href="https://www.mcst.go.kr/site/s_policy/subPolicy/sportstour/sportstour29.jsp" target="_blank" rel="noopener">문화체육관광부 「2025년 국민생활체육조사」</a>
+        <div class="meta">만 10세 이상 9,000명 · 주 1회 30분 이상 규칙적 체육활동 참여율(전체 62.9%)</div>
+      </div>
+    </div>
+    <div class="src">
+      <div class="y">2025.12.15<br>발표</div>
+      <div>
+        <a href="https://www.kocca.kr/kocca/koccanews/reportview.do?menuNo=204767&amp;nttNo=1067" target="_blank" rel="noopener">문화체육관광부·한국콘텐츠진흥원 「2025 콘텐츠 이용행태 조사」</a>
+        <div class="meta">전국 6,554명 · 유료 OTT 이용률 54.2% · 유료 이용자 월평균 지출 10,909원</div>
+      </div>
+    </div>
+
+    <details class="method">
+      <summary>백분위는 어떻게 계산했나 (방법과 한계)</summary>
+      <div class="body">
+        <ul>
+          <li><b>전국 분위:</b> 가구소득·순자산은 가계금융복지조사의 분위 경계값(P10~P90), 연봉은 국세청 2024년 귀속 근로소득 분위 경계값을 씁니다. 경계값 사이는 로그값 기준으로 단조 보간하고, 바깥 꼬리는 파레토 꼬리로 연장했습니다.</li>
+          <li><b>연봉 연령대 값:</b> 임금근로일자리 소득(2024)의 연령대별 월평균·중위 보수에 12를 곱해 연간으로 환산했습니다. 국세청 구간별 인원 비중(2천만원 미만 25.4%, 1억원 이상 7.4%)과 교차 확인해 분위 경계가 어긋나지 않는 것을 확인했습니다.</li>
+          <li><b>연령대 보정:</b> 연령대별 분위 경계값은 공표되지 않습니다. 전국 분위 곡선을 그 연령대의 <b>중앙값</b>에 맞추고, <b>평균</b>이 공표값과 같아지도록 분포 폭을 조정했습니다(2개 모멘트 보정). 그래서 연령대 수치는 근사값입니다.</li>
+          <li><b>추정 범위:</b> 연령대 보정 오차를 감안해 중앙값 ±3% 범위에서 계산한 값을 함께 보여줍니다. 정확한 순위가 아니라 <b>구간</b>으로 읽어주세요.</li>
+          <li><b>모집단:</b> 가구소득·순자산은 <b>가구</b> 단위(가구주 연령 기준), 연봉은 <b>임금근로자 개인</b> 기준입니다. 서로 다른 집단이라 하나의 점수로 합치지 않았습니다.</li>
+          <li><b>수면·운동·OTT:</b> 개인 분포가 공표되지 않아 상위 %를 만들지 않았습니다. 연령대 평균·참여율과의 차이만 보여줍니다.</li>
+          <li><b>한계:</b> 표본조사라 실제와 차이가 있고, 가구원 수·맞벌이 여부·자산 구성(부동산 비중)은 반영되지 않습니다. 세전 금액 기준입니다.</li>
+        </ul>
+        이 화면은 통계청(국가데이터처) 등 공표자료를 바탕으로 한 <b>참고용 추정</b>이며, 개인에 대한 평가나 금융·의학적 조언이 아닙니다.
+      </div>
+    </details>
+  </section>
+
+  <footer class="foot">
+    <div>© 2026 상위 몇 %? · 공표통계 기반 참고용 추정</div>
+    <div><a href="../">다른 도구</a> · <a href="../privacy.html">개인정보</a> · <a href="../about.html">소개</a></div>
+  </footer>
+</div>
+
+<div id="toast" role="status"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ============================================================
+   1. DATA — 공표통계 (만원 단위)
+   ============================================================ */
+const AGES = ['20','30','40','50','60'];
+const AGE_LABEL = {'20':'20대','30':'30대','40':'40대','50':'50대','60':'60대 이상'};
+const AGE_NOTE  = {'20':'가구통계는 29세 이하 기준','30':'','40':'','50':'','60':'연봉통계는 60대 기준'};
+
+// 가구소득(연, 세전) — 가계금융복지조사 2026 / 2025년 소득
+// 순자산(가구) — 가계금융복지조사 2026 / 2026.3.31
+// 연봉(개인 총급여) — 국세청 2024년 귀속 분위 + 임금근로일자리 2024 연령대(월×12)
+const M = {
+  income:{
+    name:'가구소득', icon:'💰', unit:'만원', per:'년',
+    deciles:[1548,2556,3612,4668,5831,7215,8861,11141,15028],
+    mean:7586.6, median:5831,
+    ages:{'20':[4038,4714.9],'30':[6246,7437.1],'40':[7946,9619.2],'50':[7993,9851.8],'60':[4013,5865.5]},
+    basis:'2025년 소득'
+  },
+  asset:{
+    name:'순자산', icon:'🏠', unit:'만원', per:'',
+    deciles:[1280,5333,10598,16595,24256,33868,47900,71600,119500],
+    mean:49798.8, median:24256,
+    ages:{'20':[4600,8417.0],'30':[15460,26784.9],'40':[29686,52020.2],'50':[32320,58847.5],'60':[25570,55833.0]},
+    basis:'2026.3.31'
+  },
+  salary:{
+    name:'연봉', icon:'💼', unit:'만원', per:'년',
+    deciles:[730,1541,2348,2825,3387,4061,5005,6443,8943],
+    mean:4475, median:3387,
+    ages:{'20':[3120,3252],'30':[4176,4764],'40':[4560,5628],'50':[3648,5340],'60':[2592,3516]},
+    basis:'2024년 귀속'
+  }
+};
+
+// 생활습관 — 가계금융복지조사와 무관
+const SLEEP = {'20':8*60+15,'30':8*60+6,'40':7*60+52,'50':7*60+40,'60':7*60+58, all:8*60+1}; // 분
+const DEBT = {'20':3748,'30':12099,'40':14294,'50':11071,'60':6732}; // 가구 평균 부채(만원), 2026.3.31
+const EXERCISE = {'20':65.2,'30':67.8,'40':67.1,'50':64.2,'60':65.8, all:62.9}; // %
+const OTT = {paidRate:54.2, meanSpend:10909}; // 원/월
+
+/* ============================================================
+   2. 분위 곡선 (단조 보간 + 파레토 꼬리)
+   ============================================================ */
+const curves = {};
+function buildCurve(deciles){
+  const upInv = Math.log2(deciles[8]/deciles[7]);      // P90/P80 → 파레토 지수
+  const loInv = Math.log2(deciles[1]/deciles[0]);      // P20/P10
+  const ps = [0.01,0.05,0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,0.95,0.99,0.999];
+  const vs = [
+    deciles[0]/Math.pow(10,loInv),
+    deciles[0]/Math.pow(2,loInv),
+    deciles[0],deciles[1],deciles[2],deciles[3],deciles[4],
+    deciles[5],deciles[6],deciles[7],deciles[8],
+    deciles[8]*Math.pow(2,upInv),
+    deciles[8]*Math.pow(10,upInv),
+    deciles[8]*Math.pow(100,upInv)
+  ];
+  return {ps:ps, logs:vs.map(function(v){return Math.log(v);})};
+}
+Object.keys(M).forEach(function(k){ curves[k] = buildCurve(M[k].deciles); });
+
+function quantile(c,p){
+  p = Math.min(0.9995, Math.max(0.0005, p));
+  const ps = c.ps, lg = c.logs, n = ps.length;
+  if(p <= ps[0]) return Math.exp(lg[0]);
+  if(p >= ps[n-1]) return Math.exp(lg[n-1]);
+  let i = 0;
+  while(i < n-2 && p > ps[i+1]) i++;
+  const t = (p - ps[i]) / (ps[i+1] - ps[i]);
+  return Math.exp(lg[i] + t*(lg[i+1]-lg[i]));
+}
+function cdf(c,x){
+  if(!(x > 0)) return 0.0005;
+  const lx = Math.log(x), ps = c.ps, lg = c.logs, n = ps.length;
+  if(lx <= lg[0]) return ps[0]*Math.exp((lx-lg[0])/Math.max(0.01,lg[1]-lg[0]))*0.5;
+  if(lx >= lg[n-1]) return 0.9995;
+  let i = 0;
+  while(i < n-2 && lx > lg[i+1]) i++;
+  const t = (lx - lg[i]) / (lg[i+1]-lg[i]);
+  return Math.min(0.9995, Math.max(0.0005, ps[i] + t*(ps[i+1]-ps[i])));
+}
+
+/* 연령대 곡선: 중앙값 고정 + 평균 일치(폭 조정) */
+const ageFit = {};
+function fitAge(key, age){
+  const m = M[key], c = curves[key];
+  const medAge = m.ages[age][0], meanAge = m.ages[age][1], medNat = m.deciles[4];
+  const N = 240;
+  function meanFor(s){
+    let sum = 0;
+    for(let i=0;i<N;i++){
+      const p = (i+0.5)/N;
+      sum += medAge * Math.pow(quantile(c,p)/medNat, s);
+    }
+    return sum/N;
+  }
+  let lo = 0.25, hi = 3.0;
+  for(let k=0;k<70;k++){
+    const mid = (lo+hi)/2;
+    if(meanFor(mid) < meanAge) lo = mid; else hi = mid;
+  }
+  return {s:(lo+hi)/2, medAge:medAge, meanAge:meanAge, medNat:medNat};
+}
+Object.keys(M).forEach(function(k){
+  ageFit[k] = {};
+  AGES.forEach(function(a){ ageFit[k][a] = fitAge(k,a); });
+});
+
+function topPct(key, age, value){
+  const f = ageFit[key][age];
+  if(!(value > 0)) return 100;
+  const qNat = f.medNat * Math.pow(value / f.medAge, 1/f.s);
+  return (1 - cdf(curves[key], qNat)) * 100;
+}
+function topBand(key, age, value){
+  const f = ageFit[key][age];
+  const hiMed = f.medAge * 1.03, loMed = f.medAge * 0.97;  // 중앙값 ±3%
+  const q1 = f.medNat * Math.pow(value / hiMed, 1/f.s);
+  const q2 = f.medNat * Math.pow(value / loMed, 1/f.s);
+  let a = (1 - cdf(curves[key], q1)) * 100;
+  let b = (1 - cdf(curves[key], q2)) * 100;
+  const lo = Math.min(a,b), hi = Math.max(a,b);
+  return [Math.max(0.3, Math.floor(lo*10)/10), Math.min(99.7, Math.ceil(hi*10)/10)];
+}
+
+/* ============================================================
+   3. 포맷
+   ============================================================ */
+function won(v){ // 만원
+  v = Math.round(v);
+  if(v >= 10000){
+    const eok = Math.floor(v/10000), rest = v % 10000;
+    return rest ? eok.toLocaleString('ko-KR')+'억 '+rest.toLocaleString('ko-KR')+'만원' : eok.toLocaleString('ko-KR')+'억원';
+  }
+  return v.toLocaleString('ko-KR')+'만원';
+}
+function wonShort(v){
+  v = Math.round(v);
+  if(v >= 10000){
+    const eok = Math.round(v/1000)/10;
+    return eok.toLocaleString('ko-KR')+'억원';
+  }
+  return v.toLocaleString('ko-KR')+'만원';
+}
+function pctText(p){
+  if(p < 0.5) return '1% 이내';
+  if(p >= 99.5) return '99% 이상';
+  return Math.round(p) + '%';
+}
+function pctShort(p){
+  if(p < 0.5) return '<1';
+  if(p > 98.5) return '99';
+  return String(Math.round(p));
+}
+function hm(minutes){
+  const h = Math.floor(minutes/60), m = Math.round(minutes%60);
+  return h + '시간' + (m ? ' '+m+'분' : '');
+}
+function comma(n){ return Math.round(n).toLocaleString('ko-KR'); }
+
+/* ============================================================
+   4. 상태 & 렌더
+   ============================================================ */
+const state = { age:'30', income:500, salary:4500, asset:15000, sleep:7, ex:'yes', ott:12000 };
+const $ = function(id){ return document.getElementById(id); };
+
+// 나이대 칩
+(function(){
+  const box = $('ageChips');
+  AGES.forEach(function(a){
+    const b = document.createElement('button');
+    b.type='button'; b.className='chip'; b.dataset.age=a; b.textContent=AGE_LABEL[a];
+    b.setAttribute('aria-pressed', a===state.age ? 'true':'false');
+    b.addEventListener('click', function(){
+      state.age = a;
+      box.querySelectorAll('.chip').forEach(function(c){ c.setAttribute('aria-pressed', c.dataset.age===a ? 'true':'false'); });
+      render();
+    });
+    box.appendChild(b);
+  });
+})();
+// 운동 칩
+(function(){
+  const box = $('exChips');
+  [['yes','한다'],['no','안 한다']].forEach(function(pair){
+    const b = document.createElement('button');
+    b.type='button'; b.className='chip'; b.dataset.ex=pair[0]; b.textContent=pair[1];
+    b.setAttribute('aria-pressed', pair[0]===state.ex ? 'true':'false');
+    b.addEventListener('click', function(){
+      state.ex = pair[0];
+      box.querySelectorAll('.chip').forEach(function(c){ c.setAttribute('aria-pressed', c.dataset.ex===pair[0] ? 'true':'false'); });
+      render();
+    });
+    box.appendChild(b);
+  });
+})();
+
+// 입력 바인딩
+[['inIncome','income'],['inSalary','salary'],['inAsset','asset'],['inSleep','sleep'],['inOtt','ott']].forEach(function(p){
+  const el = $(p[0]);
+  el.addEventListener('input', function(){
+    const v = parseFloat(el.value);
+    state[p[1]] = isNaN(v) ? 0 : v;
+    render();
+  });
+});
+// 빠른 값
+document.querySelectorAll('.quick').forEach(function(q){
+  q.addEventListener('click', function(e){
+    const b = e.target.closest('button'); if(!b) return;
+    const el = $(q.dataset.target);
+    el.value = b.dataset.v;
+    const v = parseFloat(b.dataset.v);
+    const key = {'inIncome':'income','inSalary':'salary','inAsset':'asset','inSleep':'sleep','inOtt':'ott'}[q.dataset.target];
+    state[key] = isNaN(v) ? 0 : v;
+    render();
+  });
+});
+
+function render(){
+  const age = state.age;
+  const annualIncome = state.income * 12;
+  const ageLabel = AGE_LABEL[age];
+
+  /* --- hero: 가구소득 --- */
+  const incTop = topPct('income', age, annualIncome);
+  const incBand = topBand('income', age, annualIncome);
+  const incMean = M.income.ages[age][1];
+  const incMed  = M.income.ages[age][0];
+
+  $('heroCap').innerHTML = '<b>'+ageLabel+' 가구</b> · 가구소득(세전) 기준' + (AGE_NOTE[age] ? ' <span style="color:#6b7890">· '+AGE_NOTE[age]+'</span>' : '');
+  $('heroNum').textContent = pctShort(incTop) + '%';
+  $('heroRange').innerHTML = '<span>추정 </span>' + (incBand[0]===incBand[1] ? pctText(incBand[0]) : pctShort(incBand[0])+'~'+pctShort(incBand[1])+'%');
+
+  const diff = annualIncome - incMean;
+  const diffPct = incMean > 0 ? (diff/incMean*100) : 0;
+  $('heroVs').innerHTML =
+    '연 ' + won(annualIncome) + ' <span class="'+(diff>=0?'up':'down')+'">('+(diff>=0?'+':'−')+won(Math.abs(diff))+', 평균 대비 '+(diffPct>=0?'+':'−')+Math.abs(diffPct).toFixed(0)+'%)</span><br>'+
+    '동갑내기 중앙값 <b>' + won(incMed) + '</b> · 평균 <b>' + won(incMean) + '</b>';
+
+  const pos = Math.max(1.5, Math.min(98.5, 100 - incTop));
+  $('stripFill').style.width = pos + '%';
+  $('stripDot').style.left = pos + '%';
+
+  /* --- 순자산 카드 --- */
+  const aTop = topPct('asset', age, state.asset);
+  const aBand = topBand('asset', age, state.asset);
+  const aMed = M.asset.ages[age][0], aMean = M.asset.ages[age][1];
+  $('assetV').textContent = wonShort(state.asset);
+  $('assetTop').innerHTML = '상위 '+pctText(aTop) + (aBand[0]!==aBand[1] ? '<em>추정 '+pctShort(aBand[0])+'~'+pctShort(aBand[1])+'%</em>' : '');
+  $('assetR').innerHTML = '동갑내기 중앙값 <b>'+won(aMed)+'</b> · 평균 <b>'+won(aMean)+'</b>';
+  $('assetBar').style.width = Math.max(2, Math.min(100, 100-aTop)) + '%';
+
+  /* --- 연봉 카드 --- */
+  const sTop = topPct('salary', age, state.salary);
+  const sBand = topBand('salary', age, state.salary);
+  const sMed = M.salary.ages[age][0], sMean = M.salary.ages[age][1];
+  $('salaryV').textContent = wonShort(state.salary);
+  $('salaryTop').innerHTML = '상위 '+pctText(sTop) + (sBand[0]!==sBand[1] ? '<em>추정 '+pctShort(sBand[0])+'~'+pctShort(sBand[1])+'%</em>' : '');
+  $('salaryR').innerHTML = '동갑내기 중앙값 <b>'+won(sMed)+'</b> · 평균 <b>'+won(sMean)+'</b>';
+  $('salaryBar').style.width = Math.max(2, Math.min(100, 100-sTop)) + '%';
+
+  /* --- 수면 --- */
+  const sleepMin = state.sleep * 60;
+  const sAvg = SLEEP[age];
+  const sGap = Math.round(sleepMin - sAvg);
+  $('sleepM').innerHTML = hm(sleepMin);
+  let sBadge = '<span class="badge mid">권장 7~9h</span>';
+  if(state.sleep >= 7 && state.sleep <= 9) sBadge = '<span class="badge ok">권장 범위</span>';
+  else if(state.sleep < 7) sBadge = '<span class="badge no">권장보다 짧음</span>';
+  $('sleepD').innerHTML = '동갑 평균 <b>'+hm(sAvg)+'</b> · ' + (sGap === 0
+    ? '평균과 같아요. '
+    : Math.abs(sGap)+'분 <b>'+(sGap>0?'많이':'적게')+'</b> 잡니다. ') + sBadge;
+
+  /* --- 운동 --- */
+  const exRate = EXERCISE[age];
+  $('exM').innerHTML = (state.ex==='yes' ? '주 1회 이상' : '주 1회 미만');
+  $('exD').innerHTML = state.ex==='yes'
+    ? ageLabel+' <b>'+exRate+'%</b>가 참여하는 그룹입니다. (나머지 '+(100-exRate).toFixed(1)+'% 미참여)'
+    : ageLabel+' <b>'+exRate+'%</b>는 주 1회 30분 이상 참여하고 있어요.';
+
+  /* --- OTT --- */
+  const oDiff = state.ott - OTT.meanSpend;
+  $('ottM').innerHTML = comma(state.ott) + '<small>원 / 월</small>';
+  $('ottD').innerHTML = '유료 OTT 이용자 월평균 <b>'+comma(OTT.meanSpend)+'원</b> 대비 '+
+    '<b>'+(oDiff>=0?'+':'−')+comma(Math.abs(oDiff))+'원</b><br><span style="font-size:11px">유료 이용률 '+
+    OTT.paidRate+'% (2025 조사)</span>';
+
+  /* --- 개선 포인트 --- */
+  const tips = [];
+  if(state.sleep < 7){
+    tips.push({e:'🌙', t:'수면을 30분만 더', p:'동갑내기 평균은 <strong>'+hm(sAvg)+'</strong>인데 지금은 '+hm(sleepMin)+'입니다. 성인 권장(7~9시간)에 30분이 모자라요. 취침 시각을 30분 앞당기는 것부터.'});
+  } else if(state.sleep > 9){
+    tips.push({e:'🌙', t:'수면 시간대 점검', p:'9시간을 넘으면 오히려 피로가 남기도 합니다. 주말 몰아자기보다 <strong>기상 시각 고정</strong>이 효과적입니다.'});
+  }
+  if(state.ex === 'no'){
+    tips.push({e:'🏃', t:'주 1회 30분부터', p:'동갑내기 <strong>'+exRate+'%</strong>가 주 1회 30분 이상 운동합니다. 걷기 30분이면 참여 그룹에 들어갑니다.'});
+  }
+  if(state.ott >= 15000){
+    tips.push({e:'📺', t:'구독료 다이어트', p:'유료 OTT 이용자 평균보다 <strong>'+comma(oDiff)+'원</strong> 많습니다. 광고형 요금제나 연간 결제로 같은 콘텐츠를 낮은 값에 볼 수 있어요.'});
+  }
+  if(state.asset < aMed){
+    tips.push({e:'🏠', t:'중앙값까지 ' + won(aMed - state.asset), p:ageLabel+' 가구 순자산 중앙값은 <strong>'+won(aMed)+'</strong>이고, 지금은 하위 <strong>'+Math.round(100-aTop)+'%</strong> 구간입니다. 같은 연령대 평균 부채는 <strong>'+won(DEBT[age])+'</strong>예요.'});
+  }
+  if(state.salary < sMed && tips.length < 2){
+    tips.push({e:'💼', t:'연봉 중앙값과 '+won(sMed-state.salary)+' 차이', p:ageLabel+' 임금근로자 중위 연봉은 <strong>'+won(sMed)+'</strong>입니다. 지금 위치는 상위 <strong>'+pctText(sTop)+'</strong>.'});
+  }
+  if(tips.length === 0){
+    tips.push({e:'✨', t:'세 지표 모두 중앙값 위', p:'소득·자산·연봉이 모두 동갑내기 중앙값을 넘습니다. 이 상태를 유지하려면 <strong>자산의 유동성</strong>과 <strong>수면</strong>을 같이 보세요.'});
+  }
+  if(tips.length === 1){
+    if(state.salary >= sMed){
+      tips.push({e:'💼', t:'연봉은 중앙값보다 '+won(state.salary-sMed), p:ageLabel+' 임금근로자 중위 연봉 <strong>'+won(sMed)+'</strong>보다 높습니다. 지금 위치는 상위 <strong>'+pctText(sTop)+'</strong>.'});
+    } else if(annualIncome >= incMed){
+      tips.push({e:'💰', t:'가구소득은 중앙값보다 '+won(annualIncome-incMed), p:ageLabel+' 가구 중위 소득 <strong>'+won(incMed)+'</strong>을 넘습니다. 지금 위치는 상위 <strong>'+pctText(incTop)+'</strong>.'});
+    } else {
+      tips.push({e:'📊', t:'숫자는 참고용', p:'표본조사 기반 추정이라 실제 분포와 차이가 있습니다. <strong>평균보다 중앙값</strong>이 내 위치를 더 잘 설명합니다.'});
+    }
+  }
+  $('tips').innerHTML = tips.slice(0,2).map(function(t){
+    return '<div class="tip"><div class="e">'+t.e+'</div><div><b>'+t.t+'</b><p>'+t.p+'</p></div></div>';
+  }).join('');
+
+  // 공유용 캐시
+  lastRender = {age:age, incTop:incTop, incBand:incBand, aTop:aTop, aBand:aBand, sTop:sTop, sBand:sBand,
+    income:annualIncome, salary:state.salary, asset:state.asset, sleep:state.sleep, ex:state.ex, ott:state.ott,
+    tip1:(tips[0] ? tips[0].t : '')};
+}
+let lastRender = null;
+
+/* ============================================================
+   5. 공유 카드 (1080×1350)
+   ============================================================ */
+function fitText(ctx, text, maxW, base){
+  let size = base;
+  ctx.font = '900 ' + size + 'px "Noto Sans KR", "Malgun Gothic", sans-serif';
+  while(ctx.measureText(text).width > maxW && size > 24){
+    size -= 4;
+    ctx.font = '900 ' + size + 'px "Noto Sans KR", "Malgun Gothic", sans-serif';
+  }
+  return size;
+}
+function roundRect(ctx,x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
+}
+function drawCard(){
+  const W = 1080, H = 1350;
+  const cv = document.createElement('canvas');
+  cv.width = W; cv.height = H;
+  const ctx = cv.getContext('2d');
+  const d = lastRender;
+
+  // 배경
+  const g = ctx.createLinearGradient(0,0,W,H);
+  g.addColorStop(0,'#0d1726'); g.addColorStop(.5,'#090f1a'); g.addColorStop(1,'#06090f');
+  ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+  let rg = ctx.createRadialGradient(880,-120,60,880,-120,780);
+  rg.addColorStop(0,'rgba(252,211,77,.20)'); rg.addColorStop(1,'rgba(252,211,77,0)');
+  ctx.fillStyle = rg; ctx.fillRect(0,0,W,H);
+  rg = ctx.createRadialGradient(120,120,60,120,120,720);
+  rg.addColorStop(0,'rgba(94,234,212,.20)'); rg.addColorStop(1,'rgba(94,234,212,0)');
+  ctx.fillStyle = rg; ctx.fillRect(0,0,W,H);
+
+  // 테두리
+  ctx.strokeStyle = 'rgba(255,255,255,.10)'; ctx.lineWidth = 2;
+  roundRect(ctx, 36, 36, W-72, H-72, 48); ctx.stroke();
+
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  // 브랜드
+  ctx.fillStyle = '#5eead4'; ctx.font = '900 40px "Noto Sans KR","Malgun Gothic",sans-serif';
+  ctx.fillText('상위 몇 %?', 88, 148);
+  ctx.fillStyle = '#7d8aa5'; ctx.font = '700 26px "Noto Sans KR","Malgun Gothic",sans-serif';
+  ctx.fillText('전국민 평균 비교 · 내 위치 판독기', 88, 190);
+
+  // 나이대
+  ctx.fillStyle = '#c3cee0'; ctx.font = '800 33px "Noto Sans KR","Malgun Gothic",sans-serif';
+  ctx.fillText(d.age ? AGE_LABEL[d.age] + ' 가구 · 가구소득 기준' : '', 88, 296);
+
+  // 상위 라벨
+  ctx.fillStyle = '#93a2ba'; ctx.font = '900 46px "Noto Sans KR","Malgun Gothic",sans-serif';
+  ctx.fillText('상위', 88, 400);
+
+  // 큰 숫자 (폭을 넘으면 가로로 축소)
+  const bigTxt = (d.incTop < 0.5) ? '1% 이내' : Math.round(d.incTop) + '%';
+  ctx.save();
+  ctx.translate(84, 624);
+  let fs = 236;
+  ctx.font = '900 ' + fs + 'px "Noto Sans KR","Malgun Gothic",sans-serif';
+  const tw = ctx.measureText(bigTxt).width;
+  const maxW = W - 176;
+  if(tw > maxW) ctx.scale(maxW / tw, 1);
+  const grad = ctx.createLinearGradient(0, -190, 0, 10);
+  grad.addColorStop(0,'#ffffff'); grad.addColorStop(.62,'#a7f3d0'); grad.addColorStop(1,'#5eead4');
+  ctx.fillStyle = grad;
+  ctx.fillText(bigTxt, 0, 0);
+  ctx.restore();
+
+  // 범위 / 중앙값
+  ctx.fillStyle = '#9fb0c9'; ctx.font = '700 31px "Noto Sans KR","Malgun Gothic",sans-serif';
+  const bandTxt = (d.incBand[0]===d.incBand[1]) ? '' : '추정 구간 ' + pctShort(d.incBand[0]) + '~' + pctShort(d.incBand[1]) + '%  ·  ';
+  ctx.fillText(bandTxt + '동갑내기 중앙값 ' + won(M.income.ages[d.age][0]), 88, 700);
+
+  // 구분선
+  ctx.strokeStyle = 'rgba(255,255,255,.10)'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(88, 752); ctx.lineTo(W-88, 752); ctx.stroke();
+
+  // 3지표
+  const items = [
+    ['가구소득', pctShort(d.incTop) + '%'],
+    ['순자산', pctShort(d.aTop) + '%'],
+    ['내 연봉', pctShort(d.sTop) + '%']
+  ];
+  const colW = (W-176)/3;
+  items.forEach(function(it,i){
+    const x = 88 + colW*i;
+    ctx.fillStyle = '#7d8aa5'; ctx.font = '700 26px "Noto Sans KR","Malgun Gothic",sans-serif';
+    ctx.fillText(it[0], x, 826);
+    ctx.fillStyle = '#e9eefb'; ctx.font = '900 64px "Noto Sans KR","Malgun Gothic",sans-serif';
+    ctx.fillText(it[1], x, 900);
+    ctx.fillStyle = '#5eead4'; ctx.font = '800 23px "Noto Sans KR","Malgun Gothic",sans-serif';
+    ctx.fillText('상위', x, 940);
+  });
+
+  // 생활 습관 한 줄
+  ctx.fillStyle = '#c3cee0'; ctx.font = '700 29px "Noto Sans KR","Malgun Gothic",sans-serif';
+  const sleepTxt = '수면 ' + Math.floor(d.sleep) + '시간' + (d.sleep % 1 ? ' 30분' : '') + '  ·  동갑 평균 ' + hm(SLEEP[d.age]);
+  ctx.fillText(sleepTxt, 88, 1030);
+
+  // 개선 포인트 박스
+  const tipTitle = d.tip1 || '';
+  roundRect(ctx, 88, 1072, W-176, 118, 28);
+  ctx.fillStyle = 'rgba(94,234,212,.09)'; ctx.fill();
+  ctx.strokeStyle = 'rgba(94,234,212,.22)'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.fillStyle = '#a7f3d0'; ctx.font = '800 26px "Noto Sans KR","Malgun Gothic",sans-serif';
+  ctx.fillText('내 위치를 바꾸는 한 가지', 120, 1112);
+  ctx.fillStyle = '#e9eefb'; ctx.font = '900 33px "Noto Sans KR","Malgun Gothic",sans-serif';
+  ctx.fillText(tipTitle || '30분이면 다시 재볼 수 있어요', 120, 1160);
+
+  // 하단
+  ctx.fillStyle = '#7d8aa5'; ctx.font = '700 24px "Noto Sans KR","Malgun Gothic",sans-serif';
+  ctx.fillText('국가데이터처 가계금융복지조사 2026 · 국세청 근로소득 2024 · 참고용 추정', 88, 1230);
+  ctx.fillStyle = '#5eead4'; ctx.font = '900 32px "Noto Sans KR","Malgun Gothic",sans-serif';
+  ctx.fillText('sw391011-png.github.io/percent', 88, 1276);
+
+  return cv;
+}
+
+function toast(msg){
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('on');
+  clearTimeout(t._t);
+  t._t = setTimeout(function(){ t.classList.remove('on'); }, 2200);
+}
+
+$('btnPng').addEventListener('click', function(){
+  const btn = this;
+  btn.disabled = true;
+  const run = function(){
+    try{
+      const cv = drawCard();
+      cv.toBlob(function(blob){
+        if(!blob){ toast('이미지를 만들지 못했어요'); btn.disabled=false; return; }
+        const a = document.createElement('a');
+        const url = URL.createObjectURL(blob);
+        a.href = url;
+        a.download = '상위몇퍼센트_' + AGE_LABEL[state.age] + '.png';
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+        toast('카드 이미지를 저장했어요 (1080×1350)');
+        btn.disabled = false;
+      }, 'image/png');
+    }catch(e){ toast('이미지를 만들지 못했어요'); btn.disabled=false; }
+  };
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(run); else run();
+});
+
+$('btnCopy').addEventListener('click', function(){
+  const d = lastRender;
+  const txt = [
+    '[상위 몇 %? · 내 위치 판독기]',
+    AGE_LABEL[d.age] + ' 가구 기준',
+    '· 가구소득 ' + won(d.income) + ' → 상위 ' + pctShort(d.incTop) + '% (추정 ' + pctShort(d.incBand[0]) + '~' + pctShort(d.incBand[1]) + '%)',
+    '· 가구 순자산 ' + won(d.asset) + ' → 상위 ' + pctShort(d.aTop) + '%',
+    '· 내 연봉 ' + won(d.salary) + ' → 상위 ' + pctShort(d.sTop) + '%',
+    '· 수면 ' + hm(d.sleep*60) + ' · 동갑 평균 ' + hm(SLEEP[d.age]),
+    '',
+    '국가데이터처 가계금융복지조사 2026 등 공표통계 기반 추정',
+    'sw391011-png.github.io/percent'
+  ].join('\n');
+  copyText(txt, '요약을 복사했어요');
+});
+
+$('btnLink').addEventListener('click', function(){
+  copyText('https://sw391011-png.github.io/percent/', '링크를 복사했어요');
+});
+
+function copyText(text, okMsg){
+  if(navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext){
+    navigator.clipboard.writeText(text).then(function(){ toast(okMsg); }, function(){ fallback(); });
+  } else fallback();
+  function fallback(){
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly','');
+    ta.style.position='fixed'; ta.style.left='-9999px';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); toast(okMsg); }catch(e){ toast('복사가 안 되면 주소를 길게 눌러 복사하세요'); }
+    ta.remove();
+  }
+}
+
+$('btnGo').addEventListener('click', function(){
+  const r = $('results');
+  r.scrollIntoView({behavior:'smooth', block:'start'});
+});
+
+/* first paint */
+render();
+window.addEventListener('resize', function(){ /* layout only */ });
+
+})();
+</script>
+</body>
+</html>
