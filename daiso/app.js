@@ -2143,10 +2143,11 @@
     if (!window.RKWatch) return;
     bindNotiPerm();
     var run = function () { refreshNotiBadge(); };
+    /* idle 콜백이 오지 않는 환경(배경 탭·일부 모바일 브라우저)에서도 배지가 뜨도록 한 번은 타이머로 돌린다. */
+    setTimeout(run, 2500);
     if ("requestIdleCallback" in window) {
-      try { requestIdleCallback(run, { timeout: 5000 }); return; } catch (e) {}
+      try { requestIdleCallback(run, { timeout: 6000 }); } catch (e) {}
     }
-    setTimeout(run, 1500);
   }
 
   function deltaChipHTML(it) {
@@ -3384,5 +3385,10 @@
     appendChunk();
   }).catch(function () {});
   loadIndex();
-  initNoti();
+  /* features.js(RKWatch)가 app.js 뒤에 실행되므로 DOM 파싱이 끝난 뒤에 시작한다. */
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () { initNoti(); });
+  } else {
+    initNoti();
+  }
 })();
