@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#502bb5">
+<meta name="google-adsense-account" content="ca-pub-1228559005793652">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1228559005793652" crossorigin="anonymous"></script>
+<title>우리집 사용설명서 — 수도 밸브·차단기·가전 모델·관리실 연락처 카드</title>
+<meta name="description" content="수도 밸브 위치, 차단기함, 가전 모델, 관리사무소 연락처를 카드로 정리하고 필요한 카드만 골라 가족에게 복사·인쇄하세요. 백업 파일로 다른 기기에도 옮길 수 있습니다.">
+<meta name="keywords" content="우리집 사용설명서, 수도 밸브 위치, 차단기함 위치, 가전 모델 확인, 관리사무소 연락처, 집 정보 정리, 가족 공유">
+<meta name="author" content="유정">
+<meta name="format-detection" content="telephone=no">
+<link rel="canonical" href="https://sw391011-png.github.io/home-manual/">
+<meta property="og:title" content="우리집 사용설명서 — 급할 때 찾는 집 정보 카드">
+<meta property="og:description" content="수도 밸브·차단기·가전 모델·연락처를 카드로 남기고, 가족에게 보여줄 카드만 골라 복사·인쇄·백업하세요.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sw391011-png.github.io/home-manual/">
+<meta property="og:site_name" content="우리집 안내서">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:image" content="https://sw391011-png.github.io/home-manual/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="우리집 사용설명서 — 급할 때 찾는 집 정보 카드">
+<meta name="twitter:description" content="수도 밸브·차단기·가전 모델·연락처 카드를 만들고 필요한 카드만 가족에게 전달하세요.">
+<meta name="twitter:image" content="https://sw391011-png.github.io/home-manual/og.png">
+<link rel="stylesheet" href="style.css?v=2">
+<script src="app.js?v=2" defer></script>
+<link rel="icon" href="assets/app-icon.svg" type="image/svg+xml">
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header>
+  <div class="wrap top">
+    <a href="./" class="brand"><span aria-hidden="true" class="logo">⌂</span> 우리집 안내서</a>
+    <span class="hint">이 기기에만 저장 · 백업 가능</span>
+  </div>
+</header>
+<main id="main" class="wrap">
+  <section class="hero">
+    <div>
+      <p class="eyebrow">가족이 같은 정보를 보도록</p>
+      <h1>우리집<br class="desk"> 사용설명서</h1>
+      <p>급할 때는 잘 안 떠오르는 집 정보를 카드로 정리하세요. 공유할 때는 가족에게 보여줄 것만 고를 수 있어요.</p>
+    </div>
+    <div class="paths">
+      <div><strong>위치</strong><span>수도 밸브, 차단기함</span></div>
+      <div><strong>모델</strong><span>보일러, 세탁기</span></div>
+      <div><strong>연락처</strong><span>관리실, 수리 문의</span></div>
+    </div>
+  </section>
+  <section class="safety" aria-label="공유 시 주의">
+    <strong>비밀번호·출입코드는 적지 마세요.</strong> 기록은 이 기기의 브라우저에 저장돼요. 복사·인쇄 전에는 주소나 개인 연락처가 포함됐는지 확인하세요.
+  </section>
+
+  <div class="layout">
+    <section class="main-panel" aria-labelledby="catalog">
+      <div class="headline"><h2 id="catalog">우리집 카드</h2><button class="primary" id="new" type="button">+ 새 카드</button></div>
+      <div class="home-name">
+        <label for="home">우리집 이름 <span class="muted">(선택)</span></label>
+        <input id="home" maxlength="40" placeholder="예: 101동 1203호 / 부모님 댁" autocomplete="off">
+      </div>
+      <div class="finder"><label for="search">카드 검색</label><input id="search" type="search" placeholder="예: 보일러, 현관, 관리실" maxlength="100" autocomplete="off"></div>
+      <div class="filter" role="group" aria-label="카드 유형">
+        <button type="button" data-filter="all" aria-pressed="true">전체</button>
+        <button type="button" data-filter="water" aria-pressed="false">수도</button>
+        <button type="button" data-filter="power" aria-pressed="false">전기</button>
+        <button type="button" data-filter="device" aria-pressed="false">가전</button>
+        <button type="button" data-filter="contact" aria-pressed="false">연락처</button>
+        <button type="button" data-filter="other" aria-pressed="false">기타</button>
+      </div>
+      <p id="count" class="muted" role="status"></p>
+      <ul id="cards"></ul>
+      <div class="empty" id="empty" hidden>
+        <p id="empty-text"></p>
+        <button type="button" id="sample" class="secondary">예시 카드 보기</button>
+        <button type="button" id="reset-filter" class="secondary" hidden>검색·필터 지우기</button>
+      </div>
+    </section>
+
+    <aside class="share" aria-labelledby="share-title">
+      <p class="eyebrow">개인정보 확인 후 전달</p>
+      <h2 id="share-title">선택한 카드만 공유</h2>
+      <p id="selection-count" aria-live="polite">선택한 카드 0개</p>
+      <p class="muted" id="selection-hint">카드의 체크박스를 누르면 여기에 모여요.</p>
+      <ul id="selected"></ul>
+      <div class="share-actions">
+        <button type="button" class="primary" id="copy" disabled>텍스트 복사</button>
+        <button type="button" class="secondary" id="print" disabled>인쇄 · PDF</button>
+      </div>
+      <button type="button" class="tertiary" id="unselect" disabled>선택 모두 해제</button>
+    </aside>
+  </div>
+
+  <aside class="note">
+    <h2>기록에 관한 안내</h2>
+    <p>이 앱의 밸브·차단기 정보는 <strong>위치 기록용</strong>이에요. 설비 조작은 해당 시설이나 제조사 안내를 따르세요. 브라우저 데이터를 삭제하면 기록도 사라지므로, 가끔 <strong>백업 파일</strong>로 내려받아 두세요.</p>
+    <div class="backup">
+      <button type="button" class="secondary" id="export">백업 파일 내려받기</button>
+      <label class="file-label" for="import">백업 불러오기
+        <input id="import" type="file" accept="application/json,.json">
+      </label>
+    </div>
+    <button type="button" class="tertiary danger" id="clear">이 기기의 카드 모두 지우기</button>
+  </aside>
+
+  <p id="status" class="status" role="status"></p>
+
+  <aside class="ad" aria-label="광고">
+    <span class="ad-label">광고</span>
+    <ins class="adsbygoogle" style="display:block;width:100%;min-height:90px" data-ad-client="ca-pub-1228559005793652" data-ad-format="auto" data-full-width-responsive="true"></ins>
+  </aside>
+
+  <section id="print-zone" aria-label="인쇄 미리보기"></section>
+
+  <noscript><p class="safety">카드 추가·저장은 자바스크립트가 필요해요. 브라우저 설정에서 자바스크립트를 켜 주세요.</p></noscript>
+</main>
+
+<footer class="wrap">우리집 안내서 · 위치와 연락처는 바뀔 수 있어요. 확인한 날짜를 함께 남겨 두세요.</footer>
+
+<dialog id="editor" aria-labelledby="edit-title">
+  <form id="edit-form">
+    <div class="dialog-head"><h2 id="edit-title">새 카드</h2><button id="close" type="button" class="tertiary">닫기</button></div>
+    <p class="muted">한눈에 찾을 수 있도록 이름과 위치를 짧게 적어 주세요.</p>
+    <label for="title">이름 <span class="muted">(필수)</span></label>
+    <input id="title" maxlength="76" required placeholder="예: 세탁기 모델">
+    <label for="type">유형</label>
+    <select id="type">
+      <option value="water">수도</option>
+      <option value="power">전기</option>
+      <option value="device">가전</option>
+      <option value="contact">연락처</option>
+      <option value="other">기타</option>
+    </select>
+    <label for="place" id="place-label">위치</label>
+    <input id="place" maxlength="110" placeholder="예: 현관 옆 벽장 위쪽">
+    <label for="checked">확인한 날짜 <span class="muted">(선택)</span></label>
+    <input id="checked" type="date">
+    <label for="memo">상세 메모</label>
+    <textarea id="memo" rows="3" maxlength="500" placeholder="찾는 방법이나 참고 정보를 쓰세요. 비밀번호·출입코드는 쓰지 마세요."></textarea>
+    <div class="dialog-actions">
+      <button type="submit" class="primary">카드 저장</button>
+      <button type="button" class="tertiary danger" id="remove" hidden>카드 삭제</button>
+    </div>
+  </form>
+</dialog>
+
+<script>(adsbygoogle=window.adsbygoogle||[]).push({});</script>
+</body>
+</html>
