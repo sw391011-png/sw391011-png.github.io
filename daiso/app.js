@@ -59,7 +59,7 @@
   ["updatedLabel", "footUpdated", "reloadBtn", "wishBtn", "wishCount", "searchBtn", "searchRow", "malls", "mcat", "tabs", "q", "clearQ", "allToggle",
    "categoryChips", "countText", "periodDesc", "basisLine", "filterBtn", "filterDot",
    "activeFilters", "cards", "empty", "resetAll", "sentinel", "loading", "sheetBackdrop",
-   "sheet", "sheetClose", "sheetBody", "ctaLink", "ctaReview", "ctaYt", "filterBackdrop", "filterSheet",
+   "sheet", "sheetClose", "sheetBody", "sheetCta", "ctaLink", "ctaSize", "ctaStock", "ctaReview", "ctaYt", "filterBackdrop", "filterSheet",
    "filterClose", "priceOpts", "extraOpts", "viewOpts", "filterReset", "filterApply", "toTop",
    "feedPanel", "feedTitle", "feedSub", "feedDate", "feedTabs", "feedNote", "feedList", "feedEmpty",
    "feedEmptyTitle", "feedEmptySub", "feedToRank", "wishPanel", "wishSub", "wishNote", "wishList", "wishChanged",
@@ -2324,6 +2324,14 @@
         ? '<p class="note">무신사는 상품 설명을 이미지로 제공합니다. 자세한 설명은 상품 페이지에서 확인하세요.</p>'
         : '<p class="note">자세한 상품 설명은 공식몰 상품 페이지에서 확인하세요.</p>');
 
+    var storeNote = storeCheckUrl(mall, p)
+      ? '<p class="note">🏪 오프라인 재고 확인: ' +
+        (STORE_CHECK_URL[mall]
+          ? esc(mallLabel(mall)) + " 공식 ‘매장 상품 찾기’ 페이지에서 상품명·품번으로 매장별 재고를 조회할 수 있습니다."
+          : esc(mallLabel(mall)) + " 상품 페이지의 매장 재고·픽업 안내에서 가까운 매장의 재고를 확인할 수 있습니다.") +
+        " 매장 재고는 실시간 정보가 아닐 수 있으니 방문 전 매장에 한 번 더 확인하세요.</p>"
+      : "";
+
     return '<div class="hero">' +
         '<div class="hero-img"><img src="' + esc(p.image) + '" alt="" decoding="async" referrerpolicy="no-referrer"></div>' +
         "<div>" +
@@ -2357,7 +2365,7 @@
         "</div>" : "") +
       mineHTML +
       officialReview +
-      '<div class="sec"><h3><span class="ico">📦</span>상품 정보</h3><table class="spec"><tbody>' + specRows + "</tbody></table>" + officialBlock + "</div>" +
+      '<div class="sec"><h3><span class="ico">📦</span>상품 정보</h3><table class="spec"><tbody>' + specRows + "</tbody></table>" + officialBlock + storeNote + "</div>" +
       '<div class="sec" style="padding-bottom:8px"><p class="note">가격·순위·후기 수는 수집 시점(' +
         esc((currentData() && currentData().meta.updatedLabel) || "") + ") 기준입니다. 구매 전 공식몰에서 다시 확인하세요.</p></div>";
   }
@@ -2460,6 +2468,20 @@
     return "https://www.youtube.com/results?search_query=" + encodeURIComponent(ytQueryFor(p, mall));
   }
 
+  /* 오프라인 매장이 있는 몰 — 상세 시트에 ‘오프라인 재고 확인’ 버튼을 노출합니다.
+     전용 매장 재고 조회 페이지가 있는 몰은 그 주소를, 없는 몰은 상품 페이지(매장 재고·픽업 안내)를 엽니다. */
+  var STORE_MALLS = {
+    daiso: 1, oliveyoung: 1, emart: 1, nobrand: 1, costco: 1,
+    uniqlo: 1, nike: 1, hanssem: 1, aladin: 1, yes24: 1, samsung: 1
+  };
+  var STORE_CHECK_URL = {
+    daiso: "https://www.daisomall.co.kr/ms/msg/SCR_MSG_0015"   /* 다이소몰 ‘매장 상품 찾기’ */
+  };
+  function storeCheckUrl(mall, p) {
+    if (!p || p.type === "vehicle" || !STORE_MALLS[mall]) return "";
+    return STORE_CHECK_URL[mall] || p.productUrl || "";
+  }
+
   function openSheet(mall, id) {
     var d = state.data[mall] || currentData();
     if (!d) return;
@@ -2482,6 +2504,23 @@
     el.sheetBody.scrollTop = 0;
     el.ctaLink.href = p.productUrl;
     el.ctaReview.href = p.reviewUrl;
+    if (p.productUrl) {
+      el.ctaSize.href = p.productUrl;
+      el.ctaSize.hidden = false;
+      el.ctaSize.textContent = p.type === "vehicle" ? "📐 제원·크기 확인 ↗" : "📐 제품 크기 확인 ↗";
+    } else {
+      el.ctaSize.hidden = true;
+      el.ctaSize.removeAttribute("href");
+    }
+    var storeUrl = storeCheckUrl(mall, p);
+    if (storeUrl) {
+      el.ctaStock.href = storeUrl;
+      el.ctaStock.hidden = false;
+    } else {
+      el.ctaStock.hidden = true;
+      el.ctaStock.removeAttribute("href");
+    }
+    if (el.sheetCta) el.sheetCta.classList.toggle("no-stock", !storeUrl);
     var ytQ = ytQueryFor(p, mall);
     el.ctaYt.href = ytSearchUrl(p, mall);
     el.ctaYt.setAttribute("aria-label", "유튜브에서 " + ytQ + " 검색");

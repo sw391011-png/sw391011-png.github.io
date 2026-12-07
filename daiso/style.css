@@ -377,9 +377,13 @@ main{max-width:1200px;margin:0 auto;padding-bottom:12px}
 .sheet-body{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:6px 0 14px}
 .sheet-cta{display:flex;align-items:center;gap:8px;padding:10px 16px calc(12px + var(--safe-b));border-top:1px solid var(--line);background:var(--surface);flex:0 0 auto}
 .sheet-cta.two{gap:8px}
-.sheet-cta.three{flex-wrap:wrap;row-gap:8px}
-.sheet-cta.three #ctaLink{flex:1 1 100%;order:3}
-.sheet-cta.three #ctaReview,.sheet-cta.three #ctaYt{flex:1 1 calc(50% - 4px);min-width:0;font-size:13px;padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 상세 시트 CTA — 4~5개 버튼을 2열 그리드로 정렬 (마지막 구매 버튼은 전체 폭) */
+.sheet-cta.multi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.sheet-cta.multi .btn{min-width:0;height:44px;font-size:13px;padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sheet-cta.multi .btn[hidden]{display:none}
+.sheet-cta.multi #ctaLink{grid-column:1 / -1;height:48px;font-size:14.5px}
+.sheet-cta.multi.no-stock #ctaYt{grid-column:1 / -1}
+@media (max-width:380px){.sheet-cta.multi{gap:6px}.sheet-cta.multi .btn{font-size:12px;padding:0 4px}}
 .cta-price{font-size:17px;font-weight:800;letter-spacing:-.03em}
 .cta-price span{font-size:12px;font-weight:600;margin-left:1px}
 .btn{
