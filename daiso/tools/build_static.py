@@ -1,34 +1,169 @@
-"""Regenerate published HTML snapshots after updating data/*.json."""
+"""Regenerate published HTML snapshots after updating data/*.json.
+
+- malls/{key}.html : 19개 몰 전체 정적 랭킹 페이지 (제목·설명·JSON-LD·내부 링크)
+- total.html       : 통합 랭킹 페이지의 JSON-LD 블록(JSONLD 주석 사이)만 갱신
+- index.html       : 홈 급상승 목록(HOME-*), 몰별 링크(MALL-LINKS)
+- sitemap.xml      : 위에서 만든 모든 정적 페이지
+"""
 import argparse
 from html import escape
 import json
+import re
 from pathlib import Path
 from urllib.parse import urlencode, urlsplit
 from xml.etree import ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = "https://sw391011-png.github.io/daiso/"
+SITE = "랭킹킹"
+TOP_N = 10
+
+# key -> (제목, 설명, 탭 목록(None이면 데이터의 모든 탭), 구매 전 확인 팁)
 MALLS = {
-    "daiso": ("다이소몰 일간·주간 랭킹", ("daily", "weekly"),
-              "일간은 당일 후보를, 주간은 며칠에 걸쳐 많이 고른 상품을 살피는 데 쓰세요. 같은 가격이라면 티슈는 매수, 물티슈는 매수와 크기를 함께 보세요. 매장에서 살 때는 상품 번호와 방문할 매장의 재고를 확인하세요."),
-    "oliveyoung": ("올리브영 판매 랭킹", ("selling",),
-                  "마스크팩이나 기획세트는 선택한 옵션의 매수와 증정품 구성부터 보세요. 쿠폰 적용 뒤의 결제액을 실제 사용할 매수로 나누면 구성이 다른 상품도 비교하기 쉽습니다."),
-    "naver": ("네이버플러스 스토어 구매·조회 랭킹", ("buy", "click"),
-              "당일 관심을 받은 품목을 찾으려면 조회 목록을, 구매 후보를 추리려면 구매 목록을 먼저 보세요. eSIM은 한 사람이 여행 전체 기간 동안 사용할 옵션 가격과 고속 데이터 한도, 개통 조건을 확인하세요."),
-    "costco": ("코스트코 온라인몰 리뷰·평점 랭킹", ("review", "rating"),
-               "리뷰가 많은 순서와 별점이 높은 순서를 나눠 보세요. 대용량 생필품은 총액을 롤 수나 총 길이로 나눠 보고, 집에서 실제로 보관할 공간을 확인한 뒤 주문하세요."),
+    "daiso": dict(
+        title="다이소 인기순위 TOP 30 · 급상승·일간·주간 랭킹 | 랭킹킹",
+        desc="다이소몰 공식 판매 랭킹을 급상승·일간·주간으로 나눠 상위 30개 상품의 이름과 가격, 공식 상품 링크를 한 번에 정리했습니다. 1,000원 주방·수납·문구용품부터 시즌 상품까지 매일 갱신됩니다.",
+        tabs=None,
+        tip="일간은 당일 후보를, 주간은 며칠에 걸쳐 많이 고른 상품을 살피는 데 쓰세요. 같은 가격이라면 티슈는 매수, 물티슈는 매수와 크기를 함께 보세요. 매장에서 살 때는 상품 번호와 방문할 매장의 재고를 확인하세요.",
+    ),
+    "oliveyoung": dict(
+        title="올리브영 인기순위 TOP 30 · 실시간 판매 랭킹 | 랭킹킹",
+        desc="올리브영 공식 판매 랭킹 상위 30개를 순위·가격·공식몰 링크로 정리했습니다. 마스크팩·선크림·기획세트처럼 지금 많이 팔리는 화장품을 장바구니에 담기 전에 비교해 보세요.",
+        tabs=("selling",),
+        tip="마스크팩이나 기획세트는 선택한 옵션의 매수와 증정품 구성부터 보세요. 쿠폰 적용 뒤의 결제액을 실제 사용할 매수로 나누면 구성이 다른 상품도 비교하기 쉽습니다.",
+    ),
+    "naver": dict(
+        title="네이버플러스 스토어 인기순위 · 구매·조회 베스트 | 랭킹킹",
+        desc="네이버플러스 스토어의 최근 1일 구매 많은 순·많이 본 순 베스트를 각각 상위 30개씩 정리했습니다. eSIM, 생활용품처럼 지금 네이버에서 많이 사고 많이 보는 상품을 순위와 가격으로 확인하세요.",
+        tabs=("buy", "click"),
+        tip="당일 관심을 받은 품목을 찾으려면 조회 목록을, 구매 후보를 추리려면 구매 목록을 먼저 보세요. eSIM은 여행 전체 기간 동안 사용할 옵션 가격과 데이터 한도, 개통 조건을 확인하세요.",
+    ),
+    "costco": dict(
+        title="코스트코 인기순위 · 리뷰·평점 베스트 TOP 30 | 랭킹킹",
+        desc="코스트코 코리아 온라인몰은 공개 판매 순위가 없어 공식 리뷰 수와 평점 순으로 상위 상품을 정리했습니다. 대용량 생필품·식품을 사기 전에 리뷰 수, 별점, 가격을 함께 보세요.",
+        tabs=("review", "rating"),
+        tip="리뷰가 많은 순서와 별점이 높은 순서를 나눠 보세요. 대용량 생필품은 총액을 롤 수나 총 길이로 나눠 보고, 집에서 실제로 보관할 공간을 확인한 뒤 주문하세요.",
+    ),
+    "musinsa": dict(
+        title="무신사 인기순위 실시간 랭킹 · 1일·1주 베스트 | 랭킹킹",
+        desc="무신사 실시간·1일·1주 랭킹 상위 상품을 순위·가격·공식 상품 링크로 정리했습니다. 매출·조회수·후기 수를 반영한 순위라 지금 무신사에서 인기 있는 패션 아이템을 빠르게 볼 수 있습니다.",
+        tabs=("REALTIME", "DAILY", "WEEKLY"),
+        tip="무신사 랭킹은 매출·조회수·후기 수를 함께 반영합니다. 실제 결제 금액은 쿠폰과 회원 등급에 따라 달라지니 상품 상세에서 사이즈와 배송비를 확인하세요.",
+    ),
+    "kurly": dict(
+        title="마켓컬리 실시간 인기순위 TOP 30 | 랭킹킹",
+        desc="마켓컬리 '실시간 인기랭킹' 컬리 추천순 상위 30개를 순위·가격·공식 링크로 정리했습니다. 샛별배송 식품과 간편식 중 지금 많이 담기는 상품을 장보기 전에 확인하세요.",
+        tabs=("ranking",),
+        tip="컬리 인기랭킹은 추천순이라 판매량 순서와 다를 수 있습니다. 샛별배송 마감 시각과 냉장·냉동 배송비를 상품 페이지에서 확인하세요.",
+    ),
+    "emart": dict(
+        title="이마트몰 베스트 인기순위 · 새벽배송 TOP 30 | 랭킹킹",
+        desc="이마트몰 공식 베스트 랭킹을 전체·이마트·새벽배송으로 나눠 상위 상품을 정리했습니다. 장보기 목록을 만들 때 순위와 가격을 함께 비교해 보세요.",
+        tabs=("all", "emart", "earlymorning"),
+        tip="이마트몰 베스트는 전체·이마트·새벽배송 목록이 서로 다릅니다. 매장 픽업과 새벽배송 가능 지역, 최소 주문 금액을 먼저 확인하세요.",
+    ),
+    "nobrand": dict(
+        title="노브랜드 인기상품 베스트 순위 | 랭킹킹",
+        desc="노브랜드 전문관 공식 베스트 랭킹 상품을 순위·가격·공식 링크로 정리했습니다. 가성비 좋은 간식과 생활용품을 고를 때 지금 많이 팔리는 상품부터 보세요.",
+        tabs=("best",),
+        tip="노브랜드 상품은 매장별 재고가 다릅니다. 온라인 주문 가능 여부와 매장 판매가가 같은지 상품 페이지에서 확인하세요.",
+    ),
+    "kakao": dict(
+        title="카카오톡 선물하기 인기순위 TOP 30 | 랭킹킹",
+        desc="카카오톡 선물하기 공식 랭킹(전체 카테고리) 상위 30개를 순위·가격·공식 링크로 정리했습니다. 생일·기념일 선물을 고를 때 지금 많이 선물하는 상품부터 보세요.",
+        tabs=("ranking",),
+        tip="선물하기 가격은 정가와 할인가가 함께 표시될 수 있습니다. 받는 사람 주소가 필요 없는 모바일 쿠폰인지, 유효기간은 언제까지인지 확인하세요.",
+    ),
+    "uniqlo": dict(
+        title="유니클로 인기순위 TOP 30 · 여성·남성·키즈 | 랭킹킹",
+        desc="유니클로 전일 온라인스토어·매장 판매금액 기준 인기순위를 여성·남성·키즈·베이비로 나눠 정리했습니다. 히트텍·플리스처럼 지금 잘 팔리는 의류를 가격과 함께 비교하세요.",
+        tabs=("women", "men", "kids", "baby"),
+        tip="유니클로 순위는 전일 온라인스토어와 매장 판매금액을 합산한 값입니다. 온라인 재고와 매장 재고가 다르니 사이즈는 상품 페이지에서 확인하세요.",
+    ),
+    "samsung": dict(
+        title="삼성닷컴 판매량순 인기순위 · 스마트폰·TV·가전 | 랭킹킹",
+        desc="삼성닷컴 제품 목록의 판매량순 정렬을 스마트폰·TV·냉장고·세탁기·에어컨·청소기·모니터로 나눠 정리했습니다. 모델명과 가격을 함께 보고 공식몰에서 사양을 확인하세요.",
+        tabs=None,
+        tip="삼성닷컴 판매량순은 카테고리별 정렬이라 전체 판매량 순위가 아닙니다. 카드·통신사 할인과 설치 조건은 구매 화면에서 확인하세요.",
+    ),
+    "nike": dict(
+        title="나이키 베스트셀러 인기순위 TOP 30 | 랭킹킹",
+        desc="나이키닷컴 공식 베스트셀러 순위 상위 상품을 순위·가격·공식 링크로 정리했습니다. 러닝화·운동화·의류 중 지금 많이 팔리는 모델과 가격을 확인하세요.",
+        tabs=("best",),
+        tip="나이키 베스트셀러는 월 단위로 갱신됩니다. 사이즈별 재고와 정가·할인가, 반품 조건을 상품 페이지에서 확인하세요.",
+    ),
+    "aliexpress": dict(
+        title="알리익스프레스 인기상품 순위 · 카테고리별 TOP | 랭킹킹",
+        desc="알리익스프레스 코리아 카테고리별 인기상품(누적 판매량 정렬)을 휴대폰·전자·생활가전·홈·뷰티·스포츠·취미 7개 카테고리로 나눠 정리했습니다. 원화 표시가와 판매량을 비교해 보세요.",
+        tabs=None,
+        tip="알리익스프레스 가격은 환율과 쿠폰에 따라 달라집니다. 배송 예정일, 무료 반품 여부, 관부가세 포함 여부를 주문 전에 확인하세요.",
+    ),
+    "yes24": dict(
+        title="예스24 도서 베스트 인기순위 TOP 30 | 랭킹킹",
+        desc="예스24 국내도서 종합 베스트 상위 30권을 순위·정가·할인가·공식 링크로 정리했습니다. 지금 가장 많이 팔리는 책과 가격을 한눈에 확인하세요.",
+        tabs=("best",),
+        tip="예스24 베스트는 판매 지수 기준이라 자주 바뀝니다. 정가와 할인가, 적립 포인트, 품절 여부를 함께 보세요.",
+    ),
+    "aladin": dict(
+        title="알라딘 주간 베스트 도서 순위 TOP 30 | 랭킹킹",
+        desc="알라딘 주간 베스트(국내도서·온라인) 상위 30권을 순위·가격·공식 링크로 정리했습니다. 이번 주 많이 팔린 책을 장바구니에 담기 전에 비교해 보세요.",
+        tabs=("weekly",),
+        tip="알라딘 주간 베스트는 일주일 단위 집계입니다. 판매가와 중고 최저가, 전자책 가격을 함께 비교해 보세요.",
+    ),
+    "hwahae": dict(
+        title="화해 인기 랭킹 · 지금 인기있는 화장품 TOP 30 | 랭킹킹",
+        desc="화해 '지금 인기있는' 랭킹(카테고리 전체, 매일 갱신) 상위 30개를 정리했습니다. 화장품 성분과 평점을 확인하기 전에 지금 인기 있는 제품 순위부터 보세요.",
+        tabs=("popular",),
+        tip="화해 순위는 사용자 리뷰·평점이 반영된 인기 지표입니다. 피부 타입과 전성분은 제품 페이지에서 확인하세요.",
+    ),
+    "hanssem": dict(
+        title="한샘몰 인기랭킹 · 가구·홈퍼니싱 TOP 30 | 랭킹킹",
+        desc="한샘몰 '한샘 인기랭킹'(가구·홈퍼니싱 100개) 상위 30개를 순위·가격·공식 링크로 정리했습니다. 이사·인테리어 준비에 많이 찾는 가구를 비교해 보세요.",
+        tabs=("ranking",),
+        tip="한샘 인기랭킹은 조립·설치 상품이 많습니다. 배송·설치비와 반품 조건, 실측 치수를 주문 전에 확인하세요.",
+    ),
+    "kia": dict(
+        title="기아 국내 판매 순위 · {month} 차종별 | 랭킹킹",
+        desc="기아가 공식 발표한 {month} 국내 판매 대수(도매 기준) 차종별 순위입니다. 스포티지·셀토스처럼 많이 팔린 차종의 판매 대수를 차종별로 비교해 보세요.",
+        tabs=("monthly",),
+        tip="기아 판매 대수는 도매 기준(공장 출고)입니다. 실제 계약·출고 대수와 다를 수 있고, 가격은 트림과 옵션에 따라 달라집니다.",
+    ),
+    "hyundai": dict(
+        title="현대자동차 국내 판매 순위 · {month} 차종별 | 랭킹킹",
+        desc="현대자동차가 공식 발표한 {month} 국내 판매 대수(도매 기준) 차종별 순위입니다. 투싼·아반떼처럼 많이 팔린 차종의 판매 대수를 차종별로 비교해 보세요.",
+        tabs=("monthly",),
+        tip="현대차 판매 대수는 도매 기준입니다. 이번 달 프로모션과 트림별 가격은 가까운 지점에서 확인하세요.",
+    ),
 }
-NAV = {"": "인기 랭킹", "guide.html": "구매 가이드", "market-notes.html": "가격·순위 분석",
-       "about.html": "서비스·데이터 출처", "privacy.html": "개인정보처리방침"}
+
+NAV = {"": "인기 랭킹", "total.html": "통합 랭킹", "guide.html": "구매 가이드",
+       "market-notes.html": "가격·순위 분석", "about.html": "서비스·데이터 출처",
+       "privacy.html": "개인정보처리방침"}
 OUTPUT = {}
+LAST_MOD = {}
 
 
 def data(name):
     return json.loads((ROOT / f"data/{name}.json").read_text())
 
 
+def num(value):
+    try:
+        return int(value or 0)
+    except (TypeError, ValueError):
+        return 0
+
+
 def money(p):
-    return f"{p['price']:,}원" if p.get("price", 0) > 0 else "가격 정보 없음"
+    price = num(p.get("price"))
+    return f"{price:,}원" if price > 0 else "가격 정보 없음"
+
+
+def value_label(p):
+    """차량처럼 가격 대신 판매 대수를 보여 주는 상품은 그 지표를 쓴다."""
+    if p.get("type") == "vehicle" and p.get("metricText"):
+        return str(p["metricText"])
+    return money(p)
 
 
 def link(path, title):
@@ -43,28 +178,42 @@ def app_url(key, tab, product=None):
     params = {"m": key, "t": tab}
     if product:
         params["p"] = product
-    return escape("./#" + urlencode(params))
+    return escape(BASE + "#" + urlencode(params))
 
 
-def page(path, title, description, content, *, ranking=False):
+def ld_json(obj):
+    text = json.dumps(obj, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    return f'<script type="application/ld+json">{text}</script>'
+
+
+def website_ref():
+    return {"@type": "WebSite", "@id": BASE + "#website", "url": BASE, "name": SITE,
+            "inLanguage": "ko-KR"}
+
+
+def page(path, title, description, content, *, ranking=False, jsonld=""):
     canonical = BASE + path
     nav = " ".join(link(url, label) for url, label in NAV.items() if url != path)
     extra_css = '\n  <link rel="stylesheet" href="./rankings.css">' if ranking else ""
     body_class = ' class="mall-ranking"' if ranking else ""
-    heading = "" if ranking else f"\n    <h1>{escape(title)}</h1>"
+    heading = "" if ranking else f"\n    <h1>{escape(title.split(' | ')[0])}</h1>"
+    ld_block = f"\n  {jsonld}" if jsonld else ""
     OUTPUT[path] = f"""<!doctype html>
 <html lang="ko">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{escape(title)} | 랭킹킹</title>
+  <title>{escape(title)}</title>
   <meta name="description" content="{escape(description)}">
-  <meta property="og:title" content="{escape(title)} | 랭킹킹">
+  <meta property="og:title" content="{escape(title)}">
   <meta property="og:description" content="{escape(description)}">
   <meta property="og:type" content="website">
   <meta property="og:url" content="{canonical}">
+  <meta property="og:site_name" content="{SITE}">
+  <meta property="og:locale" content="ko_KR">
+  <meta name="twitter:card" content="summary">
   <link rel="canonical" href="{canonical}">
-  <link rel="stylesheet" href="{BASE}editorial.css">{extra_css}
+  <link rel="stylesheet" href="{BASE}editorial.css">{extra_css}{ld_block}
 </head>
 <body{body_class}>
   <header>{link("", "← 랭킹킹 홈")}</header>
@@ -77,55 +226,139 @@ def page(path, title, description, content, *, ranking=False):
 """
 
 
+def item_row(key, mall, tab_key, item, ranked=True):
+    p = mall["products"][item["id"]]
+    rank = int(item["rank"])
+    url = app_url(key, tab_key, p["id"])
+    official = source(p["productUrl"], "판매처 보기") if p.get("productUrl") else ""
+    row_class = "ranking-row is-leading" if rank <= 3 else "ranking-row"
+    extra = ""
+    if p.get("type") == "vehicle" and p.get("metricLabel"):
+        extra = f' <span class="ranking-metric">{escape(p["metricLabel"])}</span>'
+    return (
+        f'<li class="{row_class}" value="{rank}">'
+        f'<span class="ranking-number" aria-label="{rank}위">{rank}</span>'
+        f'<a class="ranking-name" href="{url}">{escape(p["name"])}</a>'
+        f'<div class="ranking-detail"><strong class="ranking-price">{value_label(p)}</strong>{extra}'
+        + (f'<div class="ranking-seller">{official}</div>' if official else "")
+        + '</div></li>'
+    )
+
+
+def mall_item_list(key, mall, tab_key, tab, canonical, label):
+    elements = []
+    for item in tab["items"][:TOP_N]:
+        p = mall["products"][item["id"]]
+        entry = {"@type": "Product", "name": p["name"],
+                 "url": p.get("productUrl") or canonical}
+        if urlsplit(p.get("image") or "").scheme == "https":
+            entry["image"] = p["image"]
+        if p.get("brand"):
+            entry["brand"] = {"@type": "Brand", "name": p["brand"]}
+        price = num(p.get("price"))
+        if price > 0:
+            entry["offers"] = {"@type": "Offer", "price": price, "priceCurrency": "KRW",
+                               "url": p.get("productUrl") or canonical,
+                               "availability": "https://schema.org/InStock"}
+        elements.append({"@type": "ListItem", "position": int(item["rank"]), "item": entry})
+    return {"@type": "ItemList", "@id": canonical + "#ranking",
+            "name": f"{label} {tab['label']} 상위 {len(elements)}개",
+            "description": tab.get("basis") or mall["meta"]["basis"],
+            "itemListOrder": "https://schema.org/ItemListOrderAscending",
+            "numberOfItems": len(elements),
+            "itemListElement": elements}
+
+
 def mall_pages(index):
-    for key, (title, tabs, tip) in MALLS.items():
+    first_items = {}
+    labels = {}
+    for key in MALLS:
+        mall = data(key)
+        labels[key] = mall["label"]
+        tabs = MALLS[key]["tabs"] or tuple(mall["tabs"])
+        first = mall["tabs"][tabs[0]]["items"]
+        if first:
+            first_items[key] = mall["products"][first[0]["id"]]["name"]
+
+    for key, cfg in MALLS.items():
         mall = data(key)
         meta = mall["meta"]
+        label = mall["label"]
+        month = meta.get("monthLabel") or meta.get("updatedLabel", "")
+        title = cfg["title"].format(month=month)
+        desc = cfg["desc"].format(month=month)
+        tabs = cfg["tabs"] or tuple(mall["tabs"])
+        canonical = f"{BASE}malls/{key}.html"
         sections = []
         jump_links = []
-        for key_tab in tabs:
-            tab = mall["tabs"][key_tab]
-            rows = []
-            for item in tab["items"][:10]:
-                p = mall["products"][item["id"]]
-                rank = int(item["rank"])
-                url = app_url(key, key_tab, p["id"]).replace("./", BASE, 1)
-                official = source(p["productUrl"], "판매처 보기") if p.get("productUrl") else ""
-                row_class = "ranking-row is-leading" if rank <= 3 else "ranking-row"
-                rows.append(
-                    f'<li class="{row_class}" value="{rank}">'
-                    f'<span class="ranking-number" aria-label="{rank}위">{rank}</span>'
-                    f'<a class="ranking-name" href="{url}">{escape(p["name"])}</a>'
-                    f'<div class="ranking-detail"><strong class="ranking-price">{money(p)}</strong>'
-                    + (f'<div class="ranking-seller">{official}</div>' if official else "")
-                    + '</div></li>'
-                )
-            jump_links.append(f'<a href="#{key_tab}">{escape(tab["label"])}</a>')
-            app = app_url(key, key_tab).replace("./", BASE, 1)
+        for tab_key in tabs:
+            tab = mall["tabs"][tab_key]
+            rows = [item_row(key, mall, tab_key, item) for item in tab["items"][:TOP_N]]
+            jump_links.append(f'<a href="#{escape(tab_key)}">{escape(tab["label"])}</a>')
+            intro = mall["tabs"][tab_key].get("basis") or meta["basis"]
             sections.append(
-                f'<section class="ranking-section" id="{key_tab}">'
-                f'<h2>{escape(tab["label"])} 상위 {len(rows)}개</h2>'
-                f'<p class="ranking-basis">{escape(tab.get("basis") or meta["basis"])}</p>'
+                f'<section class="ranking-section" id="{escape(tab_key)}">'
+                f'<h2>{escape(label)} {escape(tab["label"])} 상위 {len(rows)}개</h2>'
+                f'<p class="ranking-basis">{escape(intro)}</p>'
                 f'<ol class="ranking-list" role="list">{"".join(rows)}</ol>'
-                f'<p><a class="ranking-full" href="{app}">앱에서 전체 목록 보기 →</a></p></section>'
+                f'<p><a class="ranking-full" href="{escape(BASE + "#" + urlencode({"m": key, "t": tab_key}))}">'
+                f'앱에서 {escape(tab["label"])} 전체 목록 보기 →</a></p></section>'
             )
-        jump = f'<nav class="ranking-jump" aria-label="랭킹 목록 바로가기">{"".join(jump_links)}</nav>' if len(tabs) > 1 else ""
-        page(f"malls/{key}.html", title, f'{title} 상위 상품과 관측 가격, 장바구니 비교 방법을 확인하세요.',
-             f'<section class="ranking-hero"><h1>{escape(title)}</h1>'
-             f'<p>관측 시각 <time datetime="{escape(meta["updatedAt"])}">{escape(meta["updatedLabel"])} KST</time></p>'
-             f'<p>출처 {source(meta["sourceUrl"], title)} · 관측 당시 표시가</p>{jump}</section>'
-             + "\n    ".join(sections)
-             + f'<section><h2>구매 전에 볼 항목</h2><p>{tip}</p>'
-             f'<p>{link("market-notes.html", "12월 8일 가격·순위 분석 보기")}</p></section>',
-             ranking=True)
+        jump = (f'<nav class="ranking-jump" aria-label="랭킹 목록 바로가기">{"".join(jump_links)}</nav>'
+                if len(tabs) > 1 else "")
+        others = [
+            f'<li>{link("malls/" + other + ".html", anchor_text(other, labels[other]))}'
+            + (f' — 1위 {escape(first_items[other])}' if other in first_items else "")
+            + '</li>'
+            for other in MALLS if other != key
+        ]
+        notes = market_notes_label()
+        is_vehicle = any(p.get("type") == "vehicle" for p in mall["products"].values())
+        price_note = " · 차종별 판매 대수(도매 기준)" if is_vehicle else " · 관측 당시 표시가"
+        content = (
+            f'<section class="ranking-hero"><h1>{escape(title.split(" | ")[0])}</h1>'
+            f'<p>{escape(desc)}</p>'
+            f'<p>관측 시각 <time datetime="{escape(meta["updatedAt"])}">{escape(meta["updatedLabel"])} KST</time></p>'
+            f'<p>출처 {source(meta["sourceUrl"], label)} · {escape(meta["basis"])}{price_note}</p>'
+            f'{jump}'
+            f'<p class="ranking-links"><a class="ranking-app" href="{escape(BASE + "#" + urlencode({"m": key}))}">'
+            f'랭킹킹 앱에서 {escape(label)} 실시간 랭킹 보기 →</a> '
+            f'{link("total.html", "19개 몰 통합 랭킹 TOP 100")}</p></section>'
+            + "\n    ".join(sections)
+            + f'<section><h2>구매 전에 볼 항목</h2><p>{escape(cfg["tip"])}</p>'
+            f'<p>{link("market-notes.html", notes)} · {link("guide.html", "랭킹킹 구매 가이드")}</p></section>'
+            f'<section class="ranking-more"><h2>다른 몰 인기순위</h2><ul>{"".join(others)}</ul></section>'
+        )
+        jsonld = ld_json({
+            "@context": "https://schema.org",
+            "@graph": [
+                {"@type": "WebPage", "@id": canonical + "#page", "url": canonical,
+                 "name": title, "description": desc, "inLanguage": "ko-KR",
+                 "isPartOf": website_ref(),
+                 "primaryImageOfPage": {"@type": "ImageObject", "url": f"{BASE}icon-512.png"}},
+                {"@type": "BreadcrumbList", "@id": canonical + "#breadcrumb",
+                 "itemListElement": [
+                     {"@type": "ListItem", "position": 1, "name": SITE, "item": BASE},
+                     {"@type": "ListItem", "position": 2, "name": "몰별 인기 랭킹", "item": BASE + "#malls"},
+                     {"@type": "ListItem", "position": 3, "name": label, "item": canonical}]},
+                mall_item_list(key, mall, tabs[0], mall["tabs"][tabs[0]], canonical, label),
+            ],
+        })
+        page(f"malls/{key}.html", title, desc, content, ranking=True, jsonld=jsonld)
+        LAST_MOD[f"malls/{key}.html"] = str(meta["updatedAt"])[:10]
+
     body = []
     for mall in index["malls"]:
         if urlsplit(mall.get("sourceUrl") or "").scheme == "https":
-            label = source(mall["sourceUrl"], mall["label"])
+            item = source(mall["sourceUrl"], mall["label"])
         else:
-            label = escape(mall["label"])
-        body.append(f'<li>{label} — {escape(mall["basis"])}</li>')
-    page("about.html", "랭킹킹 소개와 데이터 출처", "랭킹킹의 몰별 원자료, 순위·가격 집계 기준과 오류 및 권리 문의 방법입니다.",
+            item = escape(mall["label"])
+        key = mall.get("key")
+        if key in MALLS:
+            item += " (" + link("malls/" + key + ".html", "정적 랭킹 페이지") + ")"
+        body.append(f'<li>{item} — {escape(mall["basis"])}</li>')
+    page("about.html", "랭킹킹 소개와 데이터 출처 | 랭킹킹",
+         "랭킹킹이 19개 몰의 공개 랭킹을 모으는 방식, 순위·가격을 집계하는 기준, 차량 판매 대수와 리뷰·평점 기준 목록의 차이, 오류 정정과 데이터 권리 문의 방법을 안내합니다.",
          """<p>랭킹킹은 여러 쇼핑몰에서 살 상품을 찾는 데 쓰는 독립 정보 서비스입니다. 주문, 결제, 배송과 반품은 상품을 판매하는 곳에서 처리합니다.</p>
     <section><h2>순위와 가격 읽는 법</h2>
       <p>몰별 화면에 표시된 순서는 각 목록의 기준을 따릅니다. 공식 판매 목록과 리뷰 수·평점 기준 목록, 차량의 월간 국내 도매 판매 대수를 각각 표시합니다. 리스트에 없던 상품과 직전 순위를 비교할 수 없는 상품은 순위 상승폭을 계산할 수 없습니다.</p>
@@ -133,7 +366,80 @@ def mall_pages(index):
     </section>""" + f'<section><h2>몰별 원자료와 순위 기준</h2><ul>{"".join(body)}</ul></section>'
          + """<section><h2>오류 정정·이미지 및 데이터 권리 문의</h2>
       <p>문제가 보이는 페이지 주소, 상품명 또는 상품 번호, 확인한 시각과 내용을 <a href="https://github.com/sw391011-png/terms-watch/issues">운영 문의 창구</a>에 남겨 주세요. 권리 관련 문의는 개인 연락처나 권리 증빙을 공개 글에 올리기 전에 비공개 제출 경로를 요청해 주세요.</p>
-    </section>""")
+    </section>""",
+         jsonld=ld_json({"@context": "https://schema.org",
+                         "@type": "AboutPage", "url": BASE + "about.html",
+                         "name": "랭킹킹 소개와 데이터 출처", "inLanguage": "ko-KR",
+                         "isPartOf": website_ref()}))
+
+
+def anchor_text(key, label):
+    """검색 유입을 노린 내부 링크 문구(몰 이름 + 랭킹 종류)."""
+    return label + (" 국내 판매순위" if key in ("kia", "hyundai") else " 인기순위")
+
+
+def market_notes_label():
+    """편집 글 시장 노트의 날짜를 파일에서 읽어 링크 문구를 만든다(없으면 일반 문구)."""
+    try:
+        html = (ROOT / "market-notes.html").read_text()
+    except OSError:
+        return "가격·순위 분석 보기"
+    m = re.search(r"(\d{1,2})월\s*(\d{1,2})일", html)
+    return f"{m.group(1)}월 {m.group(2)}일 가격·순위 분석 보기" if m else "가격·순위 분석 보기"
+
+
+def total_jsonld(index):
+    """통합 랭킹 페이지의 JSON-LD: 몰별 1위 상품 목록(19개)을 구조화한다."""
+    elements = []
+    for position, mall_ref in enumerate(index["malls"], start=1):
+        key = mall_ref.get("key")
+        if not key or key not in MALLS:
+            continue
+        mall = data(key)
+        tabs = MALLS[key]["tabs"] or tuple(mall["tabs"])
+        items = mall["tabs"][tabs[0]]["items"]
+        if not items:
+            continue
+        p = mall["products"][items[0]["id"]]
+        entry = {"@type": "Product", "name": p["name"], "url": p.get("productUrl") or BASE}
+        if urlsplit(p.get("image") or "").scheme == "https":
+            entry["image"] = p["image"]
+        price = num(p.get("price"))
+        if price > 0:
+            entry["offers"] = {"@type": "Offer", "price": price, "priceCurrency": "KRW",
+                               "url": p.get("productUrl") or BASE}
+        elements.append({"@type": "ListItem", "position": len(elements) + 1,
+                         "item": entry})
+    canonical = BASE + "total.html"
+    return ld_json({
+        "@context": "https://schema.org",
+        "@graph": [
+            {"@type": "CollectionPage", "@id": canonical + "#page", "url": canonical,
+             "name": "통합 랭킹 — 19개 몰 인기 상품 TOP 100과 몰별 1위 비교 | 랭킹킹",
+             "description": "19개 몰의 공개 랭킹을 하나의 점수로 모은 통합 랭킹 TOP 100과 몰별 1위 비교.",
+             "inLanguage": "ko-KR", "isPartOf": website_ref()},
+            {"@type": "BreadcrumbList", "@id": canonical + "#breadcrumb",
+             "itemListElement": [
+                 {"@type": "ListItem", "position": 1, "name": SITE, "item": BASE},
+                 {"@type": "ListItem", "position": 2, "name": "통합 랭킹", "item": canonical}]},
+            {"@type": "ItemList", "@id": canonical + "#mallrank", "name": "몰별 1위 상품",
+             "numberOfItems": len(elements),
+             "itemListOrder": "https://schema.org/ItemListOrderAscending",
+             "itemListElement": elements},
+        ],
+    })
+
+
+def total_page(index):
+    path = ROOT / "total.html"
+    html = path.read_text()
+    start, end = "<!-- JSONLD:start -->", "<!-- JSONLD:end -->"
+    before, fragment = html.split(start, 1)
+    _, after = fragment.split(end, 1)
+    OUTPUT["total.html"] = f"{before}{start}\n{total_jsonld(index)}\n{end}{after}"
+    updated = data("index").get("updatedAt")
+    if updated:
+        LAST_MOD["total.html"] = str(updated)[:10]
 
 
 def home():
@@ -147,13 +453,24 @@ def home():
                      f'<div class="price-row"><span class="price">{money(p)}</span></div></div></li>')
     replace_block("HOME-ITEMS", "\n".join(items))
     replace_block("HOME-BASIS", f'다이소몰 급상승 상위 {len(items)}개 · {escape(mall["meta"]["updatedLabel"])} KST · {source(tab["sourceUrl"], "공식 순위 출처")}')
+    links = [f'<a href="./malls/{key}.html">{escape(anchor_text(key, data(key)["label"]))}</a>'
+             for key in MALLS]
+    replace_block("MALL-LINKS",
+                  '<p class="mall-links">몰별 인기순위: ' + " · ".join(links)
+                  + f' · <a href="./total.html">통합 랭킹</a></p>')
     path = "sitemap.xml"
     ns = "http://www.sitemaps.org/schemas/sitemap/0.9"
     ET.register_namespace("", ns)
     root = ET.Element(f"{{{ns}}}urlset")
-    for url in ("", "total.html", "ott.html", "guide.html", "privacy.html", "seller.html", "daiso-storage.html",
-                "market-notes.html", *[path for path in OUTPUT if path != "index.html"]):
-        ET.SubElement(ET.SubElement(root, f"{{{ns}}}url"), f"{{{ns}}}loc").text = BASE + url
+    paths = ["", "total.html", "ott.html", "guide.html", "privacy.html", "seller.html",
+             "daiso-storage.html", "market-notes.html"]
+    paths += [p for p in OUTPUT if p.startswith("malls/")]
+    paths.append("about.html")
+    for url in paths:
+        node = ET.SubElement(root, f"{{{ns}}}url")
+        ET.SubElement(node, f"{{{ns}}}loc").text = BASE + url
+        if url in LAST_MOD:
+            ET.SubElement(node, f"{{{ns}}}lastmod").text = LAST_MOD[url]
     ET.indent(root)
     OUTPUT[path] = ET.tostring(root, encoding="unicode", xml_declaration=True) + "\n"
 
@@ -179,6 +496,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     index = data("index")
     mall_pages(index)
+    total_page(index)
     home()
     for path, content in OUTPUT.items():
         file = ROOT / path

@@ -135,3 +135,38 @@ body.mall-ranking {
     margin-top: 0;
   }
 }
+
+.ranking-links {
+  margin: .9rem 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem .9rem;
+  align-items: center;
+}
+
+.ranking-app {
+  display: inline-block;
+  padding: .5rem .95rem;
+  border-radius: 999px;
+  background: #fff;
+  color: #1e3fa8 !important;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.ranking-metric {
+  display: block;
+  color: #5b6172;
+  font-size: .78rem;
+  font-weight: 600;
+  text-align: right;
+}
+
+.ranking-more ul {
+  padding-left: 1.1rem;
+  line-height: 1.9;
+}
+
+.ranking-more a {
+  color: #213ca4;
+}
