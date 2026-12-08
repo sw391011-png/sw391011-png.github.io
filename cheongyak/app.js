@@ -773,8 +773,15 @@
     slots.forEach(function (wrap) {
       var ins = wrap.querySelector("ins.adsbygoogle");
       if (!ins) return;
-      var st = ins.getAttribute("data-ad-status");
-      if (st === "unfilled") wrap.hidden = true;
+      var apply = function () {
+        var st = ins.getAttribute("data-ad-status");
+        if (st === "unfilled") wrap.hidden = true;
+        else if (st === "filled") wrap.hidden = false;
+      };
+      apply();
+      try {
+        new MutationObserver(apply).observe(ins, { attributes: true, attributeFilter: ["data-ad-status"] });
+      } catch (e) {}
     });
   }
 
