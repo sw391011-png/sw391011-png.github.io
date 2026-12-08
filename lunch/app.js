@@ -373,7 +373,7 @@
     renderPoolText();
     draw();
     syncUrl();
-    toast("「" + m.n + "」을(를) 후보에서 뺐어요.");
+    toast(m.n + ", 후보에서 뺐어요.");
   }
 
   /* ── 룰렛 그리기 ── */
@@ -610,6 +610,7 @@
       history.replaceState(null, "", location.pathname + q);
       $("itemsUrl").textContent = itemsUrl();
       $("itemsUrl").title = itemsUrl();
+      if (state.result) renderSharePreview(resultShareMsg(state.result), pickUrl(state.result));
     } catch (e) {}
   }
 
@@ -726,7 +727,7 @@
       var btn = e.target.closest("button[data-n]");
       if (!btn) return;
       addCandidate(btn.getAttribute("data-n"));
-      toast("「" + btn.getAttribute("data-n") + "」을(를) 후보에 올렸어요.");
+      toast(btn.getAttribute("data-n") + ", 후보에 올렸어요.");
     });
 
     $("copyResultBtn").addEventListener("click", function () {
