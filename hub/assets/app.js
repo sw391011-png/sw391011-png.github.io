@@ -720,7 +720,11 @@
         return r * dir;
       });
     } else {
-      rows.sort(function (a, b) { return order[a.svc.id] - order[b.svc.id]; });
+      rows.sort(function (a, b) {
+        var fa = favRank(a.svc.id), fb = favRank(b.svc.id);
+        if (fa !== fb) return fa - fb;
+        return order[a.svc.id] - order[b.svc.id];
+      });
     }
     rows.forEach(function (n, i) { n.row.style.order = String(i); });
     /* 표는 CSS order가 먹지 않으므로 DOM 순서를 직접 바꿉니다 */
