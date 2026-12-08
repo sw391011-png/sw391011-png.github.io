@@ -52,6 +52,7 @@ window.HUB_CATALOG = {
     { id:"ootd", name:"오늘 뭐 입지", desc:"체감온도·일교차로 오늘 옷차림과 아침·낮·저녁 코디, 5일 예보 추천", cat:"life", repo:"root", ads:true, auto:null, blog:null, added:"2026-12-08", updated:"2026-12-08" },
     { id:"lotto", name:"로또 6/45 리얼 추첨기", desc:"유리 드럼 연출, 고정수·제외수, 생년월일 운세 (회차 자동 갱신)", cat:"life", repo:"root", ads:true, auto:"로또 회차 자동 갱신", blog:null, added:"2026-11-30", updated:"2026-12-06" },
     { id:"life-tools-kr", name:"버리기도구", desc:"전국 시·도별 폐기물 배출 안내와 지역 디렉터리", cat:"life", repo:"life", ads:false, auto:null, blog:null, added:"2026-12-06", updated:"2026-12-06" },
+    { id:"lunch", name:"오늘 뭐 먹지?", desc:"상황·예산·종류 고르고 돌리는 메뉴 룰렛 (91종, 단톡방 공유)", cat:"life", repo:"root", ads:true, auto:null, blog:null, added:"2026-12-08", updated:"2026-12-08" },
     { id:"menu-maker", name:"메뉴판 만들기", desc:"사진·가격으로 A4 메뉴판 3가지 배치를 바로 인쇄", cat:"life", repo:"root", ads:true, auto:null, blog:null, added:"2026-12-07", updated:"2026-12-07" },
     { id:"start", name:"생활 도구 모음", desc:"32개 도구를 한 장에 모은 목록 — 사용법 영상 1분 안내", cat:"life", repo:"root", ads:true, auto:null, blog:null, added:"2026-12-06", updated:"2026-12-06" },
 
