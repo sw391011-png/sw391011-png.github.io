@@ -4,7 +4,7 @@
    · visit  : 방문 집계 site 값이 id와 다를 때 지정 (같은 사이트의 하위 페이지)
    · gh     : GitHub 폴더 이름이 id와 다를 때 지정 */
 window.HUB_CATALOG = {
-  updated: "2026-12-08",
+  updated: "2026-12-09",
   base: "https://sw391011-png.github.io",
   repos: {
     root: "https://github.com/sw391011-png/sw391011-png.github.io",
@@ -26,6 +26,7 @@ window.HUB_CATALOG = {
     { id:"job-benefit", name:"실업급여 계산기", desc:"2026·2025 기준 1일 구직급여·지급일수·총액 계산", cat:"fin", repo:"root", ads:true, auto:null, blog:null, added:"2026-12-06", updated:"2026-12-06" },
     { id:"loan-interest", name:"대출이자 계산기", desc:"원리금균등·원금균등·만기일시 월 납입금과 총이자 비교", cat:"fin", repo:"root", ads:true, auto:null, blog:{ kind:"yu", url:"https://solve-anything.tistory.com/entry/compare-loan-interest-payment-methods" }, added:"2026-12-06", updated:"2026-12-06" },
     { id:"nbbang", name:"딱정산", desc:"1차·2차·중간합류 모임 N빵 정산기", cat:"fin", repo:"root", ads:true, auto:null, blog:null, added:"2026-12-06", updated:"2026-12-06" },
+    { id:"cheongyak", name:"청약 계산기", desc:"가점 84점·특공 5종·정책대출 4종·예치금 한 번에 (무주택 기산일 자동)", cat:"fin", repo:"root", ads:true, auto:null, blog:null, added:"2026-12-09", updated:"2026-12-09" },
     { id:"percent", name:"상위 몇 %?", desc:"전국민 평균과 내 위치를 비교하는 판독기", cat:"fin", repo:"root", ads:true, auto:null, blog:null, added:"2026-12-06", updated:"2026-12-06" },
     { id:"bonjeon", name:"본전뽑기", desc:"산 물건의 1회당 비용과 본전 달성률 계산", cat:"fin", repo:"root", ads:true, auto:null, blog:{ kind:"nv", url:"https://blog.naver.com/orachacha_/" }, added:"2026-12-01", updated:"2026-12-03" },
 
