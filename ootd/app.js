@@ -662,7 +662,7 @@
     $("#chipHumid").textContent = "습도 " + (s.humidity == null ? "--" : round(s.humidity) + "%");
     var rangeEl = $("#chipRange");
     if (rangeEl) {
-      rangeEl.textContent = (s.max != null && s.min != null) ? "일교차 " + round(s.max - s.min) + "°" : "일교차 --";
+      rangeEl.textContent = (s.max != null && s.min != null) ? (s.hasDailyExtremes ? "일교차 " : "남은 일교차 ") + round(s.max - s.min) + "°" : "일교차 --";
       rangeEl.className = "chip" + (s.max != null && s.min != null && s.max - s.min >= 8 ? " cool" : "");
     }
 
@@ -934,11 +934,20 @@
     var s = slotAt(key, hour, 4);
     if (!s) { key = kstYmd(1); s = slotAt(key, hour, 4); dayLabel = "내일"; }
     if (!s) return null;
-    var a = feelsLike(s.temp, s.wsd, s.reh, parseInt(key.slice(4, 6), 10));
-    if (a == null) a = s.temp;
+    var month = parseInt(key.slice(4, 6), 10);
+    var temp = s.temp, wind = s.wsd, hum = s.reh;
+    var nc = state.kma && state.kma.nc;
+    /* 지금 시각과 같은 시간대라면 초단기실황 값을 씁니다(상단과 같은 체감온도) */
+    if (nc && !dayLabel && Math.abs(s.hour - kstHour()) <= 1) {
+      if (num(nc.temp) != null) temp = nc.temp;
+      if (num(nc.wind) != null) wind = nc.wind;
+      if (num(nc.hum) != null) hum = nc.hum;
+    }
+    var a = feelsLike(temp, wind, hum, month);
+    if (a == null) a = temp;
     return {
       hour: hour, slotHour: s.hour, dayLabel: dayLabel,
-      temp: s.temp, app: a, eff: effTemp(a), pop: s.pop, pty: s.pty, sky: s.sky
+      temp: temp, app: a, eff: effTemp(a), pop: s.pop, pty: s.pty, sky: s.sky
     };
   }
 
