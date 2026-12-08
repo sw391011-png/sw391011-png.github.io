@@ -513,14 +513,13 @@
   function detailHash(it) {
     return "./#m=" + encodeURIComponent(it.m) + "&t=" + encodeURIComponent(it.tabKey) + "&p=" + encodeURIComponent(it.id);
   }
+  /* 순위 변동은 몰이 공개한 값이 명확한 경우(화해 전일 대비 등)만 보여주고,
+     다이소의 급상승폭처럼 단위가 다른 값은 점수 근거 시트에서 설명합니다. */
   function deltaHTML(it) {
     if (it.delta != null && it.delta !== 0) {
       return it.delta > 0
         ? '<span class="lb-delta up" title="전일 대비 순위 상승" aria-label="' + esc(it.delta + "계단 상승") + '">▲' + it.delta + "</span>"
         : '<span class="lb-delta down" title="전일 대비 순위 하락" aria-label="' + esc((-it.delta) + "계단 하락") + '">▼' + (-it.delta) + "</span>";
-    }
-    if (it.rise >= 5) {
-      return '<span class="lb-delta up" title="몰이 공개한 급상승폭" aria-label="' + esc("급상승폭 " + it.rise) + '">▲' + it.rise + "</span>";
     }
     if (it.isNew) return '<span class="lb-delta new">NEW</span>';
     return '<span class="lb-delta same">–</span>';
