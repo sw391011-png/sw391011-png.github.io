@@ -1175,6 +1175,27 @@
     });
   }
 
+
+  /* 채워지지 않은 광고 슬롯은 큰 빈 칸으로 남으므로 접어 둔다 (채워지면 다시 보임) */
+  function watchAdSlot() {
+    var ins = document.querySelector(".ad-slot ins.adsbygoogle");
+    var wrap = document.querySelector(".ad-slot");
+    if (!ins || !wrap) return;
+    function apply() {
+      var st = ins.getAttribute("data-ad-status");
+      if (st === "unfilled") {
+        wrap.hidden = true;
+      } else if (st === "filled") {
+        wrap.hidden = false;
+      }
+    }
+    apply();
+    try {
+      new MutationObserver(apply).observe(ins, { attributes: true, attributeFilter: ["data-ad-status"] });
+    } catch (e) { }
+    [1200, 3000, 6000].forEach(function (ms) { setTimeout(apply, ms); });
+  }
+
   function copyShare() {
     var text = shareText();
     var note = $("#shareNote");
@@ -1232,8 +1253,9 @@
     renderGuide();
     loadWeather();
 
-    // 광고
+    // 광고 — 채워지지 않은 슬롯은 빈 상자로 남지 않게 접는다
     try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) { }
+    watchAdSlot();
 
     // 탭이 다시 보이면 10분 이상 지난 자료는 새로 받기
     document.addEventListener("visibilitychange", function () {
