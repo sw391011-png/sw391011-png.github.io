@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="google-adsense-account" content="ca-pub-1228559005793652" />
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1228559005793652" crossorigin="anonymous"></script>
+<meta name="theme-color" content="#ffffff" />
+<title>통합 랭킹 — 19개 몰 인기 상품 TOP 100 · 몰별 1위 비교 | 랭킹킹</title>
+<meta name="description" content="다이소·올리브영·노브랜드·이마트몰·마켓컬리·알리익스프레스·무신사·네이버·카톡선물하기 등 19개 몰의 공개 랭킹·평점·후기·할인·순위 변동을 하나의 점수로 모은 통합 랭킹 TOP 100. 몰별 1위 왕중왕전, 3,000원·5,000원 이하·단위가격·평점 4.8+ 퀵 필터, 다이소와 다른 몰의 대체템 가격 비교까지." />
+<meta property="og:title" content="통합 랭킹 — 19개 몰 인기 상품 TOP 100과 몰별 1위 비교 | 랭킹킹" />
+<meta property="og:description" content="19개 몰의 공개 랭킹을 투명한 통합 점수로 정리한 TOP 100. 몰별 1위 비교, 가성비·단위가격 퀵 필터, 다이소 vs 다른 몰 대체템 비교를 한 화면에서." />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="랭킹킹" />
+<meta property="og:url" content="https://sw391011-png.github.io/daiso/total.html" />
+<meta property="og:locale" content="ko_KR" />
+<link rel="canonical" href="https://sw391011-png.github.io/daiso/total.html" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23111113'/><text y='70' x='50' font-size='52' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'>킹</text></svg>" />
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<link rel="stylesheet" href="style.css?v=20" />
+<link rel="stylesheet" href="total.css?v=1" />
+</head>
+<body class="page-total">
+<a class="skip" href="#topList">통합 랭킹 목록으로 바로가기</a>
+
+<header class="appbar" id="appbar">
+  <div class="bar-top">
+    <a class="brand" href="./" aria-label="랭킹킹 홈">
+      <h1 class="wordmark">랭킹킹<span aria-hidden="true">.</span></h1>
+    </a>
+    <div class="bar-meta">
+      <span class="updated" id="updatedLabel">불러오는 중…</span>
+      <a class="icon-btn" href="./ott.html" aria-label="OTT 순위" title="OTT 순위">🎬</a>
+      <a class="icon-btn" href="./seller.html" aria-label="셀러용 소싱 보드" title="셀러용">📊</a>
+      <button class="icon-btn" id="reloadBtn" type="button" aria-label="새로고침" title="새로고침">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7Z"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="modes" id="modes" aria-label="보기 모드">
+    <a class="mode-btn mode-link is-on" href="total.html" aria-current="page">🏆 통합랭킹</a>
+    <a class="mode-btn mode-link" href="./">인기 랭킹</a>
+    <a class="mode-btn mode-link" href="./#view=rising">트렌드</a>
+    <a class="mode-btn mode-link" href="./ott.html">OTT 순위</a>
+    <a class="mode-btn mode-link" href="./seller.html">📊 셀러용</a>
+  </div>
+</header>
+
+<main>
+  <section class="tot-hero" aria-labelledby="totTitle">
+    <p class="tot-kicker">TOTAL RANKING · 19 MALLS</p>
+    <h1 id="totTitle">19개 몰 <span>통합 랭킹</span></h1>
+    <p class="tot-lede">
+      다이소·올리브영·노브랜드·이마트몰·마켓컬리·알리익스프레스·무신사·네이버·카톡선물하기 등 <b>19개 몰의 공개 랭킹</b>을
+      하나의 점수로 모아 <b>TOP 100</b>을 뽑았어요. 몰 안에서 몇 위인지, 평점·후기가 얼마나 쌓였는지,
+      오늘 얼마나 올랐는지를 함께 계산합니다.
+    </p>
+    <div class="tot-stats" id="totStats">
+      <div class="tot-stat"><b>–</b><span>몰</span></div>
+      <div class="tot-stat"><b>–</b><span>상품</span></div>
+      <div class="tot-stat"><b>–</b><span>기준</span></div>
+    </div>
+
+    <details class="tot-formula" id="formula">
+      <summary>통합 점수는 이렇게 계산합니다 <span aria-hidden="true">＋</span></summary>
+      <div class="tf-body">
+        <p class="tf-lead">몰마다 공개하는 지표가 달라서, <b>공개하지 않은 항목은 만점의 50%(중립값)로 채워</b> 계산합니다. 점수가 높을수록 그 몰에서 잘 팔리면서 신뢰 지표가 두텁고, 오늘 움직임이 큰 상품입니다.</p>
+        <ul class="tf-list">
+          <li><b>몰 내 순위 · 45점</b><span>그 몰 랭킹에서 1위면 45점, 목록 맨 끝이면 0점 (순위 백분율)</span></li>
+          <li><b>평점 · 18점</b><span>3.0점을 0점, 5.0점을 만점으로 환산 (평점을 공개한 몰만)</span></li>
+          <li><b>후기 수 · 12점</b><span>후기 1개 0점 ~ 5,000개 이상 만점 (로그 스케일, 후기를 공개한 몰만)</span></li>
+          <li><b>급상승·신규 · 15점</b><span>몰이 알려준 순위 상승폭(다이소 급상승폭·화해 전일 대비)을 로그로 환산, NEW는 절반</span></li>
+          <li><b>할인율 · 4점</b><span>몰이 표시한 실제 할인율 (50% 이상 만점)</span></li>
+          <li><b>오늘 가격 내림 · 6점</b><span>매일 기록한 공개 판매가가 어제보다 내려간 상품</span></li>
+        </ul>
+        <p class="tf-note">예) 평점을 공개하지 않는 몰은 평점 9점(18점의 50%)을 기본으로 받고, 후기 수가 많은 상품일수록 점수가 올라갑니다. 쿠폰·회원가·배송비는 반영하지 않으며, 공개 지표가 적은 몰은 점수가 과대·과소 평가될 수 있어 <b>같은 몰 안에서의 비교</b>에 더 믿을 만합니다. 가격 대신 판매 대수로 공개되는 자동차는 TOP 100에서 빠지고 <b>왕중왕전</b>에만 나옵니다.</p>
+      </div>
+    </details>
+  </section>
+
+  <div class="tot-loading" id="totLoading">
+    <span class="spinner" aria-hidden="true"></span>
+    <p id="loadingText">19개 몰 랭킹을 불러오는 중…</p>
+    <div class="tl-bar"><i id="loadingBar" style="width:0%"></i></div>
+  </div>
+
+  <section class="tot-sec" id="topList" tabindex="-1" aria-labelledby="topTitle" hidden>
+    <div class="tot-sec-head">
+      <div>
+        <h2 id="topTitle">통합 랭킹 <b>TOP 100</b></h2>
+        <p class="tot-sec-sub" id="topSub">19개 몰 전체를 하나의 점수로 줄 세웠어요. 카테고리와 퀵 필터로 좁혀 보세요.</p>
+      </div>
+    </div>
+
+    <div class="tot-toolbar">
+      <div class="chips tot-chips" id="themeChips" role="group" aria-label="카테고리·테마 필터"></div>
+      <div class="tot-presets" id="presets" role="group" aria-label="퀵 프리셋"></div>
+    </div>
+
+    <div class="list-head tot-listhead">
+      <div class="list-count">
+        <strong id="listCount">–</strong>
+        <span id="listDesc" class="muted"></span>
+      </div>
+      <div class="list-tools">
+        <label class="sort-wrap"><span class="sr-only">정렬</span>
+          <select id="sortSel" class="sort-sel">
+            <option value="score">통합점수순</option>
+            <option value="price">낮은가격순</option>
+            <option value="discount">할인율순</option>
+            <option value="unit">단위가격최저순</option>
+            <option value="review">리뷰많은순</option>
+          </select>
+        </label>
+      </div>
+    </div>
+    <p class="tot-sortnote" id="sortNote" hidden></p>
+
+    <ol class="lb" id="lbList" aria-live="polite"></ol>
+    <div class="empty" id="lbEmpty" hidden>
+      <p><strong>조건에 맞는 상품이 없어요</strong></p>
+      <p class="muted">카테고리나 퀵 필터를 바꿔 보세요.</p>
+      <button class="btn ghost sm" id="lbReset" type="button">조건 초기화</button>
+    </div>
+  </section>
+
+  <section class="tot-sec" id="kings" aria-labelledby="kingsTitle" hidden>
+    <div class="tot-sec-head">
+      <div>
+        <h2 id="kingsTitle">👑 몰별 1위 왕중왕전</h2>
+        <p class="tot-sec-sub">19개 몰이 지금 공개한 1위 상품을 나란히 놓고 가격·단위가격·평점·구매 타이밍을 비교합니다.</p>
+      </div>
+      <button class="btn ghost sm tot-scroll-btn" id="kingsPrev" type="button" aria-label="이전 몰 보기">←</button>
+      <button class="btn ghost sm tot-scroll-btn" id="kingsNext" type="button" aria-label="다음 몰 보기">→</button>
+    </div>
+    <div class="kings" id="kingsBoard"></div>
+    <p class="tot-sortnote">1위 기준은 각 몰이 공개한 랭킹의 1번 상품입니다. 몰마다 랭킹 기준(판매량·리뷰·추천순 등)이 다릅니다.</p>
+  </section>
+
+  <section class="tot-sec" id="duel" aria-labelledby="duelTitle" hidden>
+    <div class="tot-sec-head">
+      <div>
+        <h2 id="duelTitle">⚖️ 다이소 vs 다른 몰 — 같은 품목 가성비 비교</h2>
+        <p class="tot-sec-sub">다이소 인기 상품과 <b>같은 품목(마스크팩·물티슈·칫솔…)</b>의 다른 몰 인기 상품을 자동으로 붙여 가격·단위가격을 나란히 봅니다.</p>
+      </div>
+    </div>
+    <ul class="duel-list" id="duelList"></ul>
+    <p class="tot-sortnote">같은 상품이 아니라 상품명의 품목 낱말(예: 물티슈·마스크팩)로 묶은 결과입니다. 용량·구성이 다르면 단위가격으로 비교하세요. 모든 상품은 목록의 ⚖️ 버튼으로 직접 비교할 수 있어요.</p>
+  </section>
+
+  <div class="ad-wrap">
+    <span class="ad-label">광고</span>
+    <div class="ad-slot" id="adSlotTotal"></div>
+  </div>
+
+  <section class="howto">
+    <h2>통합 랭킹 이렇게 쓰세요</h2>
+    <p><a href="./">몰별 인기 랭킹</a> · <a href="./malls/daiso.html">다이소몰 랭킹</a> · <a href="./malls/oliveyoung.html">올리브영</a> · <a href="./malls/naver.html">네이버</a> · <a href="./ott.html">OTT 순위</a> · <a href="./seller.html">셀러용 소싱 보드</a></p>
+    <ul>
+      <li><b>통합 점수</b>는 몰 내 순위·평점·후기·급상승·할인·가격 내림을 합쳐 100점으로 환산한 값이에요. 각 행의 점수 옆 <b>ⓘ</b>를 누르면 그 상품의 계산 근거가 펼쳐집니다.</li>
+      <li>상품명이나 썸네일을 누르면 랭킹킹 안에서 <b>한 줄 특징·활용 팁·가격 기록</b>까지 볼 수 있고, <b>공식몰 ↗</b>은 그 몰의 상품 페이지로 바로 갑니다.</li>
+      <li><b>3,000원 이하·5,000원 이하</b> 같은 퀵 필터로 가성비 상품만 골라 볼 수 있어요. 다이소몰에는 없는 <b>전 몰 통합 + 단위가격</b> 비교용 화면입니다.</li>
+      <li><b>단위가격최저순</b>은 상품명에 적힌 용량·수량으로 계산한 100g·100ml·1개당 가격을 기준으로 줄 세웁니다. 단위가 다르면 참고용으로만 보세요.</li>
+      <li><b>왕중왕전</b>은 몰별 1위만 모아 놓은 보드예요. 19개 몰이 서로 다른 기준으로 뽑은 1위라, 같은 카테고리라도 무엇이 왜 1위인지 함께 보세요.</li>
+      <li><b>같은 품목 비교</b>는 다이소 상품과 같은 품목(물티슈·마스크팩·칫솔 등)의 다른 몰 인기 상품을 붙여 줍니다. <b>비교 열기</b>를 누르면 가격·단위가격·평점·후기를 표로 나란히 볼 수 있어요. 목록의 ⚖️ 버튼은 어느 몰 상품이든 비교합니다.</li>
+      <li>모든 데이터는 각 몰이 공개한 랭킹을 매일 <b>08:00</b>에 모아 갱신합니다. 가격·재고는 몰 사정에 따라 달라질 수 있으니 결제 전 공식몰에서 확인하세요.</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="footer">
+  <p class="foot-brand">랭킹킹.</p>
+  <nav aria-label="랭킹킹 안내">
+    <a href="./">인기 랭킹</a> · <a href="total.html">통합 랭킹</a> · <a href="./about.html">서비스 소개·데이터 출처·문의</a> · <a href="./guide.html">구매 가이드</a> · <a href="./ott.html">OTT 순위</a> · <a href="./seller.html">셀러용</a> · <a href="./privacy.html">개인정보처리방침</a>
+  </nav>
+  <p class="foot-note">본 사이트는 <strong>다이소몰·네이버플러스 스토어·카카오톡 선물하기·알리익스프레스·올리브영·화해·코스트코·이마트몰·노브랜드·마켓컬리·유니클로·무신사·나이키·삼성닷컴·한샘몰·예스24·알라딘·기아·현대자동차의 공식 서비스가 아닙니다.</strong> 각 몰이 공개한 랭킹·상품 정보를 정리해 안내하는 비공식 정보 사이트이며, 상품 정보·가격·재고는 각 몰 사정에 따라 달라질 수 있습니다. 구매 전 공식몰에서 다시 확인하세요.</p>
+  <p class="foot-note">통합 점수는 이 사이트가 공개 지표를 조합해 만든 <strong>자체 지표</strong>로, 각 몰의 공식 평가가 아닙니다. 몰마다 공개하는 랭킹 기준이 달라(판매량·리뷰·추천순 등) 순위의 의미가 다르며, 후기 수와 평점을 공개하지 않는 몰은 그 항목을 빼고 계산합니다.</p>
+  <p class="foot-note muted">출처: 다이소몰 판매 랭킹 · 네이버플러스 스토어 베스트 · 카카오톡 선물하기 랭킹 · 알리익스프레스 카테고리 인기상품 · 올리브영 판매 랭킹 · 화해 인기 랭킹 · 코스트코 온라인몰 · SSG 이마트몰·노브랜드 베스트 · 마켓컬리 실시간 인기랭킹 · 유니클로 코리아 베스트셀러 · 무신사 랭킹 · 나이키 Best Sellers · 삼성닷컴 판매량순 · 한샘 인기랭킹 · 예스24 베스트 · 알라딘 주간 베스트 · 갱신 <span id="footUpdated">–</span></p>
+</footer>
+
+<!-- ⚖️ 대체템 비교 (바텀시트 / 데스크톱 모달) -->
+<div class="sheet-backdrop" id="cmpBackdrop" hidden></div>
+<div class="sheet cmp-sheet" id="cmpSheet" role="dialog" aria-modal="true" aria-labelledby="cmpTitle" hidden>
+  <div class="sheet-grab" aria-hidden="true"></div>
+  <button class="sheet-close" id="cmpClose" type="button" aria-label="닫기">✕</button>
+  <div class="sheet-body" id="cmpBody"></div>
+  <div class="sheet-cta two">
+    <button class="btn ghost" id="cmpDone" type="button">확인</button>
+    <a class="btn primary" id="cmpGo" href="#" rel="noopener noreferrer">기준 상품 공식몰 ↗</a>
+  </div>
+</div>
+
+<!-- 점수 근거 -->
+<div class="sheet-backdrop" id="scoreBackdrop" hidden></div>
+<div class="sheet score-sheet" id="scoreSheet" role="dialog" aria-modal="true" aria-labelledby="scoreTitle" hidden>
+  <div class="sheet-grab" aria-hidden="true"></div>
+  <button class="sheet-close" id="scoreClose" type="button" aria-label="닫기">✕</button>
+  <div class="sheet-body" id="scoreBody"></div>
+  <div class="sheet-cta">
+    <button class="btn primary" id="scoreDone" type="button">확인</button>
+  </div>
+</div>
+
+<button class="to-top" id="toTop" type="button" aria-label="맨 위로">↑</button>
+<div class="cp-toast" id="totToast" role="status" aria-live="polite"></div>
+
+<script src="total.js?v=1"></script>
+<script src="visit.js?v=1"></script>
+</body>
+</html>

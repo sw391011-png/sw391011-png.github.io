@@ -1,0 +1,298 @@
+/* 랭킹킹 — total.css : 19개 몰 통합 랭킹 전용 페이지
+   style.css의 색·타이포 토큰과 카드·시트·칩 규칙을 그대로 이어받고,
+   이 화면에만 필요한 리더보드·왕중왕전·프리셋·비교표만 덧붙입니다. */
+body.page-total{background:var(--bg)}
+main{max-width:1200px;margin:0 auto;padding-bottom:12px}
+
+/* ── 히어로 ─────────────────────────────── */
+.tot-hero{padding:20px 16px 10px}
+.tot-kicker{font-size:10.5px;font-weight:800;letter-spacing:.12em;color:var(--accent)}
+.tot-hero h1{margin-top:6px;font-size:26px;font-weight:800;letter-spacing:-.045em;line-height:1.22;color:var(--text)}
+.tot-hero h1 span{color:var(--accent)}
+.tot-lede{margin-top:9px;font-size:13px;line-height:1.68;color:var(--text-2);letter-spacing:-.02em;word-break:keep-all;max-width:780px}
+.tot-lede b{font-weight:700;color:var(--text)}
+.tot-stats{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.tot-stat{flex:1 1 0;min-width:96px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:10px 12px}
+.tot-stat b{display:block;font-size:16px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tot-stat span{display:block;font-size:10.5px;font-weight:600;color:var(--muted);margin-top:2px}
+
+/* 점수 산식 */
+.tot-formula{margin-top:12px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.tot-formula summary{
+  list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:11px 13px;font-size:12.5px;font-weight:750;letter-spacing:-.02em;color:var(--text-2);
+}
+.tot-formula summary::-webkit-details-marker{display:none}
+.tot-formula summary:hover{background:var(--soft)}
+.tot-formula summary span{color:var(--muted-2);font-weight:700;transition:transform .15s ease}
+.tot-formula[open] summary span{transform:rotate(45deg)}
+.tf-body{padding:0 13px 13px;border-top:1px solid var(--line)}
+.tf-lead{margin-top:11px;font-size:12px;line-height:1.65;color:var(--text-2);letter-spacing:-.02em;word-break:keep-all}
+.tf-lead b{color:var(--text);font-weight:700}
+.tf-list{margin-top:9px;display:grid;gap:7px}
+.tf-list li{display:grid;gap:2px;padding-left:10px;position:relative;font-size:11.5px;color:var(--muted)}
+.tf-list li::before{content:"";position:absolute;left:0;top:7px;width:3px;height:3px;border-radius:50%;background:var(--muted-2)}
+.tf-list b{font-size:12px;font-weight:800;color:var(--text);letter-spacing:-.02em}
+.tf-note{margin-top:10px;padding:9px 10px;background:var(--soft);border-radius:9px;font-size:11px;line-height:1.65;color:var(--text-2);letter-spacing:-.02em;word-break:keep-all}
+.tf-note b{font-weight:700;color:var(--text)}
+
+/* ── 로딩 ───────────────────────────────── */
+.tot-loading{display:grid;justify-items:center;gap:10px;padding:44px 20px 52px;text-align:center}
+.tot-loading p{font-size:12.5px;color:var(--muted);letter-spacing:-.02em}
+.tl-bar{width:min(260px,72%);height:4px;border-radius:99px;background:var(--soft-2);overflow:hidden}
+.tl-bar i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .25s ease}
+
+/* ── 섹션 공통 ───────────────────────────── */
+.tot-sec{padding:6px 0 4px;scroll-margin-top:100px}
+.tot-sec-head{display:flex;align-items:flex-end;gap:10px;padding:14px 16px 8px}
+.tot-sec-head>div{flex:1 1 auto;min-width:0}
+.tot-sec-head h2{font-size:19px;font-weight:800;letter-spacing:-.04em;color:var(--text);line-height:1.3}
+.tot-sec-head h2 b{color:var(--accent);font-weight:800}
+.tot-sec-sub{margin-top:4px;font-size:12px;color:var(--muted);letter-spacing:-.02em;line-height:1.6;word-break:keep-all}
+.tot-scroll-btn{display:inline-flex}
+
+/* 테마 칩 · 프리셋 */
+.tot-toolbar{padding-bottom:2px}
+.tot-chips{height:auto;flex-wrap:wrap;overflow:visible;gap:5px;padding:0 16px}
+.tot-chips .chip{height:30px;padding:0 11px;border:1px solid var(--line);background:var(--surface);border-radius:999px}
+.tot-chips .chip:hover{background:var(--soft);border-color:var(--line-strong)}
+.tot-chips .chip.is-on{background:var(--text);border-color:var(--text);color:#fff}
+.tot-presets{display:flex;flex-wrap:wrap;gap:5px;padding:8px 16px 2px}
+.pr{
+  height:30px;padding:0 11px;border-radius:999px;border:1px solid var(--line);
+  background:var(--surface);font:inherit;font-size:12px;font-weight:700;letter-spacing:-.02em;
+  color:var(--text-2);display:inline-flex;align-items:center;gap:4px;white-space:nowrap;
+  transition:background .15s ease,border-color .15s ease,color .15s ease;
+}
+.pr:hover{border-color:var(--line-strong);background:var(--soft)}
+.pr.is-on{background:var(--accent-soft);border-color:transparent;color:var(--accent)}
+.pr .n{font-size:10.5px;font-weight:700;color:var(--muted-2)}
+.pr.is-on .n{color:var(--accent);opacity:.75}
+
+.tot-listhead{padding:14px 16px 4px}
+.tot-sortnote{margin:0 16px 8px;font-size:11px;line-height:1.6;color:var(--muted-2);letter-spacing:-.02em;word-break:keep-all}
+.tot-sortnote b{color:var(--text-2);font-weight:700}
+
+/* ── 리더보드 ───────────────────────────── */
+.lb{display:block;padding:0 0 6px}
+.lb-row{
+  display:grid;grid-template-columns:38px 64px minmax(0,1fr) 320px;
+  gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);
+  animation:fade .2s ease both;
+}
+.lb-row:first-child{border-top:1px solid var(--line)}
+.lb-rank{display:flex;flex-direction:column;align-items:center;gap:2px;justify-self:center}
+.lb-rank b{font-size:15px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.1;color:var(--text-2)}
+.lb-rank.top b{color:var(--text);font-size:16px}
+.lb-rank.top::after{content:"";width:14px;height:2px;border-radius:2px;background:var(--accent);margin-top:1px}
+.lb-delta{font-size:9.5px;font-weight:800;letter-spacing:-.02em;line-height:1.1;white-space:nowrap}
+.lb-delta.up{color:var(--up)}
+.lb-delta.down{color:var(--down)}
+.lb-delta.same{color:var(--muted-2)}
+.lb-delta.new{color:#7C3AED}
+.lb-thumb{width:64px;height:64px;border-radius:10px;overflow:hidden;background:var(--image);display:block;flex:0 0 auto}
+.lb-thumb img{width:100%;height:100%;object-fit:contain;display:block}
+.lb-main{min-width:0}
+.lb-tags{display:flex;align-items:center;gap:5px;margin-bottom:3px;min-width:0}
+.lb-mall{font-size:11px;font-weight:750;color:var(--text-2);letter-spacing:-.01em;white-space:nowrap;flex:0 0 auto}
+.lb-cat{font-size:10.5px;color:var(--muted-2);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.lb-name{
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  font-size:13.5px;font-weight:600;line-height:1.42;letter-spacing:-.025em;color:var(--text);word-break:keep-all;
+}
+.lb-name:hover{text-decoration:underline;text-underline-offset:2px}
+.lb-sub{margin-top:3px;font-size:11px;color:var(--muted);display:flex;flex-wrap:wrap;align-items:center;gap:5px;letter-spacing:-.01em}
+.lb-sub .sep{color:var(--line-strong)}
+.lb-sub .st{color:#B45309;font-weight:700}
+.lb-sub .unit-badge{margin-left:0}
+.lb-meta{display:flex;align-items:center;justify-content:flex-end;gap:12px;min-width:0}
+.lb-price{display:flex;flex-direction:column;align-items:flex-end;gap:1px;min-width:0}
+.lb-price b{font-size:14.5px;font-weight:800;letter-spacing:-.03em;color:var(--text);white-space:nowrap}
+.lb-price .nowas{font-size:10.5px;color:var(--muted-2);font-weight:600}
+.lb-wasline{display:flex;align-items:baseline;gap:4px;white-space:nowrap}
+.lb-wasline .disc{font-size:11.5px;font-weight:800;color:var(--sale)}
+.lb-wasline .was{font-size:10.5px;color:var(--muted-2);text-decoration:line-through}
+.lb-score{
+  border:0;background:transparent;padding:0;display:flex;flex-direction:column;align-items:flex-end;gap:1px;
+  flex:0 0 auto;border-radius:8px;
+}
+.lb-score b{font-size:15px;font-weight:800;letter-spacing:-.03em;color:var(--accent);font-variant-numeric:tabular-nums;line-height:1.1}
+.lb-score span{font-size:9.5px;font-weight:700;color:var(--muted-2);letter-spacing:-.01em}
+.lb-score:hover b{text-decoration:underline;text-underline-offset:2px}
+.lb-acts{display:flex;align-items:center;gap:4px;flex:0 0 auto}
+.lb-ico{
+  width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--surface);
+  display:grid;place-items:center;font-size:12px;line-height:1;color:var(--text-2);
+  transition:background .15s ease,border-color .15s ease;padding:0;
+}
+.lb-ico:hover{background:var(--soft);border-color:var(--line-strong)}
+.lb-ico[aria-pressed="true"]{background:var(--accent-soft);border-color:transparent;color:var(--accent)}
+
+/* ── 몰별 1위 왕중왕전 ───────────────────── */
+.kings{display:flex;gap:10px;overflow-x:auto;padding:2px 16px 10px;scroll-snap-type:x proximity;scrollbar-width:thin}
+.king{
+  flex:0 0 196px;scroll-snap-align:start;display:flex;flex-direction:column;gap:7px;
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:10px;min-width:0;
+}
+.king-top{display:flex;align-items:center;gap:4px;min-width:0}
+.king-mall{font-size:11px;font-weight:750;letter-spacing:-.02em;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.king-no{margin-left:auto;flex:0 0 auto;font-size:9.5px;font-weight:800;letter-spacing:-.01em;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:2px 6px;line-height:1.4}
+.king-thumb{aspect-ratio:1/1;border-radius:10px;overflow:hidden;background:var(--image);display:block}
+.king-thumb img{width:100%;height:100%;object-fit:contain;display:block}
+.king-name{
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  font-size:12px;font-weight:600;line-height:1.42;letter-spacing:-.025em;color:var(--text);word-break:keep-all;min-height:2.84em;
+}
+.king-name:hover{text-decoration:underline;text-underline-offset:2px}
+.king-price{display:flex;align-items:baseline;gap:4px;flex-wrap:wrap}
+.king-price b{font-size:14px;font-weight:800;letter-spacing:-.03em;white-space:nowrap}
+.king-price .disc{font-size:11px;font-weight:800;color:var(--sale)}
+.king-meta{font-size:10.5px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px;align-items:center;letter-spacing:-.01em}
+.king-meta .sep{color:var(--line-strong)}
+.king-sig{line-height:1.4}
+.king-sig .sig-badge{font-size:10.5px;padding:3px 7px;border-radius:6px;letter-spacing:-.02em}
+.king-links{display:flex;gap:5px;margin-top:auto;padding-top:2px}
+.king-links a,.king-links button{
+  flex:1 1 0;min-width:0;height:28px;border-radius:7px;border:1px solid var(--line);background:var(--surface);
+  font:inherit;font-size:11px;font-weight:700;letter-spacing:-.02em;color:var(--text-2);
+  display:inline-flex;align-items:center;justify-content:center;gap:2px;white-space:nowrap;padding:0 4px;
+}
+.king-links a:hover,.king-links button:hover{background:var(--soft);border-color:var(--line-strong)}
+
+/* ── 다이소 vs 다른 몰 ───────────────────── */
+.duel-list{padding:0 16px;display:grid;gap:8px}
+.duel{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr) auto;gap:10px;align-items:center;
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:10px 12px;
+}
+.duel-base{display:flex;align-items:center;gap:9px;min-width:0}
+.duel-thumb{width:48px;height:48px;border-radius:9px;overflow:hidden;background:var(--image);flex:0 0 auto;display:block}
+.duel-thumb img{width:100%;height:100%;object-fit:contain;display:block}
+.duel-info{min-width:0}
+.duel-tag{font-size:10px;font-weight:800;color:var(--muted-2);letter-spacing:-.01em}
+.duel-name{
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  font-size:12.5px;font-weight:600;line-height:1.4;letter-spacing:-.025em;color:var(--text);word-break:keep-all;
+}
+.duel-name:hover{text-decoration:underline;text-underline-offset:2px}
+.duel-price{font-size:11.5px;font-weight:800;color:var(--text);margin-top:2px}
+.duel-alt{min-width:0;border-left:1px dashed var(--line-strong);padding-left:10px}
+.duel-alt-tag{font-size:10px;font-weight:800;color:var(--accent);letter-spacing:-.01em}
+.duel-alt-name{
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  font-size:12px;font-weight:600;line-height:1.4;letter-spacing:-.025em;color:var(--text-2);word-break:keep-all;
+}
+.duel-alt-meta{font-size:10.5px;color:var(--muted);margin-top:2px;letter-spacing:-.01em}
+.duel-alt-meta b{color:var(--text);font-weight:800}
+.duel-alt-meta b.down{color:var(--down)}
+.duel-alt-meta b.up{color:var(--sale)}
+.duel-none{font-size:11.5px;color:var(--muted-2);line-height:1.5}
+.duel-go{
+  flex:0 0 auto;height:32px;padding:0 11px;border-radius:8px;border:1px solid var(--line);background:var(--surface);
+  font:inherit;font-size:11.5px;font-weight:700;color:var(--text-2);letter-spacing:-.02em;white-space:nowrap;
+}
+.duel-go:hover{background:var(--soft);border-color:var(--line-strong)}
+
+/* ── 비교 시트 ──────────────────────────── */
+.cmp-sheet{max-height:92dvh}
+.cmp-base{display:flex;gap:11px;padding:12px 16px 12px;border-bottom:1px solid var(--line)}
+.cmp-base .duel-thumb{width:64px;height:64px}
+.cmp-base-name{font-size:13px;font-weight:700;line-height:1.45;letter-spacing:-.025em;word-break:keep-all}
+.cmp-base-meta{font-size:11px;color:var(--muted);margin-top:3px;display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.cmp-base-meta b{color:var(--text);font-weight:800}
+.cmp-h{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 16px 6px}
+.cmp-h h3{font-size:13px;font-weight:800;letter-spacing:-.03em}
+.cmp-h span{font-size:10.5px;color:var(--muted-2)}
+.cmp-table{width:100%;border-collapse:collapse;font-size:11.5px}
+.cmp-table th,.cmp-table td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.cmp-table th{font-size:10.5px;font-weight:700;color:var(--muted);white-space:nowrap;background:var(--surface)}
+.cmp-table td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:700}
+.cmp-table td.name{min-width:0;max-width:160px}
+.cmp-table td.name a{font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all}
+.cmp-table tr.is-base{background:var(--accent-soft)}
+.cmp-table tr.is-base td{font-weight:700}
+.cmp-mall{font-size:10px;font-weight:800;color:var(--muted-2);white-space:nowrap}
+.cmp-best{display:inline-block;font-size:9px;font-weight:800;color:#047857;background:#ECFDF5;border-radius:4px;padding:1px 4px;margin-left:3px;vertical-align:middle}
+.cmp-why{padding:0 16px 6px;font-size:10.5px;color:var(--muted-2);line-height:1.6;letter-spacing:-.02em}
+.cmp-why b{color:var(--text-2);font-weight:700}
+.cmp-rows{display:grid;gap:0}
+
+/* ── 점수 근거 시트 ──────────────────────── */
+.score-sheet .sheet-body{padding-top:4px}
+.sc-head{padding:8px 16px 10px}
+.sc-name{font-size:13px;font-weight:700;line-height:1.45;letter-spacing:-.025em;word-break:keep-all}
+.sc-total{display:flex;align-items:baseline;gap:6px;margin-top:8px}
+.sc-total b{font-size:28px;font-weight:800;letter-spacing:-.04em;color:var(--accent);font-variant-numeric:tabular-nums}
+.sc-total span{font-size:11.5px;color:var(--muted);font-weight:700}
+.sc-parts{display:grid;gap:8px;padding:4px 16px 8px}
+.sc-part{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center}
+.sc-part .k{font-size:11.5px;font-weight:700;color:var(--text-2);letter-spacing:-.02em}
+.sc-part .v{font-size:11px;font-weight:800;color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap}
+.sc-bar{grid-column:1 / -1;height:5px;border-radius:99px;background:var(--soft-2);overflow:hidden}
+.sc-bar i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.sc-part.off .k,.sc-part.off .v{color:var(--muted-2)}
+.sc-part.off .sc-bar{display:none}
+.sc-note{margin:6px 16px 14px;padding:9px 10px;background:var(--soft);border-radius:9px;font-size:10.5px;line-height:1.65;color:var(--text-2);letter-spacing:-.02em;word-break:keep-all}
+
+/* ── 광고 · 여백 ─────────────────────────── */
+.ad-wrap{margin:18px 16px 0;border:1px solid var(--line);border-radius:12px;padding:8px;background:var(--surface)}
+.ad-label{display:block;font-size:9.5px;font-weight:700;color:var(--muted-2);letter-spacing:.06em;padding:0 2px 4px}
+.ad-slot{min-height:60px;display:grid;place-items:center;font-size:11px;color:var(--muted-2)}
+.howto{margin:18px 16px}
+
+/* ── 토스트 (style.css 값 재사용) ─────────── */
+.cp-toast{position:fixed;left:50%;bottom:calc(22px + var(--safe-b));transform:translate(-50%,12px);z-index:80;background:rgba(17,17,19,.94);color:#fff;font-size:12.5px;font-weight:600;letter-spacing:-.02em;border-radius:99px;padding:10px 16px;opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease;max-width:calc(100% - 32px);text-align:center}
+.cp-toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ── 반응형 ────────────────────────────── */
+@media (min-width:700px){
+  .tot-hero{padding:26px 24px 12px}
+  .tot-hero h1{font-size:30px}
+  .tot-sec-head{padding:18px 24px 8px}
+  .tot-chips{padding:0 24px}
+  .tot-presets{padding:8px 24px 2px}
+  .tot-listhead{padding:16px 24px 4px}
+  .tot-sortnote{margin:0 24px 8px}
+  .lb-row{padding:13px 24px}
+  .kings{padding:2px 24px 12px}
+  .duel-list{padding:0 24px}
+  .ad-wrap{margin:20px 24px 0}
+  .howto{margin:20px 24px}
+}
+@media (min-width:1100px){
+  .king{flex:1 1 190px;max-width:240px}
+  .kings{flex-wrap:wrap;overflow:visible}
+  .tot-scroll-btn{display:none}
+}
+@media (max-width:900px){
+  .lb-row{grid-template-columns:34px 58px minmax(0,1fr) 250px;gap:10px}
+  .lb-thumb{width:58px;height:58px}
+}
+@media (max-width:760px){
+  .lb-row{
+    grid-template-columns:30px 56px minmax(0,1fr);
+    grid-template-areas:
+      "rank thumb main"
+      "rank thumb meta";
+    row-gap:6px;align-items:start;
+  }
+  .lb-rank{grid-area:rank;align-self:center}
+  .lb-thumb{grid-area:thumb}
+  .lb-main{grid-area:main}
+  .lb-meta{grid-area:meta;justify-content:flex-start;gap:10px;flex-wrap:wrap}
+  .lb-price{flex-direction:row;align-items:baseline;gap:5px;flex-wrap:wrap}
+  .lb-price b{font-size:13.5px}
+  .lb-score{flex-direction:row;align-items:baseline;gap:3px}
+  .lb-score b{font-size:13px}
+  .lb-score span{font-size:9px}
+  .duel{grid-template-columns:minmax(0,1fr);gap:8px}
+  .duel-alt{border-left:0;border-top:1px dashed var(--line-strong);padding:8px 0 0}
+  .duel-go{justify-self:stretch}
+}
+@media (max-width:420px){
+  .tot-hero h1{font-size:23px}
+  .tot-stat{padding:8px 10px}
+  .tot-stat b{font-size:14.5px}
+  .king{flex:0 0 168px}
+  .lb-name{font-size:13px}
+}

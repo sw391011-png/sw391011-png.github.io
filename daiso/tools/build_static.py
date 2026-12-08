@@ -151,7 +151,7 @@ def home():
     ns = "http://www.sitemaps.org/schemas/sitemap/0.9"
     ET.register_namespace("", ns)
     root = ET.Element(f"{{{ns}}}urlset")
-    for url in ("", "ott.html", "guide.html", "privacy.html", "seller.html", "daiso-storage.html",
+    for url in ("", "total.html", "ott.html", "guide.html", "privacy.html", "seller.html", "daiso-storage.html",
                 "market-notes.html", *[path for path in OUTPUT if path != "index.html"]):
         ET.SubElement(ET.SubElement(root, f"{{{ns}}}url"), f"{{{ns}}}loc").text = BASE + url
     ET.indent(root)
