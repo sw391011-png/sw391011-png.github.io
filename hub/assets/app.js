@@ -144,6 +144,11 @@
       n.pin.setAttribute('aria-pressed', String(on));
       n.pin.title = on ? '상단 고정 해제' : '상단 고정';
     }
+    if (n.pin2) {
+      n.pin2.classList.toggle('is-on', on);
+      n.pin2.setAttribute('aria-pressed', String(on));
+      n.pin2.title = on ? '상단 고정 해제' : '상단 고정';
+    }
     if (n.row) n.row.classList.toggle('is-fav', on);
     if (n.ribbon) n.ribbon.hidden = !on;
   }
