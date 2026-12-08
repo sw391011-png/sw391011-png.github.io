@@ -235,7 +235,7 @@ button{font-family:inherit}
 .recent-empty{margin:0;font-size:13px;color:var(--muted)}
 
 /* ── ad ── */
-.ad-slot{position:relative;margin:14px 0;padding:10px 6px 4px;border-radius:14px;background:color-mix(in srgb,var(--card) 60%, transparent);border:1px dashed var(--line);min-height:112px;max-height:260px;overflow:hidden}
+.ad-slot{position:relative;margin:14px 0;padding:10px 6px 4px;border-radius:14px;background:color-mix(in srgb,var(--card) 60%, transparent);border:1px dashed var(--line);min-height:112px;max-height:320px;overflow:hidden}
 .ad-label{position:absolute;top:4px;left:10px;font-size:9px;font-weight:800;letter-spacing:.12em;color:var(--muted);opacity:.7}
 .ad-slot ins{display:block;width:100%;min-height:90px}
 
