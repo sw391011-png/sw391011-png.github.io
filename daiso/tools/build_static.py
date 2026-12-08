@@ -46,9 +46,12 @@ def app_url(key, tab, product=None):
     return escape("./#" + urlencode(params))
 
 
-def page(path, title, description, content):
+def page(path, title, description, content, *, ranking=False):
     canonical = BASE + path
     nav = " ".join(link(url, label) for url, label in NAV.items() if url != path)
+    extra_css = '\n  <link rel="stylesheet" href="./rankings.css">' if ranking else ""
+    body_class = ' class="mall-ranking"' if ranking else ""
+    heading = "" if ranking else f"\n    <h1>{escape(title)}</h1>"
     OUTPUT[path] = f"""<!doctype html>
 <html lang="ko">
 <head>
@@ -61,12 +64,11 @@ def page(path, title, description, content):
   <meta property="og:type" content="website">
   <meta property="og:url" content="{canonical}">
   <link rel="canonical" href="{canonical}">
-  <link rel="stylesheet" href="{BASE}editorial.css">
+  <link rel="stylesheet" href="{BASE}editorial.css">{extra_css}
 </head>
-<body>
+<body{body_class}>
   <header>{link("", "← 랭킹킹 홈")}</header>
-  <main>
-    <h1>{escape(title)}</h1>
+  <main>{heading}
     {content}
   </main>
   <footer><nav aria-label="랭킹킹 안내">{nav}</nav></footer>
@@ -80,23 +82,42 @@ def mall_pages(index):
         mall = data(key)
         meta = mall["meta"]
         sections = []
+        jump_links = []
         for key_tab in tabs:
             tab = mall["tabs"][key_tab]
             rows = []
             for item in tab["items"][:10]:
                 p = mall["products"][item["id"]]
+                rank = int(item["rank"])
                 url = app_url(key, key_tab, p["id"]).replace("./", BASE, 1)
                 official = source(p["productUrl"], "판매처 보기") if p.get("productUrl") else ""
-                rows.append(f'<li value="{int(item["rank"])}"><a href="{url}">{escape(p["name"])}</a> <strong>{money(p)}</strong> {official}</li>')
-            sections.append(f'<section><h2>{escape(tab["label"])} 상위 {len(rows)}개</h2>'
-                            f'<p>{escape(tab.get("basis") or meta["basis"])}</p>'
-                            f'<ol>{"".join(rows)}</ol>'
-                            f'<p><a href="{app_url(key, key_tab).replace("./", BASE, 1)}">앱에서 전체 목록 보기</a></p></section>')
+                row_class = "ranking-row is-leading" if rank <= 3 else "ranking-row"
+                rows.append(
+                    f'<li class="{row_class}" value="{rank}">'
+                    f'<span class="ranking-number" aria-label="{rank}위">{rank}</span>'
+                    f'<a class="ranking-name" href="{url}">{escape(p["name"])}</a>'
+                    f'<div class="ranking-detail"><strong class="ranking-price">{money(p)}</strong>'
+                    + (f'<div class="ranking-seller">{official}</div>' if official else "")
+                    + '</div></li>'
+                )
+            jump_links.append(f'<a href="#{key_tab}">{escape(tab["label"])}</a>')
+            app = app_url(key, key_tab).replace("./", BASE, 1)
+            sections.append(
+                f'<section class="ranking-section" id="{key_tab}">'
+                f'<h2>{escape(tab["label"])} 상위 {len(rows)}개</h2>'
+                f'<p class="ranking-basis">{escape(tab.get("basis") or meta["basis"])}</p>'
+                f'<ol class="ranking-list" role="list">{"".join(rows)}</ol>'
+                f'<p><a class="ranking-full" href="{app}">앱에서 전체 목록 보기 →</a></p></section>'
+            )
+        jump = f'<nav class="ranking-jump" aria-label="랭킹 목록 바로가기">{"".join(jump_links)}</nav>' if len(tabs) > 1 else ""
         page(f"malls/{key}.html", title, f'{title} 상위 상품과 관측 가격, 장바구니 비교 방법을 확인하세요.',
-             f'<p>관측 시각 <time datetime="{escape(meta["updatedAt"])}">{escape(meta["updatedLabel"])} KST</time>. 상품 가격은 관측 당시 표시가입니다.</p>'
-             f'<p>출처 {source(meta["sourceUrl"], title)}</p>'
-             f'<section><h2>구매 전에 볼 항목</h2><p>{tip}</p></section>'
-             + "\n    ".join(sections) + f'<p>{link("market-notes.html", "12월 8일 가격·순위 분석 보기")}</p>')
+             f'<section class="ranking-hero"><h1>{escape(title)}</h1>'
+             f'<p>관측 시각 <time datetime="{escape(meta["updatedAt"])}">{escape(meta["updatedLabel"])} KST</time></p>'
+             f'<p>출처 {source(meta["sourceUrl"], title)} · 관측 당시 표시가</p>{jump}</section>'
+             + "\n    ".join(sections)
+             + f'<section><h2>구매 전에 볼 항목</h2><p>{tip}</p>'
+             f'<p>{link("market-notes.html", "12월 8일 가격·순위 분석 보기")}</p></section>',
+             ranking=True)
     body = []
     for mall in index["malls"]:
         if urlsplit(mall.get("sourceUrl") or "").scheme == "https":

@@ -1,0 +1,137 @@
+body.mall-ranking {
+  max-width: 56rem;
+}
+
+.ranking-hero {
+  margin-top: 1rem;
+  padding: clamp(1.25rem, 5vw, 2.75rem);
+  border: 0;
+  border-radius: 1.25rem;
+  background: linear-gradient(120deg, #11172b, #233f95);
+  color: #fff;
+}
+
+.ranking-hero h1 {
+  margin: 0 0 .75rem;
+}
+
+.ranking-hero p {
+  margin: .3rem 0;
+  color: #e0e8ff;
+}
+
+.ranking-hero a {
+  color: inherit;
+}
+
+.ranking-jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin-top: 1rem;
+}
+
+.ranking-jump a,
+.ranking-full {
+  display: inline-block;
+  padding: .45rem .85rem;
+  border: 1px solid #cbd6fc;
+  border-radius: 999px;
+  background: #eef2ff;
+  color: #203ba0;
+  text-decoration: none;
+  font-weight: 700;
+}
+
+.ranking-jump a:hover,
+.ranking-full:hover {
+  background: #dee7ff;
+}
+
+.ranking-section {
+  scroll-margin-top: 1rem;
+}
+
+.ranking-basis {
+  margin: 0 0 1rem;
+  color: #535767;
+  font-size: .9rem;
+}
+
+.ranking-list {
+  display: grid;
+  gap: .5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.ranking-row {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr) auto;
+  align-items: start;
+  gap: .5rem .75rem;
+  padding: .85rem;
+  border: 1px solid #e0e4ef;
+  border-radius: .85rem;
+  background: #fff;
+}
+
+.ranking-row.is-leading {
+  background: #f1f5ff;
+  border-color: #d6e0ff;
+}
+
+.ranking-number {
+  display: grid;
+  place-items: center;
+  min-height: 2rem;
+  border-radius: .55rem;
+  background: #eef0f5;
+  color: #444b60;
+  font-size: .85rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.is-leading .ranking-number {
+  background: #2d4fca;
+  color: #fff;
+}
+
+.ranking-name {
+  color: #171d2d;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.ranking-price {
+  color: #213ca4;
+  font-size: .95rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ranking-seller {
+  margin-top: .2rem;
+  font-size: .8rem;
+  text-align: right;
+}
+
+@media (max-width: 480px) {
+  .ranking-row {
+    grid-template-columns: 2rem minmax(0, 1fr);
+    gap: .25rem .65rem;
+  }
+
+  .ranking-detail {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: .25rem .75rem;
+    grid-column: 2;
+  }
+
+  .ranking-seller {
+    margin-top: 0;
+  }
+}
