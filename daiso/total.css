@@ -291,8 +291,10 @@ main{max-width:1200px;margin:0 auto;padding-bottom:12px}
 }
 @media (max-width:420px){
   .tot-hero h1{font-size:23px}
+  .tot-stats{display:grid;grid-template-columns:1fr 1fr;gap:6px}
   .tot-stat{padding:8px 10px}
-  .tot-stat b{font-size:14.5px}
+  .tot-stat:last-child{grid-column:1 / -1}
+  .tot-stat b{font-size:14.5px;white-space:normal;overflow:visible;text-overflow:clip}
   .king{flex:0 0 168px}
   .lb-name{font-size:13px}
 }
