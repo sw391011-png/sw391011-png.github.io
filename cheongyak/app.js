@@ -389,7 +389,7 @@
       });
     })();
 
-    return { list: list, pct: pct, monthly: monthly, cityBase: cityBase, hh: hh, baby: baby, acctMonths: acctMonths };
+    return { list: list, pct: pct, monthly: monthly, cityBase: cityBase, hh: hh, baby: baby, acctMonths: acctMonths, incomeReady: v.income > 0 && pct !== null };
   }
 
   /* ── 대출 ── */
@@ -607,6 +607,11 @@
 
     /* 특공 */
     var okCount = sp.list.filter(function (x) { return x.status !== "no"; }).length;
+    if (sp.incomeReady) {
+      $("spIncome").innerHTML = "부부합산 월 <b>" + Math.round(sp.monthly) + "만원</b> · 도시근로자 " + sp.hh + "인 이하 기준 <b>" + pct1(sp.pct) + "%</b> <span>(기준 100% = 월 " + Math.round(sp.cityBase) + "만원)</span>";
+    } else {
+      $("spIncome").innerHTML = "부부합산 연소득을 넣으면 도시근로자 월평균소득 대비 구간을 계산해 드려요.";
+    }
     if (!s.ready) {
       $("spCount").textContent = "–";
       $("spList").innerHTML = '<p class="lead">생년월일을 넣으면 특별공급 5종 자격을 진단해 드려요.</p>';

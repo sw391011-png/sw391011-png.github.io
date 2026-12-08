@@ -214,6 +214,8 @@ em{font-style:normal}
 .basis .em{color:var(--accent);font-weight:800}
 
 /* special */
+.income-chip{margin:0 0 12px;padding:9px 12px;border-radius:10px;background:var(--accent-soft);color:var(--accent);font-size:.78rem;font-weight:700;line-height:1.5}
+.income-chip span{font-weight:600;color:var(--ink-2)}
 .sp-list{display:grid;gap:10px;margin-top:4px}
 .sp{border:1px solid var(--line);border-radius:14px;padding:13px;background:var(--card-2);min-width:0}
 .sp-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
