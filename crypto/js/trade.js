@@ -5,7 +5,7 @@
    · 모든 기록은 이 브라우저(localStorage)에만 저장합니다. 거래소 주문은 하지 않습니다.
    ========================================================================== */
 
-import { atr, pivotLevels } from './indicators.js?v=1.0.34';
+import { atr, pivotLevels } from './indicators.js?v=1.0.35';
 
 const FEE = 0.0005; // 업비트 원화 마켓 매수·매도 수수료 0.05%
 const STORE = {
