@@ -639,7 +639,7 @@ body.has-sel .shell{padding-bottom:104px}
 .qr-card{width:min(380px,100%)}
 .qr-name{margin:0 0 10px;font-size:13px;font-weight:800;color:var(--ink-2)}
 .qr-box{display:grid;place-items:center;padding:10px;background:#fff;border-radius:14px;min-height:120px}
-.qr-box svg{display:block;width:min(250px,100%);height:auto}
+.qr-box svg{display:block;width:auto;max-width:100%;height:auto}
 .qr-url{margin:10px 0 0;text-align:center}
 .qr-url code{
   display:inline-block;max-width:100%;font-size:11px;color:#9fb2cc;

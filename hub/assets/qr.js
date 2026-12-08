@@ -398,7 +398,9 @@
     var size = grid.length;
     var quiet = opts.quiet == null ? 4 : opts.quiet;
     var total = size + quiet * 2;
-    var px = opts.size || 240;
+    /* 모듈 한 칸이 정확히 정수 픽셀이 되도록 크기를 맞춥니다 (반올림·흐림 방지) */
+    var scale = Math.max(2, Math.floor((opts.size || 240) / total));
+    var px = total * scale;
     var rects = [];
     for (var y = 0; y < size; y++) {
       for (var x = 0; x < size; x++) {
