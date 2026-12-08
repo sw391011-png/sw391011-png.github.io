@@ -516,10 +516,12 @@
   function deltaHTML(it) {
     if (it.delta != null && it.delta !== 0) {
       return it.delta > 0
-        ? '<span class="lb-delta up" aria-label="' + esc(it.delta + "계단 상승") + '">▲' + it.delta + "</span>"
-        : '<span class="lb-delta down" aria-label="' + esc((-it.delta) + "계단 하락") + '">▼' + (-it.delta) + "</span>";
+        ? '<span class="lb-delta up" title="전일 대비 순위 상승" aria-label="' + esc(it.delta + "계단 상승") + '">▲' + it.delta + "</span>"
+        : '<span class="lb-delta down" title="전일 대비 순위 하락" aria-label="' + esc((-it.delta) + "계단 하락") + '">▼' + (-it.delta) + "</span>";
     }
-    if (it.rise > 0) return '<span class="lb-delta up" aria-label="급상승폭">↑' + (it.rise > 99 ? "99+" : it.rise) + "</span>";
+    if (it.rise >= 5) {
+      return '<span class="lb-delta up" title="몰이 공개한 급상승폭" aria-label="' + esc("급상승폭 " + it.rise) + '">▲' + it.rise + "</span>";
+    }
     if (it.isNew) return '<span class="lb-delta new">NEW</span>';
     return '<span class="lb-delta same">–</span>';
   }
@@ -643,7 +645,7 @@
   }
 
   var SORT_NOTE = {
-    score: "통합 점수순입니다. 점수 옆 ⓘ를 누르면 그 상품의 계산 근거를 볼 수 있어요.",
+    score: "통합 점수순입니다. 점수 숫자를 누르면 그 상품의 계산 근거를 볼 수 있어요.",
     price: "가격이 공개된 상품만 낮은 가격순으로 정렬했습니다. 차량처럼 가격 대신 판매 대수로 공개되는 상품은 빠집니다.",
     discount: "각 몰이 화면에 표시한 실제 할인율이 있는 상품만 모았습니다. 할인율을 표시하지 않는 몰은 빠집니다.",
     unit: "상품명에 적힌 용량·수량으로 계산한 단위가격(100g·100ml·1개당)이 낮은 순입니다. 단위 종류가 다르면 참고용으로만 보세요.",
@@ -689,7 +691,8 @@
   function rowHTML(it, i) {
     var sig = signalOf(it);
     var sub = [];
-    if (it.reviews > 0) sub.push("★ " + it.rating.toFixed(1) + " · 후기 " + fmt(it.reviews));
+    if (it.rating > 0 && it.reviews > 0) sub.push("★ " + it.rating.toFixed(1) + " · 후기 " + fmt(it.reviews));
+    else if (it.reviews > 0) sub.push("후기 " + fmt(it.reviews));
     else if (it.rating > 0) sub.push("★ " + it.rating.toFixed(1));
     sub.push(esc(it.ml) + " " + esc(it.tabLabel) + " " + it.rank + "위");
     var unit = unitBadgeHTML(it);
@@ -756,7 +759,8 @@
       var it = c.it, sig = signalOf(it);
       var img = it.image ? '<img src="' + esc(it.image) + '" alt="" loading="lazy" decoding="async" onerror="this.remove()">' : "";
       var meta = [];
-      if (it.reviews > 0) meta.push("★ " + it.rating.toFixed(1) + " · 후기 " + fmt(it.reviews));
+      if (it.rating > 0 && it.reviews > 0) meta.push("★ " + it.rating.toFixed(1) + " · 후기 " + fmt(it.reviews));
+      else if (it.reviews > 0) meta.push("후기 " + fmt(it.reviews));
       else if (it.rating > 0) meta.push("★ " + it.rating.toFixed(1));
       else meta.push("평점 미공개");
       return '<article class="king">' +
@@ -1023,7 +1027,8 @@
         if (cheapest && it === cheapest && rows.length > 1) tags += '<span class="cmp-best">최저가</span>';
         if (unitBest && it === unitBest.item && rows.length > 2) tags += '<span class="cmp-best">단위가격</span>';
         var u = it.unit && it.unit.badges[0];
-        var rating = it.reviews > 0 ? "★ " + it.rating.toFixed(1) + " · " + fmt(it.reviews) : (it.rating > 0 ? "★ " + it.rating.toFixed(1) : "–");
+        var rating = (it.rating > 0 && it.reviews > 0) ? "★ " + it.rating.toFixed(1) + " · " + fmt(it.reviews)
+          : (it.reviews > 0 ? "후기 " + fmt(it.reviews) : (it.rating > 0 ? "★ " + it.rating.toFixed(1) : "–"));
         var link = it.url || detailHash(it);
         return '<tr' + (r.base ? ' class="is-base"' : "") + ">" +
           '<td class="name"><span class="cmp-mall">' + esc(it.emoji) + " " + esc(it.ml) + "</span><br>" +
