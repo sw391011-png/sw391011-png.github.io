@@ -6,14 +6,14 @@ import {
   getMarkets, getTickers, getCandles, getFx, getFearGreed, getUsdPrices,
   getBithumbCandles, getBithumbAll, getAllKrwTickers, getGlobal, pruneCache, aggregate,
   getOkxFutures, getOkxLiquidations
-} from './js/api.js?v=1.0.37';
+} from './js/api.js?v=1.0.38';
 import {
   rsi, macd, bollinger, atr, trendOf, volumeRatio, percentile, classifyVolume,
   stochRsi, pivotLevels, rangePosition
-} from './js/indicators.js?v=1.0.37';
-import { TerminalChart } from './js/chart.js?v=1.0.37';
-import { BTC_HOLDERS, HOLDER_CATS, BTC_SUPPLY_CAP } from './js/holders.js?v=1.0.37';
-import { TradeDesk } from './js/trade.js?v=1.0.37';
+} from './js/indicators.js?v=1.0.38';
+import { TerminalChart } from './js/chart.js?v=1.0.38';
+import { BTC_HOLDERS, HOLDER_CATS, BTC_SUPPLY_CAP } from './js/holders.js?v=1.0.38';
+import { TradeDesk } from './js/trade.js?v=1.0.38';
 
 /* ---------- 상수 ---------- */
 const BASE_COINS = ['BTC', 'ETH', 'XRP', 'DOGE', 'XLM', 'A', 'SOL'];
@@ -211,7 +211,6 @@ function initTrade() {
     priceOf: (sym) => { const t = tickerOf(sym); return t && Number.isFinite(t.price) ? t.price : null; },
     nameOf: (sym) => coinName(sym),
     bars: () => state.chartBars,
-    bookCodes: () => state.watch.slice(0, 25),
     setGuides: (guides) => chart.setGuides(guides)
   });
   trade.init();

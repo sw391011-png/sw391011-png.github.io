@@ -5,7 +5,7 @@
    · 모든 기록은 이 브라우저(localStorage)에만 저장합니다. 거래소 주문은 하지 않습니다.
    ========================================================================== */
 
-import { atr, pivotLevels } from './indicators.js?v=1.0.37';
+import { atr, pivotLevels } from './indicators.js?v=1.0.38';
 
 const FEE = 0.0005; // 업비트 원화 마켓 매수·매도 수수료 0.05%
 const STORE = {
@@ -653,7 +653,7 @@ export class TradeDesk {
   }
 
   wsLive() {
-    return !!(this.ws && this.ws.readyState === 1 && (this.wsCodes ? this.wsCodes.split(',').includes(this.hooks.getSelected()) : true));
+    return !!(this.ws && this.ws.readyState === 1 && this.wsCodes === this.hooks.getSelected());
   }
 
   closeBookWS() {
@@ -668,10 +668,8 @@ export class TradeDesk {
     if (this.tab !== 'book' || document.hidden) return;
     this.book.wsTryAt = Date.now();
     const sym = this.hooks.getSelected();
-    const codes = (this.hooks.bookCodes ? this.hooks.bookCodes() : [sym])
-      .filter((c, i, arr) => arr.indexOf(c) === i).slice(0, 25);
-    if (!codes.includes(sym)) codes.unshift(sym);
-    const key = codes.join(',');
+    const codes = [sym];
+    const key = sym;
     // 이미 같은 목록을 구독 중이면 종목을 바꿔도 연결을 유지한다(실시간성·연결 한도 절약)
     if (this.ws && this.ws.readyState === 1 && this.wsCodes === key) return;
     if (this.ws && this.ws.readyState === 0 && this.wsCodes === key) return;
