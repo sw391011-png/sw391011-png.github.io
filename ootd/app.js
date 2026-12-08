@@ -540,9 +540,9 @@
     var band = bandOf(s.effective == null ? 15 : s.effective);
     var it = itemsOf(band);
     var badge = $("#bandBadge");
-    badge.textContent = band.range + " · " + band.mood;
+    badge.textContent = band.range + " 구간";
 
-    $("#bandTitle").textContent = "오늘은 " + band.mood + " · " + band.range;
+    $("#bandTitle").textContent = "오늘은 " + band.mood;
 
     var parts = [];
     if (hasOuter(it)) parts.push(it.outer.split("+")[0]);
