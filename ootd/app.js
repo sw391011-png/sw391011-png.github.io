@@ -1296,7 +1296,8 @@
     $("#segDay").addEventListener("click", function (e) {
       var b = e.target.closest("button[data-v]");
       if (!b) return;
-      state.dayIdx = parseInt(b.dataset.v, 10) || 1;
+      var v = parseInt(b.dataset.v, 10);
+      state.dayIdx = isNaN(v) ? 1 : v;
       renderForecast();
     });
 
