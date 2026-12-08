@@ -164,6 +164,14 @@
   }
   function clamp(n, a, b) { return Math.max(a, Math.min(b, n)); }
 
+  /* 받침에 따라 ‘을/를’ 고르기 */
+  function josaEul(word) {
+    var s = String(word == null ? "" : word).replace(/[\s.,!~]+$/, "");
+    var ch = s.charCodeAt(s.length - 1);
+    if (!(ch >= 0xac00 && ch <= 0xd7a3)) return "을";
+    return ((ch - 0xac00) % 28) ? "을" : "를";
+  }
+
   function toast(msg) {
     var t = $("#toast");
     if (!t) return;
@@ -504,7 +512,7 @@
 
     var note = $("#heroNote");
     var band = bandOf(s.effective == null ? 15 : s.effective);
-    var txt = "지금 " + (s.temp == null ? "--" : round(s.temp)) + "°C, 체감 " + (s.app == null ? "--" : round(s.app)) + "°C — " + band.range + " 구간이라 <b>" + esc(shortLine(band)) + "</b>을 추천해요.";
+    var txt = "지금 " + (s.temp == null ? "--" : round(s.temp)) + "°C, 체감 " + (s.app == null ? "--" : round(s.app)) + "°C — " + band.range + " 구간이라 <b>" + esc(shortLine(band)) + josaEul(shortLine(band)) + " 추천해요</b>.";
     var adv = diffAdvice(s);
     if (adv) txt += " " + esc(adv);
     note.innerHTML = txt;
