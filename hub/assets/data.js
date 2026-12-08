@@ -1,6 +1,10 @@
-/* 카탈로그 — 2026-12-06 기준 실제 배포된 서비스 */
+/* 카탈로그 — 2026-12-08 기준 실제 배포된 서비스
+   · id     : 서비스 키. 주소는 기본적으로 base + '/' + id + '/', 방문 집계도 이 값을 씁니다.
+   · url    : 기본 규칙과 다른 페이지일 때 직접 지정 (예: 통합랭킹)
+   · visit  : 방문 집계 site 값이 id와 다를 때 지정 (같은 사이트의 하위 페이지)
+   · gh     : GitHub 폴더 이름이 id와 다를 때 지정 */
 window.HUB_CATALOG = {
-  updated: "2026-12-06",
+  updated: "2026-12-08",
   base: "https://sw391011-png.github.io",
   repos: {
     root: "https://github.com/sw391011-png/sw391011-png.github.io",
@@ -31,7 +35,8 @@ window.HUB_CATALOG = {
     { id:"coupon", name:"쿠폰픽", desc:"오늘 바로 쓸 수 있는 할인쿠폰 모음 — 매일 06:30 자동 갱신", cat:"shop", repo:"root", ads:true, auto:"매일 아침 쿠폰픽 자동 업데이트", blog:null, added:"2026-11-30", updated:"2026-12-06" },
     { id:"free", name:"오늘 뭐 받지?", desc:"생일·멤버십·공공 무료 혜택 모아 필터링", cat:"shop", repo:"root", ads:true, auto:null, blog:{ kind:"nv", url:"https://blog.naver.com/orachacha_/" }, added:"2026-12-01", updated:"2026-12-03",
       memo:"[확인 필요] 설정 모달 '초기화' 버튼이 데스크톱에서 잘리는 문제 — 수정 여부 확인 중" },
-    { id:"daiso", name:"랭킹킹", desc:"19개 몰·브랜드 인기 랭킹·오늘 급상승·할인쿠폰 통합 (매일 08:00 갱신)", cat:"shop", repo:"root", ads:true, auto:"매일 다이소(랭킹킹) 인기순위 갱신", blog:null, added:"2026-12-04", updated:"2026-12-06" },
+    { id:"daiso", name:"랭킹킹", desc:"19개 몰·브랜드 인기 랭킹·오늘 급상승·할인쿠폰 통합 (매일 08:00 갱신)", cat:"shop", repo:"root", ads:true, auto:"매일 다이소(랭킹킹) 인기순위 갱신", blog:null, added:"2026-12-04", updated:"2026-12-08" },
+    { id:"daiso-total", name:"랭킹킹 통합랭킹", desc:"19개 몰을 한 표에서 비교하는 통합 랭킹 — 상승·평점·가격 한눈에", cat:"shop", repo:"root", gh:"daiso", visit:"daiso", url:"https://sw391011-png.github.io/daiso/total.html", ads:true, auto:"매일 다이소(랭킹킹) 인기순위 갱신", blog:null, added:"2026-12-07", updated:"2026-12-08" },
 
     /* ── 생활·체크리스트 ── */
     { id:"evidence", name:"증거함", desc:"층간소음·누수·임대차 6종 템플릿, 준비율 체크, A4 서류 PDF 4종", cat:"life", repo:"root", ads:true, auto:null, blog:null, added:"2026-12-03", updated:"2026-12-03" },
@@ -46,6 +51,8 @@ window.HUB_CATALOG = {
     { id:"brain", name:"오늘 내 뇌 상태", desc:"30초 뇌 피로도·컨디션 테스트", cat:"life", repo:"root", ads:true, auto:null, blog:null, added:"2026-12-06", updated:"2026-12-06" },
     { id:"lotto", name:"로또 6/45 리얼 추첨기", desc:"유리 드럼 연출, 고정수·제외수, 생년월일 운세 (회차 자동 갱신)", cat:"life", repo:"root", ads:true, auto:"로또 회차 자동 갱신", blog:null, added:"2026-11-30", updated:"2026-12-06" },
     { id:"life-tools-kr", name:"버리기도구", desc:"전국 시·도별 폐기물 배출 안내와 지역 디렉터리", cat:"life", repo:"life", ads:false, auto:null, blog:null, added:"2026-12-06", updated:"2026-12-06" },
+    { id:"menu-maker", name:"메뉴판 만들기", desc:"사진·가격으로 A4 메뉴판 3가지 배치를 바로 인쇄", cat:"life", repo:"root", ads:true, auto:null, blog:null, added:"2026-12-07", updated:"2026-12-07" },
+    { id:"start", name:"생활 도구 모음", desc:"32개 도구를 한 장에 모은 목록 — 사용법 영상 1분 안내", cat:"life", repo:"root", ads:true, auto:null, blog:null, added:"2026-12-06", updated:"2026-12-06" },
 
     /* ── 투자·시세 ── */
     { id:"crypto", name:"코인 터미널", desc:"12종+업비트 303종, 4단 차트·김치프리미엄·공포탐욕·선물청산 (v1.0.33)", cat:"invest", repo:"root", ads:false, auto:null, blog:null, added:"2026-12-03", updated:"2026-12-05" },
@@ -58,6 +65,22 @@ window.HUB_CATALOG = {
     { id:"memo", name:"보이스노트", desc:"녹음·받아쓰기·핵심 요약·선택 저장 웹앱 (PWA)", cat:"ai", repo:"root", ads:true, auto:null, blog:null, added:"2026-12-03", updated:"2026-12-03",
       memo:"[확인 필요] 실기기 마이크 녹음 확인 필요 — 원격 브라우저에서는 합성 오디오로만 검증" },
     { id:"haru", name:"하루의 끝", desc:"감정 달력·일기·빗소리 힐링 앱 (PWA)", cat:"ai", repo:"root", ads:false, auto:null, blog:null, added:"2026-11-30", updated:"2026-12-05" },
-    { id:"siemens", name:"PLC 닥터", desc:"지멘스 서보·통신·ET200·CPU 현장 진단 카드 117장 (PWA)", cat:"ai", repo:"root", ads:true, auto:null, blog:{ kind:"elec", url:"https://eeelect.tistory.com/" }, added:"2026-12-05", updated:"2026-12-05" }
+    { id:"siemens", name:"PLC 닥터", desc:"지멘스 서보·통신·ET200·CPU 현장 진단 카드 117장 (PWA)", cat:"ai", repo:"root", ads:true, auto:null, blog:{ kind:"elec", url:"https://eeelect.tistory.com/" }, added:"2026-12-05", updated:"2026-12-05" },
+
+    /* ── 관리용(대시보드 자신) ── */
+    { id:"hub", name:"통합관리 대시보드", desc:"지금 보고 있는 관리 페이지 (검색 비노출)", cat:"manage", repo:"root", ads:false, auto:null, blog:null, added:"2026-12-06", updated:"2026-12-08", noindex:true }
+  ],
+
+  /* 운영 퀵독 — 자주 여는 관리·운영 페이지 */
+  dock: [
+    { key:"adsense",  label:"애드센스",      icon:"💰", url:"https://www.google.com/adsense/new/u/0/pub-1228559005793652/home" },
+    { key:"gsc",      label:"서치콘솔",      icon:"🔎", url:"https://search.google.com/search-console" },
+    { key:"naver",    label:"네이버 어드바이저", icon:"🧭", url:"https://searchadvisor.naver.com/console/board" },
+    { key:"tistory1", label:"티스토리 전기",  icon:"⚡", url:"https://eeelect.tistory.com/manage" },
+    { key:"tistory2", label:"티스토리 유정",  icon:"📝", url:"https://solve-anything.tistory.com/manage" },
+    { key:"nblog",    label:"네이버 블로그",  icon:"🟢", url:"https://admin.blog.naver.com/orachacha_" },
+    { key:"threads",  label:"스레드 @haha0.910", icon:"🧵", url:"https://www.threads.net/@haha0.910" },
+    { key:"repo",     label:"GitHub 저장소",  icon:"📦", url:"https://github.com/sw391011-png/sw391011-png.github.io" },
+    { key:"actions",  label:"GitHub Actions", icon:"🔄", url:"https://github.com/sw391011-png/sw391011-png.github.io/actions" }
   ]
 };

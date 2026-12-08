@@ -9,7 +9,7 @@
 <title>웹서비스 통합 관리 — 하상욱 님 대시보드</title>
 <meta name="description" content="직접 만든 웹서비스를 한곳에서 확인하고 관리하는 개인용 대시보드">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f1524'/%3E%3Crect x='13' y='13' width='17' height='17' rx='4' fill='%237aa2ff'/%3E%3Crect x='34' y='13' width='17' height='17' rx='4' fill='%235eead4'/%3E%3Crect x='13' y='34' width='17' height='17' rx='4' fill='%23a78bfa'/%3E%3Crect x='34' y='34' width='17' height='17' rx='4' fill='%23f5b544'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/style.css?v=5">
+<link rel="stylesheet" href="assets/style.css?v=6">
 </head>
 <body>
 
@@ -52,6 +52,11 @@
 
 <main class="shell">
 
+  <section class="dock" aria-label="운영 퀵독">
+    <span class="dock-label">⚡ 퀵독</span>
+    <div class="dock-row" id="dockRow"></div>
+  </section>
+
   <section class="stats" aria-label="요약">
     <div class="stat"><span class="k">전체</span><strong class="v" id="statTotal">0</strong></div>
     <div class="stat s-live"><span class="k">운영 중</span><strong class="v" id="statLive">0</strong></div>
@@ -63,31 +68,41 @@
   <section class="visitors" aria-labelledby="visTitle">
     <div class="vis-head">
       <div class="vis-head-l">
-        <h2 id="visTitle">📊 랭킹킹 방문자 현황</h2>
+        <h2 id="visTitle">📊 전체 웹서비스 방문자 현황</h2>
         <span class="vis-stamp" id="visUpdated">불러오는 중…</span>
       </div>
-      <button type="button" class="btn btn-sm" id="visRefresh">
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg>
-        새로고침
-      </button>
+      <div class="vis-head-r">
+        <span class="vis-tracked" id="visTracked"></span>
+        <button type="button" class="btn btn-sm" id="visRefresh">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg>
+          새로고침
+        </button>
+      </div>
     </div>
     <div class="vis-kpis">
-      <div class="vk vk-main"><span class="vk-k">오늘 방문자</span><strong class="vk-v" id="visTodayUv">–</strong><em class="vk-e">UV · 기기 기준</em></div>
-      <div class="vk"><span class="vk-k">오늘 조회수</span><strong class="vk-v" id="visTodayPv">–</strong><em class="vk-e">PV · 페이지 열람</em></div>
+      <div class="vk vk-main"><span class="vk-k">오늘 방문자</span><strong class="vk-v" id="visTodayUv">–</strong><em class="vk-e">UV · 기기 기준 합산</em></div>
+      <div class="vk"><span class="vk-k">오늘 조회수</span><strong class="vk-v" id="visTodayPv">–</strong><em class="vk-e">PV · 페이지 열람 합산</em></div>
       <div class="vk"><span class="vk-k">누적 방문자</span><strong class="vk-v" id="visTotalUv">–</strong><em class="vk-e">일별 UV 합계</em></div>
       <div class="vk"><span class="vk-k">누적 조회수</span><strong class="vk-v" id="visTotalPv">–</strong><em class="vk-e">전체 PV 합계</em></div>
     </div>
     <div class="vis-trend">
       <div class="vis-sub">
-        <span class="vis-sub-t">최근 7일 추이</span>
+        <span class="vis-sub-t">최근 7일 추이 (전체 합산)</span>
         <span class="vis-legend"><i class="lg lg-uv"></i>방문자<i class="lg lg-pv"></i>조회수</span>
       </div>
       <div class="vis-bars" id="visBars" aria-label="최근 7일 방문자·조회수 추이"></div>
     </div>
     <div class="vis-foot">
-      <span class="vis-sub-t">페이지별 조회수</span>
-      <ul class="vis-pages" id="visPages"><li class="vis-empty">불러오는 중…</li></ul>
+      <div class="vis-sub">
+        <span class="vis-sub-t">서비스별 순위</span>
+        <button type="button" class="linkbtn" id="visAll" aria-expanded="false">전체 보기</button>
+      </div>
+      <ul class="vis-sites" id="visSites"><li class="vis-empty">불러오는 중…</li></ul>
     </div>
+    <details class="vis-pages-wrap" id="visPagesWrap">
+      <summary><span>페이지별 조회수</span><em id="visPagesTop"></em></summary>
+      <ul class="vis-pages" id="visPages"><li class="vis-empty">불러오는 중…</li></ul>
+    </details>
   </section>
 
   <section class="filters" aria-label="검색과 필터">
@@ -104,8 +119,13 @@
           <option value="name">이름 순</option>
           <option value="status">점검 필요 먼저</option>
           <option value="slow">응답 느린 순</option>
+          <option value="visitors">방문자 많은 순</option>
         </select>
       </label>
+      <div class="viewtoggle" role="group" aria-label="보기 방식">
+        <button type="button" class="vt" data-view="card" aria-pressed="true">카드</button>
+        <button type="button" class="vt" data-view="table" aria-pressed="false">표</button>
+      </div>
     </div>
 
     <div class="chiprow" id="catChips" role="group" aria-label="카테고리">
@@ -115,6 +135,7 @@
       <button type="button" class="chip" data-cat="life" aria-pressed="false">생활·체크리스트</button>
       <button type="button" class="chip" data-cat="invest" aria-pressed="false">투자·시세</button>
       <button type="button" class="chip" data-cat="ai" aria-pressed="false">AI·메모·업무</button>
+      <button type="button" class="chip" data-cat="manage" aria-pressed="false">관리</button>
     </div>
 
     <div class="chiprow secondary" role="group" aria-label="상태와 태그">
@@ -123,6 +144,7 @@
       <button type="button" class="chip chip-status" data-status="fix" aria-pressed="false">수정 중</button>
       <button type="button" class="chip chip-status" data-status="hold" aria-pressed="false">보류</button>
       <span class="divider" aria-hidden="true"></span>
+      <button type="button" class="chip chip-tag" data-tag="fav" aria-pressed="false">📌 즐겨찾기</button>
       <button type="button" class="chip chip-tag" data-tag="ads" aria-pressed="false">애드센스</button>
       <button type="button" class="chip chip-tag" data-tag="auto" aria-pressed="false">자동 갱신</button>
       <button type="button" class="chip chip-tag" data-tag="blog" aria-pressed="false">연동 블로그</button>
@@ -133,6 +155,24 @@
 
   <section id="board" aria-live="polite">
     <div class="grid" id="grid"></div>
+    <div class="tablewrap" id="tableWrap" hidden>
+      <table class="tbl" id="tbl">
+        <thead>
+          <tr>
+            <th class="c-check"><input type="checkbox" id="checkAllRows" aria-label="보이는 항목 전체 선택"></th>
+            <th class="c-fav"><span class="sr-only">즐겨찾기</span></th>
+            <th class="c-name"><button type="button" class="th-sort" data-sort="name">서비스</button></th>
+            <th class="c-status"><button type="button" class="th-sort" data-sort="status">상태</button></th>
+            <th class="c-cat"><button type="button" class="th-sort" data-sort="cat">분류</button></th>
+            <th class="c-num"><button type="button" class="th-sort" data-sort="today">오늘 PV</button></th>
+            <th class="c-num c-total"><button type="button" class="th-sort" data-sort="totalpv">누적 PV</button></th>
+            <th class="c-ms"><button type="button" class="th-sort" data-sort="ms">응답</button></th>
+            <th class="c-act"><span class="sr-only">동작</span></th>
+          </tr>
+        </thead>
+        <tbody id="tblBody"></tbody>
+      </table>
+    </div>
     <p class="empty" id="empty" hidden>
       조건에 맞는 서비스가 없습니다. 검색어나 필터를 바꿔 보세요.
     </p>
@@ -140,9 +180,22 @@
 
   <footer class="foot">
     <p>개인 관리용 페이지입니다 · 검색엔진·애드센스 비노출(noindex) · 데이터는 이 브라우저의 <code>localStorage</code>에만 저장됩니다.</p>
-    <p class="foot-meta">카탈로그 기준 <span id="footUpdated">2026-12-06</span> · <a href="https://github.com/sw391011-png/sw391011-png.github.io" target="_blank" rel="noopener noreferrer">GitHub 저장소</a></p>
+    <p class="foot-meta">카탈로그 기준 <span id="footUpdated">2026-12-08</span> · 방문 통계는 익명 ID만 <a href="https://github.com/sw391011-png/sw391011-png.github.io" target="_blank" rel="noopener noreferrer">GitHub 저장소</a> 기준으로 수집합니다.</p>
   </footer>
 </main>
+
+<div class="bulkbar" id="bulkBar" hidden>
+  <strong id="bulkCount">0개 선택</strong>
+  <div class="bulk-actions">
+    <button type="button" class="bulk-btn" data-bulk="live">운영 중</button>
+    <button type="button" class="bulk-btn" data-bulk="fix">수정 중</button>
+    <button type="button" class="bulk-btn" data-bulk="hold">보류</button>
+    <span class="bulk-sep" aria-hidden="true"></span>
+    <button type="button" class="bulk-btn" id="bulkPin">📌 고정</button>
+    <button type="button" class="bulk-btn" id="bulkUnpin">고정 해제</button>
+    <button type="button" class="bulk-btn ghost" id="bulkClear">선택 해제</button>
+  </div>
+</div>
 
 <!-- 새 웹 추가 -->
 <div class="modal" id="addModal" hidden>
@@ -202,10 +255,31 @@
   </div>
 </div>
 
+<!-- QR 코드 -->
+<div class="modal" id="qrModal" hidden>
+  <div class="modal-back" data-close="qr"></div>
+  <div class="modal-card qr-card" role="dialog" aria-modal="true" aria-labelledby="qrTitle">
+    <div class="modal-head">
+      <h2 id="qrTitle">QR 코드</h2>
+      <button type="button" class="btn btn-icon" data-close="qr" aria-label="닫기">×</button>
+    </div>
+    <p class="qr-name" id="qrName"></p>
+    <div class="qr-box" id="qrBox"></div>
+    <p class="qr-url"><code id="qrUrl"></code></p>
+    <p class="qr-hint">휴대폰 카메라로 찍으면 바로 열립니다. 외부 서비스 없이 이 브라우저에서 만들었습니다.</p>
+    <div class="modal-actions">
+      <button type="button" class="btn" id="qrCopy">주소 복사</button>
+      <button type="button" class="btn btn-primary" data-close="qr">닫기</button>
+    </div>
+  </div>
+</div>
+
 <input type="file" id="importFile" accept="application/json,.json" hidden>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="assets/data.js?v=2"></script>
-<script src="assets/app.js?v=3"></script>
+<script src="assets/data.js?v=3"></script>
+<script src="assets/qr.js?v=1"></script>
+<script src="assets/app.js?v=4"></script>
+<script src="/visit.js" defer></script>
 </body>
 </html>
