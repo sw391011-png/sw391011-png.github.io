@@ -147,6 +147,42 @@ button{font-family:inherit}
 /* ── wheel ── */
 .wheel-card{display:flex;flex-direction:column}
 .wheel-count{font-size:12px;font-weight:800;color:var(--brand-deep);background:var(--brand-soft);border-radius:999px;padding:6px 11px;white-space:nowrap}
+
+/* ── 뽑기 방식 탭 ── */
+.mode-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:5px;background:var(--card-2);border:1px solid var(--line);border-radius:14px;margin-bottom:14px}
+.mode-tab{appearance:none;border:0;background:transparent;color:var(--muted);font-size:14px;font-weight:800;padding:10px 8px;border-radius:10px;cursor:pointer;min-height:44px;letter-spacing:-.3px}
+.mode-tab.on{background:var(--card);color:var(--brand-deep);box-shadow:var(--shadow-sm)}
+.mode-panel[hidden]{display:none}
+
+/* ── 토너먼트 ── */
+.tour-lead{margin:0 0 10px;font-size:13px;color:var(--muted);font-weight:600;line-height:1.5}
+.tour-status{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.tour-round{font-size:15px;font-weight:900;color:var(--brand-deep);letter-spacing:-.3px}
+.tour-step{font-size:12px;font-weight:800;color:var(--muted)}
+.tour-bar{height:7px;border-radius:999px;background:var(--line);overflow:hidden;margin:7px 0 14px}
+.tour-bar i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#ffb020,#f4611d);transition:width .25s ease}
+.tour-match{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:stretch}
+.tour-pick{appearance:none;border:1px solid var(--line-strong);background:var(--card-2);border-radius:16px;padding:14px 8px;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;color:var(--ink);min-width:0;transition:transform .12s,border-color .15s,background .15s}
+.tour-pick:active{transform:scale(.97)}
+.tour-pick:hover{border-color:var(--brand);background:var(--brand-soft)}
+.tp-emoji{font-size:34px;line-height:1.1}
+.tp-name{font-size:14px;font-weight:900;letter-spacing:-.4px;text-align:center;line-height:1.25;word-break:keep-all;overflow-wrap:anywhere}
+.tp-meta{font-size:11px;color:var(--muted);font-weight:700;text-align:center}
+.tp-tags{font-size:10.5px;color:var(--brand-deep);font-weight:700;text-align:center;background:color-mix(in srgb,var(--brand) 10%,transparent);padding:2px 7px;border-radius:999px}
+.tp-cta{margin-top:2px;font-size:11px;font-weight:900;color:var(--brand-deep)}
+.tour-vs{display:grid;place-items:center}
+.tour-vs span{background:var(--card);border:1px solid var(--line-strong);border-radius:50%;width:34px;height:34px;display:grid;place-items:center;font-size:11px;font-weight:900;color:var(--muted)}
+.tour-champ{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px 10px;border:2px dashed var(--line-strong);border-radius:16px;background:color-mix(in srgb,var(--gold) 12%,var(--card))}
+.tour-champ span{font-size:44px;line-height:1}
+.tour-champ b{font-size:22px;letter-spacing:-.8px;text-align:center}
+.tour-champ small{font-size:12px;color:var(--muted);font-weight:700}
+.tour-empty{grid-column:1/-1;margin:0;text-align:center;font-size:13px;color:var(--muted);padding:24px 8px}
+.tour-actions{display:flex;gap:8px;margin-top:12px}
+
+/* ── 프리셋 · 제외 안내 ── */
+.chip.preset.now{border-color:var(--brand);color:var(--brand-deep);background:var(--card)}
+.chip.preset .now-badge{margin-left:5px;font-size:10px;font-weight:900;background:var(--brand);color:#fff;border-radius:999px;padding:2px 6px}
+.pool-note{font-size:11.5px;color:var(--brand-deep);font-weight:800}
 .wheel-stage{position:relative;width:100%;max-width:380px;margin:4px auto 0;aspect-ratio:1/1;display:grid;place-items:center}
 #wheel{width:100%;height:100%;display:block;border-radius:50%;cursor:pointer;filter:drop-shadow(0 16px 26px rgba(150,80,30,.22))}
 .wheel-stage.spinning #wheel{filter:drop-shadow(0 16px 30px rgba(150,80,30,.32))}
@@ -307,6 +343,10 @@ button{font-family:inherit}
   .hub{width:74px;height:74px}
   .result-actions{grid-template-columns:1fr}
   .result-actions .map{grid-column:auto}
+  .tour-pick{padding:10px 5px}
+  .tp-emoji{font-size:28px}
+  .tp-name{font-size:12.5px}
+  .tour-vs span{width:28px;height:28px;font-size:10px}
 }
 @media (prefers-reduced-motion: reduce){
   html{scroll-behavior:auto}
