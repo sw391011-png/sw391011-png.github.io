@@ -127,6 +127,10 @@
               <span>주택 처분일 <em class="hint">등기 말소일 기준</em></span>
               <input type="date" id="fDispose">
             </label>
+            <label class="field" id="spouseDisposeWrap" hidden>
+              <span>배우자 주택 처분일 <em class="hint">혼인 후 보유했다면</em></span>
+              <input type="date" id="fSpouseDispose">
+            </label>
             <label class="check field-wide">
               <input type="checkbox" id="fHousehold" checked>
               <span>세대원 전원이 무주택(분리세대 배우자 포함)</span>
@@ -156,7 +160,7 @@
             </label>
             <label class="check field-wide">
               <input type="checkbox" id="fElderSame">
-              <span>직계존속이 3년 이상 같은 등본에 있고, 두 분 모두 무주택</span>
+              <span>직계존속이 3년 이상 같은 등본에 있고, 내가 세대주이며 두 분 모두 무주택</span>
             </label>
             <label class="field">
               <span>미성년 자녀</span>
@@ -448,7 +452,7 @@
         </details>
         <details>
           <summary>부양가족은 누구까지 인정되나요?</summary>
-          <p>본인을 빼고 배우자(주민등록이 따로여도 인정), 3년 이상 같은 등본에 계속 등재된 직계존속, 미혼 자녀가 대상이에요. 직계존속은 신청자가 세대주여야 하고, 직계존속과 그 배우자 중 한 명이라도 주택을 소유하면 두 분 모두 빠집니다. 만 30세 이상 미혼 자녀는 최근 1년 이상 같은 등본에 있어야 하고, 혼인한 적이 있는 자녀는 빠져요. 형제자매는 같은 등본에 있어도 부양가족이 아닙니다.</p>
+          <p>본인을 빼고 배우자(주민등록이 따로여도 인정), 3년 이상 같은 등본에 계속 등재된 직계존속, 미혼 자녀가 대상이에요. 직계존속은 신청자가 세대주여야 하고, 직계존속과 그 배우자 중 한 명이라도 주택을 소유하면 두 분 모두 빠집니다. 만 30세 이상 미혼 자녀는 최근 1년 이상 같은 등본에 있어야 하고, 혼인한 적이 있는 자녀는 빠져요. 형제자매는 같은 등본에 있어도 부양가족이 아닙니다. 당첨 후에는 등본과 건강보험 요양급여 내역으로 실제 부양 관계를 확인할 수 있으니, 주소와 병원 이용 기록이 따로 놀지 않게 준비해 두세요.</p>
         </details>
         <details>
           <summary>배우자 통장 가입기간은 얼마나 더해지나요?</summary>

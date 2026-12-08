@@ -82,6 +82,7 @@
       marryDate: $("fMarryDate").value,
       house: $("fHouse").value,
       dispose: $("fDispose").value,
+      spouseDispose: $("fSpouseDispose").value,
       household: $("fHousehold").checked,
       elderOwn: +$("fElderOwn").value || 0,
       elderSpouse: +$("fElderSpouse").value || 0,
@@ -138,7 +139,7 @@
   }
   function householdSize(v) {
     var n = 1 + (v.married ? 1 : 0) + v.childMinor + v.childYoung + v.child30;
-    if (v.elderSame) n += v.elderOwn + (v.married ? v.elderSpouse : 0);
+    if (v.elderSame && v.head) n += v.elderOwn + (v.married ? v.elderSpouse : 0);
     return n;
   }
 
@@ -161,6 +162,8 @@
     }
     var dispose = parseDate(v.dispose);
     if (v.house === "disposed" && dispose && start && dispose > start) start = dispose;
+    var spouseDispose = parseDate(v.spouseDispose);
+    if (v.married && spouseDispose && start && spouseDispose > start) start = spouseDispose;
 
     if (!birth || !base) {
       h.detail = "생년월일과 기준일을 넣어 주세요.";
@@ -184,7 +187,7 @@
     /* 부양가족 */
     var cnt = 0;
     if (v.married) cnt += 1;
-    if (v.elderSame) cnt += v.elderOwn + (v.married ? v.elderSpouse : 0);
+    if (v.elderSame && v.head) cnt += v.elderOwn + (v.married ? v.elderSpouse : 0);
     cnt += v.childMinor + v.childYoung + (v.child30Same ? v.child30 : 0);
     var f = { count: cnt, score: Math.min(35, 5 * (Math.min(cnt, 6) + 1)) };
     out.parts.f = f;
@@ -240,6 +243,7 @@
       out.basis.push({ k: "만 30세 도달", v: fmt(b30) });
       if (v.married && v.marryDate) out.basis.push({ k: "혼인신고일", v: fmt(parseDate(v.marryDate)) + (parseDate(v.marryDate) < b30 ? " (30세 전 → 이 날부터)" : " (30세 후 → 30세 도달일부터)") });
       if (v.house === "disposed" && dispose) out.basis.push({ k: "주택 처분일", v: fmt(dispose) });
+      if (v.married && spouseDispose) out.basis.push({ k: "배우자 처분일", v: fmt(spouseDispose) });
       out.basis.push({ k: "무주택 기산일", v: h.start ? fmt(h.start) : "–", em: true });
       out.basis.push({ k: "기준일", v: fmt(base) });
     }
@@ -432,8 +436,8 @@
         ck(homeless, "무주택 세대주", "무주택이 아니에요"),
         ck(v.income > 0 && v.income <= incLimit, "부부합산 " + won(incLimit) + " 이하", v.income > 0 ? "소득이 기준(" + won(incLimit) + ")을 넘어요" + (v.dual ? " · 부부 각 1억 3,000만원 이하인지도 확인" : "") : "소득을 입력해 주세요"),
         ck(v.netWorth > 0 && v.netWorth <= 51100, "순자산 5억 1,100만원 이하", "순자산 기준(5억 1,100만원)을 넘거나 미입력"),
-        ck(price > 0 && price <= 90000, "주택가격 9억원 이하", "주택가격 9억원 초과 또는 미입력"),
-        ck(area > 0 && area <= 85, "전용 85㎡ 이하", "전용 85㎡ 초과(읍·면 지역은 100㎡까지)")
+        ck(price > 0 && price <= 90000, "주택가격 9억원 이하", price > 0 ? "주택가격 9억원 초과" : "주택가격을 입력해 주세요"),
+        ck(area > 0 && area <= 85, "전용 85㎡ 이하", area > 0 ? "전용 85㎡ 초과(읍·면 지역은 100㎡까지)" : "전용면적을 입력해 주세요")
       ];
       var okBase = baby && homeless && v.income > 0 && v.income <= incLimit && v.netWorth > 0 && v.netWorth <= 51100 && price > 0 && price <= 90000 && area > 0 && area <= 85;
       var ltv = (v.first && !metro) ? 80 : 70;
@@ -463,9 +467,9 @@
       var checks = [
         ck(homeless, "무주택 세대주", "무주택이 아니에요"),
         ck(v.income > 0 && v.income <= incLimit, "소득 " + won(incLimit) + " 이하", v.income > 0 ? "소득이 기준(" + won(incLimit) + ")을 넘어요" : "소득을 입력해 주세요"),
-        ck(v.netWorth > 0 && v.netWorth <= 51100, "순자산 5억 1,100만원 이하", "순자산 기준을 넘거나 미입력"),
-        ck(price > 0 && price <= priceLimit, "주택가격 " + won(priceLimit) + " 이하", "주택가격 기준 초과 또는 미입력"),
-        ck(area > 0 && area <= 85, "전용 85㎡ 이하", "전용 85㎡ 초과")
+        ck(v.netWorth > 0 && v.netWorth <= 51100, "순자산 5억 1,100만원 이하", v.netWorth > 0 ? "순자산 기준(5억 1,100만원) 초과" : "순자산을 입력해 주세요"),
+        ck(price > 0 && price <= priceLimit, "주택가격 " + won(priceLimit) + " 이하", price > 0 ? "주택가격 기준(" + won(priceLimit) + ") 초과" : "주택가격을 입력해 주세요"),
+        ck(area > 0 && area <= 85, "전용 85㎡ 이하", area > 0 ? "전용 85㎡ 초과" : "전용면적을 입력해 주세요")
       ];
       var okBase = homeless && v.income > 0 && v.income <= incLimit && v.netWorth > 0 && v.netWorth <= 51100 && price > 0 && price <= priceLimit && area > 0 && area <= 85;
       var ltv = (v.first && !metro) ? 80 : 70;
@@ -494,7 +498,7 @@
       var checks = [
         ck(homeless || v.house === "owned", "무주택 또는 1주택", "2주택 이상은 신청할 수 없어요"),
         ck(v.income > 0 && v.income <= incLimit, "소득 " + won(incLimit) + " 이하", v.income > 0 ? "소득이 기준(" + won(incLimit) + ")을 넘어요" : "소득을 입력해 주세요"),
-        ck(price > 0 && price <= 60000, "주택가격 6억원 이하", "주택가격 6억원 초과 또는 미입력")
+        ck(price > 0 && price <= 60000, "주택가격 6억원 이하", price > 0 ? "주택가격 6억원 초과" : "주택가격을 입력해 주세요")
       ];
       var okBase = (homeless || v.house === "owned") && v.income > 0 && v.income <= incLimit && price > 0 && price <= 60000;
       var ltv = (v.first && !metro) ? 80 : 70;
@@ -525,8 +529,8 @@
       var checks = [
         ck(homeless, "무주택 세대주", "무주택이 아니에요"),
         ck(v.income > 0 && v.income <= incLimit, "소득 " + won(incLimit) + " 이하", v.income > 0 ? "소득이 기준(" + won(incLimit) + ")을 넘어요" : "소득을 입력해 주세요"),
-        ck(v.netWorth > 0 && v.netWorth <= 34500, "순자산 3억 4,500만원 이하", "순자산 기준을 넘거나 미입력"),
-        ck(jeonse > 0 && jeonse <= depLimit, "보증금 " + won(depLimit) + " 이하", "보증금 기준 초과 또는 미입력")
+        ck(v.netWorth > 0 && v.netWorth <= 34500, "순자산 3억 4,500만원 이하", v.netWorth > 0 ? "순자산 기준(3억 4,500만원) 초과" : "순자산을 입력해 주세요"),
+        ck(jeonse > 0 && jeonse <= depLimit, "보증금 " + won(depLimit) + " 이하", jeonse > 0 ? "보증금 기준(" + won(depLimit) + ") 초과" : "전세 보증금을 입력해 주세요")
       ];
       var okBase = homeless && v.income > 0 && v.income <= incLimit && v.netWorth > 0 && v.netWorth <= 34500 && jeonse > 0 && jeonse <= depLimit;
       var rate = bandRate([[2000, 2.7], [4000, 2.9], [6000, 3.2], [7500, 3.5]], v.income, 3.5) - (metro ? 0 : 0.2);
@@ -712,7 +716,7 @@
   }
 
   /* ── 저장/복원 ── */
-  var FIELDS = ["fBase", "fBirth", "fMarried", "fMarryDate", "fHouse", "fDispose", "fHousehold",
+  var FIELDS = ["fBase", "fBirth", "fMarried", "fMarryDate", "fHouse", "fDispose", "fSpouseDispose", "fHousehold",
     "fElderOwn", "fElderSpouse", "fElderSame", "fChildMinor", "fChildYoung", "fChild30", "fChild30Same", "fLastBirth",
     "fAcctDate", "fPay", "fDeposit", "fSpouseAcct", "fIncome", "fDual", "fAsset", "fNetWorth",
     "fFirst", "fTax5", "fNoWin", "fElder65", "fHead", "fRegion", "fPrice", "fJeonse", "fArea", "fTerm"];
@@ -745,6 +749,7 @@
   function syncConditional() {
     $("marryWrap").hidden = $("fMarried").value !== "married";
     $("disposeWrap").hidden = $("fHouse").value !== "disposed";
+    $("spouseDisposeWrap").hidden = $("fMarried").value !== "married";
     $("smallHelp").hidden = $("fHouse").value !== "small";
   }
 
@@ -825,6 +830,7 @@
     $("fMarried").value = "married";
     $("fMarryDate").value = ago(5);
     $("fHouse").value = "none";
+    $("fSpouseDispose").value = "";
     $("fHousehold").checked = true;
     $("fElderOwn").value = "0";
     $("fElderSpouse").value = "0";
