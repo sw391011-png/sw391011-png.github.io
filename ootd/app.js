@@ -326,6 +326,7 @@
     var air = fetchJSON(airURL(), 12000).then(function (j) {
       state.air = j && j.current ? j.current : null;
       renderAir();
+      if (state.wx) renderShare();
     }).catch(function () {
       state.air = null;
       renderAir();
