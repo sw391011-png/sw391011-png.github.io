@@ -415,7 +415,7 @@
     if (tmx != null) hi = Math.max(hi, tmx);
     var pty = null;
     for (var i = 0; i < PTY_ORDER.length; i++) if (ptySeen[PTY_ORDER[i]]) { pty = PTY_ORDER[i]; break; }
-    var mid = slotAt(dateKey, 12, 4) || slotAt(dateKey, 15, 4);
+    var mid = slotAt(dateKey, 12, 4) || slotAt(dateKey, 15, 4) || slotAt(dateKey, 12);
     return {
       dateKey: dateKey, month: month, max: hi, min: lo,
       appMax: appMax == null ? hi : appMax, appMin: appMin == null ? lo : appMin,
@@ -1078,6 +1078,8 @@
     var bMorn = bandOf(effTemp(t.appMin));
     var itDay = itemsOf(bDay), itMorn = itemsOf(bMorn);
     var range = (t.max != null && t.min != null) ? t.max - t.min : 0;
+    var now = summary();
+    var remains = t.offset === 0 && !(now && now.hasDailyExtremes);
 
     card.innerHTML =
       '<div class="d-top"><span class="d-date">' + dayLabel(t.offset) + " · " + dayShort(t.offset) + '</span><span class="d-weather">' + t.info.icon + " " + esc(t.info.text) + "</span></div>" +
@@ -1086,7 +1088,8 @@
       '<p class="d-sub">' +
         (hasOuter(itDay) ? "겉옷은 " + esc(itDay.outer) + ". " : "겉옷은 없어도 돼요. ") +
         (hasOuter(itMorn) && bMorn.key !== bDay.key ? "이른 시간엔 " + esc(itMorn.outer) + "까지 챙기면 좋아요. " : "") +
-        (range >= 8 ? "일교차 " + round(range) + "°로 커요." : "") +
+        (range >= 8 ? "일교차 " + round(range) + "°로 커요. " : "") +
+        (t.offset === 0 && remains ? "남은 오늘 시간 기준이에요." : "") +
       "</p>";
   }
 
