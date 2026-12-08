@@ -635,10 +635,118 @@ export class TradeDesk {
   /* ================= ③ 호가·체결 ================= */
   startBookLoop() {
     if (this.bookTimer) clearInterval(this.bookTimer);
-    this.bookTimer = setInterval(() => this.refreshBook(), BOOK_MS);
+    // WebSocket이 실시간 호가·체결을 받아오고, 끊기면 REST 폴링(3초)으로 넘어간다
+    this.bookTimer = setInterval(() => {
+      if (this.tab !== 'book' || document.hidden) return;
+      if (this.wsLive()) return;
+      this.refreshBook();
+    }, BOOK_MS);
     document.addEventListener('visibilitychange', () => {
-      if (!document.hidden && this.tab === 'book') this.refreshBook({ force: true });
+      if (document.hidden) this.closeBookWS();
+      else if (this.tab === 'book') this.openBookWS();
     });
+  }
+
+  wsLive() {
+    return !!(this.ws && this.ws.readyState === 1 && this.ws.sym === this.hooks.getSelected());
+  }
+
+  closeBookWS() {
+    const ws = this.ws;
+    this.ws = null;
+    if (!ws) return;
+    ws.onopen = null; ws.onmessage = null; ws.onerror = null; ws.onclose = null;
+    try { ws.close(); } catch (e) { /* noop */ }
+  }
+
+  openBookWS() {
+    if (this.tab !== 'book' || document.hidden) return;
+    const sym = this.hooks.getSelected();
+    if (this.ws && this.ws.sym === sym && (this.ws.readyState === 0 || this.ws.readyState === 1)) return;
+    this.closeBookWS();
+    if (this.book.wsFails >= 3 || typeof WebSocket === 'undefined') {
+      this.setBookState('rest');
+      this.refreshBook({ force: true });
+      return;
+    }
+    let ws;
+    try {
+      ws = new WebSocket('wss://api.upbit.com/websocket/v1');
+    } catch (e) {
+      this.book.wsFails = 9;
+      this.setBookState('rest');
+      this.refreshBook({ force: true });
+      return;
+    }
+    ws.binaryType = 'arraybuffer';
+    ws.sym = sym;
+    if (this.book.sym !== sym) { this.book.sym = sym; this.book.data = null; this.book.trades = null; this.book.at = 0; this.book.tradesAt = 0; this.renderBook(); }
+    this.book.openAt = Date.now();
+    ws.onopen = () => {
+      if (this.ws !== ws) return;
+      this.book.wsFails = 0;
+      this.setBookState('live');
+      try {
+        ws.send(JSON.stringify([
+          { ticket: 'coin-terminal-' + Date.now() },
+          { type: 'orderbook', codes: ['KRW-' + sym], is_only_snapshot: false },
+          { type: 'trade', codes: ['KRW-' + sym] }
+        ]));
+      } catch (e) { /* noop */ }
+    };
+    ws.onmessage = (ev) => {
+      if (this.ws !== ws) return;
+      this.onBookMessage(ev, sym);
+    };
+    ws.onerror = () => { /* onclose가 뒤따른다 */ };
+    ws.onclose = () => {
+      if (this.ws !== ws) return;
+      this.ws = null;
+      this.book.wsFails = (this.book.wsFails || 0) + 1;
+      this.setBookState('error');
+      if (this.tab === 'book' && !document.hidden) {
+        setTimeout(() => { if (!this.ws && this.tab === 'book') this.openBookWS(); }, Math.min(20000, 3000 * this.book.wsFails));
+      }
+    };
+    this.ws = ws;
+  }
+
+  onBookMessage(ev, sym) {
+    const data = ev.data;
+    if (!(data instanceof ArrayBuffer)) return;
+    let msg;
+    try { msg = JSON.parse(new TextDecoder('utf-8').decode(data)); } catch (e) { return; }
+    if (!msg || msg.code !== 'KRW-' + sym) return;
+    if (msg.type === 'orderbook' && Array.isArray(msg.orderbook_units)) {
+      this.book.data = msg;
+      this.book.at = Date.now();
+      this.book.error = null;
+      this.scheduleBookRender();
+    } else if (msg.type === 'trade' && Number.isFinite(Number(msg.trade_price))) {
+      const t = {
+        trade_price: Number(msg.trade_price),
+        trade_volume: Number(msg.trade_volume),
+        ask_bid: msg.ask_bid,
+        time: this.wsTime(msg.trade_timestamp || msg.timestamp)
+      };
+      this.book.trades = [t, ...(this.book.trades || [])].slice(0, 50);
+      this.book.tradesAt = Date.now();
+      this.book.tradeError = null;
+      this.scheduleBookRender();
+    }
+  }
+
+  wsTime(ts) {
+    if (!Number.isFinite(Number(ts))) return '';
+    return new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).format(new Date(Number(ts)));
+  }
+
+  scheduleBookRender() {
+    if (this.bookRenderTimer || this.tab !== 'book') return;
+    this.bookRenderTimer = setTimeout(() => {
+      this.bookRenderTimer = null;
+      this.renderBook();
+    }, 260);
   }
 
   async fetchJson(url) {
@@ -647,9 +755,10 @@ export class TradeDesk {
     return res.json();
   }
 
+  /** WebSocket을 못 쓸 때의 대체 경로 — REST 호가(3초)·체결(12초) */
   async refreshBook({ force = false } = {}) {
     if (this.tab !== 'book' || document.hidden || !$('#orderbook')) return;
-    if (this.book.busy) return;
+    if (this.book.busy || this.wsLive()) return;
     const now = Date.now();
     if (!force && this.book.nextAt && now < this.book.nextAt) return;
     const sym = this.hooks.getSelected();
@@ -691,7 +800,10 @@ export class TradeDesk {
     const el = $('#bookState');
     if (!el) return;
     el.dataset.state = stateName;
-    el.textContent = stateName === 'live' ? '실시간' : stateName === 'error' ? '지연 · 재시도' : '대기';
+    el.textContent = stateName === 'live' ? '실시간(WebSocket)' : stateName === 'rest' ? '3초 갱신' : stateName === 'error' ? '연결 재시도' : '대기';
+    el.title = stateName === 'live'
+      ? '업비트 WebSocket으로 호가·체결을 실시간으로 받습니다.'
+      : stateName === 'rest' ? 'WebSocket 대신 업비트 REST 호가를 3초마다 받습니다.' : '';
   }
 
   renderBook() {
@@ -700,11 +812,15 @@ export class TradeDesk {
     const coinEl = $('#bookCoin');
     if (coinEl) coinEl.textContent = `${sym} ${this.nameOf(sym)}`;
     const asOf = $('#bookAsOf');
-    if (asOf) asOf.textContent = this.book.at ? `업비트 호가 · ${nowTime(this.book.at)}` : '업비트 공개 API';
+    if (asOf) {
+      asOf.textContent = this.book.at
+        ? `${this.wsLive() ? '업비트 실시간' : '업비트 호가'} · ${nowTime(this.book.at)}${this.book.tradesAt ? ` · 체결 ${nowTime(this.book.tradesAt)}` : ''}`
+        : '업비트 공개 API';
+    }
     const box = $('#orderbook');
     if (!box) return;
     if (!book || !Array.isArray(book.orderbook_units) || !book.orderbook_units.length) {
-      box.innerHTML = `<p class="calc-empty">${this.book.error ? `호가를 불러오지 못했습니다(${esc(this.book.error)}). 잠시 후 다시 시도합니다. 거래소 호출 한도에 걸리면 몇 초 뒤 자동 재시도합니다.` : '호가를 불러오는 중…'}</p>`;
+      box.innerHTML = `<p class="calc-empty">${this.book.error ? `호가를 불러오지 못했습니다(${esc(this.book.error)}). 잠시 후 다시 시도합니다.` : (this.wsLive() ? '호가를 기다리는 중…' : '호가를 불러오는 중…')}</p>`;
       return;
     }
     const units = book.orderbook_units.slice(0, 10);
@@ -767,7 +883,7 @@ export class TradeDesk {
           const buy = t.ask_bid === 'BID';
           const px = Number(t.trade_price);
           return `<li class="${buy ? 'up' : 'down'}">
-            <span class="tp-time num">${(t.trade_time_utc || '').slice(0, 8)}</span>
+            <span class="tp-time num">${t.time || (t.trade_time_utc || '').slice(0, 8)}</span>
             <span class="tp-px num">${fmtPrice(px)}</span>
             <span class="tp-vol num">${fmtQty(Number(t.trade_volume))}</span>
             <span class="tp-side">${buy ? '매수' : '매도'}</span>
@@ -776,8 +892,8 @@ export class TradeDesk {
         : `<li class="empty-note">${this.book.tradeError ? `체결 내역을 불러오지 못했습니다(${esc(this.book.tradeError)}). 잠시 후 다시 시도합니다.` : '체결 내역을 불러오는 중…'}</li>`;
     }
     const asOfEl = $('#bookAsOf');
-    if (asOfEl && this.book.tradesAt) {
-      asOfEl.textContent = `업비트 호가 ${nowTime(this.book.at)} · 체결 ${nowTime(this.book.tradesAt)}`;
+    if (asOfEl && this.book.tradesAt && !this.book.at) {
+      asOfEl.textContent = `업비트 체결 ${nowTime(this.book.tradesAt)}`;
     }
   }
 
@@ -1011,7 +1127,8 @@ export class TradeDesk {
       if (el) el.hidden = key !== name;
     });
     if (!silent) { try { localStorage.setItem(STORE.tab, name); } catch (e) { /* noop */ } }
-    if (name === 'book') this.refreshBook({ force: true });
+    if (name === 'book') this.openBookWS();
+    if (name !== 'book') this.closeBookWS();
     if (name === 'hold') { this.renderHolds(); this.renderJournal(); }
     if (name === 'alert') this.renderAlerts();
     if (name === 'calc') this.renderCalc();
@@ -1041,7 +1158,7 @@ export class TradeDesk {
     }
     this.renderAlerts();
     this.renderHolds();
-    if (this.tab === 'book') this.refreshBook({ force: true });
+    if (this.tab === 'book') this.openBookWS();
     this.syncGuides();
   }
 
