@@ -227,7 +227,9 @@
     } catch (e) { return []; }
   }
   function saveAvoid() {
-    try { localStorage.setItem(AVOID_KEY, JSON.stringify(Array.prototype.slice.call(state.avoid))); } catch (e) {}
+    var list = [];
+    state.avoid.forEach(function (v) { list.push(v); });
+    try { localStorage.setItem(AVOID_KEY, JSON.stringify(list)); } catch (e) {}
   }
   function isAvoided(m) {
     if (!state.avoid.size) return false;
