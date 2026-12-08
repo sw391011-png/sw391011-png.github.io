@@ -449,7 +449,8 @@ export class TerminalChart {
         ctx.font = '600 10px Pretendard, "Inter", system-ui, sans-serif';
         const text = g.label || this.formatPrice(g.price);
         const tw = ctx.measureText(text).width;
-        const boxX = Math.max(this.pad.left + 4, this.pad.left + L.plotW - tw - 12);
+        /* 현재가 배지(오른쪽)와 겹치지 않게 왼쪽에 붙인다 */
+        const boxX = this.pad.left + 4;
         const boxY = Math.min(L.price.y + L.price.h - 15, Math.max(L.price.y + 1, y - 8));
         ctx.fillStyle = this.alpha(color, 0.18);
         ctx.fillRect(boxX, boxY, tw + 8, 15);

@@ -650,33 +650,41 @@ export class TradeDesk {
   async refreshBook({ force = false } = {}) {
     if (this.tab !== 'book' || document.hidden || !$('#orderbook')) return;
     if (this.book.busy) return;
+    const now = Date.now();
+    if (!force && this.book.nextAt && now < this.book.nextAt) return;
     const sym = this.hooks.getSelected();
-    if (sym !== this.book.sym) { this.book.sym = sym; this.book.data = null; this.book.trades = null; this.renderBook(); }
+    if (sym !== this.book.sym) { this.book.sym = sym; this.book.data = null; this.book.trades = null; this.book.cycle = 0; this.renderBook(); }
     this.book.busy = true;
     this.book.cycle = (this.book.cycle || 0) + 1;
-    const wantTrades = force || !this.book.trades || this.book.cycle % 2 === 0;
+    const wantTrades = force || !this.book.trades || this.book.cycle % 4 === 0;
+    let obOk = false;
     try {
       const ob = await this.fetchJson(`https://api.upbit.com/v1/orderbook?markets=KRW-${sym}`);
-      if (this.book.sym !== sym) return void (this.book.busy = false);
+      if (this.book.sym !== sym) { this.book.busy = false; return; }
       if (Array.isArray(ob) && ob[0]) {
         this.book.data = ob[0];
         this.book.at = Date.now();
         this.book.error = null;
+        this.book.fails = 0;
+        obOk = true;
       }
-      if (wantTrades) {
-        const ticks = await this.fetchJson(`https://api.upbit.com/v1/trades/ticks?market=KRW-${sym}&count=50`);
-        if (this.book.sym !== sym) return void (this.book.busy = false);
-        if (Array.isArray(ticks)) this.book.trades = ticks;
-      }
-      this.renderBook();
-      this.setBookState('live');
     } catch (err) {
-      this.book.error = err && err.message ? err.message : '요청 실패';
-      this.renderBook();
-      this.setBookState('error');
-    } finally {
-      this.book.busy = false;
+      this.book.fails = (this.book.fails || 0) + 1;
+      this.book.error = (err && err.message) || '요청 실패';
     }
+    if (wantTrades && obOk) {
+      try {
+        const ticks = await this.fetchJson(`https://api.upbit.com/v1/trades/ticks?market=KRW-${sym}&count=50`);
+        if (this.book.sym === sym && Array.isArray(ticks)) { this.book.trades = ticks; this.book.tradesAt = Date.now(); this.book.tradeError = null; }
+      } catch (err) {
+        this.book.tradeError = (err && err.message) || '체결 요청 실패';
+      }
+    }
+    // 과도한 요청을 피하려고 연속 실패하면 간격을 늘린다(기본 3초 → 9초)
+    this.book.nextAt = Date.now() + (this.book.fails >= 2 ? 9000 : BOOK_MS);
+    this.renderBook();
+    this.setBookState(obOk ? 'live' : 'error');
+    this.book.busy = false;
   }
 
   setBookState(stateName) {
@@ -696,7 +704,7 @@ export class TradeDesk {
     const box = $('#orderbook');
     if (!box) return;
     if (!book || !Array.isArray(book.orderbook_units) || !book.orderbook_units.length) {
-      box.innerHTML = `<p class="calc-empty">${this.book.error ? '호가를 불러오지 못했습니다. 잠시 후 다시 시도합니다.' : '호가를 불러오는 중…'}</p>`;
+      box.innerHTML = `<p class="calc-empty">${this.book.error ? `호가를 불러오지 못했습니다(${esc(this.book.error)}). 잠시 후 다시 시도합니다. 거래소 호출 한도에 걸리면 몇 초 뒤 자동 재시도합니다.` : '호가를 불러오는 중…'}</p>`;
       return;
     }
     const units = book.orderbook_units.slice(0, 10);
@@ -765,7 +773,11 @@ export class TradeDesk {
             <span class="tp-side">${buy ? '매수' : '매도'}</span>
           </li>`;
         }).join('')
-        : '<li class="empty-note">체결 내역을 불러오는 중…</li>';
+        : `<li class="empty-note">${this.book.tradeError ? `체결 내역을 불러오지 못했습니다(${esc(this.book.tradeError)}). 잠시 후 다시 시도합니다.` : '체결 내역을 불러오는 중…'}</li>`;
+    }
+    const asOfEl = $('#bookAsOf');
+    if (asOfEl && this.book.tradesAt) {
+      asOfEl.textContent = `업비트 호가 ${nowTime(this.book.at)} · 체결 ${nowTime(this.book.tradesAt)}`;
     }
   }
 
