@@ -1490,3 +1490,9 @@ body.alert-flash-down::before { box-shadow: inset 0 0 0 3px var(--down); }
   .trades li { grid-template-columns: 50px minmax(0, 1fr) 66px 26px; }
   .journal-form input { flex: 1 1 90px; }
 }
+
+/* 빈 상태 문구는 호가·체결 목록의 그리드 폭에 끌려가지 않게 */
+.trades .empty-note, .alert-list .empty-note, .journal-list .empty-note {
+  display: block; grid-template-columns: none; text-align: center;
+  padding: 14px 8px; line-height: 1.6; word-break: keep-all;
+}

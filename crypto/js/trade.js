@@ -5,7 +5,7 @@
    · 모든 기록은 이 브라우저(localStorage)에만 저장합니다. 거래소 주문은 하지 않습니다.
    ========================================================================== */
 
-import { atr, pivotLevels } from './indicators.js?v=1.0.39';
+import { atr, pivotLevels } from './indicators.js?v=1.0.40';
 
 const FEE = 0.0005; // 업비트 원화 마켓 매수·매도 수수료 0.05%
 const STORE = {
@@ -827,7 +827,7 @@ export class TradeDesk {
     const book = this.book.data;
     const sym = this.hooks.getSelected();
     const coinEl = $('#bookCoin');
-    if (coinEl) coinEl.textContent = `${sym} ${this.nameOf(sym)}`;
+    if (coinEl) coinEl.textContent = this.nameOf(sym) === sym ? sym : `${sym} ${this.nameOf(sym)}`;
     const asOf = $('#bookAsOf');
     if (asOf) {
       asOf.textContent = this.book.at
@@ -878,6 +878,18 @@ export class TradeDesk {
     const strengthCls = strength == null ? '' : strength >= 55 ? 'up' : strength <= 45 ? 'down' : '';
     const summary = $('#bookSummary');
     if (summary) {
+      const strengthBlock = strength == null
+        ? `<div class="book-kpi">
+             <span>체결강도 (최근 50건)</span>
+             <b class="num">—</b>
+             <em>${this.book.tradeError ? `체결 내역 지연(${esc(this.book.tradeError)}) — 자동 재시도합니다.` : '체결 내역을 기다리는 중…'}</em>
+           </div>`
+        : `<div class="book-kpi">
+             <span>체결강도 (최근 ${ticks.length}건)</span>
+             <b class="num ${strengthCls}">${strengthTxt}</b>
+             <div class="ratio-bar" aria-hidden="true"><i class="bid" style="width:${strength.toFixed(1)}%"></i><i class="ask" style="width:${(100 - strength).toFixed(1)}%"></i></div>
+             <em class="num">매수 체결 ${fmtQty(buyVol)} · 매도 체결 ${fmtQty(sellVol)}</em>
+           </div>`;
       summary.innerHTML = `
         <div class="book-kpi">
           <span>잔량 비율 (전체 호가)</span>
@@ -885,12 +897,7 @@ export class TradeDesk {
           <div class="ratio-bar" aria-hidden="true"><i class="bid" style="width:${bidPct.toFixed(1)}%"></i><i class="ask" style="width:${(100 - bidPct).toFixed(1)}%"></i></div>
           <em class="num">매수 ${fmtQty(bidTotal)} · 매도 ${fmtQty(askTotal)}</em>
         </div>
-        <div class="book-kpi">
-          <span>체결강도 (최근 ${ticks.length || 50}건)</span>
-          <b class="num ${strengthCls}">${strengthTxt}</b>
-          <div class="ratio-bar" aria-hidden="true"><i class="bid" style="width:${strength == null ? 50 : strength.toFixed(1)}%"></i><i class="ask" style="width:${strength == null ? 50 : (100 - strength).toFixed(1)}%"></i></div>
-          <em class="num">매수 체결 ${fmtQty(buyVol)} · 매도 체결 ${fmtQty(sellVol)}</em>
-        </div>`;
+        ${strengthBlock}`;
     }
 
     const tape = $('#tradeTape');
