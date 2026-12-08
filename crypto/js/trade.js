@@ -5,7 +5,7 @@
    · 모든 기록은 이 브라우저(localStorage)에만 저장합니다. 거래소 주문은 하지 않습니다.
    ========================================================================== */
 
-import { atr, pivotLevels } from './indicators.js?v=1.0.38';
+import { atr, pivotLevels } from './indicators.js?v=1.0.39';
 
 const FEE = 0.0005; // 업비트 원화 마켓 매수·매도 수수료 0.05%
 const STORE = {
@@ -17,7 +17,7 @@ const STORE = {
   fee: 'coin.feeOn',
   tab: 'coin.tradeTab'
 };
-const BOOK_MS = 3000;
+const BOOK_MS = 5000; // WebSocket 대체 경로의 REST 호가 주기
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -635,7 +635,7 @@ export class TradeDesk {
   /* ================= ③ 호가·체결 ================= */
   startBookLoop() {
     if (this.bookTimer) clearInterval(this.bookTimer);
-    // WebSocket이 실시간 호가·체결을 받아오고, 끊기면 REST 폴링(3초)으로 넘어간다
+    // WebSocket이 실시간 호가·체결을 받아오고, 끊기면 REST 폴링(5초)으로 넘어간다
     this.bookTimer = setInterval(() => {
       if (this.tab !== 'book' || document.hidden) return;
       if (this.wsLive()) return;
@@ -770,7 +770,7 @@ export class TradeDesk {
     return res.json();
   }
 
-  /** WebSocket을 못 쓸 때의 대체 경로 — REST 호가(3초)·체결(12초) */
+  /** WebSocket을 못 쓸 때의 대체 경로 — REST 호가(5초)·체결(25초) */
   async refreshBook({ force = false } = {}) {
     if (this.tab !== 'book' || document.hidden || !$('#orderbook')) return;
     if (this.book.busy) return;
@@ -781,7 +781,7 @@ export class TradeDesk {
     if (sym !== this.book.sym) { this.book.sym = sym; this.book.data = null; this.book.trades = null; this.book.cycle = 0; this.book.error = null; this.renderBook(); }
     this.book.busy = true;
     this.book.cycle = (this.book.cycle || 0) + 1;
-    const wantTrades = force || !this.book.trades || this.book.cycle % 4 === 0;
+    const wantTrades = force || !this.book.trades || this.book.cycle % 5 === 0;
     let obOk = false;
     try {
       const ob = await this.fetchJson(`https://api.upbit.com/v1/orderbook?markets=KRW-${sym}`);
@@ -805,8 +805,8 @@ export class TradeDesk {
         this.book.tradeError = (err && err.message) || '체결 요청 실패';
       }
     }
-    // 과도한 요청을 피하려고 연속 실패하면 간격을 늘린다(기본 3초 → 9초)
-    this.book.nextAt = Date.now() + (this.book.fails >= 2 ? 9000 : BOOK_MS);
+    // 과도한 요청을 피하려고 연속 실패하면 간격을 늘린다(기본 5초 → 15~30초)
+    this.book.nextAt = Date.now() + (this.book.fails >= 3 ? 30000 : this.book.fails >= 1 ? 15000 : BOOK_MS);
     this.renderBook();
     this.setBookState(obOk ? 'rest' : 'error');
     this.book.busy = false;
@@ -816,10 +816,10 @@ export class TradeDesk {
     const el = $('#bookState');
     if (!el) return;
     el.dataset.state = stateName;
-    el.textContent = stateName === 'live' ? '실시간(WebSocket)' : stateName === 'rest' ? '3초 갱신' : stateName === 'error' ? '연결 재시도' : '대기';
+    el.textContent = stateName === 'live' ? '실시간(WebSocket)' : stateName === 'rest' ? 'REST 5초' : stateName === 'error' ? '연결 재시도' : '대기';
     el.title = stateName === 'live'
       ? '업비트 WebSocket으로 호가·체결을 실시간으로 받습니다.'
-      : stateName === 'rest' ? `WebSocket 대신 업비트 REST 호가를 3초마다 받습니다.${this.book.wsError ? ' (' + this.book.wsError + ')' : ''}`
+      : stateName === 'rest' ? `WebSocket 대신 업비트 REST 호가를 5초마다 받습니다.${this.book.wsError ? ' (' + this.book.wsError + ')' : ''}`
         : (this.book.wsError ? `WebSocket 연결: ${this.book.wsError}` : '');
   }
 
