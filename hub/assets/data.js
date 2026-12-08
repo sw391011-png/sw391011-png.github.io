@@ -49,6 +49,7 @@ window.HUB_CATALOG = {
     { id:"visit-note", name:"진료 전에 정리", desc:"증상 변화·복용약·질문을 한 장 메모", cat:"life", repo:"root", ads:true, auto:null, blog:{ kind:"yu", url:"https://solve-anything.tistory.com/entry/prepare-symptom-note-for-appointment" }, added:"2026-12-06", updated:"2026-12-06" },
     { id:"shift-note", name:"교대 인수인계 한 장", desc:"임시조치·완료를 구분해 다음 조에 전달", cat:"life", repo:"root", ads:true, auto:null, blog:{ kind:"yu", url:"https://solve-anything.tistory.com/entry/shift-handover-one-page" }, added:"2026-12-06", updated:"2026-12-06" },
     { id:"brain", name:"오늘 내 뇌 상태", desc:"30초 뇌 피로도·컨디션 테스트", cat:"life", repo:"root", ads:true, auto:null, blog:null, added:"2026-12-06", updated:"2026-12-06" },
+    { id:"ootd", name:"오늘 뭐 입지", desc:"체감온도·일교차로 오늘 옷차림과 아침·낮·저녁 코디, 5일 예보 추천", cat:"life", repo:"root", ads:true, auto:null, blog:null, added:"2026-12-08", updated:"2026-12-08" },
     { id:"lotto", name:"로또 6/45 리얼 추첨기", desc:"유리 드럼 연출, 고정수·제외수, 생년월일 운세 (회차 자동 갱신)", cat:"life", repo:"root", ads:true, auto:"로또 회차 자동 갱신", blog:null, added:"2026-11-30", updated:"2026-12-06" },
     { id:"life-tools-kr", name:"버리기도구", desc:"전국 시·도별 폐기물 배출 안내와 지역 디렉터리", cat:"life", repo:"life", ads:false, auto:null, blog:null, added:"2026-12-06", updated:"2026-12-06" },
     { id:"menu-maker", name:"메뉴판 만들기", desc:"사진·가격으로 A4 메뉴판 3가지 배치를 바로 인쇄", cat:"life", repo:"root", ads:true, auto:null, blog:null, added:"2026-12-07", updated:"2026-12-07" },
