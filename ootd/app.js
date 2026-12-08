@@ -509,6 +509,7 @@
       return state.kma;
     }).catch(function (e) {
       state.loading = false;
+      window.__ootdErr = (e && (e.stack || e.message)) || String(e);
       state.err = e && e.message === "timeout" ? "날씨 응답이 늦어지고 있어요" : "날씨를 불러오지 못했어요";
       renderError();
       return null;
