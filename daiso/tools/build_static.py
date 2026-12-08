@@ -191,7 +191,7 @@ def website_ref():
             "inLanguage": "ko-KR"}
 
 
-def page(path, title, description, content, *, ranking=False, jsonld=""):
+def page(path, title, description, content, *, ranking=False, jsonld="", image=None):
     canonical = BASE + path
     nav = " ".join(link(url, label) for url, label in NAV.items() if url != path)
     extra_css = '\n  <link rel="stylesheet" href="./rankings.css">' if ranking else ""
@@ -211,6 +211,7 @@ def page(path, title, description, content, *, ranking=False, jsonld=""):
   <meta property="og:url" content="{canonical}">
   <meta property="og:site_name" content="{SITE}">
   <meta property="og:locale" content="ko_KR">
+  <meta property="og:image" content="{escape(image or BASE + 'icon-512.png')}">
   <meta name="twitter:card" content="summary">
   <link rel="canonical" href="{canonical}">
   <link rel="stylesheet" href="{BASE}editorial.css">{extra_css}{ld_block}
@@ -230,7 +231,8 @@ def item_row(key, mall, tab_key, item, ranked=True):
     p = mall["products"][item["id"]]
     rank = int(item["rank"])
     url = app_url(key, tab_key, p["id"])
-    official = source(p["productUrl"], "판매처 보기") if p.get("productUrl") else ""
+    official_text = "차종 정보 보기" if p.get("type") == "vehicle" else "판매처 보기"
+    official = source(p["productUrl"], official_text) if p.get("productUrl") else ""
     row_class = "ranking-row is-leading" if rank <= 3 else "ranking-row"
     extra = ""
     if p.get("type") == "vehicle" and p.get("metricLabel"):
@@ -344,7 +346,10 @@ def mall_pages(index):
                 mall_item_list(key, mall, tabs[0], mall["tabs"][tabs[0]], canonical, label),
             ],
         })
-        page(f"malls/{key}.html", title, desc, content, ranking=True, jsonld=jsonld)
+        hero_image = next((p["image"] for p in mall["products"].values()
+                           if urlsplit(p.get("image") or "").scheme == "https"), None)
+        page(f"malls/{key}.html", title, desc, content, ranking=True, jsonld=jsonld,
+             image=hero_image)
         LAST_MOD[f"malls/{key}.html"] = str(meta["updatedAt"])[:10]
 
     body = []
