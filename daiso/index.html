@@ -18,6 +18,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
 <link rel="stylesheet" href="style.css?v=20" />
+<link rel="stylesheet" href="rank-insights.css?v=1" />
 </head>
 <body>
 <a class="skip" href="#listSection">상품 목록으로 바로가기</a>
@@ -216,6 +217,21 @@
   <div class="active-filters" id="activeFilters" hidden></div>
   <button class="cp-banner" id="cpBanner" type="button" hidden></button>
 
+  <section class="rki" id="rankInsights" aria-labelledby="rankInsightsTitle" hidden>
+    <div><p class="rki-tag">순위 인사이트</p><h2 id="rankInsightsTitle"></h2>
+      <p class="rki-meta rki-note"></p><a class="rki-source rki-note" rel="noreferrer">공식 순위 출처</a>
+    </div>
+    <ol class="rki-podium" aria-label="상위 3개 상품"></ol>
+    <details class="rki-details" id="rankInsightDetails">
+      <summary>순위 기록과 변동 보기</summary>
+      <div><div class="rki-chips" role="group" aria-label="관측 기간">
+        <button type="button" data-days="7" aria-pressed="true">7일</button>
+        <button type="button" data-days="30" aria-pressed="false">30일</button>
+        <button type="button" data-days="60" aria-pressed="false">60일</button>
+      </div><div class="rki-chartbox" aria-live="polite"></div><div class="rki-daily"></div></div>
+    </details>
+  </section>
+
   <ol class="cards grid" id="cards" aria-live="polite" data-snapshot>
 <!-- HOME-ITEMS:start -->
     <li class="card"><div class="info"><p>1위</p><p class="name"><a href="https://www.daisomall.co.kr/pd/pdr/SCR_PDR_0001?pdNo=1077743&amp;recmYn=N" rel="noreferrer">머그 모양 포토 카드 지퍼백 파우치 2개입</a></p><div class="price-row"><span class="price">1,000원</span></div></div></li>
@@ -372,7 +388,8 @@
 <button class="to-top" id="toTop" type="button" aria-label="맨 위로">↑</button>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app.js?v=27"></script>
+<script src="rank-insights.js?v=1"></script>
+<script src="app.js?v=28"></script>
 <script src="coupon.js?v=3"></script>
 <script src="comments.js?v=8"></script>
 <script src="features.js?v=4"></script>
