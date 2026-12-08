@@ -583,7 +583,7 @@
       '<td class="c-mall"><span class="mall-tag">' + esc((emoji ? emoji + " " : "") + r.mall) + "</span></td>" +
       '<td class="c-cat">' + esc(r.category) + "</td>" +
       '<td class="td-name">' +
-        (url ? '<a class="pname" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(r.name) + "</a>"
+        (url ? '<a class="pname" href="' + esc(url) + '" rel="noopener noreferrer">' + esc(r.name) + "</a>"
              : '<span class="pname">' + esc(r.name) + "</span>") +
         '<span class="pmeta"><span class="pmall">' + esc((emoji ? emoji + " " : "") + r.mall) + '</span>' +
           '<span class="pcat">' + esc(r.category) + "</span>" +
@@ -595,8 +595,8 @@
       '<td class="num">' + (r.discount ? '<span class="disc">' + r.discount + "%</span>" : '<span class="none">–</span>') + "</td>" +
       '<td class="num"><span class="rate">' + (r.rating ? one(r.rating) : "–") + "</span></td>" +
       '<td class="num"><span class="rev">' + (r.reviews ? fmtN(r.reviews) : '<span class="none">–</span>') + "</span></td>" +
-      '<td class="c-link">' + (url ? '<a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer" aria-label="공식몰에서 보기"><span class="lk">공식몰 </span>↗</a>' : '<span class="none">–</span>') + "</td>" +
-      '<td class="c-link"><a class="yt" href="' + esc(yt) + '" target="_blank" rel="noopener noreferrer" aria-label="유튜브에서 후기 검색"><span class="lk">▶ </span>후기</a></td>' +
+      '<td class="c-link">' + (url ? '<a href="' + esc(url) + '" rel="noopener noreferrer" aria-label="공식몰에서 보기"><span class="lk">공식몰 </span>↗</a>' : '<span class="none">–</span>') + "</td>" +
+      '<td class="c-link"><a class="yt" href="' + esc(yt) + '" rel="noopener noreferrer" aria-label="유튜브에서 후기 검색"><span class="lk">▶ </span>후기</a></td>' +
       "</tr>";
   }
 

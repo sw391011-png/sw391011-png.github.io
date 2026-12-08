@@ -277,7 +277,7 @@
       action = '<button class="cp-cta primary" type="button" data-copy="' + esc(c.code) + '"' +
         ' data-brand="' + esc(c.brand) + '">코드 복사</button>';
     } else if (url) {
-      action = '<a class="cp-cta primary" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer"' +
+      action = '<a class="cp-cta primary" href="' + esc(url) + '" rel="noopener noreferrer"' +
         ' aria-label="' + esc(c.brand) + " " + esc(c.title) + ' 공식 혜택 페이지 새 탭으로 열기">혜택 보기 ↗</a>';
     } else {
       action = '<span class="cp-cta is-off">공식 페이지 확인</span>';

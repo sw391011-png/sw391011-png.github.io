@@ -819,7 +819,7 @@
     if (isNewItem(x.mall, x.tabKey, p.id)) extraBadges.unshift(["newin", "신규"]);
     var buy = "";
     if (p.productUrl) {
-      buy = '<a class="card-buy" href="' + esc(p.productUrl) + '" target="_blank" rel="noopener noreferrer" ' +
+      buy = '<a class="card-buy" href="' + esc(p.productUrl) + '" rel="noopener noreferrer" ' +
         'aria-label="' + esc(p.name) + (p.type === "vehicle" ? ' 공식 차종 정보 보기"' : ' 공식몰에서 구매"') + ">" +
         (p.type === "vehicle" ? "정보 보기" : "구매하기") + "</a>";
     }
@@ -1039,7 +1039,7 @@
       var live = liveEntry(c);
       var url = live.p && live.p.productUrl;
       if (url) {
-        return '<td><a class="btn ghost sm" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">구매</a></td>';
+        return '<td><a class="btn ghost sm" href="' + esc(url) + '" rel="noopener noreferrer">구매</a></td>';
       }
       return '<td><button class="btn ghost sm" type="button" data-open="' + esc(keyOfPair(c.m, c.i)) + '">보기</button></td>';
     });
@@ -2277,7 +2277,7 @@
             '<p class="rv-body">' + esc(r.body) + "</p></li>";
         }).join("") +
         "</ul>" +
-        '<a class="inline-link" href="' + esc(p.reviewUrl) + '" target="_blank" rel="noopener noreferrer">' +
+        '<a class="inline-link" href="' + esc(p.reviewUrl) + '" rel="noopener noreferrer">' +
           esc(mallLabel) + " 공식 후기 전체 보기 ↗</a>" +
         '<p class="note">유니클로가 공개한 실제 구매 후기 중 최신 3건을 그대로 옮겼습니다.</p></div>';
     } else {
@@ -2287,7 +2287,7 @@
           : p.reviews
           ? '<p class="body-text">공식 별점 <b>' + Number(p.rating).toFixed(1) + "</b> · 후기 <b>" + num(p.reviews) + "건</b>이 등록되어 있습니다.</p>"
           : '<p class="body-text">이 상품은 공개된 후기 요약이 없습니다.</p>') +
-        '<a class="inline-link" href="' + esc(p.reviewUrl) + '" target="_blank" rel="noopener noreferrer">' +
+        '<a class="inline-link" href="' + esc(p.reviewUrl) + '" rel="noopener noreferrer">' +
           esc(mallLabel) + (p.type === "vehicle" ? " 공식 차종 정보 보기 ↗</a>" : " 상품 페이지에서 후기 보기 ↗</a>") +
         '<p class="note">' + (
           p.type === "vehicle" ? "판매 대수는 제조사가 월간 판매 실적 보도자료로 발표한 숫자입니다(도매 기준)."

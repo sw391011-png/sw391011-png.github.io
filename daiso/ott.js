@@ -102,17 +102,17 @@
       : '';
     var meta = metaLine(it);
     return '<li class="card' + top + '">' +
-      '<a class="poster" href="' + esc(detail) + '" target="_blank" rel="noopener noreferrer">' +
+      '<a class="poster" href="' + esc(detail) + '" rel="noopener noreferrer">' +
         '<span class="rank" aria-label="' + (it.rank || idx + 1) + '위">' + (it.rank || idx + 1) + '</span>' + poster +
       '</a>' +
       '<div class="body">' +
-        '<div class="title-row"><a class="title" href="' + esc(detail) + '" target="_blank" rel="noopener noreferrer">' + esc(it.title) + '</a>' + changeBadge(currentPlatform(), it) + '</div>' +
+        '<div class="title-row"><a class="title" href="' + esc(detail) + '" rel="noopener noreferrer">' + esc(it.title) + '</a>' + changeBadge(currentPlatform(), it) + '</div>' +
         (meta ? '<p class="meta">' + meta + '</p>' : '') +
         rate +
         '<div class="acts">' +
-          '<a class="yt" href="' + esc(it.trailer || ('https://www.youtube.com/results?search_query=' + encodeURIComponent(it.title + ' 예고편'))) + '" target="_blank" rel="noopener noreferrer">▶ 예고편</a>' +
-          '<a class="yt" href="' + esc(it.review || ('https://www.youtube.com/results?search_query=' + encodeURIComponent(it.title + ' 리뷰'))) + '" target="_blank" rel="noopener noreferrer">리뷰</a>' +
-          '<a class="kino" href="' + esc(detail) + '" target="_blank" rel="noopener noreferrer">키노라이츠 상세 ↗</a>' +
+          '<a class="yt" href="' + esc(it.trailer || ('https://www.youtube.com/results?search_query=' + encodeURIComponent(it.title + ' 예고편'))) + '" rel="noopener noreferrer">▶ 예고편</a>' +
+          '<a class="yt" href="' + esc(it.review || ('https://www.youtube.com/results?search_query=' + encodeURIComponent(it.title + ' 리뷰'))) + '" rel="noopener noreferrer">리뷰</a>' +
+          '<a class="kino" href="' + esc(detail) + '" rel="noopener noreferrer">키노라이츠 상세 ↗</a>' +
         '</div>' +
       '</div>' +
     '</li>';
