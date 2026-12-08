@@ -723,6 +723,9 @@
       rows.sort(function (a, b) { return order[a.svc.id] - order[b.svc.id]; });
     }
     rows.forEach(function (n, i) { n.row.style.order = String(i); });
+    /* 표는 CSS order가 먹지 않으므로 DOM 순서를 직접 바꿉니다 */
+    var tbody = $('#tblBody');
+    if (tbody) rows.forEach(function (n) { tbody.appendChild(n.row); });
 
     /* 표 정렬 표시 */
     $$('.th-sort').forEach(function (b) {
