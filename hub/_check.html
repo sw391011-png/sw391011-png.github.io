@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>hub layout check (임시)</title>
+<style>
+  html,body{margin:0;background:#1a1d24;color:#e8eefb;font:13px/1.5 -apple-system,"Malgun Gothic",sans-serif}
+  .bar{padding:6px 10px;background:#0b1220;border-bottom:1px solid #24334a;display:flex;gap:18px;flex-wrap:wrap;font-weight:700}
+  .bar b{color:#8fc0ff}
+  .ok{color:#6ee7b7}.bad{color:#f87171}
+  .wrap{display:flex;gap:10px;align-items:flex-start;padding:6px}
+  .col{background:#000;border:1px solid #2b3f5c}
+  .cap{padding:3px 8px;background:#101b2b;font-weight:800;font-size:11px}
+  iframe{display:block;border:0;background:#080b12}
+</style>
+</head>
+<body>
+<div class="bar">
+  <span>1440: <b id="m-desktop">측정 중…</b></span>
+  <span>390: <b id="m-mobile">측정 중…</b></span>
+  <span>넘침 요소: <b id="m-wide">–</b></span>
+</div>
+<div class="wrap">
+  <div class="col"><div class="cap">데스크톱 1440px</div><iframe id="fd" src="/hub/?notrack=1" width="1440" height="860" title="desktop"></iframe></div>
+  <div class="col"><div class="cap">모바일 390px</div><iframe id="fm" src="/hub/?notrack=1" width="390" height="860" title="mobile"></iframe></div>
+</div>
+<script>
+  function measure(id) {
+    var f = document.getElementById(id);
+    var d = f.contentDocument;
+    if (!d || !d.documentElement) return null;
+    var de = d.documentElement, b = d.body;
+    var wide = [];
+    var all = d.querySelectorAll('body *');
+    for (var i = 0; i < all.length; i++) {
+      var n = all[i];
+      var r = n.getBoundingClientRect();
+      if (r.width > 0 && (r.right > de.clientWidth + 1 || r.left < -1)) {
+        var id2 = (n.id ? '#' + n.id : n.className ? '.' + String(n.className).split(' ').join('.') : n.tagName);
+        if (id2.length > 60) id2 = id2.slice(0, 60);
+        wide.push(id2 + ' ' + Math.round(r.left) + '~' + Math.round(r.right));
+      }
+    }
+    return {
+      sw: de.scrollWidth, cw: de.clientWidth,
+      bsw: b.scrollWidth, bcw: b.clientWidth,
+      wide: wide.slice(0, 6),
+      cards: d.querySelectorAll('.card').length,
+      rows: d.querySelectorAll('#tblBody tr').length,
+      sites: d.querySelectorAll('#visSites li').length
+    };
+  }
+  var tries = 0;
+  var t = setInterval(function () {
+    tries++;
+    var a = measure('fd'), b = measure('fm');
+    function paint(el, m) {
+      if (!m) { el.textContent = '로딩…'; return; }
+      var over = Math.max(0, m.sw - m.cw, m.bsw - m.bcw);
+      el.innerHTML = (over === 0 ? '<span class="ok">넘침 0</span>' : '<span class="bad">넘침 ' + over + 'px</span>') +
+        ' · scrollW ' + m.sw + ' / clientW ' + m.cw + ' · 카드 ' + m.cards + ' · 표행 ' + m.rows + ' · 순위 ' + m.sites;
+    }
+    paint(document.getElementById('m-desktop'), a);
+    paint(document.getElementById('m-mobile'), b);
+    var wideEl = document.getElementById('m-wide');
+    wideEl.textContent = (a && a.wide.length ? 'D:' + a.wide.join(' | ') : '데스크톱 없음') +
+      ' || ' + (b && b.wide.length ? 'M:' + b.wide.join(' | ') : '모바일 없음');
+    if (tries > 24) clearInterval(t);
+  }, 500);
+</script>
+</body>
+</html>
