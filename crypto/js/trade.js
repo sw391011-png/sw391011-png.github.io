@@ -5,7 +5,7 @@
    · 모든 기록은 이 브라우저(localStorage)에만 저장합니다. 거래소 주문은 하지 않습니다.
    ========================================================================== */
 
-import { atr, pivotLevels } from './indicators.js?v=1.0.36';
+import { atr, pivotLevels } from './indicators.js?v=1.0.37';
 
 const FEE = 0.0005; // 업비트 원화 마켓 매수·매도 수수료 0.05%
 const STORE = {
@@ -639,6 +639,11 @@ export class TradeDesk {
     this.bookTimer = setInterval(() => {
       if (this.tab !== 'book' || document.hidden) return;
       if (this.wsLive()) return;
+      // WebSocket이 계속 안 되면 1분에 한 번 다시 시도한다
+      if (!this.ws && Date.now() - (this.book.wsTryAt || 0) > 60000) {
+        this.book.wsFails = 0;
+        this.openBookWS();
+      }
       this.refreshBook();
     }, BOOK_MS);
     document.addEventListener('visibilitychange', () => {
@@ -661,6 +666,7 @@ export class TradeDesk {
 
   openBookWS() {
     if (this.tab !== 'book' || document.hidden) return;
+    this.book.wsTryAt = Date.now();
     const sym = this.hooks.getSelected();
     const codes = (this.hooks.bookCodes ? this.hooks.bookCodes() : [sym])
       .filter((c, i, arr) => arr.indexOf(c) === i).slice(0, 25);
@@ -709,10 +715,11 @@ export class TradeDesk {
       this.onBookMessage(ev);
     };
     ws.onerror = () => { /* onclose가 뒤따른다 */ };
-    ws.onclose = () => {
+    ws.onclose = (ev) => {
       if (this.ws !== ws) return;
       this.ws = null;
       this.book.wsFails = (this.book.wsFails || 0) + 1;
+      this.book.wsError = `code ${ev && ev.code ? ev.code : '?'}${ev && ev.reason ? ' · ' + ev.reason : ''}`;
       this.setBookState('error');
       if (this.tab === 'book' && !document.hidden) {
         setTimeout(() => { if (!this.ws && this.tab === 'book') this.openBookWS(); }, Math.min(20000, 3000 * this.book.wsFails));
@@ -803,7 +810,7 @@ export class TradeDesk {
     // 과도한 요청을 피하려고 연속 실패하면 간격을 늘린다(기본 3초 → 9초)
     this.book.nextAt = Date.now() + (this.book.fails >= 2 ? 9000 : BOOK_MS);
     this.renderBook();
-    this.setBookState(obOk ? 'live' : 'error');
+    this.setBookState(obOk ? 'rest' : 'error');
     this.book.busy = false;
   }
 
@@ -814,7 +821,8 @@ export class TradeDesk {
     el.textContent = stateName === 'live' ? '실시간(WebSocket)' : stateName === 'rest' ? '3초 갱신' : stateName === 'error' ? '연결 재시도' : '대기';
     el.title = stateName === 'live'
       ? '업비트 WebSocket으로 호가·체결을 실시간으로 받습니다.'
-      : stateName === 'rest' ? 'WebSocket 대신 업비트 REST 호가를 3초마다 받습니다.' : '';
+      : stateName === 'rest' ? `WebSocket 대신 업비트 REST 호가를 3초마다 받습니다.${this.book.wsError ? ' (' + this.book.wsError + ')' : ''}`
+        : (this.book.wsError ? `WebSocket 연결: ${this.book.wsError}` : '');
   }
 
   renderBook() {
