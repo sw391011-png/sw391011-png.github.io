@@ -183,7 +183,7 @@
       })
       .catch(function () {
         el.updatedLabel.textContent = "데이터를 불러오지 못했어요";
-        el.cards.innerHTML = "";
+        if (!el.cards.hasAttribute("data-snapshot")) el.cards.innerHTML = "";
         el.empty.hidden = false;
         el.empty.querySelector("strong").textContent = "잠시 후 다시 시도해 주세요";
       })
@@ -353,7 +353,7 @@
       if (opts.scroll !== false && switching) window.scrollTo({ top: 0, behavior: "smooth" });
     }).catch(function () {
       el.countText.textContent = "데이터를 불러오지 못했어요";
-      el.cards.innerHTML = "";
+      if (!el.cards.hasAttribute("data-snapshot")) el.cards.innerHTML = "";
     });
   }
 
@@ -446,6 +446,7 @@
     var all = currentItems();
     state.filtered = sortFiltered(all.filter(passes));
     state.shown = 0;
+    el.cards.removeAttribute("data-snapshot");
     el.cards.innerHTML = "";
     el.cards.className = "cards" + (state.view === "grid" ? " grid" : "") + (state.allMode ? " mixed" : "");
     renderCount(all.length);
@@ -2583,6 +2584,8 @@
     opts = opts || {};
     if (mode === "coupon") {
       state.mode = "coupon";
+      el.feedPanel.hidden = true;
+      el.wishPanel.hidden = true;
       document.body.classList.remove("mode-rising", "mode-wish");
       document.body.classList.add("mode-coupon");
       syncModeBtns();

@@ -904,7 +904,7 @@ body.has-cmp .footer{padding-bottom:calc(96px + var(--safe-b))}
 .bdg.yday-up{background:#B45309}
 
 /* 모아보기 탭: 5개까지 가로 스크롤 */
-.feed-tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;max-width:100%;width:fit-content}
+.feed-tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;max-width:calc(100% - 32px);width:fit-content}
 .feed-tabs::-webkit-scrollbar{display:none}
 .feed-tab{flex:0 0 auto;padding:0 12px;white-space:nowrap}
 
