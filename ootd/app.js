@@ -1,13 +1,14 @@
 /* 오늘 뭐 입지 — app.js
-   날씨: Open-Meteo (예보·대기질) · 지역 검색: OpenStreetMap Nominatim + Open-Meteo Geocoding
+   날씨: 기상청_단기예보 조회서비스 (공공데이터포털, 공공저작물 제1유형)
+         초단기실황(getUltraSrtNcst) + 단기예보(getVilageFcst)
+   지역 검색: OpenStreetMap Nominatim
    모든 계산은 브라우저에서 하고, 저장하는 값은 설정 3가지와 마지막 지역뿐입니다. */
 (function () {
   "use strict";
 
   var STORE_KEY = "ootd_prefs_v1";
-  var API_FC = "https://api.open-meteo.com/v1/forecast";
-  var API_AIR = "https://air-quality-api.open-meteo.com/v1/air-quality";
-  var API_GEO = "https://geocoding-api.open-meteo.com/v1/search";
+  var KMA_API = "https://apis.data.go.kr/1360000/VilageFcstInfoService_2.0";
+  var KMA_KEY = "3c8d9799e9d4adae0281cf8539f4e8c6ea48cbf7f983bafd7b8cd1876e469398";
   var API_OSM = "https://nominatim.openstreetmap.org/search";
 
   var CITIES = [
@@ -128,27 +129,14 @@
     }
   ];
 
-  var WMO = {
-    0: ["☀️", "맑음"], 1: ["🌤️", "대체로 맑음"], 2: ["⛅", "구름 조금"], 3: ["☁️", "흐림"],
-    45: ["🌫️", "안개"], 48: ["🌫️", "서리 안개"],
-    51: ["🌦️", "약한 이슬비"], 53: ["🌦️", "이슬비"], 55: ["🌧️", "진한 이슬비"],
-    56: ["🌧️", "어는 이슬비"], 57: ["🌧️", "어는 이슬비"],
-    61: ["🌦️", "약한 비"], 63: ["🌧️", "비"], 65: ["🌧️", "강한 비"],
-    66: ["🌧️", "어는 비"], 67: ["🌧️", "어는 비"],
-    71: ["🌨️", "약한 눈"], 73: ["🌨️", "눈"], 75: ["❄️", "많은 눈"], 77: ["🌨️", "눈 알갱이"],
-    80: ["🌦️", "약한 소나기"], 81: ["🌧️", "소나기"], 82: ["⛈️", "강한 소나기"],
-    85: ["🌨️", "소낙눈"], 86: ["❄️", "많은 소낙눈"],
-    95: ["⛈️", "뇌우"], 96: ["⛈️", "우박 동반 뇌우"], 99: ["⛈️", "강한 우박 뇌우"]
-  };
-
   var state = {
     lat: CITIES[0].lat, lon: CITIES[0].lon,
     name: CITIES[0].name, label: CITIES[0].label,
     source: "default",
     prefs: { sens: 0, style: "casual", gender: "m" },
-    wx: null, air: null, soil: null,
+    kma: null, grid: null,
     timeKey: "am", dayIdx: 1,
-    loading: false, loadingAir: false, err: null
+    loading: false, err: null
   };
 
   /* ───────── 유틸 ───────── */
@@ -207,34 +195,23 @@
   }
 
   /* ───────── 날씨 코드·지수 ───────── */
-  function wmoInfo(code, isDay) {
-    var w = WMO[code] || ["🌡️", "날씨 정보 없음"];
-    var icon = w[0];
-    if (code === 0 && isDay === 0) icon = "🌙";
-    if (code === 1 && isDay === 0) icon = "🌙";
-    return { icon: icon, text: w[1] };
-  }
-  function isRainCode(c) { return [51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82, 95, 96, 99].indexOf(c) >= 0; }
-  function isSnowCode(c) { return [71, 73, 75, 77, 85, 86].indexOf(c) >= 0; }
-
-  function pmGrade(pm10, pm25) {
-    function g10(v) { return v <= 30 ? 0 : v <= 80 ? 1 : v <= 150 ? 2 : 3; }
-    function g25(v) { return v <= 15 ? 0 : v <= 35 ? 1 : v <= 75 ? 2 : 3; }
-    var g = 0;
-    if (num(pm10) != null) g = Math.max(g, g10(pm10));
-    if (num(pm25) != null) g = Math.max(g, g25(pm25));
-    var labels = ["좋음", "보통", "나쁨", "매우나쁨"];
-    var emojis = ["😊", "🙂", "😷", "😷"];
-    var cls = ["good", "", "warn", "warn"];
-    return { level: g, label: labels[g], emoji: emojis[g], cls: cls[g] };
-  }
-  function uvGrade(uv) {
-    if (num(uv) == null) return { label: "--", level: 0 };
-    if (uv < 3) return { label: "낮음", level: 0 };
-    if (uv < 6) return { label: "보통", level: 1 };
-    if (uv < 8) return { label: "높음", level: 2 };
-    if (uv < 11) return { label: "매우 높음", level: 3 };
-    return { label: "위험", level: 4 };
+  /* 강수형태 PTY: 0없음 1비 2비/눈 3눈 4소나기 5빗방울 6빗방울·눈날림 7눈날림 / 하늘상태 SKY: 1맑음 3구름많음 4흐림 */
+  function isNightHour(h) { return h != null && (h < 6 || h >= 19); }
+  function condInfo(pty, sky, hour) {
+    var night = isNightHour(hour);
+    var p = num(pty) == null ? 0 : num(pty);
+    if (p === 1) return { icon: "🌧️", text: "비" };
+    if (p === 2) return { icon: "🌨️", text: "비 또는 눈" };
+    if (p === 3) return { icon: "🌨️", text: "눈" };
+    if (p === 4) return { icon: "🌦️", text: "소나기" };
+    if (p === 5) return { icon: "🌦️", text: "빗방울" };
+    if (p === 6) return { icon: "🌧️", text: "빗방울·눈날림" };
+    if (p === 7) return { icon: "🌨️", text: "눈날림" };
+    var s = num(sky);
+    if (s === 1) return { icon: night ? "🌙" : "☀️", text: "맑음" };
+    if (s === 3) return { icon: night ? "☁️" : "⛅", text: "구름 많음" };
+    if (s === 4) return { icon: "☁️", text: "흐림" };
+    return { icon: night ? "🌙" : "🌤️", text: "맑은 편" };
   }
   function windLabel(ms) {
     if (num(ms) == null) return "--";
@@ -242,6 +219,229 @@
     if (ms < 9) return "보통";
     if (ms < 14) return "강함";
     return "매우 강함";
+  }
+
+  /* ───────── 체감온도 (기상청 산출식) ─────────
+     겨울(10~4월, 기온 10℃ 이하·풍속 1.3m/s 이상): 13.12 + 0.6215Ta − 11.37V^0.16 + 0.3965V^0.16Ta  (V: km/h)
+     여름(5~9월, 기온 27℃ 이상): −0.2442 + 0.55399Tw + 0.45535Ta − 0.0022Tw² + 0.00278TwTa + 3.0  (Tw: Stull 습구온도)
+     그 밖에는 기온을 그대로 체감온도로 봅니다. */
+  function stullWetBulb(t, rh) {
+    return t * Math.atan(0.151977 * Math.sqrt(rh + 8.313659)) +
+      Math.atan(t + rh) - Math.atan(rh - 1.676331) +
+      0.00391838 * Math.pow(rh, 1.5) * Math.atan(0.023101 * rh) - 4.686035;
+  }
+  function feelsLike(t, wind, rh, month) {
+    var ta = num(t);
+    if (ta == null) return null;
+    var m = month == null ? kst().getUTCMonth() + 1 : month;
+    var ws = num(wind), humidity = num(rh);
+    if (ta <= 10 && ws != null && ws >= 1.3) {
+      var v = ws * 3.6;
+      var chill = 13.12 + 0.6215 * ta - 11.37 * Math.pow(v, 0.16) + 0.3965 * Math.pow(v, 0.16) * ta;
+      return chill > ta ? ta : chill;
+    }
+    if (m >= 5 && m <= 9 && ta >= 27 && humidity != null) {
+      var tw = stullWetBulb(ta, humidity);
+      return -0.2442 + 0.55399 * tw + 0.45535 * ta - 0.0022 * tw * tw + 0.00278 * tw * ta + 3.0;
+    }
+    return ta;
+  }
+
+  /* ───────── 기상청 격자 변환 (dfs_xy_conv) ───────── */
+  var GRID = { RE: 6371.00877, GRID: 5.0, SLAT1: 30.0, SLAT2: 60.0, OLON: 126.0, OLAT: 38.0, XO: 43, YO: 136 };
+  function dfsXyConv(lat, lon) {
+    var DEGRAD = Math.PI / 180.0;
+    var re = GRID.RE / GRID.GRID;
+    var slat1 = GRID.SLAT1 * DEGRAD, slat2 = GRID.SLAT2 * DEGRAD;
+    var olon = GRID.OLON * DEGRAD, olat = GRID.OLAT * DEGRAD;
+    var sn = Math.tan(Math.PI * 0.25 + slat2 * 0.5) / Math.tan(Math.PI * 0.25 + slat1 * 0.5);
+    sn = Math.log(Math.cos(slat1) / Math.cos(slat2)) / Math.log(sn);
+    var sf = Math.tan(Math.PI * 0.25 + slat1 * 0.5);
+    sf = Math.pow(sf, sn) * Math.cos(slat1) / sn;
+    var ro = Math.tan(Math.PI * 0.25 + olat * 0.5);
+    ro = re * sf / Math.pow(ro, sn);
+    var ra = Math.tan(Math.PI * 0.25 + lat * DEGRAD * 0.5);
+    ra = re * sf / Math.pow(ra, sn);
+    var theta = lon * DEGRAD - olon;
+    if (theta > Math.PI) theta -= 2.0 * Math.PI;
+    if (theta < -Math.PI) theta += 2.0 * Math.PI;
+    theta *= sn;
+    return {
+      nx: Math.floor(ra * Math.sin(theta) + GRID.XO + 0.5),
+      ny: Math.floor(ro - ra * Math.cos(theta) + GRID.YO + 0.5)
+    };
+  }
+
+  /* ───────── 기상청 시각·발표시간 ───────── */
+  var KST_MS = 9 * 3600 * 1000;
+  function kst(ms) { return new Date((ms == null ? Date.now() : ms) + KST_MS); }
+  function kstHour() { return kst().getUTCHours(); }
+  function kstYmd(offset) {
+    var d = kst(Date.now() + (offset || 0) * 86400000);
+    return "" + d.getUTCFullYear() + pad(d.getUTCMonth() + 1) + pad(d.getUTCDate());
+  }
+  /* 초단기실황은 매시 정각 자료를 40분쯤 뒤에 제공 → 45분 전 시각을 기준으로 */
+  function ncstBase(ms) {
+    var d = kst(ms - 45 * 60000);
+    return {
+      date: "" + d.getUTCFullYear() + pad(d.getUTCMonth() + 1) + pad(d.getUTCDate()),
+      time: pad(d.getUTCHours()) + "00"
+    };
+  }
+  /* 단기예보는 02·05·08·11·14·17·20·23시 발표(발표 10분 뒤 제공) → 20분 전 시각 기준 최근 발표분 */
+  var FCST_SLOTS = [2, 5, 8, 11, 14, 17, 20, 23];
+  function vilageBase(ms) {
+    var d = kst(ms - 20 * 60000);
+    var h = d.getUTCHours(), pick = null;
+    for (var i = 0; i < FCST_SLOTS.length; i++) if (FCST_SLOTS[i] <= h) pick = FCST_SLOTS[i];
+    if (pick == null) {
+      var p = new Date(d.getTime() - 86400000);
+      return { date: "" + p.getUTCFullYear() + pad(p.getUTCMonth() + 1) + pad(p.getUTCDate()), time: "2300" };
+    }
+    return { date: "" + d.getUTCFullYear() + pad(d.getUTCMonth() + 1) + pad(d.getUTCDate()), time: pad(pick) + "00" };
+  }
+
+  function kmaGet(op, base, rows) {
+    var url = KMA_API + "/" + op + "?serviceKey=" + KMA_KEY +
+      "&pageNo=1&numOfRows=" + rows + "&dataType=JSON" +
+      "&base_date=" + base.date + "&base_time=" + base.time +
+      "&nx=" + state.grid.nx + "&ny=" + state.grid.ny;
+    return fetchJSON(url, 15000).then(function (j) {
+      var head = j && j.response && j.response.header;
+      if (!head || String(head.resultCode) !== "00") {
+        throw new Error("kma " + (head ? head.resultCode + " " + head.resultMsg : "응답 형식 오류"));
+      }
+      var items = j.response.body && j.response.body.items && j.response.body.items.item;
+      if (!items) return [];
+      return Array.isArray(items) ? items : [items];
+    });
+  }
+  /* 직전 발표분이 아직 안 올라왔을 때 한 시간 앞 발표분으로 한 번 더 시도합니다. */
+  function kmaGetSafe(op, baseFn, rows) {
+    return kmaGet(op, baseFn(Date.now()), rows).catch(function () {
+      return kmaGet(op, baseFn(Date.now() - 70 * 60000), rows);
+    });
+  }
+
+  function fnum(v) { var n = parseFloat(v); return isFinite(n) ? n : null; }
+
+  function parseNcst(items) {
+    if (!items || !items.length) throw new Error("kma empty");
+    var o = {};
+    items.forEach(function (it) { o[it.category] = it.obsrValue; });
+    return {
+      date: String(items[0].baseDate), time: String(items[0].baseTime),
+      temp: fnum(o.T1H), hum: fnum(o.REH), wind: fnum(o.WSD),
+      pty: fnum(o.PTY), rn1: fnum(o.RN1), vec: fnum(o.VEC)
+    };
+  }
+
+  function parseFcst(items) {
+    var byDate = {}, base = null;
+    (items || []).forEach(function (it) {
+      var dk = String(it.fcstDate), tk = String(it.fcstTime).slice(0, 2) + "00";
+      var day = byDate[dk] || (byDate[dk] = {});
+      var ser = day[it.category] || (day[it.category] = {});
+      ser[tk] = it.fcstValue;
+      if (!base) base = { date: String(it.baseDate), time: String(it.baseTime) };
+    });
+    return { byDate: byDate, base: base };
+  }
+
+  function nearestKey(ser, hour, maxGap) {
+    if (!ser) return null;
+    var limit = maxGap == null ? 13 : maxGap;
+    var best = null, gap = limit + 0.001;
+    for (var k in ser) {
+      if (!Object.prototype.hasOwnProperty.call(ser, k)) continue;
+      var d = Math.abs(parseInt(k, 10) / 100 - hour);
+      if (d < gap) { gap = d; best = k; }
+    }
+    return best;
+  }
+  function pickAt(ser, key) {
+    if (!ser) return null;
+    if (ser[key] != null) return fnum(ser[key]);
+    var k = nearestKey(ser, parseInt(key, 10) / 100);
+    return k == null ? null : fnum(ser[k]);
+  }
+  function dayBucket(dateKey) {
+    return (state.kma && state.kma.fcst && state.kma.fcst.byDate[dateKey]) || null;
+  }
+  function slotAt(dateKey, hour, maxGap) {
+    var day = dayBucket(dateKey);
+    if (!day || !day.TMP) return null;
+    var k = nearestKey(day.TMP, hour, maxGap);
+    if (!k) return null;
+    var t = fnum(day.TMP[k]);
+    if (t == null) return null;
+    return {
+      key: k, hour: parseInt(k, 10) / 100, temp: t,
+      pop: pickAt(day.POP, k), pty: pickAt(day.PTY, k), sky: pickAt(day.SKY, k),
+      reh: pickAt(day.REH, k), wsd: pickAt(day.WSD, k)
+    };
+  }
+
+  var PTY_ORDER = [3, 2, 1, 4, 6, 7, 5];
+  function dayStat(offset) {
+    var dateKey = kstYmd(offset);
+    var day = dayBucket(dateKey);
+    if (!day || !day.TMP) return null;
+    var month = parseInt(dateKey.slice(4, 6), 10);
+    var temps = [], appMax = null, appMin = null, pop = null, windMax = null;
+    var ptySeen = {};
+    for (var k in day.TMP) {
+      if (!Object.prototype.hasOwnProperty.call(day.TMP, k)) continue;
+      var t = fnum(day.TMP[k]);
+      if (t == null) continue;
+      temps.push(t);
+      var a = feelsLike(t, pickAt(day.WSD, k), pickAt(day.REH, k), month);
+      if (a != null) {
+        appMax = appMax == null ? a : Math.max(appMax, a);
+        appMin = appMin == null ? a : Math.min(appMin, a);
+      }
+      var p = pickAt(day.POP, k);
+      if (p != null) pop = pop == null ? p : Math.max(pop, p);
+      var ty = pickAt(day.PTY, k);
+      if (ty != null && ty > 0) ptySeen[ty] = true;
+      var w = pickAt(day.WSD, k);
+      if (w != null) windMax = windMax == null ? w : Math.max(windMax, w);
+    }
+    if (!temps.length) return null;
+    var lo = Math.min.apply(null, temps), hi = Math.max.apply(null, temps);
+    var tmn = day.TMN ? fnum(firstVal(day.TMN)) : null;
+    var tmx = day.TMX ? fnum(firstVal(day.TMX)) : null;
+    if (tmn != null) lo = Math.min(lo, tmn);
+    if (tmx != null) hi = Math.max(hi, tmx);
+    var pty = null;
+    for (var i = 0; i < PTY_ORDER.length; i++) if (ptySeen[PTY_ORDER[i]]) { pty = PTY_ORDER[i]; break; }
+    var mid = slotAt(dateKey, 12, 4) || slotAt(dateKey, 15, 4);
+    return {
+      dateKey: dateKey, month: month, max: hi, min: lo,
+      appMax: appMax == null ? hi : appMax, appMin: appMin == null ? lo : appMin,
+      pop: pop, pty: pty, sky: mid ? mid.sky : null,
+      windMax: windMax, tmn: tmn, tmx: tmx
+    };
+  }
+  function firstVal(ser) {
+    for (var k in ser) if (Object.prototype.hasOwnProperty.call(ser, k)) return ser[k];
+    return null;
+  }
+  /* 앞으로 hours 시간 안의 최대 강수확률 */
+  function popMaxNext(hours) {
+    var end = hours || 12, startH = kstHour(), res = null;
+    for (var off = 0; off <= 1; off++) {
+      var day = dayBucket(kstYmd(off));
+      if (!day || !day.POP) continue;
+      for (var k in day.POP) {
+        if (!Object.prototype.hasOwnProperty.call(day.POP, k)) continue;
+        var ahead = off * 24 + parseInt(k, 10) / 100 - startH;
+        if (ahead < 0 || ahead > end) continue;
+        var v = fnum(day.POP[k]);
+        if (v != null) res = res == null ? v : Math.max(res, v);
+      }
+    }
+    return res;
   }
 
   /* ───────── 코디 엔진 ───────── */
@@ -291,54 +491,28 @@
     });
   }
 
-  function forecastURL() {
-    var q = [
-      "latitude=" + state.lat.toFixed(4),
-      "longitude=" + state.lon.toFixed(4),
-      "current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,rain,snowfall,weather_code,cloud_cover,wind_speed_10m,wind_gusts_10m",
-      "hourly=temperature_2m,apparent_temperature,precipitation_probability,weather_code,uv_index",
-      "daily=weather_code,temperature_2m_max,temperature_2m_min,apparent_temperature_max,apparent_temperature_min,precipitation_probability_max,uv_index_max,wind_speed_10m_max,sunrise,sunset",
-      "timezone=Asia%2FSeoul",
-      "forecast_days=6",
-      "past_days=1",
-      "wind_speed_unit=ms"
-    ].join("&");
-    return API_FC + "?" + q;
-  }
-  function airURL() {
-    return API_AIR + "?latitude=" + state.lat.toFixed(4) + "&longitude=" + state.lon.toFixed(4) +
-      "&current=pm10,pm2_5,us_aqi&timezone=Asia%2FSeoul";
-  }
-
   function loadWeather(opts) {
     var silent = opts && opts.silent;
     state.err = null;
     state.loading = true;
     if (!silent) setLoadingUI(true);
 
-    var fc = fetchJSON(forecastURL(), 14000).then(function (j) {
-      state.wx = j;
+    state.grid = dfsXyConv(state.lat, state.lon);
+
+    var ncst = kmaGetSafe("getUltraSrtNcst", ncstBase, 60).then(parseNcst);
+    var fcst = kmaGetSafe("getVilageFcst", vilageBase, 1500).then(parseFcst);
+
+    return Promise.all([ncst, fcst]).then(function (r) {
+      state.kma = { nc: r[0], fcst: r[1], grid: state.grid };
       state.loading = false;
       renderAll();
-      return j;
-    });
-
-    var air = fetchJSON(airURL(), 12000).then(function (j) {
-      state.air = j && j.current ? j.current : null;
-      renderAir();
-      if (state.wx) renderShare();
-    }).catch(function () {
-      state.air = null;
-      renderAir();
-    });
-
-    fc.catch(function (e) {
+      return state.kma;
+    }).catch(function (e) {
       state.loading = false;
       state.err = e && e.message === "timeout" ? "날씨 응답이 늦어지고 있어요" : "날씨를 불러오지 못했어요";
       renderError();
+      return null;
     });
-
-    return Promise.all([fc.catch(function () { return null; }), air]);
   }
 
   function setLoadingUI(on) {
@@ -351,99 +525,78 @@
     var note = $("#heroNote");
     if (note) note.textContent = (state.err || "날씨를 불러오지 못했어요") + " — 잠시 뒤 ‘새로고침’을 눌러 주세요.";
     var updated = $("#updated");
-    if (updated) updated.textContent = "연결 오류 · Open-Meteo 응답 없음";
+    if (updated) updated.textContent = "연결 오류 · 기상청 응답 없음";
     var desc = $("#weatherDesc");
-    if (desc && !state.wx) desc.textContent = "날씨를 못 받았어요";
+    if (desc && !state.kma) desc.textContent = "날씨를 못 받았어요";
   }
 
   /* ───────── 요약 계산 ───────── */
   function todayKey() {
-    if (state.wx && state.wx.current && state.wx.current.time) return state.wx.current.time.slice(0, 10);
-    var d = new Date();
-    return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
-  }
-  function idxOf(arr, v) { return arr ? arr.indexOf(v) : -1; }
-  function dailyIdx(daysAhead) {
-    if (!state.wx || !state.wx.daily) return -1;
-    var base = new Date(todayKey() + "T00:00:00");
-    base.setDate(base.getDate() + daysAhead);
-    var key = base.getFullYear() + "-" + pad(base.getMonth() + 1) + "-" + pad(base.getDate());
-    return idxOf(state.wx.daily.time, key);
-  }
-  function hourlyIdx(dayOffset, hour) {
-    if (!state.wx || !state.wx.hourly) return -1;
-    var base = new Date(todayKey() + "T00:00:00");
-    base.setDate(base.getDate() + dayOffset);
-    var key = base.getFullYear() + "-" + pad(base.getMonth() + 1) + "-" + pad(base.getDate()) + "T" + pad(hour) + ":00";
-    return idxOf(state.wx.hourly.time, key);
+    var d = kst();
+    return d.getUTCFullYear() + "-" + pad(d.getUTCMonth() + 1) + "-" + pad(d.getUTCDate());
   }
 
   function summary() {
-    if (!state.wx || !state.wx.current) return null;
-    var c = state.wx.current, d = state.wx.daily;
-    var ti = dailyIdx(0);
-    var hour = parseInt((c.time || "T00:00").slice(11, 13), 10);
-    var yi = hourlyIdx(-1, isNaN(hour) ? 12 : hour);
-    var yTemp = yi >= 0 && state.wx.hourly ? num(state.wx.hourly.temperature_2m[yi]) : null;
-
-    var temp = num(c.temperature_2m);
-    var app = num(c.apparent_temperature);
+    if (!state.kma || !state.kma.nc) return null;
+    var nc = state.kma.nc;
+    var hour = parseInt(nc.time.slice(0, 2), 10);
+    var month = parseInt(nc.date.slice(4, 6), 10) || (kst().getUTCMonth() + 1);
+    var temp = num(nc.temp), hum = num(nc.hum), wind = num(nc.wind), pty = num(nc.pty);
+    var app = feelsLike(temp, wind, hum, month);
     if (app == null) app = temp;
-    var effective = effTemp(app);
 
-    var max = ti >= 0 ? num(d.temperature_2m_max[ti]) : null;
-    var min = ti >= 0 ? num(d.temperature_2m_min[ti]) : null;
-    var appMax = ti >= 0 ? num(d.apparent_temperature_max[ti]) : null;
-    var appMin = ti >= 0 ? num(d.apparent_temperature_min[ti]) : null;
-    if (appMax == null) appMax = max;
-    if (appMin == null) appMin = min;
-
-    var pop = ti >= 0 ? num(d.precipitation_probability_max[ti]) : null;
-    var hi0 = hourlyIdx(0, hour);
-    var popNow = hi0 >= 0 ? num(state.wx.hourly.precipitation_probability[hi0]) : null;
-    var popNext = popNow;
-    if (hi0 >= 0 && state.wx.hourly && state.wx.hourly.precipitation_probability) {
-      var arrPop = state.wx.hourly.precipitation_probability;
-      for (var k = 0; k < 12; k++) {
-        var v = num(arrPop[hi0 + k]);
-        if (v != null) popNext = (popNext == null) ? v : Math.max(popNext, v);
-      }
+    var today = dayStat(0);
+    var max = today ? today.max : null, min = today ? today.min : null;
+    var appMax = today ? today.appMax : null, appMin = today ? today.appMin : null;
+    if (temp != null) {
+      max = max == null ? temp : Math.max(max, temp);
+      min = min == null ? temp : Math.min(min, temp);
     }
-    if (popNow == null) popNow = pop;
-    var uv = ti >= 0 ? num(d.uv_index_max[ti]) : null;
-    if (uv == null) {
-      var hiu = hourlyIdx(0, 13);
-      uv = hiu >= 0 ? num(state.wx.hourly.uv_index[hiu]) : null;
+    if (app != null) {
+      appMax = appMax == null ? app : Math.max(appMax, app);
+      appMin = appMin == null ? app : Math.min(appMin, app);
     }
-    var wind = num(c.wind_speed_10m);
-    var gust = num(c.wind_gusts_10m);
-    var code = num(c.weather_code) || 0;
-    var info = wmoInfo(code, num(c.is_day));
 
-    var snow = num(c.snowfall) > 0 || isSnowCode(code);
-    var rain = num(c.precipitation) > 0 || isRainCode(code);
+    var nowSlot = slotAt(kstYmd(0), hour, 4);
+    var sky = nowSlot ? nowSlot.sky : null;
+    if (sky == null) {
+      var nxSlot = slotAt(kstYmd(1), 0, 4);
+      sky = nxSlot ? nxSlot.sky : null;
+    }
+    if (sky == null && today) sky = today.sky;
+    var info = condInfo(pty, sky, hour);
+    var rn1 = num(nc.rn1);
+    var rainType = pty === 1 || pty === 2 || pty === 4 || pty === 5 || pty === 6;
+    var snowType = pty === 2 || pty === 3 || pty === 6 || pty === 7;
+
+    var h3 = hour + 3, d3 = 0;
+    if (h3 >= 24) { h3 -= 24; d3 = 1; }
+    var ahead = slotAt(kstYmd(d3), h3, 4);
+    var trend = (ahead && ahead.temp != null && temp != null) ? ahead.temp - temp : null;
 
     return {
-      temp: temp, app: app, effective: effective, max: max, min: min,
-      appMax: appMax, appMin: appMin, pop: pop, popNow: popNow, popNext: popNext, uv: uv, wind: wind, gust: gust,
-      humidity: num(c.relative_humidity_2m), code: code, info: info,
-      isDay: num(c.is_day) !== 0, rain: rain, snow: snow, yTemp: yTemp, time: c.time
+      temp: temp, app: app, effective: effTemp(app), max: max, min: min,
+      appMax: appMax, appMin: appMin, pop: today ? today.pop : null,
+      popNext: popMaxNext(12), wind: wind, humidity: hum, pty: pty,
+      info: info, isDay: !isNightHour(hour), rain: rainType || (rn1 || 0) > 0,
+      snow: snowType, trend: trend, month: month, hour: hour,
+      updated: { date: nc.date, time: nc.time }, sky: sky,
+      hasDailyExtremes: !!(today && (today.tmx != null || today.tmn != null))
     };
   }
 
-  function diffText(s) {
-    if (!s || s.temp == null || s.yTemp == null) return "어제 대비 --";
-    var d = Math.round(s.temp - s.yTemp);
-    if (d === 0) return "어제와 비슷해요";
-    if (d > 0) return "어제보다 " + d + "° 높아요";
-    return "어제보다 " + Math.abs(d) + "° 낮아요";
+  function trendText(s) {
+    if (!s || s.trend == null) return "3시간 뒤 --";
+    var d = Math.round(s.trend);
+    if (d === 0) return "3시간 뒤 그대로";
+    return "3시간 뒤 " + (d > 0 ? "+" : "-") + Math.abs(d) + "°";
   }
-  function diffAdvice(s) {
-    if (!s || s.temp == null || s.yTemp == null) return "";
-    var d = s.temp - s.yTemp;
-    if (d <= -3) return "어제보다 " + Math.abs(Math.round(d)) + "° 낮아요, 겉옷 하나 더 챙기세요!";
-    if (d <= -1.5) return "어제보다 " + Math.abs(Math.round(d)) + "° 낮아요, 한 겹 더 입으세요.";
-    if (d >= 3) return "어제보다 " + Math.round(d) + "° 높아요, 한 겹 가볍게 입으세요.";
+  function trendAdvice(s) {
+    if (!s || s.trend == null) return "";
+    var d = s.trend;
+    if (d <= -3) return "3시간 뒤 " + Math.abs(Math.round(d)) + "° 내려가요, 겉옷 하나 더 챙기세요!";
+    if (d <= -1.5) return "3시간 뒤 " + Math.abs(Math.round(d)) + "° 내려가요, 한 겹 더 입으세요.";
+    if (d >= 3) return "3시간 뒤 " + Math.round(d) + "° 올라요, 벗기 쉬운 겹쳐입기가 좋아요.";
     return "";
   }
 
@@ -481,6 +634,11 @@
     $("#heroIcon").textContent = s.info.icon;
     $("#maxTemp").textContent = s.max == null ? "--°" : round(s.max) + "°";
     $("#minTemp").textContent = s.min == null ? "--°" : round(s.min) + "°";
+    var mmLabels = $$(".minmax em");
+    if (mmLabels.length === 2) {
+      mmLabels[0].textContent = s.hasDailyExtremes ? "최고" : "남은 최고";
+      mmLabels[1].textContent = s.hasDailyExtremes ? "최저" : "남은 최저";
+    }
 
     if (s.max != null && s.min != null) {
       var span = Math.max(s.max - s.min, 1);
@@ -489,48 +647,41 @@
       if (bar) { bar.style.left = pos + "%"; }
     }
 
-    // 어제 대비
+    // 3시간 뒤 기온 변화 (기상청 단기예보 TMP)
     var chipDiff = $("#chipDiff");
-    chipDiff.textContent = diffText(s);
-    chipDiff.className = "chip" + (s.temp != null && s.yTemp != null && s.temp - s.yTemp <= -1.5 ? " cool" : "");
-    chipDiff.title = s.yTemp != null ? "어제 같은 시각 " + round(s.yTemp) + "°" : "어제 자료 없음";
+    chipDiff.textContent = trendText(s);
+    chipDiff.className = "chip" + (s.trend != null && s.trend <= -1.5 ? " cool" : "");
+    chipDiff.title = "기상청 단기예보 3시간 뒤 기온";
 
     $("#chipRain").textContent = "강수 " + (s.popNext == null ? "--" : round(s.popNext) + "%");
     $("#chipRain").className = "chip" + (s.popNext != null && s.popNext >= 60 ? " cool" : "");
     $("#chipRain").title = "앞으로 12시간 최대 강수확률";
     var wl = windLabel(s.wind);
     $("#chipWind").textContent = "바람 " + wl + (s.wind == null ? "" : " " + s.wind.toFixed(1) + "m/s");
-    $("#chipWind").className = "chip" + (s.gust != null && s.gust >= 14 ? " warn" : "");
+    $("#chipWind").className = "chip" + (s.wind != null && s.wind >= 9 ? " warn" : "");
     $("#chipHumid").textContent = "습도 " + (s.humidity == null ? "--" : round(s.humidity) + "%");
     var rangeEl = $("#chipRange");
     if (rangeEl) {
       rangeEl.textContent = (s.max != null && s.min != null) ? "일교차 " + round(s.max - s.min) + "°" : "일교차 --";
       rangeEl.className = "chip" + (s.max != null && s.min != null && s.max - s.min >= 8 ? " cool" : "");
     }
-    var uvg = uvGrade(s.uv);
-    $("#chipUV").textContent = "자외선 " + uvg.label;
-    $("#chipUV").className = "chip" + (uvg.level >= 2 ? " warn" : "");
 
     var note = $("#heroNote");
     var band = bandOf(s.effective == null ? 15 : s.effective);
     var txt = "지금 " + (s.temp == null ? "--" : round(s.temp)) + "°C, 체감 " + (s.app == null ? "--" : round(s.app)) + "°C — " + band.range + " 구간이라 <b>" + esc(shortLine(band)) + josaEul(shortLine(band)) + " 추천해요</b>.";
-    var adv = diffAdvice(s);
+    var adv = trendAdvice(s);
     if (adv) txt += " " + esc(adv);
     note.innerHTML = txt;
 
-    var hhmm = (s.time || "").slice(11, 16);
-    $("#updated").textContent = (s.time ? s.time.slice(5, 7) + "월 " + s.time.slice(8, 10) + "일 " + hhmm : "") + " 기준 · Open-Meteo";
-    renderAir();
-  }
-
-  function renderAir() {
-    var el = $("#chipDust");
-    if (!el) return;
-    if (!state.air) { el.textContent = "미세먼지 --"; el.className = "chip"; return; }
-    var g = pmGrade(num(state.air.pm10), num(state.air.pm2_5));
-    el.textContent = "미세먼지 " + g.label;
-    el.className = "chip " + (g.cls || "");
-    el.title = "PM10 " + (num(state.air.pm10) == null ? "--" : state.air.pm10.toFixed(0)) + " · PM2.5 " + (num(state.air.pm2_5) == null ? "--" : state.air.pm2_5.toFixed(0)) + " ㎍/㎥";
+    var upd = $("#updated");
+    var ud = s.updated.date, ut = s.updated.time;
+    upd.textContent = parseInt(ud.slice(4, 6), 10) + "월 " + parseInt(ud.slice(6, 8), 10) + "일 " +
+      ut.slice(0, 2) + ":" + ut.slice(2, 4) + " 기준 · 기상청 초단기실황";
+    var fb = state.kma && state.kma.fcst && state.kma.fcst.base;
+    if (fb) {
+      upd.title = "단기예보 " + parseInt(fb.date.slice(4, 6), 10) + "월 " + parseInt(fb.date.slice(6, 8), 10) + "일 " +
+        fb.time.slice(0, 2) + ":" + fb.time.slice(2, 4) + " 발표분";
+    }
   }
 
   /* ───────── 렌더: 오늘의 코디 ───────── */
@@ -602,13 +753,11 @@
     if (band.max <= 9) shoes = "boots";
     else if (band.max >= 28 && style !== "office") shoes = "sandals";
 
-    var scarf = band.max <= 9;
-    var mask = !!(state.air && pmGrade(num(state.air.pm10), num(state.air.pm2_5)).level >= 2);
     var umbrella = !!(s && (s.rain || s.snow || (s.popNext != null && s.popNext >= 60)));
     var night = !(s && s.isDay);
 
     return {
-      kind: kind, legs: legs, shoes: shoes, scarf: scarf, mask: mask, umbrella: umbrella,
+      kind: kind, legs: legs, shoes: shoes, scarf: scarf, mask: false, umbrella: umbrella,
       snow: !!(s && s.snow), rain: !!(s && s.rain), night: night,
       sleeve: band.cloth.sleeve, outerColor: band.cloth.outerColor,
       palette: band.palette, hair: gender === "f" ? "#3b2b23" : "#2b2118",
@@ -780,17 +929,15 @@
   ];
 
   function timePoint(hour) {
-    if (!state.wx || !state.wx.hourly) return null;
-    var i = hourlyIdx(0, hour);
-    if (i < 0) return null;
-    var h = state.wx.hourly;
-    var t = num(h.temperature_2m[i]);
-    var a = num(h.apparent_temperature[i]);
-    if (a == null) a = t;
+    var key = kstYmd(0), dayLabel = null;
+    var s = slotAt(key, hour, 4);
+    if (!s) { key = kstYmd(1); s = slotAt(key, hour, 4); dayLabel = "내일"; }
+    if (!s) return null;
+    var a = feelsLike(s.temp, s.wsd, s.reh, parseInt(key.slice(4, 6), 10));
+    if (a == null) a = s.temp;
     return {
-      hour: hour, temp: t, app: a, eff: effTemp(a),
-      pop: num(h.precipitation_probability[i]),
-      code: num(h.weather_code[i]) || 0
+      hour: hour, slotHour: s.hour, dayLabel: dayLabel,
+      temp: s.temp, app: a, eff: effTemp(a), pop: s.pop, pty: s.pty, sky: s.sky
     };
   }
 
@@ -801,11 +948,11 @@
     else {
       var band = bandOf(tp.eff == null ? 15 : tp.eff);
       var it = itemsOf(band);
-      var info = wmoInfo(tp.code, 1);
-      var isNow = state.timeKey === currentPeriod() && Math.abs(new Date().getHours() - tp.hour) <= 2;
+      var info = condInfo(tp.pty, tp.sky, tp.slotHour);
+      var isNow = !tp.dayLabel && Math.abs(kstHour() - tp.slotHour) <= 2;
       card.innerHTML =
         '<div class="time-top">' +
-          '<span class="time-hour">' + (isNow ? "지금 · " : "") + pad(tp.hour) + "시</span>" +
+          '<span class="time-hour">' + (tp.dayLabel ? tp.dayLabel + " " : (isNow ? "지금 · " : "")) + pad(tp.slotHour) + "시</span>" +
           '<span class="time-temp">' + (tp.temp == null ? "--" : round(tp.temp)) + "°</span>" +
           '<span class="time-weather">' + info.icon + " " + esc(info.text) + " · 체감 " + (tp.app == null ? "--" : round(tp.app)) + "°</span>" +
         "</div>" +
@@ -831,7 +978,7 @@
   }
 
   function currentPeriod() {
-    var h = new Date().getHours();
+    var h = kstHour();
     if (h < 11) return "am";
     if (h < 17) return "pm";
     return "eve";
@@ -842,8 +989,6 @@
     var s = summary();
     if (!s) return [];
     var out = [];
-    var pm = state.air ? pmGrade(num(state.air.pm10), num(state.air.pm2_5)) : null;
-    var uv = uvGrade(s.uv);
     var range = (s.max != null && s.min != null) ? s.max - s.min : 0;
 
     if (s.snow) out.push({ icon: "🌨️", text: "미끄럼 주의 · 방수 신발", cls: "cool" });
@@ -851,14 +996,11 @@
     else if (s.popNext != null && s.popNext >= 30) out.push({ icon: "🌂", text: "접이식 우산", cls: "cool" });
 
     if (s.rain || s.snow) out.push({ icon: "👟", text: "방수 신발", cls: "cool" });
-    if (pm && pm.level >= 2) out.push({ icon: "😷", text: "마스크 (미세먼지 " + pm.label + ")", cls: "hot" });
-    if (uv.level >= 2 && !s.rain) out.push({ icon: "🧴", text: "선크림 (자외선 " + uv.label + ")", cls: "hot" });
-    if (uv.level >= 3 && !s.rain) out.push({ icon: "🕶️", text: "선글라스·모자", cls: "" });
     if (s.effective != null && s.effective <= 9) out.push({ icon: "🧣", text: "목도리", cls: "cool" });
     if (s.effective != null && s.effective <= 0) out.push({ icon: "🧤", text: "장갑·핫팩", cls: "cool" });
     if (range >= 8) out.push({ icon: "🧥", text: "벗기 쉬운 겉옷 하나 더", cls: "cool" });
-    if (s.temp != null && s.yTemp != null && (s.temp - s.yTemp) <= -3 && range < 8) out.push({ icon: "🧥", text: "겉옷 하나 더", cls: "cool" });
-    if (s.gust != null && s.gust >= 14) out.push({ icon: "💨", text: "바람막이 (돌풍 " + round(s.gust) + "m/s)", cls: "" });
+    if (s.trend != null && s.trend <= -3 && range < 8) out.push({ icon: "🧥", text: "겉옷 하나 더", cls: "cool" });
+    if (s.wind != null && s.wind >= 9) out.push({ icon: "💨", text: "바람막이 (바람 " + round(s.wind) + "m/s)", cls: "" });
     if (s.effective != null && s.effective >= 26) out.push({ icon: "💧", text: "물병", cls: "" });
     if (s.effective != null && s.effective >= 28 && !s.rain) out.push({ icon: "🌂", text: "양산", cls: "" });
     return out;
@@ -879,47 +1021,49 @@
     }).join("");
   }
 
-  /* ───────── 렌더: 5일 예보 ───────── */
+  /* ───────── 렌더: 4일 예보 (기상청 단기예보 제공 범위: 오늘·내일·모레·글피) ───────── */
+  function dayParts(offset) {
+    var d = kst(Date.now() + offset * 86400000);
+    return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate(), wd: d.getUTCDay() };
+  }
   function dayLabel(offset) {
+    if (offset === 0) return "오늘";
     if (offset === 1) return "내일";
     if (offset === 2) return "모레";
-    var d = new Date(todayKey() + "T00:00:00");
-    d.setDate(d.getDate() + offset);
-    return ["일", "월", "화", "수", "목", "금", "토"][d.getDay()] + "요일";
+    if (offset === 3) return "글피";
+    var p = dayParts(offset);
+    return ["일", "월", "화", "수", "목", "금", "토"][p.wd] + "요일";
   }
   function dayShort(offset) {
-    var d = new Date(todayKey() + "T00:00:00");
-    d.setDate(d.getDate() + offset);
-    return (d.getMonth() + 1) + "/" + d.getDate();
+    var p = dayParts(offset);
+    return p.m + "/" + p.d;
   }
 
   function dayData(offset) {
-    var ti = dailyIdx(offset);
-    if (ti < 0 || !state.wx) return null;
-    var d = state.wx.daily;
-    var max = num(d.temperature_2m_max[ti]), min = num(d.temperature_2m_min[ti]);
-    var aMax = num(d.apparent_temperature_max[ti]); if (aMax == null) aMax = max;
-    var aMin = num(d.apparent_temperature_min[ti]); if (aMin == null) aMin = min;
-    var code = num(d.weather_code[ti]) || 0;
+    var st = dayStat(offset);
+    if (!st) return null;
     return {
-      offset: offset, max: max, min: min, appMax: aMax, appMin: aMin,
-      pop: num(d.precipitation_probability_max[ti]),
-      uv: num(d.uv_index_max[ti]),
-      code: code, info: wmoInfo(code, 1)
+      offset: offset, max: st.max, min: st.min, appMax: st.appMax, appMin: st.appMin,
+      pop: st.pop, pty: st.pty, sky: st.sky,
+      info: condInfo(st.pty, st.sky, 12)
     };
   }
 
   function renderForecast() {
     var seg = $("#segDay");
-    var tabs = [1, 2, 3, 4, 5];
+    var tabs = [0, 1, 2, 3];
     seg.innerHTML = tabs.map(function (o) {
-      return '<button type="button" role="tab" data-v="' + o + '" class="' + (o === state.dayIdx ? "is-on" : "") + '" aria-selected="' + (o === state.dayIdx) + '">' +
+      var has = !!dayStat(o);
+      return '<button type="button" role="tab" data-v="' + o + '" class="' + (o === state.dayIdx ? "is-on" : "") + '" aria-selected="' + (o === state.dayIdx) + '"' + (has ? "" : " disabled") + ">" +
         dayLabel(o) + "<small>" + dayShort(o) + "</small></button>";
     }).join("");
 
     var t = dayData(state.dayIdx);
     var card = $("#dayCard");
-    if (!t) { card.innerHTML = '<p class="time-empty">예보를 불러오는 중이에요…</p>'; return; }
+    if (!t) {
+      card.innerHTML = '<p class="time-empty">' + (state.kma ? "이 날짜 예보가 아직 없어요." : "예보를 불러오는 중이에요…") + "</p>";
+      return;
+    }
     var bDay = bandOf(effTemp(t.appMax));
     var bMorn = bandOf(effTemp(t.appMin));
     var itDay = itemsOf(bDay), itMorn = itemsOf(bMorn);
@@ -957,13 +1101,11 @@
     var s = summary();
     if (!s) return "날씨를 불러오면 공유 문구가 만들어져요.";
     var band = bandOf(s.effective == null ? 15 : s.effective);
-    var pm = state.air ? pmGrade(num(state.air.pm10), num(state.air.pm2_5)) : null;
     var bits = [];
     bits.push("오늘 " + (state.label || state.name) + " " + round(s.temp) + "°C(체감 " + round(s.app) + "°)");
     bits.push("— " + shortLine(band) + " 추천!");
     bits.push(s.info.icon);
     if (s.popNext != null && s.popNext >= 30) bits.push("강수 " + round(s.popNext) + "%");
-    if (pm) bits.push("미세먼지 " + pm.label);
     if (s.max != null && s.min != null && s.max - s.min >= 8) bits.push("일교차 " + round(s.max - s.min) + "°");
     return bits.join(" ").replace(/\s+/g, " ").trim() + "\nhttps://sw391011-png.github.io/ootd/";
   }
@@ -1046,17 +1188,6 @@
     });
   }
 
-  function searchOpenMeteo(q) {
-    var url = API_GEO + "?name=" + encodeURIComponent(q) + "&count=6&language=ko&format=json";
-    return fetchJSON(url, 9000).then(function (j) {
-      var arr = (j && j.results) || [];
-      return arr.filter(function (r) { return r.country_code === "KR"; }).map(function (r) {
-        var parts = [r.admin2, r.admin1].filter(Boolean).filter(function (p, i, a) { return a.indexOf(p) === i && p !== r.name; });
-        return { name: r.name, label: r.name, sub: parts.join(" "), lat: r.latitude, lon: r.longitude };
-      });
-    });
-  }
-
   function showResults(list) {
     var host = $("#searchResults");
     if (!list.length) {
@@ -1090,19 +1221,11 @@
       return;
     }
     searchOSM(q).then(function (list) {
-      if (list && list.length) { showResults(list); $("#searchHint").textContent = "원하는 곳을 누르면 그 지역 날씨로 바뀌어요."; return; }
-      return searchOpenMeteo(q).then(function (l2) {
-        showResults(l2 || []);
-        $("#searchHint").textContent = "원하는 곳을 누르면 그 지역 날씨로 바뀌어요.";
-      });
+      showResults(list || []);
+      $("#searchHint").textContent = list && list.length ? "원하는 곳을 누르면 그 지역 날씨로 바뀌어요." : "동네 이름까지 넣으면 더 정확해요.";
     }).catch(function () {
-      searchOpenMeteo(q).then(function (l2) {
-        showResults(l2 || []);
-        $("#searchHint").textContent = "원하는 곳을 누르면 그 지역 날씨로 바뀌어요.";
-      }).catch(function () {
-        host.innerHTML = '<p class="hint">검색이 잠시 안 되네요. 잠시 뒤 다시 시도해 주세요.</p>';
-        $("#searchHint").textContent = "동네 이름까지 넣으면 더 정확해요.";
-      });
+      host.innerHTML = '<p class="hint">검색이 잠시 안 되네요. 잠시 뒤 다시 시도해 주세요.</p>';
+      $("#searchHint").textContent = "동네 이름까지 넣으면 더 정확해요.";
     });
   }
 
@@ -1159,7 +1282,7 @@
       });
     });
 
-    // 5일 탭
+    // 4일 탭 (오늘·내일·모레·글피)
     $("#segDay").addEventListener("click", function (e) {
       var b = e.target.closest("button[data-v]");
       if (!b) return;
@@ -1260,9 +1383,11 @@
     // 탭이 다시 보이면 10분 이상 지난 자료는 새로 받기
     document.addEventListener("visibilitychange", function () {
       if (document.visibilityState !== "visible") return;
-      var t = state.wx && state.wx.current && state.wx.current.time;
-      if (!t) return;
-      var age = (Date.now() - new Date(t + ":00+09:00").getTime()) / 60000;
+      var nc = state.kma && state.kma.nc;
+      if (!nc) return;
+      var stamp = nc.date.slice(0, 4) + "-" + nc.date.slice(4, 6) + "-" + nc.date.slice(6, 8) +
+        "T" + nc.time.slice(0, 2) + ":" + nc.time.slice(2, 4) + ":00+09:00";
+      var age = (Date.now() - new Date(stamp).getTime()) / 60000;
       if (age > 20) loadWeather({ silent: true });
     });
   }
