@@ -2,17 +2,18 @@
    · 코드(HTML/JS/CSS)는 네트워크 우선(no-cache 재검증) → 오프라인일 때만 캐시
    · 이미지·아이콘은 캐시 우선(stale-while-revalidate)
    · 시세 API(다른 도메인)는 건드리지 않습니다. */
-const VERSION = 'v1.0.33';
+const VERSION = 'v1.0.34';
 const CACHE = `coin-terminal-${VERSION}`;
 const CORE = [
   './',
   './index.html',
-  './style.css?v=1.0.33',
-  './app.js?v=1.0.33',
-  './js/api.js?v=1.0.33',
-  './js/chart.js?v=1.0.33',
-  './js/indicators.js?v=1.0.33',
-  './js/holders.js?v=1.0.33',
+  './style.css?v=1.0.34',
+  './app.js?v=1.0.34',
+  './js/api.js?v=1.0.34',
+  './js/chart.js?v=1.0.34',
+  './js/indicators.js?v=1.0.34',
+  './js/holders.js?v=1.0.34',
+  './js/trade.js?v=1.0.34',
   './manifest.webmanifest',
   './favicon.svg',
   './icon-192.png',

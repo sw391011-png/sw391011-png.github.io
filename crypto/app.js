@@ -6,13 +6,14 @@ import {
   getMarkets, getTickers, getCandles, getFx, getFearGreed, getUsdPrices,
   getBithumbCandles, getBithumbAll, getAllKrwTickers, getGlobal, pruneCache, aggregate,
   getOkxFutures, getOkxLiquidations
-} from './js/api.js?v=1.0.33';
+} from './js/api.js?v=1.0.34';
 import {
   rsi, macd, bollinger, atr, trendOf, volumeRatio, percentile, classifyVolume,
   stochRsi, pivotLevels, rangePosition
-} from './js/indicators.js?v=1.0.33';
-import { TerminalChart } from './js/chart.js?v=1.0.33';
-import { BTC_HOLDERS, HOLDER_CATS, BTC_SUPPLY_CAP } from './js/holders.js?v=1.0.33';
+} from './js/indicators.js?v=1.0.34';
+import { TerminalChart } from './js/chart.js?v=1.0.34';
+import { BTC_HOLDERS, HOLDER_CATS, BTC_SUPPLY_CAP } from './js/holders.js?v=1.0.34';
+import { TradeDesk } from './js/trade.js?v=1.0.34';
 
 /* ---------- 상수 ---------- */
 const BASE_COINS = ['BTC', 'ETH', 'XRP', 'DOGE', 'XLM', 'A', 'SOL'];
@@ -196,10 +197,23 @@ function applyTheme() {
 
 /* ---------- 차트 ---------- */
 let chart = null;
+let trade = null;
 
 function initChart() {
   chart = new TerminalChart($('#chart'), { tooltip: $('#chartTip') });
   chart.observeResize();
+}
+
+/* 매매 도구(알림·계산기·호가·보유) — 앱 상태를 읽기 전용으로 넘긴다 */
+function initTrade() {
+  trade = new TradeDesk({
+    getSelected: () => state.selected,
+    priceOf: (sym) => { const t = tickerOf(sym); return t && Number.isFinite(t.price) ? t.price : null; },
+    nameOf: (sym) => coinName(sym),
+    bars: () => state.chartBars,
+    setGuides: (guides) => chart.setGuides(guides)
+  });
+  trade.init();
 }
 
 function renderLegend() {
@@ -1410,7 +1424,8 @@ async function loadMtf(sym) {
 
 /* ---------- 시세 ---------- */
 async function refreshTickers({ force = false } = {}) {
-  const markets = state.watch.map((s) => 'KRW-' + s);
+  const extra = trade ? trade.extraSymbols() : [];
+  const markets = [...new Set([...state.watch, ...extra])].map((s) => 'KRW-' + s);
   try {
     const map = await getTickers(markets, state.marketMap);
     if (!map.size) throw new Error('시세 없음');
@@ -1428,6 +1443,7 @@ async function refreshTickers({ force = false } = {}) {
     }
     if (state.chartBars.length) updateRefStrip(state.chartBars, state.tf);
     updateCompare();
+    if (trade) trade.onTick();
     $('#statusUpdate').textContent = `업데이트 ${fmtTime()}`;
     $('#statusSource').textContent = `출처 ${[...map.values()][0]?.source === 'bithumb' ? '빗썸' : '업비트'}`;
   } catch (e) {
@@ -1479,6 +1495,7 @@ function selectCoin(sym, { scroll = false } = {}) {
   loadChart();
   refreshFutures();
   loadMtf(sym);
+  if (trade) trade.onSelect();
   if (scroll && window.matchMedia('(max-width: 899px)').matches) {
     $('#chartPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
@@ -1729,6 +1746,14 @@ function bindEvents() {
     refreshMetrics({ force: true });
   });
 
+  $('#resetTrade').addEventListener('click', () => {
+    if (!trade) return;
+    const ok = window.confirm('가격 알림·보유 평단·매매 일지 기록을 모두 지웁니다. 되돌릴 수 없습니다. 계속할까요?');
+    if (!ok) return;
+    trade.resetAll();
+    closeModal($('#settingsModal'));
+  });
+
   $('#scannerFilters').addEventListener('click', (e) => {
     const b = e.target.closest('[data-filter]');
     if (!b) return;
@@ -1768,7 +1793,7 @@ function bindEvents() {
   $$('.mobile-nav button').forEach((btn) => {
     btn.addEventListener('click', () => {
       $$('.mobile-nav button').forEach((b) => b.classList.toggle('active', b === btn));
-      const map = { scanner: '#scannerPanel', chart: '#chartPanel', analysis: '#analysisPanel' };
+      const map = { scanner: '#scannerPanel', chart: '#chartPanel', analysis: '#analysisPanel', trade: '#tradePanel' };
       $(map[btn.dataset.view])?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
   });
@@ -1823,6 +1848,7 @@ async function boot() {
   applyTheme();
   initChart();
   bindEvents();
+  initTrade();
   renderWatch();
   renderScanner();
   renderCycleYears();
@@ -1844,6 +1870,7 @@ async function boot() {
     renderWatch();
     renderRadar();
     refreshTickers();
+    if (trade) trade.setCoin(state.selected);
     $('#scannerNote').textContent = `업비트 원화 마켓 ${list.length}개 중 관심종목 ${state.watch.length}개를 표시합니다. 검색으로 원하는 코인을 추가하세요.`;
   }).catch(() => { /* 목록 실패는 치명적이지 않음 */ });
 

@@ -31,7 +31,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="style.css?v=1.0.33">
+<link rel="stylesheet" href="style.css?v=1.0.34">
 </head>
 <body>
 <a class="skip-link" href="#scannerTable">마켓 스캐너로 바로 가기</a>
@@ -48,6 +48,7 @@
   <symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M6.5 20V9.5M11.5 20V5M16.5 20v-7"/></symbol>
   <symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.2"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.2"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.2"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.2"/></symbol>
   <symbol id="i-pulse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5-6 4 12 2.5-6H21"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18"/><circle cx="16.5" cy="14.5" r="1.2"/></symbol>
 </svg>
 
 <div class="app">
@@ -382,6 +383,229 @@
       </div>
     </aside>
 
+    <!-- 매매 도구: 알림 · 계산기 · 호가·체결 · 보유·일지 -->
+    <section class="panel trade-panel" id="tradePanel" aria-label="매매 도구">
+      <div class="panel-head trade-head">
+        <div class="trade-head-text">
+          <h2>매매 도구 <span class="count" id="tradeCoin">BTC</span></h2>
+          <p class="panel-sub">알림·계산기·호가·보유 기록 · <b>이 브라우저에만 저장</b> · 실제 주문은 하지 않습니다</p>
+        </div>
+        <div class="seg small trade-tabs" id="tradeTabs" role="tablist" aria-label="매매 도구 종류">
+          <button data-ttab="alert" class="active" role="tab" aria-selected="true">🎯 알림</button>
+          <button data-ttab="calc" role="tab" aria-selected="false">🧮 계산기</button>
+          <button data-ttab="book" role="tab" aria-selected="false">📊 호가·체결</button>
+          <button data-ttab="hold" role="tab" aria-selected="false">📒 보유·일지</button>
+        </div>
+      </div>
+
+      <div class="trade-body">
+        <!-- ① 가격 알림 -->
+        <div class="trade-tab" id="tabAlert">
+          <div class="tr-grid">
+            <div class="tr-card">
+              <div class="tr-card-head">
+                <h3>가격 알림 등록 <em id="alertCoinName">비트코인 · BTC</em></h3>
+              </div>
+              <div class="field-row">
+                <label for="alertTarget">목표가 <small>이상</small></label>
+                <div class="field-with-btn">
+                  <input id="alertTarget" type="number" inputmode="decimal" min="0" step="any" placeholder="예: 70000000" autocomplete="off">
+                  <button class="mini-btn" data-fill-price="alertTarget" type="button">현재가</button>
+                </div>
+              </div>
+              <div class="field-row">
+                <label for="alertStop">손절가 <small>이하</small></label>
+                <div class="field-with-btn">
+                  <input id="alertStop" type="number" inputmode="decimal" min="0" step="any" placeholder="예: 62000000" autocomplete="off">
+                  <button class="mini-btn" data-fill-price="alertStop" type="button">현재가</button>
+                </div>
+              </div>
+              <div class="tr-actions">
+                <button class="mini-btn primary" id="alertAddBtn" type="button">알림 등록</button>
+                <button class="mini-btn on" id="alertSoundBtn" type="button" aria-pressed="true">🔔 소리 켜짐</button>
+                <button class="mini-btn" id="alertNotifyBtn" type="button">브라우저 알림 허용</button>
+                <button class="mini-btn" id="alertTestBtn" type="button">테스트</button>
+              </div>
+              <p class="tr-hint">관심종목·보유·알림 종목의 시세를 10초마다 확인해 도달하면 화면 알림·소리·브라우저 알림으로 알려 드립니다. 차트에 점선으로 표시되고, 브라우저를 닫으면 알림이 오지 않습니다.</p>
+            </div>
+            <div class="tr-card">
+              <div class="tr-card-head">
+                <h3>등록된 알림 <span class="count" id="alertCount">0</span> <em id="alertStatusHint">감시 없음</em></h3>
+                <button class="mini-btn" id="alertClearBtn" type="button">도달 알림 지우기</button>
+              </div>
+              <ul class="alert-list" id="alertList"></ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- ② 매매 계산기 -->
+        <div class="trade-tab" id="tabCalc" hidden>
+          <div class="seg small sub-tabs" id="calcTabs" role="tablist" aria-label="계산기 종류">
+            <button data-ctab="pos" class="active" role="tab" aria-selected="true">손익비 · 포지션</button>
+            <button data-ctab="avg" role="tab" aria-selected="false">물타기 · 평단</button>
+          </div>
+
+          <div id="calcPos">
+            <div class="tr-grid">
+              <div class="tr-card">
+                <div class="tr-card-head"><h3>입력 <em>시드 → 손실 한도 → 진입 → 손절 → 목표</em></h3></div>
+                <div class="field-row">
+                  <label for="cpSeed">투자 시드 (원)</label>
+                  <input id="cpSeed" type="number" inputmode="numeric" min="0" step="10000" value="1000000" autocomplete="off">
+                </div>
+                <div class="field-row">
+                  <label for="cpRisk">허용 손실 (%)</label>
+                  <input id="cpRisk" type="number" inputmode="decimal" min="0" step="0.1" value="1" autocomplete="off">
+                </div>
+                <div class="field-row">
+                  <label for="cpEntry">진입가</label>
+                  <div class="field-with-btn">
+                    <input id="cpEntry" type="number" inputmode="decimal" min="0" step="any" autocomplete="off">
+                    <button class="mini-btn" data-fill-price="cpEntry" type="button">현재가</button>
+                  </div>
+                </div>
+                <div class="field-row">
+                  <label for="cpStop">손절가</label>
+                  <div class="field-with-btn">
+                    <input id="cpStop" type="number" inputmode="decimal" min="0" step="any" autocomplete="off">
+                    <button class="mini-btn" id="cpStopAtr" type="button">ATR 1.5×</button>
+                  </div>
+                  <div class="chip-row">
+                    <button class="mini-btn" data-pivot-fill="cpStop" data-pivot="s1" type="button">피벗 S1</button>
+                    <button class="mini-btn" data-pct-fill="cpStop" data-pct="-2" type="button">−2%</button>
+                  </div>
+                </div>
+                <div class="field-row">
+                  <label for="cpTarget">목표가</label>
+                  <div class="field-with-btn">
+                    <input id="cpTarget" type="number" inputmode="decimal" min="0" step="any" autocomplete="off">
+                    <button class="mini-btn" data-pivot-fill="cpTarget" data-pivot="r1" type="button">피벗 R1</button>
+                  </div>
+                  <div class="chip-row">
+                    <button class="mini-btn" id="cpRR2" type="button">손익비 2:1</button>
+                    <button class="mini-btn" data-pct-fill="cpTarget" data-pct="4" type="button">+4%</button>
+                  </div>
+                </div>
+                <p class="tr-hint">수수료는 업비트 원화 0.05%를 매수·매도 양쪽(왕복 0.1%)에 반영합니다. ATR·피벗은 지금 차트의 시간봉 기준입니다.</p>
+              </div>
+              <div class="tr-card result-card" id="cpResult"></div>
+            </div>
+          </div>
+
+          <div id="calcAvg" hidden>
+            <div class="tr-grid">
+              <div class="tr-card">
+                <div class="tr-card-head"><h3>입력 <em>기존 평단·수량 + 추가 매수</em></h3></div>
+                <div class="field-row">
+                  <label for="caAvg">기존 평단</label>
+                  <input id="caAvg" type="number" inputmode="decimal" min="0" step="any" autocomplete="off" placeholder="없으면 비워 두세요">
+                </div>
+                <div class="field-row">
+                  <label for="caQty">보유 수량</label>
+                  <input id="caQty" type="number" inputmode="decimal" min="0" step="any" autocomplete="off">
+                </div>
+                <div class="field-row">
+                  <label for="caAmount">추가 매수 금액 (원)</label>
+                  <input id="caAmount" type="number" inputmode="numeric" min="0" step="10000" autocomplete="off" placeholder="예: 500000">
+                </div>
+                <div class="field-row">
+                  <label for="caPrice">추가 매수가</label>
+                  <div class="field-with-btn">
+                    <input id="caPrice" type="number" inputmode="decimal" min="0" step="any" autocomplete="off">
+                    <button class="mini-btn" data-fill-price="caPrice" type="button">현재가</button>
+                  </div>
+                </div>
+                <p class="tr-hint">추가 수량은 금액 ÷ 매수가로 계산합니다. 기존 보유가 없으면 신규 매수 기준으로 계산합니다.</p>
+              </div>
+              <div class="tr-card result-card" id="caResult"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ③ 호가·체결 -->
+        <div class="trade-tab" id="tabBook" hidden>
+          <div class="tr-grid book-grid">
+            <div class="tr-card">
+              <div class="tr-card-head">
+                <h3>호가 10단계 <em id="bookCoin">BTC 비트코인</em></h3>
+                <span class="tr-live" id="bookState" data-state="idle">대기</span>
+              </div>
+              <div class="book" id="orderbook"></div>
+              <p class="tr-hint">막대는 호가 잔량 크기입니다. 위쪽이 매도(파랑), 아래쪽이 매수(빨강). 3초마다 갱신합니다.</p>
+            </div>
+            <div class="tr-card">
+              <div class="tr-card-head">
+                <h3>잔량 · 체결강도</h3>
+                <span class="tr-asof" id="bookAsOf">업비트 공개 API</span>
+              </div>
+              <div class="book-summary" id="bookSummary"></div>
+              <h3 class="tape-title">최근 체결</h3>
+              <ol class="trades" id="tradeTape"><li class="empty-note">불러오는 중…</li></ol>
+            </div>
+          </div>
+        </div>
+
+        <!-- ④ 보유·일지 -->
+        <div class="trade-tab" id="tabHold" hidden>
+          <div class="hold-summary" id="holdSummary"></div>
+          <div class="tr-grid">
+            <div class="tr-card">
+              <div class="tr-card-head"><h3>보유 추가·수정 <em id="holdCoin">BTC · 비트코인</em></h3></div>
+              <div class="field-row">
+                <label for="hdAvg">매수 평단</label>
+                <div class="field-with-btn">
+                  <input id="hdAvg" type="number" inputmode="decimal" min="0" step="any" autocomplete="off">
+                  <button class="mini-btn" data-fill-price="hdAvg" type="button">현재가</button>
+                </div>
+              </div>
+              <div class="field-row">
+                <label for="hdQty">보유 수량</label>
+                <input id="hdQty" type="number" inputmode="decimal" min="0" step="any" autocomplete="off">
+              </div>
+              <div class="field-row">
+                <label for="hdMemo">메모</label>
+                <input id="hdMemo" type="text" maxlength="60" autocomplete="off" placeholder="예: 분할 1차">
+              </div>
+              <div class="tr-actions">
+                <button class="mini-btn primary" id="hdSaveBtn" type="button">저장</button>
+                <button class="mini-btn" id="hdDeleteBtn" type="button">삭제</button>
+              </div>
+              <p class="tr-hint">직접 입력한 기록입니다. 실제 거래소 보유와 자동으로 연동되지는 않습니다.</p>
+            </div>
+            <div class="tr-card">
+              <div class="tr-card-head">
+                <h3>보유 종목 <span class="count" id="holdCount">0</span></h3>
+                <label class="fee-toggle"><input type="checkbox" id="holdFee" checked> 수수료 반영</label>
+              </div>
+              <div class="table-scroll">
+                <table class="hold-table">
+                  <thead>
+                    <tr><th>종목</th><th class="num">평단</th><th class="num">수량</th><th class="num">현재가</th><th class="num">평가금액</th><th class="num">평가손익</th><th class="h-acts"></th></tr>
+                  </thead>
+                  <tbody id="holdTable"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div class="tr-card journal-card">
+            <div class="tr-card-head"><h3>매매 일지 <span class="count" id="journalCount">0</span></h3></div>
+            <div class="journal-form">
+              <div class="seg small" id="journalSide" role="tablist" aria-label="매수·매도">
+                <button data-side="buy" class="active" role="tab" aria-selected="true">매수</button>
+                <button data-side="sell" role="tab" aria-selected="false">매도</button>
+              </div>
+              <input id="jrPrice" type="number" inputmode="decimal" min="0" step="any" placeholder="가격" autocomplete="off">
+              <button class="mini-btn" data-fill-price="jrPrice" type="button">현재가</button>
+              <input id="jrQty" type="number" inputmode="decimal" min="0" step="any" placeholder="수량" autocomplete="off">
+              <input id="jrMemo" type="text" maxlength="60" placeholder="메모 (선택)" autocomplete="off">
+              <button class="mini-btn primary" id="jrAddBtn" type="button">기록</button>
+            </div>
+            <ol class="journal-list" id="journalList"></ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- 선물·청산 현황 -->
     <section class="panel futures" id="futuresPanel" aria-label="선물·청산 현황">
       <div class="panel-head fut-head">
@@ -525,7 +749,11 @@
   <button data-view="scanner" class="active"><svg width="18" height="18"><use href="#i-grid"/></svg><span>시세</span></button>
   <button data-view="chart"><svg width="18" height="18"><use href="#i-chart"/></svg><span>차트</span></button>
   <button data-view="analysis"><svg width="18" height="18"><use href="#i-pulse"/></svg><span>지표</span></button>
+  <button data-view="trade"><svg width="18" height="18"><use href="#i-wallet"/></svg><span>매매</span></button>
 </nav>
+
+<!-- 알림 토스트 -->
+<div class="toast-host" id="toastHost" aria-live="polite" aria-atomic="false"></div>
 
 <!-- 검색 모달 -->
 <div class="modal" id="searchModal" hidden>
@@ -592,11 +820,14 @@
           <li><b>비트코인 보유 순위</b> — 기업·ETF·국가·비상장 보유량은 각 출처의 마지막 집계값(상장사 CoinGecko 2026-12-05, 미국 현물 ETF cryptoetf.today·발행사 공시 2026-12-04, 국가·비상장 bitbo.io 2026-12-03)입니다. 실시간 보유량이 아니며, 평가액만 앱의 실시간 BTC/USD 시세로 계산합니다. 2,100만 개 대비 비중은 보유량 ÷ 21,000,000입니다. 범주마다 소유·수탁 관계가 달라 전체 합산 점유율은 표시하지 않습니다.</li>
           <li><b>시장 레이더</b> — 업비트 원화 전체 종목의 24시간 누적 거래대금과 등락률 순위입니다. 거래대금 1억 원 미만 종목은 급등·급락에서 제외합니다.</li>
           <li><b>선물·청산</b> — OKX 무기한 선물 공개 API의 펀딩비·미결제약정·청산 주문(체결)입니다. 청산 금액은 계약 규격(ctVal)을 곱해 USD로 환산한 근사값이며, OKX 한 거래소의 최근 주문만 담깁니다(전체 거래소 합산 아님). 바이낸스·바이비트 공개 API는 접근이 차단되어 사용하지 않습니다.</li>
+          <li><b>매매 도구</b> — 가격 알림·보유 평단·매매 일지는 서버로 보내지 않고 이 브라우저(localStorage)에만 저장합니다. 알림은 관심종목·보유·알림 종목의 10초 시세로 확인하며, 브라우저를 닫으면 오지 않습니다. 손익 계산의 수수료는 업비트 원화 0.05%(매수·매도 왕복 0.1%)를 가정합니다.</li>
+          <li><b>호가·체결강도</b> — 업비트 공개 호가 API(3초)와 최근 체결 50건으로 계산합니다. 잔량 비율은 전체 호가 잔량, 체결강도는 최근 50건 중 매수 체결 수량 비율입니다. 10호가 막대는 화면에 보이는 10단계 중 가장 큰 잔량을 100%로 한 상대 크기입니다.</li>
         </ul>
         <p class="hint">본 화면의 어떤 수치도 투자 권유가 아닙니다.</p>
       </div>
       <div class="set-actions">
         <button class="mini-btn" id="resetSettings">관심종목 초기화</button>
+        <button class="mini-btn" id="resetTrade" title="가격 알림·보유·매매 일지 기록을 모두 지웁니다">매매 기록 초기화</button>
         <button class="mini-btn primary" data-close>닫기</button>
       </div>
     </div>
@@ -617,7 +848,7 @@ window.addEventListener('unhandledrejection', function (e) {
   window.__bootError = msg;
 });
 </script>
-<script type="module" src="app.js?v=1.0.33"></script>
+<script type="module" src="app.js?v=1.0.34"></script>
 <script src="/visit.js" defer></script>
 </body>
 </html>

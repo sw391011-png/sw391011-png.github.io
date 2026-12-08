@@ -4,7 +4,7 @@
    십자선·툴팁·휠 확대·드래그 이동·핀치 줌을 지원합니다.
    ========================================================================== */
 
-import { sma, bollinger, rsi, macd, pivotLevels } from './indicators.js?v=1.0.31';
+import { sma, bollinger, rsi, macd, pivotLevels } from './indicators.js?v=1.0.34';
 
 const TF_LABEL = { '15m': '15분', '1h': '1시간', '4h': '4시간', '1d': '일봉', '1w': '주봉' };
 
@@ -27,6 +27,7 @@ export class TerminalChart {
     this.symbol = '';
     this.overlays = { ma5: true, ma20: true, ma60: true, ma120: false, bb: false, volume: true, pivot: false };
     this.pivots = null;
+    this.guides = [];
     this.view = { count: 100, end: 0 };
     this.hover = null;
     this.drag = null;
@@ -108,6 +109,12 @@ export class TerminalChart {
 
   setOverlays(next) {
     this.overlays = { ...this.overlays, ...next };
+    this.render();
+  }
+
+  /** 목표가·손절가·평단 같은 가로 점선 안내선 (trade.js에서 설정) */
+  setGuides(list) {
+    this.guides = (Array.isArray(list) ? list : []).filter((g) => g && Number.isFinite(g.price)).slice(0, 6);
     this.render();
   }
 
@@ -303,6 +310,14 @@ export class TerminalChart {
     if (this.overlays.ma120) include(s.ma120);
     if (this.overlays.bb) { include(s.bb.upper); include(s.bb.lower); }
     if (!Number.isFinite(min) || !Number.isFinite(max) || min === max) { min = min || 0; max = max || 1; }
+    /* 안내선이 캔들 범위에서 너무 멀면 배율을 망가뜨리므로 가까운 선만 범위에 넣는다 */
+    const span = max - min || max * 0.02 || 1;
+    this.guides.forEach((g) => {
+      if (g.symbol && this.symbol && g.symbol !== this.symbol) return;
+      if (g.price < min - span * 0.6 || g.price > max + span * 0.6) return;
+      if (g.price < min) min = g.price;
+      if (g.price > max) max = g.price;
+    });
     const padRange = (max - min) * 0.08 || max * 0.02 || 1;
     const yMin = min - padRange;
     const yMax = max + padRange;
@@ -413,6 +428,40 @@ export class TerminalChart {
         ctx.stroke();
         ctx.setLineDash([]);
       });
+    }
+
+    /* --- 목표가·손절가·평단 안내선 (알림·보유 기록) --- */
+    if (this.guides.length) {
+      this.guides.forEach((g) => {
+        if (g.symbol && this.symbol && g.symbol !== this.symbol) return;
+        const y = priceY(g.price);
+        if (y < L.price.y + 2 || y > L.price.y + L.price.h - 2) return;
+        const color = g.color || this.colors.accent;
+        ctx.save();
+        ctx.strokeStyle = this.alpha(color, 0.85);
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash(g.dash || [5, 4]);
+        ctx.beginPath();
+        ctx.moveTo(this.pad.left, Math.round(y) + 0.5);
+        ctx.lineTo(this.pad.left + L.plotW, Math.round(y) + 0.5);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.font = '600 10px Pretendard, "Inter", system-ui, sans-serif';
+        const text = g.label || this.formatPrice(g.price);
+        const tw = ctx.measureText(text).width;
+        const boxX = Math.max(this.pad.left + 4, this.pad.left + L.plotW - tw - 12);
+        const boxY = Math.min(L.price.y + L.price.h - 15, Math.max(L.price.y + 1, y - 8));
+        ctx.fillStyle = this.alpha(color, 0.18);
+        ctx.fillRect(boxX, boxY, tw + 8, 15);
+        ctx.fillStyle = color;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, boxX + 4, boxY + 8);
+        ctx.restore();
+      });
+      ctx.font = '11px Pretendard, "Inter", system-ui, sans-serif';
+      ctx.textBaseline = 'middle';
+      ctx.textAlign = 'left';
     }
 
     /* --- 거래량 --- */
