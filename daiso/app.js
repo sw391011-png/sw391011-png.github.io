@@ -451,20 +451,6 @@
     el.cards.className = "cards" + (state.view === "grid" ? " grid" : "") + (state.allMode ? " mixed" : "");
     renderCount(all.length);
     renderBasis();
-    if (window.RKRankInsights) {
-      var data = currentData(), tab = currentTab(), entry = data && data.tabs[tab];
-      var meta = data && data.meta || {};
-      window.RKRankInsights.show(state.mode === "rank" && entry && !state.allMode && !state.q &&
-        state.category === "all" && !state.maxPrice && !state.minRating &&
-        !Object.keys(state.extra).some(function (name) { return state.extra[name]; }) ? {
-          rows: all, mall: state.mall, label: mallLabel(state.mall), tab: tab, tabLabel: entry.label,
-          stamp: meta.updatedAt, date: (meta.updatedAt || "").slice(0, 10),
-          labelDate: meta.updatedLabel || (meta.updatedAt || "").slice(0, 10),
-          source: entry.sourceUrl || meta.sourceUrl, basis: entry.basis || meta.basis,
-          vehicle: tab === "monthly" && (state.mall === "kia" || state.mall === "hyundai"),
-          open: function (id) { openSheet(data.key, id); }
-        } : null);
-    }
     renderActive();
     updateFilterUI(all);
     renderSearchTools();
