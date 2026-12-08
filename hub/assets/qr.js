@@ -356,13 +356,15 @@
     var size = grid.length;
     var bits = bchFormat((0 << 3) | maskIdx);  /* 0 = 오류정정 M */
     var g = grid.map(function (r) { return r.slice(); });
-    for (var i = 0; i <= 5; i++) g[8][i] = (bits >> i) & 1;
-    g[8][7] = (bits >> 6) & 1;
+    /* 첫 번째 사본: 세로(8열, 0~8행)=b0~b7, 가로(8행, 0~8열)=b8~b14 */
+    for (var i = 0; i <= 5; i++) g[i][8] = (bits >> i) & 1;
+    g[7][8] = (bits >> 6) & 1;
     g[8][8] = (bits >> 7) & 1;
-    g[7][8] = (bits >> 8) & 1;
-    for (var j = 9; j <= 14; j++) g[14 - j][8] = (bits >> j) & 1;
-    for (var k = 0; k <= 7; k++) g[size - 1 - k][8] = (bits >> k) & 1;
-    for (var m = 8; m <= 14; m++) g[8][size - 15 + m] = (bits >> m) & 1;
+    g[8][7] = (bits >> 8) & 1;
+    for (var j = 9; j <= 14; j++) g[8][14 - j] = (bits >> j) & 1;
+    /* 두 번째 사본: 8행 오른쪽=b0~b7, 8열 아래쪽=b8~b14 */
+    for (var k = 0; k <= 7; k++) g[8][size - 1 - k] = (bits >> k) & 1;
+    for (var m = 8; m <= 14; m++) g[size - 15 + m][8] = (bits >> m) & 1;
     g[size - 8][8] = 1;
     return g;
   }
