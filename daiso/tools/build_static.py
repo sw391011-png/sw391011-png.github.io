@@ -473,7 +473,7 @@ def home():
     hub_items = "".join(
         f'<li><a href="{href}">{escape(label)}</a></li>' for href, label in (
             ("./total.html", "19개 몰 통합랭킹 TOP 100"),
-            ("./ott.html", "OTT 순위 — 넷플릭스·티빙·웨이브"),
+            ("./ott.html", "OTT 순위"),
             ("./seller.html", "셀러용 소싱 보드"),
             ("./guide.html", "랭킹킹 구매 가이드"),
             ("./market-notes.html", "가격·순위 분석"),
