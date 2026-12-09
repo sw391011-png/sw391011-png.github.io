@@ -49,7 +49,7 @@ window.HUB_CATALOG = {
     { id:"phone-help", name:"부모님 폰 설명서", desc:"카톡 사진 보내기·글씨 크게 하기 단계별 안내", cat:"life", repo:"root", ads:true, auto:null, blog:{ kind:"yu", url:"https://solve-anything.tistory.com/entry/kakao-photo-send-guide" }, added:"2026-12-06", updated:"2026-12-06" },
     { id:"visit-note", name:"진료 전에 정리", desc:"증상 변화·복용약·질문을 한 장 메모", cat:"life", repo:"root", ads:true, auto:null, blog:{ kind:"yu", url:"https://solve-anything.tistory.com/entry/prepare-symptom-note-for-appointment" }, added:"2026-12-06", updated:"2026-12-06" },
     { id:"shift-note", name:"교대 인수인계 한 장", desc:"임시조치·완료를 구분해 다음 조에 전달", cat:"life", repo:"root", ads:true, auto:null, blog:{ kind:"yu", url:"https://solve-anything.tistory.com/entry/shift-handover-one-page" }, added:"2026-12-06", updated:"2026-12-06" },
-    { id:"brain", name:"오늘 내 뇌 상태", desc:"30초 뇌 피로도·컨디션 테스트", cat:"life", repo:"root", ads:true, auto:null, blog:null, added:"2026-12-06", updated:"2026-12-06" },
+    { id:"brain", name:"오늘 내 뇌 상태", desc:"30초 3과제 → 5지표·평소 대비·친구 도전장", cat:"life", repo:"root", ads:true, auto:null, blog:null, added:"2026-12-06", updated:"2026-12-10" },
     { id:"wedding", name:"축의금 판정소", desc:"관계·식장으로 적정 축의금과 식대 충당률 판정", cat:"life", repo:"root", ads:true, auto:null, blog:null, added:"2026-12-09", updated:"2026-12-09" },
     { id:"yangsim", name:"양심 고백 테스트", desc:"20문항으로 보는 양심 점수·6단계 유형, 체크 항목은 비밀", cat:"life", repo:"root", ads:true, auto:null, blog:null, added:"2026-12-09", updated:"2026-12-09" },
     { id:"cheomyeon", name:"체면값 계산기", desc:"모임·경조사·옷·차·명절·SNS 외식·취미 모임에서 눈치 때문에 쓴 돈의 연간 합계와 6단계 등급", cat:"life", repo:"root", ads:true, auto:null, blog:null, added:"2026-12-10", updated:"2026-12-10" },

@@ -6,6 +6,7 @@
   'use strict';
 
   var KEY = 'brain_state_v1';
+  var SCORING_VERSION = 2;
   var ABORT = { aborted: true };
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
@@ -16,7 +17,7 @@
 
   /* ---------------- config ---------------- */
   var CFG = {
-    rt: { practice: 1, trials: 3, maxAttempts: 6, waitMin: 900, waitMax: 2000, window: 1500, gap: 620 },
+    rt: { practice: 1, trials: 4, maxAttempts: 8, waitMin: 900, waitMax: 2000, window: 1500, gap: 620 },
     wm: { showMs: 1200, answerMs: 10000, items: [4, 5], practice: 3 },
     stroop: { trials: 8, practice: 2, perItemMs: 2000 }
   };
@@ -27,6 +28,8 @@
       min: 90, key: 'full', name: '풀충전', icon: '🔋', accent: '#6fe7c1',
       summary: '오늘은 머리가 가장 잘 도는 날이에요. 미뤄둔 어려운 일을 지금 꺼내세요.',
       short: '어려운 일을 먼저',
+      cardLine: '지금 딥워크·핵심 결정을 넣어도 아깝지 않은 최상 컨디션',
+      def: '속도와 정확도가 모두 높은 날',
       plan: [
         { when: '지금~오전', what: '중요한 계약·의사결정 검토', note: '머리가 맑을 때 서명 전 확인까지' },
         { when: '오후', what: '집중 업무 90분 블록 2회', note: '새 아이디어 기획·설계처럼 무거운 일' },
@@ -38,6 +41,8 @@
       min: 75, key: 'clear', name: '맑음', icon: '☀️', accent: '#59a4f7',
       summary: '컨디션이 좋은 편이에요. 중요한 일은 오전에 끝내두면 하루가 편해집니다.',
       short: '중요한 일은 오전에',
+      cardLine: '시야가 트인 날, 기획·숫자 업무 효율이 잘 나오는 상태',
+      def: '안정적으로 잘 돌아가는 날',
       plan: [
         { when: '지금~오전', what: '집중이 필요한 핵심 업무 1건', note: '머리 쓰는 일부터, 확인은 한 번 더' },
         { when: '오후', what: '60~75분 블록 2회 · 회의·협의', note: '사람 만나는 일은 오후 중반이 무난' },
@@ -49,6 +54,8 @@
       min: 55, key: 'normal', name: '보통', icon: '⛅', accent: '#f4c15d',
       summary: '무난하게 굴러가는 날이에요. 한 번에 한 가지씩, 타이머를 켜고 해보세요.',
       short: '한 번에 한 가지씩',
+      cardLine: '평타 컨디션, 루틴 업무와 협업에 알맞은 무난한 상태',
+      def: '쓸 수는 있지만 에너지를 아껴야 하는 날',
       plan: [
         { when: '지금~오전', what: '되돌릴 수 있는 결정만', note: '서명·송금은 내일 오전 재측정 뒤에' },
         { when: '오후', what: '45분 블록 1~2회 (타이머 사용)', note: '중간에 10분씩 비워두기' },
@@ -60,6 +67,8 @@
       min: 35, key: 'cloudy', name: '흐림', icon: '☁️', accent: '#f2a35f',
       summary: '머리에 안개가 낀 느낌이에요. 결정은 미루고 가벼운 일부터 정리해 보세요.',
       short: '결정은 미루고 가볍게',
+      cardLine: '집중이 조금씩 새는 날, 짧은 단위로 끊어 가기 좋은 상태',
+      def: '집중이 흩어지기 쉬운 날',
       plan: [
         { when: '지금~오전', what: '계약·중요 결정은 오늘 보류', note: '급하면 초안만 잡아두고 내일 확정' },
         { when: '오후', what: '단순 정리·파일 정돈·메일 분류', note: '25분 1회만 하고 다시 평가' },
@@ -71,6 +80,8 @@
       min: 0, key: 'drain', name: '방전', icon: '🪫', accent: '#f2795f',
       summary: '오늘은 쉬는 쪽이 이득이에요. 중요한 서명·송금은 내일로 넘기세요.',
       short: '중요한 일은 내일로',
+      cardLine: '뇌 배터리 경고등, 무리한 판단보다 휴식과 전환이 먼저인 상태',
+      def: '쉬어야 할 신호가 큰 날',
       plan: [
         { when: '지금~오전', what: '서명·송금·중요 결정은 다음 날로', note: '오늘 결정해야 한다면 한 번 더 확인' },
         { when: '오후', what: '15분 이내 가벼운 일만', note: '나머지는 미루고 눈을 쉬게' },
@@ -158,6 +169,111 @@
     return GRADES[GRADES.length - 1];
   }
 
+  /* ---------------- baselines / streak / badges ---------------- */
+  function shiftISO(days) {
+    var d = new Date();
+    return isoOf(new Date(d.getFullYear(), d.getMonth(), d.getDate() + days));
+  }
+  function baselines(dateIso, scoreVal) {
+    var reps = dayReps().filter(function (r) { return r.date < dateIso; });
+    var yesterday = shiftISO(-1);
+    var yRep = reps.filter(function (r) { return r.date === yesterday; })[0] || null;
+    var recent = reps.slice(-7).map(function (r) { return r.score; });
+    var med = recent.length >= 3 ? median(recent) : null;
+    var best = reps.length ? Math.max.apply(null, reps.map(function (r) { return r.score; })) : null;
+    var out = {
+      yesterday: yRep ? yRep.score : null,
+      median7: med,
+      best: best
+    };
+    if (scoreVal != null) {
+      out.dYesterday = out.yesterday != null ? scoreVal - out.yesterday : null;
+      out.dMedian = out.median7 != null ? scoreVal - out.median7 : null;
+      out.dBest = out.best != null ? scoreVal - out.best : null;
+    }
+    return out;
+  }
+
+  function streakDays() {
+    var reps = dayReps();
+    if (!reps.length) return 0;
+    var set = {};
+    reps.forEach(function (r) { set[r.date] = true; });
+    var start = set[todayISO()] ? 0 : (set[shiftISO(-1)] ? -1 : null);
+    if (start === null) return 0;
+    var n = 0, i = start;
+    while (set[shiftISO(i)]) { n++; i--; }
+    return n;
+  }
+
+  function badges() {
+    var reps = dayReps();
+    var streak = streakDays();
+    var best = reps.length ? Math.max.apply(null, reps.map(function (r) { return r.score; })) : 0;
+    var today = reps.filter(function (r) { return r.date === todayISO(); })[0] || null;
+    var out = [
+      { key: 'first', name: '첫 측정', icon: '🌱', got: reps.length >= 1 },
+      { key: 's3', name: '3일 연속', icon: '🔥', got: streak >= 3 },
+      { key: 's7', name: '7일 연속', icon: '⚡', got: streak >= 7 },
+      { key: 's14', name: '14일 연속', icon: '🏅', got: streak >= 14 },
+      { key: 's30', name: '30일 연속', icon: '👑', got: streak >= 30 },
+      { key: 'best', name: '개인 최고', icon: '📈', got: !!(today && today.score >= best) }
+    ];
+    var next = [3, 7, 14, 30].filter(function (n) { return streak < n; })[0];
+    return { list: out, streak: streak, next: next || null };
+  }
+
+  /* ---------------- challenge link ---------------- */
+  function b64url(str) {
+    return btoa(unescape(encodeURIComponent(str))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function unb64url(str) {
+    var s = str.replace(/-/g, '+').replace(/_/g, '/');
+    while (s.length % 4) s += '=';
+    return decodeURIComponent(escape(atob(s)));
+  }
+  function cleanName(name) {
+    return String(name || '').replace(/[<>"'&]/g, '').replace(/\s+/g, ' ').trim().slice(0, 12);
+  }
+  function challengeURL(rec, name) {
+    var payload = {
+      v: 2, n: cleanName(name) || '친구', s: rec.score, g: rec.grade,
+      r: rec.r, w: rec.w, s3: rec.s, d: rec.date
+    };
+    return location.origin + location.pathname + '?c=' + b64url(JSON.stringify(payload));
+  }
+  function readChallenge() {
+    var raw = new URLSearchParams(location.search).get('c');
+    if (!raw) return null;
+    try {
+      var d = JSON.parse(unb64url(raw));
+      if (!d || typeof d.s !== 'number' || d.s < 0 || d.s > 100) return null;
+      return {
+        name: cleanName(d.n) || '친구', score: Math.round(d.s),
+        grade: gradeOf(Math.round(d.s)), date: String(d.d || '').slice(0, 10),
+        r: Number(d.r) || 0, w: Number(d.w) || 0, s: Number(d.s3) || 0
+      };
+    } catch (e) { return null; }
+  }
+  var pendingChallenge = readChallenge();
+
+  function renderChallengeBanner() {
+    var box = $('#challengeBanner');
+    if (!box) return;
+    if (!pendingChallenge || pendingChallenge.done) { box.hidden = true; return; }
+    box.hidden = false;
+    box.innerHTML =
+      '<div class="cb-text">' +
+      '<p class="cb-eyebrow">도전장이 왔어요</p>' +
+      '<p class="cb-title"><b>' + pendingChallenge.name + '</b>님의 오늘 기록은 <b>' + pendingChallenge.score + '점</b> · ' + pendingChallenge.grade.icon + ' ' + pendingChallenge.grade.name + '</p>' +
+      '<p class="cb-sub">같은 3가지 과제로 30초만 재면 나란히 비교해 드려요. 점수는 링크에 담긴 재미용 기록입니다.</p>' +
+      '</div>' +
+      '<button class="btn primary" id="cbStart" type="button">도전 받기 · 30초</button>';
+    $('#cbStart').addEventListener('click', function () {
+      startTest();
+    });
+  }
+
   /* ---------------- helpers ---------------- */
   var toastTimer = null;
   function toast(msg) {
@@ -191,6 +307,23 @@
   }
 
   /* ---------------- home render ---------------- */
+  function renderStreak() {
+    var box = $('#streakRow');
+    if (!box) return;
+    var b = badges();
+    if (!b.list.some(function (x) { return x.got; })) { box.hidden = true; return; }
+    box.hidden = false;
+    var nextTxt = b.next ? '다음 배지: ' + b.next + '일 연속까지 ' + (b.next - b.streak) + '일' : '모든 연속 배지를 모았어요';
+    if (b.streak === 0) nextTxt = '오늘 한 번 재면 연속 기록이 시작돼요';
+    box.innerHTML =
+      '<div class="streak-main"><b>' + (b.streak > 0 ? '🔥 ' + b.streak + '일 연속' : '연속 기록') + '</b><span>' + nextTxt + '</span></div>' +
+      '<ul class="badge-list">' +
+      b.list.map(function (x) {
+        return '<li class="' + (x.got ? 'got' : '') + '" title="' + x.name + '"><span>' + x.icon + '</span><small>' + x.name + '</small></li>';
+      }).join('') +
+      '</ul>';
+  }
+
   function renderHome() {
     var reps = dayReps();
     var today = reps.filter(function (r) { return r.date === todayISO(); })[0];
@@ -227,17 +360,17 @@
       els.recTodayGrade.textContent = gradeOf(showRec.score).name;
       els.recTodayGrade.style.display = '';
 
-      var prev = today ? reps.filter(function (r) { return r.date < today.date; }) : [];
-      var prevScores = prev.slice(-14).map(function (r) { return r.score; });
-      var base = prevScores.length >= 3 ? median(prevScores) : (prevScores.length ? prevScores[prevScores.length - 1] : null);
-      if (today && base != null) {
-        var diff = today.score - base;
+      var bl = baselines(showRec.date, showRec.score);
+      var diff = today ? (bl.dYesterday != null ? bl.dYesterday : bl.dMedian) : null;
+      if (diff != null) {
         els.recDelta.hidden = false;
         els.recDelta.className = 'record-delta ' + (diff > 2 ? 'up' : diff < -2 ? 'down' : '');
-        els.recDelta.textContent = (prevScores.length >= 3 ? '최근 중앙값 ' : '지난 기록 ') + (diff > 0 ? '+' : '') + diff + '점';
+        els.recDelta.textContent = (bl.dYesterday != null ? '어제보다 ' : '최근 7일 중앙값보다 ') + (diff > 0 ? '+' : '') + diff + '점';
       } else {
         els.recDelta.hidden = true;
       }
+
+      renderStreak();
 
       var all = sortedRuns();
       var lastRun = all[all.length - 1];
@@ -318,6 +451,65 @@
     svg.innerHTML = out.join('');
   }
 
+  /* ---------------- radar ---------------- */
+  var RADAR_AXES = [
+    { key: 'r', label: '반응' },
+    { key: 'w', label: '기억' },
+    { key: 's', label: '집중' },
+    { key: 'stability', label: '안정' },
+    { key: 'accuracy', label: '정확' }
+  ];
+  function drawRadar(svg, sc) {
+    if (!svg || !sc) return;
+    var W = 320, H = 268, cx = 160, cy = 130, R = 92;
+    var n = RADAR_AXES.length;
+    var pt = function (i, val) {
+      var ang = -Math.PI / 2 + (Math.PI * 2 * i) / n;
+      var rr = R * (Math.max(0, Math.min(100, val)) / 100);
+      return [cx + Math.cos(ang) * rr, cy + Math.sin(ang) * rr];
+    };
+    var out = [];
+    out.push('<defs><linearGradient id="rfill" x1="0" y1="0" x2="1" y2="1">' +
+      '<stop offset="0%" stop-color="#6fe7c1" stop-opacity=".42"/>' +
+      '<stop offset="100%" stop-color="#59a4f7" stop-opacity=".28"/></linearGradient></defs>');
+
+    [0.25, 0.5, 0.75, 1].forEach(function (k) {
+      var pts = [];
+      for (var i = 0; i < n; i++) {
+        var ang = -Math.PI / 2 + (Math.PI * 2 * i) / n;
+        pts.push((cx + Math.cos(ang) * R * k).toFixed(1) + ',' + (cy + Math.sin(ang) * R * k).toFixed(1));
+      }
+      out.push('<polygon points="' + pts.join(' ') + '" fill="none" stroke="rgba(160,190,225,' + (k === 1 ? '.28' : '.13') + ')" stroke-width="1"/>');
+    });
+    RADAR_AXES.forEach(function (a, i) {
+      var p = pt(i, 100);
+      out.push('<line x1="' + cx + '" y1="' + cy + '" x2="' + p[0].toFixed(1) + '" y2="' + p[1].toFixed(1) + '" stroke="rgba(160,190,225,.12)" stroke-width="1"/>');
+    });
+
+    var poly = [], dots = [];
+    RADAR_AXES.forEach(function (a, i) {
+      var v = sc[a.key];
+      if (v == null) v = 0;
+      var p = pt(i, v);
+      poly.push(p[0].toFixed(1) + ',' + p[1].toFixed(1));
+      dots.push('<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3.1" fill="#6fe7c1"/>');
+    });
+    out.push('<polygon points="' + poly.join(' ') + '" fill="url(#rfill)" stroke="#6fe7c1" stroke-width="2" stroke-linejoin="round"/>');
+    out.push(dots.join(''));
+
+    RADAR_AXES.forEach(function (a, i) {
+      var ang = -Math.PI / 2 + (Math.PI * 2 * i) / n;
+      var lx = cx + Math.cos(ang) * (R + 26);
+      var ly = cy + Math.sin(ang) * (R + 22);
+      var v = sc[a.key];
+      out.push('<text x="' + lx.toFixed(1) + '" y="' + ly.toFixed(1) + '" text-anchor="middle" dominant-baseline="middle" font-size="11" font-weight="700" fill="#b8c6d8">' + a.label + '</text>');
+      out.push('<text x="' + lx.toFixed(1) + '" y="' + (ly + 14).toFixed(1) + '" text-anchor="middle" dominant-baseline="middle" font-size="10.5" font-weight="800" fill="' + (v == null ? '#7d8fa6' : '#6fe7c1') + '">' + (v == null ? '–' : v) + '</text>');
+    });
+
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    svg.innerHTML = out.join('');
+  }
+
   /* ---------------- test flow ---------------- */
   function setProgress(pct, stepText, clockText) {
     if (stepText) els.step.textContent = stepText;
@@ -382,7 +574,7 @@
 
     setProgress(2, '1 / 3 · 반응속도', '약 30초');
     await stageIntro({
-      label: '반응속도', count: '연습 1회 · 측정 3회', icon: '⚡',
+      label: '반응속도', count: '연습 1회 · 측정 ' + CFG.rt.trials + '회', icon: '⚡',
       title: '초록색이 뜨면 바로 탭',
       desc: '화면이 초록색으로 바뀌는 순간을 기다렸다가 최대한 빠르게 누르세요. 초록색 전에 누르면 그 판은 다시 합니다.',
       cta: '준비됐어요, 시작'
@@ -433,7 +625,7 @@
       '<span class="pad-big" id="padBig">기다리세요…</span>' +
       '<span class="pad-small" id="padSmall">초록색이 되면 바로 누르세요</span>' +
       '</button>' +
-      '<div class="dots" id="rtDots"><i></i><i></i><i></i></div>' +
+      '<div class="dots" id="rtDots">' + new Array(CFG.rt.trials + 1).join('<i></i>') + '</div>' +
       '</div>';
     return { pad: $('#pad'), big: $('#padBig'), small: $('#padSmall'), dots: $$('#rtDots i'), count: $('#rtCount') };
   }
@@ -493,6 +685,7 @@
     var ui = renderRT();
     var valid = [];
     var attempts = 0;
+    var early = 0, miss = 0;
     var practiceDone = false;
 
     // practice trial
@@ -525,10 +718,12 @@
         ui.big.textContent = r.ms + 'ms';
         ui.small.textContent = valid.length >= CFG.rt.trials ? '측정 완료' : '좋아요 — 다음 신호를 기다리세요';
       } else if (r.reason === 'early') {
+        early++;
         ui.pad.className = 'pad bad';
         ui.big.textContent = '너무 빨라요';
         ui.small.textContent = '초록색이 뜬 뒤에 누르세요 — 이 판은 다시';
       } else if (r.reason === 'miss') {
+        miss++;
         ui.pad.className = 'pad bad';
         ui.big.textContent = '놓쳤어요';
         ui.small.textContent = '1.5초 안에 눌러 주세요 — 이 판은 다시';
@@ -540,8 +735,8 @@
       guard(token);
     }
 
-    var avg = valid.length ? Math.round(valid.reduce(function (s, v) { return s + v; }, 0) / valid.length) : 700;
-    return { avg: avg, trials: valid, valid: valid.length };
+    var avg = valid.length ? Math.round(medianExact(valid)) : 700;
+    return { avg: avg, trials: valid, valid: valid.length, early: early, miss: miss };
   }
 
   /* ---------------- stage 2: working memory ---------------- */
@@ -781,8 +976,20 @@
   }
 
   /* ---------------- scoring ---------------- */
+  function medianExact(arr) {
+    if (!arr.length) return null;
+    var a = arr.slice().sort(function (x, y) { return x - y; });
+    var m = Math.floor(a.length / 2);
+    return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2;
+  }
+  function mad(arr, med) {
+    if (arr.length < 2) return 0;
+    return medianExact(arr.map(function (v) { return Math.abs(v - med); }));
+  }
+
   function computeScore(sum) {
-    var rtAvg = sum.rt && sum.rt.valid ? sum.rt.avg : 700;
+    var trials = (sum.rt && sum.rt.trials) || [];
+    var rtAvg = trials.length ? Math.round(medianExact(trials)) : 700;
     var rScore = clamp((620 - rtAvg) / 380 * 100);
 
     var d4 = sum.wm ? sum.wm.d4 : 0;
@@ -791,17 +998,31 @@
 
     var acc = sum.st ? (sum.st.correct / sum.st.total) * 100 : 0;
     var speed = sum.st ? clamp((1700 - sum.st.avgRT) / 1000 * 100) : 0;
-    var sScore = clamp(0.55 * acc + 0.45 * speed);
+    var sScore = clamp(0.7 * acc + 0.3 * speed);
 
     var total = Math.round(clamp(0.25 * rScore + 0.35 * wScore + 0.4 * sScore));
+
+    // 보조 지표 (종합 점수에는 넣지 않음)
+    var cv = trials.length >= 2 && rtAvg > 0 ? mad(trials, medianExact(trials)) / rtAvg : 0;
+    var stability = trials.length >= 2 ? Math.round(clamp(100 - cv * 160)) : null;
+    var wmAcc = (d4 / 4 + d5 / 5) / 2 * 100;
+    var accuracy = sum.st ? Math.round((wmAcc + acc) / 2) : Math.round(wmAcc);
+
     return {
       total: total,
       r: Math.round(rScore), w: Math.round(wScore), s: Math.round(sScore),
+      stability: stability, accuracy: accuracy,
       rtAvg: rtAvg, d4: d4, d5: d5,
       acc: Math.round(acc), stRT: sum.st ? sum.st.avgRT : 0,
       stCorrect: sum.st ? sum.st.correct : 0, stTotal: sum.st ? sum.st.total : 0,
-      rtTrials: sum.rt ? sum.rt.valid : 0
+      rtTrials: trials.length
     };
+  }
+
+  function deviceKind() {
+    var ua = navigator.userAgent || '';
+    if (/Android|iPhone|iPod|Mobile|iPad/i.test(ua)) return 'm';
+    return 'd';
   }
 
   function finish(sum) {
@@ -809,18 +1030,28 @@
     var g = gradeOf(sc.total);
     var priorToday = runsOn(todayISO());
 
+    var miss = (sum.rt && sum.rt.miss) || 0;
+    var early = (sum.rt && sum.rt.early) || 0;
+    var to = (sum.st && sum.st.timedOut) || 0;
+    var quality = (sc.rtTrials >= CFG.rt.trials && miss <= 1 && early <= 1 && to === 0) ? 'ok' : 'warn';
+
     var rec = {
-      ts: Date.now(), date: todayISO(),
+      ts: Date.now(), date: todayISO(), ver: SCORING_VERSION,
       score: sc.total, grade: g.key,
       r: sc.r, w: sc.w, s: sc.s,
       rt: sc.rtAvg, d4: sc.d4, d5: sc.d5,
-      acc: sc.acc, srt: sc.stRT, correct: sc.stCorrect, total: sc.stTotal
+      acc: sc.acc, srt: sc.stRT, correct: sc.stCorrect, total: sc.stTotal,
+      st: sc.stability, ac: sc.accuracy, dev: deviceKind(), q: quality
     };
     store.runs.push(rec);
     var saved = saveStore();
     if (!saved) toast('저장 공간을 쓸 수 없어 기록이 남지 않았어요.');
 
-    lastResult = { rec: rec, sc: sc, grade: g, priorToday: priorToday, saved: saved };
+    lastResult = { rec: rec, sc: sc, grade: g, priorToday: priorToday, saved: saved, quality: quality, challenge: pendingChallenge };
+    if (pendingChallenge) {
+      pendingChallenge.done = true;
+      try { history.replaceState(null, '', location.pathname); } catch (e) {}
+    }
     document.removeEventListener('visibilitychange', onGlobalVisibility);
     running = false;
     renderResult(lastResult);
@@ -853,9 +1084,9 @@
     $('#resSummary').textContent = g.summary;
     var bt = brainType(sc);
     if (sc.total >= 55) {
-      $('#resType').innerHTML = '오늘의 뇌 유형 · <b>' + bt.icon + ' ' + bt.name + '</b>';
+      $('#resType').innerHTML = g.def + ' · <b>오늘 뇌 유형 ' + bt.icon + ' ' + bt.name + '</b>';
     } else {
-      $('#resType').textContent = '오늘은 회복이 먼저예요 · 물 한 잔, 짧은 휴식';
+      $('#resType').textContent = g.def + ' · 물 한 잔, 짧은 휴식부터';
     }
     $('#resScore').textContent = '0';
 
@@ -869,20 +1100,61 @@
       animateNumber($('#resScore'), 0, sc.total, 1100);
     }, reduceMotion ? 0 : 120);
 
-    // comparison
-    var cmp = $('#resCompare');
-    var todayRuns = runsOn(todayISO());
-    var reps = dayReps().filter(function (r) { return r.date < rec.date; });
-    var prevScores = reps.slice(-14).map(function (r) { return r.score; });
-    var base = prevScores.length >= 3 ? median(prevScores) : (prevScores.length ? prevScores[prevScores.length - 1] : null);
-
-    if (base != null) {
-      var diff = sc.total - base;
-      cmp.hidden = false;
-      cmp.className = 'grade-compare ' + (diff > 2 ? '' : diff < -2 ? 'down' : 'flat');
-      cmp.textContent = (prevScores.length >= 3 ? '최근 기록 중앙값 ' + base + '점보다 ' : '지난 기록 ' + base + '점보다 ') + (diff > 0 ? '+' : '') + diff + '점';
+    // 3중 기준선 비교 (어제 / 최근 7일 중앙값 / 개인 최고)
+    var bl = baselines(rec.date, sc.total);
+    var chips = [];
+    var chip = function (label, val, diff, hint) {
+      if (val == null) return '<div class="bl-chip empty"><span>' + label + '</span><b>–</b><small>' + hint + '</small></div>';
+      var cls = diff > 2 ? 'up' : diff < -2 ? 'down' : 'flat';
+      return '<div class="bl-chip ' + cls + '"><span>' + label + '</span><b>' + (diff > 0 ? '+' : '') + diff + '</b><small>' + val + '점 기준</small></div>';
+    };
+    chips.push(chip('어제 대비', bl.yesterday, bl.dYesterday, '내일부터 비교'));
+    chips.push(chip('7일 중앙값 대비', bl.median7, bl.dMedian, '3일 모이면 비교'));
+    chips.push(chip('개인 최고 대비', bl.best, bl.dBest, '첫 기록'));
+    if (bl.yesterday == null && bl.median7 == null && bl.best == null) {
+      $('#resBaselines').innerHTML = '<p class="bl-first">첫 기록이에요. 내일 같은 시간에 다시 재면 어제·평소 대비 변화가 보입니다.</p>';
     } else {
-      cmp.hidden = true;
+      $('#resBaselines').innerHTML = chips.join('');
+    }
+
+    // 측정 품질
+    var qual = $('#resQuality');
+    qual.hidden = false;
+    qual.className = 'badge-soft quality ' + (res.quality === 'ok' ? 'ok' : 'warn');
+    qual.textContent = res.quality === 'ok' ? '측정 품질 정상' : '측정 품질 주의 · 다시 재기 권장';
+    qual.title = res.quality === 'ok'
+      ? '유효 시행 ' + sc.rtTrials + '회, 화면 이탈 없음'
+      : '너무 빠른 탭·놓친 시행·시간 초과가 있었어요. 기록은 남기되 비교는 조심하세요.';
+
+    // 레이더
+    drawRadar($('#resRadar'), sc);
+
+    // 도전장 대결 결과
+    var cr = $('#challengeResult');
+    if (res.challenge) {
+      var c = res.challenge;
+      var diffC = sc.total - c.score;
+      var verdict = diffC > 0 ? '승' : diffC < 0 ? '패' : '무';
+      var head = diffC > 0 ? '오늘 판정승! ' + sc.total + '점 vs ' + c.score + '점'
+        : diffC < 0 ? '오늘은 ' + c.score + '점한테 판정패 — 카페인 수혈 후 재도전?'
+        : sc.total + '점 동점 — 오늘 뇌는 막상막하';
+      cr.hidden = false;
+      cr.className = 'challenge-result ' + (diffC > 0 ? 'win' : diffC < 0 ? 'lose' : 'tie');
+      cr.innerHTML =
+        '<div class="cr-head"><span class="cr-badge">1:1 대결 · ' + verdict + '</span><span class="cr-sub">재미용 비교 · 점수는 링크에 담겨 있어요</span></div>' +
+        '<p class="cr-title">' + head + '</p>' +
+        '<div class="cr-bars">' +
+        '<div class="cr-row"><span>나</span><i><b style="width:' + sc.total + '%"></b></i><em>' + sc.total + '</em></div>' +
+        '<div class="cr-row them"><span>' + c.name + '</span><i><b style="width:' + c.score + '%"></b></i><em>' + c.score + '</em></div>' +
+        '</div>' +
+        '<div class="cr-metrics">' +
+        cmpLine('반응', sc.r, c.r, c.name) +
+        cmpLine('기억', sc.w, c.w, c.name) +
+        cmpLine('집중', sc.s, c.s, c.name) +
+        '</div>' +
+        '<p class="cr-note">이 결과로 도전장을 다시 보내 이어갈 수 있어요. 순위·보상과는 관계없는 재미용 기록입니다.</p>';
+    } else {
+      cr.hidden = true;
     }
 
     if (res.priorToday.length) {
@@ -891,10 +1163,11 @@
       $('#resBadge').title = '오늘 대표 기록은 ' + first.score + '점(' + timeLabel(first.ts) + ')입니다.';
     }
 
-    $('#resGauges').innerHTML =
-      gauge('반응속도', sc.r, sc.rtTrials + '회 평균', sc.rtAvg + 'ms') +
-      gauge('작업기억', sc.w, '4자리 · 5자리', sc.d4 + '/4 · ' + sc.d5 + '/5') +
-      gauge('집중력', sc.s, sc.stTotal + '문제 중 ' + sc.stCorrect + '개', (sc.stRT / 1000).toFixed(2) + '초');
+    $('#resFacts').innerHTML =
+      '반응 <b>' + sc.rtAvg + 'ms</b> (' + sc.rtTrials + '회 중앙값) · ' +
+      '기억 <b>' + sc.d4 + '/4 · ' + sc.d5 + '/5</b> · ' +
+      '집중 <b>' + sc.stCorrect + '/' + sc.stTotal + '</b> · ' + (sc.stRT / 1000).toFixed(2) + '초' +
+      (sc.stability != null ? ' · 안정 <b>' + sc.stability + '</b>' : '');
 
     setTimeout(function () {
       $$('.gauge-bar i').forEach(function (b) { b.style.width = b.getAttribute('data-w') + '%'; });
@@ -930,12 +1203,11 @@
     });
   }
 
-  function gauge(name, val, sub, raw) {
-    return '<div class="gauge">' +
-      '<span class="gauge-name">' + name + '</span>' +
-      '<span class="gauge-bar"><i data-w="' + val + '" style="width:0%"></i></span>' +
-      '<span class="gauge-val">' + val + '점<small>' + raw + '</small></span>' +
-      '</div>';
+  function cmpLine(label, mine, theirs, name) {
+    var d = mine - theirs;
+    var cls = d > 0 ? 'win' : d < 0 ? 'lose' : 'tie';
+    var txt = d > 0 ? '내가 +' + d : d < 0 ? name + ' +' + (-d) : '동점';
+    return '<span class="' + cls + '"><b>' + label + '</b> ' + txt + '</span>';
   }
 
   function animateNumber(el, from, to, dur) {
@@ -966,15 +1238,18 @@
   }
 
   /* ---------------- share text & card ---------------- */
-  function shareText() {
+  function shareText(withChallenge) {
     if (!lastResult) return '';
     var g = lastResult.grade, sc = lastResult.sc;
-    return '오늘 내 뇌 상태 ' + sc.total + '점 · ' + g.name + ' ' + g.icon + '\n' +
-      (sc.total >= 55 ? '오늘의 뇌 유형 · ' + brainType(sc).name + '\n' : '') +
+    var bl = baselines(lastResult.rec.date, sc.total);
+    var deltaTxt = bl.dMedian != null ? ' (7일 중앙값 ' + (bl.dMedian > 0 ? '+' : '') + bl.dMedian + ')' : '';
+    var name = $('#challengeName') ? $('#challengeName').value : '';
+    var link = withChallenge ? challengeURL(lastResult.rec, name) : 'https://sw391011-png.github.io/brain/';
+    return '오늘 내 뇌 상태 ' + sc.total + '점 · ' + g.name + ' ' + g.icon + deltaTxt + '\n' +
       '반응 ' + sc.r + ' · 기억 ' + sc.w + ' · 집중 ' + sc.s + '\n' +
-      '“' + g.plan[0].what + '”\n' +
-      '30초로 내 컨디션 체크 → https://sw391011-png.github.io/brain/\n' +
-      '(참고용 · 의학적 진단 아님)';
+      '오늘은 “' + g.cardLine + '”\n' +
+      '30초면 나도 나옴 → ' + link + '\n' +
+      '(재미로 보는 자가 체크 · 의학적 진단 아님)';
   }
 
   function copyText(text) {
@@ -1041,30 +1316,8 @@
     ctx.font = '500 30px ' + FONT;
     ctx.fillText(dateLabel(), 84, 174);
 
-    // 7-day sparkline (top right)
-    var reps = dayReps().slice(-7);
-    if (reps.length > 1) {
-      var sx = 700, sy = 110, sw = 300, shh = 76;
-      var vals = reps.map(function (r) { return r.score; });
-      var minV = Math.min.apply(null, vals) - 8, maxV = Math.max.apply(null, vals) + 8;
-      ctx.fillStyle = 'rgba(234,241,249,.42)';
-      ctx.font = '600 22px ' + FONT;
-      ctx.fillText('최근 ' + reps.length + '일', sx, sy - 12);
-      ctx.strokeStyle = 'rgba(111,231,193,.85)';
-      ctx.lineWidth = 3.5;
-      ctx.lineJoin = 'round';
-      ctx.beginPath();
-      reps.forEach(function (r, i) {
-        var px = sx + sw * (reps.length === 1 ? 0.5 : i / (reps.length - 1));
-        var pyy = sy + shh - ((r.score - minV) / (maxV - minV)) * shh;
-        if (i === 0) ctx.moveTo(px, pyy); else ctx.lineTo(px, pyy);
-      });
-      ctx.stroke();
-      var lastR = reps[reps.length - 1];
-      var lx = sx + sw, ly = sy + shh - ((lastR.score - minV) / (maxV - minV)) * shh;
-      ctx.fillStyle = '#6fe7c1';
-      ctx.beginPath(); ctx.arc(lx, ly, 5, 0, Math.PI * 2); ctx.fill();
-    }
+    // 5지표 레이더 (점수 오른쪽 빈 공간)
+    drawRadarCanvas(ctx, 820, 424, 102, sc, FONT);
 
     // score
     ctx.fillStyle = '#ffffff';
@@ -1084,11 +1337,19 @@
 
     // summary
     ctx.fillStyle = 'rgba(234,241,249,.86)';
-    ctx.font = '500 33px ' + FONT;
-    wrapText(ctx, g.summary, 84, 714, 900, 46, 2);
+    ctx.font = '500 31px ' + FONT;
+    wrapText(ctx, g.cardLine, 84, 714, 640, 44, 2);
+
+    // 평소 대비
+    var bl = lastResult ? baselines(lastResult.rec.date, sc.total) : null;
+    if (bl && bl.dMedian != null) {
+      ctx.fillStyle = bl.dMedian >= 0 ? '#6fe7c1' : '#f2795f';
+      ctx.font = '800 27px ' + FONT;
+      ctx.fillText('7일 중앙값보다 ' + (bl.dMedian > 0 ? '+' : '') + bl.dMedian + '점', 84, 792);
+    }
 
     // gauges
-    var gx = 84, gw = 912, gy = 812;
+    var gx = 84, gw = 596, gy = 848;
     var gs = [
       { name: '반응속도', v: sc.r, raw: sc.rtAvg + 'ms' },
       { name: '작업기억', v: sc.w, raw: sc.d4 + '/4 · ' + sc.d5 + '/5' },
@@ -1124,7 +1385,7 @@
     });
 
     // plan box
-    var py = 1052;
+    var py = 1082;
     ctx.fillStyle = 'rgba(111,231,193,.09)';
     roundRect(ctx, 84, py, 912, 176, 28);
     ctx.fill();
@@ -1134,7 +1395,7 @@
 
     ctx.fillStyle = '#6fe7c1';
     ctx.font = '800 24px ' + FONT;
-    ctx.fillText('오늘 추천 업무 배치', 116, py + 46);
+    ctx.fillText('오늘 이렇게 쓰세요', 116, py + 46);
 
     ctx.fillStyle = 'rgba(234,241,249,.92)';
     ctx.font = '600 32px ' + FONT;
@@ -1154,6 +1415,63 @@
     ctx.textAlign = 'left';
 
     return c;
+  }
+
+  function drawRadarCanvas(ctx, cx, cy, R, sc, FONT) {
+    var axes = RADAR_AXES;
+    var n = axes.length;
+    var pt = function (i, val) {
+      var ang = -Math.PI / 2 + (Math.PI * 2 * i) / n;
+      var rr = R * (Math.max(0, Math.min(100, val || 0)) / 100);
+      return [cx + Math.cos(ang) * rr, cy + Math.sin(ang) * rr];
+    };
+    ctx.save();
+    [0.5, 1].forEach(function (k) {
+      ctx.beginPath();
+      for (var i = 0; i < n; i++) {
+        var a = -Math.PI / 2 + (Math.PI * 2 * i) / n;
+        var x = cx + Math.cos(a) * R * k, y = cy + Math.sin(a) * R * k;
+        i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+      }
+      ctx.closePath();
+      ctx.strokeStyle = k === 1 ? 'rgba(160,190,225,.28)' : 'rgba(160,190,225,.14)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    });
+    axes.forEach(function (a, i) {
+      var p = pt(i, 100);
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(p[0], p[1]);
+      ctx.strokeStyle = 'rgba(160,190,225,.12)'; ctx.lineWidth = 1; ctx.stroke();
+    });
+    ctx.beginPath();
+    axes.forEach(function (a, i) {
+      var p = pt(i, sc[a.key] == null ? 0 : sc[a.key]);
+      i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]);
+    });
+    ctx.closePath();
+    var grad = ctx.createLinearGradient(cx - R, cy - R, cx + R, cy + R);
+    grad.addColorStop(0, 'rgba(111,231,193,.45)');
+    grad.addColorStop(1, 'rgba(89,164,247,.3)');
+    ctx.fillStyle = grad;
+    ctx.fill();
+    ctx.strokeStyle = '#6fe7c1'; ctx.lineWidth = 3; ctx.stroke();
+    axes.forEach(function (a, i) {
+      var v = sc[a.key];
+      var p = pt(i, v == null ? 0 : v);
+      ctx.beginPath(); ctx.arc(p[0], p[1], 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#6fe7c1'; ctx.fill();
+      var ang = -Math.PI / 2 + (Math.PI * 2 * i) / n;
+      var lx = cx + Math.cos(ang) * (R + 30), ly = cy + Math.sin(ang) * (R + 28);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = 'rgba(234,241,249,.66)';
+      ctx.font = '700 21px ' + FONT;
+      ctx.fillText(a.label, lx, ly);
+      ctx.fillStyle = '#dff9f0';
+      ctx.font = '800 22px ' + FONT;
+      ctx.fillText(v == null ? '–' : String(v), lx, ly + 24);
+    });
+    ctx.textAlign = 'left';
+    ctx.restore();
   }
 
   function wrapText(ctx, text, x, y, maxW, lh, maxLines) {
@@ -1248,6 +1566,27 @@
     });
   });
 
+  $('#btnChallenge').addEventListener('click', function () {
+    if (!lastResult) return;
+    var name = $('#challengeName').value;
+    try { localStorage.setItem('brain_nick', cleanName(name)); } catch (e) {}
+    var url = challengeURL(lastResult.rec, name);
+    var note = $('#shareNote');
+    if (typeof navigator.share === 'function') {
+      navigator.share({ title: '오늘 내 뇌 상태 도전장', text: '오늘 내 뇌 ' + lastResult.sc.total + '점. 30초로 이겨볼래?', url: url })
+        .then(function () { note.textContent = '도전장을 보냈어요.'; })
+        .catch(function () {
+          copyText(url).then(function () { note.textContent = '도전장 링크를 복사했어요. 단톡방에 붙여넣어 보세요.'; });
+        });
+    } else {
+      copyText(url).then(function () {
+        note.textContent = '도전장 링크를 복사했어요. 단톡방에 붙여넣어 보세요.';
+      }).catch(function () {
+        note.textContent = '복사가 막혀 있어요. 주소창의 링크를 직접 공유해 주세요.';
+      });
+    }
+  });
+
   $('#btnRetest').addEventListener('click', function () {
     if (Date.now() < retestReadyAt) return;
     startTest();
@@ -1305,7 +1644,12 @@
   }
 
   /* ---------------- boot ---------------- */
+  try {
+    var savedNick = localStorage.getItem('brain_nick');
+    if (savedNick && $('#challengeName')) $('#challengeName').value = savedNick;
+  } catch (e) {}
   renderHome();
+  renderChallengeBanner();
   initAd('home');
   if (location.hash === '#retest') startTest();
 })();
