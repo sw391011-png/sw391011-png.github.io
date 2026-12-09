@@ -381,10 +381,10 @@
     ctx.fillText("🤫  양심 고백 테스트", W / 2, 168);
 
     /* 점수 링 */
-    var cx = W / 2, cy = 480, rad = 190;
+    var cx = W / 2, cy = 500, rad = 170;
     ctx.lineCap = "round";
     ctx.strokeStyle = "rgba(255,255,255,.10)";
-    ctx.lineWidth = 26;
+    ctx.lineWidth = 24;
     ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.stroke();
     var ringGrad = ctx.createLinearGradient(cx - rad, cy - rad, cx + rad, cy + rad);
     ringGrad.addColorStop(0, "#5ff2c2");
@@ -395,51 +395,53 @@
     ctx.arc(cx, cy, rad, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (r.score / 100));
     ctx.stroke();
 
+    ctx.textBaseline = "middle";
     ctx.fillStyle = "#ffffff";
-    ctx.font = "900 210px 'Pretendard Variable', Pretendard, 'Malgun Gothic', sans-serif";
-    ctx.fillText(String(r.score), cx, cy + 52);
+    ctx.font = "900 190px 'Pretendard Variable', Pretendard, 'Malgun Gothic', sans-serif";
+    ctx.fillText(String(r.score), cx, cy - 6);
     ctx.fillStyle = "rgba(233,230,255,.72)";
-    ctx.font = "800 40px 'Pretendard Variable', Pretendard, 'Malgun Gothic', sans-serif";
-    ctx.fillText("/ 100", cx, cy + 118);
-    ctx.font = "800 32px 'Pretendard Variable', Pretendard, 'Malgun Gothic', sans-serif";
+    ctx.font = "800 30px 'Pretendard Variable', Pretendard, 'Malgun Gothic', sans-serif";
+    ctx.fillText("/ 100", cx, cy + 96);
     ctx.fillStyle = "rgba(233,230,255,.55)";
-    ctx.fillText("내 양심 점수", cx, cy - 150);
+    ctx.font = "800 30px 'Pretendard Variable', Pretendard, 'Malgun Gothic', sans-serif";
+    ctx.fillText("내 양심 점수 · 100점 만점", cx, 240);
+    ctx.textBaseline = "alphabetic";
 
     /* 유형 */
-    ctx.font = "900 96px 'Pretendard Variable', Pretendard, 'Malgun Gothic', sans-serif";
+    ctx.font = "900 88px 'Pretendard Variable', Pretendard, 'Malgun Gothic', sans-serif";
     ctx.fillStyle = "#ffffff";
-    ctx.fillText(t.emoji, W / 2, 790);
-    ctx.font = "900 68px 'Pretendard Variable', Pretendard, 'Malgun Gothic', sans-serif";
-    ctx.fillText(t.name, W / 2, 878);
-    ctx.font = "800 36px 'Pretendard Variable', Pretendard, 'Malgun Gothic', sans-serif";
+    ctx.fillText(t.emoji, W / 2, 782);
+    ctx.font = "900 64px 'Pretendard Variable', Pretendard, 'Malgun Gothic', sans-serif";
+    ctx.fillText(t.name, W / 2, 862);
+    ctx.font = "800 34px 'Pretendard Variable', Pretendard, 'Malgun Gothic', sans-serif";
     ctx.fillStyle = "#5ff2c2";
-    ctx.fillText(t.line, W / 2, 932);
+    ctx.fillText(t.line, W / 2, 914);
 
     /* 영역 막대 */
     var keys = ["A", "B", "C", "D"];
     var bx = 150, bw = W - 300;
     keys.forEach(function (k, i) {
       var pct = r.areaMax[k] ? r.areaPts[k] / r.areaMax[k] : 0;
-      var yy = 1000 + i * 46;
+      var yy = 986 + i * 46;
       ctx.textAlign = "left";
-      ctx.font = "800 28px 'Pretendard Variable', Pretendard, 'Malgun Gothic', sans-serif";
+      ctx.font = "800 27px 'Pretendard Variable', Pretendard, 'Malgun Gothic', sans-serif";
       ctx.fillStyle = "rgba(233,230,255,.78)";
       ctx.fillText(AREAS[k].icon + " " + AREAS[k].name, bx, yy);
       ctx.fillStyle = "rgba(255,255,255,.12)";
-      roundRect(ctx, bx + 330, yy - 20, bw - 330, 16, 8); ctx.fill();
-      var wg = ctx.createLinearGradient(bx + 330, 0, bx + bw, 0);
+      roundRect(ctx, bx + 320, yy - 19, bw - 320, 15, 8); ctx.fill();
+      var wg = ctx.createLinearGradient(bx + 320, 0, bx + bw, 0);
       wg.addColorStop(0, "#5ff2c2"); wg.addColorStop(1, "#8ef7ff");
       ctx.fillStyle = wg;
-      roundRect(ctx, bx + 330, yy - 20, Math.max(16, (bw - 330) * pct), 16, 8); ctx.fill();
+      roundRect(ctx, bx + 320, yy - 19, Math.max(15, (bw - 320) * pct), 15, 8); ctx.fill();
     });
 
     ctx.textAlign = "center";
     ctx.fillStyle = "rgba(255,255,255,.94)";
-    ctx.font = "900 42px 'Pretendard Variable', Pretendard, 'Malgun Gothic', sans-serif";
-    ctx.fillText("뭘 체크했는지는 비밀 🤫", W / 2, 1246);
+    ctx.font = "900 40px 'Pretendard Variable', Pretendard, 'Malgun Gothic', sans-serif";
+    ctx.fillText("뭘 체크했는지는 비밀", W / 2, 1206);
     ctx.fillStyle = "rgba(233,230,255,.65)";
-    ctx.font = "700 30px 'Pretendard Variable', Pretendard, 'Malgun Gothic', sans-serif";
-    ctx.fillText("너는 몇 점?  ·  sw391011-png.github.io/yangsim", W / 2, 1300);
+    ctx.font = "700 28px 'Pretendard Variable', Pretendard, 'Malgun Gothic', sans-serif";
+    ctx.fillText("너는 몇 점?  ·  sw391011-png.github.io/yangsim", W / 2, 1262);
   }
 
   /* ── 공유 / 저장 ──────────────────────────────────────── */
