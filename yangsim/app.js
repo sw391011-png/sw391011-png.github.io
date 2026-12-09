@@ -205,14 +205,14 @@
     }
     state.page++;
     renderPage();
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: "auto" });
   });
 
   $("prevBtn").addEventListener("click", function () {
     if (state.page === 0) return;
     state.page--;
     renderPage();
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: "auto" });
   });
 
   /* ── 채점 ─────────────────────────────────────────────── */
@@ -234,7 +234,7 @@
     state.result = { score: score, type: type, grade: gradeOf(score), areaPts: areaPts, areaMax: areaMax };
 
     show("screenResult");
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: "auto" });
     renderResult();
   }
 
@@ -533,7 +533,7 @@
     state.result = null;
     $("vsCompare").hidden = true;
     show("screenStart");
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: "auto" });
   });
 
   /* ── 등장 애니메이션 ──────────────────────────────────── */
