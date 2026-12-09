@@ -1593,7 +1593,7 @@
   });
 
   els.recordPanel && $('#btnReset').addEventListener('click', function () {
-    if (!window.confirm('이 기기에 저장된 측정 기록를 모두 지울까요? 되돌릴 수 없습니다.')) return;
+    if (!window.confirm('이 기기에 저장된 측정 기록을 모두 지울까요? 되돌릴 수 없습니다.')) return;
     store = { v: 1, runs: [] };
     try { localStorage.removeItem(KEY); } catch (e) {}
     renderHome();
