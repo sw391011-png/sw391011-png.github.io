@@ -115,7 +115,7 @@
         if (coverage > pts[pts.length - 1][0]) safety = pts[pts.length - 1][1];
       }
     } else {
-      safety = clamp(48 + (amount / base - 0.6) * 55, 38, 94);
+      safety = clamp(62 + (amount / base - 0.6) * 45, 45, 95);
     }
     safety = Math.round(clamp(safety, 5, 99));
 
@@ -161,7 +161,7 @@
 
   function buildTips(s, amount, coverage, meal, meals, base) {
     var t = [];
-    if (s.venue === "hotel") t.push("5성급 호텔 1인 식대는 12~18만 원대예요. 같은 금액이라도 호텔에선 식대 충당률이 확 떨어져요.");
+    if (s.venue === "hotel" && meals > 0) t.push("5성급 호텔 1인 식대는 12~18만 원대예요. 같은 금액이라도 호텔에선 식대 충당률이 확 떨어져요.");
     if (s.att === "plus") t.push("동반 1인이면 식대가 두 사람분(약 " + (meal * 2) + "만 원). 1인분 금액으로는 부족할 수 있어요.");
     if (s.att === "absent") t.push("불참이면 예식 전 계좌이체 + 축하 문자 한 줄이 가장 깔끔해요. 5만 원도 정중한 금액이에요.");
     if (s.att === "only") t.push("식사를 안 하면 식대 부담이 없어 5~10만 원도 자연스러워요. 다만 청모를 대접받았다면 조금 더 얹으세요.");
