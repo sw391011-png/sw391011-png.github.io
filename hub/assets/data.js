@@ -4,7 +4,7 @@
    · visit  : 방문 집계 site 값이 id와 다를 때 지정 (같은 사이트의 하위 페이지)
    · gh     : GitHub 폴더 이름이 id와 다를 때 지정 */
 window.HUB_CATALOG = {
-  updated: "2026-12-09",
+  updated: "2026-12-10",
   base: "https://sw391011-png.github.io",
   repos: {
     root: "https://github.com/sw391011-png/sw391011-png.github.io",
@@ -52,6 +52,7 @@ window.HUB_CATALOG = {
     { id:"brain", name:"오늘 내 뇌 상태", desc:"30초 뇌 피로도·컨디션 테스트", cat:"life", repo:"root", ads:true, auto:null, blog:null, added:"2026-12-06", updated:"2026-12-06" },
     { id:"wedding", name:"축의금 판정소", desc:"관계·식장으로 적정 축의금과 식대 충당률 판정", cat:"life", repo:"root", ads:true, auto:null, blog:null, added:"2026-12-09", updated:"2026-12-09" },
     { id:"yangsim", name:"양심 고백 테스트", desc:"20문항으로 보는 양심 점수·6단계 유형, 체크 항목은 비밀", cat:"life", repo:"root", ads:true, auto:null, blog:null, added:"2026-12-09", updated:"2026-12-09" },
+    { id:"cheomyeon", name:"체면값 계산기", desc:"모임·경조사·옷·차·명절·SNS 외식·취미 모임에서 눈치 때문에 쓴 돈의 연간 합계와 6단계 등급", cat:"life", repo:"root", ads:true, auto:null, blog:null, added:"2026-12-10", updated:"2026-12-10" },
     { id:"ootd", name:"오늘 뭐 입지", desc:"체감온도·일교차로 오늘 옷차림과 아침·낮·저녁 코디, 5일 예보 추천", cat:"life", repo:"root", ads:true, auto:null, blog:null, added:"2026-12-08", updated:"2026-12-08" },
     { id:"lotto", name:"로또 6/45 리얼 추첨기", desc:"유리 드럼 연출, 고정수·제외수, 생년월일 운세 (회차 자동 갱신)", cat:"life", repo:"root", ads:true, auto:"로또 회차 자동 갱신", blog:null, added:"2026-11-30", updated:"2026-12-06" },
     { id:"life-tools-kr", name:"버리기도구", desc:"전국 시·도별 폐기물 배출 안내와 지역 디렉터리", cat:"life", repo:"life", ads:false, auto:null, blog:null, added:"2026-12-06", updated:"2026-12-06" },

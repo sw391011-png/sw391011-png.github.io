@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>체면값 계산기 — 내 체면, 올해 얼마였을까?</title>
+<meta name="description" content="모임·경조사·옷·차·명절·SNS 외식·취미 모임에서 남의 눈치 때문에 쓴 돈만 골라 연간 체면값과 월 평균, 6단계 등급을 1분 만에 계산합니다. 버튼만 누르면 끝, 결과 카드 저장과 친구 비교 링크까지 무료.">
+<meta name="keywords" content="체면값, 체면값 계산기, 허세 비용, 눈치 비용, 경조사비 계산, 축의금 기준, 연말 결산, 관계 유지비, 모임 비용, 명절 선물 비용">
+<meta name="author" content="체면값 계산기">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#f5efe3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#151310" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<meta name="format-detection" content="telephone=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="체면값 계산기">
+<link rel="canonical" href="https://sw391011-png.github.io/cheomyeon/">
+<meta property="og:title" content="체면값 계산기 — 내 체면, 연 얼마짜리였을까?">
+<meta property="og:description" content="모임·경조사·옷·차·명절·SNS 외식·취미 모임에서 눈치 때문에 쓴 돈만 모아 연간 체면값과 6단계 등급을 1분 만에. 결과 카드 저장, 친구 비교 링크까지.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sw391011-png.github.io/cheomyeon/">
+<meta property="og:site_name" content="체면값 계산기">
+<meta property="og:image" content="https://sw391011-png.github.io/cheomyeon/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="체면값 계산기 — 남의 눈에 쓴 돈, 올해 얼마였을까?">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="체면값 계산기 — 내 체면, 연 얼마짜리였을까?">
+<meta name="twitter:description" content="버튼 8번이면 끝. 연간 체면값과 6단계 등급, 친구 비교까지.">
+<meta name="twitter:image" content="https://sw391011-png.github.io/cheomyeon/og.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231b1a17'/%3E%3Cpath d='M18 12h28v40l-4-3-4 3-4-3-4 3-4-3-4 3z' fill='%23fffaf0'/%3E%3Cpath d='M24 22h16M24 29h16M24 36h10' stroke='%23c8452f' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="./styles.css?v=1.0.0">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"체면값 계산기","url":"https://sw391011-png.github.io/cheomyeon/","applicationCategory":"LifestyleApplication","operatingSystem":"Any","browserRequirements":"JavaScript 지원 브라우저","inLanguage":"ko","description":"모임·경조사·옷·차·명절·SNS용 외식·취미 모임에서 남의 눈치 때문에 쓴 돈만 골라 연간 체면값과 월 평균, 6단계 등급을 계산하는 무료 웹 도구입니다. 구간 버튼으로 1분 안에 끝나고, 결과 카드 PNG 저장과 친구 비교 링크를 지원합니다.","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"featureList":["7개 항목 연간 구간 버튼(0원~480만 원)과 ±5만 원 미세 조정","직장인 예시값으로 채우기(예시임을 화면에 표시)","연간·월간 체면값 합산과 항목별 비중 그래프","6단계 등급(담백 실속러~의리 VIP)과 한 줄 해석","눈치 비율 0·30·50·90%로 보는 '눈치를 뺐다면 남는 돈'","결과 카드 PNG(1080×1350) 저장, 카톡·스레드 문구 복사","친구 비교 짧은 링크(?v=)"]}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"체면값이 뭐예요?","acceptedAnswer":{"@type":"Answer","text":"남의 눈에 어떻게 보일지를 신경 써서 쓴 돈을 말합니다. 회식에서 남보다 더 낸 돈, 경조사에서 단계를 올린 봉투, 만날 사람을 떠올리며 산 옷처럼, '안 보여줬으면 안 썼을 돈'을 모은 금액입니다. 이 계산기는 그 금액을 1년 단위로 합산합니다."}},
+{"@type":"Question","name":"어떤 항목을 넣나요?","acceptedAnswer":{"@type":"Answer","text":"회식·모임, 경조사, 옷·잡화, 차, 명절·집안 행사, SNS·사진용 외식, 취미·동호회 모임 7가지입니다. 장례(부의금)는 넣지 않습니다. 슬픔의 자리에 금액을 매기지 않기 위해서입니다."}},
+{"@type":"Question","name":"예시값은 실제 통계인가요?","acceptedAnswer":{"@type":"Answer","text":"아니요. '직장인 예시로 채우기'에 들어 있는 금액은 계산 방법을 보여주기 위한 예시값이며 통계나 평균이 아닙니다. 화면에도 예시라고 표시됩니다. 내 상황에 맞게 버튼과 미세 조정으로 바꿔 주세요."}},
+{"@type":"Question","name":"'눈치 아니었으면?' 비율은 무슨 뜻인가요?","acceptedAnswer":{"@type":"Answer","text":"골라 넣은 금액 가운데 순전히 눈치·체면 때문에 쓴 비율을 고르는 것입니다. 0%, 30%, 50%, 거의 다(90%) 중에서 고르면 '눈치를 빼고 나면 남는 돈'을 따로 계산해 보여 줍니다. 합계 자체를 줄이지는 않습니다."}},
+{"@type":"Question","name":"6단계 등급은 어떻게 나뉘나요?","acceptedAnswer":{"@type":"Answer","text":"연간 합계 기준으로 30만 원 미만 담백 실속러, 30~80만 원 센스 챙김러, 80~150만 원 분위기 메이커, 150~300만 원 든든 큰손, 300~700만 원 관계 후원자, 700만 원 이상 의리 VIP입니다. 어느 등급도 좋고 나쁨을 뜻하지 않습니다."}},
+{"@type":"Question","name":"입력한 금액이 서버로 전송되나요?","acceptedAnswer":{"@type":"Answer","text":"아니요. 금액 계산은 모두 브라우저(기기) 안에서만 이루어지고 서버에 저장하지 않습니다. 이름·연락처 같은 개인정보를 받지 않습니다. 방문자 수 집계에는 익명 방문 ID만 쓰입니다."}},
+{"@type":"Question","name":"친구와 비교하려면 어떻게 하나요?","acceptedAnswer":{"@type":"Answer","text":"결과 화면에서 '비교 링크 복사'를 누르면 내 입력값이 담긴 짧은 주소가 복사됩니다. 친구가 그 링크를 열면 내 체면값과 등급이 배너로 뜨고, 친구가 자기 값을 넣으면 두 사람의 차이를 나란히 볼 수 있습니다. 링크에는 금액만 담기고 개인정보는 담기지 않습니다."}},
+{"@type":"Question","name":"장례 부의금은 왜 항목에 없나요?","acceptedAnswer":{"@type":"Answer","text":"부의금은 체면이 아니라 마음과 예의로 드리는 돈이라 이 계산기의 항목에서 뺐습니다. 경조사 항목도 결혼식·돌잔치·집들이처럼 축하하는 자리만 다룹니다."}},
+{"@type":"Question","name":"이 결과로 소비 습관을 평가하나요?","acceptedAnswer":{"@type":"Answer","text":"아니요. 이 계산기는 재미와 연말 결산을 위한 도구이며 소비 습관을 판정하거나 조언하지 않습니다. 소득 대비 비율, 적정 소비 기준, 대출·카드·재테크 권유도 넣지 않았습니다."}}
+]}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">본문으로 바로 가기</a>
+
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="./">
+      <span class="brand-mark" aria-hidden="true">🧾</span>
+      <span class="brand-text"><b>체면값 계산기</b><small>2026 연말 결산</small></span>
+    </a>
+    <div class="top-actions">
+      <button type="button" class="theme-btn" id="themeBtn" aria-label="다크 모드로 바꾸기" aria-pressed="false">
+        <span class="theme-ico" aria-hidden="true">🌙</span><span class="theme-txt">다크</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="share-banner" id="shareBanner" hidden>
+  <div class="wrap sb-inner">
+    <div class="sb-emoji" aria-hidden="true">🧾</div>
+    <div class="sb-body">
+      <p class="sb-eyebrow">친구가 보낸 체면값</p>
+      <p class="sb-main" id="sbMain"></p>
+      <p class="sb-sub" id="sbSub"></p>
+    </div>
+    <div class="sb-actions">
+      <button type="button" class="btn btn-primary btn-sm" id="sbMine">내 체면값 보기</button>
+    </div>
+  </div>
+</div>
+
+<main id="main">
+  <section class="hero wrap">
+    <div class="hero-copy">
+      <p class="eyebrow"><span aria-hidden="true">🧾</span> 1분 컷 · 가입 없음 · 무료</p>
+      <h1>내 체면값,<br>올해 <em>얼마</em>였을까?</h1>
+      <p class="lead">모임·경조사·옷·차·명절·SNS 외식·취미 모임에서 <b>남의 눈치 때문에 쓴 돈</b>만 골라 연간 합계와 등급을 계산해요. 버튼만 누르면 끝나고, 결과는 영수증 한 장으로 남습니다.</p>
+      <ul class="hero-tags">
+        <li>👆 버튼 8번이면 끝</li>
+        <li>📊 항목별 비중 그래프</li>
+        <li>🧾 결과 카드 저장</li>
+      </ul>
+      <p class="privacy-line"><span aria-hidden="true">🔒</span> 입력값은 기기 안에서만 계산되며 저장되지 않습니다.</p>
+    </div>
+    <div class="hero-card" aria-hidden="true">
+      <div class="mini-receipt">
+        <p class="mr-head">체면 영수증 <span>예시</span></p>
+        <ul>
+          <li><span>회식·모임</span><b>30만</b></li>
+          <li><span>경조사</span><b>50만</b></li>
+          <li><span>옷·잡화</span><b>24만</b></li>
+          <li><span>차</span><b>60만</b></li>
+        </ul>
+        <p class="mr-total"><span>연 체면값</span><b>246만 원</b></p>
+        <p class="mr-grade">든든 큰손 · 사람에게 꾸준히</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap calc" id="calc" aria-label="체면값 입력">
+    <div class="calc-head">
+      <div>
+        <h2 class="sec-title">1년에 얼마나 썼는지 골라 주세요</h2>
+        <p class="sec-lead">가까운 금액을 누르면 바로 계산됩니다. 애매하면 ±5만 원으로 조정하세요.</p>
+      </div>
+      <button type="button" class="btn btn-example" id="exampleBtn">
+        <span aria-hidden="true">⚡</span> 직장인 예시로 채우기
+      </button>
+    </div>
+    <p class="example-note" id="exampleNote" hidden>예시값을 넣었습니다. <b>통계가 아닌 계산 방법을 보여주는 예시</b>이니 내 상황에 맞게 바꿔 주세요.</p>
+
+    <div class="items" id="itemList"></div>
+
+    <div class="ratio-box">
+      <h3 class="ratio-title">그중 <em>눈치</em> 아니었으면 안 썼을 비율은?</h3>
+      <p class="ratio-hint">대충 느낌으로 골라 주세요. 합계는 그대로 두고, '눈치를 뺐다면 남는 돈'을 따로 보여 드려요.</p>
+      <div class="chips ratio-chips" id="ratioChips" role="radiogroup" aria-label="눈치 아니었으면 안 썼을 비율">
+        <button type="button" class="chip" data-r="0" role="radio" aria-checked="true"><b>0%</b><small>다 내가 쓰고 싶어서</small></button>
+        <button type="button" class="chip" data-r="30" role="radio" aria-checked="false"><b>30%</b><small>조금은 눈치였어</small></button>
+        <button type="button" class="chip" data-r="50" role="radio" aria-checked="false"><b>50%</b><small>반은 눈치</small></button>
+        <button type="button" class="chip" data-r="90" role="radio" aria-checked="false"><b>거의 다</b><small>안 보여줬으면 안 씀</small></button>
+      </div>
+    </div>
+
+    <div class="calc-cta">
+      <div class="live-total">
+        <span>지금 합계</span>
+        <b id="liveTotal">0원</b>
+      </div>
+      <button type="button" class="btn btn-primary btn-lg" id="calcBtn">내 체면 영수증 보기</button>
+    </div>
+    <p class="calc-note">재미를 위한 계산입니다. 소비 습관을 판정하거나 조언하지 않습니다.</p>
+  </section>
+
+  <section class="wrap result" id="result" hidden aria-label="체면값 결과">
+    <div class="receipt" id="receipt">
+      <div class="rc-head">
+        <p class="rc-shop">체면값 계산기</p>
+        <p class="rc-title">2026 체면 영수증</p>
+        <p class="rc-meta" id="rcMeta">7개 항목 · 연간 기준</p>
+      </div>
+      <div class="rc-hook" id="rcHook">내 체면, 연 0만 원짜리였다</div>
+      <div class="rc-total">
+        <p class="rc-total-label">연 체면값</p>
+        <p class="rc-total-num" id="rcTotal">0원</p>
+        <p class="rc-month" id="rcMonth">월 평균 0원</p>
+      </div>
+      <div class="rc-grade" id="rcGrade">
+        <span class="rc-badge" id="rcBadge">담백 실속러</span>
+        <p class="rc-grade-line" id="rcGradeLine">내 기준대로 사는 편</p>
+      </div>
+      <div class="rc-bars" id="rcBars"></div>
+      <div class="rc-save" id="rcSave">
+        <span>눈치를 뺐다면 남는 돈</span>
+        <b id="rcSaveNum">0원</b>
+      </div>
+      <p class="rc-msg" id="rcMsg"></p>
+      <p class="rc-foot">입력값은 이 기기 안에서만 계산되었습니다 · 재미용</p>
+    </div>
+
+    <div class="res-actions">
+      <button type="button" class="btn btn-primary" id="cardBtn"><span aria-hidden="true">🖼️</span> 결과 카드 PNG 저장</button>
+      <button type="button" class="btn btn-ghost" id="linkBtn"><span aria-hidden="true">🔗</span> 비교 링크 복사</button>
+      <button type="button" class="btn btn-ghost" id="kakaoBtn"><span aria-hidden="true">💬</span> 단톡방 문구 복사</button>
+      <button type="button" class="btn btn-ghost" id="threadBtn"><span aria-hidden="true">🧵</span> 스레드 문구 복사</button>
+    </div>
+    <div class="share-preview">
+      <p class="sp-label">복사될 문구</p>
+      <p class="sp-text" id="sharePreview"></p>
+    </div>
+    <div class="res-foot">
+      <button type="button" class="btn btn-soft" id="againBtn">금액 바꿔 다시 계산</button>
+      <p class="res-hint">친구에게 링크를 보내면 내 체면값이 배너로 뜹니다. 개인정보는 담기지 않아요.</p>
+    </div>
+  </section>
+
+  <section class="wrap info">
+    <h2 class="sec-title">체면값은 이렇게 계산해요</h2>
+    <p class="sec-lead">'안 보여줬으면 안 썼을 돈'만 항목별로 고르고, 1년치로 더합니다. 아래 금액은 버튼에 들어 있는 연간 기준값이에요.</p>
+    <div class="table-wrap">
+      <table class="rates">
+        <caption class="sr-only">항목별 연간 체면값 구간</caption>
+        <thead><tr><th scope="col">항목</th><th scope="col">무엇을 넣나요</th><th scope="col">버튼 금액(연)</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">회식·모임</th><td>남보다 더 낸 몫, 안 가도 됐던 자리</td><td>0 · 12만 · 30만 · 60만 · 120만+</td></tr>
+          <tr><th scope="row">경조사</th><td>축의·돌잔치·집들이에서 단계를 올린 봉투</td><td>0 · 20만 · 50만 · 100만 · 200만+</td></tr>
+          <tr><th scope="row">옷·잡화</th><td>만날 사람 떠올리며 산 옷과 잡화</td><td>0 · 24만 · 60만 · 120만 · 240만+</td></tr>
+          <tr><th scope="row">차</th><td>실속형과의 차액(브랜드·차종은 묻지 않아요)</td><td>0 · 60만 · 120만 · 240만 · 480만+</td></tr>
+          <tr><th scope="row">명절·집안 행사</th><td>빈손이 싫어 챙긴 선물과 용돈</td><td>0 · 20만 · 40만 · 80만 · 160만+</td></tr>
+          <tr><th scope="row">SNS 외식</th><td>사진 한 장을 위해 고른 식당·카페</td><td>0 · 18만 · 36만 · 72만 · 144만+</td></tr>
+          <tr><th scope="row">취미·동호회</th><td>빼먹기 눈치 보여 나간 자리, 유지비</td><td>0 · 24만 · 48만 · 96만 · 192만+</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="table-note">· 장례(부의금)는 마음과 예의로 드리는 돈이라 항목에서 뺐습니다.<br>· 등급은 연간 합계 기준 30만 / 80만 / 150만 / 300만 / 700만 원에서 나뉩니다.<br>· 예시값은 통계가 아니라 계산 방법을 보여주기 위한 값입니다.</p>
+
+    <h2 class="sec-title">자주 묻는 질문</h2>
+    <div class="faq">
+      <details><summary>체면값이 뭐예요?</summary><p>남의 눈에 어떻게 보일지를 신경 써서 쓴 돈입니다. 회식에서 남보다 더 낸 돈, 경조사에서 단계를 올린 봉투, 만날 사람을 떠올리며 산 옷처럼 '안 보여줬으면 안 썼을 돈'을 모은 금액이에요. 이 계산기는 그 금액을 1년 단위로 합산합니다.</p></details>
+      <details><summary>어떤 항목을 넣나요?</summary><p>회식·모임, 경조사, 옷·잡화, 차, 명절·집안 행사, SNS·사진용 외식, 취미·동호회 모임 7가지입니다. 장례(부의금)는 넣지 않습니다.</p></details>
+      <details><summary>예시값은 실제 통계인가요?</summary><p>아니요. '직장인 예시로 채우기'는 계산 방법을 보여주기 위한 예시값이며 통계나 평균이 아닙니다. 화면에도 예시라고 표시됩니다. 내 상황에 맞게 바꿔 주세요.</p></details>
+      <details><summary>'눈치 아니었으면?' 비율은 무슨 뜻인가요?</summary><p>골라 넣은 금액 가운데 순전히 눈치·체면 때문에 쓴 비율입니다. 0·30·50·거의 다(90%) 중에서 고르면 '눈치를 빼고 나면 남는 돈'을 따로 보여 줍니다. 합계 자체를 줄이지는 않아요.</p></details>
+      <details><summary>6단계 등급은 어떻게 나뉘나요?</summary><p>연간 합계 기준으로 30만 원 미만 담백 실속러, 30~80만 원 센스 챙김러, 80~150만 원 분위기 메이커, 150~300만 원 든든 큰손, 300~700만 원 관계 후원자, 700만 원 이상 의리 VIP입니다. 어느 등급도 좋고 나쁨을 뜻하지 않습니다.</p></details>
+      <details><summary>입력한 금액이 서버로 전송되나요?</summary><p>아니요. 계산은 모두 브라우저(기기) 안에서만 이루어지고 서버에 저장하지 않습니다. 이름·연락처 같은 개인정보를 받지 않으며, 방문자 수 집계에는 익명 방문 ID만 쓰입니다.</p></details>
+      <details><summary>친구와 비교하려면 어떻게 하나요?</summary><p>결과 화면의 '비교 링크 복사'를 누르면 내 금액이 담긴 짧은 주소가 복사됩니다. 친구가 그 링크를 열면 내 체면값이 배너로 뜨고, 친구가 자기 값을 넣으면 두 사람의 차이를 볼 수 있습니다. 링크에는 금액만 담기고 개인정보는 담기지 않습니다.</p></details>
+      <details><summary>장례 부의금은 왜 항목에 없나요?</summary><p>부의금은 체면이 아니라 마음과 예의로 드리는 돈이라 뺐습니다. 경조사 항목도 결혼식·돌잔치·집들이처럼 축하하는 자리만 다룹니다.</p></details>
+      <details><summary>이 결과로 소비 습관을 평가하나요?</summary><p>아니요. 재미와 연말 결산을 위한 도구이며 소비 습관을 판정하거나 조언하지 않습니다. 소득 대비 비율, 적정 소비 기준, 대출·카드·재테크 권유도 넣지 않았습니다.</p></details>
+    </div>
+
+    <h2 class="sec-title">같이 쓰면 좋은 도구</h2>
+    <div class="links">
+      <a class="link-card" href="/wedding/"><span class="lc-ico" aria-hidden="true">💍</span><span class="lc-body"><b>축의금 판정소</b><small>이 결혼식, 얼마가 맞을까?</small></span><span class="lc-arrow" aria-hidden="true">→</span></a>
+      <a class="link-card" href="/yangsim/"><span class="lc-ico" aria-hidden="true">🙈</span><span class="lc-body"><b>양심 고백 테스트</b><small>내 양심 점수 몇 점?</small></span><span class="lc-arrow" aria-hidden="true">→</span></a>
+      <a class="link-card" href="/percent/"><span class="lc-ico" aria-hidden="true">📈</span><span class="lc-body"><b>상위 몇 %?</b><small>평균과 내 위치 비교</small></span><span class="lc-arrow" aria-hidden="true">→</span></a>
+      <a class="link-card" href="/bonjeon/"><span class="lc-ico" aria-hidden="true">🧮</span><span class="lc-body"><b>본전뽑기</b><small>산 물건 1회당 얼마?</small></span><span class="lc-arrow" aria-hidden="true">→</span></a>
+      <a class="link-card" href="/nbbang/"><span class="lc-ico" aria-hidden="true">🍻</span><span class="lc-body"><b>딱정산</b><small>모임 N빵 정산기</small></span><span class="lc-arrow" aria-hidden="true">→</span></a>
+      <a class="link-card" href="/hub/"><span class="lc-ico" aria-hidden="true">🧰</span><span class="lc-body"><b>웹서비스 통합 관리</b><small>만든 도구 전체 보기</small></span><span class="lc-arrow" aria-hidden="true">→</span></a>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p class="foot-brand"><span aria-hidden="true">🧾</span> 체면값 계산기</p>
+    <p class="foot-note">재미와 연말 결산을 위한 계산이며 소비 습관을 조언하지 않습니다. 등급은 금액을 나눠 부르는 이름일 뿐 좋고 나쁨이 아닙니다. 입력값은 서버로 전송되지 않고 기기 안에서만 계산됩니다. 개인정보를 수집하지 않습니다.</p>
+    <p class="foot-links"><a href="/">홈</a><a href="/hub/">도구 모음</a><a href="/privacy.html">개인정보</a></p>
+    <p class="foot-copy">© 2026 체면값 계산기</p>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="/visit.js" defer></script>
+<script src="./app.js?v=1.0.0" defer></script>
+</body>
+</html>
