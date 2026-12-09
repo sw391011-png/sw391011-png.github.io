@@ -172,6 +172,12 @@
     updateProgress();
   }
 
+  function focusFirstCard() {
+    var first = qList.querySelector(".q-card");
+    if (first) { try { first.focus({ preventScroll: true }); } catch (e) {} }
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }
+
   function checkedCount() {
     var n = 0;
     for (var k in state.answers) if (state.answers[k]) n++;
@@ -205,14 +211,14 @@
     }
     state.page++;
     renderPage();
-    window.scrollTo({ top: 0, behavior: "auto" });
+    focusFirstCard();
   });
 
   $("prevBtn").addEventListener("click", function () {
     if (state.page === 0) return;
     state.page--;
     renderPage();
-    window.scrollTo({ top: 0, behavior: "auto" });
+    focusFirstCard();
   });
 
   /* ── 채점 ─────────────────────────────────────────────── */

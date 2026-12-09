@@ -138,7 +138,7 @@ html[data-theme="light"] .vs-banner{color:#052b21}
 .progress{height:8px;border-radius:999px;background:var(--surface-3);overflow:hidden;border:1px solid var(--line)}
 .progress-fill{height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--mint),#8ef7ff,var(--violet));transition:width .45s cubic-bezier(.22,1,.36,1)}
 .q-list{display:flex;flex-direction:column;gap:10px;margin-top:6px}
-.q-card{position:relative;display:flex;align-items:flex-start;gap:12px;width:100%;text-align:left;cursor:pointer;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px 14px;transition:transform .18s,border-color .18s,background .18s,box-shadow .2s;animation:qIn .38s cubic-bezier(.22,1,.36,1) both}
+.q-card{scroll-margin-top:140px;position:relative;display:flex;align-items:flex-start;gap:12px;width:100%;text-align:left;cursor:pointer;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px 14px;transition:transform .18s,border-color .18s,background .18s,box-shadow .2s;animation:qIn .38s cubic-bezier(.22,1,.36,1) both}
 .q-card:hover{border-color:var(--line-strong);transform:translateY(-1px)}
 .q-card:active{transform:scale(.992)}
 .q-num{flex:0 0 auto;font-size:.7rem;font-weight:900;color:var(--muted);padding-top:2px;font-variant-numeric:tabular-nums;min-width:20px}
