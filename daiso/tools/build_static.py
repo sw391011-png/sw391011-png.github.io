@@ -168,6 +168,33 @@ def value_label(p):
     return money(p)
 
 
+def product_node(p, canonical, *, availability=True):
+    """상품 하나를 구조화 데이터 노드로 만든다.
+
+    구글 제품 스니펫은 Product마다 offers·review·aggregateRating 중 하나를 요구한다.
+    가격을 모르는 항목(차종 판매 대수 등)을 Product로 내보내면 "'offers', 'review' 또는
+    'aggregateRating'을(를) 지정해야 합니다" 오류가 나므로, 그런 항목은 이름·URL·설명만
+    있는 Thing으로 내보내 제품 스니펫 대상에서 제외한다. 가격·리뷰·평점을 지어내지 않는다.
+    """
+    url = p.get("productUrl") or canonical
+    price = num(p.get("price"))
+    if price <= 0:
+        node = {"@type": "Thing", "name": p["name"], "url": url}
+        if p.get("summary"):
+            node["description"] = p["summary"]
+        return node
+    node = {"@type": "Product", "name": p["name"], "url": url}
+    if urlsplit(p.get("image") or "").scheme == "https":
+        node["image"] = p["image"]
+    if p.get("brand"):
+        node["brand"] = {"@type": "Brand", "name": p["brand"]}
+    offer = {"@type": "Offer", "price": price, "priceCurrency": "KRW", "url": url}
+    if availability:
+        offer["availability"] = "https://schema.org/InStock"
+    node["offers"] = offer
+    return node
+
+
 def link(path, title):
     return f'<a href="{escape(BASE + path)}">{escape(title)}</a>'
 
@@ -262,17 +289,7 @@ def mall_item_list(key, mall, tab_key, tab, canonical, label):
     elements = []
     for item in tab["items"][:TOP_N]:
         p = mall["products"][item["id"]]
-        entry = {"@type": "Product", "name": p["name"],
-                 "url": p.get("productUrl") or canonical}
-        if urlsplit(p.get("image") or "").scheme == "https":
-            entry["image"] = p["image"]
-        if p.get("brand"):
-            entry["brand"] = {"@type": "Brand", "name": p["brand"]}
-        price = num(p.get("price"))
-        if price > 0:
-            entry["offers"] = {"@type": "Offer", "price": price, "priceCurrency": "KRW",
-                               "url": p.get("productUrl") or canonical,
-                               "availability": "https://schema.org/InStock"}
+        entry = product_node(p, canonical)
         elements.append({"@type": "ListItem", "position": int(item["rank"]), "item": entry})
     return {"@type": "ItemList", "@id": canonical + "#ranking",
             "name": f"{label} {tab['label']} 상위 {len(elements)}개",
@@ -415,13 +432,7 @@ def total_jsonld(index):
         if not items:
             continue
         p = mall["products"][items[0]["id"]]
-        entry = {"@type": "Product", "name": p["name"], "url": p.get("productUrl") or BASE}
-        if urlsplit(p.get("image") or "").scheme == "https":
-            entry["image"] = p["image"]
-        price = num(p.get("price"))
-        if price > 0:
-            entry["offers"] = {"@type": "Offer", "price": price, "priceCurrency": "KRW",
-                               "url": p.get("productUrl") or BASE}
+        entry = product_node(p, BASE + "total.html")
         elements.append({"@type": "ListItem", "position": len(elements) + 1,
                          "item": entry})
     canonical = BASE + "total.html"
