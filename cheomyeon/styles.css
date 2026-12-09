@@ -201,6 +201,12 @@ html[data-theme="dark"] .ratio-chips .chip[aria-checked="true"] small{color:#3a2
 .sp-text{margin:0;font-size:13px;color:var(--ink-2);line-height:1.6;white-space:pre-line}
 .res-foot{max-width:640px;margin:16px auto 0;text-align:center}
 .res-hint{margin:8px 0 0;font-size:11.5px;color:var(--muted)}
+.res-cross{margin-top:16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;padding-top:14px;border-top:1px dashed var(--line-2)}
+.rc-label{font-size:11.5px;font-weight:800;color:var(--muted);letter-spacing:.02em}
+.res-cross a{display:inline-flex;align-items:center;gap:6px;background:var(--paper,#fffdf7);border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:800;text-decoration:none;color:var(--ink-2)}
+.res-cross a:hover{border-color:var(--accent);color:var(--accent)}
+.res-cross a small{font-size:11px;font-weight:600;color:var(--muted)}
+@media (max-width:400px){.res-cross a small{display:none}}
 
 /* info */
 .info{padding-top:26px;padding-bottom:40px;border-top:1px solid var(--line)}
