@@ -62,15 +62,18 @@
   function won(n) { return n >= 1 ? n + "만 원" : "0원"; }
 
   /* ── 계산 ─────────────────────────────────────────────── */
-  function compute(s) {
+  function compute(s, forceAmount) {
     var rel = REL[s.rel], int = INT[s.intimacy], att = ATT[s.att];
     var meal = MEAL[s.venue] || MEAL.unknown;
     var meals = att.meals;
     var base = rel.base[int.idx];
     var covAmt = 0;
     var amount;
+    var forced = typeof forceAmount === "number" && forceAmount > 0;
 
-    if (meals > 0) {
+    if (forced) {
+      amount = forceAmount;
+    } else if (meals > 0) {
       var effMeals = meals === 2 ? 1.6 : 1;
       covAmt = meal * effMeals * int.target * rel.mult;
       amount = Math.max(base, covAmt);
@@ -85,6 +88,11 @@
     if (s.cheongmo && meals > 0) { cheongmoAdd = 2; amount += cheongmoAdd; }
     var pastFloor = 0;
     if (s.past > 0 && amount < s.past) { pastFloor = s.past; amount = s.past; }
+    if (forced) {
+      amount = forceAmount;
+      cheongmoAdd = 0;
+      pastFloor = s.past > 0 && forceAmount <= s.past ? s.past : 0;
+    }
     amount = clamp(Math.round(amount), 5, 50);
 
     var mealCost = round1(meal * meals);
@@ -612,10 +620,19 @@
   }
 
   function showBanner(info) {
-    var r = compute(info.scen);
-    var friendAmt = info.amount || r.amount;
-    $("sbMain").textContent = "친구 판정 · " + friendAmt + "만 원 — " + r.grade.name;
-    $("sbSub").textContent = describe(r) + " · \"" + r.oneLine + "\"  너라면 얼마?";
+    var r = compute(info.scen, info.amount || null);
+    var own = compute(info.scen);
+    var friendAmt = info.amount || own.amount;
+    if (info.amount) {
+      $("sbMain").textContent = "친구는 " + friendAmt + "만 원 — " + r.grade.name;
+      var gap = own.amount - friendAmt;
+      $("sbSub").textContent = describe(r) + " · 이 조건 추천은 " + own.amount + "만 원" +
+        (gap === 0 ? " (딱 맞음)" : gap > 0 ? " (친구가 " + gap + "만 원 적게)" : " (친구가 " + Math.abs(gap) + "만 원 많게)") +
+        " · 너라면?";
+    } else {
+      $("sbMain").textContent = "친구 판정 · " + friendAmt + "만 원 — " + r.grade.name;
+      $("sbSub").textContent = describe(r) + " · \"" + r.oneLine + "\"  너라면 얼마?";
+    }
     $("shareBanner").hidden = false;
 
     $("sbSame").addEventListener("click", function () {
