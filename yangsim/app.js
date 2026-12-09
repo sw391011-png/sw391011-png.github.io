@@ -205,14 +205,14 @@
     }
     state.page++;
     renderPage();
-    document.querySelector(".quiz-head").scrollIntoView({ behavior: "smooth", block: "start" });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   });
 
   $("prevBtn").addEventListener("click", function () {
     if (state.page === 0) return;
     state.page--;
     renderPage();
-    document.querySelector(".quiz-head").scrollIntoView({ behavior: "smooth", block: "start" });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   });
 
   /* ── 채점 ─────────────────────────────────────────────── */
