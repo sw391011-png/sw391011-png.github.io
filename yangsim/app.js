@@ -246,6 +246,7 @@
     $("typeName").textContent = t.name;
     $("typeLine").textContent = t.line;
     $("typeDesc").textContent = t.desc;
+    $("typeComment").textContent = "\u201C" + t.comment + "\u201D";
 
     /* 점수 카운트업 + 링 */
     var numEl = $("scoreNum");
@@ -285,9 +286,11 @@
       row.className = "area-row";
       row.innerHTML =
         '<div class="area-row-top"><span>' + AREAS[k].icon + " " + AREAS[k].name + '</span><em>' + label + '</em></div>' +
-        '<div class="area-bar" aria-hidden="true"><i class="' + (lvl >= 1 ? "on" : "") + '"></i><i class="' + (lvl >= 2 ? "on" : "") + '"></i><i class="' + (lvl >= 3 ? "on" : "") + '"></i></div>' +
+        '<div class="area-bar" aria-hidden="true"><i></i></div>' +
         '<p class="area-desc"></p>';
       row.querySelector(".area-desc").textContent = AREA_COPY[k][lvl - 1];
+      var fillEl = row.querySelector(".area-bar i");
+      requestAnimationFrame(function () { fillEl.style.width = (lvl === 1 ? 34 : (lvl === 2 ? 67 : 100)) + "%"; });
       wrap.appendChild(row);
     });
 

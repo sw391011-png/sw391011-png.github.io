@@ -171,15 +171,15 @@ html[data-theme="light"] .vs-banner{color:#052b21}
 .type-name{margin-top:8px;font-size:1.42rem;font-weight:900;letter-spacing:-.03em}
 .type-line{margin-top:2px;font-size:.86rem;font-weight:800;color:var(--mint)}
 .type-desc{margin:10px auto 0;max-width:34ch;font-size:.9rem;color:var(--muted);font-weight:600}
+.type-comment{margin:10px auto 0;max-width:36ch;font-size:.82rem;color:var(--txt);font-weight:800;line-height:1.5;padding:9px 12px;border-radius:12px;background:var(--surface-3);border:1px solid var(--line)}
 .area-summary{margin-top:22px;text-align:left;border-top:1px solid var(--line);padding-top:18px}
 .area-summary-title{font-size:.8rem;font-weight:900;letter-spacing:.02em;color:var(--txt);display:flex;align-items:baseline;justify-content:space-between;gap:8px}
 .area-summary-title span{font-size:.68rem;font-weight:700;color:var(--muted);letter-spacing:0}
 .area-row{margin-top:12px}
 .area-row-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.82rem;font-weight:800}
 .area-row-top em{font-style:normal;color:var(--muted);font-weight:800;font-size:.74rem}
-.area-bar{display:flex;gap:4px;margin-top:6px}
-.area-bar i{height:7px;flex:1;border-radius:999px;background:var(--surface-3);border:1px solid var(--line);transition:background .4s}
-.area-bar i.on{background:linear-gradient(90deg,var(--mint),#8ef7ff);border-color:transparent}
+.area-bar{margin-top:7px;height:9px;border-radius:999px;background:var(--surface-3);border:1px solid var(--line);overflow:hidden}
+.area-bar i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--mint),#8ef7ff);transition:width .7s cubic-bezier(.22,1,.36,1)}
 .area-desc{margin-top:6px;font-size:.78rem;color:var(--muted);font-weight:600;line-height:1.45}
 .secret-note{margin-top:20px;padding:14px;border-radius:16px;background:var(--mint-soft);border:1px dashed color-mix(in srgb,var(--mint) 42%,transparent);font-size:.9rem;font-weight:800;color:var(--txt)}
 .secret-note span{display:block;margin-top:4px;font-size:.74rem;font-weight:700;color:var(--muted)}
