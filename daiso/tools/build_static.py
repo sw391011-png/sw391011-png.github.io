@@ -17,6 +17,8 @@ ROOT = Path(__file__).resolve().parents[1]
 BASE = "https://sw391011-png.github.io/daiso/"
 SITE = "랭킹킹"
 TOP_N = 10
+OG_IMAGE = BASE + "og.png"
+OG_IMAGE_ALT = "랭킹킹 — 19개 쇼핑몰 인기순위와 통합랭킹 TOP 100, OTT 순위, 할인쿠폰"
 
 # key -> (제목, 설명, 탭 목록(None이면 데이터의 모든 탭), 구매 전 확인 팁)
 MALLS = {
@@ -193,6 +195,7 @@ def website_ref():
 
 def page(path, title, description, content, *, ranking=False, jsonld="", image=None):
     canonical = BASE + path
+    og_image = image or OG_IMAGE
     nav = " ".join(link(url, label) for url, label in NAV.items() if url != path)
     extra_css = '\n  <link rel="stylesheet" href="./rankings.css">' if ranking else ""
     body_class = ' class="mall-ranking"' if ranking else ""
@@ -211,8 +214,16 @@ def page(path, title, description, content, *, ranking=False, jsonld="", image=N
   <meta property="og:url" content="{canonical}">
   <meta property="og:site_name" content="{SITE}">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:image" content="{escape(image or BASE + 'icon-512.png')}">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:image" content="{og_image}">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="{OG_IMAGE_ALT}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{escape(title)}">
+  <meta name="twitter:description" content="{escape(description)}">
+  <meta name="twitter:image" content="{og_image}">
+  <meta name="twitter:image:alt" content="{OG_IMAGE_ALT}">
   <link rel="canonical" href="{canonical}">
   <link rel="stylesheet" href="{BASE}editorial.css">{extra_css}{ld_block}
 </head>
@@ -337,7 +348,8 @@ def mall_pages(index):
                 {"@type": "WebPage", "@id": canonical + "#page", "url": canonical,
                  "name": title, "description": desc, "inLanguage": "ko-KR",
                  "isPartOf": website_ref(),
-                 "primaryImageOfPage": {"@type": "ImageObject", "url": f"{BASE}icon-512.png"}},
+                 "primaryImageOfPage": {"@type": "ImageObject", "url": OG_IMAGE,
+                                        "width": 1200, "height": 630}},
                 {"@type": "BreadcrumbList", "@id": canonical + "#breadcrumb",
                  "itemListElement": [
                      {"@type": "ListItem", "position": 1, "name": SITE, "item": BASE},
@@ -346,10 +358,7 @@ def mall_pages(index):
                 mall_item_list(key, mall, tabs[0], mall["tabs"][tabs[0]], canonical, label),
             ],
         })
-        hero_image = next((p["image"] for p in mall["products"].values()
-                           if urlsplit(p.get("image") or "").scheme == "https"), None)
-        page(f"malls/{key}.html", title, desc, content, ranking=True, jsonld=jsonld,
-             image=hero_image)
+        page(f"malls/{key}.html", title, desc, content, ranking=True, jsonld=jsonld)
         LAST_MOD[f"malls/{key}.html"] = str(meta["updatedAt"])[:10]
 
     body = []
@@ -458,11 +467,25 @@ def home():
                      f'<div class="price-row"><span class="price">{money(p)}</span></div></div></li>')
     replace_block("HOME-ITEMS", "\n".join(items))
     replace_block("HOME-BASIS", f'다이소몰 급상승 상위 {len(items)}개 · {escape(mall["meta"]["updatedLabel"])} KST · {source(tab["sourceUrl"], "공식 순위 출처")}')
-    links = [f'<a href="./malls/{key}.html">{escape(anchor_text(key, data(key)["label"]))}</a>'
-             for key in MALLS]
-    replace_block("MALL-LINKS",
-                  '<p class="mall-links">몰별 인기순위: ' + " · ".join(links)
-                  + f' · <a href="./total.html">통합 랭킹</a></p>')
+    mall_items = "".join(
+        f'<li><a href="./malls/{key}.html">{escape(anchor_text(key, data(key)["label"]))}</a></li>'
+        for key in MALLS)
+    hub_items = "".join(
+        f'<li><a href="{href}">{escape(label)}</a></li>' for href, label in (
+            ("./total.html", "19개 몰 통합랭킹 TOP 100"),
+            ("./ott.html", "OTT 순위 — 넷플릭스·티빙·웨이브"),
+            ("./seller.html", "셀러용 소싱 보드"),
+            ("./guide.html", "랭킹킹 구매 가이드"),
+            ("./market-notes.html", "가격·순위 분석"),
+            ("./about.html", "서비스 소개·데이터 출처")))
+    replace_block(
+        "MALL-LINKS",
+        f'<nav class="mall-dir" aria-labelledby="mallDirTitle">\n'
+        f'  <h2 id="mallDirTitle">몰 바로 가기 — {len(MALLS)}개 몰 인기순위 전체 보기</h2>\n'
+        f'  <p class="mall-dir-note">각 몰이 공개한 랭킹을 몰마다 TOP 30으로 정리한 정적 페이지입니다. 상품명·가격·공식몰 링크를 거품 없이 바로 볼 수 있어요.</p>\n'
+        f'  <ul class="mall-dir-list">{mall_items}</ul>\n'
+        f'  <ul class="mall-dir-list mall-dir-more">{hub_items}</ul>\n'
+        f'</nav>')
     path = "sitemap.xml"
     ns = "http://www.sitemaps.org/schemas/sitemap/0.9"
     ET.register_namespace("", ns)
