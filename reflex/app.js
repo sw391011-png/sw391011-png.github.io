@@ -439,14 +439,18 @@
 
     /* big ms */
     x.fillStyle = fg;
-    x.font = "900 250px " + mono;
     var msTxt = String(Math.round(r.avg));
-    x.fillText(msTxt, W / 2, 690);
-    x.fillStyle = muted; x.font = "700 56px " + mono;
-    x.fillText("ms", W / 2 + x.measureText(msTxt).width / 2 + 78, 686);
+    var numSize = msTxt.length >= 4 ? 200 : 250;
+    x.font = "900 " + numSize + "px " + mono;
+    var numW = x.measureText(msTxt).width;
+    x.fillText(msTxt, W / 2 - 30, 690);
+    x.fillStyle = muted; x.font = "700 54px " + mono;
+    x.textAlign = "left";
+    x.fillText("ms", W / 2 - 30 + numW / 2 + 16, 690);
+    x.textAlign = "center";
 
     x.fillStyle = accent; x.font = "700 38px " + mono;
-    x.fillText(r.tier ? t("globalTop", { pct: r.top < 0.1 ? "<0.1" : r.top.toFixed(1) })
+    x.fillText(r.tier ? t("globalTop", { pct: pctStr(r.top) })
       : t("accuracy") + " " + r.precisionScore + "%", W / 2, 782);
 
     x.fillStyle = muted; x.font = "600 32px " + ui;
@@ -455,7 +459,7 @@
     if (rival && r.verdict) {
       var d = Math.round(rival.ms - r.avg);
       x.fillStyle = r.verdict === "w" ? "#00E676" : "#FF3B5C";
-      x.font = "900 52px " + display;
+      x.font = "900 52px " + ui + ", " + display;
       x.fillText(r.verdict === "w" ? t("won") : t("lost"), W / 2, 1000);
       x.fillStyle = muted; x.font = "700 30px " + mono;
       x.fillText((d > 0 ? t("faster", { d: d }) : t("slower", { d: Math.abs(d) })) + " · " + esc(rival.name), W / 2, 1048);
