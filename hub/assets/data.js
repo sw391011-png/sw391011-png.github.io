@@ -50,6 +50,7 @@ window.HUB_CATALOG = {
     { id:"visit-note", name:"진료 전에 정리", desc:"증상 변화·복용약·질문을 한 장 메모", cat:"life", repo:"root", ads:true, auto:null, blog:{ kind:"yu", url:"https://solve-anything.tistory.com/entry/prepare-symptom-note-for-appointment" }, added:"2026-12-06", updated:"2026-12-06" },
     { id:"shift-note", name:"교대 인수인계 한 장", desc:"임시조치·완료를 구분해 다음 조에 전달", cat:"life", repo:"root", ads:true, auto:null, blog:{ kind:"yu", url:"https://solve-anything.tistory.com/entry/shift-handover-one-page" }, added:"2026-12-06", updated:"2026-12-06" },
     { id:"brain", name:"오늘 내 뇌 상태", desc:"30초 3과제 → 5지표·평소 대비·친구 도전장", cat:"life", repo:"root", ads:true, auto:null, blog:null, added:"2026-12-06", updated:"2026-12-10" },
+    { id:"burnout", name:"BREATHE CHECK", desc:"5문항 20초 번아웃·수면 위험 진단 — 4단계 등급·상위 %·1분 응급 회복(4-7-8 호흡·눈목 이완)·결과 카드·친구 비교 링크, 8개 언어", cat:"life", repo:"root", ads:true, auto:null, blog:null, added:"2026-12-11", updated:"2026-12-11" },
     { id:"wedding", name:"축의금 판정소", desc:"관계·식장으로 적정 축의금과 식대 충당률 판정", cat:"life", repo:"root", ads:true, auto:null, blog:null, added:"2026-12-09", updated:"2026-12-09" },
     { id:"gift", name:"선물 금액 판정소", desc:"상황·관계로 적정 선물 금액과 실패 없는 선물 3종·지뢰 선물·복사용 멘트", cat:"life", repo:"root", ads:true, auto:null, blog:null, added:"2026-12-11", updated:"2026-12-11" },
     { id:"reflex", name:"REACTION ARENA", desc:"5라운드 반응속도 배틀 — 세계 상위 %, 9티어(브론즈~미식), 1:1 도전 링크, 결과 카드, 8개 언어", cat:"life", repo:"root", ads:true, auto:null, blog:null, added:"2026-12-11", updated:"2026-12-11" },
