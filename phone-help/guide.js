@@ -2,6 +2,16 @@
 const samsung = 'https://www.samsungsvc.co.kr/solution/';
 const g = (id, cat, title, desc, keywords, src, note, steps) => ({ id, cat, title, desc, keywords, src, note, steps });
 const guides = [
+  g('call', 'galaxy', '전화 걸기', '가족이나 지인에게 전화를 걸고 싶을 때', '전화걸기 통화 전화번호 연락처 키패드', 'https://www.samsungsvc.co.kr/', '전화번호를 누르기 전에 받는 사람이 맞는지 화면 위 이름을 확인하세요.', [
+    ['전화 앱을 열어요', '초록색 전화기 모양의 전화 앱을 눌러요.', '전화', '키패드|최근 기록|연락처'],
+    ['번호를 누르거나 연락처를 골라요', '키패드에서 번호를 직접 누르거나, 연락처에서 걸고 싶은 사람을 찾아요.', '키패드 · 연락처', '번호 입력|찾는 사람|자주 연락하는 사람'],
+    ['초록색 전화 버튼을 눌러요', '번호가 맞는지 한 번 보고 초록색 전화 버튼을 눌러요. 끊을 때는 빨간 버튼을 눌러요.', '통화 화면', '받는 사람 이름|초록색 통화 버튼|빨간색 종료 버튼']
+  ]),
+  g('camera', 'galaxy', '사진 찍기', '지금 보이는 장면을 사진으로 남기고 싶을 때', '카메라 사진찍기 촬영 사진촬영', 'https://www.samsungsvc.co.kr/', '찍은 사진은 갤러리 앱에서 바로 확인할 수 있어요.', [
+    ['카메라 앱을 열어요', '카메라 모양의 앱을 눌러요. 잠금 화면에서도 카메라 아이콘을 눌러 열 수 있어요.', '카메라', '사진|동영상|기타 모드'],
+    ['찍고 싶은 곳을 화면에 담아요', '폰을 두 손으로 잡고 찍고 싶은 장면이 화면 안에 들어오게 해요.', '카메라 화면', '찍을 장면|화면 가운데|손가락으로 화면을 눌러 초점 맞추기'],
+    ['하얀 동그라미 버튼을 눌러요', '화면 아래 가운데 하얀 동그라미를 눌러 사진을 찍어요. 찍은 사진은 왼쪽 아래 작은 사진에서 볼 수 있어요.', '촬영 버튼', '하얀 동그라미|찍은 사진 미리보기|갤러리']
+  ]),
   g('text', 'galaxy', '글씨 크게 하기', '문자와 메뉴 글씨가 작아서 보기 힘들 때', '글자 폰트 폰트크기 시력 확대 화면설정', samsung + '36557', '일부 앱은 앱 안에서 글씨 크기를 별도로 조절해요.', [
     ['설정에서 디스플레이를 열어요', '톱니바퀴 모양의 설정 앱을 열고 디스플레이를 눌러요.', '설정', '알림|디스플레이|배경화면'],
     ['글자 크기 메뉴를 열어요', '글자 크기와 스타일 또는 비슷한 이름을 찾아요.', '디스플레이', '화면 밝기|글자 크기와 스타일|화면 크게/작게'],
@@ -229,11 +239,11 @@ $$('[data-filter]').forEach((b) => b.addEventListener('click', () => {
 
 let saved = '';
 try { saved = localStorage.getItem('parentphone-text') || ''; } catch {}
-setZoom(saved === 'large');
+setZoom(saved !== 'normal');
 $('#zoom').addEventListener('click', () => {
   const on = !document.documentElement.classList.contains('large');
   setZoom(on);
-  try { localStorage.setItem('parentphone-text', on ? 'large' : ''); } catch {}
+  try { localStorage.setItem('parentphone-text', on ? 'large' : 'normal'); } catch {}
   mark(on ? '글씨를 크게 했어요.' : '글씨를 기본 크기로 돌렸어요.');
 });
 
