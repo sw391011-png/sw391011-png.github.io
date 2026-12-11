@@ -48,10 +48,13 @@
     var arr = String(t("taglines")).split("|");
     return arr[(i - 1) % arr.length] || "";
   }
-  function tauntOf(i) {
+  function tauntOf(i, vars) {
     var arr = String(t("taunts")).split("|");
-    return arr[i] || arr[0];
+    var s = arr[i] || arr[0];
+    if (vars) s = s.replace(/\{(\w+)\}/g, function (m, k) { return vars[k] != null ? vars[k] : m; });
+    return s;
   }
+  function pctStr(top) { return top < 0.1 ? "<0.1%" : top.toFixed(1) + "%"; }
   function tierOf(avg) {
     for (var i = 0; i < TIERS.length; i++) if (avg < TIERS[i].top) return TIERS[i];
     return TIERS[TIERS.length - 1];
@@ -302,13 +305,13 @@
   function renderResult(r, verdict) {
     var card = $("card");
     $("resTag").textContent = r.tier ? tagline(r.tier.tag) : t("precisionSub");
-    var pctTxt = r.tier ? t("globalTop", { pct: r.top < 0.1 ? "<0.1" : r.top.toFixed(1) }) : t("accuracy") + " " + r.precisionScore + "%";
+    var pctTxt = r.tier ? t("globalTop", { pct: pctStr(r.top) }) : t("accuracy") + " " + r.precisionScore + "%";
 
     if (r.tier) {
       card.setAttribute("data-tier", String(r.tier.id));
       $("hexIcon").textContent = r.tier.icon;
       $("hexName").textContent = r.tier.name;
-      $("hexMeta").textContent = Math.round(r.avg) + "ms · " + (r.top < 0.1 ? "<0.1" : r.top.toFixed(1)) + "%";
+      $("hexMeta").textContent = Math.round(r.avg) + "ms · " + pctStr(r.top);
       $("resPct").textContent = pctTxt;
       countUp($("resMs"), Math.round(r.avg));
       $("resMeta").innerHTML = "<span>" + t("average") + " " + Math.round(r.avg) + "</span><span>" +
@@ -344,10 +347,10 @@
       vd.innerHTML = (verdict === "w" ? t("won") : t("lost")) + "<small>" +
         (diff > 0 ? t("faster", { d: diff }) : t("slower", { d: Math.abs(diff) })) +
         " · " + (diff / 1000).toFixed(2) + "s</small>";
-      $("taunt").textContent = tauntOf(diff > 0 ? 2 : 4);
+      $("taunt").textContent = tauntOf(diff > 0 ? 2 : 4, { ms: Math.round(rival.ms), d: Math.abs(diff), tier: r.tier ? r.tier.name : "" });
     } else {
       vsRow.hidden = true; vd.hidden = true;
-      $("taunt").textContent = r.tier ? tauntOf(r.tier.id <= 3 ? 1 : 6) : tauntOf(7);
+      $("taunt").textContent = r.tier ? tauntOf(r.tier.id <= 3 ? 1 : 6, { ms: Math.round(r.avg), d: 0, tier: r.tier.name }) : tauntOf(7, { ms: Math.round(r.avg), d: 0, tier: "PRECISION" });
     }
     renderCountryBars(r.avg);
   }
@@ -432,8 +435,7 @@
     x.font = "900 27px " + display;
     x.fillText(r.tier ? r.tier.name : "PRECISION", hcx, hcy + 26);
     x.font = "700 15px " + mono;
-    x.fillText(r.tier ? Math.round(r.avg) + "ms · " + (r.top < 0.1 ? "<0.1" : r.top.toFixed(1)) + "%"
-      : r.precisionScore + "%", hcx, hcy + 52);
+    x.fillText(r.tier ? Math.round(r.avg) + "ms · " + pctStr(r.top) : r.precisionScore + "%", hcx, hcy + 52);
 
     /* big ms */
     x.fillStyle = fg;
@@ -520,7 +522,7 @@
     if (!lastResult) return;
     var url = challengeUrl();
     var head = (lastResult.tier ? lastResult.tier.name + " · " : "") + Math.round(lastResult.avg) + "ms";
-    if (lastResult.tier) head += " · " + t("globalTop", { pct: lastResult.top < 0.1 ? "<0.1" : lastResult.top.toFixed(1) });
+    if (lastResult.tier) head += " · " + t("globalTop", { pct: pctStr(lastResult.top) });
     var text = head + " — REACTION ARENA " + url;
     var done = function () { toast("✓ " + t("copyLink")); };
     if (navigator.share) {

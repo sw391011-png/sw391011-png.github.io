@@ -193,9 +193,9 @@ button{font-family:inherit}
   color:#07070F;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
   filter:drop-shadow(0 8px 26px color-mix(in srgb,var(--tc,#C8FF00) 55%,transparent));
 }
-.hex__icon{font-size:20px;line-height:1}
+.hex__icon{font-size:26px;line-height:1;margin-bottom:2px}
 .hex__name{font:900 15px/1 var(--font-display);letter-spacing:.04em}
-.hex__meta{font:700 9px var(--font-mono);opacity:.85}
+.hex__meta{font:700 9.5px var(--font-mono);opacity:.9;margin-top:2px}
 .result-card__ms{font:900 clamp(58px,20vw,86px)/0.95 var(--font-mono);font-variant-numeric:tabular-nums;letter-spacing:-.04em}
 .result-card__ms small{font-size:.3em;color:var(--muted);margin-left:3px}
 .result-card__pct{font:700 14px var(--font-mono);color:var(--tc,var(--lime))}
