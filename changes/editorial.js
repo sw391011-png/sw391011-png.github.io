@@ -41,6 +41,12 @@ g.WhatChangedEditorial={
    action:"기존 회원은 계정의 현재 요금제와 변경 안내 이메일에서 첫 적용 청구일을 확인하세요.",
    category:"netflix"
  },
+ "tving-cjpay-end":{
+   source:"https://www.tving.com/help/notice/145695",
+   sourceName:"티빙 공지 'CJ PAY 신규 결제 종료 안내'(2026-12-10)",
+   action:"CJ PAY로 정기결제 중이라면 다음 결제일이 6월 9일 이전이어도, 2027-06-10 이후 갱신을 위해 결제수단을 미리 바꿔 두세요.",
+   category:"payment", benefit:"요금·혜택 변경이 아니라 결제수단 종료 공지예요. 이용권 가격은 이 공지로 바뀌지 않아요."
+ },
  "naver-membership-student-end":{
    source:"https://help.naver.com/service/23168/contents/25756?lang=ko",
    sourceName:"네이버 멤버십 이용약관 개정 공지",

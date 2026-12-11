@@ -203,7 +203,7 @@
       <span class="tag">생활서비스 요금·혜택 변경 비교</span>
     </div>
     <p class="lede">가격은 오르고, 혜택은 줄고. 모르고 손해 보지 않도록 — 내가 쓰는 구독·멤버십의 <b>가격, 혜택, 이용 조건</b> 변화를 공식 자료를 바탕으로 비교해 드립니다.</p>
-    <div class="meta-line">기준 확인일 2026-12-05 · 표시된 변경은 공식 공지 또는 언론 보도로 확인한 것만 수록</div>
+    <div class="meta-line">기준 확인일 2026-12-11 · 표시된 변경은 공식 공지 또는 언론 보도로 확인한 것만 수록</div>
     <span class="proto-flag">1단계 검증용 프로토타입 · 실제 서비스 아님 · 결제·회원가입 없음</span>
   </div>
 </header>
@@ -366,12 +366,32 @@
   </footer>
 </div>
 
-<script src="/changes/editorial.js?v=1"></script>
+<script src="/changes/editorial.js?v=2"></script>
 <script>
 /* ---------------- 데이터 ---------------- */
 const CATS = { ott:"OTT·영상", shop:"쇼핑·멤버십", delivery:"배달·식음료", life:"생활·편의점" };
 
 const CHANGES = [
+  {
+    id:"tving-cjpay-end",
+    svc:"티빙",
+    plan:"결제수단(CJ PAY)",
+    cat:"ott",
+    kind:"결제수단 종료",
+    status:"plan", statusText:"시행 예정",
+    effective:"2027-01-11", target:"티빙 이용권 신규 결제자(2027-01-11부터) · CJ PAY 정기결제 기존 이용자(2027-06-10부터)",
+    before:{val:"CJ PAY로 결제 가능", sub:"신규 결제·정기결제 모두"},
+    after:{val:"2027-01-11부터 신규 결제 불가", sub:"기존 정기결제는 2027-06-09 결제분까지 · 2027-06-10 CJ PAY 종료"},
+    impact:{type:"flat", text:"요금 변화는 없지만, 6월 9일까지 결제수단을 바꾸지 않으면 2027-06-10 이후 갱신이 끊길 수 있음"},
+    monthly:0,
+    notice:"2026-12-10",
+    checked:"2026-12-11",
+    detail:"CJ PAY로 티빙 이용권을 결제하는 방식이 단계적으로 종료됩니다. 2027년 1월 11일(월) 12:00부터 티빙 이용권을 새로 결제할 때 CJ PAY를 쓸 수 없고 다른 결제수단을 이용해야 합니다. 이미 CJ PAY로 정기결제 중인 회원은 2027년 6월 9일(수) 정기결제 도래일까지는 CJ PAY로 결제되지만, CJ PAY 서비스가 종료되는 2027년 6월 10일(목)부터는 CJ PAY를 쓸 수 없습니다. 공지가 안내한 결제수단 변경 경로는 'TVING 로그인 > MY > 이용권 관리 > 결제수단 변경'이고, 6월 9일까지 바꾸지 않으면 6월 10일 이후 이용권 갱신이 불가능해 정기결제가 종료될 수 있습니다. 이용권 가격이나 혜택은 이 공지로 바뀌지 않습니다. 체크 포인트 ① CJ PAY 정기결제 이용자는 다음 결제일이 6월 9일 이전이어도 6월 10일 이후 갱신을 위해 결제수단을 미리 바꿔 두는 편이 안전합니다. ② 공지에는 결제수단 자동 전환 안내가 없어 직접 변경해야 합니다.",
+    basis:"티빙 공지 'CJ PAY 신규 결제 종료 안내'(2026-12-10)",
+    links:[
+      {t:"티빙 공지 원문", u:"https://www.tving.com/help/notice/145695"}
+    ]
+  },
   {
     id:"naver-membership-student-end",
     svc:"네이버 멤버십",

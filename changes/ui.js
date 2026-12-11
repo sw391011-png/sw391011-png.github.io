@@ -43,6 +43,23 @@ function calculate(){
   }else if(kind==='naver'){
     applicability='공식 이용 가격 안내의 기본 월간·연간 요금을 아래에서 비교할 수 있어요.';
     bill='실제 다음 청구액은 현재 이용권, 무료 기간, 콘텐츠 업그레이드에 따라 달라질 수 있으니 내 멤버십에서 확인하세요.';
+  }else if(kind==='payment'){
+    if(x.pay==='cjpay'){
+      if(!x.next){applicability='CJ PAY 정기결제 이용자: 다음 결제 예정일을 넣으면 시점별로 확인해 드려요.';}
+      else if(x.next<='2027-06-09'){applicability='지금은 그대로: 다음 결제일 '+x.next+'은(는) CJ PAY로 결제되되, 정기결제 도래일 2027-06-09까지만 가능해요.';}
+      else {applicability='적용: '+x.next+' 결제부터는 CJ PAY를 쓸 수 없어요. 그 전에 결제수단을 바꿔야 해요.';}
+      bill='2027-01-11 12:00부터 신규 결제에 CJ PAY를 쓸 수 없고, 2027-06-10부터는 CJ PAY 자체가 종료돼요. 변경 경로: TVING 로그인 > MY > 이용권 관리 > 결제수단 변경.';
+    }else if(x.pay==='other'){
+      applicability='영향 없음: CJ PAY를 쓰지 않으면 이 공지로 결제 조건이 바뀌지 않아요.';
+      bill='이용권 가격과 다음 결제일은 이 공지와 별개로 그대로예요.';
+    }else if(x.pay==='none'){
+      applicability='해당 없음: 지금 이용 중이 아니면 바꿀 결제수단이 없어요.';
+      bill='나중에 결제할 때는 공지 시행일 이후 CJ PAY 대신 다른 결제수단을 고르면 돼요.';
+    }else{
+      applicability='확인 필요: 현재 결제 방식을 선택해 주세요.';
+      bill='결제 방식에 따라 바뀌는 내용이 달라요.';
+    }
+    highlight='요금·혜택이 아니라 결제수단 종료 공지예요. 공지에는 자동 전환 안내가 없어 직접 변경해야 해요.';
   }else if(kind==='tving'){
     applicability='요금 인상 확정 아님: 기존 요금제 유지 의무의 종료와 실제 요금 인상은 별개예요.';
     bill='현재 공지 자료로는 첫 인상 청구일이나 인상 금액을 확정할 수 없어요.';
@@ -57,6 +74,7 @@ function compare(){
     li.textContent='광고형 기본 구성의 공개 표기 요금만 비교: 두 개별 이용권 12개월 '+amt(132000)+' · 더블 광고형 12개월 '+amt(84000)+'. 상품별 기기·콘텐츠·한시 혜택이 동일하다는 뜻은 아니에요. 같은 조건 절약액으로 표시하지 않습니다.';
     const a=document.createElement('a');a.href=ed.bundle;a.textContent='스마트초이스 요금·시청 조건 확인';li.append(document.createElement('br'),a);list.append(li);return;
   }
+  if(ed?.category==='payment'){list.textContent='결제수단 변경은 요금 비교 대상이 아니에요. 결제수단을 바꿔도 이 공지 범위에서 이용권 가격과 혜택은 그대로예요.';return;}
   if(!ed?.compare){list.textContent='확인 필요: 동일 혜택을 제공하는 대안의 공식 가격과 조건을 확인한 뒤에만 계산합니다.';return;}
   const disney=ed.compare==='disney', name=disney?'스탠다드':'기본 멤버십';
   const monthly=disney?11500:4900, annual=disney?115000:46800;
