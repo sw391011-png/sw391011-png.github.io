@@ -327,7 +327,7 @@
       totalAmt: totalAmt, perNote: perNote, pastFloor: pastFloor, legalCap: legalCap,
       amount: amount, ratio: ratio, grade: grade, sense: sense,
       oneLine: pickLine(s, amount, typ, grade),
-      gifts: pickGifts(s.sit, planned > 0 ? amount : typ, s.taste),
+      gifts: pickGifts(s.sit, s.method === "group" ? totalAmt : (planned > 0 ? amount : typ), s.taste),
       mines: MINE[s.sit].slice(0, 3),
       msgs: MSG[s.sit]
     };
@@ -789,7 +789,7 @@
     if (si >= SITK.length || ri >= RELK.length || ii >= INTK.length || mi >= METHK.length || gi >= GROUPK.length || bi >= BUDK.length || pi >= PAST.length || ti >= TASTEK.length) return null;
     var scen = { sit: SITK[si], rel: RELK[ri], intimacy: INTK[ii], method: METHK[mi], group: GROUPK[gi], budget: BUDK[bi], past: PAST[pi], legal: li, taste: TASTEK[ti] };
     var amt = Number(q.get("m"));
-    return { scen: scen, amount: isFinite(amt) && amt > 0 ? Math.round(amt) : null };
+    return { scen: scen, amount: isFinite(amt) && amt > 0 ? Math.round(amt * 10) / 10 : null };
   }
   function showBanner(info) {
     var r = compute(info.scen, info.amount || 0);
