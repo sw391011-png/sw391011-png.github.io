@@ -381,6 +381,7 @@
       for (var i = 0; i < seq.length && out.length < 3; i++) take(seq[i]);
       if (out.length === before) break;
     }
+    out.sort(function (a, b) { return a.band - b.band; });
     return out;
   }
 
