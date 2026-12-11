@@ -5,6 +5,7 @@
    orchestrator; main title/sub follow the Muse AI design spec. */
 window.BC_I18N = {
   ko: {
+    brandSub: "번아웃 · 수면 위험 20초", skipNav: "건너뛰기",
     metaTitle: "번아웃·수면 위험 20초 진단 & 1분 응급 회복 | BREATHE CHECK",
     metaDesc: "5문항 20초 자기점검으로 번아웃·수면 위험 점수와 위험군 위치를 확인하세요. 4-7-8 호흡·눈목 이완 1분 회복 루틴과 결과카드 공유·비교 링크.",
     h1: "나 지금 정상인가?",
@@ -113,6 +114,7 @@ window.BC_I18N = {
   },
 
   en: {
+    brandSub: "Burnout · sleep risk in 20s", skipNav: "Skip to content",
     metaTitle: "20s Burnout & Sleep Risk Check + 1-Min Reset | BREATHE CHECK",
     metaDesc: "Answer 5 quick questions to check burnout and sleep risk, your tier and reference percentile. Includes a 1-minute 4-7-8 breathing reset and shareable cards.",
     h1: "Am I okay right now?",
@@ -221,6 +223,7 @@ window.BC_I18N = {
   },
 
   ja: {
+    brandSub: "バーンアウト・睡眠リスク 20秒", skipNav: "本文へスキップ",
     metaTitle: "バーンアウト・睡眠リスク20秒チェック＆1分応急リカバリー | BREATHE CHECK",
     metaDesc: "5問・20秒のセルフチェックで、バーンアウト・睡眠リスクのスコアとリスク層での位置を確認。4-7-8呼吸・目と首ほぐしの1分リカバリー、結果カードの共有・比較リンク付き。",
     h1: "今の私は大丈夫？",
@@ -331,6 +334,7 @@ window.BC_I18N = {
   },
 
   zh: {
+    brandSub: "倦怠与睡眠风险 20秒", skipNav: "跳到正文",
     metaTitle: "倦怠与睡眠风险20秒自测 & 1分钟急救恢复 | BREATHE CHECK",
     metaDesc: "5道题、20秒自我检测，查看你的倦怠与睡眠风险分数以及在风险人群中的位置。附4-7-8呼吸、眼颈放松1分钟恢复练习，以及结果卡片分享与对比链接。",
     h1: "我现在还好吗？",
@@ -441,6 +445,7 @@ window.BC_I18N = {
   },
 
   es: {
+    brandSub: "Burnout y sueño en 20 s", skipNav: "Saltar al contenido",
     metaTitle: "Test de burnout y sueño en 20 s y recuperación de 1 minuto | BREATHE CHECK",
     metaDesc: "Autoevaluación de 5 preguntas en 20 segundos: conoce tu puntuación de riesgo de burnout y sueño y tu posición entre los grupos de riesgo. Incluye una rutina de 1 minuto con respiración 4-7-8 y relajación de ojos y cuello, y tarjeta de resultados con enlace para compartir y comparar.",
     h1: "¿Estoy bien ahora mismo?",
@@ -551,6 +556,7 @@ window.BC_I18N = {
   },
 
   fr: {
+    brandSub: "Burnout & sommeil en 20 s", skipNav: "Aller au contenu",
     metaTitle: "Burnout et sommeil : test en 20 s et récupération en 1 minute | BREATHE CHECK",
     metaDesc: "Auto-évaluation en 5 questions et 20 secondes : découvrez votre score de risque de burnout et de sommeil et votre position parmi les niveaux de risque. Routine d'1 minute avec respiration 4-7-8 et détente des yeux et de la nuque, carte de résultat et lien à partager pour comparer.",
     h1: "Est-ce que ça va, là, maintenant ?",
@@ -661,6 +667,7 @@ window.BC_I18N = {
   },
 
   de: {
+    brandSub: "Burnout & Schlaf in 20 s", skipNav: "Zum Inhalt springen",
     metaTitle: "Burnout- & Schlafrisiko: 20-Sekunden-Test und 1-Minuten-Erholung | BREATHE CHECK",
     metaDesc: "Selbsttest mit 5 Fragen in 20 Sekunden: Finde deinen Wert für Burnout- und Schlafrisiko heraus und sieh, wo du im Risikovergleich stehst. Mit 1-Minuten-Routine aus 4-7-8-Atmung und Augen-Nacken-Entspannung, Ergebniskarte und Link zum Teilen und Vergleichen.",
     h1: "Geht es mir gerade noch gut?",
@@ -771,6 +778,7 @@ window.BC_I18N = {
   },
 
   pt: {
+    brandSub: "Burnout e sono em 20 s", skipNav: "Ir para o conteúdo",
     metaTitle: "Risco de burnout e sono: teste de 20 s e recuperação de 1 minuto | BREATHE CHECK",
     metaDesc: "Autoavaliação de 5 perguntas em 20 segundos: descubra sua pontuação de risco de burnout e sono e sua posição entre os níveis de risco. Inclui rotina de 1 minuto com respiração 4-7-8 e relaxamento de olhos e pescoço, além de card de resultado e link para compartilhar e comparar.",
     h1: "Eu estou bem agora?",
