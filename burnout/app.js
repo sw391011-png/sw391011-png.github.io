@@ -61,6 +61,7 @@
     if (md) md.setAttribute("content", t("metaDesc"));
     $("lang").value = state.lang;
     renderQuiz();
+    if (state.rival) renderRivalBanner();
     if (state.result) renderResult();
     if (!$("recoverScreen").hidden) syncRecoverCopy();
   }
@@ -119,6 +120,7 @@
     if (!state.rival) return;
     var el = $("challengeBanner");
     var pct = engine.getPercentile(Math.round(state.rival.score / 15 * 100), "KR");
+    if (state.rival.tier.level === 1) pct = Math.max(1, Math.round(100 - pct));
     el.innerHTML = "";
     var txt = document.createElement("span");
     txt.innerHTML = t("rivalBanner", {
@@ -268,7 +270,10 @@
     pill.style.background = "color-mix(in srgb, var(" + colorVar + ") 14%, transparent)";
     $("tierName").textContent = t(tier.key + "Name");
     var pct = r.percentileKR;
-    $("tierTop").textContent = t("resTop", { pct: fmtPct(pct) });
+    var lowPct = Math.max(1, Math.round(100 - pct));
+    $("tierTop").textContent = r.tier.level === 1
+      ? t("resBottom", { pct: lowPct })
+      : t("resTop", { pct: fmtPct(pct) });
 
     $("scoreNum").textContent = String(r.total);
     $("scoreMax").textContent = String(r.totalMax);
@@ -280,9 +285,7 @@
     $("disclaimer").textContent = t("disclaimer");
 
     var secs = Math.max(6, Math.round(state.quizMs / 1000));
-    $("metaLine").textContent = t("metaLine", {
-      n: secs, pct: fmtPct(pct), ref: t("refNote")
-    });
+    $("metaLine").textContent = t("metaLine", { n: secs });
 
     var vs = $("resultScreen").querySelector(".vs");
     if (vs) vs.remove();
@@ -294,7 +297,9 @@
         "<div><b class='num'>" + state.rival.score + "</b><span></span></div>";
       box.children[0].lastChild.textContent = t("you");
       box.children[2].lastChild.textContent = t("friend");
-      $("tierLine").after(box);
+      var note = $("resultScreen").querySelector(".tier-note");
+      if (note && note.nextSibling) note.parentNode.insertBefore(box, note.nextSibling);
+      else $("tierDo").closest(".tier-note").after(box);
     }
     $("recoverBtn").textContent = state.recovered ? t("recoverAgain") : t("ctaRecover");
   }
@@ -364,7 +369,8 @@
 
     x.fillStyle = "#F2F5FF";
     x.font = "900 132px Inter, Pretendard, sans-serif";
-    var pctTxt = "TOP " + fmtPct(r.percentileKR) + "%";
+    var pctTxt = (r.tier.level === 1 ? "BOTTOM " : "TOP ") +
+      fmtPct(r.tier.level === 1 ? Math.max(1, 100 - r.percentileKR) : r.percentileKR) + "%";
     x.fillText(pctTxt, M, 420);
     x.fillStyle = "#9AA6C0";
     x.font = "700 30px Inter, Pretendard, sans-serif";
