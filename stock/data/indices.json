@@ -1,1 +1,63 @@
-{"updated":"2026-12-11T12:32:04+09:00","items":[{"ticker":"KOSDAQ","name":"코스닥","market":"KR","currency":"PT","price":714.58,"change":-19.2,"changePct":-2.62},{"ticker":"KOSPI","name":"코스피","market":"KR","currency":"PT","price":5126.46,"change":-224.63,"changePct":-4.2},{"ticker":"KRW=X","name":"원/달러","market":"FX","currency":"KRW","price":1331.58,"prevClose":1317.0999755859375,"change":14.480024414062427,"changePct":1.0993868865285528},{"ticker":"^GSPC","name":"S&P 500","market":"US","currency":"USD","price":7046.57,"prevClose":7258.06982421875,"change":-211.4998242187503,"changePct":-2.913995447012885},{"ticker":"^IXIC","name":"나스닥","market":"US","currency":"USD","price":23334.34,"prevClose":24063.380859375,"change":-729.0408593749999,"changePct":-3.029669287268788},{"ticker":"^VIX","name":"VIX","market":"US","currency":"USD","price":26.23,"prevClose":20.729999542236328,"change":5.500000457763672,"changePct":26.531599513823913}]}
+{
+ "updated": "2026-12-11T16:13:04+09:00",
+ "items": [
+  {
+   "ticker": "KOSDAQ",
+   "name": "코스닥",
+   "market": "KR",
+   "currency": "PT",
+   "price": 707.88,
+   "change": -16.75,
+   "changePct": -2.31
+  },
+  {
+   "ticker": "KOSPI",
+   "name": "코스피",
+   "market": "KR",
+   "currency": "PT",
+   "price": 5064.32,
+   "change": -286.77000000000044,
+   "changePct": -5.36
+  },
+  {
+   "ticker": "KRW=X",
+   "name": "원/달러",
+   "market": "FX",
+   "currency": "KRW",
+   "price": 1327.72,
+   "change": -2.519999999999982,
+   "changePct": -0.19,
+   "prevClose": 1330.24
+  },
+  {
+   "ticker": "^GSPC",
+   "name": "S&P 500",
+   "market": "US",
+   "currency": "USD",
+   "price": 7046.57,
+   "change": -211.5,
+   "changePct": -2.91,
+   "prevClose": 7258.07
+  },
+  {
+   "ticker": "^IXIC",
+   "name": "나스닥",
+   "market": "US",
+   "currency": "USD",
+   "price": 23334.34,
+   "change": -729.0430000000015,
+   "changePct": -3.03,
+   "prevClose": 24063.383
+  },
+  {
+   "ticker": "^VIX",
+   "name": "VIX",
+   "market": "US",
+   "currency": "USD",
+   "price": 26.23,
+   "change": 5.5,
+   "changePct": 26.53,
+   "prevClose": 20.73
+  }
+ ]
+}
