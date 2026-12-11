@@ -19,12 +19,20 @@ class BurnoutEngine {
     decimals: 0
   };
 
-  /* Reference distribution (0-100 risk index). Unvalidated: mu/sigma are service
-     design values chosen so the four tiers land near the share shown in the design spec.
-     Replace with measured survey data before calling it a population percentile. */
+  /* Reference distribution for the displayed percentile. Anchors are (risk index 0-100 -> top %)
+     pairs. ChatGPT's truncated-normal model was the starting point, but the four tier labels in the
+     design spec each carry a share (안정 하위 20%, 주의 상위 38%, 고위험 상위 18%, 긴급 상위 7%),
+     so the anchors were fitted to those labels and interpolated inside each band.
+     Unvalidated: this is a service reference, not a measured population survey. */
   static DISTRIBUTIONS = {
-    KR: { mu: 45, sigma: 24, min: 0, max: 100, validated: false, source: "synthetic-reference-v1" },
-    GLOBAL: { mu: 45, sigma: 24, min: 0, max: 100, validated: false, source: "synthetic-reference-v1" }
+    KR: {
+      mu: 45, sigma: 24, min: 0, max: 100, validated: false, source: "design-anchors-v1",
+      anchors: [[0, 99], [26.7, 79], [33.3, 38], [46.7, 19], [53.3, 18], [73.3, 8], [80, 7], [100, 2]]
+    },
+    GLOBAL: {
+      mu: 45, sigma: 24, min: 0, max: 100, validated: false, source: "design-anchors-v1",
+      anchors: [[0, 99], [26.7, 79], [33.3, 38], [46.7, 19], [53.3, 18], [73.3, 8], [80, 7], [100, 2]]
+    }
   };
 
   /* Tiers follow the Muse AI design spec: total 0-15, four bands. */
@@ -96,11 +104,22 @@ class BurnoutEngine {
   getPercentile(score, region = "KR") {
     const d = this.distributions[region] || this.distributions.KR;
     const x = this.clamp(score, d.min, d.max);
-    const lower = this.normalCDF((d.min - d.mu) / d.sigma);
-    const upper = this.normalCDF((d.max - d.mu) / d.sigma);
-    const current = this.normalCDF((x - d.mu) / d.sigma);
-    const cdf = this.clamp((current - lower) / (upper - lower), 0, 1);
-    const top = (1 - cdf) * 100;
+    const a = d.anchors;
+    if (!Array.isArray(a) || a.length < 2) {
+      const lower = this.normalCDF((d.min - d.mu) / d.sigma);
+      const upper = this.normalCDF((d.max - d.mu) / d.sigma);
+      const current = this.normalCDF((x - d.mu) / d.sigma);
+      return Math.round(this.clamp((1 - (current - lower) / (upper - lower)) * 100, this.config.percentileFloor, 100) * 10) / 10;
+    }
+    let top = a[a.length - 1][1];
+    for (let i = 0; i < a.length - 1; i++) {
+      const [x0, y0] = a[i], [x1, y1] = a[i + 1];
+      if (x <= x1) {
+        const t = x1 === x0 ? 1 : (x - x0) / (x1 - x0);
+        top = y0 + (y1 - y0) * this.clamp(t, 0, 1);
+        break;
+      }
+    }
     return Math.round(this.clamp(top, this.config.percentileFloor, 100) * 10) / 10;
   }
 
@@ -195,7 +214,7 @@ class BurnoutEngine {
     const a = e.compute(best), b = e.compute(worst), c = e.compute(mid);
     const ok = (cond, msg) => { if (!cond) throw new Error(msg); };
     ok(a.total === 0 && a.tier.level === 1, "best case");
-    ok(a.percentileKR === 100, "best percentile");
+    ok(a.percentileKR >= 95 && a.percentileKR <= 100, "best percentile");
     ok(b.total === 15 && b.tier.level === 4, "worst case");
     ok(b.overall === 100, "worst overall");
     ok(c.total === 2 + 1 + 2 + 2 + 1, "mid total");

@@ -378,23 +378,23 @@
     wrapText(x, t(r.tier.key + "Line"), M, 610, W - M * 2, 38, 3);
 
     // bars
-    var by = 800;
+    var by = 720;
     drawBar(x, M, by, W - M * 2, t("resBurnout"), r.burnout, ["#6366F1", "#C084FC"]);
     drawBar(x, M, by + 130, W - M * 2, t("resSleep"), r.sleep, ["#2DD4BF", "#38BDF8"]);
 
     if (state.recovered) {
       x.fillStyle = "rgba(45,212,191,.14)";
-      roundRect(x, M, 1060, 470, 62, 31); x.fill();
+      roundRect(x, M, 960, 470, 62, 31); x.fill();
       x.fillStyle = "#5EEAD4";
       x.font = "800 26px Pretendard, Inter, sans-serif";
-      x.fillText("✓ " + t("finishedBadge"), M + 26, 1100);
+      x.fillText("✓ " + t("finishedBadge"), M + 26, 1000);
     }
 
     x.strokeStyle = "rgba(255,255,255,.10)";
-    x.beginPath(); x.moveTo(M, 1200); x.lineTo(W - M, 1200); x.stroke();
+    x.beginPath(); x.moveTo(M, 1120); x.lineTo(W - M, 1120); x.stroke();
     x.fillStyle = "#8B97B2";
     x.font = "500 21px Pretendard, Inter, sans-serif";
-    wrapText(x, t("disclaimer"), M, 1240, W - M * 2, 30, 2);
+    wrapText(x, t("disclaimer"), M, 1160, W - M * 2, 30, 2);
     x.textAlign = "right";
     x.fillText("sw391011-png.github.io/burnout", W - M, 1318);
     x.textAlign = "left";
