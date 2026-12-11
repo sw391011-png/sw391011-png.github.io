@@ -46,8 +46,8 @@ function calculate(){
   }else if(kind==='payment'){
     if(x.pay==='cjpay'){
       if(!x.next){applicability='CJ PAY 정기결제 이용자: 다음 결제 예정일을 넣으면 시점별로 확인해 드려요.';}
-      else if(x.next<='2027-06-09'){applicability='지금은 그대로: 다음 결제일 '+x.next+'은(는) CJ PAY로 결제되되, 정기결제 도래일 2027-06-09까지만 가능해요.';}
-      else {applicability='적용: '+x.next+' 결제부터는 CJ PAY를 쓸 수 없어요. 그 전에 결제수단을 바꿔야 해요.';}
+      else if(x.next<='2027-06-09'){applicability='지금은 그대로: 다음 결제일('+x.next+')은 CJ PAY로 결제되지만, 정기결제 도래일 2027-06-09까지만 가능해요.';}
+      else {applicability='적용: 다음 결제일('+x.next+')부터는 CJ PAY를 쓸 수 없어요. 그 전에 결제수단을 바꿔야 해요.';}
       bill='2027-01-11 12:00부터 신규 결제에 CJ PAY를 쓸 수 없고, 2027-06-10부터는 CJ PAY 자체가 종료돼요. 변경 경로: TVING 로그인 > MY > 이용권 관리 > 결제수단 변경.';
     }else if(x.pay==='other'){
       applicability='영향 없음: CJ PAY를 쓰지 않으면 이 공지로 결제 조건이 바뀌지 않아요.';
