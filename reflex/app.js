@@ -570,6 +570,7 @@
     });
     document.addEventListener("keydown", function (e) {
       if (e.code !== "Space" || e.repeat) return;
+      if (e.defaultPrevented) return;                  /* engine already consumed this press */
       if (!stage.hidden) return;                       /* arena active: engine handles Space */
       if (/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(document.activeElement.tagName)) return;
       if (e.target && e.target.closest && e.target.closest("#stage")) return;
