@@ -47,7 +47,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800;900&family=Noto+Sans+JP:wght@500;700;800&family=Noto+Sans+SC:wght@500;700;800&display=swap">
-<link rel="stylesheet" href="./styles.css?v=1.0.1">
+<link rel="stylesheet" href="./styles.css?v=1.0.2">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
 {"@type":"WebApplication","@id":"https://sw391011-png.github.io/burnout/#webapp","name":"BREATHE CHECK — 번아웃·수면 위험 20초 진단 & 1분 응급 회복","alternateName":"20s Burnout & Sleep Risk Check + 1-Min Reset","url":"https://sw391011-png.github.io/burnout/","applicationCategory":"HealthApplication","operatingSystem":"Any (Web Browser)","browserRequirements":"Requires JavaScript. Works on mobile and desktop browsers.","inLanguage":["ko","en","ja","zh","es","fr","de","pt"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["20-second 5-question burnout and sleep risk self-check","Burnout index, sleep index, 4-tier risk level and reference percentile","1-minute recovery: 4-7-8 breathing timer, 60s eye and neck release, drop one task today","1080x1350 result card PNG and a friend comparison link (?score=&tier=)"],"creator":{"@type":"Organization","name":"BREATHE CHECK"}},
@@ -286,10 +286,12 @@
   <div class="recover__stage">
     <!-- breathing -->
     <div id="paneBreath" class="rec-phase" style="display:grid;gap:18px;justify-items:center">
-      <div class="breath" id="breath" data-phase="idle">
-        <div style="text-align:center">
-          <div class="breath__count num" id="breathCount">4</div>
-          <div class="breath__sub" id="breathSub" data-i18n="breatheInShort">들이마셔요</div>
+      <div class="breath-wrap">
+        <div class="breath" id="breath" data-phase="idle">
+          <div style="text-align:center">
+            <div class="breath__count num" id="breathCount">4</div>
+            <div class="breath__sub" id="breathSub" data-i18n="breatheInShort">들이마셔요</div>
+          </div>
         </div>
       </div>
       <div class="b-stage" id="bStage" data-i18n="readyBreath">준비되면 시작해요</div>
@@ -351,8 +353,8 @@
 <canvas id="cardCanvas" width="1080" height="1350" hidden></canvas>
 
 <script src="/visit.js" defer></script>
-<script src="./i18n.js?v=1.0.1" defer></script>
-<script src="./engine.js?v=1.0.1" defer></script>
-<script src="./app.js?v=1.0.1" defer></script>
+<script src="./i18n.js?v=1.0.2" defer></script>
+<script src="./engine.js?v=1.0.2" defer></script>
+<script src="./app.js?v=1.0.2" defer></script>
 </body>
 </html>

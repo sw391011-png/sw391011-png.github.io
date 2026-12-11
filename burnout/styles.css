@@ -236,6 +236,7 @@ html[data-theme="light"] .btn--primary{color:#03110F}
 .recover__title{font-size:13px;font-weight:800;letter-spacing:.08em;color:#9AA6C0}
 .recover__close{width:38px;height:38px;border-radius:50%;border:1px solid #26334F;color:#F2F5FF;display:grid;place-items:center;background:rgba(255,255,255,.03)}
 .recover__stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;position:relative;min-height:0}
+.breath-wrap{width:340px;height:340px;display:grid;place-items:center;flex:0 0 auto}
 .breath{
   width:280px;height:280px;border-radius:50%;display:grid;place-items:center;position:relative;
   background:linear-gradient(135deg,#2DD4BF 0%,#6366F1 100%);
@@ -289,7 +290,8 @@ html[data-theme="light"] .btn--primary{color:#03110F}
 
 @media (max-width:400px){
   .app{padding:0 14px 32px}
-  .breath{width:min(74vw,280px);height:min(74vw,280px)}
+  .breath-wrap{width:min(88vw,340px);height:min(88vw,340px)}
+  .breath{width:min(72vw,280px);height:min(72vw,280px)}
   .breath__count{font-size:42px}
   .b-stage{font-size:24px}
   .gauge-num b{font-size:46px}
