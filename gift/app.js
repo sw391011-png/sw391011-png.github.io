@@ -291,12 +291,33 @@
     var grade;
     if (s.legal && amount > 5) {
       grade = { name: "한도 초과", desc: "청탁금지법상 선물 한도(5만 원)를 넘어요", tone: "warn", head: "법정 한도 초과" };
+    } else if (planned <= 0) {
+      grade = { name: "센스 만점", desc: "관계와 상황에 딱 맞는 정답 구간", tone: "good", head: "이 정도면 안전빵" };
+    } else if (amount < min * 0.7) {
+      grade = GRADES[0];
+    } else if (amount < min) {
+      grade = GRADES[1];
+    } else if (amount <= typ * 1.15) {
+      grade = GRADES[2];
+    } else if (amount <= max) {
+      grade = GRADES[3];
+    } else if (amount <= max * 1.6) {
+      grade = GRADES[4];
     } else {
-      grade = GRADES.filter(function (g) { return ratio <= g.max; })[0] || GRADES[GRADES.length - 1];
+      grade = GRADES[5];
     }
-    if (planned <= 0) grade = { name: "센스 만점", desc: "관계와 상황에 딱 맞는 정답 구간", tone: "good", head: "이 정도면 안전빵" };
 
-    var sense = Math.round(clamp(100 * (1 - Math.abs(Math.log(Math.max(ratio, 0.2))) / Math.log(2)), 5, 100));
+    var sense;
+    if (amount < min) {
+      sense = clamp(20 + 66 * (amount / Math.max(min, 0.5)), 8, 86);
+    } else if (amount <= typ) {
+      sense = 86 + 14 * ((amount - min) / Math.max(typ - min, 0.1));
+    } else if (amount <= max) {
+      sense = 100 - 14 * ((amount - typ) / Math.max(max - typ, 0.1));
+    } else {
+      sense = clamp(86 - ((amount - max) / Math.max(max, 1)) * 70, 10, 86);
+    }
+    sense = Math.round(clamp(sense, 5, 100));
     if (s.legal && amount > 5) sense = Math.min(sense, 30);
 
     return {
@@ -306,7 +327,7 @@
       totalAmt: totalAmt, perNote: perNote, pastFloor: pastFloor, legalCap: legalCap,
       amount: amount, ratio: ratio, grade: grade, sense: sense,
       oneLine: pickLine(s, amount, typ, grade),
-      gifts: pickGifts(s.sit, typ, s.taste),
+      gifts: pickGifts(s.sit, planned > 0 ? amount : typ, s.taste),
       mines: MINE[s.sit].slice(0, 3),
       msgs: MSG[s.sit]
     };
@@ -403,7 +424,7 @@
     if (state.intimacy) filled++;
     if (state.method) filled++;
     if (judged) filled = 5;
-    var msgs = ["상황부터 골라 주세요", "누구에게 주는지 알려주세요", "친밀도를 골라 주세요", "받는 분 취향을 골라 주세요", "전달 방법을 고르면 거의 다 왔어요", "아래 버튼을 누르면 판정!"];
+    var msgs = ["상황부터 골라 주세요", "누구에게 주는지 알려주세요", "친밀도를 골라 주세요", "받는 분 취향(선택)을 고르면 더 정확해요", "아래 버튼을 누르면 판정!", "판정 완료 — 아래 결과를 확인하세요"];
     $("progressFill").style.width = (filled / 5 * 100) + "%";
     $("progressNum").textContent = filled;
     $("progressMsg").textContent = msgs[filled];
