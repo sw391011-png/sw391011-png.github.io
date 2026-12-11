@@ -1,1 +1,95 @@
-{"updated":"2026-12-11T09:02:18+09:00","items":[{"ticker":"000660","date":"20261210","market":"KR","foreign":-410549.0,"organ":84115.0,"individual":-349415.0,"foreignHoldRatio":49.29},{"ticker":"005380","date":"20261210","market":"KR","foreign":-1165.0,"organ":-66448.0,"individual":68652.0,"foreignHoldRatio":23.81},{"ticker":"005930","date":"20261210","market":"KR","foreign":256881.0,"organ":31607.0,"individual":-281279.0,"foreignHoldRatio":45.98},{"ticker":"010120","date":"20261210","market":"KR","foreign":-114286.0,"organ":34142.0,"individual":76025.0,"foreignHoldRatio":18.4},{"ticker":"012450","date":"20261210","market":"KR","foreign":34465.0,"organ":-33939.0,"individual":-764.0,"foreignHoldRatio":45.01},{"ticker":"035420","date":"20261210","market":"KR","foreign":138461.0,"organ":-179849.0,"individual":41604.0,"foreignHoldRatio":35.13},{"ticker":"047810","date":"20261210","market":"KR","foreign":50379.0,"organ":-69841.0,"individual":19474.0,"foreignHoldRatio":23.55},{"ticker":"064350","date":"20261210","market":"KR","foreign":-2793.0,"organ":-61835.0,"individual":65084.0,"foreignHoldRatio":38.91},{"ticker":"267260","date":"20261210","market":"KR","foreign":-30109.0,"organ":40035.0,"individual":-9851.0,"foreignHoldRatio":33.56},{"ticker":"298040","date":"20261210","market":"KR","foreign":-216.0,"organ":5708.0,"individual":-5538.0,"foreignHoldRatio":25.75}]}
+{
+ "updated": "2026-12-11T16:13:04+09:00",
+ "items": [
+  {
+   "ticker": "000660",
+   "date": "20261210",
+   "market": "KR",
+   "foreign": -410549.0,
+   "organ": 84115.0,
+   "individual": -349415.0,
+   "foreignHoldRatio": 49.29
+  },
+  {
+   "ticker": "005380",
+   "date": "20261210",
+   "market": "KR",
+   "foreign": -1165.0,
+   "organ": -66448.0,
+   "individual": 68652.0,
+   "foreignHoldRatio": 23.81
+  },
+  {
+   "ticker": "005930",
+   "date": "20261210",
+   "market": "KR",
+   "foreign": 256881.0,
+   "organ": 31607.0,
+   "individual": -281279.0,
+   "foreignHoldRatio": 45.98
+  },
+  {
+   "ticker": "010120",
+   "date": "20261210",
+   "market": "KR",
+   "foreign": -114286.0,
+   "organ": 34142.0,
+   "individual": 76025.0,
+   "foreignHoldRatio": 18.4
+  },
+  {
+   "ticker": "012450",
+   "date": "20261210",
+   "market": "KR",
+   "foreign": 34465.0,
+   "organ": -33939.0,
+   "individual": -764.0,
+   "foreignHoldRatio": 45.01
+  },
+  {
+   "ticker": "035420",
+   "date": "20261210",
+   "market": "KR",
+   "foreign": 138461.0,
+   "organ": -179849.0,
+   "individual": 41604.0,
+   "foreignHoldRatio": 35.13
+  },
+  {
+   "ticker": "047810",
+   "date": "20261210",
+   "market": "KR",
+   "foreign": 50379.0,
+   "organ": -69841.0,
+   "individual": 19474.0,
+   "foreignHoldRatio": 23.55
+  },
+  {
+   "ticker": "064350",
+   "date": "20261210",
+   "market": "KR",
+   "foreign": -2793.0,
+   "organ": -61835.0,
+   "individual": 65084.0,
+   "foreignHoldRatio": 38.91
+  },
+  {
+   "ticker": "267260",
+   "date": "20261210",
+   "market": "KR",
+   "foreign": -30109.0,
+   "organ": 40035.0,
+   "individual": -9851.0,
+   "foreignHoldRatio": 33.56
+  },
+  {
+   "ticker": "298040",
+   "date": "20261210",
+   "market": "KR",
+   "foreign": -216.0,
+   "organ": 5708.0,
+   "individual": -5538.0,
+   "foreignHoldRatio": 25.75
+  }
+ ]
+}
