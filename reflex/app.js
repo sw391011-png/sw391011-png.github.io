@@ -547,7 +547,7 @@
   /* ---------- init ---------- */
   function init() {
     lang = detectLang();
-    var theme = store.get(LS.theme, window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+    var theme = store.get(LS.theme, "dark");
     applyTheme(theme); applySound();
     rival = readRival();
     $("nameInput").value = store.get(LS.name, "");
