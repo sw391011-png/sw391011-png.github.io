@@ -38,7 +38,7 @@ class RoundEngine {
     this.keyHandler = e => {
       if (e.code !== "Space" || e.repeat) return;
       if (e.target?.closest?.(
-        "input,textarea,select,button,[contenteditable]"
+        "input,textarea,select,[contenteditable]"
       )) return;
       if (["idle", "finished", "aborted"].includes(this.state))
         return;
