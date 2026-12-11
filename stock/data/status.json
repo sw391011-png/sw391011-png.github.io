@@ -1,1 +1,7 @@
-{"generatedAt":"2026-12-11T12:32:04+09:00","errors":[],"sources":{},"candleMode":"auto","elapsedSec":21.4}
+{
+ "generatedAt": "2026-12-11T16:13:04+09:00",
+ "errors": [],
+ "sources": {},
+ "candleMode": "force",
+ "elapsedSec": 39.2
+}
