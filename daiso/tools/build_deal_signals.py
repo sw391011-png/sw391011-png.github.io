@@ -38,7 +38,9 @@ MALL_FILES = [
 MIN_OBS_FOR_VERDICT = 2      # 이 일수 미만이면 판정하지 않는다
 CHEAP_MARGIN = 0.02          # 평균가보다 2% 이상 싸면 '평균보다 저렴'
 WARN_MARGIN = 0.05           # 평균가보다 5% 이상 비싸면 '가격 상승 주의'
-GOUGE_DISCOUNT = 20          # 표기 할인율 20% 이상인데 평균가 이상이면 '거품 할인 의심'
+GOUGE_DISCOUNT = 30          # 표기 할인율 30% 이상 + 평균가 대비 5% 이상 비쌀 때 '거품 할인 의심'
+GOUGE_GAP_MIN = 5.0
+DISCOUNT_NOTE = 20           # 표기 할인율 20% 이상인데 관측 평균가 이상이면 '할인율 주의'
 GOUGE_BASE_GAP = 0.8         # '정가'가 관측 최고가의 1.25배를 넘으면 실제 판매가가 아니라고 본다
 
 # ── 이름 정규화 · 매칭 ──────────────────────────────────────────
@@ -299,9 +301,14 @@ def build_signals(malls: dict[str, dict]) -> dict:
                 disc = p.get("discountRate") or 0
                 base = p.get("basePrice") or 0
                 base_gap = bool(base) and hi <= base * GOUGE_BASE_GAP
+                gap = (cur - avg) / avg * 100 if avg else 0
                 if "lowest" not in rec["b"] and "cheap" not in rec["b"]:
-                    if cur >= avg and (disc >= GOUGE_DISCOUNT or base_gap):
+                    if cur >= avg and (base_gap or (disc >= GOUGE_DISCOUNT and gap >= GOUGE_GAP_MIN)):
+                        # 표기 할인폭과 실제 관측가가 크게 어긋나는 경우만 '거품 할인 의심'
                         rec["b"].append("gouge")
+                    elif cur >= avg and disc >= DISCOUNT_NOTE:
+                        # 할인율은 높게 적혀 있지만 관측 평균가보다는 비싼 경우
+                        rec["b"].append("disc")
             if rec["b"]:
                 rec["pct"] = round((cur - avg) / avg * 100, 1) if avg else 0
                 items[f"{mall}:{pid}"] = rec
