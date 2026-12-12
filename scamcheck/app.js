@@ -355,12 +355,14 @@
     if (q) { try { $("text").value = decodeURIComponent(escape(atob(q))); } catch (e) {} }
     updateCount();
     try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {}
-    setTimeout(() => {
+    const hideAdIfUnfilled = () => {
       const slot = $("adSlot"), ins = slot && slot.querySelector("ins");
-      if (!slot) return;
-      const filled = ins && ins.getBoundingClientRect().height > 40 && ins.querySelector("iframe");
-      if (!filled) { slot.style.display = "none"; }
-    }, 3500);
+      if (!slot || !ins) return;
+      const st = ins.getAttribute("data-ad-status");
+      if (st !== "filled") slot.style.display = "none";
+    };
+    setTimeout(hideAdIfUnfilled, 2500);
+    setTimeout(hideAdIfUnfilled, 6000);
     const hc = $("heroCount"); if (hc) hc.textContent = String(D.types.length);
     // 폰트 준비(카드 렌더 대비)
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => {});
