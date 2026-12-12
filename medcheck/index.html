@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="google-adsense-account" content="ca-pub-1228559005793652">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1228559005793652" crossorigin="anonymous"></script>
+<title>약체크 MEDCHECK — 영양제·약 중복 성분 체크 & 복용 시간 자동 배치</title>
+<meta name="description" content="먹는 약과 영양제를 선택하면 중복 성분·과다복용과 흡수 방해 조합을 확인하고, 하루 5개 시간대로 복용 스케줄을 자동 배치해 주는 무료 웹앱입니다. 회원가입 없이 기기에만 안전하게 저장됩니다.">
+<meta name="keywords" content="약체크, MEDCHECK, 영양제 중복 체크, 약 상충 확인, 복용 시간표, 영양제 조합, 복용 알람, 캘린더 연동, 약물 상호작용 참고">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="author" content="약체크 MEDCHECK">
+<meta name="color-scheme" content="light dark">
+<meta name="format-detection" content="telephone=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="약체크">
+<link rel="canonical" href="https://sw391011-png.github.io/medcheck/">
+<link rel="alternate" hreflang="x-default" href="https://sw391011-png.github.io/medcheck/">
+<link rel="alternate" hreflang="ko" href="https://sw391011-png.github.io/medcheck/?lang=ko">
+<link rel="alternate" hreflang="en" href="https://sw391011-png.github.io/medcheck/?lang=en">
+<link rel="alternate" hreflang="ja" href="https://sw391011-png.github.io/medcheck/?lang=ja">
+<link rel="alternate" hreflang="zh-Hans" href="https://sw391011-png.github.io/medcheck/?lang=zh">
+<link rel="alternate" hreflang="es" href="https://sw391011-png.github.io/medcheck/?lang=es">
+<link rel="alternate" hreflang="fr" href="https://sw391011-png.github.io/medcheck/?lang=fr">
+<link rel="alternate" hreflang="de" href="https://sw391011-png.github.io/medcheck/?lang=de">
+<link rel="alternate" hreflang="vi" href="https://sw391011-png.github.io/medcheck/?lang=vi">
+<meta property="og:title" content="약체크 MEDCHECK — 영양제·약 중복 체크 & 복용 스케줄 배치">
+<meta property="og:description" content="먹는 약·영양제의 중복 성분과 흡수 방해 조합을 확인하고, 아침 공복부터 취침 전까지 5개 시간대로 자동 배치해 보세요. 가입 없이 무료로 이용할 수 있습니다.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sw391011-png.github.io/medcheck/">
+<meta property="og:site_name" content="약체크 MEDCHECK">
+<meta property="og:image" content="https://sw391011-png.github.io/medcheck/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="약체크 MEDCHECK — 겹치는 약, 놓치는 시간, 한 번에 정리">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="약체크 MEDCHECK — 영양제·약 중복 체크 & 복용 스케줄 배치">
+<meta name="twitter:description" content="먹는 약·영양제의 중복 성분과 상충 조합을 확인하고, 5개 시간대별 복용 스케줄과 캘린더 알람(.ics)을 만들어 보세요.">
+<meta name="twitter:image" content="https://sw391011-png.github.io/medcheck/og.png">
+<meta name="theme-color" content="#F5F8FC" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0B1220" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%230D9488'/%3E%3Ctext x='32' y='43' font-size='32' text-anchor='middle'%3E%F0%9F%92%8A%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap">
+<link rel="stylesheet" href="./styles.css?v=1.0.0">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"약체크 MEDCHECK","url":"https://sw391011-png.github.io/medcheck/","description":"영양제, 상비약, 처방약을 선택하면 중복 성분과 흡수 방해 조합을 확인하고, 하루 5개 시간대로 복용 일정을 자동 배치하는 무료 다국어 웹 애플리케이션입니다.","applicationCategory":"HealthApplication","operatingSystem":"All","inLanguage":["ko","en","ja","zh-Hans","es","fr","de","vi"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"featureList":["영양제·상비약·처방약 34종 이상 및 성분 40여 종 기준 중복·상충 확인","식약처·NIH ODS 성인 1일 상한 기준 참고용 안전도 게이지 제공","아침 공복, 아침 식후, 점심 식후, 저녁 식후, 취침 전 5개 시간대 자동 배치","매일 반복 알람(.ics) 파일 다운로드 및 실시간 복용 카운트다운","1080x1350 결과 카드 PNG 저장 및 회원가입 없는 기기 내 로컬 저장"]}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"하루에 영양제 여러 개 같이 먹어도 되나요?","acceptedAnswer":{"@type":"Answer","text":"여러 제품을 함께 복용할 때는 성분이 겹쳐 성인 1일 상한 섭취량을 넘기지 않는지 확인하는 것이 중요합니다. 특정 성분끼리는 서로 흡수를 방해하기도 하므로, 성분을 대조해 적절한 시간대로 나누어 복용하는 것이 좋습니다. 정확한 복용 여부는 개인의 건강 상태에 따라 다르므로 약사나 의사와 상담하시기 바랍니다."}},{"@type":"Question","name":"철분과 칼슘은 왜 떨어뜨려 먹나요?","acceptedAnswer":{"@type":"Answer","text":"철분과 칼슘을 동시에 섭취하면 체내 흡수 경로가 겹쳐 서로의 흡수율을 떨어뜨릴 수 있습니다. 이 때문에 약체크에서는 두 성분이 함께 선택될 경우 '흡수 방해 가능' 배지로 안내하고, 서로 다른 시간대로 분리해 배치합니다."}},{"@type":"Question","name":"이 앱이 약 처방을 대신하나요?","acceptedAnswer":{"@type":"Answer","text":"아니요, 약체크는 식약처와 NIH ODS 기준 데이터를 바탕으로 중복 성분과 상충 조합을 안내하는 참고용 도구일 뿐 의학적 진단이나 처방을 대신하지 않습니다. 복용 중인 처방약은 절대 임의로 중단하지 마시고, 구체적인 복약 지도는 약사 또는 담당 의사와 상담하세요."}},{"@type":"Question","name":"알람은 어떻게 등록하나요?","acceptedAnswer":{"@type":"Answer","text":"복용 시간표 결과 화면에서 캘린더 알람(.ics) 파일을 내려받아 스마트폰 기본 캘린더 앱에서 열면 일정으로 등록됩니다. 파일에는 시간대별 복용 목록과 매일 반복 알람 설정이 포함되어 있으며, 앱 화면에서도 다음 복용까지 실시간 카운트다운과 오늘의 복용 체크리스트를 쓸 수 있습니다."}}]}
+</script>
+</head>
+<body>
+<a class="sr" href="#picker">본문으로 바로 가기</a>
+<script src="../visit.js" defer></script>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="logo" href="./" aria-label="약체크 홈">
+      <span class="pill">💊</span>
+      <span>약체크<small>MEDCHECK</small></span>
+    </a>
+    <div class="top-actions">
+      <button class="icon-btn big" id="bigBtn" type="button" aria-pressed="false" title="큰 글자" data-i18n-title="ui.big">가</button>
+      <button class="icon-btn" id="themeBtn" type="button" aria-pressed="false" title="다크 모드" data-i18n-title="ui.theme">🌙</button>
+      <select class="select" id="langSelect" aria-label="언어" data-i18n-aria="ui.lang">
+        <option value="ko">KO 한국어</option>
+        <option value="en">EN English</option>
+        <option value="ja">JA 日本語</option>
+        <option value="zh">ZH 中文</option>
+        <option value="es">ES Español</option>
+        <option value="fr">FR Français</option>
+        <option value="de">DE Deutsch</option>
+        <option value="vi">VI Tiếng Việt</option>
+      </select>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1><em data-i18n="app.title">약체크</em> <span style="font-size:.62em;font-weight:800;color:var(--muted);letter-spacing:.02em">MEDCHECK</span></h1>
+    <p class="sub" data-i18n="app.sub">내가 먹는 약, 같이 먹어도 괜찮을까?</p>
+    <span class="tagline">✦ <span data-i18n="app.tagline">겹치는 약, 놓치는 시간, 한 번에 정리</span></span>
+  </section>
+
+  <section class="card" id="picker">
+    <div class="searchbar">
+      <span class="mag">🔎</span>
+      <input id="q" type="search" autocomplete="off" placeholder="제품명·성분 검색" data-i18n-ph="search">
+      <button class="clr" id="qclear" type="button" aria-label="지우기" hidden>✕</button>
+    </div>
+    <div class="cats" id="cats" role="tablist" aria-label="카테고리"></div>
+    <div class="chips" id="chips"></div>
+    <p class="empty-note hidden" id="noResult">—</p>
+    <div class="notice hidden" id="rxNotice">⚠️ <span data-i18n="rx.notice">처방약은 임의로 중단하지 말아요.</span></div>
+  </section>
+
+  <section class="hidden" id="results" aria-live="polite">
+    <div class="card">
+      <h2>🩺 <span data-i18n="warn.title">확인할 점</span></h2>
+      <p class="hint" id="warnHint"></p>
+      <div class="gauge-row">
+        <div class="gauge">
+          <svg width="104" height="104" viewBox="0 0 104 104" aria-hidden="true">
+            <circle cx="52" cy="52" r="44" fill="none" stroke="var(--surface-2)" stroke-width="12"></circle>
+            <circle id="gaugeRing" cx="52" cy="52" r="44" fill="none" stroke="var(--primary)" stroke-width="12" stroke-linecap="round" stroke-dasharray="276.4" stroke-dashoffset="276.4"></circle>
+          </svg>
+          <div class="val num" id="gaugeVal">–</div>
+        </div>
+        <div class="gauge-label">
+          <strong data-i18n="gauge.label">조합 안전도</strong>
+          <span data-i18n="gauge.note">참고용 점수예요</span>
+        </div>
+      </div>
+      <div class="badges" id="gaugeBadges"></div>
+      <div class="wlist" id="warnList"></div>
+    </div>
+
+    <div class="card">
+      <h2>🕗 <span data-i18n="sched.title">오늘의 복용 시간표</span></h2>
+      <p class="hint" id="schedSub">—</p>
+      <button class="btn-ghost" id="timeEditBtn" type="button">⏱ <span data-i18n="sched.timeEdit">기상·취침 시간</span></button>
+      <div class="hidden" id="timeEditor" style="margin-top:10px">
+        <div class="field" id="slotTimeFields"></div>
+        <button class="btn-ghost" id="timeResetBtn" type="button" data-i18n="tray.clear">비우기</button>
+      </div>
+      <div class="timeline" id="timeline"></div>
+    </div>
+
+    <div class="card">
+      <h2>⏳ <span data-i18n="count.title">다음 복용까지</span></h2>
+      <div class="cd">
+        <div class="ring">
+          <svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
+            <circle cx="60" cy="60" r="52" fill="none" stroke="var(--surface-2)" stroke-width="10"></circle>
+            <circle id="cdRing" cx="60" cy="60" r="52" fill="none" stroke="var(--primary)" stroke-width="10" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="0"></circle>
+          </svg>
+          <div class="t"><b id="cdWhere">—</b><span id="cdSlot"></span></div>
+        </div>
+        <div class="info">
+          <div class="lbl" data-i18n="count.title">다음 복용까지</div>
+          <div class="big num" id="cdTime">--:--:--</div>
+          <div class="where" id="cdWhere2"></div>
+        </div>
+      </div>
+      <div class="cd-actions">
+        <button class="btn-primary" id="cdTaken" type="button" style="height:48px;padding:0 16px;font-size:.92rem" data-i18n="count.taken">지금 복용했어요</button>
+        <button class="btn-ghost" id="notifyBtn" type="button" data-i18n="notify.test">테스트 알림 보내기</button>
+      </div>
+      <p class="hint" id="notifyHint" style="margin:10px 0 0"></p>
+    </div>
+
+    <div class="card">
+      <h2>✅ <span data-i18n="check.title">오늘 복용 체크</span></h2>
+      <div class="progress"><i id="progBar" style="width:0%"></i></div>
+      <p class="hint" id="progText">—</p>
+      <div class="checks" id="checks"></div>
+      <div id="allDone"></div>
+    </div>
+
+    <div class="card">
+      <h2>📅 <span data-i18n="ics.cta">폰 캘린더에 매일 알람 등록하기</span></h2>
+      <p class="hint">.ics · <span data-i18n="ics.hint">아이폰·안드로이드 캘린더에서 열 수 있어요</span></p>
+      <div class="chips-row" id="icsChips">
+        <button class="pill-choice" data-min="0" aria-pressed="true" data-i18n="ics.onTime">정시</button>
+        <button class="pill-choice" data-min="5" aria-pressed="false" data-i18n="ics.min5">5분 전</button>
+        <button class="pill-choice" data-min="10" aria-pressed="false" data-i18n="ics.min10">10분 전</button>
+      </div>
+      <button class="btn-ics" id="icsBtn" type="button"><span data-i18n="ics.cta">폰 캘린더에 매일 알람 등록하기</span><small>medcheck-alarms.ics</small></button>
+    </div>
+
+    <div class="card">
+      <h2>📸 <span data-i18n="share.title">공유</span></h2>
+      <div class="toggle">
+        <button class="switch" id="hideNames" type="button" aria-pressed="false"><i></i></button>
+        <label for="hideNames" data-i18n="share.hide">약 이름 숨기기</label>
+      </div>
+      <div class="share-row">
+        <button class="btn-primary" id="pngBtn" type="button" style="height:52px" data-i18n="share.cta">결과 카드 저장</button>
+        <button class="btn-ghost" id="linkBtn" type="button" data-i18n="share.link">링크 복사</button>
+      </div>
+      <p class="hint" style="margin:12px 0 0">🔒 <span data-i18n="share.privacy">선택한 약 정보는 이 기기에만 저장돼요</span></p>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="fnote">⚠️ <span data-i18n="disclaim">이 결과는 참고용이며, 처방약은 임의로 중단하지 말아요.</span></div>
+    <div class="faq" id="faq"></div>
+    <p><span data-i18n="footer.updated">성분 기준 2026-12 · 식약처·NIH ODS</span> · <a href="../hub/">웹서비스 통합 관리</a> · <a href="../privacy.html">개인정보</a></p>
+  </footer>
+</main>
+
+<div class="tray" id="tray">
+  <div class="tray-in">
+    <div class="meta">
+      <div class="cnt" id="trayCount">선택한 약 0개</div>
+      <div class="minis" id="trayMinis"></div>
+    </div>
+    <button class="btn-ghost" id="trayClear" type="button" data-i18n="tray.clear">비우기</button>
+    <button class="btn-primary" id="trayGo" type="button" disabled data-i18n="tray.cta">시간표 만들기</button>
+  </div>
+</div>
+
+<div class="sheet-bg hidden" id="sheetBg">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <h3 id="sheetTitle" data-i18n="add.title">직접 추가</h3>
+    <p class="hint" id="sheetHint">제품 이름과 성분을 알려주세요</p>
+    <div class="field">
+      <label for="sName" data-i18n="add.name">약 이름</label>
+      <input id="sName" type="text" maxlength="30" autocomplete="off">
+    </div>
+    <div class="field">
+      <label for="sIng" data-i18n="add.ingredient">주요 성분(선택)</label>
+      <select id="sIng"></select>
+    </div>
+    <div class="field">
+      <label for="sDose" data-i18n="add.dose">1회 용량</label>
+      <input id="sDose" type="text" inputmode="decimal" placeholder="">
+    </div>
+    <div class="field">
+      <label data-i18n="add.freq">하루 횟수</label>
+      <div class="seg" id="sFreq">
+        <button type="button" data-v="1" aria-pressed="true">1</button>
+        <button type="button" data-v="2" aria-pressed="false">2</button>
+        <button type="button" data-v="3" aria-pressed="false">3</button>
+      </div>
+    </div>
+    <div class="field">
+      <label>식전 / 식후</label>
+      <div class="seg" id="sFood">
+        <button type="button" data-v="before" aria-pressed="false">식전</button>
+        <button type="button" data-v="after" aria-pressed="true">식후</button>
+        <button type="button" data-v="unknown" aria-pressed="false" data-i18n="add.unknown">모름</button>
+      </div>
+    </div>
+    <div class="sheet-actions">
+      <button class="btn-primary" id="sSave" type="button" data-i18n="add.save">추가</button>
+      <button class="btn-ghost" id="sCancel" type="button" data-i18n="add.cancel">취소</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast hidden" id="toast"></div>
+
+<script src="./data.js?v=1.0.0"></script>
+<script src="./engine.js?v=1.0.0"></script>
+<script src="./i18n.js?v=1.0.0"></script>
+<script src="./app.js?v=1.0.0"></script>
+</body>
+</html>
