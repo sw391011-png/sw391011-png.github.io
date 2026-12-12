@@ -59,11 +59,34 @@ def lang_of(x):
 
 
 def sb_config():
+    """시크릿은 환경변수(GitHub Actions) 우선, 없으면 저장소 밖 .push_secrets.json(로컬·스케줄 실행)."""
     url = (os.environ.get("SUPABASE_URL") or "").rstrip("/")
     key = os.environ.get("SUPABASE_SERVICE_ROLE_KEY") or ""
+    if not (url and key):
+        path = os.environ.get("MEDCHECK_SECRETS") or "/workspace/work/daiso-ranking/.push_secrets.json"
+        try:
+            with open(path, "r", encoding="utf-8") as f:
+                d = json.load(f)
+            url = url or (d.get("supabase_url") or "").rstrip("/")
+            key = key or (d.get("supabase_service_key") or "")
+        except Exception:
+            pass
     if not url or not key:
-        raise SystemExit("[medcheck-push] SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY 환경변수가 없습니다.")
+        print("[medcheck-push] 시크릿이 없습니다(SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY). 건너뜁니다.")
+        raise SystemExit(0)
     return url, key
+
+
+def vapid_private():
+    priv = os.environ.get("VAPID_PRIVATE_KEY") or ""
+    if priv:
+        return priv
+    path = os.environ.get("MEDCHECK_SECRETS") or "/workspace/work/daiso-ranking/.push_secrets.json"
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            return json.load(f).get("vapid_private_key") or ""
+    except Exception:
+        return ""
 
 
 def sb_headers(key, prefer=None):
@@ -173,9 +196,10 @@ def build_payload(mc, slot, now_local):
 
 def send_one(row, payload, timeout=12):
     from pywebpush import webpush, WebPushException
-    priv = os.environ.get("VAPID_PRIVATE_KEY") or ""
+    priv = vapid_private()
     if not priv:
-        raise SystemExit("[medcheck-push] VAPID_PRIVATE_KEY 환경변수가 없습니다.")
+        print("[medcheck-push] VAPID_PRIVATE_KEY 가 없습니다. 건너뜁니다.")
+        raise SystemExit(0)
     claims = {"sub": os.environ.get("VAPID_SUBJECT") or "mailto:sw391011@gmail.com"}
     info = {"endpoint": row["endpoint"], "keys": {"p256dh": row["p256dh"], "auth": row["auth"]}}
     try:
