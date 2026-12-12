@@ -5,6 +5,7 @@
 ```sh
 python3 daiso/tools/build_static.py
 python3 daiso/tools/build_static.py --check
+python3 daiso/tools/build_deal_signals.py   # 가격 신호·교차 비교만 다시 만들 때
 ```
 
 갱신되는 파일:
@@ -20,3 +21,31 @@ python3 daiso/tools/build_static.py --check
 `daiso/data/*.json`을 갱신하는 수집기(`work/daiso-ranking/build_site_data.py`)를 돌린 뒤에는 이 스크립트도 함께
 실행해야 정적 페이지의 순위·관측 시각·JSON-LD가 JSON과 같은 시점이 됩니다. `--check`는 커밋된 스냅샷이 최신인지 확인합니다.
 기존 랭킹 앱은 기존 JSON을 읽고, 가격·순위 분석 글(`market-notes.html`)은 관측 날짜가 고정된 편집 글이라 이 명령이 덮어쓰지 않습니다.
+
+## 가격 신호 · 교차 비교 (`build_deal_signals.py`, 2026-12-12 추가)
+
+`build_static.py`가 매일 데이터 갱신 뒤 자동으로 함께 실행합니다(`--check` 모드에서는 실행하지 않음).
+원자료인 `data/price-history/{몰}.json`(실제 수집한 일별 판매가)과 `data/{몰}.json`만 읽으므로, 수집기가 데이터를
+덮어써도 다음 실행에서 그대로 다시 만들어집니다.
+
+- `data/deal-signals.json` — 상품별 관측 일수·최저·최고·평균·현재가와 배지 코드.
+  - `lowest` 역대(관측) 최저가, `cheap` 관측 평균가보다 2% 이상 저렴, `warn` 평균가보다 5% 이상 비쌈,
+    `gouge` 거품 할인 의심(표기 할인율 20% 이상인데 평균가 이상이거나, 정가가 관측 최고가의 1.25배를 넘음),
+    `day1` 관측 1일차(판정 보류), `flat` 관측 기간 내 가격 변동 없음.
+  - 관측 2일 미만은 값을 판정하지 않고 `day1`만 남깁니다. 목록 카드는 `lowest`·`cheap`·`warn`·`gouge`만 달고,
+    `day1`·`flat`은 상세 시트에서 관측 일수와 함께 보여 줍니다.
+- `data/cross-mall.json` — 19개 몰 상품명을 정규화(괄호 옵션·프로모션 문구 제거, 용량·묶음 수량 분리)해 묶은
+  '같은/비슷한 상품' 그룹. `index`(상품키 → 그룹)와 `groups`(그룹별 몰·상품·가격·링크)로 이루어집니다.
+  - 용량이 다르거나 묶음 수량(1+1, 2개입)이 다르면 다른 상품으로 봅니다. 식품은 용량이 같아야 비교합니다.
+  - 도서는 제목 토큰이 사실상 같고(한쪽이 다른 쪽을 포함) 상·하·중권 표시가 같을 때만 묶습니다.
+  - 카테고리 계열(뷰티·식품·리빙·패션·가전·도서·자동차)이 다르면 비교하지 않습니다. 그룹의 `s`는 묶은 근거 점수로,
+    0.8 이상이면 '같은 상품', 그 아래는 '비슷한 상품'으로 표시합니다.
+
+## 핫딜 투표 (Supabase)
+
+`data/` 파일이 아니라 Supabase `product_deal_votes` 테이블과 RPC 두 개를 씁니다(로그인 없이 1탭 참여).
+
+- `cast_deal_vote(p_key, p_device, p_vote)` — `p_vote`는 `buy`/`wait`. 기기 식별자(`rk_vid`) 기준 1인 1표,
+  다시 누르면 선택이 바뀝니다. 득표 수를 jsonb로 돌려줍니다.
+- `get_deal_votes(p_keys text[])` — 상품키 배열의 득표 수를 `{키: {b, w}}`로 돌려줍니다.
+- 테이블은 RLS가 켜져 있고 `anon`은 직접 읽고 쓸 수 없습니다(SECURITY DEFINER RPC만 실행 권한).

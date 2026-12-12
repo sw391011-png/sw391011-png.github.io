@@ -52,7 +52,12 @@
     dealList: [],
     dealShown: 0,
     byKey: null,
-    noti: null
+    noti: null,
+    signals: null,        // data/deal-signals.json (가격 신호)
+    loadingSignals: null,
+    cross: null,          // data/cross-mall.json (교차 비교)
+    loadingCross: null,
+    votes: {}             // "mall:id" -> {b,w,ts} 득표 캐시
   };
 
   var el = {};
@@ -147,6 +152,8 @@
   /* ── 데이터 ──────────────────────────── */
   function loadIndex() {
     el.reloadBtn.classList.add("spin");
+    loadSignals();   // 🏷️ 카드 배지용 가격 신호 — 도착하면 목록만 다시 그린다
+    loadCross();     // ⚖️ 교차 비교 (상세 시트에서 사용)
     fetch("data/index.json?v=" + Date.now(), { cache: "no-store" })
       .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
       .then(function (idx) {
@@ -818,6 +825,8 @@
     var favOn = !!(window.RKFav && window.RKFav.has(x.mall, p.id));
     var extraBadges = ydayBadges(x);
     if (isNewItem(x.mall, x.tabKey, p.id)) extraBadges.unshift(["newin", "신규"]);
+    var pb = priceBadge(x.mall, p);
+    if (pb) extraBadges.unshift(pb);
     var buy = "";
     if (p.productUrl) {
       buy = '<a class="card-buy" href="' + esc(p.productUrl) + '" rel="noopener noreferrer" ' +
@@ -1172,6 +1181,253 @@
       .catch(function (e) { delete state.loadingHist[mall]; throw e; });
     state.loadingHist[mall] = p;
     return p;
+  }
+
+  /* ── 🏷️ 가격 신호 (역대 최저가·평균 대비·거품 할인) ─────────
+     data/deal-signals.json 은 매일 08:00 갱신 파이프라인이 실제 수집가 기록
+     (data/price-history/*.json)만 읽어 미리 계산해 둔 값입니다. 파일이 없거나
+     아직 관측이 짧으면 배지만 조용히 빠집니다. */
+  var SIGNAL_URL = "data/deal-signals.json";
+  function loadSignals() {
+    if (state.signals) return Promise.resolve(state.signals);
+    if (state.loadingSignals) return state.loadingSignals;
+    state.loadingSignals = fetch(SIGNAL_URL, { cache: "no-cache" })
+      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then(function (d) {
+        state.signals = d;
+        delete state.loadingSignals;
+        refreshForSignals();
+        return d;
+      })
+      .catch(function () {
+        delete state.loadingSignals;
+        state.signals = { items: {} };
+        return state.signals;
+      });
+    return state.loadingSignals;
+  }
+  function refreshForSignals() {
+    // 첫 화면만 그려진 상태면 배지를 붙여 다시 그린다(스크롤을 이미 내렸으면 그대로 둔다).
+    if (state.mode !== "rank" || !state.filtered.length || state.shown > CHUNK) return;
+    apply();
+  }
+  function signalOf(mall, id) {
+    var s = state.signals;
+    if (!s || !s.items) return null;
+    return s.items[mall + ":" + id] || null;
+  }
+  function sigLabel(s, short, code) {
+    var c = code || (s.b && s.b[0]) || "";
+    var p = Math.round(Math.abs(s.pct || 0));
+    if (c === "lowest") return short ? "역대 최저가" : "역대 최저가 · 지금이 관측 최저예요";
+    if (c === "cheap") return short ? "평균 -" + p + "%" : "관측 평균가보다 " + p + "% 저렴";
+    if (c === "warn") return short ? "평균 +" + p + "%" : "관측 평균가보다 " + p + "% 비쌈";
+    if (c === "gouge") return short ? "거품 할인 의심" : "거품 할인 의심 · 표기 할인폭보다 실제 가격이 높아요";
+    if (c === "day1") return short ? "관측 1일차" : "관측 1일차 · 가격 판정 보류";
+    if (c === "flat") return short ? "가격 변동 없음" : "관측 " + (s.n || 0) + "일 동안 가격 변동 없음";
+    return "";
+  }
+  function sigTitle(s) {
+    return "관측 " + (s.n || 0) + "일 · 최저 " + num(s.lo) + "원 · 평균 " + num(s.avg) +
+      "원 · 최고 " + num(s.hi) + "원 · 현재 " + num(s.cur) + "원";
+  }
+  function priceBadge(mall, p) {
+    if (!p || !p.price) return null;
+    var s = signalOf(mall, p.id);
+    if (!s || !s.b || !s.b.length) return null;
+    var code = s.b[0];
+    // 카드에는 실제 판단이 선 신호만 단다(관측 1일차·가격 변동 없음은 상세 시트에서 보여 줌).
+    if (code === "day1" || code === "flat") return null;
+    return [code, sigLabel(s, true, code)];
+  }
+
+  /* ── ⚖️ 19개 몰 같은 상품 교차 비교 ────────────────
+     tools/build_deal_signals.py 가 상품명·용량·묶음 수량을 정규화해 만든 그룹입니다. */
+  var CROSS_URL = "data/cross-mall.json";
+  function loadCross() {
+    if (state.cross) return Promise.resolve(state.cross);
+    if (state.loadingCross) return state.loadingCross;
+    state.loadingCross = fetch(CROSS_URL, { cache: "no-cache" })
+      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then(function (d) { state.cross = d; delete state.loadingCross; return d; })
+      .catch(function () { delete state.loadingCross; state.cross = { index: {}, groups: [] }; return state.cross; });
+    return state.loadingCross;
+  }
+  function crossSectionHTML(mall, p) {
+    if (!p.price) return "";
+    return '<div class="sec cross-sec" id="crossSec" data-mall="' + esc(mall) + '" data-id="' + esc(p.id) + '">' +
+      '<h3><span class="ico">⚖️</span>다른 몰 가격 비교</h3>' +
+      '<div class="cx-body"><p class="cx-loading">같은 상품을 파는 다른 몰을 찾는 중…</p></div>' +
+      "</div>";
+  }
+  function renderCross(mall, p) {
+    var sec = el.sheetBody.querySelector("#crossSec");
+    if (!sec) return;
+    var body = sec.querySelector(".cx-body");
+    loadCross().then(function (d) {
+      if (!sec.isConnected || !el.sheetBody.contains(sec)) return;
+      var gi = d && d.index ? d.index[mall + ":" + p.id] : undefined;
+      var g = (gi === undefined || gi === null || !d.groups) ? null : d.groups[gi];
+      if (!g) {
+        body.innerHTML = '<p class="cx-none">다른 19개 몰에서 <b>같은 상품을 찾지 못했어요</b>.<br>' +
+          "단독 판매이거나 이름이 달라 자동 비교가 어려운 상품입니다.</p>" +
+          '<p class="note">상품명·용량·묶음 수량을 기준으로 매일 자동 비교합니다. 같은 상품이 다른 몰에 들어오면 다음 갱신부터 표시됩니다.</p>';
+        return;
+      }
+      var mine = p.price || 0;
+      var rows = g.it.map(function (it) {
+        var isMine = it[0] === mall && String(it[1]) === String(p.id);
+        var diff = mine ? it[3] - mine : 0;
+        var tag = isMine ? '<span class="cx-me">지금 보는 상품</span>'
+          : diff === 0 ? '<span class="cx-same">같은 가격</span>'
+            : diff < 0 ? '<span class="cx-down">' + num(-diff) + '원 더 저렴</span>'
+              : '<span class="cx-up">' + num(diff) + '원 더 비쌈</span>';
+        return '<li class="cx-row' + (isMine ? " is-me" : "") + '">' +
+          '<span class="cx-mall">' + esc(mallLabel(it[0])) + "</span>" +
+          '<div class="cx-info"><a class="cx-name" href="' + esc(it[4]) + '" rel="noopener noreferrer">' + esc(it[2]) +
+          "</a><div class=\"cx-line\"><span class=\"cx-price\">" + num(it[3]) + "원</span>" + tag + "</div></div></li>";
+      }).join("");
+      var conf = (g.s || 0) >= 0.8 ? "같은 상품" : "비슷한 상품";
+      body.innerHTML =
+        '<p class="cx-lead">' + g.nm + "개 몰 · " + g.n + "개 상품을 " + conf + "으로 묶었어요.</p>" +
+        '<ul class="cx-list">' + rows + "</ul>" +
+        '<p class="note">상품명·용량·묶음 수량을 기준으로 자동 묶은 참고용 비교입니다. 옵션·배송비·쿠폰에 따라 실제 결제 금액은 달라질 수 있으니 구매 전 공식몰에서 확인하세요.</p>';
+    }).catch(function () {
+      if (!el.sheetBody.contains(sec)) return;
+      body.innerHTML = '<p class="cx-none">교차 비교 목록을 불러오지 못했어요.</p>';
+    });
+  }
+
+  /* ── 🗳️ 「지금 살까? 기다릴까?」 1탭 투표 (Supabase) ────────
+     로그인 없이 기기 식별자(rk_vid)로 1인 1표. 같은 기기에서 다시 누르면 선택이 바뀝니다. */
+  var LS_VOTES = "rk.votes";
+  function deviceId() {
+    try {
+      var v = localStorage.getItem("rk_vid");
+      if (!v) {
+        v = (window.crypto && window.crypto.randomUUID)
+          ? window.crypto.randomUUID()
+          : "rk-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10);
+        localStorage.setItem("rk_vid", v);
+      }
+      return v;
+    } catch (e) { return ""; }
+  }
+  function votesMap() { return readJSON(LS_VOTES, {}) || {}; }
+  function myVote(key) { return votesMap()[key] || ""; }
+  function setMyVote(key, v) {
+    var m = votesMap();
+    if (v) m[key] = v; else delete m[key];
+    writeJSON(LS_VOTES, m);
+  }
+  function voteSectionHTML(mall, p) {
+    if (!p.price) return "";
+    return '<div class="sec vote-sec" id="voteSec" data-key="' + esc(mall + ":" + p.id) + '">' +
+      '<h3><span class="ico">🗳️</span>지금 살까? 기다릴까?</h3>' +
+      '<p class="vote-sub">로그인 없이 1탭으로 참여할 수 있어요. 다른 사람들은 어떻게 생각하는지 바로 보여드려요.</p>' +
+      '<div class="vote-btns">' +
+        '<button type="button" class="vote-btn buy" data-vote="buy" aria-pressed="false">' +
+          '<b>👍 지금 살까?</b><span class="vote-n" data-n="buy">-</span></button>' +
+        '<button type="button" class="vote-btn wait" data-vote="wait" aria-pressed="false">' +
+          '<b>⏳ 기다릴까?</b><span class="vote-n" data-n="wait">-</span></button>' +
+      "</div>" +
+      '<div class="vote-gauge" role="img" aria-label="투표 득표율">' +
+        '<span class="vg-buy" style="width:50%"></span><span class="vg-wait" style="width:50%"></span></div>' +
+      '<p class="vote-sum">득표를 불러오는 중…</p>' +
+      "</div>";
+  }
+  function paintVote(key) {
+    var sec = el.sheetBody.querySelector("#voteSec");
+    if (!sec || sec.getAttribute("data-key") !== key) return;
+    var v = state.votes[key] || null;
+    var mine = myVote(key);
+    var b = v ? (v.b || 0) : 0;
+    var w = v ? (v.w || 0) : 0;
+    var total = b + w;
+    var bp = total ? Math.round((b / total) * 100) : 50;
+    var wp = total ? 100 - bp : 50;
+    sec.querySelectorAll(".vote-btn").forEach(function (btn) {
+      var isBuy = btn.getAttribute("data-vote") === "buy";
+      var on = mine === (isBuy ? "buy" : "wait");
+      btn.classList.toggle("is-on", on);
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+      var n = btn.querySelector(".vote-n");
+      if (n) n.textContent = v ? (isBuy ? b : w) + "명" : "-";
+    });
+    var bar = sec.querySelector(".vote-gauge");
+    if (bar) {
+      bar.classList.toggle("has", !!total);
+      bar.querySelector(".vg-buy").style.width = bp + "%";
+      bar.querySelector(".vg-wait").style.width = wp + "%";
+    }
+    var sum = sec.querySelector(".vote-sum");
+    if (!sum) return;
+    if (v && v.err) sum.textContent = "득표를 불러오지 못했어요. 잠시 후 다시 열어 주세요.";
+    else if (!v || !v.ts) sum.textContent = "득표를 불러오는 중…";
+    else if (!total) sum.textContent = "아직 투표가 없어요. 첫 표를 남겨 보세요!";
+    else sum.textContent = "참여 " + total + "명 · 지금 사기 " + b + "명(" + bp + "%) · 기다리기 " + w + "명(" + wp + "%)";
+    if (mine && !(v && v.err)) {
+      sum.textContent += " · 내 선택: " + (mine === "buy" ? "지금 사기" : "기다리기");
+    }
+  }
+  function voteClient() {
+    // comments.js 가 만든 supabase 클라이언트를 그대로 쓴다(RKAuth.sb 는 클라이언트 객체).
+    var a = window.RKAuth;
+    var c = a && a.sb;
+    return (c && typeof c.rpc === "function") ? c : null;
+  }
+  function fetchVotes(key) {
+    var c = state.votes[key];
+    if (c && c.ts && Date.now() - c.ts < 60000) { paintVote(key); return; }
+    var sb = voteClient();
+    if (!sb) {
+      state.votes[key] = { b: 0, w: 0, ts: Date.now(), err: 1 };
+      paintVote(key);
+      return;
+    }
+    sb.rpc("get_deal_votes", { p_keys: [key] }).then(function (res) {
+      if (res && res.error) throw res.error;
+      var d = (res && res.data && res.data[key]) || { b: 0, w: 0 };
+      state.votes[key] = { b: d.b || 0, w: d.w || 0, ts: Date.now() };
+      paintVote(key);
+    }).catch(function () {
+      state.votes[key] = { b: 0, w: 0, ts: Date.now(), err: 1 };
+      paintVote(key);
+    });
+  }
+  function castVote(key, vote) {
+    var dev = deviceId();
+    if (!dev) { appToast("이 브라우저에서는 투표를 저장할 수 없어요."); return; }
+    var sb = voteClient();
+    if (!sb) { appToast("투표 서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요."); return; }
+    var prev = myVote(key);
+    if (prev === vote) {
+      appToast("이미 ‘" + (vote === "buy" ? "지금 사기" : "기다리기") + "’에 투표했어요.");
+      return;
+    }
+    setMyVote(key, vote);
+    paintVote(key);
+    sb.rpc("cast_deal_vote", { p_key: key, p_device: dev, p_vote: vote }).then(function (res) {
+      var d = res && res.data;
+      if ((res && res.error) || !d || d.ok !== true) throw new Error("vote failed");
+      state.votes[key] = { b: d.b || 0, w: d.w || 0, ts: Date.now() };
+      paintVote(key);
+      appToast(vote === "buy" ? "👍 ‘지금 사기’에 투표했어요." : "⏳ ‘기다리기’에 투표했어요.");
+    }).catch(function () {
+      setMyVote(key, prev || "");
+      paintVote(key);
+      appToast("투표를 저장하지 못했어요. 잠시 후 다시 시도해 주세요.");
+    });
+  }
+  function bindVote(mall, p) {
+    var sec = el.sheetBody.querySelector("#voteSec");
+    if (!sec) return;
+    var key = mall + ":" + p.id;
+    sec.querySelectorAll(".vote-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () { castVote(key, btn.getAttribute("data-vote")); });
+    });
+    paintVote(key);
+    fetchVotes(key);
   }
 
   function won(v) { return num(v) + "원"; }
@@ -2233,6 +2489,13 @@
     });
     if (flags.indexOf("품절") !== -1) badges.push('<span class="bdg sold">품절</span>');
     if (isNewItem(mall, tabKey, p.id)) badges.push('<span class="bdg newin">신규</span>');
+    var sig = signalOf(mall, p.id);
+    if (sig && sig.b && sig.b.length) {
+      sig.b.forEach(function (code) {
+        badges.push('<span class="bdg ' + code + '" title="' + esc(sigTitle(sig)) + '">' +
+          esc(sigLabel(sig, false, code)) + "</span>");
+      });
+    }
     badges.push('<span class="bdg pick">' + esc(mallLabel) + " " + esc(tabLabel || "") + " " + it.rank + "위</span>");
 
     var stats = p.type === "vehicle"
@@ -2357,7 +2620,9 @@
         "</div>" +
       "</div>" +
       '<button class="cmp-add" type="button" id="cmpAdd"><span aria-hidden="true">⚖️</span><span id="cmpAddText">비교함에 담기</span></button>' +
+      voteSectionHTML(mall, p) +
       summaryBlock + stats + targetHTML(mall, p) + unitPriceHTML(p) + chartSec +
+      crossSectionHTML(mall, p) +
       '<div class="sec"><h3><span class="ico">💡</span>' + (p.type === "vehicle" ? "이 차종은" : "한눈에 보는 상품 특징") + '</h3><p class="lead">' + esc(p.summary) + "</p></div>" +
       (p.use ? '<div class="sec"><h3><span class="ico">🧭</span>어디에 쓰면 좋을까요?</h3><p class="body-text">' + esc(p.use) + "</p></div>" : "") +
       ((p.tips || []).length ? '<div class="sec"><h3><span class="ico">✅</span>활용 팁</h3><ul class="tips">' +
@@ -2422,6 +2687,7 @@
       });
     }
     bindTargetSec(mall, p);
+    bindVote(mall, p);
   }
 
   /* ── 유튜브 후기 검색어 ─────────────────── */
@@ -2543,6 +2809,7 @@
     syncCmpAddBtn();
     renderCmpTray();
     renderPriceHistory(mall, p);
+    renderCross(mall, p);
     try {
       el.sheet.setAttribute("tabindex", "-1");
       el.sheet.focus({ preventScroll: true });

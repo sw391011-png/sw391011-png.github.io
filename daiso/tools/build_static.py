@@ -9,9 +9,13 @@ import argparse
 from html import escape
 import json
 import re
+import sys
 from pathlib import Path
 from urllib.parse import urlencode, urlsplit
 from xml.etree import ElementTree as ET
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import build_deal_signals  # noqa: E402  가격 신호·교차 비교 자료 생성
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = "https://sw391011-png.github.io/daiso/"
@@ -534,6 +538,10 @@ if __name__ == "__main__":
     parser.add_argument("--check", action="store_true", help="Fail if committed snapshots are out of date")
     args = parser.parse_args()
     index = data("index")
+    if not args.check:
+        # 🏷️ 가격 신호(deal-signals.json) · ⚖️ 교차 비교(cross-mall.json)
+        # data/price-history·data/*.json 만 읽으므로 데이터가 덮어쓰여도 매일 같이 다시 만든다.
+        build_deal_signals.main()
     mall_pages(index)
     total_page(index)
     home()

@@ -1033,3 +1033,46 @@ body.has-cmp .footer{padding-bottom:calc(96px + var(--safe-b))}
 .nt-more{font-size:10.5px;color:var(--muted-2);margin-top:4px}
 .nt-sec .kw-editor{margin-top:8px;border:1px solid var(--line);border-radius:10px;padding:10px}
 .nt-sec .note{padding-bottom:2px}
+
+/* ── 🏷️ 가격 신호 배지 · ⚖️ 교차 비교 · 🗳️ 핫딜 투표 (2026-12-12) ── */
+.bdg.lowest{background:#15803D}
+.bdg.cheap{background:#1D4ED8}
+.bdg.warn{background:#C2410C}
+.bdg.gouge{background:#B91C1C}
+.bdg.day1,.bdg.flat{background:rgba(82,82,91,.9)}
+
+.cx-loading,.cx-none{font-size:13px;color:var(--text-2);line-height:1.7}
+.cx-none b{color:var(--text);font-weight:750}
+.cx-lead{font-size:12.5px;font-weight:650;color:var(--text-2);margin-bottom:8px}
+.cx-list{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
+.cx-row{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.cx-row.is-me{border-color:#C7D2FE;background:#F8FAFF}
+.cx-mall{flex:0 0 58px;font-size:11.5px;font-weight:700;color:var(--muted);padding-top:1px}
+.cx-info{min-width:0;flex:1}
+.cx-name{font-size:12.5px;color:var(--text);line-height:1.45;text-decoration:none;word-break:keep-all;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cx-line{display:flex;gap:6px;align-items:center;margin-top:4px;flex-wrap:wrap}
+.cx-price{font-size:13px;font-weight:750;color:var(--text)}
+.cx-me,.cx-same,.cx-down,.cx-up{font-size:11px;font-weight:700;border-radius:999px;padding:2px 7px;line-height:1.5}
+.cx-me{background:#EEF2FF;color:#3157E8}
+.cx-same{background:var(--soft);color:var(--muted)}
+.cx-down{background:#DCFCE7;color:#15803D}
+.cx-up{background:#FEE2E2;color:#B91C1C}
+
+.vote-sec .vote-sub{font-size:12.5px;color:var(--muted);line-height:1.65;margin-bottom:10px;word-break:keep-all}
+.vote-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.vote-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:12px 8px;
+  border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--text);
+  font:inherit;font-size:13px;font-weight:600;cursor:pointer;min-height:58px;
+  transition:border-color .15s ease,background .15s ease,transform .1s ease}
+.vote-btn b{font-size:13.5px;font-weight:750;letter-spacing:-.02em}
+.vote-btn .vote-n{font-size:11.5px;color:var(--muted);font-weight:650}
+.vote-btn.buy.is-on{border-color:#16A34A;background:#F0FDF4;color:#15803D}
+.vote-btn.wait.is-on{border-color:#D97706;background:#FFFBEB;color:#B45309}
+.vote-btn:active{transform:scale(.985)}
+.vote-gauge{display:flex;height:10px;border-radius:999px;overflow:hidden;background:var(--soft);margin:12px 0 8px}
+.vote-gauge span{display:block;height:100%;transition:width .3s ease}
+.vote-gauge .vg-buy{background:#22C55E}
+.vote-gauge .vg-wait{background:#F59E0B}
+.vote-gauge:not(.has) span{opacity:.22}
+.vote-sum{font-size:12px;color:var(--text-2);line-height:1.6;word-break:keep-all}
