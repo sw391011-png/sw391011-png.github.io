@@ -9,7 +9,7 @@
   var LANGS = ["ko", "en", "ja", "zh", "es", "fr", "de", "vi"];
   var CATS = ["all", "vitamin", "mineral", "omega", "probiotic", "otc", "herb", "rx", "custom"];
   var SLOT_KEYS = ["emptyAM", "morning", "lunch", "dinner", "bed"];
-  var DEFAULT_TIMES = { emptyAM: "07:00", morning: "08:30", lunch: "13:00", dinner: "19:00", bed: "22:30" };
+  var DEFAULT_TIMES = { emptyAM: "07:00", morning: "18:36", lunch: "13:00", dinner: "19:00", bed: "22:30" };
 
   /* 웹 푸시 — 랭킹킹과 같은 Supabase·VAPID 공개키를 쓴다. 개인키는 저장소에 없다(발송은 GitHub Actions). */
   var VAPID_PUBLIC = "BIlMIsYhidvdvKsOifRRdZHU-nYyg6dhDDFypev13SxOeqogMPWwFvPXHvMTseKVaNpcb11pMnKB31k7fnafwI0";
