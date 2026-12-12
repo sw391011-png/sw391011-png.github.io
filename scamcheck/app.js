@@ -124,7 +124,6 @@
     busy = true;
     $("go").disabled = true;
     $("result").classList.remove("on");
-    $("chipSection").style.display = "none";
     const steps = $("steps"); steps.classList.add("on");
     const lis = [...$("stepList").children];
     lis.forEach(li => li.className = "");
@@ -257,46 +256,39 @@
     const g = x.createLinearGradient(0, 0, W, H);
     g.addColorStop(0, "#1849A9"); g.addColorStop(.6, "#175CD3"); g.addColorStop(1, "#0E9384");
     x.fillStyle = g; x.fillRect(0, 0, W, H);
-    // 카드
-    x.fillStyle = "#FFFFFF"; roundRect(x, 60, 90, W - 120, H - 180, 44); x.fill();
-    const lvMap = { safe: ["#067647", "✅"], caution: ["#B54708", "⚠️"], suspicious: ["#DC6803", "🔶"], danger: ["#D92D20", "🚨"] };
-    const lv = lvMap[last.level] || lvMap.safe;
+    x.fillStyle = "#FFFFFF"; roundRect(x, 55, 80, W - 110, H - 160, 44); x.fill();
+    const lvMap = { safe: "#067647", caution: "#B54708", suspicious: "#DC6803", danger: "#D92D20" };
+    const col = lvMap[last.level] || lvMap.safe;
+    const KR = "'Noto Sans KR','Pretendard','Inter',sans-serif";
     x.textAlign = "center";
-    x.fillStyle = "#475467"; x.font = "600 30px 'Noto Sans KR','Inter',sans-serif";
-    x.fillText(T("app.title") + " · SCAMCHECK", W / 2, 190);
-    // 점수
-    x.fillStyle = lv[0];
-    x.font = "800 200px 'Inter','Noto Sans KR',sans-serif";
-    x.fillText(last.score + "%", W / 2, 430);
-    x.font = "800 54px 'Noto Sans KR','Inter',sans-serif";
-    x.fillText(T(LEVELS[last.level][0]), W / 2, 520);
-    x.font = "700 34px 'Noto Sans KR','Inter',sans-serif";
-    x.fillStyle = "#101828";
-    wrap(x, T("vd." + ({ safe: 1, caution: 2, suspicious: 3, danger: 4 }[last.level])), W / 2, 600, W - 240, 48);
-    // 신호 top3
+    x.fillStyle = "#475467"; x.font = "600 30px " + KR;
+    x.fillText(T("app.title") + " · SCAMCHECK", W / 2, 175);
+    x.fillStyle = col; x.font = "800 190px 'Inter'," + KR;
+    x.fillText(last.score + "%", W / 2, 400);
+    x.font = "800 52px " + KR;
+    x.fillText(T(LEVELS[last.level][0]), W / 2, 485);
+    x.font = "700 32px " + KR; x.fillStyle = "#101828";
+    wrap(x, T("vd." + ({ safe: 1, caution: 2, suspicious: 3, danger: 4 }[last.level])), W / 2, 560, W - 260, 44);
+    // 위험 신호 top 3
     const sigs = last.signals.filter(s => s.weight > 0).slice(0, 3);
-    x.textAlign = "left"; x.font = "800 34px 'Noto Sans KR','Inter',sans-serif"; x.fillStyle = "#101828";
-    x.fillText(T("res.sigTitle"), 130, 760);
-    x.font = "600 30px 'Noto Sans KR','Inter',sans-serif";
+    x.textAlign = "left"; x.font = "800 32px " + KR; x.fillStyle = "#101828";
+    x.fillText(T("res.sigTitle"), 120, 700);
+    x.font = "600 30px " + KR;
     sigs.forEach((s, i) => {
-      const y = 820 + i * 62;
-      x.fillStyle = "#D92D20"; x.fillText("•", 130, y);
-      x.fillStyle = "#344054"; x.fillText(fit(x, T("sg." + s.id + ".t"), W - 320), 170, y);
+      const y = 760 + i * 62;
+      x.fillStyle = "#D92D20"; x.fillText("•", 120, y);
+      x.fillStyle = "#344054"; x.fillText(fit(x, T("sg." + s.id + ".t"), W - 300), 158, y);
     });
-    if (!sigs.length) { x.fillStyle = "#475467"; x.fillText(T("sigNone"), 130, 820); }
-    // 푸터
-    x.fillStyle = "#0E9384"; roundRect(x, 110, H - 300, W - 220, 120, 28); x.fill();
-    x.fillStyle = "#FFFFFF"; x.textAlign = "center"; x.font = "700 34px 'Noto Sans KR','Inter',sans-serif";
-    x.fillText(T("sh.title") + " · " + T("app.tagline"), W / 2, H - 232);
-    x.font = "600 28px 'Inter',sans-serif";
-    x.fillText("sw391011-png.github.io/scamcheck", W / 2, H - 172);
-    if (!hide) {
-      x.fillStyle = "#98A2B3"; x.font = "500 24px 'Noto Sans KR',sans-serif";
-      x.fillText(T("res.disclaim").slice(0, 60), W / 2, H - 90);
-    } else {
-      x.fillStyle = "#98A2B3"; x.font = "500 24px 'Noto Sans KR',sans-serif";
-      x.fillText(T("sh.note"), W / 2, H - 90);
-    }
+    if (!sigs.length) { x.fillStyle = "#475467"; x.fillText(T("res.sigNone"), 120, 760); }
+    // 하단 박스
+    x.fillStyle = "#0E9384"; roundRect(x, 105, 950, W - 210, 170, 30); x.fill();
+    x.fillStyle = "#FFFFFF"; x.textAlign = "center";
+    x.font = "700 34px " + KR;
+    x.fillText(fit(x, T("sh.title"), W - 300), W / 2, 1015);
+    x.font = "600 26px 'Inter'," + KR;
+    x.fillText("sw391011-png.github.io/scamcheck", W / 2, 1075);
+    x.fillStyle = "#98A2B3"; x.font = "500 24px " + KR;
+    x.fillText(fit(x, hide ? T("sh.note") : T("app.tagline"), W - 260), W / 2, 1200);
     return cv;
   }
   function roundRect(c, x0, y0, w, h, r) { c.beginPath(); c.moveTo(x0 + r, y0); c.arcTo(x0 + w, y0, x0 + w, y0 + h, r); c.arcTo(x0 + w, y0 + h, x0, y0 + h, r); c.arcTo(x0, y0 + h, x0, y0, r); c.arcTo(x0, y0, x0 + w, y0, r); c.closePath(); }
@@ -363,6 +355,13 @@
     if (q) { try { $("text").value = decodeURIComponent(escape(atob(q))); } catch (e) {} }
     updateCount();
     try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {}
+    setTimeout(() => {
+      const slot = $("adSlot"), ins = slot && slot.querySelector("ins");
+      if (!slot) return;
+      const filled = ins && ins.getBoundingClientRect().height > 40 && ins.querySelector("iframe");
+      if (!filled) { slot.style.display = "none"; }
+    }, 3500);
+    const hc = $("heroCount"); if (hc) hc.textContent = String(D.types.length);
     // 폰트 준비(카드 렌더 대비)
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => {});
   }
