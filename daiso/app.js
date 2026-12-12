@@ -1208,6 +1208,8 @@
   }
   function refreshForSignals() {
     // 첫 화면만 그려진 상태면 배지를 붙여 다시 그린다(스크롤을 이미 내렸으면 그대로 둔다).
+    if (state.mode === "rising") { renderFeed(); return; }
+    if (state.mode === "wish") { renderWish(); return; }
     if (state.mode !== "rank" || !state.filtered.length || state.shown > CHUNK) return;
     apply();
   }
