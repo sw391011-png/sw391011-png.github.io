@@ -869,7 +869,7 @@
     $("#langSelect").addEventListener("change", function (e) {
       state.lang = e.target.value;
       store("lang", state.lang);
-      applyI18n(); renderCats(); renderChips(); renderTray(); renderFaq();
+      applyI18n(); renderCats(); renderChips(); renderTray(); renderFaq(); renderTimeFields();
       if (state.plan) { renderScore(state.plan); renderWarnings(state.plan); renderSchedule(state.plan); renderChecks(state.plan); renderCalendar(); }
       renderAlarmCard();
       autoHint();
