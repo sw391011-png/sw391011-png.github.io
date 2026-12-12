@@ -643,7 +643,8 @@
     state.custom = storeJSON("custom") || [];
     var times = storeJSON("times"); if (times) state.times = Object.assign({}, DEFAULT_TIMES, times);
     state.done = storeJSON("done") || {};
-    var savedLang = store("lang"); if (savedLang && LANGS.indexOf(savedLang) >= 0) state.lang = savedLang;
+    var savedLang = new URLSearchParams(location.search).get("lang") ? null : store("lang");
+    if (savedLang && LANGS.indexOf(savedLang) >= 0) state.lang = savedLang;
     $("#langSelect").value = state.lang;
 
     initTheme();
