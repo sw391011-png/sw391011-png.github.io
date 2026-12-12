@@ -197,6 +197,60 @@ button{font-family:inherit;cursor:pointer}
 .switch[aria-pressed="true"]{background:var(--primary)}
 .switch[aria-pressed="true"] i{transform:translateX(20px)}
 
+/* ── 알람 카드 (웹 푸시 원탭) ── */
+.alarm-card .hint{margin-bottom:10px}
+.alarm-card .hint.small{font-size:.76rem;margin:10px 0 0}
+.nstate{display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--border);border-radius:14px;background:var(--surface-2);font-size:.88rem;margin-bottom:12px}
+.nstate b{font-weight:800;min-width:0;overflow-wrap:anywhere}
+.ndot{flex:0 0 auto;width:10px;height:10px;border-radius:50%;background:var(--muted)}
+.ndot[data-state="on"]{background:var(--safe);box-shadow:0 0 0 4px color-mix(in srgb,var(--safe) 22%,transparent)}
+.ndot[data-state="off"]{background:var(--caution)}
+.ndot[data-state="denied"]{background:var(--critical)}
+.btn-alarm{
+  width:100%;height:60px;border:0;border-radius:16px;background:var(--grad);color:#fff;
+  font-size:1.05rem;font-weight:850;letter-spacing:-.01em;box-shadow:0 10px 24px rgba(29,111,242,.28);
+}
+.btn-alarm:disabled{opacity:.5;box-shadow:none}
+.btn-alarm.is-on{background:var(--surface-2);color:var(--text);border:1px solid var(--border);box-shadow:none;height:48px;font-size:.95rem}
+.naux{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px}
+.linkbtn{border:0;background:transparent;color:var(--blue);font-size:.85rem;font-weight:800;padding:2px 0;text-decoration:underline;text-underline-offset:3px}
+#notifyHint.ok{color:var(--primary)}
+#notifyHint.warn{color:var(--critical)}
+
+/* ── 구글 캘린더(접이식 보조) ── */
+.fold summary{cursor:pointer;font-weight:800;font-size:.98rem;list-style:none;display:flex;align-items:center;gap:8px}
+.fold summary::-webkit-details-marker{display:none}
+.fold summary::after{content:"▾";margin-left:auto;color:var(--muted);font-size:.9rem;transition:transform .2s}
+.fold[open] summary::after{transform:rotate(180deg)}
+.fold[open] summary{margin-bottom:10px}
+.fold-sep{height:1px;background:var(--border);margin:14px 0 12px}
+.gcal-list{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.btn-gcal{
+  display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--border);
+  border-radius:14px;background:var(--surface-2);color:var(--text);text-decoration:none;
+}
+.btn-gcal .gi{flex:0 0 auto;font-size:1.05rem}
+.btn-gcal .gt{min-width:0;flex:1}
+.btn-gcal .gt b{display:block;font-size:.9rem;font-weight:800}
+.btn-gcal .gt span{display:block;font-size:.76rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.btn-gcal .ga{flex:0 0 auto;width:28px;height:28px;border-radius:50%;background:var(--mint);color:var(--primary);display:grid;place-items:center;font-weight:900}
+
+/* ── 알람 배너 ── */
+.alarmbar{
+  position:fixed;left:50%;transform:translateX(-50%);width:min(680px,calc(100% - 16px));
+  top:calc(66px + env(safe-area-inset-top));z-index:60;
+  display:flex;align-items:center;gap:10px;background:var(--surface);
+  border:2px solid var(--primary);border-radius:18px;padding:10px 12px;
+  box-shadow:0 14px 34px rgba(13,148,136,.26);animation:abin .28s ease-out;
+}
+@keyframes abin{from{opacity:0;transform:translate(-50%,-14px)}to{opacity:1;transform:translateX(-50%)}}
+.alarmbar .ab-ic{flex:0 0 auto;font-size:1.25rem}
+.alarmbar .ab-tx{min-width:0;flex:1}
+.alarmbar .ab-tx b{display:block;font-size:.95rem}
+.alarmbar .ab-tx span{display:block;font-size:.8rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ab-taken{flex:0 0 auto;height:38px;padding:0 12px;border:0;border-radius:12px;background:var(--grad);color:#fff;font-weight:800;font-size:.82rem;white-space:nowrap}
+.ab-x{flex:0 0 auto;width:30px;height:30px;border:0;background:transparent;color:var(--muted);font-size:.95rem}
+
 /* ── misc ── */
 .notice{display:flex;gap:8px;align-items:flex-start;background:color-mix(in srgb,var(--critical) 10%,transparent);border:1px solid color-mix(in srgb,var(--critical) 32%,transparent);color:var(--text);border-radius:14px;padding:10px 12px;font-size:.84rem;font-weight:700;margin-top:10px}
 .footer{padding:26px 0 40px;color:var(--muted);font-size:.78rem;line-height:1.7}
@@ -227,5 +281,9 @@ button{font-family:inherit;cursor:pointer}
   .trow{grid-template-columns:64px minmax(0,1fr)}
   .trow .tl b{font-size:24px}
   .select{max-width:104px;font-size:.78rem}
+  .btn-alarm{font-size:1rem;height:56px}
+  .alarmbar{gap:8px;padding:9px 10px}
+  .alarmbar .ab-tx span{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .ab-taken{padding:0 10px;font-size:.78rem}
 }
 @media print{.tray,.topbar{display:none}}
