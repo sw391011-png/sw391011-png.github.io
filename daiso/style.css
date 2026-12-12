@@ -242,6 +242,7 @@ main{max-width:1200px;margin:0 auto;padding-bottom:12px}
 .bdg{
   font-size:9.5px;font-weight:700;letter-spacing:-.01em;color:#fff;border-radius:5px;
   padding:2px 6px;line-height:1.3;background:rgba(17,17,19,.86);
+  box-shadow:0 1px 3px rgba(17,17,19,.22);
 }
 .bdg.rising{background:rgba(220,38,38,.92)}
 .bdg.sold{background:rgba(82,82,91,.9)}
@@ -1039,6 +1040,7 @@ body.has-cmp .footer{padding-bottom:calc(96px + var(--safe-b))}
 .bdg.cheap{background:#1D4ED8}
 .bdg.warn{background:#C2410C}
 .bdg.gouge{background:#B91C1C}
+.bdg.disc{background:#92400E}
 .bdg.day1,.bdg.flat{background:rgba(82,82,91,.9)}
 
 .cx-loading,.cx-none{font-size:13px;color:var(--text-2);line-height:1.7}

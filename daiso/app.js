@@ -1225,6 +1225,7 @@
     if (c === "cheap") return short ? "평균 -" + p + "%" : "관측 평균가보다 " + p + "% 저렴";
     if (c === "warn") return short ? "평균 +" + p + "%" : "관측 평균가보다 " + p + "% 비쌈";
     if (c === "gouge") return short ? "거품 할인 의심" : "거품 할인 의심 · 표기 할인폭보다 실제 가격이 높아요";
+    if (c === "disc") return short ? "할인율 주의" : "할인율 주의 · 표기 할인폭이 커도 관측 평균가보다 비싸요";
     if (c === "day1") return short ? "관측 1일차" : "관측 1일차 · 가격 판정 보류";
     if (c === "flat") return short ? "가격 변동 없음" : "관측 " + (s.n || 0) + "일 동안 가격 변동 없음";
     return "";
