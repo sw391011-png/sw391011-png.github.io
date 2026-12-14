@@ -26,6 +26,7 @@
       models: ['openai/gpt-6.2-sol', 'google/gemini-3.8-flash', 'anthropic/claude-sonnet-5-5'],
       keyHint: '해당 서비스의 키', keyUrl: ''
     },
+    manual: { label: '직접 붙여넣기 (피클·뮤즈 등 앱)', short: '직접', models: ['피클', '뮤즈'] },
     demo: { label: '체험 모드 (키 없이)', short: '체험', models: ['demo'] }
   };
 
@@ -110,6 +111,7 @@
       fillModels(); node.appendChild(dl);
       const mi = q('.s-model'); mi.setAttribute('list', dl.id); mi.value = s.model;
       mi.disabled = s.provider === 'demo';
+      if (s.provider === 'manual') { q('.s-model').closest('label').firstChild.textContent = '사용하는 앱 이름'; }
       if (i === 0) node.classList.add('lead');
 
       const bind = (c, f) => q(c).addEventListener('input', e => { s[f] = e.target.value; saveConf(); });
@@ -182,7 +184,7 @@
   }
 
   function effectiveProvider(s) {
-    if (s.provider === 'demo') return 'demo';
+    if (s.provider === 'demo' || s.provider === 'manual') return s.provider;
     if (!keys[s.provider]) return 'demo';
     if (s.provider === 'custom' && !conf.customBase) return 'demo';
     return s.provider;
@@ -276,7 +278,7 @@
     const box = $('#attendees');
     box.innerHTML = '참석자: ' + conf.staff.map(s => {
       const p = effectiveProvider(s);
-      const tag = p === 'demo' ? '체험' : PROVIDERS[p].short;
+      const tag = p === 'demo' ? '체험' : p === 'manual' ? (s.model || '직접') : PROVIDERS[p].short;
       return `<span class="chip">${esc(s.emoji || '')} ${esc(s.name)} <small>${esc(s.title)} · ${esc(tag)}</small></span>`;
     }).join(' ');
     const demoCount = conf.staff.filter(s => effectiveProvider(s) === 'demo').length;
@@ -341,7 +343,7 @@
     } else if (m.kind === 'round') {
       wrap.textContent = m.text;
     } else {
-      const ai = m.provider === 'demo' ? '체험 모드' : `${PROVIDERS[m.provider]?.short || m.provider} · ${m.model}`;
+      const ai = m.provider === 'demo' ? '체험 모드' : m.provider === 'manual' ? `${m.model} (붙여넣기)` : `${PROVIDERS[m.provider]?.short || m.provider} · ${m.model}`;
       wrap.innerHTML = `<div class="who">${esc(m.emoji || '')} <b>${esc(m.name)}</b> <span class="title">${esc(m.title)}</span>${m.summary ? ' <span class="badge">회의록</span>' : ''} <span class="ai">${esc(ai)}</span></div>` +
         `<div class="text">${fmtText(m.text)}</div>`;
     }
@@ -377,6 +379,36 @@
     while (pendingOwner.length) appendMsg({ kind: 'owner', text: pendingOwner.shift(), at: Date.now() });
   }
 
+  /* 직접 붙여넣기: 질문을 복사해 다른 AI 앱(피클 등)에 붙여넣고, 답을 다시 붙여넣는다 */
+  function manualTurn(s, system, user, signal) {
+    const appName = s.model || 'AI 앱';
+    const prompt = `${system}\n\n---\n\n${user}\n\n(위 지시에 맞춰 회의 발언만 답해 주세요.)`;
+    const box = el('div', 'msg manual');
+    box.innerHTML = `<div class="who">${esc(s.emoji || '')} <b>${esc(s.name)}</b> <span class="title">${esc(s.title)}</span> 차례 · ${esc(appName)}에서 받아 오기</div>` +
+      `<ol class="steps"><li>「질문 복사」를 누르고 ${esc(appName)}에 붙여넣으세요.</li><li>${esc(appName)}의 답을 복사해 아래 칸에 붙여넣고 「넣기」를 누르세요.</li></ol>`;
+    const pre = el('textarea', 'mprompt'); pre.readOnly = true; pre.rows = 4; pre.value = prompt;
+    const row = el('div', 'row');
+    const copy = el('button', 'primary', '질문 복사');
+    const ans = el('textarea', 'manswer'); ans.rows = 4; ans.placeholder = `${appName}의 답을 여기에 붙여넣기`;
+    const row2 = el('div', 'row');
+    const ok = el('button', 'primary', '넣기');
+    const skip = el('button', 'ghost', '이번 차례 건너뛰기');
+    row.append(copy); row2.append(ok, skip);
+    box.append(pre, row, ans, row2);
+    const chat = $('#chat'); chat.appendChild(box); chat.scrollTop = chat.scrollHeight;
+    copy.onclick = async () => {
+      try { await navigator.clipboard.writeText(prompt); copy.textContent = '복사됨 ✓'; }
+      catch { pre.focus(); pre.select(); alertBox('자동 복사가 안 돼요. 선택된 글을 직접 복사해 주세요.'); }
+    };
+    setRunning(true, `${s.name} 답 기다리는 중 (${appName})`);
+    return new Promise((resolve, reject) => {
+      const done = v => { box.remove(); resolve(v); };
+      ok.onclick = () => { const v = ans.value.trim(); if (!v) { ans.focus(); return alertBox('답을 붙여넣어 주세요.'); } done(v); };
+      skip.onclick = () => done(null);
+      signal.addEventListener('abort', () => { box.remove(); reject(new DOMException('aborted', 'AbortError')); });
+    });
+  }
+
   async function speak(s, isSummary) {
     const chat = $('#chat');
     const typing = el('div', 'msg typing', `${s.emoji || ''} ${s.name} ${s.title}이(가) ${isSummary ? '회의록을 정리하는' : '생각하는'} 중…`);
@@ -391,6 +423,10 @@
           ctrl.signal.addEventListener('abort', () => { clearTimeout(t); j(new DOMException('aborted', 'AbortError')); });
         });
         text = demoReply(s, current, idx, isSummary);
+      } else if (provider === 'manual') {
+        typing.remove();
+        text = await manualTurn(s, systemPrompt(s, current, isSummary), userPrompt(s, current, isSummary), ctrl.signal);
+        if (text == null) return true;
       } else {
         text = await callAI({ provider, model: s.model }, systemPrompt(s, current, isSummary), userPrompt(s, current, isSummary), ctrl.signal);
       }

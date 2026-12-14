@@ -81,3 +81,8 @@ main { max-width: 860px; margin: 0 auto; padding: 1rem; }
   .chat { height: calc(100vh - 20rem); }
   .msg .ai { float: none; display: block; margin: 0; }
 }
+
+.msg.manual { border-color: var(--accent); border-style: dashed; }
+.msg.manual .steps { margin: .3rem 0 .5rem; padding-left: 1.2rem; color: var(--muted); font-size: .9rem; }
+.msg.manual textarea { margin: .3rem 0; }
+.msg.manual .mprompt { font-size: .82rem; color: var(--muted); }
