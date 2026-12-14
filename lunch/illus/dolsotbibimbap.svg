@@ -4,15 +4,13 @@
 <circle cx="36" cy="33" r="3.2" fill="#FFFFFF" opacity=".8"/>
 <circle cx="82" cy="38" r="2.2" fill="#FFFFFF" opacity=".7"/>
 <ellipse cx="60" cy="101" rx="31" ry="4.6" fill="#D9C3AC" opacity=".5"/>
-<path d="M47 48 c -4 -5 4 -9 0 -16" stroke="#C9A98C" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.8"/><path d="M64 46 c -4 -5 4 -9 0 -19" stroke="#C9A98C" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.8"/><path d="M79 50 c -4 -5 4 -9 0 -13" stroke="#C9A98C" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.6"/>
-<ellipse cx="60" cy="70" rx="31" ry="9.5" fill="#FFFDF8" stroke="#3A2412" stroke-width="2.8"/>
-<path d="M29 70 C29 88.5 43.5 99.5 60 99.5 C76.5 99.5 91 88.5 91 70 Z" fill="#FFFDF8" stroke="#3A2412" stroke-width="2.8" stroke-linejoin="round"/>
-<path d="M38 88 C44 94 52 97 60 97" stroke="#EADFD1" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-<ellipse cx="60" cy="70" rx="25" ry="7" fill="#E2542C"/>
-<ellipse cx="60" cy="69" rx="21" ry="5.2" fill="#EE6A3A"/>
-<path d="M43 70 q6 -4 12 -1 q-5 5 -12 1z" fill="#C93F1F"/>
-<rect x="56" y="66" width="9" height="6" rx="2" fill="#F8ECD6"/>
-<path d="M68 71 q5 -3 10 0" stroke="#4E9E5E" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-<circle cx="53" cy="73" r="1.4" fill="#F8ECD6" opacity=".9"/>
-<path d="M52 62 q4 -3 8 0" stroke="#FFD9AC" stroke-width="2" fill="none" opacity=".8"/>
+<ellipse cx="60" cy="70" rx="31" ry="9.5" fill="#F4FBF2" stroke="#3A2412" stroke-width="2.8"/><path d="M29 70 C29 88.5 43.5 99.5 60 99.5 C76.5 99.5 91 88.5 91 70 Z" fill="#FBFFFA" stroke="#3A2412" stroke-width="2.8" stroke-linejoin="round"/><path d="M38 88 C44 94 52 97 60 97" stroke="#EADFD1" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+<ellipse cx="60" cy="69" rx="24" ry="7" fill="#DDF0D2"/>
+<g transform="rotate(-18 48 66)"><path d="M40 66 q8 -9 16 0 q-8 7 -16 0z" fill="#5FA562"/></g>
+<g transform="rotate(12 61 64)"><path d="M53 64 q8 -9 16 0 q-8 7 -16 0z" fill="#5FA562"/></g>
+<g transform="rotate(26 72 68)"><path d="M64 68 q8 -9 16 0 q-8 7 -16 0z" fill="#5FA562"/></g>
+<g transform="rotate(-6 55 72)"><path d="M47 72 q8 -9 16 0 q-8 7 -16 0z" fill="#5FA562"/></g>
+<circle cx="66" cy="73" r="4" fill="#C93F1F"/>
+<circle cx="48" cy="73" r="3" fill="#9BCB52"/>
+<path d="M74 62 q5 -4 9 1 q-5 3 -9 -1z" fill="#9BCB52"/>
 </svg>

@@ -126,7 +126,7 @@
     }, 2200);
   }
   function artUrl(m) {
-    return m && m.slug ? "illus/" + m.slug + ".svg" : "illus/_default.svg";
+    return m && m.slug ? "illus/" + m.slug + ".svg?v=2.1" : "illus/_default.svg?v=2.1";
   }
   function dateKey(t) {
     var d = new Date(t);

@@ -5,7 +5,7 @@
 <circle cx="81" cy="36" r="2.2" fill="#FFFFFF" opacity=".7"/>
 <ellipse cx="60" cy="101" rx="31" ry="4.6" fill="#D9C3AC" opacity=".5"/>
 <ellipse cx="56" cy="92" rx="30" ry="6.5" fill="#E7DCCB" stroke="#3A2412" stroke-width="2.2"/>
-<path d="M36 60 h36 l-4 24 q-1 5 -6 5 h-16 q-5 0 -6 -5z" fill="#FFFDF8" stroke="#3A2412" stroke-width="2.8" stroke-linejoin="round"/>
+<path d="M36 60 h36 l-4 24 q-1 5 -6 5 h-16 q-5 0 -6 -5z" fill="#EAF3F7" stroke="#3A2412" stroke-width="2.8" stroke-linejoin="round"/>
 <path d="M72 65 q10 1 9 9 q-1 7 -9 6" fill="none" stroke="#3A2412" stroke-width="2.6" stroke-linecap="round"/>
 <ellipse cx="54" cy="61" rx="17" ry="4.6" fill="#7A4A2A"/>
 <path d="M44 60 q5 -3 10 -1" stroke="#A9714A" stroke-width="2" fill="none" stroke-linecap="round"/>

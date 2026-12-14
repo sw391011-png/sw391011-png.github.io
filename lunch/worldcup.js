@@ -30,7 +30,7 @@
     }
     return arr;
   }
-  function artUrl(m) { return m && m.slug ? "illus/" + m.slug + ".svg" : "illus/_default.svg"; }
+  function artUrl(m) { return m && m.slug ? "illus/" + m.slug + ".svg?v=2.1" : "illus/_default.svg?v=2.1"; }
   function toast(msg) {
     var el = $("toast");
     el.textContent = msg;

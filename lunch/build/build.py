@@ -220,7 +220,7 @@ def menu_page(m):
     for sn in m['similar']:
         sm = BY_NAME[sn]
         rel.append(f'''      <a class="mcard" href="../m/{sm['slug']}.html">
-        <img src="../illus/{sm['slug']}.svg" alt="{e(sm['n'])} 일러스트" width="150" height="150" loading="lazy">
+        <img src="../illus/{sm['slug']}.svg?v=2.1" alt="{e(sm['n'])} 일러스트" width="150" height="150" loading="lazy">
         <b>{e(sm['n'])}</b><span>{e(sm['t'])} · <span class="price">{e(sm['price'])}</span></span>
         <span>약 {sm['k']:,}kcal</span></a>''')
     rel_html = '\n'.join(rel)
@@ -234,7 +234,7 @@ def menu_page(m):
     body = f'''  <nav class="crumbs" aria-label="위치"><a href="../">오늘 뭐 먹지?</a><span class="sep">›</span><a href="../#guide">메뉴 사전</a><span class="sep">›</span><span>{e(n)}</span></nav>
 
   <section class="hero">
-    <div class="hero-art"><img src="../illus/{slug}.svg" alt="{e(n)} 일러스트" width="300" height="300"></div>
+    <div class="hero-art"><img src="../illus/{slug}.svg?v=2.1" alt="{e(n)} 일러스트" width="300" height="300"></div>
     <div>
       <p class="kicker">{e(m['t'])} · {e(m['price'])}</p>
       <h1>{e(n)} 칼로리·가격</h1>
@@ -283,7 +283,7 @@ def menu_page(m):
       <a class="btn" href="https://www.coupangeats.com/" target="_blank" rel="noopener nofollow">🛵 쿠팡이츠</a>
       <a class="btn map" href="{e(map_url)}" target="_blank" rel="noopener">📍 지도에서 찾기</a>
     </div>
-    <p class="note" style="margin-top:10px">앱을 열고 검색창에 「{e(n)}」을 입력하면 근처 식당을 볼 수 있습니다.</p>
+    <p class="note" style="margin-top:10px">앱을 열고 검색창에 「{e(n)}」{josa(n, "을/를")} 입력하면 근처 식당을 볼 수 있습니다.</p>
   </section>
 
   <section class="block faq">
@@ -377,7 +377,7 @@ def sit_page(s):
     cards = []
     for m in pool[:18]:
         cards.append(f'''      <a class="mcard" href="../m/{m['slug']}.html">
-        <img src="../illus/{m['slug']}.svg" alt="{e(m['n'])} 일러스트" width="150" height="150" loading="lazy">
+        <img src="../illus/{m['slug']}.svg?v=2.1" alt="{e(m['n'])} 일러스트" width="150" height="150" loading="lazy">
         <b>{e(m['n'])}</b><span>{e(m['t'])} · <span class="price">{e(m['price'])}</span></span>
         <span>약 {m['k']:,}kcal</span></a>''')
     cards_html = '\n'.join(cards)
@@ -388,7 +388,7 @@ def sit_page(s):
     body = f'''  <nav class="crumbs" aria-label="위치"><a href="../">오늘 뭐 먹지?</a><span class="sep">›</span><a href="../#guide">상황별 추천</a><span class="sep">›</span><span>{e(s['short'])}</span></nav>
 
   <section class="hero">
-    <div class="hero-art"><img src="../illus/cat-{SIT_CAT.get(s['slug'], 'hansik')}.svg" alt="{e(s['label'])} 일러스트" width="300" height="300"></div>
+    <div class="hero-art"><img src="../illus/cat-{SIT_CAT.get(s['slug'], 'hansik')}.svg?v=2.1" alt="{e(s['label'])} 일러스트" width="300" height="300"></div>
     <div>
       <p class="kicker">{e(s['chip1'])} · {e(s['chip2'])}</p>
       <h1>{e(s['label'])} 추천</h1>

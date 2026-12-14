@@ -4,15 +4,13 @@
 <circle cx="35" cy="33" r="3.2" fill="#FFFFFF" opacity=".8"/>
 <circle cx="81" cy="37" r="2.2" fill="#FFFFFF" opacity=".7"/>
 <ellipse cx="60" cy="101" rx="31" ry="4.6" fill="#D9C3AC" opacity=".5"/>
-<path d="M48 48 c -4 -5 4 -9 0 -18" stroke="#C9A98C" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.8"/><path d="M66 46 c -4 -5 4 -9 0 -14" stroke="#C9A98C" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.65"/>
-<ellipse cx="60" cy="70" rx="31" ry="9.5" fill="#FBF6EC" stroke="#3A2412" stroke-width="2.8"/>
-<path d="M29 70 C29 88.5 43.5 99.5 60 99.5 C76.5 99.5 91 88.5 91 70 Z" fill="#FFFDF8" stroke="#3A2412" stroke-width="2.8" stroke-linejoin="round"/>
-<path d="M38 88 C44 94 52 97 60 97" stroke="#EADFD1" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-<ellipse cx="60" cy="70" rx="25" ry="7" fill="#E9A93D"/>
-<path d="M41 69 q7 -5 14 0 t14 0" stroke="#FFF3D6" stroke-width="3.2" fill="none" stroke-linecap="round"/>
-<path d="M44 74 q8 -5 16 0 t13 0" stroke="#FFEBC0" stroke-width="2.8" fill="none" stroke-linecap="round"/>
-<path d="M74 64 a6 6 0 1 1 0 11z" fill="#9BCB52" stroke="#3A2412" stroke-width="1.8"/>
-<path d="M44 63 q5 -5 10 0 q-5 4 -10 0z" fill="#4E9E5E"/>
-<path d="M65 78 q4 -3 8 0" stroke="#C93F1F" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-<path d="M78 40 L98 64" stroke="#8A5A34" stroke-width="3" stroke-linecap="round"/>
+<ellipse cx="60" cy="70" rx="31" ry="9.5" fill="#FFFBF2" stroke="#3A2412" stroke-width="2.8"/><path d="M29 70 C29 88.5 43.5 99.5 60 99.5 C76.5 99.5 91 88.5 91 70 Z" fill="#FFFDF8" stroke="#3A2412" stroke-width="2.8" stroke-linejoin="round"/><path d="M38 88 C44 94 52 97 60 97" stroke="#EADFD1" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+<ellipse cx="60" cy="67" rx="23" ry="8" fill="#FFF4DC"/>
+<circle cx="50" cy="66" r="3.4" fill="#A8573D"/>
+<circle cx="62" cy="64" r="3" fill="#E2584A"/>
+<path d="M68 66 q6 -3 11 1 q-5 4 -11 -1z" fill="#5FA562"/>
+<circle cx="57" cy="72" r="2.2" fill="#F2C879"/>
+<path d="M43 63 q5 -4 10 -1 q-4 5 -10 1z" fill="#FFE08A" stroke="#F2C24C" stroke-width="1.4"/>
+<path d="M88 84 q10 -12 4 -20" stroke="#C7B7A6" stroke-width="3" stroke-linecap="round" fill="none"/>
+<ellipse cx="91" cy="63" rx="4.2" ry="6" fill="#E4D6C7" stroke="#3A2412" stroke-width="1.6"/>
 </svg>

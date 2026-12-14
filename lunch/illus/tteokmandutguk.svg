@@ -4,15 +4,12 @@
 <circle cx="38" cy="30" r="3.2" fill="#FFFFFF" opacity=".8"/>
 <circle cx="83" cy="40" r="2.2" fill="#FFFFFF" opacity=".7"/>
 <ellipse cx="60" cy="101" rx="31" ry="4.6" fill="#D9C3AC" opacity=".5"/>
-<path d="M47 48 c -4 -5 4 -9 0 -16" stroke="#C9A98C" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.8"/><path d="M64 46 c -4 -5 4 -9 0 -19" stroke="#C9A98C" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.8"/><path d="M79 50 c -4 -5 4 -9 0 -13" stroke="#C9A98C" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.6"/>
-<ellipse cx="60" cy="70" rx="31" ry="9.5" fill="#FFFDF8" stroke="#3A2412" stroke-width="2.8"/>
-<path d="M29 70 C29 88.5 43.5 99.5 60 99.5 C76.5 99.5 91 88.5 91 70 Z" fill="#FFFDF8" stroke="#3A2412" stroke-width="2.8" stroke-linejoin="round"/>
-<path d="M38 88 C44 94 52 97 60 97" stroke="#EADFD1" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-<ellipse cx="60" cy="70" rx="25" ry="7" fill="#E2542C"/>
-<ellipse cx="60" cy="69" rx="21" ry="5.2" fill="#EE6A3A"/>
-<path d="M43 70 q6 -4 12 -1 q-5 5 -12 1z" fill="#C93F1F"/>
-<rect x="56" y="66" width="9" height="6" rx="2" fill="#F8ECD6"/>
-<path d="M68 71 q5 -3 10 0" stroke="#4E9E5E" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-<circle cx="50" cy="73" r="1.4" fill="#F8ECD6" opacity=".9"/>
-<path d="M52 62 q4 -3 8 0" stroke="#FFD9AC" stroke-width="2" fill="none" opacity=".8"/>
+<ellipse cx="60" cy="78" rx="32" ry="22" fill="#FFFDF8" stroke="#3A2412" stroke-width="2.8"/><ellipse cx="60" cy="77" rx="26" ry="17" fill="none" stroke="#EBDCCB" stroke-width="2"/>
+<path d="M33 82 q0 -14 11 -14 q11 0 11 14 q-11 5 -22 0z" fill="#FFF4DE" stroke="#3A2412" stroke-width="2.2"/>
+<path d="M37 74 q4 -4 7 0 M44 72 v-3 M49 74 q-3 -4 -7 0" stroke="#E2C79E" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+<path d="M49 78 q0 -14 11 -14 q11 0 11 14 q-11 5 -22 0z" fill="#FFF4DE" stroke="#3A2412" stroke-width="2.2"/>
+<path d="M53 70 q4 -4 7 0 M60 68 v-3 M65 70 q-3 -4 -7 0" stroke="#E2C79E" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+<path d="M65 84 q0 -14 11 -14 q11 0 11 14 q-11 5 -22 0z" fill="#FFF4DE" stroke="#3A2412" stroke-width="2.2"/>
+<path d="M69 76 q4 -4 7 0 M76 74 v-3 M81 76 q-3 -4 -7 0" stroke="#E2C79E" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+<path d="M84 70 q4 -4 8 0" stroke="#4E9E5E" stroke-width="2" fill="none" stroke-linecap="round"/>
 </svg>

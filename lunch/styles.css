@@ -494,3 +494,14 @@ button{font-family:inherit}
   .vote-row{grid-template-columns:30px minmax(0,1fr) auto auto;gap:7px}
   .vr-art{width:30px;height:30px}
 }
+
+/* v2.1 다듬기 */
+.result-art{width:96px;height:96px}
+.vr-bar{max-width:240px}
+@media (min-width:900px){
+  .filters .avoid-note{grid-column:2;margin-top:0}
+  .vote-list{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px}
+  .vote-empty{grid-column:1/-1}
+  .vote-actions{justify-content:flex-start}
+  .vote-actions .btn{flex:0 1 auto}
+}
