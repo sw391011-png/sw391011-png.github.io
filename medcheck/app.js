@@ -381,7 +381,8 @@
     saveProfiles();
     syncUrl();
     renderChips(); renderTray();
-    if (state.plan) compute(true);
+    if (Object.keys(state.sel).length) compute(true);
+    else { state.plan = null; $("#results").classList.add("hidden"); }
   }
 
   function renderTray() {
