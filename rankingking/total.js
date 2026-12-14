@@ -1345,7 +1345,9 @@
       var keys = (idx.malls || []).map(function (m) { return m.key; });
       state.totalMall = keys.length;
       var mallsP = loadAllMalls(keys);
-      var histP = loadHist(keys);
+      /* 가격 기록은 쇼핑몰에만 있다(자동차는 가격 대신 판대 대수라 기록 없음 → 404 요청을 만들지 않는다) */
+      var histKeys = (idx.malls || []).filter(function (m) { return m.cat !== "auto"; }).map(function (m) { return m.key; });
+      var histP = loadHist(histKeys);
       return Promise.all([mallsP, histP]);
     }).then(function () {
       buildItems();
