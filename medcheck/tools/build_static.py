@@ -393,7 +393,7 @@ class Site:
 
     def cta(self, up, items):
         q = "?items=" + ",".join(items)
-        return (f'<a class="cta" href="{up}medcheck/{q}">내 조합 전체 확인하기 (무료, 가입 없음) →</a>')
+        return (f'<a class="cta" href="{ROOT}{q}">내 조합 전체 확인하기 (무료, 가입 없음) →</a>')
 
     def disclaimer_box(self):
         return ('<div class="notice"><b>같이 먹어도 안전하다는 뜻이 아닙니다.</b> '
@@ -403,7 +403,7 @@ class Site:
 
     # ── 조합 페이지 ────────────────────────────────────────────
     def write_combo(self, c):
-        up = "../"
+        up = "../../"
         title = f'{c["heading"]} {c["short"]}'
         if c.get("selfPair"):
             title = c["heading"]
@@ -511,7 +511,7 @@ class Site:
 
     # ── 성분(제품) 페이지 ──────────────────────────────────────
     def write_ingredient(self, it):
-        up = "../"
+        up = "../../"
         iid = it["id"]
         name = it["name"]["ko"]
         url = ROOT + "ingredient/%s.html" % iid
@@ -610,7 +610,7 @@ class Site:
 
     # ── 상황 페이지 ────────────────────────────────────────────
     def write_situation(self, s):
-        up = "../"
+        up = "../../"
         url = ROOT + "situation/%s.html" % s["slug"]
         sections = ""
         for i, sec in enumerate(s["sections"], 1):
@@ -672,7 +672,7 @@ class Site:
 
     # ── 가이드 허브 ────────────────────────────────────────────
     def write_guide(self):
-        up = ""
+        up = "../"
         url = ROOT + "guide.html"
         by_verdict = {"check": [], "gap": [], "limit": [], "none": []}
         for c in self.combos:
@@ -721,7 +721,7 @@ class Site:
 </article>
 """
         with open(os.path.join(BASE, "guide.html"), "w", encoding="utf-8") as f:
-            f.write(self.head(title, desc, url, 0, ld) + body + self.foot("", ["<span>가이드</span>"]))
+            f.write(self.head(title, desc, url, 1, ld) + body + self.foot(up, ["<span>가이드</span>"]))
 
     def write_evidence_js(self):
         """앱이 쓰는 근거 출처 맵(성분 id -> [{label,url}])."""
