@@ -1,0 +1,23 @@
+{
+  "name": "오늘 내 뇌 상태 — 30초 뇌 컨디션 체크",
+  "short_name": "뇌 상태",
+  "description": "뇌 피로도·집중력·반응속도·작업기억을 30초에 재는 무료 뇌 컨디션 테스트. 오늘의 공통 챌린지 상위 %, 두뇌 유형, 결과 카드 PNG.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#070d18",
+  "theme_color": "#070d18",
+  "lang": "ko",
+  "dir": "ltr",
+  "categories": ["health", "productivity", "utilities"],
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "빠른 체크", "url": "./?mode=quick" },
+    { "name": "풀 챌린지", "url": "./?mode=full" }
+  ]
+}
