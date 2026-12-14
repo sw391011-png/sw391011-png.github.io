@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  var DATA_URL = '../daiso/data/ott.json';
+  var DATA_URL = '/rankingking/data/ott.json';
   var state = { tab: 'all', q: '', data: null };
 
   var el = {

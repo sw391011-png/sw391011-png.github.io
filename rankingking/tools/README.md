@@ -18,7 +18,7 @@ python3 rankingking/tools/build_deal_signals.py   # 가격 신호·교차 비교
 - `index.html` — 홈 급상승 목록(`HOME-ITEMS`·`HOME-BASIS`)과 몰별 링크(`MALL-LINKS`).
 - `sitemap.xml` — 위에서 만든 정적 페이지 전체(`lastmod` 포함).
 
-`daiso/data/*.json`을 갱신하는 수집기(`work/daiso-ranking/build_site_data.py`)를 돌린 뒤에는 이 스크립트도 함께
+`rankingking/data/*.json`을 갱신하는 수집기(`work/daiso-ranking/build_site_data.py`)를 돌린 뒤에는 이 스크립트도 함께
 실행해야 정적 페이지의 순위·관측 시각·JSON-LD가 JSON과 같은 시점이 됩니다. `--check`는 커밋된 스냅샷이 최신인지 확인합니다.
 기존 랭킹 앱은 기존 JSON을 읽고, 가격·순위 분석 글(`market-notes.html`)은 관측 날짜가 고정된 편집 글이라 이 명령이 덮어쓰지 않습니다.
 
@@ -62,14 +62,15 @@ python3 rankingking/tools/build_deal_signals.py   # 가격 신호·교차 비교
 
 ## GA4
 
-`/visit.js`와 `/daiso/visit.js`의 `GA_ID`에 측정 ID(`G-…`)를 넣으면 두 스크립트를 쓰는 모든 페이지에서 GA4가 켜집니다. 비어 있으면 불러오지 않습니다.
+`/visit.js`와 `/rankingking/visit.js`의 `GA_ID`에 측정 ID(`G-…`)를 넣으면 두 스크립트를 쓰는 모든 페이지에서 GA4가 켜집니다. 비어 있으면 불러오지 않습니다.
 
 ## 주소 이전 (2026-12-14)
 
 사이트 주소를 `/daiso/` → `/rankingking/` 으로 옮겼습니다.
 
-- 원자료는 그대로 `daiso/data/` 에 있습니다(수집기 변경 없음). 화면은 `../daiso/data/` 에서 읽습니다.
+- 2026-12-14 2차 정리로 **원자료도 `rankingking/data/` 로 옮겼습니다.** 수집기(`work/daiso-ranking/build_site_data.py`)의 출력 경로와 앱이 데이터를 읽는 주소(`/rankingking/data/…`)가 모두 새 경로입니다. 예전 `/daiso/data/…` 는 더 이상 없습니다.
 - `daiso/tools/*.py` 는 새 위치의 스크립트를 실행하는 연결 파일이라, 예전 명령도 그대로 돕니다.
-- `daiso/` 의 HTML은 새 주소로 넘기는 안내 페이지(meta refresh + canonical, `#` 뒤 상태 유지)입니다.
-- `.github/workflows/rankingking-build.yml` 이 `daiso/data/` 가 바뀔 때마다 `rankingking/` 페이지를 다시 만들어 커밋합니다.
+- `daiso/` 의 HTML은 새 주소로 넘기는 안내 페이지(meta refresh + canonical, `#` 뒤 상태 유지)입니다. 이 파일들은 지우지 않습니다.
+- `.github/workflows/rankingking-build.yml` 이 `rankingking/data/` 가 바뀔 때마다 `rankingking/` 페이지를 다시 만들어 커밋합니다.
 - 예전 주소에서 알림을 구독한 기기를 위해 `daiso/sw.js` 를 남겨 두었습니다.
+- 방문 집계 `site` 값은 예전과 같은 `daiso` 입니다(`rankingking/visit.js`). 주소가 바뀌어도 누적 방문자가 두 줄로 쪼개지지 않습니다.

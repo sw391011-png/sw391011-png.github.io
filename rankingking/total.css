@@ -53,6 +53,12 @@ main{max-width:1200px;margin:0 auto;padding-bottom:12px}
 
 /* 테마 칩 · 프리셋 */
 .tot-toolbar{padding-bottom:2px}
+/* 몰 상한 끄기 토글 */
+.cap-wrap{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font-size:12px;font-weight:700;color:var(--text-2);white-space:nowrap;cursor:pointer}
+.cap-wrap:hover{border-color:var(--line-strong);background:var(--soft)}
+.cap-wrap input{width:15px;height:15px;accent-color:var(--accent);margin:0}
+.cap-wrap .cap-sub{font-weight:600;color:var(--muted-2);font-size:11px}
+
 .tot-chips{height:auto;flex-wrap:wrap;overflow:visible;gap:5px;padding:0 16px}
 .tot-chips .chip{height:30px;padding:0 11px;border:1px solid var(--line);background:var(--surface);border-radius:999px}
 .tot-chips .chip:hover{background:var(--soft);border-color:var(--line-strong)}
@@ -307,6 +313,10 @@ main{max-width:1200px;margin:0 auto;padding-bottom:12px}
 .ts-list{margin-top:10px;display:grid;gap:6px}
 .ts-list li{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
 .ts-no{flex:0 0 26px;font-weight:800;color:var(--accent)}
+.ts-thumb{flex:0 0 48px;width:48px;height:48px;border-radius:10px;overflow:hidden;background:var(--soft-2);display:block}
+.ts-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.ts-sub .sep{margin:0 4px;color:var(--line-strong)}
+
 .ts-main{flex:1 1 auto;min-width:0}
 .ts-name{font-size:13.5px;font-weight:650;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .ts-name a{color:inherit}

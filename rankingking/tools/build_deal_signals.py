@@ -22,7 +22,7 @@ import unicodedata
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA = ROOT.parent / "daiso" / "data"   # 원자료는 예전 경로에 그대로
+DATA = ROOT / "data"                # 원자료: /rankingking/data/
 HIST = DATA / "price-history"
 
 SIGNALS_PATH = DATA / "deal-signals.json"

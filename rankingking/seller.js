@@ -145,7 +145,7 @@
   }
 
   function boot() {
-    fetchJson("../daiso/data/index.json").then(function (idx) {
+    fetchJson("/rankingking/data/index.json").then(function (idx) {
       DATA.index = idx;
       (idx.malls || []).forEach(function (m) {
         DATA.order.push(m.key);
@@ -154,13 +154,13 @@
       fillMallSelect();
       var total = DATA.order.length, done = 0;
       var jobs = DATA.order.map(function (key) {
-        return fetchJson("../daiso/data/" + key + ".json")
+        return fetchJson("/rankingking/data/" + key + ".json")
           .then(function (d) { DATA.malls[key] = d; })
           .catch(function () { DATA.failed.push(key); })
           .then(function () { done++; progress(done, total); });
       });
-      jobs.push(fetchJson("../daiso/data/rising.json").then(function (d) { DATA.rising = d; }).catch(function () {}));
-      jobs.push(fetchJson("../daiso/data/trends.json").then(function (d) { DATA.trends = d; }).catch(function () {}));
+      jobs.push(fetchJson("/rankingking/data/rising.json").then(function (d) { DATA.rising = d; }).catch(function () {}));
+      jobs.push(fetchJson("/rankingking/data/trends.json").then(function (d) { DATA.trends = d; }).catch(function () {}));
       return Promise.all(jobs);
     }).then(afterLoad).catch(function () {
       $("scopeLine").textContent = "데이터를 불러오지 못했어요. 잠시 뒤 새로고침해 주세요.";

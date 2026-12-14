@@ -4,7 +4,7 @@
    · visit  : 방문 집계 site 값이 id와 다를 때 지정 (같은 사이트의 하위 페이지)
    · gh     : GitHub 폴더 이름이 id와 다를 때 지정 */
 window.HUB_CATALOG = {
-  updated: "2026-12-11",
+  updated: "2026-12-14",
   base: "https://sw391011-png.github.io",
   repos: {
     root: "https://github.com/sw391011-png/sw391011-png.github.io",
@@ -36,8 +36,8 @@ window.HUB_CATALOG = {
     { id:"coupon", name:"쿠폰픽", desc:"오늘 바로 쓸 수 있는 할인쿠폰 모음 — 매일 06:30 자동 갱신", cat:"shop", repo:"root", ads:true, auto:"매일 아침 쿠폰픽 자동 업데이트", blog:null, added:"2026-11-30", updated:"2026-12-06" },
     { id:"free", name:"오늘 뭐 받지?", desc:"생일·멤버십·공공 무료 혜택 모아 필터링", cat:"shop", repo:"root", ads:true, auto:null, blog:{ kind:"nv", url:"https://blog.naver.com/orachacha_/" }, added:"2026-12-01", updated:"2026-12-03",
       memo:"[확인 필요] 설정 모달 '초기화' 버튼이 데스크톱에서 잘리는 문제 — 수정 여부 확인 중" },
-    { id:"daiso", name:"랭킹킹", desc:"19개 몰·브랜드 인기 랭킹·오늘 급상승·할인쿠폰 통합 (매일 08:00 갱신)", cat:"shop", repo:"root", ads:true, auto:"매일 다이소(랭킹킹) 인기순위 갱신", blog:null, added:"2026-12-04", updated:"2026-12-08" },
-    { id:"daiso-total", name:"랭킹킹 통합랭킹", desc:"19개 몰을 한 표에서 비교하는 통합 랭킹 — 상승·평점·가격 한눈에", cat:"shop", repo:"root", gh:"daiso", visit:"daiso", url:"https://sw391011-png.github.io/rankingking/total.html", ads:true, auto:"매일 다이소(랭킹킹) 인기순위 갱신", blog:null, added:"2026-12-07", updated:"2026-12-08" },
+    { id:"daiso", name:"랭킹킹", desc:"19개 몰·브랜드 인기 랭킹·오늘 급상승·할인쿠폰 통합 (매일 08:00 갱신)", cat:"shop", repo:"root", gh:"rankingking", visit:"daiso", url:"https://sw391011-png.github.io/rankingking/", ads:true, auto:"매일 랭킹킹 인기순위 갱신", blog:null, added:"2026-12-04", updated:"2026-12-14" },
+    { id:"daiso-total", name:"랭킹킹 통합랭킹", desc:"17개 쇼핑몰을 한 표에서 비교하는 통합 랭킹 — 몰 안 백분위 점수·상승·평점·가격 한눈에", cat:"shop", repo:"root", gh:"rankingking", visit:"daiso", url:"https://sw391011-png.github.io/rankingking/total.html", ads:true, auto:"매일 랭킹킹 인기순위 갱신", blog:null, added:"2026-12-07", updated:"2026-12-14" },
 
     /* ── 생활·체크리스트 ── */
     { id:"evidence", name:"증거함", desc:"층간소음·누수·임대차 6종 템플릿, 준비율 체크, A4 서류 PDF 4종", cat:"life", repo:"root", ads:true, auto:null, blog:null, added:"2026-12-03", updated:"2026-12-03" },

@@ -6,9 +6,12 @@
 (function () {
   "use strict";
 
-  var DATA_URL = "../daiso/data/";
-  var HIST_URL = "../daiso/data/price-history/";
+  var DATA_URL = "/rankingking/data/";
+  var HIST_URL = "/rankingking/data/price-history/";
   var TOP_N = 100;
+  var CAP_TOP20 = 3;    /* TOP 20에서는 몰당 최대 3개 */
+  var CAP_TOP100 = 10;  /* TOP 100에서는 몰당 최대 10개 */
+  var CAP_OFF_KEY = "rk_cap_off";
   var CONCURRENCY = 4;
 
   /* 통합 점수 가중치 (합계 100점) */
@@ -25,12 +28,22 @@
     theme: "all",
     preset: "",
     sort: "score",
+    capOn: capOnFromStore(),
     duelBase: null,
     totalMall: 0,
     totalDone: 0
   };
 
   var el = {};
+
+  /* '몰 상한 끄기' 토글 기억 — 기본은 켜짐(몰당 상한 적용) */
+  function capOnFromStore() {
+    try { return localStorage.getItem(CAP_OFF_KEY) !== "1"; } catch (e) { return true; }
+  }
+  function saveCap(on) {
+    state.capOn = on;
+    try { if (on) localStorage.removeItem(CAP_OFF_KEY); else localStorage.setItem(CAP_OFF_KEY, "1"); } catch (e) {}
+  }
 
   /* ══ 유틸 ═════════════════════════════════ */
   function $(id) { return document.getElementById(id); }
@@ -447,8 +460,61 @@
     state.byKey = by;
   }
 
+  /* ══ 몰 안 백분위 ════════════════════════
+     평점·후기 수·할인율은 몰마다 눈금이 달라(다이소 4.8~4.9, 어떤 몰은 4.2~4.6) 절대값으로 비교하면
+     특정 몰이 늘 유리해집니다. 그래서 '그 몰 안에서 상위 몇 %'인지로 바꿔 씁니다. */
+  function pctMaker(values) {
+    var arr = values.filter(function (v) { return v > 0; }).sort(function (a, b) { return a - b; });
+    var n = arr.length;
+    function bound(v, strict) {
+      var lo = 0, hi = n;
+      while (lo < hi) {
+        var mid = (lo + hi) >> 1;
+        if (strict ? arr[mid] < v : arr[mid] <= v) lo = mid + 1;
+        else hi = mid;
+      }
+      return lo;
+    }
+    return function (v) {
+      if (!(v > 0) || !n) return 0;
+      if (n === 1) return 0.5;
+      var low = bound(v, true), up = bound(v, false);
+      var eq = up - low;
+      return clamp((low + (eq - 1) / 2) / (n - 1), 0, 1);
+    };
+  }
+  /* 0(몰 안 최하위)~1(몰 안 1위) → '몰 안 상위 12%' 같은 문구 */
+  function pctNote(p) {
+    if (p >= 0.995) return "몰 안 1위";
+    if (p <= 0.005) return "몰 안 최하위";
+    return "몰 안 상위 " + Math.max(1, Math.round((1 - p) * 100)) + "%";
+  }
+
   function computeScores() {
     var NEUTRAL = 0.5; /* 몰이 공개하지 않은 항목은 만점의 50%로 채우는 중립값 */
+
+    /* 1) 몰별로 지표 값들을 모아 백분위 기준표를 만든다 */
+    var pool = {};
+    state.items.forEach(function (it) {
+      var b = pool[it.m] || (pool[it.m] = { rating: [], review: [], disc: [] });
+      if (it.rating > 0) b.rating.push(it.rating);
+      if (it.reviews > 0) b.review.push(it.reviews);
+      if (it.discount > 0) b.disc.push(it.discount);
+    });
+    var pct = {};
+    Object.keys(pool).forEach(function (k) {
+      pct[k] = {
+        rating: pctMaker(pool[k].rating),
+        review: pctMaker(pool[k].review),
+        disc: pctMaker(pool[k].disc)
+      };
+    });
+    function pctOf(mall, kind, v) {
+      var t = pct[mall];
+      return t && t[kind] ? t[kind](v) : 0;
+    }
+
+    /* 2) 점수 = 몰 내 순위 + (몰 안 백분위로 환산한 평점·후기·할인) + 급상승·가격 내림 */
     state.items.forEach(function (it) {
       var caps = state.caps[it.m] || {};
       var parts = [], got = 0;
@@ -458,15 +524,15 @@
       parts.push({ k: "rank", label: "몰 내 순위", got: W.rank * rankPct, max: W.rank, on: true, note: it.rank + "위 / " + it.rankN + "개" });
 
       if (caps.rating) {
-        var rp = clamp((it.rating - 3) / 2, 0, 1);
-        parts.push({ k: "rating", label: "평점", got: W.rating * rp, max: W.rating, on: true, note: it.rating > 0 ? it.rating.toFixed(1) + "점" : "평점 없음" });
+        var rp = pctOf(it.m, "rating", it.rating);
+        parts.push({ k: "rating", label: "평점", got: W.rating * rp, max: W.rating, on: true, note: it.rating > 0 ? it.rating.toFixed(1) + "점 · " + pctNote(rp) : "평점 없음" });
       } else {
         parts.push({ k: "rating", label: "평점", got: W.rating * NEUTRAL, max: W.rating, on: true, neutral: true, note: "이 몰은 평점을 공개하지 않아 중립값(50%) 적용" });
       }
 
       if (caps.review) {
-        var vp = it.reviews > 0 ? clamp(Math.log10(1 + it.reviews) / Math.log10(5001), 0, 1) : 0;
-        parts.push({ k: "review", label: "후기 수", got: W.review * vp, max: W.review, on: true, note: it.reviews > 0 ? fmt(it.reviews) + "개" : "후기 없음" });
+        var vp = pctOf(it.m, "review", it.reviews);
+        parts.push({ k: "review", label: "후기 수", got: W.review * vp, max: W.review, on: true, note: it.reviews > 0 ? fmt(it.reviews) + "개 · " + pctNote(vp) : "후기 없음" });
       } else {
         parts.push({ k: "review", label: "후기 수", got: W.review * NEUTRAL, max: W.review, on: true, neutral: true, note: "이 몰은 후기 수를 공개하지 않아 중립값(50%) 적용" });
       }
@@ -484,8 +550,8 @@
       }
 
       if (caps.disc) {
-        var dp = clamp(it.discount / 50, 0, 1);
-        parts.push({ k: "disc", label: "할인율", got: W.disc * dp, max: W.disc, on: true, note: it.discount > 0 ? it.discount + "% 할인" : "할인 없음" });
+        var dp = pctOf(it.m, "disc", it.discount);
+        parts.push({ k: "disc", label: "할인율", got: W.disc * dp, max: W.disc, on: true, note: it.discount > 0 ? it.discount + "% 할인 · " + pctNote(dp) : "할인 없음" });
       } else {
         parts.push({ k: "disc", label: "할인율", got: W.disc * NEUTRAL, max: W.disc, on: true, neutral: true, note: "이 몰은 할인율을 공개하지 않아 중립값(50%) 적용" });
       }
@@ -644,18 +710,58 @@
   }
 
   var SORT_NOTE = {
-    score: "통합 점수순입니다. 점수 숫자를 누르면 그 상품의 계산 근거를 볼 수 있어요.",
+    score: "통합 점수순입니다. 점수 숫자를 누르면 그 상품의 계산 근거를 볼 수 있어요. (몰 상한을 켜면 한 몰이 이어지지 않게 섞기 때문에 바로 위 행보다 점수가 높은 경우가 있어요.)",
     price: "가격이 공개된 상품만 낮은 가격순으로 정렬했습니다. 차량처럼 가격 대신 판매 대수로 공개되는 상품은 빠집니다.",
     discount: "각 몰이 화면에 표시한 실제 할인율이 있는 상품만 모았습니다. 할인율을 표시하지 않는 몰은 빠집니다.",
     unit: "상품명에 적힌 용량·수량으로 계산한 단위가격(100g·100ml·1개당)이 낮은 순입니다. 단위 종류가 다르면 참고용으로만 보세요.",
     review: "후기 수가 공개된 상품만 후기 많은순으로 정렬했습니다."
   };
 
+  /* ── 몰 상한·다양성 재정렬 ────────────────
+     같은 몰 상품이 목록을 독차지하지 않게, ① 몰당 개수 상한 → ② 같은 몰이 연속 두 번
+     나오지 않도록 다른 몰 상품을 끼워 넣는 순서로 정리합니다. */
+  function capPerMall(list, cap) {
+    var counts = {}, out = [];
+    for (var i = 0; i < list.length; i++) {
+      var k = list[i].m;
+      var c = counts[k] || 0;
+      if (c >= cap) continue;
+      counts[k] = c + 1;
+      out.push(list[i]);
+    }
+    return out;
+  }
+  function interleave(list) {
+    var pool = list.slice(), out = [], last = null;
+    while (pool.length) {
+      var pick = 0;
+      if (last) {
+        for (var i = 0; i < pool.length; i++) {
+          if (pool[i].m !== last) { pick = i; break; }
+        }
+      }
+      var it = pool.splice(pick, 1)[0];
+      out.push(it);
+      last = it.m;
+    }
+    return out;
+  }
+  /* 목록 하나를 만들 때 쓰는 공통 규칙: 점수순 → (상한 적용) → 몰 번갈기 */
+  function rankRows(list, n, cap, capped) {
+    var sorted = sortItems(list);
+    if (!capped) return sorted.slice(0, n);
+    return interleave(capPerMall(sorted, cap).slice(0, n));
+  }
+  /* 상한을 적용하는 조건: 통합점수순 + 카테고리·퀵필터를 걸지 않은 전체 보기 + 토글이 켜져 있음 */
+  function capsApply() {
+    return state.capOn && state.sort === "score" && state.theme === "all" && !state.preset;
+  }
+
   function renderList() {
     if (!el.lbList) return;
     var filtered = state.items.filter(function (it) { return !it.vehicle && passTheme(it) && passPreset(it); });
-    var sorted = sortItems(filtered);
-    var rows = sorted.slice(0, TOP_N);
+    var capped = capsApply();
+    var rows = rankRows(filtered, TOP_N, CAP_TOP100, capped);
 
     el.listCount.textContent = fmt(rows.length) + "개";
     var desc = [];
@@ -665,10 +771,12 @@
       var p = PRESETS.filter(function (x) { return x.key === state.preset; })[0];
       if (p) desc.push(p.label);
     }
+    if (state.sort === "score") desc.push(capped ? "몰당 최대 " + CAP_TOP100 + "개" : "몰 상한 없이 순수 점수순");
     desc.push(filtered.length > TOP_N
-      ? "조건에 맞는 " + fmt(filtered.length) + "개 중 상위 " + TOP_N + "개"
+      ? "조건에 맞는 " + fmt(filtered.length) + "개 중 상위 " + fmt(rows.length) + "개"
       : "조건에 맞는 " + fmt(filtered.length) + "개");
     el.listDesc.textContent = desc.join(" · ");
+    if (el.capToggle) { el.capToggle.checked = !state.capOn; }
 
     if (el.sortNote) {
       var extra = "";
@@ -720,6 +828,51 @@
         "</div>" +
       "</div>" +
     "</li>";
+  }
+
+  /* ══ 렌더: TOP 20 ═════════════════════════
+     갱신 때 HTML에 미리 넣어 둔 블록(검색엔진·JS 꺼진 환경용)을 실제 자료로 다시 그립니다.
+     TOP 20은 몰당 최대 3개 + 같은 몰 연속 배치 없음 규칙을 씁니다. */
+  function renderTop20() {
+    var box = document.getElementById("totalStatic");
+    if (!box || !state.index || !state.items.length) return;
+    var pool = state.items.filter(function (it) { return !it.vehicle; });
+    var sorted = pool.slice().sort(function (a, b) { return b.score - a.score || a.rank - b.rank; });
+    var rows = state.capOn
+      ? interleave(capPerMall(sorted, CAP_TOP20).slice(0, 20))
+      : sorted.slice(0, 20);
+    var ol = box.querySelector(".ts-list");
+    if (ol) ol.innerHTML = rows.map(top20RowHTML).join("");
+    var small = box.querySelector("#tsTitle small");
+    if (small && state.index.updatedLabel) small.textContent = state.index.updatedLabel + " 기준";
+    var note = box.querySelector(".ts-note");
+    if (note) {
+      note.textContent = (state.capOn
+        ? "몰당 최대 " + CAP_TOP20 + "개로 제한하고 같은 몰이 연속 나오지 않게 섞은 "
+        : "몰 상한 없이 순수 점수로만 줄 세운 ") +
+        "TOP 20입니다. " + (state.capOn ? "섞은 순서라 바로 아래 행보다 점수가 높을 수 있어요. " : "") +
+        "\"지표 n/6\"은 그 몰이 실제로 공개한 지표 수예요.";
+    }
+    var kingsStatic = document.getElementById("tsKingsStatic");
+    if (kingsStatic) kingsStatic.remove();
+  }
+
+  function top20RowHTML(it, i) {
+    var sub = [];
+    if (it.rating > 0 && it.reviews > 0) sub.push("★ " + it.rating.toFixed(1) + " · 후기 " + fmt(it.reviews));
+    else if (it.reviews > 0) sub.push("후기 " + fmt(it.reviews));
+    else if (it.rating > 0) sub.push("★ " + it.rating.toFixed(1));
+    sub.push(esc(it.ml) + " " + esc(it.tabLabel) + " " + it.rank + "위");
+    var link = (it.url && /^https:/i.test(it.url)) ? it.url : detailHash(it);
+    var img = it.image
+      ? '<img src="' + esc(it.image) + '" alt="" width="48" height="48" loading="lazy" decoding="async" onerror="this.parentNode.remove()">'
+      : "";
+    return '<li><span class="ts-no">' + (i + 1) + "</span>" +
+      '<span class="ts-thumb">' + img + "</span>" +
+      '<div class="ts-main"><p class="ts-name"><a href="' + esc(link) + '" rel="noreferrer">' + esc(it.name) + "</a></p>" +
+        '<p class="ts-sub">' + sub.join('<span class="sep">·</span>') + "</p></div>" +
+      '<div class="ts-meta"><b>' + (it.vehicle ? esc(it.metric || "판매 실적") : won(it.price)) + "</b>" +
+        "<span>" + it.score.toFixed(1) + "점 · 지표 " + metricCount(it) + "/6</span></div></li>";
   }
 
   /* 중립값(50%)이 아닌, 몰이 실제로 공개한 지표 수 */
@@ -1152,6 +1305,13 @@
         renderList();
       });
     }
+    if (el.capToggle) {
+      el.capToggle.addEventListener("change", function () {
+        saveCap(!el.capToggle.checked);
+        renderList();
+        renderTop20();
+      });
+    }
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape" && openSheetEl) closeSheets();
     });
@@ -1168,7 +1328,7 @@
   /* ══ 시작 ═══════════════════════════════ */
   function collectEls() {
     ["updatedLabel", "footUpdated", "totStats", "totLoading", "loadingText", "loadingBar",
-      "topList", "topSub", "themeChips", "presets", "listCount", "listDesc", "sortSel", "sortNote",
+      "topList", "topSub", "themeChips", "presets", "listCount", "listDesc", "sortSel", "sortNote", "capToggle",
       "lbList", "lbEmpty", "kings", "kingsBoard", "duel", "duelList", "cmpSheet", "cmpBackdrop",
       "cmpBody", "cmpClose", "cmpDone", "cmpGo", "scoreSheet", "scoreBackdrop", "scoreBody",
       "scoreClose", "scoreDone", "toTop", "reloadBtn"].forEach(function (id) {
@@ -1189,14 +1349,15 @@
       buildItems();
       computeScores();
       if (el.totLoading) el.totLoading.hidden = true;
-      /* 갱신 때 HTML에 미리 넣어 둔 TOP 20·몰별 1위(검색엔진·JS 꺼진 환경용)는 실제 화면이 그려지면 치운다 */
-      var pre = document.getElementById("totalStatic");
-      if (pre) pre.remove();
+      /* 갱신 때 HTML에 미리 넣어 둔 TOP 20(검색엔진·JS 꺼진 환경용)은 실제 자료로 다시 그린다.
+         몰별 1위·자동차 블록은 아래 #kings 보드가 그리므로 정적 블록에서는 치운다. */
+      renderTop20();
       ["topList", "kings", "duel"].forEach(function (id) { if (el[id]) el[id].hidden = false; });
       renderStats();
       renderThemeChips();
       renderPresets();
       renderList();
+      renderTop20();
       renderKings();
       renderDuel();
       if (state.failed.length) {

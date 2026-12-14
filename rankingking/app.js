@@ -154,7 +154,7 @@
     el.reloadBtn.classList.add("spin");
     loadSignals();   // 🏷️ 카드 배지용 가격 신호 — 도착하면 목록만 다시 그린다
     loadCross();     // ⚖️ 교차 비교 (상세 시트에서 사용)
-    fetch("../daiso/data/index.json?v=" + Date.now(), { cache: "no-store" })
+    fetch("/rankingking/data/index.json?v=" + Date.now(), { cache: "no-store" })
       .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
       .then(function (idx) {
         state.index = idx;
@@ -200,7 +200,7 @@
   function loadMall(key) {
     if (state.data[key]) return Promise.resolve(state.data[key]);
     if (state.loadingMall[key]) return state.loadingMall[key];
-    state.loadingMall[key] = fetch("../daiso/data/" + key + ".json?v=" + Date.now(), { cache: "no-store" })
+    state.loadingMall[key] = fetch("/rankingking/data/" + key + ".json?v=" + Date.now(), { cache: "no-store" })
       .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
       .then(function (d) { state.data[key] = d; delete state.loadingMall[key]; return d; })
       .catch(function (e) { delete state.loadingMall[key]; throw e; });
@@ -383,7 +383,7 @@
   function loadSearchIndex() {
     if (state.searchIndex) return Promise.resolve(state.searchIndex);
     if (state.loadingIndex) return state.loadingIndex;
-    state.loadingIndex = fetch("../daiso/data/search-index.json?v=" + Date.now(), { cache: "no-store" })
+    state.loadingIndex = fetch("/rankingking/data/search-index.json?v=" + Date.now(), { cache: "no-store" })
       .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
       .then(function (d) { state.searchIndex = d; delete state.loadingIndex; return d; })
       .catch(function (e) { delete state.loadingIndex; throw e; });
@@ -1191,7 +1191,7 @@
   }
 
   /* ── 📈 가격 변화 그래프 (실제 수집가만) ───────────────── */
-  var HIST_URL = "../daiso/data/price-history/";
+  var HIST_URL = "/rankingking/data/price-history/";
 
   function loadPriceHistory(mall) {
     state.priceHist = state.priceHist || {};
@@ -1210,7 +1210,7 @@
      data/deal-signals.json 은 매일 아침 8시쯤 갱신 파이프라인이 실제 수집가 기록
      (data/price-history/*.json)만 읽어 미리 계산해 둔 값입니다. 파일이 없거나
      아직 관측이 짧으면 배지만 조용히 빠집니다. */
-  var SIGNAL_URL = "../daiso/data/deal-signals.json";
+  var SIGNAL_URL = "/rankingking/data/deal-signals.json";
   function loadSignals() {
     if (state.signals) return Promise.resolve(state.signals);
     if (state.loadingSignals) return state.loadingSignals;
@@ -1269,7 +1269,7 @@
 
   /* ── ⚖️ 19개 몰 같은 상품 교차 비교 ────────────────
      tools/build_deal_signals.py 가 상품명·용량·묶음 수량을 정규화해 만든 그룹입니다. */
-  var CROSS_URL = "../daiso/data/cross-mall.json";
+  var CROSS_URL = "/rankingking/data/cross-mall.json";
   function loadCross() {
     if (state.cross) return Promise.resolve(state.cross);
     if (state.loadingCross) return state.loadingCross;
@@ -2934,7 +2934,7 @@
   function loadRising() {
     if (state.rising) return Promise.resolve(state.rising);
     if (state.loadingRising) return state.loadingRising;
-    state.loadingRising = fetch("../daiso/data/rising.json?v=" + Date.now(), { cache: "no-store" })
+    state.loadingRising = fetch("/rankingking/data/rising.json?v=" + Date.now(), { cache: "no-store" })
       .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
       .then(function (d) { state.rising = d; delete state.loadingRising; return d; })
       .catch(function (e) { delete state.loadingRising; throw e; });
@@ -2945,7 +2945,7 @@
   function loadTrends() {
     if (state.trends) return Promise.resolve(state.trends);
     if (state.loadingTrends) return state.loadingTrends;
-    state.loadingTrends = fetch("../daiso/data/trends.json", { cache: "no-cache" })
+    state.loadingTrends = fetch("/rankingking/data/trends.json", { cache: "no-cache" })
       .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
       .then(function (d) {
         state.trends = d;

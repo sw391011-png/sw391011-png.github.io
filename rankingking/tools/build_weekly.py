@@ -16,7 +16,7 @@ from datetime import date, timedelta
 import json
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2] / "daiso"   # 원자료(daiso/data)가 있는 곳
+ROOT = Path(__file__).resolve().parents[1]                     # 원자료(rankingking/data)가 있는 곳
 WINDOW = 7          # 최근 며칠을 비교할지
 MIN_CHANGE = 0.03   # 3% 미만 변동은 빼고 본다
 MAX_CHANGE = 0.5    # 50% 넘는 변동은 옵션·표시 방식이 바뀐 경우가 많아 뺀다
