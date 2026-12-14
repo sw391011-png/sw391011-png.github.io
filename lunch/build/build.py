@@ -99,7 +99,7 @@ def shell(title, desc, canonical, og_image, body, jsonld, keywords='', extra_hea
 <meta name="twitter:image" content="{e(og_image)}">
 <link rel="icon" href="{FAVICON}">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="../seo.css?v=2.0.0">
+<link rel="stylesheet" href="../seo.css?v=2.1.0">
 {extra_head}
 <script type="application/ld+json">
 {json.dumps(jsonld, ensure_ascii=False, separators=(',', ':'))}

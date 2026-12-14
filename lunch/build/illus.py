@@ -294,6 +294,31 @@ def kimbap(seed, name):
     return '\n'.join(s)
 
 
+def shrimp(seed, name):
+    """새우 요리 — 접시 위 새우"""
+    s = [shadow()]
+    s.append(plate(rx=32, ry=23))
+    for x, y, r in [(46, 76, -18), (62, 72, 8), (76, 80, 24)]:
+        s.append(f'<g transform="rotate({r} {x} {y})"><path d="M{x-12} {y+4} q-2 -12 10 -13 q10 -1 11 8 q-1 8 -13 8 q3 -4 4 -8" fill="#F58A5E" stroke="{INK}" stroke-width="2"/>'
+                 f'<path d="M{x+9} {y-6} l6 -3" stroke="#E2584A" stroke-width="2" stroke-linecap="round"/></g>')
+    s.append('<path d="M38 66 q6 -5 11 0" stroke="#5FA562" stroke-width="2.4" fill="none" stroke-linecap="round"/>')
+    s.append('<circle cx="84" cy="68" r="2.4" fill="#E2584A"/>')
+    return '\n'.join(s)
+
+
+def yogurt(seed, name):
+    """요거트·그래놀라 볼"""
+    s = [shadow()]
+    s.append(bowl(rim_fill='#F7FBFF', body_fill='#FFFFFF'))
+    s.append('<ellipse cx="60" cy="69" rx="24" ry="7" fill="#FAF4E8"/>')
+    s.append('<ellipse cx="60" cy="68" rx="18" ry="5" fill="#FFFFFF"/>')
+    for x, y in [(52, 67), (66, 66), (60, 71)]:
+        s.append(f'<circle cx="{x}" cy="{y}" r="2.4" fill="{pick(["#C93F1F", "#6B4A8A", "#3C6E9E"], seed)}"/>')
+    s.append('<path d="M44 64 q5 -3 9 1 M70 63 q5 -3 9 1" stroke="#D9B678" stroke-width="2.2" fill="none" stroke-linecap="round"/>')
+    s.append('<path d="M84 56 q4 -6 8 0" stroke="#4E9E5E" stroke-width="2.2" fill="none" stroke-linecap="round"/>')
+    return '\n'.join(s)
+
+
 def cafe(seed, name):
     """카페 — 컵과 크루아상"""
     s = [shadow()]
@@ -310,7 +335,20 @@ def cafe(seed, name):
 
 SCENES = {'soup': soup, 'noodle': noodle, 'rice': rice, 'grill': grill, 'sushi': sushi,
           'pasta': pasta, 'pizza': pizza, 'burger': burger, 'snack': snack, 'salad': salad,
-          'curry': curry, 'dumpling': dumpling, 'chicken': chicken, 'kimbap': kimbap, 'cafe': cafe}
+          'curry': curry, 'dumpling': dumpling, 'chicken': chicken, 'kimbap': kimbap, 'cafe': cafe,
+          'shrimp': shrimp, 'yogurt': yogurt}
+
+# 이름만으로는 규칙이 어긋나는 메뉴는 직접 지정
+OVERRIDE = {
+    '순대국': 'soup', '갈비탕': 'soup', '스키야키': 'soup', '낙곱새': 'soup',
+    '치킨마요덮밥': 'rice', '오므라이스': 'rice', '짜장밥': 'rice',
+    '마라샹궈': 'grill', '낙지볶음': 'grill', '오징어볶음': 'grill', '쭈꾸미볶음': 'grill',
+    '아구찜': 'grill', '갈치조림': 'grill',
+    '깐쇼새우': 'shrimp', '감바스': 'shrimp',
+    '골뱅이무침': 'salad',
+    '그릭요거트·그래놀라 볼': 'yogurt', '계란·바나나 콤보': 'yogurt',
+    '요아정': 'cafe', '소금빵': 'cafe', '크로플': 'cafe', '두바이초콜릿': 'cafe', '브런치': 'cafe',
+}
 
 RULES = [
     (['김밥'], 'kimbap'),
@@ -331,6 +369,8 @@ RULES = [
 
 
 def scene_kind(name, menu_type):
+    if name in OVERRIDE:
+        return OVERRIDE[name]
     if menu_type == '카페·간식':
         if any(k in name for k in ['요거트', '볼', '계란', '바나나']):
             return 'salad'
