@@ -732,7 +732,7 @@
       (E.reviewedAt ? " · " + esc(t("src.reviewed")) + " " + esc(E.reviewedAt) : "") + "</p>" +
       (ids.length ? "" : '<p class="hint">' + esc(t("sum.empty")) + "</p>") +
       '<h4>' + esc(t("sum.items")) + "</h4>" +
-      '<table class="tt"><thead><tr><th>' + esc(t("total.col.item")) + "</th><th>" + esc(t("total.col.dose")) + "</th><th>" +
+      '<table class="tt"><thead><tr><th>' + esc(t("total.col.item")) + "</th><th>" + esc(t("sum.perdose")) + "</th><th>" +
       esc(t("total.col.dose")) + "</th><th>" + esc(t("total.col.freq")) + "</th></tr></thead><tbody>" + rows + "</tbody></table>" +
       (times ? '<h4>' + esc(t("sched.title")) + "</h4><ul class=\"plain\">" + times + "</ul>" : "") +
       (totals ? '<h4>' + esc(t("sum.totals")) + "</h4><table class=\"tt\"><thead><tr><th>" + esc(t("total.col.ing")) +
