@@ -7,6 +7,24 @@
   var KEY = "sb_publishable_pirg3EnA1JhTNSN9CVRE7g_MhNz2Niu";
   var VID_KEY = "rk_vid";
 
+  /* GA4: 측정 ID(예: "G-ABC123XYZ")를 넣으면 이 스크립트를 쓰는 모든 페이지에서 GA4가 켜집니다.
+     비어 있으면 아무것도 불러오지 않습니다. */
+  var GA_ID = "";
+
+  function loadGA() {
+    if (!/^G-[A-Z0-9]+$/.test(GA_ID)) return;
+    try {
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+      window.gtag("js", new Date());
+      window.gtag("config", GA_ID);
+      var s = document.createElement("script");
+      s.async = true;
+      s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(GA_ID);
+      document.head.appendChild(s);
+    } catch (e) { /* GA 실패는 화면에 영향 없음 */ }
+  }
+
   function makeId() {
     try {
       if (window.crypto && typeof window.crypto.randomUUID === "function") {
@@ -32,10 +50,13 @@
     }
   }
 
-  /* 'index' · 'seller.html' · 'ott.html' · 'guide.html' · 'privacy.html' */
+  /* 'index' · 'seller.html' · 'malls/daiso.html' · 'weekly/index' · 'weekly/2026-w51.html' */
   function pageKey() {
-    var m = (location.pathname || "/").match(/([^/]+\.html?)$/i);
-    return m ? m[1].toLowerCase() : "index";
+    var m = (location.pathname || "/").match(/\/daiso\/(.*)$/i);
+    var rest = m ? m[1] : (location.pathname || "").replace(/^.*\//, "");
+    if (!rest) return "index";
+    if (/\/$/.test(rest)) rest += "index";
+    return rest.toLowerCase().slice(0, 120);
   }
 
   function send() {
@@ -65,6 +86,7 @@
     } catch (e) { /* 집계 실패는 조용히 무시 */ }
   }
 
+  loadGA();
   /* 화면 표시를 막지 않도록 load 이후에 한 번만 보냅니다. */
   if (document.readyState === "complete") setTimeout(send, 0);
   else window.addEventListener("load", function () { setTimeout(send, 0); });
