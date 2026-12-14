@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-14T09:06:09+09:00",
+ "updated": "2026-12-14T09:16:05+09:00",
  "items": [
   {
    "ticker": "KOSDAQ",
@@ -24,9 +24,9 @@
    "name": "원/달러",
    "market": "FX",
    "currency": "KRW",
-   "price": 1326.18,
-   "change": 1.2100000000000364,
-   "changePct": 0.09,
+   "price": 1322.58,
+   "change": -2.3900000000001,
+   "changePct": -0.18,
    "prevClose": 1324.97
   },
   {
