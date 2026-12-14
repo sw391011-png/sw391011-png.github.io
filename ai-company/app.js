@@ -27,11 +27,12 @@
       keyHint: '해당 서비스의 키', keyUrl: ''
     },
     manual: { label: '채팅창 연결 (키 없이, 로그인한 앱)', short: '채팅창', models: ['ChatGPT', 'Gemini', 'Claude', '피클', '뮤즈'] },
-    demo: { label: '체험 모드 (키 없이)', short: '체험', models: ['demo'] }
+    demo: { label: '체험 모드 (키 없이)', short: '체험', models: ['demo'] },
+    human: { label: '나 (사장님이 직접 참여)', short: '나', models: [''] }
   };
 
   const DEFAULT_STAFF = [
-    { emoji: '👑', name: '클로드', title: 'CEO', provider: 'claude', model: 'claude-sonnet-5-5',
+    { emoji: '👑', name: '나', title: 'CEO', provider: 'human', model: '',
       role: '회사의 대표. 회의 방향을 잡고, 의견이 갈리면 근거를 비교해 결정한다. 마지막에는 결정 사항과 담당자를 분명히 말한다.' },
     { emoji: '📋', name: '지피티', title: '기획팀장', provider: 'openai', model: 'gpt-6.2-sol',
       role: '고객과 시장 관점에서 아이디어를 구체적인 기획안으로 바꾼다. 타깃 고객, 핵심 기능, 차별점을 정리한다.' },
@@ -92,7 +93,13 @@
   const clone = o => JSON.parse(JSON.stringify(o));
 
   let conf = load(LS.conf, null);
-  if (!conf) conf = { company: { name: '', goal: '' }, staff: DEFAULT_STAFF.map(s => ({ id: uid(), ...s })), customBase: '' };
+  if (!conf) conf = { v: 2, company: { name: '', goal: '' }, staff: DEFAULT_STAFF.map(s => ({ id: uid(), ...s })), customBase: '' };
+  /* v2: CEO 자리는 사장님(사용자)이 직접 앉는다 — 예전 기본 CEO(클로드)를 한 번만 바꿔 준다 */
+  if (!conf.v) {
+    const ceo = conf.staff[0];
+    if (ceo && ceo.title === 'CEO' && ceo.name === '클로드') Object.assign(ceo, { name: '나', provider: 'human', model: '' });
+    conf.v = 2;
+  }
   let keys = load(LS.keys, {});
   let logs = load(LS.logs, []);
 
@@ -150,7 +157,8 @@
       const fillModels = () => { dl.innerHTML = ''; (PROVIDERS[s.provider]?.models || []).forEach(m => { const o = el('option'); o.value = m; dl.appendChild(o); }); };
       fillModels(); node.appendChild(dl);
       const mi = q('.s-model'); mi.setAttribute('list', dl.id); mi.value = s.model;
-      mi.disabled = s.provider === 'demo';
+      mi.disabled = s.provider === 'demo' || s.provider === 'human';
+      if (s.provider === 'human') q('.s-model').closest('label').hidden = true;
       if (s.provider === 'manual') { q('.s-model').closest('label').firstChild.textContent = '연결할 앱 (ChatGPT·Gemini·Claude·피클 등)'; }
       if (i === 0) node.classList.add('lead');
 
@@ -179,18 +187,19 @@
   $('#btnPreset').addEventListener('click', () => {
     const p = PRESETS[presetSel.value];
     if (!confirm(`직원을 「${p.label}」 팀으로 바꿀까요? (회의 기록은 그대로입니다)`)) return;
-    const cycle = ['claude', 'openai', 'gemini', 'claude'];
-    const useChat = conf.staff.length && conf.staff.every(s => s.provider === 'manual');
+    const cycle = ['human', 'claude', 'openai', 'gemini'];
+    const useChat = conf.staff.some(s => s.provider === 'manual') && conf.staff.every(s => s.provider === 'manual' || s.provider === 'human');
     conf.staff = p.staff.map((s, i) => {
       const prov = s.provider || cycle[i % cycle.length];
-      const model = s.model || PROVIDERS[prov].models[0];
+      const model = prov === 'human' ? '' : (s.model || PROVIDERS[prov].models[0]);
+      if (prov === 'human') return { id: uid(), ...s, name: '나', provider: 'human', model: '' };
       return useChat ? { id: uid(), ...s, provider: 'manual', model: PROVIDER_APP[prov] || 'ChatGPT' } : { id: uid(), ...s, provider: prov, model };
     });
     saveConf(); renderStaff();
   });
   $('#btnChatMode').addEventListener('click', () => {
     if (!confirm('모든 직원을 「채팅창 연결」로 바꿀까요? API 키 없이, 로그인한 ChatGPT·Gemini·Claude 채팅창에 질문을 붙여넣고 답을 가져오는 방식입니다.')) return;
-    conf.staff.forEach(s => { if (s.provider !== 'manual') { s.model = PROVIDER_APP[s.provider] || 'ChatGPT'; s.provider = 'manual'; } });
+    conf.staff.forEach(s => { if (s.provider !== 'manual' && s.provider !== 'human') { s.model = PROVIDER_APP[s.provider] || 'ChatGPT'; s.provider = 'manual'; } });
     saveConf(); renderStaff();
   });
   $('#btnResetStaff').addEventListener('click', () => {
@@ -243,7 +252,7 @@
   }
 
   function effectiveProvider(s) {
-    if (s.provider === 'demo' || s.provider === 'manual') return s.provider;
+    if (s.provider === 'demo' || s.provider === 'manual' || s.provider === 'human') return s.provider;
     if (!keys[s.provider]) return 'demo';
     if (s.provider === 'custom' && !conf.customBase) return 'demo';
     return s.provider;
@@ -337,7 +346,7 @@
     const box = $('#attendees');
     box.innerHTML = '참석자: ' + conf.staff.map(s => {
       const p = effectiveProvider(s);
-      const tag = p === 'demo' ? '체험' : p === 'manual' ? (s.model || '직접') : PROVIDERS[p].short;
+      const tag = p === 'human' ? '직접 참여' : p === 'demo' ? '체험' : p === 'manual' ? (s.model || '직접') : PROVIDERS[p].short;
       return `<span class="chip">${esc(s.emoji || '')} ${esc(s.name)} <small>${esc(s.title)} · ${esc(tag)}</small></span>`;
     }).join(' ');
     const demoCount = conf.staff.filter(s => effectiveProvider(s) === 'demo').length;
@@ -353,6 +362,7 @@
       c.goal ? `회사 소개: ${c.goal}` : '',
       `너의 역할: ${s.role}`,
       `지금은 사내 회의 중이다. 다른 참석자: ${others || '없음'}. "사장님"은 이 회사의 주인(사용자)이다.`,
+      meeting.staff.filter(x => (x.effective || x.provider) === 'human').map(x => `${x.name}(${x.title})은 AI가 아니라 사장님 본인이다. 사장님의 말과 결정을 가장 무겁게 따른다.`).join(' '),
       '규칙:',
       '- 한국어로, 회의에서 말하듯 자연스럽게 말한다.',
       isSummary ? mode.summary : mode.rule,
@@ -410,7 +420,7 @@
     } else if (m.kind === 'round') {
       wrap.textContent = m.text;
     } else {
-      const ai = m.provider === 'demo' ? '체험 모드' : m.provider === 'manual' ? `${m.model} 채팅창` : `${PROVIDERS[m.provider]?.short || m.provider} · ${m.model}`;
+      const ai = m.provider === 'human' ? '직접 참여' : m.provider === 'demo' ? '체험 모드' : m.provider === 'manual' ? `${m.model} 채팅창` : `${PROVIDERS[m.provider]?.short || m.provider} · ${m.model}`;
       wrap.innerHTML = `<div class="who">${esc(m.emoji || '')} <b>${esc(m.name)}</b> <span class="title">${esc(m.title)}</span>${m.summary ? ' <span class="badge">회의록</span>' : ''} <span class="ai">${esc(ai)}</span></div>` +
         `<div class="text">${fmtText(m.text)}</div>`;
       if (m.kind === 'ai') {
@@ -495,6 +505,30 @@
     });
   }
 
+  /* 사장님 직접 참여: 내 차례에 직접 쓴다 */
+  function humanTurn(s, isSummary, signal) {
+    const box = el('div', 'msg manual human');
+    box.innerHTML = `<div class="who">${esc(s.emoji || '')} <b>${esc(s.name)}</b> <span class="title">${esc(s.title)}</span> · 내 차례예요</div>` +
+      `<p class="steps">${isSummary ? '회의를 마무리해 주세요. 결정 사항과 누가 무엇을 할지 적으면 회의록으로 남아요.' : '지금까지의 의견을 보고 방향을 정하거나, 질문하거나, 지시해 주세요.'}</p>`;
+    const ans = el('textarea', 'manswer'); ans.rows = 4;
+    ans.placeholder = isSummary ? '예) 결정: A안으로 간다. 기획팀장은 금요일까지 기획안, 개발팀장은 시제품…' : '예) 비용이 제일 걱정이에요. 0원으로 시작할 방법부터 찾아 주세요.';
+    const row = el('div', 'row');
+    const ok = el('button', 'primary', '말하기');
+    const skip = el('button', 'ghost', isSummary ? '회의록 없이 끝내기' : '이번엔 넘어가기');
+    row.append(ok, skip);
+    box.append(ans, row);
+    const chat = $('#chat'); chat.appendChild(box); chat.scrollTop = chat.scrollHeight;
+    setTimeout(() => ans.focus({ preventScroll: true }), 50);
+    setRunning(true, isSummary ? '사장님이 회의를 마무리할 차례' : '사장님 차례예요');
+    ans.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) ok.click(); });
+    return new Promise((resolve, reject) => {
+      const done = v => { box.remove(); resolve(v); };
+      ok.onclick = () => { const v = ans.value.trim(); if (!v) { ans.focus(); return alertBox('하실 말을 적어 주세요.'); } done(v); };
+      skip.onclick = () => done(null);
+      signal.addEventListener('abort', () => { box.remove(); reject(new DOMException('aborted', 'AbortError')); });
+    });
+  }
+
   async function speak(s, isSummary) {
     const chat = $('#chat');
     const typing = el('div', 'msg typing', `${s.emoji || ''} ${s.name} ${s.title}이(가) ${isSummary ? '회의록을 정리하는' : '생각하는'} 중…`);
@@ -509,6 +543,10 @@
           ctrl.signal.addEventListener('abort', () => { clearTimeout(t); j(new DOMException('aborted', 'AbortError')); });
         });
         text = demoReply(s, current, idx, isSummary);
+      } else if (provider === 'human') {
+        typing.remove();
+        text = await humanTurn(s, isSummary, ctrl.signal);
+        if (text == null) return true;
       } else if (provider === 'manual') {
         typing.remove();
         text = await manualTurn(s, systemPrompt(s, current, isSummary), userPrompt(s, current, isSummary), ctrl.signal);
@@ -602,7 +640,7 @@
   function toMarkdown(m) {
     const out = [`# ${m.topic}`, '', `- 회사: ${m.company.name || 'AI 회사'}`, `- 일시: ${new Date(m.createdAt).toLocaleString('ko-KR')}`,
       `- 방식: ${(MODES[m.mode] || MODES.free).label}`,
-      `- 참석자: ${m.staff.map(s => `${s.name}(${s.title}, ${s.effective === 'demo' ? '체험' : s.effective === 'manual' ? s.model + ' 채팅창' : s.model})`).join(', ')}`, ''];
+      `- 참석자: ${m.staff.map(s => `${s.name}(${s.title}, ${s.effective === 'human' ? '직접 참여' : s.effective === 'demo' ? '체험' : s.effective === 'manual' ? s.model + ' 채팅창' : s.model})`).join(', ')}`, ''];
     m.messages.forEach(x => {
       if (x.kind === 'round') out.push(`## ${x.text.replace(/—/g, '').trim()}`, '');
       else if (x.kind === 'owner') out.push(`**사장님(나)**: ${x.text}`, '');
