@@ -73,6 +73,7 @@
     applyI18n();
     renderHome();
     if (lastResult && !els.result.hidden) renderResult(lastResult);
+    renderPomo();
     toast(t('toast.langChanged'));
   }
 
