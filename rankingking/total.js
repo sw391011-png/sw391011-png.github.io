@@ -6,8 +6,8 @@
 (function () {
   "use strict";
 
-  var DATA_URL = "data/";
-  var HIST_URL = "data/price-history/";
+  var DATA_URL = "../daiso/data/";
+  var HIST_URL = "../daiso/data/price-history/";
   var TOP_N = 100;
   var CONCURRENCY = 4;
 

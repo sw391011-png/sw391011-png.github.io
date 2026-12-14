@@ -1,0 +1,46 @@
+# 랭킹킹 정적 페이지 다시 만들기
+# 수집기는 매일 원자료를 daiso/data/ 에 올립니다. 사이트는 /rankingking/ 으로 옮겼으므로,
+# 원자료가 바뀌면 여기서 rankingking/ 의 몰별·주간 페이지를 다시 만들어 커밋합니다.
+# (수집기가 이미 같은 결과를 커밋했다면 바뀐 것이 없어 아무것도 하지 않습니다.)
+name: rankingking-build
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "daiso/data/**"
+      - "rankingking/tools/**"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: rankingking-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build static pages
+        run: python3 rankingking/tools/build_static.py
+      - name: Commit if changed
+        run: |
+          git add rankingking daiso/data/deal-signals.json daiso/data/cross-mall.json
+          if git diff --cached --quiet; then
+            echo "변경 없음"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "rankingking: 정적 페이지 다시 만들기 (자동)"
+          for i in 1 2 3; do
+            git pull --rebase origin main && git push origin HEAD:main && exit 0
+            sleep 5
+          done
+          exit 1

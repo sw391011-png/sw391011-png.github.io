@@ -52,7 +52,7 @@
 
   /* 'index' · 'seller.html' · 'malls/daiso.html' · 'weekly/index' · 'weekly/2026-w51.html' */
   function pageKey() {
-    var m = (location.pathname || "/").match(/\/daiso\/(.*)$/i);
+    var m = (location.pathname || "/").match(/\/(?:rankingking|daiso)\/(.*)$/i);
     var rest = m ? m[1] : (location.pathname || "").replace(/^.*\//, "");
     if (!rest) return "index";
     if (/\/$/.test(rest)) rest += "index";

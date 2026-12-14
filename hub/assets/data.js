@@ -37,7 +37,7 @@ window.HUB_CATALOG = {
     { id:"free", name:"오늘 뭐 받지?", desc:"생일·멤버십·공공 무료 혜택 모아 필터링", cat:"shop", repo:"root", ads:true, auto:null, blog:{ kind:"nv", url:"https://blog.naver.com/orachacha_/" }, added:"2026-12-01", updated:"2026-12-03",
       memo:"[확인 필요] 설정 모달 '초기화' 버튼이 데스크톱에서 잘리는 문제 — 수정 여부 확인 중" },
     { id:"daiso", name:"랭킹킹", desc:"19개 몰·브랜드 인기 랭킹·오늘 급상승·할인쿠폰 통합 (매일 08:00 갱신)", cat:"shop", repo:"root", ads:true, auto:"매일 다이소(랭킹킹) 인기순위 갱신", blog:null, added:"2026-12-04", updated:"2026-12-08" },
-    { id:"daiso-total", name:"랭킹킹 통합랭킹", desc:"19개 몰을 한 표에서 비교하는 통합 랭킹 — 상승·평점·가격 한눈에", cat:"shop", repo:"root", gh:"daiso", visit:"daiso", url:"https://sw391011-png.github.io/daiso/total.html", ads:true, auto:"매일 다이소(랭킹킹) 인기순위 갱신", blog:null, added:"2026-12-07", updated:"2026-12-08" },
+    { id:"daiso-total", name:"랭킹킹 통합랭킹", desc:"19개 몰을 한 표에서 비교하는 통합 랭킹 — 상승·평점·가격 한눈에", cat:"shop", repo:"root", gh:"daiso", visit:"daiso", url:"https://sw391011-png.github.io/rankingking/total.html", ads:true, auto:"매일 다이소(랭킹킹) 인기순위 갱신", blog:null, added:"2026-12-07", updated:"2026-12-08" },
 
     /* ── 생활·체크리스트 ── */
     { id:"evidence", name:"증거함", desc:"층간소음·누수·임대차 6종 템플릿, 준비율 체크, A4 서류 PDF 4종", cat:"life", repo:"root", ads:true, auto:null, blog:null, added:"2026-12-03", updated:"2026-12-03" },

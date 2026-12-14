@@ -301,7 +301,7 @@
      사이트를 닫아 둔 상태에서도 매일 08:00 랭킹 갱신 뒤 목표가·관심 키워드 알림을 받는다.
      구독 정보는 Supabase push_subscriptions 에 저장하고, 발송은 send_web_push.py 가 한다. */
   var VAPID_PUBLIC_KEY = "BIlMIsYhidvdvKsOifRRdZHU-nYyg6dhDDFypev13SxOeqogMPWwFvPXHvMTseKVaNpcb11pMnKB31k7fnafwI0";
-  var SW_URL = "/daiso/sw.js";
+  var SW_URL = "/rankingking/sw.js";
   var LS_PUSH_SYNC = "rk.pushSyncAt";
   var pushSub = null;        // 현재 PushSubscription
   var pushReg = null;        // ServiceWorkerRegistration
@@ -378,7 +378,7 @@
   function pushEnable() {
     if (!pushSupported()) return Promise.resolve({ ok: false, reason: "unsupported" });
     if (Notification.permission === "denied") return Promise.resolve({ ok: false, reason: "denied" });
-    return navigator.serviceWorker.register(SW_URL, { scope: "/daiso/" })
+    return navigator.serviceWorker.register(SW_URL, { scope: "/rankingking/" })
       .then(function (reg) {
         pushReg = reg;
         return Notification.requestPermission().then(function (perm) {
