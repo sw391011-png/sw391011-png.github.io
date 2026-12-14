@@ -376,7 +376,7 @@ def sit_page(s):
     desc = (f"{s['label']} 고민 끝. {s['desc']} 조건에 맞는 메뉴 {count}가지를 한 번에 보고, 룰렛을 돌리면 3초 만에 하나로 정해집니다.")[:158]
     keywords = f"{s['short']}, {s['label']}, 점심 메뉴 추천, 오늘 뭐 먹지, 메뉴 룰렛, 점메추"
     cards = []
-    for m in pool[:18]:
+    for m in pool:
         cards.append(f'''      <a class="mcard" href="../m/{m['slug']}.html">
         <img src="../illus/{m['slug']}.svg?v=2.1" alt="{e(m['n'])} 일러스트" width="150" height="150" loading="lazy">
         <b>{e(m['n'])}</b><span>{e(m['t'])} · <span class="price">{e(m['price'])}</span></span>
@@ -438,7 +438,7 @@ def sit_page(s):
         faq_ld(faq),
         {'@type': 'ItemList', 'name': f"{s['label']} 후보", 'numberOfItems': count, 'itemListElement': [
             {'@type': 'ListItem', 'position': i + 1, 'name': m['n'], 'url': f"{BASE}/m/{m['slug']}.html"}
-            for i, m in enumerate(pool[:18])]},
+            for i, m in enumerate(pool)]},
         {'@type': 'BreadcrumbList', 'itemListElement': [
             {'@type': 'ListItem', 'position': 1, 'name': '오늘 뭐 먹지?', 'item': f'{BASE}/'},
             {'@type': 'ListItem', 'position': 2, 'name': '상황별 추천', 'item': f'{BASE}/#guide'},
