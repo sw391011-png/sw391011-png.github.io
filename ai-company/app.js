@@ -60,11 +60,11 @@
   /* 회의 방식 (ChatDev의 단계형 협업, MultipleChat의 Collaborate 체인, Symposium의 토론을 참고) */
   const MODES = {
     free: { label: '자유 회의', rule: '- 앞선 발언이 있으면 누군가의 의견을 이름으로 짚고 동의·반박·보완 중 하나를 분명히 한다.\n- 이미 나온 말을 반복하지 말고 새 근거나 제안을 하나 이상 더한다.',
-      summary: '- 회의록을 정리한다: 결정 사항, 의견이 갈린 점(누가 어떤 입장이었는지), 담당자별 할 일, 다음 단계를 굵은 제목과 함께 짧게 쓴다.' },
+      summary: '- 회의록을 정리한다. 반드시 아래 제목과 순서로, 각 항목은 "- "로 시작하는 짧은 한 줄로 쓴다.\n### 결정 사항\n### 할 일\n(형식: - 담당자: 할 일 (기한))\n### 의견이 갈린 점\n(누가 어떤 입장이었는지)\n### 다음 단계' },
     relay: { label: '릴레이 작업 (초안→검토→완성)', rule: '- 이 회의는 결과물 하나를 함께 만드는 릴레이다. 앞 사람의 최신 결과물을 이어받아 네 역할 관점에서 고치고 보탠다.\n- 먼저 무엇을 바꿨는지 한두 줄로 말하고, 그 아래에 고친 결과물 전체를 다시 쓴다. 첫 발언자라면 초안을 쓴다.',
-      summary: '- 지금까지의 결과물을 최종본으로 다듬어 전체를 쓰고, 그 아래에 남은 보완점을 짧게 적는다.' },
+      summary: '- 아래 제목과 순서로 쓴다.\n### 최종본\n(지금까지의 결과물을 다듬은 완성본 전체)\n### 남은 보완점\n(- 로 시작하는 짧은 줄)\n### 할 일\n(- 담당자: 할 일)' },
     debate: { label: '찬반 토론', rule: '- 이 회의는 찬반 토론이다. 너의 입장은 아래 "토론 입장"을 따른다.\n- 상대편의 가장 강한 주장을 이름으로 짚어 반박하고, 우리 편 근거를 하나 이상 더한다.',
-      summary: '- 토론을 판정한다: 찬성 측 핵심 근거, 반대 측 핵심 근거, 어느 쪽이 더 설득력 있었는지와 이유, 최종 결정과 조건을 굵은 제목과 함께 쓴다. 너 자신의 입장은 내려놓고 공정하게 판정한다.' }
+      summary: '- 토론을 판정한다. 너 자신의 입장은 내려놓고 공정하게. 반드시 아래 제목과 순서로, 각 항목은 "- "로 시작하는 짧은 줄로 쓴다.\n### 판정\n(어느 쪽이 더 설득력 있었는지와 이유)\n### 찬성 측 핵심\n### 반대 측 핵심\n### 결정 사항\n### 할 일\n(- 담당자: 할 일)' }
   };
 
   /* 팀 프리셋 */
@@ -111,13 +111,13 @@
   const $ = s => document.querySelector(s);
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const fmtText = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
+  const fmtText = s => esc(s).replace(/^#{1,4}\s*(.+)$/gm, '<b class="h">$1</b>').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
   const fmtTime = t => new Date(t).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
   function alertBox(msg) { const b = el('div', 'toast', msg); document.body.appendChild(b); setTimeout(() => b.remove(), 3500); }
 
   function download(name, text, type) {
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([text], { type: type || 'text/plain;charset=utf-8' }));
+    a.href = URL.createObjectURL(text instanceof Blob ? text : new Blob([text], { type: type || 'text/plain;charset=utf-8' }));
     a.download = name;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
@@ -258,7 +258,17 @@
     return s.provider;
   }
 
-  async function callAI(s, system, user, signal) {
+  async function callAI(s, system, user, signal) { return (await callAIx(s, system, user, signal, {})).text; }
+
+  /* 웹 검색 출처는 최대 4개, 중복 주소 제거 */
+  function uniqSources(list) {
+    const seen = new Set(); const out = [];
+    for (const x of list) { if (!x || !x.url || seen.has(x.url)) continue; seen.add(x.url); out.push({ title: (x.title || x.url).slice(0, 80), url: x.url }); if (out.length >= 4) break; }
+    return out;
+  }
+
+  async function callAIx(s, system, user, signal, opts) {
+    const web = !!(opts && opts.web);
     const provider = s.provider;
     const key = keys[provider];
     if (provider !== 'demo' && !key) throw new Error('API 키가 없습니다');
@@ -270,11 +280,20 @@
           'content-type': 'application/json', 'x-api-key': key,
           'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true'
         },
-        body: JSON.stringify({ model: s.model, max_tokens: 1500, system, messages: [{ role: 'user', content: user }] })
+        body: JSON.stringify(Object.assign({ model: s.model, max_tokens: web ? 4000 : 1500, system, messages: [{ role: 'user', content: user }] },
+          web ? { tools: [{ type: 'web_search_20260318', name: 'web_search', max_uses: 3 }] } : {}))
       });
       if (!res.ok) throw await readErr(res);
       const j = await res.json();
-      return (j.content || []).filter(c => c.type === 'text').map(c => c.text).join('').trim();
+      const content = j.content || [];
+      const sources = [];
+      content.forEach(c => {
+        if (c.type === 'web_search_tool_result' && Array.isArray(c.content)) c.content.forEach(x => sources.push({ title: x.title, url: x.url }));
+        if (c.type === 'text' && Array.isArray(c.citations)) c.citations.forEach(x => sources.unshift({ title: x.title, url: x.url }));
+      });
+      const text = content.filter(c => c.type === 'text').map(c => c.text).join('').trim();
+      if (!text) throw new Error('빈 응답');
+      return { text, sources: uniqSources(sources) };
     }
 
     if (provider === 'gemini') {
@@ -285,15 +304,38 @@
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: system }] },
           contents: [{ role: 'user', parts: [{ text: user }] }],
-          generationConfig: { maxOutputTokens: 4096 }
+          generationConfig: { maxOutputTokens: 4096 },
+          ...(web ? { tools: [{ google_search: {} }] } : {})
         })
       });
       if (!res.ok) throw await readErr(res);
       const j = await res.json();
-      const parts = j?.candidates?.[0]?.content?.parts || [];
+      const cand = j?.candidates?.[0] || {};
+      const parts = cand.content?.parts || [];
       const text = parts.filter(p => !p.thought).map(p => p.text || '').join('').trim();
       if (!text) throw new Error('빈 응답 (안전 필터 또는 토큰 한도)');
-      return text;
+      const chunks = cand.groundingMetadata?.groundingChunks || [];
+      return { text, sources: uniqSources(chunks.map(c => c.web && { title: c.web.title, url: c.web.uri })) };
+    }
+
+    if (provider === 'openai' && web) {
+      const res = await fetch('https://api.openai.com/v1/responses', {
+        method: 'POST', signal,
+        headers: { 'content-type': 'application/json', authorization: 'Bearer ' + key },
+        body: JSON.stringify({ model: s.model, instructions: system, input: user, tools: [{ type: 'web_search' }], max_output_tokens: 6000 })
+      });
+      if (!res.ok) throw await readErr(res);
+      const j = await res.json();
+      let text = ''; const sources = [];
+      (j.output || []).forEach(o => {
+        if (o.type !== 'message') return;
+        (o.content || []).forEach(c => {
+          if (c.type === 'output_text') { text += c.text || ''; (c.annotations || []).forEach(a => { if (a.type === 'url_citation') sources.push({ title: a.title, url: a.url }); }); }
+        });
+      });
+      text = text.trim();
+      if (!text) throw new Error('빈 응답');
+      return { text, sources: uniqSources(sources) };
     }
 
     if (provider === 'openai' || provider === 'custom') {
@@ -309,7 +351,7 @@
       const j = await res.json();
       const text = (j?.choices?.[0]?.message?.content || '').trim();
       if (!text) throw new Error('빈 응답');
-      return text;
+      return { text, sources: [] };
     }
 
     throw new Error('알 수 없는 AI: ' + provider);
@@ -322,7 +364,8 @@
     const ref = prev ? `${prev.name} ${prev.title}님 말씀처럼, ` : '';
     if (isSummary) {
       const names = meeting.staff.slice(1).map(x => `${x.name}(${x.title})`).join(', ');
-      return `회의를 정리하겠습니다.\n\n**결정 사항**: "${t}" 건은 작게 먼저 시도해 보고 2주 뒤 결과로 다시 판단합니다.\n**담당**: ${names || '전원'}이 각자 맡은 분야의 첫 단계를 이번 주 안에 준비합니다.\n**다음 회의**: 2주 뒤, 숫자로 결과를 공유합니다.\n\n(체험 모드 예시 답변입니다. API 키를 넣으면 실제 AI가 답합니다.)`;
+      const todo = meeting.staff.slice(1).map(x => `- ${x.name}: ${x.title} 관점의 첫 단계 준비 (이번 주)`).join('\n');
+      return `### 결정 사항\n- "${t}" 건은 작게 먼저 시도해 보고 2주 뒤 결과로 다시 판단합니다.\n### 할 일\n${todo || '- 전원: 첫 단계 준비'}\n### 의견이 갈린 점\n- 속도와 비용 중 무엇을 먼저 볼지\n### 다음 단계\n- 2주 뒤 숫자로 결과를 공유합니다.\n\n(체험 모드 예시 답변입니다. 실제 AI로 하려면 채팅창 방식이나 API 키를 쓰세요.)`;
     }
     const title = s.title || '';
     const bank = [
@@ -370,6 +413,7 @@
       !isSummary ? `- 길이: ${meeting.mode === 'relay' ? '변경 설명은 짧게, 결과물은 필요한 만큼' : (LENGTHS[meeting.length] || LENGTHS.normal)}.` : '',
       '- 다른 참석자의 발언을 대신 쓰지 않는다. 자기 이름표("이름:")를 앞에 붙이지 말고 발언 내용만 쓴다.',
       '- 확인하지 않은 수치를 사실처럼 말하지 않는다. 추정이면 추정이라고 말한다.',
+      meeting.web && !isSummary ? '- 웹 검색으로 최신 정보를 확인하고, 확인한 사실은 어디서 봤는지 짧게 밝힌다.' : '',
       '- 사장님이 한 말이 있으면 우선적으로 반영한다.'
     ].filter(Boolean).join('\n');
   }
@@ -382,9 +426,9 @@
   }
 
   function transcript(meeting) {
-    const lines = meeting.messages.filter(m => m.kind !== 'error').map(m =>
-      m.kind === 'owner' ? `[사장님]: ${m.text}` : m.kind === 'round' ? m.text : `[${m.name}(${m.title})${m.liked ? ' ⭐사장님이 좋아함' : ''}]: ${m.text}`);
-    let text = lines.join('\n\n');
+    const lines = meeting.messages.filter(m => m.kind !== 'error' && m.kind !== 'conclusion').map(m =>
+      m.kind === 'owner' ? `[사장님]: ${m.text}` : m.kind === 'round' ? m.text : m.kind === 'vote' ? (m.choice ? `[사장님 투표] ${m.round}라운드 최고 의견: ${m.choice}` : '') : `[${m.name}(${m.title})${m.liked ? ' ⭐사장님이 좋아함' : ''}]: ${m.text}`);
+    let text = lines.filter(Boolean).join('\n\n');
     if (text.length > 14000) text = '…(앞부분 생략)…\n\n' + text.slice(-14000);
     return text;
   }
@@ -402,7 +446,7 @@
     return {
       id: uid(), topic, createdAt: Date.now(), updatedAt: Date.now(),
       company: clone(conf.company), staff: snapshotStaff(),
-      length: $('#length').value, mode: $('#mode').value, rounds: 0, messages: []
+      length: $('#length').value, mode: $('#mode').value, web: $('#webOn').checked, rounds: 0, messages: []
     };
   }
 
@@ -413,8 +457,10 @@
     saveLogs();
   }
 
-  function bubble(m) {
+  function bubble(m, meeting) {
     const wrap = el('div', 'msg ' + m.kind);
+    if (m.kind === 'vote') return voteBubble(m, meeting || current, wrap);
+    if (m.kind === 'conclusion') return conclusionCard(meeting || current);
     if (m.kind === 'owner') {
       wrap.innerHTML = `<div class="who">🙋 사장님(나)</div><div class="text">${fmtText(m.text)}</div>`;
     } else if (m.kind === 'round') {
@@ -423,6 +469,12 @@
       const ai = m.provider === 'human' ? '직접 참여' : m.provider === 'demo' ? '체험 모드' : m.provider === 'manual' ? `${m.model} 채팅창` : `${PROVIDERS[m.provider]?.short || m.provider} · ${m.model}`;
       wrap.innerHTML = `<div class="who">${esc(m.emoji || '')} <b>${esc(m.name)}</b> <span class="title">${esc(m.title)}</span>${m.summary ? ' <span class="badge">회의록</span>' : ''} <span class="ai">${esc(ai)}</span></div>` +
         `<div class="text">${fmtText(m.text)}</div>`;
+      if (m.sources && m.sources.length) {
+        const src = el('div', 'sources');
+        src.appendChild(el('span', 'muted', '🔎 출처 '));
+        m.sources.forEach((x, i) => { const a = el('a', null, `[${i + 1}] ${x.title}`); a.href = x.url; a.target = '_blank'; a.rel = 'noopener'; src.appendChild(a); });
+        wrap.appendChild(src);
+      }
       if (m.kind === 'ai' && m.provider !== 'human') {
         const like = el('button', 'like' + (m.liked ? ' on' : ''), m.liked ? '⭐ 좋은 의견' : '☆ 좋은 의견');
         like.title = '좋은 의견으로 표시하면 다음 발언과 회의록에서 더 중요하게 다룹니다';
@@ -440,7 +492,7 @@
   function renderChat() {
     const chat = $('#chat');
     chat.innerHTML = '';
-    current.messages.forEach(m => chat.appendChild(bubble(m)));
+    current.messages.forEach(m => chat.appendChild(bubble(m, current)));
     $('#chatTitle').textContent = '📌 ' + current.topic;
     chat.scrollTop = chat.scrollHeight;
   }
@@ -450,8 +502,8 @@
     persistMeeting(current);
     const chat = $('#chat');
     const nearBottom = chat.scrollHeight - chat.scrollTop - chat.clientHeight < 120;
-    chat.appendChild(bubble(m));
-    if (nearBottom) chat.scrollTop = chat.scrollHeight;
+    chat.appendChild(bubble(m, current));
+    if (nearBottom || m.kind === 'conclusion') chat.scrollTop = chat.scrollHeight;
   }
 
   function setRunning(on, status) {
@@ -510,7 +562,8 @@
     const box = el('div', 'msg manual human');
     box.innerHTML = `<div class="who">${esc(s.emoji || '')} <b>${esc(s.name)}</b> <span class="title">${esc(s.title)}</span> · 내 차례예요</div>` +
       `<p class="steps">${isSummary ? '회의를 마무리해 주세요. 결정 사항과 누가 무엇을 할지 적으면 회의록으로 남아요.' : '지금까지의 의견을 보고 방향을 정하거나, 질문하거나, 지시해 주세요.'}</p>`;
-    const ans = el('textarea', 'manswer'); ans.rows = 4;
+    const ans = el('textarea', 'manswer'); ans.rows = isSummary ? 6 : 4;
+    if (isSummary) ans.value = '결정: \n할 일: \n- ';
     ans.placeholder = isSummary ? '예) 결정: A안으로 간다. 기획팀장은 금요일까지 기획안, 개발팀장은 시제품…' : '예) 비용이 제일 걱정이에요. 0원으로 시작할 방법부터 찾아 주세요.';
     const row = el('div', 'row');
     const ok = el('button', 'primary', '말하기');
@@ -523,7 +576,7 @@
     ans.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) ok.click(); });
     return new Promise((resolve, reject) => {
       const done = v => { box.remove(); resolve(v); };
-      ok.onclick = () => { const v = ans.value.trim(); if (!v) { ans.focus(); return alertBox('하실 말을 적어 주세요.'); } done(v); };
+      ok.onclick = () => { const v = ans.value.split('\n').filter(l => !/^\s*(-|결정:|할 일:)\s*$/.test(l)).join('\n').trim(); if (!v) { ans.focus(); return alertBox('하실 말을 적어 주세요.'); } done(v); };
       skip.onclick = () => done(null);
       signal.addEventListener('abort', () => { box.remove(); reject(new DOMException('aborted', 'AbortError')); });
     });
@@ -536,7 +589,7 @@
     const provider = s.effective || effectiveProvider(s);
     const idx = current.messages.filter(m => m.staffId === s.id).length;
     try {
-      let text;
+      let text, sources = [];
       if (provider === 'demo') {
         await new Promise((r, j) => {
           const t = setTimeout(r, 700 + Math.random() * 700);
@@ -552,11 +605,12 @@
         text = await manualTurn(s, systemPrompt(s, current, isSummary), userPrompt(s, current, isSummary), ctrl.signal);
         if (text == null) return true;
       } else {
-        text = await callAI({ provider, model: s.model }, systemPrompt(s, current, isSummary), userPrompt(s, current, isSummary), ctrl.signal);
+        const out = await callAIx({ provider, model: s.model }, systemPrompt(s, current, isSummary), userPrompt(s, current, isSummary), ctrl.signal, { web: current.web && !isSummary && provider !== 'custom' });
+        text = out.text; sources = out.sources;
       }
       text = text.replace(new RegExp('^\\[?' + s.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '[^\\]:]*\\]?\\s*:\\s*'), '');
       typing.remove();
-      appendMsg({ kind: 'ai', staffId: s.id, emoji: s.emoji, name: s.name, title: s.title, provider, model: provider === 'demo' ? 'demo' : s.model, text, summary: !!isSummary, at: Date.now() });
+      appendMsg({ kind: 'ai', staffId: s.id, emoji: s.emoji, name: s.name, title: s.title, provider, model: provider === 'demo' ? 'demo' : s.model, text, sources: sources && sources.length ? sources : undefined, summary: !!isSummary, at: Date.now() });
       return true;
     } catch (e) {
       typing.remove();
@@ -572,18 +626,24 @@
       for (let r = 0; r < n; r++) {
         current.rounds += 1;
         appendMsg({ kind: 'round', text: `— ${current.rounds}라운드 —`, at: Date.now() });
+        const roundNo = current.rounds;
         for (const s of current.staff) {
           if (ctrl.signal.aborted) return;
           flushOwner();
           setRunning(true, `${current.rounds}라운드 · ${s.name} 발언 중`);
           await speak(s, false);
         }
+        if (ctrl.signal.aborted) return;
+        const speakers = roundSpeakers(current, roundNo);
+        if (speakers.length >= 2) appendMsg({ kind: 'vote', round: roundNo, choice: null, at: Date.now() });
       }
       if (withSummary && !ctrl.signal.aborted) {
         flushOwner();
         const lead = current.staff[0];
         setRunning(true, `${lead.name}이(가) 회의록 정리 중`);
         await speak(lead, true);
+        const last = current.messages[current.messages.length - 1];
+        if (last && last.summary) appendMsg({ kind: 'conclusion', at: Date.now() });
       }
     } finally {
       flushOwner();
@@ -636,6 +696,176 @@
     else appendMsg({ kind: 'owner', text: v, at: Date.now() });
   });
 
+  /* ── 라운드 투표 (Symposium AI의 라운드별 투표 참고) ─────────── */
+  function roundSpeakers(meeting, round) {
+    const out = []; let inRound = false;
+    for (const m of meeting.messages) {
+      if (m.kind === 'round') { inRound = m.text.includes(`${round}라운드`); continue; }
+      if (inRound && m.kind === 'ai' && !m.summary && m.provider !== 'human' && !out.some(x => x.staffId === m.staffId)) out.push(m);
+    }
+    return out;
+  }
+
+  function voteBubble(m, meeting, wrap) {
+    const draw = () => {
+      wrap.innerHTML = '';
+      const speakers = roundSpeakers(meeting, m.round);
+      wrap.appendChild(el('div', 'who', m.choice ? `🗳️ ${m.round}라운드 사장님 투표: ${m.choice} 승!` : `🗳️ ${m.round}라운드 최고 의견은? (누르면 다음 발언과 결론에 반영돼요)`));
+      const row = el('div', 'vote-row');
+      speakers.forEach(x => {
+        const b = el('button', 'vote-btn' + (m.choice === x.name ? ' on' : ''), `${x.emoji || ''} ${x.name}`);
+        b.onclick = () => {
+          m.choice = m.choice === x.name ? null : x.name;
+          const owner = logs.find(l => l.messages.includes(m)); if (owner) persistMeeting(owner);
+          draw();
+        };
+        row.appendChild(b);
+      });
+      wrap.appendChild(row);
+    };
+    draw();
+    return wrap;
+  }
+
+  /* ── 결론 카드 (Roundtable·Yes-Brainer의 요약 카드 참고) ─────────── */
+  const KNOWN_HEADS = ['결정 사항', '결정사항', '결정', '할 일', '할일', '담당', '의견이 갈린 점', '갈린 점', '다음 단계', '다음 회의', '판정', '찬성 측 핵심', '반대 측 핵심', '최종본', '남은 보완점'];
+  function parseConclusion(text) {
+    const secs = []; let cur = null;
+    const push = (title) => { cur = { title, items: [] }; secs.push(cur); };
+    String(text || '').split('\n').forEach(raw => {
+      let line = raw.trim();
+      if (!line || /^\(체험 모드/.test(line)) return;
+      let h = line.match(/^#{1,4}\s*(.+?)\s*$/) || line.match(/^\*\*(.+?)\*\*\s*[:：]?\s*$/);
+      if (h) { push(h[1].replace(/[:：]$/, '').trim()); return; }
+      const inl = line.match(/^(?:\*\*)?([가-힣 ]{1,10}?)(?:\*\*)?\s*[:：]\s*(.+)$/);
+      if (inl && KNOWN_HEADS.includes(inl[1].trim())) { push(inl[1].trim()); cur.items.push(inl[2].trim()); return; }
+      if (!cur) push('결론');
+      cur.items.push(line.replace(/^[-•*]\s*/, '').replace(/\*\*(.+?)\*\*/g, '$1'));
+    });
+    return secs.filter(x => x.items.length);
+  }
+
+  function conclusionData(meeting) {
+    const sum = [...meeting.messages].reverse().find(x => x.summary);
+    if (!sum) return null;
+    const votes = {};
+    meeting.messages.forEach(x => { if (x.kind === 'vote' && x.choice) votes[x.choice] = (votes[x.choice] || 0) + 1; });
+    meeting.messages.forEach(x => { if (x.kind === 'ai' && x.liked) votes[x.name] = (votes[x.name] || 0) + 0.5; });
+    const mvp = Object.entries(votes).sort((a, b) => b[1] - a[1])[0];
+    return {
+      topic: meeting.topic, company: meeting.company?.name || 'AI 회사', date: new Date(meeting.createdAt).toLocaleDateString('ko-KR'),
+      mode: (MODES[meeting.mode] || MODES.free).label, by: `${sum.name} ${sum.title}`,
+      sections: parseConclusion(sum.text), mvp: mvp ? mvp[0] : null,
+      people: meeting.staff.map(s => `${s.emoji || ''}${s.name}`).join(' ')
+    };
+  }
+
+  function conclusionText(d) {
+    return [`📋 회의 결론 — ${d.topic}`, `${d.company} · ${d.date} · ${d.mode}`, '',
+      ...d.sections.flatMap(sec => [`【${sec.title}】`, ...sec.items.map(i => `• ${i}`), '']),
+      d.mvp ? `🏆 사장님 투표 MVP: ${d.mvp}` : '', `참석: ${d.people}`].filter((x, i, a) => x !== '' || a[i - 1] !== '').join('\n').trim();
+  }
+
+  function conclusionCard(meeting) {
+    const d = conclusionData(meeting);
+    const card = el('div', 'conclusion');
+    if (!d) return card;
+    card.innerHTML = `<div class="c-head">📋 회의 결론</div><div class="c-topic">${esc(d.topic)}</div>` +
+      `<div class="muted">${esc(d.company)} · ${esc(d.date)} · ${esc(d.mode)} · 정리: ${esc(d.by)}</div>` +
+      d.sections.map(sec => `<div class="c-sec"><div class="c-title">${esc(sec.title)}</div><ul>${sec.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul></div>`).join('') +
+      (d.mvp ? `<div class="c-mvp">🏆 사장님 투표 MVP: <b>${esc(d.mvp)}</b></div>` : '');
+    const row = el('div', 'row');
+    const img = el('button', 'primary', '🖼️ 이미지로 저장');
+    const share = el('button', null, '📤 공유');
+    const cp = el('button', 'ghost', '글로 복사');
+    img.onclick = async () => { const blob = await cardImage(d); download(`결론-${safeName(d.topic)}.png`, blob, 'image/png'); };
+    share.onclick = async () => {
+      try {
+        const blob = await cardImage(d);
+        const file = new File([blob], `결론-${safeName(d.topic)}.png`, { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file], title: `회의 결론 — ${d.topic}`, text: conclusionText(d) });
+        else if (navigator.share) await navigator.share({ title: `회의 결론 — ${d.topic}`, text: conclusionText(d) });
+        else { await navigator.clipboard.writeText(conclusionText(d)); alertBox('공유 기능이 없는 브라우저라 글로 복사했어요.'); }
+      } catch (e) { if (e.name !== 'AbortError') alertBox('공유하지 못했어요: ' + e.message); }
+    };
+    cp.onclick = async () => { try { await navigator.clipboard.writeText(conclusionText(d)); alertBox('결론을 복사했어요.'); } catch { alertBox('복사하지 못했어요.'); } };
+    row.append(img, share, cp);
+    card.appendChild(row);
+    return card;
+  }
+
+  /* 결론을 1080px 폭 이미지 카드로 그린다 */
+  function cardImage(d) {
+    const W = 1080, P = 72, font = '"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif';
+    const c = document.createElement('canvas'); const x = c.getContext('2d');
+    const wrap = (text, size, weight, maxW) => {
+      x.font = `${weight} ${size}px ${font}`;
+      const lines = []; let line = '';
+      const fits = t => x.measureText(t).width <= maxW;
+      String(text).split(/(\s+)/).forEach(tok => {
+        if (!tok) return;
+        if (fits(line + tok)) { line += tok; return; }
+        if (line.trim()) { lines.push(line.trimEnd()); line = ''; }
+        if (/^\s+$/.test(tok)) return;
+        for (const ch of tok) { if (!fits(line + ch) && line) { lines.push(line); line = ''; } line += ch; }
+      });
+      if (line.trim()) lines.push(line.trimEnd());
+      return lines;
+    };
+    const ops = []; let y = P;
+    const add = (text, size, weight, color, indent = 0, gap = 0.45) => {
+      const lines = wrap(text, size, weight, W - P * 2 - indent);
+      lines.forEach(l => { ops.push({ l, size, weight, color, x: P + indent, y: y + size }); y += size * 1.45; });
+      y += size * gap;
+    };
+    add('📋 회의 결론', 34, 700, '#ff8a6a');
+    add(d.topic, 54, 800, '#ffffff', 0, 0.3);
+    add(`${d.company} · ${d.date} · ${d.mode}`, 26, 400, '#9aa1b2', 0, 1.2);
+    d.sections.forEach(sec => {
+      add(sec.title, 32, 700, '#ffb199', 0, 0.3);
+      sec.items.slice(0, 8).forEach(i => add('• ' + i, 30, 400, '#e8eaf0', 12, 0.15));
+      y += 24;
+    });
+    if (d.mvp) add(`🏆 사장님 투표 MVP: ${d.mvp}`, 32, 700, '#ffd166', 0, 0.8);
+    add(`참석 ${d.people}`, 24, 400, '#9aa1b2', 0, 0.3);
+    const H = Math.max(1080, Math.ceil(y + 110));
+    c.width = W; c.height = H;
+    const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#1b1f2a'); g.addColorStop(1, '#111318');
+    x.fillStyle = g; x.fillRect(0, 0, W, H);
+    x.fillStyle = '#ff6b4a'; x.fillRect(0, 0, W, 10);
+    x.textBaseline = 'alphabetic';
+    ops.forEach(o => { x.font = `${o.weight} ${o.size}px ${font}`; x.fillStyle = o.color; x.fillText(o.l, o.x, o.y); });
+    x.font = `400 24px ${font}`; x.fillStyle = '#6b7385';
+    x.fillText('🏢 AI 회사 · sw391011-png.github.io/ai-company', P, H - 48);
+    return new Promise(res => c.toBlob(res, 'image/png'));
+  }
+
+  /* ── 예시 회의: 설정 없이 바로 구경 ─────────────────────── */
+  const SAMPLE = (() => {
+    const st = [
+      { id: 'x0', emoji: '👑', name: '나', title: 'CEO', provider: 'human', effective: 'human', model: '' },
+      { id: 'x1', emoji: '📋', name: '지피티', title: '기획팀장', provider: 'manual', effective: 'manual', model: 'ChatGPT' },
+      { id: 'x2', emoji: '🛠️', name: '제미나이', title: '개발팀장', provider: 'manual', effective: 'manual', model: 'Gemini' },
+      { id: 'x3', emoji: '📣', name: '클로드', title: '마케팅팀장', provider: 'manual', effective: 'manual', model: 'Claude' }
+    ];
+    const say = (i, text, extra) => Object.assign({ kind: 'ai', staffId: st[i].id, emoji: st[i].emoji, name: st[i].name, title: st[i].title, provider: st[i].provider, model: st[i].model, text, at: 0 }, extra || {});
+    return {
+      id: 'sample', sample: true, topic: '1인 회사의 첫 상품, 무엇으로 시작할까?', createdAt: Date.parse('2026-12-14T10:00:00+09:00'), updatedAt: 0,
+      company: { name: '토마토 컴퍼니', goal: '혼자 운영하는 작은 회사. 돈을 거의 안 들이고 웹 서비스로 첫 매출을 낸다.' },
+      staff: st, mode: 'free', length: 'normal', rounds: 1,
+      messages: [
+        { kind: 'round', text: '— 1라운드 —' },
+        say(0, '예산은 거의 0원이고 저녁 시간에만 일할 수 있어요. 한 달 안에 첫 매출이 나오는 걸로 골라 주세요.'),
+        say(1, '사장님 조건이면 "이미 사람들이 돈 내고 있는 문제"를 더 싸고 쉽게 푸는 쪽이 맞습니다. 후보는 ①소상공인 메뉴판·안내문 만들어 주는 템플릿 ②자격증 시험 D-day 학습 플래너 ③중고거래 시세 확인 도구예요. 셋 중 ①이 결제 의사가 가장 확실하다고 봅니다.'),
+        say(2, '지피티 팀장님 후보 중 ①은 웹 페이지 하나로 시제품을 1주 안에 만들 수 있어요. 디자인 틀 5개와 PDF 저장만 있으면 됩니다. ③은 시세 데이터를 모으는 게 어렵고 약관 문제도 있어서 첫 상품으로는 빼자고 제안합니다.'),
+        say(3, '①에 동의합니다. 다만 홍보는 광고비 대신 동네 가게 사장님 커뮤니티와 지역 카페에 무료 샘플 10장을 먼저 뿌리는 게 좋겠어요. 반응을 숫자로 보면 가격도 정할 수 있습니다. (추정) 무료 10명 중 2명만 유료로 넘어와도 첫 매출이에요.', { liked: true }),
+        { kind: 'vote', round: 1, choice: '제미나이' },
+        say(0, '### 결정 사항\n- 첫 상품은 소상공인 메뉴판·안내문 템플릿으로 간다\n- 중고거래 시세 도구는 데이터 문제로 보류\n### 할 일\n- 제미나이: 템플릿 5종과 PDF 저장 기능 시제품 (이번 주 일요일)\n- 지피티: 가격표 3단계와 상세 페이지 문구 (금요일)\n- 클로드: 무료 샘플 받을 가게 10곳 모집 (다음 주 수요일)\n### 의견이 갈린 점\n- 가격을 처음부터 받을지(지피티) 무료로 먼저 풀지(클로드)\n### 다음 단계\n- 2주 뒤 유료 전환 수를 보고 가격을 정한다', { summary: true }),
+        { kind: 'conclusion' }
+      ]
+    };
+  })();
+
   /* ── 회의 기록 ────────────────────────────────────────── */
   function toMarkdown(m) {
     const out = [`# ${m.topic}`, '', `- 회사: ${m.company.name || 'AI 회사'}`, `- 일시: ${new Date(m.createdAt).toLocaleString('ko-KR')}`,
@@ -645,7 +875,12 @@
       if (x.kind === 'round') out.push(`## ${x.text.replace(/—/g, '').trim()}`, '');
       else if (x.kind === 'owner') out.push(`**사장님(나)**: ${x.text}`, '');
       else if (x.kind === 'error') out.push(`> ⚠️ ${x.text}`, '');
-      else out.push(`**${x.emoji || ''} ${x.name} (${x.title})**${x.summary ? ' — 회의록' : ''}${x.liked ? ' ⭐' : ''}`, '', x.text, '');
+      else if (x.kind === 'vote') { if (x.choice) out.push(`> 🗳️ ${x.round}라운드 사장님 투표: **${x.choice}**`, ''); }
+      else if (x.kind === 'conclusion') { const d = conclusionData(m); if (d) out.push('## 📋 회의 결론', '', ...d.sections.flatMap(sec => [`**${sec.title}**`, ...sec.items.map(i => `- ${i}`), '']), d.mvp ? `🏆 사장님 투표 MVP: **${d.mvp}**` : '', ''); }
+      else {
+        out.push(`**${x.emoji || ''} ${x.name} (${x.title})**${x.summary ? ' — 회의록' : ''}${x.liked ? ' ⭐' : ''}`, '', x.text, '');
+        if (x.sources) out.push('출처: ' + x.sources.map((y, i) => `[${i + 1}] [${y.title}](${y.url})`).join(' '), '');
+      }
     });
     return out.join('\n');
   }
@@ -656,7 +891,11 @@
     const list = $('#logList');
     list.hidden = false;
     list.innerHTML = '';
-    if (!logs.length) { list.appendChild(el('p', 'muted', '아직 회의 기록이 없습니다. 회의실에서 회의를 시작해 보세요.')); return; }
+    const sampleBtn = el('button', 'card logrow sample');
+    sampleBtn.innerHTML = `<b>👀 예시 회의: ${esc(SAMPLE.topic)}</b><span class="muted">설정 없이 결과를 먼저 구경해 보세요 · 결론 카드·투표 포함</span>`;
+    sampleBtn.onclick = () => viewLog(SAMPLE);
+    list.appendChild(sampleBtn);
+    if (!logs.length) { list.appendChild(el('p', 'muted', '아직 내 회의 기록이 없습니다. 회의실에서 회의를 시작해 보세요.')); return; }
     const q = el('input', 'search'); q.type = 'search'; q.placeholder = '기록 검색 (안건·발언 내용)';
     list.appendChild(q);
     const box = el('div');
@@ -689,7 +928,7 @@
     const md = el('button', null, '마크다운 저장');
     const cp = el('button', null, '복사');
     const del = el('button', 'ghost danger', '삭제');
-    back.onclick = renderLogs;
+    back.onclick = () => { showTab('logs'); };
     cont.onclick = () => { if (running) return alertBox('진행 중인 회의가 끝난 뒤에 열 수 있어요.'); openMeeting(m); };
     md.onclick = () => download(`${safeName(m.topic)}.md`, toMarkdown(m), 'text/markdown;charset=utf-8');
     cp.onclick = async () => { try { await navigator.clipboard.writeText(toMarkdown(m)); alertBox('복사했습니다.'); } catch { alertBox('복사하지 못했습니다.'); } };
@@ -700,12 +939,20 @@
       if (current && current.id === m.id) { current = null; $('#chatWrap').hidden = true; $('#meetingSetup').hidden = false; }
       renderLogs();
     };
-    bar.append(back, cont, md, cp, del);
-    v.appendChild(bar);
+    if (m.sample) {
+      const tryIt = el('button', 'primary', '이 안건으로 직접 해보기');
+      tryIt.onclick = () => { $('#topic').value = m.topic; showTab('meeting'); $('#btnNewMeeting').click(); $('#topic').value = m.topic; $('#topic').focus(); };
+      bar.append(back, tryIt, md, cp);
+      v.appendChild(bar);
+      v.appendChild(el('p', 'notice card', '👀 예시 회의입니다. CEO 자리는 사장님(나)이, 나머지는 로그인한 ChatGPT·Gemini·Claude 채팅창이 맡았어요. API 키 없이 이렇게 진행할 수 있어요.'));
+    } else {
+      bar.append(back, cont, md, cp, del);
+      v.appendChild(bar);
+    }
     v.appendChild(el('h2', null, m.topic));
     v.appendChild(el('p', 'muted', `${new Date(m.createdAt).toLocaleString('ko-KR')} · ${m.company.name || 'AI 회사'}`));
     const chat = el('div', 'chat static');
-    m.messages.forEach(x => chat.appendChild(bubble(x)));
+    m.messages.forEach(x => chat.appendChild(bubble(x, m)));
     v.appendChild(chat);
   }
 
@@ -725,6 +972,24 @@
       saveLogs(); renderLogs(); alertBox(`기록 ${added}개를 불러왔습니다.`);
     } catch (err) { alertBox('불러오지 못했습니다: ' + err.message); }
   });
+
+  $('#btnSample').addEventListener('click', () => { showTab('logs'); viewLog(SAMPLE); });
+
+  /* ── 앱 설치 (PWA) ────────────────────────────────────── */
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  }
+  let installEvt = null;
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; $('#btnInstall').hidden = false; });
+  $('#btnInstall').addEventListener('click', async () => {
+    if (!installEvt) return;
+    installEvt.prompt();
+    try { await installEvt.userChoice; } catch {}
+    installEvt = null; $('#btnInstall').hidden = true;
+  });
+  window.addEventListener('appinstalled', () => { $('#btnInstall').hidden = true; alertBox('앱으로 설치했어요. 홈 화면에서 바로 열 수 있어요.'); });
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.navigator.standalone;
+  if (isIOS) { const h = $('#iosHint'); if (h) h.hidden = false; }
 
   /* ── 시작 ─────────────────────────────────────────────── */
   saveConf();
