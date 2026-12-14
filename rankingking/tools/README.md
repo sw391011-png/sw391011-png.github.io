@@ -3,9 +3,9 @@
 몰별 JSON을 갱신하고 같은 커밋에 초기 HTML을 반영할 때 저장소 루트에서 실행합니다.
 
 ```sh
-python3 daiso/tools/build_static.py
-python3 daiso/tools/build_static.py --check
-python3 daiso/tools/build_deal_signals.py   # 가격 신호·교차 비교만 다시 만들 때
+python3 rankingking/tools/build_static.py
+python3 rankingking/tools/build_static.py --check
+python3 rankingking/tools/build_deal_signals.py   # 가격 신호·교차 비교만 다시 만들 때
 ```
 
 갱신되는 파일:
@@ -63,3 +63,13 @@ python3 daiso/tools/build_deal_signals.py   # 가격 신호·교차 비교만 �
 ## GA4
 
 `/visit.js`와 `/daiso/visit.js`의 `GA_ID`에 측정 ID(`G-…`)를 넣으면 두 스크립트를 쓰는 모든 페이지에서 GA4가 켜집니다. 비어 있으면 불러오지 않습니다.
+
+## 주소 이전 (2026-12-14)
+
+사이트 주소를 `/daiso/` → `/rankingking/` 으로 옮겼습니다.
+
+- 원자료는 그대로 `daiso/data/` 에 있습니다(수집기 변경 없음). 화면은 `../daiso/data/` 에서 읽습니다.
+- `daiso/tools/*.py` 는 새 위치의 스크립트를 실행하는 연결 파일이라, 예전 명령도 그대로 돕니다.
+- `daiso/` 의 HTML은 새 주소로 넘기는 안내 페이지(meta refresh + canonical, `#` 뒤 상태 유지)입니다.
+- `.github/workflows/rankingking-build.yml` 이 `daiso/data/` 가 바뀔 때마다 `rankingking/` 페이지를 다시 만들어 커밋합니다.
+- 예전 주소에서 알림을 구독한 기기를 위해 `daiso/sw.js` 를 남겨 두었습니다.

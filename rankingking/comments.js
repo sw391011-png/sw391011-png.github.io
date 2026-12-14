@@ -364,6 +364,22 @@
     return likeRows.some(function (r) { return r.comment_id === id && r.user_id === session.user.id; });
   }
 
+  /* 등록 전 1차 거르기(서버의 자동 비공개 처리와 함께 동작). 띄어쓰기·특수문자를 끼워 넣은 변형도 잡는다. */
+  var BAD_WORDS = ["시발", "씨발", "씨팔", "ㅅㅂ", "ㅆㅂ", "병신", "ㅂㅅ", "개새끼", "개새기", "좆", "존나", "지랄", "미친년", "미친놈", "니애미", "느금마", "엠창", "꺼져"];
+  function blockedReason(text) {
+    var flat = String(text).toLowerCase().replace(/[\s.\-_*~!@#$%^&()+=|\\/,'"`;:?<>\[\]{}0-9]/g, "");
+    for (var i = 0; i < BAD_WORDS.length; i++) {
+      if (flat.indexOf(BAD_WORDS[i]) !== -1) return "욕설·비하 표현이 있어 등록할 수 없어요. 표현을 바꿔 주세요.";
+    }
+    if (/(https?:\/\/|www\.|\.(com|net|kr|co|io|me|ly)\b|open\.kakao|카톡\s*아이디|텔레그램)/i.test(text)) {
+      return "광고·외부 링크는 댓글에 남길 수 없어요.";
+    }
+    if (/01[016789][\s.-]?\d{3,4}[\s.-]?\d{4}/.test(text) || /[\w.+-]+@[\w-]+\.[\w.]+/.test(text)) {
+      return "전화번호·이메일 같은 개인정보는 댓글에 쓰지 말아 주세요.";
+    }
+    return "";
+  }
+
   function commentHTML(c) {
     var me = session && c.user_id === session.user.id;
     var hidden = c.is_hidden;
@@ -492,6 +508,8 @@
     var text = (area.value || "").trim();
     if (text.length < 2) { toast("댓글을 2자 이상 입력해 주세요."); area.focus(); return; }
     if (text.length > 300) { toast("댓글은 300자까지 쓸 수 있어요."); return; }
+    var blocked = blockedReason(text);
+    if (blocked) { toast(blocked); area.focus(); return; }
     var btn = document.getElementById("rkPost");
     if (btn) { btn.disabled = true; btn.textContent = "등록 중…"; }
     sb.from("product_comments").insert({

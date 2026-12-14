@@ -298,3 +298,23 @@ main{max-width:1200px;margin:0 auto;padding-bottom:12px}
   .king{flex:0 0 168px}
   .lb-name{font-size:13px}
 }
+/* 갱신 때 미리 넣는 TOP 20·몰별 1위 (JS가 그리면 사라짐) */
+.ts{max-width:1200px;margin:8px auto 0;padding:0 16px}
+.ts h2{font-size:17px;font-weight:800;letter-spacing:-.03em}
+.ts h2 small{font-size:12px;font-weight:600;color:var(--muted)}
+.ts h3{margin-top:20px;font-size:15px;font-weight:750}
+.ts-note{margin-top:4px;font-size:12.5px;color:var(--muted);line-height:1.6;word-break:keep-all}
+.ts-list{margin-top:10px;display:grid;gap:6px}
+.ts-list li{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.ts-no{flex:0 0 26px;font-weight:800;color:var(--accent)}
+.ts-main{flex:1 1 auto;min-width:0}
+.ts-name{font-size:13.5px;font-weight:650;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.ts-name a{color:inherit}
+.ts-sub{font-size:11.5px;color:var(--muted)}
+.ts-meta{flex:0 0 auto;text-align:right;font-size:12px}
+.ts-meta span{display:block;color:var(--muted);font-size:11px}
+.ts-kings{margin-top:8px;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:4px 16px;font-size:12.5px}
+.ts-kings li{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ts-kings em{font-style:normal;color:var(--muted);margin-left:4px}
+.lb-conf{display:block;margin-top:2px;font-size:9.5px;font-weight:700;color:var(--muted-2);text-align:center}
+.lb-conf.low{color:#b54708}

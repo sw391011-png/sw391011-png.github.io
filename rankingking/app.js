@@ -154,7 +154,7 @@
     el.reloadBtn.classList.add("spin");
     loadSignals();   // 🏷️ 카드 배지용 가격 신호 — 도착하면 목록만 다시 그린다
     loadCross();     // ⚖️ 교차 비교 (상세 시트에서 사용)
-    fetch("data/index.json?v=" + Date.now(), { cache: "no-store" })
+    fetch("../daiso/data/index.json?v=" + Date.now(), { cache: "no-store" })
       .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
       .then(function (idx) {
         state.index = idx;
@@ -200,7 +200,7 @@
   function loadMall(key) {
     if (state.data[key]) return Promise.resolve(state.data[key]);
     if (state.loadingMall[key]) return state.loadingMall[key];
-    state.loadingMall[key] = fetch("data/" + key + ".json?v=" + Date.now(), { cache: "no-store" })
+    state.loadingMall[key] = fetch("../daiso/data/" + key + ".json?v=" + Date.now(), { cache: "no-store" })
       .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
       .then(function (d) { state.data[key] = d; delete state.loadingMall[key]; return d; })
       .catch(function (e) { delete state.loadingMall[key]; throw e; });
@@ -383,7 +383,7 @@
   function loadSearchIndex() {
     if (state.searchIndex) return Promise.resolve(state.searchIndex);
     if (state.loadingIndex) return state.loadingIndex;
-    state.loadingIndex = fetch("data/search-index.json?v=" + Date.now(), { cache: "no-store" })
+    state.loadingIndex = fetch("../daiso/data/search-index.json?v=" + Date.now(), { cache: "no-store" })
       .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
       .then(function (d) { state.searchIndex = d; delete state.loadingIndex; return d; })
       .catch(function (e) { delete state.loadingIndex; throw e; });
@@ -501,6 +501,12 @@
   function renderSearchTools() {
     if (!el.sortWrap) return;
     el.sortWrap.hidden = false;
+    /* 검색 중이 아니면 기본 정렬은 각 랭킹의 순서이므로 '랭킹순'(급상승 탭은 '상승폭순')으로 보여 준다. */
+    var relOpt = el.sortSel.querySelector('option[value="rel"]');
+    if (relOpt) {
+      relOpt.textContent = (state.q && state.q.trim()) ? "관련도순"
+        : (!state.allMode && currentTab() === "rising" ? "상승폭순" : "랭킹순");
+    }
     el.sortSel.value = state.searchSort;
     el.compareBtn.hidden = !state.allMode;
     el.compareBtn.setAttribute("aria-pressed", state.compareOpen ? "true" : "false");
@@ -768,9 +774,26 @@
 
   /* 어제 랭킹에 없던 상품 표시용 (data/trends.json) */
   function newKey(mall, tabKey, id) { return String(mall) + "|" + String(tabKey || "") + "|" + String(id); }
+  /* 한 랭킹에서 절반 넘게 '신규'면(급상승 목록처럼 매일 통째로 바뀌는 랭킹) 배지가 정보를 주지 못하므로 달지 않는다. */
+  var NEW_SHARE_MAX = 0.5;
+  function newCountOf(mall, tabKey) {
+    if (!state.newCounts) {
+      state.newCounts = {};
+      Object.keys(state.newIds || {}).forEach(function (k) {
+        var pre = k.slice(0, k.lastIndexOf("|"));
+        state.newCounts[pre] = (state.newCounts[pre] || 0) + 1;
+      });
+    }
+    return state.newCounts[String(mall) + "|" + String(tabKey || "")] || 0;
+  }
   function isNewItem(mall, tabKey, id) {
     if (!mall || !id || !state.newIds) return false;
-    return !!state.newIds[newKey(mall, tabKey, id)];
+    if (!state.newIds[newKey(mall, tabKey, id)]) return false;
+    if (tabKey === "rising") return false;
+    var d = state.data[mall];
+    var tab = d && d.tabs && d.tabs[tabKey];
+    var total = tab && tab.items ? tab.items.length : 0;
+    return !(total && newCountOf(mall, tabKey) / total > NEW_SHARE_MAX);
   }
   function ydayBadges(x) { return (x.badges || []).slice(); }
 
@@ -835,7 +858,7 @@
     }
     return '<li class="card' + ((state.allMode || !it.rank) ? " norank" : "") + '" data-mall="' + esc(x.mall) + '" data-id="' + esc(p.id) + '">' +
       '<div class="thumb"><img src="' + esc(p.image) + '" alt="" width="320" height="320"' + lazy +
-        ' decoding="async" referrerpolicy="no-referrer">' + rankBox + badgeHTML(p, it, extraBadges) +
+        ' decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.parentNode.classList.add(\'noimg\');this.remove()">' + rankBox + badgeHTML(p, it, extraBadges) +
         '<button class="card-fav' + (favOn ? " on" : "") + '" type="button" data-fav="' + esc(x.mall) + ':' + esc(p.id) + '"' +
           ' aria-pressed="' + favOn + '" aria-label="' + esc(p.name) + ' 찜하기">' +
           '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.5-9A5.4 5.4 0 0 1 12 6.5 5.4 5.4 0 0 1 21.5 12c-2 4.4-9.5 9-9.5 9Z"/></svg>' +
@@ -1168,7 +1191,7 @@
   }
 
   /* ── 📈 가격 변화 그래프 (실제 수집가만) ───────────────── */
-  var HIST_URL = "data/price-history/";
+  var HIST_URL = "../daiso/data/price-history/";
 
   function loadPriceHistory(mall) {
     state.priceHist = state.priceHist || {};
@@ -1184,10 +1207,10 @@
   }
 
   /* ── 🏷️ 가격 신호 (역대 최저가·평균 대비·거품 할인) ─────────
-     data/deal-signals.json 은 매일 08:00 갱신 파이프라인이 실제 수집가 기록
+     data/deal-signals.json 은 매일 아침 8시쯤 갱신 파이프라인이 실제 수집가 기록
      (data/price-history/*.json)만 읽어 미리 계산해 둔 값입니다. 파일이 없거나
      아직 관측이 짧으면 배지만 조용히 빠집니다. */
-  var SIGNAL_URL = "data/deal-signals.json";
+  var SIGNAL_URL = "../daiso/data/deal-signals.json";
   function loadSignals() {
     if (state.signals) return Promise.resolve(state.signals);
     if (state.loadingSignals) return state.loadingSignals;
@@ -1246,7 +1269,7 @@
 
   /* ── ⚖️ 19개 몰 같은 상품 교차 비교 ────────────────
      tools/build_deal_signals.py 가 상품명·용량·묶음 수량을 정규화해 만든 그룹입니다. */
-  var CROSS_URL = "data/cross-mall.json";
+  var CROSS_URL = "../daiso/data/cross-mall.json";
   function loadCross() {
     if (state.cross) return Promise.resolve(state.cross);
     if (state.loadingCross) return state.loadingCross;
@@ -2330,7 +2353,7 @@
           }).join("")) +
       "</section>";
 
-    html += '<p class="note">알림은 오늘 수집된 랭킹·가격 기록을 기준으로 이 기기에서 계산합니다. 목표가·키워드는 이 기기에 저장되고, 푸시를 켜 두면 사이트를 닫아도 매일 08:00 발송됩니다.</p>';
+    html += '<p class="note">알림은 오늘 수집된 랭킹·가격 기록을 기준으로 이 기기에서 계산합니다. 목표가·키워드는 이 기기에 저장되고, 푸시를 켜 두면 사이트를 닫아도 매일 아침 8시쯤 발송됩니다.</p>';
     return html;
   }
 
@@ -2385,13 +2408,13 @@
     if (!P) return "";
     var st = P.state();
     if (st === "on") {
-      return '<b>📲 푸시 구독 중</b><span>사이트를 닫아 둔 상태에서도 매일 08:00경 목표가·관심 키워드 알림이 와요.</span>';
+      return '<b>📲 푸시 구독 중</b><span>사이트를 닫아 둔 상태에서도 매일 아침 8시쯤 목표가·관심 키워드 알림이 와요.</span>';
     }
     if (st === "denied") {
       return '<b>알림 차단됨</b><span>브라우저 설정에서 이 사이트의 알림을 허용하면 사이트를 닫아도 받을 수 있어요.</span>';
     }
     if (st === "unsupported") return "";
-    return '<b>📲 사이트 닫아도 알림 받기</b><span>아래 버튼을 누르면 매일 08:00 알림이 이 폰·PC로 와요. 아이폰은 홈 화면에 추가한 뒤 켜야 해요.</span>';
+    return '<b>📲 사이트 닫아도 알림 받기</b><span>아래 버튼을 누르면 매일 아침 8시쯤 알림이 이 폰·PC로 와요. 아이폰은 홈 화면에 추가한 뒤 켜야 해요.</span>';
   }
 
   function bindNotiPerm() {
@@ -2434,7 +2457,7 @@
       P.enable().then(function (r) {
         el.notiPerm.disabled = false;
         sync();
-        if (r && r.ok) appToast("📲 푸시 알림을 켰어요. 사이트를 닫아도 08:00에 알려드려요.");
+        if (r && r.ok) appToast("📲 푸시 알림을 켰어요. 사이트를 닫아도 아침 8시쯤 알려드려요.");
         else if (r && r.reason === "permission") appToast("브라우저 알림 권한을 허용해야 받을 수 있어요.");
         else if (r && r.reason === "denied") appToast("브라우저 설정에서 이 사이트의 알림을 허용해 주세요.");
         else appToast("푸시 알림을 켜지 못했어요. 잠시 후 다시 시도해 주세요.");
@@ -2478,7 +2501,7 @@
       '<div class="rks-cell"><span>현재 판매가</span><b>' + (p.price ? num(p.price) + "원" : "-") + "</b>" +
         (p.discountRate ? "<small>" + p.discountRate + "% 할인" + (p.basePrice ? " · 정가 " + num(p.basePrice) + "원" : "") + "</small>" : "<small>" + esc(tabLabel || "") + " 기준</small>") + "</div>" +
       (p.price ? '<div class="rks-cell" id="rkMinCell"><span id="rkMinLabel">관측 최저가</span><b id="rkMinValue">확인 중</b><small id="rkMinPeriod"></small></div>' : "") +
-      '<p class="rks-note">매일 08:00 기준 · 최종가는 판매처 확인</p></div>';
+      '<p class="rks-note">매일 아침 8시쯤 갱신 · 최종가는 판매처 확인</p></div>';
   }
 
   function sheetHTML(p, it, mall, tabLabel, tabKey) {
@@ -2600,7 +2623,7 @@
       : "";
 
     return '<div class="hero">' +
-        '<div class="hero-img"><img src="' + esc(p.image) + '" alt="" decoding="async" referrerpolicy="no-referrer"></div>' +
+        '<div class="hero-img"><img src="' + esc(p.image) + '" alt="" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.parentNode.classList.add(\'noimg\');this.remove()"></div>' +
         "<div>" +
           '<div class="hero-badges">' + badges.join("") + "</div>" +
           '<div class="hero-title-row"><h2 id="sheetTitle">' + esc(p.name) + "</h2>" +
@@ -2911,7 +2934,7 @@
   function loadRising() {
     if (state.rising) return Promise.resolve(state.rising);
     if (state.loadingRising) return state.loadingRising;
-    state.loadingRising = fetch("data/rising.json?v=" + Date.now(), { cache: "no-store" })
+    state.loadingRising = fetch("../daiso/data/rising.json?v=" + Date.now(), { cache: "no-store" })
       .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
       .then(function (d) { state.rising = d; delete state.loadingRising; return d; })
       .catch(function (e) { delete state.loadingRising; throw e; });
@@ -2922,11 +2945,12 @@
   function loadTrends() {
     if (state.trends) return Promise.resolve(state.trends);
     if (state.loadingTrends) return state.loadingTrends;
-    state.loadingTrends = fetch("data/trends.json", { cache: "no-cache" })
+    state.loadingTrends = fetch("../daiso/data/trends.json", { cache: "no-cache" })
       .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
       .then(function (d) {
         state.trends = d;
         state.newIds = d.newIds || {};
+        state.newCounts = null;
         delete state.loadingTrends;
         return d;
       })

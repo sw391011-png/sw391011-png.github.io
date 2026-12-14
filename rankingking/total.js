@@ -6,8 +6,8 @@
 (function () {
   "use strict";
 
-  var DATA_URL = "data/";
-  var HIST_URL = "data/price-history/";
+  var DATA_URL = "../daiso/data/";
+  var HIST_URL = "../daiso/data/price-history/";
   var TOP_N = 100;
   var CONCURRENCY = 4;
 
@@ -555,7 +555,7 @@
     box.innerHTML =
       '<div class="tot-stat"><b>' + Object.keys(cats).length + "개</b><span>몰</span></div>" +
       '<div class="tot-stat"><b>' + fmt(total) + "개</b><span>랭킹 상품</span></div>" +
-      '<div class="tot-stat"><b>' + esc(idx.updatedLabel || "–") + "</b><span>기준 (매일 08:00 갱신)</span></div>";
+      '<div class="tot-stat"><b>' + esc(idx.updatedLabel || "–") + "</b><span>기준 (매일 아침 8시쯤 갱신)</span></div>";
     if (el.updatedLabel) el.updatedLabel.textContent = idx.updatedLabel || "";
     if (el.footUpdated) el.footUpdated.textContent = idx.updatedLabel || "–";
   }
@@ -713,12 +713,18 @@
         '<div class="lb-price">' + priceHTML(it) + "</div>" +
         '<button class="lb-score" type="button" data-score="' + esc(it.key) + '" title="통합 점수 근거 보기" aria-label="통합 점수 ' + it.score.toFixed(1) + '점, 근거 보기">' +
           "<b>" + it.score.toFixed(1) + "</b><span>통합점수</span></button>" +
+        '<span class="lb-conf' + (metricCount(it) <= 3 ? " low" : "") + '" title="6개 지표 중 이 몰이 실제로 공개한 지표 수. 나머지는 중립값(50%)">지표 ' + metricCount(it) + "/6</span>" +
         '<div class="lb-acts">' +
           (it.url ? '<a class="lb-ico" href="' + esc(it.url) + '" target="_blank" rel="noopener noreferrer" title="공식몰에서 보기" aria-label="' + esc(it.ml + " 공식몰에서 보기") + '">↗</a>' : "") +
           '<button class="lb-ico" type="button" data-cmp="' + esc(it.key) + '" title="다른 몰 대체템 비교" aria-label="다른 몰 대체템 비교">⚖️</button>' +
         "</div>" +
       "</div>" +
     "</li>";
+  }
+
+  /* 중립값(50%)이 아닌, 몰이 실제로 공개한 지표 수 */
+  function metricCount(it) {
+    return (it.parts || []).filter(function (p) { return !p.neutral; }).length;
   }
 
   function signalShort(s) {
@@ -1183,6 +1189,9 @@
       buildItems();
       computeScores();
       if (el.totLoading) el.totLoading.hidden = true;
+      /* 갱신 때 HTML에 미리 넣어 둔 TOP 20·몰별 1위(검색엔진·JS 꺼진 환경용)는 실제 화면이 그려지면 치운다 */
+      var pre = document.getElementById("totalStatic");
+      if (pre) pre.remove();
       ["topList", "kings", "duel"].forEach(function (id) { if (el[id]) el[id].hidden = false; });
       renderStats();
       renderThemeChips();
