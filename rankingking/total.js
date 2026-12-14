@@ -615,11 +615,13 @@
     var idx = state.index;
     var box = el.totStats;
     if (!box || !idx) return;
+    /* 자동차 2개 브랜드는 TOP 100에서 빠지므로 '쇼핑몰' 수는 차량 상품이 있는 몰을 뺀다 */
     var cats = {};
-    (idx.malls || []).forEach(function (m) { cats[m.key] = 1; });
+    state.items.forEach(function (it) { if (!it.vehicle) cats[it.m] = 1; });
+    if (!Object.keys(cats).length) (idx.malls || []).forEach(function (m) { cats[m.key] = 1; });
     var total = state.items.length;
     box.innerHTML =
-      '<div class="tot-stat"><b>' + Object.keys(cats).length + "개</b><span>몰</span></div>" +
+      '<div class="tot-stat"><b>' + Object.keys(cats).length + "개</b><span>쇼핑몰</span></div>" +
       '<div class="tot-stat"><b>' + fmt(total) + "개</b><span>랭킹 상품</span></div>" +
       '<div class="tot-stat"><b>' + esc(idx.updatedLabel || "–") + "</b><span>기준 (매일 아침 8시쯤 갱신)</span></div>";
     if (el.updatedLabel) el.updatedLabel.textContent = idx.updatedLabel || "";
