@@ -1,0 +1,576 @@
+/* AI 회사 — 여러 AI에게 역할을 주고 회의시키는 앱
+   - 모든 데이터(직원 설정, 회의 기록, API 키)는 이 브라우저 localStorage에만 저장됩니다.
+   - AI 호출은 브라우저에서 각 제공사 API로 직접 보냅니다(BYOK). */
+(function () {
+  'use strict';
+
+  /* ── 제공사 ───────────────────────────────────────────── */
+  const PROVIDERS = {
+    claude: {
+      label: 'Claude (Anthropic)', short: 'Claude',
+      models: ['claude-sonnet-5-5', 'claude-haiku-5-5', 'claude-opus-5-5'],
+      keyHint: 'sk-ant-…', keyUrl: 'https://console.anthropic.com/settings/keys'
+    },
+    openai: {
+      label: 'ChatGPT (OpenAI)', short: 'GPT',
+      models: ['gpt-6.2-sol', 'gpt-6-luna', 'gpt-6.3-astra'],
+      keyHint: 'sk-…', keyUrl: 'https://platform.openai.com/api-keys'
+    },
+    gemini: {
+      label: 'Gemini (Google)', short: 'Gemini',
+      models: ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-4-argon'],
+      keyHint: 'AIza…', keyUrl: 'https://aistudio.google.com/apikey'
+    },
+    custom: {
+      label: '기타 AI (OpenAI 호환)', short: '기타',
+      models: ['openai/gpt-6.2-sol', 'google/gemini-3.8-flash', 'anthropic/claude-sonnet-5-5'],
+      keyHint: '해당 서비스의 키', keyUrl: ''
+    },
+    demo: { label: '체험 모드 (키 없이)', short: '체험', models: ['demo'] }
+  };
+
+  const DEFAULT_STAFF = [
+    { emoji: '👑', name: '클로드', title: 'CEO', provider: 'claude', model: 'claude-sonnet-5-5',
+      role: '회사의 대표. 회의 방향을 잡고, 의견이 갈리면 근거를 비교해 결정한다. 마지막에는 결정 사항과 담당자를 분명히 말한다.' },
+    { emoji: '📋', name: '지피티', title: '기획팀장', provider: 'openai', model: 'gpt-6.2-sol',
+      role: '고객과 시장 관점에서 아이디어를 구체적인 기획안으로 바꾼다. 타깃 고객, 핵심 기능, 차별점을 정리한다.' },
+    { emoji: '🛠️', name: '제미나이', title: '개발팀장', provider: 'gemini', model: 'gemini-3.8-flash',
+      role: '기술적으로 가능한지, 얼마나 걸리는지, 어떤 도구로 만들지 현실적으로 판단한다. 어려운 부분은 더 쉬운 대안을 낸다.' },
+    { emoji: '📣', name: '하이쿠', title: '마케팅팀장', provider: 'claude', model: 'claude-haiku-5-5',
+      role: '어떻게 알리고 첫 고객을 데려올지 생각한다. 비용이 적게 드는 홍보 방법과 측정할 숫자를 제시한다.' }
+  ];
+
+  const LENGTHS = { short: '2~3문장(100자 안팎)', normal: '3~5문장(250자 안팎)', long: '6~10문장(500자 안팎)' };
+
+  /* ── 저장소 ───────────────────────────────────────────── */
+  const LS = { conf: 'aico_conf_v1', keys: 'aico_keys_v1', logs: 'aico_logs_v1' };
+  const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch { return d; } };
+  const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { alertBox('저장 공간이 부족합니다. 오래된 회의 기록을 지워 주세요.'); } };
+
+  const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+  const clone = o => JSON.parse(JSON.stringify(o));
+
+  let conf = load(LS.conf, null);
+  if (!conf) conf = { company: { name: '', goal: '' }, staff: DEFAULT_STAFF.map(s => ({ id: uid(), ...s })), customBase: '' };
+  let keys = load(LS.keys, {});
+  let logs = load(LS.logs, []);
+
+  const saveConf = () => save(LS.conf, conf);
+  const saveKeys = () => save(LS.keys, keys);
+  const saveLogs = () => save(LS.logs, logs);
+
+  /* ── DOM 도우미 ───────────────────────────────────────── */
+  const $ = s => document.querySelector(s);
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const fmtText = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
+  const fmtTime = t => new Date(t).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  function alertBox(msg) { const b = el('div', 'toast', msg); document.body.appendChild(b); setTimeout(() => b.remove(), 3500); }
+
+  function download(name, text, type) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], { type: type || 'text/plain;charset=utf-8' }));
+    a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
+  /* ── 탭 ───────────────────────────────────────────────── */
+  document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
+  function showTab(name) {
+    document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+    document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + name));
+    if (name === 'logs') renderLogs();
+    if (name === 'meeting') renderAttendees();
+  }
+
+  /* ── 직원·역할 ────────────────────────────────────────── */
+  function renderBrand() { $('#brandName').textContent = conf.company.name ? conf.company.name : 'AI 회사'; }
+
+  $('#companyName').value = conf.company.name;
+  $('#companyGoal').value = conf.company.goal;
+  $('#companyName').addEventListener('input', e => { conf.company.name = e.target.value; saveConf(); renderBrand(); });
+  $('#companyGoal').addEventListener('input', e => { conf.company.goal = e.target.value; saveConf(); });
+
+  function renderStaff() {
+    const list = $('#staffList');
+    list.innerHTML = '';
+    conf.staff.forEach((s, i) => {
+      const node = $('#staffTpl').content.firstElementChild.cloneNode(true);
+      const q = c => node.querySelector(c);
+      q('.emoji').value = s.emoji || '🙂';
+      q('.s-name').value = s.name;
+      q('.s-title').value = s.title;
+      q('.s-role').value = s.role;
+      const sel = q('.s-provider');
+      Object.entries(PROVIDERS).forEach(([k, p]) => { const o = el('option', null, p.label); o.value = k; sel.appendChild(o); });
+      sel.value = s.provider;
+      const dl = el('datalist'); dl.id = 'models-' + s.id;
+      const fillModels = () => { dl.innerHTML = ''; (PROVIDERS[s.provider]?.models || []).forEach(m => { const o = el('option'); o.value = m; dl.appendChild(o); }); };
+      fillModels(); node.appendChild(dl);
+      const mi = q('.s-model'); mi.setAttribute('list', dl.id); mi.value = s.model;
+      mi.disabled = s.provider === 'demo';
+      if (i === 0) node.classList.add('lead');
+
+      const bind = (c, f) => q(c).addEventListener('input', e => { s[f] = e.target.value; saveConf(); });
+      bind('.emoji', 'emoji'); bind('.s-name', 'name'); bind('.s-title', 'title'); bind('.s-role', 'role'); bind('.s-model', 'model');
+      sel.addEventListener('change', () => {
+        s.provider = sel.value; s.model = PROVIDERS[s.provider].models[0]; saveConf(); renderStaff();
+      });
+      q('.up').addEventListener('click', () => { if (i > 0) { [conf.staff[i - 1], conf.staff[i]] = [conf.staff[i], conf.staff[i - 1]]; saveConf(); renderStaff(); } });
+      q('.down').addEventListener('click', () => { if (i < conf.staff.length - 1) { [conf.staff[i + 1], conf.staff[i]] = [conf.staff[i], conf.staff[i + 1]]; saveConf(); renderStaff(); } });
+      q('.del').addEventListener('click', () => {
+        if (conf.staff.length <= 1) return alertBox('직원은 최소 1명 있어야 합니다.');
+        if (!confirm(`${s.name || '이 직원'}을(를) 삭제할까요?`)) return;
+        conf.staff.splice(i, 1); saveConf(); renderStaff();
+      });
+      list.appendChild(node);
+    });
+  }
+
+  $('#btnAddStaff').addEventListener('click', () => {
+    conf.staff.push({ id: uid(), emoji: '🙂', name: '새 직원', title: '팀원', provider: 'claude', model: PROVIDERS.claude.models[0], role: '맡은 분야의 관점에서 의견을 낸다.' });
+    saveConf(); renderStaff();
+  });
+  $('#btnResetStaff').addEventListener('click', () => {
+    if (!confirm('직원 목록을 기본 4명으로 되돌릴까요? (회의 기록은 그대로입니다)')) return;
+    conf.staff = DEFAULT_STAFF.map(s => ({ id: uid(), ...s })); saveConf(); renderStaff();
+  });
+
+  /* ── API 키 ───────────────────────────────────────────── */
+  function renderKeys() {
+    const list = $('#keyList');
+    list.innerHTML = '';
+    ['claude', 'openai', 'gemini', 'custom'].forEach(k => {
+      const p = PROVIDERS[k];
+      const card = el('div', 'card');
+      const h = el('h3', null, p.label);
+      card.appendChild(h);
+      const row = el('div', 'row');
+      const inp = el('input', 'grow'); inp.type = 'password'; inp.placeholder = p.keyHint; inp.value = keys[k] || ''; inp.autocomplete = 'off';
+      inp.addEventListener('input', () => { keys[k] = inp.value.trim(); saveKeys(); renderAttendees(); });
+      const show = el('button', 'ghost', '보기'); show.addEventListener('click', () => { inp.type = inp.type === 'password' ? 'text' : 'password'; show.textContent = inp.type === 'password' ? '보기' : '숨기기'; });
+      const test = el('button', null, '연결 테스트');
+      const out = el('div', 'muted');
+      test.addEventListener('click', async () => {
+        const model = (conf.staff.find(s => s.provider === k) || {}).model || p.models[0];
+        out.textContent = `${model}(으)로 테스트 중…`;
+        try {
+          const r = await callAI({ provider: k, model }, '짧게 답한다.', '연결 테스트입니다. "연결 성공"이라고만 답하세요.', null);
+          out.textContent = '✅ ' + r.slice(0, 60);
+        } catch (e) { out.textContent = '❌ ' + e.message; }
+      });
+      row.append(inp, show, test);
+      card.appendChild(row);
+      if (p.keyUrl) { const a = el('a', 'muted', '키 발급 페이지 →'); a.href = p.keyUrl; a.target = '_blank'; a.rel = 'noopener'; card.appendChild(a); }
+      card.appendChild(out);
+      list.appendChild(card);
+    });
+    $('#customBase').value = conf.customBase || '';
+  }
+  $('#customBase').addEventListener('input', e => { conf.customBase = e.target.value.trim(); saveConf(); });
+  $('#btnClearKeys').addEventListener('click', () => { if (!confirm('저장된 API 키를 모두 지울까요?')) return; keys = {}; saveKeys(); renderKeys(); renderAttendees(); });
+
+  /* ── AI 호출 ──────────────────────────────────────────── */
+  async function readErr(res) {
+    let d = '';
+    try { const j = await res.json(); d = j?.error?.message || j?.message || JSON.stringify(j).slice(0, 200); } catch { d = ''; }
+    const hint = res.status === 401 || res.status === 403 ? ' (키를 확인해 주세요)'
+      : res.status === 429 ? ' (요청 한도 초과, 잠시 뒤 다시)'
+      : res.status === 404 ? ' (모델 이름을 확인해 주세요)' : '';
+    return new Error(`HTTP ${res.status} ${d}${hint}`.trim());
+  }
+
+  function effectiveProvider(s) {
+    if (s.provider === 'demo') return 'demo';
+    if (!keys[s.provider]) return 'demo';
+    if (s.provider === 'custom' && !conf.customBase) return 'demo';
+    return s.provider;
+  }
+
+  async function callAI(s, system, user, signal) {
+    const provider = s.provider;
+    const key = keys[provider];
+    if (provider !== 'demo' && !key) throw new Error('API 키가 없습니다');
+
+    if (provider === 'claude') {
+      const res = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST', signal,
+        headers: {
+          'content-type': 'application/json', 'x-api-key': key,
+          'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true'
+        },
+        body: JSON.stringify({ model: s.model, max_tokens: 1500, system, messages: [{ role: 'user', content: user }] })
+      });
+      if (!res.ok) throw await readErr(res);
+      const j = await res.json();
+      return (j.content || []).filter(c => c.type === 'text').map(c => c.text).join('').trim();
+    }
+
+    if (provider === 'gemini') {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(s.model)}:generateContent`;
+      const res = await fetch(url, {
+        method: 'POST', signal,
+        headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: system }] },
+          contents: [{ role: 'user', parts: [{ text: user }] }],
+          generationConfig: { maxOutputTokens: 4096 }
+        })
+      });
+      if (!res.ok) throw await readErr(res);
+      const j = await res.json();
+      const parts = j?.candidates?.[0]?.content?.parts || [];
+      const text = parts.filter(p => !p.thought).map(p => p.text || '').join('').trim();
+      if (!text) throw new Error('빈 응답 (안전 필터 또는 토큰 한도)');
+      return text;
+    }
+
+    if (provider === 'openai' || provider === 'custom') {
+      const base = provider === 'openai' ? 'https://api.openai.com/v1' : conf.customBase.replace(/\/+$/, '');
+      const body = { model: s.model, messages: [{ role: 'system', content: system }, { role: 'user', content: user }] };
+      if (provider === 'openai') body.max_completion_tokens = 4096; else body.max_tokens = 1500;
+      const res = await fetch(base + '/chat/completions', {
+        method: 'POST', signal,
+        headers: { 'content-type': 'application/json', authorization: 'Bearer ' + key },
+        body: JSON.stringify(body)
+      });
+      if (!res.ok) throw await readErr(res);
+      const j = await res.json();
+      const text = (j?.choices?.[0]?.message?.content || '').trim();
+      if (!text) throw new Error('빈 응답');
+      return text;
+    }
+
+    throw new Error('알 수 없는 AI: ' + provider);
+  }
+
+  /* 체험 모드: 키 없이 흐름을 볼 수 있도록 역할에 맞춘 예시 답변 */
+  function demoReply(s, meeting, idx, isSummary) {
+    const t = meeting.topic.replace(/[?？.!]+$/, '');
+    const prev = meeting.messages.filter(m => m.kind === 'ai' && m.staffId !== s.id).slice(-1)[0];
+    const ref = prev ? `${prev.name} ${prev.title}님 말씀처럼, ` : '';
+    if (isSummary) {
+      const names = meeting.staff.slice(1).map(x => `${x.name}(${x.title})`).join(', ');
+      return `회의를 정리하겠습니다.\n\n**결정 사항**: "${t}" 건은 작게 먼저 시도해 보고 2주 뒤 결과로 다시 판단합니다.\n**담당**: ${names || '전원'}이 각자 맡은 분야의 첫 단계를 이번 주 안에 준비합니다.\n**다음 회의**: 2주 뒤, 숫자로 결과를 공유합니다.\n\n(체험 모드 예시 답변입니다. API 키를 넣으면 실제 AI가 답합니다.)`;
+    }
+    const title = s.title || '';
+    const bank = [
+      [/CEO|대표|사장/, [`"${t}"에 대해 오늘은 방향을 하나로 좁혀 보죠. 각자 맡은 분야에서 가장 큰 기회와 가장 큰 걱정을 하나씩 말해 주세요.`, `${ref}좋은 지적입니다. 다만 우리 인원과 시간을 생각하면 한 번에 다 할 수는 없어요. 가장 빨리 검증할 수 있는 것부터 하겠습니다.`]],
+      [/기획|PM|전략/, [`${ref}고객 입장에서 보면 "${t}"의 핵심은 누가 왜 쓰느냐입니다. 타깃을 한 문장으로 정하고, 기능은 3개 이하로 줄이자고 제안합니다.`, `${ref}기획안을 이렇게 정리할게요. 1) 타깃 고객 2) 꼭 필요한 기능 3개 3) 경쟁 서비스와 다른 점 하나.`]],
+      [/개발|CTO|엔지니어|기술/, [`${ref}기술적으로는 가능합니다. 처음엔 이미 있는 도구를 조합해 1~2주 안에 시제품을 만들고, 반응을 보고 제대로 만드는 게 안전합니다.`, `${ref}그 기능은 생각보다 시간이 걸립니다. 첫 버전에서는 빼고, 수동으로 처리하는 방식으로 먼저 확인해 보죠.`]],
+      [/마케팅|홍보|영업|세일즈/, [`${ref}홍보는 돈을 쓰기 전에 커뮤니티와 지인 10명에게 먼저 보여 주는 걸 추천합니다. 반응률을 숫자로 재면 다음 결정이 쉬워져요.`, `${ref}첫 고객 목표를 정하죠. 2주 안에 방문자 100명, 가입 10명. 이 숫자가 안 나오면 메시지를 바꿉니다.`]]
+    ];
+    const hit = bank.find(([re]) => re.test(title));
+    const lines = hit ? hit[1] : [`${ref}${title || '제'} 입장에서 "${t}"는 해볼 만하다고 봅니다. 다만 비용과 시간을 먼저 숫자로 적어 보고 정하면 좋겠습니다.`, `${ref}제 분야에서 보탤 점은, 작은 실험으로 먼저 확인하자는 것입니다.`];
+    return lines[idx % lines.length] + '\n\n(체험 모드 예시 답변)';
+  }
+
+  /* ── 회의 진행 ────────────────────────────────────────── */
+  let current = null;      // 진행 중이거나 열려 있는 회의
+  let running = false;
+  let ctrl = null;
+  let pendingOwner = [];
+
+  function renderAttendees() {
+    const box = $('#attendees');
+    box.innerHTML = '참석자: ' + conf.staff.map(s => {
+      const p = effectiveProvider(s);
+      const tag = p === 'demo' ? '체험' : PROVIDERS[p].short;
+      return `<span class="chip">${esc(s.emoji || '')} ${esc(s.name)} <small>${esc(s.title)} · ${esc(tag)}</small></span>`;
+    }).join(' ');
+    const demoCount = conf.staff.filter(s => effectiveProvider(s) === 'demo').length;
+    if (demoCount) box.innerHTML += `<br><span class="muted">키가 없는 ${demoCount}명은 체험 모드로 답합니다. 「API 키」 탭에서 키를 넣어 주세요.</span>`;
+  }
+
+  function systemPrompt(s, meeting, isSummary) {
+    const c = meeting.company;
+    const others = meeting.staff.filter(x => x.id !== s.id).map(x => `${x.name}(${x.title})`).join(', ');
+    return [
+      `너는 "${c.name || 'AI 회사'}"의 ${s.title} "${s.name}"이다.`,
+      c.goal ? `회사 소개: ${c.goal}` : '',
+      `너의 역할: ${s.role}`,
+      `지금은 사내 회의 중이다. 다른 참석자: ${others || '없음'}. "사장님"은 이 회사의 주인(사용자)이다.`,
+      '규칙:',
+      '- 한국어로, 회의에서 말하듯 자연스럽게 말한다.',
+      isSummary
+        ? '- 회의록을 정리한다: 결정 사항, 담당자별 할 일, 남은 쟁점, 다음 단계를 굵은 제목과 함께 짧게 쓴다.'
+        : `- 앞선 발언이 있으면 누군가의 의견을 이름으로 짚고 동의·반박·보완 중 하나를 분명히 한다.\n- 이미 나온 말을 반복하지 말고 새 근거나 제안을 하나 이상 더한다.\n- 길이: ${LENGTHS[meeting.length] || LENGTHS.normal}.`,
+      '- 다른 참석자의 발언을 대신 쓰지 않는다. 자기 이름표("이름:")를 앞에 붙이지 말고 발언 내용만 쓴다.',
+      '- 확인하지 않은 수치를 사실처럼 말하지 않는다. 추정이면 추정이라고 말한다.',
+      '- 사장님이 한 말이 있으면 우선적으로 반영한다.'
+    ].filter(Boolean).join('\n');
+  }
+
+  function transcript(meeting) {
+    const lines = meeting.messages.filter(m => m.kind !== 'error').map(m =>
+      m.kind === 'owner' ? `[사장님]: ${m.text}` : `[${m.name}(${m.title})]: ${m.text}`);
+    let text = lines.join('\n\n');
+    if (text.length > 14000) text = '…(앞부분 생략)…\n\n' + text.slice(-14000);
+    return text;
+  }
+
+  function userPrompt(s, meeting, isSummary) {
+    const t = transcript(meeting);
+    return `회의 안건: ${meeting.topic}\n\n` +
+      (t ? `지금까지의 회의 내용:\n${t}\n\n` : '아직 아무도 발언하지 않았다. 네가 첫 발언자다.\n\n') +
+      (isSummary ? `이제 ${s.title} ${s.name}로서 회의록을 정리하라.` : `이제 ${s.name}(${s.title}) 차례다. 발언하라.`);
+  }
+
+  function snapshotStaff() { return conf.staff.map(s => ({ ...clone(s), effective: effectiveProvider(s) })); }
+
+  function newMeeting(topic) {
+    return {
+      id: uid(), topic, createdAt: Date.now(), updatedAt: Date.now(),
+      company: clone(conf.company), staff: snapshotStaff(),
+      length: $('#length').value, rounds: 0, messages: []
+    };
+  }
+
+  function persistMeeting(m) {
+    m.updatedAt = Date.now();
+    const i = logs.findIndex(x => x.id === m.id);
+    if (i >= 0) logs[i] = m; else logs.unshift(m);
+    saveLogs();
+  }
+
+  function bubble(m) {
+    const wrap = el('div', 'msg ' + m.kind);
+    if (m.kind === 'owner') {
+      wrap.innerHTML = `<div class="who">🙋 사장님(나)</div><div class="text">${fmtText(m.text)}</div>`;
+    } else if (m.kind === 'round') {
+      wrap.textContent = m.text;
+    } else {
+      const ai = m.provider === 'demo' ? '체험 모드' : `${PROVIDERS[m.provider]?.short || m.provider} · ${m.model}`;
+      wrap.innerHTML = `<div class="who">${esc(m.emoji || '')} <b>${esc(m.name)}</b> <span class="title">${esc(m.title)}</span>${m.summary ? ' <span class="badge">회의록</span>' : ''} <span class="ai">${esc(ai)}</span></div>` +
+        `<div class="text">${fmtText(m.text)}</div>`;
+    }
+    return wrap;
+  }
+
+  function renderChat() {
+    const chat = $('#chat');
+    chat.innerHTML = '';
+    current.messages.forEach(m => chat.appendChild(bubble(m)));
+    $('#chatTitle').textContent = '📌 ' + current.topic;
+    chat.scrollTop = chat.scrollHeight;
+  }
+
+  function appendMsg(m) {
+    current.messages.push(m);
+    persistMeeting(current);
+    const chat = $('#chat');
+    const nearBottom = chat.scrollHeight - chat.scrollTop - chat.clientHeight < 120;
+    chat.appendChild(bubble(m));
+    if (nearBottom) chat.scrollTop = chat.scrollHeight;
+  }
+
+  function setRunning(on, status) {
+    running = on;
+    $('#btnStop').disabled = !on;
+    $('#btnMore').disabled = on;
+    $('#btnNewMeeting').disabled = on;
+    $('#chatStatus').textContent = status || '';
+  }
+
+  function flushOwner() {
+    while (pendingOwner.length) appendMsg({ kind: 'owner', text: pendingOwner.shift(), at: Date.now() });
+  }
+
+  async function speak(s, isSummary) {
+    const chat = $('#chat');
+    const typing = el('div', 'msg typing', `${s.emoji || ''} ${s.name} ${s.title}이(가) ${isSummary ? '회의록을 정리하는' : '생각하는'} 중…`);
+    chat.appendChild(typing); chat.scrollTop = chat.scrollHeight;
+    const provider = s.effective || effectiveProvider(s);
+    const idx = current.messages.filter(m => m.staffId === s.id).length;
+    try {
+      let text;
+      if (provider === 'demo') {
+        await new Promise((r, j) => {
+          const t = setTimeout(r, 700 + Math.random() * 700);
+          ctrl.signal.addEventListener('abort', () => { clearTimeout(t); j(new DOMException('aborted', 'AbortError')); });
+        });
+        text = demoReply(s, current, idx, isSummary);
+      } else {
+        text = await callAI({ provider, model: s.model }, systemPrompt(s, current, isSummary), userPrompt(s, current, isSummary), ctrl.signal);
+      }
+      text = text.replace(new RegExp('^\\[?' + s.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '[^\\]:]*\\]?\\s*:\\s*'), '');
+      typing.remove();
+      appendMsg({ kind: 'ai', staffId: s.id, emoji: s.emoji, name: s.name, title: s.title, provider, model: provider === 'demo' ? 'demo' : s.model, text, summary: !!isSummary, at: Date.now() });
+      return true;
+    } catch (e) {
+      typing.remove();
+      if (e.name === 'AbortError') return false;
+      appendMsg({ kind: 'error', staffId: s.id, emoji: '⚠️', name: s.name, title: s.title, provider, model: s.model, text: `${s.name}의 발언을 가져오지 못했습니다: ${e.message}`, at: Date.now() });
+      return true;
+    }
+  }
+
+  async function runRounds(n, withSummary) {
+    ctrl = new AbortController();
+    try {
+      for (let r = 0; r < n; r++) {
+        current.rounds += 1;
+        appendMsg({ kind: 'round', text: `— ${current.rounds}라운드 —`, at: Date.now() });
+        for (const s of current.staff) {
+          if (ctrl.signal.aborted) return;
+          flushOwner();
+          setRunning(true, `${current.rounds}라운드 · ${s.name} 발언 중`);
+          await speak(s, false);
+        }
+      }
+      if (withSummary && !ctrl.signal.aborted) {
+        flushOwner();
+        const lead = current.staff[0];
+        setRunning(true, `${lead.name}이(가) 회의록 정리 중`);
+        await speak(lead, true);
+      }
+    } finally {
+      flushOwner();
+      setRunning(false, ctrl.signal.aborted ? '멈췄습니다. 「한 라운드 더」로 이어서 할 수 있어요.' : '회의가 끝났습니다. 기록은 「회의 기록」 탭에 저장됐어요.');
+    }
+  }
+
+  function openMeeting(m) {
+    current = m;
+    $('#meetingSetup').hidden = true;
+    $('#chatWrap').hidden = false;
+    renderChat();
+    setRunning(false, '');
+    showTab('meeting');
+  }
+
+  $('#btnStart').addEventListener('click', () => {
+    const topic = $('#topic').value.trim();
+    if (!topic) { $('#topic').focus(); return alertBox('회의 안건을 입력해 주세요.'); }
+    if (!conf.staff.length) return alertBox('직원을 먼저 추가해 주세요.');
+    current = newMeeting(topic);
+    persistMeeting(current);
+    $('#meetingSetup').hidden = true;
+    $('#chatWrap').hidden = false;
+    renderChat();
+    runRounds(parseInt($('#rounds').value, 10), $('#summaryOn').checked);
+  });
+
+  $('#btnStop').addEventListener('click', () => { if (ctrl) ctrl.abort(); });
+  $('#btnMore').addEventListener('click', () => {
+    if (running || !current) return;
+    // 이어서 할 때는 지금 직원 설정을 반영한다
+    current.staff = snapshotStaff();
+    runRounds(1, $('#summaryOn').checked);
+  });
+  $('#btnNewMeeting').addEventListener('click', () => {
+    if (running) return;
+    current = null;
+    $('#chatWrap').hidden = true;
+    $('#meetingSetup').hidden = false;
+    $('#topic').value = '';
+    renderAttendees();
+  });
+  $('#interject').addEventListener('submit', e => {
+    e.preventDefault();
+    const v = $('#ownerMsg').value.trim();
+    if (!v || !current) return;
+    $('#ownerMsg').value = '';
+    if (running) { pendingOwner.push(v); alertBox('다음 발언 전에 전달할게요.'); }
+    else appendMsg({ kind: 'owner', text: v, at: Date.now() });
+  });
+
+  /* ── 회의 기록 ────────────────────────────────────────── */
+  function toMarkdown(m) {
+    const out = [`# ${m.topic}`, '', `- 회사: ${m.company.name || 'AI 회사'}`, `- 일시: ${new Date(m.createdAt).toLocaleString('ko-KR')}`,
+      `- 참석자: ${m.staff.map(s => `${s.name}(${s.title}, ${s.effective === 'demo' ? '체험' : s.model})`).join(', ')}`, ''];
+    m.messages.forEach(x => {
+      if (x.kind === 'round') out.push(`## ${x.text.replace(/—/g, '').trim()}`, '');
+      else if (x.kind === 'owner') out.push(`**사장님(나)**: ${x.text}`, '');
+      else if (x.kind === 'error') out.push(`> ⚠️ ${x.text}`, '');
+      else out.push(`**${x.emoji || ''} ${x.name} (${x.title})**${x.summary ? ' — 회의록' : ''}`, '', x.text, '');
+    });
+    return out.join('\n');
+  }
+  const safeName = s => s.replace(/[\\/:*?"<>|\n]/g, ' ').slice(0, 40).trim() || '회의';
+
+  function renderLogs() {
+    $('#logView').hidden = true;
+    const list = $('#logList');
+    list.hidden = false;
+    list.innerHTML = '';
+    if (!logs.length) { list.appendChild(el('p', 'muted', '아직 회의 기록이 없습니다. 회의실에서 회의를 시작해 보세요.')); return; }
+    const q = el('input', 'search'); q.type = 'search'; q.placeholder = '기록 검색 (안건·발언 내용)';
+    list.appendChild(q);
+    const box = el('div');
+    list.appendChild(box);
+    const draw = () => {
+      box.innerHTML = '';
+      const term = q.value.trim().toLowerCase();
+      logs.filter(m => !term || m.topic.toLowerCase().includes(term) || m.messages.some(x => (x.text || '').toLowerCase().includes(term)))
+        .sort((a, b) => b.updatedAt - a.updatedAt)
+        .forEach(m => {
+          const row = el('button', 'card logrow');
+          const n = m.messages.filter(x => x.kind === 'ai').length;
+          row.innerHTML = `<b>${esc(m.topic)}</b><span class="muted">${fmtTime(m.createdAt)} · 발언 ${n}개 · ${m.staff.map(s => esc(s.name)).join(', ')}</span>`;
+          row.addEventListener('click', () => viewLog(m));
+          box.appendChild(row);
+        });
+    };
+    q.addEventListener('input', draw);
+    draw();
+  }
+
+  function viewLog(m) {
+    $('#logList').hidden = true;
+    const v = $('#logView');
+    v.hidden = false;
+    v.innerHTML = '';
+    const bar = el('div', 'row');
+    const back = el('button', 'ghost', '← 목록');
+    const cont = el('button', 'primary', '이어서 회의하기');
+    const md = el('button', null, '마크다운 저장');
+    const cp = el('button', null, '복사');
+    const del = el('button', 'ghost danger', '삭제');
+    back.onclick = renderLogs;
+    cont.onclick = () => { if (running) return alertBox('진행 중인 회의가 끝난 뒤에 열 수 있어요.'); openMeeting(m); };
+    md.onclick = () => download(`${safeName(m.topic)}.md`, toMarkdown(m), 'text/markdown;charset=utf-8');
+    cp.onclick = async () => { try { await navigator.clipboard.writeText(toMarkdown(m)); alertBox('복사했습니다.'); } catch { alertBox('복사하지 못했습니다.'); } };
+    del.onclick = () => {
+      if (running && current && current.id === m.id) return alertBox('진행 중인 회의는 삭제할 수 없어요.');
+      if (!confirm('이 회의 기록을 삭제할까요?')) return;
+      logs = logs.filter(x => x.id !== m.id); saveLogs();
+      if (current && current.id === m.id) { current = null; $('#chatWrap').hidden = true; $('#meetingSetup').hidden = false; }
+      renderLogs();
+    };
+    bar.append(back, cont, md, cp, del);
+    v.appendChild(bar);
+    v.appendChild(el('h2', null, m.topic));
+    v.appendChild(el('p', 'muted', `${new Date(m.createdAt).toLocaleString('ko-KR')} · ${m.company.name || 'AI 회사'}`));
+    const chat = el('div', 'chat static');
+    m.messages.forEach(x => chat.appendChild(bubble(x)));
+    v.appendChild(chat);
+  }
+
+  $('#btnExportAll').addEventListener('click', () => {
+    if (!logs.length) return alertBox('저장할 기록이 없습니다.');
+    download(`ai-company-기록-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify({ app: 'ai-company', version: 1, conf, logs }, null, 2), 'application/json');
+  });
+  $('#importFile').addEventListener('change', async e => {
+    const f = e.target.files[0];
+    e.target.value = '';
+    if (!f) return;
+    try {
+      const j = JSON.parse(await f.text());
+      if (!Array.isArray(j.logs)) throw new Error('형식이 다릅니다');
+      let added = 0;
+      j.logs.forEach(m => { if (m && m.id && Array.isArray(m.messages) && !logs.some(x => x.id === m.id)) { logs.push(m); added++; } });
+      saveLogs(); renderLogs(); alertBox(`기록 ${added}개를 불러왔습니다.`);
+    } catch (err) { alertBox('불러오지 못했습니다: ' + err.message); }
+  });
+
+  /* ── 시작 ─────────────────────────────────────────────── */
+  saveConf();
+  renderBrand();
+  renderStaff();
+  renderKeys();
+  renderAttendees();
+  setRunning(false, '');
+  if (!keys.claude && !keys.openai && !keys.gemini) $('#topic').placeholder = '예) 우리 회사 첫 번째 상품으로 무엇을 만들까? (키 없이도 체험 모드로 바로 해볼 수 있어요)';
+})();

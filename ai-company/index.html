@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111318">
+<title>AI 회사 — 여러 AI에게 역할을 주고 회의시키기</title>
+<meta name="description" content="ChatGPT·Gemini·Claude 등 여러 AI를 한 회사의 직원으로 앉히고 역할을 정해 회의를 시킵니다. 대화는 모두 기록으로 남습니다.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏢</text></svg>">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<header class="top">
+  <div class="brand">🏢 <strong id="brandName">AI 회사</strong></div>
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="meeting">회의실</button>
+    <button class="tab" data-tab="staff">직원·역할</button>
+    <button class="tab" data-tab="logs">회의 기록</button>
+    <button class="tab" data-tab="keys">API 키</button>
+  </nav>
+</header>
+
+<main>
+  <!-- 회의실 -->
+  <section id="tab-meeting" class="panel active">
+    <div class="card setup" id="meetingSetup">
+      <label>회의 안건
+        <textarea id="topic" rows="2" placeholder="예) 우리 회사 첫 번째 상품으로 무엇을 만들까?"></textarea>
+      </label>
+      <div class="row">
+        <label class="small">라운드 수
+          <select id="rounds"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option></select>
+        </label>
+        <label class="small">발언 길이
+          <select id="length"><option value="short">짧게</option><option value="normal" selected>보통</option><option value="long">길게</option></select>
+        </label>
+        <label class="check"><input type="checkbox" id="summaryOn" checked> 끝나면 대표가 회의록 정리</label>
+      </div>
+      <p class="attendees" id="attendees"></p>
+      <button class="primary" id="btnStart">회의 시작</button>
+    </div>
+
+    <div id="chatWrap" hidden>
+      <div class="chat-head">
+        <div>
+          <div class="chat-title" id="chatTitle"></div>
+          <div class="muted" id="chatStatus"></div>
+        </div>
+        <div class="chat-actions">
+          <button id="btnStop">멈추기</button>
+          <button id="btnMore">한 라운드 더</button>
+          <button id="btnNewMeeting">새 회의</button>
+        </div>
+      </div>
+      <div class="chat" id="chat" aria-live="polite"></div>
+      <form class="interject" id="interject">
+        <input id="ownerMsg" placeholder="사장님(나)으로 끼어들기… 다음 발언자부터 반영됩니다" autocomplete="off">
+        <button type="submit">보내기</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- 직원·역할 -->
+  <section id="tab-staff" class="panel">
+    <div class="card">
+      <label>회사 이름 <input id="companyName" placeholder="예) 토마토 컴퍼니"></label>
+      <label>회사 목표·소개 (모든 직원이 알고 있는 내용)
+        <textarea id="companyGoal" rows="2" placeholder="예) 1인 창업 회사. 작은 웹 서비스를 만들어 수익을 낸다."></textarea>
+      </label>
+    </div>
+    <p class="muted">발언 순서는 아래 목록 순서입니다. 첫 번째 직원이 회의록을 정리하는 대표 역할을 맡습니다.</p>
+    <div id="staffList"></div>
+    <div class="row">
+      <button id="btnAddStaff">＋ 직원 추가</button>
+      <button id="btnResetStaff" class="ghost">기본 직원으로 되돌리기</button>
+    </div>
+  </section>
+
+  <!-- 회의 기록 -->
+  <section id="tab-logs" class="panel">
+    <div class="row">
+      <button id="btnExportAll">전체 기록 백업(JSON)</button>
+      <label class="filebtn">기록 불러오기<input type="file" id="importFile" accept=".json,application/json" hidden></label>
+    </div>
+    <div id="logList"></div>
+    <div id="logView" hidden></div>
+  </section>
+
+  <!-- API 키 -->
+  <section id="tab-keys" class="panel">
+    <div class="card notice">
+      키는 <b>이 브라우저에만</b> 저장되고, 각 AI 회사 서버로 직접 전송됩니다. 이 사이트 서버에는 보내지 않습니다.
+      공용 PC에서는 다 쓴 뒤 키를 지워 주세요. 키가 없는 직원은 <b>체험 모드</b>(미리 써둔 예시 답변)로 말합니다.
+    </div>
+    <div id="keyList"></div>
+    <div class="card">
+      <h3>기타 AI (OpenAI 호환 주소)</h3>
+      <p class="muted">OpenRouter, Groq, 또는 OpenAI 방식 API를 제공하는 다른 AI를 연결할 때 씁니다.
+        예) https://openrouter.ai/api/v1</p>
+      <label>주소(Base URL) <input id="customBase" placeholder="https://…/v1"></label>
+    </div>
+    <button id="btnClearKeys" class="ghost danger">모든 키 지우기</button>
+  </section>
+</main>
+
+<template id="staffTpl">
+  <div class="card staff">
+    <div class="staff-head">
+      <input class="emoji" maxlength="4" title="아이콘">
+      <input class="s-name" placeholder="이름 (예: 클로드)">
+      <input class="s-title" placeholder="직책 (예: CEO)">
+      <div class="order">
+        <button class="up" title="위로">▲</button>
+        <button class="down" title="아래로">▼</button>
+        <button class="del danger" title="삭제">✕</button>
+      </div>
+    </div>
+    <div class="row">
+      <label class="small">AI
+        <select class="s-provider"></select>
+      </label>
+      <label class="grow">모델
+        <input class="s-model" list="">
+      </label>
+    </div>
+    <label>역할 지시 (이 직원이 회의에서 어떻게 행동할지)
+      <textarea class="s-role" rows="3"></textarea>
+    </label>
+  </div>
+</template>
+
+<script src="app.js?v=1"></script>
+<script src="/visit.js" defer></script>
+</body>
+</html>
