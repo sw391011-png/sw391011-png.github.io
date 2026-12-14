@@ -3,779 +3,123 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>뭐가 바뀌었지? — 생활서비스 요금·혜택 변경 비교 (프로토타입)</title>
-<meta name="description" content="OTT·배달·멤버십의 요금과 혜택이 언제, 어떻게 바뀌었는지 변경 전후로 비교해 보여주는 무료 서비스 프로토타입">
+<title>랭킹킹 — 다이소·올리브영·무신사 등 19개 몰 인기순위 한눈에</title>
+<meta name="description" content="다이소몰·올리브영·무신사·코스트코·마켓컬리·네이버쇼핑 등 19개 쇼핑몰·브랜드의 공개 인기순위를 매일 모아 보여주는 무료 랭킹 서비스. 통합 랭킹 TOP 100, 주간 가격·순위 변동, OTT 순위까지.">
 <link rel="canonical" href="https://sw391011-png.github.io/">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="뭐가 바뀌었지?">
+<meta property="og:site_name" content="랭킹킹">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:url" content="https://sw391011-png.github.io/">
-<meta property="og:title" content="뭐가 바뀌었지? — 생활서비스 요금·혜택 변경 비교">
-<meta property="og:description" content="OTT·배달·멤버십의 요금과 혜택이 언제, 어떻게 바뀌었는지 변경 전후로 비교해 보여주는 무료 서비스">
-<meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="뭐가 바뀌었지? — 생활서비스 요금·혜택 변경 비교">
-<meta name="twitter:description" content="OTT·배달·멤버십의 요금과 혜택이 언제, 어떻게 바뀌었는지 변경 전후로 비교해 보여주는 무료 서비스">
+<meta property="og:title" content="랭킹킹 — 19개 쇼핑몰 인기순위를 한곳에서">
+<meta property="og:description" content="다이소·올리브영·무신사·코스트코·마켓컬리 등 19개 몰의 공개 인기순위를 매일 모아 보여줘요. 통합 랭킹 TOP 100과 주간 가격·순위 변동까지 무료로.">
+<meta property="og:image" content="https://sw391011-png.github.io/daiso/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="랭킹킹 — 19개 쇼핑몰 인기순위와 통합랭킹 TOP 100">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="랭킹킹 — 19개 쇼핑몰 인기순위를 한곳에서">
+<meta name="twitter:description" content="다이소·올리브영·무신사·코스트코·마켓컬리 등 19개 몰의 공개 인기순위를 매일 모아 보여줘요.">
+<meta name="twitter:image" content="https://sw391011-png.github.io/daiso/og.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23111113'/><text y='70' x='50' font-size='52' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'>킹</text></svg>">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","url":"https://sw391011-png.github.io/","name":"랭킹킹","alternateName":"RankingKing","inLanguage":"ko-KR","description":"19개 쇼핑몰·브랜드의 공개 인기순위를 매일 모아 보여주는 무료 랭킹 서비스."}</script>
 <style>
-  :root{
-    --bg:#f6f7f9; --card:#ffffff; --ink:#16181d; --muted:#6b7280; --line:#e5e7eb;
-    --up:#d92d20; --down:#067647; --hold:#b54708; --plan:#175cd3; --grey:#475467;
-    --accent:#111827; --accent-soft:#eef2ff;
-    --radius:16px;
-  }
+  :root{--bg:#f6f7f9;--card:#fff;--ink:#111113;--muted:#5f6672;--line:#e4e6ea;--accent:#e5484d;--radius:16px}
   *{box-sizing:border-box}
-  html,body{margin:0;padding:0}
-  body{
-    background:var(--bg); color:var(--ink);
-    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Segoe UI",Roboto,sans-serif;
-    line-height:1.55; -webkit-font-smoothing:antialiased;
-  }
-  a{color:#1d4ed8; text-decoration:none}
-  a:hover{text-decoration:underline}
-  .wrap{max-width:1080px; margin:0 auto; padding:0 16px 64px}
-
-  /* header */
-  header.top{
-    background:linear-gradient(180deg,#111827 0%,#1f2937 100%);
-    color:#fff; padding:28px 0 22px; margin-bottom:20px;
-  }
-  header.top .wrap{padding-bottom:0}
-  .brand{display:flex; align-items:baseline; gap:10px; flex-wrap:wrap}
-  .brand h1{font-size:26px; margin:0; letter-spacing:-.02em}
-  .brand .tag{font-size:13px; color:#c7d2fe}
-  .lede{margin:10px 0 0; font-size:14.5px; color:#e5e7eb; max-width:720px}
-  .meta-line{margin-top:12px; font-size:12px; color:#9ca3af}
-  .proto-flag{
-    display:inline-block; margin-top:14px; padding:4px 10px; border-radius:999px;
-    background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.22);
-    font-size:11.5px; color:#e5e7eb;
-  }
-
-  /* controls */
-  .controls{
-    position:sticky; top:0; z-index:20; background:rgba(246,247,249,.94);
-    backdrop-filter:saturate(160%) blur(8px); border-bottom:1px solid var(--line);
-    padding:12px 0; margin-bottom:18px;
-  }
-  .chips{display:flex; gap:8px; overflow-x:auto; scrollbar-width:none; padding-bottom:2px}
-  .chips::-webkit-scrollbar{display:none}
-  .chip{
-    appearance:none; border:1px solid var(--line); background:#fff; color:var(--grey);
-    padding:8px 14px; border-radius:999px; font-size:13.5px; font-weight:600; white-space:nowrap;
-    cursor:pointer; transition:.15s;
-  }
-  .chip:hover{border-color:#cbd5e1}
-  .chip[aria-pressed="true"]{background:var(--accent); border-color:var(--accent); color:#fff}
-  .searchrow{margin-top:10px; display:flex; gap:8px; align-items:center}
-  .searchrow input{
-    flex:1; min-width:0; padding:10px 12px; border:1px solid var(--line); border-radius:10px;
-    font-size:14px; background:#fff; color:var(--ink);
-  }
-  .searchrow input:focus{outline:2px solid #c7d2fe; border-color:#a5b4fc}
-  .count{font-size:12.5px; color:var(--muted); white-space:nowrap}
-
-  /* summary strip */
-  .strip{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:18px}
-  .strip .box{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px 14px}
-  .strip .k{font-size:11.5px; color:var(--muted)}
-  .strip .v{font-size:19px; font-weight:800; letter-spacing:-.02em; margin-top:2px}
-
-  /* cards */
-  .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(330px,1fr)); gap:14px}
-  .card{
-    background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
-    padding:16px; display:flex; flex-direction:column; gap:12px;
-    box-shadow:0 1px 2px rgba(16,24,40,.04);
-  }
-  .card-head{display:flex; justify-content:space-between; gap:10px; align-items:flex-start}
-  .svc{font-size:17px; font-weight:800; letter-spacing:-.01em; margin:0}
-  .svc small{display:block; font-size:12px; font-weight:600; color:var(--muted); margin-top:3px}
-  .badge{
-    font-size:11.5px; font-weight:700; padding:4px 9px; border-radius:999px; white-space:nowrap;
-    border:1px solid transparent;
-  }
-  .b-plan{background:#eff8ff; color:var(--plan); border-color:#b2ddff}      /* 시행 예정 */
-  .b-done{background:#f2f4f7; color:var(--grey); border-color:#e4e7ec}       /* 시행 완료 */
-  .b-check{background:#fffaeb; color:var(--hold); border-color:#fedf89}     /* 확인 필요 */
-  .b-press{background:#f9f5ff; color:#6941c6; border-color:#d9d6fe}         /* 보도 기준 */
-
-  .rowmeta{display:flex; gap:10px; flex-wrap:wrap; font-size:12.5px; color:var(--muted)}
-  .rowmeta b{color:var(--ink); font-weight:700}
-
-  .compare{display:grid; grid-template-columns:1fr 1fr; gap:10px}
-  .side{border:1px solid var(--line); border-radius:12px; padding:10px 12px; background:#fcfcfd}
-  .side.now{border-color:#fecdca; background:#fffbfa}
-  .side .lab{font-size:11px; font-weight:700; color:var(--muted); letter-spacing:.02em}
-  .side .val{font-size:15.5px; font-weight:800; margin-top:4px; line-height:1.35}
-  .side .sub{font-size:12px; color:var(--muted); margin-top:3px}
-  .arrow{display:none}
-
-  .impact{font-size:13px; font-weight:700; padding:8px 10px; border-radius:10px; background:#fef3f2; color:var(--up)}
-  .impact.flat{background:#f2f4f7; color:var(--grey)}
-  .impact.mild{background:#fffaeb; color:var(--hold)}
-
-  details{border-top:1px dashed var(--line); padding-top:10px; margin-top:auto}
-  details summary{cursor:pointer; font-size:13px; font-weight:700; color:var(--grey); list-style:none}
-  details summary::-webkit-details-marker{display:none}
-  details summary::after{content:" ▾"; font-size:11px}
-  details[open] summary::after{content:" ▴"}
-  .detail{font-size:12.5px; color:var(--muted); margin-top:8px; display:grid; gap:4px}
-  .detail dt{display:inline; font-weight:700; color:var(--grey)}
-  .detail-k{font-weight:700; color:var(--grey); margin-right:4px}
-  .links{display:flex; gap:8px; flex-wrap:wrap; margin-top:10px}
-  .btn{
-    display:inline-flex; align-items:center; gap:6px; font-size:12.5px; font-weight:700;
-    padding:8px 12px; border-radius:10px; border:1px solid var(--line); background:#fff; color:var(--ink);
-  }
-  .btn.primary{background:var(--accent); color:#fff; border-color:var(--accent)}
-  .btn:hover{text-decoration:none; filter:brightness(.97)}
-
-  /* calculator */
-  .panel{
-    background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
-    padding:18px; margin-top:26px;
-  }
-  .panel h2{font-size:18px; margin:0 0 4px; letter-spacing:-.01em}
-  .panel p.sub{margin:0 0 14px; font-size:13px; color:var(--muted)}
-  .calc-list{display:grid; gap:8px}
-  .calc-item{
-    display:flex; align-items:center; gap:10px; border:1px solid var(--line);
-    border-radius:12px; padding:10px 12px; cursor:pointer; background:#fcfcfd;
-  }
-  .calc-item:hover{border-color:#cbd5e1}
-  .calc-item input{width:18px; height:18px; accent-color:#111827; flex:none}
-  .calc-item .nm{flex:1; font-size:13.5px; font-weight:600}
-  .calc-item .amt{font-size:13px; font-weight:800; color:var(--up); white-space:nowrap}
-  .calc-total{
-    display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px;
-  }
-  .calc-total .t{border:1px solid var(--line); border-radius:12px; padding:14px; background:#111827; color:#fff}
-  .calc-total .t .k{font-size:11.5px; color:#c7d2fe}
-  .calc-total .t .v{font-size:24px; font-weight:900; letter-spacing:-.02em; margin-top:2px}
-  .calc-note{font-size:11.5px; color:var(--muted); margin-top:10px}
-
-  /* watch table */
-  table{width:100%; border-collapse:collapse; font-size:13px}
-  th,td{text-align:left; padding:10px 8px; border-bottom:1px solid var(--line); vertical-align:top}
-  th{font-size:11.5px; color:var(--muted); font-weight:700; letter-spacing:.02em; background:#fbfbfc}
-  td .mode{font-size:11px; font-weight:800; padding:3px 7px; border-radius:6px; white-space:nowrap}
-  .m-auto{background:#ecfdf3; color:var(--down)}
-  .m-cond{background:#fffaeb; color:var(--hold)}
-  .m-manual{background:#f2f4f7; color:var(--grey)}
-  .m-out{background:#fef3f2; color:var(--up)}
-  .urlcell{font-size:11.5px; color:var(--muted); word-break:break-all}
-  .table-scroll{overflow-x:auto}
-
-  /* footer */
-  footer{margin-top:30px; border-top:1px solid var(--line); padding-top:18px; font-size:12.5px; color:var(--muted)}
-  footer strong{color:var(--ink)}
-  footer ul{margin:8px 0 0; padding-left:18px}
-  footer li{margin:3px 0}
-  .empty{padding:36px 12px; text-align:center; color:var(--muted); font-size:14px}
-
-  @media (max-width:640px){
-    .grid{grid-template-columns:1fr}
-    .strip{grid-template-columns:1fr 1fr}
-    .strip .box:last-child{grid-column:span 2}
-    .compare{grid-template-columns:1fr}
-    .calc-total{grid-template-columns:1fr}
-    .brand h1{font-size:22px}
-  }
-  @media print{
-    header.top{background:#fff; color:#000; border-bottom:1px solid #000}
-    .lede,.brand .tag{color:#333}
-    .controls{display:none}
-    .card,.panel{break-inside:avoid; box-shadow:none}
-  }
-</style>
-<meta name="google-adsense-account" content="ca-pub-1228559005793652"><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1228559005793652" crossorigin="anonymous"></script>
-<style>
-.action-tool { box-sizing:border-box; max-inline-size:min(100% - 24px, 65rem); margin:1rem auto; padding:.7rem .9rem; border:1px solid currentColor; border-color:color-mix(in srgb, currentColor 25%, transparent); border-radius:12px; overflow-wrap:anywhere; grid-column:1/-1; }
-.action-tool summary { cursor:pointer; font-weight:700; padding:.25rem 0; }
-.action-tool .action-body { display:grid; gap:.65rem; padding:.55rem 0 .2rem; }
-.action-tool p { margin:0; }
-.action-tool .action-fields { display:grid; gap:.55rem; }
-.action-tool label { display:flex; align-items:center; gap:.55rem; min-inline-size:0; }
-.action-tool .action-field { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%, 10rem), 1fr)); }
-.action-tool input:not([type=checkbox]), .action-tool textarea { box-sizing:border-box; width:100%; min-height:2.75rem; padding:.4rem; font:inherit; color:inherit; background:transparent; border:1px solid currentColor; border-radius:6px; }
-.action-tool textarea { min-height:5rem; }
-.action-tool input[type=checkbox] { inline-size:1.12rem; block-size:1.12rem; flex:none; }
-.action-tool button { justify-self:start; padding:.5rem .75rem; min-height:2.75rem; font:inherit; color:inherit; background:transparent; border:1px solid currentColor; border-radius:8px; cursor:pointer; }
-.action-tool [hidden] { display:none; }
-.action-tool output { font-weight:600; }
+  html,body{margin:0}
+  body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Segoe UI",Roboto,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+  a{color:inherit}
+  .wrap{max-width:960px;margin:0 auto;padding:0 18px}
+  header{background:#111113;color:#fff;padding:44px 0 36px}
+  .logo{display:inline-flex;align-items:center;gap:10px;font-weight:800;font-size:15px;letter-spacing:-.01em;color:#d4d4d8}
+  .logo b{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:8px;background:#fff;color:#111113;font-size:16px}
+  h1{font-size:clamp(26px,5vw,38px);line-height:1.25;margin:18px 0 12px;letter-spacing:-.03em}
+  .lede{margin:0;color:#d4d4d8;font-size:16px;max-width:620px}
+  .cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+  .btn{display:inline-block;padding:12px 18px;border-radius:12px;font-weight:700;text-decoration:none;font-size:15px}
+  .btn.primary{background:var(--accent);color:#fff}
+  .btn.ghost{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.22)}
+  main{padding:40px 0 56px}
+  section{margin-bottom:28px}
+  h2{font-size:19px;margin:0 0 12px;letter-spacing:-.02em}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+  .card{display:block;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;text-decoration:none}
+  .card:hover{border-color:#c9ccd2}
+  .card strong{display:block;font-size:16px;margin-bottom:4px}
+  .card span{color:var(--muted);font-size:13.5px}
+  .malls{display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:0;list-style:none}
+  .malls a{display:inline-block;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-size:14px;text-decoration:none}
+  .malls a:hover{border-color:#c9ccd2}
+  .note{color:var(--muted);font-size:14px;margin:0}
+  footer{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--muted);font-size:13px}
+  footer a{color:var(--muted)}
 </style>
 </head>
 <body>
-
-<header class="top">
+<header>
   <div class="wrap">
-    <div class="brand">
-      <h1>뭐가 바뀌었지?</h1>
-      <span class="tag">생활서비스 요금·혜택 변경 비교</span>
+    <span class="logo"><b>킹</b>랭킹킹</span>
+    <h1>오늘 뭐가 잘 팔리는지,<br>19개 쇼핑몰 순위를 한곳에서</h1>
+    <p class="lede">다이소·올리브영·무신사·코스트코·마켓컬리·네이버쇼핑 등 19개 몰과 브랜드가 공개한 인기순위를 매일 모아 보여드려요. 회원가입 없이 무료로 볼 수 있어요.</p>
+    <div class="cta">
+      <a class="btn primary" href="/daiso/">랭킹 보러 가기</a>
+      <a class="btn ghost" href="/daiso/total.html">통합 랭킹 TOP 100</a>
     </div>
-    <p class="lede">가격은 오르고, 혜택은 줄고. 모르고 손해 보지 않도록 — 내가 쓰는 구독·멤버십의 <b>가격, 혜택, 이용 조건</b> 변화를 공식 자료를 바탕으로 비교해 드립니다.</p>
-    <div class="meta-line">기준 확인일 2026-12-11 · 표시된 변경은 공식 공지 또는 언론 보도로 확인한 것만 수록</div>
-    <span class="proto-flag">1단계 검증용 프로토타입 · 실제 서비스 아님 · 결제·회원가입 없음</span>
   </div>
 </header>
 
-<div class="controls">
-  <div class="wrap" style="padding-bottom:0">
-    <div class="chips" id="chips" role="group" aria-label="카테고리 필터">
-      <button class="chip" data-cat="all" aria-pressed="true">전체</button>
-      <button class="chip" data-cat="ott" aria-pressed="false">OTT·영상</button>
-      <button class="chip" data-cat="shop" aria-pressed="false">쇼핑·멤버십</button>
-      <button class="chip" data-cat="delivery" aria-pressed="false">배달·식음료</button>
-      <button class="chip" data-cat="life" aria-pressed="false">생활·편의점</button>
+<main class="wrap">
+  <section>
+    <h2>이런 걸 볼 수 있어요</h2>
+    <div class="grid">
+      <a class="card" href="/daiso/"><strong>몰별 인기순위</strong><span>19개 몰의 오늘 순위, 급상승 상품, 할인쿠폰</span></a>
+      <a class="card" href="/daiso/total.html"><strong>통합 랭킹 TOP 100</strong><span>여러 몰에서 동시에 뜨는 상품과 몰별 1위 비교</span></a>
+      <a class="card" href="/daiso/weekly/"><strong>주간 가격·순위 변동</strong><span>이번 주 가격이 내린 상품과 새로 뜬 상품</span></a>
+      <a class="card" href="/daiso/ott.html"><strong>OTT 순위</strong><span>넷플릭스·티빙·웨이브·디즈니+ 인기 작품</span></a>
+      <a class="card" href="/daiso/market-notes.html"><strong>가격·순위 분석</strong><span>다이소·올리브영 순위와 가격 흐름 정리</span></a>
+      <a class="card" href="/daiso/guide.html"><strong>구매 가이드</strong><span>순위를 볼 때 알아두면 좋은 점</span></a>
     </div>
-    <div class="searchrow">
-      <input id="q" type="search" placeholder="서비스명이나 키워드로 찾기 (예: 넷플릭스, 별, 배달비)" aria-label="검색">
-      <span class="count" id="count"></span>
-    </div>
-  </div>
-</div>
-
-<div class="wrap">
-
-  <div class="strip">
-    <div class="box"><div class="k">수록된 변경</div><div class="v" id="s1">-</div></div>
-    <div class="box"><div class="k">감시 대상</div><div class="v" id="s2">10개</div></div>
-
-    <div class="box"><div class="k">시행 예정</div><div class="v" id="s3">-</div></div>
-  </div>
-
-  <main class="grid" id="grid" aria-live="polite"></main>
-<details class="action-tool" id="action-tool" data-app="terms-watch" data-kind="date">
-  <summary>변경 시행일 캘린더 저장</summary>
-  <div class="action-body">
-    <p>원문 공지에서 확인한 시행일을 담아 요금제나 멤버십 변경 전에 다시 확인하세요.</p>
-    <form class="action-fields">
-      <label class="action-field">일정 제목<input name="title" type="text" maxlength="70" placeholder="변경 시행일 캘린더 저장" required></label>
-      <label class="action-field">공지에 적힌 시행일<input name="day" type="date" min="1900-01-01" max="9999-12-31" required></label>
-      <button type="submit">캘린더 일정 다운로드</button>
-    </form>
-    <output role="status" aria-live="polite"></output>
-    <div>
-      <button type="button" data-share-link>이 기능 공유</button>
-      <p data-share-status role="status"></p>
-      <label class="action-field" hidden>공유 주소<textarea rows="2" readonly></textarea></label>
-    </div>
-  </div>
-</details>
-<script>
-(() => {
-  const button = document.querySelector('#action-tool [data-share-link]');
-  const address = button.parentElement.querySelector('textarea');
-  const status = button.parentElement.querySelector('[data-share-status]');
-  const url = new URL(location.pathname.replace(/index\.html$/, ''), location.origin);
-  url.searchParams.set('tool', 'action');
-  url.hash = 'action-tool';
-  button.addEventListener('click', async () => {
-    if (typeof navigator.share === 'function') {
-      try {
-        await navigator.share({ title: document.title, url: url.href });
-        return;
-      } catch (error) {
-        if (error.name === 'AbortError') return;
-      }
-    }
-    try {
-      await navigator.clipboard.writeText(url.href);
-      status.textContent = '주소를 복사했어요. 카카오톡 대화에 붙여넣으세요.';
-    } catch {
-      address.value = url.href;
-      address.parentElement.hidden = false;
-      address.focus();
-      address.select();
-      status.textContent = '주소를 복사해 카카오톡 대화에 붙여넣으세요.';
-    }
-  });
-})();
-</script>
-<script>
-(() => {
-  const tool = document.getElementById('action-tool');
-  const status = tool.querySelector('output');
-
-  if (location.hash === '#action-tool' || new URLSearchParams(location.search).get('tool') === 'action') tool.open = true;
-  const form = tool.querySelector('form');
-  form.addEventListener('submit', event => {
-    event.preventDefault();
-    const title = form.elements.title.value.trim();
-    const day = form.elements.day.value;
-    if (!title || !/^\d{4}-\d{2}-\d{2}$/.test(day)) {
-      status.textContent = '일정 제목과 날짜를 입력해 주세요.';
-      return;
-    }
-    const safeTitle = [...title.replace(/[\u0000-\u001f\u007f]/g, ' ')].map(char => '\\,;'.includes(char) ? '\\' + char : char);
-    const encoder = new TextEncoder();
-    const lines = [];
-    let line = 'SUMMARY:';
-    for (const char of safeTitle) {
-      if (encoder.encode(line + char).length > 75) {
-        lines.push(line);
-        line = ' ';
-      }
-      line += char;
-    }
-    lines.push(line);
-    const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
-    const content = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Web Tools//Calendar//KO',
-      'BEGIN:VEVENT', 'UID:' + crypto.randomUUID() + '@sw391011-png.github.io',
-      'DTSTAMP:' + stamp, 'DTSTART;VALUE=DATE:' + day.replace(/-/g, ''),
-      ...lines, 'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n');
-    const url = URL.createObjectURL(new Blob([content], {type:'text/calendar;charset=utf-8'}));
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = tool.dataset.app + '-calendar.ics';
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-    status.textContent = '일정 파일을 열어 캘린더에 추가하세요.';
-  });
-})();
-</script>
-
-
-
-  <!-- 내 구독 영향 계산 -->
-  <section class="panel" id="calc">
-    <h2>내가 쓰는 서비스는 얼마나 올랐을까?</h2>
-    <p class="sub">아래 변경 중 해당하는 항목을 체크하면 월·연 추가 부담을 계산합니다. 결제 금액이 그대로인 '혜택 축소' 항목은 금액으로 환산하지 않았습니다.</p>
-    <div class="calc-list" id="calcList"></div>
-    <div class="calc-total">
-      <div class="t"><div class="k">월 추가 부담</div><div class="v" id="mTotal">0원</div></div>
-      <div class="t"><div class="k">연 추가 부담</div><div class="v" id="yTotal">0원</div></div>
-    </div>
-    <p class="calc-note">※ 공시된 인상액만 단순 합산한 값입니다. 실제 청구 금액은 요금제·할인·적용 시점에 따라 다릅니다. 프로모션 종료, 부가세, 가족 결합 등은 반영하지 않았습니다.</p>
   </section>
 
-  <!-- 감시 대상 -->
-  <section class="panel" id="targets">
-    <h2>감시 대상 10개 · 수집 상태</h2>
-    <p class="sub">2026-11-29 직접 확인한 결과입니다. <b>HTTP 200(페이지가 열림)은 자동수집 허용을 뜻하지 않습니다.</b> robots.txt와 이용약관을 함께 본 판정입니다.</p>
-    <div class="table-scroll">
-      <table>
-        <thead>
-          <tr><th>서비스</th><th>카테고리</th><th>공식 확인 페이지</th><th>수집 모드</th></tr>
-        </thead>
-        <tbody id="targetRows"></tbody>
-      </table>
-    </div>
-    <p class="calc-note">자동 = robots 경로 허용(이용약관 확인 전제) · 조건부 = 허용 범위가 제한적이거나 약관 확인 필요 · 수동 = 담당자가 직접 확인 · 제외 = 자동수집 금지 또는 접근 차단</p>
-  </section>
-
-  <section class="panel" id="more-tools" aria-labelledby="moreToolsTitle">
-    <h2 id="moreToolsTitle">함께 보면 좋은 쇼핑 정보</h2>
-    <p class="calc-note" style="margin-top:0">요금·혜택 변화와 함께, 지금 많이 팔리는 상품과 가격 변화도 확인해 보세요.</p>
-    <p style="margin:8px 0 6px"><a href="https://sw391011-png.github.io/daiso/"><strong>랭킹킹</strong> — 다이소·올리브영·무신사 등 19개 쇼핑몰 인기순위와 가격 변화</a></p>
-    <p style="margin:0 0 6px"><a href="https://sw391011-png.github.io/daiso/weekly/">이번 주 가격 내린 상품·새로 뜬 상품</a> · <a href="https://sw391011-png.github.io/daiso/total.html">19개 몰 통합 랭킹 TOP 100</a></p>
-    <p style="margin:0;font-size:13px"><a href="https://sw391011-png.github.io/daiso/malls/daiso.html">다이소 인기순위</a> · <a href="https://sw391011-png.github.io/daiso/malls/oliveyoung.html">올리브영 인기순위</a> · <a href="https://sw391011-png.github.io/daiso/malls/musinsa.html">무신사 인기순위</a> · <a href="https://sw391011-png.github.io/daiso/malls/costco.html">코스트코 인기순위</a> · <a href="https://sw391011-png.github.io/daiso/malls/kurly.html">마켓컬리 인기순위</a> · <a href="https://sw391011-png.github.io/daiso/malls/kakao.html">카카오톡 선물하기 순위</a> · <a href="https://sw391011-png.github.io/coupon/">쿠폰픽</a> · <a href="https://sw391011-png.github.io/start/">생활 도구 모음</a></p>
-  </section>
-
-  <footer>
-    <p><strong>이 페이지는 독립적으로 만든 정보 비교 페이지입니다.</strong> 각 서비스와 제휴·후원 관계가 없으며, 해당 회사의 공식 페이지가 아닙니다.</p>
-    <ul>
-      <li>약관 전문을 복제하지 않고, <b>사실과 수치만 요약</b>해 공식 원문으로 연결합니다.</li>
-      <li>모든 변경에는 <b>공지일·시행일·확인일</b>과 <b>적용 대상</b>을 구분해 표시합니다.</li>
-      <li>보도만 확인된 사안은 '보도 기준'으로 표시하며, 확정되지 않은 전망은 싣지 않습니다.</li>
-      <li>오류를 발견하면 알려 주세요. 정정 시 정정 이력을 함께 남깁니다.</li>
+  <section>
+    <h2>몰별 인기순위 바로가기</h2>
+    <ul class="malls">
+      <li><a href="/daiso/malls/daiso.html">다이소</a></li>
+      <li><a href="/daiso/malls/oliveyoung.html">올리브영</a></li>
+      <li><a href="/daiso/malls/musinsa.html">무신사</a></li>
+      <li><a href="/daiso/malls/costco.html">코스트코</a></li>
+      <li><a href="/daiso/malls/kurly.html">마켓컬리</a></li>
+      <li><a href="/daiso/malls/naver.html">네이버쇼핑</a></li>
+      <li><a href="/daiso/malls/kakao.html">카카오톡 선물하기</a></li>
+      <li><a href="/daiso/malls/emart.html">이마트몰</a></li>
+      <li><a href="/daiso/malls/nobrand.html">노브랜드</a></li>
+      <li><a href="/daiso/malls/hwahae.html">화해</a></li>
+      <li><a href="/daiso/malls/uniqlo.html">유니클로</a></li>
+      <li><a href="/daiso/malls/nike.html">나이키</a></li>
+      <li><a href="/daiso/malls/samsung.html">삼성닷컴</a></li>
+      <li><a href="/daiso/malls/hanssem.html">한샘몰</a></li>
+      <li><a href="/daiso/malls/aliexpress.html">알리익스프레스</a></li>
+      <li><a href="/daiso/malls/yes24.html">예스24</a></li>
+      <li><a href="/daiso/malls/aladin.html">알라딘</a></li>
+      <li><a href="/daiso/malls/kia.html">기아</a></li>
+      <li><a href="/daiso/malls/hyundai.html">현대자동차</a></li>
     </ul>
-    <p style="margin-top:12px"><a href="about.html">사이트 소개</a> · <a href="privacy.html">개인정보처리방침</a></p>
-    <p style="margin-top:12px">프로토타입 제작 2026-11-29 · 데이터 출처: 각 서비스 공식 고객센터·약관·공지 페이지 및 언론 보도</p>
-  </footer>
-</div>
+  </section>
 
-<script src="/changes/editorial.js?v=2"></script>
-<script>
-/* ---------------- 데이터 ---------------- */
-const CATS = { ott:"OTT·영상", shop:"쇼핑·멤버십", delivery:"배달·식음료", life:"생활·편의점" };
-
-const CHANGES = [
-  {
-    id:"tving-cjpay-end",
-    svc:"티빙",
-    plan:"결제수단(CJ PAY)",
-    cat:"ott",
-    kind:"결제수단 종료",
-    status:"plan", statusText:"시행 예정",
-    effective:"2027-01-11", target:"티빙 이용권 신규 결제자(2027-01-11부터) · CJ PAY 정기결제 기존 이용자(2027-06-10부터)",
-    before:{val:"CJ PAY로 결제 가능", sub:"신규 결제·정기결제 모두"},
-    after:{val:"2027-01-11부터 신규 결제 불가", sub:"기존 정기결제는 2027-06-09 결제분까지 · 2027-06-10 CJ PAY 종료"},
-    impact:{type:"flat", text:"요금 변화는 없지만, 6월 9일까지 결제수단을 바꾸지 않으면 2027-06-10 이후 갱신이 끊길 수 있음"},
-    monthly:0,
-    notice:"2026-12-10",
-    checked:"2026-12-11",
-    detail:"CJ PAY로 티빙 이용권을 결제하는 방식이 단계적으로 종료됩니다. 2027년 1월 11일(월) 12:00부터 티빙 이용권을 새로 결제할 때 CJ PAY를 쓸 수 없고 다른 결제수단을 이용해야 합니다. 이미 CJ PAY로 정기결제 중인 회원은 2027년 6월 9일(수) 정기결제 도래일까지는 CJ PAY로 결제되지만, CJ PAY 서비스가 종료되는 2027년 6월 10일(목)부터는 CJ PAY를 쓸 수 없습니다. 공지가 안내한 결제수단 변경 경로는 'TVING 로그인 > MY > 이용권 관리 > 결제수단 변경'이고, 6월 9일까지 바꾸지 않으면 6월 10일 이후 이용권 갱신이 불가능해 정기결제가 종료될 수 있습니다. 이용권 가격이나 혜택은 이 공지로 바뀌지 않습니다. 체크 포인트 ① CJ PAY 정기결제 이용자는 다음 결제일이 6월 9일 이전이어도 6월 10일 이후 갱신을 위해 결제수단을 미리 바꿔 두는 편이 안전합니다. ② 공지에는 결제수단 자동 전환 안내가 없어 직접 변경해야 합니다.",
-    basis:"티빙 공지 'CJ PAY 신규 결제 종료 안내'(2026-12-10)",
-    links:[
-      {t:"티빙 공지 원문", u:"https://www.tving.com/help/notice/145695"}
-    ]
-  },
-  {
-    id:"naver-membership-student-end",
-    svc:"네이버 멤버십",
-    plan:"스튜던트(대학생·대학원생)",
-    cat:"shop",
-    kind:"가입·전환 종료",
-    status:"plan", statusText:"시행 예정",
-    effective:"2026-12-16", target:"재학 인증 대학생·대학원생 신규 가입·일반 회원 전환 / 기존 스튜던트 회원",
-    before:{val:"월 4,900원 · 재학 인증만 하면 가입·전환", sub:"연령 제한 없음 · 최초 최대 3개월 무료 · 제휴 혜택 최대 48회차"},
-    after:{val:"신규 가입·전환 중단", sub:"기존 회원만 잔여 회차(최대 48회) 유지 · 25세 이상은 '스무살클럽'에서도 제외"},
-    impact:{type:"mild", text:"대학생·대학원생 신규 혜택 종료 — 25세 이상은 12/15까지 가입·전환해야 스튜던트 혜택을 받을 수 있음"},
-    monthly:0,
-    notice:"2026-12-01 (네이버 멤버십 이용약관 개정 공지)",
-    checked:"2026-12-05",
-    detail:"대학생·대학원생 전용 '스튜던트' 멤버십의 신규 가입과 일반 멤버십에서의 전환이 2026년 12월 16일 종료됩니다. 재학 여부를 기준으로 하던 청년층 혜택을 출생연도 기준으로 재편한 것으로, 20~24세(2026년 기준 2003~2007년생)는 재학 여부와 관계없이 '스무살클럽'으로 안내됩니다. 구독료는 스튜던트·일반 멤버십 모두 월 4,900원(연간 46,800원)으로 같고, 스튜던트는 최초 가입 시 최대 3개월 무료였지만 스무살클럽은 1년 무료를 줍니다. 기존 스튜던트 회원은 별도 신청 없이 남은 회차(최대 48회차)까지 종전 혜택을 유지하고, 이용 기간이 끝나면 일반 멤버십으로 전환됩니다. 12/16 이후에는 스튜던트를 해지하면 재가입할 수 없고 남은 이용 기간도 소멸하며, 일반 멤버십으로 전환한 뒤에는 스튜던트로 돌아갈 수 없습니다(스무살클럽은 이용 가능). 25세 이상 대학생·대학원생은 스튜던트 종료 후 스무살클럽 대상도 아니어서 두 서비스 모두 신규 이용 대상에서 빠집니다. 체크 포인트 ① 25세 이상 대학생·대학원생은 12/15까지 가입·전환을 마쳐야 스튜던트 혜택을 받을 수 있습니다. ② 기존 회원은 해지 전에 잔여 회차를 확인하세요 — 해지하면 재가입이 막히고 남은 이용 기간이 소멸할 수 있습니다(보도에는 12/1 고지일 이후 해지분부터 재가입 불가로 전해져, 해지 전 고객센터 1599-1399 확인 권장).",
-    basis:"네이버 멤버십 고객센터 '스무살클럽 오픈 및 스튜던트 신규 가입 종료 안내'(2026-12-16 시행) · 네이버 멤버십 이용약관 개정 공지(2026-12-01) · 언론 보도(EBN 2026-12-04)",
-    links:[
-      {t:"스무살클럽 오픈·스튜던트 신규 가입 종료 안내", u:"https://help.naver.com/service/23168/contents/25699?lang=ko"},
-      {t:"EBN 보도", u:"https://www.ebn.co.kr/news/articleView.html?idxno=1733963"}
-    ]
-  },
-  {
-    id:"starbucks-birthday-coupon-2027",
-    svc:"스타벅스",
-    plan:"리워드 생일 무료 음료 e-쿠폰",
-    cat:"delivery",
-    kind:"혜택·약관 개정",
-    status:"plan", statusText:"시행 예정",
-    effective:"공식 원문 확인 필요", target:"생일 쿠폰은 Green·Gold 혜택 · 개정 세부 공식 원문 미확인",
-    before:{val:"생일 14일 전 발급 · 총 29일 사용", sub:"양력·음력 생일 선택 가능 · 생년월일 자유 수정"},
-    after:{val:"생일 당일 발급 · 발급일부터 30일 사용", sub:"양력만 적용 · 주민등록상 생년월일로만 수정"},
-    impact:{type:"mild", text:"생일 전 미리 사용은 안 되지만 생일 이후 사용 기간은 하루 늘어남 · 음력 생일 회원은 발급일이 달라질 수 있음"},
-    monthly:0,
-    notice:"2026-11-30 (스타벅스 카드 이용약관 개정 공지)",
-    checked:"2026-12-03",
-    detail:"생일 무료 음료 e-쿠폰이 생일 14일 전 발급(사용 기간 총 29일)에서 생일 당일 발급(발급일부터 30일 사용)으로 바뀝니다. 생일 전에 미리 받아 쓸 수는 없게 되지만, 생일이 지난 뒤 쓸 수 있는 기간은 하루 늘어납니다. 음력 생일 설정은 폐지되어 양력 생일로만 발급되며, 이미 음력으로 등록한 회원은 날짜를 자동 변환하지 않고 등록된 월·일을 그대로 양력으로 봅니다(예: 음력 3월 5일 등록 → 양력 3월 5일 발급). 생년월일은 본인 인증을 거친 주민등록상 생년월일로만 수정할 수 있고, 홈페이지는 2027년 1월 개편 후 'My Account'에서, 앱은 2027년 3월부터 '개인정보 관리'에서 변경할 수 있습니다. 개정에 동의하지 않으면 2026년 12월 31일까지 회원탈퇴로 거부 의사를 밝혀야 하며, 기한까지 표시하지 않으면 동의한 것으로 봅니다.",
-    basis:"스타벅스 카드 이용약관 개정 공지(2026-11-30, 2027-01-01 시행) · 언론 보도(콕스뉴스 2026-12-02, 이투데이 2026-12-03)",
-    links:[
-      {t:"스타벅스 공지사항", u:"https://www.starbucks.co.kr/whats_new/notice_list.do"},
-      {t:"스타벅스 카드·리워드 약관", u:"https://www.starbucks.co.kr/app/footer/etc/rules_msr16.do"}
-    ]
-  },
-  {
-    id:"naver-membership-rebrand",
-    svc:"네이버 멤버십",
-    plan:"구 네이버플러스 멤버십 · 구독료 유지",
-    cat:"shop",
-    kind:"명칭·혜택 개편",
-    status:"done", statusText:"시행 완료",
-    effective:"2026-12-01", target:"전체 이용자 · 20~24세는 '스무살클럽' 신규 대상",
-    before:{val:"월 4,900원 · 연간 월 환산 3,900원", sub:"'네이버플러스 멤버십' · 베이비바우처·펫바우처·슈퍼특가·단골적립"},
-    after:{val:"월 4,900원 · 연간 월 환산 3,900원 (동일)", sub:"'네이버 멤버십' · 슈퍼시리즈(슈퍼적립·슈퍼할인·슈퍼단골·슈퍼클럽)"},
-    impact:{type:"flat", text:"구독료는 그대로 · 20~24세는 1년 무료(월 4,900원 기준 연 58,800원 상당) · 적립률 일괄 인상은 아님"},
-    monthly:0,
-    notice:"2026-11-17 (명칭·약관 개정 공고) · 2026-12-01 (혜택 개편 발표)",
-    checked:"2026-12-01",
-    detail:"출시 6년 만의 명칭 변경. '스무살클럽'은 2026년 기준 2003~2007년생(20~24세)에게 멤버십 1년을 무료로 제공하며, 노크잇 구매 시 최대 15% 적립, 에어비앤비 첫 이용 12% 할인, 에어로케이 항공권 30% 할인, 메가MGC커피 아이스 아메리카노 월 2잔 25% 할인(2027년 2월까지)을 함께 제공합니다. 쇼핑 혜택은 슈퍼적립 10%·슈퍼할인 10%·슈퍼단골(재구매 시 5% 추가 적립)으로 재편되고, 베이비바우처는 맘키즈클럽, 펫바우처는 마이펫클럽으로 이름이 바뀝니다. 2027년 초에는 '네이버페이 커넥트' 단말과 연계한 오프라인 결제 혜택이 추가될 예정입니다.",
-    basis:"네이버 멤버십 고객센터 '서비스 명칭 변경 및 이용약관 개정 안내'(공고 2026-11-17, 시행 2026-12-01) · 네이버 발표 및 언론 보도(연합뉴스 2026-12-01)",
-    links:[
-      {t:"명칭 변경·약관 개정 안내", u:"https://help.naver.com/service/23168/contents/25702?lang=ko&osType=COMMONOS"},
-      {t:"연합뉴스 보도", u:"https://www.yna.co.kr/view/AKR20261201032100017"}
-    ]
-  },
-  {
-    id:"netflix-ads",
-    svc:"넷플릭스", plan:"광고형 스탠다드",
-    cat:"ott",
-    kind:"가격 인상",
-    status:"done", statusText:"시행 완료",
-    effective:"2025-05-09", target:"광고형 스탠다드 이용자 (신규 가입 즉시, 기존 회원 순차 적용)",
-    before:{val:"월 5,500원", sub:"광고형 요금제 출시가"},
-    after:{val:"월 7,000원", sub:"인상률 27.3%"},
-    impact:{type:"up", text:"연 18,000원 추가 부담"},
-    monthly:1500,
-    notice:"2025-05 (요금 안내 갱신)", checked:"2026-11-29",
-    basis:"넷플릭스 고객센터 요금 안내 · 언론 보도(2025-05 인상, 2026-03 재확인)",
-    links:[
-      {t:"넷플릭스 요금 안내", u:"https://help.netflix.com/ko/node/24926"},
-      {t:"이용약관", u:"https://help.netflix.com/legal/termsofuse"}
-    ]
-  },
-  {
-    id:"netflix-basic",
-    svc:"넷플릭스", plan:"베이식",
-    cat:"ott",
-    kind:"가격 인상",
-    status:"done", statusText:"시행 완료",
-    effective:"2025-05-09", target:"베이식 이용자 (신규·재가입 중단 요금제)",
-    before:{val:"월 9,500원", sub:"기존 베이식 요금"},
-    after:{val:"월 12,000원", sub:"인상률 26.3%"},
-    impact:{type:"up", text:"연 30,000원 추가 부담"},
-    monthly:2500,
-    notice:"2025-05 (요금 안내 갱신)", checked:"2026-11-29",
-    basis:"넷플릭스 고객센터 요금 안내 · 언론 보도",
-    links:[
-      {t:"넷플릭스 요금 안내", u:"https://help.netflix.com/ko/node/24926"}
-    ]
-  },
-  {
-    id:"starbucks-star",
-    svc:"스타벅스", plan:"리워드(별 적립)",
-    cat:"delivery",
-    kind:"혜택 변경",
-    status:"done", statusText:"시행 완료",
-    effective:"2025-06-17", target:"스타벅스 리워드 회원 전체",
-    before:{val:"1,000원 이상 결제 시 별 1개", sub:"무료 엑스트라 혜택도 제공"},
-    after:{val:"3,000원 이상 결제 시 별 1개", sub:"무료 엑스트라 종료 · Gold 유지 30→25별"},
-    impact:{type:"mild", text:"결제액은 그대로인데 적립 조건만 강화 — 결제내역으로는 안 잡히는 손해"},
-    monthly:0,
-    notice:"2025-05 (약관·공지)", checked:"2026-11-29",
-    basis:"스타벅스 리워드 약관(제11조·제12조) 및 공지 · 언론 보도(2025-05-14)",
-    links:[
-      {t:"스타벅스 카드·리워드 약관", u:"https://www.starbucks.co.kr/app/footer/etc/rules_msr16.do"},
-      {t:"공지사항", u:"https://www.starbucks.co.kr/whats_new/notice_list.do"}
-    ]
-  },
-  {
-    id:"baemin-han",
-    svc:"배달의민족", plan:"'한 그릇' 소량 주문",
-    cat:"delivery",
-    kind:"조건 변경(유료화)",
-    status:"press", statusText:"보도 기준 · 시행 완료",
-    effective:"2026-04-22", target:"배민클럽 미구독 일반 이용자 (구독자는 계속 무료)",
-    before:{val:"무료", sub:"최소 주문금액 없이 소량 주문"},
-    after:{val:"건당 500원", sub:"비구독자에 한해 부과"},
-    impact:{type:"up", text:"월 8회 이용 시 연 48,000원 추가"},
-    monthly:4000,
-    notice:"2026-04-22 보도", checked:"2026-11-29",
-    basis:"언론 보도(연합뉴스 2026-04-22). 배민 공식 공지 원문은 별도 확인 필요",
-    links:[
-      {t:"배민 이용약관(버전별)", u:"https://terms.baemin.com/"}
-    ]
-  },
-  {
-    id:"disney-standard",
-    svc:"디즈니+", plan:"스탠다드",
-    cat:"ott",
-    kind:"가격 인상",
-    status:"press", statusText:"보도 기준 · 신규가입",
-    effective:"2026-11-10", target:"2026-11-10부터 신규·재가입·멤버십 변경한 직접 결제 회원 (기존 유지·제휴 결제 별도)",
-    before:{val:"월 9,900원", sub:"기존 스탠다드"},
-    after:{val:"월 11,500원", sub:"인상률 16.2% · 광고형 신설"},
-    impact:{type:"up", text:"연 19,200원 추가 부담"},
-    monthly:1600,
-    notice:"2026-10-30 보도", checked:"2026-11-29",
-    basis:"언론 보도(이슈인사이트 2026-11-18, 바이라인네트워크 인용). 디즈니+ robots가 전체 Disallow라 정기 자동 감시 대상에서는 제외",
-    links:[
-      {t:"디즈니+ 요금 변경 공식 공지", u:"https://www.disney.co.kr/notice/update-20261030"}
-    ]
-  },
-  {
-    id:"oliveyoung-terms",
-    svc:"올리브영", plan:"이용약관 개정",
-    cat:"shop",
-    kind:"약관 개정",
-    status:"plan", statusText:"시행 예정",
-    effective:"2026-12-21", target:"전체 회원(가입 연령 기준 변경)",
-    before:{val:"만 14세 미만 가입 불가", sub:"연령별 서비스 제한 근거 없음"},
-    after:{val:"만 12~14세도 법정대리인 동의 시 가입", sub:"연령에 따른 서비스·결제수단 제한 조항 신설"},
-    impact:{type:"flat", text:"금액 영향 없음 · 약관 구조 변경"},
-    monthly:0,
-    notice:"2026-11-20", checked:"2026-11-29",
-    basis:"올리브영 공지 '이용약관 개정 안내'(2026-11-20) · 현행 약관 v4.1(2026-08-20 시행)",
-    links:[
-      {t:"개정 공지", u:"https://www.oliveyoung.co.kr/store/counsel/getNoticeList.do?ntcClssCd=01"},
-      {t:"이용약관(v4.1 및 이전 버전)", u:"https://www.oliveyoung.co.kr/store/company/terms.do"}
-    ]
-  },
-  {
-    id:"tving-wavve",
-    svc:"티빙 · 웨이브", plan:"요금 유지 의무 종료",
-    cat:"ott",
-    kind:"변경 가능 시점",
-    status:"check", statusText:"확인 필요",
-    effective:"2026-12-31", target:"티빙·웨이브 이용자 (요금 개편 가능 시점)",
-    before:{val:"공정위 '현행 요금제 유지' 의무 적용 중", sub:"베이직 5,500원 등 현행 유지"},
-    after:{val:"의무 종료", sub:"2027년 요금표 미발표"},
-    impact:{type:"flat", text:"인상 확정 아님 — 발표가 나오면 그때 등록"},
-    monthly:0,
-    notice:"2025-06-10 공정위 보도자료(의무 부과)", checked:"2026-11-29",
-    basis:"공정거래위원회 보도자료(2025-06-10) 및 언론 보도(2026-11-18). 요금 변경 발표는 아직 없음",
-    links:[
-      {t:"티빙 이용약관", u:"https://www.tving.com/policy/terms"},
-      {t:"티빙 공지", u:"https://www.tving.com/help/notice"},
-      {t:"웨이브 이용약관", u:"https://member.wavve.com/signup/terms?category=service"}
-    ]
-  },
-  {
-    id:"kurly-terms",
-    svc:"컬리", plan:"이용약관 개정",
-    cat:"shop",
-    kind:"약관 개정",
-    status:"check", statusText:"확인 필요",
-    effective:"2026-11-25", target:"전체 회원",
-    before:{val:"2026-05-06 시행 약관", sub:"이전 버전"},
-    after:{val:"2026-11-25 시행 약관", sub:"개정 세부 내용 확인 중"},
-    impact:{type:"flat", text:"금액 영향 미확인 · 개정 항목 확인 중"},
-    monthly:0,
-    notice:"미확인", checked:"2026-11-29",
-    basis:"컬리 이용약관 부칙(2026-11-25 시행) 확인. 개정 공지 원문은 아직 확인하지 못함",
-    links:[
-      {t:"컬리 이용약관", u:"https://www.kurly.com/user-terms/agreement"}
-    ]
-  },
-  {
-    id:"musinsa-grade",
-    svc:"무신사", plan:"회원 등급 제도",
-    cat:"shop",
-    kind:"혜택 개편",
-    status:"done", statusText:"시행 완료",
-    effective:"2025-06-01 (개편 공지)", target:"무신사 회원 전체",
-    before:{val:"기존 등급 산정·혜택", sub:"등급별 쿠폰·적립"},
-    after:{val:"등급 제도 개편", sub:"등급 산정 기준·혜택 조정"},
-    impact:{type:"flat", text:"세부 수치 확인 필요 · 자동수집 제외(robots 전체 Disallow)"},
-    monthly:0,
-    notice:"2025-06-01", checked:"2026-11-29",
-    basis:"무신사 스토어 공지 목록 '2025년 무신사 회원 등급 제도 개편 안내'(2025-06-01) 확인. robots가 전체 Disallow라 수동 확인 대상",
-    links:[
-      {t:"무신사 공지사항", u:"https://www.musinsa.com/cs/notice"},
-      {t:"회원 혜택 FAQ", u:"https://www.musinsa.com/cs/faq?ids=15"}
-    ]
-  }
-];
-
-const TARGETS = [
-  {svc:"넷플릭스", cat:"OTT", url:"help.netflix.com/legal/termsofuse", mode:"auto", note:"help 고객센터 경로만 허용"},
-  {svc:"유튜브 프리미엄", cat:"OTT", url:"support.google.com/youtube/answer/6308278", mode:"auto", note:"/t/terms는 Disallow, 고객센터 허용"},
-  {svc:"티빙", cat:"OTT", url:"www.tving.com/policy/terms", mode:"auto", note:"Allow / (서비스 뉴스 제외)"},
-  {svc:"웨이브", cat:"OTT", url:"www.wavve.com/customer/agreement.html", mode:"cond", note:"Allow /customer/ 경로 한정"},
-  {svc:"네이버 멤버십", cat:"쇼핑", url:"help.naver.com/service/23168/contents/23782", mode:"cond", note:"고객센터 경로 허용 · 구 네이버플러스 멤버십"},
-  {svc:"컬리", cat:"쇼핑", url:"www.kurly.com/user-terms/agreement", mode:"auto", note:"Allow / (마이페이지 제외)"},
-  {svc:"배달의민족(배민클럽)", cat:"배달", url:"terms.baemin.com", mode:"cond", note:"terms 도메인만 · 약관 확인 필요"},
-  {svc:"스타벅스 리워드", cat:"식음료", url:"www.starbucks.co.kr/app/footer/etc/rules_msr16.do", mode:"auto", note:"Allow /"},
-  {svc:"우리동네GS(GS ALL)", cat:"생활", url:"www.gsall.com/gsall.html", mode:"auto", note:"허용 3개 페이지 중 하나"},
-  {svc:"올리브영", cat:"쇼핑", url:"www.oliveyoung.co.kr/store/company/terms.do", mode:"manual", note:"robots 403 · 브라우저 열람만 확인"}
-];
-
-const MODE_LABEL = { auto:["자동","m-auto"], cond:["조건부","m-cond"], manual:["수동","m-manual"], out:["제외","m-out"] };
-
-/* ---------------- 렌더 ---------------- */
-const state = { cat:"all", q:"" };
-const grid = document.getElementById("grid");
-const countEl = document.getElementById("count");
-
-function won(n){ return n.toLocaleString("ko-KR") + "원"; }
-function href(u){ return u.startsWith("http") ? u : "https://" + u; }
-
-function match(c){
-  const catOk = state.cat === "all" || c.cat === state.cat;
-  const q = state.q.trim().toLowerCase();
-  const qOk = !q || (c.svc + " " + c.plan + " " + c.kind + " " + (c.after.val||"")).toLowerCase().includes(q)
-                   || (CATS[c.cat]||"").toLowerCase().includes(q)
-                   || (c.basis||"").toLowerCase().includes(q);
-  return catOk && qOk;
-}
-
-function cardHTML(c){
-  const badgeClass = { plan:"b-plan", done:"b-done", check:"b-check", press:"b-press" }[c.status] || "b-done";
-  const impClass = c.impact.type === "up" ? "" : (c.impact.type === "mild" ? "mild" : "flat");
-  const links = c.links.map(l => `<a class="btn" href="${l.u}" target="_blank" rel="noopener noreferrer">${l.t} ↗</a>`).join("");
-  return `
-  <article class="card" data-id="${c.id}">
-    <div class="card-head">
-      <h2 class="svc">${c.svc}<small>${c.plan} · ${c.kind}</small></h2>
-      <span class="badge ${badgeClass}">${c.statusText}</span>
+  <section>
+    <h2>다른 서비스</h2>
+    <div class="grid">
+      <a class="card" href="/changes/"><strong>뭐가 바뀌었지?</strong><span>OTT·배달·멤버십 요금과 혜택 변경 전후 비교</span></a>
     </div>
+  </section>
 
-    ${globalThis.WhatChangedEditorial?.[c.id]?.action ? `<div class="impact flat"><b>먼저 확인</b> · ${globalThis.WhatChangedEditorial[c.id].action}</div>` : ""}
-    <div class="rowmeta">
-      <span>시행 <b>${c.effective}</b></span>
-      <span>적용 <b>${c.target}</b></span>
-    </div>
+  <p class="note">순위와 가격은 각 몰이 공개한 정보를 모은 것이라 실제 판매 페이지와 다를 수 있어요. 구매 전에는 해당 몰에서 한 번 더 확인해 주세요.</p>
+</main>
 
-    <div class="compare">
-      <div class="side">
-        <div class="lab">변경 전</div>
-        <div class="val">${c.before.val}</div>
-        <div class="sub">${c.before.sub}</div>
-      </div>
-      <div class="side now">
-        <div class="lab">변경 후</div>
-        <div class="val">${c.after.val}</div>
-        <div class="sub">${c.after.sub}</div>
-      </div>
-    </div>
-
-    <div class="impact ${impClass}">${c.impact.text}</div>
-    <p><a class="btn" href="/changes/${c.id}/">내 적용 여부 · 변경 상세</a></p>
-
-    <details>
-      <summary>상세 정보 · 근거</summary>
-      <div class="detail">
-        <div><span class="detail-k">공지일</span> ${c.notice}</div>
-        <div><span class="detail-k">최종 확인일</span> ${c.checked}</div>
-        ${c.detail ? `<div><span class="detail-k">주요 내용</span> ${c.detail}</div>` : ""}
-        <div><span class="detail-k">근거</span> ${c.basis}</div>
-        <div><span class="detail-k">분류</span> ${CATS[c.cat]} · ${c.kind}</div>
-      </div>
-      <div class="links">${links}</div>
-    </details>
-  </article>`;
-}
-
-function render(){
-  const list = CHANGES.filter(match);
-  grid.innerHTML = list.length ? list.map(cardHTML).join("")
-    : `<div class="empty">조건에 맞는 변경이 없습니다. 필터를 바꾸거나 검색어를 지워 보세요.</div>`;
-  countEl.textContent = `${list.length}건`;
-  document.getElementById("s1").textContent = CHANGES.length + "건";
-  document.getElementById("s2").textContent = TARGETS.length + "개";
-  document.getElementById("s3").textContent = CHANGES.filter(c=>c.status==="plan").length + "건";
-}
-
-function renderTargets(){
-  document.getElementById("targetRows").innerHTML = TARGETS.map(t=>{
-    const [label, cls] = MODE_LABEL[t.mode];
-    return `<tr>
-      <td><b>${t.svc}</b><div class="urlcell">${t.note}</div></td>
-      <td>${t.cat}</td>
-      <td class="urlcell"><a href="${href(t.url)}" target="_blank" rel="noopener noreferrer">${t.url} ↗</a></td>
-      <td><span class="mode ${cls}">${label}</span></td>
-    </tr>`;
-  }).join("");
-}
-
-function renderCalc(){
-  const items = CHANGES.filter(c => c.monthly > 0);
-  document.getElementById("calcList").innerHTML = items.map(c=>`
-    <label class="calc-item">
-      <input type="checkbox" data-monthly="${c.monthly}" data-name="${c.svc} ${c.plan}">
-      <span class="nm">${c.svc} · ${c.plan}</span>
-      <span class="amt">+${won(c.monthly)}/월</span>
-    </label>`).join("");
-  const boxes = document.querySelectorAll('#calcList input[type=checkbox]');
-  boxes.forEach(b => b.addEventListener("change", updateTotals));
-  updateTotals();
-}
-
-function updateTotals(){
-  let m = 0;
-  document.querySelectorAll('#calcList input[type=checkbox]:checked')
-    .forEach(b => { m += Number(b.dataset.monthly); });
-  document.getElementById("mTotal").textContent = won(m);
-  document.getElementById("yTotal").textContent = won(m * 12);
-}
-
-/* ---------------- 이벤트 ---------------- */
-document.getElementById("chips").addEventListener("click", e=>{
-  const btn = e.target.closest(".chip");
-  if(!btn) return;
-  document.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed","false"));
-  btn.setAttribute("aria-pressed","true");
-  state.cat = btn.dataset.cat;
-  render();
-});
-
-let timer;
-document.getElementById("q").addEventListener("input", e=>{
-  clearTimeout(timer);
-  timer = setTimeout(()=>{ state.q = e.target.value; render(); }, 120);
-});
-
-render();
-renderTargets();
-renderCalc();
-</script>
-<script src="/visit.js" defer></script>
+<footer>
+  <div class="wrap">
+    <a href="/daiso/about.html">랭킹킹 소개</a> · <a href="/daiso/privacy.html">개인정보처리방침</a>
+  </div>
+</footer>
+<script src="https://sw391011-png.github.io/daiso/visit.js?v=4" defer></script>
 </body>
 </html>
