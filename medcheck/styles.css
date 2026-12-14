@@ -415,3 +415,5 @@ button{font-family:inherit;cursor:pointer}
   .print-sheet .sheet-head b{font-size:14pt}
   @page{size:A4;margin:14mm}
 }
+.witem.ref{background:var(--surface-2);border-style:dashed;opacity:.92}
+.witem.ref .wt{color:var(--muted);font-weight:600}

@@ -218,6 +218,14 @@
     state.refill = pr.refill || (pr.refill = {});
     state.history = pr.history || (pr.history = {});
   }
+  function normalizeSel() {
+    Object.keys(state.sel || {}).forEach(function (id) {
+      var s = state.sel[id];
+      if (!s || typeof s !== "object") { state.sel[id] = { amt: 1, freq: 1, food: null }; return; }
+      if (!(typeof s.amt === "number" && s.amt > 0)) s.amt = 1;
+      if (!(typeof s.freq === "number" && s.freq >= 1)) s.freq = 1;
+    });
+  }
   function loadProfiles() {
     var p = storeJSON("profiles");
     if (!p || !p.list || !Object.keys(p.list).length) {
@@ -497,9 +505,11 @@
   function renderWarnings(plan) {
     var host = $("#warnList"); host.innerHTML = "";
     (plan.warnings || []).filter(function (w) { return w.kind !== "scheduleReview"; }).forEach(function (w) {
-      var lvl = w.kind === "synergy" ? "syn" : "lv" + Math.min(3, Math.max(1, w.level || 1));
+      var isRef = (w.kind === "food");
+      var lvl = w.kind === "synergy" ? "syn" : isRef ? "ref" : "lv" + Math.min(3, Math.max(1, w.level || 1));
       var node = el("div", "witem " + lvl);
-      node.innerHTML = '<div class="wt">' + (w.kind === "synergy" ? "＋" : "⚠") + " " + esc(tr(w.title)) + "</div>" +
+      var icon = w.kind === "synergy" ? "＋" : isRef ? "·" : "⚠";
+      node.innerHTML = '<div class="wt">' + icon + " " + esc(tr(w.title)) + "</div>" +
         '<div class="wd">' + esc(tr(w.detail)) + "</div>" +
         (w.fix ? '<div class="fix">' + esc(tr(w.fix)) + "</div>" : "") +
         sourceLine(warningIds(w));
@@ -543,7 +553,6 @@
       }
       html += '<tr class="' + (r.over ? "over" : "") + '"><td>' + esc(name) +
         (r.over ? ' <span class="tag over">' + esc(t("total.over")) + "</span>" : "") +
-        (r.est ? ' <span class="tag">' + esc(t("total.est")) + "</span>" : "") +
         (r.unknown ? ' <span class="tag">' + esc(t("total.unknown")) + "</span>" : "") +
         "</td><td>" + esc(sum) + bar + "</td><td>" + esc(ul) + "</td></tr>";
     });
@@ -557,7 +566,8 @@
       var it = itemById(id); if (!it) return;
       var s = state.sel[id] || (state.sel[id] = { amt: 1, freq: 1, food: null });
       var row = el("div", "dose-row");
-      var name = el("span", "dn", (it.icon || "💊") + " " + esc(it.custom ? it.name : tr(it.name)));
+      var name = el("span", "dn", (it.icon || "💊") + " " + esc(it.custom ? it.name : tr(it.name)) +
+        (it.est ? ' <span class="tag">' + esc(t("total.est")) + "</span>" : ""));
       var amtWrap = el("label", "dose-f", '<span>' + esc(t("total.col.dose")) + "</span>");
       var amt = document.createElement("input");
       amt.type = "number"; amt.min = "0"; amt.step = "0.5"; amt.inputMode = "decimal";
@@ -720,7 +730,7 @@
       (E.reviewedAt ? " · " + esc(t("src.reviewed")) + " " + esc(E.reviewedAt) : "") + "</p>" +
       (ids.length ? "" : '<p class="hint">' + esc(t("sum.empty")) + "</p>") +
       '<h4>' + esc(t("sum.items")) + "</h4>" +
-      '<table class="tt"><thead><tr><th>' + esc(t("total.col.item")) + "</th><th>1회 예시</th><th>" +
+      '<table class="tt"><thead><tr><th>' + esc(t("total.col.item")) + "</th><th>" + esc(t("total.col.dose")) + "</th><th>" +
       esc(t("total.col.dose")) + "</th><th>" + esc(t("total.col.freq")) + "</th></tr></thead><tbody>" + rows + "</tbody></table>" +
       (times ? '<h4>' + esc(t("sched.title")) + "</h4><ul class=\"plain\">" + times + "</ul>" : "") +
       (totals ? '<h4>' + esc(t("sum.totals")) + "</h4><table class=\"tt\"><thead><tr><th>" + esc(t("total.col.ing")) +
@@ -1612,6 +1622,7 @@
   function boot() {
     loadProfiles();
     readUrl();
+    normalizeSel();
     var tk0 = todayKey();
     Object.keys(state.fired).forEach(function (k) { if (k.indexOf(tk0 + "|") !== 0) delete state.fired[k]; });
     var savedLang = new URLSearchParams(location.search).get("lang") ? null : store("lang");
