@@ -319,6 +319,29 @@ def yogurt(seed, name):
     return '\n'.join(s)
 
 
+def pancake(seed, name):
+    """전 — 접시 위 둥근 부침개"""
+    s = [shadow()]
+    s.append(plate(rx=33, ry=22))
+    s.append(f'<circle cx="60" cy="76" r="22" fill="#F2C24C" stroke="{INK}" stroke-width="2.4"/>')
+    s.append(f'<circle cx="60" cy="76" r="17" fill="#F7D485"/>')
+    s.append('<path d="M46 70 q5 -4 10 0 M62 66 q5 -4 10 0 M50 82 q5 -4 10 0" stroke="#5FA562" stroke-width="2.6" fill="none" stroke-linecap="round"/>')
+    s.append('<circle cx="68" cy="80" r="3" fill="#E2584A"/>')
+    s.append('<path d="M84 62 q5 -5 9 0" stroke="#4E9E5E" stroke-width="2" fill="none" stroke-linecap="round"/>')
+    return '\n'.join(s)
+
+
+def fry(seed, name):
+    """튀김 — 접시 위 바삭한 튀김"""
+    s = [shadow()]
+    s.append(plate(rx=32, ry=23))
+    for x, y, r in [(46, 78, -12), (62, 72, 8), (74, 82, 24)]:
+        s.append(f'<g transform="rotate({r} {x} {y})"><rect x="{x-10}" y="{y-7}" width="20" height="14" rx="6" fill="#E8B45F" stroke="{INK}" stroke-width="2"/>'
+                 f'<path d="M{x-6} {y-2} q6 3 12 0" stroke="#C4812F" stroke-width="1.8" fill="none"/></g>')
+    s.append('<path d="M38 66 q5 -4 10 0" stroke="#4E9E5E" stroke-width="2" fill="none" stroke-linecap="round"/>')
+    return '\n'.join(s)
+
+
 def cafe(seed, name):
     """카페 — 컵과 크루아상"""
     s = [shadow()]
@@ -336,7 +359,7 @@ def cafe(seed, name):
 SCENES = {'soup': soup, 'noodle': noodle, 'rice': rice, 'grill': grill, 'sushi': sushi,
           'pasta': pasta, 'pizza': pizza, 'burger': burger, 'snack': snack, 'salad': salad,
           'curry': curry, 'dumpling': dumpling, 'chicken': chicken, 'kimbap': kimbap, 'cafe': cafe,
-          'shrimp': shrimp, 'yogurt': yogurt}
+          'shrimp': shrimp, 'yogurt': yogurt, 'pancake': pancake, 'fry': fry}
 
 # 이름만으로는 규칙이 어긋나는 메뉴는 직접 지정
 OVERRIDE = {
@@ -346,6 +369,7 @@ OVERRIDE = {
     '아구찜': 'grill', '갈치조림': 'grill',
     '깐쇼새우': 'shrimp', '감바스': 'shrimp',
     '골뱅이무침': 'salad',
+    '김치전': 'pancake', '해물파전': 'pancake', '반쎄오': 'pancake', '튀김': 'fry',
     '그릭요거트·그래놀라 볼': 'yogurt', '계란·바나나 콤보': 'yogurt',
     '요아정': 'cafe', '소금빵': 'cafe', '크로플': 'cafe', '두바이초콜릿': 'cafe', '브런치': 'cafe',
 }
@@ -360,7 +384,7 @@ RULES = [
     (['카레'], 'curry'),
     (['만두', '딤섬', '떡만둣국'], 'dumpling'),
     (['치킨', '닭강정', '닭발', '깐풍기', '유린기', '닭갈비', '삼계탕', '닭한마리'], 'chicken'),
-    (['떡볶이', '순대', '튀김', '라볶이', '타코야키', '오코노미야키', '김치전', '해물파전', '반쎄오'], 'snack'),
+    (['떡볶이', '순대', '라볶이', '타코야키', '오코노미야키'], 'snack'),
     (['볶음밥', '덮밥', '규동', '필라프', '나시고랭', '짜장밥', '김치볶음밥', '곤약볶음밥', '백반정식', '비빔밥'], 'rice'),
     (['구이', '삼겹살', '갈비', '스테이크', '함박', '돈카츠', '탕수육', '꿔바로우', '제육', '불고기', '보쌈', '족발', '곱창', '양꼬치', '야키토리', '오리고기', '장어', '찜닭', '갈비찜', '닭갈비'], 'grill'),
     (['국수', '라면', '우동', '라멘', '소바', '냉면', '막국수', '밀면', '쫄면', '짬뽕', '짜장면', '울면', '마제소바', '팟타이', '쌀국수', '분짜', '콩국수', '잔치국수', '수제비', '칼국수'], 'noodle'),
