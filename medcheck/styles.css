@@ -390,11 +390,11 @@ button{font-family:inherit;cursor:pointer}
 .sum-sheet{background:var(--surface-2);border:1px solid var(--border);border-radius:14px;
   padding:14px 16px;font-size:.84rem;line-height:1.65}
 .sum-sheet h4{margin:14px 0 6px;font-size:.82rem;color:var(--primary)}
-.sum-sheet .sheet-head{display:flex;gap:8px;flex-wrap:wrap;align-items:baseline;margin-bottom:4px}
-.sum-sheet .sheet-head b{font-size:1rem}
-.sum-sheet .sheet-head span{font-size:.76rem;color:var(--muted)}
-.sum-sheet .sheet-meta{font-size:.76rem;color:var(--muted);margin:0 0 6px}
-.sum-sheet .sheet-foot{margin-top:14px;font-size:.74rem;color:var(--muted)}
+.sheet-head{display:flex;gap:8px;flex-wrap:wrap;align-items:baseline;margin-bottom:4px}
+.sheet-head b{font-size:1rem}
+.sheet-head span{font-size:.76rem;color:var(--muted)}
+.sheet-meta{font-size:.76rem;color:var(--muted);margin:0 0 6px}
+.sheet-foot{margin-top:14px;font-size:.74rem;color:var(--muted)}
 .sum-sheet .plain{padding-left:18px;margin:6px 0}
 .sum-sheet .plain li{margin:4px 0}
 .share-hook{font-weight:800;font-size:.95rem;margin:12px 0 4px;color:var(--primary)}
@@ -410,6 +410,7 @@ button{font-family:inherit;cursor:pointer}
 @media print{
   body>*{display:none !important}
   #printRoot{display:block !important;padding:0 6mm}
+  .print-sheet .sheet-head span{display:none}
   .print-sheet h4{margin:10pt 0 4pt;font-size:11pt}
   .print-sheet .tt th,.print-sheet .tt td{border-color:#bbb}
   .print-sheet .sheet-head b{font-size:14pt}
