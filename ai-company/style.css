@@ -86,3 +86,5 @@ main { max-width: 860px; margin: 0 auto; padding: 1rem; }
 .msg.manual .steps { margin: .3rem 0 .5rem; padding-left: 1.2rem; color: var(--muted); font-size: .9rem; }
 .msg.manual textarea { margin: .3rem 0; }
 .msg.manual .mprompt { font-size: .82rem; color: var(--muted); }
+.msg .like { margin-top: .35rem; min-height: 0; padding: .15rem .55rem; font-size: .8rem; background: transparent; color: var(--muted); }
+.msg .like.on { color: #ffd166; border-color: #6b5a2a; }
