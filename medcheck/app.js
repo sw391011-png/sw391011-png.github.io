@@ -496,7 +496,8 @@
     var html = "";
     if (list.length) {
       html = "📚 " + list.slice(0, 3).map(function (r) {
-        return '<a href="' + esc(r.url) + '" target="_blank" rel="noopener">' + esc(r.label) + "</a>";
+        var lbl = (state.lang !== "ko" && r.labelEn) ? r.labelEn : r.label;
+        return '<a href="' + esc(r.url) + '" target="_blank" rel="noopener">' + esc(lbl) + "</a>";
       }).join(" · ");
     } else if (E.listUrl) {
       html = '📚 <a href="' + esc(E.listUrl) + '" target="_blank" rel="noopener">NIH ODS 영양소 자료</a>';
@@ -1381,7 +1382,7 @@
     $("#langSelect").addEventListener("change", function (e) {
       state.lang = e.target.value;
       store("lang", state.lang);
-      applyI18n(); renderCats(); renderChips(); renderTray(); renderFaq(); renderTimeFields();
+      applyI18n(); renderCats(); renderChips(); renderTray(); renderFaq(); renderTimeFields(); renderAbout(); renderFam();
       if (state.plan) { renderCounts(state.plan); renderWarnings(state.plan); renderTotals(state.plan); renderRx(state.plan); renderSchedule(state.plan); renderChecks(state.plan); renderStreak(); renderRefill(); renderSummary(); renderCalendar(); }
       renderAlarmCard();
       autoHint();

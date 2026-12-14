@@ -731,7 +731,19 @@ class Site:
         for iid in ids:
             if iid in FOODISH:
                 continue
-            links = [{"label": lbl, "url": u} for lbl, u in self.sources_for(iid)]
+            links = []
+            for lbl, u in self.sources_for(iid):
+                en = lbl
+                if "NIH ODS" in lbl:
+                    nm = lbl.split(" — ")[0]
+                    en = nm + " — NIH ODS fact sheet (consumer)"
+                elif "의약품안전나라" in lbl:
+                    en = "MFDS DUR — " + self.ev["medicine"].get(iid, iid) + " labeling and interaction data"
+                elif "식품안전나라" in lbl:
+                    en = "MFDS Food Safety Korea — health functional food ingredient information"
+                elif "자료 목록" in lbl:
+                    en = "NIH ODS — list of nutrient fact sheets"
+                links.append({"label": lbl, "labelEn": en, "url": u})
             if links:
                 data["ingredient"][iid] = links
         out = ("/* 자동 생성: medcheck/tools/build_static.py → evidence.json */\n"
