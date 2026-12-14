@@ -1307,10 +1307,10 @@
       y += 132;
     });
 
-    var wcount = ((state.plan && state.plan.warnings) || []).filter(function (x) { return x.kind !== "scheduleReview"; }).length;
     y += 6;
+    var E = window.MEDCHECK_EVIDENCE || {};
     g.fillStyle = "#5A6B80"; g.font = "600 26px Inter, 'Noto Sans KR', sans-serif";
-    g.fillText("• " + t("warn.title") + " " + wcount, pad, y);
+    g.fillText("근거: 식약처(의약품안전나라·식품안전나라) · NIH ODS" + (E.reviewedAt ? " · 검토일 " + E.reviewedAt : ""), pad, y);
     g.fillStyle = "#122033"; g.font = "600 28px Inter, 'Noto Sans KR', sans-serif";
     wrapText(g, t("disclaim"), pad, y + 46, W - pad * 2, 38, 3);
 
