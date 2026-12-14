@@ -667,6 +667,185 @@ def total_jsonld(index):
     })
 
 
+# ── 통합 랭킹 미리 그리기 (total.js의 점수 계산을 그대로 옮김) ──────────────
+TOTAL_W = {"rank": 45, "rating": 18, "review": 12, "rise": 15, "disc": 4, "drop": 6}
+
+
+def _hist(key):
+    path = DATA_ROOT / f"data/price-history/{key}.json"
+    return json.loads(path.read_text()) if path.exists() else None
+
+
+def _caps(d, hist):
+    prods = d.get("products") or {}
+    n = len(prods)
+    rating = sum(1 for p in prods.values() if num(p.get("rating")) > 0) if n else 0
+    review = sum(1 for p in prods.values() if num(p.get("reviews")) > 0) if n else 0
+    disc = sum(1 for p in prods.values() if num(p.get("discountRate")) > 0) if n else 0
+    seen = changed = 0
+    for tab in (d.get("tabs") or {}).values():
+        for it in tab.get("items") or []:
+            seen += 1
+            delta = it.get("delta")
+            if isinstance(delta, (int, float)) and not isinstance(delta, bool) and delta != 0:
+                changed += 1
+            elif num(it.get("rise")) > 0:
+                changed += 1
+            elif "NEW" in (it.get("badges") or []):
+                changed += 1
+    return {"rating": bool(n) and rating / n > 0.3, "review": bool(n) and review / n > 0.3,
+            "disc": bool(n) and disc / n > 0.3, "change": bool(seen) and changed / seen > 0.05,
+            "drop": bool(hist and len(hist.get("days") or []) >= 2)}
+
+
+def _price_change(hist, pid):
+    if not hist:
+        return None
+    series = (hist.get("series") or {}).get(pid)
+    if not series:
+        return None
+    idx = [i for i, v in enumerate(series) if isinstance(v, (int, float)) and v > 0]
+    if len(idx) < 2:
+        return None
+    a, b = series[idx[-2]], series[idx[-1]]
+    return {"diff": b - a, "today": idx[-1] == len(hist.get("days") or []) - 1}
+
+
+def _clamp(v, lo=0.0, hi=1.0):
+    return lo if v < lo else hi if v > hi else v
+
+
+def total_items(index):
+    import math
+    items = []
+    for order, mm in enumerate(index.get("malls") or []):
+        key = mm.get("key")
+        try:
+            d = data(key)
+        except OSError:
+            continue
+        hist = _hist(key)
+        caps = _caps(d, hist)
+        best = {}
+        for tk, tab in (d.get("tabs") or {}).items():
+            lst = tab.get("items") or []
+            for it in lst:
+                if not it or it.get("id") is None:
+                    continue
+                pid = str(it["id"])
+                entry = {"tab": tk, "label": tab.get("label") or tk, "rank": num(it.get("rank")), "n": len(lst),
+                         "delta": it.get("delta") if isinstance(it.get("delta"), (int, float)) else None,
+                         "rise": num(it.get("rise")), "new": "NEW" in (it.get("badges") or [])}
+                if pid not in best or entry["rank"] < best[pid]["rank"]:
+                    best[pid] = entry
+        for pid, b in best.items():
+            p = (d.get("products") or {}).get(pid)
+            if not p:
+                continue
+            rating, reviews, discount = float(p.get("rating") or 0), num(p.get("reviews")), num(p.get("discountRate"))
+            W, N = TOTAL_W, 0.5
+            got, real = 0.0, 1
+            rank_pct = _clamp((b["n"] - b["rank"]) / (b["n"] - 1)) if b["n"] > 1 else 1
+            got += W["rank"] * rank_pct
+            if caps["rating"]:
+                got += W["rating"] * _clamp((rating - 3) / 2); real += 1
+            else:
+                got += W["rating"] * N
+            if caps["review"]:
+                got += W["review"] * (_clamp(math.log10(1 + reviews) / math.log10(5001)) if reviews > 0 else 0); real += 1
+            else:
+                got += W["review"] * N
+            if caps["change"]:
+                rise = b["delta"] * 5 if (b["delta"] is not None and b["delta"] > 0) else b["rise"]
+                gp = _clamp(math.log10(1 + rise) / math.log10(501)) if rise > 0 else 0
+                if not rise and b["new"]:
+                    gp = 0.5
+                got += W["rise"] * gp; real += 1
+            else:
+                got += W["rise"] * N
+            if caps["disc"]:
+                got += W["disc"] * _clamp(discount / 50); real += 1
+            else:
+                got += W["disc"] * N
+            if caps["drop"]:
+                ch = _price_change(hist, pid)
+                got += W["drop"] if (ch and ch["diff"] < 0 and ch["today"]) else 0; real += 1
+            else:
+                got += W["drop"] * N
+            items.append({"m": key, "ml": mm.get("label") or d.get("label"), "id": pid, "name": p.get("name") or "",
+                          "p": p, "rank": b["rank"], "tab": b["tab"], "tabLabel": b["label"], "order": order,
+                          "vehicle": p.get("type") == "vehicle", "score": max(0.0, min(100.0, got)), "real": real,
+                          "rating": rating, "reviews": reviews})
+    return items
+
+
+def total_static(index):
+    """total.html에 TOP 20과 몰별 1위를 HTML로 미리 넣는다. 화면이 그려지면 total.js가 이 블록을 치운다."""
+    items = total_items(index)
+    top = sorted((it for it in items if not it["vehicle"]), key=lambda it: (-it["score"], it["rank"]))[:20]
+    when = data("index").get("updatedLabel") or ""
+    rows = []
+    for i, it in enumerate(top, 1):
+        p = it["p"]
+        sub = []
+        if it["rating"] > 0:
+            sub.append(f'★ {it["rating"]:.1f}')
+        if it["reviews"] > 0:
+            sub.append(f'후기 {it["reviews"]:,}')
+        sub.append(f'{escape(it["ml"])} {escape(it["tabLabel"])} {int(it["rank"])}위')
+        name = escape(it["name"])
+        url = p.get("productUrl") or ""
+        name_html = f'<a href="{https_href(url)}" rel="noreferrer">{name}</a>' if urlsplit(url).scheme == "https" else name
+        rows.append(f'<li><span class="ts-no">{i}</span><div class="ts-main"><p class="ts-name">{name_html}</p>'
+                    f'<p class="ts-sub">{" · ".join(sub)}</p></div><div class="ts-meta"><b>{money(p)}</b>'
+                    f'<span>{it["score"]:.1f}점 · 지표 {it["real"]}/6</span></div></li>')
+    kings, cars = [], []
+    for mm in index.get("malls") or []:
+        key = mm.get("key")
+        try:
+            d = data(key)
+        except OSError:
+            continue
+        tabs = d.get("tabs") or {}
+        if not tabs:
+            continue
+        first_key = next(iter(tabs))
+        lst = tabs[first_key].get("items") or []
+        no1 = next((x for x in lst if num(x.get("rank")) == 1), lst[0] if lst else None)
+        if not no1:
+            continue
+        p = (d.get("products") or {}).get(str(no1["id"]))
+        if not p:
+            continue
+        link_html = link(f"malls/{key}.html", d["label"]) if key in MALLS else escape(d["label"])
+        line = f'<li><b>{link_html}</b> {escape(p.get("name") or "")} <em>{escape(value_label(p))}</em></li>'
+        (cars if p.get("type") == "vehicle" else kings).append(line)
+    car_html = (f'<h3>자동차 월간 판매 1위</h3><p class="ts-note">자동차는 가격 대신 지난달 국내 판매 대수(도매 기준)로 공개돼 따로 모았어요.</p>'
+                f'<ul class="ts-kings">{"".join(cars)}</ul>') if cars else ""
+    html = (f'<section class="ts" id="totalStatic" aria-labelledby="tsTitle">\n'
+            f'  <h2 id="tsTitle">통합 랭킹 TOP 20 <small>{escape(when)} 기준</small></h2>\n'
+            f'  <p class="ts-note">19개 몰의 순위·평점·후기·순위 변동·할인·가격 내림을 100점 만점으로 합친 점수예요. '
+            f'"지표 n/6"은 그 몰이 실제로 공개한 지표 수로, 적을수록 점수를 같은 몰 안에서 비교하는 게 정확해요.</p>\n'
+            f'  <ol class="ts-list">{"".join(rows)}</ol>\n'
+            f'  <h3>몰별 1위 왕중왕전</h3><ul class="ts-kings">{"".join(kings)}</ul>\n'
+            f'  {car_html}\n'
+            f'</section>')
+    html_doc = OUTPUT.get("total.html") or (ROOT / "total.html").read_text()
+    # 헤더 갱신 시각과 요약 숫자도 HTML에 미리 채운다(JS가 그리면 같은 값으로 덮어씀)
+    html_doc = re.sub(r'(<span class="updated" id="updatedLabel">)[^<]*(</span>)',
+                      lambda m: m.group(1) + "갱신 " + escape(when) + m.group(2), html_doc)
+    n_malls = len({it["m"] for it in items})
+    stats = (f'<div class="tot-stat"><b>{n_malls}개</b><span>몰</span></div>\n'
+             f'      <div class="tot-stat"><b>{len(items):,}개</b><span>상품</span></div>\n'
+             f'      <div class="tot-stat"><b>{escape(when)}</b><span>기준 (매일 아침 8시쯤 갱신)</span></div>')
+    html_doc = re.sub(r'(<div class="tot-stats" id="totStats">\n      ).*?(\n    </div>)',
+                      lambda m: m.group(1) + stats + m.group(2), html_doc, count=1, flags=re.S)
+    start, end = "<!-- TOTAL-STATIC:start -->", "<!-- TOTAL-STATIC:end -->"
+    before, fragment = html_doc.split(start, 1)
+    _, after = fragment.split(end, 1)
+    OUTPUT["total.html"] = f"{before}{start}\n{html}\n{end}{after}"
+
+
 def total_page(index):
     path = ROOT / "total.html"
     html = path.read_text()
@@ -692,7 +871,7 @@ def home():
     idx = data("index")
     replace_block("HOME-UPDATED", f'갱신 {escape(idx.get("updatedLabel") or mall["meta"]["updatedLabel"])}')
     replace_block("FOOT-UPDATED", escape(idx.get("updatedLabel") or mall["meta"]["updatedLabel"]))
-    tops = []
+    tops, cars = [], []
     for key, cfg in MALLS.items():
         m = data(key)
         tabs = cfg["tabs"] or tuple(m["tabs"])
@@ -700,17 +879,21 @@ def home():
         if not first:
             continue
         p = m["products"][first[0]["id"]]
-        tops.append(f'<li><a href="./malls/{key}.html"><b>{escape(m["label"])}</b> '
-                    f'<span>{escape(p["name"])}</span> <em>{escape(value_label(p))}</em></a></li>')
+        (cars if p.get("type") == "vehicle" else tops).append(
+            f'<li><a href="./malls/{key}.html"><b>{escape(m["label"])}</b> '
+            f'<span>{escape(p["name"])}</span> <em>{escape(value_label(p))}</em></a></li>')
+    car_month = data("kia")["meta"].get("monthLabel", "") if "kia" in MALLS else ""
+    car_block = (f'<p class="intro-cars-title">자동차 월간 판매 1위 <small>({escape(car_month)} 국내 판매 대수)</small></p>'
+                 f'<ul class="intro-cars">{"".join(cars)}</ul>') if cars else ""
     replace_block(
         "HOME-INTRO",
         f'<section class="intro" id="intro" aria-labelledby="introTitle">\n'
-        f'  <h2 id="introTitle">다이소·올리브영·무신사 등 {len(MALLS)}개 쇼핑몰 인기순위를 한 화면에</h2>\n'
+        f'  <h1 id="introTitle">랭킹킹 — 다이소·올리브영·무신사 등 {len(MALLS)}개 쇼핑몰 인기순위</h1>\n'
         f'  <p>랭킹킹은 각 몰이 공개한 판매 랭킹을 매일 아침 모아, 순위와 가격, 가격 변화를 한곳에서 비교하는 무료 서비스예요. '
         f'위에서 몰을 고르거나 <a href="./total.html">통합 랭킹 TOP 100</a>, '
         f'<a href="./weekly/">이번 주 가격 내린 상품</a>부터 보세요.</p>\n'
-        f'  <details class="intro-tops"><summary>오늘 몰별 1위 보기 ({len(tops)}개 몰)</summary>'
-        f'<ul>{"".join(tops)}</ul></details>\n'
+        f'  <details class="intro-tops" open><summary>오늘 몰별 1위 ({len(tops)}개 몰)</summary>'
+        f'<ul>{"".join(tops)}</ul>{car_block}</details>\n'
         f'</section>')
     replace_block("HOME-BASIS", f'다이소몰 급상승 상위 {len(items)}개 · {escape(mall["meta"]["updatedLabel"])} KST · {source(tab["sourceUrl"], "공식 순위 출처")}')
     mall_items = "".join(
@@ -780,6 +963,7 @@ if __name__ == "__main__":
         build_deal_signals.main()
     mall_pages(index)
     total_page(index)
+    total_static(index)
     weekly_pages()
     home()
     for path, content in OUTPUT.items():

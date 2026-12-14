@@ -357,6 +357,21 @@
     el.cpList.innerHTML = list.map(cardHTML).join("");
     el.cpList.hidden = list.length === 0;
     el.cpEmpty.hidden = list.length !== 0;
+    if (list.length === 0 && el.cpEmptyTitle) {
+      /* '자료가 아예 없음'과 '필터에 안 맞음'을 나눠 안내한다 */
+      var liveCount = all.filter(function (i) { return !i.expired; }).length;
+      var filtered = !!(state.q || state.from || state.cat !== "전체");
+      if (!all.length) {
+        el.cpEmptyTitle.textContent = "오늘 확인된 쿠폰이 없어요";
+        el.cpEmptySub.textContent = "쿠폰은 매일 아침 6시 30분에 새로 확인해요. 내일 다시 들러 주세요.";
+      } else if (!liveCount && !state.showExpired && !filtered) {
+        el.cpEmptyTitle.textContent = "지금 진행 중인 쿠폰이 없어요";
+        el.cpEmptySub.textContent = "모두 마감됐어요. '지난 쿠폰 보기'로 최근 혜택을 확인할 수 있어요.";
+      } else {
+        el.cpEmptyTitle.textContent = "조건에 맞는 쿠폰이 없어요";
+        el.cpEmptySub.textContent = "검색어를 줄이거나 필터를 초기화해 보세요.";
+      }
+    }
 
     var activeCount = all.filter(function (i) { return !i.expired; }).length;
     var expiredCount = all.length - activeCount;

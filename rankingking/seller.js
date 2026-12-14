@@ -1,7 +1,7 @@
 /* 랭킹킹 셀러용 소싱 보드 — seller.js
    data/index.json 과 각 몰의 daily JSON(products·tabs)을 읽어
    시장 요약 · 카테고리 진입장벽 · 키워드 TOP 30 · 셀러 표를 만듭니다.
-   data/ 폴더는 매일 08:00 자동 갱신되므로 읽기만 합니다. */
+   data/ 폴더는 매일 아침 8시쯤 자동 갱신되므로 읽기만 합니다. */
 (function () {
   "use strict";
 
@@ -307,7 +307,7 @@
     } else if (DATA.index) {
       when = DATA.index.updatedLabel || "";
     }
-    if (when) $("stamp").innerHTML = '매일 08:00 기준<span class="stamp-date"> · ' + esc(when.replace(/^\d{4}년 /, "")) + "</span>";
+    if (when) $("stamp").innerHTML = '매일 아침 8시쯤 갱신<span class="stamp-date"> · ' + esc(when.replace(/^\d{4}년 /, "")) + "</span>";
     $("footUpdated").textContent = when || "–";
     $("scopeLine").innerHTML = "선택 범위: <b>" + esc(mallLabel) + "</b> · " + esc(catLabel) +
       " · <b>" + fmtN(scope.length) + "개 상품</b>" + (when ? " · " + esc(when) + " 기준" : "");

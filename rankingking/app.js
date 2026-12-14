@@ -1207,7 +1207,7 @@
   }
 
   /* ── 🏷️ 가격 신호 (역대 최저가·평균 대비·거품 할인) ─────────
-     data/deal-signals.json 은 매일 08:00 갱신 파이프라인이 실제 수집가 기록
+     data/deal-signals.json 은 매일 아침 8시쯤 갱신 파이프라인이 실제 수집가 기록
      (data/price-history/*.json)만 읽어 미리 계산해 둔 값입니다. 파일이 없거나
      아직 관측이 짧으면 배지만 조용히 빠집니다. */
   var SIGNAL_URL = "../daiso/data/deal-signals.json";
@@ -2353,7 +2353,7 @@
           }).join("")) +
       "</section>";
 
-    html += '<p class="note">알림은 오늘 수집된 랭킹·가격 기록을 기준으로 이 기기에서 계산합니다. 목표가·키워드는 이 기기에 저장되고, 푸시를 켜 두면 사이트를 닫아도 매일 08:00 발송됩니다.</p>';
+    html += '<p class="note">알림은 오늘 수집된 랭킹·가격 기록을 기준으로 이 기기에서 계산합니다. 목표가·키워드는 이 기기에 저장되고, 푸시를 켜 두면 사이트를 닫아도 매일 아침 8시쯤 발송됩니다.</p>';
     return html;
   }
 
@@ -2408,13 +2408,13 @@
     if (!P) return "";
     var st = P.state();
     if (st === "on") {
-      return '<b>📲 푸시 구독 중</b><span>사이트를 닫아 둔 상태에서도 매일 08:00경 목표가·관심 키워드 알림이 와요.</span>';
+      return '<b>📲 푸시 구독 중</b><span>사이트를 닫아 둔 상태에서도 매일 아침 8시쯤 목표가·관심 키워드 알림이 와요.</span>';
     }
     if (st === "denied") {
       return '<b>알림 차단됨</b><span>브라우저 설정에서 이 사이트의 알림을 허용하면 사이트를 닫아도 받을 수 있어요.</span>';
     }
     if (st === "unsupported") return "";
-    return '<b>📲 사이트 닫아도 알림 받기</b><span>아래 버튼을 누르면 매일 08:00 알림이 이 폰·PC로 와요. 아이폰은 홈 화면에 추가한 뒤 켜야 해요.</span>';
+    return '<b>📲 사이트 닫아도 알림 받기</b><span>아래 버튼을 누르면 매일 아침 8시쯤 알림이 이 폰·PC로 와요. 아이폰은 홈 화면에 추가한 뒤 켜야 해요.</span>';
   }
 
   function bindNotiPerm() {
@@ -2457,7 +2457,7 @@
       P.enable().then(function (r) {
         el.notiPerm.disabled = false;
         sync();
-        if (r && r.ok) appToast("📲 푸시 알림을 켰어요. 사이트를 닫아도 08:00에 알려드려요.");
+        if (r && r.ok) appToast("📲 푸시 알림을 켰어요. 사이트를 닫아도 아침 8시쯤 알려드려요.");
         else if (r && r.reason === "permission") appToast("브라우저 알림 권한을 허용해야 받을 수 있어요.");
         else if (r && r.reason === "denied") appToast("브라우저 설정에서 이 사이트의 알림을 허용해 주세요.");
         else appToast("푸시 알림을 켜지 못했어요. 잠시 후 다시 시도해 주세요.");
@@ -2501,7 +2501,7 @@
       '<div class="rks-cell"><span>현재 판매가</span><b>' + (p.price ? num(p.price) + "원" : "-") + "</b>" +
         (p.discountRate ? "<small>" + p.discountRate + "% 할인" + (p.basePrice ? " · 정가 " + num(p.basePrice) + "원" : "") + "</small>" : "<small>" + esc(tabLabel || "") + " 기준</small>") + "</div>" +
       (p.price ? '<div class="rks-cell" id="rkMinCell"><span id="rkMinLabel">관측 최저가</span><b id="rkMinValue">확인 중</b><small id="rkMinPeriod"></small></div>' : "") +
-      '<p class="rks-note">매일 08:00 기준 · 최종가는 판매처 확인</p></div>';
+      '<p class="rks-note">매일 아침 8시쯤 갱신 · 최종가는 판매처 확인</p></div>';
   }
 
   function sheetHTML(p, it, mall, tabLabel, tabKey) {

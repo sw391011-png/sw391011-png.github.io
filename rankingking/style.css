@@ -1080,7 +1080,7 @@ body.has-cmp .footer{padding-bottom:calc(96px + var(--safe-b))}
 .vote-sum{font-size:12px;color:var(--text-2);line-height:1.6;word-break:keep-all}
 /* 첫 화면 소개 — 크롤러와 처음 온 사람에게 사이트가 무엇인지 알려 주는 정적 블록 (build_static.py HOME-INTRO) */
 .intro{margin:14px 16px 4px;padding:14px 16px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg)}
-.intro h2{font-size:14.5px;font-weight:750;letter-spacing:-.03em;word-break:keep-all}
+.intro h1,.intro h2{font-size:14.5px;font-weight:750;letter-spacing:-.03em;word-break:keep-all}
 .intro p{margin-top:6px;font-size:12.5px;color:var(--text-2);line-height:1.6;word-break:keep-all}
 .intro a{color:var(--accent);font-weight:650}
 .intro-tops{margin-top:8px;font-size:12.5px}
@@ -1102,3 +1102,11 @@ body.mode-rising .intro,body.mode-wish .intro,body.mode-coupon .intro{display:no
 .thumb.noimg,.hero-img.noimg{display:flex;align-items:center;justify-content:center}
 .thumb.noimg::after,.hero-img.noimg::after{content:"이미지 준비 중";font-size:12px;color:var(--muted-2);letter-spacing:-.02em}
 .hero-img.noimg::after{font-size:11px}
+.intro-cars-title{margin-top:10px;font-size:12.5px;font-weight:700;color:var(--text)}
+.intro-cars-title small{font-weight:500;color:var(--muted)}
+.intro-tops ul.intro-cars{margin-top:4px}
+/* 긴 상품명은 카드에서 2줄까지만 */
+.card .name{overflow-wrap:anywhere}
+/* 헤더 아이콘 옆 글자 */
+.icon-btn.with-label{width:auto;padding:0 8px;gap:4px;display:inline-flex;align-items:center}
+.icon-btn.with-label .ib-label{font-size:12px;font-weight:650;letter-spacing:-.03em;color:var(--text-2)}
