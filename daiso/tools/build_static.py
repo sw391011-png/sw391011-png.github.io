@@ -274,7 +274,7 @@ def page(path, title, description, content, *, ranking=False, jsonld="", image=N
     {content}
   </main>
   <footer><nav aria-label="랭킹킹 안내">{nav}</nav></footer>
-  <script src="{BASE}visit.js?v=3" defer></script>
+  <script src="{BASE}visit.js?v=4" defer></script>
 </body>
 </html>
 """
