@@ -50,3 +50,16 @@ python3 daiso/tools/build_deal_signals.py   # 가격 신호·교차 비교만 �
   다시 누르면 선택이 바뀝니다. 득표 수를 jsonb로 돌려줍니다.
 - `get_deal_votes(p_keys text[])` — 상품키 배열의 득표 수를 `{키: {b, w}}`로 돌려줍니다.
 - 테이블은 RLS가 켜져 있고 `anon`은 직접 읽고 쓸 수 없습니다(SECURITY DEFINER RPC만 실행 권한).
+
+## 주간 가격·순위 변동 (`build_weekly.py`, 2026-12-14 추가)
+
+`build_static.py`가 매번 함께 만듭니다. `weekly/{YYYY}-W{주}.html`(이번 주, ISO 주 기준 월~일)과 `weekly/index.html`(주별 목록)을
+쓰고, 지난 주 페이지는 건드리지 않아 주마다 한 장씩 쌓입니다. 모두 `sitemap.xml`에 들어갑니다.
+
+- 가격 내림/오름: `data/price-history`의 최근 7일 중 가장 이른 관측가 → 최신 관측가. 3% 미만·100원 미만·50% 초과 변동은 뺍니다.
+- 새로 순위에 든 상품: 최신 관측일엔 있지만 7일 전보다 앞선 관측일(3일 이상)엔 없던 상품. 몰마다 3개, 현재 순위 순.
+- 순위 급상승: `data/rising.json`의 전일 대비 상승폭 순 20개.
+
+## GA4
+
+`/visit.js`와 `/daiso/visit.js`의 `GA_ID`에 측정 ID(`G-…`)를 넣으면 두 스크립트를 쓰는 모든 페이지에서 GA4가 켜집니다. 비어 있으면 불러오지 않습니다.
