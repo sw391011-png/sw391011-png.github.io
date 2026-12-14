@@ -423,7 +423,7 @@
       const ai = m.provider === 'human' ? '직접 참여' : m.provider === 'demo' ? '체험 모드' : m.provider === 'manual' ? `${m.model} 채팅창` : `${PROVIDERS[m.provider]?.short || m.provider} · ${m.model}`;
       wrap.innerHTML = `<div class="who">${esc(m.emoji || '')} <b>${esc(m.name)}</b> <span class="title">${esc(m.title)}</span>${m.summary ? ' <span class="badge">회의록</span>' : ''} <span class="ai">${esc(ai)}</span></div>` +
         `<div class="text">${fmtText(m.text)}</div>`;
-      if (m.kind === 'ai') {
+      if (m.kind === 'ai' && m.provider !== 'human') {
         const like = el('button', 'like' + (m.liked ? ' on' : ''), m.liked ? '⭐ 좋은 의견' : '☆ 좋은 의견');
         like.title = '좋은 의견으로 표시하면 다음 발언과 회의록에서 더 중요하게 다룹니다';
         like.onclick = () => {
