@@ -1,6 +1,7 @@
-/* 오늘 뭐 먹지? — 상황별 메뉴 룰렛
-   · 후보 구성: 상황·예산·종류 필터 → 최대 12개 무작위
-   · 공유: ?pick=당첨메뉴&items=후보1,후보2… 로 결과·후보를 함께 전달
+/* 오늘 뭐 먹지? v2 — 점심·저녁·야식 메뉴 추천 룰렛
+   · 후보 구성: 상황·예산·종류·못 먹는 음식 필터 → 최대 12개
+   · 뽑기: 가중 룰렛(단톡방 투표 ?v= 반영) + 8강 토너먼트
+   · 공유: ?items=후보&pick=당첨&v=메뉴:표
    · 기록: localStorage 에만 저장 (서버 전송 없음) */
 (function () {
   "use strict";
@@ -26,7 +27,12 @@
     { v: "소", label: "🐄 소고기" },
     { v: "닭", label: "🐔 닭고기" },
     { v: "튀김", label: "🍤 튀김" },
-    { v: "유제품", label: "🧀 유제품" }
+    { v: "유제품", label: "🧀 유제품" },
+    { v: "견과", label: "🥜 견과" },
+    { v: "갑각류", label: "🦐 갑각류" },
+    { v: "밀가루", label: "🌾 밀가루" },
+    { v: "오이", label: "🥒 오이" },
+    { v: "고수", label: "🌿 고수" }
   ];
   var PRESETS = [
     { v: "아침", label: "🌅 아침", sit: ["다이어트"], budget: ["low"], hint: "가볍게 시작하는 아침" },
@@ -40,8 +46,13 @@
   var HAD_NOTRACK = /[?&](?:notrack|nolog)=1/.test(location.search);
 
   var MENUS = (window.LUNCH_MENUS || []).map(function (m) {
-    return { id: m.n, n: m.n, e: m.e, t: m.t, p: m.p, k: m.k, s: m.s.slice(), x: (m.x || []).slice(), r: m.r };
+    return {
+      id: m.n, n: m.n, e: m.e, t: m.t, p: m.p, k: m.k, s: (m.s || []).slice(), x: (m.x || []).slice(),
+      r: m.r, slug: m.slug || "", price: m.price || "", sides: m.sides || [], similar: m.similar || []
+    };
   });
+  var BY_NAME = {};
+  MENUS.forEach(function (m) { BY_NAME[m.n] = m; });
 
   var BAND = {};
   BUDGETS.forEach(function (b) { BAND[b.v] = b; });
@@ -60,7 +71,9 @@
     rotation: -Math.PI / 2,
     result: null,
     muted: false,
-    recentExclude: false
+    recentExclude: false,
+    votes: {},
+    autoPreset: false
   };
   var recent = [];
   var tour = { size: 0, queue: [], winners: [], match: 0, done: 0, total: 0, champion: null };
@@ -110,7 +123,14 @@
     toast._t = setTimeout(function () {
       el.classList.remove("show");
       setTimeout(function () { el.hidden = true; }, 240);
-    }, 2000);
+    }, 2200);
+  }
+  function artUrl(m) {
+    return m && m.slug ? "illus/" + m.slug + ".svg" : "illus/_default.svg";
+  }
+  function dateKey(t) {
+    var d = new Date(t);
+    return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
   }
 
   /* ── 사운드 ── */
@@ -157,13 +177,14 @@
   function customMenu(name) {
     return {
       id: "c:" + name, n: name, e: "🍽️", t: "기타", p: null, k: null, s: [], x: [],
-      r: "공유받은 후보예요. 지도에서 바로 찾아볼 수 있어요.", custom: true
+      r: "공유받은 후보예요. 지도에서 바로 찾아볼 수 있어요.", slug: "", price: "", sides: [], similar: [],
+      custom: true
     };
   }
   function resolveMenu(raw) {
     var name = safeDecode(String(raw)).trim().replace(/\s+/g, " ").slice(0, 24);
     if (!name) return null;
-    for (var i = 0; i < MENUS.length; i++) if (MENUS[i].n === name) return MENUS[i];
+    if (BY_NAME[name]) return BY_NAME[name];
     var hits = MENUS.filter(function (m) { return m.n.indexOf(name) !== -1 || name.indexOf(m.n) !== -1; });
     if (hits.length === 1) return hits[0];
     return customMenu(name);
@@ -177,7 +198,7 @@
     } catch (e) { return []; }
   }
   function saveRecent() {
-    try { localStorage.setItem(RECENT_KEY, JSON.stringify(recent.slice(0, 12))); } catch (e) {}
+    try { localStorage.setItem(RECENT_KEY, JSON.stringify(recent.slice(0, 24))); } catch (e) {}
   }
   function isRecent(name) {
     var cut = Date.now() - RECENT_DAYS * 86400000;
@@ -205,18 +226,18 @@
     }
     empty.hidden = true;
     list.innerHTML = recent.slice(0, 6).map(function (r) {
-      var m = null;
-      for (var i = 0; i < MENUS.length; i++) if (MENUS[i].n === r.n) { m = MENUS[i]; break; }
-      return '<li><span class="re" aria-hidden="true">' + esc(m ? m.e : "🍽️") + '</span>' +
+      var m = BY_NAME[r.n];
+      return '<li><span class="re" aria-hidden="true"><img src="' + artUrl(m || null) + '" alt="" width="28" height="28"></span>' +
         '<span class="rn">' + esc(r.n) + '</span>' +
         '<span class="rt">' + esc(timeLabel(r.t)) + '</span></li>';
     }).join("");
   }
   function pushRecent(name) {
     if (!name) return;
-    recent = [{ n: name, t: Date.now() }].concat(recent.filter(function (r) { return r.n !== name; })).slice(0, 12);
+    recent = [{ n: name, t: Date.now() }].concat(recent.filter(function (r) { return r.n !== name; })).slice(0, 24);
     saveRecent();
     renderRecent();
+    renderBalance();
   }
 
   /* ── 못 먹는 음식(제외) 저장 ── */
@@ -337,7 +358,7 @@
         esc(p.label) + (isNow ? '<span class="now-badge">지금</span>' : "") + "</button>";
     }).join("");
   }
-  function applyPreset(v) {
+  function applyPreset(v, silent) {
     var p = null;
     for (var i = 0; i < PRESETS.length; i++) if (PRESETS[i].v === v) p = PRESETS[i];
     if (!p) return;
@@ -349,7 +370,8 @@
     renderFilterState();
     renderPresets();
     mix(true);
-    toast(p.label + " 프리셋 — " + p.hint + " 메뉴로 채웠어요.");
+    if (!silent) toast(p.label + " 프리셋 — " + p.hint + " 메뉴로 채웠어요.");
+    else toast("지금은 " + p.v + " 시간이라 " + p.v + " 프리셋을 켰어요.");
   }
 
   /* ── 후보 섞기 ── */
@@ -363,8 +385,10 @@
     }
     state.items = chosen;
     state.shared = false;
+    state.votes = filterVotes(state.votes);
     renderCandidates();
     renderPoolText();
+    renderVotes();
     draw();
     syncUrl();
     resetTour();
@@ -408,7 +432,9 @@
     } else {
       empty.hidden = true;
       list.innerHTML = state.items.map(function (m, i) {
-        return '<li><span class="cand-item"><span class="nm">' + esc(m.e) + " " + esc(m.n) + "</span>" +
+        var v = state.votes[m.n] || 0;
+        return '<li><span class="cand-item"><span class="nm">' + esc(m.n) + "</span>" +
+          (v ? '<span class="cand-vote">' + v + "표</span>" : "") +
           '<button type="button" data-i="' + i + '" aria-label="' + esc(m.n) + ' 후보에서 빼기">×</button></span></li>';
       }).join("");
     }
@@ -425,14 +451,14 @@
     var cands = MENUS.filter(function (m) {
       return !onWheel.has(m.n) && (!q || m.n.indexOf(q) !== -1);
     });
-    cands = cands.slice(0, 60);
+    cands = cands.slice(0, 80);
     var ul = $("addList");
     if (!cands.length) {
       ul.innerHTML = '<li><p class="add-hint" style="margin:0">추가할 메뉴가 없어요' + (q ? ' — "' + esc(q) + '" 검색 결과 없음' : "") + "</p></li>";
     } else {
       ul.innerHTML = cands.map(function (m) {
-        return '<li><button type="button" data-n="' + esc(m.n) + '"><b>' + esc(m.e) + " " + esc(m.n) +
-          "</b><span>" + esc(m.t) + " · " + esc(BAND[m.p] ? BAND[m.p].label : "가격 미정") + "</span></button></li>";
+        return '<li><button type="button" data-n="' + esc(m.n) + '"><b>' + esc(m.n) +
+          "</b><span>" + esc(m.t) + " · " + esc(m.price || (BAND[m.p] ? BAND[m.p].label : "가격 미정")) + "</span></button></li>";
       }).join("");
     }
     $("addHint").textContent = state.items.length >= MAX
@@ -458,6 +484,7 @@
     state.shared = false;
     renderCandidates();
     renderPoolText();
+    renderVotes();
     draw();
     syncUrl();
     resetTour();
@@ -468,8 +495,10 @@
     if (!m) return;
     state.items.splice(i, 1);
     state.shared = false;
+    if (state.votes[m.n]) { delete state.votes[m.n]; }
     renderCandidates();
     renderPoolText();
+    renderVotes();
     draw();
     syncUrl();
     resetTour();
@@ -487,14 +516,11 @@
     tt.setAttribute("aria-selected", String(!wheel));
     $("panelWheel").hidden = !wheel;
     $("panelTour").hidden = wheel;
-    if (wheel) {
-      resizeCanvas();
-    } else {
-      startTournament();
-    }
+    if (wheel) resizeCanvas();
+    else startTournament();
   }
 
-  /* ── 토너먼트(이상형 월드컵) ── */
+  /* ── 토너먼트(판 위 8강) ── */
   function roundName(n) {
     return n >= 8 ? "8강" : n === 4 ? "4강" : n === 2 ? "결승" : "우승";
   }
@@ -523,7 +549,7 @@
     var meta = m.t + (m.k ? " · 약 " + m.k.toLocaleString("ko-KR") + "kcal" : "");
     var tags = m.s.slice(0, 2).join(" · ");
     return '<button type="button" class="tour-pick" data-pick="' + i + '" aria-label="' + esc(m.n) + ' 선택">' +
-      '<span class="tp-emoji" aria-hidden="true">' + esc(m.e) + "</span>" +
+      '<span class="tp-art"><img src="' + artUrl(m) + '" alt="" width="88" height="88"></span>' +
       '<b class="tp-name">' + esc(m.n) + "</b>" +
       '<span class="tp-meta">' + esc(meta) + "</span>" +
       (tags ? '<span class="tp-tags">' + esc(tags) + "</span>" : "") +
@@ -538,7 +564,7 @@
       $("tourRound").textContent = "🏆 우승";
       $("tourStep").textContent = tour.size + "강 · " + tour.done + "경기";
       $("tourLead").textContent = "토너먼트 우승 메뉴는 「" + q[0].n + "」! 결과 카드에도 같이 나와요.";
-      $("tourMatch").innerHTML = '<div class="tour-champ"><span aria-hidden="true">' + esc(q[0].e) + "</span><b>" +
+      $("tourMatch").innerHTML = '<div class="tour-champ"><span class="tc-art"><img src="' + artUrl(q[0]) + '" alt="" width="120" height="120"></span><b>' +
         esc(q[0].n) + "</b><small>" + esc(q[0].t) + (q[0].k ? " · 약 " + q[0].k.toLocaleString("ko-KR") + "kcal" : "") + "</small></div>";
       return;
     }
@@ -577,7 +603,17 @@
     tick(0.55);
   }
 
-  /* ── 룰렛 그리기 ── */
+  /* ── 룰렛 그리기 (표 가중치만큼 칸 폭이 달라짐) ── */
+  function segs() {
+    var total = 0;
+    var ws = state.items.map(function (m) { total += 1 + (state.votes[m.n] || 0); return 1 + (state.votes[m.n] || 0); });
+    var acc = 0;
+    return ws.map(function (w) {
+      var a0 = acc / total * Math.PI * 2;
+      acc += w;
+      return { a0: a0, a1: acc / total * Math.PI * 2, w: w };
+    });
+  }
   function resizeCanvas() {
     var rect = canvas.getBoundingClientRect();
     var cssSize = Math.max(200, Math.round(rect.width || 320));
@@ -609,17 +645,15 @@
       return;
     }
 
-    var n = state.items.length;
-    var seg = (Math.PI * 2) / n;
+    var sg = segs();
     ctx.save();
     ctx.translate(cx, cy);
     ctx.rotate(state.rotation);
 
-    for (var i = 0; i < n; i++) {
-      var a0 = i * seg, a1 = a0 + seg;
+    for (var i = 0; i < sg.length; i++) {
       ctx.beginPath();
       ctx.moveTo(0, 0);
-      ctx.arc(0, 0, R, a0, a1);
+      ctx.arc(0, 0, R, sg[i].a0, sg[i].a1);
       ctx.closePath();
       ctx.fillStyle = COLORS[i % COLORS.length];
       ctx.fill();
@@ -628,10 +662,10 @@
       ctx.stroke();
     }
 
-    var fs = Math.max(10, Math.round(S * (n > 9 ? 0.035 : 0.043)));
-    var lim = n > 9 ? 5 : 7;
-    for (var j = 0; j < n; j++) {
-      var mid = j * seg + seg / 2;
+    var fs = Math.max(10, Math.round(S * (state.items.length > 9 ? 0.035 : 0.043)));
+    var lim = state.items.length > 9 ? 5 : 7;
+    for (var j = 0; j < state.items.length; j++) {
+      var mid = (sg[j].a0 + sg[j].a1) / 2;
       ctx.save();
       ctx.rotate(mid);
       ctx.textAlign = "right";
@@ -643,7 +677,6 @@
     }
     ctx.restore();
 
-    /* 테두리 */
     ctx.beginPath();
     ctx.arc(cx, cy, R + 3, 0, Math.PI * 2);
     ctx.strokeStyle = "rgba(255,255,255,.95)";
@@ -656,12 +689,25 @@
     ctx.stroke();
   }
   function pointerIndex() {
-    var n = state.items.length;
-    if (!n) return -1;
-    var seg = (Math.PI * 2) / n;
+    if (!state.items.length) return -1;
+    var sg = segs();
     var a = (-Math.PI / 2 - state.rotation) % (Math.PI * 2);
     if (a < 0) a += Math.PI * 2;
-    return Math.floor(a / seg) % n;
+    for (var i = 0; i < sg.length; i++) {
+      if (a >= sg[i].a0 && a < sg[i].a1) return i;
+    }
+    return sg.length - 1;
+  }
+  function weightedIndex() {
+    var total = 0;
+    var ws = state.items.map(function (m) { total += 1 + (state.votes[m.n] || 0); return 1 + (state.votes[m.n] || 0); });
+    var r = Math.random() * total;
+    var acc = 0;
+    for (var i = 0; i < ws.length; i++) {
+      acc += ws[i];
+      if (r < acc) return i;
+    }
+    return ws.length - 1;
   }
 
   /* ── 돌리기 ── */
@@ -677,11 +723,13 @@
     $("spinBtn").disabled = true;
     $("spinBtn2").disabled = true;
 
-    var n = state.items.length, seg = (Math.PI * 2) / n;
-    var idx = Math.floor(Math.random() * n);
-    var base = -Math.PI / 2 - (idx + 0.5) * seg;
+    var sg = segs();
+    var idx = weightedIndex();
+    var seg = sg[idx];
+    var t = 0.3 + Math.random() * 0.4;
+    var land = seg.a0 + (seg.a1 - seg.a0) * t;
+    var target = -Math.PI / 2 - land;
     var turns = 5 + Math.random() * 1.6;
-    var target = base;
     while (target < state.rotation + turns * Math.PI * 2) target += Math.PI * 2;
 
     var start = state.rotation;
@@ -690,8 +738,8 @@
     var lastTick = -1, lastTickAt = 0;
 
     function frame(now) {
-      var t = Math.min(1, (now - t0) / dur);
-      var e = 1 - Math.pow(1 - t, 5);
+      var p = Math.min(1, (now - t0) / dur);
+      var e = 1 - Math.pow(1 - p, 5);
       state.rotation = start + (target - start) * e;
       draw();
       var pi = pointerIndex();
@@ -699,7 +747,7 @@
         lastTick = pi;
         if (now - lastTickAt > 42) { lastTickAt = now; tick(0.4 + Math.random() * 0.3); }
       }
-      if (t < 1) requestAnimationFrame(frame);
+      if (p < 1) requestAnimationFrame(frame);
       else finishSpin(idx);
     }
     requestAnimationFrame(frame);
@@ -726,24 +774,31 @@
     state.result = null;
     $("resultBody").hidden = true;
     $("resultEmpty").hidden = false;
-    renderSharePreview("룰렛을 돌리면 단톡방에 보낼 문구가 만들어져요.", "");
+    renderSharePreview("룰렛을 돌리면 단톡방에 보낼 한 줄 문구가 만들어져요.", "");
     $("shareNote").textContent = "";
   }
   function showResult(m, shared) {
     state.result = m;
     $("resultKicker").textContent = shared ? "공유받은 결과" : "오늘의 당첨";
-    $("resultEmoji").textContent = m.e || "🍽️";
     $("resultName").textContent = m.n;
+    $("resultArt").innerHTML = '<img src="' + artUrl(m) + '" alt="' + esc(m.n) + ' 일러스트" width="96" height="96">';
     var sub = m.t || "";
     if (m.s && m.s.length) sub += " · " + m.s.slice(0, 2).join(" · ");
     $("resultSub").textContent = sub;
-    $("resultPrice").textContent = m.p && BAND[m.p] ? BAND[m.p].range : "가격대 정보 없음";
+    $("resultPrice").textContent = (m.price || (m.p && BAND[m.p] ? BAND[m.p].range : "")) || "가격대 정보 없음";
     $("resultKcal").textContent = m.k ? "약 " + m.k.toLocaleString("ko-KR") + "kcal" : "정보 없음";
     $("resultReason").textContent = m.r || "";
-    $("mapLink").href = "https://map.naver.com/p/search/" + encodeURIComponent(m.n + " 맛집");
+    var mapUrl = "https://map.naver.com/p/search/" + encodeURIComponent(m.n);
+    $("mapLink").href = mapUrl;
+    $("mapLink").textContent = "📍 근처 " + m.n + " 찾기";
+    $("baeminLink").href = "https://www.baemin.com/";
+    $("baeminLink").title = "배달의민족에서 " + m.n + " 검색";
+    $("baeminLink").setAttribute("aria-label", "배달의민족에서 " + m.n + " 검색");
+    $("coupangLink").href = "https://www.coupangeats.com/";
+    $("coupangLink").title = "쿠팡이츠에서 " + m.n + " 검색";
+    $("coupangLink").setAttribute("aria-label", "쿠팡이츠에서 " + m.n + " 검색");
     $("resultEmpty").hidden = true;
     $("resultBody").hidden = false;
-    /* 다시 애니메이션 */
     var body = $("resultBody");
     body.style.animation = "none";
     void body.offsetWidth;
@@ -755,33 +810,53 @@
   function itemsParam() {
     return state.items.map(function (m) { return encodeURIComponent(m.n); }).join(",");
   }
-  function itemsUrl() {
-    return baseUrl() + "?items=" + itemsParam();
+  function voteParam() {
+    var parts = [];
+    state.items.forEach(function (m) {
+      var c = state.votes[m.n] || 0;
+      if (c > 0) parts.push(encodeURIComponent(m.n) + ":" + c);
+    });
+    return parts.join(",");
   }
+  function urlWith(extra) {
+    var qs = [];
+    if (state.items.length) qs.push("items=" + itemsParam());
+    if (extra) qs.push(extra);
+    var v = voteParam();
+    if (v) qs.push("v=" + v);
+    if (HAD_NOTRACK) qs.push("notrack=1");
+    return baseUrl() + (qs.length ? "?" + qs.join("&") : "");
+  }
+  function itemsUrl() { return urlWith(""); }
   function pickUrl(m) {
-    return baseUrl() + "?pick=" + encodeURIComponent(m.n) + "&items=" + itemsParam();
+    return urlWith("pick=" + encodeURIComponent(m.n));
   }
-  function situationText(m) {
-    var first = "";
-    state.sit.forEach(function (v) { if (!first) first = v; });
-    if (!first && m.s && m.s.length) first = m.s[0];
-    var band = m.p && BAND[m.p] ? BAND[m.p].label : "";
-    return [band, first].filter(Boolean).join(" · ");
+  function voteUrl() { return urlWith(""); }
+  function slotLabel() {
+    return currentSlot();
+  }
+  function priceLabel(m) {
+    return m.price || (m.p && BAND[m.p] ? BAND[m.p].range : "");
   }
   function resultShareMsg(m) {
-    var tag = situationText(m);
-    return "🍱 오늘 메뉴는 " + m.n + " 당첨!" + (tag ? " (" + tag + ")" : "");
+    var price = priceLabel(m);
+    return "🎡 룰렛이 정했다: 오늘 " + slotLabel() + "은 " + m.n + (price ? " (" + price + ")" : "") + " → 너도 돌려보기";
   }
   function resultShareText(m) {
-    return resultShareMsg(m) + " 👉 " + pickUrl(m);
-  }
-  function resultShareLine(m) {
-    return resultShareMsg(m);
+    return resultShareMsg(m) + " " + pickUrl(m);
   }
   function itemsShareText() {
     var names = state.items.map(function (m) { return m.n; }).join(", ");
-    return "🍱 점심 룰렛 후보 " + state.items.length + "개, 같이 돌려보자! 👉 " + itemsUrl() +
+    return "🍱 " + slotLabel() + " 룰렛 후보 " + state.items.length + "개, 같이 돌려보자! 👉 " + itemsUrl() +
       (names ? "\n후보: " + names : "");
+  }
+  function voteShareText() {
+    var total = 0;
+    state.items.forEach(function (m) { total += state.votes[m.n] || 0; });
+    var top = state.items.slice().sort(function (a, b) { return (state.votes[b.n] || 0) - (state.votes[a.n] || 0); })[0];
+    return "🗳️ " + slotLabel() + " 메뉴 투표 (" + total + "표)" +
+      (top && state.votes[top.n] ? " · 현재 1위 " + top.n + " " + state.votes[top.n] + "표" : "") +
+      " 👉 " + voteUrl() + " — 표가 많은 메뉴가 룰렛에서 더 잘 걸려요!";
   }
   function renderSharePreview(msg, url) {
     $("shareMsg").textContent = msg;
@@ -805,26 +880,23 @@
   }
   function syncUrl() {
     try {
-      var q = "?items=" + itemsParam();
-      if (state.result) q += "&pick=" + encodeURIComponent(state.result.n);
-      if (HAD_NOTRACK) q += "&notrack=1";
-      history.replaceState(null, "", location.pathname + q);
+      var q = urlWith(state.result ? "pick=" + encodeURIComponent(state.result.n) : "");
+      var qi = q.indexOf("?");
+      history.replaceState(null, "", location.pathname + (qi !== -1 ? q.slice(qi) : ""));
       $("itemsUrl").textContent = itemsUrl();
       $("itemsUrl").title = itemsUrl();
       if (state.result) renderSharePreview(resultShareMsg(state.result), pickUrl(state.result));
     } catch (e) {}
   }
 
-  function copyText(text) {
+  function copyText(text, okMsg) {
+    var done = function () { toast(okMsg || "복사했어요. 단톡방에 붙여넣으세요 📋"); };
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      return navigator.clipboard.writeText(text).then(function () {
-        toast("복사했어요. 단톡방에 붙여넣으세요 📋");
-        return true;
-      }).catch(function () { return legacyCopy(text); });
+      return navigator.clipboard.writeText(text).then(function () { done(); return true; }).catch(function () { return legacyCopy(text, okMsg); });
     }
-    return Promise.resolve(legacyCopy(text));
+    return Promise.resolve(legacyCopy(text, okMsg));
   }
-  function legacyCopy(text) {
+  function legacyCopy(text, okMsg) {
     try {
       var ta = document.createElement("textarea");
       ta.value = text;
@@ -838,7 +910,7 @@
       ta.setSelectionRange(0, text.length);
       var ok = document.execCommand("copy");
       document.body.removeChild(ta);
-      if (ok) { toast("복사했어요. 단톡방에 붙여넣으세요 📋"); return true; }
+      if (ok) { toast(okMsg || "복사했어요. 단톡방에 붙여넣으세요 📋"); return true; }
     } catch (e) {}
     showCopyFallback(text);
     return false;
@@ -860,19 +932,305 @@
     $("shareNote").textContent = "자동 복사가 막혀 있어요. 위 문구를 길게 눌러 복사해 주세요.";
     toast("문구를 길게 눌러 복사해 주세요.");
   }
-  function nativeShare(data, fallbackText) {
+  function nativeShare(data, fallbackText, noteEl) {
+    var note = noteEl || $("shareNote");
     if (navigator.share) {
       navigator.share(data).then(function () {
-        $("shareNote").textContent = "공유 창을 열었어요. 보낼 곳을 골라주세요.";
+        note.textContent = "공유 창을 열었어요. 보낼 곳을 골라주세요.";
       }).catch(function (err) {
         if (err && err.name === "AbortError") return;
         copyText(fallbackText);
-        $("shareNote").textContent = "공유 시트를 쓸 수 없어 문구를 복사했어요.";
+        note.textContent = "공유 시트를 쓸 수 없어 문구를 복사했어요.";
       });
     } else {
       copyText(fallbackText);
-      $("shareNote").textContent = "이 브라우저는 공유 창을 지원하지 않아 문구를 복사했어요. 카톡에 붙여넣으세요.";
+      note.textContent = "이 브라우저는 공유 창을 지원하지 않아 문구를 복사했어요. 카톡에 붙여넣으세요.";
     }
+  }
+
+  /* ── 단톡방 투표 ── */
+  function parseVotes(params) {
+    var out = {};
+    var v = params.get("v");
+    if (v) {
+      v.split(",").forEach(function (part) {
+        var bits = part.split(":");
+        var nm = safeDecode(bits[0] || "").trim();
+        var c = parseInt(bits[1], 10);
+        if (nm && c > 0) out[nm] = Math.min(c, 99);
+      });
+    }
+    var vs = params.get("votes");
+    if (vs) {
+      vs.split(",").forEach(function (part) {
+        var nm = safeDecode(part).trim();
+        if (nm) out[nm] = Math.min((out[nm] || 0) + 1, 99);
+      });
+    }
+    return out;
+  }
+  function filterVotes(votes) {
+    var out = {};
+    state.items.forEach(function (m) { if (votes[m.n]) out[m.n] = votes[m.n]; });
+    return out;
+  }
+  function totalVotes() {
+    var t = 0;
+    state.items.forEach(function (m) { t += state.votes[m.n] || 0; });
+    return t;
+  }
+  function renderVotes() {
+    var list = $("voteList");
+    var total = totalVotes();
+    $("voteBadge").textContent = "표 " + total;
+    if (!state.items.length) {
+      list.innerHTML = '<li class="vote-empty">판 위 후보가 없어요. 「후보 새로 섞기」로 먼저 후보를 채워주세요.</li>';
+      $("voteHint").hidden = true;
+      return;
+    }
+    var max = 1;
+    state.items.forEach(function (m) { max = Math.max(max, state.votes[m.n] || 0); });
+    list.innerHTML = state.items.map(function (m) {
+      var c = state.votes[m.n] || 0;
+      var w = Math.round((c / max) * 100);
+      return '<li class="vote-row">' +
+        '<span class="vr-art"><img src="' + artUrl(m) + '" alt="" width="34" height="34"></span>' +
+        '<span class="vr-main"><b>' + esc(m.n) + "</b><small>" + esc(m.t) + " · " + esc(priceLabel(m)) + "</small>" +
+        '<span class="vr-bar"><i style="width:' + w + '%"></i></span></span>' +
+        '<b class="vr-count">' + c + "표</b>" +
+        '<button type="button" class="vr-add" data-vote="' + esc(m.n) + '" aria-label="' + esc(m.n) + '에 1표">+1</button>' +
+        "</li>";
+    }).join("");
+    var hint = $("voteHint");
+    if (total > 0) {
+      hint.hidden = false;
+      hint.innerHTML = "지금은 표 <b>" + total + "개</b>가 반영된 가중 룰렛이에요. 표가 많은 메뉴일수록 잘 걸려요.";
+    } else {
+      hint.hidden = true;
+    }
+  }
+  function addVote(name) {
+    if (!state.items.some(function (m) { return m.n === name; })) return;
+    state.votes[name] = Math.min((state.votes[name] || 0) + 1, 99);
+    renderCandidates();
+    renderVotes();
+    draw();
+    syncUrl();
+    tick(0.5);
+    $("voteNote").textContent = name + "에 1표! 링크를 공유하면 친구 표도 이어 붙어요.";
+  }
+
+  /* ── 오늘의 추천 메뉴 ── */
+  var EVENTS = [
+    [1, 1, "새해"], [2, 4, "입춘"], [3, 1, "삼일절"], [5, 5, "어린이날"], [6, 21, "하지"],
+    [7, 7, "소서"], [8, 7, "입추"], [9, 23, "추분"], [10, 3, "개천절"], [10, 9, "한글날"],
+    [11, 7, "입동"], [12, 22, "동지"], [12, 25, "크리스마스"]
+  ];
+  function seasonInfo(d) {
+    var m = d.getMonth() + 1;
+    if (m === 12 || m <= 2) return { k: "겨울", pool: ["비·국물", "해장"], lead: "찬 바람이 부는 겨울, 몸을 데우는 국물 메뉴 위주로 골랐어요." };
+    if (m <= 5) return { k: "봄", pool: ["다이어트", "혼밥"], lead: "가볍게 시작하기 좋은 봄, 채소와 단백질 위주로 골랐어요." };
+    if (m <= 8) return { k: "여름", pool: ["비·국물"], lead: "더운 여름, 시원하게 넘기는 메뉴 위주로 골랐어요.", names: ["물냉면", "비빔냉면", "콩국수", "물회", "메밀소바", "샐러드", "연어포케", "밀면", "막국수", "냉모밀"] };
+    return { k: "가을", pool: ["회식·모임", "고단백"], lead: "선선한 가을, 기운을 채우는 든든한 메뉴 위주로 골랐어요." };
+  }
+  function seedRand(seed) {
+    var s = seed % 2147483647;
+    if (s <= 0) s += 2147483646;
+    return function () { s = s * 16807 % 2147483647; return (s - 1) / 2147483646; };
+  }
+  function dayStr(d) {
+    var w = ["일", "월", "화", "수", "목", "금", "토"][d.getDay()];
+    return (d.getMonth() + 1) + "월 " + d.getDate() + "일 " + w + "요일";
+  }
+  function nextEvent(d) {
+    var best = null;
+    for (var i = 0; i < EVENTS.length; i++) {
+      var e = EVENTS[i];
+      var t = new Date(d.getFullYear(), e[0] - 1, e[1]);
+      if (t < new Date(d.getFullYear(), d.getMonth(), d.getDate())) t.setFullYear(d.getFullYear() + 1);
+      var diff = Math.round((t - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 86400000);
+      if (!best || diff < best.diff) best = { name: e[2], diff: diff, date: t };
+    }
+    if (best && best.diff <= 20) return best;
+    return null;
+  }
+  function dailyPool(season) {
+    if (season.names) {
+      return MENUS.filter(function (m) { return season.names.indexOf(m.n) !== -1; });
+    }
+    var out = MENUS.filter(function (m) {
+      return season.pool.some(function (t) { return m.s.indexOf(t) !== -1; });
+    });
+    return out.length >= 8 ? out : MENUS;
+  }
+  function renderDaily() {
+    var d = new Date();
+    var season = seasonInfo(d);
+    var rnd = seedRand(d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate());
+    var pool = dailyPool(season).slice();
+    for (var i = pool.length - 1; i > 0; i--) {
+      var j = Math.floor(rnd() * (i + 1));
+      var t = pool[i]; pool[i] = pool[j]; pool[j] = t;
+    }
+    var picks = [];
+    var used = {};
+    for (var k = 0; k < pool.length && picks.length < 3; k++) {
+      if (used[pool[k].t]) continue;
+      used[pool[k].t] = 1;
+      picks.push(pool[k]);
+    }
+    if (picks.length < 3) picks = pool.slice(0, 3);
+    $("dailyDate").textContent = dayStr(d) + " · " + season.k;
+    $("dailySeason").textContent = season.k;
+    var ev = nextEvent(d);
+    $("dailyLead").textContent = season.lead + (ev ? " " + ev.name + (ev.diff === 0 ? "이에요." : "까지 " + ev.diff + "일이에요.") : "");
+    $("dailyGrid").innerHTML = picks.map(function (m) {
+      return '<article class="daily-card">' +
+        '<span class="dc-art"><img src="' + artUrl(m) + '" alt="' + esc(m.n) + ' 일러스트" width="96" height="96" loading="lazy"></span>' +
+        '<span class="dc-body"><b>' + esc(m.n) + "</b><small>" + esc(m.t) + " · " + esc(priceLabel(m)) + "</small>" +
+        '<span class="dc-kcal">약 ' + (m.k ? m.k.toLocaleString("ko-KR") : "-") + "kcal</span></span>" +
+        '<button type="button" class="dc-add" data-add="' + esc(m.n) + '">룰렛에 넣기</button></article>';
+    }).join("");
+  }
+  function putInWheel(name) {
+    var m = resolveMenu(name);
+    if (!m) return;
+    var list = [m].concat(m.similar.map(function (n) { return BY_NAME[n]; }).filter(Boolean));
+    if (list.length < 4) {
+      var extra = shuffle(filteredPool().filter(function (x) {
+        return !list.some(function (y) { return y.n === x.n; });
+      }));
+      list = list.concat(extra.slice(0, 4 - list.length));
+    }
+    state.items = list.slice(0, 4);
+    state.shared = false;
+    state.votes = {};
+    state.result = null;
+    renderCandidates();
+    renderPoolText();
+    renderVotes();
+    clearResultCard();
+    draw();
+    syncUrl();
+    resetTour();
+    toast(name + " 포함 후보 4개로 룰렛을 세팅했어요.");
+    try { $("wheelTitle").scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {}
+  }
+
+  /* ── 식단 균형 ── */
+  function balanceSuggest() {
+    if (recent.length < 2) return null;
+    var byDay = {};
+    recent.forEach(function (r) {
+      var m = BY_NAME[r.n];
+      if (!m) return;
+      var k = dateKey(r.t);
+      (byDay[k] = byDay[k] || []).push({ m: m, t: r.t });
+    });
+    var days = Object.keys(byDay).sort().reverse();
+    var last3 = days.slice(0, 3).map(function (k) { return byDay[k]; });
+    var soupDays = last3.filter(function (list) {
+      return list.some(function (x) { return x.m.s.indexOf("비·국물") !== -1; });
+    }).length;
+    var last5 = recent.slice(0, 5).map(function (r) { return BY_NAME[r.n]; }).filter(Boolean);
+    var fried = last5.filter(function (m) { return m.x.indexOf("튀김") !== -1; }).length;
+    var meatDays = last3.filter(function (list) {
+      return list.some(function (x) { return x.m.s.indexOf("회식·모임") !== -1; });
+    }).length;
+    var types = {};
+    recent.slice(0, 4).forEach(function (r) { var m = BY_NAME[r.n]; if (m) types[m.t] = (types[m.t] || 0) + 1; });
+    var topType = Object.keys(types).sort(function (a, b) { return types[b] - types[a]; })[0];
+    var avg = Math.round(last5.reduce(function (s, m) { return s + (m.k || 0); }, 0) / Math.max(1, last5.length));
+
+    if (last3.length >= 3 && soupDays === 3) {
+      return {
+        text: "3일 연속 국물 메뉴였어요. 오늘은 덮밥이나 비빔밥 어때요?",
+        sub: "국물은 나트륨이 높은 편이라, 밥 위주 메뉴로 하루 균형을 맞추면 좋아요.",
+        items: ["규동", "가츠동", "오야코동", "치킨마요덮밥", "비빔밥", "카레라이스", "마파두부덮밥", "회덮밥"]
+      };
+    }
+    if (fried >= 2) {
+      return {
+        text: "최근 5번 중 튀김 메뉴가 " + fried + "번이었어요. 오늘은 샐러드나 포케 어때요?",
+        sub: "튀김은 열량이 높아요. 단백질이 들어간 샐러드면 든든함도 챙길 수 있어요.",
+        items: ["샐러드", "닭가슴살 샐러드", "연어포케", "훈제오리 샐러드", "타코 샐러드", "월남쌈", "메밀소바", "두부김치"]
+      };
+    }
+    if (meatDays >= 2 && last3.length >= 2) {
+      return {
+        text: "고기 위주 메뉴가 이어졌어요. 오늘은 채소가 듬뿍 들어간 메뉴 어때요?",
+        sub: "쌈밥·비빔밥·월남쌈처럼 채소를 절반 이상 채우는 메뉴가 좋아요.",
+        items: ["쌈밥", "비빔밥", "돌솥비빔밥", "월남쌈", "샐러드", "연어포케", "비빔국수", "곤약볶음밥"]
+      };
+    }
+    if (avg >= 750) {
+      return {
+        text: "최근 뽑은 메뉴 평균이 약 " + avg + "kcal예요. 오늘은 가볍게 가볼까요?",
+        sub: "550kcal 안팎 메뉴로 고르면 오후가 덜 무거워요.",
+        items: ["샐러드", "닭가슴살 샐러드", "연어포케", "콩나물국밥", "메밀소바", "샤브샤브", "두부면 파스타", "키토김밥"]
+      };
+    }
+    if (topType && types[topType] >= 3) {
+      return {
+        text: topType + " 메뉴가 " + types[topType] + "번 이어졌어요. 오늘은 다른 종류 어때요?",
+        sub: "같은 종류가 반복되면 영양도 입맛도 단조로워져요.",
+        items: ["파스타", "쌀국수", "초밥", "마라탕", "김밥", "샐러드", "카레라이스", "우동"]
+      };
+    }
+    return {
+      text: "최근 " + last5.length + "번 평균 약 " + avg + "kcal, " + (avg >= 700 ? "든든한 편이에요." : "가벼운 편이에요."),
+      sub: "오늘은 " + (avg >= 700 ? "채소나 국물을 곁들인 메뉴" : "단백질을 조금 더 챙긴 메뉴") + "로 균형을 맞춰보세요.",
+      items: null
+    };
+  }
+  var lastBalance = null;
+  function renderBalance() {
+    var b = balanceSuggest();
+    lastBalance = b;
+    var box = $("balanceBanner");
+    if (!b) { box.hidden = true; return; }
+    box.hidden = false;
+    $("balanceText").textContent = b.text;
+    $("balanceSub").textContent = b.sub;
+    $("balanceBtn").hidden = !b.items;
+  }
+  function applyBalance() {
+    if (!lastBalance || !lastBalance.items) return;
+    var list = lastBalance.items.map(function (n) { return BY_NAME[n]; }).filter(Boolean).slice(0, MAX);
+    if (!list.length) { toast("제안할 메뉴를 찾지 못했어요."); return; }
+    state.items = list;
+    state.shared = false;
+    state.votes = {};
+    state.sit = new Set();
+    state.budget = new Set();
+    state.type = new Set();
+    state.preset = "";
+    renderFilterState();
+    renderPresets();
+    renderCandidates();
+    renderPoolText();
+    renderVotes();
+    clearResultCard();
+    draw();
+    syncUrl();
+    resetTour();
+    toast("균형 제안 메뉴 " + list.length + "개로 후보를 채웠어요.");
+    try { $("wheelTitle").scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {}
+  }
+
+  /* ── 메뉴 사전 링크 ── */
+  function renderMenuIndex() {
+    var box = $("menuIndex");
+    if (!box) return;
+    var groups = {};
+    MENUS.forEach(function (m) { (groups[m.t] = groups[m.t] || []).push(m); });
+    box.innerHTML = TYPES.map(function (t) {
+      if (!groups[t]) return "";
+      return '<div class="mi-group"><b>' + esc(t) + " <span>" + groups[t].length + "</span></b><div>" +
+        groups[t].map(function (m) {
+          return '<a href="./m/' + m.slug + '.html">' + esc(m.n) + "</a>";
+        }).join("") + "</div></div>";
+    }).join("");
   }
 
   /* ── 이벤트 ── */
@@ -924,13 +1282,14 @@
       var m = state.result;
       if (!m) return;
       state.items = state.items.filter(function (x) { return x.n !== m.n; });
+      delete state.votes[m.n];
       if (state.items.length < 2) {
         var extra = shuffle(pool().filter(function (x) {
           return x.n !== m.n && !state.items.some(function (y) { return y.n === x.n; });
         })).slice(0, MAX - state.items.length);
         state.items = state.items.concat(extra);
       }
-      renderCandidates(); renderPoolText(); draw(); syncUrl();
+      renderCandidates(); renderPoolText(); renderVotes(); draw(); syncUrl();
       if (state.items.length < 2) { toast("남은 후보가 부족해요. 「후보 새로 섞기」를 눌러주세요."); return; }
       if (state.mode === "tour") { startTournament(); return; }
       spin();
@@ -951,6 +1310,21 @@
       toast(btn.getAttribute("data-n") + ", 후보에 올렸어요.");
     });
 
+    $("voteList").addEventListener("click", function (e) {
+      var btn = e.target.closest("button[data-vote]");
+      if (btn) addVote(btn.getAttribute("data-vote"));
+    });
+    $("resetVoteBtn").addEventListener("click", function () {
+      state.votes = {};
+      renderCandidates(); renderVotes(); draw(); syncUrl();
+      $("voteNote").textContent = "표를 모두 지웠어요.";
+      toast("투표를 초기화했어요.");
+    });
+    $("copyVoteBtn").addEventListener("click", function () { copyText(voteShareText(), "투표 링크를 복사했어요. 단톡방에 붙여넣으세요 🗳️"); });
+    $("shareVoteBtn").addEventListener("click", function () {
+      nativeShare({ title: "오늘 뭐 먹지? 메뉴 투표", text: voteShareText(), url: voteUrl() }, voteShareText(), $("voteNote"));
+    });
+
     $("copyResultBtn").addEventListener("click", function () {
       if (!state.result) { toast("먼저 룰렛을 돌려주세요."); return; }
       copyText(resultShareText(state.result));
@@ -958,7 +1332,7 @@
     $("shareResultBtn").addEventListener("click", function () {
       if (!state.result) { toast("먼저 룰렛을 돌려주세요."); return; }
       nativeShare(
-        { title: "오늘 뭐 먹지? 메뉴 룰렛", text: resultShareLine(state.result), url: pickUrl(state.result) },
+        { title: "오늘 뭐 먹지? 메뉴 룰렛", text: resultShareMsg(state.result), url: pickUrl(state.result) },
         resultShareText(state.result)
       );
     });
@@ -969,7 +1343,7 @@
     $("shareItemsBtn").addEventListener("click", function () {
       if (!state.items.length) { toast("판 위 후보가 없어요."); return; }
       nativeShare(
-        { title: "오늘 뭐 먹지? 메뉴 룰렛", text: "🍱 점심 룰렛 후보 " + state.items.length + "개, 같이 돌려보자!", url: itemsUrl() },
+        { title: "오늘 뭐 먹지? 메뉴 룰렛", text: "🍱 " + slotLabel() + " 룰렛 후보 " + state.items.length + "개, 같이 돌려보자!", url: itemsUrl() },
         itemsShareText()
       );
     });
@@ -978,7 +1352,15 @@
       recent = [];
       saveRecent();
       renderRecent();
+      renderBalance();
       toast("기록을 지웠어요.");
+    });
+
+    $("balanceBtn").addEventListener("click", applyBalance);
+
+    $("dailyGrid").addEventListener("click", function (e) {
+      var btn = e.target.closest("button[data-add]");
+      if (btn) putInWheel(btn.getAttribute("data-add"));
     });
 
     $("soundBtn").addEventListener("click", function () {
@@ -1025,8 +1407,21 @@
     var pick = params.get("pick");
     if (pick) {
       var pm = resolveMenu(pick);
-      if (pm) {
-        state.result = pm;
+      if (pm) state.result = pm;
+    }
+    ["sit", "budget", "type"].forEach(function (k) {
+      var v = params.get(k);
+      if (!v) return;
+      state[k] = new Set(v.split(",").map(function (x) { return safeDecode(x).trim(); }).filter(Boolean));
+    });
+    var preset = params.get("preset");
+    if (preset) state.preset = preset;
+    var votes = parseVotes(params);
+    if (Object.keys(votes).length) {
+      state.votes = votes;
+      // 투표 링크에 후보가 없으면 투표한 메뉴를 후보로 올린다
+      if (!list.length) {
+        state.items = Object.keys(votes).map(function (n) { return resolveMenu(n); }).filter(Boolean).slice(0, MAX);
       }
     }
   }
@@ -1037,27 +1432,47 @@
     recent = loadRecent();
     loadAvoid().forEach(function (v) { state.avoid.add(v); });
     $("menuTotal").textContent = MENUS.length;
+    var fc = $("faqMenuCount");
+    if (fc) fc.textContent = MENUS.length;
     buildChips();
     bind();
     readUrl();
+    var hasFilterUrl = /[?&](items|sit|budget|type|preset|v|votes)=/.test(location.search);
     if (!state.items.length) {
-      var p = filteredPool();
-      state.items = shuffle(p).slice(0, MAX);
+      if (!hasFilterUrl) {
+        var p0 = PRESETS.filter(function (p) { return p.v === currentSlot(); })[0];
+        if (p0) {
+          state.sit = new Set(p0.sit);
+          state.budget = new Set(p0.budget);
+          state.preset = p0.v;
+          state.autoPreset = true;
+          renderFilterState();
+          renderPresets();
+        }
+      }
+      var base = filteredPool();
+      state.items = shuffle(base).slice(0, MAX);
     }
+    state.votes = filterVotes(state.votes);
     renderPoolText();
     renderCandidates();
+    renderVotes();
     renderRecent();
-    var fc = $("faqMenuCount");
-    if (fc) fc.textContent = MENUS.length;
+    renderBalance();
+    renderDaily();
+    renderMenuIndex();
     resizeCanvas();
     if (state.result) {
       showResult(state.result, true);
     } else {
-      renderSharePreview("룰렛을 돌리면 단톡방에 보낼 문구가 만들어져요.", "");
+      renderSharePreview("룰렛을 돌리면 단톡방에 보낼 한 줄 문구가 만들어져요.", "");
     }
     $("itemsUrl").textContent = itemsUrl();
     $("itemsUrl").title = itemsUrl();
     syncUrl();
+    if (state.autoPreset) {
+      setTimeout(function () { toast("지금은 " + currentSlot() + " 시간이라 " + currentSlot() + " 프리셋을 켰어요."); }, 700);
+    }
 
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(function () { draw(); });
@@ -1066,9 +1481,7 @@
       draw();
       try {
         var slots = document.querySelectorAll("ins.adsbygoogle");
-        for (var i = 0; i < slots.length; i++) {
-          (window.adsbygoogle = window.adsbygoogle || []).push({});
-        }
+        for (var i = 0; i < slots.length; i++) (window.adsbygoogle = window.adsbygoogle || []).push({});
       } catch (e) {}
     });
   }

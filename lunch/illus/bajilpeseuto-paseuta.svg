@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="360" height="360" role="img" aria-label="바질페스토 파스타 일러스트">
+<rect x="6" y="6" width="108" height="108" rx="30" fill="#FFF6E9"/>
+<circle cx="60" cy="54" r="41" fill="#FFFFFF" opacity=".42"/>
+<circle cx="38" cy="35" r="3.2" fill="#FFFFFF" opacity=".8"/>
+<circle cx="85" cy="40" r="2.2" fill="#FFFFFF" opacity=".7"/>
+<ellipse cx="60" cy="101" rx="31" ry="4.6" fill="#D9C3AC" opacity=".5"/>
+<circle cx="60" cy="76" r="28" fill="#FFFDF8" stroke="#3A2412" stroke-width="2.8"/>
+<circle cx="60" cy="76" r="21" fill="none" stroke="#EBDCCB" stroke-width="2.2"/>
+<path d="M48 70 q6 -7 16 -5 q9 2 8 10 q-1 7 -10 8 q-11 1 -14 -6 q-2 -4 0 -7z" fill="#A8573D"/>
+<path d="M51 72 l16 -2 M52 77 l16 -2" stroke="#7E3A26" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+<circle cx="70" cy="82" r="3.4" fill="#5FA562"/>
+<circle cx="50" cy="84" r="2.8" fill="#E2584A"/>
+<path d="M24 62 v26" stroke="#6B5A4A" stroke-width="2.6" stroke-linecap="round"/>
+<path d="M21 62 v7 M24 62 v7 M27 62 v7" stroke="#6B5A4A" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M96 62 v26" stroke="#6B5A4A" stroke-width="2.6" stroke-linecap="round"/>
+<path d="M96 62 q6 6 0 13" stroke="#6B5A4A" stroke-width="2.2" fill="none"/>
+</svg>

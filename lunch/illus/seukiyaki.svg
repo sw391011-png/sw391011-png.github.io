@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="360" height="360" role="img" aria-label="스키야키 일러스트">
+<rect x="6" y="6" width="108" height="108" rx="30" fill="#EDF3F8"/>
+<circle cx="60" cy="54" r="41" fill="#FFFFFF" opacity=".42"/>
+<circle cx="38" cy="34" r="3.2" fill="#FFFFFF" opacity=".8"/>
+<circle cx="86" cy="40" r="2.2" fill="#FFFFFF" opacity=".7"/>
+<ellipse cx="60" cy="101" rx="31" ry="4.6" fill="#D9C3AC" opacity=".5"/>
+<ellipse cx="60" cy="78" rx="35" ry="12.5" fill="#2F3B44"/>
+<ellipse cx="60" cy="76.5" rx="31" ry="10" fill="#3C4A55"/>
+<rect x="29" y="66" width="22" height="11" rx="5.5" fill="#FFFDF8" stroke="#3A2412" stroke-width="2"/>
+<path d="M29 69 q11 -7 22 0 l0 4 q-11 4 -22 0z" fill="#F58A5E"/>
+<path d="M35 68 q5 -2 10 0" stroke="#FFFFFF" stroke-width="1.6" opacity=".55" fill="none"/>
+<rect x="49" y="69" width="22" height="11" rx="5.5" fill="#FFFDF8" stroke="#3A2412" stroke-width="2"/>
+<path d="M49 72 q11 -7 22 0 l0 4 q-11 4 -22 0z" fill="#E2584A"/>
+<path d="M55 71 q5 -2 10 0" stroke="#FFFFFF" stroke-width="1.6" opacity=".55" fill="none"/>
+<rect x="69" y="66" width="22" height="11" rx="5.5" fill="#FFFDF8" stroke="#3A2412" stroke-width="2"/>
+<path d="M69 69 q11 -7 22 0 l0 4 q-11 4 -22 0z" fill="#F2C879"/>
+<path d="M75 68 q5 -2 10 0" stroke="#FFFFFF" stroke-width="1.6" opacity=".55" fill="none"/>
+<circle cx="34" cy="84" r="5" fill="#9BCB52"/>
+<path d="M88 62 q4 -6 8 0" stroke="#4E9E5E" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+</svg>

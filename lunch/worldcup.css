@@ -1,0 +1,48 @@
+/* 메뉴 이상형 월드컵 전용 */
+.wc-hero{padding-bottom:8px}
+.wc-setup .fgroup{display:block}
+.wc-start{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.wc-note{margin:9px 0 0;font-size:11.5px;color:var(--muted);text-align:center;font-weight:600}
+.wc-status{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.wc-match{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:stretch;margin-top:4px}
+.wc-pick{
+  appearance:none;border:1px solid var(--line-strong);background:var(--card-2);border-radius:18px;
+  padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;
+  color:var(--ink);min-width:0;text-align:center;transition:transform .12s,border-color .15s,background .15s;
+}
+.wc-pick:hover{border-color:var(--brand);background:var(--brand-soft)}
+.wc-pick:active{transform:scale(.98)}
+.wc-pick-art{width:100%;max-width:120px;aspect-ratio:1/1;border-radius:16px;overflow:hidden;display:block}
+.wc-pick-art img{width:100%;height:100%;display:block}
+.wc-pick b{font-size:15.5px;font-weight:900;letter-spacing:-.5px;line-height:1.25;word-break:keep-all;overflow-wrap:anywhere}
+.wc-pick small{font-size:11.5px;color:var(--muted);font-weight:700}
+.wc-pick .wc-tags{font-size:10.5px;font-weight:800;color:var(--brand-deep);background:color-mix(in srgb,var(--brand) 10%,transparent);border-radius:999px;padding:2px 8px}
+.wc-pick .wc-cta{margin-top:2px;font-size:11.5px;font-weight:900;color:var(--brand-deep)}
+.wc-vs{display:grid;place-items:center}
+.wc-vs span{background:var(--card);border:1px solid var(--line-strong);border-radius:50%;width:36px;height:36px;display:grid;place-items:center;font-size:11px;font-weight:900;color:var(--muted)}
+.wc-keys{margin:10px 0 0;text-align:center;font-size:11px;color:var(--muted)}
+.wc-keys kbd{font-family:inherit;font-size:10.5px;font-weight:900;border:1px solid var(--line-strong);border-bottom-width:2px;border-radius:5px;padding:1px 5px;background:var(--card-2);color:var(--ink)}
+.wc-champ{display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 10px 18px;border:2px dashed var(--line-strong);border-radius:18px;background:color-mix(in srgb,var(--gold) 12%,var(--card));margin-bottom:14px}
+.wc-champ-art{width:132px;height:132px;border-radius:26px;overflow:hidden;display:block}
+.wc-champ-art img{width:100%;height:100%;display:block}
+.wc-champ b{font-size:clamp(22px,6vw,30px);letter-spacing:-1px;text-align:center;line-height:1.15}
+.wc-champ small{font-size:12.5px;color:var(--muted);font-weight:700}
+.wc-champ .wc-champ-note{font-size:12px;color:var(--brand-deep);font-weight:800}
+.wc-sharebox{margin-top:12px;padding:12px 13px;border-radius:13px;background:var(--card-2);border:1px dashed var(--line-strong)}
+.wc-sharebox[hidden]{display:none}
+.wc-sharebox p{margin:0;font-size:12.5px;line-height:1.6;word-break:break-word;overflow-wrap:anywhere}
+.wc-result .cta-row{gap:8px}
+.wc-result .btn{flex:1 1 160px}
+
+@media (max-width:420px){
+  .wc-pick{padding:10px 5px;gap:5px}
+  .wc-pick b{font-size:13.5px}
+  .wc-pick-art{max-width:96px}
+  .wc-vs span{width:30px;height:30px;font-size:10px}
+}
+@media (min-width:900px){
+  .wc-match{gap:14px}
+  .wc-pick{padding:16px 12px}
+  .wc-pick-art{max-width:150px}
+  .wc-pick b{font-size:18px}
+}

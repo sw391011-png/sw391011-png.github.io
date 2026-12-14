@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="360" height="360" role="img" aria-label="순대 일러스트">
+<rect x="6" y="6" width="108" height="108" rx="30" fill="#FFF0EC"/>
+<circle cx="60" cy="54" r="41" fill="#FFFFFF" opacity=".42"/>
+<circle cx="34" cy="31" r="3.2" fill="#FFFFFF" opacity=".8"/>
+<circle cx="85" cy="36" r="2.2" fill="#FFFFFF" opacity=".7"/>
+<ellipse cx="60" cy="101" rx="31" ry="4.6" fill="#D9C3AC" opacity=".5"/>
+<path d="M36 92 L80 34" stroke="#C99668" stroke-width="3.6" stroke-linecap="round"/>
+<g transform="rotate(-43 44 84)"><rect x="33" y="77" width="22" height="14" rx="7" fill="#E85D2C" stroke="#3A2412" stroke-width="2"/><path d="M38 81 q6 -3 12 0" stroke="#FFB28C" stroke-width="2" fill="none" stroke-linecap="round"/></g>
+<g transform="rotate(-43 58 66)"><rect x="47" y="59" width="22" height="14" rx="7" fill="#E85D2C" stroke="#3A2412" stroke-width="2"/><path d="M52 63 q6 -3 12 0" stroke="#FFB28C" stroke-width="2" fill="none" stroke-linecap="round"/></g>
+<g transform="rotate(-43 72 48)"><rect x="61" y="41" width="22" height="14" rx="7" fill="#E85D2C" stroke="#3A2412" stroke-width="2"/><path d="M66 45 q6 -3 12 0" stroke="#FFB28C" stroke-width="2" fill="none" stroke-linecap="round"/></g>
+<path d="M40 64 q10 -10 20 0 q-10 10 -20 0z" fill="#F2C879" stroke="#3A2412" stroke-width="2"/>
+<path d="M84 84 q9 -4 12 4 q-8 5 -12 -4z" fill="#F2C879" stroke="#3A2412" stroke-width="2"/>
+<circle cx="34" cy="70" r="2" fill="#E2584A" opacity=".8"/>
+<circle cx="90" cy="62" r="1.8" fill="#E2584A" opacity=".7"/>
+</svg>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="360" height="360" role="img" aria-label="비빔밥 일러스트">
+<rect x="6" y="6" width="108" height="108" rx="30" fill="#FFF1E2"/>
+<circle cx="60" cy="54" r="41" fill="#FFFFFF" opacity=".42"/>
+<circle cx="38" cy="31" r="3.2" fill="#FFFFFF" opacity=".8"/>
+<circle cx="81" cy="40" r="2.2" fill="#FFFFFF" opacity=".7"/>
+<ellipse cx="60" cy="101" rx="31" ry="4.6" fill="#D9C3AC" opacity=".5"/>
+<path d="M47 48 c -4 -5 4 -9 0 -16" stroke="#C9A98C" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.8"/><path d="M64 46 c -4 -5 4 -9 0 -19" stroke="#C9A98C" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.8"/><path d="M79 50 c -4 -5 4 -9 0 -13" stroke="#C9A98C" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.6"/>
+<ellipse cx="60" cy="70" rx="31" ry="9.5" fill="#FFFDF8" stroke="#3A2412" stroke-width="2.8"/>
+<path d="M29 70 C29 88.5 43.5 99.5 60 99.5 C76.5 99.5 91 88.5 91 70 Z" fill="#FFFDF8" stroke="#3A2412" stroke-width="2.8" stroke-linejoin="round"/>
+<path d="M38 88 C44 94 52 97 60 97" stroke="#EADFD1" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+<ellipse cx="60" cy="70" rx="25" ry="7" fill="#E2542C"/>
+<ellipse cx="60" cy="69" rx="21" ry="5.2" fill="#EE6A3A"/>
+<path d="M43 70 q6 -4 12 -1 q-5 5 -12 1z" fill="#C93F1F"/>
+<rect x="56" y="66" width="9" height="6" rx="2" fill="#F8ECD6"/>
+<path d="M68 71 q5 -3 10 0" stroke="#4E9E5E" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+<circle cx="51" cy="73" r="1.4" fill="#F8ECD6" opacity=".9"/>
+<path d="M52 62 q4 -3 8 0" stroke="#FFD9AC" stroke-width="2" fill="none" opacity=".8"/>
+</svg>
