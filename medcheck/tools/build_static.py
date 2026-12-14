@@ -42,6 +42,8 @@ ALIAS = {
     "mgoh": "마그네슘 제산제", "maoi": "MAO 억제제", "alcohol": "음주",
     "caffeine": "커피·카페인", "dairy": "유제품", "grapefruit": "자몽",
     "empty_stomach": "공복", "apap": "아세트아미노펜", "vk2": "비타민K2",
+    "propolis": "프로폴리스", "collagen": "콜라겐", "lutein": "루테인",
+    "coq10": "코엔자임Q10", "creatine": "크레아틴", "glucosamine": "글루코사민",
 }
 
 
@@ -115,6 +117,9 @@ class Site:
         g = self.ings.get(iid)
         if g and g.get("name", {}).get("ko"):
             return g["name"]["ko"]
+        it = self.items.get(iid)
+        if it and it.get("name", {}).get("ko"):
+            return it["name"]["ko"]
         return {"high_fat": "지방이 있는 식사", "meal": "식사",
                 "vitamin_k_food": "비타민K가 많은 식품"}.get(iid, iid)
 
