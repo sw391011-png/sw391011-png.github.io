@@ -56,7 +56,8 @@ def josa(word, with_batchim, without):
         return with_batchim
     ch = w[-1]
     if not ("가" <= ch <= "힣"):
-        return with_batchim
+        # 라틴문자·숫자로 끝나는 이름(비타민C, K2 등)은 모음으로 읽는 경우가 많다
+        return without
     return with_batchim if (ord(ch) - 0xAC00) % 28 else without
 
 
@@ -411,8 +412,10 @@ class Site:
             title = f'{c["heading"]} {c["short"]}'[:80].rstrip() + "…"
         desc = (f'{c["nameA"]}와(과) {c["nameB"]}을 함께 먹을 때 확인할 점. {c["short"]}. '
                 f'복용 시간표와 근거 출처(식약처·NIH ODS), 최종 검토일 {REVIEWED}을 함께 표시합니다.')
+        jA = josa(c["nameA"], "과", "와")
+        jB = josa(c["nameB"], "을", "를")
         faq = [
-            (f'{c["nameA"]}와 {c["nameB"]}를 같이 먹어도 되나요?',
+            (f'{c["nameA"]}{jA} {c["nameB"]}{jB} 같이 먹어도 되나요?',
              f'{c["conclusion"]} {c["reason"]}'.strip()),
         ]
         if c["gapMin"]:
@@ -541,15 +544,16 @@ class Site:
         comb_html = "".join(
             f'<li><a href="{x["url"]}">{esc(x["label"])} — {esc(x["short"])}</a></li>'
             for x in combos)
+        jn = josa(name, "은", "는")
         faq = [
-            (f'{name}은 언제 먹는 게 좋나요?',
+            (f'{name} 복용 시간, 언제가 좋을까요?',
              f'일반적으로 {SLOT_KO[slot]} 무렵({SLOT_TIME[slot]})이 안내됩니다. '
              f'{"식사와 함께 먹는 편이 좋습니다." if it.get("withFood") else "공복 복용이 가능하지만 속쓰림이 있으면 식후로 옮길 수 있습니다."} '
              '제품 설명서의 복용 방법이 우선입니다.'),
             (f'{name}의 1일 상한은 얼마인가요?',
              (" , ".join(f"{n} {u:,} {un}" for n, u, un in ul_lines) + " (성인 기준)입니다. 여러 제품을 함께 먹으면 합계를 확인하세요."
               if ul_lines else "이 제품의 주요 성분에는 별도 상한이 설정되지 않은 경우가 많지만, 과량 섭취나 병용 위험은 남아 있습니다.")),
-            (f'{name}을 먹을 때 피해야 할 조합이 있나요?',
+            (f'{name} 복용 시 피해야 할 조합이 있나요?',
              "아래 '함께 먹을 때 확인할 조합'을 참고하세요. 처방약(와파린·갑상선약·혈압약 등)을 복용 중이라면 추가 전에 약사·의사와 상담하세요."),
         ]
         ld = {
