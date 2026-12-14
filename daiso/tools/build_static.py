@@ -520,6 +520,98 @@ def weekly_pages():
          f'<p>{link(path, "이번 주 전체 보기 →")}</p></section>'
          f'<section><h2>주별 기록</h2><ul>{"".join(items)}</ul></section>')
     LAST_MOD["weekly/"] = latest.isoformat()
+    share_page(w, path, span)
+
+
+SHARE_PATH = "weekly/share.html"
+
+
+def utm(url, source):
+    sep = "&" if "?" in url else "?"
+    return f"{url}{sep}utm_source={source}&utm_medium=social&utm_campaign=weekly"
+
+
+def short(name, n=34):
+    name = re.sub(r"\s+", " ", name).strip()
+    return name if len(name) <= n else name[: n - 1] + "…"
+
+
+def share_texts(w, path, span):
+    """블로그용 긴 글과 SNS용 짧은 글. 숫자는 모두 이번 주 페이지와 같은 자료에서 온다."""
+    url = BASE + path
+    drops = w["drops"][:5]
+    fresh = w["fresh"][:5]
+    climb = w["climb"][:3]
+    blog = [f"[랭킹킹 주간] {span} 쇼핑몰 랭킹, 이번 주 뜬 상품과 가격 내린 상품", ""]
+    blog.append(f"다이소·올리브영·무신사·코스트코·마켓컬리 등 19개 쇼핑몰 랭킹을 매일 아침 모아 비교해 봤어요. "
+                f"이번 주에는 가격이 내린 상품이 {w['drop_count']}개, 새로 순위에 든 상품이 {w['fresh_count']}개 있었어요.")
+    if drops:
+        blog += ["", "■ 가격이 많이 내린 상품 TOP 5"]
+        blog += [f"{i}. [{r['label']}] {short(r['name'], 48)} — {won(r['old'])} → {won(r['now'])} ({abs(r['change']):.0%} ↓)"
+                 for i, r in enumerate(drops, 1)]
+    if fresh:
+        blog += ["", "■ 새로 순위에 든 상품"]
+        blog += [f"{i}. [{r['label']}] {short(r['name'], 48)} — 현재 {r['rank']}위, {won(r['now'])}"
+                 for i, r in enumerate(fresh, 1)]
+    if climb:
+        blog += ["", "■ 하루 만에 순위가 크게 오른 상품"]
+        blog += [f"{i}. [{it['ml']}] {short(it['n'], 48)} — {int(it['prev'])}위 → {int(it['rk'])}위"
+                 for i, it in enumerate(climb, 1)]
+    blog += ["", "가격은 각 몰 랭킹에서 관측한 표시가라 쿠폰·옵션·배송비에 따라 실제 결제액과 다를 수 있어요. 구매 전에 판매처에서 꼭 확인하세요.",
+             "", f"전체 목록(가격 내린 상품 30개, 새로 뜬 상품 30개)은 여기서 볼 수 있어요 👉 {utm(url, 'blog')}",
+             "", "#다이소추천템 #올리브영랭킹 #무신사랭킹 #코스트코추천템 #이번주인기상품 #가격인하 #랭킹킹"]
+
+    sns = [f"이번 주 쇼핑몰 랭킹 요약 ({span}) 🛒", ""]
+    for r in drops[:3]:
+        sns.append(f"↓ {r['label']} {short(r['name'], 26)} {won(r['old'])}→{won(r['now'])}")
+    for r in fresh[:2]:
+        sns.append(f"🆕 {r['label']} {short(r['name'], 26)} (현재 {r['rank']}위)")
+    sns += ["", f"19개 몰 가격 내린 상품 {w['drop_count']}개 전체 보기 👇", utm(url, "sns"),
+            "", "#다이소 #올리브영 #무신사 #쇼핑랭킹 #랭킹킹"]
+    return "\n".join(blog), "\n".join(sns)
+
+
+def share_page(w, path, span):
+    """운영자가 블로그·SNS에 붙여 넣을 글을 매번 새로 만든다(검색 비노출, 사이트맵 제외)."""
+    blog, sns = share_texts(w, path, span)
+    OUTPUT[SHARE_PATH] = f"""<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>주간 공유용 글 ({escape(span)}) | 랭킹킹</title>
+  <link rel="stylesheet" href="{BASE}editorial.css">
+  <style>textarea{{width:100%;min-height:16rem;font:inherit;font-size:.9rem;line-height:1.6;padding:.75rem;border:1px solid #dadade;border-radius:.5rem;box-sizing:border-box}}
+  button{{margin-top:.5rem;padding:.5rem 1rem;border-radius:.5rem;border:1px solid #2548bb;background:#2548bb;color:#fff;font:inherit;cursor:pointer}}
+  .count{{color:#6b6b73;font-size:.85rem;margin-left:.5rem}}</style>
+</head>
+<body>
+  <header>{link("weekly/", "← 주간 가격·순위 변동")}</header>
+  <main>
+    <h1>이번 주 공유용 글</h1>
+    <p>{escape(span)} 주간 자료로 매일 아침 새로 만들어져요. 복사해서 네이버 블로그, 티스토리, 스레드, 인스타그램 등에 붙여 넣으세요.
+    링크에는 GA4에서 유입 경로를 구분할 수 있도록 utm 꼬리표(blog / sns)가 붙어 있어요. 이 페이지는 검색에 노출되지 않아요.</p>
+    <section><h2>블로그용 (긴 글)</h2>
+      <textarea id="blog" readonly>{escape(blog)}</textarea>
+      <button type="button" data-copy="blog">블로그 글 복사</button><span class="count">{len(blog):,}자</span></section>
+    <section><h2>SNS용 (짧은 글)</h2>
+      <textarea id="sns" readonly>{escape(sns)}</textarea>
+      <button type="button" data-copy="sns">SNS 글 복사</button><span class="count">{len(sns):,}자</span></section>
+    <p>{link(path, "이번 주 페이지 보기")}</p>
+  </main>
+  <script>
+  document.addEventListener("click", function (e) {{
+    var b = e.target.closest("[data-copy]"); if (!b) return;
+    var t = document.getElementById(b.getAttribute("data-copy"));
+    var done = function () {{ var o = b.textContent; b.textContent = "복사했어요"; setTimeout(function () {{ b.textContent = o; }}, 1500); }};
+    if (navigator.clipboard) navigator.clipboard.writeText(t.value).then(done, function () {{ t.select(); document.execCommand("copy"); done(); }});
+    else {{ t.select(); document.execCommand("copy"); done(); }}
+  }});
+  </script>
+</body>
+</html>
+"""
 
 
 def anchor_text(key, label):
@@ -649,7 +741,7 @@ def home():
     paths.append("weekly/")
     paths += sorted((f"weekly/{p.name}" for p in (ROOT / "weekly").glob("*-W*.html")
                      if f"weekly/{p.name}" not in OUTPUT), reverse=True)
-    paths += [p for p in OUTPUT if p.startswith("weekly/") and p != "weekly/"]
+    paths += [p for p in OUTPUT if p.startswith("weekly/") and p not in ("weekly/", SHARE_PATH)]
     paths.append("about.html")
     for url in paths:
         node = ET.SubElement(root, f"{{{ns}}}url")

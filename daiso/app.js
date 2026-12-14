@@ -501,6 +501,12 @@
   function renderSearchTools() {
     if (!el.sortWrap) return;
     el.sortWrap.hidden = false;
+    /* 검색 중이 아니면 기본 정렬은 각 랭킹의 순서이므로 '랭킹순'(급상승 탭은 '상승폭순')으로 보여 준다. */
+    var relOpt = el.sortSel.querySelector('option[value="rel"]');
+    if (relOpt) {
+      relOpt.textContent = (state.q && state.q.trim()) ? "관련도순"
+        : (!state.allMode && currentTab() === "rising" ? "상승폭순" : "랭킹순");
+    }
     el.sortSel.value = state.searchSort;
     el.compareBtn.hidden = !state.allMode;
     el.compareBtn.setAttribute("aria-pressed", state.compareOpen ? "true" : "false");
@@ -768,9 +774,26 @@
 
   /* 어제 랭킹에 없던 상품 표시용 (data/trends.json) */
   function newKey(mall, tabKey, id) { return String(mall) + "|" + String(tabKey || "") + "|" + String(id); }
+  /* 한 랭킹에서 절반 넘게 '신규'면(급상승 목록처럼 매일 통째로 바뀌는 랭킹) 배지가 정보를 주지 못하므로 달지 않는다. */
+  var NEW_SHARE_MAX = 0.5;
+  function newCountOf(mall, tabKey) {
+    if (!state.newCounts) {
+      state.newCounts = {};
+      Object.keys(state.newIds || {}).forEach(function (k) {
+        var pre = k.slice(0, k.lastIndexOf("|"));
+        state.newCounts[pre] = (state.newCounts[pre] || 0) + 1;
+      });
+    }
+    return state.newCounts[String(mall) + "|" + String(tabKey || "")] || 0;
+  }
   function isNewItem(mall, tabKey, id) {
     if (!mall || !id || !state.newIds) return false;
-    return !!state.newIds[newKey(mall, tabKey, id)];
+    if (!state.newIds[newKey(mall, tabKey, id)]) return false;
+    if (tabKey === "rising") return false;
+    var d = state.data[mall];
+    var tab = d && d.tabs && d.tabs[tabKey];
+    var total = tab && tab.items ? tab.items.length : 0;
+    return !(total && newCountOf(mall, tabKey) / total > NEW_SHARE_MAX);
   }
   function ydayBadges(x) { return (x.badges || []).slice(); }
 
@@ -835,7 +858,7 @@
     }
     return '<li class="card' + ((state.allMode || !it.rank) ? " norank" : "") + '" data-mall="' + esc(x.mall) + '" data-id="' + esc(p.id) + '">' +
       '<div class="thumb"><img src="' + esc(p.image) + '" alt="" width="320" height="320"' + lazy +
-        ' decoding="async" referrerpolicy="no-referrer">' + rankBox + badgeHTML(p, it, extraBadges) +
+        ' decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.parentNode.classList.add(\'noimg\');this.remove()">' + rankBox + badgeHTML(p, it, extraBadges) +
         '<button class="card-fav' + (favOn ? " on" : "") + '" type="button" data-fav="' + esc(x.mall) + ':' + esc(p.id) + '"' +
           ' aria-pressed="' + favOn + '" aria-label="' + esc(p.name) + ' 찜하기">' +
           '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.5-9A5.4 5.4 0 0 1 12 6.5 5.4 5.4 0 0 1 21.5 12c-2 4.4-9.5 9-9.5 9Z"/></svg>' +
@@ -2600,7 +2623,7 @@
       : "";
 
     return '<div class="hero">' +
-        '<div class="hero-img"><img src="' + esc(p.image) + '" alt="" decoding="async" referrerpolicy="no-referrer"></div>' +
+        '<div class="hero-img"><img src="' + esc(p.image) + '" alt="" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.parentNode.classList.add(\'noimg\');this.remove()"></div>' +
         "<div>" +
           '<div class="hero-badges">' + badges.join("") + "</div>" +
           '<div class="hero-title-row"><h2 id="sheetTitle">' + esc(p.name) + "</h2>" +
@@ -2927,6 +2950,7 @@
       .then(function (d) {
         state.trends = d;
         state.newIds = d.newIds || {};
+        state.newCounts = null;
         delete state.loadingTrends;
         return d;
       })

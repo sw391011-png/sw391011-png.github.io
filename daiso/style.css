@@ -1093,3 +1093,12 @@ body.has-cmp .footer{padding-bottom:calc(96px + var(--safe-b))}
 @media (min-width:700px){.intro{margin-left:24px;margin-right:24px}}
 @media (max-width:420px){.intro{margin-left:14px;margin-right:14px}}
 body.mode-rising .intro,body.mode-wish .intro,body.mode-coupon .intro{display:none}
+/* 모바일: 몰·카테고리 줄이 옆으로 넘어간다는 것이 보이도록 오른쪽 흐림을 넓힌다 */
+@media (max-width:700px){
+  .malls.fade-r,.tabs.fade-r,.chips.fade-r{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 48px),transparent 100%);mask-image:linear-gradient(90deg,#000 calc(100% - 48px),transparent 100%)}
+  .malls.fade-l.fade-r,.tabs.fade-l.fade-r,.chips.fade-l.fade-r{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 24px,#000 calc(100% - 48px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 24px,#000 calc(100% - 48px),transparent 100%)}
+}
+/* 상품 이미지를 못 불러올 때 */
+.thumb.noimg,.hero-img.noimg{display:flex;align-items:center;justify-content:center}
+.thumb.noimg::after,.hero-img.noimg::after{content:"이미지 준비 중";font-size:12px;color:var(--muted-2);letter-spacing:-.02em}
+.hero-img.noimg::after{font-size:11px}
