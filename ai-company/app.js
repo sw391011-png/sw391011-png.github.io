@@ -26,7 +26,7 @@
       models: ['openai/gpt-6.2-sol', 'google/gemini-3.8-flash', 'anthropic/claude-sonnet-5-5'],
       keyHint: '해당 서비스의 키', keyUrl: ''
     },
-    manual: { label: '직접 붙여넣기 (피클·뮤즈 등 앱)', short: '직접', models: ['피클', '뮤즈'] },
+    manual: { label: '채팅창 연결 (키 없이, 로그인한 앱)', short: '채팅창', models: ['ChatGPT', 'Gemini', 'Claude', '피클', '뮤즈'] },
     demo: { label: '체험 모드 (키 없이)', short: '체험', models: ['demo'] }
   };
 
@@ -40,6 +40,46 @@
     { emoji: '📣', name: '하이쿠', title: '마케팅팀장', provider: 'claude', model: 'claude-haiku-5-5',
       role: '어떻게 알리고 첫 고객을 데려올지 생각한다. 비용이 적게 드는 홍보 방법과 측정할 숫자를 제시한다.' }
   ];
+
+  /* 채팅창 연결: 앱 이름 → 열 주소. q가 있으면 질문을 미리 채워 연다(길면 복사만) */
+  const CHAT_APPS = [
+    { re: /chat\s*gpt|지피티|openai|gpt/i, url: 'https://chatgpt.com/', q: 'https://chatgpt.com/?q=' },
+    { re: /claude|클로드|anthropic/i, url: 'https://claude.ai/new', q: 'https://claude.ai/new?q=' },
+    { re: /gemini|제미나이|bard/i, url: 'https://gemini.google.com/app' },
+    { re: /muse|뮤즈|meta/i, url: 'https://www.meta.ai/' }
+  ];
+  const PROVIDER_APP = { claude: 'Claude', openai: 'ChatGPT', gemini: 'Gemini' };
+  function chatLink(appName, prompt) {
+    const a = CHAT_APPS.find(x => x.re.test(appName || ''));
+    if (!a) return null;
+    if (a.q) { const u = a.q + encodeURIComponent(prompt); if (u.length < 6000) return { url: u, prefilled: true }; }
+    return { url: a.url, prefilled: false };
+  }
+
+  /* 회의 방식 (ChatDev의 단계형 협업, MultipleChat의 Collaborate 체인, Symposium의 토론을 참고) */
+  const MODES = {
+    free: { label: '자유 회의', rule: '- 앞선 발언이 있으면 누군가의 의견을 이름으로 짚고 동의·반박·보완 중 하나를 분명히 한다.\n- 이미 나온 말을 반복하지 말고 새 근거나 제안을 하나 이상 더한다.',
+      summary: '- 회의록을 정리한다: 결정 사항, 의견이 갈린 점(누가 어떤 입장이었는지), 담당자별 할 일, 다음 단계를 굵은 제목과 함께 짧게 쓴다.' },
+    relay: { label: '릴레이 작업 (초안→검토→완성)', rule: '- 이 회의는 결과물 하나를 함께 만드는 릴레이다. 앞 사람의 최신 결과물을 이어받아 네 역할 관점에서 고치고 보탠다.\n- 먼저 무엇을 바꿨는지 한두 줄로 말하고, 그 아래에 고친 결과물 전체를 다시 쓴다. 첫 발언자라면 초안을 쓴다.',
+      summary: '- 지금까지의 결과물을 최종본으로 다듬어 전체를 쓰고, 그 아래에 남은 보완점을 짧게 적는다.' },
+    debate: { label: '찬반 토론', rule: '- 이 회의는 찬반 토론이다. 너의 입장은 아래 "토론 입장"을 따른다.\n- 상대편의 가장 강한 주장을 이름으로 짚어 반박하고, 우리 편 근거를 하나 이상 더한다.',
+      summary: '- 토론을 판정한다: 찬성 측 핵심 근거, 반대 측 핵심 근거, 어느 쪽이 더 설득력 있었는지와 이유, 최종 결정과 조건을 굵은 제목과 함께 쓴다. 너 자신의 입장은 내려놓고 공정하게 판정한다.' }
+  };
+
+  /* 팀 프리셋 */
+  const PRESETS = {
+    startup: { label: '스타트업 (기본)', staff: DEFAULT_STAFF },
+    content: { label: '콘텐츠 제작팀', staff: [
+      { emoji: '📰', name: '편집장', title: '편집장', role: '주제와 방향을 정하고 독자에게 무엇을 줄지 판단한다. 최종 결정을 내린다.' },
+      { emoji: '✍️', name: '작가', title: '작가', role: '실제 글이나 대본 초안을 쓴다. 쉬운 말과 구체적인 예시를 쓴다.' },
+      { emoji: '🔎', name: '팩트체커', title: '검토자', role: '틀린 정보, 과장, 빠진 근거를 찾아낸다. 고칠 문장을 구체적으로 제안한다.' },
+      { emoji: '📱', name: 'SNS', title: 'SNS 담당', role: '제목, 썸네일 문구, 해시태그처럼 사람들이 누르게 만드는 부분을 맡는다.' }] },
+    invest: { label: '투자 심사 위원회', staff: [
+      { emoji: '⚖️', name: '위원장', title: '심사위원장', role: '양쪽 의견을 듣고 투자할지 말지 조건과 함께 결정한다.' },
+      { emoji: '🚀', name: '낙관론자', title: '성장 담당', role: '이 기회가 잘될 이유와 최대 성장 시나리오를 근거와 함께 제시한다.' },
+      { emoji: '🧯', name: '비관론자', title: '리스크 담당', role: '망할 수 있는 이유, 숨은 비용, 최악의 시나리오를 따진다.' },
+      { emoji: '📊', name: '재무', title: '재무분석가', role: '돈의 흐름을 숫자로 본다. 필요한 돈, 손익분기점, 회수 기간을 추정치임을 밝히고 계산한다.' }] }
+  };
 
   const LENGTHS = { short: '2~3문장(100자 안팎)', normal: '3~5문장(250자 안팎)', long: '6~10문장(500자 안팎)' };
 
@@ -111,7 +151,7 @@
       fillModels(); node.appendChild(dl);
       const mi = q('.s-model'); mi.setAttribute('list', dl.id); mi.value = s.model;
       mi.disabled = s.provider === 'demo';
-      if (s.provider === 'manual') { q('.s-model').closest('label').firstChild.textContent = '사용하는 앱 이름'; }
+      if (s.provider === 'manual') { q('.s-model').closest('label').firstChild.textContent = '연결할 앱 (ChatGPT·Gemini·Claude·피클 등)'; }
       if (i === 0) node.classList.add('lead');
 
       const bind = (c, f) => q(c).addEventListener('input', e => { s[f] = e.target.value; saveConf(); });
@@ -132,6 +172,25 @@
 
   $('#btnAddStaff').addEventListener('click', () => {
     conf.staff.push({ id: uid(), emoji: '🙂', name: '새 직원', title: '팀원', provider: 'claude', model: PROVIDERS.claude.models[0], role: '맡은 분야의 관점에서 의견을 낸다.' });
+    saveConf(); renderStaff();
+  });
+  const presetSel = $('#presetSel');
+  Object.entries(PRESETS).forEach(([k, p]) => { const o = el('option', null, p.label); o.value = k; presetSel.appendChild(o); });
+  $('#btnPreset').addEventListener('click', () => {
+    const p = PRESETS[presetSel.value];
+    if (!confirm(`직원을 「${p.label}」 팀으로 바꿀까요? (회의 기록은 그대로입니다)`)) return;
+    const cycle = ['claude', 'openai', 'gemini', 'claude'];
+    const useChat = conf.staff.length && conf.staff.every(s => s.provider === 'manual');
+    conf.staff = p.staff.map((s, i) => {
+      const prov = s.provider || cycle[i % cycle.length];
+      const model = s.model || PROVIDERS[prov].models[0];
+      return useChat ? { id: uid(), ...s, provider: 'manual', model: PROVIDER_APP[prov] || 'ChatGPT' } : { id: uid(), ...s, provider: prov, model };
+    });
+    saveConf(); renderStaff();
+  });
+  $('#btnChatMode').addEventListener('click', () => {
+    if (!confirm('모든 직원을 「채팅창 연결」로 바꿀까요? API 키 없이, 로그인한 ChatGPT·Gemini·Claude 채팅창에 질문을 붙여넣고 답을 가져오는 방식입니다.')) return;
+    conf.staff.forEach(s => { if (s.provider !== 'manual') { s.model = PROVIDER_APP[s.provider] || 'ChatGPT'; s.provider = 'manual'; } });
     saveConf(); renderStaff();
   });
   $('#btnResetStaff').addEventListener('click', () => {
@@ -282,12 +341,13 @@
       return `<span class="chip">${esc(s.emoji || '')} ${esc(s.name)} <small>${esc(s.title)} · ${esc(tag)}</small></span>`;
     }).join(' ');
     const demoCount = conf.staff.filter(s => effectiveProvider(s) === 'demo').length;
-    if (demoCount) box.innerHTML += `<br><span class="muted">키가 없는 ${demoCount}명은 체험 모드로 답합니다. 「API 키」 탭에서 키를 넣어 주세요.</span>`;
+    if (demoCount) box.innerHTML += `<br><span class="muted">키가 없는 ${demoCount}명은 체험 모드로 답합니다. 실제 AI로 하려면 「API 키」 탭에 키를 넣거나, 「직원·역할」에서 <b>채팅창 방식</b>(키 없이 로그인한 ChatGPT·Gemini·Claude 사용)으로 바꿔 주세요.</span>`;
   }
 
   function systemPrompt(s, meeting, isSummary) {
     const c = meeting.company;
     const others = meeting.staff.filter(x => x.id !== s.id).map(x => `${x.name}(${x.title})`).join(', ');
+    const mode = MODES[meeting.mode] || MODES.free;
     return [
       `너는 "${c.name || 'AI 회사'}"의 ${s.title} "${s.name}"이다.`,
       c.goal ? `회사 소개: ${c.goal}` : '',
@@ -295,18 +355,25 @@
       `지금은 사내 회의 중이다. 다른 참석자: ${others || '없음'}. "사장님"은 이 회사의 주인(사용자)이다.`,
       '규칙:',
       '- 한국어로, 회의에서 말하듯 자연스럽게 말한다.',
-      isSummary
-        ? '- 회의록을 정리한다: 결정 사항, 담당자별 할 일, 남은 쟁점, 다음 단계를 굵은 제목과 함께 짧게 쓴다.'
-        : `- 앞선 발언이 있으면 누군가의 의견을 이름으로 짚고 동의·반박·보완 중 하나를 분명히 한다.\n- 이미 나온 말을 반복하지 말고 새 근거나 제안을 하나 이상 더한다.\n- 길이: ${LENGTHS[meeting.length] || LENGTHS.normal}.`,
+      isSummary ? mode.summary : mode.rule,
+      !isSummary && meeting.mode === 'debate' ? `- 토론 입장: **${debateSide(s, meeting)}**` : '',
+      !isSummary ? `- 길이: ${meeting.mode === 'relay' ? '변경 설명은 짧게, 결과물은 필요한 만큼' : (LENGTHS[meeting.length] || LENGTHS.normal)}.` : '',
       '- 다른 참석자의 발언을 대신 쓰지 않는다. 자기 이름표("이름:")를 앞에 붙이지 말고 발언 내용만 쓴다.',
       '- 확인하지 않은 수치를 사실처럼 말하지 않는다. 추정이면 추정이라고 말한다.',
       '- 사장님이 한 말이 있으면 우선적으로 반영한다.'
     ].filter(Boolean).join('\n');
   }
 
+  function debateSide(s, meeting) {
+    const i = meeting.staff.findIndex(x => x.id === s.id);
+    if (i === 0 && meeting.staff.length > 2) return '사회자 (어느 편도 들지 않고, 양측의 약한 고리를 짚는 질문을 던진다. 판정은 마지막 회의록에서 한다)';
+    const k = meeting.staff.length > 2 ? i - 1 : i;
+    return k % 2 === 0 ? '찬성' : '반대';
+  }
+
   function transcript(meeting) {
     const lines = meeting.messages.filter(m => m.kind !== 'error').map(m =>
-      m.kind === 'owner' ? `[사장님]: ${m.text}` : `[${m.name}(${m.title})]: ${m.text}`);
+      m.kind === 'owner' ? `[사장님]: ${m.text}` : m.kind === 'round' ? m.text : `[${m.name}(${m.title})${m.liked ? ' ⭐사장님이 좋아함' : ''}]: ${m.text}`);
     let text = lines.join('\n\n');
     if (text.length > 14000) text = '…(앞부분 생략)…\n\n' + text.slice(-14000);
     return text;
@@ -325,7 +392,7 @@
     return {
       id: uid(), topic, createdAt: Date.now(), updatedAt: Date.now(),
       company: clone(conf.company), staff: snapshotStaff(),
-      length: $('#length').value, rounds: 0, messages: []
+      length: $('#length').value, mode: $('#mode').value, rounds: 0, messages: []
     };
   }
 
@@ -343,9 +410,19 @@
     } else if (m.kind === 'round') {
       wrap.textContent = m.text;
     } else {
-      const ai = m.provider === 'demo' ? '체험 모드' : m.provider === 'manual' ? `${m.model} (붙여넣기)` : `${PROVIDERS[m.provider]?.short || m.provider} · ${m.model}`;
+      const ai = m.provider === 'demo' ? '체험 모드' : m.provider === 'manual' ? `${m.model} 채팅창` : `${PROVIDERS[m.provider]?.short || m.provider} · ${m.model}`;
       wrap.innerHTML = `<div class="who">${esc(m.emoji || '')} <b>${esc(m.name)}</b> <span class="title">${esc(m.title)}</span>${m.summary ? ' <span class="badge">회의록</span>' : ''} <span class="ai">${esc(ai)}</span></div>` +
         `<div class="text">${fmtText(m.text)}</div>`;
+      if (m.kind === 'ai') {
+        const like = el('button', 'like' + (m.liked ? ' on' : ''), m.liked ? '⭐ 좋은 의견' : '☆ 좋은 의견');
+        like.title = '좋은 의견으로 표시하면 다음 발언과 회의록에서 더 중요하게 다룹니다';
+        like.onclick = () => {
+          m.liked = !m.liked;
+          like.className = 'like' + (m.liked ? ' on' : ''); like.textContent = m.liked ? '⭐ 좋은 의견' : '☆ 좋은 의견';
+          const owner = logs.find(x => x.messages.includes(m)); if (owner) persistMeeting(owner);
+        };
+        wrap.appendChild(like);
+      }
     }
     return wrap;
   }
@@ -382,24 +459,33 @@
   /* 직접 붙여넣기: 질문을 복사해 다른 AI 앱(피클 등)에 붙여넣고, 답을 다시 붙여넣는다 */
   function manualTurn(s, system, user, signal) {
     const appName = s.model || 'AI 앱';
-    const prompt = `${system}\n\n---\n\n${user}\n\n(위 지시에 맞춰 회의 발언만 답해 주세요.)`;
+    const prompt = `[AI 회사 회의 앱에서 보낸 요청입니다. 아래 설정의 인물로서 이번 발언만 써 주세요.]\n\n${system}\n\n---\n\n${user}`;
+    const link = chatLink(appName, prompt);
     const box = el('div', 'msg manual');
     box.innerHTML = `<div class="who">${esc(s.emoji || '')} <b>${esc(s.name)}</b> <span class="title">${esc(s.title)}</span> 차례 · ${esc(appName)}에서 받아 오기</div>` +
-      `<ol class="steps"><li>「질문 복사」를 누르고 ${esc(appName)}에 붙여넣으세요.</li><li>${esc(appName)}의 답을 복사해 아래 칸에 붙여넣고 「넣기」를 누르세요.</li></ol>`;
+      `<ol class="steps"><li>${link ? `「질문 복사 + ${esc(appName)} 열기」를 누르면 새 탭에 ${esc(appName)}가 열려요. ${link.prefilled ? '질문이 미리 채워져 있으니 보내기만 누르세요.' : '입력창에 붙여넣기(Ctrl+V / 길게 눌러 붙여넣기) 하세요.'}` : `「질문 복사」를 누르고 ${esc(appName)}에 붙여넣으세요.`}</li><li>${esc(appName)}의 답을 복사해 아래 칸에 붙여넣고 「넣기」를 누르세요.</li></ol>`;
     const pre = el('textarea', 'mprompt'); pre.readOnly = true; pre.rows = 4; pre.value = prompt;
     const row = el('div', 'row');
-    const copy = el('button', 'primary', '질문 복사');
+    const copy = el('button', 'primary', link ? `질문 복사 + ${appName} 열기` : '질문 복사');
+    const copyOnly = el('button', 'ghost', '복사만');
     const ans = el('textarea', 'manswer'); ans.rows = 4; ans.placeholder = `${appName}의 답을 여기에 붙여넣기`;
     const row2 = el('div', 'row');
     const ok = el('button', 'primary', '넣기');
     const skip = el('button', 'ghost', '이번 차례 건너뛰기');
-    row.append(copy); row2.append(ok, skip);
+    row.append(copy); if (link) row.append(copyOnly); row2.append(ok, skip);
     box.append(pre, row, ans, row2);
     const chat = $('#chat'); chat.appendChild(box); chat.scrollTop = chat.scrollHeight;
-    copy.onclick = async () => {
-      try { await navigator.clipboard.writeText(prompt); copy.textContent = '복사됨 ✓'; }
-      catch { pre.focus(); pre.select(); alertBox('자동 복사가 안 돼요. 선택된 글을 직접 복사해 주세요.'); }
+    const doCopy = (btn) => {
+      const pr = navigator.clipboard ? navigator.clipboard.writeText(prompt) : Promise.reject(new Error('no clipboard'));
+      pr.then(() => { btn.textContent = '복사됨 ✓'; })
+        .catch(() => { pre.focus(); pre.select(); alertBox('자동 복사가 안 돼요. 선택된 글을 직접 복사해 주세요.'); });
     };
+    copy.onclick = () => {
+      doCopy(copy);
+      if (link) { const w = window.open(link.url, 'aico_' + appName.replace(/\W/g, '')); if (w) { try { w.opener = null; } catch {} } }
+      setTimeout(() => ans.focus({ preventScroll: true }), 300);
+    };
+    copyOnly.onclick = () => doCopy(copyOnly);
     setRunning(true, `${s.name} 답 기다리는 중 (${appName})`);
     return new Promise((resolve, reject) => {
       const done = v => { box.remove(); resolve(v); };
@@ -515,12 +601,13 @@
   /* ── 회의 기록 ────────────────────────────────────────── */
   function toMarkdown(m) {
     const out = [`# ${m.topic}`, '', `- 회사: ${m.company.name || 'AI 회사'}`, `- 일시: ${new Date(m.createdAt).toLocaleString('ko-KR')}`,
-      `- 참석자: ${m.staff.map(s => `${s.name}(${s.title}, ${s.effective === 'demo' ? '체험' : s.model})`).join(', ')}`, ''];
+      `- 방식: ${(MODES[m.mode] || MODES.free).label}`,
+      `- 참석자: ${m.staff.map(s => `${s.name}(${s.title}, ${s.effective === 'demo' ? '체험' : s.effective === 'manual' ? s.model + ' 채팅창' : s.model})`).join(', ')}`, ''];
     m.messages.forEach(x => {
       if (x.kind === 'round') out.push(`## ${x.text.replace(/—/g, '').trim()}`, '');
       else if (x.kind === 'owner') out.push(`**사장님(나)**: ${x.text}`, '');
       else if (x.kind === 'error') out.push(`> ⚠️ ${x.text}`, '');
-      else out.push(`**${x.emoji || ''} ${x.name} (${x.title})**${x.summary ? ' — 회의록' : ''}`, '', x.text, '');
+      else out.push(`**${x.emoji || ''} ${x.name} (${x.title})**${x.summary ? ' — 회의록' : ''}${x.liked ? ' ⭐' : ''}`, '', x.text, '');
     });
     return out.join('\n');
   }

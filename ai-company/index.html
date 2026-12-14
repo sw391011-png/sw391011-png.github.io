@@ -7,7 +7,7 @@
 <title>AI 회사 — 여러 AI에게 역할을 주고 회의시키기</title>
 <meta name="description" content="ChatGPT·Gemini·Claude 등 여러 AI를 한 회사의 직원으로 앉히고 역할을 정해 회의를 시킵니다. 대화는 모두 기록으로 남습니다.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏢</text></svg>">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <header class="top">
@@ -28,6 +28,13 @@
         <textarea id="topic" rows="2" placeholder="예) 우리 회사 첫 번째 상품으로 무엇을 만들까?"></textarea>
       </label>
       <div class="row">
+        <label class="small">회의 방식
+          <select id="mode">
+            <option value="free" selected>자유 회의</option>
+            <option value="relay">릴레이 작업 (초안→검토→완성)</option>
+            <option value="debate">찬반 토론</option>
+          </select>
+        </label>
         <label class="small">라운드 수
           <select id="rounds"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option></select>
         </label>
@@ -67,6 +74,17 @@
       <label>회사 목표·소개 (모든 직원이 알고 있는 내용)
         <textarea id="companyGoal" rows="2" placeholder="예) 1인 창업 회사. 작은 웹 서비스를 만들어 수익을 낸다."></textarea>
       </label>
+    </div>
+    <div class="card">
+      <h3>빠른 설정</h3>
+      <div class="row">
+        <label class="grow">팀 구성 바꾸기 <select id="presetSel"></select></label>
+        <button id="btnPreset">이 팀으로 바꾸기</button>
+      </div>
+      <div class="row">
+        <button id="btnChatMode" class="primary">🔗 키 없이 채팅창 방식으로 바꾸기</button>
+      </div>
+      <p class="muted">채팅창 방식: 직원 차례가 오면 질문이 복사되고 로그인한 ChatGPT·Gemini·Claude 창이 열려요. 그 답을 붙여넣으면 회의가 이어집니다. 요금은 각자 쓰는 구독 그대로예요.</p>
     </div>
     <p class="muted">발언 순서는 아래 목록 순서입니다. 첫 번째 직원이 회의록을 정리하는 대표 역할을 맡습니다.</p>
     <div id="staffList"></div>
@@ -129,7 +147,7 @@
   </div>
 </template>
 
-<script src="app.js?v=2"></script>
+<script src="app.js?v=3"></script>
 <script src="/visit.js" defer></script>
 </body>
 </html>
