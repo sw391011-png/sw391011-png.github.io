@@ -41,7 +41,7 @@
         <label class="small">발언 길이
           <select id="length"><option value="short">짧게</option><option value="normal" selected>보통</option><option value="long">길게</option></select>
         </label>
-        <label class="check"><input type="checkbox" id="summaryOn" checked> 끝나면 대표가 회의록 정리</label>
+        <label class="check"><input type="checkbox" id="summaryOn" checked> 끝나면 대표(CEO)가 회의 마무리</label>
       </div>
       <p class="attendees" id="attendees"></p>
       <button class="primary" id="btnStart">회의 시작</button>
@@ -86,7 +86,7 @@
       </div>
       <p class="muted">채팅창 방식: 직원 차례가 오면 질문이 복사되고 로그인한 ChatGPT·Gemini·Claude 창이 열려요. 그 답을 붙여넣으면 회의가 이어집니다. 요금은 각자 쓰는 구독 그대로예요.</p>
     </div>
-    <p class="muted">발언 순서는 아래 목록 순서입니다. 첫 번째 직원이 회의록을 정리하는 대표 역할을 맡습니다.</p>
+    <p class="muted">발언 순서는 아래 목록 순서입니다. 첫 번째 자리는 대표(CEO)로, 기본은 <b>사장님(나)이 직접 참여</b>해서 방향을 정하고 회의를 마무리합니다. AI에게 맡기고 싶으면 AI 종류를 바꾸세요.</p>
     <div id="staffList"></div>
     <div class="row">
       <button id="btnAddStaff">＋ 직원 추가</button>
@@ -147,7 +147,7 @@
   </div>
 </template>
 
-<script src="app.js?v=3"></script>
+<script src="app.js?v=4"></script>
 <script src="/visit.js" defer></script>
 </body>
 </html>
