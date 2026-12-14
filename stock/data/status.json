@@ -1,7 +1,7 @@
 {
- "generatedAt": "2026-12-14T23:55:47+09:00",
+ "generatedAt": "2026-12-15T00:05:58+09:00",
  "errors": [],
  "sources": {},
- "candleMode": "auto (skipped, KST 23:00 outside 04-09 window)",
- "elapsedSec": 38.6
+ "candleMode": "auto (skipped, KST 00:00 outside 04-09 window)",
+ "elapsedSec": 32.0
 }
