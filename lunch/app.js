@@ -1358,6 +1358,12 @@
 
     $("balanceBtn").addEventListener("click", applyBalance);
 
+    ["baeminLink", "coupangLink"].forEach(function (id) {
+      $(id).addEventListener("click", function () {
+        if (state.result) copyText(state.result.n, "메뉴 이름을 복사했어요. 앱 검색창에 붙여넣으세요.");
+      });
+    });
+
     $("dailyGrid").addEventListener("click", function (e) {
       var btn = e.target.closest("button[data-add]");
       if (btn) putInWheel(btn.getAttribute("data-add"));

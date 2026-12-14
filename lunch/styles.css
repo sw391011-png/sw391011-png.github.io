@@ -509,3 +509,4 @@ button{font-family:inherit}
 /* v2.2: 앵커 스크롤이 sticky 헤더에 가리지 않게 */
 .card,section[id],div[id]{scroll-margin-top:76px}
 .result-art{width:104px;height:104px}
+.delivery-note{margin:2px 0 0;flex-basis:100%;font-size:11px;color:var(--muted);font-weight:600}
