@@ -11,6 +11,160 @@
   var SLOT_KEYS = ["emptyAM", "morning", "lunch", "dinner", "bed"];
   var DEFAULT_TIMES = { emptyAM: "07:00", morning: "08:30", lunch: "13:00", dinner: "19:00", bed: "22:30" };
 
+  /* v2 신규 문구(ko·en). 다른 언어는 en으로 대체 표시된다. */
+  var EXTRA = {
+    ko: {
+      "app.sub": "내가 먹는 약, 성분이 겹치는지 확인하세요",
+      "app.tagline": "겹치는 성분, 넘치는 상한, 놓치는 시간",
+      "guide.s2t": "중복·상한 확인", "guide.s2d": "건수로 바로 보기",
+      "guide.s3t": "약사에게 보여 주기", "guide.s3d": "한 장 요약 인쇄",
+      "guide.note": "회원가입 없이 기기 안에만 저장 · 복약 판단은 약사·의사와 상담",
+      "tray.cta": "확인하기",
+      "warn.none": "알려진 상호작용 없음",
+      "warn.synergy": "함께 챙기는 조합",
+      "warn.srcnote": "각 항목의 근거 출처와 검토일은 항목 안에 표시됩니다. 항목이 없어도 안전을 뜻하지 않습니다.",
+      "counts.need": "확인 필요", "counts.gap": "간격 조절", "counts.over": "1일 상한 초과",
+      "counts.dup": "중복 성분", "counts.rx": "약사 확인 권장", "counts.food": "음식·습관 참고",
+      "counts.syn": "함께 챙기는 조합", "counts.unit": "건",
+      "counts.none": "공개 데이터에서 확인된 중복·상호작용 항목이 없어요",
+      "counts.note": "안전도 점수는 매기지 않습니다. 아래 항목과 근거를 직접 확인하세요. 항목이 없다는 것이 안전을 보장하지는 않아요.",
+      "counts.empty": "약을 2개 이상 선택하면 겹치는 성분을 확인해 드려요",
+      "src.reviewed": "검토일",
+      "total.title": "성분별 1일 합계",
+      "total.sub": "제품을 선택한 뒤 1회 복용량(정·캡슐 수)과 하루 횟수를 넣으면 합계와 1일 상한을 비교합니다. 값은 이 기기에만 저장돼요.",
+      "total.note": "상한(UL)은 성인 기준 참고값이고, 표시되지 않은 성분은 상한이 설정되지 않은 성분이에요. 상한 이하라도 개인 상태에 따라 위험이 있을 수 있습니다.",
+      "total.col.item": "제품", "total.col.dose": "1회", "total.col.freq": "하루",
+      "total.col.ing": "성분", "total.col.sum": "1일 합계", "total.col.ul": "성인 상한",
+      "total.over": "초과", "total.unknown": "함량 미확인", "total.est": "예시 함량",
+      "rx.title": "처방약은 따로 확인하세요",
+      "rx.sub": "처방약은 용량·시간이 처방에 따라 정해집니다. 이 앱의 시간표는 참고용 초안이며, 처방을 바꾸는 근거가 될 수 없어요.",
+      "rx.note": "복용 중단·용량 변경은 반드시 처방한 의사와 상의하세요.",
+      "streak.title": "연속 복용",
+      "streak.days": "{n}일 연속으로 모두 챙겼어요",
+      "streak.none": "오늘 체크를 마치면 연속 기록이 시작돼요",
+      "streak.break": "어제는 다 못 챙겼어요. 오늘부터 다시 세요.",
+      "streak.missed": "놓친 복용은 다음 시간에 두 배로 먹지 마세요. 한 번 건너뛰었다면 정해진 다음 시간에 평소 용량만 복용하고, 처방약이라면 약사·의사에게 알리세요.",
+      "refill.title": "재구매 알림",
+      "refill.sub": "남은 개수를 넣으면 하루 복용량으로 계산해 언제 떨어지는지 알려드려요.",
+      "refill.remain": "남은 개수", "refill.perday": "하루 {n}정 소모",
+      "refill.dday": "{n}일 뒤 떨어져요", "refill.today": "오늘 떨어져요",
+      "refill.soon": "곧 떨어져요", "refill.ok": "{n}일 남았어요",
+      "refill.none": "남은 개수를 넣어 두면 미리 알려드려요.",
+      "sum.title": "약사·의사에게 보여 주세요",
+      "sum.sub": "지금 목록을 한 장으로 정리합니다. 인쇄하거나 PDF로 저장해 약국·병원에 가져가세요.",
+      "sum.print": "인쇄 · PDF 저장", "sum.copy": "텍스트 복사", "sum.copied": "복사했어요",
+      "sum.head": "복약 확인 요청서",
+      "sum.who": "작성자", "sum.date": "작성일",
+      "sum.items": "복용 중인 약·영양제",
+      "sum.totals": "성분 1일 합계(입력값 기준)",
+      "sum.checks": "확인이 필요한 항목",
+      "sum.questions": "약사·의사에게 물어볼 것",
+      "sum.q1": "이 조합에서 복용 시간이나 간격을 조정해야 하나요?",
+      "sum.q2": "1일 합계가 상한을 넘는 성분이 있나요? 제품을 바꾸거나 줄여야 하나요?",
+      "sum.q3": "복용 중인 처방약과 겹치거나 흡수를 방해하는 성분이 있나요?",
+      "sum.q4": "임신·수유 중이거나 신장·간 기능을 고려해야 하나요?",
+      "sum.empty": "선택한 약이 없습니다.",
+      "sum.foot": "이 문서는 약체크(MEDCHECK)로 정리한 참고 자료입니다. 진단·처방을 대신하지 않습니다.",
+      "share.hook": "우리 부모님 약도 한 번 확인해 보세요",
+      "share.send": "공유하기",
+      "paste.title": "약봉투·제품 라벨 문구 붙여넣기",
+      "paste.sub": "약봉투나 제품 라벨에 적힌 이름·성분을 붙여넣으면 아는 제품을 찾아 선택해 드립니다. 사진 인식(OCR)은 아직 지원하지 않아요.",
+      "paste.ph": "예: 종합비타민 1정, 마그네슘 200mg, 타이레놀 500mg",
+      "paste.cta": "붙여넣은 문구에서 찾기", "paste.clear": "지우기",
+      "paste.found": "{n}개 제품을 찾아 선택했어요: {names}",
+      "paste.none": "아는 제품을 찾지 못했어요. '직접 추가'로 등록하거나 제품명을 짧게 적어 보세요.",
+      "about.title": "소개 · 데이터 출처 · 한계",
+      "about.who.t": "만든 사람",
+      "about.who.d": "하상욱(@sw391011-png)이 개인적으로 만들어 무료로 운영합니다. 의료기관이나 제약사가 만든 서비스가 아닙니다.",
+      "about.src.t": "데이터 출처",
+      "about.src.d": "식약처 건강기능식품 기준·의약품안전나라(DUR) 공개 정보, 미국 NIH Office of Dietary Supplements 자료, 제품 표시사항을 참고해 정리했습니다. 성분별 상한은 성인 기준입니다.",
+      "about.upd.t": "갱신 주기",
+      "about.upd.d": "최종 검토일 {date} · 다음 검토 예정 {next}. 분기마다 공개 자료를 다시 확인합니다.",
+      "about.limit.t": "한계",
+      "about.limit.d": "제품별 실제 함량, 개인의 질환·신장·간 기능, 복용 중인 처방약 전체를 반영하지 못합니다. 임신·수유 중이거나 처방약을 복용한다면 반드시 약사·의사와 상담하세요. 이 앱은 진단·처방을 대신하지 않습니다.",
+      "about.guide": "조합·성분별 복용 가이드 모아 보기",
+      "fam.label": "가족", "fam.me": "나", "fam.add": "＋ 가족 추가",
+      "fam.addPrompt": "누구의 복용 목록인가요? (예: 엄마)",
+      "fam.added": "{name} 프로필을 만들었어요",
+      "fam.switched": "{name} 프로필로 바꿨어요"
+    },
+    en: {
+      "app.sub": "Check whether your medicines share ingredients",
+      "app.tagline": "Overlapping ingredients, upper limits, timing",
+      "guide.s2t": "Check overlap", "guide.s2d": "as a count",
+      "guide.s3t": "Show a pharmacist", "guide.s3d": "one-page summary",
+      "guide.note": "No sign-up, stored on this device only · Ask a pharmacist for decisions",
+      "tray.cta": "Check",
+      "warn.none": "No known interaction",
+      "warn.synergy": "Routine pairing",
+      "warn.srcnote": "Each item shows its source and review date. No item does not mean safe.",
+      "counts.need": "Needs a check", "counts.gap": "Timing gap", "counts.over": "Above daily limit",
+      "counts.dup": "Duplicate ingredient", "counts.rx": "Ask a pharmacist", "counts.food": "Food/habit note",
+      "counts.syn": "Routine pairing", "counts.unit": "",
+      "counts.none": "No overlap or interaction found in the public data",
+      "counts.note": "There is no safety score. Read the items and their sources below. No item does not guarantee safety.",
+      "counts.empty": "Select two or more items to check overlapping ingredients",
+      "src.reviewed": "reviewed",
+      "total.title": "Daily total by ingredient",
+      "total.sub": "Enter units per dose and times per day to compare the daily total with the adult upper limit. Stored on this device only.",
+      "total.note": "Upper limits are adult reference values. Ingredients without a shown limit have no established UL. Values below the limit can still carry risk.",
+      "total.col.item": "Product", "total.col.dose": "Per dose", "total.col.freq": "Per day",
+      "total.col.ing": "Ingredient", "total.col.sum": "Daily total", "total.col.ul": "Adult limit",
+      "total.over": "over", "total.unknown": "amount unknown", "total.est": "example amount",
+      "rx.title": "Prescription medicines need a separate check",
+      "rx.sub": "Dose and timing of prescription medicines follow the prescription. The schedule here is a reference draft.",
+      "rx.note": "Do not stop or change a prescription without talking to the prescriber.",
+      "streak.title": "Streak",
+      "streak.days": "{n} days in a row fully checked",
+      "streak.none": "Finish today's check to start a streak",
+      "streak.break": "Yesterday was incomplete. Start again today.",
+      "streak.missed": "Do not double the next dose after a missed one. Take the usual amount at the next scheduled time, and tell a pharmacist if it was a prescription medicine.",
+      "refill.title": "Refill reminder",
+      "refill.sub": "Enter the remaining count to see when it runs out.",
+      "refill.remain": "Remaining", "refill.perday": "{n} per day",
+      "refill.dday": "Runs out in {n} days", "refill.today": "Runs out today",
+      "refill.soon": "Running low", "refill.ok": "{n} days left",
+      "refill.none": "Enter a remaining count to get a reminder.",
+      "sum.title": "Show this to a pharmacist or doctor",
+      "sum.sub": "One page with your current list. Print or save as PDF and take it to the pharmacy.",
+      "sum.print": "Print / save PDF", "sum.copy": "Copy text", "sum.copied": "Copied",
+      "sum.head": "Medication review request",
+      "sum.who": "Prepared by", "sum.date": "Date",
+      "sum.items": "Medicines and supplements",
+      "sum.totals": "Daily total by ingredient (as entered)",
+      "sum.checks": "Items that need a check",
+      "sum.questions": "Questions for the pharmacist",
+      "sum.q1": "Should the timing or spacing change for this combination?",
+      "sum.q2": "Is any daily total above the limit? Should a product be changed or reduced?",
+      "sum.q3": "Does anything overlap or interfere with my prescription medicines?",
+      "sum.q4": "Should pregnancy, breastfeeding, kidney or liver function change this?",
+      "sum.empty": "No item selected.",
+      "sum.foot": "Prepared with MEDCHECK for reference only. It does not replace diagnosis or prescription.",
+      "share.hook": "Check your parents' medicines too",
+      "share.send": "Share",
+      "paste.title": "Paste a label or medicine bag text",
+      "paste.sub": "Paste product or ingredient names and MEDCHECK will select what it recognises. Photo OCR is not supported yet.",
+      "paste.ph": "e.g. multivitamin 1 tablet, magnesium 200mg, acetaminophen 500mg",
+      "paste.cta": "Find in pasted text", "paste.clear": "Clear",
+      "paste.found": "Selected {n} products: {names}",
+      "paste.none": "No known product found. Add it with 'Add manually' or shorten the name.",
+      "about.title": "About · sources · limits",
+      "about.who.t": "Who made this",
+      "about.who.d": "Built and run for free by an individual (하상욱, @sw391011-png). It is not a hospital or pharmaceutical service.",
+      "about.src.t": "Sources",
+      "about.src.d": "MFDS health functional food standards, MFDS drug safety (DUR) public information, NIH Office of Dietary Supplements fact sheets and product labels. Limits are adult reference values.",
+      "about.upd.t": "Review cycle",
+      "about.upd.d": "Last reviewed {date}, next review {next}. Public sources are re-checked every quarter.",
+      "about.limit.t": "Limits",
+      "about.limit.d": "It cannot reflect each product's real amounts, your conditions, kidney or liver function, or all your prescriptions. Ask a pharmacist or doctor. This app does not diagnose or prescribe.",
+      "about.guide": "Browse combo and ingredient guides",
+      "fam.label": "Family", "fam.me": "Me", "fam.add": "＋ Add family",
+      "fam.addPrompt": "Whose list is this? (e.g. Mom)",
+      "fam.added": "Created a profile for {name}",
+      "fam.switched": "Switched to {name}"
+    }
+  };
+
   /* 웹 푸시 — 랭킹킹과 같은 Supabase·VAPID 공개키를 쓴다. 개인키는 저장소에 없다(발송은 GitHub Actions). */
   var VAPID_PUBLIC = "BIlMIsYhidvdvKsOifRRdZHU-nYyg6dhDDFypev13SxOeqogMPWwFvPXHvMTseKVaNpcb11pMnKB31k7fnafwI0";
   var SB_URL = "https://tzhbjhojehlomjwqyufi.supabase.co";
@@ -33,6 +187,10 @@
     fired: {},               // "YYYY-MM-DD|slotId" -> 시각(복용 알람 1회 보장)
     calSig: "",
     hintDyn: false,
+    refill: {},              // itemId -> 남은 개수
+    history: {},             // "YYYY-M-D" -> {total:n, done:m}
+    profiles: null,          // 가족 프로필
+    famId: "me", famName: "나",
     push: { sub: null, reg: null, syncTimer: null, busy: false }
   };
 
@@ -42,10 +200,64 @@
   function store(k, v) { try { if (v === undefined) return localStorage.getItem("medcheck_" + k); localStorage.setItem("medcheck_" + k, v); } catch (e) { return null; } }
   function storeJSON(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem("medcheck_" + k) || "null"); localStorage.setItem("medcheck_" + k, JSON.stringify(v)); } catch (e) { return null; } }
 
+  /* ══ 가족 프로필 (기기 안에만 저장) ══════════════════════════ */
+  function blankProfile(name) {
+    return { name: name, sel: {}, custom: [], times: Object.assign({}, DEFAULT_TIMES), done: {}, fired: {}, refill: {}, history: {} };
+  }
+  function applyProfile(id) {
+    var p = state.profiles;
+    if (!p.list[id]) id = Object.keys(p.list)[0];
+    p.active = id;
+    var pr = p.list[id];
+    state.famId = id; state.famName = pr.name;
+    state.sel = pr.sel || (pr.sel = {});
+    state.custom = pr.custom || (pr.custom = []);
+    state.times = Object.assign({}, DEFAULT_TIMES, pr.times || {});
+    state.done = pr.done || (pr.done = {});
+    state.fired = pr.fired || (pr.fired = {});
+    state.refill = pr.refill || (pr.refill = {});
+    state.history = pr.history || (pr.history = {});
+  }
+  function loadProfiles() {
+    var p = storeJSON("profiles");
+    if (!p || !p.list || !Object.keys(p.list).length) {
+      p = { active: "me", list: { me: blankProfile("나") } };
+      var ls = storeJSON("sel"), lt = storeJSON("times"), ld = storeJSON("done"), lc = storeJSON("custom");
+      if (ls) p.list.me.sel = ls;
+      if (lt) p.list.me.times = Object.assign({}, DEFAULT_TIMES, lt);
+      if (ld) p.list.me.done = ld;
+      if (lc) p.list.me.custom = lc || [];
+    }
+    state.profiles = p;
+    applyProfile(p.active || "me");
+  }
+  function saveProfiles() {
+    var pr = state.profiles.list[state.famId];
+    pr.sel = state.sel; pr.custom = state.custom; pr.times = state.times;
+    pr.done = state.done; pr.refill = state.refill; pr.history = state.history;
+    pr.fired = state.fired; pr.name = state.famName;
+    storeJSON("profiles", state.profiles);
+  }
+  function renderFam() {
+    var host = $("#famSelect"); if (!host) return;
+    host.innerHTML = "";
+    Object.keys(state.profiles.list).forEach(function (id) {
+      var o = document.createElement("option");
+      o.value = id; o.textContent = state.profiles.list[id].name + (id === state.famId ? "" : "");
+      host.appendChild(o);
+    });
+    var add = document.createElement("option"); add.value = "__add"; add.textContent = t("fam.add");
+    host.appendChild(add);
+    host.value = state.famId;
+    host.setAttribute("aria-label", t("fam.label"));
+  }
+
   /* ── i18n ── */
   function t(key, vars) {
-    var pack = I18N[state.lang] || {};
-    var s = pack[key];
+    var pack = (EXTRA[state.lang] || {})[key];
+    var s = pack;
+    if (s == null) s = ((I18N[state.lang] || {})[key]);
+    if (s == null) s = ((EXTRA.en || {})[key]);
     if (s == null) s = (I18N.ko && I18N.ko[key]) || key;
     if (vars) Object.keys(vars).forEach(function (k) { s = s.split("{" + k + "}").join(vars[k]); });
     return s;
@@ -155,8 +367,8 @@
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]; }); }
 
   function toggle(id) {
-    if (state.sel[id]) delete state.sel[id]; else state.sel[id] = { amt: null, freq: 1, food: null };
-    storeJSON("sel", state.sel);
+    if (state.sel[id]) delete state.sel[id]; else state.sel[id] = { amt: 1, freq: 1, food: null };
+    saveProfiles();
     syncUrl();
     renderChips(); renderTray();
     if (state.plan) compute(true);
@@ -206,14 +418,19 @@
     if (ENG && typeof ENG.analyze === "function") {
       plan = ENG.analyze({ db: DB, selection: sel, times: state.times, now: new Date() });
     } else {
-      plan = { score: 0, warnings: [], schedule: {}, moves: [], unscheduled: [] };
+      plan = { warnings: [], schedule: {}, moves: [], counts: {}, totals: [] };
     }
     state.plan = plan;
     $("#results").classList.remove("hidden");
-    renderScore(plan);
+    renderCounts(plan);
     renderWarnings(plan);
+    renderTotals(plan);
+    renderRx(plan);
     renderSchedule(plan);
     renderChecks(plan);
+    renderStreak();
+    renderRefill();
+    renderSummary();
     renderCalendar();
     renderAlarmCard();
     pushScheduleSync();
@@ -221,34 +438,61 @@
     if (!silent) $("#results").scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
-  /* ── score ── */
-  function renderScore(plan) {
-    var score = Math.max(0, Math.min(100, Math.round(plan.score || 0)));
-    var C = 2 * Math.PI * 44;
-    var ring = $("#gaugeRing");
-    ring.setAttribute("stroke-dasharray", C.toFixed(1));
-    ring.setAttribute("stroke-dashoffset", (C * (1 - score / 100)).toFixed(1));
-    ring.setAttribute("stroke", score >= 80 ? "var(--safe)" : score >= 60 ? "var(--caution)" : score >= 40 ? "var(--high)" : "var(--critical)");
-    $("#gaugeVal").textContent = score;
-    var w = (plan.warnings || []).filter(function (x) { return x.kind !== "scheduleReview"; });
-    var cnt = { dup: 0, absorb: 0, pharm: 0, syn: 0, food: 0 };
-    w.forEach(function (x) {
-      if (x.kind === "duplicate" || x.kind === "over") cnt.dup++;
-      else if (x.kind === "food") cnt.food++;
-      else if (x.kind === "rx") cnt.pharm++;
-      else if (x.kind === "synergy") cnt.syn++;
-      else cnt.absorb++;
-    });
-    var host = $("#gaugeBadges"); host.innerHTML = "";
-    if (!w.length) host.appendChild(badge("safe", "✓", t("warn.none")));
-    if (cnt.dup) host.appendChild(badge("caution", "◎", t("warn.duplicate") + " " + cnt.dup));
-    if (cnt.absorb) host.appendChild(badge("high", "⏱", t("warn.absorb") + " " + cnt.absorb));
-    if (cnt.pharm) host.appendChild(badge("critical", "☎", t("warn.pharmacist") + " " + cnt.pharm));
-    if (cnt.syn) host.appendChild(badge("synergy", "＋", t("warn.synergy") + " " + cnt.syn));
-    if (cnt.food) host.appendChild(badge("muted", "·", t("warn.food") + " " + cnt.food));
-    $("#warnHint").textContent = Object.keys(state.sel).length < 2 ? t("warn.empty") : "";
+  /* ── 건수 기반 결과(YMYL) — 점수를 매기지 않는다 ── */
+  function renderCounts(plan) {
+    var c = plan.counts || {};
+    var host = $("#countRow"); if (!host) return;
+    host.innerHTML = "";
+    function chip(cls, label, n) {
+      if (!n) return;
+      var s = el("span", "count-chip " + cls);
+      s.innerHTML = esc(label) + ' <b class="num">' + n + "</b>" +
+        (t("counts.unit") ? " " + esc(t("counts.unit")) : "");
+      host.appendChild(s);
+    }
+    chip("need", t("counts.need"), c.need);
+    chip("gap", t("counts.gap"), c.gap);
+    chip("over", t("counts.over"), c.over);
+    chip("dup", t("counts.dup"), c.duplicate);
+    chip("rx", t("counts.rx"), c.rx);
+    if (!host.children.length) host.appendChild(el("span", "count-none", "✓ " + esc(t("counts.none"))));
+    $("#countNote").textContent = Object.keys(state.sel).length < 2 ? t("counts.empty") : t("counts.note");
+    $("#warnHint").textContent = "";
+
+    var bhost = $("#gaugeBadges"); bhost.innerHTML = "";
+    if (c.food) bhost.appendChild(badge("muted", "·", t("counts.food") + " " + c.food));
+    if (c.synergy) bhost.appendChild(badge("synergy", "＋", t("counts.syn") + " " + c.synergy));
+    if (c.unknown) bhost.appendChild(badge("caution", "?", t("warn.doseUnknown") + " " + c.unknown));
   }
   function badge(cls, icon, text) { return el("span", "badge " + cls, icon + " " + esc(text)); }
+
+  /* 근거 출처(성분 → NIH ODS·식약처) */
+  function evidenceFor(ids) {
+    var E = window.MEDCHECK_EVIDENCE || null;
+    var out = [], seen = {};
+    if (!E) return out;
+    (ids || []).forEach(function (id) {
+      (E.ingredient[id] || []).forEach(function (r) {
+        if (seen[r.url]) return;
+        seen[r.url] = 1; out.push(r);
+      });
+    });
+    return out;
+  }
+  function sourceLine(ids) {
+    var E = window.MEDCHECK_EVIDENCE || {};
+    var list = evidenceFor(ids);
+    var html = "";
+    if (list.length) {
+      html = "📚 " + list.slice(0, 3).map(function (r) {
+        return '<a href="' + esc(r.url) + '" target="_blank" rel="noopener">' + esc(r.label) + "</a>";
+      }).join(" · ");
+    } else if (E.listUrl) {
+      html = '📚 <a href="' + esc(E.listUrl) + '" target="_blank" rel="noopener">NIH ODS 영양소 자료</a>';
+    }
+    if (E.reviewedAt) html += ' · <span class="rv">' + esc(t("src.reviewed")) + " " + esc(E.reviewedAt) + "</span>";
+    return html ? '<div class="wsrc">' + html + "</div>" : "";
+  }
 
   function renderWarnings(plan) {
     var host = $("#warnList"); host.innerHTML = "";
@@ -257,9 +501,252 @@
       var node = el("div", "witem " + lvl);
       node.innerHTML = '<div class="wt">' + (w.kind === "synergy" ? "＋" : "⚠") + " " + esc(tr(w.title)) + "</div>" +
         '<div class="wd">' + esc(tr(w.detail)) + "</div>" +
-        (w.fix ? '<div class="fix">' + esc(tr(w.fix)) + "</div>" : "");
+        (w.fix ? '<div class="fix">' + esc(tr(w.fix)) + "</div>" : "") +
+        sourceLine(warningIds(w));
       host.appendChild(node);
     });
+  }
+  function warningIds(w) {
+    var ids = [];
+    if (w.a) ids.push(w.a);
+    if (w.b) ids.push(w.b);
+    if (w.ingredient) ids.push(w.ingredient);
+    if (w.type && window.MEDCHECK_DB && (window.MEDCHECK_DB.ingredients || {})[w.type]) ids.push(w.type);
+    if (w.itemId) {
+      var it = itemById(w.itemId);
+      if (it) (it.ingredients || []).forEach(function (g) { ids.push(g.id); });
+    }
+    return ids;
+  }
+
+  /* ── 성분별 1일 합계 + 함량 입력 ── */
+  function fmtNum(n) {
+    if (n == null || isNaN(n)) return "—";
+    var r = Math.round(Number(n) * 100) / 100;
+    return String(r).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  }
+  function renderTotals(plan) {
+    renderDoseInputs();
+    var host = $("#totalBody"); if (!host) return;
+    var list = (plan && plan.totals) || [];
+    if (!list.length) { host.innerHTML = '<p class="hint">—</p>'; return; }
+    var html = '<table class="tt"><thead><tr><th>' + esc(t("total.col.ing")) + "</th><th>" +
+      esc(t("total.col.sum")) + "</th><th>" + esc(t("total.col.ul")) + "</th></tr></thead><tbody>";
+    list.forEach(function (r) {
+      var name = (r.name && (r.name[state.lang] || r.name.ko)) || r.id;
+      var sum = r.sum + (r.unit ? " " + r.unit : "");
+      var ul = r.ul ? fmtNum(r.ul) + (r.unit ? " " + r.unit : "") : "—";
+      var bar = "";
+      if (r.ul) {
+        var p = Math.min(100, Math.round(r.sum / r.ul * 100));
+        bar = '<div class="ulbar"><i class="' + (r.over ? "over" : "") + '" style="width:' + p + '%"></i></div>';
+      }
+      html += '<tr class="' + (r.over ? "over" : "") + '"><td>' + esc(name) +
+        (r.over ? ' <span class="tag over">' + esc(t("total.over")) + "</span>" : "") +
+        (r.est ? ' <span class="tag">' + esc(t("total.est")) + "</span>" : "") +
+        (r.unknown ? ' <span class="tag">' + esc(t("total.unknown")) + "</span>" : "") +
+        "</td><td>" + esc(sum) + bar + "</td><td>" + esc(ul) + "</td></tr>";
+    });
+    html += "</tbody></table>";
+    host.innerHTML = html;
+  }
+  function renderDoseInputs() {
+    var host = $("#doseList"); if (!host) return;
+    host.innerHTML = "";
+    Object.keys(state.sel).forEach(function (id) {
+      var it = itemById(id); if (!it) return;
+      var s = state.sel[id] || (state.sel[id] = { amt: 1, freq: 1, food: null });
+      var row = el("div", "dose-row");
+      var name = el("span", "dn", (it.icon || "💊") + " " + esc(it.custom ? it.name : tr(it.name)));
+      var amtWrap = el("label", "dose-f", '<span>' + esc(t("total.col.dose")) + "</span>");
+      var amt = document.createElement("input");
+      amt.type = "number"; amt.min = "0"; amt.step = "0.5"; amt.inputMode = "decimal";
+      amt.value = (s.amt == null ? 1 : s.amt);
+      amt.addEventListener("change", function () {
+        s.amt = amt.value === "" ? null : Math.max(0, Number(amt.value));
+        saveProfiles(); compute(true);
+      });
+      amtWrap.appendChild(amt);
+      var fWrap = el("label", "dose-f", '<span>' + esc(t("total.col.freq")) + "</span>");
+      var freq = document.createElement("input");
+      freq.type = "number"; freq.min = "1"; freq.max = "6"; freq.step = "1"; freq.inputMode = "numeric";
+      freq.value = s.freq || 1;
+      freq.addEventListener("change", function () {
+        s.freq = Math.max(1, Math.min(6, Math.round(Number(freq.value) || 1)));
+        saveProfiles(); compute(true);
+      });
+      fWrap.appendChild(freq);
+      row.appendChild(name); row.appendChild(amtWrap); row.appendChild(fWrap);
+      host.appendChild(row);
+    });
+  }
+
+  /* ── 처방약 구분 ── */
+  function renderRx(plan) {
+    var card = $("#rxCard"), host = $("#rxList");
+    if (!card || !host) return;
+    var rx = Object.keys(state.sel).map(itemById).filter(function (it) { return it && catOf(it) === "rx"; });
+    card.classList.toggle("hidden", !rx.length);
+    host.innerHTML = "";
+    rx.forEach(function (it) {
+      var s = state.sel[it.id] || {};
+      var row = el("div", "rx-row");
+      row.innerHTML = "℞ <b>" + esc(tr(it.name)) + "</b> <span>" + esc(tr(it.dose) || "") +
+        " · " + esc(t("total.col.freq")) + " " + esc(s.freq || 1) + "</span>";
+      host.appendChild(row);
+    });
+    if (rx.length) host.appendChild(el("p", "hint", esc(t("rx.note"))));
+  }
+
+  /* ── 연속 복용 스트릭 + 놓친 약 ── */
+  function streakDays() {
+    var h = state.history || {};
+    function k(dt) { return dt.getFullYear() + "-" + (dt.getMonth() + 1) + "-" + dt.getDate(); }
+    var cur = new Date(), n = 0;
+    var today = h[k(cur)];
+    if (!(today && today.total && today.done >= today.total)) cur.setDate(cur.getDate() - 1);
+    while (n < 3650) {
+      var rec = h[k(cur)];
+      if (!rec || !rec.total || rec.done < rec.total) break;
+      n++; cur.setDate(cur.getDate() - 1);
+    }
+    return n;
+  }
+  function renderStreak() {
+    var host = $("#streakBox"); if (!host) return;
+    var n = streakDays();
+    var today = state.history[todayKey()] || {};
+    var txt = n > 0 ? t("streak.days", { n: n }) : t("streak.none");
+    host.innerHTML = '<span class="flame">' + (n > 0 ? "🔥" : "·") + "</span> <b>" + esc(t("streak.title")) + "</b> " + esc(txt);
+    var miss = [];
+    if ((state.plan && state.plan.schedule) || true) {
+      SLOT_KEYS.forEach(function (k) {
+        var ids = ((state.plan && state.plan.schedule) || {})[k] || [];
+        if (!ids.length) return;
+        var key = todayKey() + "|" + k;
+        if (state.done[key]) return;
+        if (timeToMin(state.times[k]) < nowMin() - 30) miss.push(t("slot." + k));
+      });
+    }
+    var note = $("#missNote");
+    if (miss.length) {
+      note.innerHTML = '<div class="miss"><b>⌛ ' + esc(miss.join(", ")) + "</b> " + esc(t("streak.missed")) + "</div>";
+    } else if (n === 0 && today.total && today.done < today.total) {
+      note.innerHTML = '<div class="miss">' + esc(t("streak.break")) + "</div>";
+    } else {
+      note.innerHTML = "";
+    }
+  }
+
+  /* ── 재구매 D-day ── */
+  function renderRefill() {
+    var host = $("#refillList"); if (!host) return;
+    host.innerHTML = "";
+    var ids = Object.keys(state.sel);
+    if (!ids.length) { host.innerHTML = '<p class="hint">' + esc(t("refill.none")) + "</p>"; return; }
+    var rows = [];
+    ids.forEach(function (id) {
+      var it = itemById(id); if (!it) return;
+      var s = state.sel[id] || {};
+      var per = Number(s.freq) || 1;
+      var remain = state.refill[id];
+      var days = (remain == null) ? null : Math.floor(remain / per);
+      rows.push({ id: id, it: it, per: per, remain: remain, days: days });
+    });
+    rows.sort(function (a, b) {
+      if (a.days == null && b.days == null) return 0;
+      if (a.days == null) return 1;
+      if (b.days == null) return -1;
+      return a.days - b.days;
+    });
+    rows.forEach(function (r) {
+      var row = el("div", "refill-row" + (r.days != null && r.days <= 7 ? " soon" : ""));
+      var name = el("span", "rn", (r.it.icon || "💊") + " " + esc(r.it.custom ? r.it.name : tr(r.it.name)) +
+        '<span class="rp">' + esc(t("refill.perday", { n: r.per })) + "</span>");
+      var inp = document.createElement("input");
+      inp.type = "number"; inp.min = "0"; inp.inputMode = "numeric";
+      inp.placeholder = t("refill.remain");
+      inp.setAttribute("aria-label", t("refill.remain"));
+      inp.value = r.remain == null ? "" : r.remain;
+      inp.className = "refill-in";
+      inp.addEventListener("change", function () {
+        if (inp.value === "") delete state.refill[r.id];
+        else state.refill[r.id] = Math.max(0, Math.floor(Number(inp.value)));
+        saveProfiles(); renderRefill();
+      });
+      var dd = el("span", "dd");
+      if (r.days != null) {
+        dd.textContent = r.days <= 0 ? t("refill.today") : t("refill.dday", { n: r.days });
+      }
+      row.appendChild(name); row.appendChild(inp); row.appendChild(dd);
+      host.appendChild(row);
+    });
+  }
+
+  /* ── 약사 상담용 한 장 요약 ── */
+  function summaryHtml() {
+    var ids = Object.keys(state.sel);
+    var E = window.MEDCHECK_EVIDENCE || {};
+    var rows = ids.map(function (id) {
+      var it = itemById(id); if (!it) return "";
+      var s = state.sel[id] || {};
+      return "<tr><td>" + esc(it.custom ? it.name : tr(it.name)) + "</td><td>" +
+        esc(tr(it.dose) || "-") + "</td><td>" + esc((s.amt == null ? 1 : s.amt)) + "</td><td>" +
+        esc(s.freq || 1) + "</td></tr>";
+    }).join("");
+    var totals = ((state.plan && state.plan.totals) || []).map(function (r) {
+      var name = (r.name && (r.name[state.lang] || r.name.ko)) || r.id;
+      return "<tr><td>" + esc(name) + "</td><td>" + esc(r.sum + (r.unit ? " " + r.unit : "")) +
+        "</td><td>" + esc(r.ul ? fmtNum(r.ul) + (r.unit ? " " + r.unit : "") : "—") + "</td><td>" +
+        (r.over ? "⚠ " + esc(t("total.over")) : "") + "</td></tr>";
+    }).join("");
+    var checks = ((state.plan && state.plan.warnings) || []).filter(function (w) {
+      return !w.scoreExcluded && w.kind !== "synergy";
+    }).map(function (w) {
+      return "<li>" + esc(tr(w.title)) + " — " + esc(tr(w.detail)) + "</li>";
+    }).join("");
+    var qs = ["sum.q1", "sum.q2", "sum.q3", "sum.q4"].map(function (k) {
+      return "<li>" + esc(t(k)) + "</li>";
+    }).join("");
+    var today = new Date();
+    var date = today.getFullYear() + "-" + ("0" + (today.getMonth() + 1)).slice(-2) + "-" + ("0" + today.getDate()).slice(-2);
+    var sched = ((state.plan && state.plan.schedule) || {});
+    var times = SLOT_KEYS.filter(function (k) { return (sched[k] || []).length; }).map(function (k) {
+      return esc(state.times[k] + " " + t("slot." + k) + ": " +
+        sched[k].map(function (id) { var it = itemById(id); return it ? (it.custom ? it.name : tr(it.name)) : ""; }).join(", "));
+    }).map(function (x) { return "<li>" + x + "</li>"; }).join("");
+    return '<div class="sheet-head"><b>' + esc(t("sum.head")) + "</b><span>" + esc(t("share.hook")) + "</span></div>" +
+      '<p class="sheet-meta">' + esc(t("sum.who")) + ": " + esc(state.famName) + " · " + esc(t("sum.date")) + ": " + date +
+      (E.reviewedAt ? " · " + esc(t("src.reviewed")) + " " + esc(E.reviewedAt) : "") + "</p>" +
+      (ids.length ? "" : '<p class="hint">' + esc(t("sum.empty")) + "</p>") +
+      '<h4>' + esc(t("sum.items")) + "</h4>" +
+      '<table class="tt"><thead><tr><th>' + esc(t("total.col.item")) + "</th><th>1회 예시</th><th>" +
+      esc(t("total.col.dose")) + "</th><th>" + esc(t("total.col.freq")) + "</th></tr></thead><tbody>" + rows + "</tbody></table>" +
+      (times ? '<h4>' + esc(t("sched.title")) + "</h4><ul class=\"plain\">" + times + "</ul>" : "") +
+      (totals ? '<h4>' + esc(t("sum.totals")) + "</h4><table class=\"tt\"><thead><tr><th>" + esc(t("total.col.ing")) +
+        "</th><th>" + esc(t("total.col.sum")) + "</th><th>" + esc(t("total.col.ul")) + "</th><th></th></tr></thead><tbody>" +
+        totals + "</tbody></table>" : "") +
+      (checks ? '<h4>' + esc(t("sum.checks")) + "</h4><ul class=\"plain\">" + checks + "</ul>" : "") +
+      '<h4>' + esc(t("sum.questions")) + "</h4><ul class=\"plain\">" + qs + "</ul>" +
+      '<p class="sheet-foot">' + esc(t("sum.foot")) + "</p>";
+  }
+  function renderSummary() {
+    var host = $("#sumPreview"); if (!host) return;
+    host.innerHTML = summaryHtml();
+  }
+  function summaryText() {
+    var n = $("#sumPreview");
+    if (!n) return "";
+    return n.innerText.replace(/\n{3,}/g, "\n\n").trim();
+  }
+  function printSummary() {
+    var root = $("#printRoot");
+    root.innerHTML = '<div class="print-sheet">' + summaryHtml() + "</div>";
+    document.body.classList.add("printing");
+    setTimeout(function () {
+      try { window.print(); } catch (e) {}
+      setTimeout(function () { document.body.classList.remove("printing"); root.innerHTML = ""; }, 800);
+    }, 60);
   }
 
   /* ── schedule ── */
@@ -375,7 +862,7 @@
       btn.setAttribute("aria-label", t("count.taken"));
       btn.addEventListener("click", function () {
         if (state.done[key]) delete state.done[key]; else state.done[key] = 1;
-        storeJSON("done", state.done);
+        saveProfiles();
         renderChecks(state.plan); tick();
         if (state.nearest && todayKey() + "|" + state.nearest.k === key) renderChecks(state.plan);
       });
@@ -389,6 +876,16 @@
     $("#progBar").style.width = pct + "%";
     $("#progText").textContent = t("check.progress", { done: doneCount, total: total });
     $("#allDone").innerHTML = (total && doneCount === total) ? '<div class="badge-done">✓ ' + esc(t("check.all")) + "</div>" : "";
+    /* 오늘 진행률을 기록에 남긴다(연속 복용 계산용) */
+    var tk = todayKey();
+    var prev = state.history[tk] || {};
+    if (total) {
+      state.history[tk] = { total: total, done: doneCount };
+      var hk = Object.keys(state.history);
+      if (hk.length > 120) hk.sort().slice(0, hk.length - 120).forEach(function (x) { delete state.history[x]; });
+      if (!prev.total || prev.total !== total || prev.done !== doneCount) saveProfiles();
+      if (state.plan) renderStreak();
+    }
   }
 
   /* ── ICS ── */
@@ -765,17 +1262,19 @@
     g.fillText(t("app.tagline"), pad, 132);
 
     var y = 250;
-    var score = Math.max(0, Math.min(100, Math.round((state.plan && state.plan.score) || 0)));
+    var cc = (state.plan && state.plan.counts) || {};
     g.fillStyle = "#122033";
-    g.font = "800 40px Inter, 'Noto Sans KR', sans-serif";
-    g.fillText(t("gauge.label"), pad, y);
+    g.font = "800 46px Inter, 'Noto Sans KR', sans-serif";
+    g.fillText(t("counts.need") + " " + (cc.need || 0) + (t("counts.unit") ? " " + t("counts.unit") : ""), pad, y);
     g.fillStyle = "#0D9488";
-    g.font = "850 92px Inter, sans-serif";
-    g.fillText(String(score), pad + 360, y - 24);
-    g.fillStyle = "#5A6B80"; g.font = "600 26px Inter, 'Noto Sans KR', sans-serif";
-    g.fillText(t("gauge.note"), pad, y + 58);
+    g.font = "800 46px Inter, 'Noto Sans KR', sans-serif";
+    g.fillText(t("counts.gap") + " " + (cc.gap || 0) + (t("counts.unit") ? " " + t("counts.unit") : ""), pad, y + 66);
+    g.fillStyle = "#B91C1C";
+    g.fillText(t("counts.over") + " " + (cc.over || 0) + (t("counts.unit") ? " " + t("counts.unit") : ""), pad, y + 132);
+    g.fillStyle = "#5A6B80"; g.font = "600 24px Inter, 'Noto Sans KR', sans-serif";
+    wrapText(g, t("counts.note"), pad, y + 190, W - pad * 2, 32, 2);
 
-    y = 400;
+    y = 490;
     var sched = (state.plan && state.plan.schedule) || {};
     SLOT_KEYS.forEach(function (k) {
       var ids = sched[k] || [];
@@ -850,7 +1349,7 @@
       state.lang = LANGS.indexOf(nav) >= 0 ? nav : "ko";
     }
     var items = p.get("items");
-    if (items) items.split(",").forEach(function (id) { if (itemById(id)) state.sel[id] = { amt: null, freq: 1, food: null }; });
+    if (items) items.split(",").forEach(function (id) { if (itemById(id)) state.sel[id] = { amt: 1, freq: 1, food: null }; });
   }
 
   /* ── events ── */
@@ -863,14 +1362,14 @@
     $("#qclear").addEventListener("click", function () { $("#q").value = ""; state.q = ""; $("#qclear").hidden = true; renderChips(); });
     $("#trayGo").addEventListener("click", function () { compute(false); });
     $("#trayClear").addEventListener("click", function () {
-      state.sel = {}; storeJSON("sel", {}); state.plan = null;
+      state.sel = {}; state.plan = null; saveProfiles();
       $("#results").classList.add("hidden"); syncUrl(); renderChips(); renderTray();
     });
     $("#langSelect").addEventListener("change", function (e) {
       state.lang = e.target.value;
       store("lang", state.lang);
       applyI18n(); renderCats(); renderChips(); renderTray(); renderFaq(); renderTimeFields();
-      if (state.plan) { renderScore(state.plan); renderWarnings(state.plan); renderSchedule(state.plan); renderChecks(state.plan); renderCalendar(); }
+      if (state.plan) { renderCounts(state.plan); renderWarnings(state.plan); renderTotals(state.plan); renderRx(state.plan); renderSchedule(state.plan); renderChecks(state.plan); renderStreak(); renderRefill(); renderSummary(); renderCalendar(); }
       renderAlarmCard();
       autoHint();
       if (state.push.sub) pushScheduleSync();
@@ -892,7 +1391,7 @@
     $("#cdTaken").addEventListener("click", function () {
       if (!state.nearest) return;
       state.done[todayKey() + "|" + state.nearest.k] = 1;
-      storeJSON("done", state.done);
+      saveProfiles();
       renderChecks(state.plan); tick();
     });
     $("#notifyBtn").addEventListener("click", testNotification);
@@ -931,7 +1430,7 @@
       var k = alarmSlot || (state.nearest && state.nearest.k);
       if (k && state.plan) {
         state.done[todayKey() + "|" + k] = 1;
-        storeJSON("done", state.done);
+        saveProfiles();
         renderChecks(state.plan);
         tick();
       }
@@ -957,7 +1456,7 @@
     });
     $("#timeResetBtn").addEventListener("click", function () {
       state.times = Object.assign({}, DEFAULT_TIMES);
-      storeJSON("times", state.times);
+      saveProfiles();
       renderTimeFields(); renderSchedule(state.plan); tick(); renderChecks(state.plan);
     });
     // sheet
@@ -981,9 +1480,8 @@
         cautions: []
       };
       state.custom.push(it);
-      storeJSON("custom", state.custom);
-      state.sel[id] = { amt: dose || null, freq: sheetCtx.freq, food: sheetCtx.food, doseUnknown: !dose };
-      storeJSON("sel", state.sel);
+      state.sel[id] = { amt: 1, freq: sheetCtx.freq, food: sheetCtx.food };
+      saveProfiles();
       closeSheet(); renderChips(); renderTray(); compute(true);
     });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeSheet(); });
@@ -997,7 +1495,7 @@
       var inp = document.createElement("input"); inp.type = "time"; inp.value = state.times[k];
       inp.addEventListener("change", function () {
         state.times[k] = inp.value || DEFAULT_TIMES[k];
-        storeJSON("times", state.times);
+        saveProfiles();
         if (state.plan) { renderSchedule(state.plan); renderChecks(state.plan); renderCalendar(); renderAlarmCard(); pushScheduleSync(); tick(); }
       });
       wrap.appendChild(lab); wrap.appendChild(inp); host.appendChild(wrap);
@@ -1015,14 +1513,105 @@
       }).join("");
   }
 
+  /* ── 라벨·약봉투 텍스트 보조 입력 ── */
+  function pasteLabel() {
+    var box = $("#pasteBox"), hint = $("#pasteHint");
+    if (!box || !hint) return;
+    var hay = (box.value || "").toLowerCase().replace(/\s+/g, "");
+    if (!hay) { hint.textContent = t("paste.none"); return; }
+    var found = [];
+    allItems().forEach(function (it) {
+      if (found.length >= 8) return;
+      var names = it.custom ? [it.name] : [it.name.ko, it.name.en];
+      (it.ingredients || []).forEach(function (g) { names.push(ingName(g.id)); });
+      var hit = names.some(function (n) {
+        var s = String(n || "").toLowerCase().replace(/\s+/g, "");
+        return s.length >= 2 && hay.indexOf(s) >= 0;
+      });
+      if (hit) found.push(it);
+    });
+    if (!found.length) { hint.textContent = t("paste.none"); return; }
+    found.forEach(function (it) { if (!state.sel[it.id]) state.sel[it.id] = { amt: 1, freq: 1, food: null }; });
+    saveProfiles(); syncUrl(); renderChips(); renderTray(); compute(true);
+    hint.textContent = t("paste.found", {
+      n: found.length,
+      names: found.slice(0, 5).map(function (it) { return it.custom ? it.name : tr(it.name); }).join(", ")
+    });
+  }
+
+  /* ── 공유 ── */
+  function copyText(txt) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(txt).then(function () { toast(t("share.copied")); },
+        function () { toast(txt); });
+    }
+    toast(txt);
+  }
+  function shareUrl() {
+    var ids = Object.keys(state.sel);
+    return location.origin + location.pathname + (ids.length ? "?items=" + ids.join(",") : "");
+  }
+  function shareResult() {
+    var data = { title: t("app.title"), text: t("share.hook") + " · " + t("app.tagline"), url: shareUrl() };
+    if (navigator.share) {
+      navigator.share(data).catch(function () {});
+    } else {
+      copyText(shareUrl());
+    }
+  }
+
+  /* ── 소개·출처 ── */
+  function renderAbout() {
+    var n = $("#aboutUpd"), E = window.MEDCHECK_EVIDENCE;
+    if (!n || !E) return;
+    n.textContent = t("about.upd.d", { date: E.reviewedAt || "-", next: E.nextReview || "-" });
+  }
+
+  /* ── 추가 이벤트(가족·요약·공유·붙여넣기) ── */
+  function bindExtras() {
+    var fam = $("#famSelect");
+    if (fam) {
+      fam.addEventListener("change", function (e) {
+        var v = e.target.value;
+        if (v === "__add") {
+          var name = window.prompt(t("fam.addPrompt"), "");
+          e.target.value = state.famId;
+          if (!name) return;
+          var id = "fam_" + Date.now().toString(36);
+          state.profiles.list[id] = blankProfile(name.trim().slice(0, 12));
+          saveProfiles();
+          applyProfile(id); saveProfiles();
+          state.plan = null; $("#results").classList.add("hidden");
+          renderFam(); renderChips(); renderTray(); renderTimeFields();
+          toast(t("fam.added", { name: state.famName }));
+          return;
+        }
+        saveProfiles();
+        applyProfile(v);
+        saveProfiles();
+        state.plan = null;
+        $("#results").classList.add("hidden");
+        renderFam(); renderChips(); renderTray(); renderTimeFields(); renderSummary();
+        if (Object.keys(state.sel).length) compute(true);
+        toast(t("fam.switched", { name: state.famName }));
+      });
+    }
+    var pb = $("#printBtn"); if (pb) pb.addEventListener("click", printSummary);
+    var sc = $("#sumCopyBtn");
+    if (sc) sc.addEventListener("click", function () { copyText(summaryText()); toast(t("sum.copied")); });
+    var sb = $("#shareBtn"); if (sb) sb.addEventListener("click", shareResult);
+    var pab = $("#pasteBtn"); if (pab) pab.addEventListener("click", pasteLabel);
+    var pcl = $("#pasteClear");
+    if (pcl) pcl.addEventListener("click", function () {
+      var b = $("#pasteBox"); if (b) b.value = "";
+      var h = $("#pasteHint"); if (h) h.textContent = "";
+    });
+  }
+
   /* ── boot ── */
   function boot() {
+    loadProfiles();
     readUrl();
-    var savedSel = storeJSON("sel"); if (savedSel && !Object.keys(state.sel).length) state.sel = savedSel;
-    state.custom = storeJSON("custom") || [];
-    var times = storeJSON("times"); if (times) state.times = Object.assign({}, DEFAULT_TIMES, times);
-    state.done = storeJSON("done") || {};
-    state.fired = storeJSON("fired") || {};
     var tk0 = todayKey();
     Object.keys(state.fired).forEach(function (k) { if (k.indexOf(tk0 + "|") !== 0) delete state.fired[k]; });
     var savedLang = new URLSearchParams(location.search).get("lang") ? null : store("lang");
@@ -1031,8 +1620,10 @@
 
     initTheme();
     applyI18n();
-    renderCats(); renderChips(); renderTray(); renderTimeFields(); renderFaq();
+    renderFam(); renderCats(); renderChips(); renderTray(); renderTimeFields(); renderFaq();
     bind();
+    bindExtras();
+    renderAbout();
     renderAlarmCard();
     autoHint();
     pushRefresh();

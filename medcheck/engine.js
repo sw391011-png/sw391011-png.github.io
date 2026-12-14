@@ -9,7 +9,6 @@ window.MedEngine = (() => {
     bed: {ko:"취침 전", en:"Bedtime"}
   };
   const bi = (ko,en) => ({ko,en});
-  const clamp = (n,min,max) => Math.min(max,Math.max(min,n));
   const fmt = n => Number(n.toFixed(6)).toString();
   const validNum = n => n !== null && n !== undefined &&
     n !== "" && Number.isFinite(Number(n)) && Number(n) >= 0;
@@ -220,24 +219,40 @@ window.MedEngine = (() => {
           {itemId:s.id,slot:to,reviewOnly:true,scoreExcluded:true});
       }
     }
-    // 7. 점수 가중치 조정.
-    // food / scheduleReview: 감점 없음.
-    // level 1: -3, level 2: -8, level 3: -18.
-    // doseUnknown: -4, synergy: +4.
-    // 15점 바닥은 UI용 참고 지표이며 안전성을 보장하지 않는다.
-    // 실제 위험 표시는 score가 아니라 개별 warnings를 기준으로 한다.
-    const WEIGHTS={1:3,2:8,3:18};
-    const score=clamp(Math.round(warnings.reduce((v,w)=>{
-      if (w.kind==="food"||w.scoreExcluded) return v;
-      if (w.kind==="doseUnknown") return v-4;
-      if (w.kind==="synergy") return v+4;
-      return v-(WEIGHTS[w.level]||0);
-    },100)),15,100);
+    // 7. 안전도 점수는 쓰지 않는다(YMYL).
+    // "몇 점"이라는 숫자는 근거가 될 수 없으므로,
+    // 확인이 필요한 '건수'와 '항목'만 그대로 보여 준다.
     // 참고 목록은 일반 경고보다 아래에 표시.
     warnings.sort((a,b)=>
       Number(!!a.scoreExcluded)-Number(!!b.scoreExcluded)||
       b.level-a.level);
-    return {score,warnings,schedule,moves};
+    // 8. 성분별 1일 합계 표용 요약.
+    const totalsList=[...totals.entries()].map(([id,t])=>{
+      const g=db.ingredients[id]||{};
+      return {
+        id, name:nameOf(db,id), unit:g.unit||"", ul:validNum(g.ul)?Number(g.ul):null,
+        sum:Math.round(t.sum*1000)/1000, products:[...t.products],
+        unknown:t.unknown, est:t.est,
+        over:validNum(g.ul)&&t.sum>Number(g.ul)
+      };
+    }).sort((a,b)=>(b.over?1:0)-(a.over?1:0)||b.sum-a.sum);
+    // 9. 건수 기반 요약(YMYL). 개별 경고의 근거·출처가 최종 판단 기준이다.
+    const need=warnings.filter(w=>!w.scoreExcluded&&
+      w.kind!=="synergy"&&(w.level||0)>=2).length;
+    const gap=warnings.filter(w=>
+      (w.kind==="scheduleConflict")||
+      ((w.gapMin||0)>=120&&!w.scoreExcluded)).length;
+    const counts={
+      total:warnings.filter(w=>!w.scoreExcluded).length,
+      need, gap,
+      over:warnings.filter(w=>w.kind==="over").length,
+      duplicate:warnings.filter(w=>w.kind==="duplicate").length,
+      rx:warnings.filter(w=>w.kind==="rx").length,
+      food:warnings.filter(w=>w.kind==="food").length,
+      unknown:warnings.filter(w=>w.kind==="doseUnknown").length,
+      synergy:warnings.filter(w=>w.kind==="synergy").length
+    };
+    return {warnings,schedule,moves,counts,totals:totalsList};
 
   }
   function buildICS({

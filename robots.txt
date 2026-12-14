@@ -4,3 +4,4 @@ Disallow: /hub/
 
 Sitemap: https://sw391011-png.github.io/daiso/sitemap.xml
 Sitemap: https://sw391011-png.github.io/sitemap.xml
+Sitemap: https://sw391011-png.github.io/medcheck/sitemap.xml
