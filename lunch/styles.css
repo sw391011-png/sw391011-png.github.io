@@ -505,3 +505,7 @@ button{font-family:inherit}
   .vote-actions{justify-content:flex-start}
   .vote-actions .btn{flex:0 1 auto}
 }
+
+/* v2.2: 앵커 스크롤이 sticky 헤더에 가리지 않게 */
+.card,section[id],div[id]{scroll-margin-top:76px}
+.result-art{width:104px;height:104px}

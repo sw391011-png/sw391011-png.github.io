@@ -113,3 +113,6 @@ p{margin:0 0 10px}
   .hero.rev .hero-art{order:2}
 }
 @media (prefers-reduced-motion: reduce){.mcard,.btn{transition:none}}
+
+/* v2.2 */
+section.block,.hero{scroll-margin-top:70px}
