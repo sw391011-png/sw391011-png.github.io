@@ -54,6 +54,7 @@
       "sum.sub": "지금 목록을 한 장으로 정리합니다. 인쇄하거나 PDF로 저장해 약국·병원에 가져가세요.",
       "sum.print": "인쇄 · PDF 저장", "sum.copy": "텍스트 복사", "sum.copied": "복사했어요",
       "sum.head": "복약 확인 요청서",
+      "sum.perdose": "제품 1회분(예시)",
       "sum.who": "작성자", "sum.date": "작성일",
       "sum.items": "복용 중인 약·영양제",
       "sum.totals": "성분 1일 합계(입력값 기준)",
@@ -129,6 +130,7 @@
       "sum.sub": "One page with your current list. Print or save as PDF and take it to the pharmacy.",
       "sum.print": "Print / save PDF", "sum.copy": "Copy text", "sum.copied": "Copied",
       "sum.head": "Medication review request",
+      "sum.perdose": "Per dose (example)",
       "sum.who": "Prepared by", "sum.date": "Date",
       "sum.items": "Medicines and supplements",
       "sum.totals": "Daily total by ingredient (as entered)",
@@ -554,7 +556,7 @@
       html += '<tr class="' + (r.over ? "over" : "") + '"><td>' + esc(name) +
         (r.over ? ' <span class="tag over">' + esc(t("total.over")) + "</span>" : "") +
         (r.unknown ? ' <span class="tag">' + esc(t("total.unknown")) + "</span>" : "") +
-        "</td><td>" + esc(sum) + bar + "</td><td>" + esc(ul) + "</td></tr>";
+        "</td><td><span>" + esc(sum) + "</span>" + bar + "</td><td>" + esc(ul) + "</td></tr>";
     });
     html += "</tbody></table>";
     host.innerHTML = html;
