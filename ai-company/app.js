@@ -141,6 +141,37 @@
   $('#companyName').addEventListener('input', e => { conf.company.name = e.target.value; saveConf(); renderBrand(); });
   $('#companyGoal').addEventListener('input', e => { conf.company.goal = e.target.value; saveConf(); });
 
+  /* 직원 카드의 버튼 고르기: 누가 말하나 · 무슨 일을 맡나 */
+  const WHO = [
+    { k: 'human', label: '🙋 나', set: { provider: 'human', model: '' } },
+    { k: 'ChatGPT', label: 'ChatGPT', set: { provider: 'manual', model: 'ChatGPT' }, c: '#19a37f' },
+    { k: 'Gemini', label: 'Gemini', set: { provider: 'manual', model: 'Gemini' }, c: '#5b7cfa' },
+    { k: 'Claude', label: 'Claude', set: { provider: 'manual', model: 'Claude' }, c: '#d97757' },
+    { k: '피클', label: '피클', set: { provider: 'manual', model: '피클' }, c: '#7bb342' },
+    { k: '뮤즈', label: '뮤즈', set: { provider: 'manual', model: '뮤즈' }, c: '#a06cf0' },
+    { k: 'demo', label: '🎭 체험', set: { provider: 'demo', model: 'demo' } }
+  ];
+  function whoKey(s) {
+    if (s.provider === 'human' || s.provider === 'demo') return s.provider;
+    const app = s.provider === 'manual' ? s.model : s.provider === 'bridge' ? BRIDGE_APP[s.model] : PROVIDER_APP[s.provider];
+    const hit = WHO.find(w => w.set.provider === 'manual' && new RegExp(w.k, 'i').test(String(app || '')));
+    return hit ? hit.k : 'etc';
+  }
+  const NICK = { ChatGPT: '지피티', Gemini: '제미나이', Claude: '클로드', 피클: '피클', 뮤즈: '뮤즈', human: '나', demo: '체험이' };
+  const isNick = n => !n || new RegExp('^(' + Object.values(NICK).join('|') + '|새 직원)( ?\\d+)?$').test(n);
+  const nickFor = (k, self) => { const base = NICK[k] || '새 직원'; let n = base, i = 2; while (conf.staff.some(x => x !== self && x.name === n)) n = `${base} ${i++}`; return n; };
+  const ROLES = [
+    { k: 'ceo', emoji: '👑', title: 'CEO', label: '👑 대표', role: '회사의 대표. 회의 방향을 잡고, 의견이 갈리면 근거를 비교해 결정한다. 마지막에는 결정 사항과 담당자를 분명히 말한다.' },
+    { k: 'plan', emoji: '📋', title: '기획팀장', label: '📋 기획', role: '고객과 시장 관점에서 아이디어를 구체적인 기획안으로 바꾼다. 타깃 고객, 핵심 기능, 차별점을 정리한다.' },
+    { k: 'dev', emoji: '🛠️', title: '개발팀장', label: '🛠️ 개발', role: '기술적으로 가능한지, 얼마나 걸리는지, 어떤 도구로 만들지 현실적으로 판단한다. 어려운 부분은 더 쉬운 대안을 낸다.' },
+    { k: 'mkt', emoji: '📣', title: '마케팅팀장', label: '📣 마케팅', role: '어떻게 알리고 첫 고객을 데려올지 생각한다. 비용이 적게 드는 홍보 방법과 측정할 숫자를 제시한다.' },
+    { k: 'money', emoji: '💰', title: '재무팀장', label: '💰 돈 계산', role: '비용, 가격, 손익분기점을 숫자로 계산한다. 숫자는 추정이면 추정이라고 밝히고, 가장 돈이 덜 드는 길을 제안한다.' },
+    { k: 'risk', emoji: '🔍', title: '검토역', label: '🔍 반대·검토', role: '일부러 허점과 위험을 찾는 역할. 다른 사람 의견의 약한 가정을 짚고, 최악의 경우와 대비책을 말한다. 무조건 반대하지 말고 고칠 점을 제안한다.' },
+    { k: 'cs', emoji: '🙋‍♀️', title: '고객 대변인', label: '🙋‍♀️ 고객 입장', role: '처음 써 보는 고객이라고 생각하고 말한다. 헷갈리는 점, 돈을 낼 이유, 불편한 점을 솔직하게 말한다.' },
+    { k: 'write', emoji: '✍️', title: '작가', label: '✍️ 글쓰기', role: '회의에서 나온 내용을 읽기 쉬운 글로 정리하고 다듬는다. 제목과 첫 문장을 특히 신경 쓴다.' }
+  ];
+  const roleKey = s => (ROLES.find(r => r.role === s.role) || ROLES.find(r => r.title === s.title) || {}).k || 'custom';
+
   function renderStaff() {
     const list = $('#staffList');
     list.innerHTML = '';
@@ -169,7 +200,27 @@
           : rs.provider === 'bridge' ? `지금: 내 PC 연결기 · ${rs.model} (로그인한 ${rs.app} 구독으로 자동 대화)`
           : `지금: ${PROVIDERS[rs.provider].short} API · ${rs.model}` + (s.provider === 'manual' ? ' (API 키가 있어 자동 전환)' : '');
         const hp = el('p', 'muted staff-now', hint);
-        q('.s-role').closest('label').before(hp);
+        q('.adv').before(hp);
+      }
+      {
+        const who = q('.s-who'), wk = whoKey(s);
+        WHO.forEach(w => {
+          const b = el('button', 'chip-btn' + (w.k === wk ? ' on' : ''), w.label); b.type = 'button';
+          if (w.c) b.style.setProperty('--c', w.c);
+          b.addEventListener('click', () => { Object.assign(s, w.set); if (isNick(s.name)) s.name = nickFor(w.k, s); saveConf(); renderStaff(); renderAttendees(); });
+          who.appendChild(b);
+        });
+        if (wk === 'etc') { const b = el('button', 'chip-btn on', '⚙️ ' + (PROVIDERS[s.provider]?.short || s.provider)); b.type = 'button'; b.onclick = () => { q('.adv').open = true; }; who.appendChild(b); }
+        const roles = q('.s-roles'), rk = roleKey(s);
+        ROLES.forEach(r => {
+          const b = el('button', 'chip-btn' + (r.k === rk ? ' on' : ''), r.label); b.type = 'button';
+          b.addEventListener('click', () => { s.title = r.title; s.emoji = r.emoji; s.role = r.role; saveConf(); renderStaff(); renderAttendees(); });
+          roles.appendChild(b);
+        });
+        const cb = el('button', 'chip-btn' + (rk === 'custom' ? ' on' : ''), '✏️ 직접 쓰기'); cb.type = 'button';
+        cb.addEventListener('click', () => { q('.adv').open = true; q('.s-role').focus(); });
+        roles.appendChild(cb);
+        if (wk === 'etc') q('.adv').open = true;
       }
       if (i === 0) node.classList.add('lead');
 
@@ -190,7 +241,10 @@
   }
 
   $('#btnAddStaff').addEventListener('click', () => {
-    conf.staff.push({ id: uid(), emoji: '🙂', name: '새 직원', title: '팀원', provider: 'claude', model: PROVIDERS.claude.models[0], role: '맡은 분야의 관점에서 의견을 낸다.' });
+    const used = new Set(conf.staff.map(x => roleKey(x)));
+    const r = ROLES.find(x => !used.has(x.k)) || ROLES[5];
+    const apps = ['Claude', 'ChatGPT', 'Gemini'], app = apps[conf.staff.length % 3];
+    conf.staff.push({ id: uid(), emoji: r.emoji, name: nickFor(app), title: r.title, provider: 'manual', model: app, role: r.role });
     saveConf(); renderStaff();
   });
   const presetSel = $('#presetSel');
@@ -199,7 +253,7 @@
     const p = PRESETS[presetSel.value];
     if (!confirm(`직원을 「${p.label}」 팀으로 바꿀까요? (회의 기록은 그대로입니다)`)) return;
     const cycle = ['human', 'claude', 'openai', 'gemini'];
-    const useChat = conf.staff.some(s => s.provider === 'manual') && conf.staff.every(s => s.provider === 'manual' || s.provider === 'human');
+    const useChat = true; // 연결 방식은 resolveStaff가 키·연결기에 맞춰 자동으로 고른다
     conf.staff = p.staff.map((s, i) => {
       const prov = s.provider || cycle[i % cycle.length];
       const model = prov === 'human' ? '' : (s.model || PROVIDERS[prov].models[0]);

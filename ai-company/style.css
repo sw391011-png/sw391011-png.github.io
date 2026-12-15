@@ -362,3 +362,14 @@ button.ghost { background: transparent; }
 .bridge-steps { margin: .4rem 0; padding-left: 1.3rem; font-size: .9rem; color: #cfd3dc; }
 .bridge-steps li { margin: .2rem 0; }
 .bridge code, .bridge-steps code { background: rgba(0,0,0,.35); border: 1px solid var(--line); border-radius: 6px; padding: 0 .3rem; font-size: .82rem; }
+
+/* v9: 직원 카드 버튼 고르기 */
+.pick-label { font-size: .8rem; color: var(--muted); margin: .55rem 0 .25rem; font-weight: 600; }
+.pick { display: flex; flex-wrap: wrap; gap: .35rem; }
+.chip-btn { min-height: 2.1rem; padding: .2rem .75rem; border-radius: 999px; font-size: .86rem; font-weight: 600; background: rgba(255,255,255,.05); }
+.chip-btn.on { background: var(--c, #ff6b4a); border-color: transparent; color: #fff; box-shadow: 0 4px 12px rgba(0,0,0,.3); }
+.s-roles .chip-btn.on { background: var(--grad); }
+.adv { margin-top: .6rem; }
+.adv summary { cursor: pointer; color: var(--muted); font-size: .85rem; }
+.adv[open] summary { margin-bottom: .3rem; }
+.staff .staff-now { margin-top: .5rem; }
