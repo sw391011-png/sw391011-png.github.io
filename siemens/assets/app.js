@@ -596,7 +596,7 @@
       var on = (v >> b[0]) & 1;
       return '<tr><td>b' + b[0] + ' <b style="color:' + (on ? 'var(--teal)' : 'var(--faint)') + '">' + on + '</b></td><td>' + esc(b[1]) + '<br><span style="color:var(--faint)">' + esc(b[2]) + '</span></td></tr>';
     }).join('') + '</tbody></table>';
-    $('#stwTable').innerHTML = '<table class="mini-table"><tbody>' + DB.stw1.map(function (b) {
+    if ($('#stwTable')) $('#stwTable').innerHTML = '<table class="mini-table"><tbody>' + DB.stw1.map(function (b) {
       return '<tr><td>b' + b[0] + '</td><td>' + esc(b[1]) + '<br><span style="color:var(--faint)">' + esc(b[2]) + '</span></td></tr>';
     }).join('') + '</tbody></table>';
   }

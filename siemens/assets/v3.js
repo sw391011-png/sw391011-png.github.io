@@ -477,7 +477,7 @@
     box.innerHTML = arr.length ? arr.map(function (r) {
       return '<div class="log-item"><span class="lc">' + esc(r.q || '—') + '</span><span class="lm">' + esc(r.model || '전체') + '</span>' +
         '<span class="lw">' + esc(new Date(r.ts).toLocaleString('ko-KR')) + '</span>' +
-        '<span class="lx">GitHub Issue로 요청' + (r.opened ? '' : ' (창이 차단되어 복사해 두었습니다)') + '</span></div>';
+        '<span class="lx">GitHub Issue 작성 페이지로 요청</span></div>';
     }).join('') : '<p class="mini">아직 요청한 코드가 없습니다. 검색 결과가 0건일 때 「이 코드 없어요」 버튼으로 남길 수 있습니다.</p>';
   }
 
@@ -528,7 +528,7 @@
     a.href = url; a.target = '_blank'; a.rel = 'noopener';
     document.body.appendChild(a); a.click(); a.remove();
     arr[arr.length - 1].opened = true; write(LS.req, arr);
-    copyText(url, 'GitHub 요청 페이지를 새 탭으로 열었습니다. 열리지 않으면 요청 이력의 주소를 눌러 주세요.');
+    toast('요청을 기록했습니다. 아래 링크로 GitHub Issue를 작성하세요.');
     var note = $('#reqFallback');
     if (!note) {
       note = document.createElement('p');
@@ -536,7 +536,7 @@
       var holder = $('#emptyReq') || $('#empty');
       if (holder) holder.appendChild(note);
     }
-    if (note) note.innerHTML = '요청 주소: <a href="' + esc(url) + '" target="_blank" rel="noopener">GitHub Issue 작성 페이지 열기</a>';
+    if (note) note.innerHTML = '요청 주소: <a class="btn small" href="' + esc(url) + '" target="_blank" rel="noopener">GitHub Issue 작성 페이지 열기</a>';
     renderReq(); onEmpty(true, { q: term, model: model });
   }
 
