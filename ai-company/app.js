@@ -151,6 +151,12 @@
   }
   let keys = load(LS.keys, {});
   let logs = load(LS.logs, []);
+  /* 예전 기록에는 메시지 id가 없어 「결정에 담기」가 한꺼번에 걸린다 → 한 번 채워 준다 */
+  {
+    let fixed = false;
+    logs.forEach(m => (m.messages || []).forEach(x => { if (x && !x.id) { x.id = uid('msg'); fixed = true; } }));
+    if (fixed) { try { localStorage.setItem(LS.logs, JSON.stringify(logs)); } catch {} }
+  }
   let todos = load(LS.todos, []);
   if (!Array.isArray(todos)) todos = [];
 
