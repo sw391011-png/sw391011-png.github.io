@@ -953,7 +953,7 @@
     if (m.ms != null) who.appendChild(el('span', 'elapsed', fmtSec(m.ms)));
     if (m.at) who.appendChild(el('span', 'elapsed', fmtTime(m.at)));    body.appendChild(who);
 
-    const text = el('div', 'bubble');
+    const text = el('div', 'bubble md');
     text.innerHTML = fmtText(m.text) || '';
     body.appendChild(text);
 

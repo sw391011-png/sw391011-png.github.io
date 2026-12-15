@@ -1,7 +1,7 @@
 /* AI 회사 서비스 워커: 앱 화면 파일만 캐시해 오프라인에서도 열리게 한다.
    AI 회사 API 호출(다른 주소)은 건드리지 않는다. 새 버전은 네트워크 우선으로 받는다. */
-const CACHE = 'ai-company-v21';
-const SHELL = ['./', 'index.html', 'vault.js?v=21', 'app.js?v=21', 'style.css?v=21', 'models.json', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'sample-card.png', 'intro.js?v=21', 'intro-team.png', 'intro-work.png'];
+const CACHE = 'ai-company-v22';
+const SHELL = ['./', 'index.html', 'vault.js?v=22', 'app.js?v=22', 'style.css?v=22', 'models.json', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'sample-card.png', 'intro.js?v=22', 'intro-team.png', 'intro-work.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
