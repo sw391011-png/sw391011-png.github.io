@@ -8,6 +8,7 @@
 <title>로또 번호 추첨기 | 6/45 공이 굴러서 뽑는 리얼 추첨기</title>
 <meta name="description" content="45개 공이 실제로 굴러가며 한 개씩 뽑히는 로또 6/45 번호 추첨기. 동행복권 1~1254회 실제 당첨 데이터로 과거 회차 대조, 핫·콜드 통계, 가상 손익 계산까지 회원가입 없이 무료로.">
 <meta name="theme-color" content="#05080f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23f7c600'/%3E%3Ccircle cx='32' cy='32' r='23' fill='none' stroke='%23fff' stroke-width='3' opacity='.9'/%3E%3Ctext x='32' y='41' font-size='22' font-weight='bold' text-anchor='middle' fill='%23231a00' font-family='sans-serif'%3E6/45%3C/text%3E%3C/svg%3E">
 <link rel="canonical" href="https://sw391011-png.github.io/lotto/">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta property="og:type" content="website">
@@ -3281,14 +3282,14 @@ function drawSimCard() {
   g.fillText(wonShort(s.net), 68, 358);
 
   g.fillStyle = '#93a0bd'; g.font = '800 27px ' + KR;
-  g.fillText('수익률 ' + (s.roi >= 0 ? '+' : '') + s.roi.toFixed(1) + '%  ·  '
+  g.fillText('당첨금 회수율 ' + s.roi.toFixed(1) + '%  ·  '
     + s.from + '~' + s.to + '회 · 1게임 1,000원 기준', 72, 410);
 
   var boxes = [
     ['총 투자금', wonText(s.spend)],
     ['총 당첨금', wonText(s.prize)],
     ['순손익', (pos ? '+' : '') + wonText(s.net)],
-    ['수익률', (s.roi >= 0 ? '+' : '') + s.roi.toFixed(1) + '%']
+    ['당첨금 회수율', s.roi.toFixed(1) + '%']
   ];
   var bx = 72, by = 452, bw = (W - 144 - 24) / 2, bh = 132;
   boxes.forEach(function (it, i) {
@@ -3298,7 +3299,7 @@ function drawSimCard() {
     g.strokeStyle = 'rgba(255,255,255,.09)'; g.lineWidth = 2; g.stroke();
     g.fillStyle = '#8c9ab6'; g.font = '800 24px ' + KR;
     g.fillText(it[0], x + 28, y + 50);
-    g.fillStyle = (i === 2 || i === 3) ? (pos ? '#5be2a1' : '#ff9b9b') : '#eaf0fb';
+    g.fillStyle = (i === 2) ? (pos ? '#5be2a1' : '#ff9b9b') : '#eaf0fb';
     g.font = '900 38px ' + KR;
     g.fillText(it[1], x + 28, y + 100);
   });

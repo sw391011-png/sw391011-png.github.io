@@ -219,6 +219,7 @@ def head(title, desc, path, jsonld=None, extra=""):
 <meta name="google-adsense-account" content="ca-pub-1228559005793652">
 <title>{title}</title>
 <meta name="description" content="{desc}">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23f7c600'/%3E%3Ccircle cx='32' cy='32' r='23' fill='none' stroke='%23fff' stroke-width='3' opacity='.9'/%3E%3Ctext x='32' y='41' font-size='22' font-weight='bold' text-anchor='middle' fill='%23231a00' font-family='sans-serif'%3E6/45%3C/text%3E%3C/svg%3E">
 <link rel="canonical" href="{url}">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta property="og:type" content="website">
