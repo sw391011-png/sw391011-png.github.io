@@ -902,7 +902,7 @@ function buildPlan(base, s) {
   let taxLeft = Math.max(0, base.determined); // 남은 결정세액(국세) — 이걸 0으로 만드는 데까지만 넣기
   const alloc = { debit: 0, pension: 0, hometown: 0 };
   segs.forEach((seg) => {
-    if (left <= 0 || taxLeft <= 0) return;
+    if (left <= 0 || taxLeft < 10000) return;
     const usableRoom = seg.taxRate > 0 ? taxLeft / seg.taxRate : 0;
     let amt = Math.floor(Math.min(left, seg.room, usableRoom) / 10000) * 10000;
     if (amt <= 0) return;
@@ -911,6 +911,14 @@ function buildPlan(base, s) {
     taxLeft = Math.max(0, taxLeft - amt * seg.taxRate);
     plan.items.push({ key: seg.key, name: seg.name, type: seg.type, amount: amt, rate: seg.rate, note: seg.note });
   });
+
+  // 연금 항목 안내는 실제 배분액에 맞춰 — 남은 세금이 먼저 바닥났는지, 900만 한도가 먼저인지
+  const pensionItem = plan.items.find((it) => it.key === 'pension');
+  if (pensionItem) {
+    const endedByTax = taxLeft < 10000 && pensionItem.amount < pensionCap;
+    if (endedByTax) pensionItem.note = `${man(pensionItem.amount)}에서 남은 세금이 0원 · 그 위는 공제가 사라져요`;
+    else if (capLimited) pensionItem.note = `${man(pensionCap)}까지만 · 그 위는 남은 세금이 없어 공제가 사라져요`;
+  }
 
   plan.alloc = alloc;
   plan.capLimited = capLimited;
@@ -932,8 +940,8 @@ function buildPlan(base, s) {
   if (base.determined <= 0) {
     notes.push('이미 결정세액이 0원이라 더 넣어도 환급은 늘지 않아요.');
   } else {
-    if (capLimited) notes.push(`연금저축·IRP는 <strong>${man(pensionCap)}</strong>까지만 넣는 게 좋아요. 이 금액 이상 넣으면 남은 세금이 없어 공제가 사라져요 (55세까지 묶임).`);
-    if (taxLeft <= 0) notes.push('배분한 금액으로 남은 결정세액이 0원이 돼요. 더 넣어도 환급은 늘지 않아요.');
+    if (capLimited) notes.push(`연금저축·IRP는 이 조건에서 <strong>${man(pensionCap)}</strong>이 상한이에요. 이 금액 이상 넣으면 남은 세금이 없어 공제가 사라져요 (55세까지 묶임).`);
+    if (taxLeft < 10000) notes.push('배분한 금액으로 남은 결정세액이 사실상 0원이 돼요. 더 넣어도 환급은 늘지 않아요.');
     else if (left > 0) notes.push(`${won(left)}은 더 넣을 곳이 없어 남았어요.`);
     if (!base.card.above && base.card.minUse > 0) notes.push(`카드는 문턱까지 ${man(base.card.minUse - base.card.total)} 남아서, 지금은 더 써도 공제가 0원이에요.`);
   }
