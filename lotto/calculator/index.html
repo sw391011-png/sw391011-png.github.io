@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>로또 1등 실수령액 계산기</title><meta name="description" content="로또 당첨금 세금(200만원 이하 비과세, 3억까지 22%, 초과분 33%)과 실수령액을 계산합니다.">
+<link rel="canonical" href="https://sw391011-png.github.io/lotto/calculator/">
+<meta property="og:title" content="로또 1등 실수령액 계산기">
+<meta property="og:description" content="로또 당첨금 세금(200만원 이하 비과세, 3억까지 22%, 초과분 33%)과 실수령액을 계산합니다.">
+<meta property="og:url" content="https://sw391011-png.github.io/lotto/calculator/">
+<style>body{font-family:system-ui,sans-serif;max-width:720px;margin:0 auto;padding:20px;line-height:1.6;color:#222} .ball{display:inline-flex;width:42px;height:42px;border-radius:50%;align-items:center;justify-content:center;font-weight:700;color:#fff;margin:2px;text-shadow:0 1px 2px rgba(0,0,0,.4)} table{border-collapse:collapse;width:100%} td,th{border:1px solid #ddd;padding:6px 10px;text-align:right} th{text-align:left;background:#f7f7f7} a{color:#2563eb} .note{color:#666;font-size:.9em} input{font-size:1.1em;padding:8px} button{font-size:1em;padding:8px 14px;cursor:pointer}</style></head><body>
+<h1>로또 당첨금 실수령액 계산기</h1>
+<p>200만 원 이하 비과세, 3억 원까지 22%, 3억 원 초과분 33% 기준입니다.</p>
+<p><input id="amt" type="number" placeholder="당첨금(원)" min="0">
+<button onclick="calc()">계산</button></p>
+<p id="out"></p>
+<script>
+function calc(){var a=+document.getElementById('amt').value||0,t=0;
+if(a>300000000)t=300000000*0.22+(a-300000000)*0.33;
+else if(a>2000000)t=a*0.22;
+t=Math.floor(t);
+document.getElementById('out').innerHTML=
+'세금 '+t.toLocaleString()+'원 · 실수령액 <strong>'+
+(a-t).toLocaleString()+'원</strong>';}
+</script>
+<footer><hr><p class="note">© 로또 번호 추첨기 · 데이터: 동행복권 공식 API ·
+과거 기록은 미래를 보장하지 않습니다. 오락용입니다.</p>
+<p><a href="https://sw391011-png.github.io/lotto/">로또 번호 추첨기</a> ·
+<a href="https://sw391011-png.github.io/lotto/recommend/">이번 주 추천번호</a> ·
+<a href="https://sw391011-png.github.io/lotto/calculator/">실수령액 계산기</a> ·
+<a href="https://sw391011-png.github.io/lotto/check/">내 번호 대조하기</a></p></footer>
+</body></html>
