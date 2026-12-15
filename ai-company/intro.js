@@ -163,7 +163,8 @@
   function liveRender() {
     const box = Live.el; if (!box) return;
     const list = Live.staff.slice(0, 6);
-    box.innerHTML = `<div class="vo-head"><b>🏢 ${esc(Live.company || 'AI 회사')} 사무실</b><span class="vo-now" id="voNow">${Live.inMeeting ? '회의 중' : '모두 자리에서 일하는 중'}</span><button type="button" class="vo-fold" aria-expanded="true">접기</button></div>
+    const folded = box.classList.contains('folded');
+    box.innerHTML = `<div class="vo-head"><b>🏢 ${esc(Live.company || 'AI 회사')} 사무실</b><span class="vo-now" id="voNow">${Live.inMeeting ? '회의 중' : '모두 자리에서 일하는 중'}</span><button type="button" class="vo-fold" aria-expanded="${!folded}">${folded ? '펼치기' : '접기'}</button></div>
       <div class="vo-floor">
         <div class="vo-zone work"><span>업무 공간</span></div>
         <div class="vo-zone room"><span>회의실</span><div class="vo-table"><i>📄</i><i>☕</i></div></div>
