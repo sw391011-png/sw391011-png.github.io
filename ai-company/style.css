@@ -333,6 +333,7 @@ main {
   margin: 0 .2rem .2rem 0; font-size: .82rem; white-space: nowrap;
 }
 .chip small { color: var(--text-3); font-size: .74rem; }
+.chip .cdot { width: .5rem; height: .5rem; border-radius: 50%; background: var(--ai, var(--text-3)); display: inline-block; }
 .start-row { display: flex; align-items: center; gap: .8rem; flex-wrap: wrap; margin-top: .6rem; }
 .start-row #btnStart { min-width: 8.5rem; }
 .start-row .cost { margin: 0; font-size: .84rem; color: var(--text-2); flex: 1 1 16rem; line-height: 1.5; }
@@ -394,7 +395,7 @@ main {
 .chat.static { height: auto; overflow: visible; border: none; background: transparent; padding: 0; box-shadow: none; }
 
 /* 메시지 */
-.msg { display: flex; gap: .62rem; padding: .5rem .4rem; margin: .1rem 0; border-radius: var(--r-md); animation: rise .22s ease both; }
+.msg { display: flex; gap: .58rem; padding: .38rem .45rem .3rem; margin: .05rem 0; border-radius: var(--r-md); animation: rise .22s ease both; }
 @keyframes rise { from { opacity: 0; transform: translateY(5px); } }
 .msg:hover { background: var(--tint); }
 .msg .avatar {
@@ -411,24 +412,25 @@ main {
 .msg .body { min-width: 0; flex: 1; }
 .msg .who { display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; margin-bottom: .16rem; }
 .msg .who .name {
-  font-size: .86rem; font-weight: 750; color: var(--text); background: none; border: none;
+  font-size: .9rem; font-weight: 750; color: var(--text); background: none; border: none;
   padding: 0; min-height: 0; border-radius: 6px; cursor: pointer; letter-spacing: -.01em;
 }
 .msg .who .name:hover { color: var(--brand); text-decoration: underline; text-underline-offset: 2px; }
-.msg .who .title { font-size: .74rem; color: var(--text-3); }
+.msg .who .title { font-size: .76rem; color: var(--text-3); }
 .msg .who .ai {
   font-size: .68rem; font-weight: 700; color: var(--ai, var(--text-3));
   background: color-mix(in srgb, var(--ai, var(--text-3)) 12%, transparent);
   border: 1px solid color-mix(in srgb, var(--ai, var(--text-3)) 26%, transparent);
   border-radius: 999px; padding: .02rem .45rem; letter-spacing: .01em;
 }
-.msg .who .elapsed { font-size: .68rem; color: var(--text-3); font-variant-numeric: tabular-nums; }
+.msg .who .elapsed { font-size: .7rem; color: var(--text-3); font-variant-numeric: tabular-nums; }
+.msg .who .elapsed + .elapsed::before { content: '·'; margin-right: .3rem; opacity: .7; }
 .msg .who .badge { background: var(--grad); color: #fff; border-radius: 999px; padding: .02rem .45rem; font-size: .68rem; font-weight: 700; }
 .msg .who .stars { color: #f0b429; font-size: .72rem; }
 .msg .bubble {
   background: var(--bubble); border: 1px solid var(--line); border-left: 3px solid var(--ai, var(--line-2));
-  border-radius: 4px 14px 14px 14px; padding: .58rem .8rem;
-  font-size: .9rem; line-height: 1.68; overflow-wrap: anywhere; color: var(--text);
+  border-radius: 4px 14px 14px 14px; padding: .55rem .82rem;
+  font-size: .91rem; line-height: 1.66; overflow-wrap: anywhere; color: var(--text);
 }
 .msg .bubble:empty { display: none; }
 
@@ -467,9 +469,9 @@ main {
 .msg.error .who .name { color: var(--danger); }
 
 /* 메시지 액션 */
-.msg-actions { display: flex; gap: .25rem; margin-top: .3rem; opacity: 0; transition: opacity .16s ease; flex-wrap: wrap; }
-.msg:hover .msg-actions, .msg-actions:focus-within { opacity: 1; }
-@media (hover: none) { .msg-actions { opacity: 1; } }
+.msg-actions { display: flex; gap: .25rem; height: 0; margin-top: 0; overflow: hidden; opacity: 0; transition: opacity .16s ease, height .16s ease, margin .16s ease; flex-wrap: wrap; }
+.msg:hover .msg-actions, .msg-actions:focus-within { height: auto; margin-top: .35rem; opacity: 1; }
+@media (hover: none) { .msg-actions { height: auto; margin-top: .35rem; opacity: 1; } }
 .act-btn {
   min-height: 1.75rem; padding: .1rem .5rem; font-size: .72rem; font-weight: 600;
   background: transparent; border: 1px solid var(--line); border-radius: 999px; color: var(--text-3);
@@ -546,8 +548,9 @@ main {
 
 /* 대화는 넓은 화면에서도 읽기 좋은 폭으로 가운데 정렬 */
 #chat > .msg, #chat > .conclusion, #chat > .ceo-card, #chat > .msg.carry-card {
-  width: 100%; max-width: 940px; margin-left: auto; margin-right: auto;
+  width: 100%; max-width: 900px; margin-left: auto; margin-right: auto;
 }
+.msg.ai .body { max-width: 800px; }
 
 /* ── 투표 ──────────────────────────────────────────────── */
 .msg.vote { display: block; background: color-mix(in srgb, var(--violet) 7%, var(--surface-2)); border: 1px dashed color-mix(in srgb, var(--violet) 35%, var(--line)); border-radius: var(--r-md); padding: .55rem .75rem; }

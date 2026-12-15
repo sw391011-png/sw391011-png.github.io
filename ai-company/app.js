@@ -56,8 +56,9 @@
   function aiOf(m) {
     if (!m) return AI.etc;
     if (m.kind === 'owner' || m.provider === 'human') return AI.human;
+    const byModel = appKey(m.model);
+    if (byModel) return AI[byModel];
     if (m.provider === 'demo') return AI.demo;
-    if (m.provider === 'manual' || m.provider === 'bridge') return AI[appKey(m.model)] || AI.etc;
     return AI[appKey(m.provider)] || (m.provider === 'openai' ? AI.openai : m.provider === 'gemini' ? AI.gemini : m.provider === 'claude' ? AI.claude : AI.etc);
   }
   const aiColor = m => aiOf(m).css;
@@ -765,8 +766,8 @@
   function renderAttendees() {
     const box = $('#attendees'); if (!box) return;
     box.innerHTML = '참석자: ' + conf.staff.map(s => {
-      const r = resolveStaff(s);
-      return `<span class="chip">${esc(s.emoji || '')} ${esc(s.name)} <small>${esc(s.title)} · ${esc(aiTag(s, null))}</small></span>`;
+      const ai = aiOfStaff(s);
+      return `<span class="chip"><i class="cdot" style="--ai:${ai.css}" aria-hidden="true"></i>${esc(s.emoji || '')} ${esc(s.name)} <small>${esc(s.title)} · ${esc(aiTag(s, null))}</small></span>`;
     }).join(' ');
     const demoCount = conf.staff.filter(s => effectiveProvider(s) === 'demo').length;
     if (needsSetup()) box.innerHTML += `<br><span class="muted">연결된 AI가 아직 없어요. 「회의 시작」을 누르면 무료 Gemini 키나 PC 연결기로 1분 만에 켜는 방법이 나와요.</span>`;
@@ -1193,7 +1194,7 @@
       typing.remove();
       appendMsg({
         kind: isCeo ? 'ceo' : 'ai', staffId: s.id, emoji: s.emoji, name: s.name, title: s.title,
-        provider: res.provider, model: res.provider === 'demo' ? 'demo' : res.provider === 'manual' ? (res.app || s.model) : res.model,
+        provider: res.provider, model: res.provider === 'manual' ? (res.app || s.model) : (res.model || s.model || 'demo'),
         text, sources: sources && sources.length ? sources : undefined, summary: !!isSummary, at: Date.now(),
         ms: performance.now() - started
       });
@@ -1226,7 +1227,7 @@
         }
         appendMsg({
           kind: 'ai', staffId: s.id, emoji: s.emoji, name: s.name, title: s.title,
-          provider: res.provider, model: res.provider === 'demo' ? 'demo' : res.provider === 'manual' ? (res.app || s.model) : res.model,
+          provider: res.provider, model: res.provider === 'manual' ? (res.app || s.model) : (res.model || s.model || 'demo'),
           text: stripName(text, s), sources: sources && sources.length ? sources : undefined, at: Date.now(), ms: performance.now() - started
         });
         officeSay(s.id, 'ready', '');
@@ -2101,7 +2102,9 @@
     box.querySelectorAll('[data-room]').forEach(b => b.onclick = () => {
       const m = logs.find(x => x.id === b.dataset.room);
       if (!m) return;
-      showTab('logs'); viewLog(m); renderRail();
+      if (running) { showTab('logs'); viewLog(m); }
+      else openMeeting(m);
+      renderRail();
       $('#rail').classList.remove('open');
       if ($('#railScrim')) $('#railScrim').hidden = true;
     });
@@ -2275,7 +2278,7 @@
     };
     $('#setupBridge').onclick = () => { showTab('keys'); setTimeout(() => $('#bridgeCard').scrollIntoView({ behavior: 'smooth' }), 50); };
     $('#setupKeys').onclick = () => { showTab('keys'); };
-    $('#setupDemo').onclick = e => { e.preventDefault(); conf.staff.forEach(x => { if (resolveStaff(x).provider === 'none') { x.provider = 'demo'; x.model = 'demo'; } }); saveConf(); box.hidden = true; renderAttendees(); renderStaff(); };
+    $('#setupDemo').onclick = e => { e.preventDefault(); conf.staff.forEach(x => { if (resolveStaff(x).provider === 'none') { x.provider = 'demo'; if (!x.model || x.model === 'demo') x.model = PROVIDER_APP[appProvider(x.model)] || 'demo'; } }); saveConf(); box.hidden = true; renderAttendees(); renderStaff(); };
     $('#setupPaste').onclick = e => { e.preventDefault(); conf.allowPaste = true; saveConf(); box.hidden = true; renderAttendees(); renderStaff(); alertBox('채팅창 붙여넣기를 켰어요. 「회의 시작」을 누르세요.'); };
   }
 
