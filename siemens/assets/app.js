@@ -740,6 +740,12 @@
     var isV = state.maMode === 'v';
     var lab = $('#maInLab');
     if (lab) lab.textContent = isV ? '전압 (V)' : '전류 (mA)';
+    var eul = $('#euInLab');
+    if (eul) eul.textContent = isV ? '공학 단위 값 → 전압 환산' : '공학 단위 값 → 전류 환산';
+    var mnote = $('#maNote');
+    if (mnote) mnote.textContent = isV
+      ? '0V = 범위 하한, 10V = 범위 상한입니다. 0V 미만은 단선·영점 이탈, 10V 초과는 범위 초과로 봅니다.'
+      : '4mA = 범위 하한, 20mA = 범위 상한입니다. 4mA 미만은 단선·저전류, 20mA 초과는 과전류로 봅니다.';
     $$('#maMode [data-mamode]').forEach(function (b) { b.classList.toggle('is-on', b.getAttribute('data-mamode') === state.maMode); });
     var lo = parseFloat($('#maLo').value), hi = parseFloat($('#maHi').value), ma = parseFloat($('#maIn').value);
     var box = $('#maOut');

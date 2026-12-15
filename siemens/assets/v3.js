@@ -262,7 +262,7 @@
         box.innerHTML = '<div><span class="calc-warn">' + fmt(v, 2) + 'Ω은 PT100 범위(-200~850℃, 18.52~390.48Ω) 밖입니다. 단선(무한대)이거나 배선 저항을 확인하세요.</span></div>';
         return;
       }
-      box.innerHTML = '<div><b>' + fmt(t, 2) + ' ℃</b> · 같은 온도의 표준 저항 <b>' + fmt(ptR(Math.round(t)), 2) + ' Ω</b>' + (t < -50 ? '<span class="calc-warn"> — 저온 구간은 C 계수 항이 들어갑니다.</span>' : '') + '</div>';
+      box.innerHTML = '<div><b>' + fmt(t, 1) + ' ℃</b> · 같은 온도의 표준 저항 <b>' + fmt(ptR(t), 2) + ' Ω</b>' + (t < -50 ? '<span class="calc-warn"> — 저온 구간은 C 계수 항이 들어갑니다.</span>' : '') + '</div>';
     } else {
       if (v < -200 || v > 850) { box.innerHTML = '<div><span class="calc-warn">PT100 표준 범위는 -200~850℃입니다.</span></div>'; return; }
       box.innerHTML = '<div><b>' + fmt(ptR(v), 2) + ' Ω</b><span class="calc-warn"> — 배선 저항(2선식)은 별도로 빼 주세요.</span></div>';
