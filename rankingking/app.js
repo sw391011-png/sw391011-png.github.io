@@ -3734,17 +3734,29 @@
     if (h.p && state.data[h.m || state.mall]) openSheet(h.m || state.mall, h.p);
   });
 
+  /* 상단바 접기: 임계값에 히스테리시스(내릴 때 140px, 올릴 때 70px)를 둬
+     경계에서 손가락이 몇 px 오갈 때 깜빡이지 않게 한다. 접기는 CSS transform만
+     바꾸므로 문서 높이·레이아웃이 변하지 않는다(높이를 줄이면 scrollHeight가 줄어
+     스크롤이 되돌아가며 상단바가 떨린다). */
+  var compactOn = false;
+  function updateScrollUI() {
+    var y = window.scrollY || window.pageYOffset || 0;
+    el.toTop.classList.toggle("show", y > 900);
+    document.body.classList.toggle("scrolled", y > 60);
+    if (!appbarEl) return;
+    if (!compactOn && y > 140) { compactOn = true; appbarEl.classList.add("is-compact"); }
+    else if (compactOn && y < 70) { compactOn = false; appbarEl.classList.remove("is-compact"); }
+  }
   var ticking = false;
   window.addEventListener("scroll", function () {
     if (ticking) return;
     ticking = true;
     requestAnimationFrame(function () {
-      el.toTop.classList.toggle("show", window.scrollY > 900);
-      document.body.classList.toggle("scrolled", window.scrollY > 60);
-      if (appbarEl) appbarEl.classList.toggle("is-compact", window.scrollY > 110);
+      updateScrollUI();
       ticking = false;
     });
   }, { passive: true });
+  updateScrollUI();
   el.toTop.addEventListener("click", function () { window.scrollTo({ top: 0, behavior: "smooth" }); });
 
   var lastNarrow = window.innerWidth <= 560;

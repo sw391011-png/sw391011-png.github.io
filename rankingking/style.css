@@ -774,11 +774,14 @@ body.mode-coupon #activeFilters,body.mode-coupon #cpBanner,body.mode-coupon #car
 body.mode-coupon #empty,body.mode-coupon #sentinel,body.mode-coupon #loading,
 body.mode-coupon .ad-wrap,body.mode-coupon .howto{display:none!important}
 
-/* 스크롤 시 헤더 다이어트 */
-.appbar .bar-top,.appbar .modes,.appbar .search-row{transition:height .18s cubic-bezier(.2,.8,.2,1),opacity .14s ease,padding .18s ease}
-.appbar.is-compact .bar-top{height:0;opacity:0;overflow:hidden;padding-top:0;padding-bottom:0}
-.appbar.is-compact .modes{height:0;opacity:0;overflow:hidden}
-.appbar.is-compact .search-row{display:none}
+/* 스크롤 시 헤더 다이어트 ─────────────────────────────────────────
+   헤더의 높이(=문서 높이)는 절대 바꾸지 않고 transform으로 위로 밀어 올린다.
+   height:0 으로 접으면 문서 scrollHeight가 96px 줄어들어, 스크롤 앵커링이
+   scrollY를 되돌리고(임계점 아래로) → 다시 펴지고 → 다시 접히는 왕복이 생겨
+   상단바와 본문이 위아래로 떨린다. transform은 레이아웃을 건드리지 않으므로
+   임계점에서 몇 px을 오가도 좌표가 흔들리지 않는다. */
+.appbar{transition:box-shadow .18s ease,transform .2s cubic-bezier(.2,.8,.2,1)}
+.appbar.is-compact{transform:translate3d(0,calc(-1 * (var(--h-top) + var(--h-mode))),0)}
 
 @media (prefers-reduced-motion:reduce){
   *{animation-duration:.001ms!important;transition-duration:.001ms!important}
