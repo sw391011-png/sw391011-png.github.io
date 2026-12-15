@@ -2646,6 +2646,12 @@ claude</pre>
 
   const itemU = x => (x && (x.u || x.updatedAt || x.doneAt || x.createdAt)) || 0;
 
+  /* 중계 서버에 닿지 않을 때 알아보기 쉬운 말로 바꿔 준다 */
+  async function relayFetch(url, init) {
+    try { return await fetch(url, init); }
+    catch (e) { throw new Error('중계 서버에 닿지 않아요(전시·방화벽·오프라인)'); }
+  }
+
   function buildEnvelope(full) {
     const now = Date.now();
     const cut = full ? 0 : now - SYNC_WINDOW;
@@ -2719,7 +2725,7 @@ claude</pre>
     const first = (sinceAll || !sync.lastPullMs);
     const since = first ? 'all' : String(Math.max(1, Math.floor((sync.lastPullMs - 120000) / 1000)));
     const read = async () => {
-      const res = await fetch(SYNC_RELAY + '/' + syncTopic() + '/json?poll=1&since=' + since, { cache: 'no-store' });
+      const res = await relayFetch(SYNC_RELAY + '/' + syncTopic() + '/json?poll=1&since=' + since, { cache: 'no-store' });
       if (!res.ok) throw new Error('중계 응답 ' + res.status);
       return res.text();
     };
@@ -2766,7 +2772,7 @@ claude</pre>
     for (let i = 0; i < b64.length; i += SYNC_CHUNK) parts.push(b64.slice(i, i + SYNC_CHUNK));
     const sid = uid().slice(0, 12);
     for (let i = 0; i < parts.length; i++) {
-      const r = await fetch(SYNC_RELAY + '/' + syncTopic(), {
+      const r = await relayFetch(SYNC_RELAY + '/' + syncTopic(), {
         method: 'POST', headers: { 'Content-Type': 'text/plain' },
         body: 'AICO1|' + sid + '|' + i + '|' + parts.length + '|' + parts[i]
       });
@@ -2823,7 +2829,10 @@ claude</pre>
     saveRaw(LS.sync, sync);
     renderSync(); renderSyncPill();
     await syncNow({ full: true });
-    if (!silent) alertBox('🔗 방 ' + fmtRoom(room) + '에 연결했어요. 이제 두 기기가 같은 내용을 봐요.');
+    if (!silent) {
+      if (sync.status === 'error') alertBox('방 코드는 저장했어요. 다만 지금 중계 서버에 닿지 않아요 — 아래 「인터넷 중계 없이 코드·링크로 직접 주고받기」로 내용을 옮길 수 있어요.');
+      else alertBox('🔗 방 ' + fmtRoom(room) + '에 연결했어요. 이제 두 기기가 같은 내용을 봐요.');
+    }
     return true;
   }
 
