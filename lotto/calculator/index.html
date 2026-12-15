@@ -1,30 +1,130 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>로또 1등 실수령액 계산기</title><meta name="description" content="로또 당첨금 세금(200만원 이하 비과세, 3억까지 22%, 초과분 33%)과 실수령액을 계산합니다.">
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="google-adsense-account" content="ca-pub-1228559005793652">
+<title>로또 당첨금 실수령액 계산기 — 3억 이하 22% · 초과 33% 세후 계산</title>
+<meta name="description" content="로또 당첨금 세금을 계산합니다. 200만 원 이하 비과세, 3억 원 이하 22%, 3억 원 초과분 33%를 적용해 실수령액과 실효 세율을 바로 보여 줍니다. 1254회까지 실제 1등 실수령액 예시도 함께.">
 <link rel="canonical" href="https://sw391011-png.github.io/lotto/calculator/">
-<meta property="og:title" content="로또 1등 실수령액 계산기">
-<meta property="og:description" content="로또 당첨금 세금(200만원 이하 비과세, 3억까지 22%, 초과분 33%)과 실수령액을 계산합니다.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="로또 6/45 리얼 추첨기">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="로또 당첨금 실수령액 계산기 — 3억 이하 22% · 초과 33% 세후 계산">
+<meta property="og:description" content="로또 당첨금 세금을 계산합니다. 200만 원 이하 비과세, 3억 원 이하 22%, 3억 원 초과분 33%를 적용해 실수령액과 실효 세율을 바로 보여 줍니다. 1254회까지 실제 1등 실수령액 예시도 함께.">
 <meta property="og:url" content="https://sw391011-png.github.io/lotto/calculator/">
-<style>body{font-family:system-ui,sans-serif;max-width:720px;margin:0 auto;padding:20px;line-height:1.6;color:#222} .ball{display:inline-flex;width:42px;height:42px;border-radius:50%;align-items:center;justify-content:center;font-weight:700;color:#fff;margin:2px;text-shadow:0 1px 2px rgba(0,0,0,.4)} table{border-collapse:collapse;width:100%} td,th{border:1px solid #ddd;padding:6px 10px;text-align:right} th{text-align:left;background:#f7f7f7} a{color:#2563eb} .note{color:#666;font-size:.9em} input{font-size:1.1em;padding:8px} button{font-size:1em;padding:8px 14px;cursor:pointer}</style></head><body>
+<meta property="og:image" content="https://sw391011-png.github.io/lotto/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="로또 당첨금 실수령액 계산기 — 3억 이하 22% · 초과 33% 세후 계산">
+<meta name="twitter:description" content="로또 당첨금 세금을 계산합니다. 200만 원 이하 비과세, 3억 원 이하 22%, 3억 원 초과분 33%를 적용해 실수령액과 실효 세율을 바로 보여 줍니다. 1254회까지 실제 1등 실수령액 예시도 함께.">
+<meta name="twitter:image" content="https://sw391011-png.github.io/lotto/og.png">
+<link rel="stylesheet" href="https://sw391011-png.github.io/lotto/assets/site.css">
+
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://sw391011-png.github.io/lotto/calculator/#page", "url": "https://sw391011-png.github.io/lotto/calculator/", "name": "로또 당첨금 실수령액 계산기 — 3억 이하 22% · 초과 33% 세후 계산", "description": "로또 당첨금 세금을 계산합니다. 200만 원 이하 비과세, 3억 원 이하 22%, 3억 원 초과분 33%를 적용해 실수령액과 실효 세율을 바로 보여 줍니다. 1254회까지 실제 1등 실수령액 예시도 함께.", "inLanguage": "ko", "isPartOf": {"@type": "WebSite", "name": "로또 6/45 리얼 추첨기", "url": "https://sw391011-png.github.io/lotto/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "실수령액 계산기", "item": "https://sw391011-png.github.io/lotto/calculator/"}]}, {"@type": "WebApplication", "name": "로또 당첨금 실수령액 계산기", "url": "https://sw391011-png.github.io/lotto/calculator/", "applicationCategory": "FinanceApplication", "operatingSystem": "Any", "inLanguage": "ko", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"}}]}</script>
+</head>
+<body>
+<div class="wrap">
+<header class="hd">
+  <a class="brand" href="https://sw391011-png.github.io/lotto/"><b>로또 6/45</b> <span>리얼 추첨기</span></a>
+  <nav class="q"><a href="https://sw391011-png.github.io/lotto/">추첨기</a><a href="https://sw391011-png.github.io/lotto/recommend/">이번 주 추천번호</a><a href="https://sw391011-png.github.io/lotto/round/">회차별 당첨번호</a><a href="https://sw391011-png.github.io/lotto/calculator/" class="on">실수령액 계산기</a><a href="https://sw391011-png.github.io/lotto/check/">용지 QR 대조</a></nav>
+</header>
+
+<div class="crumb"><a href="https://sw391011-png.github.io/lotto/">추첨기</a> › <span>실수령액 계산기</span></div>
 <h1>로또 당첨금 실수령액 계산기</h1>
-<p>200만 원 이하 비과세, 3억 원까지 22%, 3억 원 초과분 33% 기준입니다.</p>
-<p><input id="amt" type="number" placeholder="당첨금(원)" min="0">
-<button onclick="calc()">계산</button></p>
-<p id="out"></p>
+<p class="sub">200만 원 이하 비과세 · 3억 원 이하 22% · 3억 원 초과분 33% 기준입니다.</p>
+
+<div class="card">
+  <label class="fl" for="amt">세전 당첨금 (원)</label>
+  <input id="amt" type="number" inputmode="numeric" min="0" step="10000" placeholder="예: 1465062394">
+  <div class="lnk" style="margin-top:10px">
+    <a href="#c" data-amt="5000000">500만</a>
+    <a href="#c" data-amt="50000000">5,000만</a>
+    <a href="#c" data-amt="300000000">3억</a>
+    <a href="#c" data-amt="1000000000">10억</a>
+    <a href="#c" data-amt="3000000000">30억</a>
+  </div>
+  <div class="row"><button class="btn p" id="calcBtn" type="button">실수령액 계산</button></div>
+  <div id="out" style="margin-top:14px"><p class="tip">당첨금을 입력하면 세금과 실수령액이 계산됩니다.</p></div>
+  <p class="tip" id="eff"></p>
+</div>
+
+<div class="card">
+  <h2>세금 계산 방식</h2>
+  <table>
+    <thead><tr><th>당첨금</th><th>세율</th><th>예시</th></tr></thead>
+    <tbody>
+      <tr><td>200만 원 이하</td><td>0%</td><td>5등 5,000원 → 5,000원</td></tr>
+      <tr><td>200만 원 초과 ~ 3억 원</td><td>22%</td><td>1억 원 → 세금 2,200만 원, 실수령 7,800만 원</td></tr>
+      <tr><td>3억 원 초과</td><td>3억까지 22% + 초과분 33%</td><td>10억 원 → 세금 2억 9,700만 원, 실수령 7억 300만 원</td></tr>
+    </tbody>
+  </table>
+  <p class="tip">소득세 20%와 지방소득세 2%를 합친 22%, 3억 원 초과분은 소득세 30%와 지방소득세 3%를 합친 33%입니다.
+  당첨금이 3억 원을 넘으면 전액에 33%가 붙는 것이 아니라, 3억 원까지는 22%, 넘는 부분만 33%가 적용됩니다.</p>
+</div>
+
+<div class="card">
+  <h2>최근 회차 1등 실수령액 <small>1인당 · 세후</small></h2>
+  <table>
+    <thead><tr><th>회차</th><th>세전 1등</th><th>당첨 인원</th><th>실수령액</th></tr></thead>
+    <tbody><tr><td><a href="https://sw391011-png.github.io/lotto/round/1254/">1254회</a></td><td>1,465,062,394원</td><td>20명</td><td class="em">1,014,591,804원</td></tr><tr><td><a href="https://sw391011-png.github.io/lotto/round/1253/">1253회</a></td><td>1,681,434,985원</td><td>16명</td><td class="em">1,159,561,440원</td></tr><tr><td><a href="https://sw391011-png.github.io/lotto/round/1252/">1252회</a></td><td>1,759,099,758원</td><td>16명</td><td class="em">1,211,596,838원</td></tr><tr><td><a href="https://sw391011-png.github.io/lotto/round/1251/">1251회</a></td><td>2,068,843,286원</td><td>14명</td><td class="em">1,419,125,002원</td></tr><tr><td><a href="https://sw391011-png.github.io/lotto/round/1250/">1250회</a></td><td>3,103,164,459원</td><td>9명</td><td class="em">2,112,120,188원</td></tr><tr><td><a href="https://sw391011-png.github.io/lotto/round/1249/">1249회</a></td><td>2,025,045,509원</td><td>14명</td><td class="em">1,389,780,492원</td></tr></tbody>
+  </table>
+  <p class="tip">회차를 누르면 당첨번호와 등수별 당첨금을 볼 수 있습니다.</p>
+</div>
+
+<div class="row">
+  <a class="btn g" href="https://sw391011-png.github.io/lotto/round/1254/">1254회 당첨번호</a>
+  <a class="btn g" href="https://sw391011-png.github.io/lotto/round/">전체 회차</a>
+  <a class="btn g" href="https://sw391011-png.github.io/lotto/check/">내 번호 대조</a>
+</div>
+<p class="dis">※ 계산 결과는 참고용입니다. 실제 세금·지급액은 지급 기관(농협은행 등) 안내가 기준이며,
+이 사이트의 모든 내용은 오락용입니다.</p>
 <script>
-function calc(){var a=+document.getElementById('amt').value||0,t=0;
-if(a>300000000)t=300000000*0.22+(a-300000000)*0.33;
-else if(a>2000000)t=a*0.22;
-t=Math.floor(t);
-document.getElementById('out').innerHTML=
-'세금 '+t.toLocaleString()+'원 · 실수령액 <strong>'+
-(a-t).toLocaleString()+'원</strong>';}
+(function(){
+  var amt=document.getElementById('amt'),out=document.getElementById('out');
+  var eff=document.getElementById('eff');
+  function taxOf(a){
+    if(a<=2000000)return 0;
+    if(a<=300000000)return Math.floor(a*0.22);
+    return Math.floor(300000000*0.22+(a-300000000)*0.33);
+  }
+  function fmt(n){return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,',')+'원';}
+  function calc(){
+    var a=Math.max(0,Math.floor(Number(amt.value)||0));
+    var t=taxOf(a),net=a-t;
+    if(!a){out.innerHTML='<p class="tip">당첨금을 입력하면 세금과 실수령액이 계산됩니다.</p>';
+      if(eff)eff.textContent='';return;}
+    var rate=a?(t/a*100):0;
+    out.innerHTML='<div class="kpis" style="margin-top:0">'
+      +'<div class="kpi"><div class="l">당첨금</div><div class="v">'+fmt(a)+'</div></div>'
+      +'<div class="kpi"><div class="l">세금 (22% / 33%)</div><div class="v rd">-'+fmt(t)+'</div></div>'
+      +'<div class="kpi"><div class="l">실수령액</div><div class="v gr">'+fmt(net)+'</div></div>'
+      +'<div class="kpi"><div class="l">실효 세율</div><div class="v">'+rate.toFixed(1)+'%</div></div>'
+      +'</div>';
+    if(eff)eff.textContent='';
+  }
+  amt.addEventListener('input',calc);
+  document.getElementById('calcBtn').addEventListener('click',calc);
+  [].forEach.call(document.querySelectorAll('[data-amt]'),function(b){
+    b.addEventListener('click',function(){amt.value=b.getAttribute('data-amt');calc();});
+  });
+  var q=new URLSearchParams(location.search).get('amount');
+  if(q)amt.value=Math.floor(Number(q)||0);
+  calc();
+})();
 </script>
-<footer><hr><p class="note">© 로또 번호 추첨기 · 데이터: 동행복권 공식 API ·
-과거 기록은 미래를 보장하지 않습니다. 오락용입니다.</p>
-<p><a href="https://sw391011-png.github.io/lotto/">로또 번호 추첨기</a> ·
-<a href="https://sw391011-png.github.io/lotto/recommend/">이번 주 추천번호</a> ·
-<a href="https://sw391011-png.github.io/lotto/calculator/">실수령액 계산기</a> ·
-<a href="https://sw391011-png.github.io/lotto/check/">내 번호 대조하기</a></p></footer>
-</body></html>
+</div>
+<footer class="ft">
+  <p>© 전환의 숫자 · 로또 6/45 리얼 추첨기 — 45개 공이 실제로 굴러가는 번호 추첨기</p>
+  <p class="dark">데이터: 동행복권 공식 당첨 결과(1회~1254회). 과거 기록은 다음 회차를 보장하지 않으며,
+  이 사이트의 모든 번호·통계·금액은 <b>오락용</b>입니다.</p>
+  <p><a href="https://sw391011-png.github.io/lotto/">추첨기</a> · <a href="https://sw391011-png.github.io/lotto/recommend/">이번 주 추천번호</a> ·
+  <a href="https://sw391011-png.github.io/lotto/round/">회차별 당첨번호</a> · <a href="https://sw391011-png.github.io/lotto/calculator/">실수령액 계산기</a> ·
+  <a href="https://sw391011-png.github.io/lotto/check/">용지 QR 대조</a></p>
+  <p><a href="https://sw391011-png.github.io/privacy.html">개인정보 처리방침</a> ·
+  <a href="https://sw391011-png.github.io/about.html">서비스 소개</a> · <a href="https://sw391011-png.github.io/hub/">내 웹서비스 모음</a></p>
+</footer>
+</body>
+</html>

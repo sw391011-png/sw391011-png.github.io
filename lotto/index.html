@@ -203,6 +203,8 @@ summary .cnt{font-size:11.5px;color:#8492ae;font-weight:800}
 .empty-history{font-size:12.5px;color:#6f7c96;text-align:center;padding:18px 0;line-height:1.6}
 
 .foot{font-size:10.5px;color:#586480;text-align:center;line-height:1.7;padding-top:18px}
+.foot a{color:#6f7f9d;text-decoration:none}
+.foot a:hover{color:#b8c6e0}
 .toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,18px);background:#1b2540;color:#eaf1ff;
   border:1px solid rgba(255,255,255,.13);padding:11px 18px;border-radius:12px;font-size:13px;font-weight:800;
   opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;z-index:50;box-shadow:0 14px 34px rgba(0,0,0,.55)}
@@ -530,7 +532,7 @@ details.barcard>summary .cnt{font-size:10.5px;color:#8492ae;font-weight:800}
           "name": "동행복권 최신 회차 데이터는 언제 반영되나요?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "동행복권 공식 API에서 받은 당첨 데이터를 사이트에 내장해 제공하며, 매주 토요일 추첨 후 자동화(GitHub Actions)가 새 회차를 추가합니다. 지금은 1회부터 1254회(2026-12-12 추첨)까지 반영되어 있고, 새 회차가 반영되기 전에는 그 이전 회차까지로 통계가 계산됩니다."
+            "text": "동행복권 공식 API에서 받은 당첨 데이터를 사이트에 내장해 제공하며, 매주 토요일 추첨이 끝난 뒤 최신 회차가 반영됩니다(보통 토요일 밤). 지금은 1회부터 1254회(2026-12-12 추첨)까지 반영되어 있고, 새 회차가 반영되기 전에는 그 이전 회차까지로 통계가 계산됩니다."
           }
         },
         {
@@ -855,12 +857,24 @@ details.barcard>summary .cnt{font-size:10.5px;color:#8492ae;font-weight:800}
 
   <div class="foot">
     <span id="footData">실제 당첨 데이터 불러오는 중…</span><br>
-    © 로또 번호 추첨기 · 45개 공 · crypto.getRandomValues 공정 추첨
+    © 전환의 숫자 · 로또 6/45 리얼 추첨기 · 45개 공 · crypto.getRandomValues 공정 추첨<br>
+    <a href="/privacy.html">개인정보 처리방침</a> · <a href="/about.html">서비스 소개</a> ·
+    <a href="/hub/">내 웹서비스 모음</a>
   </div>
 </div>
 
 <!-- 검색 유입용 안내 · FAQ -->
-<p><a href="round/1254/">1254회 당첨번호</a> · <a href="recommend/">이번 주 추천번호</a> · <a href="calculator/">실수령액 계산기</a> · <a href="check/">용지 QR 대조</a></p>
+<section class="seo" aria-labelledby="toolTitle" style="border-top:0;padding-bottom:0;margin-bottom:0">
+  <h2 id="toolTitle" style="margin-top:18px">회차·번호·계산기 바로가기</h2>
+  <ul class="links">
+    <li><a href="round/1254/">1254회 당첨번호</a></li>
+    <li><a href="round/">회차별 당첨번호 전체 (1~1254회)</a></li>
+    <li><a href="recommend/">이번 주 1255회 추천번호</a></li>
+    <li><a href="number/1/">번호별 출현 통계 (1~45)</a></li>
+    <li><a href="calculator/">당첨금 실수령액 계산기</a></li>
+    <li><a href="check/">용지 QR·번호 대조</a></li>
+  </ul>
+</section>
 <section class="seo" aria-labelledby="seoTitle">
   <h1 id="seoTitle">로또 번호 추첨기 — 공 45개가 실제로 굴러가며 뽑히는 로또 6/45 리얼 추첨기</h1>
   <p><strong>로또 리얼 추첨기</strong>는 화면 속 유리 드럼에 공 45개가 부딪히며 섞이고, 그중 한 개씩 공이 튀어 나와 6개 번호(보너스 포함 7개)를 완성하는 <strong>무료 로또 번호 추첨기</strong>입니다. 회원가입이나 앱 설치 없이 브라우저에서 바로 쓸 수 있고, 휴대폰·태블릿·PC에서 같은 화면으로 동작합니다. 뽑힌 번호는 실제 로또 6/45 용지 모양으로 정리되어 복사하거나 이미지로 저장할 수 있습니다.</p>
@@ -898,7 +912,7 @@ details.barcard>summary .cnt{font-size:10.5px;color:#8492ae;font-weight:800}
     </div>
     <div class="qa">
       <p class="q">동행복권 최신 회차 데이터는 언제 반영되나요?</p>
-      <p class="a">동행복권 공식 API에서 받은 당첨 데이터를 사이트에 내장해 제공하며, 매주 토요일 추첨 후 자동화(GitHub Actions)가 새 회차를 추가합니다. 지금은 1회부터 1254회(2026-12-12 추첨)까지 반영되어 있고, 새 회차가 반영되기 전에는 그 이전 회차까지로 통계가 계산됩니다.</p>
+      <p class="a">동행복권 공식 API에서 받은 당첨 데이터를 사이트에 내장해 제공하며, 매주 토요일 추첨이 끝난 뒤 최신 회차가 반영됩니다(보통 토요일 밤). 지금은 1회부터 1254회(2026-12-12 추첨)까지 반영되어 있고, 새 회차가 반영되기 전에는 그 이전 회차까지로 통계가 계산됩니다.</p>
     </div>
     <div class="qa">
       <p class="q">물리 엔진 추첨은 어떻게 동작하나요?</p>
@@ -1002,6 +1016,22 @@ details.barcard>summary .cnt{font-size:10.5px;color:#8492ae;font-weight:800}
       <button class="btn ghost sm" id="pngCopy">복사</button>
     </div>
     <div class="tip">가상 추첨 결과입니다. 실제 복권 구매·당첨 증빙용이 아닙니다.</div>
+  </div>
+</div>
+
+<!-- 시뮬레이션 결과 카드 -->
+<div class="modal" id="cardModal" role="dialog" aria-modal="true" aria-labelledby="cardTitle">
+  <div class="sheet">
+    <div class="sheethead">
+      <h2 id="cardTitle">결과 카드 (1080×1350)</h2>
+      <button class="x" id="cardClose" aria-label="닫기">✕</button>
+    </div>
+    <div class="pngwrap"><img class="pngprev" id="cardPrev" alt="가상 손익 시뮬레이션 결과 카드 미리보기"></div>
+    <div class="pngbtns" style="grid-template-columns:repeat(2,1fr)">
+      <button class="btn primary sm" id="cardSave">PNG 저장</button>
+      <button class="btn ghost sm" id="cardShare">공유</button>
+    </div>
+    <div class="tip">가상 시뮬레이션 결과입니다. 실제 구매·당첨과 무관한 오락용 이미지예요.</div>
   </div>
 </div>
 
@@ -3179,7 +3209,162 @@ function renderSimResult() {
   }
   html += '<div class="tip">' + s.games + '게임 × ' + s.size + '주 · 번호 방식: <b>'
     + (s.useTicket ? '현재 용지 고정' : '매주 새 번호') + '</b> · 1게임 1,000원</div>';
+  html += '<button class="btn ghost" id="simCardBtn" style="width:100%;margin-top:12px">'
+    + '🖼 결과 카드 만들기 (1080×1350 PNG)</button>';
   box.innerHTML = html;
+  var simCardBtn = $('#simCardBtn');
+  if (simCardBtn) simCardBtn.addEventListener('click', openSimCard);
+}
+
+/* ---------------- 시뮬레이션 결과 카드 (1080×1350 PNG) ---------------- */
+var SIMCARD = { canvas: null, blob: null };
+
+function wonShort(n) {
+  var v = Math.round(n), sign = v < 0 ? '−' : '', a = Math.abs(v);
+  if (a >= 100000000) {
+    var eok = a / 100000000;
+    var t = eok >= 10 ? Math.round(eok).toString() : eok.toFixed(2).replace(/0+$/, '').replace(/\.$/, '');
+    return sign + t + '억 원';
+  }
+  if (a >= 10000) return sign + fmt(Math.round(a / 10000)) + '만 원';
+  return sign + fmt(a) + '원';
+}
+
+function ensureSimFont() {
+  if (window.__lottoFontReady) return Promise.resolve();
+  if (!document.getElementById('lottoFont')) {
+    var l = document.createElement('link');
+    l.id = 'lottoFont';
+    l.rel = 'stylesheet';
+    l.href = 'https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css';
+    document.head.appendChild(l);
+  }
+  if (document.fonts && document.fonts.load) {
+    return document.fonts.load('900 40px "Pretendard Variable"', '가나다 한글 123')
+      .then(function () {
+        return new Promise(function (res) { setTimeout(res, 250); });
+      })
+      .then(function () { window.__lottoFontReady = true; })
+      .catch(function () { window.__lottoFontReady = true; });
+  }
+  window.__lottoFontReady = true;
+  return Promise.resolve();
+}
+
+function drawSimCard() {
+  var s = SIM.last;
+  if (!s) return null;
+  var W = 1080, H = 1350;
+  var c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  var g = c.getContext('2d');
+  var KR = '"Pretendard Variable","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif';
+  var bg = g.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, '#1b3054'); bg.addColorStop(.42, '#0a1120'); bg.addColorStop(1, '#05080f');
+  g.fillStyle = bg; g.fillRect(0, 0, W, H);
+
+  g.fillStyle = 'rgba(255,215,106,.08)';
+  g.beginPath(); g.arc(W - 60, 60, 300, 0, Math.PI * 2); g.fill();
+
+  g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+  g.fillStyle = '#ffd76a'; g.font = '900 30px ' + KR;
+  g.fillText('로또 6/45 리얼 추첨기', 72, 104);
+  g.fillStyle = '#93a0bd'; g.font = '700 25px ' + KR;
+  g.fillText('가상 손익 시뮬레이션 · 오락용', 72, 146);
+
+  g.fillStyle = '#eaf0fb'; g.font = '900 44px ' + KR;
+  g.fillText(s.games + '게임 × ' + s.size + '주 샀다면', 72, 232);
+
+  var pos = s.net >= 0;
+  g.fillStyle = pos ? '#5be2a1' : '#ff9b9b';
+  g.font = '900 104px ' + KR;
+  g.fillText(wonShort(s.net), 68, 358);
+
+  g.fillStyle = '#93a0bd'; g.font = '800 27px ' + KR;
+  g.fillText('수익률 ' + (s.roi >= 0 ? '+' : '') + s.roi.toFixed(1) + '%  ·  '
+    + s.from + '~' + s.to + '회 · 1게임 1,000원 기준', 72, 410);
+
+  var boxes = [
+    ['총 투자금', wonText(s.spend)],
+    ['총 당첨금', wonText(s.prize)],
+    ['순손익', (pos ? '+' : '') + wonText(s.net)],
+    ['수익률', (s.roi >= 0 ? '+' : '') + s.roi.toFixed(1) + '%']
+  ];
+  var bx = 72, by = 452, bw = (W - 144 - 24) / 2, bh = 132;
+  boxes.forEach(function (it, i) {
+    var x = bx + (i % 2) * (bw + 24), y = by + Math.floor(i / 2) * (bh + 22);
+    roundRect(g, x, y, bw, bh, 26);
+    g.fillStyle = 'rgba(255,255,255,.05)'; g.fill();
+    g.strokeStyle = 'rgba(255,255,255,.09)'; g.lineWidth = 2; g.stroke();
+    g.fillStyle = '#8c9ab6'; g.font = '800 24px ' + KR;
+    g.fillText(it[0], x + 28, y + 50);
+    g.fillStyle = (i === 2 || i === 3) ? (pos ? '#5be2a1' : '#ff9b9b') : '#eaf0fb';
+    g.font = '900 38px ' + KR;
+    g.fillText(it[1], x + 28, y + 100);
+  });
+
+  var ty = by + 2 * (bh + 22) + 46;
+  g.fillStyle = '#eaf0fb'; g.font = '900 32px ' + KR;
+  g.fillText('등수별 결과', 72, ty);
+  var rows = [];
+  for (var r = 1; r <= 5; r++) {
+    rows.push([r + '등', s.cnt[r] + '회', wonText(s.byPrize[r])]);
+  }
+  var ry = ty + 26;
+  g.font = '800 27px ' + KR;
+  rows.forEach(function (row) {
+    ry += 44;
+    g.fillStyle = 'rgba(255,255,255,.05)';
+    roundRect(g, 72, ry - 32, W - 144, 44, 12); g.fill();
+    g.fillStyle = '#cfdaee'; g.textAlign = 'left'; g.fillText(row[0], 96, ry);
+    g.textAlign = 'center'; g.fillText(row[1], W / 2, ry);
+    g.textAlign = 'right'; g.fillText(row[2], W - 96, ry);
+  });
+  g.textAlign = 'left';
+
+  g.fillStyle = '#7f8ea9'; g.font = '700 22px ' + KR;
+  g.fillText('과거 결과로 계산한 가상 손익이며 실제 구매·당첨과 무관합니다.', 72, H - 150);
+  g.fillStyle = '#5f6f8c'; g.font = '700 23px ' + KR;
+  g.fillText('sw391011-png.github.io/lotto', 72, H - 104);
+  g.textAlign = 'right';
+  g.fillText('오락용 · © 전환의 숫자', W - 72, H - 104);
+  g.textAlign = 'left';
+  return c;
+}
+
+function openSimCard() {
+  if (!SIM.last) { toast('시뮬레이션을 먼저 실행해 주세요'); return; }
+  ensureSimFont().then(function () {
+    var c = drawSimCard();
+    if (!c) return;
+    SIMCARD.canvas = c;
+    SIMCARD.blob = null;
+    var img = $('#cardPrev');
+    if (img) img.src = c.toDataURL('image/png');
+    if (c.toBlob) c.toBlob(function (b) { SIMCARD.blob = b; }, 'image/png');
+    openModal('#cardModal');
+  });
+}
+
+function saveSimCard() {
+  if (!SIMCARD.canvas) return;
+  var a = document.createElement('a');
+  a.href = SIMCARD.canvas.toDataURL('image/png');
+  a.download = 'lotto-sim-' + stampNow() + '.png';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  toast('결과 카드를 PNG로 저장했어요');
+}
+
+function shareSimCard() {
+  var f = null;
+  try {
+    if (SIMCARD.blob) f = new File([SIMCARD.blob], 'lotto-sim-' + stampNow() + '.png', { type: 'image/png' });
+  } catch (e) { f = null; }
+  if (f && navigator.canShare && navigator.canShare({ files: [f] }) && navigator.share) {
+    navigator.share({ files: [f], title: '로또 가상 손익 결과', text: '가상 시뮬레이션 결과예요 (오락용)' }).catch(function () {});
+  } else {
+    saveSimCard();
+  }
 }
 
 /* ---------------- OMR 용지 이미지 ---------------- */
@@ -3464,11 +3649,15 @@ function initPro() {
 
   b = $('#pngBtn'); if (b) b.addEventListener('click', openOrm);
   b = $('#shareBtn'); if (b) b.addEventListener('click', shareOrm);
+  b = $('#cardSave'); if (b) b.addEventListener('click', saveSimCard);
+  b = $('#cardShare'); if (b) b.addEventListener('click', shareSimCard);
+  b = $('#cardClose'); if (b) b.addEventListener('click', function () { closeModal('#cardModal'); });
+  b = $('#cardModal'); if (b) b.addEventListener('click', function (e) { if (e.target === b) closeModal('#cardModal'); });
   b = $('#pngSave'); if (b) b.addEventListener('click', saveOrm);
   b = $('#pngShare'); if (b) b.addEventListener('click', shareOrm);
   b = $('#pngCopy'); if (b) b.addEventListener('click', copyOrm);
 
-  ['#guideModal', '#pngModal'].forEach(function (sel) {
+  ['#guideModal', '#pngModal', '#cardModal'].forEach(function (sel) {
     var m = $(sel);
     if (!m) return;
     m.addEventListener('click', function (e) { if (e.target === m) closeModal(sel); });

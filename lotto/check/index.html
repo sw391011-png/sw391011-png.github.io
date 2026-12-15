@@ -1,59 +1,471 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>로또 용지 QR 당첨 확인 · 내 번호 대조</title><meta name="description" content="로또 용지 QR을 찍거나 번호를 입력해 최신 회차와 바로 대조합니다.">
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="google-adsense-account" content="ca-pub-1228559005793652">
+<title>로또 용지 QR 당첨 확인 · 내 번호 대조기 (오프라인 동작)</title>
+<meta name="description" content="로또 용지의 QR 코드를 카메라로 찍거나 사진을 올리면 회차와 5게임 번호를 읽어 동행복권 당첨번호와 바로 대조합니다. 1회~1254회 전체 데이터와 비교하고 등수·당첨금·1등 실수령액까지 보여 주며, 사진은 서버로 전송되지 않습니다.">
 <link rel="canonical" href="https://sw391011-png.github.io/lotto/check/">
-<meta property="og:title" content="로또 용지 QR 당첨 확인 · 내 번호 대조">
-<meta property="og:description" content="로또 용지 QR을 찍거나 번호를 입력해 최신 회차와 바로 대조합니다.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="로또 6/45 리얼 추첨기">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="로또 용지 QR 당첨 확인 · 내 번호 대조기 (오프라인 동작)">
+<meta property="og:description" content="로또 용지의 QR 코드를 카메라로 찍거나 사진을 올리면 회차와 5게임 번호를 읽어 동행복권 당첨번호와 바로 대조합니다. 1회~1254회 전체 데이터와 비교하고 등수·당첨금·1등 실수령액까지 보여 주며, 사진은 서버로 전송되지 않습니다.">
 <meta property="og:url" content="https://sw391011-png.github.io/lotto/check/">
-<style>body{font-family:system-ui,sans-serif;max-width:720px;margin:0 auto;padding:20px;line-height:1.6;color:#222} .ball{display:inline-flex;width:42px;height:42px;border-radius:50%;align-items:center;justify-content:center;font-weight:700;color:#fff;margin:2px;text-shadow:0 1px 2px rgba(0,0,0,.4)} table{border-collapse:collapse;width:100%} td,th{border:1px solid #ddd;padding:6px 10px;text-align:right} th{text-align:left;background:#f7f7f7} a{color:#2563eb} .note{color:#666;font-size:.9em} input{font-size:1.1em;padding:8px} button{font-size:1em;padding:8px 14px;cursor:pointer}</style></head><body>
-<h1>내 번호 대조하기 · 용지 QR 확인</h1>
-<p>최신 1254회 기준입니다. 용지 QR을 카메라로 찍거나 번호 6개를 입력하세요.</p>
-<p><button onclick="scan()">카메라로 QR 찍기</button></p>
-<video id="v" playsinline style="max-width:100%"></video>
-<p><input id="nums" placeholder="예: 3 11 19 24 35 42" size="28">
-<button onclick="check()">대조하기</button>
-<button onclick="shareCard()">결과 공유 카드 저장</button></p>
-<p id="out"></p><canvas id="card" width="800" height="500" hidden></canvas>
+<meta property="og:image" content="https://sw391011-png.github.io/lotto/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="로또 용지 QR 당첨 확인 · 내 번호 대조기 (오프라인 동작)">
+<meta name="twitter:description" content="로또 용지의 QR 코드를 카메라로 찍거나 사진을 올리면 회차와 5게임 번호를 읽어 동행복권 당첨번호와 바로 대조합니다. 1회~1254회 전체 데이터와 비교하고 등수·당첨금·1등 실수령액까지 보여 주며, 사진은 서버로 전송되지 않습니다.">
+<meta name="twitter:image" content="https://sw391011-png.github.io/lotto/og.png">
+<link rel="stylesheet" href="https://sw391011-png.github.io/lotto/assets/site.css">
+<script src="../js/jsQR.js" defer></script>
+<style>
+.status{font-size:12.5px;color:#93a0bd;margin:0 0 10px;font-weight:700}
+.status.busy{color:#ffd76a}
+.status.done{color:#5be2a1}
+.video{width:100%;max-width:420px;border-radius:14px;background:#000;margin:8px 0;display:none}
+.sum{background:rgba(0,0,0,.26);border:1px solid rgba(255,255,255,.07);
+border-radius:13px;padding:12px;font-size:13px;line-height:1.8;margin:0 0 12px}
+.sum .gr{color:#5be2a1;font-weight:900}
+.gline{border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:11px;
+margin:0 0 9px;background:rgba(0,0,0,.18)}
+.gline:last-child{margin-bottom:0}
+.ghead{display:flex;align-items:center;gap:8px;margin:0 0 8px;flex-wrap:wrap}
+.gno{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;
+font-size:12px;font-weight:900;background:rgba(255,215,106,.16);color:#ffd76a}
+.res{font-size:12.5px;font-weight:900}
+.res.win{color:#5be2a1}
+.res.lose{color:#8494b0}
+.pz{font-size:12px;color:#cfdaee;font-weight:800}
+.ball.hit{box-shadow:0 0 0 3px #fff,0 0 12px rgba(255,255,255,.55)}
+.modal{position:fixed;inset:0;background:rgba(2,5,11,.82);display:none;
+align-items:center;justify-content:center;z-index:90;padding:16px}
+.modal.on{display:flex}
+.sheet{background:#0b1220;border:1px solid rgba(255,255,255,.1);border-radius:18px;
+padding:14px;max-width:520px;width:100%;max-height:92vh;overflow:auto}
+.sheethead{display:flex;align-items:center;justify-content:space-between;margin:0 0 10px}
+.sheethead h2{font-size:15px;margin:0}
+.x{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);
+color:#dfe7f7;width:32px;height:32px;border-radius:10px;font-size:15px;cursor:pointer}
+.pngprev{width:100%;border-radius:12px;display:block;background:#000}
+.pngbtns{display:flex;gap:8px;margin:10px 0 0;flex-wrap:wrap}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://sw391011-png.github.io/lotto/check/#page", "url": "https://sw391011-png.github.io/lotto/check/", "name": "로또 용지 QR 당첨 확인 · 내 번호 대조기 (오프라인 동작)", "description": "로또 용지의 QR 코드를 카메라로 찍거나 사진을 올리면 회차와 5게임 번호를 읽어 동행복권 당첨번호와 바로 대조합니다. 1회~1254회 전체 데이터와 비교하고 등수·당첨금·1등 실수령액까지 보여 주며, 사진은 서버로 전송되지 않습니다.", "inLanguage": "ko", "isPartOf": {"@type": "WebSite", "name": "로또 6/45 리얼 추첨기", "url": "https://sw391011-png.github.io/lotto/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "용지 QR 대조", "item": "https://sw391011-png.github.io/lotto/check/"}]}, {"@type": "WebApplication", "name": "로또 용지 QR 당첨 확인기", "url": "https://sw391011-png.github.io/lotto/check/", "applicationCategory": "UtilityApplication", "operatingSystem": "Any", "inLanguage": "ko", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"}}]}</script>
+</head>
+<body>
+<div class="wrap">
+<header class="hd">
+  <a class="brand" href="https://sw391011-png.github.io/lotto/"><b>로또 6/45</b> <span>리얼 추첨기</span></a>
+  <nav class="q"><a href="https://sw391011-png.github.io/lotto/">추첨기</a><a href="https://sw391011-png.github.io/lotto/recommend/">이번 주 추천번호</a><a href="https://sw391011-png.github.io/lotto/round/">회차별 당첨번호</a><a href="https://sw391011-png.github.io/lotto/calculator/">실수령액 계산기</a><a href="https://sw391011-png.github.io/lotto/check/" class="on">용지 QR 대조</a></nav>
+</header>
+
+<div class="crumb"><a href="https://sw391011-png.github.io/lotto/">추첨기</a> › <span>용지 QR 대조</span></div>
+<h1>로또 용지 QR로 당첨 확인</h1>
+<p class="sub">용지 오른쪽 위 QR을 찍거나 사진을 올리면 회차·번호를 읽어 바로 대조합니다.
+번호만 직접 입력해도 됩니다. <b>오락용</b> 대조기예요.</p>
+
+<div class="card">
+  <h2>1. QR·번호 읽기</h2>
+  <p class="status" id="status">당첨 데이터를 불러오는 중…</p>
+  <div class="row" style="margin-top:0">
+    <button class="btn p" id="camBtn" type="button">카메라로 QR 찍기</button>
+    <button class="btn g" id="fileBtn" type="button">사진에서 읽기</button>
+  </div>
+  <input id="fileInput" type="file" accept="image/*" style="display:none">
+  <video class="video" id="video" playsinline muted></video>
+  <details style="margin-top:12px">
+    <summary style="cursor:pointer;font-size:12.5px;font-weight:800;color:#93a0bd">QR 값 직접 붙여넣기</summary>
+    <p class="tip">용지 QR을 다른 앱으로 읽었다면 아래에 붙여넣어도 됩니다.</p>
+    <input id="raw" type="text" placeholder="https://m.dhlottery.co.kr/qr.do?method=winQr&v=...">
+    <div class="row"><button class="btn g sm" id="rawBtn" type="button">이 값으로 대조</button></div>
+  </details>
+  <p class="tip">카메라·사진은 기기 안에서만 처리되며 서버로 보내지 않습니다.
+  데스크톱처럼 QR 인식을 못 하는 환경에서는 「사진에서 읽기」나 직접 입력을 써 주세요.</p>
+</div>
+
+<div class="card">
+  <h2>2. 회차와 번호</h2>
+  <label class="fl" for="roundInput">회차 (최신 1254회)</label>
+  <input id="roundInput" type="number" min="1" max="1254" value="1254">
+  <label class="fl" for="manual" style="margin-top:12px">번호 (한 줄에 한 게임, 6개)</label>
+  <textarea id="manual" rows="5" placeholder="예)&#10;3 11 19 24 35 42&#10;7 12 22 29 33 40"></textarea>
+  <div class="row">
+    <button class="btn p" id="runBtn" type="button">대조하기</button>
+    <button class="btn g" id="cardBtn" type="button" disabled>결과 카드 만들기</button>
+  </div>
+</div>
+
+<div class="card">
+  <h2>3. 대조 결과</h2>
+  <div id="out"><p class="tip">아직 대조한 결과가 없습니다. QR을 찍거나 번호를 입력해 주세요.</p></div>
+  <p class="tip">등수 기준: 6개 1등 · 5개+보너스 2등 · 5개 3등 · 4개 4등 · 3개 5등.
+  당첨금은 해당 회차 공식 금액(1게임 세전)이며, 1등은 세후 실수령액도 함께 표시합니다.</p>
+</div>
+
+<div class="row">
+  <a class="btn g" href="https://sw391011-png.github.io/lotto/round/1254/">1254회 당첨번호</a>
+  <a class="btn g" href="https://sw391011-png.github.io/lotto/calculator/">실수령액 계산기</a>
+  <a class="btn g" href="https://sw391011-png.github.io/lotto/">번호 추첨기</a>
+</div>
+<p class="dis">※ 이 대조기는 참고용 오락 도구입니다. 실제 당첨 여부와 지급액은 복권 판매점·동행복권 공식 확인이 기준입니다.</p>
+
+<div class="modal" id="cardModal" role="dialog" aria-modal="true" aria-label="결과 카드 미리보기">
+  <div class="sheet">
+    <div class="sheethead"><h2>결과 카드 (1080×1350)</h2>
+      <button class="x" id="cardClose" aria-label="닫기">✕</button></div>
+    <img class="pngprev" id="cardPrev" alt="로또 대조 결과 카드 미리보기">
+    <div class="pngbtns">
+      <button class="btn p sm" id="cardSave" type="button">PNG 저장</button>
+      <button class="btn g sm" id="cardShare" type="button">공유</button>
+    </div>
+    <p class="tip">가상 대조 결과 카드입니다. 실제 당첨 증빙으로 쓸 수 없습니다.</p>
+  </div>
+</div>
 <script>
-var HIST=null;
-fetch('../data/history.json').then(r=>r.json()).then(h=>HIST=h);
-function parseNums(t){var m=(t.match(/\d{1,2}/g)||[]).map(Number)
-.filter(n=>n>=1&&n<=45);var out=[];for(var i=0;i+5<m.length;i++){
-var g=m.slice(i,i+6);if(new Set(g).size===6)out.push(g);}return out;}
-function rank(g,row){var hit=g.filter(n=>row.slice(2,8).includes(n)).length;
-if(hit===6)return 1;if(hit===5&&g.includes(row[8]))return 2;
-if(hit===5)return 3;if(hit===4)return 4;if(hit===3)return 5;return 0;}
-function check(){if(!HIST)return;var row=HIST.rounds[HIST.rounds.length-1];
-var gs=parseNums(document.getElementById('nums').value);
-document.getElementById('out').innerHTML=gs.map(g=>{
-var r=rank(g,row);return g.join(' ')+' → '+(r?r+'등':'낙첨');}).join('<br>')
-||'번호 6개를 입력하세요.';}
-async function scan(){if(!('BarcodeDetector' in window)){
-alert('이 브라우저는 QR 인식을 지원하지 않아요. 번호를 직접 입력하세요.');return;}
-var stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
-var v=document.getElementById('v');v.srcObject=stream;await v.play();
-var det=new BarcodeDetector({formats:['qr_code']});
-var tick=async()=>{var codes=await det.detect(v).catch(()=>[]);
-if(codes.length){stream.getTracks().forEach(t=>t.stop());
-var gs=parseNums(codes[0].rawValue);
-if(gs.length){document.getElementById('nums').value=gs[0].join(' ');check();}
-else alert('QR에서 번호를 찾지 못했어요.');return;}
-requestAnimationFrame(tick);};tick();}
-function shareCard(){var c=document.getElementById('card'),g=c.getContext('2d');
-g.fillStyle='#1f2937';g.fillRect(0,0,800,500);g.fillStyle='#fff';
-g.font='bold 36px sans-serif';g.fillText('로또 대조 결과',40,70);
-g.font='28px sans-serif';
-document.getElementById('out').innerText.split('\n').slice(0,8)
-.forEach((l,i)=>g.fillText(l,40,140+i*42));
-g.font='22px sans-serif';g.fillText('sw391011-png.github.io/lotto',40,460);
-var a=document.createElement('a');a.download='lotto-result.png';
-a.href=c.toDataURL('image/png');a.click();}
+(function(){
+  var HIST=null, ROUND=null;
+  var $=function(s){return document.querySelector(s)};
+  var cardBlob=null;
+
+  function fmt(n){return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,',')+'원'}
+  function taxOf(a){if(a<=2000000)return 0;if(a<=300000000)return Math.floor(a*0.22);
+    return Math.floor(300000000*0.22+(a-300000000)*0.33)}
+  function net(a){var t=taxOf(a);return a-t}
+
+  function setStatus(msg,kind){
+    var el=$('#status'); if(!el)return;
+    el.textContent=msg;
+    el.className='status'+(kind?(' '+kind):'');
+  }
+
+  /* ---- QR 값 파싱: v= 뒤 4자리 회차 + [문자][숫자12자리] × 게임 수 ---- */
+  function parseQR(text){
+    if(!text)return null;
+    var t=String(text).trim();
+    var m=t.match(/[?&]v=([0-9A-Za-z.]+)/);
+    var v=m?m[1]:t;
+    var head=v.match(/^(\d{4})([A-Za-z].*)$/);
+    if(!head)return null;
+    var round=parseInt(head[1],10), rest=head[2];
+    var games=[],re=/([A-Za-z])(\d{12})/g,gm;
+    while((gm=re.exec(rest))!==null){
+      var d=gm[2],nums=[];
+      for(var i=0;i<6;i++){
+        var n=parseInt(d.substr(i*2,2),10);
+        if(n>=1&&n<=45)nums.push(n);
+      }
+      if(nums.length===6&&new Set(nums).size===6)games.push(nums.sort(function(a,b){return a-b}));
+    }
+    if(!games.length)return null;
+    return {round:round,games:games};
+  }
+
+  function parseManual(text){
+    var out=[];
+    String(text).split(/\n+/).forEach(function(line){
+      var nums=(line.match(/\d{1,2}/g)||[]).map(Number).filter(function(n){return n>=1&&n<=45});
+      if(nums.length>=6){
+        var g=[]; var seen={};
+        for(var i=0;i<nums.length&&g.length<6;i++){if(!seen[nums[i]]){seen[nums[i]]=1;g.push(nums[i])}}
+        if(g.length===6)out.push(g.sort(function(a,b){return a-b}));
+      }
+    });
+    return out;
+  }
+
+  function rowOf(r){
+    if(!HIST)return null;
+    for(var i=0;i<HIST.rounds.length;i++)if(HIST.rounds[i][0]===r)return HIST.rounds[i];
+    return null;
+  }
+
+  function rankOf(game,row){
+    var hit=game.filter(function(n){return row.slice(2,8).indexOf(n)>=0}).length;
+    var bonus=game.indexOf(row[8])>=0;
+    if(hit===6)return {rank:1,hit:hit,bonus:bonus};
+    if(hit===5&&bonus)return {rank:2,hit:hit,bonus:bonus};
+    if(hit===5)return {rank:3,hit:hit,bonus:bonus};
+    if(hit===4)return {rank:4,hit:hit,bonus:bonus};
+    if(hit===3)return {rank:5,hit:hit,bonus:bonus};
+    return {rank:0,hit:hit,bonus:bonus};
+  }
+
+  function ballHtml(n,matched){
+    var c=n<=10?'b1':n<=20?'b2':n<=30?'b3':n<=40?'b4':'b5';
+    return '<span class="ball sm '+c+(matched?' hit':'')+'">'+n+'</span>';
+  }
+
+  function render(games,src){
+    if(!HIST){setStatus('당첨 데이터를 불러오는 중입니다…','busy');return}
+    var row=rowOf(ROUND);
+    if(!row){setStatus(ROUND+'회 데이터가 없습니다. 회차를 확인해 주세요.','');return}
+    var total=0,lines='';
+    games.forEach(function(g,i){
+      var r=rankOf(g,row);
+      var prize=r.rank?row[8+r.rank]:0;
+      total+=prize;
+      lines+='<div class="gline"><div class="ghead"><span class="gno">'+String.fromCharCode(65+i)+'</span>'
+        +'<span class="res '+(r.rank?'win':'lose')+'">'+(r.rank?(r.rank+'등'):'낙첨')+'</span>'
+        +(r.rank?'<span class="pz">'+fmt(prize)+(r.rank===1?' · 세후 '+fmt(net(prize)):'')+'</span>':'')
+        +'</div><div class="balls">'+g.map(function(n){return ballHtml(n,row.slice(2,8).indexOf(n)>=0||n===row[8])}).join('')+'</div>'
+        +(r.bonus?'<p class="tip">보너스 번호 '+row[8]+' 포함</p>':'')
+        +'</div>';
+    });
+    var head='<div class="sum"><b>'+ROUND+'회</b> '+row[1]+' 추첨 · '
+      +row.slice(2,8).join(' ')+' <span class="plus">+</span> '+row[8]
+      +'<br><span class="'+(total?'gr':'')+'">당첨금 합계 '+fmt(total)+'</span>'
+      +' <span class="dark">('+(src==='QR'?'용지 QR':'입력한 번호')+' '+games.length+'게임)</span></div>';
+    $('#out').innerHTML=head+lines;
+    $('#cardBtn').disabled=false;
+    setStatus('대조 완료 · '+games.length+'게임','done');
+    window.__LAST={round:ROUND,games:games,total:total};
+  }
+
+  /* ---- 이미지/영상에서 QR 읽기 (jsQR 오프라인 디코더) ---- */
+  function decodeImage(img){
+    var max=1600,sc=Math.min(1,max/Math.max(img.width,img.height));
+    var c=document.createElement('canvas');
+    c.width=Math.max(1,Math.round(img.width*sc));
+    c.height=Math.max(1,Math.round(img.height*sc));
+    var g=c.getContext('2d');
+    g.drawImage(img,0,0,c.width,c.height);
+    var data=g.getImageData(0,0,c.width,c.height);
+    if(typeof window.jsQR!=='function')return null;
+    var res=window.jsQR(data.data,c.width,c.height,{inversionAttempts:'attemptBoth'});
+    return res&&res.data?res.data:null;
+  }
+
+  function handleFile(file){
+    if(!file)return;
+    setStatus('사진에서 QR을 찾는 중…','busy');
+    var url=URL.createObjectURL(file);
+    var img=new Image();
+    img.onload=function(){
+      var text=decodeImage(img);
+      URL.revokeObjectURL(url);
+      if(!text){setStatus('사진에서 QR을 찾지 못했어요. QR이 크게 보이게 다시 찍어 주세요.','');return}
+      applyQR(text,'QR');
+    };
+    img.onerror=function(){setStatus('사진을 읽을 수 없어요. 다른 사진으로 시도해 주세요.','')};
+    img.src=url;
+  }
+
+  function applyQR(text,src){
+    var p=parseQR(text);
+    if(!p){
+      setStatus('로또 용지 QR이 아니에요. 번호를 직접 입력해 주세요.','');
+      $('#raw').value=text;
+      return;
+    }
+    if(p.round&&p.round<=HIST.latest){ROUND=p.round;$('#roundInput').value=p.round}
+    var games=p.games;
+    $('#manual').value=games.map(function(g){return g.join(' ')}).join('\n');
+    render(games,src);
+  }
+
+  var stream=null,scanning=false;
+  function stopCam(){
+    scanning=false;
+    if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null}
+    var v=$('#video'); if(v){v.srcObject=null;v.style.display='none'}
+    $('#camBtn').textContent='카메라로 QR 찍기';
+  }
+
+  function scan(){
+    if(scanning){stopCam();setStatus('카메라를 멈췄습니다.','');return}
+    var v=$('#video');
+    navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}}})
+      .then(function(s){
+        stream=s;scanning=true;v.srcObject=s;v.style.display='block';v.setAttribute('playsinline','');
+        v.play();$('#camBtn').textContent='카메라 끄기';
+        setStatus('QR을 화면 가운데에 맞춰 주세요…','busy');
+        var detector=('BarcodeDetector' in window)?new window.BarcodeDetector({formats:['qr_code']}):null;
+        var c=document.createElement('canvas'),g=c.getContext('2d');
+        function tick(){
+          if(!scanning)return;
+          if(v.readyState===v.HAVE_ENOUGH_DATA){
+            if(detector){
+              detector.detect(v).then(function(codes){
+                if(codes&&codes.length){stopCam();applyQR(codes[0].rawValue,'QR');return}
+                requestAnimationFrame(tick);
+              }).catch(function(){requestAnimationFrame(tick)});
+              return;
+            }
+            c.width=v.videoWidth;c.height=v.videoHeight;
+            g.drawImage(v,0,0,c.width,c.height);
+            var d=g.getImageData(0,0,c.width,c.height);
+            var res=(typeof window.jsQR==='function')?window.jsQR(d.data,c.width,c.height,{inversionAttempts:'dontInvert'}):null;
+            if(res&&res.data){stopCam();applyQR(res.data,'QR');return}
+          }
+          requestAnimationFrame(tick);
+        }
+        tick();
+      })
+      .catch(function(){
+        setStatus('카메라를 열 수 없어요. 사진으로 찍은 파일을 올려 주세요.','');
+      });
+  }
+
+  /* ---- 결과 카드 (1080×1350 PNG) ---- */
+  function ensureFont(){
+    if(window.__fontReady)return Promise.resolve();
+    if(!document.getElementById('pffont')){
+      var l=document.createElement('link');
+      l.id='pffont';l.rel='stylesheet';
+      l.href='https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css';
+      document.head.appendChild(l);
+    }
+    var f='900 40px "Pretendard Variable"';
+    if(document.fonts&&document.fonts.load){
+      return document.fonts.load(f,'가나다').then(function(){return document.fonts.ready})
+        .then(function(){window.__fontReady=true}).catch(function(){window.__fontReady=true});
+    }
+    window.__fontReady=true;return Promise.resolve();
+  }
+
+  function roundRect(g,x,y,w,h,r){
+    g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);
+    g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();
+  }
+
+  function drawCard(){
+    var s=window.__LAST; if(!s)return null;
+    var W=1080,H=1350;
+    var c=document.createElement('canvas');c.width=W;c.height=H;
+    var g=c.getContext('2d');
+    var KR='"Pretendard Variable","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif';
+    var bg=g.createLinearGradient(0,0,0,H);
+    bg.addColorStop(0,'#152340');bg.addColorStop(.45,'#0a1120');bg.addColorStop(1,'#05080f');
+    g.fillStyle=bg;g.fillRect(0,0,W,H);
+    g.fillStyle='#ffd76a';g.font='900 30px '+KR;
+    g.fillText('로또 6/45 리얼 추첨기',60,110);
+    g.fillStyle='#93a0bd';g.font='700 26px '+KR;
+    g.fillText('용지 QR 당첨 대조 결과',60,158);
+    g.fillStyle='#eaf0fb';g.font='900 68px '+KR;
+    g.fillText(s.round+'회 대조 결과',60,258);
+    var total=s.total;
+    g.fillStyle=total>0?'#5be2a1':'#ff9b9b';g.font='900 52px '+KR;
+    g.fillText('당첨금 합계 '+fmt(total),60,338);
+
+    var y=400;
+    s.games.slice(0,5).forEach(function(game,i){
+      roundRect(g,50,y,W-100,150,26);
+      g.fillStyle='rgba(255,255,255,.05)';g.fill();
+      g.strokeStyle='rgba(255,255,255,.10)';g.lineWidth=2;g.stroke();
+      g.fillStyle='#ffd76a';g.font='900 28px '+KR;
+      g.fillText(String.fromCharCode(65+i),86,y+52);
+      var row=rowOf(s.round);
+      var r=rankOf(game,row);
+      g.fillStyle=r.rank?'#5be2a1':'#8494b0';g.font='900 28px '+KR;
+      g.textAlign='right';
+      g.fillText(r.rank?(r.rank+'등'):'낙첨',W-90,y+52);
+      g.textAlign='left';
+      var bx=86;
+      game.forEach(function(n){
+        var isHit=row.slice(2,8).indexOf(n)>=0||n===row[8];
+        g.beginPath();g.arc(bx+30,y+104,30,0,Math.PI*2);
+        g.fillStyle=n<=10?'#f7c600':n<=20?'#45a8e2':n<=30?'#ef5a5a':n<=40?'#9aa3ad':'#8fbf3c';
+        g.fill();
+        if(isHit){g.strokeStyle='#ffffff';g.lineWidth=5;g.stroke()}
+        g.fillStyle='#10141d';g.font='900 28px '+KR;g.textAlign='center';g.textBaseline='middle';
+        g.fillText(String(n),bx+30,y+105);
+        g.textAlign='left';g.textBaseline='alphabetic';
+        bx+=72;
+      });
+      y+=170;
+    });
+
+    g.fillStyle='#8494b0';g.font='700 24px '+KR;
+    g.fillText('동행복권 '+s.round+'회 당첨번호 기준 · 세전 금액',60,H-160);
+    g.fillStyle='#5f6f8c';g.font='700 24px '+KR;
+    g.fillText('sw391011-png.github.io/lotto',60,H-112);
+    g.textAlign='right';
+    g.fillText('오락용 · 실제 당첨 확인은 판매점에서',W-60,H-112);
+    g.textAlign='left';
+    return c;
+  }
+
+  function openCard(){
+    ensureFont().then(function(){
+      var c=drawCard();
+      if(!c){setStatus('먼저 대조를 실행해 주세요.','');return}
+      $('#cardPrev').src=c.toDataURL('image/png');
+      cardBlob=null;
+      if(c.toBlob)c.toBlob(function(b){cardBlob=b},'image/png');
+      $('#cardModal').classList.add('on');
+    });
+  }
+
+  function saveCard(){
+    var img=$('#cardPrev');
+    if(!img||!img.src)return;
+    var a=document.createElement('a');
+    a.href=img.src;a.download='lotto-check-'+ROUND+'회.png';
+    document.body.appendChild(a);a.click();document.body.removeChild(a);
+    setStatus('결과 카드를 PNG로 저장했어요.','done');
+  }
+
+  function shareCard(){
+    if(!cardBlob){saveCard();return}
+    try{
+      var f=new File([cardBlob],'lotto-check-'+ROUND+'회.png',{type:'image/png'});
+      if(navigator.canShare&&navigator.canShare({files:[f]})&&navigator.share){
+        navigator.share({files:[f],title:'로또 '+ROUND+'회 대조 결과',text:'용지 QR 대조 결과예요'}).catch(function(){});
+      }else{saveCard()}
+    }catch(e){saveCard()}
+  }
+
+  fetch('../data/history.json').then(function(r){return r.json()}).then(function(h){
+    HIST=h;
+    var q=parseInt(new URLSearchParams(location.search).get('round')||'',10);
+    ROUND=(q>=1&&q<=h.latest)?q:h.latest;
+    $('#roundInput').value=ROUND;$('#roundInput').max=h.latest;
+    setStatus('최신 '+h.latest+'회 기준 · QR을 찍거나 번호를 입력하세요.','');
+  }).catch(function(){
+    setStatus('당첨 데이터를 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요.','');
+  });
+
+  $('#camBtn').addEventListener('click',scan);
+  $('#fileInput').addEventListener('change',function(e){handleFile(e.target.files[0])});
+  $('#fileBtn').addEventListener('click',function(){$('#fileInput').click()});
+  $('#runBtn').addEventListener('click',function(){
+    var g=parseManual($('#manual').value);
+    if(!g.length){setStatus('번호 6개를 한 줄에 입력해 주세요. 예: 3 11 19 24 35 42','');return}
+    render(g,'M');
+  });
+  $('#roundInput').addEventListener('change',function(){
+    var v=parseInt(this.value,10);
+    if(v>=1&&HIST&&v<=HIST.latest){ROUND=v}
+    else if(HIST){this.value=ROUND}
+  });
+  $('#cardBtn').addEventListener('click',openCard);
+  $('#cardClose').addEventListener('click',function(){$('#cardModal').classList.remove('on')});
+  $('#cardSave').addEventListener('click',saveCard);
+  $('#cardShare').addEventListener('click',shareCard);
+  $('#cardModal').addEventListener('click',function(e){if(e.target===this)this.classList.remove('on')});
+
+  var paste=$('#rawBtn');
+  if(paste)paste.addEventListener('click',function(){
+    var t=$('#raw').value.trim();
+    if(!t){setStatus('QR 값을 붙여넣어 주세요.','');return}
+    applyQR(t,'QR');
+  });
+})();
 </script>
-<footer><hr><p class="note">© 로또 번호 추첨기 · 데이터: 동행복권 공식 API ·
-과거 기록은 미래를 보장하지 않습니다. 오락용입니다.</p>
-<p><a href="https://sw391011-png.github.io/lotto/">로또 번호 추첨기</a> ·
-<a href="https://sw391011-png.github.io/lotto/recommend/">이번 주 추천번호</a> ·
-<a href="https://sw391011-png.github.io/lotto/calculator/">실수령액 계산기</a> ·
-<a href="https://sw391011-png.github.io/lotto/check/">내 번호 대조하기</a></p></footer>
-</body></html>
+</div>
+<footer class="ft">
+  <p>© 전환의 숫자 · 로또 6/45 리얼 추첨기 — 45개 공이 실제로 굴러가는 번호 추첨기</p>
+  <p class="dark">데이터: 동행복권 공식 당첨 결과(1회~1254회). 과거 기록은 다음 회차를 보장하지 않으며,
+  이 사이트의 모든 번호·통계·금액은 <b>오락용</b>입니다.</p>
+  <p><a href="https://sw391011-png.github.io/lotto/">추첨기</a> · <a href="https://sw391011-png.github.io/lotto/recommend/">이번 주 추천번호</a> ·
+  <a href="https://sw391011-png.github.io/lotto/round/">회차별 당첨번호</a> · <a href="https://sw391011-png.github.io/lotto/calculator/">실수령액 계산기</a> ·
+  <a href="https://sw391011-png.github.io/lotto/check/">용지 QR 대조</a></p>
+  <p><a href="https://sw391011-png.github.io/privacy.html">개인정보 처리방침</a> ·
+  <a href="https://sw391011-png.github.io/about.html">서비스 소개</a> · <a href="https://sw391011-png.github.io/hub/">내 웹서비스 모음</a></p>
+</footer>
+</body>
+</html>
