@@ -101,7 +101,19 @@
       $('basisDate').innerHTML = '기준일 ' + todayLabel(today) + ' · 2026년 귀속 세법 반영 · <a href="https://www.nts.go.kr" target="_blank" rel="noopener">국세청</a> · <a href="https://www.law.go.kr" target="_blank" rel="noopener">국가법령정보센터</a>';
     }
     renderTimeline();
+    renderTodos(season);
     applySeasonLight();
+  }
+
+  function renderTodos(season) {
+    const box = $('quickTodos');
+    if (!box) return;
+    const lists = {
+      dec: ['연금저축은 <strong>12월 31일</strong>까지, IRP는 금융사 마감일까지', '고향사랑기부 10만원은 사실상 <strong>전액 환급</strong>', '카드 문턱 못 넘으면 공제 <strong>0원</strong>'],
+      feb: ['공제 신고서는 <strong>2월 급여일</strong>까지 회사에 제출', '간소화에 없는 <strong>고향사랑기부·국민성장펀드</strong>는 증빙을 직접 챙기기', '빠진 공제는 나중에 <strong>경정청구</strong>로도 찾을 수 있어요'],
+      may: ['<strong>5월 31일</strong>까지 종합소득세 신고서에 경정청구를 함께', '계약서·영수증·보험증서 같은 <strong>증빙</strong>을 먼저 모으세요', '경정청구는 <strong>최근 5년</strong> 귀속분까지 가능']
+    };
+    box.innerHTML = (lists[season] || lists.dec).map((t) => '<li>' + t + '</li>').join('');
   }
 
   /* ── 12월 일정표 (날짜 자동) ───────────────── */
@@ -320,7 +332,7 @@
 
     const notes = [];
     if (kids + deps === 0) notes.push('<p class="couple-note">위 ‘나와 가족’에서 <strong>자녀·부양가족 수</strong>를 먼저 넣으면 배분 차이가 보여요. 지금은 가져갈 공제가 없어 세 배분이 같아요.</p>');
-    if (youNow.total <= 0) notes.push('<p class="couple-note">배우자 쪽은 남은 세금이 거의 없어 공제를 몰아 줘도 돌려받을 금액이 크게 늘지 않아요.</p>');
+    if (youNow.determined <= 0) notes.push('<p class="couple-note">배우자 쪽은 결정세액이 0원에 가까워 공제를 몰아 줘도 돌려받을 금액이 크게 늘지 않아요.</p>');
 
     const tips = [];
     tips.push('<li>자녀·부양가족 기본공제를 올린 쪽만 <strong>카드 한도가 늘어나요</strong>(자녀 1명 350만·2명 이상 400만원). 카드를 많이 쓴 쪽에 올리는 게 유리해요.</li>');
