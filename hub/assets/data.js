@@ -73,6 +73,7 @@ window.HUB_CATALOG = {
     /* ── AI·메모·업무 ── */
     { id:"aichat", name:"AI 단체톡", desc:"전략가·비평가·실행가·기획자 4인 토론, 체험 모드 + BYOK", cat:"ai", repo:"root", ads:false, auto:null, blog:null, added:"2026-12-04", updated:"2026-12-04",
       memo:"[확인 필요] 실제 API 키로 호출되는지 사용자 기기에서 확인 필요" },
+    { id:"ai-company", name:"AI 회사", desc:"내가 CEO, ChatGPT·Gemini·Claude가 직원 — 역할 회의·결론 카드, API 키 없이 채팅창으로 (PWA)", cat:"ai", repo:"root", ads:false, auto:null, blog:null, added:"2026-12-14", updated:"2026-12-15" },
     { id:"memo", name:"보이스노트", desc:"녹음·받아쓰기·핵심 요약·선택 저장 웹앱 (PWA)", cat:"ai", repo:"root", ads:true, auto:null, blog:null, added:"2026-12-03", updated:"2026-12-03",
       memo:"[확인 필요] 실기기 마이크 녹음 확인 필요 — 원격 브라우저에서는 합성 오디오로만 검증" },
     { id:"haru", name:"하루의 끝", desc:"감정 달력·일기·빗소리 힐링 앱 (PWA)", cat:"ai", repo:"root", ads:false, auto:null, blog:null, added:"2026-11-30", updated:"2026-12-05" },

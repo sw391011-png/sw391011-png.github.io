@@ -21,16 +21,25 @@
 <meta name="twitter:description" content="내가 CEO, ChatGPT·Gemini·Claude가 직원. 키 없이 회의하고 결론 카드까지.">
 <meta name="twitter:image" content="https://sw391011-png.github.io/ai-company/og.png">
 <link rel="manifest" href="manifest.webmanifest">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"API 키 없이도 되나요?","acceptedAnswer":{"@type":"Answer","text":"네. 기본 직원은 채팅창 방식이라 이미 로그인해 쓰는 ChatGPT·Gemini·Claude 창에 질문을 붙여넣고 답을 가져옵니다. 키를 넣으면 그 AI는 자동으로 API로 답합니다."}},
+{"@type":"Question","name":"API 키는 안전한가요?","acceptedAnswer":{"@type":"Answer","text":"키는 이 브라우저 저장소에만 보관되고 각 AI 회사 서버로 요청 헤더에 담아 직접 보냅니다. 이 사이트 서버로는 보내지 않습니다."}},
+{"@type":"Question","name":"비용은 얼마나 드나요?","acceptedAnswer":{"@type":"Answer","text":"채팅창 방식과 직접 참여는 무료입니다. API 방식은 쓰는 만큼 요금이 나가며, 회의 시작 버튼 옆에 예상 호출 수와 대략적인 금액을 보여 줍니다."}},
+{"@type":"Question","name":"회의 기록은 어디에 저장되나요?","acceptedAnswer":{"@type":"Answer","text":"이 브라우저에만 저장되며, 마크다운 저장과 JSON 백업·불러오기를 지원합니다."}}
+]}
+</script>
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="AI 회사">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <header class="top">
   <div class="brand">🏢 <strong id="brandName">AI 회사</strong> <button id="btnInstall" class="install" hidden>📲 앱으로 설치</button></div>
   <nav class="tabs" role="tablist">
+    <button class="tab" data-tab="intro">소개</button>
     <button class="tab active" data-tab="meeting">회의실</button>
     <button class="tab" data-tab="staff">직원·역할</button>
     <button class="tab" data-tab="logs">회의 기록</button>
@@ -39,17 +48,50 @@
 </header>
 
 <main>
+  <!-- 소개 -->
+  <section id="tab-intro" class="panel">
+    <div class="intro-lead">
+      <h2>AI 직원들이 일하는 회사</h2>
+      <p class="muted">나는 CEO, ChatGPT·Gemini·Claude는 팀장이에요. 팀장마다 생김새·말버릇·맡은 일이 달라요. 「직원·역할」 탭에서 바꾸면 이 그림도 같이 바뀌어요.</p>
+    </div>
+    <h3 class="intro-h">① 우리 회사 조직도</h3>
+    <div id="introOrg" class="org"></div>
+    <h3 class="intro-h">② 지금 회의실 <span class="live">● LIVE</span></h3>
+    <div id="office" class="office2" aria-label="AI 직원들이 회의 테이블에 둘러앉아 차례로 말하는 모습"></div>
+    <h3 class="intro-h">③ 회의는 이렇게 흘러가요</h3>
+    <ol class="flow">
+      <li><span>📌</span><b>안건</b><small>CEO가 주제를 던져요</small></li>
+      <li><span>💬</span><b>1라운드</b><small>팀장들이 차례로 의견</small></li>
+      <li><span>🗳️</span><b>투표</b><small>좋은 안에 한 표씩</small></li>
+      <li><span>🔁</span><b>반박·보완</b><small>앞사람 말을 받아 다듬기</small></li>
+      <li><span>👑</span><b>CEO 결정</b><small>내가 끼어들어 정리</small></li>
+      <li><span>🖼️</span><b>결론 카드</b><small>결정·할 일 이미지로 공유</small></li>
+    </ol>
+    <h3 class="intro-h">④ 실제 화면</h3>
+    <div class="steps-grid">
+      <figure class="card"><div class="step-n">1</div><img src="intro-team.png" alt="직원·역할 화면: CEO는 나, ChatGPT·Gemini·Claude가 팀장" loading="lazy"><figcaption><b>직원 뽑기</b><br>내가 CEO, ChatGPT·Gemini·Claude가 기획·개발·마케팅 팀장이에요. 역할은 마음대로 바꿔요.</figcaption></figure>
+      <figure class="card"><div class="step-n">2</div><img src="intro-work.png" alt="회의실 화면: 직원들이 차례로 의견을 내는 모습" loading="lazy"><figcaption><b>회의 시키기</b><br>안건을 주면 직원들이 앞사람 말을 받아 동의하고 반박해요. 나는 중간에 끼어들고 투표해요.</figcaption></figure>
+      <figure class="card"><div class="step-n">3</div><img src="sample-card.png" alt="회의 결론 카드 이미지" loading="lazy"><figcaption><b>결론 받기</b><br>결정 사항과 할 일이 결론 카드로 정리돼요. 이미지로 저장하고 카톡으로 공유해요.</figcaption></figure>
+    </div>
+    <div class="row center"><button class="primary" id="btnIntroStart">회의 시작하러 가기</button><button id="btnIntroSample">👀 예시 회의 보기</button></div>
+  </section>
+
   <!-- 회의실 -->
   <section id="tab-meeting" class="panel active">
-    <div class="card setup" id="meetingSetup">
-      <div class="sample-banner">
-        <span>처음이세요? 설정 없이 <b>예시 회의</b>부터 구경해 보세요.</span>
-        <button id="btnSample">👀 예시 회의 보기</button>
+    <div class="hero" id="hero">
+      <div class="hero-text">
+        <h1>내가 CEO, <span>ChatGPT·Gemini·Claude</span>가 직원</h1>
+        <p>안건을 주면 AI 직원들이 서로 의견을 주고받고, 결정 사항과 할 일을 결론 카드로 정리해요. <b>API 키 없이</b> 로그인한 채팅창으로 바로 돼요.</p>
+        <div class="row"><button id="btnSample">👀 예시 회의 보기</button><button class="ghost" id="btnIntro">어떻게 일하나요?</button></div>
       </div>
+      <img class="hero-card" src="sample-card.png" alt="회의 결론 카드 예시" id="heroCard">
+    </div>
+    <div class="card setup" id="meetingSetup">
       <p class="muted" id="iosHint" hidden>📲 아이폰은 Safari 공유 버튼 → 「홈 화면에 추가」로 앱처럼 쓸 수 있어요.</p>
       <label>회의 안건
         <textarea id="topic" rows="2" placeholder="예) 우리 회사 첫 번째 상품으로 무엇을 만들까?"></textarea>
       </label>
+      <div class="ideas" id="topicIdeas" aria-label="예시 안건"></div>
       <div class="row">
         <label class="small">회의 방식
           <select id="mode">
@@ -68,7 +110,7 @@
         <label class="check"><input type="checkbox" id="summaryOn" checked> 끝나면 대표(CEO)가 회의 마무리</label>
       </div>
       <p class="attendees" id="attendees"></p>
-      <button class="primary" id="btnStart">회의 시작</button>
+      <div class="start-row"><button class="primary" id="btnStart">회의 시작</button><p class="cost" id="costInfo"></p></div>
     </div>
 
     <div id="chatWrap" hidden>
@@ -143,6 +185,33 @@
     </div>
     <button id="btnClearKeys" class="ghost danger">모든 키 지우기</button>
   </section>
+  <section class="about" id="about">
+    <h2>AI 회사는 어떤 서비스인가요?</h2>
+    <p>AI 회사는 여러 AI를 한 회사의 직원처럼 앉혀 두고 회의를 시키는 무료 웹 도구입니다. 사용자는 CEO 자리에서 안건을 내고, ChatGPT·Gemini·Claude 같은 AI가 기획·개발·마케팅 팀장 역할을 맡아 서로의 의견을 이어받아 동의하거나 반박합니다. 회의가 끝나면 대표가 결정 사항, 담당자별 할 일, 의견이 갈린 점을 결론 카드로 정리하고, 모든 대화는 이 브라우저에 기록으로 남습니다.</p>
+
+    <h3>사용법</h3>
+    <ol>
+      <li><b>직원 정하기</b>: 「직원·역할」 탭에서 직원 이름, 직책, 어떤 AI를 쓸지, 역할 지시를 적습니다. 첫 자리는 CEO인 나입니다.</li>
+      <li><b>안건 입력</b>: 「회의실」에서 안건을 적거나 예시 안건을 누르고, 회의 방식과 라운드 수를 고릅니다.</li>
+      <li><b>회의 진행</b>: 채팅창 방식 직원 차례가 오면 질문이 복사되고 그 AI 창이 열립니다. 답을 복사해 「복사한 답 붙여넣기」를 누르면 다음 직원으로 넘어갑니다.</li>
+      <li><b>결론 받기</b>: 라운드마다 최고 의견에 투표하고, 끝나면 결론 카드를 이미지로 저장하거나 공유합니다.</li>
+    </ol>
+
+    <h3>회의 방식 3가지</h3>
+    <dl>
+      <dt>자유 회의</dt><dd>각자 맡은 분야에서 의견을 내고 앞사람 의견에 동의·반박·보완합니다. 아이디어를 넓게 모을 때 좋습니다.</dd>
+      <dt>릴레이 작업</dt><dd>한 사람이 초안을 쓰면 다음 사람이 고쳐 쓰고, 마지막에 완성본이 나옵니다. 소개글, 기획서, 대본처럼 결과물 하나를 만들 때 좋습니다.</dd>
+      <dt>찬반 토론</dt><dd>대표가 사회를 보고 나머지가 찬성과 반대로 나뉘어 토론한 뒤, 대표가 판정합니다. 할지 말지 정해야 할 때 좋습니다.</dd>
+    </dl>
+
+    <h3>자주 묻는 질문</h3>
+    <details><summary>API 키 없이도 되나요?</summary><p>네. 기본 직원은 채팅창 방식이라 이미 로그인해 쓰는 ChatGPT·Gemini·Claude 창에 질문을 붙여넣고 답을 가져옵니다. API 요금이 따로 나오지 않습니다. 키를 넣으면 그 AI는 자동으로 API로 답해 붙여넣기 없이 진행됩니다.</p></details>
+    <details><summary>API 키는 안전한가요?</summary><p>키는 이 브라우저의 저장소에만 보관되고, 각 AI 회사 서버로 요청 헤더에 담아 직접 보냅니다. 이 사이트 서버로는 보내지 않습니다. 공용 PC에서는 다 쓴 뒤 「API 키」 탭에서 키를 지워 주세요.</p></details>
+    <details><summary>비용은 얼마나 드나요?</summary><p>채팅창 방식과 직접 참여는 무료입니다. API 방식은 쓰는 만큼 각 AI 회사에 요금이 나가며, 회의 시작 버튼 옆에 예상 호출 수와 대략적인 금액을 보여 줍니다. 비싼 최상위 모델을 여러 명이 길게 쓰면 금액이 커질 수 있습니다.</p></details>
+    <details><summary>피클이나 뮤즈 같은 앱도 직원으로 쓸 수 있나요?</summary><p>공개 API가 없는 앱은 채팅창 방식으로 연결합니다. 직원의 연결할 앱에 이름을 적으면 차례가 왔을 때 질문을 복사해 그 앱에 붙여넣고, 답을 다시 붙여넣으면 됩니다.</p></details>
+    <details><summary>회의 기록은 어디에 저장되나요?</summary><p>이 브라우저에만 저장됩니다. 「회의 기록」 탭에서 검색하고, 마크다운으로 저장하거나 전체를 JSON으로 백업·불러오기 할 수 있습니다.</p></details>
+    <details><summary>휴대폰에서도 쓸 수 있나요?</summary><p>네. 앱으로 설치할 수 있고, 채팅창 방식에서는 AI 앱에서 답을 복사한 뒤 돌아와 「복사한 답 붙여넣기」만 누르면 됩니다.</p></details>
+  </section>
 </main>
 
 <template id="staffTpl">
@@ -171,7 +240,8 @@
   </div>
 </template>
 
-<script src="app.js?v=5"></script>
+<script src="app.js?v=6"></script>
+<script src="intro.js?v=6"></script>
 <script src="/visit.js" defer></script>
 </body>
 </html>
