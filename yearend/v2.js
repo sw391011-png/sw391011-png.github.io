@@ -305,15 +305,21 @@
       return { name: sc.name, me: me.total, you: you.total, sum: me.total + you.total };
     });
     const best = rows.reduce((a, b) => (b.sum > a.sum ? b : a), rows[0]);
+    const bestStrict = rows.some((r) => r !== best && r.sum < best.sum);
 
     const meNow = YE().compute();
     const youNow = computeFor(spouseBase);
 
     const table = '<table class="couple-table"><caption>누가 공제를 가져갈 때 유리한가</caption>' +
       '<thead><tr><th>배분</th><th>본인 환급</th><th>배우자 환급</th><th>합계</th></tr></thead><tbody>' +
-      rows.map((r) => '<tr class="' + (r === best ? 'best' : '') + '"><td>' + r.name + (r === best ? ' <span class="best-tag">추천</span>' : '') + '</td><td>' +
+      rows.map((r) => '<tr class="' + (r === best && bestStrict ? 'best' : '') + '"><td>' + r.name +
+        (r === best && bestStrict ? ' <span class="best-tag">추천</span>' : '') + '</td><td>' +
         compact(r.me) + '</td><td>' + compact(r.you) + '</td><td><strong>' + compact(r.sum) + '</strong></td></tr>').join('') +
       '</tbody></table>';
+
+    const notes = [];
+    if (kids + deps === 0) notes.push('<p class="couple-note">위 ‘나와 가족’에서 <strong>자녀·부양가족 수</strong>를 먼저 넣으면 배분 차이가 보여요. 지금은 가져갈 공제가 없어 세 배분이 같아요.</p>');
+    if (youNow.total <= 0) notes.push('<p class="couple-note">배우자 쪽은 남은 세금이 없어(환급 0원) 공제를 몰아 줘도 돌려받을 금액이 늘지 않아요.</p>');
 
     const tips = [];
     tips.push('<li>자녀·부양가족 기본공제를 올린 쪽만 <strong>카드 한도가 늘어나요</strong>(자녀 1명 350만·2명 이상 400만원). 카드를 많이 쓴 쪽에 올리는 게 유리해요.</li>');
@@ -322,7 +328,7 @@
     tips.push('<li>지금 배분(<strong>' + compact(meNow.total + youNow.total) + '</strong>)에서 가장 유리한 배분(<strong>' + compact(best.sum) + '</strong>)으로 바꾸면 <strong>' +
       compact(Math.max(0, best.sum - (meNow.total + youNow.total))) + '</strong> 차이가 나요.</li>');
 
-    box.innerHTML = table + '<ul class="couple-tips">' + tips.join('') + '</ul>';
+    box.innerHTML = table + notes.join('') + '<ul class="couple-tips">' + tips.join('') + '</ul>';
   }
 
   /* ── 검증 사례 3건 ─────────────────────────── */
@@ -810,6 +816,7 @@
         state.season = btn.dataset.seasonSet;
         YE().setState({ season: state.season });
         applySeason();
+        YE().notify();
       });
     });
 
@@ -879,14 +886,18 @@
     const params = new URLSearchParams(location.search);
     let touched = false;
     if (params.get('season')) { state.season = params.get('season'); touched = true; }
-    ['gross', 'credit', 'debit', 'cash', 'market', 'transit', 'culture', 'savings', 'irp', 'rent', 'medical', 'edu', 'donation', 'hometown'].forEach((k) => {
+    ['gross', 'credit', 'debit', 'cash', 'market', 'transit', 'culture', 'savings', 'irp', 'rent', 'medical', 'edu', 'donation', 'hometown',
+      'children', 'dependents', 'childCredit', 'seniors', 'disabled', 'insurance', 'insuranceDis',
+      'housingSaving', 'jeonse', 'mortgage', 'growthFund', 'prevGross', 'prevWithheld'].forEach((k) => {
       const v = params.get(k);
       if (!v) return;
       const n = Number(v);
       if (!isFinite(n)) return;
       state[k] = n;
       const el = $(k);
-      if (el) el.value = new Intl.NumberFormat('ko-KR').format(n);
+      if (el && el.tagName === 'INPUT') el.value = new Intl.NumberFormat('ko-KR').format(n);
+      const out = $(k + 'Out');
+      if (out) out.textContent = n + '명';
       touched = true;
     });
     if (touched) YE().notify();

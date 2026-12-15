@@ -658,3 +658,4 @@ body[data-season="may"] [data-season-show]:not([data-season-show~="may"]){displa
   .dialog-card{padding:16px}
   #shareCanvas{max-width:min(88vw,320px)}
 }
+.couple-note{font-size:12px;color:var(--warn);background:var(--warn-soft);border-radius:9px;padding:9px 11px;line-height:1.6}
