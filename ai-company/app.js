@@ -227,7 +227,7 @@
       const h = line.match(/^\s{0,3}(#{1,6})\s+(.+?)\s*#*\s*$/);
       if (h) {
         flushPara(); closeLists(-1);
-        const lv = Math.min(6, Math.max(3, h[1].length + 2));
+        const lv = Math.min(5, Math.max(3, h[1].length + 1));
         out.push('<h' + lv + '>' + inlineMd(h[2]) + '</h' + lv + '>');
         continue;
       }
@@ -1037,13 +1037,20 @@
     return m;
   }
 
+  function syncMeetingView() {
+    const chatting = !!current && !$('#chatWrap').hidden;
+    const ms = $('#meetingScroll'); if (ms) ms.hidden = chatting;
+    if ($('#hero')) $('#hero').hidden = chatting;
+  }
+
   function setRunning(on, status) {
     running = on;
+    if (!on) { speakingId = null; if (window.AIOffice) current && current.staff.forEach(s => window.AIOffice.state(s.id, 'ready', '')); }
     if ($('#btnStop')) $('#btnStop').disabled = !on;
     if ($('#btnMore')) $('#btnMore').disabled = on;
     if ($('#btnNewMeeting')) $('#btnNewMeeting').disabled = on;
     if ($('#chatStatus')) $('#chatStatus').textContent = status || '';
-    if ($('#hero')) $('#hero').hidden = !$('#chatWrap').hidden;
+    syncMeetingView();
     officeSync();
     renderProgress();
   }
@@ -1190,6 +1197,7 @@
         text, sources: sources && sources.length ? sources : undefined, summary: !!isSummary, at: Date.now(),
         ms: performance.now() - started
       });
+      officeSay(s.id, 'ready', '');
       return true;
     } catch (e) {
       typing.remove();
@@ -1221,6 +1229,7 @@
           provider: res.provider, model: res.provider === 'demo' ? 'demo' : res.provider === 'manual' ? (res.app || s.model) : res.model,
           text: stripName(text, s), sources: sources && sources.length ? sources : undefined, at: Date.now(), ms: performance.now() - started
         });
+        officeSay(s.id, 'ready', '');
       } catch (e) {
         if (e.name === 'AbortError') return;
         appendMsg({ kind: 'error', staffId: s.id, emoji: '⚠️', name: s.name, title: s.title, provider: res.provider, model: res.model, text: `${s.name}의 발언을 가져오지 못했습니다: ${e.message}`, at: Date.now() });
@@ -1298,6 +1307,7 @@
     renderChat();
     setRunning(false, '');
     showTab('meeting');
+    syncMeetingView();
   }
 
   $('#btnStart').addEventListener('click', () => {
@@ -1310,6 +1320,7 @@
     $('#meetingSetup').hidden = true;
     $('#chatWrap').hidden = false;
     renderChat();
+    syncMeetingView();
     runRounds(parseInt($('#rounds').value, 10), $('#summaryOn').checked);
   });
 
@@ -1325,8 +1336,8 @@
     current = null;
     $('#chatWrap').hidden = true;
     $('#meetingSetup').hidden = false;
-    $('#hero').hidden = false;
     $('#topic').value = '';
+    syncMeetingView();
     renderAttendees();
     renderCarryHint();
     renderSide();
@@ -2361,6 +2372,7 @@
   if (window.AIVault) { window.AIVault.onChange(renderVault); renderVault(); }
   $('#btnVault').addEventListener('click', () => { if (current) vaultSave(current, true); else alertBox('열린 회의가 없어요.'); });
   setRunning(false, '');
+  syncMeetingView();
   renderProgress();
   loadModels();
   if (keys.bridge) bridgeCheck(false).catch(() => {});
