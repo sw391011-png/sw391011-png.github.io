@@ -338,8 +338,13 @@
     tips.push('<li>자녀·부양가족 기본공제를 올린 쪽만 <strong>카드 한도가 늘어나요</strong>(자녀 1명 350만·2명 이상 400만원). 카드를 많이 쓴 쪽에 올리는 게 유리해요.</li>');
     if (kids > 0) tips.push('<li>자녀세액공제는 금액이 같아서, <strong>세금이 남아 있는 쪽</strong>이 가져가야 실제로 돌려받아요. 한쪽 결정세액이 0원이면 그쪽으로 몰면 공제가 사라져요.</li>');
     tips.push('<li>의료비·교육비는 공제율이 같아(15%) 남은 세금이 있는 쪽에 넣는 게 유리해요. 월세는 계약 주소가 다른 시·군·구일 때만 각자 받을 수 있어요.</li>');
-    tips.push('<li>지금 배분(합계 세금 <strong>' + compact(nowSum) + '</strong>)에서 가장 유리한 배분(<strong>' + compact(best.sum) + '</strong>)으로 바꾸면 <strong>' +
-      compact(Math.max(0, nowSum - best.sum)) + '</strong>을 덜 내요.</li>');
+    const saveAmt = Math.max(0, nowSum - best.sum);
+    if (saveAmt > 0) {
+      tips.push('<li>지금 배분(합계 세금 <strong>' + compact(nowSum) + '</strong>)에서 가장 유리한 배분(<strong>' + compact(best.sum) + '</strong>)으로 바꾸면 <strong>' +
+        compact(saveAmt) + '</strong>을 덜 내요.</li>');
+    } else {
+      tips.push('<li>지금 배분이 이미 가장 유리해요. 부부 합계 세금 <strong>' + compact(nowSum) + '</strong>.</li>');
+    }
 
     box.innerHTML = table + notes.join('') + '<ul class="couple-tips">' + tips.join('') + '</ul>';
   }
