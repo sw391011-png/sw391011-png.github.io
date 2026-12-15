@@ -32,5 +32,9 @@ jobs:
             echo "변경 없음"
           else
             git commit -m "lotto: 새 회차 반영 $(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M KST')"
-            git push
+            # 다른 워크플로가 먼저 push했으면 rebase 후 push, 실패 시 1회 재시도
+            git pull --rebase origin main && git push || {
+              sleep 5
+              git pull --rebase origin main && git push
+            }
           fi

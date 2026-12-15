@@ -42,6 +42,7 @@ import re
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from zoneinfo import ZoneInfo
 
@@ -146,17 +147,31 @@ def save_json(path, data):
 
 
 # ---------------------------------------------------------------- Yahoo chart
-def yahoo_chart(symbol, range_="1d", interval="1d"):
-    for host in ("query1.finance.yahoo.com", "query2.finance.yahoo.com"):
+_CHART_FAILS = {"n": 0}  # consecutive full failures (outage guard)
+
+
+def yahoo_chart(symbol, range_="1d", interval="1d", retry_wait=5):
+    """query1 -> query2; if both fail (rate limit / transient), wait and
+    retry the pair once more. After 3 symbols in a row fail completely,
+    assume an outage and skip the extra retry to keep the run short."""
+    hosts = ["query1.finance.yahoo.com", "query2.finance.yahoo.com"]
+    if _CHART_FAILS["n"] < 3:
+        hosts += [None] + hosts
+    for host in hosts:
+        if host is None:
+            time.sleep(retry_wait)
+            continue
         url = (f"https://{host}/v8/finance/chart/{symbol}"
                f"?range={range_}&interval={interval}&includePrePost=false")
         try:
             data = http_get_json(url)
             res = data.get("chart", {}).get("result")
             if res:
+                _CHART_FAILS["n"] = 0
                 return res[0]
         except Exception:
             continue
+    _CHART_FAILS["n"] += 1
     raise RuntimeError(f"yahoo chart failed for {symbol}")
 
 
@@ -261,15 +276,21 @@ class CrumbSession:
         self.crumb = self._curl(
             ["-b", self.cookie_file,
              "https://query1.finance.yahoo.com/v1/test/getcrumb"]).strip()
-        if not self.crumb:
-            raise RuntimeError("empty crumb")
+        # A real crumb is a short token (may contain / . + etc). An HTML or
+        # JSON error body here means Yahoo refused us -- don't put it in a URL.
+        if not self.crumb or len(self.crumb) > 64 or any(
+                c.isspace() or c in "<>{}\"" for c in self.crumb):
+            bad = self.crumb[:60]
+            self.crumb = None
+            raise RuntimeError(f"bad crumb: {bad!r}")
 
     def quote_summary(self, symbol, modules):
         if self.crumb is None:
             self.init()
         for attempt in range(2):
             url = ("https://query1.finance.yahoo.com/v10/finance/quoteSummary/"
-                   f"{symbol}?modules={modules}&crumb={self.crumb}")
+                   f"{symbol}?modules={modules}"
+                   f"&crumb={urllib.parse.quote(self.crumb, safe='')}")
             body = self._curl(["-b", self.cookie_file, url])
             data = json.loads(body)
             res = (data.get("quoteSummary") or {}).get("result")
