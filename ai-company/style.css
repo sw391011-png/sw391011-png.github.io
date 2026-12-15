@@ -373,3 +373,10 @@ button.ghost { background: transparent; }
 .adv summary { cursor: pointer; color: var(--muted); font-size: .85rem; }
 .adv[open] summary { margin-bottom: .3rem; }
 .staff .staff-now { margin-top: .5rem; }
+.setup-card { border-color: rgba(255,107,74,.55); }
+.setup-card h3 u { text-decoration-color: var(--accent); }
+.setup-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: .6rem; margin-top: .5rem; }
+.setup-opt { background: rgba(255,255,255,.04); border: 1px solid var(--line); border-radius: 14px; padding: .7rem .8rem; }
+.setup-opt p { margin: .3rem 0 .5rem; }
+.setup-opt:first-child { border-color: rgba(127,224,160,.45); }
+.small-links { margin: .6rem 0 0; }

@@ -12,7 +12,7 @@
 <meta property="og:site_name" content="AI 회사">
 <meta property="og:url" content="https://sw391011-png.github.io/ai-company/">
 <meta property="og:title" content="AI 회사 — 여러 AI에게 역할을 주고 회의시키기">
-<meta property="og:description" content="내가 CEO, ChatGPT·Gemini·Claude가 직원. API 키 없이 로그인한 채팅창으로 회의하고 결론 카드까지 받아 보세요.">
+<meta property="og:description" content="내가 CEO, ChatGPT·Gemini·Claude가 직원. AI끼리 알아서 회의하고 결론 카드까지 받아 보세요.">
 <meta property="og:image" content="https://sw391011-png.github.io/ai-company/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -83,7 +83,7 @@
     <div class="hero" id="hero">
       <div class="hero-text">
         <h1>내가 CEO, <span>ChatGPT·Gemini·Claude</span>가 직원</h1>
-        <p>안건을 주면 AI 직원들이 서로 의견을 주고받고, 결정 사항과 할 일을 결론 카드로 정리해요. <b>API 키 없이</b> 로그인한 채팅창으로 바로 돼요.</p>
+        <p>안건을 주면 AI 직원들이 서로 의견을 주고받고, 결정 사항과 할 일을 결론 카드로 정리해요. 붙여넣기 없이 <b>AI끼리 알아서</b> 대화해요. 무료 Gemini 키 하나나 내 PC 연결기면 돼요.</p>
         <div class="row"><button id="btnSample">👀 예시 회의 보기</button><button class="ghost" id="btnIntro">어떻게 일하나요?</button></div>
       </div>
       <img class="hero-card" src="sample-card.png" alt="회의 결론 카드 예시" id="heroCard">
@@ -114,6 +114,7 @@
         <label class="check"><input type="checkbox" id="summaryOn" checked> 끝나면 회의 마무리 (결론 카드)</label>
       </div>
       <p class="attendees" id="attendees"></p>
+      <div class="card setup-card" id="autoSetup" hidden></div>
       <div class="start-row"><button class="primary" id="btnStart">회의 시작</button><p class="cost" id="costInfo"></p></div>
       <p class="muted vault-hint" id="vaultHint" hidden></p>
     </div>
@@ -154,9 +155,9 @@
         <button id="btnPreset">이 팀으로 바꾸기</button>
       </div>
       <div class="row">
-        <button id="btnChatMode" class="primary">🔗 키 없이 채팅창 방식으로 바꾸기</button>
+        <button id="btnChatMode" class="ghost">🔗 모든 직원 기본 연결로 되돌리기</button>
       </div>
-      <p class="muted">채팅창 방식: 직원 차례가 오면 질문이 복사되고 로그인한 ChatGPT·Gemini·Claude 창이 열려요. 그 답을 붙여넣으면 회의가 이어집니다. 요금은 각자 쓰는 구독 그대로예요.</p>
+      <p class="muted">직원들은 연결된 AI로 알아서 대화해요. 그 AI가 연결 안 돼 있으면 연결된 다른 AI가 그 역할을 대신 맡아요.</p>
     </div>
     <p class="muted">직원마다 <b>누가 말할지</b>(AI)와 <b>맡을 일</b>(역할)을 버튼으로 고르면 끝이에요. 연결 방식은 자동으로 정해져요: PC 연결기가 켜져 있으면 자동 대화, API 키가 있으면 API, 둘 다 없으면 채팅창 붙여넣기. 발언 순서는 목록 순서예요.</p>
     <div id="staffList"></div>
