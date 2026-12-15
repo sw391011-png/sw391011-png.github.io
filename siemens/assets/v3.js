@@ -528,16 +528,15 @@
     a.href = url; a.target = '_blank'; a.rel = 'noopener';
     document.body.appendChild(a); a.click(); a.remove();
     arr[arr.length - 1].opened = true; write(LS.req, arr);
+    renderReq();
+    onEmpty(true, { q: term, model: model });   /* 빈 화면 안내를 다시 그린 뒤에 링크를 붙입니다 */
+    var note = document.createElement('p');
+    note.id = 'reqFallback'; note.className = 'mini';
+    note.style.marginTop = '8px';
+    note.innerHTML = '요청 주소: <a class="btn small" href="' + esc(url) + '" target="_blank" rel="noopener">GitHub Issue 작성 페이지 열기</a>';
+    var holder = $('#emptyReq') || $('#empty');
+    if (holder) holder.appendChild(note);
     toast('요청을 기록했습니다. 아래 링크로 GitHub Issue를 작성하세요.');
-    var note = $('#reqFallback');
-    if (!note) {
-      note = document.createElement('p');
-      note.id = 'reqFallback'; note.className = 'mini';
-      var holder = $('#emptyReq') || $('#empty');
-      if (holder) holder.appendChild(note);
-    }
-    if (note) note.innerHTML = '요청 주소: <a class="btn small" href="' + esc(url) + '" target="_blank" rel="noopener">GitHub Issue 작성 페이지 열기</a>';
-    renderReq(); onEmpty(true, { q: term, model: model });
   }
 
   /* ================= 8. 카톡 공유 (텍스트 · PNG) ================= */
