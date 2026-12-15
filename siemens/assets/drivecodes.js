@@ -118,9 +118,9 @@ window.DRIVE_META = {
 ]
 },
 "counts": {
-"cards": 272,
-"detail": 57,
-"fault": 215,
+"cards": 257,
+"detail": 56,
+"fault": 200,
 "alarm": 57
 }
 };
@@ -4775,11 +4775,12 @@ window.DRIVE_CODES = [
 "codes": [
 "F01611",
 "F1611",
-"01611"
+"01611",
+"1611"
 ],
 "title": "안전(SI P1): 감시채널 결함",
 "en": "SI P1 (CU): Defect in a monitoring channel",
-"sub": "G120 · S120 · S210",
+"sub": "G120 · S120 · S210 · V90",
 "meaning": "안전 감시 채널 두 개의 교차 비교가 맞지 않아 STOP F가 발생했습니다. 이후 p9658이 지나면 F01600(STOP A)이 함께 나옵니다.",
 "cls": "Safety monitoring channel has identified an error (10)",
 "react": "NONE (OFF1, OFF2, OFF3)",
@@ -4787,7 +4788,8 @@ window.DRIVE_CODES = [
 "models": [
 "g120",
 "s120",
-"s210"
+"s210",
+"v90"
 ],
 "fam": "safe",
 "slug": "f01611",
@@ -4806,6 +4808,11 @@ window.DRIVE_CODES = [
 "t": "SINAMICS S210 Operating Instructions (06/2020)",
 "u": "https://cache.industry.siemens.com/dl/files/874/109781874/att_1031957/v1/S210_1FK2_op_instr_en-US.pdf",
 "pg": 559
+},
+{
+"t": "SINAMICS V90 PN Operating Instructions (05/2022)",
+"u": "https://cache.industry.siemens.com/dl/files/936/109810936/att_1104135/v1/V90_PN_1FL6_op_instr_0522_en-US.pdf",
+"pg": 313
 }
 ],
 "per": {
@@ -4838,6 +4845,16 @@ window.DRIVE_CODES = [
 "rx": "NONE",
 "ack": "IMMEDIATELY",
 "d": "s210"
+},
+"v90": {
+"t": "SI CU: Defect detected",
+"pg": 313,
+"c": "The drive-integrated \"Safety Integrated\" (SI) function on the Control Unit (CU) has detected an error and initiated an STO.",
+"r": "• Make sure that the high level duration of the input pulse is larger than 500 ms. • Carry out a POWER ON (power off/on) for all components. • Upgrade software. • Replace the Control Unit.",
+"cls": "Safety monitor- ing channel has identified an error (10)",
+"rx": "OFF2",
+"ack": "IMMEDIATELY",
+"d": "v90"
 }
 },
 "kw": [],
@@ -4858,7 +4875,14 @@ window.DRIVE_CODES = [
 "p9658"
 ],
 "warn": "안전 기능은 우회하지 않습니다.",
-"detail": 1
+"detail": 1,
+"alt": [
+{
+"c": "F1611",
+"t": "안전(SI CU): 결함 검출",
+"en": "SI CU: Defect detected"
+}
+]
 },
 {
 "id": "drive-f01650",
@@ -4941,11 +4965,12 @@ window.DRIVE_CODES = [
 "codes": [
 "F01910",
 "F1910",
-"01910"
+"01910",
+"1910"
 ],
 "title": "필드버스: 설정값 타임아웃",
 "en": "Fieldbus interface setpoint timeout",
-"sub": "G120 · S120 · S210",
+"sub": "G120 · S120 · S210 · V90",
 "meaning": "필드버스에서 설정값 수신이 끊겼습니다. 감시 시간 p2040 안에 설정값이 오지 않으면 설정된 정지 반응으로 폴트가 납니다.",
 "cls": "Communication error to the higher-level control system (9)",
 "react": "OFF3 (IASC/DCBRK, NONE, OFF1, OFF2, STOP2)",
@@ -4953,7 +4978,8 @@ window.DRIVE_CODES = [
 "models": [
 "g120",
 "s120",
-"s210"
+"s210",
+"v90"
 ],
 "fam": "comm",
 "slug": "f01910",
@@ -4972,6 +4998,11 @@ window.DRIVE_CODES = [
 "t": "SINAMICS S210 Operating Instructions (06/2020)",
 "u": "https://cache.industry.siemens.com/dl/files/874/109781874/att_1031957/v1/S210_1FK2_op_instr_en-US.pdf",
 "pg": 598
+},
+{
+"t": "SINAMICS V90 PN Operating Instructions (05/2022)",
+"u": "https://cache.industry.siemens.com/dl/files/936/109810936/att_1104135/v1/V90_PN_1FL6_op_instr_0522_en-US.pdf",
+"pg": 313
 }
 ],
 "per": {
@@ -5004,6 +5035,16 @@ window.DRIVE_CODES = [
 "rx": "OFF3",
 "ack": "IMMEDIATELY",
 "d": "s210"
+},
+"v90": {
+"t": "Fieldbus: setpoint timeout",
+"pg": 313,
+"c": "The reception of setpoints from the fieldbus interface (Modbus/USS) has been interrupted. • Bus connection interrupted. • Controller switched off. • Controller set into the STOP state.",
+"r": "Restore the bus connection and set the con- troller to RUN.",
+"cls": "Communication to the higher-level controller faulted (9)",
+"rx": "OFF3",
+"ack": "IMMEDIATELY",
+"d": "v90"
 }
 },
 "kw": [],
@@ -5024,7 +5065,14 @@ window.DRIVE_CODES = [
 "p2040",
 "p2047"
 ],
-"detail": 1
+"detail": 1,
+"alt": [
+{
+"c": "F1910",
+"t": "필드버스: 설정값 타임아웃",
+"en": "Fieldbus: setpoint timeout"
+}
+]
 },
 {
 "id": "drive-f07011",
@@ -5033,11 +5081,12 @@ window.DRIVE_CODES = [
 "codes": [
 "F07011",
 "F7011",
-"07011"
+"07011",
+"7011"
 ],
 "title": "드라이브: 모터 과열",
 "en": "Drive: Motor overtemperature",
-"sub": "G120 · S120 · S210",
+"sub": "G120 · S120 · S210 · V90",
 "meaning": "모터 온도(측정값 또는 열 모델 계산값)가 폴트 임계값(p0605)을 넘었거나, 경고 임계(p0604) 초과 후 타이머(p0606)가 만료됐습니다. p0610에 설정된 반응이 동작합니다.",
 "cls": "Motor overload (8)",
 "react": "OFF2 (NONE, OFF1, OFF3, STOP2)",
@@ -5045,7 +5094,8 @@ window.DRIVE_CODES = [
 "models": [
 "g120",
 "s120",
-"s210"
+"s210",
+"v90"
 ],
 "fam": "drive",
 "slug": "f07011",
@@ -5064,6 +5114,11 @@ window.DRIVE_CODES = [
 "t": "SINAMICS S210 Operating Instructions (06/2020)",
 "u": "https://cache.industry.siemens.com/dl/files/874/109781874/att_1031957/v1/S210_1FK2_op_instr_en-US.pdf",
 "pg": 602
+},
+{
+"t": "SINAMICS V90 PN Operating Instructions (05/2022)",
+"u": "https://cache.industry.siemens.com/dl/files/936/109810936/att_1104135/v1/V90_PN_1FL6_op_instr_0522_en-US.pdf",
+"pg": 313
 }
 ],
 "per": {
@@ -5096,6 +5151,16 @@ window.DRIVE_CODES = [
 "rx": "OFF2",
 "ack": "IMMEDIATELY",
 "d": "s210"
+},
+"v90": {
+"t": "Motor overtemperature",
+"pg": 313,
+"c": "• Motor overloaded • Motor surrounding temperature too high • Wire breakage or sensor not connect- ed • Motor temperature model incorrectly parameterized Cause",
+"r": "• Reduce the motor load. • Check the surrounding temperature and the motor ventilation. • Check the wiring and the connection. • Check the motor temperature model pa- rameters. 311 Remedy",
+"cls": "Motor overload (8)",
+"rx": "OFF2",
+"ack": "IMMEDIATELY SINAMICS",
+"d": "v90"
 }
 },
 "kw": [],
@@ -5124,7 +5189,14 @@ window.DRIVE_CODES = [
 "p0610",
 "p0612"
 ],
-"detail": 1
+"detail": 1,
+"alt": [
+{
+"c": "F7011",
+"t": "모터 과열",
+"en": "Motor overtemperature"
+}
+]
 },
 {
 "id": "drive-f07016",
@@ -5326,11 +5398,12 @@ window.DRIVE_CODES = [
 "codes": [
 "F07220",
 "F7220",
-"07220"
+"07220",
+"7220"
 ],
 "title": "드라이브: PLC 마스터 제어 없음",
 "en": "Drive: Master control by PLC missing",
-"sub": "G120 · S120 · S210",
+"sub": "G120 · S120 · S210 · V90",
 "meaning": "PLC 제어권(마스터 제어) 신호가 오지 않습니다. STW1.10과 통신 상태를 확인합니다.",
 "cls": "Communication error to the higher-level control system (9)",
 "react": "OFF1 (NONE, OFF2, OFF3, STOP2)",
@@ -5338,7 +5411,8 @@ window.DRIVE_CODES = [
 "models": [
 "g120",
 "s120",
-"s210"
+"s210",
+"v90"
 ],
 "fam": "drive",
 "slug": "f07220",
@@ -5357,6 +5431,11 @@ window.DRIVE_CODES = [
 "t": "SINAMICS S210 Operating Instructions (06/2020)",
 "u": "https://cache.industry.siemens.com/dl/files/874/109781874/att_1031957/v1/S210_1FK2_op_instr_en-US.pdf",
 "pg": 605
+},
+{
+"t": "SINAMICS V90 PN Operating Instructions (05/2022)",
+"u": "https://cache.industry.siemens.com/dl/files/936/109810936/att_1104135/v1/V90_PN_1FL6_op_instr_0522_en-US.pdf",
+"pg": 314
 }
 ],
 "per": {
@@ -5389,9 +5468,26 @@ window.DRIVE_CODES = [
 "rx": "OFF1",
 "ack": "IMMEDIATELY",
 "d": "s210"
+},
+"v90": {
+"t": "Drive: Master control by PLC missing",
+"pg": 314,
+"c": "The \"master control by PLC\" signal was missing in operation. • Input for \"master control by PLC\" is incorrect. • The higher-level control has with- drawn the \"master control by PLC\" sig- nal. • Data transfer via the fieldbus (mas- ter/drive) was interrupted.",
+"r": "• Check the input for \"master control by PLC\". • Check the \"master control by PLC\" signal and, if required, switch in. • Check the data transfer via the fieldbus (master/drive).",
+"cls": "Communication to the higher-level controller faulted (9)",
+"rx": "OFF1",
+"ack": "IMMEDIATELY",
+"d": "v90"
 }
 },
-"kw": []
+"kw": [],
+"alt": [
+{
+"c": "F7220",
+"t": "PLC 마스터 제어 없음",
+"en": "Drive: Master control by PLC missing"
+}
+]
 },
 {
 "id": "drive-f07300",
@@ -5516,18 +5612,20 @@ window.DRIVE_CODES = [
 "codes": [
 "F07404",
 "F7404",
-"07404"
+"07404",
+"7404"
 ],
 "title": "드라이브: DC링크 전압(Vdc_max) 감시",
 "en": "Drive: DC link voltage monitoring Vdc_max",
-"sub": "G120 · S120",
+"sub": "G120 · S120 · V90",
 "meaning": "DC링크 전압 감시(p1240 = 4 또는 6)가 활성인 상태에서 상한 임계(p1244)에 도달했습니다.",
 "cls": "DC link overvoltage (4)",
 "react": "OFF2 (NONE, OFF1, OFF3)",
 "ack": "IMMEDIATELY",
 "models": [
 "g120",
-"s120"
+"s120",
+"v90"
 ],
 "fam": "drive",
 "slug": "f07404",
@@ -5541,6 +5639,11 @@ window.DRIVE_CODES = [
 "t": "SINAMICS S120/S150 List Manual (04/2014)",
 "u": "https://cache.industry.siemens.com/dl/files/911/99682911/att_863921/v1/S120_S150_List_Manual_LH1_0414_eng.pdf",
 "pg": 2493
+},
+{
+"t": "SINAMICS V90 PN Operating Instructions (05/2022)",
+"u": "https://cache.industry.siemens.com/dl/files/936/109810936/att_1104135/v1/V90_PN_1FL6_op_instr_0522_en-US.pdf",
+"pg": 315
 }
 ],
 "per": {
@@ -5563,6 +5666,16 @@ window.DRIVE_CODES = [
 "rx": "OFF2 (NONE, OFF1, OFF3)",
 "ack": "IMMEDIATELY",
 "d": "s120"
+},
+"v90": {
+"t": "Upper DC link voltage threshold reached",
+"pg": 315,
+"c": "The DC link voltage monitoring is active and the upper DC link voltage threshold was reached in the \"Operation\" state.",
+"r": "• Check the line supply voltage. • Check the infeed module or the brake module. • Increase the upper DC link voltage thresh- old. • Switch out (disable) the DC link voltage monitoring.",
+"cls": "DC link over- voltage (4)",
+"rx": "OFF2",
+"ack": "IMMEDIATELY",
+"d": "v90"
 }
 },
 "kw": [],
@@ -5583,7 +5696,14 @@ window.DRIVE_CODES = [
 "p1240",
 "p1244"
 ],
-"detail": 1
+"detail": 1,
+"alt": [
+{
+"c": "F7404",
+"t": "DC링크 상한 전압 도달",
+"en": "Upper DC link voltage threshold reached"
+}
+]
 },
 {
 "id": "drive-f07405",
@@ -5708,11 +5828,12 @@ window.DRIVE_CODES = [
 "codes": [
 "F07410",
 "F7410",
-"07410"
+"07410",
+"7410"
 ],
 "title": "드라이브: 전류제어기 출력 포화",
 "en": "Drive: Current controller output limited",
-"sub": "G120 · S120 · S210",
+"sub": "G120 · S120 · S210 · V90",
 "meaning": "전류 실제값이 0인데 Uq 설정이 16ms 이상 한계에 머물렀습니다. 모터가 실제로 연결되지 않았거나 전류가 흐르지 않는 상태입니다.",
 "cls": "Application/technological function faulted (17)",
 "react": "OFF2 (NONE, OFF1)",
@@ -5720,7 +5841,8 @@ window.DRIVE_CODES = [
 "models": [
 "g120",
 "s120",
-"s210"
+"s210",
+"v90"
 ],
 "fam": "drive",
 "slug": "f07410",
@@ -5739,6 +5861,11 @@ window.DRIVE_CODES = [
 "t": "SINAMICS S210 Operating Instructions (06/2020)",
 "u": "https://cache.industry.siemens.com/dl/files/874/109781874/att_1031957/v1/S210_1FK2_op_instr_en-US.pdf",
 "pg": 606
+},
+{
+"t": "SINAMICS V90 PN Operating Instructions (05/2022)",
+"u": "https://cache.industry.siemens.com/dl/files/936/109810936/att_1104135/v1/V90_PN_1FL6_op_instr_0522_en-US.pdf",
+"pg": 315
 }
 ],
 "per": {
@@ -5771,6 +5898,16 @@ window.DRIVE_CODES = [
 "rx": "OFF2",
 "ack": "IMMEDIATELY",
 "d": "s210"
+},
+"v90": {
+"t": "Current controller output limited",
+"pg": 315,
+"c": "The condition \"I_act = 0 and Uq_set_1 longer than 16 ms at its limit\" is present and can be caused by the following: • Motor not connected or motor contac- tor open. • No DC link voltage present. • Motor Module defective.",
+"r": "• Connect the motor or check the motor contactor. • Check the DC link voltage. • Check the Motor Module.",
+"cls": "Applica- tion/technological function faulty (17)",
+"rx": "OFF2",
+"ack": "IMMEDIATELY",
+"d": "v90"
 }
 },
 "kw": [],
@@ -5794,7 +5931,14 @@ window.DRIVE_CODES = [
 "p1200",
 "p0640"
 ],
-"detail": 1
+"detail": 1,
+"alt": [
+{
+"c": "F7410",
+"t": "전류제어기 출력 포화",
+"en": "Current controller output limited"
+}
+]
 },
 {
 "id": "drive-f07411",
@@ -5861,18 +6005,20 @@ window.DRIVE_CODES = [
 "codes": [
 "F07412",
 "F7412",
-"07412"
+"07412",
+"7412"
 ],
 "title": "드라이브: 전류각(정류각) 오류",
 "en": "Drive: Commutation angle incorrect (motor model)",
-"sub": "S120 · S210",
+"sub": "S120 · S210 · V90",
 "meaning": "모터 모델이 계산한 전류각이 틀렸습니다. 상 순서, 엔코더 조정, 모터 모델 파라미터를 차례로 확인합니다.",
 "cls": "Position/speed actual value incorrect or not available (11)",
 "react": "ENCODER (NONE, OFF2)",
 "ack": "IMMEDIATELY",
 "models": [
 "s120",
-"s210"
+"s210",
+"v90"
 ],
 "fam": "drive",
 "slug": "f07412",
@@ -5886,6 +6032,11 @@ window.DRIVE_CODES = [
 "t": "SINAMICS S210 Operating Instructions (06/2020)",
 "u": "https://cache.industry.siemens.com/dl/files/874/109781874/att_1031957/v1/S210_1FK2_op_instr_en-US.pdf",
 "pg": 606
+},
+{
+"t": "SINAMICS V90 PN Operating Instructions (05/2022)",
+"u": "https://cache.industry.siemens.com/dl/files/936/109810936/att_1104135/v1/V90_PN_1FL6_op_instr_0522_en-US.pdf",
+"pg": 315
 }
 ],
 "per": {
@@ -5908,6 +6059,16 @@ window.DRIVE_CODES = [
 "rx": "ENCODER",
 "ack": "IMMEDIATELY",
 "d": "s210"
+},
+"v90": {
+"t": "Commutation angle incorrect (motor model)",
+"pg": 315,
+"c": "An incorrect commutation angle was detected that can result in a positive cou- pling in the speed controller. Possible causes: • The motor encoder is incorrectly ad- justed with respect to the magnet po- sition. • The motor encoder is damaged. • Data to calculate the motor model has been incorrectly set. • Pole position identification might have calculated an incorrect value when ac- tivated. • The motor encoder speed signal is faulted. • The control loop is instable due to incorrect parameterization.",
+"r": "• If the encoder mounting was changed, re- adjust the encoder. • Replace the defective motor encoder. • Correctly set the motor stator resistance, cable resistance and motor-stator leakage inductance. Calculate the cable resistance from the cross-section and length, check the in- ductance and stator resistance using the motor data sheet, measure the stator re- sistance, e.g. using a multimeter - and if required, again identify the values using the stationary motor data identification. • With pole position identification activated, check the procedure for pole position identification and force a new pole posi- tion identification procedure by means of de-selection followed by selection.",
+"cls": "Actual posi- tion/speed value incorrect or not available (11)",
+"rx": "ENCODER",
+"ack": "IMMEDIATELY",
+"d": "v90"
 }
 },
 "kw": [],
@@ -5933,7 +6094,14 @@ window.DRIVE_CODES = [
 "p0356",
 "p1752"
 ],
-"detail": 1
+"detail": 1,
+"alt": [
+{
+"c": "F7412",
+"t": "전류각(정류각) 오류",
+"en": "Commutation angle incorrect (motor model)"
+}
+]
 },
 {
 "id": "drive-f07452",
@@ -5942,17 +6110,19 @@ window.DRIVE_CODES = [
 "codes": [
 "F07452",
 "F7452",
-"07452"
+"07452",
+"7452"
 ],
 "title": "드라이브: 추종 오차 초과(Following error)",
 "en": "LR: Following error too high",
-"sub": "S120",
+"sub": "S120 · V90",
 "meaning": "위치 설정값과 실제값의 차이(r2563)가 허용치 p2546을 넘었습니다.",
 "cls": "Application / technological function faulted (17)",
 "react": "OFF1 (OFF2, OFF3)",
 "ack": "IMMEDIATELY",
 "models": [
-"s120"
+"s120",
+"v90"
 ],
 "fam": "drive",
 "slug": "f07452",
@@ -5961,6 +6131,11 @@ window.DRIVE_CODES = [
 "t": "SINAMICS S120/S150 List Manual (04/2014)",
 "u": "https://cache.industry.siemens.com/dl/files/911/99682911/att_863921/v1/S120_S150_List_Manual_LH1_0414_eng.pdf",
 "pg": 2510
+},
+{
+"t": "SINAMICS V90 PN Operating Instructions (05/2022)",
+"u": "https://cache.industry.siemens.com/dl/files/936/109810936/att_1104135/v1/V90_PN_1FL6_op_instr_0522_en-US.pdf",
+"pg": 317
 }
 ],
 "per": {
@@ -5973,6 +6148,16 @@ window.DRIVE_CODES = [
 "rx": "OFF1 (OFF2, OFF3)",
 "ack": "IMMEDIATELY",
 "d": "s120"
+},
+"v90": {
+"t": "Following error too high",
+"pg": 317,
+"c": "The difference between the position set- point and position actual value (following error dynamic model) is greater than the tolerance (p2546). • The value of p2546 is too small. • The gain of position loop is too small. • The drive torque or accelerating capac- ity exceeded. • Position measuring system fault. • Position control sense incorrect. • Mechanical system locked. • Excessively high traversing velocity or excessively high position reference value (setpoint) differences.",
+"r": "Check the causes and resolve.",
+"cls": "Applica- tion/technological function faulty (17)",
+"rx": "OFF1",
+"ack": "IMMEDIATELY",
+"d": "v90"
 }
 },
 "kw": [],
@@ -5997,7 +6182,14 @@ window.DRIVE_CODES = [
 "p2546",
 "p2538"
 ],
-"detail": 1
+"detail": 1,
+"alt": [
+{
+"c": "F7452",
+"t": "추종 오차 과대",
+"en": "Following error too high"
+}
+]
 },
 {
 "id": "drive-f07575",
@@ -6006,18 +6198,20 @@ window.DRIVE_CODES = [
 "codes": [
 "F07575",
 "F7575",
-"07575"
+"07575",
+"7575"
 ],
 "title": "드라이브: 모터 엔코더 준비 안 됨",
 "en": "Drive: Motor encoder not ready",
-"sub": "S120 · S210",
+"sub": "S120 · S210 · V90",
 "meaning": "모터 엔코더가 준비 상태가 아닙니다. 엔코더 급전·케이블을 확인합니다.",
 "cls": "Position/speed actual value incorrect or not available (11)",
 "react": "Infeed: OFF2",
 "ack": "IMMEDIATELY",
 "models": [
 "s120",
-"s210"
+"s210",
+"v90"
 ],
 "fam": "drive",
 "slug": "f07575",
@@ -6031,6 +6225,11 @@ window.DRIVE_CODES = [
 "t": "SINAMICS S210 Operating Instructions (06/2020)",
 "u": "https://cache.industry.siemens.com/dl/files/874/109781874/att_1031957/v1/S210_1FK2_op_instr_en-US.pdf",
 "pg": 609
+},
+{
+"t": "SINAMICS V90 PN Operating Instructions (05/2022)",
+"u": "https://cache.industry.siemens.com/dl/files/936/109810936/att_1104135/v1/V90_PN_1FL6_op_instr_0522_en-US.pdf",
+"pg": 320
 }
 ],
 "per": {
@@ -6053,9 +6252,26 @@ window.DRIVE_CODES = [
 "rx": "OFF2",
 "ack": "IMMEDIATELY",
 "d": "s210"
+},
+"v90": {
+"t": "Drive: Motor encoder not ready",
+"pg": 320,
+"c": "The motor encoder signals that it is not ready. • Initialization of motor encoder was unsuccessful. • The function \"parking encoder\" is ac- tive (encoder control word G1_STW.14 = 1). Cause",
+"r": "Evaluate other queued faults via motor en- coder. SINAMICS V90, SIMOTICS S-1FL6 Operating Instructions, 05/2022, A5E37208830-010 Diagnostics 12.2 List of faults and alarms Remedy",
+"cls": "Actual posi- tion/speed value incorrect or not available (11)",
+"rx": "OFF2",
+"ack": "IMMEDIATELY 318",
+"d": "v90"
 }
 },
-"kw": []
+"kw": [],
+"alt": [
+{
+"c": "F7575",
+"t": "모터 엔코더 준비 안 됨",
+"en": "Drive: Motor encoder not ready"
+}
+]
 },
 {
 "id": "drive-f07800",
@@ -6064,18 +6280,20 @@ window.DRIVE_CODES = [
 "codes": [
 "F07800",
 "F7800",
-"07800"
+"07800",
+"7800"
 ],
 "title": "드라이브: 파워유닛 없음",
 "en": "Drive: No power unit present",
-"sub": "G120 · S120",
+"sub": "G120 · S120 · V90",
 "meaning": "파워유닛 파라미터를 읽을 수 없거나 파워유닛에 파라미터가 없습니다. DRIVE-CLiQ 단선이나 토폴로지 불일치가 흔합니다.",
 "cls": "Error in the parameterization / configuration / commissioning procedure (18)",
 "react": "NONE",
 "ack": "IMMEDIATELY",
 "models": [
 "g120",
-"s120"
+"s120",
+"v90"
 ],
 "fam": "drive",
 "slug": "f07800",
@@ -6089,6 +6307,11 @@ window.DRIVE_CODES = [
 "t": "SINAMICS S120/S150 List Manual (04/2014)",
 "u": "https://cache.industry.siemens.com/dl/files/911/99682911/att_863921/v1/S120_S150_List_Manual_LH1_0414_eng.pdf",
 "pg": 2549
+},
+{
+"t": "SINAMICS V90 PN Operating Instructions (05/2022)",
+"u": "https://cache.industry.siemens.com/dl/files/936/109810936/att_1104135/v1/V90_PN_1FL6_op_instr_0522_en-US.pdf",
+"pg": 321
 }
 ],
 "per": {
@@ -6111,6 +6334,16 @@ window.DRIVE_CODES = [
 "rx": "NONE",
 "ack": "IMMEDIATELY",
 "d": "s120"
+},
+"v90": {
+"t": "Drive: No power unit present",
+"pg": 321,
+"c": "The power unit parameters cannot be read or no parameters are stored in the power unit.",
+"r": "• Carry out a POWER ON (power off/on) for all components. • Change the module.",
+"cls": "Error in the parameteriza- tion/configuration/commissioni ng procedure (18)",
+"rx": "NONE",
+"ack": "IMMEDIATELY",
+"d": "v90"
 }
 },
 "kw": [],
@@ -6129,7 +6362,14 @@ window.DRIVE_CODES = [
 "params": [
 "r0200"
 ],
-"detail": 1
+"detail": 1,
+"alt": [
+{
+"c": "F7800",
+"t": "파워유닛 없음",
+"en": "Drive: No power unit present"
+}
+]
 },
 {
 "id": "drive-f07801",
@@ -6138,11 +6378,12 @@ window.DRIVE_CODES = [
 "codes": [
 "F07801",
 "F7801",
-"07801"
+"07801",
+"7801"
 ],
 "title": "드라이브: 모터 과전류",
 "en": "Drive: Motor overcurrent",
-"sub": "G120 · S120 · S210",
+"sub": "G120 · S120 · S210 · V90",
 "meaning": "모터 허용 한계 전류를 넘었습니다. 전류 제한 설정, 전류 제어기, 모터·케이블 상태를 함께 봅니다.",
 "cls": "Motor overload (8)",
 "react": "OFF2 (NONE, OFF1, OFF3)",
@@ -6150,7 +6391,8 @@ window.DRIVE_CODES = [
 "models": [
 "g120",
 "s120",
-"s210"
+"s210",
+"v90"
 ],
 "fam": "drive",
 "slug": "f07801",
@@ -6169,6 +6411,11 @@ window.DRIVE_CODES = [
 "t": "SINAMICS S210 Operating Instructions (06/2020)",
 "u": "https://cache.industry.siemens.com/dl/files/874/109781874/att_1031957/v1/S210_1FK2_op_instr_en-US.pdf",
 "pg": 609
+},
+{
+"t": "SINAMICS V90 PN Operating Instructions (05/2022)",
+"u": "https://cache.industry.siemens.com/dl/files/936/109810936/att_1104135/v1/V90_PN_1FL6_op_instr_0522_en-US.pdf",
+"pg": 321
 }
 ],
 "per": {
@@ -6201,6 +6448,16 @@ window.DRIVE_CODES = [
 "rx": "OFF2",
 "ack": "IMMEDIATELY",
 "d": "s210"
+},
+"v90": {
+"t": "Motor overcurrent",
+"pg": 321,
+"c": "The permissible motor limit current was exceeded. • Effective current limit set too low. • Current controller not correctly set. • Motor was braked with an excessively high static torque correction factor. • Up ramp was set too short or the load is too high. • Short-circuit in the motor cable or ground fault. • Motor current does not match the current of Motor Module.",
+"r": "• Reduce the static torque correction factor. • Increase the up ramp or reduce the load. • Check the motor and motor cables for short-circuit and ground fault. • Check the Motor Module and motor com- bination.",
+"cls": "Motor overload (8)",
+"rx": "OFF2",
+"ack": "IMMEDIATELY",
+"d": "v90"
 }
 },
 "kw": [],
@@ -6225,7 +6482,14 @@ window.DRIVE_CODES = [
 "p1200",
 "r0068"
 ],
-"detail": 1
+"detail": 1,
+"alt": [
+{
+"c": "F7801",
+"t": "모터 과전류",
+"en": "Motor overcurrent"
+}
+]
 },
 {
 "id": "drive-f07802",
@@ -6234,11 +6498,12 @@ window.DRIVE_CODES = [
 "codes": [
 "F07802",
 "F7802",
-"07802"
+"07802",
+"7802"
 ],
 "title": "드라이브: 인피드/파워유닛 준비 안 됨",
 "en": "Drive: Infeed or power unit not ready",
-"sub": "G120 · S120 · S210",
+"sub": "G120 · S120 · S210 · V90",
 "meaning": "내부 투입 명령 후 인피드 또는 드라이브가 준비(ready) 신호를 주지 않습니다. DC링크 전압이 없거나 감시 시간이 짧은 경우가 많습니다.",
 "cls": "Infeed faulted (13)",
 "react": "OFF2 (NONE)",
@@ -6246,7 +6511,8 @@ window.DRIVE_CODES = [
 "models": [
 "g120",
 "s120",
-"s210"
+"s210",
+"v90"
 ],
 "fam": "drive",
 "slug": "f07802",
@@ -6265,6 +6531,11 @@ window.DRIVE_CODES = [
 "t": "SINAMICS S210 Operating Instructions (06/2020)",
 "u": "https://cache.industry.siemens.com/dl/files/874/109781874/att_1031957/v1/S210_1FK2_op_instr_en-US.pdf",
 "pg": 610
+},
+{
+"t": "SINAMICS V90 PN Operating Instructions (05/2022)",
+"u": "https://cache.industry.siemens.com/dl/files/936/109810936/att_1104135/v1/V90_PN_1FL6_op_instr_0522_en-US.pdf",
+"pg": 321
 }
 ],
 "per": {
@@ -6297,6 +6568,16 @@ window.DRIVE_CODES = [
 "rx": "OFF2",
 "ack": "IMMEDIATELY",
 "d": "s210"
+},
+"v90": {
+"t": "Infeed or power unit not ready",
+"pg": 321,
+"c": "After an internal power-on command, the infeed or drive does not signal ready be- cause of one of the following reasons: • Monitoring time is too short. • DC link voltage is not present. • Associated infeed or drive of the sig- naling component is defective. Cause",
+"r": "• Ensure that there is a DC link voltage. Check the DC link busbar. Enable the in- feed. • Replace the associated infeed or drive of the signaling component. 319 Remedy",
+"cls": "Infeed faulted (13)",
+"rx": "OFF2",
+"ack": "IMMEDIATELY SINAMICS",
+"d": "v90"
 }
 },
 "kw": [],
@@ -6319,7 +6600,14 @@ window.DRIVE_CODES = [
 "p0857",
 "p0210"
 ],
-"detail": 1
+"detail": 1,
+"alt": [
+{
+"c": "F7802",
+"t": "인피드·파워유닛 준비 안 됨",
+"en": "Infeed or power unit not ready"
+}
+]
 },
 {
 "id": "drive-f07806",
@@ -6715,11 +7003,12 @@ window.DRIVE_CODES = [
 "codes": [
 "F07900",
 "F7900",
-"07900"
+"07900",
+"7900"
 ],
 "title": "드라이브: 모터 걸림(블록)",
 "en": "Drive: Motor blocked",
-"sub": "G120 · S120 · S210",
+"sub": "G120 · S120 · S210 · V90",
 "meaning": "모터가 p2177 시간 동안 토크 한계에서 p2175 속도 임계값 아래에 머물렀습니다. 속도 실제값이 진동해 제어기 출력이 계속 한계에 닿아도 같은 감지가 됩니다.",
 "cls": "Application/technological function faulted (17)",
 "react": "OFF2 (NONE, OFF1, OFF3, STOP2)",
@@ -6727,7 +7016,8 @@ window.DRIVE_CODES = [
 "models": [
 "g120",
 "s120",
-"s210"
+"s210",
+"v90"
 ],
 "fam": "drive",
 "slug": "f07900",
@@ -6746,6 +7036,11 @@ window.DRIVE_CODES = [
 "t": "SINAMICS S210 Operating Instructions (06/2020)",
 "u": "https://cache.industry.siemens.com/dl/files/874/109781874/att_1031957/v1/S210_1FK2_op_instr_en-US.pdf",
 "pg": 610
+},
+{
+"t": "SINAMICS V90 PN Operating Instructions (05/2022)",
+"u": "https://cache.industry.siemens.com/dl/files/936/109810936/att_1104135/v1/V90_PN_1FL6_op_instr_0522_en-US.pdf",
+"pg": 322
 }
 ],
 "per": {
@@ -6778,6 +7073,16 @@ window.DRIVE_CODES = [
 "rx": "OFF2",
 "ack": "IMMEDIATELY",
 "d": "s210"
+},
+"v90": {
+"t": "Motor blocked/speed controller at its limit",
+"pg": 322,
+"c": "The servo motor has been operating at the torque limit longer than 1s and below the speed threshold of 120 rpm. This signal can also be initiated if the speed actual value is oscillating and the speed controller output repeatedly goes to its limit.",
+"r": "• Check whether the servo motor can rotate freely or not. • Check the torque limit. • Check the inversion of the actual value. • Check the motor encoder connection. • Check the encoder pulse number.",
+"cls": "Applica- tion/technological function faulty (17)",
+"rx": "OFF2",
+"ack": "IMMEDIATELY",
+"d": "v90"
 }
 },
 "kw": [],
@@ -6802,7 +7107,14 @@ window.DRIVE_CODES = [
 "r1539",
 "p0410"
 ],
-"detail": 1
+"detail": 1,
+"alt": [
+{
+"c": "F7900",
+"t": "모터 걸림/속도제어기 한계",
+"en": "Motor blocked/speed controller at its limit"
+}
+]
 },
 {
 "id": "drive-f07901",
@@ -6811,11 +7123,12 @@ window.DRIVE_CODES = [
 "codes": [
 "F07901",
 "F7901",
-"07901"
+"07901",
+"7901"
 ],
 "title": "드라이브: 모터 과속",
 "en": "Drive: Motor overspeed",
-"sub": "G120 · S120 · S210",
+"sub": "G120 · S120 · S210 · V90",
 "meaning": "최대 허용 속도를 넘었습니다. 최대 허용 속도는 최소(p1082, p1085) + p2162(히스테리시스)로 정해집니다. 엔코더 극성 반전이나 설정값 이상으로도 자주 발생합니다.",
 "cls": "Application/technological function faulted (17)",
 "react": "OFF2 (IASC/DCBRK)",
@@ -6823,7 +7136,8 @@ window.DRIVE_CODES = [
 "models": [
 "g120",
 "s120",
-"s210"
+"s210",
+"v90"
 ],
 "fam": "drive",
 "slug": "f07901",
@@ -6842,6 +7156,11 @@ window.DRIVE_CODES = [
 "t": "SINAMICS S210 Operating Instructions (06/2020)",
 "u": "https://cache.industry.siemens.com/dl/files/874/109781874/att_1031957/v1/S210_1FK2_op_instr_en-US.pdf",
 "pg": 611
+},
+{
+"t": "SINAMICS V90 PN Operating Instructions (05/2022)",
+"u": "https://cache.industry.siemens.com/dl/files/936/109810936/att_1104135/v1/V90_PN_1FL6_op_instr_0522_en-US.pdf",
+"pg": 322
 }
 ],
 "per": {
@@ -6874,6 +7193,16 @@ window.DRIVE_CODES = [
 "rx": "OFF2",
 "ack": "IMMEDIATELY",
 "d": "s210"
+},
+"v90": {
+"t": "Motor overspeed",
+"pg": 322,
+"c": "The maximum permissible speed has been exceeded.",
+"r": "• Check and correct the maximum speed (p1082). • Check if there are any peaks of actual speed. If the value of the peak is especially large, contact the hotline.",
+"cls": "Applica- tion/technological function faulty (17)",
+"rx": "OFF2",
+"ack": "IMMEDIATELY",
+"d": "v90"
 }
 },
 "kw": [],
@@ -6899,7 +7228,14 @@ window.DRIVE_CODES = [
 "r0061",
 "p0410"
 ],
-"detail": 1
+"detail": 1,
+"alt": [
+{
+"c": "F7901",
+"t": "모터 과속",
+"en": "Motor overspeed"
+}
+]
 },
 {
 "id": "drive-f07902",
@@ -7540,11 +7876,12 @@ window.DRIVE_CODES = [
 "codes": [
 "F08501",
 "F8501",
-"08501"
+"08501",
+"8501"
 ],
 "title": "PROFINET: 설정값 타임아웃",
 "en": "PROFINET: Setpoint timeout",
-"sub": "G120 · S120 · S210",
+"sub": "G120 · S120 · S210 · V90",
 "meaning": "PROFINET에서 설정값 수신이 끊겼습니다. 버스 단선, 컨트롤러 OFF/STOP이 대표 원인입니다.",
 "cls": "Communication error to the higher-level control system (9)",
 "react": "OFF3 (IASC/DCBRK, NONE, OFF1, OFF2, STOP2)",
@@ -7552,7 +7889,8 @@ window.DRIVE_CODES = [
 "models": [
 "g120",
 "s120",
-"s210"
+"s210",
+"v90"
 ],
 "fam": "comm",
 "slug": "f08501",
@@ -7571,6 +7909,11 @@ window.DRIVE_CODES = [
 "t": "SINAMICS S210 Operating Instructions (06/2020)",
 "u": "https://cache.industry.siemens.com/dl/files/874/109781874/att_1031957/v1/S210_1FK2_op_instr_en-US.pdf",
 "pg": 612
+},
+{
+"t": "SINAMICS V90 PN Operating Instructions (05/2022)",
+"u": "https://cache.industry.siemens.com/dl/files/936/109810936/att_1104135/v1/V90_PN_1FL6_op_instr_0522_en-US.pdf",
+"pg": 322
 }
 ],
 "per": {
@@ -7603,6 +7946,16 @@ window.DRIVE_CODES = [
 "rx": "OFF3",
 "ack": "IMMEDIATELY",
 "d": "s210"
+},
+"v90": {
+"t": "PROFIdrive: Setpoint timeout",
+"pg": 322,
+"c": "The reception of setpoints from the PROFINET has been interrupted. • PROFINET connection interrupted. • Controller switched off. • Controller set into the STOP state. • PROFINET defective. Cause",
+"r": "Restore the PROFINET connection and set the controller to RUN. SINAMICS V90, SIMOTICS S-1FL6 Operating Instructions, 05/2022, A5E37208830-010 Diagnostics 12.2 List of faults and alarms Remedy",
+"cls": "Communication to the higher-level controller faulted (9)",
+"rx": "OFF3",
+"ack": "IMMEDIATELY 320",
+"d": "v90"
 }
 },
 "kw": [],
@@ -7621,7 +7974,14 @@ window.DRIVE_CODES = [
 "params": [
 "p2040"
 ],
-"detail": 1
+"detail": 1,
+"alt": [
+{
+"c": "F8501",
+"t": "PROFIdrive: 설정값 타임아웃",
+"en": "PROFIdrive: Setpoint timeout"
+}
+]
 },
 {
 "id": "drive-f08502",
@@ -7978,88 +8338,6 @@ window.DRIVE_CODES = [
 "rx": "",
 "ack": "",
 "d": "v20f"
-}
-},
-"kw": []
-},
-{
-"id": "drive-f1611",
-"cat": "drive",
-"type": "fault",
-"codes": [
-"F1611",
-"1611"
-],
-"title": "안전(SI CU): 결함 검출",
-"en": "SI CU: Defect detected",
-"sub": "V90",
-"meaning": "V90 Safety Integrated가 오류를 검출해 STO를 동작시켰습니다. 안전 기능은 우회하지 않습니다.",
-"cls": "Safety monitor- ing channel has identified an error (10)",
-"react": "OFF2",
-"ack": "IMMEDIATELY",
-"models": [
-"v90"
-],
-"fam": "drive",
-"slug": "f1611",
-"src": [
-{
-"t": "SINAMICS V90 PN Operating Instructions (05/2022)",
-"u": "https://cache.industry.siemens.com/dl/files/936/109810936/att_1104135/v1/V90_PN_1FL6_op_instr_0522_en-US.pdf",
-"pg": 313
-}
-],
-"per": {
-"v90": {
-"t": "SI CU: Defect detected",
-"pg": 313,
-"c": "The drive-integrated \"Safety Integrated\" (SI) function on the Control Unit (CU) has detected an error and initiated an STO.",
-"r": "• Make sure that the high level duration of the input pulse is larger than 500 ms. • Carry out a POWER ON (power off/on) for all components. • Upgrade software. • Replace the Control Unit.",
-"cls": "Safety monitor- ing channel has identified an error (10)",
-"rx": "OFF2",
-"ack": "IMMEDIATELY",
-"d": "v90"
-}
-},
-"kw": []
-},
-{
-"id": "drive-f1910",
-"cat": "drive",
-"type": "fault",
-"codes": [
-"F1910",
-"1910"
-],
-"title": "필드버스: 설정값 타임아웃",
-"en": "Fieldbus: setpoint timeout",
-"sub": "V90",
-"meaning": "필드버스(Modbus/USS) 설정값 수신이 끊겼습니다. 버스 배선과 컨트롤러 RUN 상태를 확인합니다.",
-"cls": "Communication to the higher-level controller faulted (9)",
-"react": "OFF3",
-"ack": "IMMEDIATELY",
-"models": [
-"v90"
-],
-"fam": "drive",
-"slug": "f1910",
-"src": [
-{
-"t": "SINAMICS V90 PN Operating Instructions (05/2022)",
-"u": "https://cache.industry.siemens.com/dl/files/936/109810936/att_1104135/v1/V90_PN_1FL6_op_instr_0522_en-US.pdf",
-"pg": 313
-}
-],
-"per": {
-"v90": {
-"t": "Fieldbus: setpoint timeout",
-"pg": 313,
-"c": "The reception of setpoints from the fieldbus interface (Modbus/USS) has been interrupted. • Bus connection interrupted. • Controller switched off. • Controller set into the STOP state.",
-"r": "Restore the bus connection and set the con- troller to RUN.",
-"cls": "Communication to the higher-level controller faulted (9)",
-"rx": "OFF3",
-"ack": "IMMEDIATELY",
-"d": "v90"
 }
 },
 "kw": []
@@ -13933,47 +14211,6 @@ window.DRIVE_CODES = [
 "kw": []
 },
 {
-"id": "drive-f7011",
-"cat": "drive",
-"type": "fault",
-"codes": [
-"F7011",
-"7011"
-],
-"title": "모터 과열",
-"en": "Motor overtemperature",
-"sub": "V90",
-"meaning": "모터 온도가 폴트 임계값을 넘었습니다(V90 표기 F7011 = F07011).",
-"cls": "Motor overload (8)",
-"react": "OFF2",
-"ack": "IMMEDIATELY SINAMICS",
-"models": [
-"v90"
-],
-"fam": "drive",
-"slug": "f7011",
-"src": [
-{
-"t": "SINAMICS V90 PN Operating Instructions (05/2022)",
-"u": "https://cache.industry.siemens.com/dl/files/936/109810936/att_1104135/v1/V90_PN_1FL6_op_instr_0522_en-US.pdf",
-"pg": 313
-}
-],
-"per": {
-"v90": {
-"t": "Motor overtemperature",
-"pg": 313,
-"c": "• Motor overloaded • Motor surrounding temperature too high • Wire breakage or sensor not connect- ed • Motor temperature model incorrectly parameterized Cause",
-"r": "• Reduce the motor load. • Check the surrounding temperature and the motor ventilation. • Check the wiring and the connection. • Check the motor temperature model pa- rameters. 311 Remedy",
-"cls": "Motor overload (8)",
-"rx": "OFF2",
-"ack": "IMMEDIATELY SINAMICS",
-"d": "v90"
-}
-},
-"kw": []
-},
-{
 "id": "drive-f7085",
 "cat": "drive",
 "type": "fault",
@@ -14177,47 +14414,6 @@ window.DRIVE_CODES = [
 "kw": []
 },
 {
-"id": "drive-f7220",
-"cat": "drive",
-"type": "fault",
-"codes": [
-"F7220",
-"7220"
-],
-"title": "PLC 마스터 제어 없음",
-"en": "Drive: Master control by PLC missing",
-"sub": "V90",
-"meaning": "PLC 마스터 제어 신호가 오지 않습니다.",
-"cls": "Communication to the higher-level controller faulted (9)",
-"react": "OFF1",
-"ack": "IMMEDIATELY",
-"models": [
-"v90"
-],
-"fam": "drive",
-"slug": "f7220",
-"src": [
-{
-"t": "SINAMICS V90 PN Operating Instructions (05/2022)",
-"u": "https://cache.industry.siemens.com/dl/files/936/109810936/att_1104135/v1/V90_PN_1FL6_op_instr_0522_en-US.pdf",
-"pg": 314
-}
-],
-"per": {
-"v90": {
-"t": "Drive: Master control by PLC missing",
-"pg": 314,
-"c": "The \"master control by PLC\" signal was missing in operation. • Input for \"master control by PLC\" is incorrect. • The higher-level control has with- drawn the \"master control by PLC\" sig- nal. • Data transfer via the fieldbus (mas- ter/drive) was interrupted.",
-"r": "• Check the input for \"master control by PLC\". • Check the \"master control by PLC\" signal and, if required, switch in. • Check the data transfer via the fieldbus (master/drive).",
-"cls": "Communication to the higher-level controller faulted (9)",
-"rx": "OFF1",
-"ack": "IMMEDIATELY",
-"d": "v90"
-}
-},
-"kw": []
-},
-{
 "id": "drive-f7403",
 "cat": "drive",
 "type": "fault",
@@ -14253,129 +14449,6 @@ window.DRIVE_CODES = [
 "cls": "Infeed faulted (13)",
 "rx": "OFF1",
 "ack": "IMMEDIATELY 312",
-"d": "v90"
-}
-},
-"kw": []
-},
-{
-"id": "drive-f7404",
-"cat": "drive",
-"type": "fault",
-"codes": [
-"F7404",
-"7404"
-],
-"title": "DC링크 상한 전압 도달",
-"en": "Upper DC link voltage threshold reached",
-"sub": "V90",
-"meaning": "DC링크 전압이 상한 임계에 도달했습니다. 감속 램프·제동저항을 확인합니다.",
-"cls": "DC link over- voltage (4)",
-"react": "OFF2",
-"ack": "IMMEDIATELY",
-"models": [
-"v90"
-],
-"fam": "drive",
-"slug": "f7404",
-"src": [
-{
-"t": "SINAMICS V90 PN Operating Instructions (05/2022)",
-"u": "https://cache.industry.siemens.com/dl/files/936/109810936/att_1104135/v1/V90_PN_1FL6_op_instr_0522_en-US.pdf",
-"pg": 315
-}
-],
-"per": {
-"v90": {
-"t": "Upper DC link voltage threshold reached",
-"pg": 315,
-"c": "The DC link voltage monitoring is active and the upper DC link voltage threshold was reached in the \"Operation\" state.",
-"r": "• Check the line supply voltage. • Check the infeed module or the brake module. • Increase the upper DC link voltage thresh- old. • Switch out (disable) the DC link voltage monitoring.",
-"cls": "DC link over- voltage (4)",
-"rx": "OFF2",
-"ack": "IMMEDIATELY",
-"d": "v90"
-}
-},
-"kw": []
-},
-{
-"id": "drive-f7410",
-"cat": "drive",
-"type": "fault",
-"codes": [
-"F7410",
-"7410"
-],
-"title": "전류제어기 출력 포화",
-"en": "Current controller output limited",
-"sub": "V90",
-"meaning": "전류가 흐르지 않는데 전압 지령이 포화됐습니다. 모터 접속을 확인합니다.",
-"cls": "Applica- tion/technological function faulty (17)",
-"react": "OFF2",
-"ack": "IMMEDIATELY",
-"models": [
-"v90"
-],
-"fam": "drive",
-"slug": "f7410",
-"src": [
-{
-"t": "SINAMICS V90 PN Operating Instructions (05/2022)",
-"u": "https://cache.industry.siemens.com/dl/files/936/109810936/att_1104135/v1/V90_PN_1FL6_op_instr_0522_en-US.pdf",
-"pg": 315
-}
-],
-"per": {
-"v90": {
-"t": "Current controller output limited",
-"pg": 315,
-"c": "The condition \"I_act = 0 and Uq_set_1 longer than 16 ms at its limit\" is present and can be caused by the following: • Motor not connected or motor contac- tor open. • No DC link voltage present. • Motor Module defective.",
-"r": "• Connect the motor or check the motor contactor. • Check the DC link voltage. • Check the Motor Module.",
-"cls": "Applica- tion/technological function faulty (17)",
-"rx": "OFF2",
-"ack": "IMMEDIATELY",
-"d": "v90"
-}
-},
-"kw": []
-},
-{
-"id": "drive-f7412",
-"cat": "drive",
-"type": "fault",
-"codes": [
-"F7412",
-"7412"
-],
-"title": "전류각(정류각) 오류",
-"en": "Commutation angle incorrect (motor model)",
-"sub": "V90",
-"meaning": "모터 모델 전류각이 맞지 않습니다.",
-"cls": "Actual posi- tion/speed value incorrect or not available (11)",
-"react": "ENCODER",
-"ack": "IMMEDIATELY",
-"models": [
-"v90"
-],
-"fam": "drive",
-"slug": "f7412",
-"src": [
-{
-"t": "SINAMICS V90 PN Operating Instructions (05/2022)",
-"u": "https://cache.industry.siemens.com/dl/files/936/109810936/att_1104135/v1/V90_PN_1FL6_op_instr_0522_en-US.pdf",
-"pg": 315
-}
-],
-"per": {
-"v90": {
-"t": "Commutation angle incorrect (motor model)",
-"pg": 315,
-"c": "An incorrect commutation angle was detected that can result in a positive cou- pling in the speed controller. Possible causes: • The motor encoder is incorrectly ad- justed with respect to the magnet po- sition. • The motor encoder is damaged. • Data to calculate the motor model has been incorrectly set. • Pole position identification might have calculated an incorrect value when ac- tivated. • The motor encoder speed signal is faulted. • The control loop is instable due to incorrect parameterization.",
-"r": "• If the encoder mounting was changed, re- adjust the encoder. • Replace the defective motor encoder. • Correctly set the motor stator resistance, cable resistance and motor-stator leakage inductance. Calculate the cable resistance from the cross-section and length, check the in- ductance and stator resistance using the motor data sheet, measure the stator re- sistance, e.g. using a multimeter - and if required, again identify the values using the stationary motor data identification. • With pole position identification activated, check the procedure for pole position identification and force a new pole posi- tion identification procedure by means of de-selection followed by selection.",
-"cls": "Actual posi- tion/speed value incorrect or not available (11)",
-"rx": "ENCODER",
-"ack": "IMMEDIATELY",
 "d": "v90"
 }
 },
@@ -14544,65 +14617,6 @@ window.DRIVE_CODES = [
 }
 },
 "kw": []
-},
-{
-"id": "drive-f7452",
-"cat": "drive",
-"type": "fault",
-"codes": [
-"F7452",
-"7452"
-],
-"title": "추종 오차 과대",
-"en": "Following error too high",
-"sub": "V90",
-"meaning": "V90: 위치 설정값과 실제값의 차이(추종 오차)가 허용치 p2546을 넘었습니다.",
-"cls": "Applica- tion/technological function faulty (17)",
-"react": "OFF1",
-"ack": "IMMEDIATELY",
-"models": [
-"v90"
-],
-"fam": "drive",
-"slug": "f7452",
-"src": [
-{
-"t": "SINAMICS V90 PN Operating Instructions (05/2022)",
-"u": "https://cache.industry.siemens.com/dl/files/936/109810936/att_1104135/v1/V90_PN_1FL6_op_instr_0522_en-US.pdf",
-"pg": 317
-}
-],
-"per": {
-"v90": {
-"t": "Following error too high",
-"pg": 317,
-"c": "The difference between the position set- point and position actual value (following error dynamic model) is greater than the tolerance (p2546). • The value of p2546 is too small. • The gain of position loop is too small. • The drive torque or accelerating capac- ity exceeded. • Position measuring system fault. • Position control sense incorrect. • Mechanical system locked. • Excessively high traversing velocity or excessively high position reference value (setpoint) differences.",
-"r": "Check the causes and resolve.",
-"cls": "Applica- tion/technological function faulty (17)",
-"rx": "OFF1",
-"ack": "IMMEDIATELY",
-"d": "v90"
-}
-},
-"kw": [],
-"causes": [
-"p2546 허용치가 너무 작음",
-"위치 루프 이득이 작음",
-"구동 토크·가속 능력 초과",
-"위치 측정 시스템 문제",
-"기계 걸림"
-],
-"steps": [
-"p2546 허용치와 실제 추종 오차를 비교합니다.",
-"위치 루프 이득을 조정합니다.",
-"부하·가속도가 한계를 넘는지 확인합니다.",
-"엔코더·케이블과 기계 걸림을 확인합니다."
-],
-"tia": "V-ASSISTANT → 파라미터/트레이스에서 위치 설정·실제값 기록.",
-"params": [
-"p2546"
-],
-"detail": 1
 },
 {
 "id": "drive-f7453",
@@ -15235,47 +15249,6 @@ window.DRIVE_CODES = [
 "kw": []
 },
 {
-"id": "drive-f7575",
-"cat": "drive",
-"type": "fault",
-"codes": [
-"F7575",
-"7575"
-],
-"title": "모터 엔코더 준비 안 됨",
-"en": "Drive: Motor encoder not ready",
-"sub": "V90",
-"meaning": "모터 엔코더가 준비되지 않았습니다.",
-"cls": "Actual posi- tion/speed value incorrect or not available (11)",
-"react": "OFF2",
-"ack": "IMMEDIATELY 318",
-"models": [
-"v90"
-],
-"fam": "drive",
-"slug": "f7575",
-"src": [
-{
-"t": "SINAMICS V90 PN Operating Instructions (05/2022)",
-"u": "https://cache.industry.siemens.com/dl/files/936/109810936/att_1104135/v1/V90_PN_1FL6_op_instr_0522_en-US.pdf",
-"pg": 320
-}
-],
-"per": {
-"v90": {
-"t": "Drive: Motor encoder not ready",
-"pg": 320,
-"c": "The motor encoder signals that it is not ready. • Initialization of motor encoder was unsuccessful. • The function \"parking encoder\" is ac- tive (encoder control word G1_STW.14 = 1). Cause",
-"r": "Evaluate other queued faults via motor en- coder. SINAMICS V90, SIMOTICS S-1FL6 Operating Instructions, 05/2022, A5E37208830-010 Diagnostics 12.2 List of faults and alarms Remedy",
-"cls": "Actual posi- tion/speed value incorrect or not available (11)",
-"rx": "OFF2",
-"ack": "IMMEDIATELY 318",
-"d": "v90"
-}
-},
-"kw": []
-},
-{
 "id": "drive-f7599",
 "cat": "drive",
 "type": "fault",
@@ -15317,129 +15290,6 @@ window.DRIVE_CODES = [
 "kw": []
 },
 {
-"id": "drive-f7800",
-"cat": "drive",
-"type": "fault",
-"codes": [
-"F7800",
-"7800"
-],
-"title": "파워유닛 없음",
-"en": "Drive: No power unit present",
-"sub": "V90",
-"meaning": "파워유닛이 인식되지 않습니다.",
-"cls": "Error in the parameteriza- tion/configuration/commissioni ng procedure (18)",
-"react": "NONE",
-"ack": "IMMEDIATELY",
-"models": [
-"v90"
-],
-"fam": "drive",
-"slug": "f7800",
-"src": [
-{
-"t": "SINAMICS V90 PN Operating Instructions (05/2022)",
-"u": "https://cache.industry.siemens.com/dl/files/936/109810936/att_1104135/v1/V90_PN_1FL6_op_instr_0522_en-US.pdf",
-"pg": 321
-}
-],
-"per": {
-"v90": {
-"t": "Drive: No power unit present",
-"pg": 321,
-"c": "The power unit parameters cannot be read or no parameters are stored in the power unit.",
-"r": "• Carry out a POWER ON (power off/on) for all components. • Change the module.",
-"cls": "Error in the parameteriza- tion/configuration/commissioni ng procedure (18)",
-"rx": "NONE",
-"ack": "IMMEDIATELY",
-"d": "v90"
-}
-},
-"kw": []
-},
-{
-"id": "drive-f7801",
-"cat": "drive",
-"type": "fault",
-"codes": [
-"F7801",
-"7801"
-],
-"title": "모터 과전류",
-"en": "Motor overcurrent",
-"sub": "V90",
-"meaning": "모터 허용 전류를 넘었습니다.",
-"cls": "Motor overload (8)",
-"react": "OFF2",
-"ack": "IMMEDIATELY",
-"models": [
-"v90"
-],
-"fam": "drive",
-"slug": "f7801",
-"src": [
-{
-"t": "SINAMICS V90 PN Operating Instructions (05/2022)",
-"u": "https://cache.industry.siemens.com/dl/files/936/109810936/att_1104135/v1/V90_PN_1FL6_op_instr_0522_en-US.pdf",
-"pg": 321
-}
-],
-"per": {
-"v90": {
-"t": "Motor overcurrent",
-"pg": 321,
-"c": "The permissible motor limit current was exceeded. • Effective current limit set too low. • Current controller not correctly set. • Motor was braked with an excessively high static torque correction factor. • Up ramp was set too short or the load is too high. • Short-circuit in the motor cable or ground fault. • Motor current does not match the current of Motor Module.",
-"r": "• Reduce the static torque correction factor. • Increase the up ramp or reduce the load. • Check the motor and motor cables for short-circuit and ground fault. • Check the Motor Module and motor com- bination.",
-"cls": "Motor overload (8)",
-"rx": "OFF2",
-"ack": "IMMEDIATELY",
-"d": "v90"
-}
-},
-"kw": []
-},
-{
-"id": "drive-f7802",
-"cat": "drive",
-"type": "fault",
-"codes": [
-"F7802",
-"7802"
-],
-"title": "인피드·파워유닛 준비 안 됨",
-"en": "Infeed or power unit not ready",
-"sub": "V90",
-"meaning": "전원 투입 후 인피드/파워유닛 준비 신호가 없습니다.",
-"cls": "Infeed faulted (13)",
-"react": "OFF2",
-"ack": "IMMEDIATELY SINAMICS",
-"models": [
-"v90"
-],
-"fam": "drive",
-"slug": "f7802",
-"src": [
-{
-"t": "SINAMICS V90 PN Operating Instructions (05/2022)",
-"u": "https://cache.industry.siemens.com/dl/files/936/109810936/att_1104135/v1/V90_PN_1FL6_op_instr_0522_en-US.pdf",
-"pg": 321
-}
-],
-"per": {
-"v90": {
-"t": "Infeed or power unit not ready",
-"pg": 321,
-"c": "After an internal power-on command, the infeed or drive does not signal ready be- cause of one of the following reasons: • Monitoring time is too short. • DC link voltage is not present. • Associated infeed or drive of the sig- naling component is defective. Cause",
-"r": "• Ensure that there is a DC link voltage. Check the DC link busbar. Enable the in- feed. • Replace the associated infeed or drive of the signaling component. 319 Remedy",
-"cls": "Infeed faulted (13)",
-"rx": "OFF2",
-"ack": "IMMEDIATELY SINAMICS",
-"d": "v90"
-}
-},
-"kw": []
-},
-{
 "id": "drive-f7815",
 "cat": "drive",
 "type": "fault",
@@ -15474,88 +15324,6 @@ window.DRIVE_CODES = [
 "r": "Connect the original power unit and power up the Control Unit again (POWER ON).",
 "cls": "Error in the parameteriza- tion/configuration/commissioni ng procedure (18)",
 "rx": "NONE",
-"ack": "IMMEDIATELY",
-"d": "v90"
-}
-},
-"kw": []
-},
-{
-"id": "drive-f7900",
-"cat": "drive",
-"type": "fault",
-"codes": [
-"F7900",
-"7900"
-],
-"title": "모터 걸림/속도제어기 한계",
-"en": "Motor blocked/speed controller at its limit",
-"sub": "V90",
-"meaning": "토크 한계에서 일정 시간 이상 머물렀습니다. 기계 걸림을 확인합니다.",
-"cls": "Applica- tion/technological function faulty (17)",
-"react": "OFF2",
-"ack": "IMMEDIATELY",
-"models": [
-"v90"
-],
-"fam": "drive",
-"slug": "f7900",
-"src": [
-{
-"t": "SINAMICS V90 PN Operating Instructions (05/2022)",
-"u": "https://cache.industry.siemens.com/dl/files/936/109810936/att_1104135/v1/V90_PN_1FL6_op_instr_0522_en-US.pdf",
-"pg": 322
-}
-],
-"per": {
-"v90": {
-"t": "Motor blocked/speed controller at its limit",
-"pg": 322,
-"c": "The servo motor has been operating at the torque limit longer than 1s and below the speed threshold of 120 rpm. This signal can also be initiated if the speed actual value is oscillating and the speed controller output repeatedly goes to its limit.",
-"r": "• Check whether the servo motor can rotate freely or not. • Check the torque limit. • Check the inversion of the actual value. • Check the motor encoder connection. • Check the encoder pulse number.",
-"cls": "Applica- tion/technological function faulty (17)",
-"rx": "OFF2",
-"ack": "IMMEDIATELY",
-"d": "v90"
-}
-},
-"kw": []
-},
-{
-"id": "drive-f7901",
-"cat": "drive",
-"type": "fault",
-"codes": [
-"F7901",
-"7901"
-],
-"title": "모터 과속",
-"en": "Motor overspeed",
-"sub": "V90",
-"meaning": "최대 허용 속도를 넘었습니다.",
-"cls": "Applica- tion/technological function faulty (17)",
-"react": "OFF2",
-"ack": "IMMEDIATELY",
-"models": [
-"v90"
-],
-"fam": "drive",
-"slug": "f7901",
-"src": [
-{
-"t": "SINAMICS V90 PN Operating Instructions (05/2022)",
-"u": "https://cache.industry.siemens.com/dl/files/936/109810936/att_1104135/v1/V90_PN_1FL6_op_instr_0522_en-US.pdf",
-"pg": 322
-}
-],
-"per": {
-"v90": {
-"t": "Motor overspeed",
-"pg": 322,
-"c": "The maximum permissible speed has been exceeded.",
-"r": "• Check and correct the maximum speed (p1082). • Check if there are any peaks of actual speed. If the value of the peak is especially large, contact the hotline.",
-"cls": "Applica- tion/technological function faulty (17)",
-"rx": "OFF2",
 "ack": "IMMEDIATELY",
 "d": "v90"
 }
@@ -15679,47 +15447,6 @@ window.DRIVE_CODES = [
 "rx": "",
 "ack": "",
 "d": "v20f"
-}
-},
-"kw": []
-},
-{
-"id": "drive-f8501",
-"cat": "drive",
-"type": "fault",
-"codes": [
-"F8501",
-"8501"
-],
-"title": "PROFIdrive: 설정값 타임아웃",
-"en": "PROFIdrive: Setpoint timeout",
-"sub": "V90",
-"meaning": "PROFIdrive 설정값이 끊겼습니다.",
-"cls": "Communication to the higher-level controller faulted (9)",
-"react": "OFF3",
-"ack": "IMMEDIATELY 320",
-"models": [
-"v90"
-],
-"fam": "drive",
-"slug": "f8501",
-"src": [
-{
-"t": "SINAMICS V90 PN Operating Instructions (05/2022)",
-"u": "https://cache.industry.siemens.com/dl/files/936/109810936/att_1104135/v1/V90_PN_1FL6_op_instr_0522_en-US.pdf",
-"pg": 322
-}
-],
-"per": {
-"v90": {
-"t": "PROFIdrive: Setpoint timeout",
-"pg": 322,
-"c": "The reception of setpoints from the PROFINET has been interrupted. • PROFINET connection interrupted. • Controller switched off. • Controller set into the STOP state. • PROFINET defective. Cause",
-"r": "Restore the PROFINET connection and set the controller to RUN. SINAMICS V90, SIMOTICS S-1FL6 Operating Instructions, 05/2022, A5E37208830-010 Diagnostics 12.2 List of faults and alarms Remedy",
-"cls": "Communication to the higher-level controller faulted (9)",
-"rx": "OFF3",
-"ack": "IMMEDIATELY 320",
-"d": "v90"
 }
 },
 "kw": []
