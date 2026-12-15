@@ -34,11 +34,11 @@
   const DEFAULT_STAFF = [
     { emoji: '👑', name: '나', title: 'CEO', provider: 'human', model: '',
       role: '회사의 대표. 회의 방향을 잡고, 의견이 갈리면 근거를 비교해 결정한다. 마지막에는 결정 사항과 담당자를 분명히 말한다.' },
-    { emoji: '📋', name: '지피티', title: '기획팀장', provider: 'openai', model: 'gpt-6.2-sol',
+    { emoji: '📋', name: '지피티', title: '기획팀장', provider: 'manual', model: 'ChatGPT',
       role: '고객과 시장 관점에서 아이디어를 구체적인 기획안으로 바꾼다. 타깃 고객, 핵심 기능, 차별점을 정리한다.' },
-    { emoji: '🛠️', name: '제미나이', title: '개발팀장', provider: 'gemini', model: 'gemini-3.8-flash',
+    { emoji: '🛠️', name: '제미나이', title: '개발팀장', provider: 'manual', model: 'Gemini',
       role: '기술적으로 가능한지, 얼마나 걸리는지, 어떤 도구로 만들지 현실적으로 판단한다. 어려운 부분은 더 쉬운 대안을 낸다.' },
-    { emoji: '📣', name: '하이쿠', title: '마케팅팀장', provider: 'claude', model: 'claude-haiku-5-5',
+    { emoji: '📣', name: '클로드', title: '마케팅팀장', provider: 'manual', model: 'Claude',
       role: '어떻게 알리고 첫 고객을 데려올지 생각한다. 비용이 적게 드는 홍보 방법과 측정할 숫자를 제시한다.' }
   ];
 
@@ -160,6 +160,15 @@
       mi.disabled = s.provider === 'demo' || s.provider === 'human';
       if (s.provider === 'human') q('.s-model').closest('label').hidden = true;
       if (s.provider === 'manual') { q('.s-model').closest('label').firstChild.textContent = '연결할 앱 (ChatGPT·Gemini·Claude·피클 등)'; }
+      {
+        const rs = resolveStaff(s);
+        const hint = rs.provider === 'human' ? '회의 때 내 차례에 직접 입력해요.'
+          : rs.provider === 'manual' ? `지금: ${rs.app} 채팅창 (키 없이, 로그인한 앱에 붙여넣기)` + (s.provider !== 'manual' ? ' · 이 AI 키가 없어 채팅창으로 대신해요' : '')
+          : rs.provider === 'demo' ? '지금: 체험 모드 (예시 답변)'
+          : `지금: ${PROVIDERS[rs.provider].short} API · ${rs.model}` + (s.provider === 'manual' ? ' (API 키가 있어 자동 전환)' : '');
+        const hp = el('p', 'muted staff-now', hint);
+        q('.s-role').closest('label').before(hp);
+      }
       if (i === 0) node.classList.add('lead');
 
       const bind = (c, f) => q(c).addEventListener('input', e => { s[f] = e.target.value; saveConf(); });
@@ -218,7 +227,7 @@
       card.appendChild(h);
       const row = el('div', 'row');
       const inp = el('input', 'grow'); inp.type = 'password'; inp.placeholder = p.keyHint; inp.value = keys[k] || ''; inp.autocomplete = 'off';
-      inp.addEventListener('input', () => { keys[k] = inp.value.trim(); saveKeys(); renderAttendees(); });
+      inp.addEventListener('input', () => { keys[k] = inp.value.trim(); saveKeys(); renderAttendees(); renderStaff(); });
       const show = el('button', 'ghost', '보기'); show.addEventListener('click', () => { inp.type = inp.type === 'password' ? 'text' : 'password'; show.textContent = inp.type === 'password' ? '보기' : '숨기기'; });
       const test = el('button', null, '연결 테스트');
       const out = el('div', 'muted');
@@ -251,12 +260,29 @@
     return new Error(`HTTP ${res.status} ${d}${hint}`.trim());
   }
 
-  function effectiveProvider(s) {
-    if (s.provider === 'demo' || s.provider === 'manual' || s.provider === 'human') return s.provider;
-    if (!keys[s.provider]) return 'demo';
-    if (s.provider === 'custom' && !conf.customBase) return 'demo';
-    return s.provider;
+  /* 직원이 실제로 어떻게 말할지 정한다.
+     - 채팅창 직원: 그 앱(ChatGPT·Gemini·Claude)의 API 키가 있으면 API로, 없으면 채팅창으로
+     - API 직원: 키가 없으면 체험 모드 대신 같은 회사의 채팅창으로 */
+  function appProvider(name) {
+    const n = String(name || '');
+    if (/chat\s*gpt|지피티|openai|gpt/i.test(n)) return 'openai';
+    if (/claude|클로드|anthropic/i.test(n)) return 'claude';
+    if (/gemini|제미나이/i.test(n)) return 'gemini';
+    return null;
   }
+  function resolveStaff(s) {
+    const p = s.provider;
+    if (p === 'human' || p === 'demo') return { provider: p, model: s.model };
+    if (p === 'manual') {
+      const ap = appProvider(s.model);
+      if (ap && keys[ap]) return { provider: ap, model: s.apiModel || PROVIDERS[ap].models[0], app: s.model };
+      return { provider: 'manual', model: s.model, app: s.model };
+    }
+    if (p === 'custom') return keys.custom && conf.customBase ? { provider: 'custom', model: s.model } : { provider: 'demo', model: 'demo' };
+    if (keys[p]) return { provider: p, model: s.model };
+    return { provider: 'manual', model: PROVIDER_APP[p], app: PROVIDER_APP[p] };
+  }
+  function effectiveProvider(s) { return resolveStaff(s).provider; }
 
   async function callAI(s, system, user, signal) { return (await callAIx(s, system, user, signal, {})).text; }
 
@@ -388,12 +414,14 @@
   function renderAttendees() {
     const box = $('#attendees');
     box.innerHTML = '참석자: ' + conf.staff.map(s => {
-      const p = effectiveProvider(s);
-      const tag = p === 'human' ? '직접 참여' : p === 'demo' ? '체험' : p === 'manual' ? (s.model || '직접') : PROVIDERS[p].short;
+      const r = resolveStaff(s); const p = r.provider;
+      const tag = p === 'human' ? '직접 참여' : p === 'demo' ? '체험' : p === 'manual' ? `${r.app || '직접'} 채팅창` : `${PROVIDERS[p].short} API`;
       return `<span class="chip">${esc(s.emoji || '')} ${esc(s.name)} <small>${esc(s.title)} · ${esc(tag)}</small></span>`;
     }).join(' ');
     const demoCount = conf.staff.filter(s => effectiveProvider(s) === 'demo').length;
-    if (demoCount) box.innerHTML += `<br><span class="muted">키가 없는 ${demoCount}명은 체험 모드로 답합니다. 실제 AI로 하려면 「API 키」 탭에 키를 넣거나, 「직원·역할」에서 <b>채팅창 방식</b>(키 없이 로그인한 ChatGPT·Gemini·Claude 사용)으로 바꿔 주세요.</span>`;
+    if (demoCount) box.innerHTML += `<br><span class="muted">${demoCount}명은 체험 모드(예시 답변)로 말해요. 「직원·역할」에서 채팅창 방식으로 바꾸면 실제 AI가 답해요.</span>`;
+    else if (conf.staff.some(s => effectiveProvider(s) === 'manual')) box.innerHTML += `<br><span class="muted">채팅창 직원 차례가 오면 질문이 복사되고 그 AI 창이 열려요. 로그인한 ChatGPT·Gemini·Claude를 쓰니 API 요금이 없어요. 「API 키」를 넣으면 그 AI는 자동으로 API로 답해요.</span>`;
+    renderCost();
   }
 
   function systemPrompt(s, meeting, isSummary) {
@@ -440,7 +468,9 @@
       (isSummary ? `이제 ${s.title} ${s.name}로서 회의록을 정리하라.` : `이제 ${s.name}(${s.title}) 차례다. 발언하라.`);
   }
 
-  function snapshotStaff() { return conf.staff.map(s => ({ ...clone(s), effective: effectiveProvider(s) })); }
+  function snapshotStaff() {
+    return conf.staff.map(s => { const r = resolveStaff(s); return { ...clone(s), effective: r.provider, effModel: r.model, app: r.app }; });
+  }
 
   function newMeeting(topic) {
     return {
@@ -512,6 +542,7 @@
     $('#btnMore').disabled = on;
     $('#btnNewMeeting').disabled = on;
     $('#chatStatus').textContent = status || '';
+    $('#hero').hidden = !$('#chatWrap').hidden;
   }
 
   function flushOwner() {
@@ -534,7 +565,18 @@
     const row2 = el('div', 'row');
     const ok = el('button', 'primary', '넣기');
     const skip = el('button', 'ghost', '이번 차례 건너뛰기');
-    row.append(copy); if (link) row.append(copyOnly); row2.append(ok, skip);
+    const paste = el('button', 'paste', '📋 복사한 답 붙여넣기');
+    paste.onclick = async () => {
+      try {
+        const t = (await navigator.clipboard.readText()).trim();
+        if (!t) return alertBox('클립보드가 비어 있어요. ' + appName + '의 답을 먼저 복사해 주세요.');
+        if (t.startsWith('[AI 회사 회의 앱')) return alertBox('아직 질문이 복사돼 있어요. ' + appName + ' 답을 복사한 뒤 눌러 주세요.');
+        ans.value = t; ok.focus(); alertBox('붙여넣었어요. 확인하고 「넣기」를 눌러 주세요.');
+      } catch { ans.focus(); alertBox('자동 붙여넣기가 막혀 있어요. 칸을 길게 눌러 붙여넣기 해 주세요.'); }
+    };
+    row.append(copy); if (link) row.append(copyOnly); row2.append(paste, ok, skip);
+    const onBack = () => { if (document.visibilityState === 'visible' && box.isConnected) paste.classList.add('pulse'); };
+    document.addEventListener('visibilitychange', onBack);
     box.append(pre, row, ans, row2);
     const chat = $('#chat'); chat.appendChild(box); chat.scrollTop = chat.scrollHeight;
     const doCopy = (btn) => {
@@ -550,7 +592,7 @@
     copyOnly.onclick = () => doCopy(copyOnly);
     setRunning(true, `${s.name} 답 기다리는 중 (${appName})`);
     return new Promise((resolve, reject) => {
-      const done = v => { box.remove(); resolve(v); };
+      const done = v => { document.removeEventListener('visibilitychange', onBack); box.remove(); resolve(v); };
       ok.onclick = () => { const v = ans.value.trim(); if (!v) { ans.focus(); return alertBox('답을 붙여넣어 주세요.'); } done(v); };
       skip.onclick = () => done(null);
       signal.addEventListener('abort', () => { box.remove(); reject(new DOMException('aborted', 'AbortError')); });
@@ -586,7 +628,8 @@
     const chat = $('#chat');
     const typing = el('div', 'msg typing', `${s.emoji || ''} ${s.name} ${s.title}이(가) ${isSummary ? '회의록을 정리하는' : '생각하는'} 중…`);
     chat.appendChild(typing); chat.scrollTop = chat.scrollHeight;
-    const provider = s.effective || effectiveProvider(s);
+    const res = s.effective ? { provider: s.effective, model: s.effModel || s.model, app: s.app } : resolveStaff(s);
+    const provider = res.provider;
     const idx = current.messages.filter(m => m.staffId === s.id).length;
     try {
       let text, sources = [];
@@ -602,15 +645,15 @@
         if (text == null) return true;
       } else if (provider === 'manual') {
         typing.remove();
-        text = await manualTurn(s, systemPrompt(s, current, isSummary), userPrompt(s, current, isSummary), ctrl.signal);
+        text = await manualTurn({ ...s, model: res.app || s.model }, systemPrompt(s, current, isSummary), userPrompt(s, current, isSummary), ctrl.signal);
         if (text == null) return true;
       } else {
-        const out = await callAIx({ provider, model: s.model }, systemPrompt(s, current, isSummary), userPrompt(s, current, isSummary), ctrl.signal, { web: current.web && !isSummary && provider !== 'custom' });
+        const out = await callAIx({ provider, model: res.model }, systemPrompt(s, current, isSummary), userPrompt(s, current, isSummary), ctrl.signal, { web: current.web && !isSummary && provider !== 'custom' });
         text = out.text; sources = out.sources;
       }
       text = text.replace(new RegExp('^\\[?' + s.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '[^\\]:]*\\]?\\s*:\\s*'), '');
       typing.remove();
-      appendMsg({ kind: 'ai', staffId: s.id, emoji: s.emoji, name: s.name, title: s.title, provider, model: provider === 'demo' ? 'demo' : s.model, text, sources: sources && sources.length ? sources : undefined, summary: !!isSummary, at: Date.now() });
+      appendMsg({ kind: 'ai', staffId: s.id, emoji: s.emoji, name: s.name, title: s.title, provider, model: provider === 'demo' ? 'demo' : provider === 'manual' ? (res.app || s.model) : res.model, text, sources: sources && sources.length ? sources : undefined, summary: !!isSummary, at: Date.now() });
       return true;
     } catch (e) {
       typing.remove();
@@ -684,6 +727,7 @@
     current = null;
     $('#chatWrap').hidden = true;
     $('#meetingSetup').hidden = false;
+    $('#hero').hidden = false;
     $('#topic').value = '';
     renderAttendees();
   });
@@ -866,11 +910,85 @@
     };
   })();
 
+
+  /* ── 모델 목록·가격 (models.json에서 읽음, 실패하면 위 기본값) ── */
+  let PRICES = {};
+  let USD_KRW = 1450;
+  async function loadModels() {
+    try {
+      const res = await fetch('models.json', { cache: 'no-cache' });
+      if (!res.ok) return;
+      const j = await res.json();
+      USD_KRW = j.usdKrw || USD_KRW;
+      Object.entries(j.providers || {}).forEach(([k, list]) => {
+        if (!PROVIDERS[k] || !Array.isArray(list) || !list.length) return;
+        PROVIDERS[k].models = list.map(m => m.id);
+        list.forEach(m => { PRICES[m.id] = (m.in != null && m.out != null) ? { in: m.in, out: m.out } : null; });
+      });
+      let changed = false;
+      conf.staff.forEach(st => { const to = j.retired && j.retired[st.model]; if (to) { st.model = to; changed = true; } });
+      if (changed) { saveConf(); alertBox('종료된 모델을 새 모델로 바꿨어요.'); }
+      renderStaff(); renderAttendees();
+    } catch {}
+  }
+
+  /* ── 예상 호출 수·비용 ── */
+  const OUT_TOKENS = { short: 250, normal: 450, long: 900 };
+  function estimateCost() {
+    const staff = conf.staff.map(st => ({ st, r: resolveStaff(st) }));
+    const rounds = parseInt($('#rounds').value, 10) || 1;
+    const out = OUT_TOKENS[$('#length').value] || 450;
+    const turns = [];
+    for (let i = 0; i < rounds; i++) staff.forEach(x => turns.push({ ...x, sum: false }));
+    if ($('#summaryOn').checked && staff[0]) turns.push({ ...staff[0], sum: true });
+    let ctx = 0, calls = 0, usd = 0, unknown = new Set(), chat = 0;
+    turns.forEach(t => {
+      const o = t.sum ? 700 : out;
+      const p = t.r.provider;
+      if (['claude', 'openai', 'gemini', 'custom'].includes(p)) {
+        calls++;
+        const input = 700 + Math.min(ctx, 5000);
+        const pr = PRICES[t.r.model];
+        if (pr) usd += (input * pr.in + o * pr.out) / 1e6;
+        else unknown.add(PROVIDERS[p].short);
+      } else if (p === 'manual') chat++;
+      ctx += o;
+    });
+    return { calls, chat, usd, unknown: [...unknown] };
+  }
+  function renderCost() {
+    const box = $('#costInfo'); if (!box) return;
+    const e = estimateCost();
+    if (!e.calls) { box.innerHTML = e.chat ? `💸 API 요금 없음 · 채팅창 붙여넣기 ${e.chat}번` : '💸 API 요금 없음'; return; }
+    const lo = Math.max(1, Math.round(e.usd * USD_KRW)), hi = Math.max(lo + 1, Math.round(e.usd * USD_KRW * 3));
+    let t = `💸 API 호출 약 ${e.calls}번 · 예상 ${e.usd ? `${lo.toLocaleString()}~${hi.toLocaleString()}원` : '금액 미확인'}`;
+    if (e.unknown.length) t += ` (${e.unknown.join('·')} 요금은 공식 가격표 확인)`;
+    if ($('#webOn').checked) t += ' · 웹 검색 요금 별도';
+    box.innerHTML = t + `<br><span class="muted">추정치예요. 생각하는 모델은 더 나올 수 있고, 환율 ${USD_KRW.toLocaleString()}원 기준이에요.</span>`;
+  }
+  ['#rounds', '#length', '#summaryOn', '#webOn'].forEach(id => $(id).addEventListener('change', renderCost));
+
+  /* ── 예시 안건 ── */
+  const TOPIC_IDEAS = [
+    { label: '☕ 카페 창업할까?', topic: '동네에 작은 카페를 창업해도 될까?', mode: 'debate' },
+    { label: '📺 유튜브 채널 주제 정하기', topic: '내가 시작할 유튜브 채널 주제를 정해 줘', mode: 'free' },
+    { label: '✈️ 여행지 투표', topic: '이번 겨울 3박 4일 여행지, 어디로 갈까?', mode: 'free' },
+    { label: '📦 첫 상품 정하기', topic: '1인 회사의 첫 상품, 무엇으로 시작할까?', mode: 'free' },
+    { label: '✍️ 회사 소개글 쓰기', topic: '우리 회사 소개글을 세 문단으로 완성해 줘', mode: 'relay' }
+  ];
+  {
+    const box = $('#topicIdeas');
+    TOPIC_IDEAS.forEach(x => {
+      const b = el('button', 'idea', x.label); b.type = 'button';
+      b.onclick = () => { $('#topic').value = x.topic; $('#mode').value = x.mode; renderCost(); $('#topic').focus(); };
+      box.appendChild(b);
+    });
+  }
   /* ── 회의 기록 ────────────────────────────────────────── */
   function toMarkdown(m) {
     const out = [`# ${m.topic}`, '', `- 회사: ${m.company.name || 'AI 회사'}`, `- 일시: ${new Date(m.createdAt).toLocaleString('ko-KR')}`,
       `- 방식: ${(MODES[m.mode] || MODES.free).label}`,
-      `- 참석자: ${m.staff.map(s => `${s.name}(${s.title}, ${s.effective === 'human' ? '직접 참여' : s.effective === 'demo' ? '체험' : s.effective === 'manual' ? s.model + ' 채팅창' : s.model})`).join(', ')}`, ''];
+      `- 참석자: ${m.staff.map(s => `${s.name}(${s.title}, ${s.effective === 'human' ? '직접 참여' : s.effective === 'demo' ? '체험' : s.effective === 'manual' ? (s.app || s.model) + ' 채팅창' : (s.effModel || s.model)})`).join(', ')}`, ''];
     m.messages.forEach(x => {
       if (x.kind === 'round') out.push(`## ${x.text.replace(/—/g, '').trim()}`, '');
       else if (x.kind === 'owner') out.push(`**사장님(나)**: ${x.text}`, '');
@@ -973,7 +1091,12 @@
     } catch (err) { alertBox('불러오지 못했습니다: ' + err.message); }
   });
 
-  $('#btnSample').addEventListener('click', () => { showTab('logs'); viewLog(SAMPLE); });
+  const openSample = () => { showTab('logs'); viewLog(SAMPLE); window.scrollTo(0, 0); };
+  $('#btnSample').addEventListener('click', openSample);
+  $('#heroCard').addEventListener('click', openSample);
+  $('#btnIntroSample').addEventListener('click', openSample);
+  $('#btnIntro').addEventListener('click', () => { showTab('intro'); window.scrollTo(0, 0); });
+  $('#btnIntroStart').addEventListener('click', () => { showTab('meeting'); $('#topic').focus(); });
 
   /* ── 앱 설치 (PWA) ────────────────────────────────────── */
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
@@ -998,5 +1121,6 @@
   renderKeys();
   renderAttendees();
   setRunning(false, '');
+  loadModels();
   if (!keys.claude && !keys.openai && !keys.gemini) $('#topic').placeholder = '예) 우리 회사 첫 번째 상품으로 무엇을 만들까? (키 없이도 체험 모드로 바로 해볼 수 있어요)';
 })();
