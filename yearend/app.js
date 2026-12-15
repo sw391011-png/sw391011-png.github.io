@@ -23,11 +23,28 @@ const RENT_LIMIT = 10000000;
 const HOMETOWN_LIMIT = 20000000;
 const NPS_CAP_MONTHLY = 6590000; // 2026.7~2027.6 기준소득월액 상한
 
+/* 주택자금·보험료·국민성장펀드 (2026년 귀속) */
+const HOUSING_SAVE_CAP = 3000000;   // 주택청약종합저축 공제액 한도 (조특법 §87)
+const HOUSING_COMBINED = 4000000;   // 청약 + 주택임차차입금 합산 한도 (소득세법 §52④)
+const MORTGAGE_LIMITS = { l10o: 6000000, l15n: 8000000, l15o: 18000000, l15b: 20000000 }; // 장기주택저당차입금 한도
+const LTV_CAP = 600000000;          // 취득 당시 기준시가 6억원 이하
+const INSURANCE_CAP = 1000000;      // 보장성보험료 납입 한도 (일반·장애인전용 각각)
+const COMBINED_DED_CAP = 25000000;  // 소득공제 종합한도 (조특법 §132조의2)
+
 const DEFAULTS = {
   gross: 0, dependents: 0, children: 0, seniors: 0, disabled: 0, childCredit: 0,
   female: false, single: false, married: false, birth: 0,
   credit: 0, debit: 0, cash: 0, market: 0, transit: 0, culture: 0,
   savings: 0, irp: 0, rent: 0, medical: 0, edu: 0, donation: 0, hometown: 0,
+  housingSaving: 0, housingOk: false,
+  jeonse: 0, jeonseOk: false,
+  mortgage: 0, mortgageOk: false, mortgageType: 'l15o',
+  growthFund: 0,
+  insurance: 0, insuranceDis: 0,
+  jobChange: false, prevGross: 0, prevWithheld: 0, prevMonths: 0, curMonths: 12,
+  season: 'auto',
+  couple: { enabled: false, gross: 0, savings: 0, irp: 0, rent: 0, medical: 0, edu: 0, withheldMode: 'auto', withheld: 0 },
+  missed: { rent: 0, medical: 0, edu: 0, savings: 0, irp: 0, donation: 0, insurance: 0, housingSaving: 0, growthFund: 0 },
   withheldMode: 'auto', withheld: 0, ratio: 100,
   sim: { debit: 0, pension: 0, hometown: 0 },
   budget: 50,
@@ -106,6 +123,35 @@ function cardDeduction(gross, c, kids) {
   };
 }
 
+function growthFundDeduction(paid) {
+  // 조특법 §91조의28 ②: 투자금액 구간별 공제액 (최대 1,800만원)
+  if (!(paid > 0)) return 0;
+  if (paid <= 30000000) return Math.floor(paid * 0.40);
+  if (paid <= 50000000) return Math.floor(12000000 + (paid - 30000000) * 0.20);
+  if (paid <= 70000000) return Math.floor(16000000 + (paid - 50000000) * 0.10);
+  return 18000000;
+}
+
+function withheldEstimate(grossAmt, months, s, ratio) {
+  // 간이세액표를 흉내 낸 기납부세액 추정: 연환산 후 기본공제만 반영, 재직 개월수만큼 환산
+  const m = Math.max(1, months || 12);
+  const annual = (grossAmt / m) * 12;
+  if (!(annual > 0)) return 0;
+  const labor = Math.max(0, annual - laborDeduction(annual));
+  const basic = 1500000 * (1 + (s.dependents || 0));
+  const monthly = annual / 12;
+  const nps = Math.floor(Math.min(monthly, NPS_CAP_MONTHLY) * 0.0475) * 12;
+  const health = Math.floor(monthly * 0.03595);
+  const ltc = Math.floor(health * 0.1314);
+  const emp = Math.floor(monthly * 0.009);
+  const social = (health + ltc + emp) * 12;
+  const base = Math.max(0, labor - basic - nps - social);
+  const c = bracket(base);
+  const wc = workCredit(c.tax, annual);
+  const est = Math.max(0, Math.round((c.tax - wc) * ((ratio || 100) / 100)));
+  return Math.round((est / 12) * m);
+}
+
 function hometownCredit(d) {
   if (!(d > 0)) return 0;
   const cap = Math.min(d, HOMETOWN_LIMIT);
@@ -116,7 +162,10 @@ function hometownCredit(d) {
 
 function compute(s, sim) {
   sim = sim || { debit: 0, pension: 0, hometown: 0 };
-  const gross = Math.max(0, (s.gross || 0) * W);
+  const grossCur = Math.max(0, (s.gross || 0) * W);
+  const prevGross = s.jobChange ? Math.max(0, (s.prevGross || 0) * W) : 0;
+  const gross = grossCur + prevGross;
+  const monthsTotal = s.jobChange ? Math.max(1, (s.curMonths || 0) + (s.prevMonths || 0)) : 12;
   const cfg = {
     credit: (s.credit || 0) * W,
     debit: (s.debit || 0) * W + (sim.debit || 0),
@@ -136,16 +185,40 @@ function compute(s, sim) {
   const singleDed = s.single && gross <= 30000000 ? 1000000 : 0;
   const personal = basic + seniorDed + disabledDed + femaleDed + singleDed;
 
-  const monthly = gross / 12;
-  const nps = monthly > 0 ? Math.floor(Math.min(monthly, NPS_CAP_MONTHLY) * 0.0475) * 12 : 0;
+  const monthly = gross / monthsTotal;
+  const nps = monthly > 0 ? Math.floor(Math.min(monthly, NPS_CAP_MONTHLY) * 0.0475) * monthsTotal : 0;
   const healthM = Math.floor(monthly * 0.03595);
   const ltcM = Math.floor(healthM * 0.1314);
   const empM = Math.floor(monthly * 0.009);
-  const social = monthly > 0 ? (healthM + ltcM + empM) * 12 : 0;
+  const social = monthly > 0 ? (healthM + ltcM + empM) * monthsTotal : 0;
 
   const card = cardDeduction(gross, cfg, s.children || 0);
 
-  const taxBase = Math.max(0, laborIncome - personal - nps - social - card.ded);
+  /* 주택자금 공제: 청약 40%(300만 한도) + 임차차입금 40% + 장기주택저당 이자 */
+  const housingSavingOk = !!s.housingOk && gross > 0 && gross <= 70000000;
+  const housingSavingDed = housingSavingOk
+    ? Math.min(Math.floor((s.housingSaving || 0) * W * 0.40), HOUSING_SAVE_CAP) : 0;
+  const jeonseDed = s.jeonseOk
+    ? Math.min(Math.floor((s.jeonse || 0) * W * 0.40), Math.max(0, HOUSING_COMBINED - housingSavingDed)) : 0;
+  const mortgageLimit = MORTGAGE_LIMITS[s.mortgageType] || MORTGAGE_LIMITS.l15o;
+  const mortgageDed = s.mortgageOk ? Math.min(Math.floor((s.mortgage || 0) * W), mortgageLimit) : 0;
+  const housingCap = mortgageDed > 0 ? mortgageLimit : HOUSING_COMBINED;
+  const housingRaw = housingSavingDed + jeonseDed + mortgageDed;
+  const housingDed = Math.min(housingRaw, housingCap);
+
+  /* 국민성장펀드 소득공제 */
+  const growthPaid = Math.max(0, (s.growthFund || 0) * W);
+  const growthRaw = Math.min(growthFundDeduction(growthPaid), laborIncome);
+
+  /* 소득공제 종합한도 2,500만원: 초과분은 국민성장펀드 → 주택자금 → 카드 순으로 잘라요 */
+  let growthDed = growthRaw, housingDed2 = housingDed, cardDed = card.ded;
+  let over = Math.max(0, cardDed + housingDed2 + growthDed - COMBINED_DED_CAP);
+  if (over > 0) { const cut = Math.min(growthDed, over); growthDed -= cut; over -= cut; }
+  if (over > 0) { const cut = Math.min(housingDed2, over); housingDed2 -= cut; over -= cut; }
+  if (over > 0) { const cut = Math.min(cardDed, over); cardDed -= cut; over -= cut; }
+  const combinedTrimmed = (card.ded - cardDed) + (housingDed - housingDed2) + (growthRaw - growthDed);
+
+  const taxBase = Math.max(0, laborIncome - personal - nps - social - cardDed - housingDed2 - growthDed);
   const calc = bracket(taxBase);
   const wc = workCredit(calc.tax, gross);
 
@@ -180,25 +253,42 @@ function compute(s, sim) {
   const marriageCredit = s.married ? 500000 : 0;
   const birthCredit = s.birth || 0;
 
+  /* 보장성보험료 세액공제: 일반 12%, 장애인전용 15% (각 100만원 한도) */
+  const insCredit = Math.floor(Math.min((s.insurance || 0) * W, INSURANCE_CAP) * 0.12);
+  const insDisCredit = Math.floor(Math.min((s.insuranceDis || 0) * W, INSURANCE_CAP) * 0.15);
+  const insuranceCredit = insCredit + insDisCredit;
+
   const taxAfterWork = Math.max(0, calc.tax - wc);
-  const otherCredits = pensionCredit + rentCredit + medicalCredit + eduCredit + donationCredit + hometownDed + childCredit + marriageCredit + birthCredit;
+  const otherCredits = pensionCredit + rentCredit + medicalCredit + eduCredit + donationCredit + hometownDed + childCredit + marriageCredit + birthCredit + insuranceCredit;
   const appliedCredits = Math.min(otherCredits, taxAfterWork);
   const determined = taxAfterWork - appliedCredits;
 
-  // 기납부세액 (기본공제만 반영한 추정)
-  const base0 = Math.max(0, laborIncome - personal - nps - social);
-  const calc0 = bracket(base0);
-  const wc0 = workCredit(calc0.tax, gross);
-  const autoWithheld = Math.max(0, Math.round((calc0.tax - wc0) * ((s.ratio || 100) / 100)));
-  const withheld = s.withheldMode === 'manual' ? Math.max(0, (s.withheld || 0) * W) : autoWithheld;
+  // 기납부세액 (기본공제만 반영한 추정 / 이직 시 전·현 직장 합산)
+  const prevWithheld = s.jobChange ? Math.max(0, (s.prevWithheld || 0) * W) : 0;
+  const autoCur = s.jobChange
+    ? withheldEstimate(grossCur, s.curMonths || 12, s, s.ratio)
+    : withheldEstimate(grossCur, 12, s, s.ratio);
+  const autoWithheld = autoCur + prevWithheld;
+  const withheld = s.withheldMode === 'manual'
+    ? Math.max(0, (s.withheld || 0) * W) + prevWithheld
+    : autoWithheld;
 
   const refundTax = withheld - determined;
   const total = Math.round(refundTax * 1.1);
 
   return {
-    gross, lod, laborIncome,
+    gross, grossCur, prevGross, monthsTotal, lod, laborIncome,
     personal: { basic, senior: seniorDed, disabled: disabledDed, female: femaleDed, single: singleDed, total: personal },
     nps, social, card,
+    housing: {
+      savingDed: housingSavingDed, jeonseDed, mortgageDed, mortgageLimit,
+      ded: housingDed2, raw: housingRaw, cap: housingCap, trimmed: housingDed - housingDed2,
+      savingOk: housingSavingOk
+    },
+    growth: { paid: growthPaid, raw: growthRaw, ded: growthDed, trimmed: growthRaw - growthDed },
+    combined: { cap: COMBINED_DED_CAP, raw: card.ded + housingDed + growthRaw, trimmed: combinedTrimmed },
+    cardDed,
+    insurance: { credit: insuranceCredit, general: insCredit, disabled: insDisCredit },
     taxBase, calcTax: calc.tax, marginal: calc.rate,
     workCredit: wc,
     pension: { eligible: pensionEligible, rate: pensionRate, credit: pensionCredit, room: Math.max(0, PENSION_LIMIT - pensionEligible) },
@@ -237,6 +327,8 @@ function load() {
     const saved = JSON.parse(raw);
     const merged = Object.assign(structuredClone(DEFAULTS), saved);
     merged.sim = Object.assign({ debit: 0, pension: 0, hometown: 0 }, saved.sim || {});
+    merged.couple = Object.assign(structuredClone(DEFAULTS.couple), saved.couple || {});
+    merged.missed = Object.assign(structuredClone(DEFAULTS.missed), saved.missed || {});
     merged.checks = saved.checks || {};
     return merged;
   } catch (e) {
@@ -255,7 +347,9 @@ function save() {
 const $ = (id) => document.getElementById(id);
 
 const MONEY_FIELDS = ['gross', 'credit', 'debit', 'cash', 'market', 'transit', 'culture',
-  'savings', 'irp', 'rent', 'medical', 'edu', 'donation', 'hometown', 'withheld', 'budget'];
+  'savings', 'irp', 'rent', 'medical', 'edu', 'donation', 'hometown', 'withheld', 'budget',
+  'housingSaving', 'jeonse', 'mortgage', 'growthFund', 'insurance', 'insuranceDis',
+  'prevGross', 'prevWithheld'];
 const STEP_MAX = { dependents: 10, children: 6, seniors: 4, disabled: 4, childCredit: 6 };
 
 function initInputs() {
@@ -302,6 +396,39 @@ function initInputs() {
 
   ['female', 'single', 'married'].forEach((key) => {
     $(key).addEventListener('change', (e) => { state[key] = e.target.checked; onChange(); });
+  });
+
+  ['housingOk', 'jeonseOk', 'mortgageOk', 'jobChange'].forEach((key) => {
+    const el = $(key);
+    if (!el) return;
+    el.checked = !!state[key];
+    el.addEventListener('change', (e) => {
+      state[key] = e.target.checked;
+      if (key === 'jobChange' && $('jobChangeFields')) $('jobChangeFields').hidden = !e.target.checked;
+      onChange();
+    });
+  });
+  if ($('jobChangeFields')) $('jobChangeFields').hidden = !state.jobChange;
+  ['curMonths', 'prevMonths'].forEach((key) => {
+    const el = $(key);
+    if (!el || el.options.length) return;
+    const start = key === 'curMonths' ? 1 : 0;
+    for (let i = start; i <= 12; i++) {
+      const o = document.createElement('option');
+      o.value = String(i);
+      o.textContent = i === 0 ? '해당 없음' : i + '개월';
+      el.appendChild(o);
+    }
+  });
+  ['mortgageType', 'curMonths', 'prevMonths'].forEach((key) => {
+    const el = $(key);
+    if (!el) return;
+    el.value = key === 'mortgageType' ? String(state.mortgageType || 'l15o')
+      : String(key === 'prevMonths' ? (state.prevMonths || 0) : (state.curMonths || 12));
+    el.addEventListener('change', (e) => {
+      state[key] = key === 'mortgageType' ? e.target.value : Number(e.target.value);
+      onChange();
+    });
   });
   $('birth').addEventListener('change', (e) => { state.birth = Number(e.target.value); onChange(); });
   $('ratio').addEventListener('change', (e) => { state.ratio = Number(e.target.value); onChange(); });
@@ -393,6 +520,8 @@ function render() {
   renderSim(base, withSim, hasInput);
   renderPlan(base, hasInput);
   renderSticky(withSim, hasInput);
+  renderHousing(base);
+  document.dispatchEvent(new CustomEvent('ye:change', { detail: { base, withSim, hasInput } }));
 }
 
 function renderHero(base, withSim, hasInput) {
@@ -561,13 +690,16 @@ function renderResult(base, withSim, hasInput) {
   $('bPersonal').textContent = hasInput ? '−' + won(withSim.personal.total) : '—';
   $('bNps').textContent = hasInput ? '−' + won(withSim.nps) : '—';
   $('bSocial').textContent = hasInput ? '−' + won(withSim.social) : '—';
-  $('bCard').textContent = hasInput ? '−' + won(withSim.card.ded) : '—';
+  $('bCard').textContent = hasInput ? '−' + won(withSim.cardDed) : '—';
+  $('bHousing').textContent = hasInput ? '−' + won(withSim.housing.ded) : '—';
+  $('bGrowth').textContent = hasInput ? '−' + won(withSim.growth.ded) : '—';
   $('bBase').textContent = hasInput ? won(withSim.taxBase) : '—';
   $('bCalc').textContent = hasInput ? won(withSim.calcTax) : '—';
   $('bWork').textContent = hasInput ? '−' + won(withSim.workCredit) : '—';
   $('bChild').textContent = hasInput ? '−' + won(withSim.childCredit) : '—';
   $('bPension').textContent = hasInput ? '−' + won(withSim.pension.credit) : '—';
   $('bRent').textContent = hasInput ? '−' + won(withSim.rent.credit) : '—';
+  $('bIns').textContent = hasInput ? '−' + won(withSim.insurance.credit) : '—';
   $('bEtc').textContent = hasInput ? '−' + won(withSim.medicalCredit + withSim.eduCredit + withSim.donationCredit) : '—';
   $('bHometown').textContent = hasInput ? '−' + won(withSim.hometownDed) : '—';
   $('bDetermined').textContent = hasInput ? won(withSim.determined) : '—';
@@ -667,6 +799,29 @@ function renderChart(items, total, hasInput) {
 
   svg.setAttribute('viewBox', `0 0 ${VBW} ${VBH}`);
   svg.innerHTML = `<title id="chartTitle">항목별 예상 절세액 비교 막대 차트</title><desc id="chartDesc">체크카드·현금영수증, 연금저축·IRP, 고향사랑기부 순으로 절세액과 합계를 비교합니다.</desc>` + parts.join('');
+}
+
+/* ── 주택자금·보험료·국민성장펀드 렌더 ───────────── */
+function renderHousing(base) {
+  const h = base.housing;
+  const g = base.growth;
+  if ($('housingMini')) {
+    $('housingMini').innerHTML = `
+      <div><span>주택청약 공제</span><strong>${won(h.savingDed)}</strong></div>
+      <div><span>전세대출 공제</span><strong>${won(h.jeonseDed)}</strong></div>
+      <div><span>주담대 이자 공제</span><strong>${won(h.mortgageDed)}</strong></div>
+      <div><span>합산 한도</span><strong>${man(h.cap)}</strong></div>`;
+  }
+  if ($('housingNote')) {
+    const notes = [];
+    if ((state.housingSaving || 0) > 0 && !h.savingOk && (state.gross || 0) > 0) notes.push('주택청약은 총급여 7,000만원 이하 무주택 세대주만 받을 수 있어 0원으로 계산했어요.');
+    if (h.trimmed > 0) notes.push(`합산 한도(${man(h.cap)})를 넘는 ${won(h.trimmed)}은 공제되지 않았어요.`);
+    if (g.trimmed > 0) notes.push(`국민성장펀드는 종합한도에 걸려 ${won(g.trimmed)}이 잘렸어요.`);
+    if (base.combined.trimmed > 0) notes.push(`소득공제 종합한도 ${man(COMBINED_DED_CAP)}을 넘어 ${won(base.combined.trimmed)}이 빠졌어요.`);
+    if (g.paid > 0) notes.push(`국민성장펀드 ${man(g.paid)} 투자 → 공제액 ${won(g.ded)} (투자금 3,000만원까지 40%, 최대 1,800만원)`);
+    $('housingNote').innerHTML = notes.length ? notes.map((n) => '· ' + n).join('<br>') : '해당하는 칸만 채우면 소득공제에 바로 반영돼요.';
+  }
+  if ($('growthOut')) $('growthOut').textContent = won(g.ded);
 }
 
 function renderSticky(withSim, hasInput) {
@@ -826,7 +981,10 @@ const CHECKS = [
   { id: 'medical', title: '병원비를 많이 냈어요', tag: '3% 초과분 15%', link: '#secDeduct', desc: '총급여의 3%를 넘는 의료비는 15% 세액공제. 안경·보청기, 산후조리원, 난임 시술(30%)도 포함돼요.' },
   { id: 'edu', title: '자녀 학원·학교 비용이 있어요', tag: '15%', link: '#secDeduct', desc: '초·중·고 교육비와 대학 등록금은 15%. 2026년부터 초등 1·2학년 예체능 학원비도 포함돼요.' },
   { id: 'donation', title: '기부를 했어요', tag: '15%', link: '#secDeduct', desc: '일반 기부금은 1,000만원까지 15%, 넘는 금액은 30% 세액공제. 정치자금·종교단체는 별도 한도가 있어요.' },
-  { id: 'housing', title: '주택청약저축에 넣고 있어요', tag: '40%', link: '#secDeduct', desc: '총급여 7,000만원 이하 무주택 세대주(또는 배우자)는 연 300만원까지 40% 소득공제. 이 계산기에는 아직 안 들어 있어요.' },
+  { id: 'housing', title: '주택청약저축에 넣고 있어요', tag: '납입액 40%', link: '#secHousing', desc: '총급여 7,000만원 이하 무주택 세대주는 연 납입액의 40%(공제액 최대 300만원)를 소득공제 받아요. 전세대출 이자·주담대 이자와 합쳐 400만원까지예요.' },
+  { id: 'jeonse', title: '전세자금대출·주담대 이자를 내고 있어요', tag: '최대 2,000만원', link: '#secHousing', desc: '전세대출 원리금은 40%(청약과 합쳐 400만원), 주담대 이자는 조건에 따라 최대 2,000만원까지 소득공제돼요. 12월 31일 현재 2주택이면 주담대는 0원이에요.' },
+  { id: 'fund', title: '국민성장펀드에 투자했어요', tag: '최대 1,800만원', link: '#secHousing', desc: '전용계좌로 3년 이상 투자하면 투자금 3,000만원까지 40%, 최대 1,800만원을 소득공제해요. 납입증명서를 회사에 내야 해요.' },
+  { id: 'insurance', title: '보장성 보험료를 내고 있어요', tag: '최대 12만원', link: '#secHousing', desc: '보장성보험료는 연 100만원까지 12%, 장애인전용은 15% 세액공제돼요. 저축성·만기환급형 보험은 빠져요.' },
   { id: 'married', title: '올해 결혼했어요', tag: '50만원', link: '#secBasic', desc: '2026년 12월 31일까지 혼인신고하면 평생 1회 50만원 세액공제. 올해가 마지막이에요.' },
   { id: 'birth', title: '아이가 태어났어요', tag: '30~70만원', link: '#secBasic', desc: '출산·입양 세액공제는 첫째 30만원, 둘째 50만원, 셋째 이상 70만원이에요.' },
   { id: 'card', title: '카드 문턱을 못 넘었어요', tag: '0원 vs 30%', link: '#secCard', desc: '총급여의 25%를 넘지 못하면 카드 소득공제는 0원이에요. 남은 12월은 체크카드·현금영수증으로 쓰는 게 유리해요.' },
@@ -870,17 +1028,38 @@ function toast(msg) {
 }
 
 function renderDday() {
-  const now = new Date();
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const end = new Date(2026, 11, 31);
-  const days = Math.round((end - today) / 86400000);
   const el = $('dday');
   if (!el) return;
-  if (days > 1) el.textContent = `12월 31일까지 ${days}일`;
-  else if (days === 1) el.textContent = '12월 31일까지 1일';
-  else if (days === 0) el.textContent = '오늘이 연말정산 마지막 날';
-  else el.textContent = '2026년 연말정산 마감';
+  const today = nowKST();
+  if (today.getMonth() === 11) {
+    const end = new Date(today.getFullYear(), 11, 31);
+    const days = Math.round((end - today) / 86400000);
+    el.textContent = days > 1 ? `12월 31일까지 ${days}일` : days === 1 ? '12월 31일까지 1일' : days === 0 ? '오늘이 연말정산 마지막 날' : '연말정산 마감';
+  }
 }
+
+function nowKST() {
+  // 기기 시계가 달라도 한국 시간 기준 날짜를 써요
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit'
+  }).format(new Date());
+  const [y, m, d] = parts.split('-').map(Number);
+  return new Date(y, (m || 1) - 1, d || 1);
+}
+
+window.YE = {
+  compute: (sim) => compute(state, sim || { debit: 0, pension: 0, hometown: 0 }),
+  computeOn: (s, sim) => compute(s, sim || null),
+  getState: () => state,
+  setState: (patch) => { Object.assign(state, patch); save(); },
+  render: () => render(),
+  notify: () => { save(); render(); },
+  nowKST,
+  won, wonSigned, compact, man, pct,
+  constants: { PENSION_LIMIT, SAVINGS_LIMIT, RENT_LIMIT, HOMETOWN_LIMIT, HOUSING_SAVE_CAP, HOUSING_COMBINED, MORTGAGE_LIMITS, INSURANCE_CAP, COMBINED_DED_CAP, NPS_CAP_MONTHLY },
+  withheldEstimate,
+  toast
+};
 
 /* ── 시작 ─────────────────────────────────────────── */
 document.addEventListener('DOMContentLoaded', () => {
@@ -889,6 +1068,7 @@ document.addEventListener('DOMContentLoaded', () => {
   render();
   // 폰트 로드 후 숫자 폭 재계산
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => render());
+  document.dispatchEvent(new CustomEvent('ye:ready'));
 
   // 오프라인에서도 열리도록 앱 껍데기 캐시
   if ('serviceWorker' in navigator && location.protocol === 'https:') {

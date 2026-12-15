@@ -509,3 +509,152 @@ input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px rgba(
   .check-item p,.tl-body p{color:var(--muted)}
   .mini-result strong{color:var(--ink)}
 }
+
+/* ══════════════════════════════════════════════
+   v2.0 — 시즌 전환 · 맞벌이 · 검증 사례 · 공유
+   ══════════════════════════════════════════════ */
+
+/* 시즌 표시/전환 */
+.season-bar{background:linear-gradient(180deg,rgba(23,59,53,.10),rgba(23,59,53,0));border-bottom:1px solid var(--line-2)}
+.season-bar-inner{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 16px;flex-wrap:wrap}
+.season-now{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--ink-2);font-weight:600}
+.season-now strong{color:var(--green)}
+.season-dot{width:7px;height:7px;border-radius:50%;background:var(--gold-strong);box-shadow:0 0 0 3px rgba(201,165,92,.18);flex:none}
+.season-date{font-size:11.5px;color:var(--muted);font-weight:500}
+.season-switch{display:flex;gap:4px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px;flex:none}
+.season-switch button{font-size:12px;font-weight:600;color:var(--muted);padding:5px 11px;border-radius:999px;white-space:nowrap;transition:.15s}
+.season-switch button.is-on{background:var(--green);color:#fff}
+.season-switch button:hover{color:var(--ink)}
+
+body[data-season="dec"] [data-season-show]:not([data-season-show~="dec"]),
+body[data-season="feb"] [data-season-show]:not([data-season-show~="feb"]),
+body[data-season="may"] [data-season-show]:not([data-season-show~="may"]){display:none!important}
+
+/* 시즌 패널 (1~2월 / 5월) */
+.season-panel{margin:22px auto 8px;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+.season-head{margin-bottom:16px}
+.season-head h2{font-size:clamp(20px,4.6vw,26px);letter-spacing:-.03em;margin:6px 0 6px}
+.season-head .section-sub{color:var(--muted);font-size:13.5px;line-height:1.6}
+.feb-steps{display:grid;gap:10px;margin-bottom:16px}
+.feb-steps li{display:flex;gap:12px;align-items:flex-start;background:var(--line-2);border-radius:12px;padding:13px 14px}
+.feb-no{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--green);color:#fff;font-size:12px;font-weight:700}
+.feb-steps h3{font-size:14px;margin:0 0 3px}
+.feb-steps p{font-size:12.5px;color:var(--muted);line-height:1.6}
+.feb-verify{border:1px dashed var(--line);border-radius:12px;padding:14px}
+.feb-verify h3{font-size:14px;margin-bottom:8px}
+.is-negative{color:var(--danger)!important}
+
+.may-grid{display:grid;gap:16px}
+@media(min-width:900px){.may-grid{grid-template-columns:1.15fr .85fr;align-items:start}}
+.may-inputs h3{font-size:14px;margin-bottom:10px}
+.may-inputs .field{margin-bottom:8px}
+.may-result{background:linear-gradient(160deg,#173B35,#0D1B2B);color:#fff;border-radius:14px;padding:18px}
+.may-result .refund-label{font-size:12.5px;color:rgba(255,255,255,.72);font-weight:600}
+.may-result .refund-number{font-size:clamp(28px,7vw,36px);font-weight:800;color:var(--gold);letter-spacing:-.04em;margin:6px 0 2px}
+.may-result .refund-sub{font-size:12px;color:rgba(255,255,255,.66);margin-bottom:10px}
+.may-result .result-rows li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid rgba(255,255,255,.1);font-size:12.5px;color:rgba(255,255,255,.82)}
+.may-result .result-rows strong{color:#fff;font-variant-numeric:tabular-nums}
+.may-result .help{font-size:11.5px;color:rgba(255,255,255,.6);margin-top:10px;line-height:1.6}
+.may-deadline{margin-top:14px;background:rgba(255,255,255,.06);border-radius:10px;padding:11px 12px}
+.may-deadline h4{font-size:12px;color:var(--gold);margin-bottom:6px}
+.may-deadline li{display:flex;justify-content:space-between;font-size:11.5px;color:rgba(255,255,255,.78);padding:3px 0}
+.may-deadline strong{font-weight:600;color:rgba(255,255,255,.9)}
+
+/* 카드 사용액 추정 버튼 */
+.est-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 4px}
+.est-row .ghost-btn{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;border:1px solid var(--line);border-radius:999px;padding:8px 13px;background:#fff;color:var(--green)}
+.est-row .ghost-btn:hover{border-color:var(--green);background:var(--success-soft)}
+.est-hint{font-size:11.5px;color:var(--muted-2)}
+
+/* 이직 · 홈택스 가이드 */
+.job-toggle{margin-top:12px}
+.mini-steps{display:grid;gap:8px;margin-bottom:12px}
+.mini-steps li{font-size:12.5px;color:var(--muted);line-height:1.6}
+.mini-steps em{font-style:normal;color:var(--ink-2);font-weight:600}
+.map-table{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:12px}
+.map-table caption{text-align:left;font-size:11.5px;color:var(--muted-2);padding-bottom:6px}
+.map-table th,.map-table td{border-bottom:1px solid var(--line-2);padding:7px 6px;text-align:left;vertical-align:top}
+.map-table th{color:var(--muted);font-weight:600;background:var(--line-2)}
+.paste-box{display:grid;gap:8px}
+.paste-box label{font-size:12px;font-weight:600;color:var(--ink-2)}
+.paste-box textarea{width:100%;font:inherit;font-size:12.5px;padding:10px;border:1px solid var(--line);border-radius:10px;resize:vertical;background:#fff;min-height:84px}
+.paste-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.paste-actions .ghost-btn{border:1px solid var(--green);color:var(--green);border-radius:8px;padding:8px 12px;font-size:12.5px;font-weight:600}
+.paste-preview{background:var(--line-2);border-radius:10px;padding:12px}
+.paste-title{font-size:12px;font-weight:700;margin-bottom:6px}
+.paste-list{display:grid;gap:4px;margin-bottom:10px}
+.paste-list li{display:flex;justify-content:space-between;font-size:12px;color:var(--ink-2)}
+.paste-list strong{font-variant-numeric:tabular-nums}
+.paste-none{font-size:12px;color:var(--warn)}
+.paste-preview .primary-btn{background:var(--green);color:#fff;border-radius:8px;padding:8px 14px;font-size:12.5px;font-weight:600}
+
+/* 결과 카드 공유 */
+.share-row{margin-top:12px;display:grid;gap:6px}
+.share-row .primary-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;width:100%;background:var(--green);color:#fff;border-radius:10px;padding:12px;font-size:13.5px;font-weight:700}
+.share-row .primary-btn:hover{background:var(--green-2)}
+.share-hint{font-size:11.5px;color:var(--muted-2);text-align:center}
+.share-canvas-wrap{background:#0B1626;border-radius:14px;padding:10px;display:grid;place-items:center}
+#shareCanvas{width:100%;max-width:340px;height:auto;border-radius:10px;display:block}
+.share-status{font-size:12px;color:var(--muted);text-align:center;min-height:18px}
+.dialog-card.wide{max-width:520px}
+
+/* 다이얼로그 공통 */
+.dialog{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:rgba(16,30,48,.55);backdrop-filter:blur(3px);padding:16px;overflow:auto}
+.dialog-card{background:#fff;border-radius:18px;padding:20px;width:100%;max-width:440px;box-shadow:var(--shadow-lg);display:grid;gap:12px}
+.dialog-card h2{font-size:17px}
+.dialog-sub{font-size:12.5px;color:var(--muted);line-height:1.6}
+.dialog-card .field{display:grid;gap:5px}
+.dialog-card label{font-size:12.5px;font-weight:600;color:var(--ink-2)}
+.dialog-card select{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:#fff;font-size:13px}
+.dialog-preview{font-size:12.5px;color:var(--ink-2);background:var(--line-2);border-radius:10px;padding:10px;line-height:1.7}
+.dialog-actions{display:flex;gap:8px;flex-wrap:wrap}
+.dialog-actions .primary-btn{background:var(--green);color:#fff;border-radius:9px;padding:11px 16px;font-size:13px;font-weight:700}
+.dialog-actions .ghost-btn{border:1px solid var(--line);border-radius:9px;padding:11px 16px;font-size:13px;color:var(--ink-2)}
+
+/* 맞벌이 */
+.couple-sec{background:linear-gradient(180deg,#F7F9FB,#F2F5F8)}
+.couple-card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);display:grid;gap:14px}
+.couple-toggle{font-weight:700}
+.grid3{display:grid;gap:10px}
+@media(min-width:640px){.grid3{grid-template-columns:repeat(3,1fr)}}
+.couple-result{display:grid;gap:12px}
+.couple-empty{font-size:13px;color:var(--muted);background:var(--line-2);border-radius:10px;padding:14px;text-align:center}
+.couple-table{width:100%;border-collapse:collapse;font-size:12.5px}
+.couple-table caption{text-align:left;font-size:11.5px;color:var(--muted-2);padding-bottom:6px}
+.couple-table th,.couple-table td{padding:9px 6px;border-bottom:1px solid var(--line-2);text-align:right}
+.couple-table th:first-child,.couple-table td:first-child{text-align:left}
+.couple-table th{color:var(--muted);font-weight:600;font-size:11.5px}
+.couple-table tr.best{background:var(--success-soft)}
+.best-tag{display:inline-block;background:var(--success);color:#fff;font-size:10px;font-weight:700;border-radius:999px;padding:2px 7px;margin-left:4px}
+.couple-tips{display:grid;gap:6px}
+.couple-tips li{font-size:12.5px;color:var(--muted);line-height:1.65;padding-left:12px;position:relative}
+.couple-tips li::before{content:"·";position:absolute;left:2px;color:var(--gold-strong);font-weight:700}
+.couple-tips strong{color:var(--ink)}
+
+/* 검증 사례 */
+.case-grid{display:grid;gap:14px}
+@media(min-width:820px){.case-grid{grid-template-columns:repeat(3,1fr)}}
+.case-card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);display:grid;gap:10px;align-content:start}
+.case-card h3{font-size:15px;margin-bottom:4px}
+.case-card header p{font-size:11.5px;color:var(--muted);line-height:1.55}
+.case-rows{display:grid;gap:2px}
+.case-rows li{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;color:var(--muted);padding:3px 0;border-bottom:1px dashed var(--line-2)}
+.case-rows strong{color:var(--ink);font-variant-numeric:tabular-nums;font-weight:600}
+.case-result{display:flex;justify-content:space-between;align-items:baseline;background:var(--success-soft);border-radius:10px;padding:10px 12px;font-size:12.5px;color:var(--success);font-weight:700}
+.case-result strong{font-size:17px;color:var(--green);letter-spacing:-.02em}
+.case-check{font-size:10.5px;color:var(--muted-2);line-height:1.5}
+.case-card .ghost-btn{border:1px solid var(--green);color:var(--green);border-radius:9px;padding:9px;font-size:12.5px;font-weight:700;width:100%}
+.case-card .ghost-btn:hover{background:var(--success-soft)}
+.case-note{margin-top:12px;font-size:11.5px;line-height:1.7}
+
+/* 타임라인 지난 일정 */
+.timeline li.past{opacity:.55}
+
+@media(max-width:560px){
+  .season-bar-inner{padding:7px 12px}
+  .season-switch button{padding:5px 9px;font-size:11.5px}
+  .season-date{display:none}
+  .season-panel{padding:16px;margin:16px 12px 6px}
+  .dialog-card{padding:16px}
+  #shareCanvas{max-width:min(88vw,320px)}
+}
