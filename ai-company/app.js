@@ -481,7 +481,8 @@
   });
   $('#btnChatMode').addEventListener('click', () => {
     if (!confirm('모든 AI 직원을 기본 연결(ChatGPT·Gemini·Claude, 연결기·키에 맞춰 자동)로 되돌릴까요?')) return;
-    conf.staff.forEach(s => { if (s.provider !== 'manual' && s.provider !== 'human') { s.model = PROVIDER_APP[s.provider] || 'ChatGPT'; s.provider = 'manual'; } });
+    const cyc = ['ChatGPT', 'Gemini', 'Claude'];
+    conf.staff.forEach((s, i) => { if (s.provider !== 'manual' && s.provider !== 'human') { s.model = PROVIDER_APP[s.provider] || cyc[i % 3]; s.provider = 'manual'; } });
     saveConf(); renderStaff();
   });
   $('#btnResetStaff').addEventListener('click', () => {
@@ -1744,7 +1745,7 @@
     if (spStaff) {
       spStaff.innerHTML = list.map(s => {
         const ai = aiOfStaff(s, inM ? current : null);
-        const tag = inM ? (s.effective === 'human' ? '직접' : s.effective === 'demo' ? '체험' : s.effective === 'manual' ? (s.app || s.model) : s.effective === 'bridge' ? 'PC' : PROVIDERS[s.effective]?.short || s.effective) : (resolveStaff(s).provider === 'human' ? '직접' : resolveStaff(s).provider === 'manual' ? '채팅창' : resolveStaff(s).provider === 'bridge' ? 'PC' : resolveStaff(s).provider === 'demo' ? '체험' : PROVIDERS[resolveStaff(s).provider]?.short || '');
+        const tag = aiTag(s, inM ? current : null);
         const stateTxt = speakingId === s.id ? '발언 중' : (running && inM ? '대기' : '');
         return `<button type="button" class="sp-person" data-staff="${esc(s.id)}" style="--ai:${ai.css}">
           <span class="av">${esc(s.emoji || '🙂')}</span>
