@@ -2865,6 +2865,27 @@
   }
 
   /* ── 모드 · 급상승 · 찜 ─────────────────── */
+  /* 자료가 비어 있는 섹션(쿠폰·급상승)은 모드 버튼과 패널을 함께 숨긴다.
+     build_static.py가 데이터가 없을 때 이미 hidden으로 내보내고, 런타임에 자료가 비면
+     여기서 같은 상태로 맞춰 안내 문구만 뜨는 빈 화면을 만들지 않는다. */
+  function modeBtn(mode) {
+    return document.querySelector('.mode-btn[data-mode="' + mode + '"]');
+  }
+
+  function modeOff(mode) {
+    var b = modeBtn(mode);
+    if (!b || b.hidden) return true;
+    return document.body.getAttribute("data-" + mode + "-off") === "1";
+  }
+
+  function hideMode(mode) {
+    var b = modeBtn(mode);
+    if (b) { b.hidden = true; b.setAttribute("aria-hidden", "true"); b.tabIndex = -1; }
+    var panel = mode === "coupon" ? document.getElementById("couponPanel") : el.feedPanel;
+    if (panel) { panel.hidden = true; panel.setAttribute("data-off", "1"); }
+    document.body.setAttribute("data-" + mode + "-off", "1");
+  }
+
   function syncModeBtns() {
     document.querySelectorAll(".mode-btn").forEach(function (b) {
       var on = b.getAttribute("data-mode") === state.mode;
@@ -2875,6 +2896,11 @@
 
   function setMode(mode, opts) {
     opts = opts || {};
+    /* 자료가 없는 섹션으로는 들어가지 않는다 — 숨긴 상태를 유지하고 인기 랭킹으로 돌린다. */
+    if ((mode === "rising" || mode === "coupon") && modeOff(mode)) {
+      hideMode(mode);
+      mode = "rank";
+    }
     if (mode === "coupon") {
       state.mode = "coupon";
       el.feedPanel.hidden = true;
@@ -3010,6 +3036,13 @@
           if (state.feedCat !== "all" && mallCat(c.m) !== state.feedCat) return;
           list.push(compactX(c, c.ml + " · " + c.tl + " " + (c.prev || (c.rk + c.d)) + "위→" + c.rk + "위"));
         });
+      }
+      /* 이번 주 비교 자료가 아예 없으면(빈 섹션) 트렌드 모드 자체를 숨기고 인기 랭킹으로 돌린다. */
+      if (!list.length && !(d.items || []).length && !(d.highlights || []).length) {
+        el.feedList.innerHTML = "";
+        hideMode("rising");
+        if (state.mode === "rising") setMode("rank", { hash: false });
+        return;
       }
       renderFeedList(list);
     }).catch(function () {

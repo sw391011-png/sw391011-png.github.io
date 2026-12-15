@@ -16,7 +16,11 @@ python3 rankingking/tools/build_deal_signals.py   # 가격 신호·교차 비교
 - `total.html` — `<!-- JSONLD:start -->`·`<!-- JSONLD:end -->` 사이의 구조화 데이터(몰별 1위 19개 `ItemList`)만 다시 씁니다.
 - `about.html` — 몰별 원자료와 순위 기준 안내.
 - `index.html` — 홈 급상승 목록(`HOME-ITEMS`·`HOME-BASIS`)과 몰별 링크(`MALL-LINKS`).
-- `sitemap.xml` — 위에서 만든 정적 페이지 전체(`lastmod` 포함).
+- `sitemap.xml` — 위에서 만든 정적 페이지 전체(`lastmod` 포함). 주간·아카이브·가격 페이지도 들어갑니다.
+- `og/{몰}.png` — 몰별 공유 썸네일(1200×630, 오늘 1위 상품명·가격·몰 이름). `malls/*.html`의 `og:image`·`twitter:image`가 이 파일을 가리킵니다.
+- `archive/{YYYY}-{MM}-w{N}.html` — 달력 기준 주(1~7일=1주)의 인기상품 스냅샷. `archive/index.html`이 목록입니다.
+- `price/{몰}-{상품ID}.html` — 30일 이상 관측된 상품의 가격 변동 페이지(아래 참고).
+- `index.html`의 빈 섹션 — 트렌드(`data/rising.json`에 `items`·`highlights`가 모두 없음)나 할인쿠폰(`../coupon/coupons.json`에 진행 중 쿠폰 0개)에 보여 줄 자료가 없으면 모드 버튼·패널을 `hidden`으로 내보냅니다.
 
 `rankingking/data/*.json`을 갱신하는 수집기(`work/daiso-ranking/build_site_data.py`)를 돌린 뒤에는 이 스크립트도 함께
 실행해야 정적 페이지의 순위·관측 시각·JSON-LD가 JSON과 같은 시점이 됩니다. `--check`는 커밋된 스냅샷이 최신인지 확인합니다.
@@ -59,6 +63,27 @@ python3 rankingking/tools/build_deal_signals.py   # 가격 신호·교차 비교
 - 가격 내림/오름: `data/price-history`의 최근 7일 중 가장 이른 관측가 → 최신 관측가. 3% 미만·100원 미만·50% 초과 변동은 뺍니다.
 - 새로 순위에 든 상품: 최신 관측일엔 있지만 7일 전보다 앞선 관측일(3일 이상)엔 없던 상품. 몰마다 3개, 현재 순위 순.
 - 순위 급상승: `data/rising.json`의 전일 대비 상승폭 순 20개.
+
+## 주간 아카이브 (`archive/`, 2026-12-15 추가)
+
+`build_static.py`가 `archive/{YYYY}-{MM}-w{N}.html`(예: `archive/2026-12-w3.html` = 2026년 12월 3주, 12월 15일~21일)을
+자동으로 만들고 `archive/index.html`·`sitemap.xml`에 연결합니다.
+
+- 주 구분은 달력 기준 `(일-1)//7 + 1` 주차라 `2026-12-w3`가 12월 15일~21일이 됩니다.
+- 이번 주 페이지는 빌드마다 최신 관측값으로 다시 쓰고, 지난 주 HTML은 건드리지 않아 주마다 한 장씩 쌓입니다.
+- 내용: 몰별 인기 상품 TOP 5(쇼핑몰 17개) + 자동차 2개 브랜드 판매순위, 이번 주 몰별 1위, 지난 주 링크.
+
+## 상품별 가격 변동 페이지 (`price/`, 2026-12-15 추가)
+
+`data/price-history/{몰}.json`의 `days`·`series`만 읽어 **관측 일수 30일 이상**인 상품만 `price/{몰}-{상품ID}.html`로
+만듭니다(`PRICE_MIN_DAYS = 30`). 30일 미만이면 0건이며, 빌드 로그에 `[price] … 0건 생성 · 최대 N일`을 찍습니다.
+과거 가격을 지어내지 않습니다 — 관측하지 못한 날은 줄을 만들지 않습니다.
+
+## 몰별 공유 썸네일 (`og/`, 2026-12-15 추가)
+
+Pillow로 1200×630 PNG를 굽습니다(몰 이름·오늘 1위 상품명·가격·관측일). 한글 폰트는
+`/usr/share/fonts/**`(Noto CJK·나눔), macOS, Windows 목록에서 찾습니다. Pillow나 폰트가 없으면
+기존 PNG를 그대로 두고 경고만 찍습니다(빌드는 계속). GitHub Actions로 돌릴 때는 `fonts-noto-cjk`와 `pillow` 설치가 필요합니다.
 
 ## GA4
 

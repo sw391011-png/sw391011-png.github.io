@@ -1,12 +1,12 @@
 """Regenerate published HTML snapshots after updating data/*.json.
 
-- malls/{key}.html : 19개 몰 전체 정적 랭킹 페이지 (제목·설명·JSON-LD·내부 링크)
+- malls/{key}.html : 17개 쇼핑몰 + 자동차 2개 브랜드 전체 정적 랭킹 페이지 (제목·설명·JSON-LD·내부 링크·몰별 OG 이미지)
 - total.html       : 통합 랭킹 페이지의 JSON-LD 블록(JSONLD 주석 사이)만 갱신
 - index.html       : 홈 급상승 목록(HOME-*), 몰별 링크(MALL-LINKS)
 - sitemap.xml      : 위에서 만든 모든 정적 페이지
 """
 import argparse
-from datetime import date
+from datetime import date, timedelta
 from html import escape
 import json
 import math
@@ -27,7 +27,18 @@ BASE = "https://sw391011-png.github.io/rankingking/"
 SITE = "랭킹킹"
 TOP_N = 30
 OG_IMAGE = BASE + "og.png"
-OG_IMAGE_ALT = "랭킹킹 — 19개 몰·브랜드 인기순위와 17개 쇼핑몰 통합 TOP 100, OTT 순위, 할인쿠폰"
+OG_IMAGE_ALT = "랭킹킹 — 17개 쇼핑몰 + 자동차 2개 브랜드 인기순위, 쇼핑몰 통합 TOP 100, OTT 순위, 할인쿠폰"
+OG_DIR = "og"                 # 몰별 공유 썸네일(og/{몰}.png, 1200×630)
+OG_SIZE = (1200, 630)
+PRICE_MIN_DAYS = 30          # 가격 변동 페이지는 30일 이상 관측된 상품만
+ARCHIVE_DIR = "archive"      # 주간 아카이브(archive/YYYY-MM-wN.html)
+PRICE_DIR = "price"          # 상품별 가격 변동 페이지(price/{슬러그}.html)
+PRICE_PAGE_CAP = 300         # 한 번에 만드는 가격 변동 페이지 수 상한
+MALL_COUNT_TEXT = "17개 쇼핑몰 + 자동차 2개 브랜드"
+# 몰별 OG 이미지를 만들었는지(키 -> 이미지 주소). page()가 og:image로 쓴다.
+OG_READY = {}
+# 가격 관측 일수(보고용)
+PRICE_STATS = {"max_days": 0, "malls": {}}
 
 # key -> (제목, 설명, 탭 목록(None이면 데이터의 모든 탭), 구매 전 확인 팁)
 MALLS = {
@@ -237,9 +248,10 @@ def website_ref():
             "inLanguage": "ko-KR"}
 
 
-def page(path, title, description, content, *, ranking=False, jsonld="", image=None):
+def page(path, title, description, content, *, ranking=False, jsonld="", image=None, image_alt=None):
     canonical = BASE + path
     og_image = image or OG_IMAGE
+    og_alt = image_alt or OG_IMAGE_ALT
     nav = " ".join(link(url, label) for url, label in NAV.items() if url != path)
     extra_css = f'\n  <link rel="stylesheet" href="{BASE}malls/rankings.css">' if ranking else ""
     body_class = ' class="mall-ranking"' if ranking else ""
@@ -262,12 +274,12 @@ def page(path, title, description, content, *, ranking=False, jsonld="", image=N
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="{OG_IMAGE_ALT}">
+  <meta property="og:image:alt" content="{escape(og_alt)}">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="{escape(title)}">
   <meta name="twitter:description" content="{escape(description)}">
   <meta name="twitter:image" content="{og_image}">
-  <meta name="twitter:image:alt" content="{OG_IMAGE_ALT}">
+  <meta name="twitter:image:alt" content="{escape(og_alt)}">
   <link rel="canonical" href="{canonical}">
   <link rel="stylesheet" href="{BASE}editorial.css">{extra_css}{ld_block}
 </head>
@@ -317,6 +329,18 @@ def mall_item_list(key, mall, tab_key, tab, canonical, label):
             "itemListElement": elements}
 
 
+def mall_og(key, mall, tab_key):
+    """몰별 OG 썸네일 주소와 대체 텍스트. 이미지가 없으면 사이트 대표 이미지로 대체한다."""
+    items = (mall.get("tabs", {}).get(tab_key) or {}).get("items") or []
+    name = ""
+    if items:
+        name = ((mall.get("products") or {}).get(items[0]["id"]) or {}).get("name") or ""
+    url = OG_READY.get(key)
+    if not url:
+        return OG_IMAGE, OG_IMAGE_ALT
+    return url, f"{mall['label']} 오늘의 인기 1위 — {name} · 랭킹킹"[:150]
+
+
 def mall_pages(index):
     first_items = {}
     labels = {}
@@ -363,6 +387,7 @@ def mall_pages(index):
         notes = market_notes_label()
         is_vehicle = any(p.get("type") == "vehicle" for p in mall["products"].values())
         price_note = " · 차종별 판매 대수(도매 기준)" if is_vehicle else " · 관측 당시 표시가"
+        og_url, og_alt = mall_og(key, mall, tabs[0])
         content = (
             f'<section class="ranking-hero"><h1>{escape(title.split(" | ")[0])}</h1>'
             f'<p>{escape(desc)}</p>'
@@ -384,7 +409,7 @@ def mall_pages(index):
                 {"@type": "WebPage", "@id": canonical + "#page", "url": canonical,
                  "name": title, "description": desc, "inLanguage": "ko-KR",
                  "isPartOf": website_ref(),
-                 "primaryImageOfPage": {"@type": "ImageObject", "url": OG_IMAGE,
+                 "primaryImageOfPage": {"@type": "ImageObject", "url": og_url,
                                         "width": 1200, "height": 630}},
                 {"@type": "BreadcrumbList", "@id": canonical + "#breadcrumb",
                  "itemListElement": [
@@ -394,7 +419,8 @@ def mall_pages(index):
                 mall_item_list(key, mall, tabs[0], mall["tabs"][tabs[0]], canonical, label),
             ],
         })
-        page(f"malls/{key}.html", title, desc, content, ranking=True, jsonld=jsonld)
+        page(f"malls/{key}.html", title, desc, content, ranking=True, jsonld=jsonld,
+             image=og_url, image_alt=og_alt)
         LAST_MOD[f"malls/{key}.html"] = str(meta["updatedAt"])[:10]
 
     body = []
@@ -408,7 +434,7 @@ def mall_pages(index):
             item += " (" + link("malls/" + key + ".html", "정적 랭킹 페이지") + ")"
         body.append(f'<li>{item} — {escape(mall["basis"])}</li>')
     page("about.html", "랭킹킹 소개와 데이터 출처 | 랭킹킹",
-         "랭킹킹이 19개 몰·브랜드의 공개 랭킹을 모으는 방식, 순위·가격을 집계하는 기준, 차량 판매 대수와 리뷰·평점 기준 목록의 차이, 오류 정정과 데이터 권리 문의 방법을 안내합니다.",
+         "랭킹킹이 17개 쇼핑몰 + 자동차 2개 브랜드의 공개 랭킹을 모으는 방식, 순위·가격을 집계하는 기준, 차량 판매 대수와 리뷰·평점 기준 목록의 차이, 오류 정정과 데이터 권리 문의 방법을 안내합니다.",
          """<p>랭킹킹은 여러 쇼핑몰에서 살 상품을 찾는 데 쓰는 독립 정보 서비스입니다. 주문, 결제, 배송과 반품은 상품을 판매하는 곳에서 처리합니다.</p>
     <section><h2>순위와 가격 읽는 법</h2>
       <p>몰별 화면에 표시된 순서는 각 목록의 기준을 따릅니다. 공식 판매 목록과 리뷰 수·평점 기준 목록, 차량의 월간 국내 도매 판매 대수를 각각 표시합니다. 리스트에 없던 상품과 직전 순위를 비교할 수 없는 상품은 순위 상승폭을 계산할 수 없습니다.</p>
@@ -546,7 +572,7 @@ def share_texts(w, path, span):
     fresh = w["fresh"][:5]
     climb = w["climb"][:3]
     blog = [f"[랭킹킹 주간] {span} 쇼핑몰 랭킹, 이번 주 뜬 상품과 가격 내린 상품", ""]
-    blog.append(f"다이소·올리브영·무신사·코스트코·마켓컬리 등 19개 몰·브랜드 랭킹을 매일 아침 모아 비교해 봤어요. "
+    blog.append(f"다이소·올리브영·무신사·코스트코·마켓컬리 등 17개 쇼핑몰 + 자동차 2개 브랜드 랭킹을 매일 아침 모아 비교해 봤어요. "
                 f"이번 주에는 가격이 내린 상품이 {w['drop_count']}개, 새로 순위에 든 상품이 {w['fresh_count']}개 있었어요.")
     if drops:
         blog += ["", "■ 가격이 많이 내린 상품 TOP 5"]
@@ -967,6 +993,400 @@ def total_page(index):
         LAST_MOD["total.html"] = str(updated)[:10]
 
 
+# ── 빈 섹션 숨기기 ─────────────────────────────────────────────────
+# 쿠폰·급상승은 보여 줄 자료가 실제로 있을 때만 화면에 낸다. 자료가 비어 있으면
+# 안내 문구만 띄우는 대신 모드 버튼과 패널을 함께 숨긴다(다시 생기면 다음 빌드에서 돌아온다).
+MODE_BUTTONS = {
+    "rising": ('<button class="mode-btn" type="button" role="tab" data-mode="rising" aria-selected="false">트렌드</button>',
+               '<button class="mode-btn" type="button" role="tab" data-mode="rising" aria-selected="false" hidden aria-hidden="true" tabindex="-1">트렌드</button>'),
+    "coupon": ('<button class="mode-btn" type="button" role="tab" data-mode="coupon" aria-selected="false">할인쿠폰</button>',
+               '<button class="mode-btn" type="button" role="tab" data-mode="coupon" aria-selected="false" hidden aria-hidden="true" tabindex="-1">할인쿠폰</button>'),
+}
+PANEL_TAGS = {
+    "coupon": ('<section class="coupon-panel" id="couponPanel" aria-label="오늘의 할인쿠폰" hidden>',
+               '<section class="coupon-panel" id="couponPanel" aria-label="오늘의 할인쿠폰" hidden data-off="1" aria-hidden="true">'),
+    "rising": ('<section class="feed-panel" id="feedPanel" aria-label="오늘 급상승" hidden>',
+               '<section class="feed-panel" id="feedPanel" aria-label="오늘 급상승" hidden data-off="1" aria-hidden="true">'),
+}
+
+
+def _coupon_is_live(c, today):
+    exp = str(c.get("expires_at") or c.get("expiresAt") or "")[:10]
+    return (not exp) or exp >= today
+
+
+def section_availability():
+    """홈의 트렌드·할인쿠폰 섹션에 실제로 보여 줄 자료가 있는지 본다."""
+    available = {"rising": False, "coupon": False}
+    try:
+        rising = data("rising")
+        available["rising"] = bool(rising.get("items") or rising.get("highlights"))
+    except (OSError, ValueError):
+        pass
+    try:
+        raw = json.loads((ROOT.parent / "coupon" / "coupons.json").read_text())
+        coupons = raw.get("coupons") if isinstance(raw, dict) else None
+        today = date.today().isoformat()
+        available["coupon"] = any(_coupon_is_live(c, today) for c in (coupons or []))
+    except (OSError, ValueError):
+        pass
+    return available
+
+
+def section_blocks():
+    """자료가 없는 섹션의 모드 버튼·패널을 `hidden` 으로 바꾼다."""
+    available = section_availability()
+    for key, name in (("rising", "MODE-RISING"), ("coupon", "MODE-COUPON")):
+        on, off = MODE_BUTTONS[key]
+        replace_block(name, "    " + (on if available[key] else off))
+    for key, name in (("coupon", "PANEL-COUPON"), ("rising", "PANEL-RISING")):
+        on, off = PANEL_TAGS[key]
+        replace_block(name, "  " + (on if available[key] else off))
+    return available
+
+
+# ── 주간 아카이브 (archive/) ────────────────────────────────────────
+def _month_week(day):
+    """그 달의 몇 번째 주인가 — 1~7일=1주, 8~14일=2주 … (달력 주차 그대로)"""
+    return (day.day - 1) // 7 + 1
+
+
+def archive_pages(index):
+    """주간 인기상품 스냅샷 페이지를 만든다.
+
+    archive/YYYY-MM-wN.html — 이번 주 페이지는 빌드마다 갱신하고, 지난 주 페이지는 그대로 둔다.
+    (주마다 한 장씩 쌓이고 archive/index.html·sitemap.xml이 자동으로 따라간다.)
+    """
+    updated = str(data("index").get("updatedAt") or "")[:10]
+    try:
+        latest = date.fromisoformat(updated)
+    except ValueError:
+        latest = date.today()
+    n = _month_week(latest)
+    wid = f"{latest.year}-{latest.month:02d}-w{n}"
+    start = latest.replace(day=(n - 1) * 7 + 1)
+    end = start + timedelta(days=6)
+    span = f"{start.month}월 {start.day}일~{end.month}월 {end.day}일"
+    how_many = (f"{latest.year}년 {latest.month}월 {n}주")
+    path = f"{ARCHIVE_DIR}/{wid}.html"
+    title = f"다이소·올리브영 등 인기상품 {how_many} ({span}) | 랭킹킹"
+    desc = (f"{span} 기준으로 {MALL_COUNT_TEXT}의 인기 상품을 몰별 TOP 5로 정리한 주간 스냅샷입니다. "
+            f"다이소·올리브영·무신사·코스트코·마켓컬리 같은 쇼핑몰의 순위와 가격, 공식몰 링크를 주 단위로 남겨 "
+            f"지난 주와 비교하거나 SNS·블로그에 인용하기 좋게 만들었습니다.")
+
+    sections, jump, kings, cars, car_jump = [], [], [], [], []
+    for key, cfg in MALLS.items():
+        mall = data(key)
+        tabs = cfg["tabs"] or tuple(mall["tabs"])
+        tab_key = tabs[0]
+        tab = mall["tabs"][tab_key]
+        items = tab["items"][:5]
+        if not items:
+            continue
+        label = mall["label"]
+        top = mall["products"][items[0]["id"]]
+        is_car = top.get("type") == "vehicle"
+        rows = "".join(item_row(key, mall, tab_key, it) for it in items)
+        unit = " 차종 판매순위" if is_car else " 인기 상품"
+        block = (f'<section class="ranking-section" id="{escape(key)}">'
+                 f'<h2>{escape(label)}{unit} TOP {len(items)}</h2>'
+                 f'<p class="ranking-basis">{escape(tab.get("basis") or mall["meta"]["basis"])}</p>'
+                 f'<ol class="ranking-list" role="list">{rows}</ol>'
+                 f'<p><a class="ranking-full" href="{escape(BASE + "malls/" + key + ".html")}">'
+                 f'{escape(label)} 전체 순위 보기 →</a></p></section>')
+        (cars if is_car else sections).append(block)
+        (car_jump if is_car else jump).append(f'<a href="#{escape(key)}">{escape(label)}</a>')
+        kings.append(f'<li><a href="{BASE}malls/{key}.html"><b>{escape(label)}</b> '
+                     f'<span>{escape(top["name"])}</span> <em>{escape(value_label(top))}</em></a></li>')
+
+    car_jump_html = "".join(car_jump)
+    car_head = ('<p class="ranking-basis">가격 대신 지난달 국내 판매 대수(도매 기준)로 공개되는 목록입니다.</p>'
+                if cars else "")
+    others = archived_weeks()
+    other_links = " · ".join(link(f"{ARCHIVE_DIR}/{w}.html", week_label(w)) for w in others if w != wid)
+    observed = str(data("index").get("updatedAt") or "")[:10]
+    hero = (f'<section class="ranking-hero"><h1>다이소·올리브영 등 인기상품 {escape(how_many)}</h1>'
+            f'<p>{escape(desc)}</p>'
+            f'<p>관측 시각 <time datetime="{escape(observed)}">'
+            f'{escape(str(data("index").get("updatedLabel") or ""))} KST</time> · '
+            f'이번 주 동안 데이터가 바뀌면 이 페이지도 함께 갱신됩니다.</p>'
+            f'<nav class="ranking-jump" aria-label="몰별 바로가기">{"".join(jump)}{car_jump_html}</nav>'
+            f'<p class="ranking-links">{link("archive/", "지난 주 스냅샷 모아보기")} · '
+            f'{link("weekly/", "이번 주 가격 내린 상품")} · {link("total.html", "17개 쇼핑몰 통합 랭킹 TOP 100")}</p></section>')
+    parts = [hero,
+             f'<section><h2>이번 주 몰별 1위</h2><ul class="ranking-kings">{"".join(kings)}</ul></section>',
+             "\n    ".join(sections)]
+    if cars:
+        parts.append('<section class="archive-cars"><h2>자동차 월간 판매순위</h2>' + car_head
+                     + "\n    ".join(cars) + '</section>')
+    if other_links:
+        parts.append(f'<section><h2>지난 주 스냅샷</h2><p>{other_links}</p></section>')
+    content = "".join(parts)
+    page(path, title, desc, content, ranking=True, jsonld=ld_json({
+        "@context": "https://schema.org",
+        "@type": "CollectionPage", "url": BASE + path, "name": title,
+        "description": desc, "inLanguage": "ko-KR",
+        "dateModified": latest.isoformat(), "isPartOf": website_ref(),
+    }))
+    LAST_MOD[path] = latest.isoformat()
+
+    weeks = [w for w in archived_weeks() if w != wid]
+    items = [f'<li>{link(f"{ARCHIVE_DIR}/{wid}.html", f"{how_many} ({span})")} (이번 주)</li>']
+    items += [f'<li>{link(f"{ARCHIVE_DIR}/{w}.html", week_label(w))}</li>' for w in weeks]
+    daiso = data("daiso")
+    dtab = (MALLS["daiso"]["tabs"] or tuple(daiso["tabs"]))[0]
+    teaser = "".join(f'<li>{escape(daiso["products"][it["id"]]["name"])} — '
+                     f'{escape(value_label(daiso["products"][it["id"]]))}</li>'
+                     for it in daiso["tabs"][dtab]["items"][:5])
+    page(f"{ARCHIVE_DIR}/",
+         "주간 인기상품 스냅샷 모아보기 | 랭킹킹",
+         f"{MALL_COUNT_TEXT}의 인기 상품을 주마다 한 장으로 남긴 기록입니다. 다이소·올리브영·무신사·코스트코·마켓컬리 등 몰별 TOP 5와 1위 상품을 주 단위로 비교하세요.",
+         f'<p>매주 월요일부터 일요일까지의 인기 상품을 한 장으로 남깁니다. 이번 주 페이지는 주중에도 최신 관측값으로 갱신되고, 주가 끝나면 그대로 보관됩니다.</p>'
+         f'<section><h2>이번 주 다이소 인기 상품 미리 보기</h2><ul>{teaser}</ul>'
+         f'<p>{link(path, f"{how_many} 전체 보기 →")}</p></section>'
+         f'<section><h2>주별 스냅샷</h2><ul>{"".join(items)}</ul></section>')
+    LAST_MOD[f"{ARCHIVE_DIR}/"] = latest.isoformat()
+
+
+def archived_weeks():
+    """archive/ 에 이미 쌓인 주 (archive/YYYY-MM-wN.html)."""
+    folder = ROOT / ARCHIVE_DIR
+    if not folder.is_dir():
+        return []
+    return sorted((p.stem for p in folder.glob("*-w*.html")), reverse=True)
+
+
+def week_label(wid):
+    """'2026-12-w3' → '2026년 12월 3주 (12월 15일~12월 21일)'"""
+    try:
+        y, rest = wid.split("-", 1)
+        m, wn = rest.split("-w")
+        y, m, n = int(y), int(m), int(wn)
+        start = date(y, m, (n - 1) * 7 + 1)
+        end = start + timedelta(days=6)
+        return f"{y}년 {m}월 {n}주 ({start.month}월 {start.day}일~{end.month}월 {end.day}일)"
+    except (ValueError, TypeError):
+        return wid
+
+
+# ── 상품별 가격 변동 페이지 (price/) ────────────────────────────
+def price_pages():
+    """30일 이상 관측된 상품만 "OOO 가격 변동" 페이지로 만든다.
+
+    지어낸 과거 가격은 만들지 않는다 — data/price-history의 실제 관측 일수만 센다.
+    """
+    made, best = [], {}
+    for key in MALLS:
+        hist_path = DATA_ROOT / f"data/price-history/{key}.json"
+        if not hist_path.exists():
+            continue
+        try:
+            hist = json.loads(hist_path.read_text())
+            mall = data(key)
+        except (OSError, ValueError):
+            continue
+        days = [str(x)[:10] for x in (hist.get("days") or [])]
+        best[key] = 0
+        candidates = []
+        for pid, values in (hist.get("series") or {}).items():
+            obs = [(days[i], int(v)) for i, v in enumerate(values or [])
+                   if i < len(days) and isinstance(v, (int, float)) and not isinstance(v, bool) and v > 0]
+            best[key] = max(best[key], len(obs))
+            if len(obs) >= PRICE_MIN_DAYS:
+                candidates.append((len(obs), str(pid), obs))
+        candidates.sort(key=lambda c: (-c[0], c[1]))
+        for count, pid, obs in candidates[:PRICE_PAGE_CAP]:
+            product = (mall.get("products") or {}).get(pid)
+            if not product:
+                continue
+            slug = f"{key}-{re.sub(r'[^0-9A-Za-z_-]+', '-', pid).strip('-')}"
+            path = f"{PRICE_DIR}/{slug}.html"
+            name = product["name"]
+            prices = [v for _, v in obs]
+            low, high, now = min(prices), max(prices), num(product.get("price")) or prices[-1]
+            avg = round(sum(prices) / len(prices))
+            title = f"{name} 가격 변동 — {count}일 관측 최저 {won(low)} | 랭킹킹"
+            desc = (f"{mall['label']}에서 {days[0]}부터 {days[-1]}까지 {count}일 관측한 \"{name}\"의 가격 기록입니다. "
+                    f"최저 {won(low)}, 최고 {won(high)}, 평균 {won(avg)}, 현재 {won(now)}.")
+            rows = []
+            prev = None
+            for d, v in obs:
+                delta = ""
+                if prev is not None and v != prev:
+                    pct = (v - prev) / prev
+                    arrow = "▼" if v < prev else "▲"
+                    delta = f'<span class="price-down" style="color:#1a7f37">{arrow} {abs(pct):.1%}</span>' if v < prev else f'<span class="price-up" style="color:#c8321f">{arrow} {abs(pct):.1%}</span>'
+                rows.append(f'<li class="ranking-row"><span class="ranking-number">{int(d[5:7])}/{int(d[8:10])}</span>'
+                            f'<span class="ranking-name">{won(v)}</span><div class="ranking-detail">{delta}</div></li>')
+                prev = v
+            content = (
+                f'<section class="ranking-hero"><h1>{escape(name)} 가격 변동</h1>'
+                f'<p>{escape(mall["label"])}에서 {count}일 동안 매일 관측한 표시가입니다. '
+                f'최저 {won(low)} · 최고 {won(high)} · 평균 {won(avg)} · 현재 {won(now)}</p>'
+                f'<p>관측 기간 {days[0]} ~ {days[-1]} · 쿠폰·옵션·배송비에 따라 실제 결제액은 달라질 수 있습니다.</p>'
+                f'<p class="ranking-links"><a class="ranking-app" href="{app_url(key, None, pid)}">랭킹킹 앱에서 상품 보기 →</a> '
+                f'{link("malls/" + key + ".html", mall["label"] + " 전체 순위")}'
+                + (f' · {source(product["productUrl"], "판매처 보기")}' if product.get("productUrl") else "")
+                + '</p></section>'
+                f'<section class="ranking-section"><h2>관측한 날짜별 가격</h2>'
+                f'<p class="ranking-basis">관측하지 못한 날은 줄이 없습니다. 가격이 바뀌지 않은 날은 변동률을 비어 둡니다.</p>'
+                f'<ol class="ranking-list" role="list">{"".join(rows)}</ol></section>'
+                f'<section><h2>같은 몰의 다른 가격 기록</h2><p>{link(PRICE_DIR + "/", "30일 이상 관측한 상품 모아보기")} · '
+                f'{link("malls/" + key + ".html", mall["label"] + " 인기순위")}</p></section>'
+            )
+            page(path, title, desc, content, ranking=True, jsonld=ld_json({
+                "@context": "https://schema.org", "@type": "WebPage", "url": BASE + path,
+                "name": title, "description": desc, "inLanguage": "ko-KR",
+                "dateModified": obs[-1][0], "isPartOf": website_ref(),
+            }))
+            LAST_MOD[path] = obs[-1][0]
+            made.append({"mall": key, "slug": slug, "name": name, "days": count})
+    PRICE_STATS["malls"] = best
+    PRICE_STATS["max_days"] = max(best.values()) if best else 0
+    if made:
+        items = "".join(
+            f'<li>{link(PRICE_DIR + "/" + m["slug"] + ".html", m["name"])} — '
+            f'{escape(data(m["mall"])["label"])} · {m["days"]}일 관측</li>' for m in made)
+        page(PRICE_DIR + "/", "가격 변동 기록 — 30일 이상 관측한 상품 | 랭킹킹",
+             f"{MALL_COUNT_TEXT}에서 30일 넘게 관측한 상품의 가격 변동 기록입니다. 최저·최고·평균과 날짜별 표시가를 함께 봅니다.",
+             f'<p>랭킹킹이 매일 같은 상품 ID로 기록한 표시가 중 {PRICE_MIN_DAYS}일 이상 쌓인 상품만 모았습니다.</p>'
+             f'<section><h2>가격 기록이 {PRICE_MIN_DAYS}일 이상인 상품</h2><ul class="ranking-kings">{items}</ul></section>')
+        LAST_MOD[PRICE_DIR + "/"] = date.today().isoformat()
+    return made
+
+
+# ── 몰별 공유 썸네일 (og/{몰}.png, 1200×630) ─────────────────────────
+OG_FONT_CANDIDATES = (
+    "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
+    "/usr/share/fonts/opentype/noto/NotoSansCJKkr-Bold.otf",
+    "/usr/share/fonts/opentype/noto/NotoSansCJKkr-Regular.otf",
+    "/usr/share/fonts/truetype/noto/NotoSansCJK-Regular.ttc",
+    "/usr/share/fonts/noto-cjk/NotoSansCJK-Regular.ttc",
+    "/usr/share/fonts/pickle-hwp/NotoSansCJKkr-Regular.otf",
+    "/usr/share/fonts/truetype/nanum/NanumGothicBold.ttf",
+    "/usr/share/fonts/truetype/nanum/NanumGothic.ttf",
+    "/System/Library/Fonts/AppleSDGothicNeo.ttc",
+    "C:/Windows/Fonts/malgun.ttf",
+)
+
+
+def _korean_font():
+    """한글을 그릴 수 있는 폰트 하나. 없으면 None(이미지 생성 생략)."""
+    for path in OG_FONT_CANDIDATES:
+        if Path(path).exists():
+            return path
+    for pattern in ("**/*CJK*kr*", "**/*CJK*", "**/*Nanum*Gothic*", "**/*NotoSansKR*"):
+        for base in ("/usr/share/fonts", "/usr/local/share/fonts"):
+            for hit in sorted(Path(base).glob(pattern)):
+                if hit.suffix.lower() in (".ttf", ".otf", ".ttc"):
+                    return str(hit)
+    return None
+
+
+def _load_font(path, size):
+    from PIL import ImageFont
+    try:
+        return ImageFont.truetype(path, size)
+    except OSError:
+        return ImageFont.truetype(path, size, index=0)
+
+
+def _wrap(draw, text, font, max_w, max_lines=2):
+    """폭에 맞춰 줄을 나누고, 넘치면 마지막 줄을 말줄임으로 자른다."""
+    words = re.sub(r"\s+", " ", str(text)).strip().split(" ")
+    lines, cur, i = [], "", 0
+    while i < len(words):
+        cand = (cur + " " + words[i]).strip()
+        if not cur or draw.textlength(cand, font=font) <= max_w:
+            cur = cand
+            i += 1
+            continue
+        lines.append(cur)
+        cur = ""
+        if len(lines) == max_lines:
+            break
+    rest = i < len(words)
+    if cur and len(lines) < max_lines:
+        lines.append(cur)
+    if rest and lines:
+        last = lines[-1]
+        while last and draw.textlength(last + "…", font=font) > max_w:
+            last = last[:-1]
+        lines[-1] = last.rstrip() + "…"
+    return lines or [""]
+
+
+def build_og_images(dry_run=False):
+    """몰마다 오늘 1위 상품명과 몰 이름을 넣은 공유 썸네일을 굽는다.
+
+    Pillow나 한글 폰트가 없으면 기존 PNG를 그대로 두고 넘어간다(빌드를 막지 않는다).
+    dry_run(--check)이면 새로 굽지 않고 이미 있는 파일만 og:image로 잇는다.
+    """
+    folder = ROOT / OG_DIR
+    for key in MALLS:
+        if (folder / f"{key}.png").exists():
+            OG_READY[key] = BASE + f"{OG_DIR}/{key}.png"
+    if dry_run:
+        return OG_READY
+    folder.mkdir(parents=True, exist_ok=True)
+    try:
+        from PIL import Image, ImageDraw  # noqa: F401
+    except ImportError:
+        print("[og] Pillow가 없어 몰별 썸네일을 새로 만들지 않았습니다")
+        return OG_READY
+    font_path = _korean_font()
+    if not font_path:
+        print("[og] 한글 폰트를 찾지 못해 몰별 썸네일을 새로 만들지 않았습니다")
+        return OG_READY
+
+    ink, body, accent, muted = "#111113", "#1c2233", "#2548bb", "#5b6070"
+    width, height = OG_SIZE
+    when = date_label(data("index").get("updatedAt"))
+    made = 0
+    for key, cfg in MALLS.items():
+        try:
+            mall = data(key)
+        except (OSError, ValueError):
+            continue
+        tabs = cfg["tabs"] or tuple(mall["tabs"])
+        items = mall["tabs"][tabs[0]]["items"]
+        if not items:
+            continue
+        product = mall["products"][items[0]["id"]]
+        f_brand = _load_font(font_path, 44)
+        f_mall = _load_font(font_path, 92)
+        f_small = _load_font(font_path, 30)
+        f_name = _load_font(font_path, 50)
+        f_price = _load_font(font_path, 60)
+
+        img = Image.new("RGB", OG_SIZE, "#ffffff")
+        d = ImageDraw.Draw(img)
+        d.rectangle([0, 0, 14, height], fill=accent)
+        d.rectangle([0, height - 92, width, height], fill="#f2f3f7")
+        # 오른쪽 빈자리는 아주 옅은 ‘1위’ 글씨로 채운다(읽히지 않고 분위기만)
+        f_badge = _load_font(font_path, 190)
+        d.text((width - 60 - d.textlength("1위", font=f_badge), 132), "1위", font=f_badge, fill="#eef0f8")
+        d.text((62, 44), "랭킹킹", font=f_brand, fill=ink)
+        d.text((62 + d.textlength("랭킹킹", font=f_brand) + 16, 58), "· 오늘의 인기 순위",
+               font=f_small, fill=muted)
+        d.text((60, 124), mall["label"], font=f_mall, fill=ink)
+        d.text((62, 262), "오늘 1위 상품", font=f_small, fill=muted)
+        y = 306
+        for line in _wrap(d, product["name"], f_name, width - 124, 2):
+            d.text((62, y), line, font=f_name, fill=body)
+            y += 62
+        d.text((62, min(y + 14, 452)), value_label(product), font=f_price, fill=accent)
+        d.text((62, height - 60), f"{when} 기준 · 매일 아침 갱신", font=f_small, fill=muted)
+        foot = "sw391011-png.github.io/rankingking"
+        d.text((width - 62 - d.textlength(foot, font=f_small), height - 60), foot,
+               font=f_small, fill=muted)
+        img.save(folder / f"{key}.png", "PNG", optimize=True)
+        OG_READY[key] = BASE + f"{OG_DIR}/{key}.png"
+        made += 1
+    print(f"[og] 몰별 공유 썸네일 {made}장 갱신")
+    return OG_READY
+
+
 def home():
     mall = data("daiso")
     tab = mall["tabs"]["rising"]
@@ -997,7 +1417,7 @@ def home():
     replace_block(
         "HOME-INTRO",
         f'<section class="intro" id="intro" aria-labelledby="introTitle">\n'
-        f'  <h1 id="introTitle">랭킹킹 — 다이소·올리브영·무신사 등 19개 몰·브랜드 인기순위</h1>\n'
+        f'  <h1 id="introTitle">랭킹킹 — 다이소·올리브영·무신사 등 17개 쇼핑몰 + 자동차 2개 브랜드 인기순위</h1>\n'
         f'  <p>랭킹킹은 각 몰이 공개한 판매 랭킹을 매일 아침 모아, 순위와 가격, 가격 변화를 한곳에서 비교하는 무료 서비스예요. '
         f'위에서 몰을 고르거나 <a href="./total.html">통합 랭킹 TOP 100</a>, '
         f'<a href="./weekly/">이번 주 가격 내린 상품</a>부터 보세요.</p>\n'
@@ -1020,11 +1440,12 @@ def home():
     replace_block(
         "MALL-LINKS",
         f'<nav class="mall-dir" aria-labelledby="mallDirTitle">\n'
-        f'  <h2 id="mallDirTitle">몰 바로 가기 — 19개 몰·브랜드 인기순위 전체 보기</h2>\n'
+        f'  <h2 id="mallDirTitle">몰 바로 가기 — 17개 쇼핑몰 + 자동차 2개 브랜드 인기순위 전체 보기</h2>\n'
         f'  <p class="mall-dir-note">각 몰이 공개한 랭킹을 몰마다 TOP 30으로 정리한 정적 페이지입니다. 상품명·가격·공식몰 링크를 거품 없이 바로 볼 수 있어요.</p>\n'
         f'  <ul class="mall-dir-list">{mall_items}</ul>\n'
         f'  <ul class="mall-dir-list mall-dir-more">{hub_items}</ul>\n'
         f'</nav>')
+    section_blocks()
     path = "sitemap.xml"
     ns = "http://www.sitemaps.org/schemas/sitemap/0.9"
     ET.register_namespace("", ns)
@@ -1036,6 +1457,13 @@ def home():
     paths += sorted((f"weekly/{p.name}" for p in (ROOT / "weekly").glob("*-W*.html")
                      if f"weekly/{p.name}" not in OUTPUT), reverse=True)
     paths += [p for p in OUTPUT if p.startswith("weekly/") and p not in ("weekly/", SHARE_PATH)]
+    paths.append("archive/")
+    paths += sorted((f"archive/{p.name}" for p in (ROOT / ARCHIVE_DIR).glob("*-w*.html")
+                     if f"archive/{p.name}" not in OUTPUT), reverse=True)
+    paths += sorted([p for p in OUTPUT if p.startswith("archive/") and p != "archive/"])
+    if any(p.endswith("/") for p in OUTPUT if p.startswith(PRICE_DIR + "/")):
+        paths.append(PRICE_DIR + "/")
+    paths += sorted(p for p in OUTPUT if p.startswith(PRICE_DIR + "/") and not p.endswith("/"))
     paths.append("about.html")
     for url in paths:
         node = ET.SubElement(root, f"{{{ns}}}url")
@@ -1070,10 +1498,17 @@ if __name__ == "__main__":
         # 🏷️ 가격 신호(deal-signals.json) · ⚖️ 교차 비교(cross-mall.json)
         # data/price-history·data/*.json 만 읽으므로 데이터가 덮어쓰여도 매일 같이 다시 만든다.
         build_deal_signals.main()
+        # 몰별 OG 썸네일은 malls/*.html의 og:image 보다 먼저 만들어진다.
+    build_og_images(dry_run=args.check)
     mall_pages(index)
     total_page(index)
     total_static(index)
     weekly_pages()
+    archive_pages(index)
+    made = price_pages()
+    if not args.check:
+        days = f"최대 {PRICE_STATS['max_days']}일" if PRICE_STATS["max_days"] else "관측 자료 없음"
+        print(f"[price] {PRICE_MIN_DAYS}일 이상 관측 상품 {len(made)}건 생성 · {days}")
     home()
     for path, content in OUTPUT.items():
         file = ROOT / (path + "index.html" if path.endswith("/") else path)

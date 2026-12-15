@@ -343,6 +343,8 @@
     }
     var today = todayKST();
     var all = state.coupons.map(function (c) { return decorate(c, today); });
+    var liveTotal = all.filter(function (i) { return !i.expired; }).length;
+    if (!liveTotal) { hideEmptySection(); return; }
     renderStats(all, today);
     renderChips(all);
 
@@ -507,6 +509,23 @@
     if (s && !s.hidden) { var sc = document.getElementById("sheetClose"); if (sc) sc.click(); }
     var f = document.getElementById("filterSheet");
     if (f && !f.hidden) { var fc = document.getElementById("filterClose"); if (fc) fc.click(); }
+  }
+
+  /* 보여 줄 쿠폰이 하나도 없으면(전부 마감·자료 없음) 안내 문구만 뜨는 빈 패널을 남기지 않고
+     모드 버튼과 패널을 함께 숨긴다. build_static.py도 같은 판단을 빌드할 때 한다. */
+  function hideEmptySection() {
+    if (el.couponPanel) {
+      el.couponPanel.hidden = true;
+      el.couponPanel.setAttribute("data-off", "1");
+    }
+    var b = document.querySelector('.mode-btn[data-mode="coupon"]');
+    if (b) { b.hidden = true; b.setAttribute("aria-hidden", "true"); b.tabIndex = -1; }
+    document.body.setAttribute("data-coupon-off", "1");
+    if (state.mode === "coupon") {
+      var rank = document.querySelector('.mode-btn[data-mode="rank"]');
+      if (rank) rank.click();
+      else setMode("rank", { hash: false });
+    }
   }
 
   function setMode(mode, opts) {

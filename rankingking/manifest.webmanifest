@@ -1,7 +1,7 @@
 {
   "name": "랭킹킹 — 쇼핑몰 인기순위",
   "short_name": "랭킹킹",
-  "description": "19개 몰·브랜드 인기순위와 오늘의 할인쿠폰. 목표가·관심 키워드 알림을 켜면 사이트를 닫아도 매일 아침 8시쯤 알려드려요.",
+  "description": "17개 쇼핑몰 + 자동차 2개 브랜드 인기순위와 오늘의 할인쿠폰. 목표가·관심 키워드 알림을 켜면 사이트를 닫아도 매일 아침 8시쯤 알려드려요.",
   "start_url": "/rankingking/",
   "scope": "/rankingking/",
   "display": "standalone",
