@@ -183,26 +183,38 @@
   }
 
   /* ── 마크다운 렌더 (escape 후 화이트리스트 태그만 생성 → XSS 방지) ── */
+  function safeMessageUrl(value) {
+    try {
+      const url = new URL(String(value));
+      return ['https:', 'http:'].includes(url.protocol) ? url.href : '';
+    } catch { return ''; }
+  }
   const MD_PH = '\u0000';
   function inlineMd(src) {
-    let t = esc(src);
-    const codes = [];
-    t = t.replace(/`([^`\n]+)`/g, (m, c) => { codes.push(c); return MD_PH + (codes.length - 1) + MD_PH; });
-    t = t.replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
-    t = t.replace(/__([^_\n]+)__/g, '<strong>$1</strong>');
-    t = t.replace(/(^|[^*\w])\*([^*\n]+)\*(?!\*)/g, '$1<em>$2</em>');
-    t = t.replace(/~~([^~\n]+)~~/g, '<del>$1</del>');
-    t = t.replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
-    t = t.replace(new RegExp(MD_PH + '(\\d+)' + MD_PH, 'g'), (m, i) => '<code>' + codes[+i] + '</code>');
+    const tokens = [];
+    const hold = (html) => MD_PH + (tokens.push(html) - 1) + MD_PH;
+    let t = String(src).replace(/\u0000/g, '\uFFFD').replace(/`([^`\n]+)`|\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/gi,
+      (all, code, label, href) => {
+        if (code !== undefined) return hold('<code>' + esc(code) + '</code>');
+        const url = safeMessageUrl(href);
+        return url ? hold('<a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(label) + '</a>') : all;
+      });
+    t = esc(t)
+      .replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>')
+      .replace(/__([^_\n]+)__/g, '<strong>$1</strong>')
+      .replace(/(^|[^*\w])\*([^*\n]+)\*(?!\*)/g, '$1<em>$2</em>')
+      .replace(/~~([^~\n]+)~~/g, '<del>$1</del>');
+    t = t.replace(new RegExp(MD_PH + '(\\d+)' + MD_PH, 'g'), (m, n) => tokens[+n] || '');
     return t;
   }
   const LIST_RE = /^(\s*)([-*+•]|\d+[.)])\s+(.*)$/;
   const TABLE_SEP = /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/;
   const cellsOf = l => l.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(c => c.trim());
 
-  function md(src) {
+  function md(src, depth = 0) {
     src = String(src == null ? '' : src).replace(/\r\n?/g, '\n');
     if (!src.trim()) return '';
+    if (depth >= 12) return '<p>' + esc(src).replace(/\n/g, '<br>') + '</p>';
     const lines = src.split('\n');
     const out = [];
     let para = [];
@@ -248,7 +260,7 @@
         const buf = [];
         while (i < lines.length && /^\s{0,3}>/.test(lines[i])) { buf.push(lines[i].replace(/^\s{0,3}>\s?/, '')); i++; }
         i--;
-        out.push('<blockquote>' + md(buf.join('\n')) + '</blockquote>');
+        out.push('<blockquote>' + md(buf.join('\n'), depth + 1) + '</blockquote>');
         continue;
       }
 
@@ -280,9 +292,12 @@
         } else if (indent < lists[lists.length - 1].indent) {
           closeLists(indent);
           if (!lists.length || lists[lists.length - 1].indent < indent) { out.push('<' + tag + '>'); lists.push({ tag, indent }); }
-          else out.push('</li>');
-        } else {
+          else if (lists[lists.length - 1].tag === tag) out.push('</li>');
+          else { closeLists(indent - 1); out.push('<' + tag + '>'); lists.push({ tag, indent }); }
+        } else if (lists[lists.length - 1].tag === tag) {
           out.push('</li>');
+        } else {
+          closeLists(indent - 1); out.push('<' + tag + '>'); lists.push({ tag, indent });
         }
         let body = li[3];
         body = body.replace(/^\[( |x|X)\]\s*/, (m, c) => (c === ' ' ? '☐ ' : '☑ '));
@@ -1035,19 +1050,23 @@ claude</pre>
     text.innerHTML = fmtText(m.text) || '';
     body.appendChild(text);
 
-    if (m.sources && m.sources.length) {
+    const safeSources = Array.isArray(m.sources) ? m.sources.filter(x => x && safeMessageUrl(x.url)) : [];
+    if (safeSources.length) {
       const src = el('div', 'sources');
       src.appendChild(el('span', 'muted', '🔎 출처 '));
-      m.sources.forEach((x, i) => { const a = el('a', null, `[${i + 1}] ${x.title}`); a.href = x.url; a.target = '_blank'; a.rel = 'noopener'; src.appendChild(a); });
+      safeSources.forEach((x, i) => { const a = el('a', null, `[${i + 1}] ${x.title}`); a.href = safeMessageUrl(x.url); a.target = '_blank'; a.rel = 'noopener noreferrer'; src.appendChild(a); });
       body.appendChild(src);
     }
 
     /* 메시지 액션 */
-    if (m.kind === 'ai' && m.provider !== 'human' && m.text) {
-      const acts = el('div', 'msg-actions');
+    const acts = el('div', 'msg-actions');
+    if (m.text) {
       const cp = el('button', 'act-btn', '📋 복사');
+      cp.type = 'button';
       cp.onclick = () => copyText(m.text, '메시지를 복사했어요.');
       acts.appendChild(cp);
+    }
+    if (m.kind === 'ai' && m.provider !== 'human' && m.text) {
       if (!m.summary) {
         const rg = el('button', 'act-btn', '🔁 다시');
         rg.onclick = () => regenerate(m, mt);
@@ -1069,15 +1088,13 @@ claude</pre>
         };
         acts.appendChild(like);
       }
-      body.appendChild(acts);
     }
     if (m.kind === 'error') {
-      const acts = el('div', 'msg-actions');
       const rg = el('button', 'act-btn', '🔁 다시 시도');
       rg.onclick = () => regenerate(m, mt);
       acts.appendChild(rg);
-      body.appendChild(acts);
     }
+    if (acts.childElementCount) body.appendChild(acts);
 
     wrap.appendChild(body);
     return wrap;
