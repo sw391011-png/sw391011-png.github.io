@@ -6,8 +6,12 @@
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var LS = { saved: 'siemens.saved.v1', notes: 'siemens.notes.v1', checks: 'siemens.checks.v1', theme: 'siemens.theme.v1' };
 
+  var META = window.DRIVE_META || { models: [], mlfb: [], counts: {} };
+  DB.cards.forEach(function (c) { if (!c.models) c.models = ['plc']; c.fam = c.fam || c.cat; });
+  if (window.DRIVE_CODES && window.DRIVE_CODES.length) DB.cards = DB.cards.concat(window.DRIVE_CODES);
+
   var state = {
-    view: 'search', cat: 'all', type: 'all', q: '',
+    view: 'search', cat: 'all', type: 'all', model: 'all', q: '',
     savedOnly: false, sort: 'relevance', sel: null,
     ledDev: DB.led.devices[0].id, ledState: {},
     zswBase: 'hex', triagePath: []
@@ -49,7 +53,7 @@
   DB.cards.forEach(function (c) {
     c._codes = (c.codes || []).map(norm);
     c._title = norm(c.title);
-    c._all = norm([c.title, c.sub, c.meaning, (c.causes || []).join(' '), (c.steps || []).join(' '), (c.params || []).join(' '), (c.kw || []).join(' '), (c.codes || []).join(' ')].join(' '));
+    c._all = norm([c.title, c.en, c.sub, c.meaning, (c.causes || []).join(' '), (c.steps || []).join(' '), (c.params || []).join(' '), (c.kw || []).join(' '), (c.codes || []).join(' '), c.slug].join(' '));
     c._byId = c.id;
   });
   var CARD = {};
@@ -69,6 +73,7 @@
     var q = norm(state.q);
     var list = DB.cards.filter(function (c) {
       if (state.cat !== 'all' && c.cat !== state.cat) return false;
+      if (state.model !== 'all' && (c.models || []).indexOf(state.model) === -1) return false;
       if (state.type !== 'all' && c.type !== state.type) return false;
       if (state.savedOnly && !saved.has(c.id)) return false;
       if (q && score(c, q) === 0) return false;
@@ -149,6 +154,24 @@
   }
   function renderChips() {
     var n = counts();
+    var mc = $('#modelChips');
+    if (mc && META.models && META.models.length) {
+      var total = DB.cards.filter(function (x) { return state.cat === 'all' || x.cat === state.cat; }).length;
+      var html = '<button type="button" class="chip' + (state.model === 'all' ? ' is-on' : '') + '" data-model="all">전체<span class="n">' + total + '</span></button>';
+      META.models.forEach(function (m) {
+        var num = DB.cards.filter(function (x) { return (x.models || []).indexOf(m.id) > -1; }).length;
+        html += '<button type="button" class="chip' + (state.model === m.id ? ' is-on' : '') + '" data-model="' + m.id + '">' + esc(m.label) + '<span class="n">' + num + '</span></button>';
+      });
+      var plc = DB.cards.filter(function (x) { return x.models && x.models.indexOf('plc') > -1; }).length;
+      if (plc) html += '<button type="button" class="chip' + (state.model === 'plc' ? ' is-on' : '') + '" data-model="plc">PLC·기타<span class="n">' + plc + '</span></button>';
+      mc.innerHTML = html;
+      $$('#modelChips [data-model]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          state.model = b.getAttribute('data-model');
+          renderChips(); renderGrid();
+        });
+      });
+    }
     $('#catChips').innerHTML = DB.cats.map(function (c) {
       var num = c.id === 'all' ? DB.cards.filter(function (x) { return state.type === 'all' || x.type === state.type; }).length : (n.cat[c.id] || 0);
       return '<button type="button" class="chip' + (state.cat === c.id ? ' is-on' : '') + '" data-cat="' + c.id + '">' + esc(c.label) + '<span class="n">' + num + '</span></button>';
@@ -175,15 +198,16 @@
   function heroStats() {
     var codes = 0;
     DB.cards.forEach(function (c) { codes += (c.codes || []).length; });
+    var drive = DB.cards.filter(function (c) { return c.models && c.models[0] !== 'plc'; }).length;
     $('#heroStats').innerHTML =
-      '<div class="stat"><b>' + DB.cards.length + '</b><span>진단 카드</span></div>' +
-      '<div class="stat"><b>' + codes + '</b><span>검색 가능 코드·별칭</span></div>' +
-      '<div class="stat"><b>6</b><span>영역 (PC 포함)</span></div>' +
-      '<div class="stat"><b>' + esc(DB.verified) + '</b><span>매뉴얼 검증일</span></div>';
+      '<div class="stat"><b>' + codes + '</b><span>검색 코드·별칭</span></div>' +
+      '<div class="stat"><b>' + drive + '</b><span>드라이브 F/A 카드</span></div>' +
+      '<div class="stat"><b>' + (META.counts && META.counts.detail || 0) + '</b><span>상세 가이드</span></div>' +
+      '<div class="stat"><b>5</b><span>모델 V20~V90</span></div>';
   }
 
   function quickCodes() {
-    var list = [['F30001', 'F30001'], ['80C4', '80C4'], ['16#8001', '16#8001'], ['BF', 'BF 점멸'], ['32767', '32767'], ['OB86', 'OB86']];
+    var list = [['F30001', 'F30001'], ['F07011', 'F07011'], ['F07901', 'F07901'], ['F30027', 'F30027'], ['F07802', 'F07802'], ['80C4', '80C4'], ['16#8001', '16#8001'], ['S7-1200 LED', 'S7-1200 LED']];
     $('#quickCodes').innerHTML = list.map(function (x) {
       return '<button type="button" class="qc" data-q="' + esc(x[0]) + '">' + esc(x[1]) + '</button>';
     }).join('');
@@ -258,13 +282,32 @@
       '<div class="d-actions"><button class="d-action" data-act="save" type="button">☆ 저장</button>' +
       '<button class="d-action" data-act="done" type="button">✓ 점검 완료</button>' +
       '<button class="d-action" data-act="copy" type="button">⧉ 복사</button></div></div>';
+    if (c.en || c.cls) {
+      html += '<div class="d-meta">' +
+        (c.en ? '<span><b>공식 명칭</b> ' + esc(c.en) + '</span>' : '') +
+        (c.cls ? '<span><b>메시지 클래스</b> ' + esc(c.cls) + '</span>' : '') +
+        (c.react ? '<span><b>정지 반응</b> ' + esc(c.react) + '</span>' : '') +
+        '</div>';
+    }
     html += '<div class="d-sec"><h4>의미</h4><p class="d-meaning">' + esc(c.meaning) + '</p></div>';
     if (c.causes && c.causes.length) html += '<div class="d-sec"><h4>발생 원인</h4><ul class="d-list">' + c.causes.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>';
     if (c.steps && c.steps.length) html += '<div class="d-sec"><h4>현장 점검 순서</h4><ol class="d-steps">' + c.steps.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol></div>';
     if (c.rows && c.rows.length) html += '<div class="d-sec"><h4>코드 표</h4><table class="d-table">' + c.rows.map(function (r) { return '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td></tr>'; }).join('') + '</table></div>';
     html += '<div class="d-sec"><h4>TIA / PC 확인 위치</h4><p class="d-meaning" style="border-left-color:var(--teal)">' + esc(c.tia || '—') + '</p></div>';
     if (c.params && c.params.length) html += '<div class="d-sec"><h4>확인 파라미터</h4><div class="d-params">' + c.params.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('') + '</div></div>';
+    if (c.per) {
+      var labs = { v20: 'V20', g120: 'G120', s120: 'S120', s210: 'S210', v90: 'V90' };
+      html += '<div class="d-sec"><h4>모델별 표기</h4><table class="d-table d-models"><tbody>' +
+        ['v20', 'g120', 's120', 's210', 'v90'].map(function (m) {
+          var p = c.per[m];
+          if (!p) return '<tr><td>' + labs[m] + '</td><td colspan="2" class="faint">이 매뉴얼에는 수록 없음</td></tr>';
+          return '<tr><td><b>' + labs[m] + '</b></td><td>' + esc(p.t) + '<br><span class="faint">p.' + p.pg + ' · ' + esc(p.rx || '-') + ' / ' + esc(p.ack || '-') + '</span></td><td><button type="button" class="linkbtn" data-quote="' + m + '">원문</button></td></tr>';
+        }).join('') + '</tbody></table></div>';
+    }
     html += '<div class="d-sec"><h4>리셋 / 확인</h4><dl class="d-kv"><dt>리셋</dt><dd>' + esc(c.ack || '—') + '</dd><dt>검증일</dt><dd>' + esc(DB.verified) + '</dd></dl></div>';
+    if (c.slug) {
+      html += '<div class="d-sec"><h4>이 코드만 따로 보기</h4><p class="mini"><a class="btn small" href="./code/' + esc(c.slug) + '/">' + esc((c.codes || [])[0]) + ' 코드 페이지 열기</a> <button type="button" class="btn small ghost" data-copylink="' + esc(c.slug) + '">링크 복사</button></p><p class="mini">검색·공유용 정적 페이지입니다. 인쇄하면 원인·조치·매뉴얼 쪽수가 한 장으로 나옵니다.</p></div>';
+    }
     if (c.warn) html += '<div class="d-warn">⚠ ' + esc(c.warn) + '</div>';
     html += '<div class="d-sec"><h4>출처</h4><div class="d-src">' + (c.src || []).map(function (s) { return '<a href="' + esc(s.u) + '" target="_blank" rel="noopener">' + esc(s.t) + '</a>'; }).join('') + '</div></div>';
     html += '<div class="d-sec"><h4>내 메모</h4><textarea class="d-note" id="dNote" placeholder="설비명, 발생 시각, 조치 내용을 남겨 두세요. 기기에만 저장됩니다."></textarea><div class="d-note-meta" id="dNoteMeta"></div></div>';
@@ -304,6 +347,20 @@
         }
       });
     });
+    $$('#detailBody [data-quote]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var m = b.getAttribute('data-quote'), p = (c.per || {})[m];
+        if (!p) return;
+        var src = (c.src || []).filter(function (x) { return true; })[0];
+        var txt = '[' + (c.codes || [])[0] + '] ' + c.title + ' — ' + (p.t || '') + ' (p.' + p.pg + ')\n\n원인: ' + (p.c || '-') + '\n\n조치: ' + (p.r || '-');
+        copy(txt);
+      });
+    });
+    $$('#detailBody [data-copylink]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        copy(location.origin + location.pathname.replace(/index\.html$/, '') + 'code/' + b.getAttribute('data-copylink') + '/');
+      });
+    });
     if (location.hash.indexOf('#c/') !== 0) history.replaceState(null, '', '#c/' + id);
   }
   function renderDetailActions() {
@@ -339,6 +396,7 @@
     if (view === 'triage') renderTriageStart();
     if (view === 'zsw') renderZsw();
     if (view === 'save') renderSaved();
+    if (view === 'calc') renderCalc();
     window.scrollTo({ top: 0, behavior: 'reduced' in window ? 'auto' : 'smooth' });
   }
   $$('.navbtn').forEach(function (b) {
@@ -407,7 +465,7 @@
         var c = CARD[id]; if (!c) return '';
         return '<button type="button" class="result-card" data-open="' + id + '"><b>' + esc((c.codes || [])[0] || '') + '</b>' + esc(c.title) + '</button>';
       }).join('') + '</div>' : '<p class="mini">추가 조치는 없습니다. 상태를 기록해 두세요.</p>') +
-      '<p class="mini">출처: ' + esc(dev.id === 'cpu1500' ? 'S7-1500 Manual Collection' : dev.id === 'v90' ? 'SINAMICS V90 Operating Instructions' : dev.id === 'et200sp' ? 'ET 200SP IM 155-6 Manual' : 'ET 200eco PN Manual') + '</p>';
+      '<p class="mini">출처: ' + esc(dev.id === 'cpu1500' ? 'S7-1500 Manual Collection' : dev.id === 'v90' ? 'SINAMICS V90 Operating Instructions' : dev.id === 'et200sp' ? 'ET 200SP IM 155-6 Manual' : dev.id === 's71200' ? 'SIMATIC S7-1200 System Manual 15.1 (Table 15-1)' : 'ET 200eco PN Manual') + '</p>';
     $$('#ledResult [data-open]').forEach(function (b) {
       b.addEventListener('click', function () { openDetail(b.getAttribute('data-open')); });
     });
@@ -590,6 +648,116 @@
     saved = new Set(); notes = {}; checks = {};
     write(LS.saved, []); write(LS.notes, {}); write(LS.checks, {});
     renderSaved(); renderGrid(); updateBadge(); toast('초기화했습니다');
+  });
+
+
+  /* ---------------- MLFB (주문번호) 자동 인식 ---------------- */
+  function detectMlfb(raw) {
+    var v = String(raw || '').toUpperCase().replace(/\s+/g, '');
+    if (!v) return null;
+    var list = (META.mlfb || []).slice().sort(function (a, b) { return b.p.length - a.p.length; });
+    for (var i = 0; i < list.length; i++) {
+      if (v.indexOf(list[i].p) === 0) return list[i];
+    }
+    return null;
+  }
+  function mlfbRun() {
+    var el = $('#mlfbIn'), out = $('#mlfbOut');
+    if (!el || !out) return;
+    var raw = el.value.trim();
+    if (!raw) { out.textContent = ''; out.className = 'mlfb-out'; return; }
+    var hit = detectMlfb(raw);
+    if (!hit) {
+      out.className = 'mlfb-out is-bad';
+      out.innerHTML = '이 주문번호의 계열을 확인하지 못했습니다. <b>6SL…</b> 형식인지 확인해 주세요. 확인된 계열만 안내합니다.';
+      return;
+    }
+    var label = (META.models.filter(function (m) { return m.id === hit.m; })[0] || {}).label || hit.m;
+    state.model = hit.m;
+    renderChips(); renderGrid();
+    out.className = 'mlfb-out is-ok';
+    out.innerHTML = '<b>' + esc(label) + '</b> — ' + esc(hit.n) + ' · 이 모델 코드만 표시합니다.';
+  }
+  if ($('#mlfbBtn')) $('#mlfbBtn').addEventListener('click', mlfbRun);
+  if ($('#mlfbIn')) {
+    $('#mlfbIn').addEventListener('input', function () {
+      var hit = detectMlfb($('#mlfbIn').value);
+      if (hit) mlfbRun();
+      else { $('#mlfbOut').textContent = ''; $('#mlfbOut').className = 'mlfb-out'; }
+    });
+    $('#mlfbIn').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); mlfbRun(); } });
+  }
+
+  /* ---------------- 인쇄용 목록 ---------------- */
+  if ($('#printBtn')) {
+    $('#printBtn').addEventListener('click', function () {
+      var bar = $('#printMeta');
+      if (!bar) {
+        bar = document.createElement('div');
+        bar.id = 'printMeta';
+        bar.className = 'print-only';
+        $('#grid').parentNode.insertBefore(bar, $('#grid'));
+      }
+      var lab = state.model === 'all' ? '전체' : ((META.models.filter(function (m) { return m.id === state.model; })[0] || {}).label || 'PLC·기타');
+      var d = new Date();
+      bar.textContent = 'PLC 닥터 — 지멘스 알람 한글 해석 · 모델: ' + lab + ' · ' + filtered().length + '건 · ' + d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') + ' 인쇄';
+      window.print();
+    });
+  }
+
+  /* ---------------- 현장 계산기 ---------------- */
+  function fmt(n, d) {
+    if (!isFinite(n)) return '—';
+    return Number(n).toLocaleString('ko-KR', { maximumFractionDigits: d == null ? 3 : d });
+  }
+  function renderCalc() {
+    var lo = parseFloat($('#maLo').value), hi = parseFloat($('#maHi').value), ma = parseFloat($('#maIn').value);
+    var box = $('#maOut');
+    if (isFinite(lo) && isFinite(hi) && isFinite(ma)) {
+      var pct = (ma - 4) / 16 * 100;
+      var eu = lo + (hi - lo) * (ma - 4) / 16;
+      var warn = ma < 3.8 ? ' — 4mA 미만: 단선·저전류를 의심합니다.' : (ma > 20.5 ? ' — 20mA 초과: 과전류·범위 초과입니다.' : '');
+      box.innerHTML = '<div><b>' + fmt(pct, 2) + ' %</b> · 공학 단위 <b>' + fmt(eu, 3) + '</b>' + (warn ? '<span class="calc-warn">' + warn + '</span>' : '') + '</div>';
+    } else { box.textContent = '범위와 전류를 입력하세요.'; }
+
+    var euIn = parseFloat($('#euIn').value), euBox = $('#euOut');
+    if (isFinite(euIn) && isFinite(lo) && isFinite(hi) && hi !== lo) {
+      var mA = 4 + (euIn - lo) / (hi - lo) * 16;
+      euBox.innerHTML = '<div>공학 단위 ' + fmt(euIn, 3) + ' → <b>' + fmt(mA, 3) + ' mA</b>' + (mA < 4 || mA > 20 ? '<span class="calc-warn"> — 4–20mA 범위 밖입니다.</span>' : '') + '</div>';
+    } else { euBox.textContent = '공학 단위 값을 입력하면 전류로 환산합니다.'; }
+
+    var mode = $('#anMode').value, raw = parseFloat($('#anRaw').value);
+    var aLo = parseFloat($('#anLo').value), aHi = parseFloat($('#anHi').value);
+    var aBox = $('#anOut');
+    if (isFinite(raw)) {
+      var span = mode === 'u' ? 27648 : 27648;
+      var frac = mode === 'u' ? raw / 27648 : raw / 27648;
+      var p2 = frac * 100;
+      var eu2 = aLo + (aHi - aLo) * frac;
+      var vv = mode === 'u' ? raw / 27648 * 10 : raw / 27648 * 10;
+      var note = '';
+      if (mode === 'u' && raw > 27648) note = raw >= 32512 ? ' — 과부하(오버플로우) 표시 구간입니다.' : ' — 100% 초과(오버플로우) 구간입니다.';
+      if (mode === 'u' && raw < 0) note = ' — 단극에서 음수는 언더플로우입니다.';
+      aBox.innerHTML = '<div>공학 단위 <b>' + fmt(eu2, 3) + '</b> · <b>' + fmt(p2, 2) + ' %</b> · 전압 환산 <b>' + fmt(vv, 3) + ' V</b>' + (note ? '<span class="calc-warn">' + note + '</span>' : '') + '</div>';
+    } else { aBox.textContent = '원시값을 입력하세요.'; }
+
+    var ph = $('#mcPhase').value, kw = parseFloat($('#mcKw').value), v = parseFloat($('#mcV').value),
+        pf = parseFloat($('#mcPf').value), eff = parseFloat($('#mcEff').value);
+    var mBox = $('#mcOut');
+    if (isFinite(kw) && isFinite(v) && isFinite(pf) && isFinite(eff) && v > 0 && pf > 0 && eff > 0) {
+      var I;
+      if (ph === '3') I = kw * 1000 / (Math.sqrt(3) * v * pf * eff);
+      else I = kw * 1000 / (v * pf * eff);
+      var note2 = (pf < 0.5 || pf > 1 || eff > 1) ? ' — 역률·효율 값이 일반 범위를 벗어났습니다.' : '';
+      mBox.innerHTML = '<div>' + (ph === '3' ? '3상' : '단상') + ' 정격전류 ≈ <b>' + fmt(I, 2) + ' A</b>' + (note2 ? '<span class="calc-warn">' + note2 + '</span>' : '') + '</div>';
+    } else { mBox.textContent = '출력·전압·역률·효율을 입력하세요.'; }
+  }
+  ['maLo', 'maHi', 'maIn', 'euIn', 'anMode', 'anRaw', 'anLo', 'anHi', 'mcPhase', 'mcKw', 'mcV', 'mcPf', 'mcEff'].forEach(function (id2) {
+    var el = document.getElementById(id2);
+    if (el) {
+      el.addEventListener('input', function () { if (state.view === 'calc') renderCalc(); });
+      el.addEventListener('change', function () { if (state.view === 'calc') renderCalc(); });
+    }
   });
 
   /* ---------------- theme ---------------- */

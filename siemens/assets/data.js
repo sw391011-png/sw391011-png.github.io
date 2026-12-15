@@ -5,10 +5,10 @@
 
   var S = {
     s120list: { t: 'SINAMICS S120/S150 List Manual (04/2014)', u: 'https://cache.industry.siemens.com/dl/files/911/99682911/att_863921/v1/S120_S150_List_Manual_LH1_0414_eng.pdf' },
-    s120fh1: { t: 'SINAMICS S120 Function Manual FH1 — Monitoring and protective functions', u: 'https://www.manualsdir.com/manuals/84895/efficient-networks-siemens-sinamics-s120.html?page=291' },
+    s120fh1: { t: 'SINAMICS S120/S150 List Manual 04/2014 — Faults and alarms (공식)', u: 'https://cache.industry.siemens.com/dl/files/911/99682911/att_863921/v1/S120_S150_List_Manual_LH1_0414_eng.pdf' },
     s120drive: { t: 'SINAMICS S120 Drive functions 06/2020 — Position control', u: 'https://cache.industry.siemens.com/dl/files/535/109781535/att_1029533/v1/S120_drive_fct_man_0620_en-US.pdf' },
     s120safe: { t: 'SINAMICS S120 Safety Integrated 06/2020', u: 'https://cache.industry.siemens.com/dl/files/722/109781722/att_1031219/v1/S120_safety_fct_man_0620_en-US.pdf' },
-    g120list: { t: 'SINAMICS G120 List Manual 04/2018 (faults and alarms)', u: 'https://www.manualshelf.com/manual/siemens/cu230p-2-can/user-manual-english/page-798.html' },
+    g120list: { t: 'SINAMICS G120C List Manual 02/2023 — Faults and alarms (공식)', u: 'https://cache.industry.siemens.com/dl/files/922/109817922/att_1133717/v1/G120C_list_man_0223_en-US.pdf' },
     v90: { t: 'SINAMICS V90 Operating Instructions 05/2022', u: 'https://cache.industry.siemens.com/dl/files/936/109810936/att_1104135/v1/V90_PN_1FL6_op_instr_0522_en-US.pdf' },
     ouc: { t: 'TIA Portal — TSEND_C ERROR/STATUS (V21)', u: 'https://docs.tia.siemens.cloud/r/en-us/v21/open-user-communication-s7-1200-s7-1500-s7-1200-g2/tsend_c-establishing-a-connection-and-sending-data-s7-1200-s7-1500-s7-1200-g2/tsend_c-establishing-a-connection-and-sending-data-s7-1200-s7-1500-s7-1200-g2' },
     tcon: { t: 'TIA Portal — TCON/TDISCON STATUS', u: 'https://docs.tia.siemens.cloud/r/simatic_s7_1200_manual_collection_eses_20/communication/profinet/open-user-communication/tcon-tdiscon-tsend-and-trcv-instructions/tcon-tdiscon-tsend-and-trcv-tcp-communication-instructions' },
@@ -18,6 +18,7 @@
     tech: { t: 'S7-1500 Motion Control — Overview of the technology alarms (V21)', u: 'https://docs.tia.siemens.cloud/r/en-us/v21/using-s7-1500-motion-control-s7-1500-s7-1500t/s7-1500/s7-1500t-motion-control-alarms-and-error-ids-s7-1500-s7-1500t/technology-alarms-s7-1500-s7-1500t/overview-of-the-technology-alarms-s7-1500-s7-1500t' },
     sina: { t: 'Siemens — Blocks for activating SINAMICS with S7-1200/1500 (07/2023)', u: 'https://cache.industry.siemens.com/dl/files/044/109475044/att_1148195/v1/SINAMICS_blocks_for_TIA_Portal_S7_1200_1500_07_2023_EN.pdf' },
     zsw: { t: 'SINAMICS G120 Fieldbusses — ZSW1/STW1 (04/2014)', u: 'https://cache.industry.siemens.com/dl/files/275/109981275/att_1314024/v1/A6V10556730.pdf' },
+    s1200led: { t: 'SIMATIC S7-1200 System Manual V4.3 (02/2019) — 15.1 Status LEDs, Table 15-1', u: 'https://cache.industry.siemens.com/dl/files/129/109764129/att_974298/v1/s71200_system_manual_en-US_en-US.pdf' },
     cpuled: { t: 'S7-1500 Manual Collection — Status and error display of the CPU (V21)', u: 'https://docs.tia.siemens.cloud/r/simatic_s7_1500_et_200mp_manual_collection_enus_21/device-specific-information/central-processing-units/cpu-1511-1-pn-6es7511-1al03-0ab0/interrupts-error-messages-diagnostics-and-system-alarms/status-and-error-display-of-the-cpu' },
     ob: { t: 'S7-1500 — Events and OBs, default system reaction (V21)', u: 'https://docs.tia.siemens.cloud/r/en-us/v21/functional-description-of-s7-1500-cpus-s7-1500/basics-of-program-execution-s7-1500/events-and-obs-s7-1500' },
     ob86: { t: 'S7-1500 — Rack error OB (OB86) start information (V21)', u: 'https://docs.tia.siemens.cloud/r/en-us/v21/functional-description-of-s7-1500-cpus-s7-1500/organization-blocks-s7-1500/description-of-all-types-of-organization-blocks-s7-1500/rack-error-ob-s7-1500' },
@@ -35,14 +36,14 @@
     cp1626: { t: 'SIMATIC NET CP 1626 — BF/SF LED display', u: 'https://cache.industry.siemens.com/dl/files/172/109737172/att_897136/v1/BA_CP1626_76.pdf' },
     devname: { t: 'TIA Portal — Assigning the device name and IP address', u: 'https://docs.tia.siemens.cloud/r/en-us/v20/editing-devices-and-networks/creating-configurations/configuring-profinet-io/configure-profinet-io/addressing-profinet-devices/assigning-the-device-name-and-ip-address' },
     a08526: { t: 'Siemens FAQ — A08526 PROFINET no cyclic connection, BF quick flash', u: 'https://cache.industry.siemens.com/dl/files/314/109478314/att_852126/v3/109478314_FAQ-0F72C0NM_en.pdf' },
-    gsdcase: { t: 'TIA Portal GSDML 버전 불일치 사례 (IMD 기술문서)', u: 'https://industrialmonitordirect.com/blogs/knowledgebase/s7-1200-upload-error-fixing-gsdml-version-mismatch-in-tia-portal' }
+    gsdcase: { t: 'TIA Portal — Assigning the device name and IP address (공식)', u: 'https://docs.tia.siemens.cloud/r/en-us/v20/editing-devices-and-networks/creating-configurations/configuring-profinet-io/configure-profinet-io/addressing-profinet-devices/assigning-the-device-name-and-ip-address' }
   };
 
   var cats = [
     { id: 'all', label: '전체' },
-    { id: 'drive', label: '서보·드라이브' },
+    { id: 'drive', label: '드라이브 F/A' },
     { id: 'comm', label: '통신' },
-    { id: 'pc', label: 'PC 모니터링' },
+    { id: 'pc', label: '모션 ErrorID·SINA' },
     { id: 'et200', label: 'ET 200' },
     { id: 'cpu', label: 'CPU' },
     { id: 'config', label: '구성·TIA' }
@@ -61,245 +62,26 @@
   ];
 
   var cards = [
-    /* ======================= 서보·드라이브 ======================= */
     {
-      id: 'drive-f30001', cat: 'drive', type: 'fault',
-      codes: ['F30001', '30001'],
-      title: '파워유닛: 과전류', sub: 'SINAMICS S120/S150 · G120 · S210 계열 공통 번호',
-      meaning: '파워유닛의 전류 감시가 동작해 펄스를 차단했습니다(OFF2). 폴트 값 r0949에 어느 상에서 걸렸는지가 남습니다.',
-      causes: ['모터·모터 케이블의 상간 단락 또는 지락', '가속 램프(p1120)가 짧거나 부하가 큼', '모터 정격·성형/델타 결선 등 모터 데이터 불일치', '모터 케이블이 허용 길이를 초과', '파워유닛 결함'],
-      steps: ['전원을 차단하고 DC링크 방전을 기다립니다. 표시등이 꺼진 것을 확인한 뒤 작업합니다.', '모터 케이블과 권선의 절연·단락을 자격자와 함께 확인합니다.', '모터 명판과 p0304~p0311 등 모터 데이터, 성형/델타 결선을 대조합니다.', '가속 시간 p1120·p1130을 늘려 재시험합니다.', '케이블 길이를 하드웨어 매뉴얼 한도와 비교하고, 반복되면 파워유닛 교체를 검토합니다.'],
-      tia: 'Startdrive/STARTER → Diagnostics → Alarm list에서 F30001 선택 → Fault value(r0949). TIA에서는 드라이브 진단 탭 또는 SINA_PARA로 r0949 판독.',
-      params: ['r0949', 'p1120', 'p1130', 'p0640'],
-      ack: 'IMMEDIATELY — 원인 제거 후 리셋',
-      warn: 'DC링크는 전원 차단 후에도 충전되어 있습니다. 방전 확인 전 모터 케이블을 만지지 마세요.',
-      src: [S.s120fh1, S.s120list], kw: ['과전류', 'overcurrent', 'OFF2', '모터 단락']
+      id: 'cpu1200-led', cat: 'cpu', type: 'led', codes: ['S7-1200 LED', '1200 LED', 'CPU 1214C LED'],
+      title: 'S7-1200 CPU LED 상태 읽기', sub: 'S7-1200 System Manual 15.1 Table 15-1',
+      meaning: 'S7-1200 CPU는 STOP/RUN(황/녹), ERROR(적), MAINT(황) 세 개의 상태 LED와 PROFINET 포트의 LINK(녹)·Rx/Tx(황)로 상태를 알립니다. 조합별 의미는 공식 매뉴얼 Table 15-1에 정리되어 있습니다.',
+      causes: ['전원 없음 — 세 LED 모두 소등', '오류 — ERROR 적색 점멸', '정비 요청 — MAINT 황색 점등(강제 I/O·배터리 교체)', '하드웨어 결함 — RUN/STOP 황색 + ERROR 적색 점등'],
+      steps: ['먼저 RUN/STOP 색을 봅니다. 녹색이면 RUN, 황색이면 STOP입니다.', 'ERROR가 적색 점멸이면 진단 버퍼의 최신 항목을 확인합니다(내부 오류·메모리카드·구성 불일치).', 'MAINT가 황색 점등이면 강제 I/O 또는 배터리 교체 요청입니다.', 'RUN/STOP이 황·녹 교대 점멸이면 시동·자체진단·펌웨어 갱신 중이므로 기다립니다.', 'LED 진단 탭에서 S7-1200 CPU를 골라 상태를 그대로 선택하면 조합 판정과 첫 점검을 볼 수 있습니다.', 'PROFINET은 LINK 녹색(연결)·Rx/Tx 황색(송수신)으로 확인합니다.'],
+      tia: 'TIA Portal → 온라인 진단 → 진단 버퍼. LED 값은 LED 명령으로도 읽을 수 있습니다.',
+      params: [], ack: '—', src: [S.s1200led], kw: ['S7-1200', 'LED', 'RUN', 'STOP', 'ERROR', 'MAINT']
     },
     {
-      id: 'drive-f30002', cat: 'drive', type: 'fault',
-      codes: ['F30002', '30002'],
-      title: '파워유닛: DC링크 과전압', sub: 'SINAMICS S120/S150 · G120',
-      meaning: 'DC링크 전압이 파워유닛 한계를 넘었습니다. 감속 중인 부하가 에너지를 되돌려 주거나, 램프다운이 너무 짧을 때 자주 납니다.',
-      causes: ['무거운 부하를 급히 감속해 회생 에너지가 유입', '감속 램프(p1121)가 너무 짧음', 'Vdc_max 컨트롤러가 꺼져 있음', '공급 전압이 높거나 상이 결손'],
-      steps: ['r0026으로 DC링크 전압을 확인하고 p0210 설정과 비교합니다.', '감속 시간 p1121을 늘리고 Vdc_max(p1240/p1280) 설정을 확인합니다.', '계속 회생하는 부하라면 제동저항 또는 Active Line Module 구성을 검토합니다.', '공급 전원 전압·상 결손은 자격자 또는 전력품질 기록계로 확인합니다.'],
-      tia: 'Startdrive → Function diagrams / Parameter r0026, r1242. TIA Watch Table에서 r0026 모니터링.',
-      params: ['r0026', 'p0210', 'p1121', 'p1240', 'p1280'],
-      ack: 'IMMEDIATELY', src: [S.s120fh1, S.g120list], kw: ['과전압', 'overvoltage', '회생', '제동저항']
-    },
-    {
-      id: 'drive-f30003', cat: 'drive', type: 'fault',
-      codes: ['F30003', '30003'],
-      title: '파워유닛: DC링크 저전압', sub: 'SINAMICS S120/S150 · G120',
-      meaning: 'DC링크 전압이 최소치 아래로 떨어졌습니다. 순간 정전, 상 결손, 인피드(Line Module) 정지가 대표 원인입니다.',
-      causes: ['공급 순단 또는 낮은 전압', '메인 회로 상 결손·휴즈 단선', 'S120에서 인피드가 정지·고장', '큰 부하 투입으로 순간 전압 강하'],
-      steps: ['r0026으로 DC링크 전압 추이를 먼저 봅니다.', '휴즈와 3상을 확인합니다(활선 점검은 자격자).', 'S120이면 인피드의 자체 폴트 메시지를 함께 확인합니다.', '전원 복귀 후에도 반복되면 공급 용량·케이블 전압강하를 점검합니다.'],
-      tia: 'Startdrive → r0026, 인피드 진단. TIA에서는 OB82/OB86 발생 여부도 함께 확인.',
-      params: ['r0026', 'p0210'], ack: 'IMMEDIATELY', src: [S.s120fh1, S.g120list], kw: ['저전압', 'undervoltage', '정전']
-    },
-    {
-      id: 'drive-f30004', cat: 'drive', type: 'fault',
-      codes: ['F30004', '30004'],
-      title: '파워유닛: 방열판 과온', sub: 'SINAMICS S120/S150 · G120',
-      meaning: '파워유닛 방열판 온도가 허용치를 넘었습니다. 경고 단계는 A05000입니다.',
-      causes: ['팬 정지 또는 냉각 경로 막힘', '주변 온도가 높음', '과부하 또는 기준보다 높은 펄스 주파수(p1800)'],
-      steps: ['팬이 도는지, 필터·방열판에 먼지가 쌓였는지 확인합니다.', '드라이브 주변 온도를 측정합니다.', '부하율과 펄스 주파수 p1800을 확인합니다.', '팬 교체 주기와 막힘 상태를 정비 이력에 남깁니다.'],
-      tia: 'Startdrive → r0036, r0037(온도).',
-      params: ['r0037', 'p1800'], ack: 'IMMEDIATELY', src: [S.s120fh1], kw: ['과온', '팬', '냉각', 'overtemperature']
-    },
-    {
-      id: 'drive-f30005', cat: 'drive', type: 'fault',
-      codes: ['F30005', '30005'],
-      title: '파워유닛: I2t 과부하', sub: 'SINAMICS S120/S150 · G120',
-      meaning: '정격 전류를 오래 넘겨 파워유닛 열부하 모델(r0036)이 100%에 도달했습니다.',
-      causes: ['연속 부하가 파워유닛 정격에 비해 큼', '반복 듀티가 정격 주기를 초과', '모터와 파워유닛 정격 전류 불일치'],
-      steps: ['r0036 열부하율과 실제 부하 전류를 확인합니다.', '모터·파워유닛 정격 전류를 비교합니다.', '듀티 사이클과 전류 제한 p0640을 조정합니다.', '반복되면 한 단계 큰 파워유닛을 검토합니다.'],
-      tia: 'Startdrive → r0036, r0067. TIA Watch Table로 부하 전류 추이 기록.',
-      params: ['r0036', 'p0640'], ack: 'IMMEDIATELY', src: [S.s120list], kw: ['과부하', 'I2t', '열부하']
-    },
-    {
-      id: 'drive-f30011', cat: 'drive', type: 'fault',
-      codes: ['F30011', '30011'],
-      title: '파워유닛: 메인 회로 상 결손', sub: 'SINAMICS S120/S150 · G120',
-      meaning: 'DC링크 리플이 커져 입력 상 하나가 빠졌거나 불평형이라고 판단했습니다.',
-      causes: ['메인 휴즈 단선 또는 상 결손', '상간 전압 불평형', '전원과 드라이브 사이 공진', '모터 상 결손'],
-      steps: ['전원 차단 후 메인 휴즈를 확인합니다.', '3상 전압을 측정합니다(활선은 자격자).', '단상 부하로 인한 불평형이 있는지 확인합니다.', '모터 케이블 상을 끝까지 점검합니다.'],
-      tia: 'Startdrive → Alarm list, r0069(상 전류).',
-      params: ['r0069'], ack: 'IMMEDIATELY', src: [S.s120fh1], kw: ['상결손', '휴즈', 'phase failure']
-    },
-    {
-      id: 'drive-f30015', cat: 'drive', type: 'fault',
-      codes: ['F30015', '30015'],
-      title: '파워유닛: 모터 케이블 상 결손', sub: 'SINAMICS S120/S150 · G120 (섀시형은 감시 없음)',
-      meaning: '드라이브와 모터 사이 케이블에서 상 하나가 끊긴 것으로 감지했습니다.',
-      causes: ['케이블 도체 단선 또는 단자 풀림', 'U/f 운전에서 stall, 불안정한 속도 루프가 같은 현상을 만듦'],
-      steps: ['드라이브–모터 케이블과 단자를 양끝에서 확인합니다.', 'U/f 운전이면 램프 시간을 늘려 stall을 없앱니다.', '케이블을 교체하거나 단자를 재체결합니다.'],
-      tia: 'Startdrive → Alarm list, r0069.',
-      params: ['r0069', 'p1120'], ack: 'IMMEDIATELY', src: [S.s120fh1], kw: ['상결손', '모터케이블', '단선']
-    },
-    {
-      id: 'drive-f30021', cat: 'drive', type: 'fault',
-      codes: ['F30021', '30021'],
-      title: '파워유닛: 지락', sub: 'SINAMICS S120/S150 · G120',
-      meaning: '세 상 전류의 합으로 지락을 감지했습니다. 임계값은 p0287입니다.',
-      causes: ['모터 케이블 절연 손상', '모터 권선 지락', '제동저항·브레이크 배선 단락', '전류 센서 결함'],
-      steps: ['전원 차단·방전 확인 후 모터와 케이블 절연을 자격자가 측정합니다.', '제동저항과 브레이크 케이블을 확인합니다.', 'p0287 임계값이 실제와 맞는지 확인합니다.', '절연 양호한데 반복되면 파워유닛 전류 센서를 의심합니다.'],
-      tia: 'Startdrive → r0069[6] (상 전류 합), p0287.',
-      params: ['r0069', 'p0287'], ack: 'IMMEDIATELY', src: [S.s120fh1], kw: ['지락', 'ground fault', '절연']
-    },
-    {
-      id: 'drive-f31100', cat: 'drive', type: 'fault',
-      codes: ['F31100', '31100'],
-      title: '엔코더 1: 제로마크 간격 오류', sub: 'SINAMICS S120/S150',
-      meaning: '측정한 제로마크 간격이 파라미터에 설정한 간격과 다릅니다. r0949에 마지막 측정 간격이 증분 단위로 남습니다(4증분 = 1펄스).',
-      causes: ['엔코더 케이블 EMC 불량', '커넥터 접촉 불량', '제로마크가 등간격이 아닌 엔코더 사용', 'p0424(리니어)/p0425(로터리) 설정 불일치'],
-      steps: ['엔코더 케이블을 EMC 규정대로 배선했는지 확인합니다.', '플러그 연결부를 점검합니다.', '엔코더 형식과 제로마크 간격을 확인하고 p0424/p0425를 맞춥니다.', '고속에서만 나면 p0438 필터 시간을 줄입니다.', '반복되면 엔코더 또는 케이블을 교체합니다.'],
-      tia: 'Startdrive → Encoder 진단, r0949. 펄스 수 p0408도 함께 확인.',
-      params: ['p0424', 'p0425', 'p0438', 'r0949'], ack: 'PULSE INHIBIT', src: [S.s120list], kw: ['엔코더', 'zeromark', '제로마크']
-    },
-    {
-      id: 'drive-f31120', cat: 'drive', type: 'fault',
-      codes: ['F31120', '31120'],
-      title: '엔코더 1: 전원 공급 이상', sub: 'SINAMICS S120/S150',
-      meaning: '엔코더 전원 감시가 동작했습니다. r0949을 2진수로 읽으면 원인이 비트로 나옵니다.',
-      causes: ['bit0 감지선 저전압 — 케이블·커넥터 확인', 'bit1~3 엔코더 전원 과전류 — 케이블/엔코더 교체', 'bit4 PM을 통한 24V 과부하', 'bit5 EnDat 과전류, bit6/7 EnDat 과전압·HW 결함'],
-      steps: ['r0949을 2진수로 읽어 어떤 비트가 켜졌는지 확인합니다.', '엔코더 케이블 품번이 맞는지 확인합니다. 6FX2002-2EQ00과 2CH00을 바꿔 끼우면 전원 핀이 반전되어 엔코더가 파손될 수 있습니다.', 'SMC30이면 bit0에서 p0404.22를 확인합니다.', '과전류 비트면 엔코더·케이블을 교체합니다.'],
-      tia: 'Startdrive → r0949(2진 표시), p0404.22.',
-      params: ['r0949', 'p0404'], ack: 'PULSE INHIBIT', src: [S.s120list], kw: ['엔코더 전원', 'EnDat', 'SMC30']
-    },
-    {
-      id: 'drive-f31110', cat: 'drive', type: 'fault',
-      codes: ['F31110', '31110'],
-      title: '엔코더 1: 직렬 통신 오류', sub: 'SINAMICS S120/S150',
-      meaning: '엔코더와 평가 모듈 사이의 직렬 통신 프로토콜 전송에 오류가 생겼습니다. r0949을 2진수로 읽으면 CRC 오류·무응답 등 원인이 비트로 나옵니다.',
-      causes: ['엔코더 케이블 EMC·차폐 불량', '커넥터 접촉 불량', '엔코더 또는 Sensor Module 결함', '엔코더 형식·파라미터 불일치'],
-      steps: ['엔코더 케이블 차폐와 접지를 확인합니다.', '커넥터를 재체결하고 핀 손상을 확인합니다.', 'r0949 비트로 원인을 구분합니다.', '엔코더·케이블·Sensor Module을 순서대로 교체 시험합니다.', 'Sensor Module 펌웨어와 엔코더 형식을 확인합니다.'],
-      tia: 'Startdrive → r0949(2진 표시), Sensor Module 진단.',
-      params: ['r0949', 'p0404', 'p0491'], ack: 'PULSE INHIBIT', src: [S.s120list], kw: ['엔코더 통신', 'CRC', 'Sensor Module']
-    },
-    {
-      id: 'drive-f31115', cat: 'drive', type: 'fault',
-      codes: ['F31115', '31115'],
-      title: '엔코더 1: A/B 트랙 진폭 오류(낮음)', sub: 'SINAMICS S120/S150',
-      meaning: 'A·B 트랙 합성 신호 레벨(A²+B²의 제곱근)이 허용 하한 아래로 내려갔습니다. r0949은 yyyyxxxx 16진수로, xxxx가 A트랙·yyyy가 B트랙 레벨입니다.',
-      causes: ['엔코더 케이블·차폐 불량', '커넥터 접촉 불량', '엔코더 또는 케이블 손상', 'Sensor Module 접점 불량', '측정 헤드 간격·베어링 이상'],
-      steps: ['r0949을 16진수로 읽어 A/B 트랙 레벨을 확인합니다(500mV ≈ 5333 hex).', '케이블 차폐·접지와 커넥터를 확인합니다.', 'Sensor Module 접점을 점검합니다.', '자체 베어링이 없는 측정기는 스캔 헤드를 조정하고, 있는 측은 축방향 힘이 걸리지 않게 합니다.', '엔코더·케이블을 교체합니다.'],
-      tia: 'Startdrive → r0949, 엔코더 진단.',
-      params: ['r0949', 'p0491'], ack: 'PULSE INHIBIT', src: [S.s120list], kw: ['엔코더 진폭', 'A/B 트랙', '신호 레벨']
-    },
-    {
-      id: 'drive-f31125', cat: 'drive', type: 'fault',
-      codes: ['F31125', '31125'],
-      title: '엔코더 1: A/B 트랙 신호 레벨 과대', sub: 'SINAMICS S120/S150',
-      meaning: 'A·B 트랙 합성 신호 레벨이 허용 상한(약 750mV)을 넘었습니다. r0949은 yyyyxxxx로 A/B 트랙 레벨을 담습니다.',
-      causes: ['엔코더 신호 레벨 과대', '케이블·차폐 불량', '엔코더 또는 케이블 손상', '아날로그/디지털 변환기 과입력'],
-      steps: ['r0949을 16진수로 읽어 트랙 레벨을 확인합니다.', '케이블 차폐·접지를 확인합니다.', '엔코더 또는 케이블을 교체합니다.'],
-      tia: 'Startdrive → r0949, 엔코더 진단.',
-      params: ['r0949', 'p0491'], ack: 'PULSE INHIBIT', src: [S.s120list], kw: ['엔코더 진폭', '과대']
-    },
-    {
-      id: 'drive-f31150', cat: 'drive', type: 'fault',
-      codes: ['F31150', '31150'],
-      title: '엔코더 1: 초기화 오류', sub: 'SINAMICS S120/S150',
-      meaning: 'p0404에 설정한 엔코더 기능을 실행할 수 없어 초기화에 실패했습니다. r0949을 16진수로 읽으면 p0404와 같은 비트 배열로 고장 트랙이 표시됩니다(예: bit5 = C/D 트랙 오류).',
-      causes: ['p0404 엔코더 구성 오류', '엔코더 형식(증분/절대) 불일치', 'SMCxx 엔코더 케이블 불량', '엔코더 교체·파킹 후 초기화 실패'],
-      steps: ['p0404 설정이 실제 엔코더와 맞는지 확인합니다.', '엔코더 형식과 SMCxx 케이블을 확인합니다.', 'r0949 비트로 어느 트랙인지 확인합니다.', '함께 발생한 다른 엔코더 폴트를 확인합니다.', '엔코더 교체 후 재 커미셔닝하고 리셋합니다.'],
-      tia: 'Startdrive → p0404, r0949, 엔코더 커미셔닝.',
-      params: ['p0404', 'r0949', 'p0491'], ack: 'PULSE INHIBIT', src: [S.s120list], kw: ['엔코더 초기화', 'p0404', 'C/D 트랙']
-    },
-    {
-      id: 'drive-f07900', cat: 'drive', type: 'fault',
-      codes: ['F07900', '07900'],
-      title: '드라이브: 모터 블록(속도제어기 한계)', sub: 'SINAMICS S120/S150 · G120 (서보는 블록/속도제어기 포화)',
-      meaning: '모터가 p2177 시간 동안 토크 한계에서 p2175 속도 임계값 아래에 머물렀습니다. 속도 실제값이 진동해 제어기 출력이 계속 한계에 닿아도 같은 감지가 됩니다.',
-      causes: ['기계적 걸림·충돌·브레이크 미해제', '토크 한계(r1538/r1539)가 낮게 설정', 'p2175/p2177 감시값이 현장과 불일치', '엔코더 실제값 반전(p0410) 또는 엔코더 연결 불량'],
-      steps: ['축이 손으로 돌아가는지, 브레이크가 풀리는지 확인합니다.', 'r1538/r1539 유효 토크 한계를 확인합니다.', 'p2175/p2177을 공정에 맞게 조정합니다.', 'p0410 실제값 반전과 엔코더 연결·p0408을 확인합니다.', 'EPOS 사용 중이면 모터링/회생 한계 p1528/p1529를 다시 확인합니다.'],
-      tia: 'Startdrive → r1538, r1539, p2175, p2177. TIA에서는 토크 실제값 추이를 Trace로 기록.',
-      params: ['p2175', 'p2177', 'r1538', 'r1539', 'p0410'], ack: 'IMMEDIATELY', src: [S.s120list, S.g120list], kw: ['모터 블록', '토크 한계', 'stall']
-    },
-    {
-      id: 'drive-f07410', cat: 'drive', type: 'fault',
-      codes: ['F07410', '07410'],
-      title: '드라이브: 전류제어기 출력 한계', sub: 'SINAMICS S120/S150 · G120',
-      meaning: '전류 실제값이 0인데 Uq 설정이 16ms 이상 한계에 머물렀습니다. 모터가 실제로 연결되지 않았거나 전류가 흐르지 않는 상태입니다.',
-      causes: ['모터 미연결 또는 모터 접촉기 열림', '모터 데이터와 결선(성형/델타) 불일치', 'DC링크 전압 없음', '파워유닛 결함', '플라잉 리스타트 미설정'],
-      steps: ['모터 연결과 접촉기를 확인합니다.', '모터 파라미터와 결선 방식을 확인합니다.', 'r0070으로 DC링크 전압을 확인합니다.', '플라잉 리스타트 p1200을 검토합니다.', '반복되면 파워유닛을 점검합니다.'],
-      tia: 'Startdrive → r0070, 모터 데이터셋 p0300대, p1200.',
-      params: ['r0070', 'p1200', 'p0640'], ack: 'IMMEDIATELY', src: [S.g120list], kw: ['전류제어기', 'Uq', '모터 미연결']
-    },
-    {
-      id: 'drive-f07412', cat: 'drive', type: 'fault',
-      codes: ['F07412', '07412'],
-      title: '드라이브: 커뮤테이션 각도 오류(모터 모델)', sub: 'SINAMICS S120/S150 (모터 모델 기반 제어)',
-      meaning: '모터 모델이 예상한 축 이동과 실제 이동이 다릅니다. 엔코더가 없거나 잘못 설정된 상태에서 자주 나타납니다.',
-      causes: ['엔코더 결함 또는 미설정', '모터 파라미터 불일치', '모터·드라이브 결함', '초기 극위치 학습 실패'],
-      steps: ['엔코더 형식·펄스 수·극위치 설정을 확인합니다.', '모터 데이터 식별(정지/회전 측정)을 다시 수행합니다.', '배선과 엔코더 신호를 확인합니다.', '반복되면 모터·드라이브 하드웨어를 점검합니다.'],
-      tia: 'Startdrive → 모터 데이터 식별, 엔코더 설정, r0092/r0093(극위치).',
-      params: ['p0408', 'p1980'], ack: 'IMMEDIATELY', src: [S.s120list], kw: ['커뮤테이션', '극위치', '엔코더 미설정']
-    },
-    {
-      id: 'drive-f01910', cat: 'drive', type: 'fault',
-      codes: ['F01910', '01910'],
-      title: '필드버스 설정값 타임아웃', sub: 'SINAMICS S120/S150 · G120',
-      meaning: '필드버스에서 설정값 수신이 끊겼습니다. 감시 시간 p2040 안에 설정값이 오지 않으면 설정된 정지 반응으로 폴트가 납니다.',
-      causes: ['버스 연결 단선·불량', '상위 컨트롤러 전원 OFF', '컨트롤러가 STOP 상태', 'p2040 감시 시간이 너무 짧음'],
-      steps: ['버스 케이블과 커넥터를 확인합니다.', '상위 PLC/마스터가 RUN인지 확인합니다.', 'p2040을 현장 스캔 주기에 맞게 조정합니다.', 'PROFIBUS면 마스터 설정과 감시 시간을 확인합니다.'],
-      tia: 'Startdrive → p2040, p2047. TIA에서는 OB86/OB82와 PN 진단 동시 확인.',
-      params: ['p2040', 'p2047'], ack: 'IMMEDIATELY', src: [S.s120list], kw: ['필드버스', '타임아웃', 'setpoint timeout']
-    },
-    {
-      id: 'drive-a07400', cat: 'drive', type: 'alarm',
-      codes: ['A07400', '07400'],
-      title: '드라이브: DC링크 최대 전압 컨트롤러 동작', sub: 'SINAMICS S120/S150 · G120',
-      meaning: 'DC링크 전압이 상한에 닿아 Vdc_max 컨트롤러가 감속 램프를 자동으로 늘렸습니다. 설정 속도와 실제 속도 사이에 편차가 생깁니다.',
-      causes: ['감속 램프가 짧아 회생 에너지가 몰림', '부하가 계속 모터를 돌리는 회생 상태'],
-      steps: ['감속 시간을 늘립니다.', '원하지 않으면 Vdc_max를 끕니다(p1240=0 벡터, p1280=0 U/f).', '램프를 바꿀 수 없으면 제동초퍼/회생 유닛을 검토합니다.'],
-      tia: 'Startdrive → r1242, r1282, p1240/p1280.',
-      params: ['r1242', 'r1282', 'p1240', 'p1280'], ack: '없음(자동 소멸)', src: [S.g120list], kw: ['Vdc_max', '회생', '경고']
-    },
-    {
-      id: 'drive-f01600', cat: 'drive', type: 'fault',
-      codes: ['F01600', '01600'],
-      title: 'SI CU: STOP A 트리거됨', sub: 'SINAMICS S120 Safety Integrated (Control Unit 채널)',
-      meaning: '안전 기능이 STOP A를 발생시켜 CU의 모든 드라이브 펄스를 차단했습니다. STOP F에서 p9658 경과 후 STOP A로 넘어오는 경우가 많습니다.',
-      causes: ['F-DI/PROFIsafe를 통한 STO 선택', 'SI 두 채널 교차 비교 불일치(F01611 등) 후 STOP F 경과', '안전 파라미터·배선 변경'],
-      steps: ['먼저 선행 SI 폴트(F01611, C01770 등)를 확인합니다.', 'F-DI 배선과 PROFIsafe 통신 상태를 확인합니다.', 'STO가 선택된 상태인지 확인하고, 해제 후 리셋합니다.', 'p9658 전환 시간과 p9650 허용 시간을 확인합니다.'],
-      tia: 'Startdrive → Safety Integrated 진단, r9720~r9723, p9658.',
-      params: ['p9658', 'p9650', 'p9652'], ack: 'STO 해제 후 리셋',
-      warn: '안전 기능은 우회하지 않습니다. 상태 확인과 공식 절차만 따르세요.',
-      src: [S.s120safe], kw: ['STO', 'Safety', 'STOP A', 'PROFIsafe']
-    },
-    {
-      id: 'drive-f30600', cat: 'drive', type: 'fault',
-      codes: ['F30600', '30600'],
-      title: 'SI P2: STOP A 트리거됨 (드라이브)', sub: 'SINAMICS S120 Safety Integrated (드라이브 감시 채널)',
-      meaning: '해당 드라이브 오브젝트의 안전 감시 채널이 STOP A를 발생시켰습니다. F01600과 짝으로 나타나는 경우가 많습니다.',
-      causes: ['SI 채널 교차 비교 불일치 후 STOP F 경과', 'STO 선택', '안전 배선·파라미터 불일치'],
-      steps: ['F01600/F01611 등 선행 폴트를 먼저 확인합니다.', '해당 축의 STO 선택 상태와 F-DI를 확인합니다.', '원인 제거 후 STO를 해제하고 리셋합니다.', '반복되면 SI 강제 점검(p9659)과 배선을 점검합니다.'],
-      tia: 'Startdrive → Safety 진단, r9720~r9723.',
-      params: ['p9658', 'p9659'], ack: 'STO 해제 후 리셋',
-      warn: '안전 기능은 우회하지 않습니다.', src: [S.s120safe], kw: ['STO', 'Safety', 'STOP A']
-    },
-    {
-      id: 'drive-f07452', cat: 'drive', type: 'fault',
-      codes: ['F07452', '07452'],
-      title: 'LR: 추종 오차 초과 (Following error)', sub: 'SINAMICS S120 EPOS / 위치 제어',
-      meaning: '위치 설정값과 실제값의 차이(r2563)가 허용치 p2546을 넘었습니다.',
-      causes: ['토크·가속 능력 초과', '측정 시스템 결함', '엔코더 케이블 단선', '위치 제어 방향(부호) 설정 오류', '기계적 걸림', '이송 속도·설정값 차이가 과도'],
-      steps: ['r2563 현재 추종 오차와 p2546 허용치를 비교합니다.', '부하 토크와 가속도가 한계를 넘는지 확인합니다.', '엔코더·케이블과 제어 방향 부호를 확인합니다.', '기계 걸림을 확인합니다.', '이송 속도와 설정값 변화율을 낮춰 시험합니다.'],
-      tia: 'Startdrive → r2563, p2546. TIA Trace로 위치 설정/실제값 동시 기록.',
-      params: ['r2563', 'p2546', 'p2538'], ack: 'IMMEDIATELY', src: [S.s120drive], kw: ['추종오차', 'following error', 'EPOS']
-    },
-    {
-      id: 'drive-params', cat: 'drive', type: 'param',
-      codes: ['r0945', 'r0947', 'r0949', 'r2131', 'r2132', 'r0002', 'r0026'],
-      title: '드라이브 폴트·알람 읽는 파라미터', sub: 'SINAMICS S120/S210/V90 공통 구조',
-      meaning: '패널에 코드가 보여도 값까지 봐야 원인이 좁혀집니다. 폴트 버퍼는 현재 고장 8건 + 과거 7케이스(8건씩)를 보관합니다.',
+      id: 'drive-params', cat: 'drive', type: 'param', models: ['v20', 'g120', 's120', 's210', 'v90'], fam: 'drive',
+      codes: ['r0945', 'r0947', 'r0949', 'r2131', 'r2132', 'r2122', 'r2124', 'r0026'],
+      title: '드라이브 폴트·알람 읽는 파라미터', sub: 'SINAMICS G120 · S120 · S210 · V90 공통 구조',
+      meaning: '패널에 코드가 보여도 값까지 봐야 원인이 좁혀집니다. 폴트 버퍼는 현재 고장과 과거 케이스를 함께 보관합니다.',
       causes: [],
-      steps: ['r0945: 폴트 코드 버퍼. [0]이 현재 고장 1번, [8]부터 과거 케이스입니다.', 'r0947: 폴트 번호, r0949: 폴트 값(상·비트·파라미터 번호).', 'r2131: 현재 활성 폴트 코드(0이면 없음), r2132: 마지막 알람 코드.', 'r0002: 드라이브 상태(운전/정지/폴트 등), r0026: DC링크 전압.', 'V90 등 4자리 코드 기기는 r0945/r0949, r2122(알람 코드)/r2124(알람 값)를 사용합니다.'],
+      steps: ['r0945: 폴트 코드 버퍼. [0]이 현재 고장 1번, [8]부터 과거 케이스입니다.', 'r0947: 폴트 번호, r0949: 폴트 값(상·비트·파라미터 번호).', 'r2131: 현재 활성 폴트 코드(0이면 없음), r2132: 마지막 알람 코드.', 'V90·S210 등 4자리 표기 기기는 r2122(알람 코드)·r2124(알람 값)를 함께 봅니다.', 'r0026: DC링크 전압. 전원·프리차징 문제를 볼 때 먼저 확인합니다.'],
       tia: 'Startdrive/STARTER → Expert list에서 직접 조회. TIA는 SINA_PARA로 r0945~r0949 판독, Watch Table로 r2131/r2132 모니터링.',
-      params: ['r0945', 'r0947', 'r0949', 'r2131', 'r2132', 'r0002', 'r0026'], ack: '—', src: [S.s120list, S.v90], kw: ['폴트 버퍼', '알람 버퍼', '진단 파라미터']
+      params: ['r0945', 'r0947', 'r0949', 'r2131', 'r2132', 'r0026'], ack: '—',
+      src: [S.s120list, S.g120list, S.v90], kw: ['폴트 버퍼', '알람 버퍼', '진단 파라미터']
     },
-
     /* ======================= 통신 ======================= */
     {
       id: 'comm-7000', cat: 'comm', type: 'status', codes: ['7000', '16#7000'],
@@ -1155,10 +937,34 @@
           { w: { sf: 'yellow' }, tone: 'warn', v: '정비 경보', d: '정비 요구가 있습니다. 진단을 확인하세요.', cards: ['pn-sf'] },
           { w: { on: 'off' }, tone: 'bad', v: '전자/센서 전원 없음', d: 'ON LED가 꺼져 있습니다. 공급 전압을 확인하세요.', cards: [] }
         ]
+      },
+      {
+        id: 's71200', name: 'S7-1200 CPU', sub: 'RUN/STOP · ERROR · MAINT · LINK · Rx/Tx',
+        leds: [
+          { id: 'run', label: 'RUN/STOP', opts: [['off', '소등'], ['green', '녹색 점등'], ['yellow', '황색 점등'], ['gy', '황/녹 교대 점멸']] },
+          { id: 'err', label: 'ERROR', opts: [['off', '소등'], ['red', '적색 점등'], ['fr', '적색 점멸']] },
+          { id: 'maint', label: 'MAINT', opts: [['off', '소등'], ['yellow', '황색 점등'], ['fy', '황색 점멸']] },
+          { id: 'link', label: 'LINK (PN)', opts: [['off', '소등'], ['green', '녹색 점등']] },
+          { id: 'rx', label: 'Rx/Tx (PN)', opts: [['off', '소등'], ['yellow', '황색 점등']] }
+        ],
+        combos: [
+          { w: { run: 'off', err: 'off', maint: 'off' }, tone: 'bad', v: '전원 없음', d: '전원이 꺼져 있거나 부족합니다. 24V 공급과 휴즈를 확인하세요.', cards: [] },
+          { w: { run: 'green', err: 'off', maint: 'off' }, tone: 'ok', v: '정상 RUN', d: 'CPU가 RUN 모드입니다.', cards: [] },
+          { w: { run: 'yellow', err: 'off', maint: 'off' }, tone: 'warn', v: 'STOP 모드', d: 'STOP 상태입니다. 진단 버퍼의 최신 항목과 STOP 원인을 확인하세요.', cards: ['cpu-diagbuffer', 'cpu-ob80', 'cpu-ob121'] },
+          { w: { run: 'gy', err: 'off', maint: 'off' }, tone: 'ok', v: '시동/자체진단/펌웨어 갱신 중', d: '정상 시동 전환입니다. 잠시 기다리세요.', cards: [] },
+          { w: { run: 'yellow', err: 'off', maint: 'fy' }, tone: 'warn', v: '메모리카드 제거 필요', d: '메모리카드 평가가 끝났습니다. 카드를 빼고 RUN 또는 MRES 후 재투입하세요.', cards: ['cpu-diagbuffer'] },
+          { w: { run: 'green', err: 'fr', maint: 'off' }, tone: 'warn', v: '진단 이벤트 있음', d: 'RUN은 유지되지만 진단 이벤트가 있습니다. 버퍼에서 모듈·채널을 특정하세요.', cards: ['cpu-diagbuffer', 'cpu-ob86'] },
+          { w: { run: 'yellow', err: 'fr', maint: 'off' }, tone: 'warn', v: 'STOP + 오류', d: 'STOP 상태에서 오류가 있습니다(3초만 점멸했다면 과거 오류). 진단 버퍼를 확인하세요.', cards: ['cpu-diagbuffer'] },
+          { w: { run: 'green', err: 'off', maint: 'yellow' }, tone: 'warn', v: '정비 요청', d: '강제 입출력(Forced I/O) 또는 배터리 교체 요청입니다.', cards: ['cpu-led'] },
+          { w: { run: 'yellow', err: 'red', maint: 'off' }, tone: 'bad', v: '하드웨어 결함', d: '하드웨어 결함 상태입니다. 전원을 끄고 재투입한 뒤에도 같으면 교체·지원 대상입니다.', cards: ['cpu-diagbuffer'] },
+          { w: { run: 'gy', err: 'fr', maint: 'fy' }, tone: 'bad', v: 'LED 테스트 또는 펌웨어 결함', d: '시동 중 LED 테스트이거나 CPU 펌웨어 결함입니다. 계속되면 지원을 요청하세요.', cards: ['cpu-diagbuffer'] },
+          { w: { run: 'yellow', err: 'fr', maint: 'fy' }, tone: 'bad', v: 'CPU 구성 버전 불일치', d: '알 수 없거나 호환되지 않는 CPU 구성입니다. 카드/프로그램 버전을 맞추고 공장초기화를 검토하세요.', cards: ['cpu-diagbuffer', 'cfg-address'] }
+        ]
       }
     ],
     tables: [
       { title: 'S7-1500 CPU LED 조합', src: S.cpuled, rows: [['RUN 녹색 / ERROR 소등 / MAINT 소등', '정상 RUN'], ['RUN 황색 / ERROR 소등 / MAINT 소등', 'STOP'], ['RUN 녹색 / ERROR 적색 점멸 / MAINT 소등', '진단 이벤트 있음'], ['RUN 녹색 / ERROR 소등 / MAINT 황색 점등', '정비 요구'], ['RUN 녹색 / ERROR 소등 / MAINT 황색 점멸', '구성 불량'], ['RUN 황색 / ERROR 적색 점멸 / MAINT 황색 점멸', 'CPU 오류 — 진단 버퍼'], ['RUN 황색 / ERROR 소등 / MAINT 소등', 'STOP (STOP ACTIVE LED 별도 확인)']] },
+      { title: 'S7-1200 CPU LED (Table 15-1)', src: S.s1200led, rows: [['STOP/RUN 소등 / ERROR 소등 / MAINT 소등', '전원 없음'], ['STOP/RUN 황·녹 교대 점멸 / ERROR - / MAINT 소등', '시동·자체진단·펌웨어 갱신'], ['STOP/RUN 황색 / ERROR - / MAINT -', 'STOP 모드'], ['STOP/RUN 녹색 / ERROR - / MAINT -', 'RUN 모드'], ['STOP/RUN 황색 / ERROR - / MAINT 황색 점멸', '메모리카드 제거 필요'], ['STOP/RUN 점등 / ERROR 적색 점멸 / MAINT -', '오류(내부 오류·메모리카드·구성 불일치)'], ['STOP/RUN 점등 / ERROR - / MAINT 황색', '정비 요청(강제 I/O·배터리 교체)'], ['STOP/RUN 황색 / ERROR 적색 점등 / MAINT 소등', '하드웨어 결함'], ['STOP/RUN 교대 점멸 / ERROR 적색 점멸 / MAINT 황색 점멸', 'LED 테스트 또는 CPU 펌웨어 결함'], ['STOP/RUN 황색 / ERROR 적색 점멸 / MAINT 황색 점멸', '알 수 없거나 호환되지 않는 CPU 구성'], ['LINK 녹색', 'PROFINET 포트 연결됨'], ['Rx/Tx 황색', 'PROFINET 송수신 동작 중']] },
       { title: 'ET 200SP IM 155-6 LED', src: S.im155, rows: [['RN 소등 / ER 소등 / MT 소등', 'IM 전원 없음/부족'], ['ER 점멸', '그룹 오류·구성 불일치·파라미터 오류'], ['ER 적색 점등', '모듈/구성 오류'], ['ER+MT 조합 점멸', '구성 오류 코드 표시(서버 모듈 누락 등)']] },
       { title: 'SINAMICS V90 RDY/COM', src: S.v90, rows: [['RDY 소등', '24V 제어전원 없음'], ['RDY 녹색', '서보 ON'], ['RDY 적색', '서보 OFF/시동 중'], ['RDY 1Hz 적색 점멸', '알람/폴트'], ['COM 녹색', 'PROFINET IRT'], ['COM 0.5Hz 녹색 점멸', 'PROFINET RT'], ['COM 적색', '통신 고장']] }
     ]

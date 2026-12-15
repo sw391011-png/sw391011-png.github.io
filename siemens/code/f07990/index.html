@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="google-adsense-account" content="ca-pub-1228559005793652">
+<title>지멘스 알람 한글 해석 — F07990 드라이브: 모터 데이터 식별 오류 | PLC 닥터</title>
+<meta name="description" content="F07990 (Drive: Incorrect motor data identification) — 모터 데이터 식별(자동 측정)이 실패했습니다. 결선·정격을 확인합니다.">
+<meta name="keywords" content="지멘스 알람 한글 해석, SINAMICS, G120, S120, V20, S210, V90, Fault, Alarm, PLC 닥터">
+<link rel="canonical" href="https://sw391011-png.github.io/siemens/code/f07990/">
+<meta property="og:title" content="지멘스 알람 한글 해석 — F07990 드라이브: 모터 데이터 식별 오류 | PLC 닥터">
+<meta property="og:description" content="F07990 (Drive: Incorrect motor data identification) — 모터 데이터 식별(자동 측정)이 실패했습니다. 결선·정격을 확인합니다.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://sw391011-png.github.io/siemens/code/f07990/">
+<meta property="og:site_name" content="PLC 닥터">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="/siemens/icon-192.png">
+<link rel="apple-touch-icon" href="/siemens/icon-180.png">
+<style>
+:root{--bg:#0b0f14;--panel:#111820;--line:#243040;--tx:#e7edf5;--dim:#93a3b8;--acc:#f5a524;--teal:#00c2a8;--warn:#ff6b6b}
+@media(prefers-color-scheme:light){:root{--bg:#f7f9fc;--panel:#fff;--line:#dde5ef;--tx:#16202c;--dim:#5b6b7f;--acc:#b45309;--teal:#087f6d}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.7 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
+.wrap{max-width:52rem;margin:0 auto;padding:1rem 1rem 4rem}
+a{color:var(--teal)}
+header.top{border-bottom:1px solid var(--line);padding:.8rem 1rem;position:sticky;top:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);z-index:5}
+header.top .in{max-width:52rem;margin:0 auto;display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+header.top b{font-size:1.02rem}
+header.top a{text-decoration:none;color:var(--tx)}
+header.top .tag{font-size:.72rem;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:.1rem .5rem}
+h1{font-size:1.55rem;line-height:1.35;margin:.4rem 0 .2rem}
+.codes{display:flex;flex-wrap:wrap;gap:.4rem;margin:.6rem 0}
+.code{font:600 .95rem/1 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--panel);border:1px solid var(--line);border-radius:.5rem;padding:.42rem .6rem;color:var(--acc)}
+.sub{color:var(--dim);font-size:.92rem}
+.lead{font-size:1.06rem;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:.6rem;padding:.9rem 1rem;margin:1rem 0}
+h2{font-size:1.14rem;margin:1.8rem 0 .6rem;padding-bottom:.35rem;border-bottom:1px solid var(--line)}
+ul,ol{padding-left:1.25rem}
+li{margin:.3rem 0}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{text-align:left;padding:.5rem .55rem;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--dim);font-weight:600;font-size:.82rem}
+details{background:var(--panel);border:1px solid var(--line);border-radius:.6rem;padding:.6rem .8rem;margin:.8rem 0}
+summary{cursor:pointer;font-weight:600}
+.quote{white-space:pre-wrap;font-size:.9rem;color:var(--dim);margin:.6rem 0 0}
+.warn{border-left:4px solid var(--warn);background:color-mix(in srgb,var(--warn) 10%,transparent);padding:.7rem .9rem;border-radius:.5rem;margin:1rem 0;font-size:.94rem}
+.meta{display:flex;flex-wrap:wrap;gap:.4rem .9rem;font-size:.85rem;color:var(--dim);margin:.5rem 0}
+.nav{display:flex;justify-content:space-between;gap:.6rem;margin:2rem 0 0;font-size:.92rem}
+.nav a{text-decoration:none;border:1px solid var(--line);border-radius:.5rem;padding:.5rem .7rem;display:inline-block}
+.btn{font:inherit;background:var(--panel);color:var(--tx);border:1px solid var(--line);border-radius:.5rem;padding:.5rem .8rem;cursor:pointer;margin:.4rem .3rem 0 0}
+.rel{display:flex;flex-wrap:wrap;gap:.4rem}
+.rel a{font-size:.88rem;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:.28rem .6rem;background:var(--panel)}
+footer.f{border-top:1px solid var(--line);margin-top:2.5rem;padding-top:1rem;font-size:.85rem;color:var(--dim)}
+footer.f a{margin-right:.9rem}
+@media print{
+  header.top,.nav,.btn,.rel,.no-print{display:none!important}
+  body{background:#fff;color:#000}
+  .lead,details,table,.code{border-color:#999}
+  a{color:#000;text-decoration:underline}
+  details{page-break-inside:avoid}
+  details[open] summary::after{content:""}
+  h2{page-break-after:avoid}
+}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "TechArticle", "headline": "F07990 드라이브: 모터 데이터 식별 오류 — 지멘스 알람 한글 해석", "inLanguage": "ko", "url": "https://sw391011-png.github.io/siemens/code/f07990/", "description": "모터 데이터 식별(자동 측정)이 실패했습니다. 결선·정격을 확인합니다.", "about": [{"@type": "Thing", "name": "F07990"}, {"@type": "Thing", "name": "SINAMICS"}], "author": {"@type": "Organization", "name": "PLC 닥터"}, "publisher": {"@type": "Organization", "name": "PLC 닥터"}, "dateModified": "2026-12-16", "citation": ["https://cache.industry.siemens.com/dl/files/922/109817922/att_1133717/v1/G120C_list_man_0223_en-US.pdf", "https://cache.industry.siemens.com/dl/files/911/99682911/att_863921/v1/S120_S150_List_Manual_LH1_0414_eng.pdf"]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "F07990은 무슨 뜻인가요?", "acceptedAnswer": {"@type": "Answer", "text": "F07990는 G120, S120에서 'Drive: Incorrect motor data identification'(드라이브: 모터 데이터 식별 오류)을 뜻합니다. 모터 데이터 식별(자동 측정)이 실패했습니다. 결선·정격을 확인합니다."}}]}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "PLC 닥터", "item": "https://sw391011-png.github.io/siemens/"}, {"@type": "ListItem", "position": 2, "name": "코드 전체 목록", "item": "https://sw391011-png.github.io/siemens/code/"}, {"@type": "ListItem", "position": 3, "name": "F07990", "item": "https://sw391011-png.github.io/siemens/code/f07990/"}]}]}</script>
+</head>
+<body>
+<header class="top"><div class="in"><a href="/siemens/"><b>PLC 닥터</b></a>
+<span class="tag">지멘스 알람 한글 해석</span>
+<a class="tag" href="/siemens/code/">코드 전체 목록</a>
+<a class="tag" href="https://eeelect.tistory.com/" target="_blank" rel="noopener">전기전기전기 블로그</a>
+</div></header>
+<div class="wrap"><p class="sub"><a href="/siemens/code/">코드 전체 목록</a> › 드라이브/모션 › F07990</p><h1>F07990 — 드라이브: 모터 데이터 식별 오류</h1><div class="codes"><span class="code">F07990</span><span class="code">F7990</span><span class="code">07990</span></div><div class="sub">G120 · S120 · 공식 명칭: Drive: Incorrect motor data identification</div><div class="meta"><span>메시지 클래스: Error in the parameterization / configuration / commissioning procedure (18)</span><span>정지 반응: OFF2 (NONE, OFF1)</span><span>리셋: IMMEDIATELY</span></div><div class="lead">모터 데이터 식별(자동 측정)이 실패했습니다. 결선·정격을 확인합니다.</div><h2>모델별 표기와 차이</h2><table><thead><tr><th>모델</th><th>공식 표기</th><th>쪽수</th><th>정지 반응 / 리셋</th></tr></thead><tbody><tr><td>V20</td><td colspan="3" style="color:var(--dim)">이 목록의 매뉴얼에는 같은 번호가 수록되어 있지 않습니다</td></tr><tr><td>G120</td><td>Drive: Incorrect motor data identification</td><td>p.718</td><td>OFF2 (NONE, OFF1) / IMMEDIATELY</td></tr><tr><td>S120</td><td>Drive: Incorrect motor data identification</td><td>p.2587</td><td>OFF2 (NONE, OFF1) / IMMEDIATELY</td></tr><tr><td>S210</td><td colspan="3" style="color:var(--dim)">이 목록의 매뉴얼에는 같은 번호가 수록되어 있지 않습니다</td></tr><tr><td>V90</td><td colspan="3" style="color:var(--dim)">이 목록의 매뉴얼에는 같은 번호가 수록되어 있지 않습니다</td></tr></tbody></table><h2>공식 매뉴얼 원문(영어)</h2><details><summary>G120 — Drive: Incorrect motor data identification (p.718)</summary><div class="quote"><b>Cause</b>
+A fault has occurred during the identification routine. Fault value (r0949, interpret decimal): 1: Current limit value reached. 2: Identified stator resistance lies outside the expected range 0.1 ... 100% of Zn. 3: Identified rotor resistance lies outside the expected range 0.1 ... 100% of Zn. 4: identified stator reactance lies outside the expected range 50 ... 500 % of Zn. 5: identified magnetizing reactance lies outside the expected range 50 ... 500 % of Zn. 6: Identified rotor time constant lies outside the expected range 10 ms ... 5 s. 7: identified total leakage reactance lies outside the expected range 4 ... 50 % of Zn. 8: Identified stator leakage reactance lies outside the expected range 2 ... 50% of Zn. 9: Identified rotor leakage reactance lies outside the expected range 2 ... 50% of Zn. 10: Motor has been incorrectly connected. 11: Motor shaft rotates. 12: Ground fault detected. 15: Pulse inhibit occurred during motor data identification. 20: Identified threshold voltage of the semiconductor devices lies outside the expected range 0 ... 10 V. 30: Current controller in voltage limiting. 40: At least one identification contains errors. The identified parameters are not sa</div><div class="quote"><b>Remedy</b>
+For fault value = 1 ... 40: - check whether motor data have been correctly entered in p0300, p0304 ... p0311. - is there an appropriate relationship between the motor power rating and that of the power unit? The ratio of the power unit to the rated motor current should not be less than 0.5 and not be greater than 4. - check connection type (star-delta). For fault value = 4, 7: - check whether the inductance in p0233 is correctly set. - check whether motor has been correctly connected (star-delta). For fault value = 11 in addition: - deactivate oscillation monitoring (p1909.7 = 1). For fault value = 12: - check the power cable connections. - check the motor. - check the CT.</div></details><details><summary>S120 — Drive: Incorrect motor data identification (p.2587)</summary><div class="quote"><b>Cause</b>
+A fault has occurred during the identification routine. Fault value (r0949, interpret decimal): 10: Data set changeover during motor data identification. 101: Voltage amplitude even at 30% maximum current amplitude is too low to measure the inductance. 102, 104: Voltage limiting while measuring the inductance. 103: Maximum frequency exceeded during the rotating inductance measurement. 110: Motor not finely synchronized before the rotating measurement. 111: The zero mark is not received within 2 revolutions. 112:Fine synchronization is not realized within 8 seconds after the zero mark has been passed. 113: The power, torque or current limit is zero. 115: U/f control is active. 120: Error when evaluating the magnetizing inductance. 125: Cable resistance greater than the total resistance. 126: Series inductance greater than the total leakage inductance. 127: Identified leakage inductance negative. 128: Identified stator resistance negative. 129: Identified rotor resistance negative. 130: Drive data set changeover during the motor data identification routine. 140: The setpoint channel inhibits both directions. 160: Accelerating when determining kT, moment of inertia or reluctance torqu</div><div class="quote"><b>Remedy</b>
+For fault value = 10: - do not initiate a data set changeover during the motor data identification. For fault value = 101: - increase current limit (p0640) or torque limit (p1520, p1521). - check current controller gain (p1715). - reduce current controller sampling time (p0115). It may be impossible to completely identify the L characteristic, as required current amplitude is too high. - suppress meas. (p1909, p1959). Re fault value = 102, 104: - reduce current limit (p0640). - check current controller P gain. - suppress meas. (p1909, p1959). For fault value = 103: - increase external moment of inertia (if possible). - reduce current controller sampling time (p0115). - suppress meas. (p1909, p1959). For fault value = 110: - before rotating measurement, traverse motor over zero mark. For fault value = 111: - it is possible that encoder does not have zero mark. Correct setting in p0404.15. - encoder pulse number was incorrectly entered. Correct setting in p0408. - if zero mark signal is defective, replace encoder. For fault value = 112: - upgrade encoder software. For fault value = 113: - check the limits (p0640, p1520, p1521, p1530, p1531), correct the zero values. For fault value =</div></details><h2>출처</h2><ul><li><a href="https://cache.industry.siemens.com/dl/files/922/109817922/att_1133717/v1/G120C_list_man_0223_en-US.pdf" target="_blank" rel="noopener">SINAMICS G120C List Manual (02/2023)</a> — p.718</li><li><a href="https://cache.industry.siemens.com/dl/files/911/99682911/att_863921/v1/S120_S150_List_Manual_LH1_0414_eng.pdf" target="_blank" rel="noopener">SINAMICS S120/S150 List Manual (04/2014)</a> — p.2587</li></ul><button class="btn" type="button" onclick="window.print()">이 페이지 인쇄 / PDF</button><h2>같은 계열 코드</h2><div class="rel"><a href="/siemens/code/f07985/">F07985 드라이브: 속도제어기 최적화(진동) 오류</a><a href="/siemens/code/f7995/">F7995 모터 식별 실패</a><a href="/siemens/code/f07984/">F07984 드라이브: 관성 최적화 결과 이상</a><a href="/siemens/code/f07967/">F07967 드라이브: 극 위치 확인 오류</a><a href="/siemens/code/f07950/">F07950 모터 파라미터 오류</a><a href="/siemens/code/f07936/">F07936 드라이브: 부하 이탈(로드 페일)</a><a href="/siemens/code/f07925/">F07925 드라이브: 토크/속도 허용범위 이탈</a><a href="/siemens/code/f07924/">F07924 드라이브: 토크/속도 너무 높음</a></div><div class="nav"><a href="/siemens/code/">← 코드 전체 목록</a><a href="/siemens/">검색 앱에서 열기 →</a></div><footer class="f"><p>이 페이지는 <a href="/siemens/">PLC 닥터</a>의 코드 사전입니다. 검색창에서 코드·증상으로 찾고, LED 진단·모델 필터·현장 계산기를 함께 쓸 수 있습니다.</p><p><a href="https://eeelect.tistory.com/" target="_blank" rel="noopener">전기전기전기 블로그</a><a href="/">다른 도구</a></p><p>검증일 2026-12-16</p></footer></div>
+</body></html>
