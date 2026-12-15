@@ -1,239 +1,13 @@
-/* 선물·답례품 금액 판정소 — app.js (2026-12)
-   계산 기준: 2026년 공개 통계·관행 + ChatGPT 정리표 / 선물·지뢰·멘트: Claude(EBS AI이솦 한도 소진 → claude.ai) / 공유 카피: Gemini */
+/* 선물금액판정소 — app.js (2026-12)
+   계산 기준: 관행 기준(data.js) + 청탁금지법 판정(LEGAL) / 선물·지뢰·멘트: Claude(EBS AI이솦 한도 소진 → claude.ai) / 공유 카피: Gemini */
 (function () {
   "use strict";
 
   /* ── 기준 데이터 ───────────────────────────────────────── */
-  var SIT = {
-    birthday: { label: "생일",        emoji: "🎂", short: "생일" },
-    house:    { label: "집들이",      emoji: "🏠", short: "집들이" },
-    reply:    { label: "결혼·출산 답례", emoji: "🍼", short: "답례" },
-    thanks:   { label: "감사·명절",   emoji: "🙏", short: "감사" },
-    career:   { label: "퇴사·승진",   emoji: "🎉", short: "승진" },
-    hospital: { label: "병문안·위로", emoji: "🌿", short: "병문안" }
-  };
-  var REL = {
-    work:     { label: "직장 동료·상사", emoji: "💼", short: "직장" },
-    friend:   { label: "친한 친구",     emoji: "💛", short: "친구" },
-    lover:    { label: "썸·연인",       emoji: "💞", short: "연인" },
-    family:   { label: "부모님·친척",   emoji: "👪", short: "가족" },
-    neighbor: { label: "지인·이웃",     emoji: "🏘️", short: "지인" },
-    client:   { label: "거래처·선생님", emoji: "🤝", short: "거래처" }
-  };
-  /* [최소, 적정, 여유] 만원 — 2026 공개 통계·관행 기준 */
-  var BASE = {
-    birthday: { work: [1, 3, 5],  friend: [3, 5, 10], lover: [5, 10, 20], family: [5, 10, 20], neighbor: [1, 2, 3], client: [1, 3, 5] },
-    house:    { work: [2, 3, 5],  friend: [3, 5, 10], lover: [5, 10, 20], family: [5, 10, 20], neighbor: [2, 3, 5], client: [2, 3, 5] },
-    reply:    { work: [1, 2, 3],  friend: [2, 3, 5],  lover: [2, 3, 5],   family: [2, 5, 10],  neighbor: [1, 2, 3], client: [1, 2, 3] },
-    thanks:   { work: [2, 3, 5],  friend: [2, 5, 10], lover: [3, 5, 10],  family: [5, 10, 30], neighbor: [1, 3, 5], client: [2, 3, 5] },
-    career:   { work: [2, 3, 5],  friend: [3, 5, 10], lover: [5, 10, 20], family: [3, 5, 10],  neighbor: [1, 3, 5], client: [2, 3, 5] },
-    hospital: { work: [2, 3, 5],  friend: [3, 5, 10], lover: [3, 5, 10],  family: [5, 10, 20], neighbor: [2, 3, 5], client: [2, 3, 5] }
-  };
-  var INT = {
-    far:   { label: "거의 연락 안 함", short: "1년+ 안 봄", mult: 0.70 },
-    some:  { label: "가끔 안부",      short: "가끔 안부",  mult: 0.85 },
-    often: { label: "평소 친한 편",    short: "친한 편",    mult: 1.00 },
-    close: { label: "각별한 사이",     short: "각별함",     mult: 1.30 }
-  };
-  var TASTE = {
-    practical: { label: "실용파",     emoji: "🧴", desc: "쓰면 없어지는 게 좋아요" },
-    emotional: { label: "감성파",     emoji: "🕯️", desc: "분위기·취향을 좋아해요" },
-    food:      { label: "먹거리파",   emoji: "🍰", desc: "맛있는 게 최고예요" },
-    unknown:   { label: "잘 모름",    emoji: "❓", desc: "무난한 쪽으로" }
-  };
-  var METH = {
-    cash:  { label: "현금·상품권", short: "현금·상품권", mult: 1.00 },
-    thing: { label: "실물 선물",   short: "실물",        mult: 0.90 },
-    group: { label: "여럿이 모아서", short: "공동",       mult: 1.00 }
-  };
-  var GROUP = {
-    two:  { label: "2명",      n: 2, total: 1.5 },
-    few:  { label: "3~5명",    n: 4, total: 2.0 },
-    many: { label: "6명 이상", n: 6, total: 3.0 }
-  };
-  var BUD = {
-    tight:    { label: "절약", short: "절약", mult: 0.75 },
-    normal:   { label: "보통", short: "보통", mult: 1.00 },
-    generous: { label: "넉넉", short: "넉넉", mult: 1.20 }
-  };
-  var PAST = [0, 3, 5, 10, 20, 30];
+  var D = window.GIFT_DATA;
+  var SIT = D.SIT, REL = D.REL, BASE = D.BASE, INT = D.INT, TASTE = D.TASTE, METH = D.METH, GROUP = D.GROUP, BUD = D.BUD, PAST = D.PAST, GIFT = D.GIFT, MINE = D.MINE, MSG = D.MSG, GRADES = D.GRADES, LEGAL = D.LEGAL;
 
-  /* Claude 작성 — 실패 확률 낮은 선물. t: 성향 태그 */
-  var GIFT = {
-    birthday: [
-      [ { n: "록시땅 핸드크림 세트", w: "향 호불호가 적고 누구나 씀", t: "practical" },
-        { n: "투썸플레이스 케이크 기프티콘", w: "고르는 수고 없이 바로 씀", t: "food" },
-        { n: "미니 다육 화분", w: "책상 위에 부담 없는 초록", t: "emotional" },
-        { n: "컬러 양말 3족 세트", w: "사이즈 없고 실패 없음", t: "practical" } ],
-      [ { n: "논픽션 핸드크림·바디 미니 세트", w: "시그니처 향이라 선물 느낌이 남", t: "practical" },
-        { n: "드립백 커피 스페셜티 세트", w: "매일 아침 쓰는 소모품", t: "food" },
-        { n: "감성 무드등·캔들 세트", w: "방 분위기를 바꾸는 작은 조명", t: "emotional" },
-        { n: "올리브영 5만 원 상품권", w: "취향 모를 때 가장 안전", t: "practical" } ],
-      [ { n: "백화점 상품권 10만 원권", w: "직접 고르는 만족감", t: "practical" },
-        { n: "국내 브랜드 룸 디퓨저", w: "인테리어 겸용이라 오래 남음", t: "emotional" },
-        { n: "한우·수제 디저트 세트", w: "가족·친구 모두 만족", t: "food" },
-        { n: "가죽 카드지갑", w: "매일 쓰는 물건", t: "emotional" } ]
-    ],
-    house: [
-      [ { n: "세제·섬유유연제 세트", w: "어느 집이든 쓰는 소모품", t: "practical" },
-        { n: "소과 과일 한 상자", w: "나눠 먹기 좋고 부담 없음", t: "food" },
-        { n: "키친타월·핸드워시 세트", w: "이사 직후 가장 빨리 없어짐", t: "practical" },
-        { n: "미니 화병 + 조화", w: "자리 안 가리는 작은 초록", t: "emotional" } ],
-      [ { n: "호텔 수건 세트", w: "겹쳐도 소모되니 부담 없음", t: "practical" },
-        { n: "드립백 커피 세트", w: "취향 안 타는 무난함", t: "food" },
-        { n: "우드 트레이·코스터 세트", w: "인테리어를 안 가리는 소품", t: "emotional" },
-        { n: "미니 가습기", w: "새집 건조함에 바로 씀", t: "practical" } ],
-      [ { n: "르크루제 미니 꼬꼬떼", w: "주방 로망템, 새집에 어울림", t: "emotional" },
-        { n: "한우 선물세트", w: "집들이 식사에 바로 활용", t: "food" },
-        { n: "프리미엄 침구·수건 세트", w: "신혼집에 두루 필요", t: "practical" },
-        { n: "와인 2병 + 치즈 플래터", w: "집들이 술자리에 바로", t: "food" } ]
-    ],
-    reply: [
-      [ { n: "프리미엄 수건 2장 세트", w: "답례품 정석, 실패 없음", t: "practical" },
-        { n: "개별 포장 수제 쿠키", w: "나눠 주기 편함", t: "food" },
-        { n: "핸드크림·비누 미니 세트", w: "향 약하면 무난", t: "practical" },
-        { n: "유리병 꿀·잼 세트", w: "유통기한 길고 호불호 적음", t: "food" } ],
-      [ { n: "아기 거즈 손수건·턱받이 세트", w: "많이 써도 부족한 육아 소모품", t: "practical" },
-        { n: "베이커리 구움과자 세트", w: "유통기한 여유, 호불호 적음", t: "food" },
-        { n: "향 약한 룸스프레이", w: "신혼집 분위기용", t: "emotional" },
-        { n: "커플 머그 2P", w: "부부가 같이 씀", t: "emotional" } ],
-      [ { n: "백화점 상품권 10만 원권", w: "필요한 걸 직접 선택", t: "practical" },
-        { n: "프리미엄 수건·침구 세트", w: "신혼·육아 가정에 두루 필요", t: "practical" },
-        { n: "한우·갈비 세트", w: "양가 모두 만족", t: "food" },
-        { n: "커플 와인잔 세트", w: "기념일에도 씀", t: "emotional" } ]
-    ],
-    thanks: [
-      [ { n: "소포장 견과·건과일 세트", w: "개별 포장이라 부담 없음", t: "food" },
-        { n: "스팸·참치 선물세트", w: "명절 정석, 보관 편함", t: "food" },
-        { n: "고급 티백 세트", w: "커피 안 마셔도 무난", t: "food" },
-        { n: "손편지 + 미니 선물", w: "금액보다 마음이 남음", t: "emotional" } ],
-      [ { n: "참기름·들기름 세트", w: "호불호 거의 없는 명절 단골", t: "food" },
-        { n: "한과 선물세트", w: "과하지 않게 명절 분위기", t: "food" },
-        { n: "홍삼 스틱 10포", w: "부담 없는 건강 선물", t: "practical" },
-        { n: "다이어리·볼펜 세트", w: "새해 감사 인사에 잘 맞음", t: "practical" } ],
-      [ { n: "한우 선물세트", w: "어른 세대 만족도 높음", t: "food" },
-        { n: "정관장 홍삼 세트", w: "부모님·어른께 안정적", t: "practical" },
-        { n: "프리미엄 오일·소금 세트", w: "요리 관심층에 반응 좋음", t: "food" },
-        { n: "가죽 필통·펜 세트", w: "오래 쓰는 감사 선물", t: "emotional" } ]
-    ],
-    career: [
-      [ { n: "손편지 + 스타벅스 기프티콘", w: "마음 전달이 핵심", t: "emotional" },
-        { n: "미니 화분·다육이", w: "책상 위 부담 없는 축하", t: "emotional" },
-        { n: "다이어리·볼펜 세트", w: "새 자리에서 바로 씀", t: "practical" },
-        { n: "디저트 기프티콘", w: "부담 없이 기분 전환", t: "food" } ],
-      [ { n: "파커 조터 볼펜", w: "실용적이고 격식 있음", t: "practical" },
-        { n: "보온 텀블러", w: "새 직장에서 매일 씀", t: "practical" },
-        { n: "드립백 커피 + 머그", w: "새 자리 첫 커피", t: "food" },
-        { n: "탁상 무드등", w: "자리 옮겨도 계속 씀", t: "emotional" } ],
-      [ { n: "라미 만년필 각인", w: "오래 남는 기념품", t: "emotional" },
-        { n: "로지텍 MX 마우스", w: "업무 효율템, 실용적", t: "practical" },
-        { n: "오설록 티 컬렉션", w: "새 자리에서 나눠 마시기 좋음", t: "food" },
-        { n: "가죽 명함지갑", w: "새 명함을 넣을 것", t: "emotional" } ]
-    ],
-    hospital: [
-      [ { n: "본죽 기프티콘", w: "입맛 없을 때 부담 없음", t: "food" },
-        { n: "무가당 두유·곡물 음료", w: "식이 제한에 덜 걸림", t: "food" },
-        { n: "립밤·핸드크림 세트", w: "병실에서 바로 쓰는 소모품", t: "practical" },
-        { n: "미니 꽃 한 송이", w: "부피 없이 마음만", t: "emotional" } ],
-      [ { n: "수면양말·목베개 세트", w: "입원 생활 편의템", t: "practical" },
-        { n: "위로 봉투 5만 원", w: "실제로 가장 쓸모 있음", t: "practical" },
-        { n: "과일 컵·주스 세트", w: "손대기 편한 과일", t: "food" },
-        { n: "편안한 파자마", w: "갈아입기 편한 옷", t: "emotional" } ],
-      [ { n: "프리미엄 파자마·가운 세트", w: "입원 중 갈아입기 편함", t: "emotional" },
-        { n: "죽·반찬 정기배송권", w: "퇴원 후 식사 걱정 해결", t: "food" },
-        { n: "온열 목베개·안마기", w: "회복기에 오래 씀", t: "practical" },
-        { n: "프리미엄 과일 세트", w: "문병 선물의 기본", t: "food" } ]
-    ]
-  };
-  /* Claude 작성 — 피해야 할 지뢰 선물 */
-  var MINE = {
-    birthday: [
-      { n: "향수", w: "취향·알레르기 차이가 커서 시향 없이는 실패 확률이 높아요" },
-      { n: "사이즈 모르는 옷·신발", w: "교환하러 가는 일이 선물 기억으로 남아요" },
-      { n: "직장 상사·거래처에 고가 선물", w: "대가성 오해 소지, 받는 쪽도 부담" },
-      { n: "다이어트·건강 관련", w: "콤플렉스를 지적하는 뜻으로 읽혀요" }
-    ],
-    house: [
-      { n: "향 강한 디퓨저·향초", w: "새집 냄새와 섞이면 역효과, 두통 호소도" },
-      { n: "큰 액자·인테리어 소품", w: "집 분위기와 안 맞으면 처치 곤란" },
-      { n: "식기·냄비 단품", w: "이미 있거나 스타일이 달라 중복되기 쉬워요" },
-      { n: "관리 어려운 대형 화분", w: "식물을 안 키우는 집엔 부담" }
-    ],
-    reply: [
-      { n: "기저귀·젖병", w: "사이즈·브랜드 선호가 확실해서 못 쓰는 경우가 많아요" },
-      { n: "유통기한 짧은 생크림 케이크", w: "전달 시간에 변질 위험" },
-      { n: "로고만 박힌 기념품", w: "성의 없어 보이고 대부분 안 씀" },
-      { n: "계절 안 맞는 아기 옷", w: "사이즈보다 계절이 먼저 어긋나요" }
-    ],
-    thanks: [
-      { n: "공직자에게 5만 원 초과", w: "청탁금지법 위반 소지가 있어요" },
-      { n: "상사·거래처에 현금·상품권", w: "대가성 오해, 사내 윤리 규정에 걸릴 수 있어요" },
-      { n: "유통기한 임박 세트", w: "마트 재고 느낌이 나서 성의 없어 보여요" },
-      { n: "술", w: "안 마시는 사람도 있고 건강 상태를 모르면 실례" }
-    ],
-    career: [
-      { n: "상사 승진에 고가 시계·명품", w: "대가성 오해, 사내 윤리 규정 대상" },
-      { n: "단체 모금 강제 분담", w: "금액 부담이 인간관계 갈등으로 번져요" },
-      { n: "거래처에 현금·상품권", w: "청탁으로 오해받을 수 있어요" },
-      { n: "승진에서 빠진 동료 앞의 큰 선물", w: "분위기가 어색해져요" }
-    ],
-    hospital: [
-      { n: "꽃다발", w: "병원 반입 제한, 알레르기 위험" },
-      { n: "병명 모르는 음식", w: "당·염분 등 식이 제한에 걸릴 수 있어요" },
-      { n: "영양제·보약", w: "복용 약과 충돌 가능, 병이 심각하다는 암시로 읽혀요" },
-      { n: "강한 향수·방향제", w: "병실에서는 부담" }
-    ]
-  };
-  /* Claude 작성 — 센스 있는 한 줄 (카톡·문자 / 가까운 사이 / 격식 / 카드) */
-  var MSG = {
-    birthday: [
-      { k: "카톡·문자", v: "생일 축하해! 별거 아닌데 맛있게 먹어. 올해는 좀 편하게 보내자." },
-      { k: "가까운 사이", v: "생일 축하해. 뭐 갖고 싶은지 몰라서 내가 좋아하는 걸로 골랐어. 마음에 들면 좋겠다." },
-      { k: "격식", v: "생일 축하드립니다. 작은 선물 하나 보내요. 좋은 하루 보내세요." },
-      { k: "카드용", v: "생일 축하해요. 올 한 해도 잘 지내길." }
-    ],
-    house: [
-      { k: "카톡·문자", v: "집들이 초대 고마워! 입주 축하해. 필요한 거 하나 사 왔으니 편하게 써." },
-      { k: "가까운 사이", v: "드디어 새집이네. 놀러 갈 핑계 하나 생겼다. 축하해." },
-      { k: "격식", v: "새집 입주 축하드립니다. 변변치 않지만 보내드려요. 초대 감사합니다." },
-      { k: "카드용", v: "새 보금자리 축하해요. 오래 편안하길." }
-    ],
-    reply: [
-      { k: "카톡·문자", v: "축하해줘서 정말 고마웠어. 작은 마음이야. 맛있게 먹어." },
-      { k: "가까운 사이", v: "와줘서 고마워. 덕분에 든든했어. 조금 지나면 같이 밥 먹자." },
-      { k: "격식", v: "바쁘신 중에도 와주셔서 감사합니다. 작게나마 마음 전합니다." },
-      { k: "카드용", v: "함께해 주셔서 감사합니다. 늘 건강하세요." }
-    ],
-    thanks: [
-      { k: "카톡·문자", v: "항상 챙겨줘서 고마워. 명절 잘 보내." },
-      { k: "가족", v: "엄마, 항상 고마워요. 이번 명절엔 몸 챙기면서 푹 쉬세요." },
-      { k: "격식", v: "올 한 해 많이 배우고 도움 받았습니다. 작은 마음이니 편하게 받아주세요." },
-      { k: "카드용", v: "감사한 마음 담아 보냅니다. 따뜻한 연휴 되세요." }
-    ],
-    career: [
-      { k: "승진", v: "승진 축하드려요. 그동안 고생 많으셨는데 잘 맞는 자리 같아요." },
-      { k: "퇴사", v: "그동안 같이 일해서 좋았어요. 어디서든 잘되실 거예요. 연락해요." },
-      { k: "친한 동료", v: "고생했어. 다음 자리에서도 잘할 거 알아. 밥은 내가 살게." },
-      { k: "카드용", v: "함께 일해서 즐거웠어요. 앞날을 응원합니다." }
-    ],
-    hospital: [
-      { k: "카톡·문자", v: "소식 듣고 놀랐어. 지금은 아무 생각 말고 푹 쉬어. 필요한 거 있으면 말해." },
-      { k: "가까운 사이", v: "얼굴 보니까 마음이 좀 놓인다. 천천히 나아지자. 퇴원하면 맛있는 거 먹으러 가자." },
-      { k: "격식", v: "쾌유를 빕니다. 무리하지 마시고 충분히 쉬세요." },
-      { k: "카드용", v: "빠른 회복을 바랍니다. 푹 쉬세요." }
-    ]
-  };
-  /* 등급 배지 — 내 예정 금액 ÷ 적정 금액 */
-  var GRADES = [
-    { max: 0.60, name: "가벼운 마음", desc: "마음이 먼저인 사이, 조금 아쉬울 수 있어요", tone: "low", head: "조금 가벼운 쪽" },
-    { max: 0.85, name: "알뜰한 센스", desc: "부담 없이 정성만 전하는 실속형", tone: "mid", head: "부담 없는 딱 좋은 선" },
-    { max: 1.15, name: "센스 만점",   desc: "관계와 상황에 딱 맞는 정답 구간", tone: "good", head: "이 정도면 안전빵" },
-    { max: 1.50, name: "넉넉한 마음", desc: "받는 분이 고마움을 크게 느끼는 금액", tone: "good", head: "센스 챙긴 적정선" },
-    { max: 2.00, name: "특별한 정성", desc: "각별한 사이에서만 통하는 금액이에요", tone: "high", head: "각별함이 보이는 금액" },
-    { max: Infinity, name: "과유불급 주의", desc: "받는 분이 답례 부담을 느낄 수 있어요", tone: "warn", head: "조금 과한 쪽" }
-  ];
-
-  var state = { sit: "", rel: "", intimacy: "", taste: "unknown", method: "", group: "few", planned: 0, budget: "normal", past: 0, legal: false };
+  var state = { sit: "", rel: "", intimacy: "", taste: "unknown", method: "", group: "few", planned: 0, budget: "normal", past: 0, legal: false, direct: false };
   var last = null, judged = false;
   var $ = function (id) { return document.getElementById(id); };
   function clamp(n, a, b) { return Math.max(a, Math.min(b, n)); }
@@ -244,7 +18,87 @@
   }
 
   /* ── 계산 ─────────────────────────────────────────────── */
+  /* 청탁금지법이 걸리는가: 공직자·언론인을 고르거나 스위치를 켠 경우 */
+  function isLegal(s) { return s.rel === "official" || !!s.legal; }
+  function holidayNow() { return D.holidayWindow(D.kstToday()); }
+
+  /* 금액 판정 대신 '선물 불가'를 내는 경우 (선생님 / 직무상 직접 이해관계) */
+  function blocked(s, planned) {
+    var teacher = s.rel === "teacher";
+    var grade = teacher
+      ? { name: "선물 불가", desc: "현재 담임·교과 선생님께는 금액과 상관없이 선물이 안 돼요", tone: "warn", head: "손편지로 마음을 전하세요" }
+      : { name: "선물 불가", desc: "직무상 직접 이해관계라 5만 원 이하라도 안 돼요", tone: "warn", head: "이 사이엔 0원이 정답" };
+    var gifts = teacher ? [
+      { n: "학생이 직접 쓴 손편지", w: "권익위가 허용 사례로 드는 유일한 '선물'이에요", price: "0원" },
+      { n: "직접 만든 감사 카드", w: "산 물건이 아니라 학생이 만든 것이면 돼요", price: "0원" },
+      { n: "학급 대표의 공개 카네이션", w: "스승의 날 학생 대표가 공개적으로 드리는 꽃은 허용돼요(개인은 안 돼요)", price: "학급 공동" }
+    ] : [
+      { n: "감사 인사 문자·메일", w: "금품 없이 마음만 전하면 문제없어요", price: "0원" },
+      { n: "업무 끝난 뒤로 미루기", w: "인허가·입찰·평가가 끝나 직무 관련이 사라진 뒤에 일반 기준(5만 원)을 따르세요", price: "나중에" },
+      { n: "기관 공식 감사 창구", w: "칭찬 민원·감사 글은 금품이 아니라 안전해요", price: "0원" }
+    ];
+    var mines = teacher ? [
+      { n: "커피·케이크 기프티콘", w: "몇천 원짜리라도 안 돼요. 선생님이 신고·반환해도 준 쪽은 과태료 대상" },
+      { n: "상품권·현금", w: "금액과 상관없이 안 돼요" },
+      { n: "학부모 개인 카네이션·꽃", w: "학생 대표가 공개적으로 드리는 것만 허용돼요" }
+    ] : [
+      { n: "5만 원 이하 소액 선물", w: "직접 이해관계면 소액도 사교·의례 예외가 안 돼요" },
+      { n: "식사·음료 대접", w: "음식물도 금품이라 똑같이 안 돼요" },
+      { n: "여럿이 나눠서 주기", w: "준 사람이 여럿이어도 직무 관련이면 안 돼요" }
+    ];
+    var msgs = teacher ? [
+      { k: "손편지 첫 줄", v: "선생님, 한 해 동안 가르쳐 주셔서 감사합니다. 덕분에 학교 가는 게 즐거웠어요." },
+      { k: "학부모 문자", v: "선생님, 늘 아이를 살펴 주셔서 감사합니다. 마음만 전합니다." },
+      { k: "졸업 후 인사", v: "선생님 덕분에 무사히 졸업했어요. 찾아뵙고 인사드릴게요." },
+      { k: "카드용", v: "선생님, 늘 건강하세요. 감사합니다." }
+    ] : [
+      { k: "감사 문자", v: "꼼꼼히 살펴 주셔서 감사합니다. 덕분에 잘 마무리했습니다." },
+      { k: "격식", v: "업무 처리에 애써 주셔서 감사드립니다. 마음으로만 인사 전합니다." },
+      { k: "칭찬 민원", v: "담당자분이 친절하고 정확하게 안내해 주셔서 감사했습니다." },
+      { k: "카드용", v: "늘 수고 많으십니다. 감사합니다." }
+    ];
+    return {
+      sit: s.sit, rel: s.rel, intimacy: s.intimacy || "often", taste: s.taste, method: s.method || "thing", group: s.group,
+      planned: planned, budget: s.budget, past: s.past, legal: isLegal(s), direct: !!s.direct,
+      base: [0, 0, 0], mult: 0, typ: 0, min: 0, max: 0, totalAmt: 0, perNote: 0, pastFloor: 0, legalCap: 0,
+      amount: 0, ratio: 0, grade: grade, sense: planned > 0 ? 5 : 100, block: teacher ? "teacher" : "direct",
+      oneLine: teacher ? "선생님께는 산 물건보다 손편지 한 장이 정답이에요" : "직접 이해관계에선 금액보다 '안 주는 것'이 예의예요",
+      gifts: gifts, mines: mines, msgs: msgs, alerts: legalAlerts(s, planned)
+    };
+  }
+
+  /* 청탁금지법 관련 안내 문구 [{tone, text}] */
+  function legalAlerts(s, planned) {
+    var out = [];
+    if (s.rel === "teacher") {
+      out.push({ tone: "warn", text: "현재 담임·교과 선생님은 학생을 평가·지도하는 관계라, 청탁금지법상 가액과 상관없이 선물이 안 돼요. 학생이 직접 쓴 손편지·카드만 괜찮아요." });
+      out.push({ tone: "info", text: "졸업하거나 진급해 평가 관계가 끝난 선생님께는 5만 원 이하 선물이 가능해요(현금·금액상품권 제외). 어린이집 교사는 청탁금지법 대상이 아니라 원 규정을 따르세요." });
+      return out;
+    }
+    if (!isLegal(s)) {
+      if (s.rel === "client") out.push({ tone: "info", text: "민간 거래처끼리는 법정 한도가 없어요. 대신 우리 회사와 상대 회사의 윤리규정(선물 한도·신고 기준)을 먼저 확인하세요." });
+      return out;
+    }
+    if (s.direct) {
+      out.push({ tone: "warn", text: "인허가 민원인, 입찰·계약 당사자, 평가·감사 대상처럼 직무상 직접 이해관계가 있으면 5만 원 이하라도 줄 수 없어요." });
+      return out;
+    }
+    if (s.method === "cash") {
+      out.push({ tone: "warn", text: "현금과 백화점·온누리상품권 같은 금액상품권은 청탁금지법상 선물로 인정되지 않아 금액과 상관없이 안 돼요. 커피·케이크 교환권 같은 물품·용역 상품권만 5만 원까지 돼요." });
+    }
+    var h = holidayNow();
+    var hText = h ? (h.active ? "지금은 " + h.year + "년 " + h.name + " 특례 기간(" + h.label + ")이에요." : "다음 특례 기간은 " + h.year + "년 " + h.name + " " + h.label + "이에요.") : "";
+    var agriCap = h && h.active ? LEGAL.agriHoliday : LEGAL.agri;
+    if (planned > LEGAL.gift && planned <= agriCap && s.method !== "cash") {
+      out.push({ tone: "warn", text: planned + "만 원은 농수산물·농수산가공품(원료의 50% 넘게 농수산물)일 때만 돼요. 화장품·생활용품 같은 일반 선물은 " + LEGAL.gift + "만 원까지예요." });
+    }
+    out.push({ tone: "info", text: "농수산물·농수산가공품은 " + LEGAL.agri + "만 원, 설·추석 전 24일부터 후 5일까지는 " + LEGAL.agriHoliday + "만 원까지 돼요. 다른 물품은 명절에도 " + LEGAL.gift + "만 원이에요. " + hText });
+    out.push({ tone: "info", text: "여러 명이 돈을 모아도 받는 사람 기준으로 합산해서 판단해요. 식사와 선물을 같이 주면 합친 금액이 5만 원 안이어야 해요." });
+    return out;
+  }
+
   function compute(s, planned) {
+    if (s.rel === "teacher" || (isLegal(s) && s.direct)) return blocked(s, planned);
     var base = BASE[s.sit][s.rel];
     var mult = INT[s.intimacy].mult * METH[s.method].mult * BUD[s.budget].mult;
     mult = clamp(mult, 0.5, 1.8);
@@ -273,7 +127,8 @@
     }
 
     var legalCap = 0;
-    if (s.legal) {
+    var legal = isLegal(s);
+    if (legal) {
       legalCap = 5;
       if (typ > 5) typ = 5;
       if (max > 5) max = 5;
@@ -289,8 +144,13 @@
     var amount = planned > 0 ? planned : typ;
     var ratio = amount / typ;
     var grade;
-    if (s.legal && amount > 5) {
-      grade = { name: "한도 초과", desc: "청탁금지법상 선물 한도(5만 원)를 넘어요", tone: "warn", head: "법정 한도 초과" };
+    var hw = holidayNow(), agriCap = hw && hw.active ? LEGAL.agriHoliday : LEGAL.agri;
+    if (legal && s.method === "cash") {
+      grade = { name: "상품권 주의", desc: "현금·금액상품권은 안 되고 물품·용역 교환권만 5만 원까지 돼요", tone: "warn", head: "현금·금액상품권은 불가" };
+    } else if (legal && amount > 5 && amount <= agriCap) {
+      grade = { name: "조건부 가능", desc: "농수산물·농수산가공품일 때만 되는 금액이에요", tone: "warn", head: "농수산물이면 가능" };
+    } else if (legal && amount > 5) {
+      grade = { name: "한도 초과", desc: "청탁금지법상 선물 한도를 넘어요", tone: "warn", head: "법정 한도 초과" };
     } else if (planned <= 0) {
       grade = { name: "센스 만점", desc: "관계와 상황에 딱 맞는 정답 구간", tone: "good", head: "이 정도면 안전빵" };
     } else if (amount < min * 0.7) {
@@ -318,27 +178,30 @@
       sense = clamp(86 - ((amount - max) / Math.max(max, 1)) * 70, 10, 86);
     }
     sense = Math.round(clamp(sense, 5, 100));
-    if (s.legal && amount > 5) sense = Math.min(sense, 30);
+    if (legal && (amount > 5 || s.method === "cash")) sense = Math.min(sense, 30);
 
     return {
       sit: s.sit, rel: s.rel, intimacy: s.intimacy, taste: s.taste, method: s.method, group: s.group,
-      planned: planned, budget: s.budget, past: s.past, legal: s.legal,
+      planned: planned, budget: s.budget, past: s.past, legal: legal, direct: !!s.direct,
       base: base, mult: mult, typ: typ, min: min, max: max,
       totalAmt: totalAmt, perNote: perNote, pastFloor: pastFloor, legalCap: legalCap,
       amount: amount, ratio: ratio, grade: grade, sense: sense,
       oneLine: pickLine(s, amount, typ, grade),
       gifts: pickGifts(s.sit, s.method === "group" ? totalAmt : (planned > 0 ? amount : typ), s.taste),
       mines: MINE[s.sit].slice(0, 3),
-      msgs: MSG[s.sit]
+      msgs: MSG[s.sit],
+      alerts: legalAlerts(s, planned)
     };
   }
 
   function pickLine(s, amount, typ, grade) {
-    if (s.legal && amount > 5) return "법정 한도가 5만 원 — 금액보다 인사말이 안전해요";
+    if (isLegal(s) && s.method === "cash") return "청탁금지법 대상에겐 현금·금액상품권 말고 실물이나 교환권으로";
+    if (isLegal(s) && amount > 5) return "일반 선물 한도는 5만 원 — 넘으면 농수산물만 돼요";
     if (s.method === "group") return "한 명이 " + fmtM(amount) + "만 원씩이면 팀 선물로 딱 좋아요";
     if (s.past > 0 && amount <= s.past) return "받은 " + s.past + "만 원 그대로, 장부는 오래 기억해요";
     if (s.rel === "work" && amount >= 10) return "직장에서는 혼자 크게 튀지 않는 게 제일 안전해요";
-    if (s.rel === "client") return "관계 유지가 목적인 자리, 일정한 기준을 지키세요";
+    if (s.rel === "client") return "법정 한도는 없지만 회사 윤리규정부터 확인하세요";
+    if (s.rel === "official") return "직무 관련 공직자에겐 5만 원 안에서 가볍게";
     if (s.rel === "lover" && amount >= 15) return "초기 썸이라면 이 금액은 부담이 될 수 있어요";
     if (grade.tone === "warn") return "한 단계 낮춰도 마음은 충분히 전해져요";
     if (grade.tone === "low") return "조금만 올리면 훨씬 넉넉해 보여요";
@@ -399,16 +262,18 @@
         var gWrap = $("groupWrap");
         if (gWrap) gWrap.hidden = state.method !== "group";
       }
+      if (key === "rel") syncRel();
       noteReset();
       syncProgress();
-      if (judged) render(compute(state, state.planned), false);
+      if (judged && ready()) render(compute(state, state.planned), false);
     });
   }
+  function ready() { return !!(state.sit && state.rel && (state.rel === "teacher" || (state.intimacy && state.method))); }
   function noteReset() {
     var n = $("submitNote");
     if (!n) return;
     n.classList.remove("is-warn");
-    n.textContent = "상황과 관계만 고르면 바로 판정돼요.";
+    n.textContent = "1·2·3·5번만 고르면 바로 판정돼요.";
   }
   function markChip(boxId, value) {
     var box = $(boxId);
@@ -417,18 +282,30 @@
       c.setAttribute("aria-checked", String(c.getAttribute("data-v")) === String(value) ? "true" : "false");
     });
   }
+  /* 필수는 1·2·3·5번 4단계. 4번(취향)과 6번은 선택. 선생님은 1·2번만 필수. */
   function syncProgress() {
-    var done = [state.sit, state.rel, state.intimacy, state.taste !== "unknown" ? state.taste : "unknown", state.method];
-    var filled = 0;
-    if (state.sit) filled++;
-    if (state.rel) filled++;
-    if (state.intimacy) filled++;
-    if (state.method) filled++;
-    if (judged) filled = 5;
-    var msgs = ["상황부터 골라 주세요", "누구에게 주는지 알려주세요", "친밀도를 골라 주세요", "받는 분 취향(선택)을 고르면 더 정확해요", "아래 버튼을 누르면 판정!", "판정 완료 — 아래 결과를 확인하세요"];
-    $("progressFill").style.width = (filled / 5 * 100) + "%";
+    var teacher = state.rel === "teacher";
+    var need = [state.sit, state.rel, teacher || state.intimacy, teacher || state.method];
+    var filled = need.filter(Boolean).length;
+    var msg = !state.sit ? "상황부터 골라 주세요" : !state.rel ? "누구에게 주는지 알려주세요" :
+      filled < 4 ? (!state.intimacy ? "친밀도를 골라 주세요" : "전달 방법을 골라 주세요") :
+      judged ? "판정 완료 — 아래 결과를 확인하세요" : "아래 버튼을 누르면 판정! (4·6번은 선택)";
+    $("progressFill").style.width = (filled / 4 * 100) + "%";
     $("progressNum").textContent = filled;
-    $("progressMsg").textContent = msgs[filled];
+    $("progressMsg").textContent = msg;
+  }
+  /* 관계에 따라 청탁금지법 칸과 안내 문구를 맞춥니다 */
+  var REL_NOTE = {
+    teacher: "현재 담임·교과 선생님께는 금액과 상관없이 선물이 안 돼요. 손편지·카드만 괜찮아요.",
+    official: "직무와 관련된 공직자·언론인·교직원은 청탁금지법 한도(선물 5만 원)를 적용해요.",
+    client: "민간 거래처는 법정 한도가 없어요. 회사 윤리규정을 확인하세요."
+  };
+  function syncRel() {
+    var note = $("relNote"), lg = $("legalSwitch"), dw = $("directWrap");
+    if (note) { note.textContent = REL_NOTE[state.rel] || ""; note.hidden = !REL_NOTE[state.rel]; }
+    if (lg) { lg.checked = isLegal(state); lg.disabled = state.rel === "official" || state.rel === "teacher"; }
+    if (dw) dw.hidden = !isLegal(state) || state.rel === "teacher";
+    document.querySelectorAll("[data-skip-teacher]").forEach(function (el) { el.classList.toggle("is-dim", state.rel === "teacher"); });
   }
 
   function initForm() {
@@ -454,18 +331,30 @@
     if (custom) custom.addEventListener("input", function () {
       var v = Number(custom.value) || 0;
       state.planned = clamp(v, 0, 500);
-      if (judged) render(compute(state, state.planned), false);
+      if (judged && ready()) render(compute(state, state.planned), false);
     });
     var legal = $("legalSwitch");
     if (legal) legal.addEventListener("change", function () {
       state.legal = legal.checked;
-      if (judged) render(compute(state, state.planned), false);
+      syncRel();
+      if (judged && ready()) render(compute(state, state.planned), false);
     });
+    var direct = $("directSwitch");
+    if (direct) direct.addEventListener("change", function () {
+      state.direct = direct.checked;
+      if (judged && ready()) render(compute(state, state.planned), false);
+    });
+    /* ?sit=house&rel=work 로 들어오면 미리 골라 둡니다 (상황별 페이지에서 넘어올 때) */
+    var q = new URLSearchParams(location.search);
+    if (SIT[q.get("sit")]) { state.sit = q.get("sit"); markChip("sitChips", state.sit); }
+    if (REL[q.get("rel")]) { state.rel = q.get("rel"); markChip("relChips", state.rel); }
+    syncRel();
     syncProgress();
   }
 
   function judge() {
-    var missing = !state.sit ? "sitChips" : !state.rel ? "relChips" : !state.intimacy ? "intChips" : !state.method ? "methChips" : "";
+    var teacher = state.rel === "teacher";
+    var missing = !state.sit ? "sitChips" : !state.rel ? "relChips" : (!teacher && !state.intimacy) ? "intChips" : (!teacher && !state.method) ? "methChips" : "";
     if (missing) {
       var note = $("submitNote");
       note.textContent = missing === "sitChips" ? "먼저 어떤 상황인지 골라 주세요." :
@@ -484,6 +373,7 @@
 
   /* ── 렌더 ─────────────────────────────────────────────── */
   function describe(r) {
+    if (r.block) return SIT[r.sit].label + " · " + REL[r.rel].label;
     return SIT[r.sit].label + " · " + REL[r.rel].label + " · " + INT[r.intimacy].short + (r.method === "group" ? " · 공동 " + GROUP[r.group].label : "");
   }
 
@@ -491,13 +381,16 @@
     last = r;
     $("result").hidden = false;
     $("resHeadline").textContent = r.grade.head;
-    $("amountBig").textContent = fmtM(r.amount);
-    $("amountRange").textContent = "최소 " + fmtM(r.min) + "만 · 적정 " + fmtM(r.typ) + "만 · 여유 " + fmtM(r.max) + "만 원";
+    $("amountBig").textContent = r.block ? "0" : fmtM(r.amount);
+    $("amountUnit").textContent = r.block ? "원" : "만 원";
+    $("amountRange").textContent = r.block ? (r.block === "teacher" ? "가액과 상관없이 선물 불가 · 손편지·카드만" : "5만 원 이하라도 선물 불가") :
+      "최소 " + fmtM(r.min) + "만 · 적정 " + fmtM(r.typ) + "만 · 여유 " + fmtM(r.max) + "만 원";
     $("gradeName").textContent = r.grade.name;
     $("gradeDesc").textContent = r.grade.desc;
     $("gradeStampTxt").innerHTML = r.grade.name.replace(" ", "<br>");
     $("judgeCard").setAttribute("data-tone", r.grade.tone);
 
+    $("gauge").hidden = !!r.block;
     $("senseNum").textContent = r.sense + "%";
     $("senseFill").style.width = "0%";
     setTimeout(function () { $("senseFill").style.width = r.sense + "%"; }, 60);
@@ -518,14 +411,36 @@
       var s2 = document.createElement("span"); s2.className = "bd-v"; s2.textContent = v;
       li.appendChild(s1); li.appendChild(s2); bd.appendChild(li);
     }
-    row("기준 금액 (" + SIT[r.sit].short + " · " + REL[r.rel].short + ")", r.base[0] + " / " + r.base[1] + " / " + r.base[2] + "만");
-    row("친밀도 (" + INT[r.intimacy].short + ")", "×" + INT[r.intimacy].mult.toFixed(2));
-    row("전달 방식 (" + METH[r.method].short + ")", "×" + METH[r.method].mult.toFixed(2));
-    if (r.budget !== "normal") row("예산 (" + BUD[r.budget].label + ")", r.budget === "tight" ? "−25%" : "+20%");
-    if (r.method === "group") row("공동 선물 (" + GROUP[r.group].label + ")", "총 " + fmtM(r.totalAmt) + "만 ÷ " + r.perNote + "명");
-    if (r.past > 0) row("받은 금액 반영", "적정 " + r.past + "만 이상");
-    if (r.legalCap) row("청탁금지법 한도", "최대 5만 원");
-    row("최종 추천", fmtM(r.typ) + "만 원", "total");
+    if (r.block === "teacher") {
+      row("관계", "현재 담임·교과 선생님");
+      row("청탁금지법", "평가·지도 관계 → 직무 관련");
+      row("사교·의례 예외(5만 원)", "적용 안 됨");
+      row("최종 추천", "손편지·카드 (0원)", "total");
+    } else if (r.block) {
+      row("관계", REL[r.rel].label + " · 직무상 직접 이해관계");
+      row("사교·의례 예외(5만 원)", "적용 안 됨");
+      row("최종 추천", "0원", "total");
+    } else {
+      row("기준 금액 (" + SIT[r.sit].short + " · " + REL[r.rel].short + ")", r.base[0] + " / " + r.base[1] + " / " + r.base[2] + "만");
+      row("친밀도 (" + INT[r.intimacy].short + ")", "×" + INT[r.intimacy].mult.toFixed(2));
+      row("전달 방식 (" + METH[r.method].short + ")", "×" + METH[r.method].mult.toFixed(2));
+      if (r.budget !== "normal") row("예산 (" + BUD[r.budget].label + ")", r.budget === "tight" ? "−25%" : "+20%");
+      if (r.method === "group") row("공동 선물 (" + GROUP[r.group].label + ")", "총 " + fmtM(r.totalAmt) + "만 ÷ " + r.perNote + "명");
+      if (r.past > 0) row("받은 금액 반영", "적정 " + r.past + "만 이상");
+      if (r.legalCap) row("청탁금지법 한도", "일반 선물 최대 5만 원");
+      row("최종 추천", fmtM(r.typ) + "만 원", "total");
+    }
+
+    /* 청탁금지법·거래처 안내 */
+    var al = $("legalAlerts");
+    al.innerHTML = "";
+    (r.alerts || []).forEach(function (a) {
+      var li = document.createElement("li");
+      li.className = "la la-" + a.tone;
+      li.textContent = a.text;
+      al.appendChild(li);
+    });
+    $("legalCard").hidden = !(r.alerts && r.alerts.length);
 
     /* 선물 3종 */
     var gl = $("giftList");
@@ -542,7 +457,7 @@
       li.appendChild(head); li.appendChild(why);
       gl.appendChild(li);
     });
-    $("giftNote").textContent = TASTE[r.taste].label + " 기준으로 가격대별로 골랐어요";
+    $("giftNote").textContent = r.block ? "금품 대신 마음을 전하는 방법이에요" : TASTE[r.taste].label + " 기준으로 가격대별로 골랐어요";
 
     /* 지뢰 */
     var ml = $("mineList");
@@ -587,9 +502,10 @@
   /* ── 공유 ─────────────────────────────────────────────── */
   var SITK = Object.keys(SIT), RELK = Object.keys(REL), INTK = Object.keys(INT), METHK = Object.keys(METH), GROUPK = Object.keys(GROUP), BUDK = Object.keys(BUD), TASTEK = Object.keys(TASTE);
   function codeOf(r) {
+    /* 한 자리씩 36진수(0~9는 예전 링크와 같음) + 10번째 자리는 직접 이해관계 */
     return [SITK.indexOf(r.sit), RELK.indexOf(r.rel), INTK.indexOf(r.intimacy), METHK.indexOf(r.method),
       GROUPK.indexOf(r.group), BUDK.indexOf(r.budget), PAST.indexOf(r.past) < 0 ? 0 : PAST.indexOf(r.past),
-      r.legal ? 1 : 0, TASTEK.indexOf(r.taste)].join("");
+      r.legal ? 1 : 0, TASTEK.indexOf(r.taste), r.direct ? 1 : 0].map(function (n) { return Math.max(0, n).toString(36); }).join("");
   }
   function shareUrl() {
     if (!last) return location.origin + location.pathname;
@@ -599,6 +515,7 @@
     var r = last;
     if (!r) return "상황·관계만 고르면 적정 선물 금액과 실패 없는 선물 3종, 지뢰 선물, 복사용 멘트까지 한 번에 나와요.";
     var url = shareUrl();
+    if (r.block) return "[선물 금액 판정소] " + describe(r) + " → " + r.grade.name + ". " + r.grade.desc + "\n" + url;
     if (kind === "kakao") {
       return "[선물 금액 판정소] " + describe(r) + " → " + fmtM(r.typ) + "만 원이 적정이래요.\n실패 없는 선물 3종이랑 지뢰 선물까지 같이 나와요 👉 " + url;
     }
@@ -683,7 +600,7 @@
     ctx.fillStyle = "#ffd98f"; ctx.font = "700 30px " + F;
     ctx.fillText("🎁 선물 금액 판정소", 76, 106);
     ctx.fillStyle = "rgba(255,255,255,.6)"; ctx.font = "600 24px " + F; ctx.textAlign = "right";
-    ctx.fillText("2026 기준", W - 76, 106);
+    ctx.fillText(D.kstToday().slice(0, 4) + " 기준", W - 76, 106);
 
     ctx.textAlign = "left";
     ctx.fillStyle = "rgba(255,255,255,.78)"; ctx.font = "700 30px " + F;
@@ -693,13 +610,14 @@
     ctx.fillText(r.grade.head, 78, 246);
 
     ctx.fillStyle = "#ffffff"; ctx.font = "900 176px " + F;
-    ctx.fillText(fmtM(r.amount), 72, 412);
-    var aw = ctx.measureText(fmtM(r.amount)).width;
+    var big = r.block ? "0" : fmtM(r.amount);
+    ctx.fillText(big, 72, 412);
+    var aw = ctx.measureText(big).width;
     ctx.font = "800 52px " + F;
-    ctx.fillText("만 원", 76 + aw + 18, 412);
+    ctx.fillText(r.block ? "원" : "만 원", 76 + aw + 18, 412);
 
     ctx.fillStyle = "rgba(255,255,255,.68)"; ctx.font = "600 28px " + F;
-    ctx.fillText("최소 " + fmtM(r.min) + "만 · 적정 " + fmtM(r.typ) + "만 · 여유 " + fmtM(r.max) + "만", 78, 466);
+    ctx.fillText(r.block ? r.grade.desc : "최소 " + fmtM(r.min) + "만 · 적정 " + fmtM(r.typ) + "만 · 여유 " + fmtM(r.max) + "만", 78, 466);
 
     /* 등급 스탬프 */
     ctx.save();
@@ -758,7 +676,7 @@
     ctx.fillStyle = "rgba(255,217,143,.9)"; ctx.font = "800 26px " + F;
     ctx.fillText("sw391011-png.github.io/gift", 76, 1224);
     ctx.fillStyle = "rgba(255,255,255,.4)"; ctx.font = "600 21px " + F;
-    ctx.fillText("2026 공개 통계·관행 참고 · 상황과 관계에 따라 달라요", 76, 1266);
+    ctx.fillText("관행 기준 참고값 · 청탁금지법은 권익위 안내 확인", 76, 1266);
 
     return c;
   }
@@ -784,20 +702,31 @@
   function decodeScenario() {
     var q = new URLSearchParams(location.search);
     var s = q.get("s");
-    if (!s || !/^\d{9}$/.test(s)) return null;
-    var si = +s[0], ri = +s[1], ii = +s[2], mi = +s[3], gi = +s[4], bi = +s[5], pi = +s[6], li = s[7] === "1", ti = +s[8];
+    if (!s || !/^[0-9a-z]{9,10}$/.test(s)) return null;
+    var d = function (i) { return parseInt(s[i] || "0", 36); };
+    var si = d(0), ri = d(1), ii = d(2), mi = d(3), gi = d(4), bi = d(5), pi = d(6), li = s[7] === "1", ti = d(8), di = s[9] === "1";
     if (si >= SITK.length || ri >= RELK.length || ii >= INTK.length || mi >= METHK.length || gi >= GROUPK.length || bi >= BUDK.length || pi >= PAST.length || ti >= TASTEK.length) return null;
-    var scen = { sit: SITK[si], rel: RELK[ri], intimacy: INTK[ii], method: METHK[mi], group: GROUPK[gi], budget: BUDK[bi], past: PAST[pi], legal: li, taste: TASTEK[ti] };
+    var scen = { sit: SITK[si], rel: RELK[ri], intimacy: INTK[ii], method: METHK[mi], group: GROUPK[gi], budget: BUDK[bi], past: PAST[pi], legal: li, taste: TASTEK[ti], direct: di };
     var amt = Number(q.get("m"));
     return { scen: scen, amount: isFinite(amt) && amt > 0 ? Math.round(amt * 10) / 10 : null };
   }
   function showBanner(info) {
     var r = compute(info.scen, info.amount || 0);
+    if (r.block) {
+      $("sbMain").textContent = "친구 판정: " + r.grade.name;
+      $("sbSub").textContent = describe(r) + " · " + r.grade.desc;
+      $("shareBanner").hidden = false;
+      bindBanner(info);
+      return;
+    }
     var friend = info.amount || r.typ;
     $("sbMain").textContent = "친구는 " + fmtM(friend) + "만 원 — " + r.grade.name;
     $("sbSub").textContent = describe(r) + " · 이 조건 추천은 " + fmtM(r.typ) + "만 원" +
       (friend === r.typ ? " (딱 맞음)" : friend > r.typ ? " (친구가 " + fmtM(friend - r.typ) + "만 원 많게)" : " (친구가 " + fmtM(r.typ - friend) + "만 원 적게)") + " · 너라면?";
     $("shareBanner").hidden = false;
+    bindBanner(info);
+  }
+  function bindBanner(info) {
     $("sbSame").addEventListener("click", function () {
       state = Object.assign({}, info.scen);
       state.planned = 0;
@@ -805,6 +734,8 @@
       markChip("tasteChips", state.taste); markChip("methChips", state.method); markChip("groupChips", state.group);
       markChip("budgetChips", state.budget); markChip("pastChips", String(state.past)); markChip("planChips", "0");
       var lg = $("legalSwitch"); if (lg) lg.checked = !!state.legal;
+      var dr = $("directSwitch"); if (dr) dr.checked = !!state.direct;
+      syncRel();
       $("groupWrap").hidden = state.method !== "group";
       judged = true; syncProgress();
       render(compute(state, 0), true);
@@ -844,7 +775,20 @@
   }
 
   /* ── 시작 ─────────────────────────────────────────────── */
+  /* 연도·개정법 안내를 오늘 날짜(한국 시간)에 맞춥니다 */
+  function initDates() {
+    var today = D.kstToday(), yr = today.slice(0, 4);
+    document.querySelectorAll(".yr").forEach(function (el) { el.textContent = yr; });
+    document.title = document.title.replace(/20\d\d/g, yr);
+    var am = $("amendNote");
+    if (am && today >= LEGAL.amendDate) am.textContent = "개정 청탁금지법이 시행됐어요(" + LEGAL.amendDate.replace(/-/g, ".") + "). 바뀐 기준은 아래 권익위 안내에서 꼭 확인하세요.";
+    var hn = $("holidayNote"), h = D.holidayWindow(today);
+    if (hn && h) hn.textContent = h.active ? "지금은 " + h.year + "년 " + h.name + " 특례 기간(" + h.label + ")이라 농수산물 선물은 30만 원까지 돼요." :
+      "다음 명절 특례 기간: " + h.year + "년 " + h.name + " " + h.label + ".";
+  }
+
   function init() {
+    initDates();
     initTheme();
     initForm();
     $("judgeBtn").addEventListener("click", judge);
