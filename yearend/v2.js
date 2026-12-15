@@ -239,13 +239,13 @@
   }
 
   /* ── 맞벌이 배분 ───────────────────────────── */
-  const COUPLE_FIELDS = ['spouseGross', 'spouseSavings', 'spouseIrp', 'spouseRent', 'spouseMedical', 'spouseEdu'];
+  const COUPLE_FIELDS = ['spouseGross', 'spouseSavings', 'spouseIrp', 'spouseRent', 'spouseMedical', 'spouseEdu', 'spouseCredit', 'spouseDebit'];
 
   function spouseState(c) {
     return {
       gross: c.gross || 0, dependents: 0, children: 0, seniors: 0, disabled: 0, childCredit: 0,
       female: false, single: false, married: false, birth: 0,
-      credit: 0, debit: 0, cash: 0, market: 0, transit: 0, culture: 0,
+      credit: c.credit || 0, debit: c.debit || 0, cash: 0, market: 0, transit: 0, culture: 0,
       savings: c.savings || 0, irp: c.irp || 0, rent: c.rent || 0, medical: c.medical || 0,
       edu: c.edu || 0, donation: 0, hometown: 0, insurance: 0, insuranceDis: 0,
       housingSaving: 0, jeonse: 0, mortgage: 0, growthFund: 0,
@@ -302,16 +302,17 @@
     const rows = scenarios.map((sc) => {
       const me = computeFor(sc.me);
       const you = computeFor(Object.assign({}, spouseBase, sc.you));
-      return { name: sc.name, me: me.total, you: you.total, sum: me.total + you.total };
+      return { name: sc.name, me: me.determined, you: you.determined, sum: me.determined + you.determined, meRefund: me.total, youRefund: you.total };
     });
-    const best = rows.reduce((a, b) => (b.sum > a.sum ? b : a), rows[0]);
-    const bestStrict = rows.some((r) => r !== best && r.sum < best.sum);
+    const best = rows.reduce((a, b) => (b.sum < a.sum ? b : a), rows[0]);
+    const bestStrict = rows.some((r) => r !== best && r.sum > best.sum);
 
     const meNow = YE().compute();
     const youNow = computeFor(spouseBase);
+    const nowSum = meNow.determined + youNow.determined;
 
-    const table = '<table class="couple-table"><caption>누가 공제를 가져갈 때 유리한가</caption>' +
-      '<thead><tr><th>배분</th><th>본인 환급</th><th>배우자 환급</th><th>합계</th></tr></thead><tbody>' +
+    const table = '<table class="couple-table"><caption>누가 공제를 가져갈 때 부부 합계 세금이 적은가</caption>' +
+      '<thead><tr><th>배분</th><th>본인 세금</th><th>배우자 세금</th><th>합계 세금</th></tr></thead><tbody>' +
       rows.map((r) => '<tr class="' + (r === best && bestStrict ? 'best' : '') + '"><td>' + r.name +
         (r === best && bestStrict ? ' <span class="best-tag">추천</span>' : '') + '</td><td>' +
         compact(r.me) + '</td><td>' + compact(r.you) + '</td><td><strong>' + compact(r.sum) + '</strong></td></tr>').join('') +
@@ -319,14 +320,14 @@
 
     const notes = [];
     if (kids + deps === 0) notes.push('<p class="couple-note">위 ‘나와 가족’에서 <strong>자녀·부양가족 수</strong>를 먼저 넣으면 배분 차이가 보여요. 지금은 가져갈 공제가 없어 세 배분이 같아요.</p>');
-    if (youNow.total <= 0) notes.push('<p class="couple-note">배우자 쪽은 남은 세금이 없어(환급 0원) 공제를 몰아 줘도 돌려받을 금액이 늘지 않아요.</p>');
+    if (youNow.total <= 0) notes.push('<p class="couple-note">배우자 쪽은 남은 세금이 거의 없어 공제를 몰아 줘도 돌려받을 금액이 크게 늘지 않아요.</p>');
 
     const tips = [];
     tips.push('<li>자녀·부양가족 기본공제를 올린 쪽만 <strong>카드 한도가 늘어나요</strong>(자녀 1명 350만·2명 이상 400만원). 카드를 많이 쓴 쪽에 올리는 게 유리해요.</li>');
     if (kids > 0) tips.push('<li>자녀세액공제는 금액이 같아서, <strong>세금이 남아 있는 쪽</strong>이 가져가야 실제로 돌려받아요. 한쪽 결정세액이 0원이면 그쪽으로 몰면 공제가 사라져요.</li>');
     tips.push('<li>의료비·교육비는 공제율이 같아(15%) 남은 세금이 있는 쪽에 넣는 게 유리해요. 월세는 계약 주소가 다른 시·군·구일 때만 각자 받을 수 있어요.</li>');
-    tips.push('<li>지금 배분(<strong>' + compact(meNow.total + youNow.total) + '</strong>)에서 가장 유리한 배분(<strong>' + compact(best.sum) + '</strong>)으로 바꾸면 <strong>' +
-      compact(Math.max(0, best.sum - (meNow.total + youNow.total))) + '</strong> 차이가 나요.</li>');
+    tips.push('<li>지금 배분(합계 세금 <strong>' + compact(nowSum) + '</strong>)에서 가장 유리한 배분(<strong>' + compact(best.sum) + '</strong>)으로 바꾸면 <strong>' +
+      compact(Math.max(0, nowSum - best.sum)) + '</strong>을 덜 내요.</li>');
 
     box.innerHTML = table + notes.join('') + '<ul class="couple-tips">' + tips.join('') + '</ul>';
   }
@@ -854,7 +855,7 @@
         updateSharePreview();
       });
     }
-    ['spouseGross', 'spouseSavings', 'spouseIrp', 'spouseRent', 'spouseMedical', 'spouseEdu'].forEach((id) => {
+    ['spouseGross', 'spouseSavings', 'spouseIrp', 'spouseRent', 'spouseMedical', 'spouseEdu', 'spouseCredit', 'spouseDebit'].forEach((id) => {
       const el = $(id);
       if (!el) return;
       const key = id.replace('spouse', '').toLowerCase();
