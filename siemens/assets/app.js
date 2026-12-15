@@ -442,19 +442,24 @@
   function renderLedResult(dev) {
     var st = state.ledState;
     var any = Object.keys(st).length;
+    var optional = dev.optional || [];
+    var required = dev.leds.filter(function (l) { return optional.indexOf(l.id) === -1; });
     var box = $('#ledResult');
     if (!any) {
       box.innerHTML = '<div class="verdict"><b>상태를 선택하세요</b><p>LED별로 지금 보이는 상태를 하나씩 고르면 판정이 나옵니다.</p></div><p class="mini">선택값은 저장되지 않습니다. 현장에서 한 번 보고 끝나는 진단입니다.</p>';
       return;
     }
+    var allRequired = required.every(function (l) { return st[l.id]; });
     var match = null;
-    dev.combos.forEach(function (c) {
-      if (match) return;
-      var ok = Object.keys(c.w).every(function (k) { return st[k] === c.w[k]; });
-      if (ok) match = c;
-    });
+    if (allRequired) {
+      dev.combos.forEach(function (c) {
+        if (match) return;
+        var ok = Object.keys(c.w).every(function (k) { return st[k] === c.w[k]; });
+        if (ok) match = c;
+      });
+    }
     if (!match) {
-      var done = dev.leds.every(function (l) { return st[l.id]; });
+      var done = allRequired;
       box.innerHTML = '<div class="verdict warn"><b>' + (done ? '일치하는 조합이 없습니다' : '나머지 LED도 선택하세요') + '</b><p>' +
         (done ? '표에 없는 조합입니다. 아래 판정표와 진단 버퍼를 함께 확인하세요.' : '모든 LED 상태를 선택하면 정확한 조합으로 판정합니다.') + '</p></div>' +
         '<p class="mini">LED 조합만으로 단정하지 말고, 진단 버퍼와 실제 배선을 확인하세요.</p>';

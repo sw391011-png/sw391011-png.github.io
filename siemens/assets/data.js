@@ -939,7 +939,7 @@
         ]
       },
       {
-        id: 's71200', name: 'S7-1200 CPU', sub: 'RUN/STOP · ERROR · MAINT · LINK · Rx/Tx',
+        id: 's71200', name: 'S7-1200 CPU', sub: 'RUN/STOP · ERROR · MAINT · LINK · Rx/Tx', optional: ['link', 'rx'],
         leds: [
           { id: 'run', label: 'RUN/STOP', opts: [['off', '소등'], ['green', '녹색 점등'], ['yellow', '황색 점등'], ['gy', '황/녹 교대 점멸']] },
           { id: 'err', label: 'ERROR', opts: [['off', '소등'], ['red', '적색 점등'], ['fr', '적색 점멸']] },
