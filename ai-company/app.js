@@ -295,14 +295,14 @@
 
   /* ── 제공사 글리프(아바타 배지) ───────────────────────── */
   function aiOfStaff(s, meeting) {
-    const eff = s && (s.effective || (meeting ? null : resolveStaff(s).provider));
-    if (s && s.provider === 'human') return AI.human;
-    if (eff) {
-      if (eff === 'human') return AI.human;
-      if (eff === 'demo') return AI.demo;
-      if (eff === 'manual' || eff === 'bridge') return AI[appKey(s.app || s.model)] || AI.etc;
-      return AI[appKey(eff)] || AI.etc;
-    }
+    if (!s) return AI.etc;
+    if (s.provider === 'human') return AI.human;
+    const byApp = appKey(s.app || s.model);
+    if (byApp) return AI[byApp];
+    const eff = s.effective || (meeting ? null : resolveStaff(s).provider);
+    if (eff === 'human') return AI.human;
+    if (eff === 'demo') return AI.demo;
+    if (eff) return AI[appKey(eff)] || AI.etc;
     return AI.etc;
   }
 
