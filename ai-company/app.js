@@ -2649,7 +2649,7 @@ claude</pre>
   /* 중계 서버에 닿지 않을 때 알아보기 쉬운 말로 바꿔 준다 */
   async function relayFetch(url, init) {
     try { return await fetch(url, init); }
-    catch (e) { throw new Error('중계 서버에 닿지 않아요(전시·방화벽·오프라인)'); }
+    catch (e) { throw new Error('중계 서버에 닿지 않아요(방화벽·오프라인일 수 있어요)'); }
   }
 
   function buildEnvelope(full) {
