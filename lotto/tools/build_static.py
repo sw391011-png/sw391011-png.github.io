@@ -1279,6 +1279,8 @@ def patch_index(lotto_dir, hist):
     s = re.sub(r'href="round/\d+/">\d+회 당첨번호',
                f'href="round/{latest}/">{latest}회 당첨번호', s)
     s = re.sub(r"이번 주 \d+회 추천번호", f"이번 주 {latest + 1}회 추천번호", s)
+    s = re.sub(r'"dateModified":\s*"\d{4}-\d{2}-\d{2}"',
+               f'"dateModified": "{latest_date}"', s)
 
     # 2) 자동 갱신 문구: 실제 운영 방식(토요일 추첨 후 반영)으로 정리
     sentence = UPDATE_SENTENCE.format(latest=latest, date=latest_date)
