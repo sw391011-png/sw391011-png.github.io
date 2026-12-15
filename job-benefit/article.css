@@ -1,0 +1,49 @@
+/* SEO 정적 페이지(job-benefit/*.html) 공용 스타일 — style.css 뒤에 불러온다 */
+.art{max-width:min(100% - 32px,54rem)}
+.crumbs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;color:var(--soft);font-size:.82rem;padding:16px 0 0}
+.crumbs a{color:var(--mint);text-decoration:none;min-height:32px;display:inline-flex;align-items:center}
+.crumbs span[aria-hidden]{color:#5d6d69}
+.art h1{font-size:clamp(1.6rem,4.6vw,2.5rem);line-height:1.25;letter-spacing:-.045em;margin:10px 0 12px}
+.lede{color:var(--soft);font-size:1rem;line-height:1.75;margin:0 0 18px;max-width:64ch}
+.keybox{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:0 0 24px}
+.keybox>div{border:1px solid var(--rule);background:var(--panel-2);border-radius:12px;padding:11px 12px;min-width:0}
+.keybox span{display:block;color:var(--soft);font-size:.75rem;line-height:1.4}
+.keybox b{display:block;font-size:1.02rem;margin-top:3px;color:var(--mint-strong);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.art h2{font-size:clamp(1.12rem,2.6vw,1.38rem);line-height:1.35;margin:30px 0 10px;padding-top:6px;letter-spacing:-.03em}
+.art h3{font-size:1rem;margin:20px 0 6px}
+.art p{font-size:.94rem;line-height:1.8;color:#dfe7e3;margin:0 0 12px}
+.art p strong,.art li strong{color:#fff}
+.art ul.tight,.art ol.tight{margin:0 0 14px;padding-left:1.25em;display:grid;gap:7px}
+.art ul.tight li,.art ol.tight li{font-size:.92rem;line-height:1.7;color:#dfe7e3}
+.art a{color:var(--mint)}
+.art .table-scroll{margin:6px 0 16px;border:1px solid var(--rule);border-radius:12px}
+.art table{font-size:.86rem;margin:0}
+.art th,.art td{padding:9px 10px}
+.art tbody th{white-space:nowrap}
+.art caption{text-align:left;padding:8px 10px 0;font-size:.78rem;color:var(--soft)}
+.art .help{color:var(--soft);font-size:.82rem}
+.cta{border:1px solid #426054;background:var(--panel-2);border-radius:16px;padding:18px;margin:30px 0 0}
+.cta p{margin:0 0 12px;font-size:.92rem}
+.art .cta-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 18px;border-radius:10px;background:var(--mint);color:var(--deep);font-weight:850;text-decoration:none;margin-bottom:10px}
+.cta-btn:hover{background:var(--mint-strong)}
+.cta .help{margin:0;font-size:.8rem}
+.faq{margin-top:32px;scroll-margin-top:12px}
+.faq h2{margin-top:0}
+.faq details{border-bottom:1px solid var(--rule)}
+.related{margin-top:32px}
+.related h2{margin-top:0}
+.art footer{margin-top:34px;border-top:1px solid var(--rule);padding:14px 0 30px}
+.art footer p{font-size:.8rem;color:var(--soft);max-width:70ch}
+.art footer div{display:flex;flex-wrap:wrap;gap:4px 16px}
+.art footer a{font-size:.82rem;min-height:36px;display:inline-flex;align-items:center;text-decoration:none}
+.art .ad-slot{margin-top:26px}
+@media(max-width:700px){
+  .keybox{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .art h1{font-size:1.45rem}
+  .lede{font-size:.94rem}
+  .art p,.art ul.tight li,.art ol.tight li{font-size:.9rem}
+  .art th,.art td{padding:8px 8px;font-size:.8rem}
+}
+@media(max-width:360px){
+  .keybox{grid-template-columns:minmax(0,1fr)}
+}
