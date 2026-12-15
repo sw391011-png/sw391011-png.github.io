@@ -6,12 +6,30 @@
 <meta name="theme-color" content="#111318">
 <title>AI 회사 — 여러 AI에게 역할을 주고 회의시키기</title>
 <meta name="description" content="ChatGPT·Gemini·Claude 등 여러 AI를 한 회사의 직원으로 앉히고 역할을 정해 회의를 시킵니다. 대화는 모두 기록으로 남습니다.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏢</text></svg>">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="canonical" href="https://sw391011-png.github.io/ai-company/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="AI 회사">
+<meta property="og:url" content="https://sw391011-png.github.io/ai-company/">
+<meta property="og:title" content="AI 회사 — 여러 AI에게 역할을 주고 회의시키기">
+<meta property="og:description" content="내가 CEO, ChatGPT·Gemini·Claude가 직원. API 키 없이 로그인한 채팅창으로 회의하고 결론 카드까지 받아 보세요.">
+<meta property="og:image" content="https://sw391011-png.github.io/ai-company/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="AI 회사 — 여러 AI에게 역할을 주고 회의시키기">
+<meta name="twitter:description" content="내가 CEO, ChatGPT·Gemini·Claude가 직원. 키 없이 회의하고 결론 카드까지.">
+<meta name="twitter:image" content="https://sw391011-png.github.io/ai-company/og.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="AI 회사">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 <header class="top">
-  <div class="brand">🏢 <strong id="brandName">AI 회사</strong></div>
+  <div class="brand">🏢 <strong id="brandName">AI 회사</strong> <button id="btnInstall" class="install" hidden>📲 앱으로 설치</button></div>
   <nav class="tabs" role="tablist">
     <button class="tab active" data-tab="meeting">회의실</button>
     <button class="tab" data-tab="staff">직원·역할</button>
@@ -24,6 +42,11 @@
   <!-- 회의실 -->
   <section id="tab-meeting" class="panel active">
     <div class="card setup" id="meetingSetup">
+      <div class="sample-banner">
+        <span>처음이세요? 설정 없이 <b>예시 회의</b>부터 구경해 보세요.</span>
+        <button id="btnSample">👀 예시 회의 보기</button>
+      </div>
+      <p class="muted" id="iosHint" hidden>📲 아이폰은 Safari 공유 버튼 → 「홈 화면에 추가」로 앱처럼 쓸 수 있어요.</p>
       <label>회의 안건
         <textarea id="topic" rows="2" placeholder="예) 우리 회사 첫 번째 상품으로 무엇을 만들까?"></textarea>
       </label>
@@ -41,6 +64,7 @@
         <label class="small">발언 길이
           <select id="length"><option value="short">짧게</option><option value="normal" selected>보통</option><option value="long">길게</option></select>
         </label>
+        <label class="check"><input type="checkbox" id="webOn"> 🔎 웹 검색으로 최신 정보 확인</label>
         <label class="check"><input type="checkbox" id="summaryOn" checked> 끝나면 대표(CEO)가 회의 마무리</label>
       </div>
       <p class="attendees" id="attendees"></p>
@@ -147,7 +171,7 @@
   </div>
 </template>
 
-<script src="app.js?v=4"></script>
+<script src="app.js?v=5"></script>
 <script src="/visit.js" defer></script>
 </body>
 </html>
