@@ -101,11 +101,7 @@
       $('basisDate').innerHTML = '기준일 ' + todayLabel(today) + ' · 2026년 귀속 세법 반영 · <a href="https://www.nts.go.kr" target="_blank" rel="noopener">국세청</a> · <a href="https://www.law.go.kr" target="_blank" rel="noopener">국가법령정보센터</a>';
     }
     renderTimeline();
-    renderMay();
-    renderFeb();
-    renderCouple();
-    renderCases();
-    updateSharePreview();
+    applySeasonLight();
   }
 
   /* ── 12월 일정표 (날짜 자동) ───────────────── */
@@ -123,9 +119,9 @@
 
     const items = [
       { date: null, title: '카드 문턱과 연금 한도 확인', body: '카드사 앱에서 ‘연간 이용금액’을 확인하고, 연금저축·IRP는 올해 넣은 금액을 봐요. 900만원까지 남은 한도가 곧 절세 여력이에요.', now: true },
-      { date: new Date(year, 11, 15), title: '공제 서류 미리 챙기기', body: '월세는 계약서·주민등록등본·이체 내역, 의료비·교육비는 결제 내역을 모아 두세요. 회사 제출 기한은 보통 1월 중순이에요.' },
+      { date: new Date(year, 11, 20), label: '12월 중', title: '공제 서류 미리 챙기기', body: '월세는 계약서·주민등록등본·이체 내역, 의료비·교육비는 결제 내역을 모아 두세요. 회사 제출 기한은 보통 1월 중순이에요.' },
       { date: dec31, title: '연금저축 납입·고향사랑기부·혼인신고 마감', body: '연금저축은 12월 31일 23시 59분까지 입금돼야 올해분으로 인정돼요. 고향사랑기부와 혼인신고(50만원 공제)도 이날까지예요.' },
-      { date: lastBiz, title: 'IRP 입금 마감', body: 'IRP는 금융사별로 오후에 마감하는 경우가 많아요. 12월 30일까지 넣어 두는 게 안전해요.' },
+      { date: lastBiz, label: '12월 마지막 영업일', title: 'IRP 입금 마감', body: 'IRP는 금융사별로 오후에 마감하는 경우가 많아요. 12월 30일까지 넣어 두는 게 안전해요.' },
       { date: new Date(year + 1, 0, 15), title: '회사에 공제 신고서 제출', body: '국세청 ‘연말정산 미리보기·간소화 서비스’가 열리면 자료를 내려받아 확인하고, 빠진 공제를 직접 추가하세요.' },
       { date: new Date(year + 1, 1, 25), title: '13월의 월급, 환급 또는 추납', body: '2월 급여에 반영돼요. 환급이면 월급이 늘고, 추납이면 그만큼 빠져요.' }
     ];
@@ -140,10 +136,10 @@
         cls = 'now';
         nowMarked = true;
       } else {
-        label = (it.date.getMonth() + 1) + '월 ' + it.date.getDate() + '일';
+        label = it.label || ((it.date.getMonth() + 1) + '월 ' + it.date.getDate() + '일');
+        if (it.date.getFullYear() !== year) label = it.date.getFullYear() + '년 ' + label;
         if (!nowMarked && it.date.getTime() >= todayTime) { cls = 'now'; label += ' · 다음'; nowMarked = true; }
         else if (it.date.getTime() < todayTime) cls = 'past';
-        else if (it.date.getFullYear() !== year) label = it.date.getFullYear() + '년 ' + label;
       }
       return '<li class="' + cls + '"><span class="tl-date">' + label + '</span><div class="tl-body"><h3>' + it.title + '</h3><p>' + it.body + '</p></div></li>';
     }).join('');
@@ -412,8 +408,19 @@
     const season = currentSeason();
     const lead = (SEASONS[season] || SEASONS.dec).shareLead;
     const refund = Math.round(withSim.total);
-    const delta = Math.round(withSim.total - base.total);
-    return { refund, delta, lead, base, withSim, season };
+    let delta = Math.round(withSim.total - base.total);
+    let potential = false;
+    if (delta === 0 && (YE().getState().gross || 0) > 0) {
+      // 아직 계획을 안 세웠으면 남은 한도로 받을 수 있는 최대치를 보여 줘요
+      const pensionMax = Math.floor(base.pension.room / 100000) * 100000;
+      const cardRoom = Math.max(0, base.card.baseLimit + base.card.addLimit - base.card.ded);
+      const debit = base.card.above ? Math.min(3000000, Math.floor(cardRoom / 0.30 / 100000) * 100000) : 0;
+      const hometown = Math.max(0, 200000 - (YE().getState().hometown || 0) * 10000);
+      const all = YE().compute({ debit, pension: pensionMax, hometown });
+      const gap = Math.round(all.total - base.total);
+      if (gap > 0) { delta = gap; potential = true; }
+    }
+    return { refund, delta, lead, base, withSim, season, potential };
   }
 
   function updateSharePreview() {
@@ -421,7 +428,8 @@
     if (!el) return;
     const p = sharePhrase();
     const bit = p.lead + ' · 내 13월의 월급 ' + (p.refund >= 0 ? '+' : '−') + compact(Math.abs(p.refund));
-    el.textContent = bit + (p.delta ? ' · 12월에 ' + (p.delta >= 0 ? '+' : '−') + compact(Math.abs(p.delta)) + ' 더' : '');
+    const tail = p.delta ? ' · 12월에 ' + (p.delta >= 0 ? '+' : '−') + compact(Math.abs(p.delta)) + ' 더' + (p.potential ? ' (최대)' : '') : '';
+    el.textContent = bit + tail;
   }
 
   function roundRect(ctx, x, y, w, h, r) {
@@ -543,7 +551,7 @@
     // 12월에 더
     const deltaText = p.delta === 0
       ? '지금은 더 줄일 세금이 없어요'
-      : '12월에 ' + (p.delta > 0 ? '+' : '−') + compact(Math.abs(p.delta)) + ' 더 돌려받아요';
+      : (p.potential ? '12월에 ' : '12월에 ') + (p.delta > 0 ? '+' : '−') + compact(Math.abs(p.delta)) + (p.potential ? '까지 더 받을 수 있어요' : ' 더 돌려받아요');
     size = 56;
     ctx.font = '700 ' + size + 'px ' + FONT;
     while (ctx.measureText(deltaText).width > W - 144 && size > 34) {
@@ -884,6 +892,7 @@
     if (touched) YE().notify();
 
     applySeason();
+    renderCases();
 
     document.addEventListener('ye:change', () => {
       applySeasonLight();
