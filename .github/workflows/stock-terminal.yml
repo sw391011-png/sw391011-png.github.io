@@ -42,9 +42,14 @@ jobs:
           echo "KST dow=$dow hm=$hm run=$run"
           echo "run=$run" >> "$GITHUB_OUTPUT"
 
-      - name: 수집
+      - name: 수집 (실패 시 30초 후 1회 재시도)
         if: steps.gate.outputs.run == 'true'
-        run: python3 stock/collect_stock.py stock/data
+        run: |
+          python3 stock/collect_stock.py stock/data || {
+            echo "::warning::수집 실패 — 30초 후 1회 재시도"
+            sleep 30
+            python3 stock/collect_stock.py stock/data
+          }
 
       - name: 결과 확인
         if: steps.gate.outputs.run == 'true'
@@ -68,5 +73,11 @@ jobs:
             echo "변경 없음"
           else
             git commit -m "stock: 시세 갱신 $(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M KST')"
-            git push
+            # 다른 워크플로(lotto/medcheck/rankingking)나 수동 커밋이 그 사이 main에
+            # 올라오면 push가 'fetch first'로 거절된다 -> rebase 후 push, 실패 시 1회 재시도.
+            git pull --rebase origin main && git push || {
+              echo "::warning::push 실패 — 5초 후 1회 재시도"
+              sleep 5
+              git pull --rebase origin main && git push
+            }
           fi
