@@ -1,0 +1,36 @@
+name: lotto-update
+
+# 매주 토요일 21:00 KST(12:00 UTC) 추첨 후 새 회차 반영 + 정적 페이지 재생성.
+# PAT 없이 GITHUB_TOKEN으로 커밋한다.
+on:
+  schedule:
+    - cron: "0 12 * * 6"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: lotto-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 새 회차 수집
+        run: python3 lotto/tools/update_lotto.py lotto/data/history.json
+      - name: 정적 페이지 재생성 (회차 문구·회차/번호/추천 페이지·사이트맵)
+        run: python3 lotto/tools/build_static.py .
+      - name: 커밋
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add lotto robots.txt
+          if git diff --cached --quiet; then
+            echo "변경 없음"
+          else
+            git commit -m "lotto: 새 회차 반영 $(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M KST')"
+            git push
+          fi
