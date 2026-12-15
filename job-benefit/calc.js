@@ -136,9 +136,11 @@
       daily = r.daily; detail = r;
     } else {
       if (!isInt(known) || known <= 0 || known > MAX_MONEY) fail('knownAmount', '확인한 1일 금액을 원 단위 양의 정수로 입력해 주세요.');
-      if (known > rules.cap) fail('knownAmount', `${rules.label} 구직급여 1일 상한은 ${rules.cap.toLocaleString('ko-KR')}원이에요. 금액과 이직 연도를 확인해 주세요.`);
+      const floor = rules.floorHour * h;
+      const maxKnown = Math.max(rules.cap, floor);
+      if (known > maxKnown) fail('knownAmount', `${rules.label} · 1일 ${h}시간 기준 입력 가능한 최대 금액은 ${maxKnown.toLocaleString('ko-KR')}원이에요. 금액과 선택한 조건을 확인해 주세요.`);
       daily = known;
-      detail = { floor: rules.floorHour * h, cap: rules.cap, base: null, baseCapped: false, reason: '확인한 일액을 그대로 적용', reasonKey: 'known', floorOverCap: false };
+      detail = { floor, cap: rules.cap, base: null, baseCapped: false, reason: '확인한 일액을 그대로 적용', reasonKey: 'known', floorOverCap: false };
       if (known < detail.floor) warning = `1일 ${h}시간 기준 하한액 ${detail.floor.toLocaleString('ko-KR')}원보다 낮아요. 소정근로시간과 이직 연도를 확인해 주세요.`;
     }
 
@@ -204,8 +206,8 @@
   }
 
   /* ── 신청 타임라인 ─────────────────────────────────────────
-   * 마지막 근무일(이직일)을 넣으면 상실일·이직확인서 마감·구직등록·수급자격 신청·1차 실업인정 예상일을 계산한다.
-   * 근거: 고용보험법 제14조(이직한 날의 다음 날 상실), 같은 법 시행규칙의 이직확인서 제출(이직일부터 10일 이내),
+   * 마지막 근무일(이직일)을 넣으면 상실일·구직등록·수급자격 신청·1차 실업인정 예상일을 계산한다.
+   * 근거: 고용보험법 제14조(이직한 날의 다음 날 상실), 이직확인서 발급·제출(요청받은 날부터 10일 이내),
    *       실업 신고 후 7일 대기기간, 4주 단위 실업인정. 실제 인정일은 관할 고용센터가 지정한다. */
   function parseDay(text) {
     const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(text || ''));
@@ -230,7 +232,7 @@
     const rows = [
       { key: 'leave', label: '이직일 (마지막 근무일)', date: formatDay(day), iso: isoDay(day), note: '상·하한액과 소정급여일수를 가르는 기준일이에요. 이 날짜의 연도 기준이 적용돼요.' },
       { key: 'lost', label: '피보험자격 상실일', date: formatDay(addDays(day, 1)), iso: isoDay(addDays(day, 1)), note: '이직한 날의 다음 날에 자격을 잃어요(고용보험법 제14조). 회사가 신고하는 상실일이에요.' },
-      { key: 'confirm', label: '회사 이직확인서 제출 마감', date: formatDay(addDays(day, 10)), iso: isoDay(addDays(day, 10)), note: '사업주가 이직일부터 10일 이내에 제출해요. 늦으면 수급자격 심사가 밀려요.' },
+      { key: 'confirm', label: '회사 이직확인서 제출 마감', date: '요청받은 날부터 10일 이내', iso: null, note: '퇴직자가 발급을 요청하거나 고용센터가 제출을 요청한 날을 기준으로 해요. 마지막 근무일만으로는 마감일을 계산할 수 없어요.' },
       { key: 'register', label: '워크넷 구직등록·실업 신고', date: `${formatDay(report)} 전후`, iso: isoDay(report), note: '고용24에서 구직등록을 하고 실업을 신고해요. 이 신고일부터 대기기간 7일이 시작돼요.' },
       { key: 'apply', label: '수급자격 인정 신청', date: `${formatDay(apply)} 전후`, iso: isoDay(apply), note: '실업 신고 뒤 관할 고용센터(또는 고용24)에 수급자격 인정을 신청해요. 이직 후 12개월이 지나면 신청할 수 없어요.' },
       { key: 'first', label: '1차 실업인정일 (예상)', date: `${formatDay(firstCheck)} 전후`, iso: isoDay(firstCheck), note: '대기기간 7일이 지난 뒤 첫 실업인정일이 지정돼요. 보통 신청 후 1~2주이고, 실제 날짜는 고용센터가 정해요.' },

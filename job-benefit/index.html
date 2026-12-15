@@ -30,8 +30,8 @@
 <meta name="twitter:description" content="2027년 기준 1일 구직급여·지급일수·예상 총액 계산. 12월 퇴사 vs 1월 퇴사, 수급자격 5문항, 신청 타임라인.">
 <meta name="twitter:image" content="https://sw391011-png.github.io/job-benefit/og.png">
 <link rel="stylesheet" href="./style.css?v=7">
-<script defer src="./calc.js?v=7"></script>
-<script defer src="./app.js?v=7"></script>
+<script defer src="./calc.js?v=8"></script>
+<script defer src="./app.js?v=8"></script>
 <style>
 .action-tool { box-sizing:border-box; max-inline-size:min(100% - 24px, 65rem); margin:1rem auto; padding:.7rem .9rem; border:1px solid currentColor; border-color:color-mix(in srgb, currentColor 25%, transparent); border-radius:12px; overflow-wrap:anywhere; grid-column:1/-1; }
 .action-tool summary { cursor:pointer; font-weight:700; padding:.25rem 0; }
@@ -127,7 +127,7 @@
         <label for="lastDay">마지막 근무일(퇴사일) <span class="opt">선택 — 신청 일정 계산</span>
           <input id="lastDay" type="date" min="2025-01-01" max="2027-12-31" aria-describedby="lastDayHelp">
         </label>
-        <p class="help" id="lastDayHelp">넣으면 이직확인서·구직등록·수급자격 신청·1차 실업인정 예상일을 날짜로 보여드려요. 연도 기준은 위에서 고른 해를 따라요.</p>
+        <p class="help" id="lastDayHelp">넣으면 구직등록·수급자격 신청·1차 실업인정 예상일과 이직확인서 기한 기준을 보여드려요. 연도 기준은 위에서 고른 해를 따라요.</p>
 
         <div class="card-head second">
           <p class="kicker">02 / 1일 금액</p>
@@ -165,7 +165,7 @@
           <label for="knownAmount">확인한 구직급여 1일 금액 (원)
             <input id="knownAmount" type="number" inputmode="numeric" min="1" step="1" placeholder="예: 67000" aria-describedby="knownHelp">
           </label>
-          <p class="help" id="knownHelp">고용24 모의계산이나 고용센터에서 받은 1일 금액이면 그대로 써요. 하한·상한을 다시 적용하지 않아요.</p>
+          <p class="help" id="knownHelp">고용24 모의계산이나 고용센터에서 확인한 1일 금액을 입력하세요. 선택한 연도·근로시간으로 입력값을 확인하고, 통과한 금액은 그대로 써요.</p>
         </div>
 
         <div id="hoursWrap">
@@ -297,7 +297,7 @@
   <section class="feature" id="timeline" aria-labelledby="timelineTitle">
     <p class="kicker">FEATURE / 03</p>
     <h2 id="timelineTitle">퇴사일을 넣으면 신청 일정이 보여요</h2>
-    <p class="feature-lead">이직확인서 처리 → 워크넷 구직등록 → 수급자격 신청 → 1차 실업인정까지, 날짜로 확인하세요. 위 <strong>마지막 근무일</strong>을 넣으면 바로 채워져요.</p>
+    <p class="feature-lead">위 <strong>마지막 근무일</strong>을 넣으면 예상 신청 일정이 나와요. 이직확인서 기한은 퇴사일이 아니라 요청받은 날을 기준으로 해요.</p>
     <div id="timelineEmpty" class="timeline-empty">위 입력란의 <strong>마지막 근무일(퇴사일)</strong>을 넣으면 예상 일정이 날짜로 표시돼요. <button type="button" class="ghost small" id="timelineToday">오늘 퇴사로 보기</button></div>
     <ol class="timeline" id="timelineList" hidden></ol>
     <p class="notice" id="timelineNote" hidden>구직등록·신청일은 이직일 +3일을 가정했어요. 실제 실업인정일은 관할 고용센터가 지정하고, 대기기간 7일은 실업 신고일부터 계산돼요.</p>

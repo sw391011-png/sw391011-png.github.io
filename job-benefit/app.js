@@ -84,7 +84,6 @@
       group.hidden = !mine;
       group.querySelectorAll('input').forEach((input) => { input.disabled = !mine; });
     });
-    $('hoursWrap').hidden = mode === 'known';
   }
 
   /* ── 값 모으기 ─────────────────────────────────────────── */
