@@ -2373,6 +2373,7 @@
   renderCarryHint();
   renderSide();
   if (window.AIVault) { window.AIVault.onChange(renderVault); renderVault(); }
+  if (window.matchMedia('(max-width: 900px)').matches) { const vo = $('#vOffice'); if (vo) vo.classList.add('folded'); }
   $('#btnVault').addEventListener('click', () => { if (current) vaultSave(current, true); else alertBox('열린 회의가 없어요.'); });
   setRunning(false, '');
   syncMeetingView();

@@ -119,6 +119,8 @@
 *, *::before, *::after { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
 body {
+  word-break: keep-all;
+  overflow-wrap: break-word;
   background: var(--bg);
   color: var(--text);
   font: 15px/1.6 var(--f-sans);
@@ -428,6 +430,7 @@ main {
 .msg .who .badge { background: var(--grad); color: #fff; border-radius: 999px; padding: .02rem .45rem; font-size: .68rem; font-weight: 700; }
 .msg .who .stars { color: #f0b429; font-size: .72rem; }
 .msg .bubble {
+  overflow-wrap: anywhere;
   background: var(--bubble); border: 1px solid var(--line); border-left: 3px solid var(--ai, var(--line-2));
   border-radius: 4px 14px 14px 14px; padding: .55rem .82rem;
   font-size: .91rem; line-height: 1.66; overflow-wrap: anywhere; color: var(--text);
@@ -997,7 +1000,7 @@ main {
   .seat2 .person { width: 62px; height: 72px; }
   .bubble2 { white-space: normal; width: max-content; max-width: 8.5rem; font-size: .72rem; }
   .board { font-size: .64rem; } .window { width: 60px; }
-  .vo-floor { height: 380px; }
+  .vo-floor { height: 300px; }
   .vo-zone.work { left: 2%; top: 2%; width: 96%; height: 39%; }
   .vo-zone.room { left: 2%; top: 44%; width: 96%; height: 54%; }
   .vo-desk { width: 21%; }
