@@ -1,6 +1,7 @@
-/* AI 회사 — 여러 AI에게 역할을 주고 회의시키는 앱
-   - 모든 데이터(직원 설정, 회의 기록, API 키)는 이 브라우저 localStorage에만 저장됩니다.
-   - AI 호출은 브라우저에서 각 제공사 API로 직접 보냅니다(BYOK). */
+/* AI 회사 — 여러 AI에게 역할을 주고 회의시키는 앱 (v10)
+   - 모든 데이터(직원 설정, 회의 기록, API 키, 할 일)는 이 브라우저 localStorage에만 저장됩니다.
+   - AI 호출은 브라우저에서 각 제공사 API로 직접 보냅니다(BYOK).
+   - v10: 마크다운 렌더·메시지 액션·동시 답변·CEO 종합·@멘션·프로필 카드·할 일 보드·3단 레이아웃·라이트 모드 */
 (function () {
   'use strict';
 
@@ -32,6 +33,35 @@
     human: { label: '나 (사장님이 직접 참여)', short: '나', models: [''] }
   };
 
+  /* AI별 색 — 한눈에 누가 말하는지 보이게 */
+  const AI = {
+    openai: { key: 'openai', label: 'ChatGPT', css: 'var(--ai-gpt)', dot: '●' },
+    gemini: { key: 'gemini', label: 'Gemini', css: 'var(--ai-gemini)', dot: '✦' },
+    claude: { key: 'claude', label: 'Claude', css: 'var(--ai-claude)', dot: '✳' },
+    pickle: { key: 'pickle', label: '피클', css: 'var(--ai-pickle)', dot: '●' },
+    muse: { key: 'muse', label: '뮤즈', css: 'var(--ai-muse)', dot: '◆' },
+    human: { key: 'human', label: '사장님', css: 'var(--ai-human)', dot: '★' },
+    demo: { key: 'demo', label: '체험', css: 'var(--ai-demo)', dot: '○' },
+    etc: { key: 'etc', label: 'AI', css: 'var(--ai-etc)', dot: '●' }
+  };
+  function appKey(name) {
+    const n = String(name || '');
+    if (/chat\s*gpt|지피티|openai|gpt/i.test(n)) return 'openai';
+    if (/gemini|제미나이/i.test(n)) return 'gemini';
+    if (/claude|클로드|anthropic/i.test(n)) return 'claude';
+    if (/피클|pickle/i.test(n)) return 'pickle';
+    if (/뮤즈|muse|meta/i.test(n)) return 'muse';
+    return null;
+  }
+  function aiOf(m) {
+    if (!m) return AI.etc;
+    if (m.kind === 'owner' || m.provider === 'human') return AI.human;
+    if (m.provider === 'demo') return AI.demo;
+    if (m.provider === 'manual' || m.provider === 'bridge') return AI[appKey(m.model)] || AI.etc;
+    return AI[appKey(m.provider)] || (m.provider === 'openai' ? AI.openai : m.provider === 'gemini' ? AI.gemini : m.provider === 'claude' ? AI.claude : AI.etc);
+  }
+  const aiColor = m => aiOf(m).css;
+
   const DEFAULT_STAFF = [
     { emoji: '👑', name: '나', title: 'CEO', provider: 'human', model: '',
       role: '회사의 대표. 회의 방향을 잡고, 의견이 갈리면 근거를 비교해 결정한다. 마지막에는 결정 사항과 담당자를 분명히 말한다.' },
@@ -42,6 +72,19 @@
     { emoji: '📣', name: '클로드', title: '마케팅팀장', provider: 'manual', model: 'Claude',
       role: '어떻게 알리고 첫 고객을 데려올지 생각한다. 비용이 적게 드는 홍보 방법과 측정할 숫자를 제시한다.' }
   ];
+
+  /* 말버릇 — 프로필 카드에 보여 준다 */
+  const CATCH = {
+    ceo: ['그래서 결론은?', '숫자로 보여 줘', '좋아요, 그걸로 갑시다'],
+    plan: ['타깃부터 한 문장으로', '핵심 기능은 3개만', '누가 왜 쓰는지부터'],
+    dev: ['1주면 시제품 나와요', '그건 2차로 미루죠', '이미 있는 도구로 합시다'],
+    mkt: ['무료 샘플 10곳부터', '첫 고객 목표는 10명', '제목이 반은 먹고 들어가요'],
+    money: ['손익분기점부터', '숨은 비용 빼고 다시', '이 숫자는 추정이에요'],
+    risk: ['그 가정은 위험해요', '최악의 경우는요?', '근거가 더 필요해요'],
+    cs: ['처음 쓰는 사람 입장에선', '이게 왜 필요한지 모르겠어요', '설명이 어려워요'],
+    write: ['결론부터 씁시다', '첫 문장이 반이에요', '쉬운 말로 다시'],
+    custom: ['제 생각엔요…', '한 가지 보태면', '좋은 지적이에요']
+  };
 
   /* 채팅창 연결: 앱 이름 → 열 주소. q가 있으면 질문을 미리 채워 연다(길면 복사만) */
   const CHAT_APPS = [
@@ -58,15 +101,19 @@
     return { url: a.url, prefilled: false };
   }
 
-  /* 회의 방식 (ChatDev의 단계형 협업, MultipleChat의 Collaborate 체인, Symposium의 토론을 참고) */
+  /* 회의 방식 */
   const MODES = {
     free: { label: '자유 회의', rule: '- 앞선 발언이 있으면 누군가의 의견을 이름으로 짚고 동의·반박·보완 중 하나를 분명히 한다.\n- 이미 나온 말을 반복하지 말고 새 근거나 제안을 하나 이상 더한다.',
       summary: '- 회의록을 정리한다. 반드시 아래 제목과 순서로, 각 항목은 "- "로 시작하는 짧은 한 줄로 쓴다.\n### 결정 사항\n### 할 일\n(형식: - 담당자: 할 일 (기한))\n### 의견이 갈린 점\n(누가 어떤 입장이었는지)\n### 다음 단계' },
     relay: { label: '릴레이 작업 (초안→검토→완성)', rule: '- 이 회의는 결과물 하나를 함께 만드는 릴레이다. 앞 사람의 최신 결과물을 이어받아 네 역할 관점에서 고치고 보탠다.\n- 먼저 무엇을 바꿨는지 한두 줄로 말하고, 그 아래에 고친 결과물 전체를 다시 쓴다. 첫 발언자라면 초안을 쓴다.',
       summary: '- 아래 제목과 순서로 쓴다.\n### 최종본\n(지금까지의 결과물을 다듬은 완성본 전체)\n### 남은 보완점\n(- 로 시작하는 짧은 줄)\n### 할 일\n(- 담당자: 할 일)' },
     debate: { label: '찬반 토론', rule: '- 이 회의는 찬반 토론이다. 너의 입장은 아래 "토론 입장"을 따른다.\n- 상대편의 가장 강한 주장을 이름으로 짚어 반박하고, 우리 편 근거를 하나 이상 더한다.',
-      summary: '- 토론을 판정한다. 너 자신의 입장은 내려놓고 공정하게. 반드시 아래 제목과 순서로, 각 항목은 "- "로 시작하는 짧은 줄로 쓴다.\n### 판정\n(어느 쪽이 더 설득력 있었는지와 이유)\n### 찬성 측 핵심\n### 반대 측 핵심\n### 결정 사항\n### 할 일\n(- 담당자: 할 일)' }
+      summary: '- 토론을 판정한다. 너 자신의 입장은 내려놓고 공정하게. 반드시 아래 제목과 순서로, 각 항목은 "- "로 시작하는 짧은 줄로 쓴다.\n### 판정\n(어느 쪽이 더 설득력 있었는지와 이유)\n### 찬성 측 핵심\n### 반대 측 핵심\n### 결정 사항\n### 할 일\n(- 담당자: 할 일)' },
+    simul: { label: '동시 답변 (병렬)', rule: '- 이번 라운드는 동시 답변이다. 모든 직원이 같은 질문을 동시에 받는다. 앞선 발언을 기다리지 말고, 네가 맡은 분야의 결론을 바로 내라.\n- 다른 직원과 겹치지 않게 네 담당 영역을 분명히 밝히고, 실행 가능한 제안을 하나 이상 넣는다. 2~4문장으로 짧게.',
+      summary: '- 동시에 나온 답변들을 회의록으로 정리한다. 반드시 아래 제목과 순서로, 각 항목은 "- "로 시작하는 짧은 줄로 쓴다.\n### 결정 사항\n### 할 일\n(형식: - 담당자: 할 일 (기한))\n### 의견이 갈린 점\n### 다음 단계' }
   };
+
+  const CEO_RULES = '- 너는 지금 회의를 종합하는 사람이다. 회의록과 별개로, 지금까지 나온 답변을 한 번에 정리한다. 반드시 아래 제목과 순서로, 각 항목은 "- "로 시작하는 짧은 한 줄로 쓴다.\n### CEO 종합\n(지금까지 답변의 핵심을 2~3문장으로)\n### 서로 다른 의견\n(누가 무엇을 다르게 봤는지)\n### 결정 후보\n(지금 결정할 수 있는 것)\n### 할 일\n(형식: - 담당자: 할 일 (기한))';
 
   /* 팀 프리셋 */
   const PRESETS = {
@@ -86,16 +133,16 @@
   const LENGTHS = { short: '2~3문장(100자 안팎)', normal: '3~5문장(250자 안팎)', long: '6~10문장(500자 안팎)' };
 
   /* ── 저장소 ───────────────────────────────────────────── */
-  const LS = { conf: 'aico_conf_v1', keys: 'aico_keys_v1', logs: 'aico_logs_v1' };
+  const LS = { conf: 'aico_conf_v1', keys: 'aico_keys_v1', logs: 'aico_logs_v1', todos: 'aico_todos_v1', theme: 'aico_theme', intro: 'aico_intro_seen' };
   const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch { return d; } };
   const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { alertBox('저장 공간이 부족합니다. 오래된 회의 기록을 지워 주세요.'); } };
 
   const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
   const clone = o => JSON.parse(JSON.stringify(o));
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
 
   let conf = load(LS.conf, null);
   if (!conf) conf = { v: 2, company: { name: '', goal: '' }, staff: DEFAULT_STAFF.map(s => ({ id: uid(), ...s })), customBase: '' };
-  /* v2: CEO 자리는 사장님(사용자)이 직접 앉는다 — 예전 기본 CEO(클로드)를 한 번만 바꿔 준다 */
   if (!conf.v) {
     const ceo = conf.staff[0];
     if (ceo && ceo.title === 'CEO' && ceo.name === '클로드') Object.assign(ceo, { name: '나', provider: 'human', model: '' });
@@ -103,54 +150,219 @@
   }
   let keys = load(LS.keys, {});
   let logs = load(LS.logs, []);
+  let todos = load(LS.todos, []);
+  if (!Array.isArray(todos)) todos = [];
 
   const saveConf = () => save(LS.conf, conf);
   const saveKeys = () => save(LS.keys, keys);
   const saveLogs = () => save(LS.logs, logs);
+  const saveTodos = () => save(LS.todos, todos);
 
   /* ── DOM 도우미 ───────────────────────────────────────── */
   const $ = s => document.querySelector(s);
+  const $$ = s => [...document.querySelectorAll(s)];
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
-  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const fmtText = s => esc(s).replace(/^#{1,4}\s*(.+)$/gm, '<b class="h">$1</b>').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const fmtTime = t => new Date(t).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
-  function alertBox(msg) { const b = el('div', 'toast', msg); document.body.appendChild(b); setTimeout(() => b.remove(), 3500); }
+  const fmtSec = ms => (ms == null ? '' : (ms < 1000 ? (Math.round(ms / 100) / 10).toFixed(1) : (ms / 1000).toFixed(1)) + 's');
+  function alertBox(msg) { const b = el('div', 'toast', msg); document.body.appendChild(b); setTimeout(() => b.remove(), 3600); }
 
   function download(name, text, type) {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(text instanceof Blob ? text : new Blob([text], { type: type || 'text/plain;charset=utf-8' }));
     a.download = name;
     document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    setTimeout(() => URL.revokeObjectURL(a.href), 1500);
   }
 
+  /* ── 마크다운 렌더 (escape 후 화이트리스트 태그만 생성 → XSS 방지) ── */
+  const MD_PH = '\u0000';
+  function inlineMd(src) {
+    let t = esc(src);
+    const codes = [];
+    t = t.replace(/`([^`\n]+)`/g, (m, c) => { codes.push(c); return MD_PH + (codes.length - 1) + MD_PH; });
+    t = t.replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
+    t = t.replace(/__([^_\n]+)__/g, '<strong>$1</strong>');
+    t = t.replace(/(^|[^*\w])\*([^*\n]+)\*(?!\*)/g, '$1<em>$2</em>');
+    t = t.replace(/~~([^~\n]+)~~/g, '<del>$1</del>');
+    t = t.replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+    t = t.replace(new RegExp(MD_PH + '(\\d+)' + MD_PH, 'g'), (m, i) => '<code>' + codes[+i] + '</code>');
+    return t;
+  }
+  const LIST_RE = /^(\s*)([-*+•]|\d+[.)])\s+(.*)$/;
+  const TABLE_SEP = /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/;
+  const cellsOf = l => l.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(c => c.trim());
+
+  function md(src) {
+    src = String(src == null ? '' : src).replace(/\r\n?/g, '\n');
+    if (!src.trim()) return '';
+    const lines = src.split('\n');
+    const out = [];
+    let para = [];
+    let lists = [];   // [{tag, indent}]
+    const flushPara = () => { if (para.length) { out.push('<p>' + para.map(inlineMd).join('<br>') + '</p>'); para = []; } };
+    const closeLists = (toIndent) => {
+      while (lists.length && lists[lists.length - 1].indent > toIndent) {
+        const l = lists.pop();
+        out.push('</li></' + l.tag + '>');
+      }
+    };
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      if (!line.trim()) { flushPara(); closeLists(-1); continue; }
+
+      /* 코드 블록 */
+      const fence = line.match(/^\s*(```|~~~)\s*([\w+#.-]*)\s*$/);
+      if (fence) {
+        flushPara(); closeLists(-1);
+        const close = fence[1];
+        const buf = [];
+        i++;
+        while (i < lines.length && !new RegExp('^\\s*' + close).test(lines[i])) { buf.push(lines[i]); i++; }
+        out.push('<pre><code' + (fence[2] ? ' class="lang-' + esc(fence[2]) + '"' : '') + '>' + esc(buf.join('\n')) + '</code></pre>');
+        continue;
+      }
+
+      /* 제목 */
+      const h = line.match(/^\s{0,3}(#{1,6})\s+(.+?)\s*#*\s*$/);
+      if (h) {
+        flushPara(); closeLists(-1);
+        const lv = Math.min(6, Math.max(3, h[1].length + 2));
+        out.push('<h' + lv + '>' + inlineMd(h[2]) + '</h' + lv + '>');
+        continue;
+      }
+
+      /* 구분선 */
+      if (/^\s{0,3}([-*_])(\s*\1){2,}\s*$/.test(line)) { flushPara(); closeLists(-1); out.push('<hr>'); continue; }
+
+      /* 인용 */
+      if (/^\s{0,3}>/.test(line)) {
+        flushPara(); closeLists(-1);
+        const buf = [];
+        while (i < lines.length && /^\s{0,3}>/.test(lines[i])) { buf.push(lines[i].replace(/^\s{0,3}>\s?/, '')); i++; }
+        i--;
+        out.push('<blockquote>' + md(buf.join('\n')) + '</blockquote>');
+        continue;
+      }
+
+      /* 표 */
+      if (line.includes('|') && i + 1 < lines.length && TABLE_SEP.test(lines[i + 1]) && lines[i + 1].includes('-')) {
+        flushPara(); closeLists(-1);
+        const head = cellsOf(line);
+        const aligns = cellsOf(lines[i + 1]).map(c => (/:$/.test(c) && /^:/.test(c)) ? 'center' : /:$/.test(c) ? 'right' : '');
+        i += 2;
+        const rows = [];
+        while (i < lines.length && lines[i].trim() && lines[i].includes('|')) { rows.push(cellsOf(lines[i])); i++; }
+        i--;
+        let html = '<div class="md-table"><table><thead><tr>' + head.map((c, n) => '<th' + (aligns[n] ? ' style="text-align:' + aligns[n] + '"' : '') + '>' + inlineMd(c) + '</th>').join('') + '</tr></thead><tbody>';
+        rows.forEach(r => { html += '<tr>' + head.map((_, n) => '<td' + (aligns[n] ? ' style="text-align:' + aligns[n] + '"' : '') + '>' + inlineMd(r[n] == null ? '' : r[n]) + '</td>').join('') + '</tr>'; });
+        html += '</tbody></table></div>';
+        out.push(html);
+        continue;
+      }
+
+      /* 목록 */
+      const li = line.match(LIST_RE);
+      if (li) {
+        flushPara();
+        const indent = li[1].replace(/\t/g, '    ').length;
+        const tag = /\d/.test(li[2]) ? 'ol' : 'ul';
+        if (!lists.length || indent > lists[lists.length - 1].indent) {
+          out.push('<' + tag + '>');
+          lists.push({ tag, indent });
+        } else if (indent < lists[lists.length - 1].indent) {
+          closeLists(indent);
+          if (!lists.length || lists[lists.length - 1].indent < indent) { out.push('<' + tag + '>'); lists.push({ tag, indent }); }
+          else out.push('</li>');
+        } else {
+          out.push('</li>');
+        }
+        let body = li[3];
+        body = body.replace(/^\[( |x|X)\]\s*/, (m, c) => (c === ' ' ? '☐ ' : '☑ '));
+        out.push('<li>' + inlineMd(body));
+        continue;
+      }
+
+      /* 문단 */
+      closeLists(-1);
+      para.push(line);
+    }
+    flushPara(); closeLists(-1);
+    return out.join('');
+  }
+  const fmtText = md;
+
+  /* ── 제공사 글리프(아바타 배지) ───────────────────────── */
+  function aiOfStaff(s, meeting) {
+    const eff = s && (s.effective || (meeting ? null : resolveStaff(s).provider));
+    if (s && s.provider === 'human') return AI.human;
+    if (eff) {
+      if (eff === 'human') return AI.human;
+      if (eff === 'demo') return AI.demo;
+      if (eff === 'manual' || eff === 'bridge') return AI[appKey(s.app || s.model)] || AI.etc;
+      return AI[appKey(eff)] || AI.etc;
+    }
+    return AI.etc;
+  }
+
+  /* ── 테마 ─────────────────────────────────────────────── */
+  const THEMES = ['auto', 'light', 'dark'];
+  function themeNow() { const v = localStorage.getItem(LS.theme); return THEMES.includes(v) ? v : 'auto'; }
+  function applyTheme(v) {
+    if (!THEMES.includes(v)) v = 'auto';
+    localStorage.setItem(LS.theme, v);
+    if (v === 'auto') document.documentElement.removeAttribute('data-theme');
+    else document.documentElement.setAttribute('data-theme', v);
+    const label = v === 'auto' ? '자동' : v === 'light' ? '라이트' : '다크';
+    const icon = v === 'light' ? '☀️' : v === 'dark' ? '🌙' : '🌗';
+    if ($('#themeLabel')) $('#themeLabel').textContent = label;
+    if ($('#themeIcon')) $('#themeIcon').textContent = icon;
+    if ($('#btnThemeTop')) $('#btnThemeTop').textContent = icon;
+    if ($('#themeSelect')) $('#themeSelect').value = v;
+    const dark = v === 'dark' || (v === 'auto' && !window.matchMedia('(prefers-color-scheme: light)').matches);
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', dark ? '#0b0d12' : '#f4f6fa');
+  }
+  function cycleTheme() { const i = THEMES.indexOf(themeNow()); applyTheme(THEMES[(i + 1) % THEMES.length]); }
+
   /* ── 탭 ───────────────────────────────────────────────── */
-  document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
   function showTab(name) {
-    document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
-    document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + name));
+    if (!document.getElementById('tab-' + name)) name = 'meeting';
+    $$('.tab, .bbtn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+    $$('.panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + name));
     if (name === 'logs') renderLogs();
-    if (name === 'meeting') renderAttendees();
+    if (name === 'meeting') { renderAttendees(); renderCarryHint(); renderSide(); }
+    if (name === 'todo') renderTodos();
+    if (name === 'keys') renderKeys();
+    if (name === 'staff') renderStaff();
+    if (name === 'intro') setTimeout(() => window.dispatchEvent(new Event('resize')), 0);
+    $('#rail')?.classList.remove('open');
+    if ($('#railScrim')) $('#railScrim').hidden = true;
+    window.scrollTo({ top: 0 });
   }
 
   /* ── 직원·역할 ────────────────────────────────────────── */
-  function renderBrand() { $('#brandName').textContent = conf.company.name ? conf.company.name : 'AI 회사'; }
+  function renderBrand() {
+    const name = conf.company.name || 'AI 회사';
+    $$('.js-brand').forEach(n => { n.textContent = name; });
+    document.title = `${name} — 여러 AI에게 역할을 주고 회의시키기`;
+  }
 
   $('#companyName').value = conf.company.name;
   $('#companyGoal').value = conf.company.goal;
   $('#companyName').addEventListener('input', e => { conf.company.name = e.target.value; saveConf(); renderBrand(); });
   $('#companyGoal').addEventListener('input', e => { conf.company.goal = e.target.value; saveConf(); });
 
-  /* 직원 카드의 버튼 고르기: 누가 말하나 · 무슨 일을 맡나 */
   const WHO = [
     { k: 'human', label: '🙋 나', set: { provider: 'human', model: '' } },
-    { k: 'ChatGPT', label: 'ChatGPT', set: { provider: 'manual', model: 'ChatGPT' }, c: '#19a37f' },
-    { k: 'Gemini', label: 'Gemini', set: { provider: 'manual', model: 'Gemini' }, c: '#5b7cfa' },
-    { k: 'Claude', label: 'Claude', set: { provider: 'manual', model: 'Claude' }, c: '#d97757' },
-    { k: '피클', label: '피클', set: { provider: 'manual', model: '피클' }, c: '#7bb342' },
-    { k: '뮤즈', label: '뮤즈', set: { provider: 'manual', model: '뮤즈' }, c: '#a06cf0' },
+    { k: 'ChatGPT', label: 'ChatGPT', set: { provider: 'manual', model: 'ChatGPT' }, c: 'var(--ai-gpt)' },
+    { k: 'Gemini', label: 'Gemini', set: { provider: 'manual', model: 'Gemini' }, c: 'var(--ai-gemini)' },
+    { k: 'Claude', label: 'Claude', set: { provider: 'manual', model: 'Claude' }, c: 'var(--ai-claude)' },
+    { k: '피클', label: '피클', set: { provider: 'manual', model: '피클' }, c: 'var(--ai-pickle)' },
+    { k: '뮤즈', label: '뮤즈', set: { provider: 'manual', model: '뮤즈' }, c: 'var(--ai-muse)' },
     { k: 'demo', label: '🎭 체험', set: { provider: 'demo', model: 'demo' } }
   ];
+  const BRIDGE_APP = { codex: 'ChatGPT', claude: 'Claude', gemini: 'Gemini' };
   function whoKey(s) {
     if (s.provider === 'human' || s.provider === 'demo') return s.provider;
     const app = s.provider === 'manual' ? s.model : s.provider === 'bridge' ? BRIDGE_APP[s.model] : PROVIDER_APP[s.provider];
@@ -171,6 +383,17 @@
     { k: 'write', emoji: '✍️', title: '작가', label: '✍️ 글쓰기', role: '회의에서 나온 내용을 읽기 쉬운 글로 정리하고 다듬는다. 제목과 첫 문장을 특히 신경 쓴다.' }
   ];
   const roleKey = s => (ROLES.find(r => r.role === s.role) || ROLES.find(r => r.title === s.title) || {}).k || 'custom';
+
+  function staffNowText(s) {
+    const rs = resolveStaff(s);
+    if (rs.provider === 'human') return '회의 때 내 차례에 직접 입력해요.';
+    if (rs.provider === 'manual') return `지금: ${rs.app} 채팅창 (키 없이, 로그인한 앱에 붙여넣기)` + (s.provider !== 'manual' ? ' · 이 AI 키가 없어 채팅창으로 대신해요' : '');
+    if (rs.provider === 'none') return `⚠️ ${rs.app} 연결 필요 · 「설정」 탭에서 PC 연결기를 켜거나 키 하나만 넣으면 자동으로 대화해요`;
+    if (rs.provider === 'demo') return '지금: 체험 모드 (예시 답변)';
+    if (rs.sub) return `지금: ${rs.app} 연결이 없어 ${rs.sub}가 이 역할로 대신 말해요 (자동)`;
+    if (rs.provider === 'bridge') return `지금: 내 PC 연결기 · ${rs.model} (로그인한 ${rs.app} 구독으로 자동 대화)`;
+    return `지금: ${PROVIDERS[rs.provider].short} API · ${rs.model}` + (s.provider === 'manual' ? ' (API 키가 있어 자동 전환)' : '');
+  }
 
   function renderStaff() {
     const list = $('#staffList');
@@ -193,15 +416,7 @@
       if (s.provider === 'human') q('.s-model').closest('label').hidden = true;
       if (s.provider === 'manual') { q('.s-model').closest('label').firstChild.textContent = '연결할 앱 (ChatGPT·Gemini·Claude·피클 등)'; }
       {
-        const rs = resolveStaff(s);
-        const hint = rs.provider === 'human' ? '회의 때 내 차례에 직접 입력해요.'
-          : rs.provider === 'manual' ? `지금: ${rs.app} 채팅창 (키 없이, 로그인한 앱에 붙여넣기)` + (s.provider !== 'manual' ? ' · 이 AI 키가 없어 채팅창으로 대신해요' : '')
-          : rs.provider === 'none' ? `⚠️ ${rs.app} 연결 필요 · 「API 키」 탭에서 PC 연결기를 켜거나 키 하나만 넣으면 자동으로 대화해요`
-          : rs.provider === 'demo' ? '지금: 체험 모드 (예시 답변)'
-          : rs.sub ? `지금: ${rs.app} 연결이 없어 ${rs.sub}가 이 역할로 대신 말해요 (자동)`
-          : rs.provider === 'bridge' ? `지금: 내 PC 연결기 · ${rs.model} (로그인한 ${rs.app} 구독으로 자동 대화)`
-          : `지금: ${PROVIDERS[rs.provider].short} API · ${rs.model}` + (s.provider === 'manual' ? ' (API 키가 있어 자동 전환)' : '');
-        const hp = el('p', 'muted staff-now', hint);
+        const hp = el('p', 'muted staff-now', staffNowText(s));
         q('.adv').before(hp);
       }
       {
@@ -226,20 +441,21 @@
       }
       if (i === 0) node.classList.add('lead');
 
-      const bind = (c, f) => q(c).addEventListener('input', e => { s[f] = e.target.value; saveConf(); });
+      const bind = (c, f) => q(c).addEventListener('input', e => { s[f] = e.target.value; saveConf(); if (f === 'name' || f === 'title') { renderSide(); } });
       bind('.emoji', 'emoji'); bind('.s-name', 'name'); bind('.s-title', 'title'); bind('.s-role', 'role'); bind('.s-model', 'model');
       sel.addEventListener('change', () => {
         s.provider = sel.value; s.model = PROVIDERS[s.provider].models[0]; saveConf(); renderStaff();
       });
-      q('.up').addEventListener('click', () => { if (i > 0) { [conf.staff[i - 1], conf.staff[i]] = [conf.staff[i], conf.staff[i - 1]]; saveConf(); renderStaff(); } });
-      q('.down').addEventListener('click', () => { if (i < conf.staff.length - 1) { [conf.staff[i + 1], conf.staff[i]] = [conf.staff[i], conf.staff[i + 1]]; saveConf(); renderStaff(); } });
+      q('.up').addEventListener('click', () => { if (i > 0) { [conf.staff[i - 1], conf.staff[i]] = [conf.staff[i], conf.staff[i - 1]]; saveConf(); renderStaff(); renderSide(); } });
+      q('.down').addEventListener('click', () => { if (i < conf.staff.length - 1) { [conf.staff[i + 1], conf.staff[i]] = [conf.staff[i], conf.staff[i + 1]]; saveConf(); renderStaff(); renderSide(); } });
       q('.del').addEventListener('click', () => {
         if (conf.staff.length <= 1) return alertBox('직원은 최소 1명 있어야 합니다.');
         if (!confirm(`${s.name || '이 직원'}을(를) 삭제할까요?`)) return;
-        conf.staff.splice(i, 1); saveConf(); renderStaff();
+        conf.staff.splice(i, 1); saveConf(); renderStaff(); renderSide();
       });
       list.appendChild(node);
     });
+    renderSide();
   }
 
   $('#btnAddStaff').addEventListener('click', () => {
@@ -255,12 +471,10 @@
     const p = PRESETS[presetSel.value];
     if (!confirm(`직원을 「${p.label}」 팀으로 바꿀까요? (회의 기록은 그대로입니다)`)) return;
     const cycle = ['human', 'claude', 'openai', 'gemini'];
-    const useChat = true; // 연결 방식은 resolveStaff가 키·연결기에 맞춰 자동으로 고른다
     conf.staff = p.staff.map((s, i) => {
       const prov = s.provider || cycle[i % cycle.length];
-      const model = prov === 'human' ? '' : (s.model || PROVIDERS[prov].models[0]);
       if (prov === 'human') return { id: uid(), ...s, name: '나', provider: 'human', model: '' };
-      return useChat ? { id: uid(), ...s, provider: 'manual', model: PROVIDER_APP[prov] || 'ChatGPT' } : { id: uid(), ...s, provider: prov, model };
+      return { id: uid(), ...s, provider: 'manual', model: PROVIDER_APP[prov] || 'ChatGPT' };
     });
     saveConf(); renderStaff();
   });
@@ -282,7 +496,7 @@
     box.innerHTML = `<h3>🔌 내 PC 연결기 · 붙여넣기 없이 자동 대화 <span class="pill">추천</span></h3>
       <p class="muted">PC에 로그인해 둔 <b>Claude Code·Codex·Gemini CLI</b>를 이어서, 직원들이 API 키 없이 <b>내 구독으로</b> 서로 자동으로 대화해요. 연결되면 채팅창 직원은 자동으로 연결기로 바뀌어요.</p>
       <ol class="bridge-steps">
-        <li><a href="https://nodejs.org/" target="_blank" rel="noopener">Node.js</a>를 설치하고, 쓰고 싶은 CLI에 로그인해 두기 <span class="muted">(claude · codex login · gemini)</span></li>
+        <li><a href="https://nodejs.org/ko/download" target="_blank" rel="noopener">Node.js</a>를 설치하고, 쓰고 싶은 CLI에 로그인해 두기 <span class="muted">(claude · codex login · gemini)</span></li>
         <li><a href="bridge/aico-bridge.mjs" download>연결기 파일(aico-bridge.mjs) 받기</a> → 받은 폴더에서 <code>node aico-bridge.mjs</code> 실행</li>
         <li>창에 나온 <b>토큰</b>을 아래에 붙여넣고 「연결 확인」 (크롬이 「로컬 네트워크 접근」을 물으면 허용)</li>
       </ol>
@@ -332,9 +546,12 @@
       list.appendChild(card);
     });
     $('#customBase').value = conf.customBase || '';
+    $('#themeSelect').value = themeNow();
   }
   $('#customBase').addEventListener('input', e => { conf.customBase = e.target.value.trim(); saveConf(); });
   $('#btnClearKeys').addEventListener('click', () => { if (!confirm('저장된 API 키를 모두 지울까요?')) return; keys = {}; saveKeys(); renderKeys(); renderAttendees(); });
+  $('#themeSelect').addEventListener('change', e => applyTheme(e.target.value));
+  $('#btnShowIntro').addEventListener('click', () => { showTab('intro'); setTimeout(() => window.dispatchEvent(new Event('resize')), 0); });
 
   /* ── AI 호출 ──────────────────────────────────────────── */
   async function readErr(res) {
@@ -346,12 +563,8 @@
     return new Error(`HTTP ${res.status} ${d}${hint}`.trim());
   }
 
-  /* 직원이 실제로 어떻게 말할지 정한다.
-     - 채팅창 직원: 그 앱(ChatGPT·Gemini·Claude)의 API 키가 있으면 API로, 없으면 채팅창으로
-     - API 직원: 키가 없으면 체험 모드 대신 같은 회사의 채팅창으로 */
   /* 내 PC 연결기(bridge/aico-bridge.mjs): 로그인한 CLI로 키 없이 자동 대화 */
   const BRIDGE_TOOL = { openai: 'codex', claude: 'claude', gemini: 'gemini' };
-  const BRIDGE_APP = { codex: 'ChatGPT', claude: 'Claude', gemini: 'Gemini' };
   let bridgeTools = load('aico_bridge_tools', {});
   const bridgeUrl = () => (conf.bridgeUrl || 'http://127.0.0.1:8787').replace(/\/$/, '');
   const bridgeHas = t => !!(t && keys.bridge && bridgeTools[t]);
@@ -370,14 +583,8 @@
     finally { localStorage.setItem('aico_bridge_tools', JSON.stringify(bridgeTools)); renderAttendees(); renderStaff(); }
     return bridgeTools;
   }
+  const appProvider = name => appKey(name);
 
-  function appProvider(name) {
-    const n = String(name || '');
-    if (/chat\s*gpt|지피티|openai|gpt/i.test(n)) return 'openai';
-    if (/claude|클로드|anthropic/i.test(n)) return 'claude';
-    if (/gemini|제미나이/i.test(n)) return 'gemini';
-    return null;
-  }
   function resolveStaff(s) {
     const p = s.provider;
     if (p === 'human' || p === 'demo') return { provider: p, model: s.model };
@@ -393,8 +600,7 @@
     if (bridgeHas(BRIDGE_TOOL[p])) return { provider: 'bridge', model: BRIDGE_TOOL[p], app: PROVIDER_APP[p] };
     return fallback(PROVIDER_APP[p]);
   }
-  /* 그 AI가 연결 안 됐을 때: 연결된 다른 AI가 대신 말한다(자동). 아무것도 없으면 '연결 필요'.
-     채팅창 붙여넣기는 사용자가 직접 켠 경우에만 쓴다. */
+  /* 그 AI가 연결 안 됐을 때: 연결된 다른 AI가 대신 말한다(자동). 아무것도 없으면 '연결 필요'. */
   function fallback(app) {
     if (conf.substitute !== false) {
       for (const k of ['gemini', 'openai', 'claude']) if (keys[k]) return { provider: k, model: PROVIDERS[k].models[0], app, sub: PROVIDER_APP[k] };
@@ -404,11 +610,11 @@
     return { provider: 'none', model: '', app };
   }
   const needsSetup = () => conf.staff.some(s => resolveStaff(s).provider === 'none');
-  function effectiveProvider(s) { return resolveStaff(s).provider; }
+  const effectiveProvider = s => resolveStaff(s).provider;
+  const resolveOf = (s, meeting) => (s && s.effective) ? { provider: s.effective, model: s.effModel || s.model, app: s.app } : resolveStaff(s);
 
   async function callAI(s, system, user, signal) { return (await callAIx(s, system, user, signal, {})).text; }
 
-  /* 웹 검색 출처는 최대 4개, 중복 주소 제거 */
   function uniqSources(list) {
     const seen = new Set(); const out = [];
     for (const x of list) { if (!x || !x.url || seen.has(x.url)) continue; seen.add(x.url); out.push({ title: (x.title || x.url).slice(0, 80), url: x.url }); if (out.length >= 4) break; }
@@ -516,15 +722,14 @@
     const prev = meeting.messages.filter(m => m.kind === 'ai' && m.staffId !== s.id).slice(-1)[0];
     const ref = prev ? `${prev.name} ${prev.title}님 말씀처럼, ` : '';
     if (isSummary) {
-      const names = meeting.staff.slice(1).map(x => `${x.name}(${x.title})`).join(', ');
       const todo = meeting.staff.slice(1).map(x => `- ${x.name}: ${x.title} 관점의 첫 단계 준비 (이번 주)`).join('\n');
-      return `### 결정 사항\n- "${t}" 건은 작게 먼저 시도해 보고 2주 뒤 결과로 다시 판단합니다.\n### 할 일\n${todo || '- 전원: 첫 단계 준비'}\n### 의견이 갈린 점\n- 속도와 비용 중 무엇을 먼저 볼지\n### 다음 단계\n- 2주 뒤 숫자로 결과를 공유합니다.\n\n(체험 모드 예시 답변입니다. 실제 AI로 하려면 채팅창 방식이나 API 키를 쓰세요.)`;
+      return `### 결정 사항\n- "${t}" 건은 작게 먼저 시도해 보고 2주 뒤 결과로 다시 판단합니다.\n### 할 일\n${todo || '- 전원: 첫 단계 준비'}\n### 의견이 갈린 점\n- 속도와 비용 중 무엇을 먼저 볼지\n### 다음 단계\n- 2주 뒤 숫자로 결과를 공유합니다.\n\n| 항목 | 이번 주 | 다음 주 |\n| --- | --- | --- |\n| 확인할 숫자 | 문의 3건 | 결제 1건 |\n| 준비물 | 상세 페이지 | 가격표 |\n\n(체험 모드 예시 답변입니다. 실제 AI로 하려면 채팅창 방식이나 API 키를 쓰세요.)`;
     }
     const title = s.title || '';
     const bank = [
       [/CEO|대표|사장/, [`"${t}"에 대해 오늘은 방향을 하나로 좁혀 보죠. 각자 맡은 분야에서 가장 큰 기회와 가장 큰 걱정을 하나씩 말해 주세요.`, `${ref}좋은 지적입니다. 다만 우리 인원과 시간을 생각하면 한 번에 다 할 수는 없어요. 가장 빨리 검증할 수 있는 것부터 하겠습니다.`]],
-      [/기획|PM|전략/, [`${ref}고객 입장에서 보면 "${t}"의 핵심은 누가 왜 쓰느냐입니다. 타깃을 한 문장으로 정하고, 기능은 3개 이하로 줄이자고 제안합니다.`, `${ref}기획안을 이렇게 정리할게요. 1) 타깃 고객 2) 꼭 필요한 기능 3개 3) 경쟁 서비스와 다른 점 하나.`]],
-      [/개발|CTO|엔지니어|기술/, [`${ref}기술적으로는 가능합니다. 처음엔 이미 있는 도구를 조합해 1~2주 안에 시제품을 만들고, 반응을 보고 제대로 만드는 게 안전합니다.`, `${ref}그 기능은 생각보다 시간이 걸립니다. 첫 버전에서는 빼고, 수동으로 처리하는 방식으로 먼저 확인해 보죠.`]],
+      [/기획|PM|전략/, [`${ref}고객 입장에서 보면 "${t}"의 핵심은 누가 왜 쓰느냐입니다. 타깃을 한 문장으로 정하고, 기능은 3개 이하로 줄이자고 제안합니다.`, `${ref}기획안을 이렇게 정리할게요.\n\n- 타깃 고객: 한 문장으로\n- 꼭 필요한 기능 3개\n- 경쟁 서비스와 다른 점 하나`]],
+      [/개발|CTO|엔지니어|기술/, [`${ref}기술적으로는 가능합니다. 처음엔 이미 있는 도구를 조합해 **1~2주** 안에 시제품을 만들고, 반응을 보고 제대로 만드는 게 안전합니다.`, `${ref}그 기능은 생각보다 시간이 걸립니다. 첫 버전에서는 빼고, 수동으로 처리하는 방식으로 먼저 확인해 보죠.\n\n\`\`\`js\n// 첫 버전은 이 정도면 충분해요\nconst mvp = { save: true, share: false };\n\`\`\``]],
       [/마케팅|홍보|영업|세일즈/, [`${ref}홍보는 돈을 쓰기 전에 커뮤니티와 지인 10명에게 먼저 보여 주는 걸 추천합니다. 반응률을 숫자로 재면 다음 결정이 쉬워져요.`, `${ref}첫 고객 목표를 정하죠. 2주 안에 방문자 100명, 가입 10명. 이 숫자가 안 나오면 메시지를 바꿉니다.`]]
     ];
     const hit = bank.find(([re]) => re.test(title));
@@ -537,26 +742,46 @@
   let running = false;
   let ctrl = null;
   let pendingOwner = [];
+  let mentionQueue = [];
+  let synthBusy = false;
+  let speakingId = null;
+  const state = { todoFilter: 'open', todoDraft: null, carryDismissed: false };
+
+  function isHumanStaff(s) { return (s.effective || resolveStaff(s).provider) === 'human'; }
+  const meetingLead = m => (m.auto ? m.staff.find(x => !isHumanStaff(x) && (x.effective || 'x') !== 'demo') : null) || m.staff.find(x => !isHumanStaff(x)) || m.staff[0];
+
+  function aiTag(s, meeting) {
+    const r = resolveOf(s, meeting);
+    const p = r.provider;
+    if (p === 'human') return '직접 참여';
+    if (p === 'demo') return '체험';
+    if (p === 'manual') return `${r.app || s.model || '직접'} 채팅창`;
+    if (p === 'none') return `${r.app} · 연결 필요`;
+    if (r.sub) return `${r.sub}가 대신 · 자동`;
+    if (p === 'bridge') return `${r.app} · PC 자동`;
+    return `${PROVIDERS[p].short} API`;
+  }
 
   function renderAttendees() {
-    const box = $('#attendees');
+    const box = $('#attendees'); if (!box) return;
     box.innerHTML = '참석자: ' + conf.staff.map(s => {
-      const r = resolveStaff(s); const p = r.provider;
-      const tag = p === 'human' ? '직접 참여' : p === 'demo' ? '체험' : p === 'manual' ? `${r.app || '직접'} 채팅창` : p === 'none' ? `${r.app} · 연결 필요` : r.sub ? `${r.sub}가 대신 · 자동` : p === 'bridge' ? `${r.app} · PC 자동` : `${PROVIDERS[p].short} API`;
-      return `<span class="chip">${esc(s.emoji || '')} ${esc(s.name)} <small>${esc(s.title)} · ${esc(tag)}</small></span>`;
+      const r = resolveStaff(s);
+      return `<span class="chip">${esc(s.emoji || '')} ${esc(s.name)} <small>${esc(s.title)} · ${esc(aiTag(s, null))}</small></span>`;
     }).join(' ');
     const demoCount = conf.staff.filter(s => effectiveProvider(s) === 'demo').length;
     if (needsSetup()) box.innerHTML += `<br><span class="muted">연결된 AI가 아직 없어요. 「회의 시작」을 누르면 무료 Gemini 키나 PC 연결기로 1분 만에 켜는 방법이 나와요.</span>`;
-    else if (demoCount) box.innerHTML += `<br><span class="muted">${demoCount}명은 체험 모드(예시 답변)로 말해요. 「직원·역할」에서 채팅창 방식으로 바꾸면 실제 AI가 답해요.</span>`;
-    else if (conf.staff.some(s => effectiveProvider(s) === 'manual')) box.innerHTML += `<br><span class="muted">채팅창 직원 차례가 오면 질문이 복사되고 그 AI 창이 열려요. 로그인한 ChatGPT·Gemini·Claude를 쓰니 API 요금이 없어요. 「API 키」를 넣으면 그 AI는 자동으로 API로 답해요.</span>`;
+    else if (demoCount) box.innerHTML += `<br><span class="muted">${demoCount}명은 체험 모드(예시 답변)로 말해요. 「직원」에서 채팅창 방식으로 바꾸면 실제 AI가 답해요.</span>`;
+    else if (conf.staff.some(s => effectiveProvider(s) === 'manual')) box.innerHTML += `<br><span class="muted">채팅창 직원 차례가 오면 질문이 복사되고 그 AI 창이 열려요. 로그인한 ChatGPT·Gemini·Claude를 쓰니 API 요금이 없어요. 「설정」을 넣으면 그 AI는 자동으로 API로 답해요.</span>`;
     renderCost();
+    renderSide();
     officeSync();
   }
 
-  function systemPrompt(s, meeting, isSummary) {
+  function systemPrompt(s, meeting, mode) {
     const c = meeting.company;
     const others = meeting.staff.filter(x => x.id !== s.id).map(x => `${x.name}(${x.title})`).join(', ');
-    const mode = MODES[meeting.mode] || MODES.free;
+    const m = MODES[meeting.mode] || MODES.free;
+    const isSummary = mode === 'summary', isCeo = mode === 'ceo';
     return [
       `너는 "${c.name || 'AI 회사'}"의 ${s.title} "${s.name}"이다.`,
       c.goal ? `회사 소개: ${c.goal}` : '',
@@ -565,12 +790,14 @@
       meeting.staff.filter(x => (x.effective || x.provider) === 'human').map(x => `${x.name}(${x.title})은 AI가 아니라 사장님 본인이다. 사장님의 말과 결정을 가장 무겁게 따른다.`).join(' '),
       '규칙:',
       '- 한국어로, 회의에서 말하듯 자연스럽게 말한다.',
-      isSummary ? mode.summary : mode.rule,
-      !isSummary && meeting.mode === 'debate' ? `- 토론 입장: **${debateSide(s, meeting)}**` : '',
-      !isSummary ? `- 길이: ${meeting.mode === 'relay' ? '변경 설명은 짧게, 결과물은 필요한 만큼' : (LENGTHS[meeting.length] || LENGTHS.normal)}.` : '',
+      isCeo ? CEO_RULES : isSummary ? m.summary : m.rule,
+      !mode && meeting.mode === 'debate' ? `- 토론 입장: **${debateSide(s, meeting)}**` : '',
+      !mode ? `- 길이: ${meeting.mode === 'relay' ? '변경 설명은 짧게, 결과물은 필요한 만큼' : (LENGTHS[meeting.length] || LENGTHS.normal)}.` : '',
+      !mode && meeting.mode === 'simul' ? '- 동시 답변 중이므로 다른 직원의 발언은 아직 없다. 겹치지 않게 네 담당 영역만 또렷하게 말한다.' : '',
+      '- 답변은 마크다운을 써도 좋다(굵게·목록·표·코드). 표는 3열 이내로 짧게.',
       '- 다른 참석자의 발언을 대신 쓰지 않는다. 자기 이름표("이름:")를 앞에 붙이지 말고 발언 내용만 쓴다.',
       '- 확인하지 않은 수치를 사실처럼 말하지 않는다. 추정이면 추정이라고 말한다.',
-      meeting.web && !isSummary ? '- 웹 검색으로 최신 정보를 확인하고, 확인한 사실은 어디서 봤는지 짧게 밝힌다.' : '',
+      meeting.web && !mode ? '- 웹 검색으로 최신 정보를 확인하고, 확인한 사실은 어디서 봤는지 짧게 밝힌다.' : '',
       '- 사장님이 한 말이 있으면 우선적으로 반영한다.',
       meeting.auto ? `- 오늘 사장님은 회의를 지켜보기만 한다. 사장님 답을 기다리지 말고 너희끼리 서로의 발언을 이어받아 결론까지 낸다.${isSummary ? ' 너는 오늘 회의의 진행·정리를 맡았다.' : ''}` : '',
       vaultMemoText(s, meeting)
@@ -584,7 +811,7 @@
     return k % 2 === 0 ? '찬성' : '반대';
   }
 
-  /* 옵시디언 볼트(vault.js): 회사의 기억을 지시문에 넣고, 결론이 나면 노트로 남긴다 */
+  /* 옵시디언 볼트: 회사의 기억을 지시문에 넣고, 결론이 나면 노트로 남긴다 */
   const vaultMem = {};
   function vaultMemoText(s, meeting) {
     const mem = vaultMem[meeting.id]; if (!mem) return '';
@@ -604,13 +831,13 @@
         vaultMem[meeting.id] = mem;
         const c = mem.count;
         if (c.decisions || c.todos || c.notes || Object.keys(mem.staff).length)
-          appendMsg({ kind: 'round', text: `🗂️ 볼트에서 기억을 불러왔어요 · 지난 결정 ${c.decisions} · 열린 할 일 ${c.todos} · 관련 노트 ${c.notes}${mem.notes.length ? ' (' + mem.notes.map(n => n.path.split('/').pop()).join(', ') + ')' : ''}`, at: Date.now() });
+          appendMsg({ kind: 'round', text: `🗂️ 볼트 기억 · 지난 결정 ${c.decisions} · 열린 할 일 ${c.todos} · 관련 노트 ${c.notes}${mem.notes.length ? ' (' + mem.notes.map(n => n.path.split('/').pop()).join(', ') + ')' : ''}`, at: Date.now() });
       }
     } catch (e) { alertBox('볼트를 읽지 못했어요: ' + e.message); }
   }
   async function vaultSave(meeting, manual) {
     const V = window.AIVault;
-    if (!V || V.state !== 'ready') { if (manual) { showTab('logs'); alertBox('「회의 기록」 탭에서 옵시디언 볼트를 먼저 연결해 주세요.'); } return; }
+    if (!V || V.state !== 'ready') { if (manual) { showTab('logs'); alertBox('「기록」 탭에서 옵시디언 볼트를 먼저 연결해 주세요.'); } return; }
     if (!manual && !V.opts.autoSave) return;
     try {
       const p = await V.saveMeeting(meeting, conclusionData(meeting));
@@ -619,18 +846,26 @@
   }
 
   function transcript(meeting) {
-    const lines = meeting.messages.filter(m => m.kind !== 'error' && m.kind !== 'conclusion').map(m =>
-      m.kind === 'owner' ? `[사장님]: ${m.text}` : m.kind === 'round' ? m.text : m.kind === 'vote' ? (m.choice ? `[사장님 투표] ${m.round}라운드 최고 의견: ${m.choice}` : '') : `[${m.name}(${m.title})${m.liked ? ' ⭐사장님이 좋아함' : ''}]: ${m.text}`);
+    const lines = meeting.messages.filter(m => !['error', 'conclusion'].includes(m.kind)).map(m =>
+      m.kind === 'owner' ? `[사장님]: ${m.text}`
+      : m.kind === 'carry' ? `[지난 할 일 점검]: ${(m.items || []).map(t => t.task).join(' / ')}`
+      : m.kind === 'round' ? m.text
+      : m.kind === 'vote' ? (m.choice ? `[사장님 투표] ${m.round}라운드 최고 의견: ${m.choice}` : '')
+      : `[${m.name}(${m.title})${m.liked ? ' ⭐사장님이 좋아함' : ''}]: ${m.text}`);
     let text = lines.filter(Boolean).join('\n\n');
     if (text.length > 14000) text = '…(앞부분 생략)…\n\n' + text.slice(-14000);
     return text;
   }
 
-  function userPrompt(s, meeting, isSummary) {
+  function userPrompt(s, meeting, mode) {
     const t = transcript(meeting);
-    return `회의 안건: ${meeting.topic}\n\n` +
-      (t ? `지금까지의 회의 내용:\n${t}\n\n` : '아직 아무도 발언하지 않았다. 네가 첫 발언자다.\n\n') +
-      (isSummary ? `이제 ${s.title} ${s.name}로서 회의록을 정리하라.` : `이제 ${s.name}(${s.title}) 차례다. 발언하라.`);
+    const carry = (meeting.carry || []).length && !meeting.messages.some(x => x.kind === 'ai')
+      ? `[지난 할 일 점검]\n${meeting.carry.map(x => `- ${x.owner ? x.owner + ': ' : ''}${x.task}`).join('\n')}\n\n` : '';
+    const ask = mode === 'summary' ? `이제 ${s.title} ${s.name}로서 회의록을 정리하라.`
+      : mode === 'ceo' ? `이제 ${s.title} ${s.name}로서, 지금까지의 답변을 「CEO 종합」으로 정리하라.`
+      : `이제 ${s.name}(${s.title}) 차례다. 발언하라.`;
+    return `${carry}회의 안건: ${meeting.topic}\n\n` +
+      (t ? `지금까지의 회의 내용:\n${t}\n\n` : '아직 아무도 발언하지 않았다. 네가 첫 발언자다.\n\n') + ask;
   }
 
   function snapshotStaff() {
@@ -638,10 +873,12 @@
   }
 
   function newMeeting(topic) {
+    const carry = openTodos().slice(0, 8).map(t => ({ id: t.id, task: t.task, owner: t.owner || '' }));
     return {
       id: uid(), topic, createdAt: Date.now(), updatedAt: Date.now(),
       company: clone(conf.company), staff: snapshotStaff(),
-      length: $('#length').value, mode: $('#mode').value, web: $('#webOn').checked, auto: $('#autoOn').checked, rounds: 0, messages: []
+      length: $('#length').value, mode: $('#mode').value, web: $('#webOn').checked, auto: $('#autoOn').checked, rounds: 0, messages: [],
+      carry, pins: []
     };
   }
 
@@ -650,37 +887,129 @@
     const i = logs.findIndex(x => x.id === m.id);
     if (i >= 0) logs[i] = m; else logs.unshift(m);
     saveLogs();
+    renderRail();
+  }
+
+  /* ── 메시지 렌더 ──────────────────────────────────────── */
+  function typingRow(label) {
+    const row = el('div', 'msg typing');
+    row.innerHTML = `<div class="avatar" style="--ai:var(--brand)">💭</div><div class="body">${esc(label)} <span class="dots"><i></i><i></i><i></i></span></div>`;
+    const chat = $('#chat'); chat.appendChild(row); chat.scrollTop = chat.scrollHeight;
+    return row;
+  }
+
+  function copyText(text, okMsg) {
+    const done = () => alertBox(okMsg || '복사했어요.');
+    const fail = () => alertBox('복사하지 못했어요. 글을 길게 눌러 직접 복사해 주세요.');
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fail);
+    else fail();
   }
 
   function bubble(m, meeting) {
-    const wrap = el('div', 'msg ' + m.kind);
-    if (m.kind === 'vote') return voteBubble(m, meeting || current, wrap);
-    if (m.kind === 'conclusion') return conclusionCard(meeting || current);
+    const mt = meeting || current;
+    if (m.kind === 'vote') return voteBubble(m, mt, el('div', 'msg vote'));
+    if (m.kind === 'conclusion') return conclusionCard(mt);
+    if (m.kind === 'ceo') return ceoCard(m, mt);
+    if (m.kind === 'carry') return carryCard(m);
+
+    if (m.kind === 'round') {
+      const wrap = el('div', 'msg round' + (/지난 할 일|볼트/.test(m.text) ? ' carry' : ''));
+      const label = el('span', 'label', m.text);
+      wrap.appendChild(label);
+      return wrap;
+    }
+
+    const ai = aiOf(m);
+    const wrap = el('div', 'msg ' + (m.kind === 'owner' ? 'owner' : m.kind === 'error' ? 'error' : 'ai'));
+    if (m.kind !== 'owner') wrap.style.setProperty('--ai', ai.css);
+
+    const avatar = el('div', 'avatar');
+    avatar.innerHTML = `<span>${esc(m.kind === 'owner' ? '🙋' : (m.emoji || '🤖'))}</span>`;
+    if (m.kind !== 'owner') {
+      const dot = el('i', 'pdot', ai.dot);
+      avatar.appendChild(dot);
+    }
+    wrap.appendChild(avatar);
+
+    const body = el('div', 'body');
+    const who = el('div', 'who');
     if (m.kind === 'owner') {
-      wrap.innerHTML = `<div class="who">🙋 사장님(나)</div><div class="text">${fmtText(m.text)}</div>`;
-    } else if (m.kind === 'round') {
-      wrap.textContent = m.text;
+      who.innerHTML = `<span class="name">사장님(나)</span>`;
     } else {
-      const ai = m.provider === 'human' ? '직접 참여' : m.provider === 'demo' ? '체험 모드' : m.provider === 'manual' ? `${m.model} 채팅창` : `${PROVIDERS[m.provider]?.short || m.provider} · ${m.model}`;
-      wrap.innerHTML = `<div class="who">${esc(m.emoji || '')} <b>${esc(m.name)}</b> <span class="title">${esc(m.title)}</span>${m.summary ? ' <span class="badge">회의록</span>' : ''} <span class="ai">${esc(ai)}</span></div>` +
-        `<div class="text">${fmtText(m.text)}</div>`;
-      if (m.sources && m.sources.length) {
-        const src = el('div', 'sources');
-        src.appendChild(el('span', 'muted', '🔎 출처 '));
-        m.sources.forEach((x, i) => { const a = el('a', null, `[${i + 1}] ${x.title}`); a.href = x.url; a.target = '_blank'; a.rel = 'noopener'; src.appendChild(a); });
-        wrap.appendChild(src);
+      const name = el('button', 'name', m.name || '');
+      name.type = 'button';
+      name.title = '프로필 카드 열기';
+      name.onclick = () => openProfile(m.staffId, mt);
+      who.appendChild(name);
+      if (m.title) who.appendChild(el('span', 'title', m.title));
+      if (m.summary) who.appendChild(el('span', 'badge', '회의록'));
+      if (m.liked) who.appendChild(el('span', 'stars', '⭐'));
+      const appName = m.provider === 'bridge' ? (BRIDGE_APP[m.model] || m.model) : m.model;
+      const tag = el('span', 'ai', m.kind === 'error' ? '오류' : aiTag({ provider: m.provider, model: m.model, effective: m.provider, effModel: m.model, app: appName }, mt));
+      who.appendChild(tag);
+    }
+    if (m.ms != null) who.appendChild(el('span', 'elapsed', fmtSec(m.ms)));
+    if (m.at) who.appendChild(el('span', 'elapsed', fmtTime(m.at)));    body.appendChild(who);
+
+    const text = el('div', 'bubble');
+    text.innerHTML = fmtText(m.text) || '';
+    body.appendChild(text);
+
+    if (m.sources && m.sources.length) {
+      const src = el('div', 'sources');
+      src.appendChild(el('span', 'muted', '🔎 출처 '));
+      m.sources.forEach((x, i) => { const a = el('a', null, `[${i + 1}] ${x.title}`); a.href = x.url; a.target = '_blank'; a.rel = 'noopener'; src.appendChild(a); });
+      body.appendChild(src);
+    }
+
+    /* 메시지 액션 */
+    if (m.kind === 'ai' && m.provider !== 'human' && m.text) {
+      const acts = el('div', 'msg-actions');
+      const cp = el('button', 'act-btn', '📋 복사');
+      cp.onclick = () => copyText(m.text, '메시지를 복사했어요.');
+      acts.appendChild(cp);
+      if (!m.summary) {
+        const rg = el('button', 'act-btn', '🔁 다시');
+        rg.onclick = () => regenerate(m, mt);
+        acts.appendChild(rg);
       }
-      if (m.kind === 'ai' && m.provider !== 'human') {
-        const like = el('button', 'like' + (m.liked ? ' on' : ''), m.liked ? '⭐ 좋은 의견' : '☆ 좋은 의견');
+      const pinOn = !!(mt && (mt.pins || []).some(p => p.id === m.id));
+      const pin = el('button', 'act-btn' + (pinOn ? ' on' : ''), pinOn ? '📌 담김' : '📌 결정에 담기');
+      pin.onclick = () => togglePin(m, mt, pin);
+      acts.appendChild(pin);
+
+      if (!m.summary) {
+        const like = el('button', 'act-btn like' + (m.liked ? ' on' : ''), m.liked ? '⭐ 좋은 의견' : '☆ 좋은 의견');
         like.title = '좋은 의견으로 표시하면 다음 발언과 회의록에서 더 중요하게 다룹니다';
         like.onclick = () => {
           m.liked = !m.liked;
-          like.className = 'like' + (m.liked ? ' on' : ''); like.textContent = m.liked ? '⭐ 좋은 의견' : '☆ 좋은 의견';
-          const owner = logs.find(x => x.messages.includes(m)); if (owner) persistMeeting(owner);
+          like.className = 'act-btn like' + (m.liked ? ' on' : '');
+          like.textContent = m.liked ? '⭐ 좋은 의견' : '☆ 좋은 의견';
+          const owner = logs.find(x => x.messages && x.messages.includes(m)); if (owner) persistMeeting(owner);
         };
-        wrap.appendChild(like);
+        acts.appendChild(like);
       }
+      body.appendChild(acts);
     }
+    if (m.kind === 'error') {
+      const acts = el('div', 'msg-actions');
+      const rg = el('button', 'act-btn', '🔁 다시 시도');
+      rg.onclick = () => regenerate(m, mt);
+      acts.appendChild(rg);
+      body.appendChild(acts);
+    }
+
+    wrap.appendChild(body);
+    return wrap;
+  }
+
+  function carryCard(m) {
+    const wrap = el('div', 'msg carry-card');
+    wrap.innerHTML = `<div class="carry-box">
+      <div class="c-head">☑ 지난 할 일 점검 <span class="stamp">미완료 ${(m.items || []).length}개</span></div>
+      <ul>${(m.items || []).map(t => `<li>${t.owner ? `<b>${esc(t.owner)}</b> · ` : ''}${esc(t.task)}</li>`).join('')}</ul>
+      <p class="muted">회의에서 무엇을 먼저 끝낼지 정해 보세요. 끝낸 일은 「할 일」 탭에서 체크하면 돼요.</p>
+    </div>`;
     return wrap;
   }
 
@@ -690,30 +1019,36 @@
     current.messages.forEach(m => chat.appendChild(bubble(m, current)));
     $('#chatTitle').textContent = '📌 ' + current.topic;
     chat.scrollTop = chat.scrollHeight;
+    renderProgress();
+    renderSide();
   }
 
   function appendMsg(m) {
     current.messages.push(m);
     persistMeeting(current);
     const chat = $('#chat');
-    const nearBottom = chat.scrollHeight - chat.scrollTop - chat.clientHeight < 120;
+    const nearBottom = chat.scrollHeight - chat.scrollTop - chat.clientHeight < 140;
     chat.appendChild(bubble(m, current));
     if (m.kind === 'ai') officeSay(m.staffId, 'talking', m.text);
     else if (m.kind === 'owner') { const me = current.staff.find(x => x.provider === 'human'); if (me) officeSay(me.id, 'talking', m.text); }
-    if (nearBottom || m.kind === 'conclusion') chat.scrollTop = chat.scrollHeight;
+    if (nearBottom || ['conclusion', 'ceo', 'carry'].includes(m.kind)) chat.scrollTop = chat.scrollHeight;
+    renderProgress();
+    renderSide();
+    return m;
   }
 
   function setRunning(on, status) {
     running = on;
-    $('#btnStop').disabled = !on;
-    $('#btnMore').disabled = on;
-    $('#btnNewMeeting').disabled = on;
-    $('#chatStatus').textContent = status || '';
-    $('#hero').hidden = !$('#chatWrap').hidden;
+    if ($('#btnStop')) $('#btnStop').disabled = !on;
+    if ($('#btnMore')) $('#btnMore').disabled = on;
+    if ($('#btnNewMeeting')) $('#btnNewMeeting').disabled = on;
+    if ($('#chatStatus')) $('#chatStatus').textContent = status || '';
+    if ($('#hero')) $('#hero').hidden = !$('#chatWrap').hidden;
     officeSync();
+    renderProgress();
   }
 
-  /* 가상 사무실(intro.js) 연결: 회의가 열리면 회의실로 모이고, 발언자에 맞춰 말풍선이 뜬다 */
+  /* 가상 사무실(intro.js) 연결 */
   let officeFor;
   function officeSync() {
     if (!window.AIOffice) return;
@@ -722,13 +1057,17 @@
     if (key !== officeFor) { officeFor = key; window.AIOffice.setStaff(inM ? current.staff : conf.staff, (inM ? current.company : conf.company).name); }
     window.AIOffice.meeting(inM);
   }
-  function officeSay(id, st, text) { if (window.AIOffice) window.AIOffice.state(id, st, text); }
+  function officeSay(id, st, text) {
+    speakingId = st === 'talking' ? id : (speakingId === id ? null : speakingId);
+    if (window.AIOffice) window.AIOffice.state(id, st, text);
+    renderSide();
+  }
 
   function flushOwner() {
     while (pendingOwner.length) appendMsg({ kind: 'owner', text: pendingOwner.shift(), at: Date.now() });
   }
 
-  /* 직접 붙여넣기: 질문을 복사해 다른 AI 앱(피클 등)에 붙여넣고, 답을 다시 붙여넣는다 */
+  /* 직접 붙여넣기: 질문을 복사해 다른 AI 앱에 붙여넣고, 답을 다시 붙여넣는다 */
   function manualTurn(s, system, user, signal) {
     const appName = s.model || 'AI 앱';
     const prompt = `[AI 회사 회의 앱에서 보낸 요청입니다. 아래 설정의 인물로서 이번 발언만 써 주세요.]\n\n${system}\n\n---\n\n${user}`;
@@ -778,7 +1117,7 @@
     });
   }
 
-  /* 사장님 직접 참여: 내 차례에 직접 쓴다 */
+  /* 사장님 직접 참여 */
   function humanTurn(s, isSummary, signal) {
     const box = el('div', 'msg manual human');
     box.innerHTML = `<div class="who">${esc(s.emoji || '')} <b>${esc(s.name)}</b> <span class="title">${esc(s.title)}</span> · 내 차례예요</div>` +
@@ -803,106 +1142,152 @@
     });
   }
 
-  async function speak(s, isSummary) {
+  /* 한 직원의 답을 가져온다 (DOM 없이) */
+  async function answerText(s, meeting, mode, signal) {
+    const res = resolveOf(s, meeting);
+    if (res.provider === 'demo') {
+      await new Promise((ok, no) => {
+        const t = setTimeout(ok, 650 + Math.random() * 700);
+        signal && signal.addEventListener('abort', () => { clearTimeout(t); no(new DOMException('aborted', 'AbortError')); });
+      });
+      return { text: demoReply(s, meeting, meeting.messages.filter(m => m.staffId === s.id).length, !!mode), sources: [] };
+    }
+    const out = await callAIx({ provider: res.provider, model: res.model }, systemPrompt(s, meeting, mode), userPrompt(s, meeting, mode), signal, { web: meeting.web && !mode && res.provider !== 'custom' });
+    return { text: out.text, sources: out.sources || [] };
+  }
+
+  function stripName(text, s) {
+    return String(text || '').replace(new RegExp('^\\[?' + String(s.name || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '[^\\]:]*\\]?\\s*:\\s*'), '').trim();
+  }
+
+  async function speak(s, mode, signal) {
     const chat = $('#chat');
-    const typing = el('div', 'msg typing', `${s.emoji || ''} ${s.name} ${s.title}이(가) ${isSummary ? '회의록을 정리하는' : '생각하는'} 중…`);
-    chat.appendChild(typing); chat.scrollTop = chat.scrollHeight;
-    const res = s.effective ? { provider: s.effective, model: s.effModel || s.model, app: s.app } : resolveStaff(s);
-    const provider = res.provider;
-    officeSay(s.id, provider === 'human' ? 'mine' : provider === 'manual' ? 'waiting' : 'thinking', provider === 'human' ? '음… 내 생각은' : '');
-    const idx = current.messages.filter(m => m.staffId === s.id).length;
+    const isSummary = mode === 'summary', isCeo = mode === 'ceo';
+    const typing = typingRow(`${s.emoji || ''} ${s.name} ${s.title}이(가) ${isSummary ? '회의록을 정리하는' : isCeo ? '답변을 종합하는' : '생각하는'} 중`);
+    const res = resolveOf(s, current);
+    officeSay(s.id, res.provider === 'human' ? 'mine' : res.provider === 'manual' ? 'waiting' : 'thinking', res.provider === 'human' ? '음… 내 생각은' : '');
+    const started = performance.now();
     try {
       let text, sources = [];
-      if (provider === 'demo') {
-        await new Promise((r, j) => {
-          const t = setTimeout(r, 700 + Math.random() * 700);
-          ctrl.signal.addEventListener('abort', () => { clearTimeout(t); j(new DOMException('aborted', 'AbortError')); });
-        });
-        text = demoReply(s, current, idx, isSummary);
-      } else if (provider === 'human') {
+      if (res.provider === 'demo') {
+        const r = await answerText(s, current, mode, signal); text = r.text; sources = r.sources;
+      } else if (res.provider === 'human') {
         typing.remove();
-        text = await humanTurn(s, isSummary, ctrl.signal);
+        text = await humanTurn(s, isSummary, signal);
         if (text == null) return true;
-      } else if (provider === 'manual') {
+      } else if (res.provider === 'manual') {
         typing.remove();
-        text = await manualTurn({ ...s, model: res.app || s.model }, systemPrompt(s, current, isSummary), userPrompt(s, current, isSummary), ctrl.signal);
+        text = await manualTurn({ ...s, model: res.app || s.model }, systemPrompt(s, current, mode), userPrompt(s, current, mode), signal);
         if (text == null) return true;
       } else {
-        const out = await callAIx({ provider, model: res.model }, systemPrompt(s, current, isSummary), userPrompt(s, current, isSummary), ctrl.signal, { web: current.web && !isSummary && provider !== 'custom' });
-        text = out.text; sources = out.sources;
+        const r = await answerText(s, current, mode, signal); text = r.text; sources = r.sources;
       }
-      text = text.replace(new RegExp('^\\[?' + s.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '[^\\]:]*\\]?\\s*:\\s*'), '');
+      text = stripName(text, s);
       typing.remove();
-      appendMsg({ kind: 'ai', staffId: s.id, emoji: s.emoji, name: s.name, title: s.title, provider, model: provider === 'demo' ? 'demo' : provider === 'manual' ? (res.app || s.model) : res.model, text, sources: sources && sources.length ? sources : undefined, summary: !!isSummary, at: Date.now() });
+      appendMsg({
+        kind: isCeo ? 'ceo' : 'ai', staffId: s.id, emoji: s.emoji, name: s.name, title: s.title,
+        provider: res.provider, model: res.provider === 'demo' ? 'demo' : res.provider === 'manual' ? (res.app || s.model) : res.model,
+        text, sources: sources && sources.length ? sources : undefined, summary: !!isSummary, at: Date.now(),
+        ms: performance.now() - started
+      });
       return true;
     } catch (e) {
       typing.remove();
       if (e.name === 'AbortError') return false;
-      appendMsg({ kind: 'error', staffId: s.id, emoji: '⚠️', name: s.name, title: s.title, provider, model: s.model, text: `${s.name}의 발언을 가져오지 못했습니다: ${e.message}`, at: Date.now() });
+      appendMsg({ kind: 'error', staffId: s.id, emoji: '⚠️', name: s.name, title: s.title, provider: res.provider, model: res.model, text: `${s.name}의 발언을 가져오지 못했습니다: ${e.message}`, at: Date.now() });
       return true;
     }
   }
 
-  /* 자동 대화 켜기 안내: 연결된 AI가 하나도 없을 때 회의 시작 대신 보여 준다 */
-  function showSetup() {
-    const box = $('#autoSetup'); if (!box) return;
-    box.hidden = false;
-    box.innerHTML = `<h3>🤖 AI끼리 자동으로 대화하려면, 아래 중 <u>하나만</u> 해 주세요</h3>
-      <div class="setup-grid">
-        <div class="setup-opt"><b>① 무료 Gemini 키 (1분)</b><p class="muted">Google 계정으로 <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">AI Studio 키 발급</a> → 아래에 붙여넣기. 무료 한도 안에서는 요금이 없어요. 모든 직원이 이 키로 자기 역할을 맡아 대화해요.</p>
-          <div class="row"><input id="setupKey" type="password" placeholder="AIza…" autocomplete="off"><button class="primary" id="setupKeySave">저장하고 시작</button></div></div>
-        <div class="setup-opt"><b>② 내 PC 연결기 (구독 그대로)</b><p class="muted">PC에 로그인한 Claude Code·Codex·Gemini CLI로 각자 진짜 그 AI가 말해요. 키도 요금도 따로 없어요.</p>
-          <button id="setupBridge">연결기 설정하러 가기 →</button></div>
-        <div class="setup-opt"><b>③ ChatGPT·Claude API 키</b><p class="muted">이미 키가 있으면 「API 키」 탭에 넣으세요. 쓴 만큼 요금이 나와요.</p>
-          <button id="setupKeys">API 키 넣으러 가기 →</button></div>
-      </div>
-      <p class="muted small-links"><a href="#" id="setupDemo">일단 체험 모드로 구경</a> · <a href="#" id="setupPaste">그래도 채팅창 붙여넣기로 할래요</a></p>`;
-    box.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    $('#setupKeySave').onclick = () => {
-      const v = $('#setupKey').value.trim(); if (!v) return $('#setupKey').focus();
-      keys.gemini = v; saveKeys(); conf.substitute = true; saveConf();
-      box.hidden = true; renderAttendees(); renderStaff(); renderKeys(); $('#btnStart').click();
-    };
-    $('#setupBridge').onclick = () => { showTab('keys'); setTimeout(() => $('#bridgeCard').scrollIntoView({ behavior: 'smooth' }), 50); };
-    $('#setupKeys').onclick = () => { showTab('keys'); };
-    $('#setupDemo').onclick = e => { e.preventDefault(); conf.staff.forEach(x => { if (resolveStaff(x).provider === 'none') { x.provider = 'demo'; x.model = 'demo'; } }); saveConf(); box.hidden = true; renderAttendees(); renderStaff(); };
-    $('#setupPaste').onclick = e => { e.preventDefault(); conf.allowPaste = true; saveConf(); box.hidden = true; renderAttendees(); renderStaff(); alertBox('채팅창 붙여넣기를 켰어요. 「회의 시작」을 누르세요.'); };
+  /* 동시 답변: 모든 직원에게 한꺼번에 요청 */
+  async function runSimulRound(signal) {
+    const list = current.staff.filter(s => !(current.auto && isHumanStaff(s)));
+    const typing = typingRow(`👥 ${list.length}명이 동시에 답하는 중 — ${list.map(s => s.name).join(' · ')}`);
+    setRunning(true, `${current.rounds}라운드 · ${list.length}명 동시 답변 중`);
+    await Promise.all(list.map(async s => {
+      const started = performance.now();
+      const res = resolveOf(s, current);
+      try {
+        let text, sources = [];
+        if (res.provider === 'demo') { const r = await answerText(s, current, false, signal); text = r.text; sources = r.sources; }
+        else if (res.provider === 'manual') {
+          text = await manualTurn({ ...s, model: res.app || s.model }, systemPrompt(s, current, false), userPrompt(s, current, false), signal);
+          if (text == null) return;
+        } else {
+          const r = await answerText(s, current, false, signal); text = r.text; sources = r.sources;
+        }
+        appendMsg({
+          kind: 'ai', staffId: s.id, emoji: s.emoji, name: s.name, title: s.title,
+          provider: res.provider, model: res.provider === 'demo' ? 'demo' : res.provider === 'manual' ? (res.app || s.model) : res.model,
+          text: stripName(text, s), sources: sources && sources.length ? sources : undefined, at: Date.now(), ms: performance.now() - started
+        });
+      } catch (e) {
+        if (e.name === 'AbortError') return;
+        appendMsg({ kind: 'error', staffId: s.id, emoji: '⚠️', name: s.name, title: s.title, provider: res.provider, model: res.model, text: `${s.name}의 발언을 가져오지 못했습니다: ${e.message}`, at: Date.now() });
+      }
+    }));
+    typing.remove();
   }
 
-  /* 나 빼고 회의: 사람 직원은 발언 차례를 건너뛰고, 마무리는 첫 AI 직원이 맡는다 */
-  const isHumanStaff = s => (s.effective || resolveStaff(s).provider) === 'human';
-  const meetingLead = m => (m.auto ? m.staff.find(x => !isHumanStaff(x)) : null) || m.staff[0];
+  async function drainMentions(signal) {
+    while (mentionQueue.length) {
+      const id = mentionQueue.shift();
+      const s = current.staff.find(x => x.id === id);
+      if (!s) continue;
+      flushOwner();
+      setRunning(true, `@${s.name} 호출 · 답하는 중`);
+      await speak(s, false, signal);
+      if (signal && signal.aborted) return;
+    }
+  }
 
   async function runRounds(n, withSummary) {
     ctrl = new AbortController();
+    const signal = ctrl.signal;
     try {
       await vaultLoad(current);
+      if ((current.carry || []).length && !current.carryShown) {
+        current.carryShown = true;
+        appendMsg({ kind: 'carry', items: current.carry.slice(), at: Date.now() });
+      }
       for (let r = 0; r < n; r++) {
         current.rounds += 1;
         appendMsg({ kind: 'round', text: `— ${current.rounds}라운드 —`, at: Date.now() });
         const roundNo = current.rounds;
-        for (const s of current.staff) {
-          if (ctrl.signal.aborted) return;
-          if (current.auto && isHumanStaff(s)) continue;
+        if (current.mode === 'simul') {
           flushOwner();
-          setRunning(true, `${current.rounds}라운드 · ${s.name} 발언 중`);
-          await speak(s, false);
+          await drainMentions(signal);
+          if (signal.aborted) return;
+          await runSimulRound(signal);
+        } else {
+          for (const s of current.staff) {
+            if (signal.aborted) return;
+            if (current.auto && isHumanStaff(s)) continue;
+            flushOwner();
+            await drainMentions(signal);
+            if (signal.aborted) return;
+            setRunning(true, `${current.rounds}라운드 · ${s.name} 발언 중`);
+            await speak(s, false, signal);
+          }
         }
-        if (ctrl.signal.aborted) return;
+        if (signal.aborted) return;
         const speakers = roundSpeakers(current, roundNo);
         if (speakers.length >= 2) appendMsg({ kind: 'vote', round: roundNo, choice: null, at: Date.now() });
+        renderProgress();
       }
-      if (withSummary && !ctrl.signal.aborted) {
+      if (withSummary && !signal.aborted) {
         flushOwner();
         const lead = meetingLead(current);
         setRunning(true, `${lead.name}이(가) 회의록 정리 중`);
-        await speak(lead, true);
+        await speak(lead, 'summary', signal);
         const last = current.messages[current.messages.length - 1];
         if (last && last.summary) { appendMsg({ kind: 'conclusion', at: Date.now() }); vaultSave(current, false); }
+        else if (last && last.kind === 'error') { /* 오류는 그대로 남긴다 */ }
       }
     } finally {
       flushOwner();
-      setRunning(false, ctrl.signal.aborted ? '멈췄습니다. 「한 라운드 더」로 이어서 할 수 있어요.' : '회의가 끝났습니다. 기록은 「회의 기록」 탭에 저장됐어요.');
+      setRunning(false, ctrl.signal.aborted ? '멈췄습니다. 「한 라운드 더」로 이어서 할 수 있어요.' : '회의가 끝났습니다. 기록은 「기록」 탭에 저장됐어요.');
+      renderSide();
     }
   }
 
@@ -932,30 +1317,480 @@
   $('#btnMore').addEventListener('click', () => {
     if (running || !current) return;
     if (needsSetup()) { showSetup(); return; }
-    // 이어서 할 때는 지금 직원 설정을 반영한다
     current.staff = snapshotStaff();
     runRounds(1, $('#summaryOn').checked);
   });
   $('#btnNewMeeting').addEventListener('click', () => {
-    if (running) return;
+    if (running) { alertBox('진행 중인 회의를 먼저 멈춰 주세요.'); return; }
     current = null;
     $('#chatWrap').hidden = true;
     $('#meetingSetup').hidden = false;
     $('#hero').hidden = false;
     $('#topic').value = '';
     renderAttendees();
+    renderCarryHint();
+    renderSide();
     officeSync();
+    showTab('meeting');
   });
-  $('#interject').addEventListener('submit', e => {
-    e.preventDefault();
-    const v = $('#ownerMsg').value.trim();
-    if (!v || !current) return;
-    $('#ownerMsg').value = '';
-    if (running) { pendingOwner.push(v); alertBox('다음 발언 전에 전달할게요.'); }
-    else appendMsg({ kind: 'owner', text: v, at: Date.now() });
+  $('#interject').addEventListener('submit', e => { e.preventDefault(); sendOwner(); });
+
+  /* ── CEO 종합 ─────────────────────────────────────────── */
+  $('#btnCeo').addEventListener('click', () => ceoSummary());
+
+  async function ceoSummary() {
+    if (!current) return alertBox('먼저 회의를 열어 주세요.');
+    if (synthBusy) return;
+    if (!current.messages.some(m => m.kind === 'ai')) return alertBox('아직 직원 답변이 없어요. 조금 기다린 뒤 다시 눌러 주세요.');
+    const lead = meetingLead(current) || current.staff[0];
+    const res = resolveOf(lead, current);
+    if (res.provider === 'none') return alertBox(`연결된 AI가 없어 종합할 수 없어요. 「설정」에서 키나 연결기를 확인해 주세요.`);
+    synthBusy = true;
+    const btn = $('#btnCeo');
+    const old = btn.textContent;
+    btn.disabled = true; btn.textContent = '⏳ 종합 중…';
+    const typing = typingRow(`${lead.name}이(가) 지금까지 답변을 종합하는 중`);
+    const started = performance.now();
+    try {
+      let text, sources = [];
+      if (res.provider === 'human') {
+        typing.remove();
+        text = await humanTurn(lead, false, new AbortController().signal);
+        if (text == null) return;
+      } else if (res.provider === 'manual') {
+        typing.remove();
+        text = await manualTurn({ ...lead, model: res.app || lead.model }, systemPrompt(lead, current, 'ceo'), userPrompt(lead, current, 'ceo'), new AbortController().signal);
+        if (text == null) return;
+      } else {
+        const r = await answerText(lead, current, 'ceo', new AbortController().signal);
+        text = r.text; sources = r.sources;
+      }
+      typing.remove();
+      appendMsg({ kind: 'ceo', staffId: lead.id, emoji: lead.emoji, name: lead.name, title: lead.title, provider: res.provider, model: res.model, text: stripName(text, lead), sources: sources.length ? sources : undefined, at: Date.now(), ms: performance.now() - started });
+      alertBox('👑 CEO 종합을 만들었어요.');
+    } catch (e) {
+      typing.remove();
+      if (e.name !== 'AbortError') alertBox('종합하지 못했어요: ' + e.message);
+    } finally {
+      synthBusy = false; btn.disabled = false; btn.textContent = old;
+    }
+  }
+
+  function ceoCard(m, meeting) {
+    const secs = parseConclusion(m.text);
+    const card = el('div', 'ceo-card');
+    card.innerHTML = `<div class="c-head">👑 CEO 종합 <span class="stamp">${m.ms != null ? fmtSec(m.ms) : ''}</span></div>
+      <div class="c-topic">${esc(meeting ? meeting.topic : '')}</div>
+      <div class="meta">${esc(m.name || '')} ${esc(m.title || '')} · ${fmtTime(m.at || Date.now())}</div>` +
+      secs.map(sec => `<div class="c-sec"><div class="c-title">${esc(sec.title)}</div><ul>${sec.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul></div>`).join('');
+    const row = el('div', 'row');
+    const cp = el('button', 'ghost', '📋 복사');
+    cp.onclick = () => copyText(m.text, 'CEO 종합을 복사했어요.');
+    const md = el('button', 'ghost', '⬇️ .md');
+    md.onclick = () => download(`CEO종합-${safeName(meeting ? meeting.topic : '회의')}.md`, m.text, 'text/markdown;charset=utf-8');
+    const todo = el('button', 'primary', '☑ 할 일로 옮기기');
+    todo.onclick = () => openTodoFrom({ sections: secs }, meeting || current);
+    row.append(todo, cp, md);
+    card.appendChild(row);
+    return card;
+  }
+
+  /* ── @멘션 ───────────────────────────────────────────── */
+  function staffNames(meeting) {
+    const list = (meeting && meeting.staff) || conf.staff;
+    return list.map(s => s.name).filter(Boolean).sort((a, b) => b.length - a.length);
+  }
+  function findMentioned(text, meeting) {
+    const t = String(text || '');
+    const list = (meeting && meeting.staff) || conf.staff;
+    return list.find(s => s.name && t.includes('@' + s.name)) || null;
+  }
+
+  const pop = $('#mentionPop');
+  let popSel = 0, popItems = [];
+  function closeMention() { pop.hidden = true; popItems = []; }
+  function updateMention() {
+    const ta = $('#ownerMsg');
+    const before = ta.value.slice(0, ta.selectionStart);
+    const m = before.match(/(?:^|\s)@([^\s@]*)$/);
+    if (!m) return closeMention();
+    const q = m[1].toLowerCase();
+    const list = conf.staff.filter(s => s.name && (s.name.toLowerCase().includes(q) || (s.title || '').toLowerCase().includes(q)));
+    if (!list.length) {
+      pop.innerHTML = `<div class="mention-empty">「@${esc(q)}」에 맞는 직원이 없어요.</div>`;
+      pop.hidden = false; popItems = []; return;
+    }
+    popItems = list;
+    popSel = Math.min(popSel, list.length - 1);
+    pop.innerHTML = list.map((s, i) => {
+      const ai = aiOfStaff(s);
+      return `<button type="button" class="mention-item${i === popSel ? ' sel' : ''}" data-i="${i}">
+        <span class="mi-av" style="--ai:${ai.css}">${esc(s.emoji || '🙂')}</span>
+        <b>${esc(s.name)}</b><span class="mi-sub">${esc(s.title || '')}</span></button>`;
+    }).join('');
+    pop.hidden = false;
+    pop.querySelectorAll('.mention-item').forEach(b => {
+      b.onclick = () => pickMention(Number(b.dataset.i));
+    });
+  }
+  function pickMention(i) {
+    const s = popItems[i]; if (!s) return;
+    const ta = $('#ownerMsg');
+    const caret = ta.selectionStart;
+    const before = ta.value.slice(0, caret);
+    const after = ta.value.slice(caret);
+    const replaced = before.replace(/(^|\s)@([^\s@]*)$/, (m0, sp) => sp + '@' + s.name + ' ');
+    ta.value = replaced + after;
+    ta.focus();
+    const pos = replaced.length;
+    ta.setSelectionRange(pos, pos);
+    closeMention();
+    autoGrow(ta);
+  }
+
+  function autoGrow(ta) { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, 150) + 'px'; }
+  $('#ownerMsg').addEventListener('input', e => { autoGrow(e.target); updateMention(); });
+  $('#ownerMsg').addEventListener('click', updateMention);
+  $('#ownerMsg').addEventListener('keydown', e => {
+    if (!pop.hidden && popItems.length) {
+      if (e.key === 'ArrowDown') { e.preventDefault(); popSel = (popSel + 1) % popItems.length; updateMention(); return; }
+      if (e.key === 'ArrowUp') { e.preventDefault(); popSel = (popSel - 1 + popItems.length) % popItems.length; updateMention(); return; }
+      if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); pickMention(popSel); return; }
+      if (e.key === 'Escape') { e.preventDefault(); closeMention(); return; }
+    }
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendOwner(); }
+  });
+  document.addEventListener('click', e => { if (!e.target.closest('#mentionPop') && e.target !== $('#ownerMsg')) closeMention(); });
+
+  function sendOwner() {
+    if (!current) return alertBox('먼저 회의를 시작해 주세요.');
+    const ta = $('#ownerMsg');
+    const v = ta.value.trim();
+    if (!v) return;
+    ta.value = ''; autoGrow(ta); closeMention();
+    const mention = findMentioned(v, current);
+    if (running) {
+      pendingOwner.push(v);
+      if (mention) mentionQueue.push(mention.id);
+      alertBox(mention ? `@${mention.name}에게 다음 차례에 바로 전달할게요.` : '다음 발언 전에 전달할게요.');
+      return;
+    }
+    appendMsg({ kind: 'owner', text: v, at: Date.now() });
+    if (mention) {
+      const c = new AbortController();
+      ctrl = c;
+      setRunning(true, `@${mention.name} 답하는 중`);
+      speak(mention, false, c.signal).finally(() => setRunning(false, '답변을 받았어요. 「한 라운드 더」로 이어갈 수 있어요.'));
+    }
+  }
+
+  /* ── 메시지 다시 만들기 ───────────────────────────────── */
+  async function regenerate(m, meeting) {
+    if (running) return alertBox('회의가 끝난 뒤에 다시 만들 수 있어요.');
+    if (!meeting || meeting !== current) return alertBox('기록 화면에서는 다시 만들 수 없어요. 「이어서 회의하기」로 연 뒤 시도해 주세요.');
+    if (m.kind === 'error') {
+      const s = current.staff.find(x => x.id === m.staffId);
+      current.messages = current.messages.filter(x => x !== m);
+      if (s) { ctrl = new AbortController(); setRunning(true, `${s.name} 다시 시도 중`); await speak(s, false, ctrl.signal); setRunning(false, ''); }
+      renderChat(); return;
+    }
+    const s = current.staff.find(x => x.id === m.staffId);
+    if (!s) return alertBox('이 발언의 직원을 찾을 수 없어요.');
+    const idx = current.messages.indexOf(m);
+    if (idx < 0) return;
+    const before = { ...current, messages: current.messages.slice(0, idx) };
+    const res = resolveOf(s, current);
+    if (res.provider === 'manual' || res.provider === 'human') {
+      const text = res.provider === 'human'
+        ? await humanTurn(s, false, new AbortController().signal)
+        : await manualTurn({ ...s, model: res.app || s.model }, systemPrompt(s, before, false), userPrompt(s, before, false), new AbortController().signal);
+      if (text == null) return;
+      m.text = stripName(text, s); m.at = Date.now(); m.ms = null;
+      persistMeeting(current); renderChat(); return;
+    }
+    const old = m.text;
+    m.text = '…'; renderChat();
+    try {
+      const r = await answerText(s, before, false, new AbortController().signal);
+      m.text = stripName(r.text, s); m.sources = r.sources && r.sources.length ? r.sources : undefined;
+      m.at = Date.now(); m.ms = null; m.liked = false;
+      persistMeeting(current); renderChat();
+      alertBox('다시 만들었어요.');
+    } catch (e) {
+      m.text = old; renderChat();
+      alertBox('다시 만들지 못했어요: ' + e.message);
+    }
+  }
+
+  /* ── 결정에 담기(핀) ──────────────────────────────────── */
+  function togglePin(m, meeting, btn) {
+    if (!meeting) return;
+    meeting.pins = meeting.pins || [];
+    const i = meeting.pins.findIndex(p => p.id === m.id);
+    if (i >= 0) meeting.pins.splice(i, 1);
+    else meeting.pins.push({ id: m.id, name: m.name, title: m.title, text: m.text, at: Date.now() });
+    if (logs.some(x => x.id === meeting.id)) persistMeeting(meeting);
+    if (btn) {
+      const on = i < 0;
+      btn.classList.toggle('on', on);
+      btn.textContent = on ? '📌 담김' : '📌 결정에 담기';
+    }
+    renderSide();
+    alertBox(i >= 0 ? '결정 후보에서 뺐어요.' : '📌 결정 후보에 담았어요. 오른쪽 패널에서 볼 수 있어요.');
+  }
+
+  /* ── 할 일 보드 ───────────────────────────────────────── */
+  const openTodos = () => todos.filter(t => t.status !== 'done');
+  const todoNorm = s => String(s || '').replace(/\s+/g, ' ').replace(/^[-•*\d.\s]+/, '').trim().toLowerCase();
+
+  function addTodos(items, meeting) {
+    let added = 0;
+    items.forEach(it => {
+      const task = String(it.task || '').trim();
+      if (!task) return;
+      if (todos.some(t => todoNorm(t.task) === todoNorm(task))) return;
+      todos.unshift({
+        id: uid(), task, owner: String(it.owner || '').trim(), status: it.status || 'todo',
+        meetingId: meeting ? meeting.id : null, topic: meeting ? meeting.topic : '',
+        createdAt: Date.now(), doneAt: null
+      });
+      added++;
+    });
+    if (added) { saveTodos(); renderTodos(); renderSide(); renderCarryHint(); syncVaultTodos(); }
+    return added;
+  }
+
+  function ownerFromItem(text, staff) {
+    const t = String(text);
+    const hit = (staff || []).find(s => s.name && t.trim().startsWith(s.name)) || (staff || []).find(s => s.name && s.name.length >= 2 && t.includes(s.name));
+    if (hit) return hit.name;
+    const m = t.match(/^([가-힣A-Za-z]{2,8})\s*[:：]/);
+    return m ? m[1] : '';
+  }
+
+  function todoItemsFrom(data, meeting) {
+    if (!data || !data.sections) return [];
+    const staff = (meeting && meeting.staff) || conf.staff;
+    const secs = data.sections.filter(s => /할 ?일|담당|다음 단계|다음 회의|남은 보완점/.test(s.title));
+    const pool = secs.length ? secs : data.sections;
+    const out = [];
+    pool.forEach(sec => sec.items.forEach(text => {
+      const owner = ownerFromItem(text, staff);
+      const task = owner ? text.replace(new RegExp('^' + owner.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*[:：]\\s*'), '') : text;
+      out.push({ task: task.replace(/\s*\(([^)]*)\)\s*$/, (m0, p) => ' (' + p + ')').trim(), owner, checked: true });
+    }));
+    return out;
+  }
+
+  function openTodoFrom(data, meeting) {
+    const items = todoItemsFrom(data, meeting);
+    if (!items.length) return alertBox('옮길 할 일을 찾지 못했어요. 결론에 「할 일」 항목이 있는지 확인해 주세요.');
+    state.todoDraft = { items, meeting };
+    const body = $('#todoModalBody');
+    body.innerHTML = `<p class="muted">체크한 항목이 「할 일」 보드로 옮겨져요. 담당은 이름으로 자동 인식했어요(고칠 수 있어요).</p>` +
+      items.map((it, i) => `<div class="row" style="align-items:flex-start">
+        <label class="check" style="flex:0 0 auto;margin-top:.55rem"><input type="checkbox" data-ti="${i}" ${it.checked ? 'checked' : ''}></label>
+        <div class="grow">
+          <input data-task="${i}" value="${esc(it.task)}">
+          <input data-owner="${i}" value="${esc(it.owner)}" placeholder="담당 (선택)" style="margin-top:.25rem;font-size:.82rem">
+        </div></div>`).join('');
+    body.querySelectorAll('[data-ti]').forEach(cb => cb.onchange = () => { state.todoDraft.items[Number(cb.dataset.ti)].checked = cb.checked; });
+    body.querySelectorAll('[data-task]').forEach(inp => inp.oninput = () => { state.todoDraft.items[Number(inp.dataset.task)].task = inp.value; });
+    body.querySelectorAll('[data-owner]').forEach(inp => inp.oninput = () => { state.todoDraft.items[Number(inp.dataset.owner)].owner = inp.value; });
+    openModal('todoModal');
+  }
+
+  function renderTodos() {
+    const stats = $('#todoStats');
+    const open = todos.filter(t => t.status !== 'done'), done = todos.filter(t => t.status === 'done');
+    const mine = open.filter(t => /나|사장/.test(t.owner || '')).length;
+    if (stats) stats.innerHTML = `
+      <div class="stat hot"><b>${open.length}</b><small>안 한 일</small></div>
+      <div class="stat done"><b>${done.length}</b><small>끝낸 일</small></div>
+      <div class="stat"><b>${todos.length}</b><small>전체</small></div>`;
+
+    const filters = $('#todoFilters');
+    if (filters) {
+      const f = state.todoFilter || 'open';
+      filters.innerHTML = [['open', `안 한 일 ${open.length}`], ['done', `끝낸 일 ${done.length}`], ['all', `전체 ${todos.length}`]]
+        .map(([k, label]) => `<button data-filter="${k}" class="${f === k ? 'on' : ''}">${label}</button>`).join('');
+      filters.querySelectorAll('[data-filter]').forEach(b => b.onclick = () => { state.todoFilter = b.dataset.filter; renderTodos(); });
+    }
+
+    const list = $('#todoList'); if (!list) return;
+    const f = state.todoFilter || 'open';
+    const items = f === 'open' ? open : f === 'done' ? done : todos;
+    list.innerHTML = '';
+    $('#todoEmpty').hidden = todos.length > 0;
+    if (!items.length) {
+      if (todos.length) list.innerHTML = `<p class="muted">${f === 'open' ? '안 한 일이 없어요. 다 끝냈습니다! 🎉' : '아직 없어요.'}</p>`;
+      return;
+    }
+    /* 담당별로 묶어서 */
+    const groups = new Map();
+    items.forEach(t => { const k = t.owner || '담당 없음'; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(t); });
+    groups.forEach((arr, owner) => {
+      const g = el('div');
+      g.innerHTML = `<div class="todo-group-title">${esc(owner)} · ${arr.length}</div>`;
+      arr.forEach(t => g.appendChild(todoRow(t)));
+      list.appendChild(g);
+    });
+    const badge = open.length;
+    [$('#tabTodoBadge'), $('#bbTodoBadge')].forEach(b => { if (b) { b.textContent = badge; b.hidden = !badge; } });
+  }
+
+  function todoRow(t) {
+    const row = el('div', 'todo-row' + (t.status === 'done' ? ' done' : ''));
+    const cb = el('input'); cb.type = 'checkbox'; cb.checked = t.status === 'done';
+    cb.onchange = () => {
+      t.status = cb.checked ? 'done' : 'todo';
+      t.doneAt = cb.checked ? Date.now() : null;
+      saveTodos(); renderTodos(); renderSide(); renderCarryHint(); syncVaultTodos();
+    };
+    const body = el('div', 't-body');
+    body.innerHTML = `<div class="t-task">${esc(t.task)}</div>
+      <div class="t-meta">${t.owner ? `<span class="t-owner">${esc(t.owner)}</span>` : ''}
+      ${t.topic ? `<span class="todo-src" title="이 회의 열기">📌 ${esc(t.topic)}</span>` : ''}
+      <span>${t.createdAt ? fmtTime(t.createdAt) : ''}</span></div>`;
+    if (t.topic) {
+      const src = body.querySelector('.todo-src');
+      src.onclick = () => { const m = logs.find(x => x.id === t.meetingId); if (m) { showTab('logs'); viewLog(m); } else alertBox('연결된 회의 기록을 찾지 못했어요.'); };
+    }
+    const del = el('button', 't-del', '✕'); del.title = '삭제';
+    del.onclick = () => { if (!confirm('이 할 일을 지울까요?')) return; todos = todos.filter(x => x.id !== t.id); saveTodos(); renderTodos(); renderSide(); syncVaultTodos(); };
+    row.append(cb, body, del);
+    return row;
+  }
+
+  let vaultTodoTimer = null;
+  function syncVaultTodos() {
+    const V = window.AIVault;
+    if (!V || V.state !== 'ready' || !V.opts.autoSave || !V.saveTodos) return;
+    clearTimeout(vaultTodoTimer);
+    vaultTodoTimer = setTimeout(() => { V.saveTodos(todos).catch(() => {}); }, 600);
+  }
+
+  $('#btnTodoAdd')?.addEventListener('click', () => {
+    state.todoDraft = { items: [{ task: '', owner: '', checked: true }], meeting: null };
+    $('#todoModalBody').innerHTML = `<p class="muted">할 일을 적고 담당을 넣어 주세요.</p>
+      <div class="row" style="align-items:flex-start"><div class="grow">
+        <input id="newTodoTask" placeholder="예) 상세 페이지 문구 다듬기">
+        <input id="newTodoOwner" placeholder="담당 (선택) 예) 지피티" style="margin-top:.25rem;font-size:.82rem">
+      </div></div>`;
+    openModal('todoModal');
+  });
+  $('#todoModalOk')?.addEventListener('click', () => {
+    const d = state.todoDraft; if (!d) return closeModal('todoModal');
+    let items;
+    if (d.items.length === 1 && d.items[0].manual) {
+      items = d.items;
+    } else {
+      items = d.items.filter(it => it.checked).map(it => ({ task: it.task, owner: it.owner }));
+    }
+    /* 직접 추가 폼 */
+    const nt = $('#newTodoTask');
+    if (nt) items = [{ task: nt.value, owner: ($('#newTodoOwner') || {}).value || '' }];
+    const n = addTodos(items, d.meeting);
+    closeModal('todoModal');
+    alertBox(n ? `할 일 ${n}개를 담았어요.` : '이미 담긴 할 일이에요.');
   });
 
-  /* ── 라운드 투표 (Symposium AI의 라운드별 투표 참고) ─────────── */
+  $('#btnTodoVault')?.addEventListener('click', async () => {
+    const V = window.AIVault;
+    if (!V || V.state !== 'ready') { showTab('logs'); return alertBox('「기록」 탭에서 옵시디언 볼트를 먼저 연결해 주세요.'); }
+    try {
+      const lines = await V.readTodos();
+      const items = lines.filter(l => !l.done).map(l => ({ task: l.text, owner: '' }));
+      const n = addTodos(items, null);
+      alertBox(n ? `볼트에서 할 일 ${n}개를 가져왔어요.` : '볼트에 새로 가져올 할 일이 없어요.');
+    } catch (e) { alertBox('볼트를 읽지 못했어요: ' + e.message); }
+  });
+
+  function renderCarryHint() {
+    const box = $('#carryHint'); if (!box) return;
+    const open = openTodos();
+    if (!open.length || state.carryDismissed || current) { box.hidden = true; return; }
+    box.hidden = false;
+    box.innerHTML = `<span>☑ <b>지난 할 일 ${open.length}개</b>가 아직 안 끝났어요.</span>
+      <button type="button" id="carryAgenda">지난 할 일 점검으로 시작</button>
+      <button type="button" class="ghost" id="carryDismiss">나중에</button>`;
+    $('#carryAgenda').onclick = () => {
+      $('#topic').value = `지난 할 일 점검: 밀린 일 ${open.length}개를 이번 주에 어떻게 끝낼까?`;
+      $('#mode').value = 'free';
+      renderCost();
+      $('#topic').focus();
+    };
+    $('#carryDismiss').onclick = () => { state.carryDismissed = true; box.hidden = true; };
+  }
+
+  /* ── 오른쪽 패널 ──────────────────────────────────────── */
+  function renderSide() {
+    const inM = !!current && !$('#chatWrap').hidden;
+    const list = inM ? current.staff : conf.staff;
+    const spStaff = $('#spStaff');
+    if (spStaff) {
+      spStaff.innerHTML = list.map(s => {
+        const ai = aiOfStaff(s, inM ? current : null);
+        const tag = inM ? (s.effective === 'human' ? '직접' : s.effective === 'demo' ? '체험' : s.effective === 'manual' ? (s.app || s.model) : s.effective === 'bridge' ? 'PC' : PROVIDERS[s.effective]?.short || s.effective) : (resolveStaff(s).provider === 'human' ? '직접' : resolveStaff(s).provider === 'manual' ? '채팅창' : resolveStaff(s).provider === 'bridge' ? 'PC' : resolveStaff(s).provider === 'demo' ? '체험' : PROVIDERS[resolveStaff(s).provider]?.short || '');
+        const stateTxt = speakingId === s.id ? '발언 중' : (running && inM ? '대기' : '');
+        return `<button type="button" class="sp-person" data-staff="${esc(s.id)}" style="--ai:${ai.css}">
+          <span class="av">${esc(s.emoji || '🙂')}</span>
+          <span class="p-main"><span class="p-name">${esc(s.name)}</span><span class="p-sub">${esc(s.title)} · ${esc(tag)}</span></span>
+          <span class="p-state">${stateTxt}</span></button>`;
+      }).join('');
+      spStaff.querySelectorAll('[data-staff]').forEach(b => b.onclick = () => {
+        const s = list.find(x => String(x.id) === b.dataset.staff);
+        if (s) openProfile(s.id, inM ? current : null);
+      });
+      const c = $('#spCount'); if (c) c.textContent = `${list.length}명`;
+    }
+    const spTodo = $('#spTodo');
+    if (spTodo) {
+      const open = openTodos().slice(0, 5);
+      spTodo.innerHTML = open.length
+        ? open.map(t => `<div class="sp-todo-row"><input type="checkbox" data-sp="${esc(t.id)}"><span>${esc(t.task)}</span></div>`).join('')
+        : `<p class="sp-empty">아직 할 일이 없어요. 결론 카드에서 「☑ 할 일로 옮기기」로 담아 보세요.</p>`;
+      spTodo.querySelectorAll('[data-sp]').forEach(cb => cb.onchange = () => {
+        const t = todos.find(x => x.id === cb.dataset.sp);
+        if (!t) return;
+        t.status = cb.checked ? 'done' : 'todo'; t.doneAt = cb.checked ? Date.now() : null;
+        saveTodos(); renderTodos(); renderSide(); renderCarryHint(); syncVaultTodos();
+      });
+    }
+    const spPins = $('#spPins');
+    if (spPins) {
+      const pins = inM ? (current.pins || []) : [];
+      spPins.innerHTML = pins.length
+        ? pins.map(p => `<div class="sp-pin"><span class="x" data-unpin="${esc(p.id)}" title="빼기">✕</span><b>${esc(p.name)}</b><br>${esc(String(p.text).replace(/[#*`>]/g, '').slice(0, 110))}${String(p.text).length > 110 ? '…' : ''}</div>`).join('')
+        : `<p class="sp-empty">${inM ? '메시지의 「📌 결정에 담기」를 누르면 여기에 모여요.' : '회의를 열면 담아둔 결정이 보여요.'}</p>`;
+      spPins.querySelectorAll('[data-unpin]').forEach(b => b.onclick = () => {
+        if (!current) return;
+        current.pins = (current.pins || []).filter(p => p.id !== b.dataset.unpin);
+        persistMeeting(current); renderChat(); renderSide();
+      });
+      const c = $('#spPinCount'); if (c) c.textContent = pins.length ? `${pins.length}개` : '';
+    }
+  }
+  $('#spTodoMore')?.addEventListener('click', () => showTab('todo'));
+
+  /* ── 진척 바 ──────────────────────────────────────────── */
+  function renderProgress() {
+    const box = $('#chatProgress'); if (!box || !current) return;
+    const steps = [['안건', '📌'], ['1라운드', '💬'], ['투표', '🗳️'], ['반박', '🔁'], ['결론', '📋']];
+    const msgs = current.messages || [];
+    const hasSummary = msgs.some(m => m.summary || m.kind === 'conclusion' || m.kind === 'ceo');
+    const hasVote = msgs.some(m => m.kind === 'vote');
+    const rounds = current.rounds || 0;
+    let cur = 0;
+    if (hasSummary) cur = 4; else if (rounds >= 2) cur = 3; else if (hasVote) cur = 2; else if (rounds >= 1) cur = 1;
+    box.innerHTML = steps.map(([label, icon], i) => {
+      const cls = i === cur ? 'on' : i < cur ? 'done' : '';
+      const text = i === 1 && rounds > 1 ? `${rounds}라운드` : label;
+      return `<span class="pstep ${cls}"><i>${i < cur ? '✓' : icon}</i>${text}</span>`;
+    }).join('') + (running ? `<span class="pstep on" style="margin-left:auto"><i>●</i>진행 중</span>` : '');
+  }
+
+  /* ── 라운드 투표 ──────────────────────────────────────── */
   function roundSpeakers(meeting, round) {
     const out = []; let inRound = false;
     for (const m of meeting.messages) {
@@ -969,13 +1804,13 @@
     const draw = () => {
       wrap.innerHTML = '';
       const speakers = roundSpeakers(meeting, m.round);
-      wrap.appendChild(el('div', 'who', m.choice ? `🗳️ ${m.round}라운드 사장님 투표: ${m.choice} 승!` : `🗳️ ${m.round}라운드 최고 의견은? (누르면 다음 발언과 결론에 반영돼요)`));
+      wrap.appendChild(el('div', 'vote-label', m.choice ? `🗳️ ${m.round}라운드 사장님 투표: ${m.choice} 승!` : `🗳️ ${m.round}라운드 최고 의견은? (누르면 다음 발언과 결론에 반영돼요)`));
       const row = el('div', 'vote-row');
       speakers.forEach(x => {
         const b = el('button', 'vote-btn' + (m.choice === x.name ? ' on' : ''), `${x.emoji || ''} ${x.name}`);
         b.onclick = () => {
           m.choice = m.choice === x.name ? null : x.name;
-          const owner = logs.find(l => l.messages.includes(m)); if (owner) persistMeeting(owner);
+          const owner = logs.find(l => l.messages && l.messages.includes(m)); if (owner) persistMeeting(owner);
           draw();
         };
         row.appendChild(b);
@@ -986,8 +1821,8 @@
     return wrap;
   }
 
-  /* ── 결론 카드 (Roundtable·Yes-Brainer의 요약 카드 참고) ─────────── */
-  const KNOWN_HEADS = ['결정 사항', '결정사항', '결정', '할 일', '할일', '담당', '의견이 갈린 점', '갈린 점', '다음 단계', '다음 회의', '판정', '찬성 측 핵심', '반대 측 핵심', '최종본', '남은 보완점'];
+  /* ── 결론 카드 ────────────────────────────────────────── */
+  const KNOWN_HEADS = ['결정 사항', '결정사항', '결정', '할 일', '할일', '담당', '의견이 갈린 점', '갈린 점', '다음 단계', '다음 회의', '판정', '찬성 측 핵심', '반대 측 핵심', '최종본', '남은 보완점', 'CEO 종합', '서로 다른 의견', '결정 후보'];
   function parseConclusion(text) {
     const secs = []; let cur = null;
     const push = (title) => { cur = { title, items: [] }; secs.push(cur); };
@@ -998,6 +1833,7 @@
       if (h) { push(h[1].replace(/[:：]$/, '').trim()); return; }
       const inl = line.match(/^(?:\*\*)?([가-힣 ]{1,10}?)(?:\*\*)?\s*[:：]\s*(.+)$/);
       if (inl && KNOWN_HEADS.includes(inl[1].trim())) { push(inl[1].trim()); cur.items.push(inl[2].trim()); return; }
+      if (/^\|/.test(line)) return; // 표는 카드에서 생략
       if (!cur) push('결론');
       cur.items.push(line.replace(/^[-•*]\s*/, '').replace(/\*\*(.+?)\*\*/g, '$1'));
     });
@@ -1029,12 +1865,15 @@
     const d = conclusionData(meeting);
     const card = el('div', 'conclusion');
     if (!d) return card;
-    card.innerHTML = `<div class="c-head">📋 회의 결론</div><div class="c-topic">${esc(d.topic)}</div>` +
-      `<div class="muted">${esc(d.company)} · ${esc(d.date)} · ${esc(d.mode)} · 정리: ${esc(d.by)}</div>` +
+    card.innerHTML = `<div class="c-head">📋 회의 결론 <span class="stamp">${esc(d.by)}</span></div><div class="c-topic">${esc(d.topic)}</div>` +
+      `<div class="meta">${esc(d.company)} · ${esc(d.date)} · ${esc(d.mode)}</div>` +
       d.sections.map(sec => `<div class="c-sec"><div class="c-title">${esc(sec.title)}</div><ul>${sec.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul></div>`).join('') +
-      (d.mvp ? `<div class="c-mvp">🏆 사장님 투표 MVP: <b>${esc(d.mvp)}</b></div>` : '');
+      (d.mvp ? `<div class="c-mvp">🏆 사장님 투표 MVP: <b>${esc(d.mvp)}</b></div>` : '') +
+      ((meeting.pins || []).length ? `<div class="c-sec"><div class="c-title">📌 담아둔 결정</div><div class="pin-list">${meeting.pins.map(p => `<div class="pin-item"><b>${esc(p.name)}</b> · ${esc(String(p.text).replace(/[#*`>]/g, '').slice(0, 120))}${String(p.text).length > 120 ? '…' : ''}</div>`).join('')}</div></div>` : '');
     const row = el('div', 'row');
-    const img = el('button', 'primary', '🖼️ 이미지로 저장');
+    const todo = el('button', 'primary', '☑ 할 일로 옮기기');
+    todo.onclick = () => openTodoFrom(d, meeting);
+    const img = el('button', null, '🖼️ 이미지로 저장');
     const share = el('button', null, '📤 공유');
     const cp = el('button', 'ghost', '글로 복사');
     img.onclick = async () => { const blob = await cardImage(d); download(`결론-${safeName(d.topic)}.png`, blob, 'image/png'); };
@@ -1048,14 +1887,14 @@
       } catch (e) { if (e.name !== 'AbortError') alertBox('공유하지 못했어요: ' + e.message); }
     };
     cp.onclick = async () => { try { await navigator.clipboard.writeText(conclusionText(d)); alertBox('결론을 복사했어요.'); } catch { alertBox('복사하지 못했어요.'); } };
-    row.append(img, share, cp);
+    row.append(todo, img, share, cp);
     card.appendChild(row);
     return card;
   }
 
   /* 결론을 1080px 폭 이미지 카드로 그린다 */
   function cardImage(d) {
-    const W = 1080, P = 72, font = '"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif';
+    const W = 1080, P = 72, font = '"Pretendard Variable","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif';
     const c = document.createElement('canvas'); const x = c.getContext('2d');
     const wrap = (text, size, weight, maxW) => {
       x.font = `${weight} ${size}px ${font}`;
@@ -1099,7 +1938,7 @@
     return new Promise(res => c.toBlob(res, 'image/png'));
   }
 
-  /* ── 예시 회의: 설정 없이 바로 구경 ─────────────────────── */
+  /* ── 예시 회의 ────────────────────────────────────────── */
   const SAMPLE = (() => {
     const st = [
       { id: 'x0', emoji: '👑', name: '나', title: 'CEO', provider: 'human', effective: 'human', model: '' },
@@ -1111,22 +1950,21 @@
     return {
       id: 'sample', sample: true, topic: '1인 회사의 첫 상품, 무엇으로 시작할까?', createdAt: Date.parse('2026-12-14T10:00:00+09:00'), updatedAt: 0,
       company: { name: '토마토 컴퍼니', goal: '혼자 운영하는 작은 회사. 돈을 거의 안 들이고 웹 서비스로 첫 매출을 낸다.' },
-      staff: st, mode: 'free', length: 'normal', rounds: 1,
+      staff: st, mode: 'free', length: 'normal', rounds: 1, pins: [],
       messages: [
         { kind: 'round', text: '— 1라운드 —' },
         say(0, '예산은 거의 0원이고 저녁 시간에만 일할 수 있어요. 한 달 안에 첫 매출이 나오는 걸로 골라 주세요.'),
-        say(1, '사장님 조건이면 "이미 사람들이 돈 내고 있는 문제"를 더 싸고 쉽게 푸는 쪽이 맞습니다. 후보는 ①소상공인 메뉴판·안내문 만들어 주는 템플릿 ②자격증 시험 D-day 학습 플래너 ③중고거래 시세 확인 도구예요. 셋 중 ①이 결제 의사가 가장 확실하다고 봅니다.'),
-        say(2, '지피티 팀장님 후보 중 ①은 웹 페이지 하나로 시제품을 1주 안에 만들 수 있어요. 디자인 틀 5개와 PDF 저장만 있으면 됩니다. ③은 시세 데이터를 모으는 게 어렵고 약관 문제도 있어서 첫 상품으로는 빼자고 제안합니다.'),
-        say(3, '①에 동의합니다. 다만 홍보는 광고비 대신 동네 가게 사장님 커뮤니티와 지역 카페에 무료 샘플 10장을 먼저 뿌리는 게 좋겠어요. 반응을 숫자로 보면 가격도 정할 수 있습니다. (추정) 무료 10명 중 2명만 유료로 넘어와도 첫 매출이에요.', { liked: true }),
+        say(1, '사장님 조건이면 "이미 사람들이 돈 내고 있는 문제"를 더 싸고 쉽게 푸는 쪽이 맞습니다.\n\n| 후보 | 결제 의사 | 만들기 |\n| --- | --- | --- |\n| 소상공인 메뉴판 템플릿 | 높음 | 1주 |\n| 자격증 D-day 플래너 | 중간 | 2주 |\n| 중고거래 시세 확인 | 낮음 | 4주+ |\n\n셋 중 **①**이 결제 의사가 가장 확실하다고 봅니다.', { ms: 2100 }),
+        say(2, '지피티 팀장님 후보 중 ①은 웹 페이지 하나로 시제품을 1주 안에 만들 수 있어요. 디자인 틀 5개와 PDF 저장만 있으면 됩니다.\n\n```js\n// 메뉴판 템플릿 → PDF\nconst tpl = ['카페', '식당', '미용실', '학원', '병원'];\n```\n③은 시세 데이터를 모으는 게 어렵고 약관 문제도 있어서 첫 상품으로는 빼자고 제안합니다.', { ms: 3400 }),
+        say(3, '①에 동의합니다. 다만 홍보는 광고비 대신 동네 가게 사장님 커뮤니티와 지역 카페에 무료 샘플 10장을 먼저 뿌리는 게 좋겠어요.\n\n- 반응을 숫자로 보면 가격도 정할 수 있어요\n- (추정) 무료 10명 중 2명만 유료로 넘어와도 첫 매출이에요', { liked: true, ms: 1800 }),
         { kind: 'vote', round: 1, choice: '제미나이' },
-        say(0, '### 결정 사항\n- 첫 상품은 소상공인 메뉴판·안내문 템플릿으로 간다\n- 중고거래 시세 도구는 데이터 문제로 보류\n### 할 일\n- 제미나이: 템플릿 5종과 PDF 저장 기능 시제품 (이번 주 일요일)\n- 지피티: 가격표 3단계와 상세 페이지 문구 (금요일)\n- 클로드: 무료 샘플 받을 가게 10곳 모집 (다음 주 수요일)\n### 의견이 갈린 점\n- 가격을 처음부터 받을지(지피티) 무료로 먼저 풀지(클로드)\n### 다음 단계\n- 2주 뒤 유료 전환 수를 보고 가격을 정한다', { summary: true }),
+        say(0, '### 결정 사항\n- 첫 상품은 소상공인 메뉴판·안내문 템플릿으로 간다\n- 중고거래 시세 도구는 데이터 문제로 보류\n### 할 일\n- 제미나이: 템플릿 5종과 PDF 저장 기능 시제품 (이번 주 일요일)\n- 지피티: 가격표 3단계와 상세 페이지 문구 (금요일)\n- 클로드: 무료 샘플 받을 가게 10곳 모집 (다음 주 수요일)\n### 의견이 갈린 점\n- 가격을 처음부터 받을지(지피티) 무료로 먼저 풀지(클로드)\n### 다음 단계\n- 2주 뒤 유료 전환 수를 보고 가격을 정한다', { summary: true, ms: 4200 }),
         { kind: 'conclusion' }
       ]
     };
   })();
 
-
-  /* ── 모델 목록·가격 (models.json에서 읽음, 실패하면 위 기본값) ── */
+  /* ── 모델 목록·가격 ───────────────────────────────────── */
   let PRICES = {};
   let USD_KRW = 1450;
   async function loadModels() {
@@ -1184,11 +2022,11 @@
     const lo = Math.max(1, Math.round(e.usd * USD_KRW)), hi = Math.max(lo + 1, Math.round(e.usd * USD_KRW * 3));
     let t = `💸 API 호출 약 ${e.calls}번 · 예상 ${e.usd ? `${lo.toLocaleString()}~${hi.toLocaleString()}원` : '금액 미확인'}`;
     if (e.unknown.length) t += ` (${e.unknown.join('·')} 요금은 공식 가격표 확인)`;
-    if ($('#webOn').checked) t += ' · 웹 검색 요금 별도';
+    if ($('#webOn').checked) t += ' · 웹 검색 일부 유료, 하루 무료 한도 있음';
     if (extra) t += ' · ' + extra;
     box.innerHTML = t + `<br><span class="muted">추정치예요. 생각하는 모델은 더 나올 수 있고, 환율 ${USD_KRW.toLocaleString()}원 기준이에요.</span>`;
   }
-  ['#rounds', '#length', '#summaryOn', '#webOn', '#autoOn'].forEach(id => $(id).addEventListener('change', renderCost));
+  ['#rounds', '#length', '#summaryOn', '#webOn', '#autoOn'].forEach(id => $(id)?.addEventListener('change', renderCost));
   $('#autoOn').checked = conf.autoRun !== false;
   $('#autoOn').addEventListener('change', e => { conf.autoRun = e.target.checked; saveConf(); });
 
@@ -1198,6 +2036,7 @@
     { label: '📺 유튜브 채널 주제 정하기', topic: '내가 시작할 유튜브 채널 주제를 정해 줘', mode: 'free' },
     { label: '✈️ 여행지 투표', topic: '이번 겨울 3박 4일 여행지, 어디로 갈까?', mode: 'free' },
     { label: '📦 첫 상품 정하기', topic: '1인 회사의 첫 상품, 무엇으로 시작할까?', mode: 'free' },
+    { label: '⚡ 셋이 동시에 답하게', topic: '이번 주에 바로 시작할 수 있는 일 3가지를 각자 제안해 줘', mode: 'simul' },
     { label: '✍️ 회사 소개글 쓰기', topic: '우리 회사 소개글을 세 문단으로 완성해 줘', mode: 'relay' }
   ];
   {
@@ -1208,6 +2047,7 @@
       box.appendChild(b);
     });
   }
+
   /* ── 회의 기록 ────────────────────────────────────────── */
   function toMarkdown(m) {
     const out = [`# ${m.topic}`, '', `- 회사: ${m.company.name || 'AI 회사'}`, `- 일시: ${new Date(m.createdAt).toLocaleString('ko-KR')}`,
@@ -1217,18 +2057,59 @@
       if (x.kind === 'round') out.push(`## ${x.text.replace(/—/g, '').trim()}`, '');
       else if (x.kind === 'owner') out.push(`**사장님(나)**: ${x.text}`, '');
       else if (x.kind === 'error') out.push(`> ⚠️ ${x.text}`, '');
+      else if (x.kind === 'carry') { out.push('## ☑ 지난 할 일 점검', ...(x.items || []).map(t => `- [ ] ${t.owner ? t.owner + ': ' : ''}${t.task}`), ''); }
       else if (x.kind === 'vote') { if (x.choice) out.push(`> 🗳️ ${x.round}라운드 사장님 투표: **${x.choice}**`, ''); }
+      else if (x.kind === 'ceo') out.push('## 👑 CEO 종합', '', x.text, '');
       else if (x.kind === 'conclusion') { const d = conclusionData(m); if (d) out.push('## 📋 회의 결론', '', ...d.sections.flatMap(sec => [`**${sec.title}**`, ...sec.items.map(i => `- ${i}`), '']), d.mvp ? `🏆 사장님 투표 MVP: **${d.mvp}**` : '', ''); }
       else {
         out.push(`**${x.emoji || ''} ${x.name} (${x.title})**${x.summary ? ' — 회의록' : ''}${x.liked ? ' ⭐' : ''}`, '', x.text, '');
         if (x.sources) out.push('출처: ' + x.sources.map((y, i) => `[${i + 1}] [${y.title}](${y.url})`).join(' '), '');
       }
     });
+    if ((m.pins || []).length) out.push('## 📌 담아둔 결정', '', ...m.pins.map(p => `- **${p.name}**: ${String(p.text).replace(/\s+/g, ' ').slice(0, 200)}`), '');
     return out.join('\n');
   }
-  const safeName = s => s.replace(/[\\/:*?"<>|\n]/g, ' ').slice(0, 40).trim() || '회의';
+  const safeName = s => String(s || '').replace(/[\\/:*?"<>|\n]/g, ' ').slice(0, 40).trim() || '회의';
 
-  /* 옵시디언 볼트 연결 카드 (회의 기록 탭) + 회의실 안내 */
+  /* ── 왼쪽 회의 목록 ───────────────────────────────────── */
+  function renderRail() {
+    const box = $('#railList'); if (!box) return;
+    const q = ($('#railSearch')?.value || '').trim().toLowerCase();
+    const list = logs.filter(m => !q || (m.topic || '').toLowerCase().includes(q)).sort((a, b) => (b.updatedAt || b.createdAt) - (a.updatedAt || a.createdAt));
+    if (!list.length) {
+      box.innerHTML = `<p class="rail-empty">${logs.length ? '검색 결과가 없어요.' : '아직 회의가 없어요.<br>「＋ 새 회의」로 시작해 보세요.'}</p>`;
+      return;
+    }
+    box.innerHTML = list.slice(0, 60).map(m => {
+      const n = (m.messages || []).filter(x => x.kind === 'ai').length;
+      const active = current && current.id === m.id ? ' active' : '';
+      return `<button type="button" class="rail-item${active}" data-room="${esc(m.id)}">
+        <span class="ri-title">${esc(m.topic || '회의')}</span>
+        <span class="ri-meta">${fmtTime(m.updatedAt || m.createdAt)} · 발언 ${n}개</span></button>`;
+    }).join('');
+    box.querySelectorAll('[data-room]').forEach(b => b.onclick = () => {
+      const m = logs.find(x => x.id === b.dataset.room);
+      if (!m) return;
+      showTab('logs'); viewLog(m); renderRail();
+      $('#rail').classList.remove('open');
+      if ($('#railScrim')) $('#railScrim').hidden = true;
+    });
+  }
+  $('#railSearch')?.addEventListener('input', renderRail);
+  $('#btnRailNew')?.addEventListener('click', () => {
+    showTab('meeting');
+    if (!running) $('#btnNewMeeting').click();
+    setTimeout(() => $('#topic')?.focus(), 80);
+  });
+  $('#btnRailToggle')?.addEventListener('click', () => {
+    $('#rail').classList.add('open');
+    $('#railScrim').hidden = false;
+  });
+  $('#railScrim')?.addEventListener('click', () => { $('#rail').classList.remove('open'); $('#railScrim').hidden = true; });
+  $('#btnTheme')?.addEventListener('click', cycleTheme);
+  $('#btnThemeTop')?.addEventListener('click', cycleTheme);
+
+  /* 옵시디언 볼트 연결 카드 */
   function renderVault() {
     const V = window.AIVault, box = $('#vaultCard'), hint = $('#vaultHint');
     if (!V || !box) return;
@@ -1249,7 +2130,7 @@
 ├ 회의/2026-12-15-신상품.md   회의 전문 · 결론 · 속성(참석자·결정)
 ├ 직원/클로드-마케팅팀장.md    역할 · 말투 · 지난 회의에서 한 주장
 └ 회사/결정로그.md · 할일.md   회사의 누적 기억
-   회사/할일 보드.md           Dataview·Tasks 플러그인 보드</pre><p class="muted">안건·결정·직원이 [[링크]]로 이어져서 그래프 뷰에 회사의 두뇌가 보여요.</p></details>`;
+   회사/할일 앱.md            체크리스트 (앱 「할 일」과 동기화)</pre><p class="muted">안건·결정·직원이 [[링크]]로 이어져서 그래프 뷰에 회사의 두뇌가 보여요.</p></details>`;
     box.innerHTML = html;
     const on = $('#vOn'); if (on) on.onclick = async () => { try { await V.connect(); alertBox('볼트를 연결했어요.'); } catch (e) { if (e.name !== 'AbortError') alertBox(e.message); } };
     const off = $('#vOff'); if (off) off.onclick = () => V.disconnect();
@@ -1258,7 +2139,7 @@
     const b = $('#vBase'); if (b) b.onchange = () => { o.base = b.value.trim().replace(/[\\/:*?"<>|]/g, '') || 'AI회사'; V.saveOpts(); renderVault(); };
     if (hint) {
       hint.hidden = !(V.state === 'ready' || V.state === 'need-permission');
-      hint.innerHTML = V.state === 'ready' ? `🗂️ <b>${esc(V.name)}</b> 볼트 연결됨 · ${o.useMemory ? '지난 결정을 기억하고' : '기억 불러오기 꺼짐'}${o.autoSave ? ', 끝나면 노트로 저장해요' : ''}` : `🗂️ 볼트 권한이 풀렸어요. 「회의 기록」 탭에서 다시 연결해 주세요.`;
+      hint.innerHTML = V.state === 'ready' ? `🗂️ <b>${esc(V.name)}</b> 볼트 연결됨 · ${o.useMemory ? '지난 결정을 기억하고' : '기억 불러오기 꺼짐'}${o.autoSave ? ', 끝나면 노트로 저장해요' : ''}` : `🗂️ 볼트 권한이 풀렸어요. 「기록」 탭에서 다시 연결해 주세요.`;
     }
   }
 
@@ -1267,7 +2148,7 @@
     const list = $('#logList');
     list.hidden = false;
     list.innerHTML = '';
-    const sampleBtn = el('button', 'card logrow sample');
+    const sampleBtn = el('button', 'logrow sample');
     sampleBtn.innerHTML = `<b>👀 예시 회의: ${esc(SAMPLE.topic)}</b><span class="muted">설정 없이 결과를 먼저 구경해 보세요 · 결론 카드·투표 포함</span>`;
     sampleBtn.onclick = () => viewLog(SAMPLE);
     list.appendChild(sampleBtn);
@@ -1279,15 +2160,16 @@
     const draw = () => {
       box.innerHTML = '';
       const term = q.value.trim().toLowerCase();
-      logs.filter(m => !term || m.topic.toLowerCase().includes(term) || m.messages.some(x => (x.text || '').toLowerCase().includes(term)))
-        .sort((a, b) => b.updatedAt - a.updatedAt)
-        .forEach(m => {
-          const row = el('button', 'card logrow');
-          const n = m.messages.filter(x => x.kind === 'ai').length;
-          row.innerHTML = `<b>${esc(m.topic)}</b><span class="muted">${fmtTime(m.createdAt)} · 발언 ${n}개 · ${m.staff.map(s => esc(s.name)).join(', ')}</span>`;
-          row.addEventListener('click', () => viewLog(m));
-          box.appendChild(row);
-        });
+      const found = logs.filter(m => !term || (m.topic || '').toLowerCase().includes(term) || (m.messages || []).some(x => (x.text || '').toLowerCase().includes(term)))
+        .sort((a, b) => (b.updatedAt || b.createdAt) - (a.updatedAt || a.createdAt));
+      if (!found.length) { box.innerHTML = '<p class="muted">검색 결과가 없습니다.</p>'; return; }
+      found.forEach(m => {
+        const row = el('button', 'logrow');
+        const n = m.messages.filter(x => x.kind === 'ai').length;
+        row.innerHTML = `<b>${esc(m.topic)}</b><span class="muted">${fmtTime(m.createdAt)} · 발언 ${n}개 · ${m.staff.map(s => esc(s.name)).join(', ')}</span>`;
+        row.addEventListener('click', () => viewLog(m));
+        box.appendChild(row);
+      });
     };
     q.addEventListener('input', draw);
     draw();
@@ -1315,7 +2197,7 @@
       if (!confirm('이 회의 기록을 삭제할까요?')) return;
       logs = logs.filter(x => x.id !== m.id); saveLogs();
       if (current && current.id === m.id) { current = null; $('#chatWrap').hidden = true; $('#meetingSetup').hidden = false; }
-      renderLogs();
+      renderLogs(); renderRail();
     };
     if (m.sample) {
       const tryIt = el('button', 'primary', '이 안건으로 직접 해보기');
@@ -1332,11 +2214,13 @@
     const chat = el('div', 'chat static');
     m.messages.forEach(x => chat.appendChild(bubble(x, m)));
     v.appendChild(chat);
+    renderRail();
+    window.scrollTo({ top: 0 });
   }
 
   $('#btnExportAll').addEventListener('click', () => {
     if (!logs.length) return alertBox('저장할 기록이 없습니다.');
-    download(`ai-company-기록-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify({ app: 'ai-company', version: 1, conf, logs }, null, 2), 'application/json');
+    download(`ai-company-기록-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify({ app: 'ai-company', version: 1, conf, todos, logs }, null, 2), 'application/json');
   });
   $('#importFile').addEventListener('change', async e => {
     const f = e.target.files[0];
@@ -1347,16 +2231,101 @@
       if (!Array.isArray(j.logs)) throw new Error('형식이 다릅니다');
       let added = 0;
       j.logs.forEach(m => { if (m && m.id && Array.isArray(m.messages) && !logs.some(x => x.id === m.id)) { logs.push(m); added++; } });
-      saveLogs(); renderLogs(); alertBox(`기록 ${added}개를 불러왔습니다.`);
+      saveLogs(); renderLogs(); renderRail(); alertBox(`기록 ${added}개를 불러왔습니다.`);
     } catch (err) { alertBox('불러오지 못했습니다: ' + err.message); }
   });
 
-  const openSample = () => { showTab('logs'); viewLog(SAMPLE); window.scrollTo(0, 0); };
+  const openSample = () => { showTab('logs'); viewLog(SAMPLE); };
   $('#btnSample').addEventListener('click', openSample);
   $('#heroCard').addEventListener('click', openSample);
   $('#btnIntroSample').addEventListener('click', openSample);
-  $('#btnIntro').addEventListener('click', () => { showTab('intro'); window.scrollTo(0, 0); });
+  $('#btnIntro').addEventListener('click', () => showTab('intro'));
   $('#btnIntroStart').addEventListener('click', () => { showTab('meeting'); $('#topic').focus(); });
+
+  /* ── 자동 대화 켜기 안내 ─────────────────────────────── */
+  function showSetup() {
+    const box = $('#autoSetup'); if (!box) return;
+    box.hidden = false;
+    box.innerHTML = `<h3>🤖 AI끼리 자동으로 대화하려면, 아래 중 <u>하나만</u> 해 주세요</h3>
+      <div class="setup-grid">
+        <div class="setup-opt"><b>① 무료 Gemini 키 (1분)</b><p class="muted">Google 계정으로 <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">AI Studio 키 발급</a> → 아래에 붙여넣기. 무료 한도 안에서는 요금이 없어요. 모든 직원이 이 키로 자기 역할을 맡아 대화해요.</p>
+          <div class="row"><input id="setupKey" type="password" placeholder="AIza…" autocomplete="off"><button class="primary" id="setupKeySave">저장하고 시작</button></div></div>
+        <div class="setup-opt"><b>② 내 PC 연결기 (구독 그대로)</b><p class="muted">PC에 로그인한 Claude Code·Codex·Gemini CLI로 각자 진짜 그 AI가 말해요. 키도 요금도 따로 없어요.</p>
+          <button id="setupBridge">연결기 설정하러 가기 →</button></div>
+        <div class="setup-opt"><b>③ ChatGPT·Claude API 키</b><p class="muted">이미 키가 있으면 「설정」 탭에 넣으세요. 쓴 만큼 요금이 나와요.</p>
+          <button id="setupKeys">API 키 넣으러 가기 →</button></div>
+      </div>
+      <p class="muted small-links"><a href="#" id="setupDemo">일단 체험 모드로 구경</a> · <a href="#" id="setupPaste">그래도 채팅창 붙여넣기로 할래요</a></p>`;
+    box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    $('#setupKeySave').onclick = () => {
+      const v = $('#setupKey').value.trim(); if (!v) return $('#setupKey').focus();
+      keys.gemini = v; saveKeys(); conf.substitute = true; saveConf();
+      box.hidden = true; renderAttendees(); renderStaff(); renderKeys(); $('#btnStart').click();
+    };
+    $('#setupBridge').onclick = () => { showTab('keys'); setTimeout(() => $('#bridgeCard').scrollIntoView({ behavior: 'smooth' }), 50); };
+    $('#setupKeys').onclick = () => { showTab('keys'); };
+    $('#setupDemo').onclick = e => { e.preventDefault(); conf.staff.forEach(x => { if (resolveStaff(x).provider === 'none') { x.provider = 'demo'; x.model = 'demo'; } }); saveConf(); box.hidden = true; renderAttendees(); renderStaff(); };
+    $('#setupPaste').onclick = e => { e.preventDefault(); conf.allowPaste = true; saveConf(); box.hidden = true; renderAttendees(); renderStaff(); alertBox('채팅창 붙여넣기를 켰어요. 「회의 시작」을 누르세요.'); };
+  }
+
+  /* ── 직원 프로필 카드 ─────────────────────────────────── */
+  function openProfile(staffId, meeting) {
+    const list = (meeting && meeting.staff) || (current && !$('#chatWrap').hidden ? current.staff : conf.staff);
+    const s = list.find(x => String(x.id) === String(staffId)) || conf.staff.find(x => String(x.id) === String(staffId));
+    if (!s) return;
+    const ai = aiOfStaff(s, meeting);
+    const rk = roleKey(s);
+    const says = CATCH[rk] || CATCH.custom;
+    const msgs = (meeting || current) ? ((meeting || current).messages || []).filter(m => m.staffId === s.id && m.kind === 'ai') : [];
+    const liked = msgs.filter(m => m.liked).length;
+    const r = resolveOf(s, meeting);
+    const tag = r.provider === 'human' ? '직접 참여'
+      : r.provider === 'demo' ? '체험 모드'
+      : r.provider === 'manual' ? `${r.app || s.model || '직접'} 채팅창`
+      : r.provider === 'bridge' ? `PC 연결기 · ${r.model}`
+      : r.provider === 'none' ? `${r.app} · 연결 필요`
+      : `${PROVIDERS[r.provider]?.short || r.provider} API · ${r.model}`;
+    $('#profileCard').innerHTML = `
+      <div class="pf-top" style="--ai:${ai.css}">
+        <div class="pf-av">${esc(s.emoji || '🙂')}</div>
+        <div style="min-width:0">
+          <div class="pf-name" id="profileName">${esc(s.name)}</div>
+          <div class="pf-title">${esc(s.title)}</div>
+          <div class="pf-ai">${ai.dot} ${esc(ai.label)} · ${esc(tag)}</div>
+        </div>
+        <button class="icon-btn" data-close="profileModal" aria-label="닫기" style="margin-left:auto">✕</button>
+      </div>
+      <div class="pf-body">
+        <div class="pf-row"><h4>맡은 일</h4><p>${esc(s.role || '아직 역할 지시가 없어요.')}</p></div>
+        <div class="pf-row"><h4>말버릇</h4><div class="pf-says">${says.map(x => `<span>“${esc(x)}”</span>`).join('')}</div></div>
+        <div class="pf-row"><h4>회의에서</h4><p>${msgs.length ? `발언 ${msgs.length}개 · 좋은 의견 ${liked}개` : '아직 발언이 없어요.'}</p></div>
+      </div>
+      <div class="pf-foot">
+        <button data-close="profileModal">닫기</button>
+        <button class="primary" id="pfCall">@${esc(s.name)} 부르기</button>
+      </div>`;
+    $('#pfCall').onclick = () => {
+      closeModal('profileModal');
+      if (!current || $('#chatWrap').hidden) { showTab('meeting'); alertBox('회의를 시작한 뒤 @이름으로 부를 수 있어요.'); return; }
+      const ta = $('#ownerMsg');
+      ta.value = `@${s.name} `; autoGrow(ta); ta.focus();
+      setSelectionEnd(ta);
+    };
+    openModal('profileModal');
+  }
+  function setSelectionEnd(ta) { const n = ta.value.length; try { ta.setSelectionRange(n, n); } catch {} }
+
+  /* ── 모달 유틸 ─────────────────────────────────────────── */
+  function openModal(id) { const m = $('#' + id); if (m) { m.hidden = false; } }
+  function closeModal(id) { const m = $('#' + id); if (m) m.hidden = true; }
+  document.addEventListener('click', e => {
+    const c = e.target.closest('[data-close]');
+    if (c) closeModal(c.dataset.close);
+  });
+  $$('.modal').forEach(m => m.addEventListener('click', e => { if (e.target === m) m.hidden = true; }));
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { $$('.modal').forEach(m => { if (!m.hidden) m.hidden = true; }); closeMention(); }
+  });
 
   /* ── 앱 설치 (PWA) ────────────────────────────────────── */
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
@@ -1374,16 +2343,32 @@
   const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.navigator.standalone;
   if (isIOS) { const h = $('#iosHint'); if (h) h.hidden = false; }
 
+  /* ── 탭·하단바 이벤트 ─────────────────────────────────── */
+  $$('.tab, .bbtn').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
+
   /* ── 시작 ─────────────────────────────────────────────── */
+  applyTheme(themeNow());
+  window.matchMedia('(prefers-color-scheme: light)').addEventListener?.('change', () => { if (themeNow() === 'auto') applyTheme('auto'); });
   saveConf();
   renderBrand();
   renderStaff();
   renderKeys();
   renderAttendees();
+  renderRail();
+  renderTodos();
+  renderCarryHint();
+  renderSide();
   if (window.AIVault) { window.AIVault.onChange(renderVault); renderVault(); }
-  $('#btnVault').addEventListener('click', () => { if (current) vaultSave(current, true); });
+  $('#btnVault').addEventListener('click', () => { if (current) vaultSave(current, true); else alertBox('열린 회의가 없어요.'); });
   setRunning(false, '');
+  renderProgress();
   loadModels();
   if (keys.bridge) bridgeCheck(false).catch(() => {});
-  if (!keys.claude && !keys.openai && !keys.gemini) $('#topic').placeholder = '예) 우리 회사 첫 번째 상품으로 무엇을 만들까? (키 없이도 체험 모드로 바로 해볼 수 있어요)';
+  if (!keys.claude && !keys.openai && !keys.gemini && !keys.bridge) $('#topic').placeholder = '예) 우리 회사 첫 번째 상품으로 무엇을 만들까? (키 없이도 체험 모드로 바로 해볼 수 있어요)';
+
+  /* 첫 방문에만 소개를 보여 준다 */
+  const seenIntro = localStorage.getItem(LS.intro);
+  showTab(seenIntro ? 'meeting' : 'intro');
+  localStorage.setItem(LS.intro, '1');
+  setTimeout(() => { renderAttendees(); renderProgress(); }, 0);
 })();

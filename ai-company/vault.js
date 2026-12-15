@@ -230,10 +230,49 @@
     return out;
   }
 
+  /* ── 할 일 보드 동기화: 앱의 「할 일」 목록을 볼트 체크리스트로 쓴다 ── */
+  async function saveTodos(list) {
+    if (state !== 'ready') throw new Error('볼트가 연결되지 않았어요.');
+    const open = list.filter(t => t.status !== 'done');
+    const done = list.filter(t => t.status === 'done');
+    const line = t => `- [${t.status === 'done' ? 'x' : ' '}] ${t.owner ? clean(t.owner) + ': ' : ''}${clean(t.task)}${t.topic ? ' (' + clean(t.topic).slice(0, 28) + ')' : ''}`;
+    const text = ['---', 'type: 할일보드', `tags: [${B()}/할일]`, '---', '',
+      '# 할 일 (AI 회사 앱)', '',
+      `> 앱의 「할 일」 보드와 같이 움직여요. 마지막 갱신 ${new Date().toLocaleString('ko-KR')}`, '',
+      '## 안 한 일', '', ...(open.length ? open.map(line) : ['- (없음)']), '',
+      '## 끝낸 일', '', ...(done.length ? done.map(line) : ['- (없음)']), ''].join('\n');
+    const p = `${B()}/회사/할일 앱.md`;
+    await writeFile(p, text);
+    return p;
+  }
+
+  async function readTodos() {
+    const out = [];
+    for (const p of [`${B()}/회사/할일.md`, `${B()}/회사/할일 앱.md`]) {
+      const text = await readFile(p);
+      if (!text) continue;
+      text.split('\n').forEach(l => {
+        const m = l.match(/^\s*- \[( |x|X)\]\s+(.+)$/);
+        if (!m) return;
+        const cleanText = m[2]
+          .replace(/\[\[([^\]|]+)\|([^\]]+)\]\]/g, '$2')
+          .replace(/\[\[([^\]]+)\]\]/g, '$1')
+          .replace(/\s*➕\s*\d{4}-\d{2}-\d{2}/g, '')
+          .replace(/\s*\(담당\s*\[\[[^\]]*\]\]\)/g, '')
+          .trim();
+        if (!cleanText || cleanText.startsWith('(없음)')) return;
+        out.push({ text: cleanText, done: m[1].toLowerCase() === 'x', path: p });
+      });
+    }
+    const seen = new Set();
+    return out.filter(x => { const k = x.text.replace(/\s+/g, ' ').toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; });
+  }
+
   window.AIVault = {
     supported: SUPPORTED, opts, saveOpts,
     get state() { return state; }, get name() { return (root && root.name) || opts.name; },
-    onChange(f) { listeners.add(f); }, connect, disconnect, saveMeeting, memory, keywords, init
+    onChange(f) { listeners.add(f); }, connect, disconnect, saveMeeting, memory, keywords, init,
+    saveTodos, readTodos
   };
   init();
 })();
