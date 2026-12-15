@@ -320,3 +320,27 @@ button{font-family:inherit}
 @media print{
   .top,.share-banner,.form,.share-card,.res-foot,.ad-slot,.toast{display:none !important}
 }
+
+/* ── v1.1.0: 청탁금지법 판정·시즌 상황·상황별 페이지 ── */
+[hidden]{display:none !important}
+.opt-tag{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;background:var(--bg-soft);color:var(--muted);font-size:11px;font-weight:700;vertical-align:middle}
+.rel-note{margin:10px 0 0;padding:10px 12px;border-radius:var(--r-sm);background:var(--gold-soft);color:var(--ink-2);font-size:12.5px;line-height:1.55}
+.step.is-dim{opacity:.45}
+.step.is-dim .step-hint::after{content:" · 선생님은 이 단계 없이 판정돼요";font-weight:700}
+.switch-sub{display:block;font-size:11.5px;font-weight:500;color:var(--muted)}
+#directWrap{margin-top:12px}
+.legal-card{background:var(--bg2);border:1px solid var(--line);border-left:4px solid var(--warn);border-radius:var(--r);padding:18px 16px;margin-top:14px;box-shadow:var(--shadow)}
+.legal-list{list-style:none;margin:8px 0 0;padding:0}
+.legal-list .la{padding:10px 12px;border-radius:var(--r-sm);font-size:13.5px;line-height:1.6;margin-top:8px}
+.legal-list .la-warn{background:var(--warn-soft);color:var(--ink);font-weight:600}
+.legal-list .la-info{background:var(--bg-soft);color:var(--ink-2)}
+.legal-src{margin:12px 0 0;font-size:12px;color:var(--muted)}
+.legal-src a,.table-note a,.foot-note a,.faq a{color:var(--red);text-decoration:underline;text-underline-offset:2px}
+.rates td small{font-size:10.5px;color:var(--muted)}
+.rates th a{color:inherit;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.sit-links{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 18px}
+.sit-link{display:inline-block;padding:9px 13px;border:1px solid var(--line);border-radius:999px;background:var(--bg2);color:var(--ink-2);font-size:13px;font-weight:700;text-decoration:none}
+.sit-link:hover{border-color:var(--red-2);color:var(--red)}
+.plain-list{margin:4px 0 18px;padding-left:20px;line-height:1.75;font-size:14px;color:var(--ink-2)}
+.plain-list .msg-k{display:inline-block;margin-right:6px;padding:1px 8px;border-radius:999px;background:var(--bg-soft);font-size:11.5px;font-weight:700;color:var(--muted)}
+.hero .eyebrow a{color:inherit}
