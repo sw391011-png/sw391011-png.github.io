@@ -420,8 +420,10 @@
     // basis
     const ageCol = r.senior ? '50세 이상·장애인' : '50세 미만';
     ctx.fillStyle = '#b6c5c1';
-    ctx.font = '32px ' + FONT;
+    const maxLine = W - 176;
+    ctx.font = fitFont(ctx, `${ageCol} · ${r.bandLabel} · 1일 ${r.hours}시간`, maxLine, 32, FONT) + 'px ' + FONT;
     ctx.fillText(`${ageCol} · ${r.bandLabel} · 1일 ${r.hours}시간`, 88, 900);
+    ctx.font = fitFont(ctx, r.reason, maxLine, 32, FONT) + 'px ' + FONT;
     ctx.fillText(r.reason, 88, 952);
 
     if (r.capPending) {
@@ -437,11 +439,23 @@
     ctx.fillStyle = 'rgba(182,197,193,0.5)';
     ctx.fillRect(88, 1130, W - 176, 2);
     ctx.fillStyle = '#b6c5c1';
-    ctx.font = '30px ' + FONT;
+    ctx.font = fitFont(ctx, 'sw391011-png.github.io/job-benefit', maxLine, 30, FONT) + 'px ' + FONT;
     ctx.fillText('sw391011-png.github.io/job-benefit', 88, 1190);
     ctx.fillStyle = 'rgba(182,197,193,0.75)';
-    ctx.font = '26px ' + FONT;
-    ctx.fillText('입력값으로 계산한 추정치예요. 실제 수급자격과 금액은 고용센터가 정해요.', 88, 1240);
+    const note = '입력값으로 계산한 추정치예요. 실제 수급자격과 금액은 고용센터가 정해요.';
+    ctx.font = fitFont(ctx, note, maxLine, 26, FONT) + 'px ' + FONT;
+    ctx.fillText(note, 88, 1240);
+  }
+
+  // 긴 문장이 카드 테두리를 넘지 않도록 폰트 크기를 줄여 맞춘다.
+  function fitFont(ctx, text, maxWidth, start, family, min) {
+    let size = start;
+    const floor = min || 18;
+    for (;;) {
+      ctx.font = size + 'px ' + family;
+      if (ctx.measureText(text).width <= maxWidth || size <= floor) return size;
+      size -= 2;
+    }
   }
 
   function roundRect(ctx, x, y, w, h, r) {
