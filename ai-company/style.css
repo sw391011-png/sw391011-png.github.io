@@ -1199,3 +1199,10 @@ main {
   .done-box .done-sum { display: none; }
   .done-box > summary { gap: .35rem; }
 }
+
+/* 동기화: 방 코드 입력과 연결 버튼을 한 줄에 */
+@media (max-width: 640px) {
+  .sync-step .row { flex-wrap: nowrap; }
+  .sync-step .row input { flex: 1 1 auto; width: auto; min-width: 0; }
+  .sync-step .row button { flex: 0 0 auto; }
+}
