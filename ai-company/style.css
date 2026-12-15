@@ -70,7 +70,7 @@
   --ring: rgba(234, 88, 51, .18);
   --tint: rgba(17, 26, 46, .035);
   --tint-2: rgba(17, 26, 46, .055);
-  --chat-bg: #ffffff;
+  --chat-bg: #f6f8fc;
   --glass: rgba(255, 255, 255, .82);
   --bubble: #ffffff;
   --brand: #e8542f;
@@ -101,7 +101,7 @@
     --ring: rgba(234, 88, 51, .18);
     --tint: rgba(17, 26, 46, .035);
     --tint-2: rgba(17, 26, 46, .055);
-    --chat-bg: #ffffff;
+    --chat-bg: #f6f8fc;
     --glass: rgba(255, 255, 255, .82);
     --bubble: #ffffff;
     --brand: #e8542f;
@@ -356,6 +356,10 @@ main {
 .setup-opt:first-child { border-color: color-mix(in srgb, var(--ok) 40%, var(--line)); }
 .small-links { margin: .65rem 0 0; }
 
+:root[data-theme="light"] .msg .bubble { box-shadow: 0 1px 2px rgba(16, 24, 40, .05); }
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) .msg .bubble { box-shadow: 0 1px 2px rgba(16, 24, 40, .05); }
+}
 /* ── 채팅 ──────────────────────────────────────────────── */
 .chat-head { display: flex; justify-content: space-between; gap: .7rem; align-items: flex-start; flex-wrap: wrap; margin-bottom: .5rem; }
 .chat-head-main { min-width: 0; }
@@ -524,12 +528,12 @@ main {
 }
 .md blockquote p { margin: .2rem 0; }
 .md hr { margin: .65rem 0; }
-.md .md-table { overflow-x: auto; margin: .5rem 0; border-radius: 10px; border: 1px solid var(--line); }
+.md .md-table { overflow-x: auto; margin: .5rem 0; border-radius: 10px; border: 1px solid var(--line-2); }
 .md table { width: 100%; border-collapse: collapse; font-size: .82rem; }
 .md th, .md td { border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); padding: .4rem .6rem; text-align: left; vertical-align: top; }
 .md th:last-child, .md td:last-child { border-right: none; }
 .md tr:last-child td { border-bottom: none; }
-.md th { background: var(--surface-2); font-weight: 700; color: var(--text-2); white-space: nowrap; }
+.md th { background: var(--surface-3); font-weight: 750; color: var(--text-2); white-space: nowrap; }
 .md a { color: var(--brand); text-decoration: underline; text-underline-offset: 2px; }
 .bubble .stream-caret { display: inline-block; width: 5px; height: 13px; background: var(--brand); vertical-align: -2px; border-radius: 1px; animation: blink .9s steps(2) infinite; }
 @keyframes blink { 50% { opacity: 0; } }
