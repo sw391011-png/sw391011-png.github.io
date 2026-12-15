@@ -206,6 +206,7 @@ main {
 .panel.active { display: block; flex: 1; min-height: 0; overflow-y: auto; padding: 1.1rem 1.4rem 2rem; scroll-behavior: smooth; }
 #tab-meeting.panel.active { display: flex; flex-direction: column; min-height: 0; flex: 1; overflow: hidden; padding: 0; }
 #tab-meeting .meeting-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 1.1rem 1.4rem 1.6rem; }
+#tab-meeting .meeting-scroll > * { max-width: 1120px; margin-left: auto; margin-right: auto; }
 #tab-meeting #chatWrap { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: .8rem 1.4rem 1rem; }
 #tab-meeting #chatWrap[hidden] { display: none; }
 
