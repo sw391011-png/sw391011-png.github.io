@@ -212,7 +212,7 @@
       '<div class="stat"><b>' + codes + '</b><span>검색 코드·별칭</span></div>' +
       '<div class="stat"><b>' + drive + '</b><span>드라이브 F/A 카드</span></div>' +
       '<div class="stat"><b>' + (META.counts && META.counts.detail || 0) + '</b><span>상세 가이드</span></div>' +
-      '<div class="stat"><b>5</b><span>모델 V20~V90</span></div>';
+      '<div class="stat"><b>' + ((META.models || []).length || 5) + '</b><span>모델 V20~G120C</span></div>';
   }
 
   function quickCodes() {
@@ -416,6 +416,7 @@
     if (view === 'zsw') renderZsw();
     if (view === 'save') renderSaved();
     if (view === 'calc') renderCalc();
+    if (state.sel && view !== 'search') closeDetail();
     if (window.PD3 && PD3.render) PD3.render(view);
     window.scrollTo({ top: 0, behavior: 'reduced' in window ? 'auto' : 'smooth' });
   }

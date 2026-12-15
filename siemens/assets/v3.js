@@ -53,7 +53,7 @@
       return '<label class="stw-bit' + (on ? ' is-on' : '') + '"><input type="checkbox" data-stwb="' + b.b + '"' + (on ? ' checked' : '') + ' aria-label="bit ' + b.b + ' ' + esc(b.n) + '"><span class="bn">b' + b.b + '</span><span class="bname" title="' + esc(b.d) + '">' + esc(b.n) + '</span></label>';
     }).join('');
     var active = tb.bits.filter(function (b) { return (stwState.v >> b.b) & 1; })
-      .map(function (b) { return '<span>b' + b.b + ' ' + esc(b.n) + '</span>'; }).join('');
+      .map(function (b) { return '<span style="margin-right:12px;display:inline-block">b' + b.b + ' ' + esc(b.n) + '</span>'; }).join('');
     box.innerHTML =
       '<h3>STW1 제어워드 조립기 <span class="src-tag">PROFIdrive · ' + esc(tb.label) + ' (p.' + tb.pg + ')</span></h3>' +
       '<p class="mini">비트를 켜면 16진수·2진수·켜진 비트 요약이 바로 나옵니다. 같은 16비트라도 텔레그램이 다르면 뜻이 달라지므로 쓰는 텔레그램을 먼저 고르세요.</p>' +
@@ -247,7 +247,9 @@
       var mid = (lo + hi) / 2;
       if (ptR(mid) < r) lo = mid; else hi = mid;
     }
-    return (lo + hi) / 2;
+    var t = (lo + hi) / 2;
+    t = Math.round(t * 1000) / 1000;
+    return Math.abs(t) < 0.005 ? 0 : t;
   }
   function calcPt100() {
     var box = $('#ptOut'); if (!box) return;
@@ -459,7 +461,8 @@
     var blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
     var a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = 'plc-doctor-log-' + new Date().toISOString().slice(0, 10) + '.csv';
+    var now = new Date(), pad = function (n) { return String(n).padStart(2, '0'); };
+    a.download = 'plc-doctor-log-' + now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate()) + '.csv';
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 1500);
     toast('CSV를 내려받았습니다 (엑셀 한글 OK)');
@@ -521,9 +524,19 @@
     arr.push({ q: term, model: modelLabel, ts: Date.now(), opened: false });
     if (arr.length > 100) arr = arr.slice(-100);
     write(LS.req, arr);
-    var w = window.open(url, '_blank', 'noopener');
-    if (w) { arr[arr.length - 1].opened = true; write(LS.req, arr); }
-    else { copyText(url, '팝업이 차단되어 요청 주소를 복사했습니다'); }
+    var a = document.createElement('a');
+    a.href = url; a.target = '_blank'; a.rel = 'noopener';
+    document.body.appendChild(a); a.click(); a.remove();
+    arr[arr.length - 1].opened = true; write(LS.req, arr);
+    copyText(url, 'GitHub 요청 페이지를 새 탭으로 열었습니다. 열리지 않으면 요청 이력의 주소를 눌러 주세요.');
+    var note = $('#reqFallback');
+    if (!note) {
+      note = document.createElement('p');
+      note.id = 'reqFallback'; note.className = 'mini';
+      var holder = $('#emptyReq') || $('#empty');
+      if (holder) holder.appendChild(note);
+    }
+    if (note) note.innerHTML = '요청 주소: <a href="' + esc(url) + '" target="_blank" rel="noopener">GitHub Issue 작성 페이지 열기</a>';
     renderReq(); onEmpty(true, { q: term, model: model });
   }
 
