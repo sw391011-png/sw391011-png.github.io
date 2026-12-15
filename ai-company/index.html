@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#111318">
+<meta name="theme-color" content="#0e0f14">
 <title>AI 회사 — 여러 AI에게 역할을 주고 회의시키기</title>
 <meta name="description" content="ChatGPT·Gemini·Claude 등 여러 AI를 한 회사의 직원으로 앉히고 역할을 정해 회의를 시킵니다. 대화는 모두 기록으로 남습니다.">
 <link rel="canonical" href="https://sw391011-png.github.io/ai-company/">
@@ -33,7 +33,9 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="AI 회사">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 <header class="top">
@@ -86,6 +88,7 @@
       </div>
       <img class="hero-card" src="sample-card.png" alt="회의 결론 카드 예시" id="heroCard">
     </div>
+    <div class="vo" id="vOffice" aria-label="가상 사무실: 직원들의 지금 상태"></div>
     <div class="card setup" id="meetingSetup">
       <p class="muted" id="iosHint" hidden>📲 아이폰은 Safari 공유 버튼 → 「홈 화면에 추가」로 앱처럼 쓸 수 있어요.</p>
       <label>회의 안건
@@ -240,8 +243,8 @@
   </div>
 </template>
 
-<script src="app.js?v=6"></script>
-<script src="intro.js?v=6"></script>
+<script src="app.js?v=7"></script>
+<script src="intro.js?v=7"></script>
 <script src="/visit.js" defer></script>
 </body>
 </html>

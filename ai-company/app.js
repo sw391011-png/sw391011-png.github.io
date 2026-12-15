@@ -422,6 +422,7 @@
     if (demoCount) box.innerHTML += `<br><span class="muted">${demoCount}명은 체험 모드(예시 답변)로 말해요. 「직원·역할」에서 채팅창 방식으로 바꾸면 실제 AI가 답해요.</span>`;
     else if (conf.staff.some(s => effectiveProvider(s) === 'manual')) box.innerHTML += `<br><span class="muted">채팅창 직원 차례가 오면 질문이 복사되고 그 AI 창이 열려요. 로그인한 ChatGPT·Gemini·Claude를 쓰니 API 요금이 없어요. 「API 키」를 넣으면 그 AI는 자동으로 API로 답해요.</span>`;
     renderCost();
+    officeSync();
   }
 
   function systemPrompt(s, meeting, isSummary) {
@@ -533,6 +534,8 @@
     const chat = $('#chat');
     const nearBottom = chat.scrollHeight - chat.scrollTop - chat.clientHeight < 120;
     chat.appendChild(bubble(m, current));
+    if (m.kind === 'ai') officeSay(m.staffId, 'talking', m.text);
+    else if (m.kind === 'owner') { const me = current.staff.find(x => x.provider === 'human'); if (me) officeSay(me.id, 'talking', m.text); }
     if (nearBottom || m.kind === 'conclusion') chat.scrollTop = chat.scrollHeight;
   }
 
@@ -543,7 +546,19 @@
     $('#btnNewMeeting').disabled = on;
     $('#chatStatus').textContent = status || '';
     $('#hero').hidden = !$('#chatWrap').hidden;
+    officeSync();
   }
+
+  /* 가상 사무실(intro.js) 연결: 회의가 열리면 회의실로 모이고, 발언자에 맞춰 말풍선이 뜬다 */
+  let officeFor;
+  function officeSync() {
+    if (!window.AIOffice) return;
+    const inM = !!current && !$('#chatWrap').hidden;
+    const key = inM ? current.id : 'conf:' + JSON.stringify(conf.staff.map(s => [s.id, s.name, s.title, s.provider, s.model]));
+    if (key !== officeFor) { officeFor = key; window.AIOffice.setStaff(inM ? current.staff : conf.staff, (inM ? current.company : conf.company).name); }
+    window.AIOffice.meeting(inM);
+  }
+  function officeSay(id, st, text) { if (window.AIOffice) window.AIOffice.state(id, st, text); }
 
   function flushOwner() {
     while (pendingOwner.length) appendMsg({ kind: 'owner', text: pendingOwner.shift(), at: Date.now() });
@@ -630,6 +645,7 @@
     chat.appendChild(typing); chat.scrollTop = chat.scrollHeight;
     const res = s.effective ? { provider: s.effective, model: s.effModel || s.model, app: s.app } : resolveStaff(s);
     const provider = res.provider;
+    officeSay(s.id, provider === 'human' ? 'mine' : provider === 'manual' ? 'waiting' : 'thinking', provider === 'human' ? '음… 내 생각은' : '');
     const idx = current.messages.filter(m => m.staffId === s.id).length;
     try {
       let text, sources = [];
@@ -730,6 +746,7 @@
     $('#hero').hidden = false;
     $('#topic').value = '';
     renderAttendees();
+    officeSync();
   });
   $('#interject').addEventListener('submit', e => {
     e.preventDefault();

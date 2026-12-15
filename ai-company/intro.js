@@ -147,7 +147,72 @@
     if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) timer = setInterval(step, 2600);
   }
 
+  /* ── 회의실 탭의 가상 사무실: 평소엔 각자 책상, 회의가 시작되면 회의실로 모인다 ── */
+  const Live = { el: null, staff: [], inMeeting: false, states: {} };
+  const narrow = () => window.matchMedia('(max-width: 560px)').matches;
+  function desksFor(n) {
+    if (!narrow()) return n <= 4 ? [[17, 42], [43, 42], [17, 84], [43, 84]] : [[13, 42], [31, 42], [49, 42], [13, 84], [31, 84], [49, 84]];
+    return n <= 4 ? [[14, 33], [38, 33], [62, 33], [86, 33]] : [[18, 26], [50, 26], [82, 26], [18, 44], [50, 44], [82, 44]];
+  }
+  function seatsFor(n) {
+    const [cx, cy, rx, ry] = narrow() ? [50, 73, 32, 15] : [79, 56, 13.5, 27], out = [];
+    for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + i * 2 * Math.PI / n; out.push([cx + Math.cos(a) * rx, cy + Math.sin(a) * ry]); }
+    return out;
+  }
+  const LABEL = { idle: '💻 업무 중', ready: '🪑 착석', thinking: '💭 생각 중', talking: '💬 발언 중', waiting: '⏳ 채팅창 답 기다림', mine: '✍️ 내 차례' };
+  function liveRender() {
+    const box = Live.el; if (!box) return;
+    const list = Live.staff.slice(0, 6);
+    box.innerHTML = `<div class="vo-head"><b>🏢 ${esc(Live.company || 'AI 회사')} 사무실</b><span class="vo-now" id="voNow">${Live.inMeeting ? '회의 중' : '모두 자리에서 일하는 중'}</span><button type="button" class="vo-fold" aria-expanded="true">접기</button></div>
+      <div class="vo-floor">
+        <div class="vo-zone work"><span>업무 공간</span></div>
+        <div class="vo-zone room"><span>회의실</span><div class="vo-table"><i>📄</i><i>☕</i></div></div>
+        ${list.map((s, i) => `<div class="vo-desk" style="left:${desksFor(list.length)[i][0]}%;top:${desksFor(list.length)[i][1]}%;--c:${brainOf(s).color}"><div class="vo-monitor"></div><div class="vo-plate">${esc(s.name)}<span class="pt"> · ${esc(s.title)}</span></div></div>`).join('')}
+        <div class="vo-deco plant1">🪴</div><div class="vo-deco plant2">🪴</div><div class="vo-deco water">🚰</div><div class="vo-deco shelf">📚</div>
+        ${list.map((s, i) => `<div class="vo-p" data-id="${esc(s.id || i)}" style="--c:${brainOf(s).color}">
+          <div class="vo-bubble"></div>${person(s, i, 56)}<div class="vo-tag"><b>${esc(s.name)}</b> ${esc(s.title)}</div><div class="vo-st"></div></div>`).join('')}
+      </div>`;
+    box.querySelector('.vo-fold').onclick = e => { const f = box.classList.toggle('folded'); e.target.textContent = f ? '펼치기' : '접기'; e.target.setAttribute('aria-expanded', String(!f)); };
+    livePlace();
+  }
+  function livePlace() {
+    const box = Live.el; if (!box) return;
+    const ps = [...box.querySelectorAll('.vo-p')], seats = seatsFor(ps.length), desks = desksFor(ps.length), up = narrow() ? 13 : 15;
+    ps.forEach((p, i) => {
+      const [x, y] = Live.inMeeting ? seats[i] : [desks[i][0], desks[i][1] - up];
+      p.style.left = x + '%'; p.style.top = y + '%';
+      const st = Live.states[p.dataset.id] || { s: Live.inMeeting ? 'ready' : 'idle' };
+      ['thinking', 'talking', 'waiting', 'mine'].forEach(c => p.classList.toggle(c, st.s === c));
+      p.classList.toggle('at-desk', !Live.inMeeting);
+      p.querySelector('.vo-st').textContent = LABEL[st.s] || '';
+      p.querySelector('.vo-bubble').textContent = st.t || '';
+    });
+  }
+  let lastNarrow = narrow();
+  window.addEventListener('resize', () => { if (narrow() !== lastNarrow) { lastNarrow = narrow(); liveRender(); } });
+  window.AIOffice = {
+    mount(el, staff, company) { Live.el = el; Live.staff = staff || staffList().staff; Live.company = company || staffList().company; Live.states = {}; liveRender(); },
+    setStaff(staff, company) { Live.staff = staff; if (company) Live.company = company; Live.states = {}; liveRender(); },
+    meeting(on) {
+      if (Live.inMeeting === !!on) return;
+      Live.inMeeting = !!on; Live.states = {};
+      const now = Live.el && Live.el.querySelector('#voNow'); if (now) now.textContent = on ? '회의실로 모였어요' : '모두 자리에서 일하는 중';
+      livePlace();
+    },
+    state(id, s, text) {
+      if (!Live.el) return;
+      if (s === 'talking' || s === 'thinking' || s === 'waiting' || s === 'mine') Object.keys(Live.states).forEach(k => { if (Live.states[k].s === s || (s === 'talking' && Live.states[k].s !== 'idle')) Live.states[k] = { s: Live.inMeeting ? 'ready' : 'idle' }; });
+      const t = text ? String(text).replace(/[#*_>`]/g, '').replace(/\s+/g, ' ').trim() : '';
+      Live.states[String(id)] = { s, t: t.length > 46 ? t.slice(0, 45) + '…' : t };
+      const now = Live.el.querySelector('#voNow'), who = Live.staff.find(x => String(x.id) === String(id));
+      if (now && who) now.textContent = `${who.name} ${LABEL[s] ? LABEL[s].slice(2) : ''}`;
+      livePlace();
+    }
+  };
+
   function render() { const d = staffList(); renderOrg(d); renderOffice(d); }
   document.addEventListener('click', e => { if (e.target.closest('[data-tab="intro"], #btnIntro')) setTimeout(render, 0); });
   render();
+  const vo = document.getElementById('vOffice');
+  if (vo && !vo.children.length) window.AIOffice.mount(vo);
 })();
