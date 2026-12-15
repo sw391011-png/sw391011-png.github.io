@@ -198,12 +198,20 @@ border-radius:11px;padding:10px 12px;width:100%}
 input:focus,select:focus,textarea:focus{outline:2px solid rgba(255,215,106,.45);
 outline-offset:1px}
 label.fl{display:block;font-size:12px;font-weight:800;color:#93a0bd;margin:0 0 6px}
+table{font-variant-numeric:tabular-nums}
+table.num th,table.num td{white-space:nowrap}
+table.num th:first-child,table.num td:first-child{white-space:nowrap}
+@media(max-width:560px){ .c4{display:none} }
 @media(max-width:480px){
  h1{font-size:19.5px}
- .ball{width:38px;height:38px;font-size:14.5px}
+ .ball{width:36px;height:36px;font-size:14px}
  .ball.sm{width:30px;height:30px;font-size:12px}
+ .balls{gap:6px}
  .kpis{grid-template-columns:repeat(2,1fr)}
  nav.q a{font-size:11.5px;padding:5px 9px}
+ table{font-size:12.5px}
+ th,td{padding:7px 4px}
+ .kpi .v{font-size:15px}
 }
 """
 
@@ -346,7 +354,7 @@ def round_page(row, rounds, stats, latest, idx):
         cnt = f"{counts[i]:,}명" if counts[i] else "—"
         tot = won(prizes[i] * counts[i]) if counts[i] else "—"
         prize_rows += (f"<tr><td>{i+1}등</td><td>{won(prizes[i])}</td>"
-                       f"<td>{cnt}</td><td>{tot}</td></tr>")
+                       f"<td>{cnt}</td><td class=\"c4\">{tot}</td></tr>")
     net_cell = f"{won(net)} <span class=\"dark\">(세금 {won(tax)})</span>"
 
     num_links = "".join(
@@ -397,8 +405,8 @@ def round_page(row, rounds, stats, latest, idx):
 
 <div class="card">
   <h2>등수별 당첨금 · 인원 <small>1게임 기준 세전</small></h2>
-  <table>
-    <thead><tr><th>등수</th><th>1인당 당첨금</th><th>당첨 인원</th><th>총 당첨금</th></tr></thead>
+  <table class="num">
+    <thead><tr><th>등수</th><th>1인당 당첨금</th><th>당첨 인원</th><th class="c4">총 당첨금</th></tr></thead>
     <tbody>{prize_rows}</tbody>
   </table>
   <p class="tip">1등은 3억 원까지 22%, 3억 원 초과분 33%를 뗀 <b>{net_cell}</b>을 받습니다.
@@ -786,7 +794,7 @@ def calculator_page(rounds, latest):
 
 <div class="card">
   <h2>최근 회차 1등 실수령액 <small>1인당 · 세후</small></h2>
-  <table>
+  <table class="num">
     <thead><tr><th>회차</th><th>세전 1등</th><th>당첨 인원</th><th>실수령액</th></tr></thead>
     <tbody>{table}</tbody>
   </table>
