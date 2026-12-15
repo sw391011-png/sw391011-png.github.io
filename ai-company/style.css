@@ -1194,3 +1194,8 @@ main {
 }
 
 .intro-sync { margin: .5rem 0 0; font-size: .84rem; line-height: 1.6; }
+
+@media (max-width: 640px) {
+  .done-box .done-sum { display: none; }
+  .done-box > summary { gap: .35rem; }
+}
