@@ -4,6 +4,7 @@ Disallow: /hub/
 
 Sitemap: https://sw391011-png.github.io/rankingking/sitemap.xml
 Sitemap: https://sw391011-png.github.io/sitemap.xml
+Sitemap: https://sw391011-png.github.io/yearend/sitemap.xml
 Sitemap: https://sw391011-png.github.io/medcheck/sitemap.xml
 Sitemap: https://sw391011-png.github.io/lunch/sitemap.xml
 

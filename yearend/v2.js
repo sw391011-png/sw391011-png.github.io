@@ -436,7 +436,7 @@
     let potential = false;
     if (delta === 0 && (YE().getState().gross || 0) > 0) {
       // 아직 계획을 안 세웠으면 남은 한도로 받을 수 있는 최대치를 보여 줘요
-      const pensionMax = Math.floor(base.pension.room / 100000) * 100000;
+      const pensionMax = Math.floor(Math.min(base.pension.room, base.pension.cap) / 100000) * 100000;
       const cardRoom = Math.max(0, base.card.baseLimit + base.card.addLimit - base.card.ded);
       const debit = base.card.above ? Math.min(3000000, Math.floor(cardRoom / 0.30 / 100000) * 100000) : 0;
       const hometown = Math.max(0, 200000 - (YE().getState().hometown || 0) * 10000);

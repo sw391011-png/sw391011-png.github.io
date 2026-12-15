@@ -36,7 +36,7 @@
 <link rel="manifest" href="./manifest.webmanifest" />
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="./style.css?v=2.0.5" />
+<link rel="stylesheet" href="./style.css?v=2.0.6" />
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebApplication","name":"13월의 월급 — 연말정산 역전 계산기","url":"https://sw391011-png.github.io/yearend/","applicationCategory":"FinanceApplication","operatingSystem":"Web","inLanguage":"ko","description":"2026년 귀속 연말정산 기준으로 신용카드 25% 문턱, 연금저축·IRP, 고향사랑기부, 월세 세액공제를 반영해 12월에 더 돌려받을 세금을 계산하는 무료 도구.","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"}}
 </script>
@@ -381,7 +381,7 @@
                 <div class="input-wrap"><input id="irp" type="text" inputmode="numeric" placeholder="0" /><span class="input-unit">만원</span></div>
               </div>
             </div>
-            <p class="help">연금저축은 600만원, IRP와 합쳐 <strong>900만원</strong>까지 세액공제돼요. 총급여 5,500만원 이하면 16.5%, 넘으면 13.2%예요.</p>
+            <p class="help">연금저축은 600만원, IRP와 합쳐 <strong>900만원</strong>까지 세액공제돼요. 총급여 5,500만원 이하면 15%(지방세 포함 16.5%), 넘으면 12%(지방세 포함 13.2%)예요.</p>
           </div>
 
           <div class="group">
@@ -417,7 +417,7 @@
                   <div class="input-wrap"><input id="hometown" type="text" inputmode="numeric" placeholder="0" /><span class="input-unit">만원</span></div>
                 </div>
               </div>
-              <p class="help">의료비는 총급여의 3%를 넘는 금액의 15%, 교육비는 15%, 기부금은 15%(1,000만원 초과분 30%)예요. 고향사랑기부는 10만원까지 전액, 10~20만원 44%, 그 위는 16.5% 공제돼요.</p>
+              <p class="help">의료비는 총급여의 3%를 넘는 금액의 15%, 교육비는 15%, 기부금은 15%(1,000만원 초과분 30%)예요. 고향사랑기부는 10만원까지 전액, 10~20만원 40%(지방세 포함 44%), 그 위는 15%(지방세 포함 16.5%) 공제돼요.</p>
             </div>
           </details>
         </section>
@@ -787,7 +787,7 @@
       <div class="section-head">
         <p class="step-no">08 · 12월 막판 절세</p>
         <h2 id="guideTitle">연말정산, 12월에 결정돼요</h2>
-        <p class="section-sub">2026년 12월 기준 남은 일정이에요. 날짜가 지나면 되돌릴 수 없는 것부터 확인하세요.</p>
+        <p class="section-sub">12월에 남은 일정이에요. 날짜가 지나면 되돌릴 수 없는 것부터 확인하세요.</p>
       </div>
       <ol class="timeline" id="timeline">
         <li class="now">
@@ -893,8 +893,8 @@
             <li>근로소득공제 5단계 · 소득세법 제47조</li>
             <li>근로소득세액공제 55%·30%, 한도 74·66·50·20만원 · 제59조</li>
             <li>신용카드 등 소득공제 25% 문턱, 15%·30%·40% · 조세특례제한법 제126조의2</li>
-            <li>연금계좌 세액공제 900만원 한도, 16.5%·13.2% · 소득세법 제59조의3</li>
-            <li>월세 세액공제 1,000만원 한도, 17%·15% · 조세특례제한법 제95조의2</li>
+            <li>연금계좌 세액공제 900만원 한도, 15%·12%(지방세 포함 16.5%·13.2%) · 소득세법 제59조의3</li>
+            <li>월세 세액공제 1,000만원 한도, 17%·15%(지방세 포함 18.7%·16.5%) · 조세특례제한법 제95조의2</li>
             <li>고향사랑기부금 세액공제 · 조세특례제한법 제58조</li>
             <li>자녀세액공제 25·55·40만원 · 소득세법 제59조의2</li>
           </ul>
@@ -938,7 +938,7 @@
       <div class="notice">
         <strong>참고용 시뮬레이션입니다.</strong>
         <p>이 계산기는 국세청 자료와 조문을 바탕으로 만든 추정 도구예요. 실제 결정세액은 회사의 연말정산, 부양가족 판정, 공제 요건 충족 여부에 따라 달라질 수 있어요. 정확한 금액은 홈택스 연말정산 미리보기와 회사 정산 결과로 확인해 주세요.</p>
-        <p class="basis-date" id="basisDate">기준일 2026년 12월 5일 · 2026년 귀속 세법 반영 · <a href="https://www.nts.go.kr" target="_blank" rel="noopener">국세청</a> · <a href="https://www.law.go.kr" target="_blank" rel="noopener">국가법령정보센터</a></p>
+        <p class="basis-date" id="basisDate">2026년 귀속 세법 반영 · <a href="https://www.nts.go.kr" target="_blank" rel="noopener">국세청</a> · <a href="https://www.law.go.kr" target="_blank" rel="noopener">국가법령정보센터</a></p>
       </div>
     </div>
   </section>
@@ -1078,7 +1078,7 @@
       <span class="chevron" aria-hidden="true">›</span>
     </button>
     <button class="ghost-btn wide" id="closeSettings" type="button">닫기</button>
-    <p class="version-line">v2.0.5 · 2026년 귀속 세법 기준</p>
+    <p class="version-line">v2.0.6 · 2026년 귀속 세법 기준</p>
   </div>
 </div>
 
@@ -1124,8 +1124,8 @@
   </div>
 </div>
 
-<script src="./app.js?v=2.0.5" defer></script>
-<script src="./v2.js?v=2.0.5" defer></script>
+<script src="./app.js?v=2.0.6" defer></script>
+<script src="./v2.js?v=2.0.6" defer></script>
 <script src="/visit.js" defer></script>
 </body>
 </html>

@@ -263,6 +263,14 @@ function compute(s, sim) {
   const appliedCredits = Math.min(otherCredits, taxAfterWork);
   const determined = taxAfterWork - appliedCredits;
 
+  /* 연금저축·IRP 유효 상한 — 남은 결정세액(국세)을 0원으로 만드는 납입액.
+     세액공제는 남은 세액까지만 적용되므로 이 금액을 넘겨 넣으면 공제가 사라지고 현금만 55세까지 묶인다. */
+  const pensionRoom = Math.max(0, PENSION_LIMIT - pensionEligible);
+  const nonPensionCredits = Math.max(0, otherCredits - pensionCredit);
+  const pensionTaxRoom = Math.max(0, taxAfterWork - nonPensionCredits);
+  const pensionCapRaw = pensionRate > 0 ? Math.min(pensionRoom, pensionTaxRoom / pensionRate) : 0;
+  const pensionCap = Math.round(pensionCapRaw / 10000) * 10000;
+
   // 기납부세액 (기본공제만 반영한 추정 / 이직 시 전·현 직장 합산)
   const prevWithheld = s.jobChange ? Math.max(0, (s.prevWithheld || 0) * W) : 0;
   const autoCur = s.jobChange
@@ -291,7 +299,9 @@ function compute(s, sim) {
     insurance: { credit: insuranceCredit, general: insCredit, disabled: insDisCredit },
     taxBase, calcTax: calc.tax, marginal: calc.rate,
     workCredit: wc,
-    pension: { eligible: pensionEligible, rate: pensionRate, credit: pensionCredit, room: Math.max(0, PENSION_LIMIT - pensionEligible) },
+    pension: { eligible: pensionEligible, rate: pensionRate, credit: pensionCredit, room: pensionRoom,
+      cap: pensionCap, capExact: Math.floor(pensionCapRaw), taxRoom: pensionTaxRoom,
+      cappedByTax: pensionCap < pensionRoom },
     rent: { ok: rentOk, paid: rentPaid, credit: rentCredit, rate: rentRate },
     medicalCredit, eduCredit, donationCredit, hometownDed, hometownPaid,
     childCredit, marriageCredit, birthCredit,
@@ -715,7 +725,10 @@ function renderSim(base, withSim, hasInput) {
   setSimRow('Pension', sim.pension, dPension);
   setSimRow('Hometown', sim.hometown, dHome);
 
-  const pensionMax = Math.floor(base.pension.room / 100000) * 100000;
+  const pensionMax = Math.min(
+    Math.floor(base.pension.room / 100000) * 100000,
+    Math.floor(base.pension.cap / 100000) * 100000
+  );
   const pSim = $('simPension');
   pSim.max = Math.max(0, pensionMax);
   if (sim.pension > pensionMax) { state.sim.pension = pensionMax; pSim.value = pensionMax; }
@@ -724,8 +737,10 @@ function renderSim(base, withSim, hasInput) {
   const pHint = $('simPensionHint');
   if (!hasInput) pHint.textContent = '총급여를 먼저 입력해 주세요.';
   else if (noTaxLeft) pHint.textContent = '이미 결정세액이 0원이라 더 넣어도 환급이 늘지 않아요.';
-  else if (pensionMax <= 0) pHint.textContent = '올해 900만원을 이미 다 채웠어요. 더 넣어도 공제는 늘지 않아요.';
+  else if (base.pension.room <= 0) pHint.textContent = '올해 900만원을 이미 다 채웠어요. 더 넣어도 공제는 늘지 않아요.';
+  else if (base.pension.cappedByTax) pHint.innerHTML = `권장 상한 <strong>${man(base.pension.cap)}</strong> · 이 금액 이상 넣으면 남은 세금이 없어 공제가 사라져요 (55세까지 묶임)`;
   else pHint.textContent = `남은 공제 한도 ${man(pensionMax)} · 만 55세까지 묶여요.`;
+  pHint.classList.toggle('is-warn', hasInput && !noTaxLeft && base.pension.cappedByTax);
   pSim.disabled = pensionMax <= 0;
 
   const dHint = $('simDebitHint');
@@ -843,22 +858,31 @@ function buildPlan(base, s) {
   const usedHome = (s.hometown || 0) * W;
   const segs = [];
 
-  // 고향사랑기부 구간
+  // 이 연봉·공제 조건에서 남은 결정세액(국세)을 0원으로 만드는 연금 상한
+  const pensionCap = Math.max(0, base.pension.cap);
+  const capLimited = pensionCap < base.pension.room;
+
+  // 고향사랑기부 구간 (rate = 환급 기준, taxRate = 국세 결정세액 기준)
   const hBrackets = [
-    { from: 0, to: 100000, rate: 1.0, label: '첫 10만원은 전액 환급' },
-    { from: 100000, to: 200000, rate: 0.44, label: '10~20만원 구간 44%' },
-    { from: 200000, to: HOMETOWN_LIMIT, rate: 0.165, label: '20만원 초과 16.5%' }
+    { from: 0, to: 100000, rate: 1.0, taxRate: 1.0, label: '첫 10만원은 전액 환급' },
+    { from: 100000, to: 200000, rate: 0.44, taxRate: 0.40, label: '10~20만원 구간 44%' },
+    { from: 200000, to: HOMETOWN_LIMIT, rate: 0.165, taxRate: 0.15, label: '20만원 초과 16.5%' }
   ];
   hBrackets.forEach((b) => {
     const start = Math.max(b.from, usedHome);
     const room = Math.max(0, b.to - start);
-    if (room > 0) segs.push({ key: 'hometown', type: '기부', name: '고향사랑기부', rate: b.rate, room, note: b.label, order: b.from });
+    if (room > 0) segs.push({ key: 'hometown', type: '기부', name: '고향사랑기부', rate: b.rate, taxRate: b.taxRate, room, note: b.label, order: b.from });
   });
 
   // 연금저축·IRP
   const pensionRate = base.gross <= 55000000 ? 0.165 : 0.132;
-  if (base.pension.room > 0) {
-    segs.push({ key: 'pension', type: '납입', name: '연금저축·IRP', rate: pensionRate, room: base.pension.room, note: '노후 계좌로 이동', order: 3 });
+  if (pensionCap > 0) {
+    segs.push({
+      key: 'pension', type: '납입', name: '연금저축·IRP', rate: pensionRate, taxRate: base.pension.rate,
+      room: pensionCap,
+      note: capLimited ? `${man(pensionCap)}까지만 · 그 위는 남은 세금이 없어 공제가 사라져요` : '노후 계좌로 이동',
+      order: 3
+    });
   }
 
   // 카드 (이미 문턱을 넘었고 한도가 남았을 때만)
@@ -868,24 +892,31 @@ function buildPlan(base, s) {
     const gain = compute(s, { debit: eps, pension: 0, hometown: 0 }).total - base.total;
     const rate = gain / eps;
     if (rate > 0.001) {
-      segs.push({ key: 'debit', type: '소비', name: '체크카드·현금영수증', rate, room: Math.min(cardRoom / 0.30, 3000000), note: '결제수단만 바꿔도', order: 4 });
+      segs.push({ key: 'debit', type: '소비', name: '체크카드·현금영수증', rate, taxRate: rate / 1.1, room: Math.min(cardRoom / 0.30, 3000000), note: '결제수단만 바꿔도', order: 4 });
     }
   }
 
   segs.sort((a, b) => b.rate - a.rate || a.order - b.order);
 
   let left = budget;
+  let taxLeft = Math.max(0, base.determined); // 남은 결정세액(국세) — 이걸 0으로 만드는 데까지만 넣기
   const alloc = { debit: 0, pension: 0, hometown: 0 };
   segs.forEach((seg) => {
-    if (left <= 0) return;
-    const amt = Math.min(left, seg.room);
+    if (left <= 0 || taxLeft <= 0) return;
+    const usableRoom = seg.taxRate > 0 ? taxLeft / seg.taxRate : 0;
+    let amt = Math.floor(Math.min(left, seg.room, usableRoom) / 10000) * 10000;
     if (amt <= 0) return;
     alloc[seg.key] += amt;
     left -= amt;
+    taxLeft = Math.max(0, taxLeft - amt * seg.taxRate);
     plan.items.push({ key: seg.key, name: seg.name, type: seg.type, amount: amt, rate: seg.rate, note: seg.note });
   });
 
   plan.alloc = alloc;
+  plan.capLimited = capLimited;
+  plan.pensionCap = pensionCap;
+  plan.taxLeft = taxLeft;
+  plan.pensionAllocated = alloc.pension;
   // 단계별 실제 절세액을 순서대로 측정 (세액공제 한도에 걸리면 0원이 될 수 있어요)
   const acc = { debit: 0, pension: 0, hometown: 0 };
   let prev = base.total;
@@ -897,10 +928,16 @@ function buildPlan(base, s) {
   });
   plan.actual = prev - base.total;
 
-  if (plan.actual <= 0) {
-    plan.note = '이미 결정세액이 0원이라 더 넣어도 환급은 늘지 않아요.';
-  } else if (left > 0) plan.note = `${won(left)}은 더 넣을 곳이 없어 남았어요.`;
-  else if (!base.card.above && base.card.minUse > 0) plan.note = `카드는 문턱까지 ${man(base.card.minUse - base.card.total)} 남아서, 지금은 더 써도 공제가 0원이에요.`;
+  const notes = [];
+  if (base.determined <= 0) {
+    notes.push('이미 결정세액이 0원이라 더 넣어도 환급은 늘지 않아요.');
+  } else {
+    if (capLimited) notes.push(`연금저축·IRP는 <strong>${man(pensionCap)}</strong>까지만 넣는 게 좋아요. 이 금액 이상 넣으면 남은 세금이 없어 공제가 사라져요 (55세까지 묶임).`);
+    if (taxLeft <= 0) notes.push('배분한 금액으로 남은 결정세액이 0원이 돼요. 더 넣어도 환급은 늘지 않아요.');
+    else if (left > 0) notes.push(`${won(left)}은 더 넣을 곳이 없어 남았어요.`);
+    if (!base.card.above && base.card.minUse > 0) notes.push(`카드는 문턱까지 ${man(base.card.minUse - base.card.total)} 남아서, 지금은 더 써도 공제가 0원이에요.`);
+  }
+  plan.note = notes.join('<br>');
   return plan;
 }
 
@@ -916,7 +953,10 @@ function renderPlan(base, hasInput) {
   const plan = buildPlan(base, state);
   lastPlan = plan;
   if (!plan.items.length) {
-    list.innerHTML = '<li class="plan-empty">넣을 수 있는 한도를 이미 다 채웠어요. 올해는 여기까지!</li>';
+    const noTax = base.determined <= 0;
+    list.innerHTML = '<li class="plan-empty">' + (noTax
+      ? '이미 결정세액이 0원이라 더 넣어도 환급은 늘지 않아요.'
+      : '넣을 수 있는 한도를 이미 다 채웠어요. 올해는 여기까지!') + '</li>';
     btn.disabled = true;
     btn.textContent = '지금은 더 줄일 세금이 없어요';
     return;
@@ -944,7 +984,7 @@ function renderPlan(base, hasInput) {
 function applyPlan() {
   if (!lastPlan || !lastPlan.alloc) return;
   const base = compute(state, { debit: 0, pension: 0, hometown: 0 });
-  const pMax = Math.floor(base.pension.room / 100000) * 100000;
+  const pMax = Math.floor(Math.min(base.pension.room, base.pension.cap) / 100000) * 100000;
   state.sim = {
     debit: Math.min(lastPlan.alloc.debit, 5000000),
     pension: Math.min(lastPlan.alloc.pension, pMax),

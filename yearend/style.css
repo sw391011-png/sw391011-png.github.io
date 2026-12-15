@@ -300,6 +300,8 @@ em{font-style:normal}
 .sim-effect{font-size:13px;font-weight:800;color:var(--success);white-space:nowrap}
 .sim-effect.zero{color:var(--muted-2)}
 .sim-hint{font-size:11px;color:var(--muted);margin-top:8px;line-height:1.45;min-height:32px}
+.sim-hint.is-warn{color:var(--warn);font-weight:600}
+.sim-hint.is-warn strong{color:#8A5A12}
 input[type=range]{
   -webkit-appearance:none;appearance:none;width:100%;height:32px;background:transparent;margin:0;
 }
