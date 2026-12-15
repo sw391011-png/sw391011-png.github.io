@@ -443,7 +443,8 @@
       '- 다른 참석자의 발언을 대신 쓰지 않는다. 자기 이름표("이름:")를 앞에 붙이지 말고 발언 내용만 쓴다.',
       '- 확인하지 않은 수치를 사실처럼 말하지 않는다. 추정이면 추정이라고 말한다.',
       meeting.web && !isSummary ? '- 웹 검색으로 최신 정보를 확인하고, 확인한 사실은 어디서 봤는지 짧게 밝힌다.' : '',
-      '- 사장님이 한 말이 있으면 우선적으로 반영한다.'
+      '- 사장님이 한 말이 있으면 우선적으로 반영한다.',
+      vaultMemoText(s, meeting)
     ].filter(Boolean).join('\n');
   }
 
@@ -452,6 +453,40 @@
     if (i === 0 && meeting.staff.length > 2) return '사회자 (어느 편도 들지 않고, 양측의 약한 고리를 짚는 질문을 던진다. 판정은 마지막 회의록에서 한다)';
     const k = meeting.staff.length > 2 ? i - 1 : i;
     return k % 2 === 0 ? '찬성' : '반대';
+  }
+
+  /* 옵시디언 볼트(vault.js): 회사의 기억을 지시문에 넣고, 결론이 나면 노트로 남긴다 */
+  const vaultMem = {};
+  function vaultMemoText(s, meeting) {
+    const mem = vaultMem[meeting.id]; if (!mem) return '';
+    const mine = mem.staff[s.id];
+    if (!mem.company && !mine) return '';
+    return ['', '회사의 기억 (사장님의 옵시디언 볼트에서 불러옴):', mem.company || '', mine ? `네가 지난 회의에서 한 주장:\n${mine}` : '',
+      '- 과거 결정과 할 일을 기억하는 동료처럼 말한다. 관련 있으면 "지난번에 ~로 정했죠"처럼 짚고, 그때와 입장을 바꾸면 이유를 말한다.',
+      '- 사장님 노트를 근거로 쓰면 [[노트 이름]]으로 출처를 밝힌다. 기억에 없는 과거 결정을 지어내지 않는다.'].filter(Boolean).join('\n');
+  }
+  async function vaultLoad(meeting) {
+    const V = window.AIVault;
+    if (!V || V.state !== 'ready' || !V.opts.useMemory || vaultMem[meeting.id]) return;
+    setRunning(true, '🗂️ 볼트에서 회사의 기억을 불러오는 중…');
+    try {
+      const mem = await V.memory(meeting);
+      if (mem) {
+        vaultMem[meeting.id] = mem;
+        const c = mem.count;
+        if (c.decisions || c.todos || c.notes || Object.keys(mem.staff).length)
+          appendMsg({ kind: 'round', text: `🗂️ 볼트에서 기억을 불러왔어요 · 지난 결정 ${c.decisions} · 열린 할 일 ${c.todos} · 관련 노트 ${c.notes}${mem.notes.length ? ' (' + mem.notes.map(n => n.path.split('/').pop()).join(', ') + ')' : ''}`, at: Date.now() });
+      }
+    } catch (e) { alertBox('볼트를 읽지 못했어요: ' + e.message); }
+  }
+  async function vaultSave(meeting, manual) {
+    const V = window.AIVault;
+    if (!V || V.state !== 'ready') { if (manual) { showTab('logs'); alertBox('「회의 기록」 탭에서 옵시디언 볼트를 먼저 연결해 주세요.'); } return; }
+    if (!manual && !V.opts.autoSave) return;
+    try {
+      const p = await V.saveMeeting(meeting, conclusionData(meeting));
+      alertBox(`🗂️ 옵시디언에 저장했어요: ${p}`);
+    } catch (e) { alertBox('볼트에 저장하지 못했어요: ' + e.message); }
   }
 
   function transcript(meeting) {
@@ -682,6 +717,7 @@
   async function runRounds(n, withSummary) {
     ctrl = new AbortController();
     try {
+      await vaultLoad(current);
       for (let r = 0; r < n; r++) {
         current.rounds += 1;
         appendMsg({ kind: 'round', text: `— ${current.rounds}라운드 —`, at: Date.now() });
@@ -702,7 +738,7 @@
         setRunning(true, `${lead.name}이(가) 회의록 정리 중`);
         await speak(lead, true);
         const last = current.messages[current.messages.length - 1];
-        if (last && last.summary) appendMsg({ kind: 'conclusion', at: Date.now() });
+        if (last && last.summary) { appendMsg({ kind: 'conclusion', at: Date.now() }); vaultSave(current, false); }
       }
     } finally {
       flushOwner();
@@ -1021,6 +1057,40 @@
   }
   const safeName = s => s.replace(/[\\/:*?"<>|\n]/g, ' ').slice(0, 40).trim() || '회의';
 
+  /* 옵시디언 볼트 연결 카드 (회의 기록 탭) + 회의실 안내 */
+  function renderVault() {
+    const V = window.AIVault, box = $('#vaultCard'), hint = $('#vaultHint');
+    if (!V || !box) return;
+    const o = V.opts;
+    let html = `<h3>🗂️ 옵시디언 볼트 · 회사의 기억</h3>`;
+    if (!V.supported) {
+      html += `<p class="muted">이 브라우저는 폴더 연결을 지원하지 않아요. <b>PC의 크롬이나 엣지</b>에서 열면 볼트에 바로 기록돼요. 폰에서는 회의를 연 뒤 「마크다운 저장」으로 받아 볼트에 넣을 수 있어요.</p>`;
+    } else if (V.state === 'ready') {
+      html += `<p class="vault-on">● <b>${esc(V.name)}</b> 볼트에 연결됨 · <code>${esc(o.base)}/</code> 폴더에 기록해요</p>
+        <label class="check"><input type="checkbox" id="vAuto" ${o.autoSave ? 'checked' : ''}> 결론 카드가 나오면 자동 저장 (회의 노트·결정로그·할일·직원 노트)</label>
+        <label class="check"><input type="checkbox" id="vMem" ${o.useMemory ? 'checked' : ''}> 회의 때 볼트 기억 불러오기 (지난 결정·열린 할 일·관련 노트·직원별 지난 주장)</label>
+        <div class="row"><label class="grow">기록 폴더 이름<input id="vBase" value="${esc(o.base)}"></label><button id="vOff" class="ghost danger">연결 끊기</button></div>`;
+    } else {
+      html += `<p class="muted">내 옵시디언 볼트 폴더를 연결하면 회의가 끝날 때마다 <b>회의 노트·결정로그·할일·직원 노트</b>가 쌓이고, 다음 회의에서 직원들이 지난 결정을 기억해요. 파일은 이 컴퓨터의 볼트에만 저장되고 어디에도 올라가지 않아요.</p>
+        <div class="row"><button class="primary" id="vOn">${V.state === 'need-permission' ? `🔓 ${esc(V.name)} 볼트 다시 연결` : '📂 볼트 폴더 연결'}</button></div>`;
+    }
+    html += `<details class="vault-tree"><summary>볼트에 이렇게 쌓여요</summary><pre>${esc(o.base)}/
+├ 회의/2026-12-15-신상품.md   회의 전문 · 결론 · 속성(참석자·결정)
+├ 직원/클로드-마케팅팀장.md    역할 · 말투 · 지난 회의에서 한 주장
+└ 회사/결정로그.md · 할일.md   회사의 누적 기억
+   회사/할일 보드.md           Dataview·Tasks 플러그인 보드</pre><p class="muted">안건·결정·직원이 [[링크]]로 이어져서 그래프 뷰에 회사의 두뇌가 보여요.</p></details>`;
+    box.innerHTML = html;
+    const on = $('#vOn'); if (on) on.onclick = async () => { try { await V.connect(); alertBox('볼트를 연결했어요.'); } catch (e) { if (e.name !== 'AbortError') alertBox(e.message); } };
+    const off = $('#vOff'); if (off) off.onclick = () => V.disconnect();
+    const a = $('#vAuto'); if (a) a.onchange = () => { o.autoSave = a.checked; V.saveOpts(); renderVault(); };
+    const mm = $('#vMem'); if (mm) mm.onchange = () => { o.useMemory = mm.checked; V.saveOpts(); renderVault(); };
+    const b = $('#vBase'); if (b) b.onchange = () => { o.base = b.value.trim().replace(/[\\/:*?"<>|]/g, '') || 'AI회사'; V.saveOpts(); renderVault(); };
+    if (hint) {
+      hint.hidden = !(V.state === 'ready' || V.state === 'need-permission');
+      hint.innerHTML = V.state === 'ready' ? `🗂️ <b>${esc(V.name)}</b> 볼트 연결됨 · ${o.useMemory ? '지난 결정을 기억하고' : '기억 불러오기 꺼짐'}${o.autoSave ? ', 끝나면 노트로 저장해요' : ''}` : `🗂️ 볼트 권한이 풀렸어요. 「회의 기록」 탭에서 다시 연결해 주세요.`;
+    }
+  }
+
   function renderLogs() {
     $('#logView').hidden = true;
     const list = $('#logList');
@@ -1062,6 +1132,8 @@
     const cont = el('button', 'primary', '이어서 회의하기');
     const md = el('button', null, '마크다운 저장');
     const cp = el('button', null, '복사');
+    const vs = el('button', null, '🗂️ 옵시디언에 저장');
+    vs.onclick = () => vaultSave(m, true);
     const del = el('button', 'ghost danger', '삭제');
     back.onclick = () => { showTab('logs'); };
     cont.onclick = () => { if (running) return alertBox('진행 중인 회의가 끝난 뒤에 열 수 있어요.'); openMeeting(m); };
@@ -1081,7 +1153,7 @@
       v.appendChild(bar);
       v.appendChild(el('p', 'notice card', '👀 예시 회의입니다. CEO 자리는 사장님(나)이, 나머지는 로그인한 ChatGPT·Gemini·Claude 채팅창이 맡았어요. API 키 없이 이렇게 진행할 수 있어요.'));
     } else {
-      bar.append(back, cont, md, cp, del);
+      bar.append(back, cont, md, cp, vs, del);
       v.appendChild(bar);
     }
     v.appendChild(el('h2', null, m.topic));
@@ -1137,6 +1209,8 @@
   renderStaff();
   renderKeys();
   renderAttendees();
+  if (window.AIVault) { window.AIVault.onChange(renderVault); renderVault(); }
+  $('#btnVault').addEventListener('click', () => { if (current) vaultSave(current, true); });
   setRunning(false, '');
   loadModels();
   if (!keys.claude && !keys.openai && !keys.gemini) $('#topic').placeholder = '예) 우리 회사 첫 번째 상품으로 무엇을 만들까? (키 없이도 체험 모드로 바로 해볼 수 있어요)';
