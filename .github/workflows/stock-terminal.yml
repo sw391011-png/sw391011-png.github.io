@@ -1,0 +1,72 @@
+name: stock-terminal
+
+# 주식 터미널 시세 수집: PAT 없이 GITHUB_TOKEN으로 커밋한다.
+# 수집기 본체는 stock/collect_stock.py (표준 라이브러리 + curl만 사용).
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: stock-terminal
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 장 시간 확인 (KST)
+        id: gate
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          export TZ=Asia/Seoul
+          dow=$(date +%u)   # 1=월 ... 7=일
+          hm=$(date +%H%M)
+          run=false
+          # 한국장 평일 09:00~15:40
+          if [ "$dow" -le 5 ] && [ "$hm" -ge 0900 ] && [ "$hm" -le 1540 ]; then run=true; fi
+          # 미국장 저녁 평일 23:30~
+          if [ "$dow" -le 5 ] && [ "$hm" -ge 2330 ]; then run=true; fi
+          # 미국장 새벽 화~토 ~06:10 (전날 미국장)
+          if [ "$dow" -ge 2 ] && [ "$dow" -le 6 ] && [ "$hm" -le 0610 ]; then run=true; fi
+          # 일봉 갱신 창 월~토 04:00~04:20
+          if [ "$dow" -le 6 ] && [ "$hm" -ge 0400 ] && [ "$hm" -le 0420 ]; then run=true; fi
+          echo "KST dow=$dow hm=$hm run=$run"
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+
+      - name: 수집
+        if: steps.gate.outputs.run == 'true'
+        run: python3 stock/collect_stock.py stock/data
+
+      - name: 결과 확인
+        if: steps.gate.outputs.run == 'true'
+        run: |
+          python3 - <<'PY'
+          import json
+          s = json.load(open("stock/data/status.json"))
+          q = json.load(open("stock/data/quotes.json"))
+          print("generatedAt:", s.get("generatedAt"),
+                "quotes:", len(q.get("items", [])),
+                "errors:", s.get("errors"))
+          PY
+
+      - name: 커밋
+        if: steps.gate.outputs.run == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add stock/data
+          if git diff --cached --quiet; then
+            echo "변경 없음"
+          else
+            git commit -m "stock: 시세 갱신 $(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M KST')"
+            git push
+          fi
