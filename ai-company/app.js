@@ -1054,6 +1054,7 @@
     syncMeetingView();
     officeSync();
     renderProgress();
+    renderSide();
   }
 
   /* 가상 사무실(intro.js) 연결 */
@@ -2296,7 +2297,7 @@
     const liked = msgs.filter(m => m.liked).length;
     const r = resolveOf(s, meeting);
     const tag = r.provider === 'human' ? '직접 참여'
-      : r.provider === 'demo' ? '체험 모드'
+      : r.provider === 'demo' ? '예시 답변 · 체험'
       : r.provider === 'manual' ? `${r.app || s.model || '직접'} 채팅창`
       : r.provider === 'bridge' ? `PC 연결기 · ${r.model}`
       : r.provider === 'none' ? `${r.app} · 연결 필요`
