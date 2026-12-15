@@ -267,9 +267,9 @@ function compute(s, sim) {
      세액공제는 남은 세액까지만 적용되므로 이 금액을 넘겨 넣으면 공제가 사라지고 현금만 55세까지 묶인다. */
   const pensionRoom = Math.max(0, PENSION_LIMIT - pensionEligible);
   const nonPensionCredits = Math.max(0, otherCredits - pensionCredit);
-  const pensionTaxRoom = Math.max(0, taxAfterWork - nonPensionCredits);
+  const pensionTaxRoom = Math.max(0, taxAfterWork - nonPensionCredits - pensionCredit);
   const pensionCapRaw = pensionRate > 0 ? Math.min(pensionRoom, pensionTaxRoom / pensionRate) : 0;
-  const pensionCap = Math.round(pensionCapRaw / 10000) * 10000;
+  const pensionCap = Math.floor(pensionCapRaw / 10000) * 10000;
 
   // 기납부세액 (기본공제만 반영한 추정 / 이직 시 전·현 직장 합산)
   const prevWithheld = s.jobChange ? Math.max(0, (s.prevWithheld || 0) * W) : 0;
@@ -301,7 +301,7 @@ function compute(s, sim) {
     workCredit: wc,
     pension: { eligible: pensionEligible, rate: pensionRate, credit: pensionCredit, room: pensionRoom,
       cap: pensionCap, capExact: Math.floor(pensionCapRaw), taxRoom: pensionTaxRoom,
-      cappedByTax: pensionCap < pensionRoom },
+      cappedByTax: pensionCapRaw < pensionRoom },
     rent: { ok: rentOk, paid: rentPaid, credit: rentCredit, rate: rentRate },
     medicalCredit, eduCredit, donationCredit, hometownDed, hometownPaid,
     childCredit, marriageCredit, birthCredit,
@@ -860,7 +860,7 @@ function buildPlan(base, s) {
 
   // 이 연봉·공제 조건에서 남은 결정세액(국세)을 0원으로 만드는 연금 상한
   const pensionCap = Math.max(0, base.pension.cap);
-  const capLimited = pensionCap < base.pension.room;
+  const capLimited = base.pension.cappedByTax;
 
   // 고향사랑기부 구간 (rate = 환급 기준, taxRate = 국세 결정세액 기준 — 첫 10만원은 지방세 포함 100%라 국세분은 100/110)
   const hBrackets = [
@@ -903,7 +903,8 @@ function buildPlan(base, s) {
   const alloc = { debit: 0, pension: 0, hometown: 0 };
   segs.forEach((seg) => {
     if (left <= 0 || taxLeft < 10000) return;
-    const usableRoom = seg.taxRate > 0 ? taxLeft / seg.taxRate : 0;
+    const actualTaxLeft = seg.key === 'pension' ? compute(s, alloc).determined : taxLeft;
+    const usableRoom = seg.taxRate > 0 ? actualTaxLeft / seg.taxRate : 0;
     let amt = Math.floor(Math.min(left, seg.room, usableRoom) / 10000) * 10000;
     if (amt <= 0) return;
     alloc[seg.key] += amt;
@@ -916,7 +917,7 @@ function buildPlan(base, s) {
   const pensionItem = plan.items.find((it) => it.key === 'pension');
   if (pensionItem) {
     const endedByTax = taxLeft < 10000 && pensionItem.amount < pensionCap;
-    if (endedByTax) pensionItem.note = `${man(pensionItem.amount)}에서 남은 세금이 0원 · 그 위는 공제가 사라져요`;
+    if (endedByTax) pensionItem.note = `${man(pensionItem.amount)}까지 배분 · 남은 세액과 만원 단위를 반영했어요`;
     else if (capLimited) pensionItem.note = `${man(pensionCap)}까지만 · 그 위는 남은 세금이 없어 공제가 사라져요`;
   }
 
@@ -941,7 +942,7 @@ function buildPlan(base, s) {
     notes.push('이미 결정세액이 0원이라 더 넣어도 환급은 늘지 않아요.');
   } else {
     if (capLimited) notes.push(`연금저축·IRP는 이 조건에서 <strong>${man(pensionCap)}</strong>이 상한이에요. 이 금액 이상 넣으면 남은 세금이 없어 공제가 사라져요 (55세까지 묶임).`);
-    if (taxLeft < 10000) notes.push('배분한 금액으로 남은 결정세액이 사실상 0원이 돼요. 더 넣어도 환급은 늘지 않아요.');
+    if (taxLeft < 10000) notes.push('배분 뒤 남은 결정세액이 1만원 미만이에요. 만원 단위로 보수적으로 계산했어요.');
     else if (left > 0) notes.push(`${won(left)}은 더 넣을 곳이 없어 남았어요.`);
     if (!base.card.above && base.card.minUse > 0) notes.push(`카드는 문턱까지 ${man(base.card.minUse - base.card.total)} 남아서, 지금은 더 써도 공제가 0원이에요.`);
   }
@@ -1079,10 +1080,12 @@ function renderDday() {
   const el = $('dday');
   if (!el) return;
   const today = nowKST();
+  el.hidden = today.getMonth() !== 11;
   if (today.getMonth() === 11) {
     const end = new Date(today.getFullYear(), 11, 31);
     const days = Math.round((end - today) / 86400000);
-    el.textContent = days > 1 ? `12월 31일까지 ${days}일` : days === 1 ? '12월 31일까지 1일' : days === 0 ? '오늘이 연말정산 마지막 날' : '연말정산 마감';
+    el.textContent = days > 1 ? `12월 31일까지 ${days}일` : days === 1 ? '12월 31일까지 1일' : days === 0 ? '오늘은 12월 31일' : '연말정산 마감';
+    el.textContent += ' · ';
   }
 }
 
@@ -1090,9 +1093,9 @@ function nowKST() {
   // 기기 시계가 달라도 한국 시간 기준 날짜를 써요
   const parts = new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit'
-  }).format(new Date());
-  const [y, m, d] = parts.split('-').map(Number);
-  return new Date(y, (m || 1) - 1, d || 1);
+  }).formatToParts(new Date());
+  const value = (type) => Number(parts.find((part) => part.type === type).value);
+  return new Date(value('year'), value('month') - 1, value('day'));
 }
 
 window.YE = {
