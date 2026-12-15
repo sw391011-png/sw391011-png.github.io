@@ -27,9 +27,9 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
 {"@type":"Question","name":"API 키 없이도 되나요?","acceptedAnswer":{"@type":"Answer","text":"네. PC 연결기나 무료 Gemini 키 중 하나만 있으면 AI끼리 자동으로 대화합니다. 아무것도 없으면 채팅창에 붙여넣는 방식으로 진행합니다."}},
-{"@type":"Question","name":"API 키는 안전한가요?","acceptedAnswer":{"@type":"Answer","text":"키는 이 브라우저 저장소에만 보관되고 각 AI 회사 서버로 요청 헤더에 담아 직접 보냅니다. 이 사이트 서버로는 보내지 않습니다."}},
+{"@type":"Question","name":"API 키는 안전한가요?","acceptedAnswer":{"@type":"Answer","text":"키는 이 브라우저 저장소에만 보관되고 각 AI 회사 서버로 요청 헤더에 담아 직접 보냅니다. 이 사이트 서버로는 보내지 않습니다. 기기 동기화에서 키를 함께 보내려면 직접 고르셔야 하고, 그때도 방 코드로 암호화해서 보냅니다."}},
 {"@type":"Question","name":"비용은 얼마나 드나요?","acceptedAnswer":{"@type":"Answer","text":"채팅창 방식과 직접 참여는 무료입니다. API 방식은 쓰는 만큼 요금이 나가며, 회의 시작 버튼 옆에 예상 호출 수와 대략적인 금액을 보여 줍니다."}},
-{"@type":"Question","name":"회의 기록은 어디에 저장되나요?","acceptedAnswer":{"@type":"Answer","text":"이 브라우저에만 저장되며, 마크다운 저장과 JSON 백업·불러오기를 지원합니다. 옵시디언 볼트와 연결하면 노트로도 쌓입니다."}},
+{"@type":"Question","name":"회의 기록은 어디에 저장되나요? 회의실·할 일을 휴대폰과 같이 볼 수 있나요?","acceptedAnswer":{"@type":"Answer","text":"기록은 이 브라우저에 저장되고, 「설정 → 기기 동기화」에서 방 코드를 한 번 맞춰 두면 PC와 휴대폰이 같은 회의 기록·할 일·완료 목록·직원 설정을 함께 봅니다. 로그인이 필요 없고, 주고받는 내용은 방 코드로 암호화됩니다. JSON 백업·불러오기와 옵시디언 볼트 연결도 그대로 쓸 수 있습니다."}},
 {"@type":"Question","name":"여러 AI가 동시에 답하게 할 수 있나요?","acceptedAnswer":{"@type":"Answer","text":"네. 회의 방식에서 「동시 답변」을 고르면 직원들이 한꺼번에 답해 대기 시간이 크게 줄어듭니다. 끝난 뒤 「CEO 종합」으로 답변들을 한 번에 정리할 수 있습니다."}}
 ]}
 </script>
@@ -39,7 +39,7 @@
 <meta name="apple-mobile-web-app-title" content="AI 회사">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="style.css?v=28">
+<link rel="stylesheet" href="style.css?v=30">
 </head>
 <body>
 <div class="app-shell">
@@ -75,6 +75,7 @@
         <button class="icon-btn rail-toggle" id="btnRailToggle" aria-label="회의 목록 열기">☰</button>
         <div class="brand-inline"><span aria-hidden="true">🏢</span> <strong class="js-brand">AI 회사</strong></div>
         <div class="top-actions">
+          <button class="sync-pill off" id="syncPill" type="button" title="기기 동기화">🔄 기기 동기화</button>
           <button class="icon-btn" id="btnThemeTop" title="화면 모드 바꾸기" aria-label="화면 모드">🌗</button>
         </div>
       </div>
@@ -107,6 +108,7 @@
           <li><span>👑</span><b>CEO 종합</b><small>답변을 한 번에 정리</small></li>
           <li><span>🖼️</span><b>결론 카드</b><small>결정·할 일 이미지로 공유</small></li>
         </ol>
+        <p class="muted intro-sync">📱 <b>PC·휴대폰 동기화</b>: 「설정 → 기기 동기화」에서 방 코드를 <b>한 번만</b> 맞추면 회의 기록·할 일·완료 목록·직원 설정이 두 기기에서 같이 보여요. 로그인 없이, 방 코드로 암호화해서 주고받아요.</p>
         <h3 class="intro-h">④ 실제 화면</h3>
         <div class="steps-grid">
           <figure class="card"><div class="step-n">1</div><img src="intro-team.png" alt="직원 화면: CEO는 나, ChatGPT·Gemini·Claude가 팀장" loading="lazy"><figcaption><b>직원 뽑기</b><br>내가 CEO, ChatGPT·Gemini·Claude가 기획·개발·마케팅 팀장이에요. 역할은 마음대로 바꿔요.</figcaption></figure>
@@ -140,8 +142,8 @@
           <details><summary>API 키는 안전한가요?</summary><p>키는 이 브라우저의 저장소에만 보관되고, 각 AI 회사 서버로 요청 헤더에 담아 직접 보냅니다. 이 사이트 서버로는 보내지 않습니다. 공용 PC에서는 다 쓴 뒤 「설정」 탭에서 키를 지워 주세요.</p></details>
           <details><summary>비용은 얼마나 드나요?</summary><p>채팅창 방식과 직접 참여는 무료입니다. API 방식은 쓰는 만큼 각 AI 회사에 요금이 나가며, 회의 시작 버튼 옆에 예상 호출 수와 대략적인 금액을 보여 줍니다. 모델 단가표(models.json)의 가격으로 계산해요.</p></details>
           <details><summary>한 명만 부를 수 있나요?</summary><p>네. 입력창에 「@이름」을 쓰면 그 직원만 답합니다. 「@」를 치면 직원 목록이 떠서 골라 넣을 수 있어요. 직원 이름을 누르면 사용 AI·역할·말버릇이 담긴 프로필 카드가 열립니다.</p></details>
-          <details><summary>할 일은 어디에 쌓이나요?</summary><p>결론 카드나 CEO 종합에서 「☑ 할 일로 옮기기」를 누르면 「할 일」 탭에 담당·상태와 함께 쌓입니다. 옵시디언 볼트를 연결하면 회사/할일.md 체크리스트와 함께 관리돼요. 새 회의를 시작할 때 미완료 할 일이 있으면 첫 안건으로 점검하자고 알려 줍니다.</p></details>
-          <details><summary>회의 기록은 어디에 저장되나요?</summary><p>이 브라우저에만 저장됩니다. 「기록」 탭에서 검색하고, 마크다운으로 저장하거나 전체를 JSON으로 백업·불러오기 할 수 있습니다.</p></details>
+          <details><summary>할 일은 어디에 쌓이나요? 끝낸 일은 따로 볼 수 있나요?</summary><p>결론 카드나 CEO 종합에서 「☑ 할 일로 옮기기」를 누르면 「할 일」 탭에 담당·상태와 함께 쌓입니다. 체크한 일은 <b>「✅ 완료 목록」</b>으로 옮겨져 완료 시각·담당이 함께 남고, 「↩ 되돌리기」로 다시 안 한 일로 돌리거나 지울 수 있어요. 새 회의를 시작할 때 미완료 할 일이 있으면 첫 안건으로 점검하자고 알려 줍니다.</p></details>
+          <details><summary>회의 기록은 어디에 저장되나요? 휴대폰과 같이 볼 수 있나요?</summary><p>이 브라우저에 저장되고, 「설정 → 기기 동기화」에서 방 코드를 한 번 맞춰 두면 <b>PC와 휴대폰이 같은 회의 기록·할 일·완료 목록·직원 설정</b>을 함께 봐요. 로그인이 필요 없고, 주고받는 내용은 방 코드로 암호화돼요. 마크다운 저장·JSON 백업도 그대로 있어요.</p></details>
           <details><summary>휴대폰에서도 쓸 수 있나요?</summary><p>네. 앱으로 설치할 수 있고, 화면 아래 탭바로 회의실·기록·할 일·직원·설정을 오가요. 입력창은 화면 아래에 고정돼 있어요.</p></details>
           <details><summary>옵시디언과 연결되나요?</summary><p>네. PC의 크롬·엣지에서 「기록」 탭의 「볼트 폴더 연결」로 내 옵시디언 볼트를 고르면, 회의가 끝날 때마다 회의 노트·결정로그·할일·직원 노트가 볼트에 쌓입니다. 다음 회의에서는 직원들이 지난 결정과 관련 노트를 기억하고 말해요. 파일은 내 컴퓨터의 볼트에만 저장됩니다.</p></details>
         </section>
@@ -225,7 +227,7 @@
         <div class="panel-head">
           <div>
             <h2>할 일 보드</h2>
-            <p class="muted">결론 카드와 CEO 종합에서 뽑은 할 일을 담당·상태로 관리해요. 볼트와 연결하면 옵시디언 체크리스트와 같이 움직여요.</p>
+            <p class="muted">결론 카드와 CEO 종합에서 뽑은 할 일을 담당·상태로 관리해요. 끝낸 일은 보드 아래 <b>완료 목록</b>에 완료 시각과 함께 쌓이고, 언제든 되돌리거나 지울 수 있어요.</p>
           </div>
           <div class="head-actions">
             <button id="btnTodoAdd">＋ 할 일 추가</button>
@@ -236,6 +238,11 @@
         <div class="todo-filters" id="todoFilters" role="group" aria-label="할 일 필터"></div>
         <div id="todoList" class="todo-list"></div>
         <p class="muted" id="todoEmpty" hidden>아직 할 일이 없어요. 회의를 끝내면 결론 카드의 「☑ 할 일로 옮기기」로 담을 수 있어요.</p>
+
+        <details class="done-box card" id="doneBox" open>
+          <summary>✅ 완료 목록 <b id="todoDoneCount">0</b><span class="muted done-sum">끝낸 일은 여기 모여요 · 되돌리기·삭제할 수 있어요</span></summary>
+          <div id="todoDoneList" class="done-list"></div>
+        </details>
       </section>
 
       <!-- 직원·역할 -->
@@ -278,6 +285,7 @@
 
       <!-- 설정 -->
       <section id="tab-keys" class="panel">
+        <div class="card sync" id="syncCard"></div>
         <div class="card notice">
           키는 <b>이 브라우저에만</b> 저장되고, 각 AI 회사 서버로 직접 전송됩니다. 이 사이트 서버에는 보내지 않습니다.
           공용 PC에서는 다 쓴 뒤 키를 지워 주세요. 직원은 연결기 → API 키 → 채팅창 순서로 <b>자동으로</b> 연결돼요. (테스트로 직원별 「체험」을 고른 경우에만 예시 답변으로 말합니다.)
@@ -353,6 +361,20 @@
   </div>
 </div>
 
+<!-- 기기 동기화 QR -->
+<div class="modal" id="syncModal" role="dialog" aria-modal="true" aria-labelledby="syncQrTitle" hidden>
+  <div class="modal-card sync-qr-card">
+    <div class="modal-head"><h2 id="syncQrTitle">📷 휴대폰으로 이 방에 연결</h2><button class="icon-btn" data-close="syncModal" aria-label="닫기">✕</button></div>
+    <div class="modal-body">
+      <p class="muted">휴대폰 카메라로 아래 QR을 찍으면 이 방에 바로 연결돼요. QR이 안 되면 방 코드를 「설정 → 기기 동기화 → 방 코드 넣기」에 적어 주세요.</p>
+      <div class="sync-qr" id="syncQrBox"></div>
+      <p class="sync-qr-code">방 코드 <b id="syncQrCode"></b></p>
+      <input id="syncQrLink" readonly class="sync-qr-link">
+    </div>
+    <div class="modal-foot"><button data-close="syncModal">닫기</button></div>
+  </div>
+</div>
+
 <template id="staffTpl">
   <div class="card staff">
     <div class="staff-head">
@@ -386,9 +408,10 @@
   </div>
 </template>
 
-<script src="vault.js?v=28"></script>
-<script src="app.js?v=28"></script>
-<script src="intro.js?v=28"></script>
+<script src="vault.js?v=30"></script>
+<script src="qr.js?v=30"></script>
+<script src="app.js?v=30"></script>
+<script src="intro.js?v=30"></script>
 <script src="/visit.js" defer></script>
 </body>
 </html>

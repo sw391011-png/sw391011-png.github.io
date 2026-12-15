@@ -134,9 +134,15 @@
   const LENGTHS = { short: '2~3문장(100자 안팎)', normal: '3~5문장(250자 안팎)', long: '6~10문장(500자 안팎)' };
 
   /* ── 저장소 ───────────────────────────────────────────── */
-  const LS = { conf: 'aico_conf_v1', keys: 'aico_keys_v1', logs: 'aico_logs_v1', todos: 'aico_todos_v1', theme: 'aico_theme', intro: 'aico_intro_seen' };
+  const LS = { conf: 'aico_conf_v1', keys: 'aico_keys_v1', logs: 'aico_logs_v1', todos: 'aico_todos_v1', theme: 'aico_theme', intro: 'aico_intro_seen', sync: 'aico_sync_v1', tomb: 'aico_tomb_v1' };
   const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch { return d; } };
-  const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { alertBox('저장 공간이 부족합니다. 오래된 회의 기록을 지워 주세요.'); } };
+  /* 기기 동기화가 저장 변화를 알아챌 수 있게 하는 훅 (동기화 부분에서 채운다) */
+  let onLocalChange = null;
+  const saveRaw = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  const save = (k, v) => {
+    try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { alertBox('저장 공간이 부족합니다. 오래된 회의 기록을 지워 주세요.'); }
+    if (onLocalChange && (k === LS.conf || k === LS.logs || k === LS.todos)) { try { onLocalChange(k); } catch (e) {} }
+  };
 
   const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
   const clone = o => JSON.parse(JSON.stringify(o));
@@ -159,9 +165,18 @@
   }
   let todos = load(LS.todos, []);
   if (!Array.isArray(todos)) todos = [];
+  /* 기기 동기화용: 항목마다 마지막으로 바뀐 시각(u)을 남긴다. 예전 항목은 만들어진 시각으로 채운다. */
+  {
+    let fixed = false;
+    todos.forEach(t => { if (t && !t.u) { t.u = t.doneAt || t.createdAt || 0; fixed = true; } });
+    logs.forEach(m => { if (m && !m.updatedAt) { m.updatedAt = m.createdAt || 0; fixed = true; } });
+    if (fixed) { try { localStorage.setItem(LS.logs, JSON.stringify(logs)); localStorage.setItem(LS.todos, JSON.stringify(todos)); } catch {} }
+  }
+  let tombs = load(LS.tomb, {});
+  if (!tombs || typeof tombs !== 'object' || Array.isArray(tombs)) tombs = {};
 
-  const saveConf = () => save(LS.conf, conf);
-  const saveKeys = () => save(LS.keys, keys);
+  const saveConf = quiet => { if (!quiet) conf.u = Date.now(); save(LS.conf, conf); };
+  const saveKeys = () => { save(LS.keys, keys); try { if (sync) sync.keysAt = Date.now(); } catch (e) {} };
   const saveLogs = () => save(LS.logs, logs);
   const saveTodos = () => save(LS.todos, todos);
 
@@ -340,7 +355,7 @@
     if (name === 'logs') renderLogs();
     if (name === 'meeting') { renderAttendees(); renderCarryHint(); renderSide(); }
     if (name === 'todo') renderTodos();
-    if (name === 'keys') renderKeys();
+    if (name === 'keys') { renderKeys(); renderSync(); }
     if (name === 'staff') renderStaff();
     if (name === 'intro') setTimeout(() => window.dispatchEvent(new Event('resize')), 0);
     $('#rail')?.classList.remove('open');
@@ -1634,6 +1649,25 @@ claude</pre>
 
   /* ── 할 일 보드 ───────────────────────────────────────── */
   const openTodos = () => todos.filter(t => t.status !== 'done');
+  /* 완료 처리·되돌리기·삭제 — 어느 화면에서 하든 같은 규칙(바뀐 시각 u를 남겨 기기끼리 맞춘다) */
+  function markDone(t, done) {
+    t.status = done ? 'done' : 'todo';
+    t.doneAt = done ? Date.now() : null;
+    t.u = Date.now();
+    saveTodos(); renderTodos(); renderSide(); renderCarryHint(); syncVaultTodos();
+  }
+  function delTodo(t) {
+    tombs['t:' + t.id] = Date.now();
+    saveRaw(LS.tomb, tombs);
+    todos = todos.filter(x => x.id !== t.id);
+    saveTodos(); renderTodos(); renderSide(); renderCarryHint(); syncVaultTodos();
+  }
+  function delMeeting(id) {
+    tombs['m:' + id] = Date.now();
+    saveRaw(LS.tomb, tombs);
+    logs = logs.filter(x => x.id !== id);
+    saveLogs();
+  }
   const todoNorm = s => String(s || '').replace(/\s+/g, ' ').replace(/^[-•*\d.\s]+/, '').trim().toLowerCase();
 
   function addTodos(items, meeting) {
@@ -1645,7 +1679,7 @@ claude</pre>
       todos.unshift({
         id: uid(), task, owner: String(it.owner || '').trim(), status: it.status || 'todo',
         meetingId: meeting ? meeting.id : null, topic: meeting ? meeting.topic : '',
-        createdAt: Date.now(), doneAt: null
+        createdAt: Date.now(), doneAt: it.status === 'done' ? Date.now() : null, u: Date.now()
       });
       added++;
     });
@@ -1704,11 +1738,17 @@ claude</pre>
 
     const filters = $('#todoFilters');
     if (filters) {
-      const f = state.todoFilter || 'open';
-      filters.innerHTML = [['open', `안 한 일 ${open.length}`], ['done', `끝낸 일 ${done.length}`], ['all', `전체 ${todos.length}`]]
+      const f = state.todoFilter === 'done' ? 'all' : (state.todoFilter || 'open');
+      state.todoFilter = f;
+      filters.innerHTML = [['open', `안 한 일 ${open.length}`], ['all', `전체 ${todos.length}`], ['done', `✅ 완료 목록 ${done.length}`]]
         .map(([k, label]) => `<button data-filter="${k}" class="${f === k ? 'on' : ''}">${label}</button>`).join('');
-      filters.querySelectorAll('[data-filter]').forEach(b => b.onclick = () => { state.todoFilter = b.dataset.filter; renderTodos(); });
+      filters.querySelectorAll('[data-filter]').forEach(b => b.onclick = () => {
+        if (b.dataset.filter === 'done') { showDoneList(true); return; }
+        state.todoFilter = b.dataset.filter; renderTodos();
+      });
     }
+
+    renderDoneList();
 
     const list = $('#todoList'); if (!list) return;
     const f = state.todoFilter || 'open';
@@ -1716,20 +1756,59 @@ claude</pre>
     list.innerHTML = '';
     $('#todoEmpty').hidden = todos.length > 0;
     if (!items.length) {
-      if (todos.length) list.innerHTML = `<p class="muted">${f === 'open' ? '안 한 일이 없어요. 다 끝냈습니다! 🎉' : '아직 없어요.'}</p>`;
-      return;
+      list.innerHTML = `<p class="muted">${f === 'open' ? '안 한 일이 없어요. 다 끝냈습니다! 🎉' : '아직 없어요.'}</p>`;
+    } else {
+      /* 담당별로 묶어서 */
+      const groups = new Map();
+      items.forEach(t => { const k = t.owner || '담당 없음'; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(t); });
+      groups.forEach((arr, owner) => {
+        const g = el('div');
+        g.innerHTML = `<div class="todo-group-title">${esc(owner)} · ${arr.length}</div>`;
+        arr.forEach(t => g.appendChild(todoRow(t)));
+        list.appendChild(g);
+      });
     }
-    /* 담당별로 묶어서 */
-    const groups = new Map();
-    items.forEach(t => { const k = t.owner || '담당 없음'; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(t); });
-    groups.forEach((arr, owner) => {
-      const g = el('div');
-      g.innerHTML = `<div class="todo-group-title">${esc(owner)} · ${arr.length}</div>`;
-      arr.forEach(t => g.appendChild(todoRow(t)));
-      list.appendChild(g);
-    });
     const badge = open.length;
     [$('#tabTodoBadge'), $('#bbTodoBadge')].forEach(b => { if (b) { b.textContent = badge; b.hidden = !badge; } });
+  }
+
+  /* ── 완료 목록 (끝낸 일만 따로 모아 보기) ─────────────────── */
+  function showDoneList(open) {
+    const box = $('#doneBox'); if (!box) return;
+    box.hidden = false;
+    if (open) box.open = true;
+    box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  function renderDoneList() {
+    const box = $('#todoDoneList'), cnt = $('#todoDoneCount');
+    const done = todos.filter(t => t.status === 'done')
+      .sort((a, b) => (b.doneAt || b.u || 0) - (a.doneAt || a.u || 0));
+    if (cnt) cnt.textContent = done.length;
+    if (!box) return;
+    box.innerHTML = '';
+    if (!done.length) {
+      box.innerHTML = `<p class="muted done-empty">아직 완료한 일이 없어요. 할 일을 체크하면 이곳에 완료 시각과 함께 모여요.</p>`;
+      return;
+    }
+    done.forEach(t => {
+      const row = el('div', 'done-row');
+      const body = el('div', 'd-body');
+      body.innerHTML = `<div class="d-task">${esc(t.task)}</div>
+        <div class="d-meta">${t.owner ? `<span class="t-owner">${esc(t.owner)}</span>` : ''}
+        <span class="d-when">✅ ${t.doneAt ? fmtTime(t.doneAt) + ' 완료' : '완료'}</span>
+        ${t.topic ? `<span class="todo-src" title="이 회의 열기">📌 ${esc(t.topic)}</span>` : ''}</div>`;
+      if (t.topic) {
+        const src = body.querySelector('.todo-src');
+        src.onclick = () => { const m = logs.find(x => x.id === t.meetingId); if (m) { showTab('logs'); viewLog(m); } else alertBox('연결된 회의 기록을 찾지 못했어요.'); };
+      }
+      const back = el('button', 'ghost d-back', '↩ 되돌리기'); back.title = '다시 안 한 일로 옮기기';
+      back.onclick = () => { markDone(t, false); alertBox('다시 「안 한 일」로 옮겼어요.'); };
+      const del = el('button', 'ghost danger d-del', '✕'); del.title = '완료 목록에서 지우기';
+      del.onclick = () => { if (!confirm('이 항목을 지울까요?')) return; delTodo(t); };
+      row.append(body, back, del);
+      box.appendChild(row);
+    });
   }
 
   function todoRow(t) {
@@ -1738,6 +1817,8 @@ claude</pre>
     cb.onchange = () => {
       t.status = cb.checked ? 'done' : 'todo';
       t.doneAt = cb.checked ? Date.now() : null;
+      t.u = Date.now();
+      if (cb.checked) alertBox('✅ 완료 목록에 담았어요. 「할 일」 탭 맨 아래에서 볼 수 있어요.');
       saveTodos(); renderTodos(); renderSide(); renderCarryHint(); syncVaultTodos();
     };
     const body = el('div', 't-body');
@@ -1750,7 +1831,7 @@ claude</pre>
       src.onclick = () => { const m = logs.find(x => x.id === t.meetingId); if (m) { showTab('logs'); viewLog(m); } else alertBox('연결된 회의 기록을 찾지 못했어요.'); };
     }
     const del = el('button', 't-del', '✕'); del.title = '삭제';
-    del.onclick = () => { if (!confirm('이 할 일을 지울까요?')) return; todos = todos.filter(x => x.id !== t.id); saveTodos(); renderTodos(); renderSide(); syncVaultTodos(); };
+    del.onclick = () => { if (!confirm('이 할 일을 지울까요?')) return; delTodo(t); };
     row.append(cb, body, del);
     return row;
   }
@@ -1846,7 +1927,7 @@ claude</pre>
       spTodo.querySelectorAll('[data-sp]').forEach(cb => cb.onchange = () => {
         const t = todos.find(x => x.id === cb.dataset.sp);
         if (!t) return;
-        t.status = cb.checked ? 'done' : 'todo'; t.doneAt = cb.checked ? Date.now() : null;
+        t.status = cb.checked ? 'done' : 'todo'; t.doneAt = cb.checked ? Date.now() : null; t.u = Date.now();
         saveTodos(); renderTodos(); renderSide(); renderCarryHint(); syncVaultTodos();
       });
     }
@@ -2293,7 +2374,7 @@ claude</pre>
     del.onclick = () => {
       if (running && current && current.id === m.id) return alertBox('진행 중인 회의는 삭제할 수 없어요.');
       if (!confirm('이 회의 기록을 삭제할까요?')) return;
-      logs = logs.filter(x => x.id !== m.id); saveLogs();
+      delMeeting(m.id);
       if (current && current.id === m.id) { current = null; $('#chatWrap').hidden = true; $('#meetingSetup').hidden = false; }
       renderLogs(); renderRail();
     };
@@ -2326,10 +2407,9 @@ claude</pre>
     if (!f) return;
     try {
       const j = JSON.parse(await f.text());
-      if (!Array.isArray(j.logs)) throw new Error('형식이 다릅니다');
-      let added = 0;
-      j.logs.forEach(m => { if (m && m.id && Array.isArray(m.messages) && !logs.some(x => x.id === m.id)) { logs.push(m); added++; } });
-      saveLogs(); renderLogs(); renderRail(); alertBox(`기록 ${added}개를 불러왔습니다.`);
+      if (!Array.isArray(j.logs) && !Array.isArray(j.todos)) throw new Error('형식이 다릅니다');
+      importBundle(j);
+      renderLogs(); renderRail();
     } catch (err) { alertBox('불러오지 못했습니다: ' + err.message); }
   });
 
@@ -2464,9 +2544,509 @@ claude</pre>
   $$('.tab, .bbtn').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
 
   /* ── 시작 ─────────────────────────────────────────────── */
+
+  /* ── 기기 동기화 (PC ↔ 휴대폰) ─────────────────────────────────
+     회의 기록·할 일(완료 목록 포함)·직원 설정을 두 기기가 똑같이 본다.
+     로그인이 필요 없다: 한쪽이 만든 「방 코드」를 다른 쪽에 넣으면 연결된다.
+     주고받는 내용은 그 방 코드로 암호화해서 중계 서버에도 내용이 보이지 않는다.
+     중계(ntfy.sh)는 최근 12시간 메시지만 보관하므로 바뀐 지 12시간 안의 것만 주고받고,
+     그 밖의 경우나 중계가 막혔을 때는 「코드·링크로 직접 주고받기」를 쓴다. */
+  const SYNC_RELAY = 'https://ntfy.sh';
+  const SYNC_ALPHA = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
+  const SYNC_ROOM_LEN = 10;
+  const SYNC_CHUNK = 3000;
+  const SYNC_MAX_PARTS = 40;
+  const SYNC_WINDOW = 12 * 3600 * 1000;
+
+  let sync = load(LS.sync, null);
+  if (!sync || typeof sync !== 'object' || Array.isArray(sync)) sync = {};
+  sync = Object.assign({ dev: '', room: '', includeKeys: false, lastPullMs: 0, lastPubAt: 0, lastPubSig: '', lastOkAt: 0, keysAt: 0, status: 'off', err: '', note: '' }, sync);
+  if (!sync.dev) sync.dev = uid();
+  saveRaw(LS.sync, sync);
+  let syncBusy = false, syncQueued = false, syncTimer = null, applyingRemote = false;
+  const syncCanCrypt = !!(window.crypto && crypto.subtle && crypto.getRandomValues);
+  let syncKeyCache = { room: '', key: null };
+
+  const fmtRoom = r => (String(r || '').length === 10 ? r.slice(0, 5) + '-' + r.slice(5) : String(r || ''));
+  const normRoom = v => String(v || '').toUpperCase().replace(/[^0-9A-Z]/g, '').split('').filter(c => SYNC_ALPHA.indexOf(c) >= 0).join('');
+  function newRoomCode() {
+    const a = new Uint8Array(SYNC_ROOM_LEN);
+    crypto.getRandomValues(a);
+    return [...a].map(x => SYNC_ALPHA[x % SYNC_ALPHA.length]).join('');
+  }
+  const syncTopic = () => 'aico-' + sync.room.toLowerCase();
+  const syncLink = () => location.origin + location.pathname + '#sync=' + fmtRoom(sync.room);
+
+  /* 방 코드 → AES-GCM 열쇠 (기기 밖으로 나가지 않는다) */
+  async function roomKey() {
+    if (syncKeyCache.room === sync.room && syncKeyCache.key) return syncKeyCache.key;
+    const enc = new TextEncoder();
+    const base = await crypto.subtle.importKey('raw', enc.encode('aico-room:' + sync.room), 'PBKDF2', false, ['deriveKey']);
+    const key = await crypto.subtle.deriveKey(
+      { name: 'PBKDF2', salt: enc.encode('aico-ai-company-sync-1'), iterations: 120000, hash: 'SHA-256' },
+      base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+    syncKeyCache = { room: sync.room, key };
+    return key;
+  }
+
+  const b64u = bytes => {
+    const b = new Uint8Array(bytes); let s = '';
+    for (let i = 0; i < b.length; i += 4096) s += String.fromCharCode.apply(null, b.subarray(i, i + 4096));
+    return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  };
+  const unb64u = str => {
+    const s = String(str).replace(/-/g, '+').replace(/_/g, '/');
+    const bin = atob(s + '==='.slice((s.length + 3) % 4));
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  };
+
+  async function deflateBytes(bytes) {
+    if (typeof CompressionStream !== 'function') return null;
+    try {
+      const s = new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+      return new Uint8Array(await new Response(s).arrayBuffer());
+    } catch (e) { return null; }
+  }
+  async function inflateBytes(bytes) {
+    const s = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+    return new Uint8Array(await new Response(s).arrayBuffer());
+  }
+
+  /* 내용(JSON) → 압축 → 암호화 → 문자열 하나 */
+  async function packSync(obj) {
+    const raw = new TextEncoder().encode(JSON.stringify(obj));
+    const zip = await deflateBytes(raw);
+    const body = zip || raw;
+    const key = await roomKey();
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, body));
+    const all = new Uint8Array(1 + 12 + ct.length);
+    all[0] = zip ? 1 : 0;
+    all.set(iv, 1); all.set(ct, 13);
+    return b64u(all);
+  }
+  async function unpackSync(str) {
+    const all = unb64u(str);
+    const flags = all[0];
+    const iv = all.slice(1, 13);
+    const key = await roomKey();
+    const plain = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, all.slice(13)));
+    const bytes = (flags & 1) ? await inflateBytes(plain) : plain;
+    return JSON.parse(new TextDecoder().decode(bytes));
+  }
+  /* 다른 방 코드로 잠깐 열었다 닫는 도우미 (링크로 직접 주고받을 때) */
+  async function withRoom(room, fn) {
+    const prevRoom = sync.room, prevCache = syncKeyCache;
+    sync.room = room; syncKeyCache = { room: '', key: null };
+    try { return await fn(); }
+    finally { sync.room = prevRoom; syncKeyCache = prevCache; }
+  }
+
+  const itemU = x => (x && (x.u || x.updatedAt || x.doneAt || x.createdAt)) || 0;
+
+  function buildEnvelope(full) {
+    const now = Date.now();
+    const cut = full ? 0 : now - SYNC_WINDOW;
+    const env = { v: 1, dev: sync.dev, at: now, full: !!full, conf: null, logs: [], todos: [], tombs: [], keys: null };
+    if (full || (conf.u || 0) > cut) env.conf = conf;
+    env.logs = logs.filter(m => m && !m.sample && itemU(m) > cut).sort((a, b) => itemU(b) - itemU(a));
+    env.todos = todos.filter(t => t && itemU(t) > cut);
+    env.tombs = Object.entries(tombs).filter(([, u]) => u > cut);
+    if (sync.includeKeys && (full || (sync.keysAt || 0) > cut)) env.keys = keys;
+    return env;
+  }
+
+  /* 받은 내용을 지금 내용에 합친다 (같은 항목은 더 최근 것을 남긴다) */
+  function mergeEnvelope(env) {
+    if (!env || env.dev === sync.dev) return 0;
+    let n = 0;
+    applyingRemote = true;
+    try {
+      (env.tombs || []).forEach(p => {
+        const k = p && p[0], u = p && p[1];
+        if (typeof k === 'string' && u && !(tombs[k] >= u)) tombs[k] = u;
+      });
+      if (env.conf && (env.conf.u || 0) > (conf.u || 0)) { conf = Object.assign({}, conf, env.conf); saveRaw(LS.conf, conf); n++; }
+      (env.logs || []).forEach(m => {
+        if (!m || !m.id) return;
+        const mu = itemU(m);
+        if ((tombs['m:' + m.id] || 0) >= mu) return;
+        const i = logs.findIndex(x => x.id === m.id);
+        if (i < 0) { logs.push(m); n++; }
+        else if (mu > itemU(logs[i])) { logs[i] = m; n++; }
+      });
+      (env.todos || []).forEach(t => {
+        if (!t || !t.id) return;
+        const tu = itemU(t);
+        if ((tombs['t:' + t.id] || 0) >= tu) return;
+        const i = todos.findIndex(x => x.id === t.id);
+        if (i < 0) { todos.push(t); n++; }
+        else if (tu > itemU(todos[i])) { todos[i] = t; n++; }
+      });
+      Object.keys(tombs).forEach(k => {
+        const u = tombs[k] || 0;
+        if (k.indexOf('m:') === 0) {
+          const id = k.slice(2);
+          const i = logs.findIndex(x => x.id === id);
+          if (i >= 0 && u >= itemU(logs[i])) {
+            logs.splice(i, 1); n++;
+            if (current && current.id === id && !running) { current = null; $('#chatWrap').hidden = true; $('#meetingSetup').hidden = false; }
+          }
+        } else if (k.indexOf('t:') === 0) {
+          const id = k.slice(2);
+          const i = todos.findIndex(x => x.id === id);
+          if (i >= 0 && u >= itemU(todos[i])) { todos.splice(i, 1); n++; }
+        }
+      });
+      if (env.keys && sync.includeKeys) { keys = env.keys; saveRaw(LS.keys, keys); n++; }
+    } finally { applyingRemote = false; }
+    saveRaw(LS.tomb, tombs);
+    if (n) {
+      saveRaw(LS.logs, logs); saveRaw(LS.todos, todos);
+      try {
+        renderRail(); renderTodos(); renderSide(); renderAttendees(); renderBrand(); renderCarryHint();
+        if (current && !running) { const fresh = logs.find(x => x.id === current.id); if (fresh && fresh !== current) { current = fresh; renderChat(); } }
+        if ($('#tab-logs') && $('#tab-logs').classList.contains('active')) renderLogs();
+        if ($('#tab-keys') && $('#tab-keys').classList.contains('active')) renderKeys();
+      } catch (e) {}
+    }
+    return n;
+  }
+
+  async function syncPull(sinceAll) {
+    const first = (sinceAll || !sync.lastPullMs);
+    const since = first ? 'all' : String(Math.max(1, Math.floor((sync.lastPullMs - 120000) / 1000)));
+    const read = async () => {
+      const res = await fetch(SYNC_RELAY + '/' + syncTopic() + '/json?poll=1&since=' + since, { cache: 'no-store' });
+      if (!res.ok) throw new Error('중계 응답 ' + res.status);
+      return res.text();
+    };
+    let text = await read();
+    /* 처음 받을 때는 상대가 방금 올린 메시지가 아직 안 보일 수 있어 한 번 더 확인한다 */
+    if (first && !text.trim()) { await sleep(1200); text = await read(); }
+    const groups = new Map();
+    let maxTime = sync.lastPullMs || 0;
+    text.split('\n').forEach(line => {
+      if (!line.trim()) return;
+      let x; try { x = JSON.parse(line); } catch (e) { return; }
+      if (!x || x.event !== 'message' || !x.message) return;
+      const m = /^AICO1\|([^|]*)\|(\d+)\|(\d+)\|([\s\S]*)$/.exec(x.message);
+      if (!m) return;
+      const sid = m[1], idx = +m[2], tot = +m[3], data = m[4];
+      if (!groups.has(sid)) groups.set(sid, { n: tot, parts: [] });
+      groups.get(sid).parts[idx] = data;
+      maxTime = Math.max(maxTime, (x.time || 0) * 1000);
+    });
+    let got = 0, changed = 0;
+    for (const g of groups.values()) {
+      if (g.parts.filter(p => typeof p === 'string').length !== g.n) continue;
+      try { const env = await unpackSync(g.parts.join('')); got++; changed += mergeEnvelope(env); }
+      catch (e) { /* 다른 방 코드로 만든 메시지나 깨진 조각은 건너뛴다 */ }
+    }
+    if (maxTime) sync.lastPullMs = maxTime;
+    return { got, changed };
+  }
+
+  async function syncPublish(full, force) {
+    let env = buildEnvelope(full);
+    let b64 = await packSync(env);
+    let guard = 0;
+    while (b64.length > SYNC_CHUNK * SYNC_MAX_PARTS && env.logs.length > 0 && guard < 60) {
+      env.logs = env.logs.slice(0, Math.max(0, env.logs.length - 3));
+      b64 = await packSync(env);
+      guard++;
+    }
+    if (b64.length > SYNC_CHUNK * SYNC_MAX_PARTS) throw new Error('보낼 내용이 너무 커요. 「기록」에서 오래된 회의를 정리해 주세요.');
+    const sig = JSON.stringify(env, (k, v) => (k === 'at' ? 0 : v));
+    /* 같은 내용은 다시 올리지 않는다. 다만 오래(1시간) 안 올렸거나 직접 누른 경우는 상대를 위해 한 번 더 올린다. */
+    if (!full && !force && sig === sync.lastPubSig && Date.now() - (sync.lastPubAt || 0) < 3600000) return 0;
+    const parts = [];
+    for (let i = 0; i < b64.length; i += SYNC_CHUNK) parts.push(b64.slice(i, i + SYNC_CHUNK));
+    const sid = uid().slice(0, 12);
+    for (let i = 0; i < parts.length; i++) {
+      const r = await fetch(SYNC_RELAY + '/' + syncTopic(), {
+        method: 'POST', headers: { 'Content-Type': 'text/plain' },
+        body: 'AICO1|' + sid + '|' + i + '|' + parts.length + '|' + parts[i]
+      });
+      if (!r.ok) throw new Error('보내지 못했어요(' + r.status + ')');
+    }
+    sync.lastPubSig = sig; sync.lastPubAt = Date.now();
+    return parts.length;
+  }
+
+  function setSyncStatus(st, err) {
+    sync.status = st; sync.err = err || '';
+    saveRaw(LS.sync, sync);
+    renderSync(); renderSyncPill();
+  }
+
+  async function syncNow(opts) {
+    opts = opts || {};
+    if (!sync.room) { if (opts.manual) alertBox('먼저 방 코드를 만들거나 넣어 주세요.'); return; }
+    if (!syncCanCrypt) { setSyncStatus('error', '이 브라우저는 암호화를 지원하지 않아요'); return; }
+    if (syncBusy) { syncQueued = true; return; }
+    syncBusy = true;
+    setSyncStatus('syncing');
+    let pulled = { got: 0, changed: 0 }, sent = 0;
+    try {
+      pulled = await syncPull(!!opts.full || !sync.lastPullMs);
+      if (opts.full || opts.manual || Date.now() - (sync.lastPubAt || 0) > 15000) sent = await syncPublish(!!opts.full, !!opts.manual);
+      sync.lastOkAt = Date.now();
+      sync.note = '받음 ' + pulled.got + '건 · 바뀐 것 ' + pulled.changed + '개 · 보냄 ' + (sent ? sent + '조각' : '없음');
+      setSyncStatus('ok');
+      if (opts.manual) alertBox('🔄 동기화했어요 · ' + sync.note);
+    } catch (e) {
+      setSyncStatus('error', (e && e.message) || '동기화 실패');
+      if (opts.manual) alertBox('동기화하지 못했어요: ' + ((e && e.message) || e));
+    } finally {
+      syncBusy = false;
+      if (syncQueued) { syncQueued = false; setTimeout(() => { syncNow().catch(() => {}); }, 1500); }
+    }
+    return { pulled, sent };
+  }
+
+  function scheduleSync(delay) {
+    if (!sync.room || applyingRemote || !syncCanCrypt) return;
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(() => { syncNow().catch(() => {}); }, delay == null ? 2500 : delay);
+  }
+  onLocalChange = () => { scheduleSync(2500); };
+
+  async function joinSyncRoom(code, silent) {
+    const urlish = /[#&]sync=([^&]+)/.exec(String(code || ''));
+    const room = normRoom(urlish ? urlish[1] : code);
+    if (room.length !== SYNC_ROOM_LEN) { if (!silent) alertBox('방 코드는 10자리예요. 예) 7K2M9-QX4AB'); return false; }
+    sync.room = room; sync.lastPullMs = 0; sync.lastPubSig = ''; sync.lastPubAt = 0; sync.lastOkAt = 0; sync.keysAt = 0;
+    syncKeyCache = { room: '', key: null };
+    saveRaw(LS.sync, sync);
+    renderSync(); renderSyncPill();
+    await syncNow({ full: true });
+    if (!silent) alertBox('🔗 방 ' + fmtRoom(room) + '에 연결했어요. 이제 두 기기가 같은 내용을 봐요.');
+    return true;
+  }
+
+  function leaveSyncRoom() {
+    if (!confirm('이 기기를 동기화 방에서 빼낼까요? 저장된 내용은 그대로 남아요.')) return;
+    sync.room = ''; sync.status = 'off'; sync.err = ''; sync.lastPullMs = 0; sync.lastPubSig = ''; sync.lastOkAt = 0;
+    syncKeyCache = { room: '', key: null };
+    saveRaw(LS.sync, sync);
+    renderSync(); renderSyncPill();
+    alertBox('동기화를 끊었어요. 내용은 이 기기에 그대로 있어요.');
+  }
+
+  function syncCounts() {
+    const done = todos.filter(t => t.status === 'done').length;
+    return '회의 ' + logs.length + '개 · 할 일 ' + todos.length + '개(완료 ' + done + '개) · 직원 ' + conf.staff.length + '명';
+  }
+  function syncStatusLabel() {
+    if (!sync.room) return { cls: 'off', text: '동기화 꺼짐' };
+    if (sync.status === 'syncing') return { cls: 'busy', text: '동기화 중…' };
+    if (sync.status === 'error') return { cls: 'err', text: '오류 · ' + (sync.err || '연결 실패') };
+    if (sync.lastOkAt) return { cls: 'ok', text: '동기화됨 · ' + fmtTime(sync.lastOkAt) };
+    return { cls: 'idle', text: '연결됨 · 기다리는 중' };
+  }
+
+  function renderSyncPill() {
+    const b = $('#syncPill'); if (!b) return;
+    const s = syncStatusLabel();
+    b.className = 'sync-pill ' + s.cls;
+    b.textContent = !sync.room ? '🔄 기기 동기화' : s.cls === 'ok' ? '🔄 동기화됨' : s.cls === 'busy' ? '⟳ 동기화 중' : s.cls === 'err' ? '⚠️ 동기화 오류' : '🔄 동기화';
+    b.title = s.text + (sync.room ? ' · 방 ' + fmtRoom(sync.room) : '');
+  }
+
+  function renderSync() {
+    const box = $('#syncCard'); if (!box) return;
+    const s = syncStatusLabel();
+    const head = '<div class="sync-head"><h3>🔄 기기 동기화 <span class="sync-badge ' + s.cls + '">' + esc(s.text) + '</span></h3>' +
+      '<p class="muted">PC와 휴대폰이 <b>같은 회의 기록·할 일·완료 목록·직원 설정</b>을 보게 해요. 로그인 없이 「방 코드」만 맞추면 이어서 자동으로 주고받아요.</p></div>';
+    if (!syncCanCrypt) {
+      box.innerHTML = head + '<p class="notice card">이 브라우저에서는 기기 동기화를 쓸 수 없어요. https 주소(크롬·사파리·엣지 최신)에서 열어 주세요.</p>';
+      return;
+    }
+    let body;
+    if (!sync.room) {
+      body = '<div class="sync-setup">' +
+        '<div class="sync-step"><b>① 이 기기를 방으로 열기</b>' +
+        '<p class="muted">처음 쓰는 기기라면 여기서 방을 만들어요. 다른 기기에서 이 코드를 넣으면 연결돼요.</p>' +
+        '<button id="syncCreate" class="primary">방 코드 만들기</button></div>' +
+        '<div class="sync-or">또는</div>' +
+        '<div class="sync-step"><b>② 다른 기기의 방 코드 넣기</b>' +
+        '<div class="row"><input id="syncRoomInput" placeholder="예) 7K2M9-QX4AB" maxlength="13" autocapitalize="characters" autocomplete="off">' +
+        '<button id="syncJoinBtn">연결</button></div>' +
+        '<p class="muted">PC 화면의 QR을 휴대폰 카메라로 찍어도 바로 연결돼요.</p></div>' +
+        '</div>';
+    } else {
+      body = '<div class="sync-room-box">' +
+        '<div class="sync-room"><span class="muted">방 코드</span> <b class="sync-code">' + esc(fmtRoom(sync.room)) + '</b>' +
+        '<span class="sync-room-btns">' +
+        '<button id="syncQr" class="ghost">📷 QR로 연결</button>' +
+        '<button id="syncCopy" class="ghost">복사</button></span></div>' +
+        '<p class="sync-now">이 기기: <b>' + esc(syncCounts()) + '</b></p>' +
+        '<div class="row sync-actions">' +
+        '<button id="syncNowBtn" class="primary">지금 동기화</button>' +
+        '<button id="syncFullBtn" class="ghost">전체 다시 보내기</button>' +
+        '<button id="syncLeaveBtn" class="ghost danger">방 나가기</button></div>' +
+        '<label class="check"><input type="checkbox" id="syncKeysChk"' + (sync.includeKeys ? ' checked' : '') + '> API 키도 함께 주고받기 (암호화해서 보내요)</label>' +
+        '<p class="muted sync-note">· 내용은 방 코드로 암호화해 중계 서버(ntfy.sh)에 최근 12시간만 머물러요. 이 사이트 서버에는 저장하지 않아요.<br>' +
+        '· 두 기기를 함께 열어 두면 저장할 때마다 자동으로 맞춰요.<br>' +
+        (sync.status === 'error' ? '· <b>중계가 막히면</b> 아래 「인터넷 중계 없이 코드·링크로 직접 주고받기」를 쓰면 같은 내용을 옮길 수 있어요.<br>' : '') +
+        '· 마지막: ' + (sync.note ? esc(sync.note) : '—') + '</p>' +
+        '</div>';
+    }
+    box.innerHTML = head + body +
+      '<details class="sync-manual"><summary>인터넷 중계 없이 코드·링크로 직접 주고받기</summary>' +
+      '<p class="muted">중계가 막히거나 12시간 넘게 지난 내용을 옮길 때 써요. 한쪽에서 「링크 만들기」로 만든 링크를 카톡 「나에게 보내기」로 보내고, 다른 기기에서 붙여넣으면 돼요.</p>' +
+      '<div class="row"><button id="syncMakeLink" class="ghost">링크 만들기</button>' +
+      '<button id="syncSaveFile" class="ghost">파일로 저장</button>' +
+      '<button id="syncPickFile" class="ghost">파일 불러오기</button></div>' +
+      '<textarea id="syncLinkBox" rows="3" placeholder="받은 링크나 코드를 여기에 붙여넣으세요"></textarea>' +
+      '<div class="row"><button id="syncApplyLink" class="primary">붙여넣은 내용 불러오기</button></div>' +
+      '</details>';
+    const c = $('#syncCreate'); if (c) c.onclick = async () => {
+      sync.room = newRoomCode();
+      await joinSyncRoom(sync.room);
+      if (window.matchMedia('(min-width: 900px)').matches) openSyncQr();
+    };
+    const j = $('#syncJoinBtn'); if (j) j.onclick = () => { joinSyncRoom(($('#syncRoomInput') || {}).value || ''); };
+    const q = $('#syncQr'); if (q) q.onclick = openSyncQr;
+    const cp = $('#syncCopy'); if (cp) cp.onclick = async () => {
+      try { await navigator.clipboard.writeText(fmtRoom(sync.room)); alertBox('방 코드를 복사했어요. 다른 기기의 「방 코드 넣기」에 붙여넣으세요.'); }
+      catch (e) { alertBox('복사하지 못했어요. 코드를 직접 적어 주세요: ' + fmtRoom(sync.room)); }
+    };
+    const nb = $('#syncNowBtn'); if (nb) nb.onclick = () => { syncNow({ manual: true }); };
+    const fb = $('#syncFullBtn'); if (fb) fb.onclick = () => { syncNow({ manual: true, full: true }); };
+    const lb = $('#syncLeaveBtn'); if (lb) lb.onclick = leaveSyncRoom;
+    const kc = $('#syncKeysChk'); if (kc) kc.onchange = () => {
+      sync.includeKeys = kc.checked; saveRaw(LS.sync, sync); sync.lastPubSig = '';
+      if (kc.checked) { sync.keysAt = Date.now(); syncNow({ manual: true, full: true }); }
+      else alertBox('이제 API 키는 보내지 않아요. (이미 보낸 암호문은 12시간 뒤 사라져요)');
+    };
+    const ml = $('#syncMakeLink'); if (ml) ml.onclick = makeSyncLink;
+    const sf = $('#syncSaveFile'); if (sf) sf.onclick = saveSyncFile;
+    const pf = $('#syncPickFile'); if (pf) pf.onclick = pickSyncFile;
+    const al = $('#syncApplyLink'); if (al) al.onclick = () => applySyncLink(($('#syncLinkBox') || {}).value || '');
+  }
+
+  function openSyncQr() {
+    if (!sync.room) return alertBox('먼저 방을 만들어 주세요.');
+    const url = syncLink();
+    const box = $('#syncQrBox');
+    if (box) {
+      if (window.qrcode) {
+        try {
+          const q = qrcode(0, 'M'); q.addData(url); q.make();
+          box.innerHTML = q.createSvgTag({ cellSize: 5, margin: 2, scalable: true });
+        } catch (e) { box.innerHTML = '<p class="muted">QR을 만들지 못했어요. 아래 코드를 직접 넣어 주세요.</p>'; }
+      } else box.innerHTML = '<p class="muted">QR을 불러오지 못했어요. 아래 코드를 직접 넣어 주세요.</p>';
+    }
+    const codeEl = $('#syncQrCode'); if (codeEl) codeEl.textContent = fmtRoom(sync.room);
+    const linkEl = $('#syncQrLink'); if (linkEl) linkEl.value = url;
+    openModal('syncModal');
+  }
+
+  async function makeSyncLink() {
+    if (!syncCanCrypt) return alertBox('이 브라우저는 암호화를 지원하지 않아요.');
+    try {
+      const room = sync.room || newRoomCode();
+      const env = buildEnvelope(true);
+      const code = await withRoom(room, () => packSync(env));
+      if (code.length > 300000) return alertBox('보낼 내용이 너무 커요. 「기록」에서 오래된 회의를 정리해 주세요.');
+      const url = location.origin + location.pathname + '#load=' + room + '.' + code;
+      const ta = $('#syncLinkBox'); if (ta) ta.value = url;
+      try { await navigator.clipboard.writeText(url); alertBox('링크를 만들어 복사했어요. 카톡 「나에게 보내기」 등으로 다른 기기에 보내 주세요.'); }
+      catch (e) { alertBox('링크를 만들었어요. 아래 칸의 링크를 복사해 다른 기기로 보내 주세요.'); }
+    } catch (e) { alertBox('링크를 만들지 못했어요: ' + ((e && e.message) || e)); }
+  }
+
+  function saveSyncFile() {
+    try {
+      download('ai-company-동기화-' + new Date().toISOString().slice(0, 10) + '.json',
+        JSON.stringify({ app: 'ai-company', version: 2, at: Date.now(), conf, logs, todos, tombs }, null, 2), 'application/json');
+      alertBox('동기화 파일을 저장했어요. 다른 기기의 「파일 불러오기」로 열면 내용이 합쳐져요.');
+    } catch (e) { alertBox('파일로 저장하지 못했어요.'); }
+  }
+
+  function pickSyncFile() {
+    const inp = document.createElement('input');
+    inp.type = 'file'; inp.accept = '.json,application/json';
+    inp.onchange = async () => {
+      const f = inp.files && inp.files[0]; if (!f) return;
+      try { importBundle(JSON.parse(await f.text())); }
+      catch (e) { alertBox('파일을 읽지 못했어요: ' + ((e && e.message) || e)); }
+    };
+    inp.click();
+  }
+
+  /* 백업 파일·링크에서 온 묶음을 합친다 */
+  function importBundle(j) {
+    if (!j || typeof j !== 'object') return alertBox('형식이 달라요.');
+    const env = {
+      v: 1, dev: j.dev || 'import', at: Date.now(),
+      conf: j.conf || null,
+      logs: Array.isArray(j.logs) ? j.logs : [],
+      todos: Array.isArray(j.todos) ? j.todos : [],
+      tombs: j.tombs && typeof j.tombs === 'object' ? Object.entries(j.tombs) : (Array.isArray(j.tombs) ? j.tombs : []),
+      keys: sync.includeKeys ? (j.keys || null) : null
+    };
+    if (!env.logs.length && !env.todos.length && !env.conf) return alertBox('담긴 내용이 없어요.');
+    const n = mergeEnvelope(env);
+    renderSync();
+    alertBox(n ? '📥 이 기기에 ' + n + '개 항목을 더했어요.' : '이미 같은 내용이에요.');
+    return n;
+  }
+
+  async function applySyncLink(text) {
+    const raw = String(text || '').trim();
+    if (!raw) return alertBox('붙여넣은 내용이 없어요.');
+    if (raw.charAt(0) === '{') {
+      try { return importBundle(JSON.parse(raw)); }
+      catch (e) { return alertBox('내용을 읽지 못했어요. 링크나 파일 내용을 통째로 붙여넣어 주세요.'); }
+    }
+    const m = /([2-9A-HJ-NP-Z]{10})\.([A-Za-z0-9_-]{20,})/i.exec(raw);
+    if (!m) return alertBox('링크 형식이 아니에요. 「링크 만들기」로 만든 링크를 통째로 붙여넣어 주세요.');
+    const room = m[1].toUpperCase(), code = m[2];
+    try {
+      const env = await withRoom(room, () => unpackSync(code));
+      const n = mergeEnvelope(env);
+      renderSync();
+      alertBox(n ? '📥 이 기기에 ' + n + '개 항목을 더했어요.' : '이미 같은 내용이에요.');
+    } catch (e) { alertBox('불러오지 못했어요. 링크가 잘리지 않았는지 확인해 주세요.'); }
+  }
+
+  function handleSyncHash() {
+    const h = location.hash || '';
+    let m = /[#&]sync=([^&]+)/.exec(h);
+    if (m) {
+      const code = decodeURIComponent(m[1]);
+      try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+      joinSyncRoom(code).catch(() => {});
+      return true;
+    }
+    m = /[#&]load=([^&]+)/.exec(h);
+    if (m) {
+      const val = decodeURIComponent(m[1]);
+      try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+      applySyncLink(val).catch(() => {});
+      return true;
+    }
+    return false;
+  }
+
+  setInterval(() => {
+    if (sync.room && !syncBusy && document.visibilityState === 'visible') syncNow().catch(() => {});
+  }, 60000);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && sync.room) syncNow().catch(() => {});
+  });
+  window.addEventListener('focus', () => {
+    if (sync.room && !syncBusy && Date.now() - (sync.lastOkAt || 0) > 20000) syncNow().catch(() => {});
+  });
+
   applyTheme(themeNow());
   window.matchMedia('(prefers-color-scheme: light)').addEventListener?.('change', () => { if (themeNow() === 'auto') applyTheme('auto'); });
-  saveConf();
+  saveConf(true);
   renderBrand();
   renderStaff();
   renderKeys();
@@ -2475,6 +3055,13 @@ claude</pre>
   renderTodos();
   renderCarryHint();
   renderSide();
+  renderSync();
+  renderSyncPill();
+  const syncPillEl = $('#syncPill');
+  if (syncPillEl) syncPillEl.onclick = () => {
+    showTab('keys');
+    setTimeout(() => { const c = $('#syncCard'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 80);
+  };
   if (window.AIVault) { window.AIVault.onChange(renderVault); renderVault(); }
   if (window.matchMedia('(max-width: 900px)').matches) { const vo = $('#vOffice'); if (vo) vo.classList.add('folded'); }
   $('#btnVault').addEventListener('click', () => { if (current) vaultSave(current, true); else alertBox('열린 회의가 없어요.'); });
@@ -2503,5 +3090,7 @@ claude</pre>
   const seenIntro = localStorage.getItem(LS.intro);
   showTab(seenIntro ? 'meeting' : 'intro');
   localStorage.setItem(LS.intro, '1');
+  if (sync.room) setTimeout(() => { syncNow().catch(() => {}); }, 1200);
+  if (!handleSyncHash()) { /* #sync=·#load= 링크가 아니면 그대로 */ }
   setTimeout(() => { renderAttendees(); renderProgress(); }, 0);
 })();

@@ -1098,3 +1098,99 @@ main {
 .guide-detail pre { background: rgba(0,0,0,.35); border: 1px solid var(--line); border-radius: 10px; padding: .6rem .8rem; font-size: .8rem; overflow-x: auto; }
 .guide-detail code { background: rgba(0,0,0,.35); border-radius: 5px; padding: 0 .3rem; font-size: .82rem; }
 @media (prefers-reduced-motion: reduce) { .scene { transition: none; } .scene.on * { animation: none !important; opacity: 1 !important; } }
+/* ── 완료 목록 ─────────────────────────────────────────── */
+.done-box { margin-top: 1rem; padding: .2rem .75rem; }
+.done-box > summary {
+  cursor: pointer; padding: .6rem .1rem; font-weight: 800; font-size: .92rem;
+  display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; list-style: none;
+}
+.done-box > summary::-webkit-details-marker { display: none; }
+.done-box > summary::before { content: '▸'; color: var(--text-3); font-size: .8rem; transition: transform .15s; }
+.done-box[open] > summary::before { transform: rotate(90deg); }
+.done-box #todoDoneCount {
+  background: color-mix(in srgb, var(--ok) 18%, transparent); color: var(--ok);
+  border: 1px solid color-mix(in srgb, var(--ok) 35%, transparent);
+  border-radius: 999px; padding: 0 .5rem; font-size: .78rem; line-height: 1.6;
+}
+.done-box .done-sum { font-weight: 500; font-size: .76rem; color: var(--text-3); }
+.done-list { display: flex; flex-direction: column; gap: .35rem; padding: 0 0 .7rem; }
+.done-empty { padding: .2rem .1rem .6rem; }
+.done-row {
+  display: flex; align-items: center; gap: .5rem; flex-wrap: wrap;
+  background: color-mix(in srgb, var(--ok) 5%, var(--surface));
+  border: 1px solid var(--line); border-radius: var(--r-md); padding: .5rem .65rem;
+}
+.done-row .d-body { flex: 1 1 12rem; min-width: 0; }
+.done-row .d-task { font-size: .87rem; line-height: 1.45; color: var(--text-2); overflow-wrap: anywhere; }
+.done-row .d-meta { display: flex; gap: .4rem; flex-wrap: wrap; margin-top: .22rem; font-size: .72rem; color: var(--text-3); align-items: center; }
+.done-row .t-owner {
+  font-size: .72rem; font-weight: 700; color: var(--text-2); background: var(--tint);
+  border: 1px solid var(--line); border-radius: 999px; padding: 0 .45rem;
+}
+.done-row .d-when { color: var(--ok); font-weight: 600; }
+.done-row .d-back, .done-row .d-del { min-height: 1.9rem; padding: .1rem .5rem; font-size: .76rem; }
+.done-row .d-del { color: var(--text-3); background: transparent; border-color: transparent; }
+.done-row .d-del:hover:not(:disabled) { color: var(--danger); background: color-mix(in srgb, var(--danger) 10%, transparent); }
+
+/* ── 기기 동기화 ───────────────────────────────────────── */
+.sync-pill {
+  min-height: 2rem; padding: .1rem .6rem; font-size: .78rem; font-weight: 700;
+  border-radius: 999px; background: var(--tint); border: 1px solid var(--line); color: var(--text-2);
+  white-space: nowrap;
+}
+.sync-pill.ok { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 40%, transparent); background: color-mix(in srgb, var(--ok) 12%, transparent); }
+.sync-pill.busy { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 40%, transparent); background: color-mix(in srgb, var(--warn) 12%, transparent); }
+.sync-pill.err { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 40%, transparent); background: color-mix(in srgb, var(--danger) 12%, transparent); }
+
+.card.sync { display: flex; flex-direction: column; gap: .55rem; }
+.sync-head h3 { display: flex; align-items: center; gap: .45rem; flex-wrap: wrap; margin: 0 0 .25rem; }
+.sync-head p { margin: 0; font-size: .85rem; line-height: 1.55; }
+.sync-badge {
+  font-size: .72rem; font-weight: 700; padding: .1rem .5rem; border-radius: 999px;
+  border: 1px solid var(--line); color: var(--text-3); background: var(--tint);
+}
+.sync-badge.ok { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 40%, transparent); background: color-mix(in srgb, var(--ok) 12%, transparent); }
+.sync-badge.busy { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 40%, transparent); background: color-mix(in srgb, var(--warn) 12%, transparent); }
+.sync-badge.err { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 40%, transparent); background: color-mix(in srgb, var(--danger) 12%, transparent); }
+.sync-setup { display: flex; flex-direction: column; gap: .5rem; }
+.sync-step { background: var(--tint); border: 1px solid var(--line); border-radius: var(--r-md); padding: .6rem .7rem; }
+.sync-step p { margin: .25rem 0 .5rem; font-size: .82rem; }
+.sync-or { text-align: center; font-size: .76rem; color: var(--text-3); }
+.sync-room-box { display: flex; flex-direction: column; gap: .5rem; }
+.sync-room { display: flex; align-items: center; gap: .45rem; flex-wrap: wrap; }
+.sync-room .sync-code {
+  font-family: var(--f-mono); font-size: 1.05rem; letter-spacing: .12em;
+  background: var(--tint); border: 1px dashed var(--line-2); border-radius: var(--r-sm); padding: .15rem .5rem;
+}
+.sync-room button { min-height: 1.9rem; padding: .1rem .55rem; font-size: .78rem; }
+.sync-now { margin: 0; font-size: .84rem; color: var(--text-2); }
+.sync-actions { margin: 0; }
+.sync-note { font-size: .76rem; line-height: 1.6; margin: .1rem 0 0; }
+.sync-manual { border-top: 1px dashed var(--line); padding-top: .5rem; }
+.sync-manual > summary { cursor: pointer; font-size: .82rem; font-weight: 700; color: var(--text-2); }
+.sync-manual p { font-size: .8rem; line-height: 1.6; }
+.sync-manual textarea { width: 100%; font-family: var(--f-mono); font-size: .74rem; }
+.sync-qr-card { max-width: 26rem; }
+.sync-qr { display: grid; place-items: center; background: #fff; border-radius: var(--r-md); padding: .7rem; margin: .6rem 0; }
+.sync-qr svg { width: 100%; max-width: 15rem; height: auto; display: block; }
+.sync-qr-code { text-align: center; font-size: .9rem; margin: .2rem 0 .5rem; }
+.sync-qr-code b { font-family: var(--f-mono); letter-spacing: .1em; }
+.sync-qr-link { width: 100%; font-size: .72rem; font-family: var(--f-mono); }
+
+@media (max-width: 640px) {
+  .sync-pill { font-size: .72rem; padding: .1rem .45rem; }
+  .done-row .d-body { flex-basis: 100%; }
+  .done-row .d-back, .done-row .d-del { flex: 0 0 auto; }
+}
+
+/* 동기화: 방 코드 버튼 묶음 · 휴대폰에서도 동기화 상태가 보이게 */
+.sync-room-btns { display: flex; gap: .35rem; margin-left: auto; flex-wrap: wrap; }
+@media (max-width: 900px) {
+  .top-actions { display: flex; }
+  .top-actions #btnThemeTop { display: none; }
+  .sync-pill { min-height: 1.9rem; font-size: .7rem; padding: .05rem .45rem; }
+  .sync-room-btns { margin-left: 0; }
+  .sync-room-btns button { flex: 0 0 auto; }
+}
+
+.intro-sync { margin: .5rem 0 0; font-size: .84rem; line-height: 1.6; }
