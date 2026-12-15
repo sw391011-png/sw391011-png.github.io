@@ -1800,6 +1800,8 @@
       const text = i === 1 && rounds > 1 ? `${rounds}라운드` : label;
       return `<span class="pstep ${cls}"><i>${i < cur ? '✓' : icon}</i>${text}</span>`;
     }).join('') + (running ? `<span class="pstep on" style="margin-left:auto"><i>●</i>진행 중</span>` : '');
+    const curEl = box.querySelector('.pstep.on');
+    if (curEl && box.scrollWidth > box.clientWidth) curEl.scrollIntoView({ inline: 'center', block: 'nearest' });
   }
 
   /* ── 라운드 투표 ──────────────────────────────────────── */
