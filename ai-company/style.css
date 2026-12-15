@@ -346,3 +346,12 @@ button.ghost { background: transparent; }
 .vo-desk { z-index: 3; }
 .vo-p.at-desk .vo-tag, .vo-p.at-desk .vo-st { visibility: hidden; }
 .vo-p.at-desk .vo-bubble { display: none; }
+
+/* v8: 옵시디언 볼트 */
+.vault h3 { margin-bottom: .3rem; }
+.vault-on { color: #7fe0a0; margin: .2rem 0 .4rem; font-size: .92rem; }
+.vault-on code, .vault-tree pre { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.vault-tree { margin-top: .5rem; font-size: .88rem; }
+.vault-tree summary { cursor: pointer; color: var(--accent2); }
+.vault-tree pre { background: rgba(0,0,0,.3); border: 1px solid var(--line); border-radius: 10px; padding: .6rem .8rem; overflow-x: auto; font-size: .78rem; line-height: 1.6; margin: .4rem 0; }
+.vault-hint { margin: .4rem 0 0; color: #7fe0a0; }
