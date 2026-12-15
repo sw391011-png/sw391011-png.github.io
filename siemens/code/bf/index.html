@@ -62,10 +62,13 @@ footer.f a{margin-right:.9rem}
   details[open] summary::after{content:""}
   h2{page-break-after:avoid}
 }
+.shock{position:sticky;top:0;z-index:9;background:#3a1113;color:#ffe6e6;border-bottom:2px solid var(--warn);font-size:.86rem;font-weight:600;line-height:1.5;padding:.55rem 1rem;text-align:center}
+@media(prefers-color-scheme:light){.shock{background:#fff1f1;color:#7a1414}}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"지멘스 BF 장치명·구성 불일치 원인·조치","inLanguage":"ko","url":"https://sw391011-png.github.io/siemens/code/bf/","description":"BF 장치명·구성 불일치 — 물리적으로는 스위치에 연결됐지만, 컨트롤러와 데이터를 교환하지 못합니다. 장치명이 틀렸거나 구성·파라미터가 맞지 않을 때 가장 흔합니다. 주요 원인: PROFINET 장치명 미할당/오타, 오프라인 프로젝트와 장치명 불일치.","about":[{"@type":"Thing","name":"BF"},{"@type":"Thing","name":"BF 점멸"},{"@type":"Thing","name":"BUSF"}],"author":{"@type":"Organization","name":"PLC 닥터"},"publisher":{"@type":"Organization","name":"PLC 닥터"},"dateModified":"2026-12-16","citation":["https://cache.industry.siemens.com/dl/files/131/30598131/att_80295/v1/et200s_im151_3_pn_manual_en-US_en-US.pdf","https://cache.industry.siemens.com/dl/files/314/109478314/att_852126/v3/109478314_FAQ-0F72C0NM_en.pdf"]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"BF은(는) 무슨 뜻인가요?","acceptedAnswer":{"@type":"Answer","text":"물리적으로는 스위치에 연결됐지만, 컨트롤러와 데이터를 교환하지 못합니다. 장치명이 틀렸거나 구성·파라미터가 맞지 않을 때 가장 흔합니다."}},{"@type":"Question","name":"BF 조치 방법은?","acceptedAnswer":{"@type":"Answer","text":"TIA → 온라인 접속 → 장치명과 프로젝트 이름을 비교합니다. 장치명을 다시 할당합니다(Assign device name). 구성을 다시 다운로드합니다. IO 컨트롤러가 RUN인지 확인합니다. BF가 빠르게 점멸하면 SINAMICS는 A08526(사이클릭 연결 없음)도 함께 확인합니다."}}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"PLC 닥터","item":"https://sw391011-png.github.io/siemens/"},{"@type":"ListItem","position":2,"name":"코드 전체 목록","item":"https://sw391011-png.github.io/siemens/code/"},{"@type":"ListItem","position":3,"name":"BF","item":"https://sw391011-png.github.io/siemens/code/bf/"}]}]}</script>
 </head>
 <body>
+<div class="shock" role="note">⚡ 감전 주의: 전원 차단 후 DC링크 커패시터 방전(최소 5분 이상 대기 및 잔류전압 확인) 전까지 단자 접촉 금지</div>
 <header class="top"><div class="in"><a href="/siemens/"><b>PLC 닥터</b></a>
 <span class="tag">지멘스 알람 한글 해석</span>
 <a class="tag" href="/siemens/code/">코드 전체 목록</a>

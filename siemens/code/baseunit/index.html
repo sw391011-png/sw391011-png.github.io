@@ -62,10 +62,13 @@ footer.f a{margin-right:.9rem}
   details[open] summary::after{content:""}
   h2{page-break-after:avoid}
 }
+.shock{position:sticky;top:0;z-index:9;background:#3a1113;color:#ffe6e6;border-bottom:2px solid var(--warn);font-size:.86rem;font-weight:600;line-height:1.5;padding:.55rem 1rem;text-align:center}
+@media(prefers-color-scheme:light){.shock{background:#fff1f1;color:#7a1414}}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"지멘스 BaseUnit 전위 그룹 시작/연장 원인·조치","inLanguage":"ko","url":"https://sw391011-png.github.io/siemens/code/baseunit/","description":"BaseUnit 전위 그룹 시작/연장 — 밝은색(흰색) BaseUnit BU...D는 새 전위 그룹을 열고 L+를 공급합니다. 어두운색 BU...B는 왼쪽 모듈의 전원·AUX 버스를 이어받습니다. 주요 원인: CPU/IM 오른쪽 첫 24V 모듈을 어두운색에 장착, 밝은색 BU…","about":[{"@type":"Thing","name":"BaseUnit"},{"@type":"Thing","name":"BU...D"},{"@type":"Thing","name":"BU...B"}],"author":{"@type":"Organization","name":"PLC 닥터"},"publisher":{"@type":"Organization","name":"PLC 닥터"},"dateModified":"2026-12-16","citation":["https://docs.tia.siemens.cloud/r/simatic_et_200sp_manual_collection_enus_20/basic-information/distributed-i/o-system/application-planning/selecting-the-baseunit-for-i/o-modules/digital-fail-safe-communication-technology-or-analog-modules-without-temperature-measurement","https://docs.tia.siemens.cloud/r/en-us/v20/editing-devices-and-networks/additional-information-on-configurations/distributed-i/o/et-200sp/interface-module-parameters/group-diagnostics-missing-supply-voltage-l"]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"BaseUnit은(는) 무슨 뜻인가요?","acceptedAnswer":{"@type":"Answer","text":"밝은색(흰색) BaseUnit BU...D는 새 전위 그룹을 열고 L+를 공급합니다. 어두운색 BU...B는 왼쪽 모듈의 전원·AUX 버스를 이어받습니다."}},{"@type":"Question","name":"BaseUnit 조치 방법은?","acceptedAnswer":{"@type":"Answer","text":"첫 24V DC I/O 모듈이 밝은색 BU...D에 있는지 확인합니다. 새 그룹을 열려면 BU...D를 쓰고, 이어쓸 때만 BU...B를 씁니다. 밝은색 BU에 모듈이 없으면 슬롯 추가 기능에 1을 넣어 IM이 그룹 시작을 알 수 있게 합니다. 그룹 진단 누락 L+가 엉뚱한 그룹에 붙는지 확인합니다."}}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"PLC 닥터","item":"https://sw391011-png.github.io/siemens/"},{"@type":"ListItem","position":2,"name":"코드 전체 목록","item":"https://sw391011-png.github.io/siemens/code/"},{"@type":"ListItem","position":3,"name":"BaseUnit","item":"https://sw391011-png.github.io/siemens/code/baseunit/"}]}]}</script>
 </head>
 <body>
+<div class="shock" role="note">⚡ 감전 주의: 전원 차단 후 DC링크 커패시터 방전(최소 5분 이상 대기 및 잔류전압 확인) 전까지 단자 접촉 금지</div>
 <header class="top"><div class="in"><a href="/siemens/"><b>PLC 닥터</b></a>
 <span class="tag">지멘스 알람 한글 해석</span>
 <a class="tag" href="/siemens/code/">코드 전체 목록</a>

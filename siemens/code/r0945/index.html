@@ -62,10 +62,13 @@ footer.f a{margin-right:.9rem}
   details[open] summary::after{content:""}
   h2{page-break-after:avoid}
 }
+.shock{position:sticky;top:0;z-index:9;background:#3a1113;color:#ffe6e6;border-bottom:2px solid var(--warn);font-size:.86rem;font-weight:600;line-height:1.5;padding:.55rem 1rem;text-align:center}
+@media(prefers-color-scheme:light){.shock{background:#fff1f1;color:#7a1414}}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"지멘스 r0945 드라이브 폴트·알람 읽는 파라미터 원인·조치","inLanguage":"ko","url":"https://sw391011-png.github.io/siemens/code/r0945/","description":"r0945 드라이브 폴트·알람 읽는 파라미터 — 패널에 코드가 보여도 값까지 봐야 원인이 좁혀집니다. 폴트 버퍼는 현재 고장과 과거 케이스를 함께 보관합니다.","about":[{"@type":"Thing","name":"r0945"},{"@type":"Thing","name":"r0947"},{"@type":"Thing","name":"r0949"}],"author":{"@type":"Organization","name":"PLC 닥터"},"publisher":{"@type":"Organization","name":"PLC 닥터"},"dateModified":"2026-12-16","citation":["https://cache.industry.siemens.com/dl/files/911/99682911/att_863921/v1/S120_S150_List_Manual_LH1_0414_eng.pdf","https://cache.industry.siemens.com/dl/files/922/109817922/att_1133717/v1/G120C_list_man_0223_en-US.pdf","https://cache.industry.siemens.com/dl/files/936/109810936/att_1104135/v1/V90_PN_1FL6_op_instr_0522_en-US.pdf"]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"r0945은(는) 무슨 뜻인가요?","acceptedAnswer":{"@type":"Answer","text":"패널에 코드가 보여도 값까지 봐야 원인이 좁혀집니다. 폴트 버퍼는 현재 고장과 과거 케이스를 함께 보관합니다."}},{"@type":"Question","name":"r0945 조치 방법은?","acceptedAnswer":{"@type":"Answer","text":"r0945: 폴트 코드 버퍼. [0]이 현재 고장 1번, [8]부터 과거 케이스입니다. r0947: 폴트 번호, r0949: 폴트 값(상·비트·파라미터 번호). r2131: 현재 활성 폴트 코드(0이면 없음), r2132: 마지막 알람 코드. V90·S210 등 4자리 표기 기기는 r2122(알람 코드)·r2124(알람 값)를 함께 봅니다. r0026: DC링크 전압. 전원·프리차징 문제를 볼 때 먼저 확인합니다."}}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"PLC 닥터","item":"https://sw391011-png.github.io/siemens/"},{"@type":"ListItem","position":2,"name":"코드 전체 목록","item":"https://sw391011-png.github.io/siemens/code/"},{"@type":"ListItem","position":3,"name":"r0945","item":"https://sw391011-png.github.io/siemens/code/r0945/"}]}]}</script>
 </head>
 <body>
+<div class="shock" role="note">⚡ 감전 주의: 전원 차단 후 DC링크 커패시터 방전(최소 5분 이상 대기 및 잔류전압 확인) 전까지 단자 접촉 금지</div>
 <header class="top"><div class="in"><a href="/siemens/"><b>PLC 닥터</b></a>
 <span class="tag">지멘스 알람 한글 해석</span>
 <a class="tag" href="/siemens/code/">코드 전체 목록</a>

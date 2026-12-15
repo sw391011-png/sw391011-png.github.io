@@ -62,10 +62,13 @@ footer.f a{margin-right:.9rem}
   details[open] summary::after{content:""}
   h2{page-break-after:avoid}
 }
+.shock{position:sticky;top:0;z-index:9;background:#3a1113;color:#ffe6e6;border-bottom:2px solid var(--warn);font-size:.86rem;font-weight:600;line-height:1.5;padding:.55rem 1rem;text-align:center}
+@media(prefers-color-scheme:light){.shock{background:#fff1f1;color:#7a1414}}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"지멘스 GSDML 장치 유형 다름 원인·조치","inLanguage":"ko","url":"https://sw391011-png.github.io/siemens/code/gsdml/","description":"GSDML 장치 유형 다름 — 프로젝트에 설치된 GSDML과 실제 장치 펌웨어·GSDML 판본이 다르면 온라인/오프라인 불일치나 장치 유형 오류가 납니다. 주요 원인: 구버전 GSDML 설치, 장치 펌웨어 업데이트 후 GSDML 미갱신.","about":[{"@type":"Thing","name":"GSDML"},{"@type":"Thing","name":"GSD"},{"@type":"Thing","name":"장치 유형 다름"}],"author":{"@type":"Organization","name":"PLC 닥터"},"publisher":{"@type":"Organization","name":"PLC 닥터"},"dateModified":"2026-12-16","citation":["https://docs.tia.siemens.cloud/r/en-us/v20/editing-devices-and-networks/creating-configurations/configuring-profinet-io/configure-profinet-io/addressing-profinet-devices/assigning-the-device-name-and-ip-address"]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"GSDML은(는) 무슨 뜻인가요?","acceptedAnswer":{"@type":"Answer","text":"프로젝트에 설치된 GSDML과 실제 장치 펌웨어·GSDML 판본이 다르면 온라인/오프라인 불일치나 장치 유형 오류가 납니다."}},{"@type":"Question","name":"GSDML 조치 방법은?","acceptedAnswer":{"@type":"Answer","text":"장치 명판의 주문번호와 펌웨어를 확인합니다. 제조사에서 해당 펌웨어용 GSDML을 받습니다. TIA → Options → Manage general station description files에서 교체합니다. 카탈로그에서 장치를 다시 선택하고 컴파일·다운로드합니다."}}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"PLC 닥터","item":"https://sw391011-png.github.io/siemens/"},{"@type":"ListItem","position":2,"name":"코드 전체 목록","item":"https://sw391011-png.github.io/siemens/code/"},{"@type":"ListItem","position":3,"name":"GSDML","item":"https://sw391011-png.github.io/siemens/code/gsdml/"}]}]}</script>
 </head>
 <body>
+<div class="shock" role="note">⚡ 감전 주의: 전원 차단 후 DC링크 커패시터 방전(최소 5분 이상 대기 및 잔류전압 확인) 전까지 단자 접촉 금지</div>
 <header class="top"><div class="in"><a href="/siemens/"><b>PLC 닥터</b></a>
 <span class="tag">지멘스 알람 한글 해석</span>
 <a class="tag" href="/siemens/code/">코드 전체 목록</a>

@@ -62,10 +62,13 @@ footer.f a{margin-right:.9rem}
   details[open] summary::after{content:""}
   h2{page-break-after:avoid}
 }
+.shock{position:sticky;top:0;z-index:9;background:#3a1113;color:#ffe6e6;border-bottom:2px solid var(--warn);font-size:.86rem;font-weight:600;line-height:1.5;padding:.55rem 1rem;text-align:center}
+@media(prefers-color-scheme:light){.shock{background:#fff1f1;color:#7a1414}}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"지멘스 DIAG LED ET 200SP 모듈 DIAG/PWR LED 원인·조치","inLanguage":"ko","url":"https://sw391011-png.github.io/siemens/code/diag-led/","description":"DIAG LED ET 200SP 모듈 DIAG/PWR LED — DIAG 소등은 백플레인 버스 전원이 정상이 아님, 점멸은 파라미터 미할당 또는 모듈/채널 진단 있음, 점등은 정상입니다. 주요 원인: 백플레인 전원 없음, 파라미터 미할당.","about":[{"@type":"Thing","name":"DIAG LED"},{"@type":"Thing","name":"PWR LED"}],"author":{"@type":"Organization","name":"PLC 닥터"},"publisher":{"@type":"Organization","name":"PLC 닥터"},"dateModified":"2026-12-16","citation":["https://cache.industry.siemens.com/dl/files/542/66912542/att_882645/v1/et200sp_di_8x24vdc_hf_manual_en-US_en-US.pdf"]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"DIAG LED은(는) 무슨 뜻인가요?","acceptedAnswer":{"@type":"Answer","text":"DIAG 소등은 백플레인 버스 전원이 정상이 아님, 점멸은 파라미터 미할당 또는 모듈/채널 진단 있음, 점등은 정상입니다."}},{"@type":"Question","name":"DIAG LED 조치 방법은?","acceptedAnswer":{"@type":"Answer","text":"PWR LED로 모듈 공급 전압을 확인합니다. DIAG 점멸이면 TIA에서 파라미터 할당 여부를 확인합니다. 채널 진단이면 해당 채널 배선을 확인합니다."}}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"PLC 닥터","item":"https://sw391011-png.github.io/siemens/"},{"@type":"ListItem","position":2,"name":"코드 전체 목록","item":"https://sw391011-png.github.io/siemens/code/"},{"@type":"ListItem","position":3,"name":"DIAG LED","item":"https://sw391011-png.github.io/siemens/code/diag-led/"}]}]}</script>
 </head>
 <body>
+<div class="shock" role="note">⚡ 감전 주의: 전원 차단 후 DC링크 커패시터 방전(최소 5분 이상 대기 및 잔류전압 확인) 전까지 단자 접촉 금지</div>
 <header class="top"><div class="in"><a href="/siemens/"><b>PLC 닥터</b></a>
 <span class="tag">지멘스 알람 한글 해석</span>
 <a class="tag" href="/siemens/code/">코드 전체 목록</a>

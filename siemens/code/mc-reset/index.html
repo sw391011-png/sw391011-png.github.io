@@ -62,10 +62,13 @@ footer.f a{margin-right:.9rem}
   details[open] summary::after{content:""}
   h2{page-break-after:avoid}
 }
+.shock{position:sticky;top:0;z-index:9;background:#3a1113;color:#ffe6e6;border-bottom:2px solid var(--warn);font-size:.86rem;font-weight:600;line-height:1.5;padding:.55rem 1rem;text-align:center}
+@media(prefers-color-scheme:light){.shock{background:#fff1f1;color:#7a1414}}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"지멘스 MC_Reset 경보 확인과 재시작 원인·조치","inLanguage":"ko","url":"https://sw391011-png.github.io/siemens/code/mc-reset/","description":"MC_Reset 경보 확인과 재시작 — 확인 가능한 기술 경보를 지우고 TO를 재초기화합니다. Restart=TRUE는 TO를 껐다가 다시 초기화하므로 Enable 중에는 할 수 없습니다(16#800E). 주요 원인: 16#8015: MC_Reset으로 확인할 수 없는 오류…","about":[{"@type":"Thing","name":"MC_Reset"},{"@type":"Thing","name":"16#8015"},{"@type":"Thing","name":"8015"}],"author":{"@type":"Organization","name":"PLC 닥터"},"publisher":{"@type":"Organization","name":"PLC 닥터"},"dateModified":"2026-12-16","citation":["https://docs.tia.siemens.cloud/r/en-us/v21/using-s7-1500-motion-control-s7-1500-s7-1500t/s7-1500/s7-1500t-motion-control-alarms-and-error-ids-s7-1500-s7-1500t/error-ids-in-motion-control-instructions-s7-1500-s7-1500t/error-ids-16-0000-16-800f-s7-1500-s7-1500t","https://cache.industry.siemens.com/dl/files/044/109475044/att_1148195/v1/SINAMICS_blocks_for_TIA_Portal_S7_1200_1500_07_2023_EN.pdf"]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"MC_Reset은(는) 무슨 뜻인가요?","acceptedAnswer":{"@type":"Answer","text":"확인 가능한 기술 경보를 지우고 TO를 재초기화합니다. Restart=TRUE는 TO를 껐다가 다시 초기화하므로 Enable 중에는 할 수 없습니다(16#800E)."}},{"@type":"Question","name":"MC_Reset 조치 방법은?","acceptedAnswer":{"@type":"Answer","text":"원인을 먼저 제거합니다. Restart=FALSE로 Execute 상승 에지를 주어 경보를 확인합니다. 재초기화가 필요하면 MC_Power.Enable=FALSE 후 Restart=TRUE로 실행합니다."}}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"PLC 닥터","item":"https://sw391011-png.github.io/siemens/"},{"@type":"ListItem","position":2,"name":"코드 전체 목록","item":"https://sw391011-png.github.io/siemens/code/"},{"@type":"ListItem","position":3,"name":"MC_Reset","item":"https://sw391011-png.github.io/siemens/code/mc-reset/"}]}]}</script>
 </head>
 <body>
+<div class="shock" role="note">⚡ 감전 주의: 전원 차단 후 DC링크 커패시터 방전(최소 5분 이상 대기 및 잔류전압 확인) 전까지 단자 접촉 금지</div>
 <header class="top"><div class="in"><a href="/siemens/"><b>PLC 닥터</b></a>
 <span class="tag">지멘스 알람 한글 해석</span>
 <a class="tag" href="/siemens/code/">코드 전체 목록</a>

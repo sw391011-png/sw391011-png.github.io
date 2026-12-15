@@ -1,5 +1,6 @@
-/* PLC 닥터 v2 — 지멘스 드라이브 Fault/Alarm 코드 (공식 매뉴얼 파싱본)
-   각 항목의 영문 원문과 쪽수는 아래 공식 PDF에서 직접 추출했습니다. */
+/* PLC 닥터 v3 — 지멘스 드라이브 Fault/Alarm 코드 (공식 매뉴얼 파싱본)
+   각 항목의 영문 원문과 쪽수는 아래 공식 PDF에서 직접 추출했습니다.
+   모델 키는 per[m].d(출처 문서)로 나눕니다: g120c = G120C List Manual, g120 = CU240B-2/E-2 List Manual. */
 (function(){
 'use strict';
 window.DRIVE_META = {
@@ -11,6 +12,10 @@ window.DRIVE_META = {
 {
 "id": "g120",
 "label": "G120"
+},
+{
+"id": "g120c",
+"label": "G120C"
 },
 {
 "id": "s120",
@@ -58,7 +63,7 @@ window.DRIVE_META = {
 },
 {
 "p": "6SL3210-1KE",
-"m": "g120",
+"m": "g120c",
 "n": "SINAMICS G120C (컴팩트 일체형)"
 },
 {
@@ -136,13 +141,13 @@ window.DRIVE_CODES = [
 ],
 "title": "CU: 컨트롤모듈 과열",
 "en": "CU: Control module overtemperature",
-"sub": "G120 · S210",
+"sub": "G120C · S210",
 "meaning": "컨트롤유닛 온도가 높습니다. 캐비닛 환기를 확인합니다.",
 "cls": "Overtemperature of the electronic components (6)",
 "react": "NONE",
 "ack": "NONE",
 "models": [
-"g120",
+"g120c",
 "s210"
 ],
 "fam": "cu",
@@ -160,16 +165,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "CU: Control module overtemperature",
-"pg": 658,
-"c": "The temperature on the control module (Control Unit) has exceeded the specified temperature limit value.",
-"r": "- Check the air intake for the Control Unit. - Check the Control Unit fan. Note: The alarm is automatically withdrawn once the limit value has been fallen below.",
-"cls": "Overtemperature of the electronic components (6)",
-"rx": "NONE",
-"ack": "NONE",
-"d": "g120c"
-},
 "s210": {
 "t": "CU: Control module overtemperature",
 "pg": 544,
@@ -179,6 +174,16 @@ window.DRIVE_CODES = [
 "rx": "NONE",
 "ack": "NONE",
 "d": "s210"
+},
+"g120c": {
+"t": "CU: Control module overtemperature",
+"pg": 658,
+"c": "The temperature on the control module (Control Unit) has exceeded the specified temperature limit value.",
+"r": "- Check the air intake for the Control Unit. - Check the Control Unit fan. Note: The alarm is automatically withdrawn once the limit value has been fallen below.",
+"cls": "Overtemperature of the electronic components (6)",
+"rx": "NONE",
+"ack": "NONE",
+"d": "g120c"
 }
 },
 "kw": []
@@ -194,13 +199,13 @@ window.DRIVE_CODES = [
 ],
 "title": "구성 오류",
 "en": "Configuration error",
-"sub": "G120",
+"sub": "G120C",
 "meaning": "구성(설정)이 실제와 맞지 않습니다.",
 "cls": "Error in the parameterization / configuration / commissioning procedure (18)",
 "react": "NONE",
 "ack": "NONE",
 "models": [
-"g120"
+"g120c"
 ],
 "fam": "cu",
 "slug": "a01028",
@@ -212,7 +217,7 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
+"g120c": {
 "t": "Configuration error",
 "pg": 661,
 "c": "The parameterization that was downloaded was generated with a different module type (Order No., MLFB).",
@@ -236,13 +241,13 @@ window.DRIVE_CODES = [
 ],
 "title": "ACX: 파라미터 백업 파일 손상",
 "en": "ACX: Parameter back-up file corrupted",
-"sub": "G120 · S210",
+"sub": "G120C · S210",
 "meaning": "파라미터 백업 파일이 손상됐습니다.",
 "cls": "Hardware/software error (1)",
 "react": "NONE",
 "ack": "NONE",
 "models": [
-"g120",
+"g120c",
 "s210"
 ],
 "fam": "cu",
@@ -260,16 +265,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "ACX: Parameter back-up file corrupted",
-"pg": 662,
-"c": "When the Control Unit is booted, no complete data set was found from the parameter back-up files. The last time that the parameterization was saved, it was not completely carried out. It is possible that the backup was interrupted by switching off or withdrawing the memory card. Alarm value (r2124, interpret hexadecimal): ddccbbaa hex: aa = 01 hex: Power up was realized without data backup. The drive is in the factory setting. aa = 02 hex: The last available internal backup data record was loaded. The parameterization must be checked. It is recommended that the parameterization is downloaded again. aa = 03 hex: The last available data record from the memory card was loaded. The parameterization must be checked. aa = 04 hex: An invalid data backup was loaded from the memory card into the drive. The drive is in the factory setting. dd, cc, bb: Only for internal Siemens troubleshooting. See also: p0971 (Save parameters)",
-"r": "- Download the project again with the commissioning software. - Save all parameters (p0971 = 1 or \"copy RAM to ROM\").",
-"cls": "Hardware/software error (1)",
-"rx": "NONE",
-"ack": "NONE",
-"d": "g120c"
-},
 "s210": {
 "t": "ACX: Parameter back-up file corrupted",
 "pg": 548,
@@ -279,6 +274,16 @@ window.DRIVE_CODES = [
 "rx": "NONE",
 "ack": "NONE",
 "d": "s210"
+},
+"g120c": {
+"t": "ACX: Parameter back-up file corrupted",
+"pg": 662,
+"c": "When the Control Unit is booted, no complete data set was found from the parameter back-up files. The last time that the parameterization was saved, it was not completely carried out. It is possible that the backup was interrupted by switching off or withdrawing the memory card. Alarm value (r2124, interpret hexadecimal): ddccbbaa hex: aa = 01 hex: Power up was realized without data backup. The drive is in the factory setting. aa = 02 hex: The last available internal backup data record was loaded. The parameterization must be checked. It is recommended that the parameterization is downloaded again. aa = 03 hex: The last available data record from the memory card was loaded. The parameterization must be checked. aa = 04 hex: An invalid data backup was loaded from the memory card into the drive. The drive is in the factory setting. dd, cc, bb: Only for internal Siemens troubleshooting. See also: p0971 (Save parameters)",
+"r": "- Download the project again with the commissioning software. - Save all parameters (p0971 = 1 or \"copy RAM to ROM\").",
+"cls": "Hardware/software error (1)",
+"rx": "NONE",
+"ack": "NONE",
+"d": "g120c"
 }
 },
 "kw": []
@@ -294,13 +299,13 @@ window.DRIVE_CODES = [
 ],
 "title": "구성 데이터 무효",
 "en": "Configuring data invalid",
-"sub": "G120 · S210",
+"sub": "G120C · S210",
 "meaning": "구성 데이터가 유효하지 않습니다.",
 "cls": "Hardware/software error (1)",
 "react": "NONE",
 "ack": "NONE",
 "models": [
-"g120",
+"g120c",
 "s210"
 ],
 "fam": "cu",
@@ -318,16 +323,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Configuring data invalid",
-"pg": 666,
-"c": "An error was detected when evaluating the parameter files PSxxxyyy.ACX, PTxxxyyy.ACX, CAxxxyyy.ACX, or CCxxxyyy.ACX saved in the non-volatile memory. Because of this, under certain circumstances, several of the saved parameter values were not able to be accepted. Also see r9406 up to r9408. Alarm value (r2124, interpret hexadecimal): Only for internal Siemens troubleshooting.",
-"r": "- Check the parameters displayed in r9406 up to r9408, and correct these if required. - Restore the factory setting using (p0970 = 1) and re-load the project into the drive unit. Then save the parameterization in STARTER using the function \"Copy RAM to ROM\" or with p0971 = 1. This overwrites the incorrect parameter files in the non-volatile memory – and the alarm is withdrawn. See also: r9406 (PS file parameter number parameter not transferred), r9407 (PS file parameter index parameter not transferred), r9408 (PS file fault code parameter not transferred)",
-"cls": "Hardware/software error (1)",
-"rx": "NONE",
-"ack": "NONE",
-"d": "g120c"
-},
 "s210": {
 "t": "CU: Configuring data invalid",
 "pg": 553,
@@ -337,6 +332,16 @@ window.DRIVE_CODES = [
 "rx": "NONE",
 "ack": "NONE",
 "d": "s210"
+},
+"g120c": {
+"t": "Configuring data invalid",
+"pg": 666,
+"c": "An error was detected when evaluating the parameter files PSxxxyyy.ACX, PTxxxyyy.ACX, CAxxxyyy.ACX, or CCxxxyyy.ACX saved in the non-volatile memory. Because of this, under certain circumstances, several of the saved parameter values were not able to be accepted. Also see r9406 up to r9408. Alarm value (r2124, interpret hexadecimal): Only for internal Siemens troubleshooting.",
+"r": "- Check the parameters displayed in r9406 up to r9408, and correct these if required. - Restore the factory setting using (p0970 = 1) and re-load the project into the drive unit. Then save the parameterization in STARTER using the function \"Copy RAM to ROM\" or with p0971 = 1. This overwrites the incorrect parameter files in the non-volatile memory – and the alarm is withdrawn. See also: r9406 (PS file parameter number parameter not transferred), r9407 (PS file parameter index parameter not transferred), r9408 (PS file fault code parameter not transferred)",
+"cls": "Hardware/software error (1)",
+"rx": "NONE",
+"ack": "NONE",
+"d": "g120c"
 }
 },
 "kw": []
@@ -352,13 +357,13 @@ window.DRIVE_CODES = [
 ],
 "title": "버퍼 메모리 70% 도달",
 "en": "Buffer memory: 70% fill level reached or exceeded",
-"sub": "G120",
+"sub": "G120C",
 "meaning": "고장/알람 버퍼가 70% 찼습니다.",
 "cls": "General drive fault (19)",
 "react": "NONE",
 "ack": "NONE",
 "models": [
-"g120"
+"g120c"
 ],
 "fam": "cu",
 "slug": "a01066",
@@ -370,7 +375,7 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
+"g120c": {
 "t": "Buffer memory: 70% fill level reached or exceeded",
 "pg": 667,
 "c": "The non-volatile buffer memory for parameter changes is filled to at least 70%. This can also occur if the buffer memory is active (p0014 = 1) and parameters are continually changed via a fieldbus system.",
@@ -394,13 +399,13 @@ window.DRIVE_CODES = [
 ],
 "title": "파라미터 백업-장치 불일치",
 "en": "Parameter backup and device incompatible",
-"sub": "G120 · S210",
+"sub": "G120C · S210",
 "meaning": "백업한 파라미터와 현재 장치가 맞지 않습니다.",
 "cls": "Error in the parameterization / configuration / commissioning procedure (18)",
 "react": "NONE",
 "ack": "NONE",
 "models": [
-"g120",
+"g120c",
 "s210"
 ],
 "fam": "cu",
@@ -418,16 +423,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Parameter backup and device incompatible",
-"pg": 668,
-"c": "The parameter backup on the memory card and the drive unit do not match. The module boots with the factory settings. Example: Devices A and B. are not compatible and a memory card with the parameter backup for device A is inserted in device B.",
-"r": "- Insert a memory card with compatible parameter backup and carry out a POWER ON. - Insert a memory card without parameter backup and carry out a POWER ON. - If required, withdraw the memory card and carry out POWER ON. - Save the parameters (p0971 = 1).",
-"cls": "Error in the parameterization / configuration / commissioning procedure (18)",
-"rx": "NONE",
-"ack": "NONE",
-"d": "g120c"
-},
 "s210": {
 "t": "Parameter backup and device incompatible",
 "pg": 554,
@@ -437,6 +432,16 @@ window.DRIVE_CODES = [
 "rx": "NONE",
 "ack": "NONE",
 "d": "s210"
+},
+"g120c": {
+"t": "Parameter backup and device incompatible",
+"pg": 668,
+"c": "The parameter backup on the memory card and the drive unit do not match. The module boots with the factory settings. Example: Devices A and B. are not compatible and a memory card with the parameter backup for device A is inserted in device B.",
+"r": "- Insert a memory card with compatible parameter backup and carry out a POWER ON. - Insert a memory card without parameter backup and carry out a POWER ON. - If required, withdraw the memory card and carry out POWER ON. - Save the parameters (p0971 = 1).",
+"cls": "Error in the parameterization / configuration / commissioning procedure (18)",
+"rx": "NONE",
+"ack": "NONE",
+"d": "g120c"
 }
 },
 "kw": []
@@ -452,13 +457,13 @@ window.DRIVE_CODES = [
 ],
 "title": "드라이브: 모터 정비 주기 도래",
 "en": "Drive: Motor maintenance interval expired",
-"sub": "G120 · S120 · S210",
+"sub": "G120C · S120 · S210",
 "meaning": "모터 정비 주기(p0650 등)가 만료됐습니다.",
 "cls": "General drive fault (19)",
 "react": "NONE",
 "ack": "NONE",
 "models": [
-"g120",
+"g120c",
 "s120",
 "s210"
 ],
@@ -482,16 +487,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Drive: Motor maintenance interval expired",
-"pg": 673,
-"c": "The selected service/maintenance interval for this motor was reached. Alarm value (r2124, interpret decimal): Motor data set number. See also: p0650 (Actual motor operating hours), p0651 (Motor operating hours maintenance interval)",
-"r": "Carry out service/maintenance and reset the service/maintenance interval.",
-"cls": "General drive fault (19)",
-"rx": "NONE",
-"ack": "NONE",
-"d": "g120c"
-},
 "s120": {
 "t": "Drive: Motor maintenance interval expired",
 "pg": 2337,
@@ -511,6 +506,16 @@ window.DRIVE_CODES = [
 "rx": "NONE",
 "ack": "NONE",
 "d": "s210"
+},
+"g120c": {
+"t": "Drive: Motor maintenance interval expired",
+"pg": 673,
+"c": "The selected service/maintenance interval for this motor was reached. Alarm value (r2124, interpret decimal): Motor data set number. See also: p0650 (Actual motor operating hours), p0651 (Motor operating hours maintenance interval)",
+"r": "Carry out service/maintenance and reset the service/maintenance interval.",
+"cls": "General drive fault (19)",
+"rx": "NONE",
+"ack": "NONE",
+"d": "g120c"
 }
 },
 "kw": []
@@ -526,13 +531,13 @@ window.DRIVE_CODES = [
 ],
 "title": "PROFIBUS: 구성 텔레그램 오류",
 "en": "PROFIBUS: Configuration telegram error",
-"sub": "G120 · S120 · S210",
+"sub": "G120C · S120 · S210",
 "meaning": "PROFIBUS 구성 텔레그램에 오류가 있습니다.",
 "cls": "Error in the parameterization / configuration / commissioning procedure (18)",
 "react": "NONE",
 "ack": "NONE",
 "models": [
-"g120",
+"g120c",
 "s120",
 "s210"
 ],
@@ -556,16 +561,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "PROFIBUS: Configuration telegram error",
-"pg": 686,
-"c": "A PROFIBUS master attempts to establish a connection using an incorrect configuring telegram. Alarm value (r2124, interpret decimal): 2: Too many PZD data words for input or output. The number of possible PZD is specified by the number of indices in r2050/p2051. 3: Uneven number of bytes for input or output. 211: Unknown parameterizing block. 501: PROFIsafe parameter error (e.g. F_dest). Additional values: Only for internal Siemens troubleshooting.",
-"r": "Check the bus configuration on the master and device sides. For alarm value = 2: Check the number of data words for input and output. For alarm value = 211: Ensure offline version <= online version. For alarm value = 501: Check the set PROFIsafe address (p9610).",
-"cls": "Error in the parameterization / configuration / commissioning procedure (18)",
-"rx": "NONE",
-"ack": "NONE",
-"d": "g120c"
-},
 "s120": {
 "t": "PB/PN: Configuration telegram error",
 "pg": 2416,
@@ -585,6 +580,16 @@ window.DRIVE_CODES = [
 "rx": "NONE",
 "ack": "NONE",
 "d": "s210"
+},
+"g120c": {
+"t": "PROFIBUS: Configuration telegram error",
+"pg": 686,
+"c": "A PROFIBUS master attempts to establish a connection using an incorrect configuring telegram. Alarm value (r2124, interpret decimal): 2: Too many PZD data words for input or output. The number of possible PZD is specified by the number of indices in r2050/p2051. 3: Uneven number of bytes for input or output. 211: Unknown parameterizing block. 501: PROFIsafe parameter error (e.g. F_dest). Additional values: Only for internal Siemens troubleshooting.",
+"r": "Check the bus configuration on the master and device sides. For alarm value = 2: Check the number of data words for input and output. For alarm value = 211: Ensure offline version <= online version. For alarm value = 501: Check the set PROFIsafe address (p9610).",
+"cls": "Error in the parameterization / configuration / commissioning procedure (18)",
+"rx": "NONE",
+"ack": "NONE",
+"d": "g120c"
 }
 },
 "kw": []
@@ -600,13 +605,13 @@ window.DRIVE_CODES = [
 ],
 "title": "PROFIBUS: 사이클릭 연결 중단",
 "en": "PROFIBUS: Interruption cyclic connection",
-"sub": "G120 · S120",
+"sub": "G120C · S120",
 "meaning": "PROFIBUS 사이클릭 연결이 끊겼습니다.",
 "cls": "Communication error to the higher-level control system (9)",
 "react": "NONE",
 "ack": "NONE",
 "models": [
-"g120",
+"g120c",
 "s120"
 ],
 "fam": "comm",
@@ -624,16 +629,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "PROFIBUS: Interruption cyclic connection",
-"pg": 687,
-"c": "The cyclic connection to the PROFIBUS master is interrupted.",
-"r": "Establish the PROFIBUS connection and activate the PROFIBUS master in the cyclic mode. Note: If there is no communication to a higher-level control system, then p2030 should be set = 0 to suppress this message. See also: p2030 (Field bus interface protocol selection)",
-"cls": "Communication error to the higher-level control system (9)",
-"rx": "NONE",
-"ack": "NONE",
-"d": "g120c"
-},
 "s120": {
 "t": "PROFIBUS: Interruption cyclic connection",
 "pg": 2421,
@@ -643,6 +638,16 @@ window.DRIVE_CODES = [
 "rx": "NONE",
 "ack": "NONE",
 "d": "s120"
+},
+"g120c": {
+"t": "PROFIBUS: Interruption cyclic connection",
+"pg": 687,
+"c": "The cyclic connection to the PROFIBUS master is interrupted.",
+"r": "Establish the PROFIBUS connection and activate the PROFIBUS master in the cyclic mode. Note: If there is no communication to a higher-level control system, then p2030 should be set = 0 to suppress this message. See also: p2030 (Field bus interface protocol selection)",
+"cls": "Communication error to the higher-level control system (9)",
+"rx": "NONE",
+"ack": "NONE",
+"d": "g120c"
 }
 },
 "kw": []
@@ -658,13 +663,13 @@ window.DRIVE_CODES = [
 ],
 "title": "전력부: 방열판 과열(경고)",
 "en": "Power unit: Overtemperature heat sink AC inverter",
-"sub": "G120 · S120 · S210",
+"sub": "G120C · S120 · S210",
 "meaning": "방열판 온도가 경고 임계에 도달했습니다.",
 "cls": "Power electronics faulted (5)",
 "react": "NONE",
 "ack": "NONE",
 "models": [
-"g120",
+"g120c",
 "s120",
 "s210"
 ],
@@ -688,16 +693,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Power unit: Overtemperature heat sink AC inverter",
-"pg": 694,
-"c": "The alarm threshold for overtemperature at the inverter heat sink has been reached. The response is set using p0290. If the heat sink temperature exceeds the value set in p0292[0], then fault F30004 is output.",
-"r": "Check the following: - is the ambient temperature within the defined limit values? - have the load conditions and the load duty cycle been appropriately dimensioned? - has the cooling failed?",
-"cls": "Power electronics faulted (5)",
-"rx": "NONE",
-"ack": "NONE",
-"d": "g120c"
-},
 "s120": {
 "t": "Power unit: Overtemperature heat sink AC inverter",
 "pg": 2449,
@@ -717,6 +712,16 @@ window.DRIVE_CODES = [
 "rx": "NONE",
 "ack": "NONE",
 "d": "s210"
+},
+"g120c": {
+"t": "Power unit: Overtemperature heat sink AC inverter",
+"pg": 694,
+"c": "The alarm threshold for overtemperature at the inverter heat sink has been reached. The response is set using p0290. If the heat sink temperature exceeds the value set in p0292[0], then fault F30004 is output.",
+"r": "Check the following: - is the ambient temperature within the defined limit values? - have the load conditions and the load duty cycle been appropriately dimensioned? - has the cooling failed?",
+"cls": "Power electronics faulted (5)",
+"rx": "NONE",
+"ack": "NONE",
+"d": "g120c"
 }
 },
 "kw": []
@@ -732,13 +737,13 @@ window.DRIVE_CODES = [
 ],
 "title": "전력부: IGBT 칩 과열(경고)",
 "en": "Power unit: Overtemperature depletion layer chip",
-"sub": "G120 · S120 · S210",
+"sub": "G120C · S120 · S210",
 "meaning": "공핍층(칩) 온도가 경고 임계에 도달했습니다.",
 "cls": "Power electronics faulted (5)",
 "react": "NONE",
 "ack": "NONE",
 "models": [
-"g120",
+"g120c",
 "s120",
 "s210"
 ],
@@ -762,16 +767,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Power unit: Overtemperature depletion layer chip",
-"pg": 694,
-"c": "Alarm threshold for overtemperature of the power semiconductor in the AC converter has been reached. Note: - the response is set using p0290. - if the temperature of the barrier layer increases by the value set in p0292[1], then fault F30025 is initiated.",
-"r": "Check the following: - is the ambient temperature within the defined limit values? - have the load conditions and the load duty cycle been appropriately dimensioned? - has the cooling failed? - pulse frequency too high? See also: r0037 (Power unit temperatures), p0290 (Power unit overload response)",
-"cls": "Power electronics faulted (5)",
-"rx": "NONE",
-"ack": "NONE",
-"d": "g120c"
-},
 "s120": {
 "t": "Power unit: Overtemperature depletion layer chip",
 "pg": 2450,
@@ -791,6 +786,16 @@ window.DRIVE_CODES = [
 "rx": "NONE",
 "ack": "NONE",
 "d": "s210"
+},
+"g120c": {
+"t": "Power unit: Overtemperature depletion layer chip",
+"pg": 694,
+"c": "Alarm threshold for overtemperature of the power semiconductor in the AC converter has been reached. Note: - the response is set using p0290. - if the temperature of the barrier layer increases by the value set in p0292[1], then fault F30025 is initiated.",
+"r": "Check the following: - is the ambient temperature within the defined limit values? - have the load conditions and the load duty cycle been appropriately dimensioned? - has the cooling failed? - pulse frequency too high? See also: r0037 (Power unit temperatures), p0290 (Power unit overload response)",
+"cls": "Power electronics faulted (5)",
+"rx": "NONE",
+"ack": "NONE",
+"d": "g120c"
 }
 },
 "kw": []
@@ -806,13 +811,13 @@ window.DRIVE_CODES = [
 ],
 "title": "전력부: 흡기 온도 높음(경고)",
 "en": "Power unit: Air intake overtemperature",
-"sub": "G120 · S120",
+"sub": "G120C · S120",
 "meaning": "흡기 온도가 높습니다.",
 "cls": "Power electronics faulted (5)",
 "react": "NONE",
 "ack": "NONE",
 "models": [
-"g120",
+"g120c",
 "s120"
 ],
 "fam": "drive",
@@ -830,16 +835,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Power unit: Air intake overtemperature",
-"pg": 694,
-"c": "For chassis power units, the following applies: The alarm threshold for the air intake overtemperature has been reached. For air-cooled power units, the threshold is 42 °C (hysteresis 2 K). The response is set using p0290. If the air intake temperature increases by an additional 13 K, then fault F30035 is output.",
-"r": "Check the following: - is the ambient temperature within the defined limit values? - has the fan failed? Check the direction of rotation.",
-"cls": "Power electronics faulted (5)",
-"rx": "NONE",
-"ack": "NONE",
-"d": "g120c"
-},
 "s120": {
 "t": "Power unit: Air intake overtemperature",
 "pg": 2450,
@@ -849,6 +844,16 @@ window.DRIVE_CODES = [
 "rx": "NONE",
 "ack": "NONE",
 "d": "s120"
+},
+"g120c": {
+"t": "Power unit: Air intake overtemperature",
+"pg": 694,
+"c": "For chassis power units, the following applies: The alarm threshold for the air intake overtemperature has been reached. For air-cooled power units, the threshold is 42 °C (hysteresis 2 K). The response is set using p0290. If the air intake temperature increases by an additional 13 K, then fault F30035 is output.",
+"r": "Check the following: - is the ambient temperature within the defined limit values? - has the fan failed? Check the direction of rotation.",
+"cls": "Power electronics faulted (5)",
+"rx": "NONE",
+"ack": "NONE",
+"d": "g120c"
 }
 },
 "kw": []
@@ -864,13 +869,13 @@ window.DRIVE_CODES = [
 ],
 "title": "전력부: 정류부 과열(경고)",
 "en": "Power unit: Rectifier overtemperature",
-"sub": "G120 · S120",
+"sub": "G120C · S120",
 "meaning": "정류부 온도가 경고 임계에 도달했습니다.",
 "cls": "Power electronics faulted (5)",
 "react": "NONE",
 "ack": "NONE",
 "models": [
-"g120",
+"g120c",
 "s120"
 ],
 "fam": "drive",
@@ -888,16 +893,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Power unit: Rectifier overtemperature",
-"pg": 694,
-"c": "The alarm threshold for the overtemperature of the rectifier has been reached. The response is set using p0290. If the temperature of the rectifier increases by an additional 5 K, then fault F30037 is triggered.",
-"r": "Check the following: - is the ambient temperature within the defined limit values? - have the load conditions and the load duty cycle been appropriately dimensioned? - has the fan failed? Check the direction of rotation. - has a phase of the line supply failed? - is an arm of the supply (incoming) rectifier defective?",
-"cls": "Power electronics faulted (5)",
-"rx": "NONE",
-"ack": "NONE",
-"d": "g120c"
-},
 "s120": {
 "t": "Power unit: Rectifier overtemperature",
 "pg": 2451,
@@ -907,6 +902,16 @@ window.DRIVE_CODES = [
 "rx": "NONE",
 "ack": "NONE",
 "d": "s120"
+},
+"g120c": {
+"t": "Power unit: Rectifier overtemperature",
+"pg": 694,
+"c": "The alarm threshold for the overtemperature of the rectifier has been reached. The response is set using p0290. If the temperature of the rectifier increases by an additional 5 K, then fault F30037 is triggered.",
+"r": "Check the following: - is the ambient temperature within the defined limit values? - have the load conditions and the load duty cycle been appropriately dimensioned? - has the fan failed? Check the direction of rotation. - has a phase of the line supply failed? - is an arm of the supply (incoming) rectifier defective?",
+"cls": "Power electronics faulted (5)",
+"rx": "NONE",
+"ack": "NONE",
+"d": "g120c"
 }
 },
 "kw": []
@@ -922,13 +927,13 @@ window.DRIVE_CODES = [
 ],
 "title": "전력부: 열 모델 과열(경고)",
 "en": "Power unit: Overtemperature thermal model",
-"sub": "G120 · S120 · S210",
+"sub": "G120C · S120 · S210",
 "meaning": "열 모델 계산값이 경고 임계에 도달했습니다.",
 "cls": "Power electronics faulted (5)",
 "react": "NONE",
 "ack": "NONE",
 "models": [
-"g120",
+"g120c",
 "s120",
 "s210"
 ],
@@ -952,16 +957,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Power unit: Overtemperature thermal model",
-"pg": 695,
-"c": "The temperature difference between the chip and heat sink has exceeded the permissible limit value (blocksize power units only). Depending on p0290, an appropriate overload response is initiated. See also: r0037 (Power unit temperatures)",
-"r": "Not necessary. The alarm disappears automatically once the limit value is undershot. Note: If the alarm does not disappear automatically and the temperature continues to rise, this can result in fault F30024. See also: p0290 (Power unit overload response)",
-"cls": "Power electronics faulted (5)",
-"rx": "NONE",
-"ack": "NONE",
-"d": "g120c"
-},
 "s120": {
 "t": "Power unit: Overtemperature thermal model",
 "pg": 2452,
@@ -981,6 +976,16 @@ window.DRIVE_CODES = [
 "rx": "NONE",
 "ack": "NONE",
 "d": "s210"
+},
+"g120c": {
+"t": "Power unit: Overtemperature thermal model",
+"pg": 695,
+"c": "The temperature difference between the chip and heat sink has exceeded the permissible limit value (blocksize power units only). Depending on p0290, an appropriate overload response is initiated. See also: r0037 (Power unit temperatures)",
+"r": "Not necessary. The alarm disappears automatically once the limit value is undershot. Note: If the alarm does not disappear automatically and the temperature continues to rise, this can result in fault F30024. See also: p0290 (Power unit overload response)",
+"cls": "Power electronics faulted (5)",
+"rx": "NONE",
+"ack": "NONE",
+"d": "g120c"
 }
 },
 "kw": []
@@ -996,13 +1001,13 @@ window.DRIVE_CODES = [
 ],
 "title": "드라이브: 모터 열모델1/3 과열(경고)",
 "en": "Drive: Motor temperature model 1/3 overtemperature",
-"sub": "G120 · S120 · S210",
+"sub": "G120C · S120 · S210",
 "meaning": "온도 모델 기반 모터 과열 경고입니다.",
 "cls": "Motor overload (8)",
 "react": "NONE",
 "ack": "NONE",
 "models": [
-"g120",
+"g120c",
 "s120",
 "s210"
 ],
@@ -1026,16 +1031,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Drive: Motor temperature model 1/3 overtemperature",
-"pg": 696,
-"c": "The motor temperature model 1/3 identified that the alarm threshold was exceeded. Hysteresis:2K. Alarm value (r2124, interpret decimal): 200: Motor temperature model 1 (I2t): temperature too high. 300: Motor temperature model 3: temperature too high. See also: r0034 (Motor utilization thermal), p0605 (Mot_temp_mod 1/2/sensor threshold and temperature value), p0611 (I2t motor model thermal time constant), p0612 (Mot_temp_mod activation), p0613 (Mot_temp_mod 1/3 ambient temperature)",
-"r": "- check the motor load and if required, reduce. - check the motor ambient temperature. - check activation of the motor temperature model (p0612). Motor temperature model 1 (I2t): - check the thermal time constant (p0611). - check alarm threshold. Motor temperature model 3: - check the motor type. - check alarm threshold. - check the model parameters. See also: r0034 (Motor utilization thermal), p0605 (Mot_temp_mod 1/2/sensor threshold and temperature value), p0611 (I2t motor model thermal time constant), p0612 (Mot_temp_mod activation), r5397 (Mot_temp_mod 3 ambient temperature image p0613)",
-"cls": "Motor overload (8)",
-"rx": "NONE",
-"ack": "NONE",
-"d": "g120c"
-},
 "s120": {
 "t": "Drive: Motor temperature model 1/3 overtemperature",
 "pg": 2478,
@@ -1055,6 +1050,16 @@ window.DRIVE_CODES = [
 "rx": "NONE",
 "ack": "NONE",
 "d": "s210"
+},
+"g120c": {
+"t": "Drive: Motor temperature model 1/3 overtemperature",
+"pg": 696,
+"c": "The motor temperature model 1/3 identified that the alarm threshold was exceeded. Hysteresis:2K. Alarm value (r2124, interpret decimal): 200: Motor temperature model 1 (I2t): temperature too high. 300: Motor temperature model 3: temperature too high. See also: r0034 (Motor utilization thermal), p0605 (Mot_temp_mod 1/2/sensor threshold and temperature value), p0611 (I2t motor model thermal time constant), p0612 (Mot_temp_mod activation), p0613 (Mot_temp_mod 1/3 ambient temperature)",
+"r": "- check the motor load and if required, reduce. - check the motor ambient temperature. - check activation of the motor temperature model (p0612). Motor temperature model 1 (I2t): - check the thermal time constant (p0611). - check alarm threshold. Motor temperature model 3: - check the motor type. - check alarm threshold. - check the model parameters. See also: r0034 (Motor utilization thermal), p0605 (Mot_temp_mod 1/2/sensor threshold and temperature value), p0611 (I2t motor model thermal time constant), p0612 (Mot_temp_mod activation), r5397 (Mot_temp_mod 3 ambient temperature image p0613)",
+"cls": "Motor overload (8)",
+"rx": "NONE",
+"ack": "NONE",
+"d": "g120c"
 }
 },
 "kw": []
@@ -1070,13 +1075,13 @@ window.DRIVE_CODES = [
 ],
 "title": "드라이브: 모터 온도센서 경고",
 "en": "Drive: Motor temperature sensor alarm",
-"sub": "G120 · S120",
+"sub": "G120C · S120",
 "meaning": "모터 온도센서 값이 경고 범위입니다.",
 "cls": "External measured value / signal state outside the permissible range (16)",
 "react": "NONE",
 "ack": "NONE",
 "models": [
-"g120",
+"g120c",
 "s120"
 ],
 "fam": "drive",
@@ -1094,16 +1099,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Drive: Motor temperature sensor alarm",
-"pg": 697,
-"c": "An error was detected when evaluating the temperature sensor set in p0601. With the fault, the time in p0607 is started. If the fault is still present after this time has expired, then fault F07016 is output; however, at the earliest, 50 ms after alarm A07015. Possible causes: - wire breakage or sensor not connected (KTY: R > 2120 Ohm, PT1000: R > 2120 Ohm). - measured resistance too low (PTC: R < 20 Ohm, KTY: R < 50 Ohm, PT1000: R < 603 Ohm).",
-"r": "- make sure that the sensor is connected correctly. - check the parameterization (p0601). See also: r0035 (Motor temperature), p0601 (Motor temperature sensor type), p0607 (Temperature sensor fault timer)",
-"cls": "External measured value / signal state outside the permissible range (16)",
-"rx": "NONE",
-"ack": "NONE",
-"d": "g120c"
-},
 "s120": {
 "t": "Drive: Motor temperature sensor alarm",
 "pg": 2479,
@@ -1113,6 +1108,16 @@ window.DRIVE_CODES = [
 "rx": "NONE",
 "ack": "NONE",
 "d": "s120"
+},
+"g120c": {
+"t": "Drive: Motor temperature sensor alarm",
+"pg": 697,
+"c": "An error was detected when evaluating the temperature sensor set in p0601. With the fault, the time in p0607 is started. If the fault is still present after this time has expired, then fault F07016 is output; however, at the earliest, 50 ms after alarm A07015. Possible causes: - wire breakage or sensor not connected (KTY: R > 2120 Ohm, PT1000: R > 2120 Ohm). - measured resistance too low (PTC: R < 20 Ohm, KTY: R < 50 Ohm, PT1000: R < 603 Ohm).",
+"r": "- make sure that the sensor is connected correctly. - check the parameterization (p0601). See also: r0035 (Motor temperature), p0601 (Motor temperature sensor type), p0607 (Temperature sensor fault timer)",
+"cls": "External measured value / signal state outside the permissible range (16)",
+"rx": "NONE",
+"ack": "NONE",
+"d": "g120c"
 }
 },
 "kw": []
@@ -1128,13 +1133,13 @@ window.DRIVE_CODES = [
 ],
 "title": "드라이브: 마스터 제어 ON 명령 있음",
 "en": "Drive: Master control ON command present",
-"sub": "G120 · S120 · S210",
+"sub": "G120C · S120 · S210",
 "meaning": "PLC 마스터 제어 ON 명령이 들어와 있습니다.",
 "cls": "Error in the parameterization / configuration / commissioning procedure (18)",
 "react": "NONE",
 "ack": "NONE",
 "models": [
-"g120",
+"g120c",
 "s120",
 "s210"
 ],
@@ -1158,16 +1163,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Drive: Master control ON command present",
-"pg": 700,
-"c": "The ON/OFF1 command is present (no 0 signal). The command is either influenced via binector input p0840 (current CDS) or control word bit 0 via the master control.",
-"r": "Switch the signal via binector input p0840 (current CDS) or control word bit 0 via the master control to 0.",
-"cls": "Error in the parameterization / configuration / commissioning procedure (18)",
-"rx": "NONE",
-"ack": "NONE",
-"d": "g120c"
-},
 "s120": {
 "t": "Drive: Master control ON command present",
 "pg": 2486,
@@ -1187,6 +1182,16 @@ window.DRIVE_CODES = [
 "rx": "NONE",
 "ack": "NONE",
 "d": "s210"
+},
+"g120c": {
+"t": "Drive: Master control ON command present",
+"pg": 700,
+"c": "The ON/OFF1 command is present (no 0 signal). The command is either influenced via binector input p0840 (current CDS) or control word bit 0 via the master control.",
+"r": "Switch the signal via binector input p0840 (current CDS) or control word bit 0 via the master control to 0.",
+"cls": "Error in the parameterization / configuration / commissioning procedure (18)",
+"rx": "NONE",
+"ack": "NONE",
+"d": "g120c"
 }
 },
 "kw": []
@@ -1202,13 +1207,13 @@ window.DRIVE_CODES = [
 ],
 "title": "드라이브: 자동 재시동 동작",
 "en": "Drive: Automatic restart active",
-"sub": "G120 · S120",
+"sub": "G120C · S120",
 "meaning": "자동 재시동(auto restart)이 동작 중입니다.",
 "cls": "Application/technological function faulted (17)",
 "react": "NONE",
 "ack": "NONE",
 "models": [
-"g120",
+"g120c",
 "s120"
 ],
 "fam": "drive",
@@ -1226,16 +1231,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Drive: Automatic restart active",
-"pg": 701,
-"c": "The automatic restart (AR) is active. When the line supply returns and/or the causes of the existing faults are removed the drive is automatically restarted. The pulses are enabled and the motor starts to rotate. For p1210 = 26, restarting is realized with the delayed setting of the ON command.",
-"r": "- the automatic restart (AR) should, if required, be inhibited (p1210 = 0). - an automatic restart can be directly interrupted by withdrawing the switch-on command (BI: p0840). - for p1210 = 26: by withdrawing the OFF2- / OFF3 command.",
-"cls": "Application/technological function faulted (17)",
-"rx": "NONE",
-"ack": "NONE",
-"d": "g120c"
-},
 "s120": {
 "t": "Drive: Automatic restart active",
 "pg": 2488,
@@ -1245,6 +1240,16 @@ window.DRIVE_CODES = [
 "rx": "NONE",
 "ack": "NONE",
 "d": "s120"
+},
+"g120c": {
+"t": "Drive: Automatic restart active",
+"pg": 701,
+"c": "The automatic restart (AR) is active. When the line supply returns and/or the causes of the existing faults are removed the drive is automatically restarted. The pulses are enabled and the motor starts to rotate. For p1210 = 26, restarting is realized with the delayed setting of the ON command.",
+"r": "- the automatic restart (AR) should, if required, be inhibited (p1210 = 0). - an automatic restart can be directly interrupted by withdrawing the switch-on command (BI: p0840). - for p1210 = 26: by withdrawing the OFF2- / OFF3 command.",
+"cls": "Application/technological function faulted (17)",
+"rx": "NONE",
+"ack": "NONE",
+"d": "g120c"
 }
 },
 "kw": []
@@ -1260,13 +1265,13 @@ window.DRIVE_CODES = [
 ],
 "title": "드라이브: DC링크 최대전압 제어 동작",
 "en": "Drive: DC link voltage maximum controller active",
-"sub": "G120 · S120",
+"sub": "G120C · S120",
 "meaning": "DC링크 전압이 상한에 닿아 Vdc_max 컨트롤러가 감속 램프를 자동으로 늘렸습니다. 설정 속도와 실제 속도 사이에 편차가 생깁니다.",
 "cls": "Application/technological function faulted (17)",
 "react": "NONE",
 "ack": "없음(자동 소멸)",
 "models": [
-"g120",
+"g120c",
 "s120"
 ],
 "fam": "drive",
@@ -1284,16 +1289,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Drive: DC link voltage maximum controller active",
-"pg": 702,
-"c": "The DC link voltage controller has been activated because the upper switch-in threshold has been exceeded (r1242, r1282). The ramp-down times are automatically increased in order to maintain the DC link voltage (r0070) within the permissible limits. There is a system deviation between the setpoint and actual speeds. When the DC link voltage controller is switched out (disabled), this is the reason that the ramp-function generator output is set to the speed actual value. See also: r0056 (Status word, closed-loop control), p1240 (Vdc controller configuration (vector control)), p1280 (Vdc controller configuration (U/f))",
-"r": "If the controller is not to intervene: - increase the ramp-down times. - switch off the Vdc_max controller (p1240 = 0 for vector control, p1280 = 0 for U/f control). If the ramp-down times are not to be changed: - use a chopper or regenerative feedback unit.",
-"cls": "Application/technological function faulted (17)",
-"rx": "NONE",
-"ack": "NONE",
-"d": "g120c"
-},
 "s120": {
 "t": "Drive: DC link voltage maximum controller active",
 "pg": 2491,
@@ -1303,6 +1298,16 @@ window.DRIVE_CODES = [
 "rx": "NONE",
 "ack": "NONE",
 "d": "s120"
+},
+"g120c": {
+"t": "Drive: DC link voltage maximum controller active",
+"pg": 702,
+"c": "The DC link voltage controller has been activated because the upper switch-in threshold has been exceeded (r1242, r1282). The ramp-down times are automatically increased in order to maintain the DC link voltage (r0070) within the permissible limits. There is a system deviation between the setpoint and actual speeds. When the DC link voltage controller is switched out (disabled), this is the reason that the ramp-function generator output is set to the speed actual value. See also: r0056 (Status word, closed-loop control), p1240 (Vdc controller configuration (vector control)), p1280 (Vdc controller configuration (U/f))",
+"r": "If the controller is not to intervene: - increase the ramp-down times. - switch off the Vdc_max controller (p1240 = 0 for vector control, p1280 = 0 for U/f control). If the ramp-down times are not to be changed: - use a chopper or regenerative feedback unit.",
+"cls": "Application/technological function faulted (17)",
+"rx": "NONE",
+"ack": "NONE",
+"d": "g120c"
 }
 },
 "kw": [],
@@ -1335,13 +1340,13 @@ window.DRIVE_CODES = [
 ],
 "title": "드라이브: DC링크 최대전압 제어 해제",
 "en": "Drive: DC link voltage maximum controller deactivated",
-"sub": "G120 · S120",
+"sub": "G120C · S120",
 "meaning": "Vdc_max 제어기가 비활성 상태입니다.",
 "cls": "Application/technological function faulted (17)",
 "react": "NONE",
 "ack": "NONE",
 "models": [
-"g120",
+"g120c",
 "s120"
 ],
 "fam": "drive",
@@ -1359,16 +1364,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Drive: DC link voltage maximum controller deactivated",
-"pg": 702,
-"c": "The Vdc_max controller can no longer maintain the DC link voltage (r0070) below the limit value (r1242, r1282) and was therefore switched out (disabled). - the line supply voltage is permanently higher than specified for the power unit. - the motor is permanently in the regenerative mode as a result of a load that is driving the motor.",
-"r": "- check whether the input voltage is within the permissible range (if required, increase the value in p0210). - check whether the load duty cycle and load limits are within the permissible limits.",
-"cls": "Application/technological function faulted (17)",
-"rx": "NONE",
-"ack": "NONE",
-"d": "g120c"
-},
 "s120": {
 "t": "Drive: DC link voltage maximum controller de-activated",
 "pg": 2492,
@@ -1378,6 +1373,16 @@ window.DRIVE_CODES = [
 "rx": "NONE",
 "ack": "NONE",
 "d": "s120"
+},
+"g120c": {
+"t": "Drive: DC link voltage maximum controller deactivated",
+"pg": 702,
+"c": "The Vdc_max controller can no longer maintain the DC link voltage (r0070) below the limit value (r1242, r1282) and was therefore switched out (disabled). - the line supply voltage is permanently higher than specified for the power unit. - the motor is permanently in the regenerative mode as a result of a load that is driving the motor.",
+"r": "- check whether the input voltage is within the permissible range (if required, increase the value in p0210). - check whether the load duty cycle and load limits are within the permissible limits.",
+"cls": "Application/technological function faulted (17)",
+"rx": "NONE",
+"ack": "NONE",
+"d": "g120c"
 }
 },
 "kw": []
@@ -1393,13 +1398,13 @@ window.DRIVE_CODES = [
 ],
 "title": "드라이브: DC링크 최소전압 제어 동작",
 "en": "Drive: DC link voltage minimum controller active",
-"sub": "G120 · S120",
+"sub": "G120C · S120",
 "meaning": "Vdc_min 제어기가 동작 중입니다(정전 보상).",
 "cls": "Application/technological function faulted (17)",
 "react": "NONE",
 "ack": "NONE",
 "models": [
-"g120",
+"g120c",
 "s120"
 ],
 "fam": "drive",
@@ -1417,16 +1422,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Drive: DC link voltage minimum controller active",
-"pg": 703,
-"c": "The DC link voltage controller has been activated as the lower switch-in threshold has been undershot (r1246, r1286). The kinetic energy of the motor is used to buffer the DC link. The drive is therefore braked. See also: r0056 (Status word, closed-loop control), p1240 (Vdc controller configuration (vector control)), p1280 (Vdc controller configuration (U/f))",
-"r": "The alarm disappears when power supply returns.",
-"cls": "Application/technological function faulted (17)",
-"rx": "NONE",
-"ack": "NONE",
-"d": "g120c"
-},
 "s120": {
 "t": "Drive: DC link voltage minimum controller active",
 "pg": 2492,
@@ -1436,6 +1431,16 @@ window.DRIVE_CODES = [
 "rx": "NONE",
 "ack": "NONE",
 "d": "s120"
+},
+"g120c": {
+"t": "Drive: DC link voltage minimum controller active",
+"pg": 703,
+"c": "The DC link voltage controller has been activated as the lower switch-in threshold has been undershot (r1246, r1286). The kinetic energy of the motor is used to buffer the DC link. The drive is therefore braked. See also: r0056 (Status word, closed-loop control), p1240 (Vdc controller configuration (vector control)), p1280 (Vdc controller configuration (U/f))",
+"r": "The alarm disappears when power supply returns.",
+"cls": "Application/technological function faulted (17)",
+"rx": "NONE",
+"ack": "NONE",
+"d": "g120c"
 }
 },
 "kw": []
@@ -1451,13 +1456,13 @@ window.DRIVE_CODES = [
 ],
 "title": "드라이브: U/f 전류제한 제어 동작",
 "en": "Drive: U/f control, current limiting controller active",
-"sub": "G120 · S120",
+"sub": "G120C · S120",
 "meaning": "U/f 운전 중 전류 제한 제어기가 동작했습니다.",
 "cls": "Application/technological function faulted (17)",
 "react": "NONE",
 "ack": "NONE",
 "models": [
-"g120",
+"g120c",
 "s120"
 ],
 "fam": "drive",
@@ -1475,16 +1480,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Drive: U/f control, current limiting controller active",
-"pg": 703,
-"c": "The current limiting controller of the U/f control was activated because the current limit was exceeded.",
-"r": "The alarm is automatically withdrawn after one of the following measures: - increase current limit (p0640). - reduce the load. - slow down the ramp up to the setpoint speed.",
-"cls": "Application/technological function faulted (17)",
-"rx": "NONE",
-"ack": "NONE",
-"d": "g120c"
-},
 "s120": {
 "t": "Drive: U/f control, current limiting controller active",
 "pg": 2494,
@@ -1494,6 +1489,16 @@ window.DRIVE_CODES = [
 "rx": "NONE",
 "ack": "NONE",
 "d": "s120"
+},
+"g120c": {
+"t": "Drive: U/f control, current limiting controller active",
+"pg": 703,
+"c": "The current limiting controller of the U/f control was activated because the current limit was exceeded.",
+"r": "The alarm is automatically withdrawn after one of the following measures: - increase current limit (p0640). - reduce the load. - slow down the ramp up to the setpoint speed.",
+"cls": "Application/technological function faulted (17)",
+"rx": "NONE",
+"ack": "NONE",
+"d": "g120c"
 }
 },
 "kw": []
@@ -1509,13 +1514,13 @@ window.DRIVE_CODES = [
 ],
 "title": "드라이브: 파워유닛 I2t 과부하(경고)",
 "en": "Drive: Power unit overload I2t",
-"sub": "G120 · S120 · S210",
+"sub": "G120C · S120 · S210",
 "meaning": "파워유닛 I2t 과부하 경고 임계(p0294)를 넘었습니다. 폴트(F30005)로 넘어가기 전 단계입니다.",
 "cls": "Power electronics faulted (5)",
 "react": "NONE",
 "ack": "없음(자동 소멸)",
 "models": [
-"g120",
+"g120c",
 "s120",
 "s210"
 ],
@@ -1539,16 +1544,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Drive: Power unit overload I2t",
-"pg": 706,
-"c": "Alarm threshold for I2t overload of the power unit exceeded. The response parameterized in p0290 becomes active. See also: p0290 (Power unit overload response)",
-"r": "- reduce the continuous load. - adapt the load duty cycle. - check the assignment of the motor and power unit rated currents.",
-"cls": "Power electronics faulted (5)",
-"rx": "NONE",
-"ack": "NONE",
-"d": "g120c"
-},
 "s120": {
 "t": "Infeed: Power unit overload I2t",
 "pg": 2550,
@@ -1568,6 +1563,16 @@ window.DRIVE_CODES = [
 "rx": "NONE",
 "ack": "NONE",
 "d": "s210"
+},
+"g120c": {
+"t": "Drive: Power unit overload I2t",
+"pg": 706,
+"c": "Alarm threshold for I2t overload of the power unit exceeded. The response parameterized in p0290 becomes active. See also: p0290 (Power unit overload response)",
+"r": "- reduce the continuous load. - adapt the load duty cycle. - check the assignment of the motor and power unit rated currents.",
+"cls": "Power electronics faulted (5)",
+"rx": "NONE",
+"ack": "NONE",
+"d": "g120c"
 }
 },
 "kw": [],
@@ -1656,13 +1661,13 @@ window.DRIVE_CODES = [
 ],
 "title": "드라이브: 모터 과열(경고)",
 "en": "Drive: Motor overtemperature",
-"sub": "G120 · S120",
+"sub": "G120C · S120",
 "meaning": "모터 온도가 경고 임계에 도달했습니다.",
 "cls": "Motor overload (8)",
 "react": "NONE",
 "ack": "NONE",
 "models": [
-"g120",
+"g120c",
 "s120"
 ],
 "fam": "drive",
@@ -1680,16 +1685,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Drive: Motor overtemperature",
-"pg": 710,
-"c": "KTY84/PT1000 or no sensor: The measured motor temperature or the temperature of the motor temperature model 2 has exceeded the alarm threshold (p0604). The response parameterized in p0610 becomes active. PTC or bimetallic NC contact: The response threshold of 1650 Ohm was exceeded or the NC contact opened. Alarm value (r2124, interpret decimal): 11: No output current reduction. 12: Output current reduction active. See also: p0604 (Mot_temp_mod 2/sensor alarm threshold), p0610 (Motor overtemperature response)",
-"r": "- check the motor load. - check the motor ambient temperature. - check KTY84/PT1000. - check overtemperatures of the motor temperature model 2 (p0626 ... p0628). See also: p0612 (Mot_temp_mod activation), p0625 (Motor ambient temperature during commissioning), p0626 (Motor overtemperature, stator core), p0627 (Motor overtemperature, stator winding), p0628 (Motor overtemperature rotor)",
-"cls": "Motor overload (8)",
-"rx": "NONE",
-"ack": "NONE",
-"d": "g120c"
-},
 "s120": {
 "t": "Drive: Motor overtemperature",
 "pg": 2565,
@@ -1699,6 +1694,16 @@ window.DRIVE_CODES = [
 "rx": "NONE",
 "ack": "NONE",
 "d": "s120"
+},
+"g120c": {
+"t": "Drive: Motor overtemperature",
+"pg": 710,
+"c": "KTY84/PT1000 or no sensor: The measured motor temperature or the temperature of the motor temperature model 2 has exceeded the alarm threshold (p0604). The response parameterized in p0610 becomes active. PTC or bimetallic NC contact: The response threshold of 1650 Ohm was exceeded or the NC contact opened. Alarm value (r2124, interpret decimal): 11: No output current reduction. 12: Output current reduction active. See also: p0604 (Mot_temp_mod 2/sensor alarm threshold), p0610 (Motor overtemperature response)",
+"r": "- check the motor load. - check the motor ambient temperature. - check KTY84/PT1000. - check overtemperatures of the motor temperature model 2 (p0626 ... p0628). See also: p0612 (Mot_temp_mod activation), p0625 (Motor ambient temperature during commissioning), p0626 (Motor overtemperature, stator core), p0627 (Motor overtemperature, stator winding), p0628 (Motor overtemperature rotor)",
+"cls": "Motor overload (8)",
+"rx": "NONE",
+"ack": "NONE",
+"d": "g120c"
 }
 },
 "kw": []
@@ -1830,13 +1835,13 @@ window.DRIVE_CODES = [
 ],
 "title": "PROFINET: 사이클릭 연결 없음",
 "en": "PROFINET: No cyclic connection",
-"sub": "G120 · S120",
+"sub": "G120C · S120",
 "meaning": "상위 제어기와 사이클릭(PROFINET/PROFIBUS) 연결이 없습니다. BF 램프가 점멸할 때 자주 보입니다.",
 "cls": "Communication error to the higher-level control system (9)",
 "react": "NONE",
 "ack": "없음(자동 소멸)",
 "models": [
-"g120",
+"g120c",
 "s120"
 ],
 "fam": "comm",
@@ -1854,16 +1859,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "PROFINET: No cyclic connection",
-"pg": 721,
-"c": "There is no connection to a PROFINET controller.",
-"r": "Establish the cyclic connection and activate the controller with cyclic operation. Check the parameters \"Name of Station\" and \"IP of Station\" (r61000, r61001).",
-"cls": "Communication error to the higher-level control system (9)",
-"rx": "NONE",
-"ack": "NONE",
-"d": "g120c"
-},
 "s120": {
 "t": "PN/COMM BOARD: No cyclic connection",
 "pg": 2600,
@@ -1873,6 +1868,16 @@ window.DRIVE_CODES = [
 "rx": "NONE",
 "ack": "NONE",
 "d": "s120"
+},
+"g120c": {
+"t": "PROFINET: No cyclic connection",
+"pg": 721,
+"c": "There is no connection to a PROFINET controller.",
+"r": "Establish the cyclic connection and activate the controller with cyclic operation. Check the parameters \"Name of Station\" and \"IP of Station\" (r61000, r61001).",
+"cls": "Communication error to the higher-level control system (9)",
+"rx": "NONE",
+"ack": "NONE",
+"d": "g120c"
 }
 },
 "kw": [],
@@ -1904,13 +1909,13 @@ window.DRIVE_CODES = [
 ],
 "title": "전력부: 부하 급전 차단",
 "en": "Power unit: Load supply switched off",
-"sub": "G120 · S120 · S210 · V90",
+"sub": "G120C · S120 · S210 · V90",
 "meaning": "부하 측 급전이 차단됐습니다.",
 "cls": "Network fault (2)",
 "react": "NONE",
 "ack": "NONE",
 "models": [
-"g120",
+"g120c",
 "s120",
 "s210",
 "v90"
@@ -1940,16 +1945,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Power unit: Load supply switched off",
-"pg": 729,
-"c": "The DC link voltage is too low. Alarm value (r2124, interpret decimal): DC link voltage at the time of trip [0.1 V].",
-"r": "Under certain circumstances, the AC line supply is not switched on.",
-"cls": "Network fault (2)",
-"rx": "NONE",
-"ack": "NONE",
-"d": "g120c"
-},
 "s120": {
 "t": "Power unit: Load supply switched out",
 "pg": 2619,
@@ -1979,6 +1974,16 @@ window.DRIVE_CODES = [
 "rx": "",
 "ack": "",
 "d": "v90"
+},
+"g120c": {
+"t": "Power unit: Load supply switched off",
+"pg": 729,
+"c": "The DC link voltage is too low. Alarm value (r2124, interpret decimal): DC link voltage at the time of trip [0.1 V].",
+"r": "Under certain circumstances, the AC line supply is not switched on.",
+"cls": "Network fault (2)",
+"rx": "NONE",
+"ack": "NONE",
+"d": "g120c"
 }
 },
 "kw": []
@@ -1993,13 +1998,13 @@ window.DRIVE_CODES = [
 ],
 "title": "전력부: 내부 과열(경고)",
 "en": "Power unit: Internal overtemperature alarm",
-"sub": "G120 · S120",
+"sub": "G120C · S120",
 "meaning": "파워유닛 내부 온도 경고입니다.",
 "cls": "Power electronics faulted (5)",
 "react": "NONE",
 "ack": "NONE",
 "models": [
-"g120",
+"g120c",
 "s120"
 ],
 "fam": "power",
@@ -2017,16 +2022,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Power unit: Internal overtemperature alarm",
-"pg": 734,
-"c": "The temperature inside the drive converter has exceeded the permissible temperature limit. - Insufficient cooling, fan failure. - Overload. - Ambient temperature too high. Alarm value (r2124, interpret decimal): Only for internal Siemens troubleshooting.",
-"r": "- possibly use an additional fan. - Check whether the ambient temperature is in the permissible range. Notice: This fault can only be acknowledged once the permissible temperature limit minus 5 K has been fallen below.",
-"cls": "Power electronics faulted (5)",
-"rx": "NONE",
-"ack": "NONE",
-"d": "g120c"
-},
 "s120": {
 "t": "Power unit: Internal overtemperature alarm",
 "pg": 2625,
@@ -2036,6 +2031,16 @@ window.DRIVE_CODES = [
 "rx": "NONE",
 "ack": "NONE",
 "d": "s120"
+},
+"g120c": {
+"t": "Power unit: Internal overtemperature alarm",
+"pg": 734,
+"c": "The temperature inside the drive converter has exceeded the permissible temperature limit. - Insufficient cooling, fan failure. - Overload. - Ambient temperature too high. Alarm value (r2124, interpret decimal): Only for internal Siemens troubleshooting.",
+"r": "- possibly use an additional fan. - Check whether the ambient temperature is in the permissible range. Notice: This fault can only be acknowledged once the permissible temperature limit minus 5 K has been fallen below.",
+"cls": "Power electronics faulted (5)",
+"rx": "NONE",
+"ack": "NONE",
+"d": "g120c"
 }
 },
 "kw": []
@@ -2050,13 +2055,13 @@ window.DRIVE_CODES = [
 ],
 "title": "전력부: U상 하드웨어 전류제한",
 "en": "Power unit: Hardware current limiting in phase U",
-"sub": "G120 · S120 · S210 · V90",
+"sub": "G120C · S120 · S210 · V90",
 "meaning": "U상에서 하드웨어 전류 제한이 동작했습니다.",
 "cls": "Power electronics faulted (5)",
 "react": "NONE",
 "ack": "NONE",
 "models": [
-"g120",
+"g120c",
 "s120",
 "s210",
 "v90"
@@ -2086,16 +2091,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Power unit: Hardware current limiting in phase U",
-"pg": 734,
-"c": "Hardware current limit for phase U responded. The pulsing in this phase is inhibited for one pulse period. - closed-loop control is incorrectly parameterized. - fault in the motor or in the power cables. - the power cables exceed the maximum permissible length. - motor load too high - power unit defective. Note: Alarm A30031 is always output if, for a Power Module, the hardware current limiting of phase U, V or W responds.",
-"r": "- check the motor data and if required, recalculate the control parameters (p0340 = 3). As an alternative, run a motor data identification (p1910 = 1, p1960 = 1). - check the motor circuit configuration (star/delta). - check the motor load. - check the power cable connections. - check the power cables for short-circuit or ground fault. - check the length of the power cables.",
-"cls": "Power electronics faulted (5)",
-"rx": "NONE",
-"ack": "NONE",
-"d": "g120c"
-},
 "s120": {
 "t": "Power unit: Hardware current limiting in phase U",
 "pg": 2625,
@@ -2125,6 +2120,16 @@ window.DRIVE_CODES = [
 "rx": "",
 "ack": "",
 "d": "v90"
+},
+"g120c": {
+"t": "Power unit: Hardware current limiting in phase U",
+"pg": 734,
+"c": "Hardware current limit for phase U responded. The pulsing in this phase is inhibited for one pulse period. - closed-loop control is incorrectly parameterized. - fault in the motor or in the power cables. - the power cables exceed the maximum permissible length. - motor load too high - power unit defective. Note: Alarm A30031 is always output if, for a Power Module, the hardware current limiting of phase U, V or W responds.",
+"r": "- check the motor data and if required, recalculate the control parameters (p0340 = 3). As an alternative, run a motor data identification (p1910 = 1, p1960 = 1). - check the motor circuit configuration (star/delta). - check the motor load. - check the power cable connections. - check the power cables for short-circuit or ground fault. - check the length of the power cables.",
+"cls": "Power electronics faulted (5)",
+"rx": "NONE",
+"ack": "NONE",
+"d": "g120c"
 }
 },
 "kw": []
@@ -2139,13 +2144,13 @@ window.DRIVE_CODES = [
 ],
 "title": "전력부: 팬 최대 운전시간 도달",
 "en": "Power unit: Fan has reached the maximum operating hours",
-"sub": "G120 · S120 · S210 · V90",
+"sub": "G120C · S120 · S210 · V90",
 "meaning": "팬 최대 운전시간에 도달했거나 500시간 이내 도달 예정입니다. r0949 비트로 어느 팬인지 알 수 있습니다.",
 "cls": "Power electronics faulted (5)",
 "react": "NONE",
 "ack": "없음(자동 소멸)",
 "models": [
-"g120",
+"g120c",
 "s120",
 "s210",
 "v90"
@@ -2175,16 +2180,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Power unit: Fan has reached the maximum operating hours",
-"pg": 736,
-"c": "The maximum operating time of at least one fan will soon be reached, or has already been exceeded. Alarm value (r2124, interpret binary): Bit 0: heat sink fan will reach the maximum operating time in 500 hours. Bit 1: heat sink fan has exceeded the maximum operating time. Bit 8: internal device fan will reach the maximum operating time in 500 hours. Bit 9: internal device fan has exceeded the maximum operating time. Note: The maximum operating time of the heat sink fan in the power unit is displayed in p0252. The maximum operating time of the internal device fan in the power unit is internally specified and is fixed.",
-"r": "For the fan involved, carry out the following: - replace the fan. - reset the operating hours counter (p0251, p0254). See also: p0251 (Operating hours counter power unit fan)",
-"cls": "Power electronics faulted (5)",
-"rx": "NONE",
-"ack": "NONE",
-"d": "g120c"
-},
 "s120": {
 "t": "Power unit: Fan has reached the maximum operating hours",
 "pg": 2630,
@@ -2214,6 +2209,16 @@ window.DRIVE_CODES = [
 "rx": "",
 "ack": "",
 "d": "v90"
+},
+"g120c": {
+"t": "Power unit: Fan has reached the maximum operating hours",
+"pg": 736,
+"c": "The maximum operating time of at least one fan will soon be reached, or has already been exceeded. Alarm value (r2124, interpret binary): Bit 0: heat sink fan will reach the maximum operating time in 500 hours. Bit 1: heat sink fan has exceeded the maximum operating time. Bit 8: internal device fan will reach the maximum operating time in 500 hours. Bit 9: internal device fan has exceeded the maximum operating time. Note: The maximum operating time of the heat sink fan in the power unit is displayed in p0252. The maximum operating time of the internal device fan in the power unit is internally specified and is fixed.",
+"r": "For the fan involved, carry out the following: - replace the fan. - reset the operating hours counter (p0251, p0254). See also: p0251 (Operating hours counter power unit fan)",
+"cls": "Power electronics faulted (5)",
+"rx": "NONE",
+"ack": "NONE",
+"d": "g120c"
 }
 },
 "kw": [],
@@ -2244,13 +2249,13 @@ window.DRIVE_CODES = [
 ],
 "title": "전력부: 내부 팬 고장",
 "en": "Power unit: Internal fan faulty",
-"sub": "G120 · S120",
+"sub": "G120C · S120",
 "meaning": "내부 팬이 정상 회전하지 않습니다.",
 "cls": "Auxiliary unit faulted (20)",
 "react": "NONE",
 "ack": "NONE",
 "models": [
-"g120",
+"g120c",
 "s120"
 ],
 "fam": "power",
@@ -2268,16 +2273,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Power unit: Internal fan faulty",
-"pg": 737,
-"c": "The internal fan has failed.",
-"r": "Check the internal fan and replace if necessary.",
-"cls": "Auxiliary unit faulted (20)",
-"rx": "NONE",
-"ack": "NONE",
-"d": "g120c"
-},
 "s120": {
 "t": "Power unit: Internal fan faulty",
 "pg": 2634,
@@ -2287,6 +2282,16 @@ window.DRIVE_CODES = [
 "rx": "NONE",
 "ack": "NONE",
 "d": "s120"
+},
+"g120c": {
+"t": "Power unit: Internal fan faulty",
+"pg": 737,
+"c": "The internal fan has failed.",
+"r": "Check the internal fan and replace if necessary.",
+"cls": "Auxiliary unit faulted (20)",
+"rx": "NONE",
+"ack": "NONE",
+"d": "g120c"
 }
 },
 "kw": []
@@ -2301,13 +2306,13 @@ window.DRIVE_CODES = [
 ],
 "title": "전력부: DC링크 과전압(경고)",
 "en": "Power unit: DC link overvoltage",
-"sub": "G120 · S120 · S210",
+"sub": "G120C · S120 · S210",
 "meaning": "DC링크 전압 경고입니다.",
 "cls": "DC link overvoltage (4)",
 "react": "NONE",
 "ack": "NONE",
 "models": [
-"g120",
+"g120c",
 "s120",
 "s210"
 ],
@@ -2331,16 +2336,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Power unit: DC link overvoltage",
-"pg": 741,
-"c": "The power unit has detected overvoltage in the DC link on a pulse inhibit. - device connection voltage too high. - line reactor incorrectly dimensioned. Alarm value (r0949, interpret decimal): DC link voltage [1 bit = 100 mV]. See also: r0070 (Actual DC link voltage)",
-"r": "- check the device supply voltage (p0210). - check the dimensioning of the line reactor. See also: p0210 (Drive unit line supply voltage)",
-"cls": "DC link overvoltage (4)",
-"rx": "NONE",
-"ack": "NONE",
-"d": "g120c"
-},
 "s120": {
 "t": "Power unit: DC link overvoltage",
 "pg": 2641,
@@ -2360,6 +2355,16 @@ window.DRIVE_CODES = [
 "rx": "NONE",
 "ack": "NONE",
 "d": "s210"
+},
+"g120c": {
+"t": "Power unit: DC link overvoltage",
+"pg": 741,
+"c": "The power unit has detected overvoltage in the DC link on a pulse inhibit. - device connection voltage too high. - line reactor incorrectly dimensioned. Alarm value (r0949, interpret decimal): DC link voltage [1 bit = 100 mV]. See also: r0070 (Actual DC link voltage)",
+"r": "- check the device supply voltage (p0210). - check the dimensioning of the line reactor. See also: p0210 (Drive unit line supply voltage)",
+"cls": "DC link overvoltage (4)",
+"rx": "NONE",
+"ack": "NONE",
+"d": "g120c"
 }
 },
 "kw": []
@@ -2374,13 +2379,13 @@ window.DRIVE_CODES = [
 ],
 "title": "온도센서 고장",
 "en": "Temperature sensor fault",
-"sub": "G120 · S120",
+"sub": "G120C · S120",
 "meaning": "온도센서 값이 유효하지 않습니다.",
 "cls": "Power electronics faulted (5)",
 "react": "NONE",
 "ack": "NONE",
 "models": [
-"g120",
+"g120c",
 "s120"
 ],
 "fam": "power",
@@ -2398,16 +2403,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Temperature sensor fault",
-"pg": 748,
-"c": "When evaluating the temperature sensor, an error occurred. Alarm value (r2124, interpret decimal): 1: Wire breakage or sensor not connected. KTY: R > 2120 Ohm, PT1000: R > 2120 Ohm 2: Measured resistance too low. PTC: R < 20 Ohm, KTY: R < 50 Ohm, PT1000: R < 603 Ohm",
-"r": "- make sure that the sensor is connected correctly. - replace the sensor.",
-"cls": "Power electronics faulted (5)",
-"rx": "NONE",
-"ack": "NONE",
-"d": "g120c"
-},
 "s120": {
 "t": "Power unit: Temperature sensor fault",
 "pg": 2688,
@@ -2417,6 +2412,16 @@ window.DRIVE_CODES = [
 "rx": "NONE",
 "ack": "NONE",
 "d": "s120"
+},
+"g120c": {
+"t": "Temperature sensor fault",
+"pg": 748,
+"c": "When evaluating the temperature sensor, an error occurred. Alarm value (r2124, interpret decimal): 1: Wire breakage or sensor not connected. KTY: R > 2120 Ohm, PT1000: R > 2120 Ohm 2: Measured resistance too low. PTC: R < 20 Ohm, KTY: R < 50 Ohm, PT1000: R < 603 Ohm",
+"r": "- make sure that the sensor is connected correctly. - replace the sensor.",
+"cls": "Power electronics faulted (5)",
+"rx": "NONE",
+"ack": "NONE",
+"d": "g120c"
 }
 },
 "kw": []
@@ -2431,13 +2436,13 @@ window.DRIVE_CODES = [
 ],
 "title": "PROFINET 구성 오류",
 "en": "PROFINET configuration error",
-"sub": "G120",
+"sub": "G120C",
 "meaning": "PROFINET 구성이 맞지 않습니다.",
 "cls": "Communication error to the higher-level control system (9)",
 "react": "NONE",
 "ack": "NONE",
 "models": [
-"g120"
+"g120c"
 ],
 "fam": "encoder",
 "slug": "a50001",
@@ -2449,7 +2454,7 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
+"g120c": {
 "t": "PROFINET configuration error",
 "pg": 749,
 "c": "A PROFINET controller attempts to establish a connection using an incorrect configuring telegram. The \"Shared Device\" function has been activated (p8929 = 2). Alarm value (r2124, interpret decimal): 10: A/F-CPU configures mixed PZD/PROFIsafe telegram. 13: F-CPU and PROFIsafe is not activated (p9601.3). 15: PROFIsafe telegram of the F-CPU does not match the setting in p9501.30. See also: p9601 (SI enable functions integrated in the drive (processor 1))",
@@ -2472,13 +2477,13 @@ window.DRIVE_CODES = [
 ],
 "title": "PROFINET: 두 번째 컨트롤러 없음",
 "en": "PROFINET: Second controller missing",
-"sub": "G120",
+"sub": "G120C",
 "meaning": "두 번째 IO 컨트롤러가 없습니다.",
 "cls": "Communication error to the higher-level control system (9)",
 "react": "NONE",
 "ack": "NONE",
 "models": [
-"g120"
+"g120c"
 ],
 "fam": "encoder",
 "slug": "a50020",
@@ -2490,7 +2495,7 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
+"g120c": {
 "t": "PROFINET: Second controller missing",
 "pg": 750,
 "c": "The PROFINET function \"Shared Device\" has been activated (p8929 = 2). However, only the connection to a PROFINET controller is present.",
@@ -3314,13 +3319,13 @@ window.DRIVE_CODES = [
 ],
 "title": "CU: 내부 소프트웨어 오류",
 "en": "Internal software error",
-"sub": "G120 · S210",
+"sub": "G120C · S210",
 "meaning": "컨트롤유닛 내부 소프트웨어 오류입니다. 전원 재투입 후 반복되면 펌웨어·기술지원을 확인합니다.",
 "cls": "Hardware/software error (1)",
 "react": "OFF2",
 "ack": "POWER ON",
 "models": [
-"g120",
+"g120c",
 "s210"
 ],
 "fam": "cu",
@@ -3338,16 +3343,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Internal software error",
-"pg": 657,
-"c": "An internal software error has occurred. Fault value (r0949, interpret hexadecimal): Only for internal Siemens troubleshooting.",
-"r": "- Evaluate fault buffer (r0945). - Carry out a POWER ON (switch-off/switch-on) for all components. - If required, check the data on the non-volatile memory (e.g. memory card). - Upgrade firmware to later version. - Contact Technical Support. - Replace the Control Unit.",
-"cls": "Hardware/software error (1)",
-"rx": "OFF2",
-"ack": "POWER ON",
-"d": "g120c"
-},
 "s210": {
 "t": "Internal software error",
 "pg": 542,
@@ -3357,6 +3352,16 @@ window.DRIVE_CODES = [
 "rx": "OFF2",
 "ack": "POWER ON",
 "d": "s210"
+},
+"g120c": {
+"t": "Internal software error",
+"pg": 657,
+"c": "An internal software error has occurred. Fault value (r0949, interpret hexadecimal): Only for internal Siemens troubleshooting.",
+"r": "- Evaluate fault buffer (r0945). - Carry out a POWER ON (switch-off/switch-on) for all components. - If required, check the data on the non-volatile memory (e.g. memory card). - Upgrade firmware to later version. - Contact Technical Support. - Replace the Control Unit.",
+"cls": "Hardware/software error (1)",
+"rx": "OFF2",
+"ack": "POWER ON",
+"d": "g120c"
 }
 },
 "kw": []
@@ -3372,13 +3377,13 @@ window.DRIVE_CODES = [
 ],
 "title": "CU: 부동소수점 예외",
 "en": "FloatingPoint exception",
-"sub": "G120 · S210",
+"sub": "G120C · S210",
 "meaning": "부동소수점 연산 예외가 발생했습니다.",
 "cls": "Hardware/software error (1)",
 "react": "OFF2",
 "ack": "POWER ON",
 "models": [
-"g120",
+"g120c",
 "s210"
 ],
 "fam": "cu",
@@ -3396,16 +3401,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "FloatingPoint exception",
-"pg": 657,
-"c": "An exception occurred for an operation with the FloatingPoint data type. The error may be caused by the basic system or an OA application (e.g. FBLOCKS, DCC). Fault value (r0949, interpret hexadecimal): Only for internal Siemens troubleshooting. Note: Refer to r9999 for further information about this fault. r9999[0]: Fault number. r9999[1]: Program counter at the time when the exception occurred. r9999[2]: Cause of the FloatingPoint exception. Bit 0 = 1: Operation invalid Bit 1 = 1: Division by zero Bit 2 = 1: Overflow Bit 3 = 1: Underflow Bit 4 = 1: Inaccurate result",
-"r": "- Carry out a POWER ON (switch-off/switch-on) for all components. - Check configuration and signals of the blocks in FBLOCKS. - Check configuration and signals of DCC charts. - Upgrade firmware to later version. - Contact Technical Support.",
-"cls": "Hardware/software error (1)",
-"rx": "OFF2",
-"ack": "POWER ON",
-"d": "g120c"
-},
 "s210": {
 "t": "FloatingPoint exception",
 "pg": 542,
@@ -3415,6 +3410,16 @@ window.DRIVE_CODES = [
 "rx": "OFF2",
 "ack": "POWER ON",
 "d": "s210"
+},
+"g120c": {
+"t": "FloatingPoint exception",
+"pg": 657,
+"c": "An exception occurred for an operation with the FloatingPoint data type. The error may be caused by the basic system or an OA application (e.g. FBLOCKS, DCC). Fault value (r0949, interpret hexadecimal): Only for internal Siemens troubleshooting. Note: Refer to r9999 for further information about this fault. r9999[0]: Fault number. r9999[1]: Program counter at the time when the exception occurred. r9999[2]: Cause of the FloatingPoint exception. Bit 0 = 1: Operation invalid Bit 1 = 1: Division by zero Bit 2 = 1: Overflow Bit 3 = 1: Underflow Bit 4 = 1: Inaccurate result",
+"r": "- Carry out a POWER ON (switch-off/switch-on) for all components. - Check configuration and signals of the blocks in FBLOCKS. - Check configuration and signals of DCC charts. - Upgrade firmware to later version. - Contact Technical Support.",
+"cls": "Hardware/software error (1)",
+"rx": "OFF2",
+"ack": "POWER ON",
+"d": "g120c"
 }
 },
 "kw": []
@@ -3430,13 +3435,13 @@ window.DRIVE_CODES = [
 ],
 "title": "CU: 내부 소프트웨어 오류",
 "en": "Internal software error",
-"sub": "G120 · S210",
+"sub": "G120C · S210",
 "meaning": "내부 소프트웨어 오류입니다.",
 "cls": "Hardware/software error (1)",
 "react": "OFF2",
 "ack": "IMMEDIATELY",
 "models": [
-"g120",
+"g120c",
 "s210"
 ],
 "fam": "cu",
@@ -3454,16 +3459,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Internal software error",
-"pg": 657,
-"c": "An internal software error has occurred. Fault value (r0949, interpret hexadecimal): Only for internal Siemens troubleshooting.",
-"r": "- Carry out a POWER ON (switch-off/switch-on) for all components. - Upgrade firmware to later version. - Contact Technical Support.",
-"cls": "Hardware/software error (1)",
-"rx": "OFF2",
-"ack": "IMMEDIATELY",
-"d": "g120c"
-},
 "s210": {
 "t": "Internal software error",
 "pg": 542,
@@ -3473,6 +3468,16 @@ window.DRIVE_CODES = [
 "rx": "OFF2",
 "ack": "IMMEDIATELY",
 "d": "s210"
+},
+"g120c": {
+"t": "Internal software error",
+"pg": 657,
+"c": "An internal software error has occurred. Fault value (r0949, interpret hexadecimal): Only for internal Siemens troubleshooting.",
+"r": "- Carry out a POWER ON (switch-off/switch-on) for all components. - Upgrade firmware to later version. - Contact Technical Support.",
+"cls": "Hardware/software error (1)",
+"rx": "OFF2",
+"ack": "IMMEDIATELY",
+"d": "g120c"
 }
 },
 "kw": []
@@ -3488,13 +3493,13 @@ window.DRIVE_CODES = [
 ],
 "title": "CU: 메모리 접근 지연",
 "en": "Acknowledgment delay when accessing the memory",
-"sub": "G120 · S210",
+"sub": "G120C · S210",
 "meaning": "응답이 없는 메모리 영역에 접근했습니다.",
 "cls": "Hardware/software error (1)",
 "react": "OFF2",
 "ack": "IMMEDIATELY",
 "models": [
-"g120",
+"g120c",
 "s210"
 ],
 "fam": "cu",
@@ -3512,16 +3517,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Acknowledgment delay when accessing the memory",
-"pg": 658,
-"c": "A memory area was accessed that does not return a \"READY\". Fault value (r0949, interpret hexadecimal): Only for internal Siemens troubleshooting.",
-"r": "- Carry out a POWER ON (switch-off/switch-on) for all components. - Contact Technical Support.",
-"cls": "Hardware/software error (1)",
-"rx": "OFF2",
-"ack": "IMMEDIATELY",
-"d": "g120c"
-},
 "s210": {
 "t": "Acknowledgment delay when accessing the memory",
 "pg": 542,
@@ -3531,6 +3526,16 @@ window.DRIVE_CODES = [
 "rx": "OFF2",
 "ack": "IMMEDIATELY",
 "d": "s210"
+},
+"g120c": {
+"t": "Acknowledgment delay when accessing the memory",
+"pg": 658,
+"c": "A memory area was accessed that does not return a \"READY\". Fault value (r0949, interpret hexadecimal): Only for internal Siemens troubleshooting.",
+"r": "- Carry out a POWER ON (switch-off/switch-on) for all components. - Contact Technical Support.",
+"cls": "Hardware/software error (1)",
+"rx": "OFF2",
+"ack": "IMMEDIATELY",
+"d": "g120c"
 }
 },
 "kw": []
@@ -3546,13 +3551,13 @@ window.DRIVE_CODES = [
 ],
 "title": "CU: 파일 업로드/다운로드 오류",
 "en": "File upload/download error",
-"sub": "G120 · S210",
+"sub": "G120C · S210",
 "meaning": "EEPROM 데이터 업·다운로드가 실패했습니다.",
 "cls": "Hardware/software error (1)",
 "react": "NONE",
 "ack": "IMMEDIATELY",
 "models": [
-"g120",
+"g120c",
 "s210"
 ],
 "fam": "cu",
@@ -3570,16 +3575,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "File upload/download error",
-"pg": 658,
-"c": "The upload or download of EEPROM data was unsuccessful. Fault value (r0949, interpret hexadecimal): yyxxxx hex: yy = component number, xxxx = fault cause xxxx = 000B hex = 11 dec: Power unit component has detected a checksum error. xxxx = 000F hex = 15 dec: The selected power unit will not accept the content of the EEPROM file. xxxx = 0011 hex = 17 dec: Power unit component has detected an internal access error. xxxx = 0012 hex = 18 dec: After several communication attempts, no response from the power unit component. xxxx = 008B hex = 140 dec: EEPROM file for the power unit component not available on the memory card. xxxx = 008D hex = 141 dec: An inconsistent length of the firmware file was signaled. It is possible that the download/upload has been interrupted. xxxx = 0090 hex = 144 dec: When checking the file that was loaded, the component detected a fault (checksum). It is possible that the file on the memory card is defective. xxxx = 0092 hex = 146 dec: This SW or HW does not support the selected function. xxxx = 009C hex = 156 dec: Component with the specified component number is not available (p7828). xxxx = Additional values: Only for internal Siemens troubleshooting.",
-"r": "Save a suitable firmware file or EEPROM file for upload or download in folder \"/ee_sac/\" on the memory card.",
-"cls": "Hardware/software error (1)",
-"rx": "NONE",
-"ack": "IMMEDIATELY",
-"d": "g120c"
-},
 "s210": {
 "t": "Firmware download for DRIVE-CLiQ component unsuccessful",
 "pg": 543,
@@ -3589,6 +3584,16 @@ window.DRIVE_CODES = [
 "rx": "NONE",
 "ack": "IMMEDIATELY",
 "d": "s210"
+},
+"g120c": {
+"t": "File upload/download error",
+"pg": 658,
+"c": "The upload or download of EEPROM data was unsuccessful. Fault value (r0949, interpret hexadecimal): yyxxxx hex: yy = component number, xxxx = fault cause xxxx = 000B hex = 11 dec: Power unit component has detected a checksum error. xxxx = 000F hex = 15 dec: The selected power unit will not accept the content of the EEPROM file. xxxx = 0011 hex = 17 dec: Power unit component has detected an internal access error. xxxx = 0012 hex = 18 dec: After several communication attempts, no response from the power unit component. xxxx = 008B hex = 140 dec: EEPROM file for the power unit component not available on the memory card. xxxx = 008D hex = 141 dec: An inconsistent length of the firmware file was signaled. It is possible that the download/upload has been interrupted. xxxx = 0090 hex = 144 dec: When checking the file that was loaded, the component detected a fault (checksum). It is possible that the file on the memory card is defective. xxxx = 0092 hex = 146 dec: This SW or HW does not support the selected function. xxxx = 009C hex = 156 dec: Component with the specified component number is not available (p7828). xxxx = Additional values: Only for internal Siemens troubleshooting.",
+"r": "Save a suitable firmware file or EEPROM file for upload or download in folder \"/ee_sac/\" on the memory card.",
+"cls": "Hardware/software error (1)",
+"rx": "NONE",
+"ack": "IMMEDIATELY",
+"d": "g120c"
 }
 },
 "kw": []
@@ -3604,13 +3609,13 @@ window.DRIVE_CODES = [
 ],
 "title": "드라이브 타입 미확인",
 "en": "Drive type unknown",
-"sub": "G120",
+"sub": "G120C",
 "meaning": "드라이브 형식을 알 수 없습니다. 구성과 실제 하드웨어를 대조합니다.",
 "cls": "Error in the parameterization / configuration / commissioning procedure (18)",
 "react": "NONE",
 "ack": "IMMEDIATELY",
 "models": [
-"g120"
+"g120c"
 ],
 "fam": "cu",
 "slug": "f01010",
@@ -3622,7 +3627,7 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
+"g120c": {
 "t": "Drive type unknown",
 "pg": 659,
 "c": "An unknown drive type was found.",
@@ -3646,13 +3651,13 @@ window.DRIVE_CODES = [
 ],
 "title": "CU: 내부 소프트웨어 오류",
 "en": "Internal software error",
-"sub": "G120 · S210",
+"sub": "G120C · S210",
 "meaning": "내부 소프트웨어 오류입니다.",
 "cls": "Hardware/software error (1)",
 "react": "OFF2",
 "ack": "POWER ON",
 "models": [
-"g120",
+"g120c",
 "s210"
 ],
 "fam": "cu",
@@ -3670,16 +3675,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Internal software error",
-"pg": 659,
-"c": "An internal software error has occurred. Fault value (r0949, interpret decimal): Only for internal Siemens troubleshooting.",
-"r": "- Carry out a POWER ON (switch-off/switch-on) for all components. - Upgrade firmware to later version. - Contact Technical Support.",
-"cls": "Hardware/software error (1)",
-"rx": "OFF2",
-"ack": "POWER ON",
-"d": "g120c"
-},
 "s210": {
 "t": "Internal software error",
 "pg": 545,
@@ -3689,6 +3684,16 @@ window.DRIVE_CODES = [
 "rx": "OFF2",
 "ack": "POWER ON",
 "d": "s210"
+},
+"g120c": {
+"t": "Internal software error",
+"pg": 659,
+"c": "An internal software error has occurred. Fault value (r0949, interpret decimal): Only for internal Siemens troubleshooting.",
+"r": "- Carry out a POWER ON (switch-off/switch-on) for all components. - Upgrade firmware to later version. - Contact Technical Support.",
+"cls": "Hardware/software error (1)",
+"rx": "OFF2",
+"ack": "POWER ON",
+"d": "g120c"
 }
 },
 "kw": []
@@ -3704,13 +3709,13 @@ window.DRIVE_CODES = [
 ],
 "title": "CU: 부팅 중단 반복",
 "en": "Booting has been interrupted several times",
-"sub": "G120 · S210",
+"sub": "G120C · S210",
 "meaning": "모듈 부팅이 여러 번 중단되어 공장 설정으로 부팅했습니다. 전원 순단, CPU 정지, 잘못된 파라미터가 원인입니다.",
 "cls": "Hardware/software error (1)",
 "react": "NONE",
 "ack": "POWER ON",
 "models": [
-"g120",
+"g120c",
 "s210"
 ],
 "fam": "cu",
@@ -3728,16 +3733,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Booting has been interrupted several times",
-"pg": 660,
-"c": "Module booting was interrupted several times. As a consequence, the module boots with the factory setting. Possible reasons for booting being interrupted: - Power supply interrupted. - CPU crashed. - Parameterization invalid.",
-"r": "- Carry out a POWER ON (switch-off/switch-on). After switching on, the module reboots from the valid parameterization (if available). - Restore the valid parameterization. Examples: a) Carry out a first commissioning, save, carry out a POWER ON (switch-off/switch-on). b) Load another valid parameter backup (e.g. from the memory card), save, carry out a POWER ON (switch- off/switch-on). Note: If the fault situation is repeated, then this fault is again output after several interrupted boots.",
-"cls": "Hardware/software error (1)",
-"rx": "NONE",
-"ack": "POWER ON",
-"d": "g120c"
-},
 "s210": {
 "t": "Booting has been interrupted several times",
 "pg": 546,
@@ -3747,6 +3742,16 @@ window.DRIVE_CODES = [
 "rx": "NONE",
 "ack": "POWER ON",
 "d": "s210"
+},
+"g120c": {
+"t": "Booting has been interrupted several times",
+"pg": 660,
+"c": "Module booting was interrupted several times. As a consequence, the module boots with the factory setting. Possible reasons for booting being interrupted: - Power supply interrupted. - CPU crashed. - Parameterization invalid.",
+"r": "- Carry out a POWER ON (switch-off/switch-on). After switching on, the module reboots from the valid parameterization (if available). - Restore the valid parameterization. Examples: a) Carry out a first commissioning, save, carry out a POWER ON (switch-off/switch-on). b) Load another valid parameter backup (e.g. from the memory card), save, carry out a POWER ON (switch- off/switch-on). Note: If the fault situation is repeated, then this fault is again output after several interrupted boots.",
+"cls": "Hardware/software error (1)",
+"rx": "NONE",
+"ack": "POWER ON",
+"d": "g120c"
 }
 },
 "kw": [],
@@ -3775,13 +3780,13 @@ window.DRIVE_CODES = [
 ],
 "title": "CU: 소프트웨어 타임아웃(내부)",
 "en": "Software timeout (internal)",
-"sub": "G120 · S210",
+"sub": "G120C · S210",
 "meaning": "내부 처리 시간이 초과됐습니다.",
 "cls": "Hardware/software error (1)",
 "react": "NONE",
 "ack": "IMMEDIATELY",
 "models": [
-"g120",
+"g120c",
 "s210"
 ],
 "fam": "cu",
@@ -3799,16 +3804,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Software timeout (internal)",
-"pg": 661,
-"c": "An internal software timeout has occurred. Fault value (r0949, interpret decimal): Only for internal Siemens troubleshooting.",
-"r": "- Carry out a POWER ON (switch-off/switch-on) for all components. - Upgrade firmware to later version. - Contact Technical Support.",
-"cls": "Hardware/software error (1)",
-"rx": "NONE",
-"ack": "IMMEDIATELY",
-"d": "g120c"
-},
 "s210": {
 "t": "Software timeout (internal)",
 "pg": 546,
@@ -3818,6 +3813,16 @@ window.DRIVE_CODES = [
 "rx": "NONE",
 "ack": "IMMEDIATELY",
 "d": "s210"
+},
+"g120c": {
+"t": "Software timeout (internal)",
+"pg": 661,
+"c": "An internal software timeout has occurred. Fault value (r0949, interpret decimal): Only for internal Siemens troubleshooting.",
+"r": "- Carry out a POWER ON (switch-off/switch-on) for all components. - Upgrade firmware to later version. - Contact Technical Support.",
+"cls": "Hardware/software error (1)",
+"rx": "NONE",
+"ack": "IMMEDIATELY",
+"d": "g120c"
 }
 },
 "kw": []
@@ -3833,13 +3838,13 @@ window.DRIVE_CODES = [
 ],
 "title": "CU: 마스터 제어 라이프비트 오류",
 "en": "Sign-of-life failure for master control",
-"sub": "G120 · S210",
+"sub": "G120C · S210",
 "meaning": "상위 제어기 라이프비트가 끊겼습니다. 통신 상태를 확인합니다.",
 "cls": "Communication error to the higher-level control system (9)",
 "react": "OFF3 (IASC/DCBRK, NONE, OFF1, OFF2, STOP2)",
 "ack": "IMMEDIATELY",
 "models": [
-"g120",
+"g120c",
 "s210"
 ],
 "fam": "cu",
@@ -3857,16 +3862,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Sign-of-life failure for master control",
-"pg": 661,
-"c": "For active PC master control, no sign-of-life was received within the monitoring time. The master control was returned to the active BICO interconnection.",
-"r": "Set the monitoring time higher at the PC or, if required, completely disable the monitoring function. For the commissioning software, the monitoring time is set as follows: <Drive> -> Commissioning -> Control panel -> Button \"Fetch master control\" -> A window is displayed to set the monitoring time in milliseconds. Notice: The monitoring time should be set as short as possible. A long monitoring time means a late response when the communication fails!",
-"cls": "Communication error to the higher-level control system (9)",
-"rx": "OFF3 (IASC/DCBRK, NONE, OFF1, OFF2, STOP2)",
-"ack": "IMMEDIATELY",
-"d": "g120c"
-},
 "s210": {
 "t": "Sign-of-life failure for master control",
 "pg": 547,
@@ -3876,6 +3871,16 @@ window.DRIVE_CODES = [
 "rx": "OFF3",
 "ack": "IMMEDIATELY",
 "d": "s210"
+},
+"g120c": {
+"t": "Sign-of-life failure for master control",
+"pg": 661,
+"c": "For active PC master control, no sign-of-life was received within the monitoring time. The master control was returned to the active BICO interconnection.",
+"r": "Set the monitoring time higher at the PC or, if required, completely disable the monitoring function. For the commissioning software, the monitoring time is set as follows: <Drive> -> Commissioning -> Control panel -> Button \"Fetch master control\" -> A window is displayed to set the monitoring time in milliseconds. Notice: The monitoring time should be set as short as possible. A long monitoring time means a late response when the communication fails!",
+"cls": "Communication error to the higher-level control system (9)",
+"rx": "OFF3 (IASC/DCBRK, NONE, OFF1, OFF2, STOP2)",
+"ack": "IMMEDIATELY",
+"d": "g120c"
 }
 },
 "kw": []
@@ -3891,13 +3896,13 @@ window.DRIVE_CODES = [
 ],
 "title": "단위 전환: 기준 파라미터 값 오류",
 "en": "Units changeover: Reference parameter value invalid",
-"sub": "G120 · S210",
+"sub": "G120C · S210",
 "meaning": "단위 전환 후 기준값이 유효하지 않습니다.",
 "cls": "Error in the parameterization / configuration / commissioning procedure (18)",
 "react": "NONE",
 "ack": "IMMEDIATELY",
 "models": [
-"g120",
+"g120c",
 "s210"
 ],
 "fam": "cu",
@@ -3915,16 +3920,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Units changeover: Reference parameter value invalid",
-"pg": 661,
-"c": "When changing over the units to the referred representation type, it is not permissible for any of the required reference parameters to be equal to 0.0 Fault value (r0949, parameter): Reference parameter whose value is 0.0. See also: p0505 (Selecting the system of units), p0595 (Technological unit selection)",
-"r": "Set the value of the reference parameter to a number different than 0.0. See also: p0304, p0305, p0310, p0596, p2000, p2001, p2002, p2003, r2004",
-"cls": "Error in the parameterization / configuration / commissioning procedure (18)",
-"rx": "NONE",
-"ack": "IMMEDIATELY",
-"d": "g120c"
-},
 "s210": {
 "t": "Units changeover: Reference parameter value invalid",
 "pg": 547,
@@ -3934,6 +3929,16 @@ window.DRIVE_CODES = [
 "rx": "NONE",
 "ack": "IMMEDIATELY",
 "d": "s210"
+},
+"g120c": {
+"t": "Units changeover: Reference parameter value invalid",
+"pg": 661,
+"c": "When changing over the units to the referred representation type, it is not permissible for any of the required reference parameters to be equal to 0.0 Fault value (r0949, parameter): Reference parameter whose value is 0.0. See also: p0505 (Selecting the system of units), p0595 (Technological unit selection)",
+"r": "Set the value of the reference parameter to a number different than 0.0. See also: p0304, p0305, p0310, p0596, p2000, p2001, p2002, p2003, r2004",
+"cls": "Error in the parameterization / configuration / commissioning procedure (18)",
+"rx": "NONE",
+"ack": "IMMEDIATELY",
+"d": "g120c"
 }
 },
 "kw": []
@@ -3949,13 +3954,13 @@ window.DRIVE_CODES = [
 ],
 "title": "ACX: 파라미터 백업 파일 없음",
 "en": "ACX: Parameter back-up file missing",
-"sub": "G120 · S210",
+"sub": "G120C · S210",
 "meaning": "파라미터 백업 파일을 찾을 수 없습니다.",
 "cls": "Hardware/software error (1)",
 "react": "NONE (OFF1, OFF2, OFF3)",
 "ack": "IMMEDIATELY",
 "models": [
-"g120",
+"g120c",
 "s210"
 ],
 "fam": "cu",
@@ -3973,16 +3978,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "ACX: Parameter back-up file missing",
-"pg": 662,
-"c": "When downloading the device parameterization, a parameter back-up file PSxxxyyy.ACX associated with a drive object cannot be found. Fault value (r0949, interpret hexadecimal): Byte 1: yyy in the file name PSxxxyyy.ACX yyy = 000 --> consistency back-up file yyy = 001 ... 062 --> drive object number yyy = 099 --> PROFIBUS parameter back-up file Byte 2, 3, 4: Only for internal Siemens troubleshooting.",
-"r": "If you have saved the project data using the commissioning software, carry out a new download for your project. Save using the function \"Copy RAM to ROM\" or with p0971 = 1. This means that the parameter files are again completely written into the non-volatile memory. Note: If the project data have not been backed up, then a new first commissioning is required.",
-"cls": "Hardware/software error (1)",
-"rx": "NONE (OFF1, OFF2, OFF3)",
-"ack": "IMMEDIATELY",
-"d": "g120c"
-},
 "s210": {
 "t": "ACX: Parameter back-up file missing",
 "pg": 548,
@@ -3992,6 +3987,16 @@ window.DRIVE_CODES = [
 "rx": "NONE",
 "ack": "IMMEDIATELY",
 "d": "s210"
+},
+"g120c": {
+"t": "ACX: Parameter back-up file missing",
+"pg": 662,
+"c": "When downloading the device parameterization, a parameter back-up file PSxxxyyy.ACX associated with a drive object cannot be found. Fault value (r0949, interpret hexadecimal): Byte 1: yyy in the file name PSxxxyyy.ACX yyy = 000 --> consistency back-up file yyy = 001 ... 062 --> drive object number yyy = 099 --> PROFIBUS parameter back-up file Byte 2, 3, 4: Only for internal Siemens troubleshooting.",
+"r": "If you have saved the project data using the commissioning software, carry out a new download for your project. Save using the function \"Copy RAM to ROM\" or with p0971 = 1. This means that the parameter files are again completely written into the non-volatile memory. Note: If the project data have not been backed up, then a new first commissioning is required.",
+"cls": "Hardware/software error (1)",
+"rx": "NONE (OFF1, OFF2, OFF3)",
+"ack": "IMMEDIATELY",
+"d": "g120c"
 }
 },
 "kw": []
@@ -4007,13 +4012,13 @@ window.DRIVE_CODES = [
 ],
 "title": "파라미터 저장 후 POWER ON 필요",
 "en": "Save parameter settings and carry out a POWER ON",
-"sub": "G120 · S210",
+"sub": "G120C · S210",
 "meaning": "설정을 저장하고 전원을 다시 투입해야 합니다.",
 "cls": "Error in the parameterization / configuration / commissioning procedure (18)",
 "react": "OFF2",
 "ack": "POWER ON",
 "models": [
-"g120",
+"g120c",
 "s210"
 ],
 "fam": "cu",
@@ -4031,16 +4036,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Save parameter settings and carry out a POWER ON",
-"pg": 664,
-"c": "A parameter has been changed that requires the parameters to be backed up and the Control Unit to be switched OFF and ON again.",
-"r": "- Save parameters (p0971). - Carry out a POWER ON (switch-off/switch-on) for the Control Unit.",
-"cls": "Error in the parameterization / configuration / commissioning procedure (18)",
-"rx": "OFF2",
-"ack": "POWER ON",
-"d": "g120c"
-},
 "s210": {
 "t": "Save parameter settings and carry out a POWER ON",
 "pg": 549,
@@ -4050,6 +4045,16 @@ window.DRIVE_CODES = [
 "rx": "OFF2",
 "ack": "POWER ON",
 "d": "s210"
+},
+"g120c": {
+"t": "Save parameter settings and carry out a POWER ON",
+"pg": 664,
+"c": "A parameter has been changed that requires the parameters to be backed up and the Control Unit to be switched OFF and ON again.",
+"r": "- Save parameters (p0971). - Carry out a POWER ON (switch-off/switch-on) for the Control Unit.",
+"cls": "Error in the parameterization / configuration / commissioning procedure (18)",
+"rx": "OFF2",
+"ack": "POWER ON",
+"d": "g120c"
 }
 },
 "kw": []
@@ -4065,13 +4070,13 @@ window.DRIVE_CODES = [
 ],
 "title": "프로젝트 다운로드 중 파라미터 오류",
 "en": "Parameter error during project download",
-"sub": "G120 · S210",
+"sub": "G120C · S210",
 "meaning": "다운로드된 파라미터에 오류가 있습니다.",
 "cls": "Error in the parameterization / configuration / commissioning procedure (18)",
 "react": "OFF2 (NONE, OFF1, OFF3)",
 "ack": "IMMEDIATELY",
 "models": [
-"g120",
+"g120c",
 "s210"
 ],
 "fam": "cu",
@@ -4089,16 +4094,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Parameter error during project download",
-"pg": 664,
-"c": "An error was detected when downloading a project using the commissioning software (e.g. incorrect parameter value). For the specified parameter, it was detected that dynamic limits were exceeded that may possibly depend on other parameters. Fault value (r0949, interpret hexadecimal): ccbbaaaa hex aaaa = Parameter bb = Index cc = Fault cause 0: Parameter number illegal. 1: Parameter value cannot be changed. 2: Lower or upper value limit exceeded. 3: Sub-index incorrect. 4: No array, no sub-index. 5: Data type incorrect. 6: Setting not permitted (only resetting). 7: Descriptive element cannot be changed. 9: Descriptive data not available. 11: No master control. 15: No text array available. 17: Task cannot be executed due to operating state. 20: Illegal value. 21: Response too long. 22: Parameter address illegal. 23: Format illegal. 24: Number of values not consistent. 108: Unit unknown. Additional values: Only for internal Siemens troubleshooting.",
-"r": "- Enter the correct value in the specified parameter. - Identify the parameter that restricts the limits of the specified parameter.",
-"cls": "Error in the parameterization / configuration / commissioning procedure (18)",
-"rx": "OFF2 (NONE, OFF1, OFF3)",
-"ack": "IMMEDIATELY",
-"d": "g120c"
-},
 "s210": {
 "t": "Parameter error during project download",
 "pg": 550,
@@ -4108,6 +4103,16 @@ window.DRIVE_CODES = [
 "rx": "OFF2",
 "ack": "IMMEDIATELY",
 "d": "s210"
+},
+"g120c": {
+"t": "Parameter error during project download",
+"pg": 664,
+"c": "An error was detected when downloading a project using the commissioning software (e.g. incorrect parameter value). For the specified parameter, it was detected that dynamic limits were exceeded that may possibly depend on other parameters. Fault value (r0949, interpret hexadecimal): ccbbaaaa hex aaaa = Parameter bb = Index cc = Fault cause 0: Parameter number illegal. 1: Parameter value cannot be changed. 2: Lower or upper value limit exceeded. 3: Sub-index incorrect. 4: No array, no sub-index. 5: Data type incorrect. 6: Setting not permitted (only resetting). 7: Descriptive element cannot be changed. 9: Descriptive data not available. 11: No master control. 15: No text array available. 17: Task cannot be executed due to operating state. 20: Illegal value. 21: Response too long. 22: Parameter address illegal. 23: Format illegal. 24: Number of values not consistent. 108: Unit unknown. Additional values: Only for internal Siemens troubleshooting.",
+"r": "- Enter the correct value in the specified parameter. - Identify the parameter that restricts the limits of the specified parameter.",
+"cls": "Error in the parameterization / configuration / commissioning procedure (18)",
+"rx": "OFF2 (NONE, OFF1, OFF3)",
+"ack": "IMMEDIATELY",
+"d": "g120c"
 }
 },
 "kw": []
@@ -4123,13 +4128,13 @@ window.DRIVE_CODES = [
 ],
 "title": "CU: 설명 데이터 오류",
 "en": "CU: Descriptive data error",
-"sub": "G120 · S210",
+"sub": "G120C · S210",
 "meaning": "설명(Descriptive) 데이터에 오류가 있습니다.",
 "cls": "Hardware/software error (1)",
 "react": "OFF2",
 "ack": "POWER ON",
 "models": [
-"g120",
+"g120c",
 "s210"
 ],
 "fam": "cu",
@@ -4147,16 +4152,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "CU: Descriptive data error",
-"pg": 666,
-"c": "An error was detected when loading the descriptive data saved in the non-volatile memory.",
-"r": "Replace the memory card or Control Unit.",
-"cls": "Hardware/software error (1)",
-"rx": "OFF2",
-"ack": "POWER ON",
-"d": "g120c"
-},
 "s210": {
 "t": "CU: Descriptive data error",
 "pg": 553,
@@ -4166,6 +4161,16 @@ window.DRIVE_CODES = [
 "rx": "OFF2",
 "ack": "POWER ON",
 "d": "s210"
+},
+"g120c": {
+"t": "CU: Descriptive data error",
+"pg": 666,
+"c": "An error was detected when loading the descriptive data saved in the non-volatile memory.",
+"r": "Replace the memory card or Control Unit.",
+"cls": "Hardware/software error (1)",
+"rx": "OFF2",
+"ack": "POWER ON",
+"d": "g120c"
 }
 },
 "kw": []
@@ -4181,13 +4186,13 @@ window.DRIVE_CODES = [
 ],
 "title": "CU: 시스템 한계 초과",
 "en": "CU: System limit exceeded",
-"sub": "G120",
+"sub": "G120C",
 "meaning": "시스템 자원 한계를 넘었습니다.",
 "cls": "Error in the parameterization / configuration / commissioning procedure (18)",
 "react": "OFF2",
 "ack": "IMMEDIATELY",
 "models": [
-"g120"
+"g120c"
 ],
 "fam": "cu",
 "slug": "f01054",
@@ -4199,7 +4204,7 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
+"g120c": {
 "t": "CU: System limit exceeded",
 "pg": 666,
 "c": "At least one system overload has been identified. Fault value (r0949, interpret decimal): 1: Computing time load too high (r9976[1]). 5: Peak load too high (r9976[5]). Note: As long as this fault is present, it is not possible to save the parameters (p0971). See also: r9976 (System utilization)",
@@ -4223,13 +4228,13 @@ window.DRIVE_CODES = [
 ],
 "title": "CU: 데이터 메모리 고갈",
 "en": "CU: Data memory memory overflow",
-"sub": "G120",
+"sub": "G120C",
 "meaning": "데이터 메모리가 부족합니다.",
 "cls": "Error in the parameterization / configuration / commissioning procedure (18)",
 "react": "OFF2",
 "ack": "IMMEDIATELY",
 "models": [
-"g120"
+"g120c"
 ],
 "fam": "cu",
 "slug": "f01068",
@@ -4241,7 +4246,7 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
+"g120c": {
 "t": "CU: Data memory memory overflow",
 "pg": 667,
 "c": "The utilization for a data memory area is too large. Fault value (r0949, interpret binary): Bit 0 = 1: High-speed data memory 1 overloaded Bit 1 = 1: High-speed data memory 2 overloaded Bit 2 = 1: High-speed data memory 3 overloaded Bit 3 = 1: High-speed data memory 4 overloaded",
@@ -4265,13 +4270,13 @@ window.DRIVE_CODES = [
 ],
 "title": "CU: 메모리 부족",
 "en": "CU: Insufficient memory",
-"sub": "G120 · S120",
+"sub": "G120C · S120",
 "meaning": "메모리가 부족합니다.",
 "cls": "Error in the parameterization / configuration / commissioning procedure (18)",
 "react": "OFF1",
 "ack": "POWER ON",
 "models": [
-"g120",
+"g120c",
 "s120"
 ],
 "fam": "cu",
@@ -4289,16 +4294,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "CU: Insufficient memory",
-"pg": 669,
-"c": "Too many data sets are configured on this Control Unit. Fault value (r0949, interpret decimal): Only for internal Siemens troubleshooting.",
-"r": "- Reduce the number of data sets.",
-"cls": "Error in the parameterization / configuration / commissioning procedure (18)",
-"rx": "OFF1",
-"ack": "POWER ON",
-"d": "g120c"
-},
 "s120": {
 "t": "CU: Insufficient memory",
 "pg": 2302,
@@ -4308,6 +4303,16 @@ window.DRIVE_CODES = [
 "rx": "OFF1",
 "ack": "POWER ON",
 "d": "s120"
+},
+"g120c": {
+"t": "CU: Insufficient memory",
+"pg": 669,
+"c": "Too many data sets are configured on this Control Unit. Fault value (r0949, interpret decimal): Only for internal Siemens troubleshooting.",
+"r": "- Reduce the number of data sets.",
+"cls": "Error in the parameterization / configuration / commissioning procedure (18)",
+"rx": "OFF1",
+"ack": "POWER ON",
+"d": "g120c"
 }
 },
 "kw": []
@@ -4323,13 +4328,13 @@ window.DRIVE_CODES = [
 ],
 "title": "메모리카드 저장 실패",
 "en": "Save to memory card unsuccessful",
-"sub": "G120 · S120",
+"sub": "G120C · S120",
 "meaning": "메모리카드에 저장하지 못했습니다.",
 "cls": "Hardware/software error (1)",
 "react": "NONE",
 "ack": "IMMEDIATELY",
 "models": [
-"g120",
+"g120c",
 "s120"
 ],
 "fam": "cu",
@@ -4347,16 +4352,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Save to memory card unsuccessful",
-"pg": 669,
-"c": "A data save to the memory card was not able to be successfully carried out. - Memory card is defective. - Insufficient space on memory card. Fault value (r0949, interpret decimal): 1: The file on the RAM was not able to be opened. 2: The file on the RAM was not able to be read. 3: A new directory could not be created on the memory card. 4: A new file could not be created on the memory card. 5: A new file could not be written on the memory card.",
-"r": "- Try to save again. - Replace the memory card or Control Unit.",
-"cls": "Hardware/software error (1)",
-"rx": "NONE",
-"ack": "IMMEDIATELY",
-"d": "g120c"
-},
 "s120": {
 "t": "CU: Save to memory card unsuccessful",
 "pg": 2302,
@@ -4366,6 +4361,16 @@ window.DRIVE_CODES = [
 "rx": "NONE",
 "ack": "IMMEDIATELY",
 "d": "s120"
+},
+"g120c": {
+"t": "Save to memory card unsuccessful",
+"pg": 669,
+"c": "A data save to the memory card was not able to be successfully carried out. - Memory card is defective. - Insufficient space on memory card. Fault value (r0949, interpret decimal): 1: The file on the RAM was not able to be opened. 2: The file on the RAM was not able to be read. 3: A new directory could not be created on the memory card. 4: A new file could not be created on the memory card. 5: A new file could not be written on the memory card.",
+"r": "- Try to save again. - Replace the memory card or Control Unit.",
+"cls": "Hardware/software error (1)",
+"rx": "NONE",
+"ack": "IMMEDIATELY",
+"d": "g120c"
 }
 },
 "kw": []
@@ -4381,13 +4386,13 @@ window.DRIVE_CODES = [
 ],
 "title": "CU: 허용되지 않는 파워유닛",
 "en": "CU: Power unit not permissible",
-"sub": "G120 · S120",
+"sub": "G120C · S120",
 "meaning": "이 파워유닛 조합은 허용되지 않습니다.",
 "cls": "Error in the parameterization / configuration / commissioning procedure (18)",
 "react": "NONE",
 "ack": "IMMEDIATELY",
 "models": [
-"g120",
+"g120c",
 "s120"
 ],
 "fam": "cu",
@@ -4405,16 +4410,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "CU: Power unit not permissible",
-"pg": 669,
-"c": "The connected power unit cannot be used together with this Control Unit. Fault value (r0949, interpret decimal): 1: Power unit is not supported (e.g. PM340).",
-"r": "Replace the power unit that is not permissible by a component that is permissible.",
-"cls": "Error in the parameterization / configuration / commissioning procedure (18)",
-"rx": "NONE",
-"ack": "IMMEDIATELY",
-"d": "g120c"
-},
 "s120": {
 "t": "CU: Power unit not permissible",
 "pg": 2303,
@@ -4424,6 +4419,16 @@ window.DRIVE_CODES = [
 "rx": "NONE",
 "ack": "IMMEDIATELY",
 "d": "s120"
+},
+"g120c": {
+"t": "CU: Power unit not permissible",
+"pg": 669,
+"c": "The connected power unit cannot be used together with this Control Unit. Fault value (r0949, interpret decimal): 1: Power unit is not supported (e.g. PM340).",
+"r": "Replace the power unit that is not permissible by a component that is permissible.",
+"cls": "Error in the parameterization / configuration / commissioning procedure (18)",
+"rx": "NONE",
+"ack": "IMMEDIATELY",
+"d": "g120c"
 }
 },
 "kw": []
@@ -4439,13 +4444,13 @@ window.DRIVE_CODES = [
 ],
 "title": "CU: 타임슬라이스 오버플로",
 "en": "CU: Time slice overflow",
-"sub": "G120 · S120",
+"sub": "G120C · S120",
 "meaning": "내부 시간 할당을 초과했습니다.",
 "cls": "Hardware/software error (1)",
 "react": "OFF2",
 "ack": "POWER ON",
 "models": [
-"g120",
+"g120c",
 "s120"
 ],
 "fam": "cu",
@@ -4463,16 +4468,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "CU: Time slice overflow",
-"pg": 670,
-"c": "Insufficient computation time. Fault value (r0949, interpret hexadecimal): Only for internal Siemens troubleshooting.",
-"r": "Contact Technical Support.",
-"cls": "Hardware/software error (1)",
-"rx": "OFF2",
-"ack": "POWER ON",
-"d": "g120c"
-},
 "s120": {
 "t": "CU: Time slice overflow",
 "pg": 2306,
@@ -4482,6 +4477,16 @@ window.DRIVE_CODES = [
 "rx": "OFF2",
 "ack": "POWER ON",
 "d": "s120"
+},
+"g120c": {
+"t": "CU: Time slice overflow",
+"pg": 670,
+"c": "Insufficient computation time. Fault value (r0949, interpret hexadecimal): Only for internal Siemens troubleshooting.",
+"r": "Contact Technical Support.",
+"cls": "Hardware/software error (1)",
+"rx": "OFF2",
+"ack": "POWER ON",
+"d": "g120c"
 }
 },
 "kw": []
@@ -4497,13 +4502,13 @@ window.DRIVE_CODES = [
 ],
 "title": "CU: EEPROM 읽기 데이터 오류",
 "en": "CU: CU-EEPROM incorrect read-only data",
-"sub": "G120 · S120 · S210",
+"sub": "G120C · S120 · S210",
 "meaning": "EEPROM 읽기 전용 데이터가 손상됐습니다.",
 "cls": "Hardware/software error (1)",
 "react": "NONE (OFF2)",
 "ack": "POWER ON",
 "models": [
-"g120",
+"g120c",
 "s120",
 "s210"
 ],
@@ -4527,16 +4532,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "CU: CU-EEPROM incorrect read-only data",
-"pg": 670,
-"c": "Error when reading the read-only data of the EEPROM in the Control Unit. Fault value (r0949, interpret decimal): Only for internal Siemens troubleshooting.",
-"r": "- Carry out a POWER ON. - Replace the Control Unit.",
-"cls": "Hardware/software error (1)",
-"rx": "NONE (OFF2)",
-"ack": "POWER ON",
-"d": "g120c"
-},
 "s120": {
 "t": "CU: CU-EEPROM incorrect read-only data",
 "pg": 2308,
@@ -4556,6 +4551,16 @@ window.DRIVE_CODES = [
 "rx": "NONE",
 "ack": "POWER ON",
 "d": "s210"
+},
+"g120c": {
+"t": "CU: CU-EEPROM incorrect read-only data",
+"pg": 670,
+"c": "Error when reading the read-only data of the EEPROM in the Control Unit. Fault value (r0949, interpret decimal): Only for internal Siemens troubleshooting.",
+"r": "- Carry out a POWER ON. - Replace the Control Unit.",
+"cls": "Hardware/software error (1)",
+"rx": "NONE (OFF2)",
+"ack": "POWER ON",
+"d": "g120c"
 }
 },
 "kw": []
@@ -4571,13 +4576,13 @@ window.DRIVE_CODES = [
 ],
 "title": "CU: 펌웨어 버전이 오래됨",
 "en": "CU: Firmware version out of date",
-"sub": "G120",
+"sub": "G120C",
 "meaning": "컨트롤유닛 펌웨어가 사용 중인 하드웨어를 지원하지 못할 정도로 오래됐습니다. r0949 값으로 어떤 구성품이 문제인지 알 수 있습니다.",
 "cls": "Error in the parameterization / configuration / commissioning procedure (18)",
 "react": "OFF2",
 "ack": "POWER ON",
 "models": [
-"g120"
+"g120c"
 ],
 "fam": "cu",
 "slug": "f01257",
@@ -4589,7 +4594,7 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
+"g120c": {
 "t": "CU: Firmware version out of date",
 "pg": 670,
 "c": "The Control Unit firmware is too old. Fault value (r0949, interpret hexadecimal): bbbbbbaa hex: aa = unsupported component aa = 01 hex = 1 dec: The firmware being used does not support the Control Unit. aa = 02 hex = 2 dec: The firmware being used does not support the Control Unit. aa = 03 hex = 3 dec: The firmware being used does not support the Power Module. aa = 04 hex = 4 dec: The firmware being used does not support the Control Unit.",
@@ -4628,13 +4633,13 @@ window.DRIVE_CODES = [
 ],
 "title": "BICO: 접속 설정 불가",
 "en": "BICO: Interconnection cannot be established",
-"sub": "G120 · S120",
+"sub": "G120C · S120",
 "meaning": "BICO 접속(신호 연결)을 만들 수 없습니다.",
 "cls": "Error in the parameterization / configuration / commissioning procedure (18)",
 "react": "NONE",
 "ack": "IMMEDIATELY",
 "models": [
-"g120",
+"g120c",
 "s120"
 ],
 "fam": "cu",
@@ -4652,16 +4657,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "BICO: Interconnection cannot be established",
-"pg": 672,
-"c": "A PROFIdrive telegram has been set (p0922). An interconnection contained in the telegram was not able to be established. Fault value (r0949, interpret decimal): Parameter receiver that should be changed.",
-"r": "Establish another interconnection.",
-"cls": "Error in the parameterization / configuration / commissioning procedure (18)",
-"rx": "NONE",
-"ack": "IMMEDIATELY",
-"d": "g120c"
-},
 "s120": {
 "t": "BICO: Interconnection cannot be established",
 "pg": 2334,
@@ -4671,6 +4666,16 @@ window.DRIVE_CODES = [
 "rx": "NONE",
 "ack": "IMMEDIATELY",
 "d": "s120"
+},
+"g120c": {
+"t": "BICO: Interconnection cannot be established",
+"pg": 672,
+"c": "A PROFIdrive telegram has been set (p0922). An interconnection contained in the telegram was not able to be established. Fault value (r0949, interpret decimal): Parameter receiver that should be changed.",
+"r": "Establish another interconnection.",
+"cls": "Error in the parameterization / configuration / commissioning procedure (18)",
+"rx": "NONE",
+"ack": "IMMEDIATELY",
+"d": "g120c"
 }
 },
 "kw": []
@@ -4686,13 +4691,13 @@ window.DRIVE_CODES = [
 ],
 "title": "안전(SI P1): STOP A 동작",
 "en": "SI P1 (CU): STOP A initiated",
-"sub": "G120 · S120 · S210",
+"sub": "G120C · S120 · S210",
 "meaning": "안전 기능이 STOP A를 발생시켜 CU의 모든 드라이브 펄스를 차단했습니다. STOP F에서 p9658 경과 후 STOP A로 넘어오는 경우가 많습니다.",
 "cls": "Safety monitoring channel has identified an error (10)",
 "react": "OFF2",
 "ack": "STO 해제 후 리셋",
 "models": [
-"g120",
+"g120c",
 "s120",
 "s210"
 ],
@@ -4716,16 +4721,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "SI P1 (CU): STOP A initiated",
-"pg": 674,
-"c": "The drive-integrated \"Safety Integrated\" function on processor 1 has detected an error and initiated a STOP A. - forced checking procedure (test stop) of the safety switch-off signal path on processor 1 unsuccessful. - subsequent response to fault F01611 (defect in a monitoring channel). Fault value (r0949, interpret decimal): 0: Stop request from processor 2. 1005: Pulses suppressed although STO not selected and there is no internal STOP A present. 1010: Pulses enabled although STO is selected or an internal STOP A is present. 1011: Internal fault for the pulse enable in the Power Module. 9999: Subsequent response to fault F01611.",
-"r": "- select Safe Torque Off and de-select again. - carry out a POWER ON (switch-off/switch-on) for all components. - replace Power Module involved. For fault value = 9999: - carry out diagnostics for fault F01611. Note: PM: Power Module STO: Safe Torque Off",
-"cls": "Safety monitoring channel has identified an error (10)",
-"rx": "OFF2",
-"ack": "IMMEDIATELY (POWER ON)",
-"d": "g120c"
-},
 "s120": {
 "t": "SI P1 (CU): STOP A initiated",
 "pg": 2338,
@@ -4745,6 +4740,16 @@ window.DRIVE_CODES = [
 "rx": "OFF2",
 "ack": "IMMEDIATELY",
 "d": "s210"
+},
+"g120c": {
+"t": "SI P1 (CU): STOP A initiated",
+"pg": 674,
+"c": "The drive-integrated \"Safety Integrated\" function on processor 1 has detected an error and initiated a STOP A. - forced checking procedure (test stop) of the safety switch-off signal path on processor 1 unsuccessful. - subsequent response to fault F01611 (defect in a monitoring channel). Fault value (r0949, interpret decimal): 0: Stop request from processor 2. 1005: Pulses suppressed although STO not selected and there is no internal STOP A present. 1010: Pulses enabled although STO is selected or an internal STOP A is present. 1011: Internal fault for the pulse enable in the Power Module. 9999: Subsequent response to fault F01611.",
+"r": "- select Safe Torque Off and de-select again. - carry out a POWER ON (switch-off/switch-on) for all components. - replace Power Module involved. For fault value = 9999: - carry out diagnostics for fault F01611. Note: PM: Power Module STO: Safe Torque Off",
+"cls": "Safety monitoring channel has identified an error (10)",
+"rx": "OFF2",
+"ack": "IMMEDIATELY (POWER ON)",
+"d": "g120c"
 }
 },
 "kw": [],
@@ -4780,13 +4785,13 @@ window.DRIVE_CODES = [
 ],
 "title": "안전(SI P1): 감시채널 결함",
 "en": "SI P1 (CU): Defect in a monitoring channel",
-"sub": "G120 · S120 · S210 · V90",
+"sub": "G120C · S120 · S210 · V90",
 "meaning": "안전 감시 채널 두 개의 교차 비교가 맞지 않아 STOP F가 발생했습니다. 이후 p9658이 지나면 F01600(STOP A)이 함께 나옵니다.",
 "cls": "Safety monitoring channel has identified an error (10)",
 "react": "NONE (OFF1, OFF2, OFF3)",
 "ack": "IMMEDIATELY / POWER ON",
 "models": [
-"g120",
+"g120c",
 "s120",
 "s210",
 "v90"
@@ -4816,16 +4821,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "SI P1 (CU): Defect in a monitoring channel",
-"pg": 674,
-"c": "The drive-integrated \"Safety Integrated\" function on processor 1 has detected a fault in the data cross-check between the two monitoring channels and has initiated a STOP F. Fault F01600 (SI P1: STOP A initiated) is output as a consequence of this fault. Fault value (r0949, interpret decimal): 0: Stop request from the other monitoring channel. 1 ... 999: Number of the cross-compared data that resulted in this fault. This number is also displayed in r9795. 2: SI enable safety functions (p9601, p9801). Crosswise data comparison is only carried out for the supported bits. 3: SI F-DI changeover discrepancy time (p9650, p9850). 8: SI PROFIsafe address (p9610, p9810). 9: SI debounce time for STO (p9651, p9851). 1000: Watchdog timer has expired. Within the time of approx. 5 x p9650, alternatively, the following was defined: - the signal at F-DI continually changed with time intervals less than or equal to the discrepancy time (p9650/p9850). - via PROFIsafe, STO (also as subsequent response) was continually selected and deselected with time intervals less than or equal to the discrepancy time (p9650/p9850). 1001, 1002: Initialization error, change timer / check timer. 1950: Module temperat",
-"r": "For fault values 1 ... 999 described in \"Cause\": - Check the cross data comparison that resulted in a STOP F. - Carry out a POWER ON (switch-off/switch-on). For fault value = 1000: - Check the wiring of the F-DI (contact problems). - PROFIsafe: Remove contact problems/faults at the PROFIBUS master/PROFINET controller. - Check the discrepancy time, and if required, increase the value (p9650/p9850). For fault value = 1001, 1002: - Carry out a POWER ON (switch-off/switch-on). For fault value = 1950, 1951: - Operate the Control Unit in the permissible temperature range. - Replace Control Unit. For fault value = 2000, 2001, 2002, 2003: - Check the discrepancy time F-DI changeover and if required, increase the value (p9650/p9850). - Check the wiring of the F-DI (contact problems). - Check the causes of the STO selection in r9772. For fault value = 6000: - Carry out a POWER ON (switch-off/switch-on). - Upgrade firmware to later version. - Contact Technical Support. - Replace Control Unit. For fault value = 6064: - Check the setting of the value in the F parameter F_Dest_Add at the PROFIsafe device. - Check the setting of the PROFIsafe address on processor 1 (p9610) and on processor 2 (p98",
-"cls": "Safety monitoring channel has identified an error (10)",
-"rx": "NONE (OFF1, OFF2, OFF3)",
-"ack": "IMMEDIATELY (POWER ON)",
-"d": "g120c"
-},
 "s120": {
 "t": "SI P1 (CU): Defect in a monitoring channel",
 "pg": 2339,
@@ -4855,6 +4850,16 @@ window.DRIVE_CODES = [
 "rx": "OFF2",
 "ack": "IMMEDIATELY",
 "d": "v90"
+},
+"g120c": {
+"t": "SI P1 (CU): Defect in a monitoring channel",
+"pg": 674,
+"c": "The drive-integrated \"Safety Integrated\" function on processor 1 has detected a fault in the data cross-check between the two monitoring channels and has initiated a STOP F. Fault F01600 (SI P1: STOP A initiated) is output as a consequence of this fault. Fault value (r0949, interpret decimal): 0: Stop request from the other monitoring channel. 1 ... 999: Number of the cross-compared data that resulted in this fault. This number is also displayed in r9795. 2: SI enable safety functions (p9601, p9801). Crosswise data comparison is only carried out for the supported bits. 3: SI F-DI changeover discrepancy time (p9650, p9850). 8: SI PROFIsafe address (p9610, p9810). 9: SI debounce time for STO (p9651, p9851). 1000: Watchdog timer has expired. Within the time of approx. 5 x p9650, alternatively, the following was defined: - the signal at F-DI continually changed with time intervals less than or equal to the discrepancy time (p9650/p9850). - via PROFIsafe, STO (also as subsequent response) was continually selected and deselected with time intervals less than or equal to the discrepancy time (p9650/p9850). 1001, 1002: Initialization error, change timer / check timer. 1950: Module temperat",
+"r": "For fault values 1 ... 999 described in \"Cause\": - Check the cross data comparison that resulted in a STOP F. - Carry out a POWER ON (switch-off/switch-on). For fault value = 1000: - Check the wiring of the F-DI (contact problems). - PROFIsafe: Remove contact problems/faults at the PROFIBUS master/PROFINET controller. - Check the discrepancy time, and if required, increase the value (p9650/p9850). For fault value = 1001, 1002: - Carry out a POWER ON (switch-off/switch-on). For fault value = 1950, 1951: - Operate the Control Unit in the permissible temperature range. - Replace Control Unit. For fault value = 2000, 2001, 2002, 2003: - Check the discrepancy time F-DI changeover and if required, increase the value (p9650/p9850). - Check the wiring of the F-DI (contact problems). - Check the causes of the STO selection in r9772. For fault value = 6000: - Carry out a POWER ON (switch-off/switch-on). - Upgrade firmware to later version. - Contact Technical Support. - Replace Control Unit. For fault value = 6064: - Check the setting of the value in the F parameter F_Dest_Add at the PROFIsafe device. - Check the setting of the PROFIsafe address on processor 1 (p9610) and on processor 2 (p98",
+"cls": "Safety monitoring channel has identified an error (10)",
+"rx": "NONE (OFF1, OFF2, OFF3)",
+"ack": "IMMEDIATELY (POWER ON)",
+"d": "g120c"
 }
 },
 "kw": [],
@@ -4895,13 +4900,13 @@ window.DRIVE_CODES = [
 ],
 "title": "안전(SI P1): 승인시험 필요",
 "en": "SI P1 (CU): Acceptance test required",
-"sub": "G120 · S120 · S210",
+"sub": "G120C · S120 · S210",
 "meaning": "안전 기능 승인시험이 필요합니다.",
 "cls": "Safety monitoring channel has identified an error (10)",
 "react": "OFF2",
 "ack": "IMMEDIATELY (POWER ON)",
 "models": [
-"g120",
+"g120c",
 "s120",
 "s210"
 ],
@@ -4925,16 +4930,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "SI P1 (CU): Acceptance test required",
-"pg": 679,
-"c": "The drive-integrated \"Safety Integrated\" function on processor 1 requires an acceptance test. Note: This fault results in a STOP A that can be acknowledged. Fault value (r0949, interpret decimal): 130: Safety parameters for processor 2 not available. Note: This fault value is always output when Safety Integrated is commissioned for the first time. 1000: Reference and actual checksum on processor 1 are not identical (booting). - at least one checksum-checked piece of data is defective. 2000: Reference and actual checksum on processor 1 are not identical (commissioning mode). - reference checksum incorrectly entered on processor 1 (p9799 not equal to r9798). 2001: Reference and actual checksum on processor 2 are not identical (commissioning mode). - reference checksum incorrectly entered on processor 2 (p9899 not equal to r9898). 2002: Enable of safety-related functions between the processor 1 and processor 2 differ (p9601 not equal to p9801). 2003: Acceptance test is required as a safety parameter has been changed. 2004: An acceptance test is required because a project with enabled safety-functions has been downloaded. 2005: The Safety logbook has identified that a functional safety",
-"r": "For fault value = 130: - Carry out safety commissioning routine. For fault value = 1000: - Again carry out safety commissioning routine. - Replace the memory card or Control Unit. - Using STARTER, activate the safety parameters for the drive involved (change settings, copy parameters, activate settings). For fault value = 2000: - check the safety parameters on processor 1 and adapt the reference checksum (p9799). For fault value = 2001: - check the safety parameters on processor 2 and adapt the reference checksum (p9899). For fault value = 2002: - enable the safety-related functions on processor 1 and check processor 2 (p9601 = p9801). For fault value = 2003, 2004, 2005: - Carry out an acceptance test and generate an acceptance report. The fault with fault value 2005 can only be acknowledged when the \"STO\" function is de-selected. For fault value = 2010: - check the enable the safety-related brake control on both monitoring channels (p9602 = p9802). For fault value = 2020: - Again carry out safety commissioning routine. - Replace the memory card or Control Unit. For fault value = 9999: - carry out diagnostics for the other safety-related fault that is present. Note: STO: Safe Torqu",
-"cls": "Safety monitoring channel has identified an error (10)",
-"rx": "OFF2",
-"ack": "IMMEDIATELY (POWER ON)",
-"d": "g120c"
-},
 "s120": {
 "t": "SI P1 (CU): Acceptance test required",
 "pg": 2350,
@@ -4954,6 +4949,16 @@ window.DRIVE_CODES = [
 "rx": "OFF2",
 "ack": "IMMEDIATELY",
 "d": "s210"
+},
+"g120c": {
+"t": "SI P1 (CU): Acceptance test required",
+"pg": 679,
+"c": "The drive-integrated \"Safety Integrated\" function on processor 1 requires an acceptance test. Note: This fault results in a STOP A that can be acknowledged. Fault value (r0949, interpret decimal): 130: Safety parameters for processor 2 not available. Note: This fault value is always output when Safety Integrated is commissioned for the first time. 1000: Reference and actual checksum on processor 1 are not identical (booting). - at least one checksum-checked piece of data is defective. 2000: Reference and actual checksum on processor 1 are not identical (commissioning mode). - reference checksum incorrectly entered on processor 1 (p9799 not equal to r9798). 2001: Reference and actual checksum on processor 2 are not identical (commissioning mode). - reference checksum incorrectly entered on processor 2 (p9899 not equal to r9898). 2002: Enable of safety-related functions between the processor 1 and processor 2 differ (p9601 not equal to p9801). 2003: Acceptance test is required as a safety parameter has been changed. 2004: An acceptance test is required because a project with enabled safety-functions has been downloaded. 2005: The Safety logbook has identified that a functional safety",
+"r": "For fault value = 130: - Carry out safety commissioning routine. For fault value = 1000: - Again carry out safety commissioning routine. - Replace the memory card or Control Unit. - Using STARTER, activate the safety parameters for the drive involved (change settings, copy parameters, activate settings). For fault value = 2000: - check the safety parameters on processor 1 and adapt the reference checksum (p9799). For fault value = 2001: - check the safety parameters on processor 2 and adapt the reference checksum (p9899). For fault value = 2002: - enable the safety-related functions on processor 1 and check processor 2 (p9601 = p9801). For fault value = 2003, 2004, 2005: - Carry out an acceptance test and generate an acceptance report. The fault with fault value 2005 can only be acknowledged when the \"STO\" function is de-selected. For fault value = 2010: - check the enable the safety-related brake control on both monitoring channels (p9602 = p9802). For fault value = 2020: - Again carry out safety commissioning routine. - Replace the memory card or Control Unit. For fault value = 9999: - carry out diagnostics for the other safety-related fault that is present. Note: STO: Safe Torqu",
+"cls": "Safety monitoring channel has identified an error (10)",
+"rx": "OFF2",
+"ack": "IMMEDIATELY (POWER ON)",
+"d": "g120c"
 }
 },
 "kw": []
@@ -4970,13 +4975,13 @@ window.DRIVE_CODES = [
 ],
 "title": "필드버스: 설정값 타임아웃",
 "en": "Fieldbus interface setpoint timeout",
-"sub": "G120 · S120 · S210 · V90",
+"sub": "G120C · S120 · S210 · V90",
 "meaning": "필드버스에서 설정값 수신이 끊겼습니다. 감시 시간 p2040 안에 설정값이 오지 않으면 설정된 정지 반응으로 폴트가 납니다.",
 "cls": "Communication error to the higher-level control system (9)",
 "react": "OFF3 (IASC/DCBRK, NONE, OFF1, OFF2, STOP2)",
 "ack": "IMMEDIATELY",
 "models": [
-"g120",
+"g120c",
 "s120",
 "s210",
 "v90"
@@ -5006,16 +5011,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Fieldbus interface setpoint timeout",
-"pg": 687,
-"c": "The reception of setpoints from the fieldbus interface has been interrupted. - bus connection interrupted. - communication partner switched off. For PROFIBUS: - PROFIBUS master set into the STOP state. See also: p2040 (Fieldbus interface monitoring time), p2047 (PROFIBUS additional monitoring time)",
-"r": "Ensure bus connection has been established and switch on communication partner. - if required, adapt p2040. For PROFIBUS: - set the PROFIBUS master to the RUN state. - if the error is repeated, check the set response monitoring in the bus configuration (HW Config). - Device redundancy: When operated on a Y-Link, it must be ensured that \"DP alarm mode = DPV1\" is set in the device parameterization.",
-"cls": "Communication error to the higher-level control system (9)",
-"rx": "OFF3 (IASC/DCBRK, NONE, OFF1, OFF2, STOP2)",
-"ack": "IMMEDIATELY",
-"d": "g120c"
-},
 "s120": {
 "t": "Fieldbus: setpoint timeout",
 "pg": 2419,
@@ -5045,6 +5040,16 @@ window.DRIVE_CODES = [
 "rx": "OFF3",
 "ack": "IMMEDIATELY",
 "d": "v90"
+},
+"g120c": {
+"t": "Fieldbus interface setpoint timeout",
+"pg": 687,
+"c": "The reception of setpoints from the fieldbus interface has been interrupted. - bus connection interrupted. - communication partner switched off. For PROFIBUS: - PROFIBUS master set into the STOP state. See also: p2040 (Fieldbus interface monitoring time), p2047 (PROFIBUS additional monitoring time)",
+"r": "Ensure bus connection has been established and switch on communication partner. - if required, adapt p2040. For PROFIBUS: - set the PROFIBUS master to the RUN state. - if the error is repeated, check the set response monitoring in the bus configuration (HW Config). - Device redundancy: When operated on a Y-Link, it must be ensured that \"DP alarm mode = DPV1\" is set in the device parameterization.",
+"cls": "Communication error to the higher-level control system (9)",
+"rx": "OFF3 (IASC/DCBRK, NONE, OFF1, OFF2, STOP2)",
+"ack": "IMMEDIATELY",
+"d": "g120c"
 }
 },
 "kw": [],
@@ -5086,13 +5091,13 @@ window.DRIVE_CODES = [
 ],
 "title": "드라이브: 모터 과열",
 "en": "Drive: Motor overtemperature",
-"sub": "G120 · S120 · S210 · V90",
+"sub": "G120C · S120 · S210 · V90",
 "meaning": "모터 온도(측정값 또는 열 모델 계산값)가 폴트 임계값(p0605)을 넘었거나, 경고 임계(p0604) 초과 후 타이머(p0606)가 만료됐습니다. p0610에 설정된 반응이 동작합니다.",
 "cls": "Motor overload (8)",
 "react": "OFF2 (NONE, OFF1, OFF3, STOP2)",
 "ack": "IMMEDIATELY",
 "models": [
-"g120",
+"g120c",
 "s120",
 "s210",
 "v90"
@@ -5122,16 +5127,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Drive: Motor overtemperature",
-"pg": 696,
-"c": "KTY84/PT1000: The motor temperature has exceeded the fault threshold (p0605) or the timer (p0606) after the alarm threshold was exceeded (p0604) has expired. The response parameterized in p0610 becomes active. The alarm is withdrawn if the response threshold for wire breakage or sensor not connected is exceeded (R > 2120 Ohm). PTC or bimetallic NC contact: The response threshold of 1650 Ohm was exceeded or the NC contact opened and the timer (p0606) has expired. The response parameterized in p0610 becomes active. Possible causes: - motor is overloaded. - motor ambient temperature too high. - wire breakage or sensor not connected. Fault value (r0949, interpret decimal): 200: Motor temperature model 1 (I2t): temperature too high. See also: p0604, p0605, p0606, p0612, p0613, p0625, p0626, p0627, p0628",
-"r": "- reduce the motor load. - check the ambient temperature and the motor ventilation. - check the wiring and the connection of the PTC or bimetallic NC contact. See also: p0604, p0605, p0606, p0612, p0625, p0626, p0627, p0628",
-"cls": "Motor overload (8)",
-"rx": "OFF2 (NONE, OFF1, OFF3, STOP2)",
-"ack": "IMMEDIATELY",
-"d": "g120c"
-},
 "s120": {
 "t": "Drive: Motor overtemperature",
 "pg": 2476,
@@ -5161,6 +5156,16 @@ window.DRIVE_CODES = [
 "rx": "OFF2",
 "ack": "IMMEDIATELY",
 "d": "v90"
+},
+"g120c": {
+"t": "Drive: Motor overtemperature",
+"pg": 696,
+"c": "KTY84/PT1000: The motor temperature has exceeded the fault threshold (p0605) or the timer (p0606) after the alarm threshold was exceeded (p0604) has expired. The response parameterized in p0610 becomes active. The alarm is withdrawn if the response threshold for wire breakage or sensor not connected is exceeded (R > 2120 Ohm). PTC or bimetallic NC contact: The response threshold of 1650 Ohm was exceeded or the NC contact opened and the timer (p0606) has expired. The response parameterized in p0610 becomes active. Possible causes: - motor is overloaded. - motor ambient temperature too high. - wire breakage or sensor not connected. Fault value (r0949, interpret decimal): 200: Motor temperature model 1 (I2t): temperature too high. See also: p0604, p0605, p0606, p0612, p0613, p0625, p0626, p0627, p0628",
+"r": "- reduce the motor load. - check the ambient temperature and the motor ventilation. - check the wiring and the connection of the PTC or bimetallic NC contact. See also: p0604, p0605, p0606, p0612, p0625, p0626, p0627, p0628",
+"cls": "Motor overload (8)",
+"rx": "OFF2 (NONE, OFF1, OFF3, STOP2)",
+"ack": "IMMEDIATELY",
+"d": "g120c"
 }
 },
 "kw": [],
@@ -5209,13 +5214,13 @@ window.DRIVE_CODES = [
 ],
 "title": "드라이브: 모터 온도센서 고장",
 "en": "Drive: Motor temperature sensor fault",
-"sub": "G120 · S120",
+"sub": "G120C · S120",
 "meaning": "p0600/p0601에 설정한 모터 온도센서 평가에서 오류가 났습니다. 단선(KTY 1630Ω 초과)이나 저항 과소(PTC 20Ω 미만, KTY 50Ω 미만)입니다.",
 "cls": "External measured value / signal state outside the permissible range (16)",
 "react": "OFF1 (NONE, OFF2, OFF3, STOP2)",
 "ack": "IMMEDIATELY",
 "models": [
-"g120",
+"g120c",
 "s120"
 ],
 "fam": "drive",
@@ -5233,16 +5238,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Drive: Motor temperature sensor fault",
-"pg": 697,
-"c": "An error was detected when evaluating the temperature sensor set in p0601. Possible causes: - wire breakage or sensor not connected (KTY: R > 2120 Ohm, PT1000: R > 2120 Ohm). - measured resistance too low (PTC: R < 20 Ohm, KTY: R < 50 Ohm, PT1000: R < 603 Ohm). Note: If alarm A07015 is present, the time in p0607 is started. If the fault is still present after this time has expired, then fault",
-"r": "",
-"cls": "External measured value / signal state outside the permissible range (16)",
-"rx": "OFF1 (NONE, OFF2, OFF3, STOP2)",
-"ack": "IMMEDIATELY",
-"d": "g120c"
-},
 "s120": {
 "t": "Drive: Motor temperature sensor fault",
 "pg": 2480,
@@ -5252,6 +5247,16 @@ window.DRIVE_CODES = [
 "rx": "OFF1 (NONE, OFF2, OFF3, STOP2)",
 "ack": "IMMEDIATELY",
 "d": "s120"
+},
+"g120c": {
+"t": "Drive: Motor temperature sensor fault",
+"pg": 697,
+"c": "An error was detected when evaluating the temperature sensor set in p0601. Possible causes: - wire breakage or sensor not connected (KTY: R > 2120 Ohm, PT1000: R > 2120 Ohm). - measured resistance too low (PTC: R < 20 Ohm, KTY: R < 50 Ohm, PT1000: R < 603 Ohm). Note: If alarm A07015 is present, the time in p0607 is started. If the fault is still present after this time has expired, then fault",
+"r": "",
+"cls": "External measured value / signal state outside the permissible range (16)",
+"rx": "OFF1 (NONE, OFF2, OFF3, STOP2)",
+"ack": "IMMEDIATELY",
+"d": "g120c"
 }
 },
 "kw": [],
@@ -5286,13 +5291,13 @@ window.DRIVE_CODES = [
 ],
 "title": "드라이브: 제어 파라미터 오류",
 "en": "Drive: Incorrect control parameter",
-"sub": "G120 · S120",
+"sub": "G120C · S120",
 "meaning": "제어 방식과 파라미터 조합이 맞지 않습니다.",
 "cls": "Error in the parameterization / configuration / commissioning procedure (18)",
 "react": "NONE",
 "ack": "IMMEDIATELY (POWER ON)",
 "models": [
-"g120",
+"g120c",
 "s120"
 ],
 "fam": "drive",
@@ -5310,16 +5315,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Drive: Incorrect control parameter",
-"pg": 698,
-"c": "The closed-loop control parameters have been parameterized incorrectly (e.g. p0356 = L_spread = 0). Fault value (r0949, interpret decimal): The fault value includes the parameter number involved. See also: p0310, p0311, p0341, p0344, p0350, p0354, p0356, p0357, p0358, p0360, p0640, p1082, p1300",
-"r": "Modify the parameter indicated in the fault value (r0949) (e.g. p0640 = current limit > 0). See also: p0311, p0341, p0344, p0350, p0354, p0356, p0358, p0360, p0640, p1082",
-"cls": "Error in the parameterization / configuration / commissioning procedure (18)",
-"rx": "NONE",
-"ack": "IMMEDIATELY (POWER ON)",
-"d": "g120c"
-},
 "s120": {
 "t": "Drive: Incorrect control parameter",
 "pg": 2481,
@@ -5329,6 +5324,16 @@ window.DRIVE_CODES = [
 "rx": "NONE",
 "ack": "IMMEDIATELY (POWER ON)",
 "d": "s120"
+},
+"g120c": {
+"t": "Drive: Incorrect control parameter",
+"pg": 698,
+"c": "The closed-loop control parameters have been parameterized incorrectly (e.g. p0356 = L_spread = 0). Fault value (r0949, interpret decimal): The fault value includes the parameter number involved. See also: p0310, p0311, p0341, p0344, p0350, p0354, p0356, p0357, p0358, p0360, p0640, p1082, p1300",
+"r": "Modify the parameter indicated in the fault value (r0949) (e.g. p0640 = current limit > 0). See also: p0311, p0341, p0344, p0350, p0354, p0356, p0358, p0360, p0640, p1082",
+"cls": "Error in the parameterization / configuration / commissioning procedure (18)",
+"rx": "NONE",
+"ack": "IMMEDIATELY (POWER ON)",
+"d": "g120c"
 }
 },
 "kw": []
@@ -5344,13 +5349,13 @@ window.DRIVE_CODES = [
 ],
 "title": "매크로 실행 불가",
 "en": "Macro: Execution not possible",
-"sub": "G120 · S120",
+"sub": "G120C · S120",
 "meaning": "매크로 실행 조건이 맞지 않아 실행할 수 없습니다.",
 "cls": "Error in the parameterization / configuration / commissioning procedure (18)",
 "react": "NONE",
 "ack": "IMMEDIATELY",
 "models": [
-"g120",
+"g120c",
 "s120"
 ],
 "fam": "drive",
@@ -5368,16 +5373,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Macro: Execution not possible",
-"pg": 698,
-"c": "The macro cannot be executed. Fault value (r0949, interpret hexadecimal): ccccbbaa hex: cccc = preliminary parameter number, bb = supplementary information, aa = fault cause Fault causes for the trigger parameter itself: 19: Called file is not valid for the trigger parameter. 20: Called file is not valid for parameter 15. 21: Called file is not valid for parameter 700. 22: Called file is not valid for parameter 1000. 23: Called file is not valid for parameter 1500. 24: Data type of a TAG is incorrect (e.g. Index, number or bit is not U16). Fault causes for the parameters to be set: 25: Error level has an undefined value. 26: Mode has an undefined value. 27: A value was entered as string in the tag value that is not \"DEFAULT\". 31: Entered drive object type unknown. 32: A device was not able to be found for the determined drive object number. 34: A trigger parameter was recursively called. 35: It is not permissible to write to the parameter via macro. 36: Check, writing to a parameter unsuccessful, parameter can only be read, not available, incorrect data type, value range or assignment incorrect. 37: Source parameter for a BICO interconnection was not able to be determined. 38: An i",
-"r": "- check the parameter involved. - check the macro file and BICO interconnection. See also: p0015 (Macro drive unit), p1000 (Speed setpoint selection)",
-"cls": "Error in the parameterization / configuration / commissioning procedure (18)",
-"rx": "NONE",
-"ack": "IMMEDIATELY",
-"d": "g120c"
-},
 "s120": {
 "t": "Macro: Execution not possible",
 "pg": 2481,
@@ -5387,6 +5382,16 @@ window.DRIVE_CODES = [
 "rx": "NONE",
 "ack": "IMMEDIATELY",
 "d": "s120"
+},
+"g120c": {
+"t": "Macro: Execution not possible",
+"pg": 698,
+"c": "The macro cannot be executed. Fault value (r0949, interpret hexadecimal): ccccbbaa hex: cccc = preliminary parameter number, bb = supplementary information, aa = fault cause Fault causes for the trigger parameter itself: 19: Called file is not valid for the trigger parameter. 20: Called file is not valid for parameter 15. 21: Called file is not valid for parameter 700. 22: Called file is not valid for parameter 1000. 23: Called file is not valid for parameter 1500. 24: Data type of a TAG is incorrect (e.g. Index, number or bit is not U16). Fault causes for the parameters to be set: 25: Error level has an undefined value. 26: Mode has an undefined value. 27: A value was entered as string in the tag value that is not \"DEFAULT\". 31: Entered drive object type unknown. 32: A device was not able to be found for the determined drive object number. 34: A trigger parameter was recursively called. 35: It is not permissible to write to the parameter via macro. 36: Check, writing to a parameter unsuccessful, parameter can only be read, not available, incorrect data type, value range or assignment incorrect. 37: Source parameter for a BICO interconnection was not able to be determined. 38: An i",
+"r": "- check the parameter involved. - check the macro file and BICO interconnection. See also: p0015 (Macro drive unit), p1000 (Speed setpoint selection)",
+"cls": "Error in the parameterization / configuration / commissioning procedure (18)",
+"rx": "NONE",
+"ack": "IMMEDIATELY",
+"d": "g120c"
 }
 },
 "kw": []
@@ -5403,13 +5408,13 @@ window.DRIVE_CODES = [
 ],
 "title": "드라이브: PLC 마스터 제어 없음",
 "en": "Drive: Master control by PLC missing",
-"sub": "G120 · S120 · S210 · V90",
+"sub": "G120C · S120 · S210 · V90",
 "meaning": "PLC 제어권(마스터 제어) 신호가 오지 않습니다. STW1.10과 통신 상태를 확인합니다.",
 "cls": "Communication error to the higher-level control system (9)",
 "react": "OFF1 (NONE, OFF2, OFF3, STOP2)",
 "ack": "IMMEDIATELY",
 "models": [
-"g120",
+"g120c",
 "s120",
 "s210",
 "v90"
@@ -5439,16 +5444,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Drive: Master control by PLC missing",
-"pg": 700,
-"c": "The \"master control by PLC\" signal was missing in operation. - Interconnection of the binector input for \"master control by PLC\" is incorrect (p0854). - The higher-level control has withdrawn the \"master control by PLC\" signal. - Data transfer via the fieldbus (higher-level control/drive) was interrupted.",
-"r": "- Check the interconnection of the binector input for \"master control by PLC\" (p0854). - Check the \"master control by PLC\" signal and, if required, switch in. - Check the data transfer from the higher-level control system to the drive via the fieldbus. Note: If the drive should continue to operate after withdrawing \"master control by PLC\" then fault response must be parameterized to NONE or the message type should be parameterized as alarm.",
-"cls": "Communication error to the higher-level control system (9)",
-"rx": "OFF1 (NONE, OFF2, OFF3, STOP2)",
-"ack": "IMMEDIATELY",
-"d": "g120c"
-},
 "s120": {
 "t": "Drive: Master control by PLC missing",
 "pg": 2486,
@@ -5478,6 +5473,16 @@ window.DRIVE_CODES = [
 "rx": "OFF1",
 "ack": "IMMEDIATELY",
 "d": "v90"
+},
+"g120c": {
+"t": "Drive: Master control by PLC missing",
+"pg": 700,
+"c": "The \"master control by PLC\" signal was missing in operation. - Interconnection of the binector input for \"master control by PLC\" is incorrect (p0854). - The higher-level control has withdrawn the \"master control by PLC\" signal. - Data transfer via the fieldbus (higher-level control/drive) was interrupted.",
+"r": "- Check the interconnection of the binector input for \"master control by PLC\" (p0854). - Check the \"master control by PLC\" signal and, if required, switch in. - Check the data transfer from the higher-level control system to the drive via the fieldbus. Note: If the drive should continue to operate after withdrawing \"master control by PLC\" then fault response must be parameterized to NONE or the message type should be parameterized as alarm.",
+"cls": "Communication error to the higher-level control system (9)",
+"rx": "OFF1 (NONE, OFF2, OFF3, STOP2)",
+"ack": "IMMEDIATELY",
+"d": "g120c"
 }
 },
 "kw": [],
@@ -5500,13 +5505,13 @@ window.DRIVE_CODES = [
 ],
 "title": "드라이브: 라인 접촉기 피드백 없음",
 "en": "Drive: Line contactor feedback signal missing",
-"sub": "G120 · S120",
+"sub": "G120C · S120",
 "meaning": "라인 접촉기 보조접점 피드백이 오지 않습니다(p0863).",
 "cls": "Auxiliary unit faulted (20)",
 "react": "OFF2 (NONE)",
 "ack": "IMMEDIATELY",
 "models": [
-"g120",
+"g120c",
 "s120"
 ],
 "fam": "drive",
@@ -5524,16 +5529,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Drive: Line contactor feedback signal missing",
-"pg": 700,
-"c": "- the line contactor was not able to be closed within the time in p0861. - the line contactor was not able to be opened within the time in p0861. - the line contactor dropped out during operation - the line contactor has closed although the drive converter is switched off.",
-"r": "- check the setting of p0860. - check the feedback circuit from the line contactor. - increase the monitoring time in p0861. See also: p0860 (Line contactor feedback signal), p0861 (Line contactor monitoring time)",
-"cls": "Auxiliary unit faulted (20)",
-"rx": "OFF2 (NONE)",
-"ack": "IMMEDIATELY",
-"d": "g120c"
-},
 "s120": {
 "t": "Drive: Line contactor feedback signal missing",
 "pg": 2487,
@@ -5543,6 +5538,16 @@ window.DRIVE_CODES = [
 "rx": "OFF2 (NONE)",
 "ack": "IMMEDIATELY",
 "d": "s120"
+},
+"g120c": {
+"t": "Drive: Line contactor feedback signal missing",
+"pg": 700,
+"c": "- the line contactor was not able to be closed within the time in p0861. - the line contactor was not able to be opened within the time in p0861. - the line contactor dropped out during operation - the line contactor has closed although the drive converter is switched off.",
+"r": "- check the setting of p0860. - check the feedback circuit from the line contactor. - increase the monitoring time in p0861. See also: p0860 (Line contactor feedback signal), p0861 (Line contactor monitoring time)",
+"cls": "Auxiliary unit faulted (20)",
+"rx": "OFF2 (NONE)",
+"ack": "IMMEDIATELY",
+"d": "g120c"
 }
 },
 "kw": []
@@ -5558,13 +5563,13 @@ window.DRIVE_CODES = [
 ],
 "title": "플라잉 스타트: 탐색 전류 부족",
 "en": "Flying restart: Measured search current too low",
-"sub": "G120 · S120",
+"sub": "G120C · S120",
 "meaning": "회전 중 재시동(플라잉 스타트) 탐색 전류가 너무 작습니다.",
 "cls": "Application/technological function faulted (17)",
 "react": "OFF2 (NONE, OFF1)",
 "ack": "IMMEDIATELY",
 "models": [
-"g120",
+"g120c",
 "s120"
 ],
 "fam": "drive",
@@ -5582,16 +5587,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Flying restart: Measured search current too low",
-"pg": 701,
-"c": "During a flying restart, it was identified that the search current reached is too low. It is possible that the motor is not connected.",
-"r": "Check the motor feeder cables.",
-"cls": "Application/technological function faulted (17)",
-"rx": "OFF2 (NONE, OFF1)",
-"ack": "IMMEDIATELY",
-"d": "g120c"
-},
 "s120": {
 "t": "Flying restart: Measured search current too low",
 "pg": 2489,
@@ -5601,6 +5596,16 @@ window.DRIVE_CODES = [
 "rx": "OFF2 (NONE, OFF1)",
 "ack": "IMMEDIATELY",
 "d": "s120"
+},
+"g120c": {
+"t": "Flying restart: Measured search current too low",
+"pg": 701,
+"c": "During a flying restart, it was identified that the search current reached is too low. It is possible that the motor is not connected.",
+"r": "Check the motor feeder cables.",
+"cls": "Application/technological function faulted (17)",
+"rx": "OFF2 (NONE, OFF1)",
+"ack": "IMMEDIATELY",
+"d": "g120c"
 }
 },
 "kw": []
@@ -5617,13 +5622,13 @@ window.DRIVE_CODES = [
 ],
 "title": "드라이브: DC링크 전압(Vdc_max) 감시",
 "en": "Drive: DC link voltage monitoring Vdc_max",
-"sub": "G120 · S120 · V90",
+"sub": "G120C · S120 · V90",
 "meaning": "DC링크 전압 감시(p1240 = 4 또는 6)가 활성인 상태에서 상한 임계(p1244)에 도달했습니다.",
 "cls": "DC link overvoltage (4)",
 "react": "OFF2 (NONE, OFF1, OFF3)",
 "ack": "IMMEDIATELY",
 "models": [
-"g120",
+"g120c",
 "s120",
 "v90"
 ],
@@ -5647,16 +5652,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Drive: DC link voltage monitoring Vdc_max",
-"pg": 703,
-"c": "The monitoring of the DC link voltage p1284 has responded (only U/f control).",
-"r": "- check the line supply voltage. - check the braking module. - adapt the device supply voltage (p0210). - adapt the DC link voltage monitoring (p1284).",
-"cls": "DC link overvoltage (4)",
-"rx": "OFF2 (NONE, OFF1, OFF3)",
-"ack": "IMMEDIATELY",
-"d": "g120c"
-},
 "s120": {
 "t": "Drive: Upper DC link voltage threshold reached",
 "pg": 2493,
@@ -5676,6 +5671,16 @@ window.DRIVE_CODES = [
 "rx": "OFF2",
 "ack": "IMMEDIATELY",
 "d": "v90"
+},
+"g120c": {
+"t": "Drive: DC link voltage monitoring Vdc_max",
+"pg": 703,
+"c": "The monitoring of the DC link voltage p1284 has responded (only U/f control).",
+"r": "- check the line supply voltage. - check the braking module. - adapt the device supply voltage (p0210). - adapt the DC link voltage monitoring (p1284).",
+"cls": "DC link overvoltage (4)",
+"rx": "OFF2 (NONE, OFF1, OFF3)",
+"ack": "IMMEDIATELY",
+"d": "g120c"
 }
 },
 "kw": [],
@@ -5716,13 +5721,13 @@ window.DRIVE_CODES = [
 ],
 "title": "드라이브: 운동에너지 버퍼링 최저속도 미달",
 "en": "Drive: Kinetic buffering minimum speed fallen below",
-"sub": "G120 · S120",
+"sub": "G120C · S120",
 "meaning": "정전 보상(kinetic buffering) 중 속도가 최저치 아래로 떨어졌습니다.",
 "cls": "Application/technological function faulted (17)",
 "react": "OFF2 (IASC/DCBRK, NONE, OFF1, OFF3, STOP2)",
 "ack": "IMMEDIATELY",
 "models": [
-"g120",
+"g120c",
 "s120"
 ],
 "fam": "drive",
@@ -5740,16 +5745,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Drive: Kinetic buffering minimum speed fallen below",
-"pg": 703,
-"c": "During kinetic buffering the speed fell below minimum speed (p1257 or p1297 for vector drives with U/f control) and the line supply did not return.",
-"r": "Check the speed threshold for the Vdc_min controller (kinetic buffering) (p1257, p1297). See also: p1257 (Vdc_min controller speed threshold), p1297 (Vdc_min controller speed threshold (U/f))",
-"cls": "Application/technological function faulted (17)",
-"rx": "OFF2 (IASC/DCBRK, NONE, OFF1, OFF3, STOP2)",
-"ack": "IMMEDIATELY",
-"d": "g120c"
-},
 "s120": {
 "t": "Drive: Kinetic buffering minimum speed not reached",
 "pg": 2494,
@@ -5759,6 +5754,16 @@ window.DRIVE_CODES = [
 "rx": "OFF2 (IASC/DCBRK, NONE, OFF1, OFF3, STOP2)",
 "ack": "IMMEDIATELY",
 "d": "s120"
+},
+"g120c": {
+"t": "Drive: Kinetic buffering minimum speed fallen below",
+"pg": 703,
+"c": "During kinetic buffering the speed fell below minimum speed (p1257 or p1297 for vector drives with U/f control) and the line supply did not return.",
+"r": "Check the speed threshold for the Vdc_min controller (kinetic buffering) (p1257, p1297). See also: p1257 (Vdc_min controller speed threshold), p1297 (Vdc_min controller speed threshold (U/f))",
+"cls": "Application/technological function faulted (17)",
+"rx": "OFF2 (IASC/DCBRK, NONE, OFF1, OFF3, STOP2)",
+"ack": "IMMEDIATELY",
+"d": "g120c"
 }
 },
 "kw": []
@@ -5774,13 +5779,13 @@ window.DRIVE_CODES = [
 ],
 "title": "드라이브: 운동에너지 버퍼링 시간 초과",
 "en": "Drive: Kinetic buffering maximum time exceeded",
-"sub": "G120 · S120",
+"sub": "G120C · S120",
 "meaning": "정전 보상 시간이 한계를 넘었습니다.",
 "cls": "Application/technological function faulted (17)",
 "react": "OFF3 (IASC/DCBRK, NONE, OFF1, OFF2, STOP2)",
 "ack": "IMMEDIATELY",
 "models": [
-"g120",
+"g120c",
 "s120"
 ],
 "fam": "drive",
@@ -5798,16 +5803,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Drive: Kinetic buffering maximum time exceeded",
-"pg": 703,
-"c": "The maximum buffer time (p1255 and p1295 for vector drives with U/f control) has been exceeded without the line supply having returned.",
-"r": "Check the time threshold for Vdc-min controller (kinetic buffering) (p1255, p1295). See also: p1255 (Vdc_min controller time threshold), p1295 (Vdc_min controller time threshold (U/f))",
-"cls": "Application/technological function faulted (17)",
-"rx": "OFF3 (IASC/DCBRK, NONE, OFF1, OFF2, STOP2)",
-"ack": "IMMEDIATELY",
-"d": "g120c"
-},
 "s120": {
 "t": "Drive: Kinetic buffering maximum time exceeded",
 "pg": 2494,
@@ -5817,6 +5812,16 @@ window.DRIVE_CODES = [
 "rx": "OFF3 (IASC/DCBRK, NONE, OFF1, OFF2, STOP2)",
 "ack": "IMMEDIATELY",
 "d": "s120"
+},
+"g120c": {
+"t": "Drive: Kinetic buffering maximum time exceeded",
+"pg": 703,
+"c": "The maximum buffer time (p1255 and p1295 for vector drives with U/f control) has been exceeded without the line supply having returned.",
+"r": "Check the time threshold for Vdc-min controller (kinetic buffering) (p1255, p1295). See also: p1255 (Vdc_min controller time threshold), p1295 (Vdc_min controller time threshold (U/f))",
+"cls": "Application/technological function faulted (17)",
+"rx": "OFF3 (IASC/DCBRK, NONE, OFF1, OFF2, STOP2)",
+"ack": "IMMEDIATELY",
+"d": "g120c"
 }
 },
 "kw": []
@@ -5833,13 +5838,13 @@ window.DRIVE_CODES = [
 ],
 "title": "드라이브: 전류제어기 출력 포화",
 "en": "Drive: Current controller output limited",
-"sub": "G120 · S120 · S210 · V90",
+"sub": "G120C · S120 · S210 · V90",
 "meaning": "전류 실제값이 0인데 Uq 설정이 16ms 이상 한계에 머물렀습니다. 모터가 실제로 연결되지 않았거나 전류가 흐르지 않는 상태입니다.",
 "cls": "Application/technological function faulted (17)",
 "react": "OFF2 (NONE, OFF1)",
 "ack": "IMMEDIATELY",
 "models": [
-"g120",
+"g120c",
 "s120",
 "s210",
 "v90"
@@ -5869,16 +5874,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Drive: Current controller output limited",
-"pg": 703,
-"c": "The condition \"I_act = 0 and Uq_set_1 longer than 16 ms at its limit\" is present and can be caused by the following: - motor not connected or motor contactor open. - motor data and motor configuration (star-delta) do not match. - no DC link voltage present. - power unit defective. - the \"flying restart\" function is not activated.",
-"r": "- connect the motor or check the motor contactor. - check the motor parameterization and the connection type (star-delta). - check the DC link voltage (r0070). - check the power unit. - activate the \"flying restart\" function (p1200).",
-"cls": "Application/technological function faulted (17)",
-"rx": "OFF2 (NONE, OFF1)",
-"ack": "IMMEDIATELY",
-"d": "g120c"
-},
 "s120": {
 "t": "Drive: Current controller output limited",
 "pg": 2495,
@@ -5908,6 +5903,16 @@ window.DRIVE_CODES = [
 "rx": "OFF2",
 "ack": "IMMEDIATELY",
 "d": "v90"
+},
+"g120c": {
+"t": "Drive: Current controller output limited",
+"pg": 703,
+"c": "The condition \"I_act = 0 and Uq_set_1 longer than 16 ms at its limit\" is present and can be caused by the following: - motor not connected or motor contactor open. - motor data and motor configuration (star-delta) do not match. - no DC link voltage present. - power unit defective. - the \"flying restart\" function is not activated.",
+"r": "- connect the motor or check the motor contactor. - check the motor parameterization and the connection type (star-delta). - check the DC link voltage (r0070). - check the power unit. - activate the \"flying restart\" function (p1200).",
+"cls": "Application/technological function faulted (17)",
+"rx": "OFF2 (NONE, OFF1)",
+"ack": "IMMEDIATELY",
+"d": "g120c"
 }
 },
 "kw": [],
@@ -6285,13 +6290,13 @@ window.DRIVE_CODES = [
 ],
 "title": "드라이브: 파워유닛 없음",
 "en": "Drive: No power unit present",
-"sub": "G120 · S120 · V90",
+"sub": "G120C · S120 · V90",
 "meaning": "파워유닛 파라미터를 읽을 수 없거나 파워유닛에 파라미터가 없습니다. DRIVE-CLiQ 단선이나 토폴로지 불일치가 흔합니다.",
 "cls": "Error in the parameterization / configuration / commissioning procedure (18)",
 "react": "NONE",
 "ack": "IMMEDIATELY",
 "models": [
-"g120",
+"g120c",
 "s120",
 "v90"
 ],
@@ -6315,16 +6320,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Drive: No power unit present",
-"pg": 705,
-"c": "The power unit parameters cannot be read or no parameters are stored in the power unit. Note: This fault also occurs if an incorrect topology was selected in the commissioning software and this parameterization is then downloaded to the Control Unit.",
-"r": "- Carry out a POWER ON (switch-off/switch-on) for all components. - check the power unit and replace if necessary. - check the Control Unit, and if required replace it. - after correcting the topology, the parameters must be again downloaded using the commissioning software.",
-"cls": "Error in the parameterization / configuration / commissioning procedure (18)",
-"rx": "NONE",
-"ack": "IMMEDIATELY",
-"d": "g120c"
-},
 "s120": {
 "t": "Drive: No power unit present",
 "pg": 2549,
@@ -6344,6 +6339,16 @@ window.DRIVE_CODES = [
 "rx": "NONE",
 "ack": "IMMEDIATELY",
 "d": "v90"
+},
+"g120c": {
+"t": "Drive: No power unit present",
+"pg": 705,
+"c": "The power unit parameters cannot be read or no parameters are stored in the power unit. Note: This fault also occurs if an incorrect topology was selected in the commissioning software and this parameterization is then downloaded to the Control Unit.",
+"r": "- Carry out a POWER ON (switch-off/switch-on) for all components. - check the power unit and replace if necessary. - check the Control Unit, and if required replace it. - after correcting the topology, the parameters must be again downloaded using the commissioning software.",
+"cls": "Error in the parameterization / configuration / commissioning procedure (18)",
+"rx": "NONE",
+"ack": "IMMEDIATELY",
+"d": "g120c"
 }
 },
 "kw": [],
@@ -6383,13 +6388,13 @@ window.DRIVE_CODES = [
 ],
 "title": "드라이브: 모터 과전류",
 "en": "Drive: Motor overcurrent",
-"sub": "G120 · S120 · S210 · V90",
+"sub": "G120C · S120 · S210 · V90",
 "meaning": "모터 허용 한계 전류를 넘었습니다. 전류 제한 설정, 전류 제어기, 모터·케이블 상태를 함께 봅니다.",
 "cls": "Motor overload (8)",
 "react": "OFF2 (NONE, OFF1, OFF3)",
 "ack": "IMMEDIATELY",
 "models": [
-"g120",
+"g120c",
 "s120",
 "s210",
 "v90"
@@ -6419,16 +6424,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Drive: Motor overcurrent",
-"pg": 706,
-"c": "The permissible motor limit current was exceeded. - effective current limit set too low. - current controller not correctly set. - U/f operation: Up ramp was set too short or the load is too high. - U/f operation: Short-circuit in the motor cable or ground fault. - U/f operation: Motor current does not match current of power unit. - Switch to rotating motor without flying restart function (p1200). Note: Limit current = 2 x minimum (p0640, 4 x p0305 x p0306) >= 2 x p0305 x p0306",
-"r": "- check the current limits (p0640). - U/f control: Check the current limiting controller (p1340 ... p1346). - increase the up ramp (p1120) or reduce the load. - check the motor and motor cables for short-circuit and ground fault. - check the motor for the star-delta configuration and rating plate parameterization. - check the power unit and motor combination. - Choose \"flying restart\" function (p1200) if switched to rotating motor.",
-"cls": "Motor overload (8)",
-"rx": "OFF2 (NONE, OFF1, OFF3)",
-"ack": "IMMEDIATELY",
-"d": "g120c"
-},
 "s120": {
 "t": "Drive: Motor overcurrent",
 "pg": 2549,
@@ -6458,6 +6453,16 @@ window.DRIVE_CODES = [
 "rx": "OFF2",
 "ack": "IMMEDIATELY",
 "d": "v90"
+},
+"g120c": {
+"t": "Drive: Motor overcurrent",
+"pg": 706,
+"c": "The permissible motor limit current was exceeded. - effective current limit set too low. - current controller not correctly set. - U/f operation: Up ramp was set too short or the load is too high. - U/f operation: Short-circuit in the motor cable or ground fault. - U/f operation: Motor current does not match current of power unit. - Switch to rotating motor without flying restart function (p1200). Note: Limit current = 2 x minimum (p0640, 4 x p0305 x p0306) >= 2 x p0305 x p0306",
+"r": "- check the current limits (p0640). - U/f control: Check the current limiting controller (p1340 ... p1346). - increase the up ramp (p1120) or reduce the load. - check the motor and motor cables for short-circuit and ground fault. - check the motor for the star-delta configuration and rating plate parameterization. - check the power unit and motor combination. - Choose \"flying restart\" function (p1200) if switched to rotating motor.",
+"cls": "Motor overload (8)",
+"rx": "OFF2 (NONE, OFF1, OFF3)",
+"ack": "IMMEDIATELY",
+"d": "g120c"
 }
 },
 "kw": [],
@@ -6503,13 +6508,13 @@ window.DRIVE_CODES = [
 ],
 "title": "드라이브: 인피드/파워유닛 준비 안 됨",
 "en": "Drive: Infeed or power unit not ready",
-"sub": "G120 · S120 · S210 · V90",
+"sub": "G120C · S120 · S210 · V90",
 "meaning": "내부 투입 명령 후 인피드 또는 드라이브가 준비(ready) 신호를 주지 않습니다. DC링크 전압이 없거나 감시 시간이 짧은 경우가 많습니다.",
 "cls": "Infeed faulted (13)",
 "react": "OFF2 (NONE)",
 "ack": "IMMEDIATELY",
 "models": [
-"g120",
+"g120c",
 "s120",
 "s210",
 "v90"
@@ -6539,16 +6544,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Drive: Infeed or power unit not ready",
-"pg": 706,
-"c": "After an internal switch-on command, the infeed or drive does not signal ready. - monitoring time is too short. - DC link voltage is not present. - associated infeed or drive of the signaling component is defective. - supply voltage incorrectly set.",
-"r": "- ensure that there is a DC link voltage. Check the DC link busbar. Enable the infeed. - replace the associated infeed or drive of the signaling component. - check the line supply voltage setting (p0210). See also: p0857 (Power unit monitoring time)",
-"cls": "Infeed faulted (13)",
-"rx": "OFF2 (NONE)",
-"ack": "IMMEDIATELY",
-"d": "g120c"
-},
 "s120": {
 "t": "Drive: Infeed or power unit not ready",
 "pg": 2550,
@@ -6578,6 +6573,16 @@ window.DRIVE_CODES = [
 "rx": "OFF2",
 "ack": "IMMEDIATELY",
 "d": "v90"
+},
+"g120c": {
+"t": "Drive: Infeed or power unit not ready",
+"pg": 706,
+"c": "After an internal switch-on command, the infeed or drive does not signal ready. - monitoring time is too short. - DC link voltage is not present. - associated infeed or drive of the signaling component is defective. - supply voltage incorrectly set.",
+"r": "- ensure that there is a DC link voltage. Check the DC link busbar. Enable the infeed. - replace the associated infeed or drive of the signaling component. - check the line supply voltage setting (p0210). See also: p0857 (Power unit monitoring time)",
+"cls": "Infeed faulted (13)",
+"rx": "OFF2 (NONE)",
+"ack": "IMMEDIATELY",
+"d": "g120c"
 }
 },
 "kw": [],
@@ -6680,13 +6685,13 @@ window.DRIVE_CODES = [
 ],
 "title": "드라이브: 단락/지락 검출",
 "en": "Drive: Short-circuit/ground fault detected",
-"sub": "G120 · S120",
+"sub": "G120C · S120",
 "meaning": "모터 측 출력 단자에서 상간 단락 또는 지락이 검출됐습니다. r0949 값으로 어느 상인지 구분됩니다(1: U-V, 2: U-W, 3: V-W, 4: 지락 과전류, 5~7: 모터케이블 U/V/W 단선).",
 "cls": "Ground fault / inter-phase short-circuit detected (7)",
 "react": "OFF2 (NONE)",
 "ack": "IMMEDIATELY",
 "models": [
-"g120",
+"g120c",
 "s120"
 ],
 "fam": "drive",
@@ -6704,16 +6709,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Drive: Short-circuit/ground fault detected",
-"pg": 707,
-"c": "A phase-phase short-circuit or ground fault was detected at the motor-side output terminals of the converter. Fault value (r0949, interpret decimal): 1: Short-circuit, phase UV. 2: Short-circuit, phase UW. 3: Short-circuit, phase VW. 4: Ground fault with overcurrent. 5: Motor cable phase U interrupted 6: Motor cable phase V interrupted 7: Motor cable phase W interrupted 8: Short-circuit with hardware shutdown 1yxxx: Ground fault with current in phase U detected (y = pulse number, xxxx = component of the current in phase V in per mille). 2yxxx: Ground fault with current in phase V detected (y = pulse number, xxxx = component of the current in phase U in per mille). Note: Also when interchanging the line and motor cables is identified as a motor-side short circuit. The ground fault test only functions when the motor is stationary. Connecting to a motor that is either not de-energized or partially de-energized is possibly detected as ground fault.",
-"r": "- check the motor-side converter connection for a phase-phase short-circuit. - rule-out interchanged line and motor cables. - check for a ground fault. - check the motor cable connections For a ground fault the following applies: - do not enable the pulses when connecting to a rotating motor without the \"Flying restart\" function activated (p1200). - increase the de-energization time (p0347). - increase pulse cancellation delay time (p1228) to ensure standstill. - if required, deactivate the monitoring (p1901).",
-"cls": "Ground fault / inter-phase short-circuit detected (7)",
-"rx": "OFF2 (NONE)",
-"ack": "IMMEDIATELY",
-"d": "g120c"
-},
 "s120": {
 "t": "Drive: Short-circuit/ground fault detected",
 "pg": 2551,
@@ -6723,6 +6718,16 @@ window.DRIVE_CODES = [
 "rx": "OFF2 (NONE)",
 "ack": "IMMEDIATELY",
 "d": "s120"
+},
+"g120c": {
+"t": "Drive: Short-circuit/ground fault detected",
+"pg": 707,
+"c": "A phase-phase short-circuit or ground fault was detected at the motor-side output terminals of the converter. Fault value (r0949, interpret decimal): 1: Short-circuit, phase UV. 2: Short-circuit, phase UW. 3: Short-circuit, phase VW. 4: Ground fault with overcurrent. 5: Motor cable phase U interrupted 6: Motor cable phase V interrupted 7: Motor cable phase W interrupted 8: Short-circuit with hardware shutdown 1yxxx: Ground fault with current in phase U detected (y = pulse number, xxxx = component of the current in phase V in per mille). 2yxxx: Ground fault with current in phase V detected (y = pulse number, xxxx = component of the current in phase U in per mille). Note: Also when interchanging the line and motor cables is identified as a motor-side short circuit. The ground fault test only functions when the motor is stationary. Connecting to a motor that is either not de-energized or partially de-energized is possibly detected as ground fault.",
+"r": "- check the motor-side converter connection for a phase-phase short-circuit. - rule-out interchanged line and motor cables. - check for a ground fault. - check the motor cable connections For a ground fault the following applies: - do not enable the pulses when connecting to a rotating motor without the \"Flying restart\" function activated (p1200). - increase the de-energization time (p0347). - increase pulse cancellation delay time (p1228) to ensure standstill. - if required, deactivate the monitoring (p1901).",
+"cls": "Ground fault / inter-phase short-circuit detected (7)",
+"rx": "OFF2 (NONE)",
+"ack": "IMMEDIATELY",
+"d": "g120c"
 }
 },
 "kw": [],
@@ -6759,13 +6764,13 @@ window.DRIVE_CODES = [
 ],
 "title": "드라이브: 파워유닛 EEPROM 정격 없음",
 "en": "Drive: Power unit EEPROM without rated data",
-"sub": "G120 · S120",
+"sub": "G120C · S120",
 "meaning": "파워유닛 EEPROM에 정격 데이터가 없습니다. 전원 재투입 후 반복되면 교체를 검토합니다.",
 "cls": "Hardware/software error (1)",
 "react": "NONE",
 "ack": "IMMEDIATELY",
 "models": [
-"g120",
+"g120c",
 "s120"
 ],
 "fam": "drive",
@@ -6783,16 +6788,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Drive: Power unit EEPROM without rated data",
-"pg": 707,
-"c": "No rated data are stored in the power unit EEPROM. See also: p0205 (Power unit application), r0206 (Rated power unit power), r0207 (Rated power unit current), r0208 (Rated power unit line supply voltage), r0209 (Power unit maximum current)",
-"r": "Replace the power unit or inform Siemens Customer Service.",
-"cls": "Hardware/software error (1)",
-"rx": "NONE",
-"ack": "IMMEDIATELY",
-"d": "g120c"
-},
 "s120": {
 "t": "Drive: Power unit EEPROM without rated data",
 "pg": 2552,
@@ -6802,6 +6797,16 @@ window.DRIVE_CODES = [
 "rx": "NONE",
 "ack": "IMMEDIATELY",
 "d": "s120"
+},
+"g120c": {
+"t": "Drive: Power unit EEPROM without rated data",
+"pg": 707,
+"c": "No rated data are stored in the power unit EEPROM. See also: p0205 (Power unit application), r0206 (Rated power unit power), r0207 (Rated power unit current), r0208 (Rated power unit line supply voltage), r0209 (Power unit maximum current)",
+"r": "Replace the power unit or inform Siemens Customer Service.",
+"cls": "Hardware/software error (1)",
+"rx": "NONE",
+"ack": "IMMEDIATELY",
+"d": "g120c"
 }
 },
 "kw": []
@@ -6817,13 +6822,13 @@ window.DRIVE_CODES = [
 ],
 "title": "외부 고장 1",
 "en": "External fault 1",
-"sub": "G120 · S120 · S210",
+"sub": "G120C · S120 · S210",
 "meaning": "디지털 입력 등 외부 신호로 발생시킨 고장 1입니다(p2106 등).",
 "cls": "External measured value / signal state outside the permissible range (16)",
 "react": "OFF2 (IASC/DCBRK, NONE, OFF1, OFF3, STOP2)",
 "ack": "IMMEDIATELY (POWER ON)",
 "models": [
-"g120",
+"g120c",
 "s120",
 "s210"
 ],
@@ -6847,16 +6852,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "External fault 1",
-"pg": 707,
-"c": "The condition for \"External fault 1\" is satisfied. Note: The \"External fault 1\" is initiated by a 1/0 edge via binector input p2106. See also: p2106 (External fault 1)",
-"r": "- eliminate the causes of this fault. - acknowledge fault.",
-"cls": "External measured value / signal state outside the permissible range (16)",
-"rx": "OFF2 (IASC/DCBRK, NONE, OFF1, OFF3, STOP2)",
-"ack": "IMMEDIATELY (POWER ON)",
-"d": "g120c"
-},
 "s120": {
 "t": "External fault 1",
 "pg": 2556,
@@ -6876,6 +6871,16 @@ window.DRIVE_CODES = [
 "rx": "OFF2",
 "ack": "IMMEDIATELY",
 "d": "s210"
+},
+"g120c": {
+"t": "External fault 1",
+"pg": 707,
+"c": "The condition for \"External fault 1\" is satisfied. Note: The \"External fault 1\" is initiated by a 1/0 edge via binector input p2106. See also: p2106 (External fault 1)",
+"r": "- eliminate the causes of this fault. - acknowledge fault.",
+"cls": "External measured value / signal state outside the permissible range (16)",
+"rx": "OFF2 (IASC/DCBRK, NONE, OFF1, OFF3, STOP2)",
+"ack": "IMMEDIATELY (POWER ON)",
+"d": "g120c"
 }
 },
 "kw": []
@@ -7008,13 +7013,13 @@ window.DRIVE_CODES = [
 ],
 "title": "드라이브: 모터 걸림(블록)",
 "en": "Drive: Motor blocked",
-"sub": "G120 · S120 · S210 · V90",
+"sub": "G120C · S120 · S210 · V90",
 "meaning": "모터가 p2177 시간 동안 토크 한계에서 p2175 속도 임계값 아래에 머물렀습니다. 속도 실제값이 진동해 제어기 출력이 계속 한계에 닿아도 같은 감지가 됩니다.",
 "cls": "Application/technological function faulted (17)",
 "react": "OFF2 (NONE, OFF1, OFF3, STOP2)",
 "ack": "IMMEDIATELY",
 "models": [
-"g120",
+"g120c",
 "s120",
 "s210",
 "v90"
@@ -7044,16 +7049,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Drive: Motor blocked",
-"pg": 709,
-"c": "Motor has been operating at the torque limit at a low speed for a longer period of time and below the set speed threshold. This signal can also be triggered if the speed is oscillating and the speed controller output repeatedly goes to its limit. It may also be the case that thermal monitoring of the power unit reduces the current limit (see p0290), thereby causing the motor to decelerate.",
-"r": "- check that the motor can freely move. - check the effective torque limit (r1538, r1539). - check the direction of rotation enable signals for a flying restart of the motor (p1110, p1111). - for U/f control: check the current limits and acceleration times (p0640, p1120).",
-"cls": "Application/technological function faulted (17)",
-"rx": "OFF2 (NONE, OFF1, OFF3, STOP2)",
-"ack": "IMMEDIATELY",
-"d": "g120c"
-},
 "s120": {
 "t": "Drive: Motor blocked/speed controller at its limit",
 "pg": 2558,
@@ -7083,6 +7078,16 @@ window.DRIVE_CODES = [
 "rx": "OFF2",
 "ack": "IMMEDIATELY",
 "d": "v90"
+},
+"g120c": {
+"t": "Drive: Motor blocked",
+"pg": 709,
+"c": "Motor has been operating at the torque limit at a low speed for a longer period of time and below the set speed threshold. This signal can also be triggered if the speed is oscillating and the speed controller output repeatedly goes to its limit. It may also be the case that thermal monitoring of the power unit reduces the current limit (see p0290), thereby causing the motor to decelerate.",
+"r": "- check that the motor can freely move. - check the effective torque limit (r1538, r1539). - check the direction of rotation enable signals for a flying restart of the motor (p1110, p1111). - for U/f control: check the current limits and acceleration times (p0640, p1120).",
+"cls": "Application/technological function faulted (17)",
+"rx": "OFF2 (NONE, OFF1, OFF3, STOP2)",
+"ack": "IMMEDIATELY",
+"d": "g120c"
 }
 },
 "kw": [],
@@ -7128,13 +7133,13 @@ window.DRIVE_CODES = [
 ],
 "title": "드라이브: 모터 과속",
 "en": "Drive: Motor overspeed",
-"sub": "G120 · S120 · S210 · V90",
+"sub": "G120C · S120 · S210 · V90",
 "meaning": "최대 허용 속도를 넘었습니다. 최대 허용 속도는 최소(p1082, p1085) + p2162(히스테리시스)로 정해집니다. 엔코더 극성 반전이나 설정값 이상으로도 자주 발생합니다.",
 "cls": "Application/technological function faulted (17)",
 "react": "OFF2 (IASC/DCBRK)",
 "ack": "IMMEDIATELY",
 "models": [
-"g120",
+"g120c",
 "s120",
 "s210",
 "v90"
@@ -7164,16 +7169,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Drive: Motor overspeed",
-"pg": 709,
-"c": "The maximum permissible speed was either positively or negatively exceeded. The maximum permissible positive speed is formed as follows: Minimum (p1082) The maximum permissible negative speed is formed as follows: Maximum (-p1082)",
-"r": "The following applies for a positive direction of rotation: - check r1084 and if required, correct p1082. The following applies for a negative direction of rotation: - check r1087 and if required, correct p1082. Activate precontrol of the speed limiting controller (bit 7 = 1). Increase the hysteresis for the overspeed signal. This upper limit is dependent upon the maximum motor speed p0322 and the maximum speed p1082 of the setpoint channel.",
-"cls": "Application/technological function faulted (17)",
-"rx": "OFF2 (IASC/DCBRK)",
-"ack": "IMMEDIATELY",
-"d": "g120c"
-},
 "s120": {
 "t": "Drive: Motor overspeed",
 "pg": 2559,
@@ -7203,6 +7198,16 @@ window.DRIVE_CODES = [
 "rx": "OFF2",
 "ack": "IMMEDIATELY",
 "d": "v90"
+},
+"g120c": {
+"t": "Drive: Motor overspeed",
+"pg": 709,
+"c": "The maximum permissible speed was either positively or negatively exceeded. The maximum permissible positive speed is formed as follows: Minimum (p1082) The maximum permissible negative speed is formed as follows: Maximum (-p1082)",
+"r": "The following applies for a positive direction of rotation: - check r1084 and if required, correct p1082. The following applies for a negative direction of rotation: - check r1087 and if required, correct p1082. Activate precontrol of the speed limiting controller (bit 7 = 1). Increase the hysteresis for the overspeed signal. This upper limit is dependent upon the maximum motor speed p0322 and the maximum speed p1082 of the setpoint channel.",
+"cls": "Application/technological function faulted (17)",
+"rx": "OFF2 (IASC/DCBRK)",
+"ack": "IMMEDIATELY",
+"d": "g120c"
 }
 },
 "kw": [],
@@ -7248,13 +7253,13 @@ window.DRIVE_CODES = [
 ],
 "title": "드라이브: 모터 실속(스톨)",
 "en": "Drive: Motor stalled",
-"sub": "G120 · S120",
+"sub": "G120C · S120",
 "meaning": "모터가 p2178로 설정한 시간보다 오래 실속(stall) 상태로 판정됐습니다.",
 "cls": "Application/technological function faulted (17)",
 "react": "OFF2 (IASC/DCBRK, NONE, OFF1, OFF3, STOP2)",
 "ack": "IMMEDIATELY",
 "models": [
-"g120",
+"g120c",
 "s120"
 ],
 "fam": "drive",
@@ -7272,16 +7277,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Drive: Motor stalled",
-"pg": 709,
-"c": "The system has identified that the motor has stalled for a time longer than is set. Fault value (r0949, interpret decimal): 1: Reserved. 2: Stall detection using r1408.12 (p1745) or via (r0084 ... r0083).",
-"r": "Steps should always be taken to ensure that both motor data identification and the rotating measurement were (if possible) carried out (see p1900, r3925). - Check whether the drive is in the open-loop speed control operating range (see p1755), or if the speed setpoint is still zero, whether the load alone caused the drive to stall. If yes, increase ramp-up time p1120, increase ramp-down time p1121 and increase current setpoint via p1610, p1611. - If the excitation time (p0346) of the induction motor was significantly reduced and the drive stalls when it is switched on and immediately run, then p0346 should be increased again. - check whether the motor cables are disconnected (see A07929). If there is no fault, then the fault tolerance can be increased (p1745). - check the current limits (p0640, r0067, r0289). If the current limits are too low, then the drive cannot be magnetized. - If the fault occurs with fault value 2 when the motor accelerates very quickly to the field weakening range, the deviation between the flux setpoint and flux actual value can be reduced and, in turn, the message prevented, by reducing p1553.",
-"cls": "Application/technological function faulted (17)",
-"rx": "OFF2 (IASC/DCBRK, NONE, OFF1, OFF3, STOP2)",
-"ack": "IMMEDIATELY",
-"d": "g120c"
-},
 "s120": {
 "t": "Drive: Motor stalled",
 "pg": 2560,
@@ -7291,6 +7286,16 @@ window.DRIVE_CODES = [
 "rx": "OFF2 (IASC/DCBRK, NONE, OFF1, OFF3, STOP2)",
 "ack": "IMMEDIATELY",
 "d": "s120"
+},
+"g120c": {
+"t": "Drive: Motor stalled",
+"pg": 709,
+"c": "The system has identified that the motor has stalled for a time longer than is set. Fault value (r0949, interpret decimal): 1: Reserved. 2: Stall detection using r1408.12 (p1745) or via (r0084 ... r0083).",
+"r": "Steps should always be taken to ensure that both motor data identification and the rotating measurement were (if possible) carried out (see p1900, r3925). - Check whether the drive is in the open-loop speed control operating range (see p1755), or if the speed setpoint is still zero, whether the load alone caused the drive to stall. If yes, increase ramp-up time p1120, increase ramp-down time p1121 and increase current setpoint via p1610, p1611. - If the excitation time (p0346) of the induction motor was significantly reduced and the drive stalls when it is switched on and immediately run, then p0346 should be increased again. - check whether the motor cables are disconnected (see A07929). If there is no fault, then the fault tolerance can be increased (p1745). - check the current limits (p0640, r0067, r0289). If the current limits are too low, then the drive cannot be magnetized. - If the fault occurs with fault value 2 when the motor accelerates very quickly to the field weakening range, the deviation between the flux setpoint and flux actual value can be reduced and, in turn, the message prevented, by reducing p1553.",
+"cls": "Application/technological function faulted (17)",
+"rx": "OFF2 (IASC/DCBRK, NONE, OFF1, OFF3, STOP2)",
+"ack": "IMMEDIATELY",
+"d": "g120c"
 }
 },
 "kw": [],
@@ -7569,13 +7574,13 @@ window.DRIVE_CODES = [
 ],
 "title": "모터 파라미터 오류",
 "en": "Motor parameter incorrect",
-"sub": "G120 · S120",
+"sub": "G120C · S120",
 "meaning": "모터 파라미터가 잘못 입력되었거나 커미셔닝을 완료할 수 없는 상태입니다. r0949에 관련 파라미터 번호가 남습니다.",
 "cls": "Error in the parameterization / configuration / commissioning procedure (18)",
 "react": "NONE",
 "ack": "IMMEDIATELY",
 "models": [
-"g120",
+"g120c",
 "s120"
 ],
 "fam": "drive",
@@ -7593,16 +7598,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Motor parameter incorrect",
-"pg": 711,
-"c": "The motor parameters were incorrectly entered while commissioning (e.g. p0300 = 0, no motor) Fault value (r0949, interpret decimal): Parameter number involved. See also: p0300, p0301, p0304, p0305, p0307, p0310, p0311, p0314, p0316, p0320, p0322, p0323",
-"r": "Compare the motor data with the rating plate data and if required, correct.",
-"cls": "Error in the parameterization / configuration / commissioning procedure (18)",
-"rx": "NONE",
-"ack": "IMMEDIATELY",
-"d": "g120c"
-},
 "s120": {
 "t": "Drive: Incorrect motor parameter",
 "pg": 2574,
@@ -7612,6 +7607,16 @@ window.DRIVE_CODES = [
 "rx": "NONE",
 "ack": "IMMEDIATELY",
 "d": "s120"
+},
+"g120c": {
+"t": "Motor parameter incorrect",
+"pg": 711,
+"c": "The motor parameters were incorrectly entered while commissioning (e.g. p0300 = 0, no motor) Fault value (r0949, interpret decimal): Parameter number involved. See also: p0300, p0301, p0304, p0305, p0307, p0310, p0311, p0314, p0316, p0320, p0322, p0323",
+"r": "Compare the motor data with the rating plate data and if required, correct.",
+"cls": "Error in the parameterization / configuration / commissioning procedure (18)",
+"rx": "NONE",
+"ack": "IMMEDIATELY",
+"d": "g120c"
 }
 },
 "kw": [],
@@ -7648,13 +7653,13 @@ window.DRIVE_CODES = [
 ],
 "title": "드라이브: 극 위치 확인 오류",
 "en": "Drive: Incorrect pole position identification",
-"sub": "G120 · S120",
+"sub": "G120C · S120",
 "meaning": "극 위치 탐색 결과가 유효하지 않습니다.",
 "cls": "Error in the parameterization / configuration / commissioning procedure (18)",
 "react": "OFF2 (NONE, OFF1)",
 "ack": "IMMEDIATELY",
 "models": [
-"g120",
+"g120c",
 "s120"
 ],
 "fam": "drive",
@@ -7672,16 +7677,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Drive: Incorrect pole position identification",
-"pg": 713,
-"c": "A fault has occurred during the pole position identification routine. Only for internal Siemens troubleshooting.",
-"r": "Carry out a POWER ON.",
-"cls": "Error in the parameterization / configuration / commissioning procedure (18)",
-"rx": "OFF2 (NONE, OFF1)",
-"ack": "IMMEDIATELY",
-"d": "g120c"
-},
 "s120": {
 "t": "Drive: Automatic encoder adjustment/pole position identification incorrect",
 "pg": 2577,
@@ -7691,6 +7686,16 @@ window.DRIVE_CODES = [
 "rx": "OFF2 (NONE, OFF1)",
 "ack": "IMMEDIATELY",
 "d": "s120"
+},
+"g120c": {
+"t": "Drive: Incorrect pole position identification",
+"pg": 713,
+"c": "A fault has occurred during the pole position identification routine. Only for internal Siemens troubleshooting.",
+"r": "Carry out a POWER ON.",
+"cls": "Error in the parameterization / configuration / commissioning procedure (18)",
+"rx": "OFF2 (NONE, OFF1)",
+"ack": "IMMEDIATELY",
+"d": "g120c"
 }
 },
 "kw": []
@@ -7706,13 +7711,13 @@ window.DRIVE_CODES = [
 ],
 "title": "드라이브: 관성 최적화 결과 이상",
 "en": "Drive: Speed controller optimization, moment of inertia",
-"sub": "G120 · S120",
+"sub": "G120C · S120",
 "meaning": "속도제어기 최적화(관성 측정) 결과가 허용 범위를 벗어났습니다.",
 "cls": "Error in the parameterization / configuration / commissioning procedure (18)",
 "react": "OFF1 (NONE, OFF2)",
 "ack": "IMMEDIATELY",
 "models": [
-"g120",
+"g120c",
 "s120"
 ],
 "fam": "drive",
@@ -7730,16 +7735,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Drive: Speed controller optimization, moment of inertia",
-"pg": 716,
-"c": "A fault has occurred while identifying the moment of inertia. Fault value (r0949, interpret decimal): 1: The speed did not reach a steady-state condition. 2: The speed setpoint was not able to be approached as the minimum limiting is active. 3. The speed setpoint was not able to be approached as the suppression (skip) bandwidth is active. 4. The speed setpoint was not able to be approached as the maximum limiting is active. 5: It is not possible to increase the speed by 10% as the minimum limiting is active. 6: It is not possible to increase the speed by 10% as the suppression (skip) bandwidth is active. 7: It is not possible to increase the speed by 10% as the maximum limiting is active. 8: The torque difference after the speed setpoint step is too low in order to be able to still reliably identify the moment of inertia. 9: Too few data to be able to reliably identify the moment of inertia. 10: After the setpoint step, the speed either changed too little or in the incorrect direction. 11: The identified moment of inertia is not plausible. The measured moment of inertia is less than the 0.1x or greater than 500x the preset moment of inertia of the motor p0341.",
-"r": "For fault value = 1: - check the motor parameters (rating plate data). After the change: Calculate p0340 = 3. - check the moment of inertia (p0341, p0342). After the change: Calculate p0340 = 3. - carry out a motor data identification routine (p1910). - if required, reduce the dynamic factor (p1967 < 25 %). For fault value = 2, 5: - adapt the speed setpoint (p1965) or adapt the minimum limit (p1080). For fault value = 3, 6: - adapt the speed setpoint (p1965) or suppression (skip) bandwidths (p1091 ... p1094, p1101). For fault value = 4, 7: - adapt the speed setpoint (p1965) or maximum limit (p1082, p1083 and p1086). For fault value = 8: - the total drive moment of inertia is far higher than that of the motor (refer to p0341, p0342). De-select rotating measurement (p1960), enter the moment of inertia p0342, re-calculate the speed controller p0340 = 4 and repeat the measurement. For fault value = 9: - check the moment of inertia (p0341, p0342). After the change, re-calculate (p0340 = 3 or 4). For fault value = 10: - check the moment of inertia (p0341, p0342). After the change: Calculate p0340 = 3. For fault value = 11: - reduce the moment of inertia of the motor p0341 (e.g. factor of",
-"cls": "Error in the parameterization / configuration / commissioning procedure (18)",
-"rx": "OFF1 (NONE, OFF2)",
-"ack": "IMMEDIATELY",
-"d": "g120c"
-},
 "s120": {
 "t": "Drive: Speed controller optimization, moment of inertia",
 "pg": 2584,
@@ -7749,6 +7744,16 @@ window.DRIVE_CODES = [
 "rx": "OFF1 (NONE, OFF2)",
 "ack": "IMMEDIATELY",
 "d": "s120"
+},
+"g120c": {
+"t": "Drive: Speed controller optimization, moment of inertia",
+"pg": 716,
+"c": "A fault has occurred while identifying the moment of inertia. Fault value (r0949, interpret decimal): 1: The speed did not reach a steady-state condition. 2: The speed setpoint was not able to be approached as the minimum limiting is active. 3. The speed setpoint was not able to be approached as the suppression (skip) bandwidth is active. 4. The speed setpoint was not able to be approached as the maximum limiting is active. 5: It is not possible to increase the speed by 10% as the minimum limiting is active. 6: It is not possible to increase the speed by 10% as the suppression (skip) bandwidth is active. 7: It is not possible to increase the speed by 10% as the maximum limiting is active. 8: The torque difference after the speed setpoint step is too low in order to be able to still reliably identify the moment of inertia. 9: Too few data to be able to reliably identify the moment of inertia. 10: After the setpoint step, the speed either changed too little or in the incorrect direction. 11: The identified moment of inertia is not plausible. The measured moment of inertia is less than the 0.1x or greater than 500x the preset moment of inertia of the motor p0341.",
+"r": "For fault value = 1: - check the motor parameters (rating plate data). After the change: Calculate p0340 = 3. - check the moment of inertia (p0341, p0342). After the change: Calculate p0340 = 3. - carry out a motor data identification routine (p1910). - if required, reduce the dynamic factor (p1967 < 25 %). For fault value = 2, 5: - adapt the speed setpoint (p1965) or adapt the minimum limit (p1080). For fault value = 3, 6: - adapt the speed setpoint (p1965) or suppression (skip) bandwidths (p1091 ... p1094, p1101). For fault value = 4, 7: - adapt the speed setpoint (p1965) or maximum limit (p1082, p1083 and p1086). For fault value = 8: - the total drive moment of inertia is far higher than that of the motor (refer to p0341, p0342). De-select rotating measurement (p1960), enter the moment of inertia p0342, re-calculate the speed controller p0340 = 4 and repeat the measurement. For fault value = 9: - check the moment of inertia (p0341, p0342). After the change, re-calculate (p0340 = 3 or 4). For fault value = 10: - check the moment of inertia (p0341, p0342). After the change: Calculate p0340 = 3. For fault value = 11: - reduce the moment of inertia of the motor p0341 (e.g. factor of",
+"cls": "Error in the parameterization / configuration / commissioning procedure (18)",
+"rx": "OFF1 (NONE, OFF2)",
+"ack": "IMMEDIATELY",
+"d": "g120c"
 }
 },
 "kw": []
@@ -7764,13 +7769,13 @@ window.DRIVE_CODES = [
 ],
 "title": "드라이브: 속도제어기 최적화(진동) 오류",
 "en": "Drive: Speed controller optimization (oscillation test)",
-"sub": "G120 · S120",
+"sub": "G120C · S120",
 "meaning": "진동 시험 기반 최적화가 실패했습니다.",
 "cls": "Error in the parameterization / configuration / commissioning procedure (18)",
 "react": "OFF1 (NONE, OFF2)",
 "ack": "IMMEDIATELY",
 "models": [
-"g120",
+"g120c",
 "s120"
 ],
 "fam": "drive",
@@ -7788,16 +7793,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Drive: Speed controller optimization (oscillation test)",
-"pg": 717,
-"c": "A fault has occurred during the vibration test. Fault value (r0949, interpret decimal): 1: The speed did not reach a steady-state condition. 2: The speed setpoint was not able to be approached as the minimum limiting is active. 3: The speed setpoint was not able to be approached as the suppression (skip) bandwidth is active. 4: The speed setpoint was not able to be approached as the maximum limiting is active. 5: Torque limits too low for a torque step. 6: No suitable speed controller setting was found.",
-"r": "For fault value = 1: - check the motor parameters (rating plate data). After the change: Calculate p0340 = 3. - check the moment of inertia (p0341, p0342). After the change: Calculate p0340 = 3. - carry out a motor data identification routine (p1910). - if required, reduce the dynamic factor (p1967 < 25 %). For fault value = 2: - adapt the speed setpoint (p1965) or adapt the minimum limit (p1080). For fault value = 3: - adapt the speed setpoint (p1965) or suppression (skip) bandwidths (p1091 ... p1092, p1101). For fault value = 4: - adapt the speed setpoint (p1965) or maximum limit (p1082, p1083 and p1086). For fault value = 5: - increase the torque limits (e.g. p1520, p1521). For fault value = 6: - reduce the dynamic factor (p1967). - disable the vibration test (p1959.4 = 0) and repeat the rotating measurement. See also: p1959 (Rotating measurement configuration)",
-"cls": "Error in the parameterization / configuration / commissioning procedure (18)",
-"rx": "OFF1 (NONE, OFF2)",
-"ack": "IMMEDIATELY",
-"d": "g120c"
-},
 "s120": {
 "t": "Drive: Speed controller optimization (oscillation test)",
 "pg": 2585,
@@ -7807,6 +7802,16 @@ window.DRIVE_CODES = [
 "rx": "OFF1 (NONE, OFF2)",
 "ack": "IMMEDIATELY",
 "d": "s120"
+},
+"g120c": {
+"t": "Drive: Speed controller optimization (oscillation test)",
+"pg": 717,
+"c": "A fault has occurred during the vibration test. Fault value (r0949, interpret decimal): 1: The speed did not reach a steady-state condition. 2: The speed setpoint was not able to be approached as the minimum limiting is active. 3: The speed setpoint was not able to be approached as the suppression (skip) bandwidth is active. 4: The speed setpoint was not able to be approached as the maximum limiting is active. 5: Torque limits too low for a torque step. 6: No suitable speed controller setting was found.",
+"r": "For fault value = 1: - check the motor parameters (rating plate data). After the change: Calculate p0340 = 3. - check the moment of inertia (p0341, p0342). After the change: Calculate p0340 = 3. - carry out a motor data identification routine (p1910). - if required, reduce the dynamic factor (p1967 < 25 %). For fault value = 2: - adapt the speed setpoint (p1965) or adapt the minimum limit (p1080). For fault value = 3: - adapt the speed setpoint (p1965) or suppression (skip) bandwidths (p1091 ... p1092, p1101). For fault value = 4: - adapt the speed setpoint (p1965) or maximum limit (p1082, p1083 and p1086). For fault value = 5: - increase the torque limits (e.g. p1520, p1521). For fault value = 6: - reduce the dynamic factor (p1967). - disable the vibration test (p1959.4 = 0) and repeat the rotating measurement. See also: p1959 (Rotating measurement configuration)",
+"cls": "Error in the parameterization / configuration / commissioning procedure (18)",
+"rx": "OFF1 (NONE, OFF2)",
+"ack": "IMMEDIATELY",
+"d": "g120c"
 }
 },
 "kw": []
@@ -7822,13 +7827,13 @@ window.DRIVE_CODES = [
 ],
 "title": "드라이브: 모터 데이터 식별 오류",
 "en": "Drive: Incorrect motor data identification",
-"sub": "G120 · S120",
+"sub": "G120C · S120",
 "meaning": "모터 데이터 식별(자동 측정)이 실패했습니다. 결선·정격을 확인합니다.",
 "cls": "Error in the parameterization / configuration / commissioning procedure (18)",
 "react": "OFF2 (NONE, OFF1)",
 "ack": "IMMEDIATELY",
 "models": [
-"g120",
+"g120c",
 "s120"
 ],
 "fam": "drive",
@@ -7846,16 +7851,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Drive: Incorrect motor data identification",
-"pg": 718,
-"c": "A fault has occurred during the identification routine. Fault value (r0949, interpret decimal): 1: Current limit value reached. 2: Identified stator resistance lies outside the expected range 0.1 ... 100% of Zn. 3: Identified rotor resistance lies outside the expected range 0.1 ... 100% of Zn. 4: identified stator reactance lies outside the expected range 50 ... 500 % of Zn. 5: identified magnetizing reactance lies outside the expected range 50 ... 500 % of Zn. 6: Identified rotor time constant lies outside the expected range 10 ms ... 5 s. 7: identified total leakage reactance lies outside the expected range 4 ... 50 % of Zn. 8: Identified stator leakage reactance lies outside the expected range 2 ... 50% of Zn. 9: Identified rotor leakage reactance lies outside the expected range 2 ... 50% of Zn. 10: Motor has been incorrectly connected. 11: Motor shaft rotates. 12: Ground fault detected. 15: Pulse inhibit occurred during motor data identification. 20: Identified threshold voltage of the semiconductor devices lies outside the expected range 0 ... 10 V. 30: Current controller in voltage limiting. 40: At least one identification contains errors. The identified parameters are not sa",
-"r": "For fault value = 1 ... 40: - check whether motor data have been correctly entered in p0300, p0304 ... p0311. - is there an appropriate relationship between the motor power rating and that of the power unit? The ratio of the power unit to the rated motor current should not be less than 0.5 and not be greater than 4. - check connection type (star-delta). For fault value = 4, 7: - check whether the inductance in p0233 is correctly set. - check whether motor has been correctly connected (star-delta). For fault value = 11 in addition: - deactivate oscillation monitoring (p1909.7 = 1). For fault value = 12: - check the power cable connections. - check the motor. - check the CT.",
-"cls": "Error in the parameterization / configuration / commissioning procedure (18)",
-"rx": "OFF2 (NONE, OFF1)",
-"ack": "IMMEDIATELY",
-"d": "g120c"
-},
 "s120": {
 "t": "Drive: Incorrect motor data identification",
 "pg": 2587,
@@ -7865,6 +7860,16 @@ window.DRIVE_CODES = [
 "rx": "OFF2 (NONE, OFF1)",
 "ack": "IMMEDIATELY",
 "d": "s120"
+},
+"g120c": {
+"t": "Drive: Incorrect motor data identification",
+"pg": 718,
+"c": "A fault has occurred during the identification routine. Fault value (r0949, interpret decimal): 1: Current limit value reached. 2: Identified stator resistance lies outside the expected range 0.1 ... 100% of Zn. 3: Identified rotor resistance lies outside the expected range 0.1 ... 100% of Zn. 4: identified stator reactance lies outside the expected range 50 ... 500 % of Zn. 5: identified magnetizing reactance lies outside the expected range 50 ... 500 % of Zn. 6: Identified rotor time constant lies outside the expected range 10 ms ... 5 s. 7: identified total leakage reactance lies outside the expected range 4 ... 50 % of Zn. 8: Identified stator leakage reactance lies outside the expected range 2 ... 50% of Zn. 9: Identified rotor leakage reactance lies outside the expected range 2 ... 50% of Zn. 10: Motor has been incorrectly connected. 11: Motor shaft rotates. 12: Ground fault detected. 15: Pulse inhibit occurred during motor data identification. 20: Identified threshold voltage of the semiconductor devices lies outside the expected range 0 ... 10 V. 30: Current controller in voltage limiting. 40: At least one identification contains errors. The identified parameters are not sa",
+"r": "For fault value = 1 ... 40: - check whether motor data have been correctly entered in p0300, p0304 ... p0311. - is there an appropriate relationship between the motor power rating and that of the power unit? The ratio of the power unit to the rated motor current should not be less than 0.5 and not be greater than 4. - check connection type (star-delta). For fault value = 4, 7: - check whether the inductance in p0233 is correctly set. - check whether motor has been correctly connected (star-delta). For fault value = 11 in addition: - deactivate oscillation monitoring (p1909.7 = 1). For fault value = 12: - check the power cable connections. - check the motor. - check the CT.",
+"cls": "Error in the parameterization / configuration / commissioning procedure (18)",
+"rx": "OFF2 (NONE, OFF1)",
+"ack": "IMMEDIATELY",
+"d": "g120c"
 }
 },
 "kw": []
@@ -7881,13 +7886,13 @@ window.DRIVE_CODES = [
 ],
 "title": "PROFINET: 설정값 타임아웃",
 "en": "PROFINET: Setpoint timeout",
-"sub": "G120 · S120 · S210 · V90",
+"sub": "G120C · S120 · S210 · V90",
 "meaning": "PROFINET에서 설정값 수신이 끊겼습니다. 버스 단선, 컨트롤러 OFF/STOP이 대표 원인입니다.",
 "cls": "Communication error to the higher-level control system (9)",
 "react": "OFF3 (IASC/DCBRK, NONE, OFF1, OFF2, STOP2)",
 "ack": "IMMEDIATELY",
 "models": [
-"g120",
+"g120c",
 "s120",
 "s210",
 "v90"
@@ -7917,16 +7922,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "PROFINET: Setpoint timeout",
-"pg": 720,
-"c": "The reception of setpoints from PROFINET has been interrupted. - bus connection interrupted. - controller switched off. - controller set into the STOP state.",
-"r": "- Restore the bus connection and set the controller to RUN. - if the error is repeated, check the update time set in the bus configuration (HW Config).",
-"cls": "Communication error to the higher-level control system (9)",
-"rx": "OFF3 (IASC/DCBRK, NONE, OFF1, OFF2, STOP2)",
-"ack": "IMMEDIATELY",
-"d": "g120c"
-},
 "s120": {
 "t": "PN/COMM BOARD: Setpoint timeout",
 "pg": 2598,
@@ -7956,6 +7951,16 @@ window.DRIVE_CODES = [
 "rx": "OFF3",
 "ack": "IMMEDIATELY",
 "d": "v90"
+},
+"g120c": {
+"t": "PROFINET: Setpoint timeout",
+"pg": 720,
+"c": "The reception of setpoints from PROFINET has been interrupted. - bus connection interrupted. - controller switched off. - controller set into the STOP state.",
+"r": "- Restore the bus connection and set the controller to RUN. - if the error is repeated, check the update time set in the bus configuration (HW Config).",
+"cls": "Communication error to the higher-level control system (9)",
+"rx": "OFF3 (IASC/DCBRK, NONE, OFF1, OFF2, STOP2)",
+"ack": "IMMEDIATELY",
+"d": "g120c"
 }
 },
 "kw": [],
@@ -7994,13 +7999,13 @@ window.DRIVE_CODES = [
 ],
 "title": "PROFINET: 라이프비트 감시 시간 초과",
 "en": "PROFINET: Monitoring time sign-of-life expired",
-"sub": "G120 · S120",
+"sub": "G120C · S120",
 "meaning": "PROFINET 라이프비트(감시 신호)가 끊겼습니다.",
 "cls": "Communication error to the higher-level control system (9)",
 "react": "OFF1 (OFF2, OFF3)",
 "ack": "IMMEDIATELY",
 "models": [
-"g120",
+"g120c",
 "s120"
 ],
 "fam": "comm",
@@ -8018,16 +8023,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "PROFINET: Monitoring time sign-of-life expired",
-"pg": 720,
-"c": "The monitoring time for the sign-of-life counter has expired. The connection to the PROFINET interface was interrupted.",
-"r": "- Carry out a POWER ON (switch-off/switch-on). - Contact Technical Support.",
-"cls": "Communication error to the higher-level control system (9)",
-"rx": "OFF1 (OFF2, OFF3)",
-"ack": "IMMEDIATELY",
-"d": "g120c"
-},
 "s120": {
 "t": "PN/COMM BOARD: Monitoring time sign-of-life expired",
 "pg": 2598,
@@ -8037,6 +8032,16 @@ window.DRIVE_CODES = [
 "rx": "Infeed: OFF1 (OFF2)",
 "ack": "IMMEDIATELY",
 "d": "s120"
+},
+"g120c": {
+"t": "PROFINET: Monitoring time sign-of-life expired",
+"pg": 720,
+"c": "The monitoring time for the sign-of-life counter has expired. The connection to the PROFINET interface was interrupted.",
+"r": "- Carry out a POWER ON (switch-off/switch-on). - Contact Technical Support.",
+"cls": "Communication error to the higher-level control system (9)",
+"rx": "OFF1 (OFF2, OFF3)",
+"ack": "IMMEDIATELY",
+"d": "g120c"
 }
 },
 "kw": []
@@ -8052,13 +8057,13 @@ window.DRIVE_CODES = [
 ],
 "title": "CAN: 통신 오류",
 "en": "CAN: Communications error",
-"sub": "G120 · S120",
+"sub": "G120C · S120",
 "meaning": "CAN 통신 오류입니다. 배선·종단저항·보레이트를 확인합니다.",
 "cls": "Communication error to the higher-level control system (9)",
 "react": "OFF3 (NONE, OFF1, OFF2)",
 "ack": "IMMEDIATELY",
 "models": [
-"g120",
+"g120c",
 "s120"
 ],
 "fam": "comm",
@@ -8076,16 +8081,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "CAN: Communications error",
-"pg": 721,
-"c": "A CAN communications error has occurred. Fault value (r0949, interpret decimal): 1: The error counter for the send telegrams has exceeded the BUS OFF value 255. The bus disables the CAN controller. - bus cable short circuit. - incorrect baud rate. - incorrect bit timing. 2: The Manager no longer interrogated the CAN node status for longer than its \"life time\". The \"life time\" is obtained from the \"guard time\" (p8604[0]) multiplied by the \"life time factor\" (p8604[1]). - bus cable interrupted. - bus cable not connected. - incorrect baud rate. - incorrect bit timing. - Manager has a fault. Note: The fault response can be set as required using p8641. See also: p8604 (CAN life guarding), p8641 (CAN Abort Connection Option Code)",
-"r": "- check the bus cable - check the baud rate (p8622). - check the bit timing (p8623). - Check the Manager. The CAN controller must be manually restarted with p8608 = 1 after the cause of the fault has been resolved! See also: p8608 (CAN Clear Bus Off Error), p8622 (CAN bit rate), p8623 (CAN Bit Timing selection)",
-"cls": "Communication error to the higher-level control system (9)",
-"rx": "OFF3 (NONE, OFF1, OFF2)",
-"ack": "IMMEDIATELY",
-"d": "g120c"
-},
 "s120": {
 "t": "CAN: Communications error",
 "pg": 2604,
@@ -8095,6 +8090,16 @@ window.DRIVE_CODES = [
 "rx": "Infeed: NONE (OFF1, OFF2)",
 "ack": "IMMEDIATELY",
 "d": "s120"
+},
+"g120c": {
+"t": "CAN: Communications error",
+"pg": 721,
+"c": "A CAN communications error has occurred. Fault value (r0949, interpret decimal): 1: The error counter for the send telegrams has exceeded the BUS OFF value 255. The bus disables the CAN controller. - bus cable short circuit. - incorrect baud rate. - incorrect bit timing. 2: The Manager no longer interrogated the CAN node status for longer than its \"life time\". The \"life time\" is obtained from the \"guard time\" (p8604[0]) multiplied by the \"life time factor\" (p8604[1]). - bus cable interrupted. - bus cable not connected. - incorrect baud rate. - incorrect bit timing. - Manager has a fault. Note: The fault response can be set as required using p8641. See also: p8604 (CAN life guarding), p8641 (CAN Abort Connection Option Code)",
+"r": "- check the bus cable - check the baud rate (p8622). - check the bit timing (p8623). - Check the Manager. The CAN controller must be manually restarted with p8608 = 1 after the cause of the fault has been resolved! See also: p8608 (CAN Clear Bus Off Error), p8622 (CAN bit rate), p8623 (CAN Bit Timing selection)",
+"cls": "Communication error to the higher-level control system (9)",
+"rx": "OFF3 (NONE, OFF1, OFF2)",
+"ack": "IMMEDIATELY",
+"d": "g120c"
 }
 },
 "kw": []
@@ -8786,13 +8791,13 @@ window.DRIVE_CODES = [
 ],
 "title": "전력부: 과전류",
 "en": "Power unit: Overcurrent",
-"sub": "G120 · S120 · S210 · V90",
+"sub": "G120C · S120 · S210 · V90",
 "meaning": "파워유닛의 전류 감시가 동작해 펄스를 차단했습니다(OFF2). 폴트 값 r0949에 어느 상에서 걸렸는지가 남습니다.",
 "cls": "Power electronics faulted (5)",
 "react": "OFF2",
 "ack": "IMMEDIATELY",
 "models": [
-"g120",
+"g120c",
 "s120",
 "s210",
 "v90"
@@ -8822,16 +8827,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Power unit: Overcurrent",
-"pg": 726,
-"c": "The power unit has detected an overcurrent condition. - closed-loop control is incorrectly parameterized. - motor has a short-circuit or fault to ground (frame). - U/f operation: Up ramp set too low. - U/f operation: rated current of motor much greater than that of power unit. - High discharge and post-charging current for line supply voltage interruptions. - High post-charging currents for overload when motoring and DC link voltage dip. - short-circuit currents at switch-on due to the missing line reactor. - power cables are not correctly connected. - power cables exceed the maximum permissible length. - power unit defective. - line phase interrupted. Fault value (r0949, interpret bitwise binary): Bit 0: Phase U. Bit 1: Phase V. Bit 2: Phase W. Bit 3: Overcurrent in the DC link. Note: Fault value = 0 means that the phase with overcurrent is not recognized.",
-"r": "- check the motor data - if required, carry out commissioning. - check the motor circuit configuration (star/delta). - U/f operation: Increase up ramp. - U/f operation: Check assignment of rated currents of motor and power unit. - check the line supply quality. - reduce motor load. - correct connection of line reactor. - check the power cable connections. - check the power cables for short-circuit or ground fault. - check the length of the power cables. - replace power unit. - check the line supply phases.",
-"cls": "Power electronics faulted (5)",
-"rx": "OFF2",
-"ack": "IMMEDIATELY",
-"d": "g120c"
-},
 "s120": {
 "t": "Power unit: Overcurrent",
 "pg": 2613,
@@ -8861,6 +8856,16 @@ window.DRIVE_CODES = [
 "rx": "OFF2",
 "ack": "IMMEDIATELY",
 "d": "v90"
+},
+"g120c": {
+"t": "Power unit: Overcurrent",
+"pg": 726,
+"c": "The power unit has detected an overcurrent condition. - closed-loop control is incorrectly parameterized. - motor has a short-circuit or fault to ground (frame). - U/f operation: Up ramp set too low. - U/f operation: rated current of motor much greater than that of power unit. - High discharge and post-charging current for line supply voltage interruptions. - High post-charging currents for overload when motoring and DC link voltage dip. - short-circuit currents at switch-on due to the missing line reactor. - power cables are not correctly connected. - power cables exceed the maximum permissible length. - power unit defective. - line phase interrupted. Fault value (r0949, interpret bitwise binary): Bit 0: Phase U. Bit 1: Phase V. Bit 2: Phase W. Bit 3: Overcurrent in the DC link. Note: Fault value = 0 means that the phase with overcurrent is not recognized.",
+"r": "- check the motor data - if required, carry out commissioning. - check the motor circuit configuration (star/delta). - U/f operation: Increase up ramp. - U/f operation: Check assignment of rated currents of motor and power unit. - check the line supply quality. - reduce motor load. - correct connection of line reactor. - check the power cable connections. - check the power cables for short-circuit or ground fault. - check the length of the power cables. - replace power unit. - check the line supply phases.",
+"cls": "Power electronics faulted (5)",
+"rx": "OFF2",
+"ack": "IMMEDIATELY",
+"d": "g120c"
 }
 },
 "kw": [],
@@ -8898,13 +8903,13 @@ window.DRIVE_CODES = [
 ],
 "title": "전력부: DC링크 과전압",
 "en": "Power unit: DC link voltage overvoltage",
-"sub": "G120 · S120 · S210 · V90",
+"sub": "G120C · S120 · S210 · V90",
 "meaning": "DC링크 전압이 파워유닛 한계를 넘었습니다. 감속 중인 부하가 에너지를 되돌려 주거나, 램프다운이 너무 짧을 때 자주 납니다.",
 "cls": "DC link overvoltage (4)",
 "react": "OFF2",
 "ack": "IMMEDIATELY",
 "models": [
-"g120",
+"g120c",
 "s120",
 "s210",
 "v90"
@@ -8934,16 +8939,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Power unit: DC link voltage overvoltage",
-"pg": 726,
-"c": "The power unit has detected an overvoltage condition in the DC link. - motor regenerates too much energy. - line supply voltage too high. - line phase interrupted. - DC link voltage control switched off. - dynamic response of DC link voltage controller excessive or insufficient. Fault value (r0949, interpret decimal): DC link voltage at the time of trip [0.1 V].",
-"r": "-increase the ramp-down time (p1121). - set the rounding times (p1130, p1136). This is particularly recommended in U/f operation to relieve the DC link voltage controller with rapid ramp-down times of the ramp-function generator. - Activate the DC link voltage controller (p1240, p1280). - adapt the dynamic response of the DC link voltage controller (p1243, p1247, p1283, p1287). - check the line supply and DC link voltage. set p0210 as low as possible (also see A07401, p1294 = 0). - check and correct the phase assignment at the power unit. - check the line supply phases. See also: p0210 (Drive unit line supply voltage), p1240 (Vdc controller configuration (vector control))",
-"cls": "DC link overvoltage (4)",
-"rx": "OFF2",
-"ack": "IMMEDIATELY",
-"d": "g120c"
-},
 "s120": {
 "t": "Power unit: DC link voltage overvoltage",
 "pg": 2614,
@@ -8973,6 +8968,16 @@ window.DRIVE_CODES = [
 "rx": "OFF2",
 "ack": "IMMEDIATELY",
 "d": "v90"
+},
+"g120c": {
+"t": "Power unit: DC link voltage overvoltage",
+"pg": 726,
+"c": "The power unit has detected an overvoltage condition in the DC link. - motor regenerates too much energy. - line supply voltage too high. - line phase interrupted. - DC link voltage control switched off. - dynamic response of DC link voltage controller excessive or insufficient. Fault value (r0949, interpret decimal): DC link voltage at the time of trip [0.1 V].",
+"r": "-increase the ramp-down time (p1121). - set the rounding times (p1130, p1136). This is particularly recommended in U/f operation to relieve the DC link voltage controller with rapid ramp-down times of the ramp-function generator. - Activate the DC link voltage controller (p1240, p1280). - adapt the dynamic response of the DC link voltage controller (p1243, p1247, p1283, p1287). - check the line supply and DC link voltage. set p0210 as low as possible (also see A07401, p1294 = 0). - check and correct the phase assignment at the power unit. - check the line supply phases. See also: p0210 (Drive unit line supply voltage), p1240 (Vdc controller configuration (vector control))",
+"cls": "DC link overvoltage (4)",
+"rx": "OFF2",
+"ack": "IMMEDIATELY",
+"d": "g120c"
 }
 },
 "kw": [],
@@ -9008,13 +9013,13 @@ window.DRIVE_CODES = [
 ],
 "title": "전력부: DC링크 저전압",
 "en": "Power unit: DC link voltage undervoltage",
-"sub": "G120 · S120 · S210 · V90",
+"sub": "G120C · S120 · S210 · V90",
 "meaning": "DC링크 전압이 최소치 아래로 떨어졌습니다. 순간 정전, 상 결손, 인피드(Line Module) 정지가 대표 원인입니다.",
 "cls": "Infeed faulted (13)",
 "react": "OFF2",
 "ack": "IMMEDIATELY",
 "models": [
-"g120",
+"g120c",
 "s120",
 "s210",
 "v90"
@@ -9044,16 +9049,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Power unit: DC link voltage undervoltage",
-"pg": 727,
-"c": "The power unit has detected an undervoltage condition in the DC link. - line supply failure - line supply voltage below the permissible value. - line phase interrupted. Note: The monitoring threshold for the DC link undervoltage is the minimum of the following values: - for a calculation, refer to p0210.",
-"r": "- check the line supply voltage - check the line supply phases. See also: p0210 (Drive unit line supply voltage)",
-"cls": "Infeed faulted (13)",
-"rx": "OFF2",
-"ack": "IMMEDIATELY",
-"d": "g120c"
-},
 "s120": {
 "t": "Power unit: DC link voltage undervoltage",
 "pg": 2615,
@@ -9083,6 +9078,16 @@ window.DRIVE_CODES = [
 "rx": "OFF2",
 "ack": "IMMEDIATELY",
 "d": "v90"
+},
+"g120c": {
+"t": "Power unit: DC link voltage undervoltage",
+"pg": 727,
+"c": "The power unit has detected an undervoltage condition in the DC link. - line supply failure - line supply voltage below the permissible value. - line phase interrupted. Note: The monitoring threshold for the DC link undervoltage is the minimum of the following values: - for a calculation, refer to p0210.",
+"r": "- check the line supply voltage - check the line supply phases. See also: p0210 (Drive unit line supply voltage)",
+"cls": "Infeed faulted (13)",
+"rx": "OFF2",
+"ack": "IMMEDIATELY",
+"d": "g120c"
 }
 },
 "kw": [],
@@ -9115,13 +9120,13 @@ window.DRIVE_CODES = [
 ],
 "title": "전력부: 방열판 과열",
 "en": "Power unit: Overtemperature heat sink AC inverter",
-"sub": "G120 · S120 · S210 · V90",
+"sub": "G120C · S120 · S210 · V90",
 "meaning": "파워유닛 방열판 온도가 허용치를 넘었습니다. 경고 단계는 A05000입니다.",
 "cls": "Power electronics faulted (5)",
 "react": "OFF2",
 "ack": "IMMEDIATELY",
 "models": [
-"g120",
+"g120c",
 "s120",
 "s210",
 "v90"
@@ -9151,16 +9156,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Power unit: Overtemperature heat sink AC inverter",
-"pg": 727,
-"c": "The temperature of the power unit heat sink has exceeded the permissible limit value. - Insufficient cooling, fan failure. - Overload. - Ambient temperature too high. - pulse frequency too high. Fault value (r0949, interpret decimal): Temperature [1 bit = 0.01 °C].",
-"r": "- Check whether the fan is running. - Check the fan elements. - Check whether the ambient temperature is in the permissible range. - check the motor load. - reduce the pulse frequency if this is higher than the rated pulse frequency. Notice: This fault can only be acknowledged after the alarm threshold for alarm A05000 has been undershot. See also: p1800 (Pulse frequency setpoint)",
-"cls": "Power electronics faulted (5)",
-"rx": "OFF2",
-"ack": "IMMEDIATELY",
-"d": "g120c"
-},
 "s120": {
 "t": "Power unit: Overtemperature heat sink AC inverter",
 "pg": 2615,
@@ -9190,6 +9185,16 @@ window.DRIVE_CODES = [
 "rx": "OFF2",
 "ack": "IMMEDIATELY",
 "d": "v90"
+},
+"g120c": {
+"t": "Power unit: Overtemperature heat sink AC inverter",
+"pg": 727,
+"c": "The temperature of the power unit heat sink has exceeded the permissible limit value. - Insufficient cooling, fan failure. - Overload. - Ambient temperature too high. - pulse frequency too high. Fault value (r0949, interpret decimal): Temperature [1 bit = 0.01 °C].",
+"r": "- Check whether the fan is running. - Check the fan elements. - Check whether the ambient temperature is in the permissible range. - check the motor load. - reduce the pulse frequency if this is higher than the rated pulse frequency. Notice: This fault can only be acknowledged after the alarm threshold for alarm A05000 has been undershot. See also: p1800 (Pulse frequency setpoint)",
+"cls": "Power electronics faulted (5)",
+"rx": "OFF2",
+"ack": "IMMEDIATELY",
+"d": "g120c"
 }
 },
 "kw": [],
@@ -9221,13 +9226,13 @@ window.DRIVE_CODES = [
 ],
 "title": "전력부: I2t 과부하",
 "en": "Power unit: Overload I2t",
-"sub": "G120 · S120 · S210 · V90",
+"sub": "G120C · S120 · S210 · V90",
 "meaning": "정격 전류를 오래 넘겨 파워유닛 열부하 모델(r0036)이 100%에 도달했습니다.",
 "cls": "Power electronics faulted (5)",
 "react": "OFF2",
 "ack": "IMMEDIATELY",
 "models": [
-"g120",
+"g120c",
 "s120",
 "s210",
 "v90"
@@ -9257,16 +9262,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Power unit: Overload I2t",
-"pg": 728,
-"c": "The power unit was overloaded (r0036 = 100 %). - the permissible rated power unit current was exceeded for an inadmissibly long time. - the permissible load duty cycle was not maintained. Fault value (r0949, interpret decimal): I2t [100 % = 16384].",
-"r": "- reduce the continuous load. - adapt the load duty cycle. - check the motor and power unit rated currents. - reduce the current limit (p0640). - during operation with U/f characteristic: reduce the integral time of the current limiting controller (p1341). See also: r0036 (Power unit overload I2t), r0206 (Rated power unit power), p0307 (Rated motor power)",
-"cls": "Power electronics faulted (5)",
-"rx": "OFF2",
-"ack": "IMMEDIATELY",
-"d": "g120c"
-},
 "s120": {
 "t": "Power unit: Overload I2t",
 "pg": 2615,
@@ -9296,6 +9291,16 @@ window.DRIVE_CODES = [
 "rx": "OFF2",
 "ack": "IMMEDIATELY",
 "d": "v90"
+},
+"g120c": {
+"t": "Power unit: Overload I2t",
+"pg": 728,
+"c": "The power unit was overloaded (r0036 = 100 %). - the permissible rated power unit current was exceeded for an inadmissibly long time. - the permissible load duty cycle was not maintained. Fault value (r0949, interpret decimal): I2t [100 % = 16384].",
+"r": "- reduce the continuous load. - adapt the load duty cycle. - check the motor and power unit rated currents. - reduce the current limit (p0640). - during operation with U/f characteristic: reduce the integral time of the current limiting controller (p1341). See also: r0036 (Power unit overload I2t), r0206 (Rated power unit power), p0307 (Rated motor power)",
+"cls": "Power electronics faulted (5)",
+"rx": "OFF2",
+"ack": "IMMEDIATELY",
+"d": "g120c"
 }
 },
 "kw": [],
@@ -9327,13 +9332,13 @@ window.DRIVE_CODES = [
 ],
 "title": "전력부: 입력(주회로) 결상",
 "en": "Power unit: Line phase failure in main circuit",
-"sub": "G120 · S120 · S210 · V90",
+"sub": "G120C · S120 · S210 · V90",
 "meaning": "DC링크 리플이 커져 입력 상 하나가 빠졌거나 불평형이라고 판단했습니다.",
 "cls": "Network fault (2)",
 "react": "OFF2 (OFF1)",
 "ack": "IMMEDIATELY",
 "models": [
-"g120",
+"g120c",
 "s120",
 "s210",
 "v90"
@@ -9363,16 +9368,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Power unit: Line phase failure in main circuit",
-"pg": 728,
-"c": "At the power unit, the DC link voltage ripple has exceeded the permissible limit value. Possible causes: - a line phase has failed. - the 3 line phases are inadmissibly asymmetrical. - the capacitance of the DC link capacitor forms a resonance frequency with the line inductance and the reactor integrated in the power unit. - the fuse of a phase of a main circuit has ruptured. - a motor phase has failed. Fault value (r0949, interpret decimal): Only for internal Siemens troubleshooting.",
-"r": "- check the main circuit fuses. - check whether a single-phase load is distorting the line voltages. - Detune the resonant frequency with the line inductance by using an upstream line reactor. - Dampen the resonant frequency with the line inductance by switching over the DC link voltage compensation in the software (see p1810) – or increase the smoothing (see p1806). However, this can have a negative impact on the torque ripple at the motor output. - check the motor feeder cables.",
-"cls": "Network fault (2)",
-"rx": "OFF2 (OFF1)",
-"ack": "IMMEDIATELY",
-"d": "g120c"
-},
 "s120": {
 "t": "Power unit: Line phase failure in main circuit",
 "pg": 2617,
@@ -9402,6 +9397,16 @@ window.DRIVE_CODES = [
 "rx": "OFF2",
 "ack": "IMMEDIATELY",
 "d": "v90"
+},
+"g120c": {
+"t": "Power unit: Line phase failure in main circuit",
+"pg": 728,
+"c": "At the power unit, the DC link voltage ripple has exceeded the permissible limit value. Possible causes: - a line phase has failed. - the 3 line phases are inadmissibly asymmetrical. - the capacitance of the DC link capacitor forms a resonance frequency with the line inductance and the reactor integrated in the power unit. - the fuse of a phase of a main circuit has ruptured. - a motor phase has failed. Fault value (r0949, interpret decimal): Only for internal Siemens troubleshooting.",
+"r": "- check the main circuit fuses. - check whether a single-phase load is distorting the line voltages. - Detune the resonant frequency with the line inductance by using an upstream line reactor. - Dampen the resonant frequency with the line inductance by switching over the DC link voltage compensation in the software (see p1810) – or increase the smoothing (see p1806). However, this can have a negative impact on the torque ripple at the motor output. - check the motor feeder cables.",
+"cls": "Network fault (2)",
+"rx": "OFF2 (OFF1)",
+"ack": "IMMEDIATELY",
+"d": "g120c"
 }
 },
 "kw": [],
@@ -9433,13 +9438,13 @@ window.DRIVE_CODES = [
 ],
 "title": "전력부: 방열판 온도센서 단선",
 "en": "Power unit: Temperature sensor heat sink wire breakage",
-"sub": "G120 · S120",
+"sub": "G120C · S120",
 "meaning": "방열판 온도센서 배선이 끊어졌거나 커넥터가 빠졌습니다.",
 "cls": "Power electronics faulted (5)",
 "react": "OFF1 (OFF2)",
 "ack": "IMMEDIATELY",
 "models": [
-"g120",
+"g120c",
 "s120"
 ],
 "fam": "power",
@@ -9457,16 +9462,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Power unit: Temperature sensor heat sink wire breakage",
-"pg": 728,
-"c": "The connection to a heat sink temperature sensor in the power unit is interrupted. Fault value (r0949, interpret hexadecimal): Bit 0: Module slot (electronics slot) Bit 1: Air intake Bit 2: Inverter 1 Bit 3: Inverter 2 Bit 4: Inverter 3 Bit 5: Inverter 4 Bit 6: Inverter 5 Bit 7: Inverter 6 Bit 8: Rectifier 1 Bit 9: Rectifier 2",
-"r": "Contact the manufacturer.",
-"cls": "Power electronics faulted (5)",
-"rx": "OFF1 (OFF2)",
-"ack": "IMMEDIATELY",
-"d": "g120c"
-},
 "s120": {
 "t": "Power unit: Temperature sensor heat sink wire breakage",
 "pg": 2617,
@@ -9476,6 +9471,16 @@ window.DRIVE_CODES = [
 "rx": "OFF1 (OFF2)",
 "ack": "IMMEDIATELY",
 "d": "s120"
+},
+"g120c": {
+"t": "Power unit: Temperature sensor heat sink wire breakage",
+"pg": 728,
+"c": "The connection to a heat sink temperature sensor in the power unit is interrupted. Fault value (r0949, interpret hexadecimal): Bit 0: Module slot (electronics slot) Bit 1: Air intake Bit 2: Inverter 1 Bit 3: Inverter 2 Bit 4: Inverter 3 Bit 5: Inverter 4 Bit 6: Inverter 5 Bit 7: Inverter 6 Bit 8: Rectifier 1 Bit 9: Rectifier 2",
+"r": "Contact the manufacturer.",
+"cls": "Power electronics faulted (5)",
+"rx": "OFF1 (OFF2)",
+"ack": "IMMEDIATELY",
+"d": "g120c"
 }
 },
 "kw": []
@@ -9490,13 +9495,13 @@ window.DRIVE_CODES = [
 ],
 "title": "전력부: 방열판 온도센서 단락",
 "en": "Power unit: Temperature sensor heat sink short-circuit",
-"sub": "G120 · S120",
+"sub": "G120C · S120",
 "meaning": "방열판 온도센서 배선이 단락됐습니다.",
 "cls": "Power electronics faulted (5)",
 "react": "OFF1 (OFF2)",
 "ack": "IMMEDIATELY",
 "models": [
-"g120",
+"g120c",
 "s120"
 ],
 "fam": "power",
@@ -9514,16 +9519,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Power unit: Temperature sensor heat sink short-circuit",
-"pg": 729,
-"c": "The heat sink temperature sensor in the power unit is short-circuited. Fault value (r0949, interpret hexadecimal): Bit 0: Module slot (electronics slot) Bit 1: Air intake Bit 2: Inverter 1 Bit 3: Inverter 2 Bit 4: Inverter 3 Bit 5: Inverter 4 Bit 6: Inverter 5 Bit 7: Inverter 6 Bit 8: Rectifier 1 Bit 9: Rectifier 2",
-"r": "Contact the manufacturer.",
-"cls": "Power electronics faulted (5)",
-"rx": "OFF1 (OFF2)",
-"ack": "IMMEDIATELY",
-"d": "g120c"
-},
 "s120": {
 "t": "Power unit: Temperature sensor heat sink short-circuit",
 "pg": 2618,
@@ -9533,6 +9528,16 @@ window.DRIVE_CODES = [
 "rx": "OFF1 (OFF2)",
 "ack": "IMMEDIATELY",
 "d": "s120"
+},
+"g120c": {
+"t": "Power unit: Temperature sensor heat sink short-circuit",
+"pg": 729,
+"c": "The heat sink temperature sensor in the power unit is short-circuited. Fault value (r0949, interpret hexadecimal): Bit 0: Module slot (electronics slot) Bit 1: Air intake Bit 2: Inverter 1 Bit 3: Inverter 2 Bit 4: Inverter 3 Bit 5: Inverter 4 Bit 6: Inverter 5 Bit 7: Inverter 6 Bit 8: Rectifier 1 Bit 9: Rectifier 2",
+"r": "Contact the manufacturer.",
+"cls": "Power electronics faulted (5)",
+"rx": "OFF1 (OFF2)",
+"ack": "IMMEDIATELY",
+"d": "g120c"
 }
 },
 "kw": []
@@ -9547,13 +9552,13 @@ window.DRIVE_CODES = [
 ],
 "title": "전력부: 모터 케이블 결상",
 "en": "Power unit: Phase failure motor cable",
-"sub": "G120 · S120 · S210 · V90",
+"sub": "G120C · S120 · S210 · V90",
 "meaning": "드라이브와 모터 사이 케이블에서 상 하나가 끊긴 것으로 감지했습니다.",
 "cls": "Application/technological function faulted (17)",
 "react": "OFF2 (NONE, OFF1, OFF3)",
 "ack": "IMMEDIATELY",
 "models": [
-"g120",
+"g120c",
 "s120",
 "s210",
 "v90"
@@ -9583,16 +9588,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Power unit: Phase failure motor cable",
-"pg": 729,
-"c": "A phase failure in the motor feeder cable was detected. The signal can also be output in the following cases: - the motor is correctly connected, but the drive has stalled in U/f control. In this case, a current of 0 A is possibly measured in one phase due to asymmetry of the currents. - the motor is correctly connected, however the closed-speed control is instable and therefore an oscillating torque is generated. Note: Chassis power units do not feature phase failure monitoring.",
-"r": "- check the motor feeder cables. - increase the ramp-up or ramp-down time (p1120) if the drive has stalled in U/f control. - check the speed controller settings.",
-"cls": "Application/technological function faulted (17)",
-"rx": "OFF2 (NONE, OFF1, OFF3)",
-"ack": "IMMEDIATELY",
-"d": "g120c"
-},
 "s120": {
 "t": "Power unit: Phase failure motor cable",
 "pg": 2618,
@@ -9622,6 +9617,16 @@ window.DRIVE_CODES = [
 "rx": "OFF2",
 "ack": "IMMEDIATELY",
 "d": "v90"
+},
+"g120c": {
+"t": "Power unit: Phase failure motor cable",
+"pg": 729,
+"c": "A phase failure in the motor feeder cable was detected. The signal can also be output in the following cases: - the motor is correctly connected, but the drive has stalled in U/f control. In this case, a current of 0 A is possibly measured in one phase due to asymmetry of the currents. - the motor is correctly connected, however the closed-speed control is instable and therefore an oscillating torque is generated. Note: Chassis power units do not feature phase failure monitoring.",
+"r": "- check the motor feeder cables. - increase the ramp-up or ramp-down time (p1120) if the drive has stalled in U/f control. - check the speed controller settings.",
+"cls": "Application/technological function faulted (17)",
+"rx": "OFF2 (NONE, OFF1, OFF3)",
+"ack": "IMMEDIATELY",
+"d": "g120c"
 }
 },
 "kw": [],
@@ -9651,13 +9656,13 @@ window.DRIVE_CODES = [
 ],
 "title": "전력부: 하드웨어 전류제한 반복",
 "en": "Power unit: Hardware current limit has responded too often",
-"sub": "G120 · S120 · S210",
+"sub": "G120C · S120 · S210",
 "meaning": "해당 상의 하드웨어 전류 제한이 너무 자주 동작했습니다. 제어 파라미터·부하·전원 측 문제를 함께 봐야 합니다.",
 "cls": "Power electronics faulted (5)",
 "react": "OFF2",
 "ack": "IMMEDIATELY",
 "models": [
-"g120",
+"g120c",
 "s120",
 "s210"
 ],
@@ -9681,16 +9686,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Power unit: Hardware current limit has responded too often",
-"pg": 729,
-"c": "The hardware current limitation in the relevant phase (see A30031, A30032, A30033) has responded too often. The number of times the limit has been exceeded depends on the design and type of power unit. - closed-loop control is incorrectly parameterized. - fault in the motor or in the power cables. - the power cables exceed the maximum permissible length. - motor load too high - power unit defective. Fault value (r0949, interpret binary): Bit 0: Phase U Bit 1: Phase V Bit 2: Phase W",
-"r": "- check the motor data. - check the motor circuit configuration (star-delta). - check the motor load. - check the power cable connections. - check the power cables for short-circuit or ground fault. - check the length of the power cables. - replace power unit.",
-"cls": "Power electronics faulted (5)",
-"rx": "OFF2",
-"ack": "IMMEDIATELY",
-"d": "g120c"
-},
 "s120": {
 "t": "Power unit: Hardware current limit has responded too often",
 "pg": 2619,
@@ -9710,6 +9705,16 @@ window.DRIVE_CODES = [
 "rx": "OFF2",
 "ack": "IMMEDIATELY",
 "d": "s210"
+},
+"g120c": {
+"t": "Power unit: Hardware current limit has responded too often",
+"pg": 729,
+"c": "The hardware current limitation in the relevant phase (see A30031, A30032, A30033) has responded too often. The number of times the limit has been exceeded depends on the design and type of power unit. - closed-loop control is incorrectly parameterized. - fault in the motor or in the power cables. - the power cables exceed the maximum permissible length. - motor load too high - power unit defective. Fault value (r0949, interpret binary): Bit 0: Phase U Bit 1: Phase V Bit 2: Phase W",
+"r": "- check the motor data. - check the motor circuit configuration (star-delta). - check the motor load. - check the power cable connections. - check the power cables for short-circuit or ground fault. - check the length of the power cables. - replace power unit.",
+"cls": "Power electronics faulted (5)",
+"rx": "OFF2",
+"ack": "IMMEDIATELY",
+"d": "g120c"
 }
 },
 "kw": [],
@@ -9745,13 +9750,13 @@ window.DRIVE_CODES = [
 ],
 "title": "전력부: 지락",
 "en": "Power unit: Ground fault",
-"sub": "G120 · S120 · S210 · V90",
+"sub": "G120C · S120 · S210 · V90",
 "meaning": "세 상 전류의 합으로 지락을 감지했습니다. 임계값은 p0287입니다.",
 "cls": "Ground fault / inter-phase short-circuit detected (7)",
 "react": "OFF2",
 "ack": "IMMEDIATELY",
 "models": [
-"g120",
+"g120c",
 "s120",
 "s210",
 "v90"
@@ -9781,16 +9786,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Power unit: Ground fault",
-"pg": 730,
-"c": "The power has detected a ground fault. Possible causes: - ground fault in the power cables. - ground fault at the motor. - CT defective. - when the brake closes, this causes the hardware DC current monitoring to respond. - short-circuit at the braking resistor. Fault value (r0949, interpret decimal): 0: - the hardware DC current monitoring has responded. - short-circuit at the braking resistor. > 0: Absolute value, summation current [32767 = 271 % rated current].",
-"r": "- check the power cable connections. - check the motor. - check the CT. - check the cables and contacts of the brake connection (a wire is possibly broken). - check the braking resistor. See also: p0287 (Ground fault monitoring thresholds)",
-"cls": "Ground fault / inter-phase short-circuit detected (7)",
-"rx": "OFF2",
-"ack": "IMMEDIATELY",
-"d": "g120c"
-},
 "s120": {
 "t": "Power unit: Ground fault",
 "pg": 2621,
@@ -9820,6 +9815,16 @@ window.DRIVE_CODES = [
 "rx": "OFF2",
 "ack": "IMMEDIATELY",
 "d": "v90"
+},
+"g120c": {
+"t": "Power unit: Ground fault",
+"pg": 730,
+"c": "The power has detected a ground fault. Possible causes: - ground fault in the power cables. - ground fault at the motor. - CT defective. - when the brake closes, this causes the hardware DC current monitoring to respond. - short-circuit at the braking resistor. Fault value (r0949, interpret decimal): 0: - the hardware DC current monitoring has responded. - short-circuit at the braking resistor. > 0: Absolute value, summation current [32767 = 271 % rated current].",
+"r": "- check the power cable connections. - check the motor. - check the CT. - check the cables and contacts of the brake connection (a wire is possibly broken). - check the braking resistor. See also: p0287 (Ground fault monitoring thresholds)",
+"cls": "Ground fault / inter-phase short-circuit detected (7)",
+"rx": "OFF2",
+"ack": "IMMEDIATELY",
+"d": "g120c"
 }
 },
 "kw": [],
@@ -9852,13 +9857,13 @@ window.DRIVE_CODES = [
 ],
 "title": "전력부: U_ce 감시",
 "en": "Power unit: Monitoring U_ce",
-"sub": "G120 · S120",
+"sub": "G120C · S120",
 "meaning": "IGBT 포화전압 감시(UCE)가 동작했습니다. 파워유닛 결함 가능성이 큽니다.",
 "cls": "Ground fault / inter-phase short-circuit detected (7)",
 "react": "OFF2",
 "ack": "POWER ON",
 "models": [
-"g120",
+"g120c",
 "s120"
 ],
 "fam": "power",
@@ -9876,16 +9881,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Power unit: Monitoring U_ce",
-"pg": 730,
-"c": "In the power unit, the monitoring of the collector-emitter voltage (U_ce) of the semiconductor has responded. Possible causes: - fiber-optic cable interrupted. - power supply of the IGBT gating module missing. - short-circuit at the power unit output. - defective semiconductor in the power unit. Fault value (r0949, interpret binary): Bit 0: Short-circuit in phase U Bit 1: Short circuit in phase V Bit 2: Short-circuit in phase W Bit 3: Light transmitter enable defective Bit 4: U_ce group fault signal interrupted See also: r0949 (Fault value)",
-"r": "- check the fiber-optic cable and if required, replace. - check the power supply of the IGBT gating module (24 V). - check the power cable connections. - select the defective semiconductor and replace.",
-"cls": "Ground fault / inter-phase short-circuit detected (7)",
-"rx": "OFF2",
-"ack": "POWER ON",
-"d": "g120c"
-},
 "s120": {
 "t": "Power unit: Monitoring U_ce",
 "pg": 2622,
@@ -9895,6 +9890,16 @@ window.DRIVE_CODES = [
 "rx": "OFF2",
 "ack": "POWER ON",
 "d": "s120"
+},
+"g120c": {
+"t": "Power unit: Monitoring U_ce",
+"pg": 730,
+"c": "In the power unit, the monitoring of the collector-emitter voltage (U_ce) of the semiconductor has responded. Possible causes: - fiber-optic cable interrupted. - power supply of the IGBT gating module missing. - short-circuit at the power unit output. - defective semiconductor in the power unit. Fault value (r0949, interpret binary): Bit 0: Short-circuit in phase U Bit 1: Short circuit in phase V Bit 2: Short-circuit in phase W Bit 3: Light transmitter enable defective Bit 4: U_ce group fault signal interrupted See also: r0949 (Fault value)",
+"r": "- check the fiber-optic cable and if required, replace. - check the power supply of the IGBT gating module (24 V). - check the power cable connections. - select the defective semiconductor and replace.",
+"cls": "Ground fault / inter-phase short-circuit detected (7)",
+"rx": "OFF2",
+"ack": "POWER ON",
+"d": "g120c"
 }
 },
 "kw": []
@@ -9909,13 +9914,13 @@ window.DRIVE_CODES = [
 ],
 "title": "전력부: 열 모델 과열",
 "en": "Power unit: Overtemperature thermal model",
-"sub": "G120 · S120 · S210",
+"sub": "G120C · S120 · S210",
 "meaning": "파워유닛 열 모델 계산값이 한계를 넘었습니다. 부하 사이클과 주변온도를 확인합니다.",
 "cls": "Power electronics faulted (5)",
 "react": "OFF2",
 "ack": "IMMEDIATELY",
 "models": [
-"g120",
+"g120c",
 "s120",
 "s210"
 ],
@@ -9939,16 +9944,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Power unit: Overtemperature thermal model",
-"pg": 731,
-"c": "The temperature difference between the heat sink and chip has exceeded the permissible limit value. - the permissible load duty cycle was not maintained. - Insufficient cooling, fan failure. - Overload. - Ambient temperature too high. - pulse frequency too high. See also: r0037 (Power unit temperatures)",
-"r": "- adapt the load duty cycle. - Check whether the fan is running. - Check the fan elements. - Check whether the ambient temperature is in the permissible range. - check the motor load. - reduce the pulse frequency if this is higher than the rated pulse frequency. - if DC braking is active: reduce braking current (p1232).",
-"cls": "Power electronics faulted (5)",
-"rx": "OFF2",
-"ack": "IMMEDIATELY",
-"d": "g120c"
-},
 "s120": {
 "t": "Power unit: Overtemperature thermal model",
 "pg": 2622,
@@ -9968,6 +9963,16 @@ window.DRIVE_CODES = [
 "rx": "OFF2",
 "ack": "IMMEDIATELY",
 "d": "s210"
+},
+"g120c": {
+"t": "Power unit: Overtemperature thermal model",
+"pg": 731,
+"c": "The temperature difference between the heat sink and chip has exceeded the permissible limit value. - the permissible load duty cycle was not maintained. - Insufficient cooling, fan failure. - Overload. - Ambient temperature too high. - pulse frequency too high. See also: r0037 (Power unit temperatures)",
+"r": "- adapt the load duty cycle. - Check whether the fan is running. - Check the fan elements. - Check whether the ambient temperature is in the permissible range. - check the motor load. - reduce the pulse frequency if this is higher than the rated pulse frequency. - if DC braking is active: reduce braking current (p1232).",
+"cls": "Power electronics faulted (5)",
+"rx": "OFF2",
+"ack": "IMMEDIATELY",
+"d": "g120c"
 }
 },
 "kw": []
@@ -9982,13 +9987,13 @@ window.DRIVE_CODES = [
 ],
 "title": "전력부: 칩 과열",
 "en": "Power unit: Chip overtemperature",
-"sub": "G120 · S120 · S210",
+"sub": "G120C · S120 · S210",
 "meaning": "반도체 칩 온도가 허용치를 넘었습니다. 방열판과 칩의 온도차(r0949)가 큽니다.",
 "cls": "Power electronics faulted (5)",
 "react": "OFF2",
 "ack": "IMMEDIATELY",
 "models": [
-"g120",
+"g120c",
 "s120",
 "s210"
 ],
@@ -10012,16 +10017,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Power unit: Chip overtemperature",
-"pg": 731,
-"c": "The chip temperature of the semiconductor has exceeded the permissible limit value. - the permissible load duty cycle was not maintained. - Insufficient cooling, fan failure. - Overload. - Ambient temperature too high. - pulse frequency too high. Fault value (r0949, interpret decimal): Temperature difference between the heat sink and chip [0.01 °C].",
-"r": "- adapt the load duty cycle. - Check whether the fan is running. - Check the fan elements. - Check whether the ambient temperature is in the permissible range. - check the motor load. - reduce the pulse frequency if this is higher than the rated pulse frequency. Notice: This fault can only be acknowledged after the alarm threshold for alarm A05001 has been undershot. See also: r0037 (Power unit temperatures)",
-"cls": "Power electronics faulted (5)",
-"rx": "OFF2",
-"ack": "IMMEDIATELY",
-"d": "g120c"
-},
 "s120": {
 "t": "Power unit: Chip overtemperature",
 "pg": 2623,
@@ -10041,6 +10036,16 @@ window.DRIVE_CODES = [
 "rx": "OFF2",
 "ack": "IMMEDIATELY",
 "d": "s210"
+},
+"g120c": {
+"t": "Power unit: Chip overtemperature",
+"pg": 731,
+"c": "The chip temperature of the semiconductor has exceeded the permissible limit value. - the permissible load duty cycle was not maintained. - Insufficient cooling, fan failure. - Overload. - Ambient temperature too high. - pulse frequency too high. Fault value (r0949, interpret decimal): Temperature difference between the heat sink and chip [0.01 °C].",
+"r": "- adapt the load duty cycle. - Check whether the fan is running. - Check the fan elements. - Check whether the ambient temperature is in the permissible range. - check the motor load. - reduce the pulse frequency if this is higher than the rated pulse frequency. Notice: This fault can only be acknowledged after the alarm threshold for alarm A05001 has been undershot. See also: r0037 (Power unit temperatures)",
+"cls": "Power electronics faulted (5)",
+"rx": "OFF2",
+"ack": "IMMEDIATELY",
+"d": "g120c"
 }
 },
 "kw": [],
@@ -10075,13 +10080,13 @@ window.DRIVE_CODES = [
 ],
 "title": "전력부: DC링크 초기충전 시간 초과",
 "en": "Power unit: Precharging DC link time monitoring",
-"sub": "G120 · S120 · S210 · V90",
+"sub": "G120C · S120 · S210 · V90",
 "meaning": "전원 투입 후 정해진 시간 안에 DC링크가 초기충전(precharging)되지 못했습니다. 인피드·파워유닛이 DC링크 전압을 만들지 못한 상태입니다.",
 "cls": "Infeed faulted (13)",
 "react": "OFF2",
 "ack": "IMMEDIATELY",
 "models": [
-"g120",
+"g120c",
 "s120",
 "s210",
 "v90"
@@ -10111,16 +10116,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Power unit: Precharging DC link time monitoring",
-"pg": 732,
-"c": "The power unit DC link was not able to be precharged within the expected time. 1) There is no line supply voltage connected. 2) The line contactor/line side switch has not been closed. 3) The line supply voltage is too low. 4) Line supply voltage incorrectly set (p0210). 5) The precharging resistors are overheated as there were too many precharging operations per time unit. 6) The precharging resistors are overheated as the DC link capacitance is too high. 7) The DC link has either a ground fault or a short-circuit. 8) Precharging circuit may be defective. Fault value (r0949, interpret binary): yyyyxxxx hex: yyyy = power unit state 0: Fault status (wait for OFF and fault acknowledgment). 1: Restart inhibit (wait for OFF). 2: Overvoltage condition detected -> change into the fault state. 3: Undervoltage condition detected -> change into the fault state. 4: Wait for bridging contactor to open -> change into the fault state. 5: Wait for bridging contactor to open -> change into restart inhibit. 6: Commissioning. 7: Ready for precharging. 8: Precharging started, DC link voltage less than the minimum switch-on voltage. 9: Precharging, DC link voltage end of precharging still not detecte",
-"r": "In general: - check the line supply voltage at the input terminals. - check the line supply voltage setting (p0210). - wait until the precharging resistors have cooled down. For this purpose, preferably disconnect the infeed unit from the line supply. For 5): - carefully observe the permissible precharging frequency (refer to the appropriate Equipment Manual). For 6): - check the capacitance of the DC link and, if necessary, reduce it in accordance with the maximum permissible DC link capacitance (see relevant Equipment Manual). For 7): - check the DC link for a ground fault or short circuit. See also: p0210 (Drive unit line supply voltage)",
-"cls": "Infeed faulted (13)",
-"rx": "OFF2",
-"ack": "IMMEDIATELY",
-"d": "g120c"
-},
 "s120": {
 "t": "Power unit: Precharging DC link time monitoring",
 "pg": 2624,
@@ -10150,6 +10145,16 @@ window.DRIVE_CODES = [
 "rx": "OFF2",
 "ack": "IMMEDIATELY",
 "d": "v90"
+},
+"g120c": {
+"t": "Power unit: Precharging DC link time monitoring",
+"pg": 732,
+"c": "The power unit DC link was not able to be precharged within the expected time. 1) There is no line supply voltage connected. 2) The line contactor/line side switch has not been closed. 3) The line supply voltage is too low. 4) Line supply voltage incorrectly set (p0210). 5) The precharging resistors are overheated as there were too many precharging operations per time unit. 6) The precharging resistors are overheated as the DC link capacitance is too high. 7) The DC link has either a ground fault or a short-circuit. 8) Precharging circuit may be defective. Fault value (r0949, interpret binary): yyyyxxxx hex: yyyy = power unit state 0: Fault status (wait for OFF and fault acknowledgment). 1: Restart inhibit (wait for OFF). 2: Overvoltage condition detected -> change into the fault state. 3: Undervoltage condition detected -> change into the fault state. 4: Wait for bridging contactor to open -> change into the fault state. 5: Wait for bridging contactor to open -> change into restart inhibit. 6: Commissioning. 7: Ready for precharging. 8: Precharging started, DC link voltage less than the minimum switch-on voltage. 9: Precharging, DC link voltage end of precharging still not detecte",
+"r": "In general: - check the line supply voltage at the input terminals. - check the line supply voltage setting (p0210). - wait until the precharging resistors have cooled down. For this purpose, preferably disconnect the infeed unit from the line supply. For 5): - carefully observe the permissible precharging frequency (refer to the appropriate Equipment Manual). For 6): - check the capacitance of the DC link and, if necessary, reduce it in accordance with the maximum permissible DC link capacitance (see relevant Equipment Manual). For 7): - check the DC link for a ground fault or short circuit. See also: p0210 (Drive unit line supply voltage)",
+"cls": "Infeed faulted (13)",
+"rx": "OFF2",
+"ack": "IMMEDIATELY",
+"d": "g120c"
 }
 },
 "kw": [],
@@ -10190,13 +10195,13 @@ window.DRIVE_CODES = [
 ],
 "title": "전력부: 흡기 과열",
 "en": "Power unit: Air intake overtemperature",
-"sub": "G120 · S120",
+"sub": "G120C · S120",
 "meaning": "파워유닛 흡기 온도가 높습니다. 캐비닛 환기와 주변 온도를 확인합니다.",
 "cls": "Power electronics faulted (5)",
 "react": "OFF1 (OFF2)",
 "ack": "IMMEDIATELY",
 "models": [
-"g120",
+"g120c",
 "s120"
 ],
 "fam": "power",
@@ -10214,16 +10219,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Power unit: Air intake overtemperature",
-"pg": 735,
-"c": "The air intake in the power unit has exceeded the permissible temperature limit. For air-cooled power units, the temperature limit is at 55 °C. - Ambient temperature too high. - Insufficient cooling, fan failure. Fault value (r0949, interpret decimal): Temperature [0.01 °C].",
-"r": "- Check whether the fan is running. - Check the fan elements. - check whether the ambient temperature is in the permissible range. Notice: This fault can only be acknowledged after the alarm threshold for alarm A05002 has been undershot.",
-"cls": "Power electronics faulted (5)",
-"rx": "OFF1 (OFF2)",
-"ack": "IMMEDIATELY",
-"d": "g120c"
-},
 "s120": {
 "t": "Power unit: Air intake overtemperature",
 "pg": 2627,
@@ -10233,6 +10228,16 @@ window.DRIVE_CODES = [
 "rx": "OFF1 (OFF2)",
 "ack": "IMMEDIATELY",
 "d": "s120"
+},
+"g120c": {
+"t": "Power unit: Air intake overtemperature",
+"pg": 735,
+"c": "The air intake in the power unit has exceeded the permissible temperature limit. For air-cooled power units, the temperature limit is at 55 °C. - Ambient temperature too high. - Insufficient cooling, fan failure. Fault value (r0949, interpret decimal): Temperature [0.01 °C].",
+"r": "- Check whether the fan is running. - Check the fan elements. - check whether the ambient temperature is in the permissible range. Notice: This fault can only be acknowledged after the alarm threshold for alarm A05002 has been undershot.",
+"cls": "Power electronics faulted (5)",
+"rx": "OFF1 (OFF2)",
+"ack": "IMMEDIATELY",
+"d": "g120c"
 }
 },
 "kw": []
@@ -10247,13 +10252,13 @@ window.DRIVE_CODES = [
 ],
 "title": "전력부: 내부 과열",
 "en": "Power unit: Internal overtemperature",
-"sub": "G120 · S120 · S210 · V90",
+"sub": "G120C · S120 · S210 · V90",
 "meaning": "컨버터 내부 온도가 허용치를 넘었습니다. 냉각 부족·과부하·높은 주변온도가 원인입니다.",
 "cls": "Power electronics faulted (5)",
 "react": "OFF2",
 "ack": "IMMEDIATELY",
 "models": [
-"g120",
+"g120c",
 "s120",
 "s210",
 "v90"
@@ -10283,16 +10288,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Power unit: Internal overtemperature",
-"pg": 736,
-"c": "The temperature inside the drive converter has exceeded the permissible temperature limit. - Insufficient cooling, fan failure. - Overload. - Ambient temperature too high. Fault value (r0949, interpret decimal): Only for internal Siemens troubleshooting.",
-"r": "- Check whether the fan is running. - Check the fan elements. - Check whether the ambient temperature is in the permissible range. Notice: This fault can only be acknowledged once the permissible temperature limit minus 5 K has been fallen below.",
-"cls": "Power electronics faulted (5)",
-"rx": "OFF2",
-"ack": "IMMEDIATELY",
-"d": "g120c"
-},
 "s120": {
 "t": "Power unit: Internal overtemperature",
 "pg": 2627,
@@ -10322,6 +10317,16 @@ window.DRIVE_CODES = [
 "rx": "OFF2",
 "ack": "IMMEDIATELY",
 "d": "v90"
+},
+"g120c": {
+"t": "Power unit: Internal overtemperature",
+"pg": 736,
+"c": "The temperature inside the drive converter has exceeded the permissible temperature limit. - Insufficient cooling, fan failure. - Overload. - Ambient temperature too high. Fault value (r0949, interpret decimal): Only for internal Siemens troubleshooting.",
+"r": "- Check whether the fan is running. - Check the fan elements. - Check whether the ambient temperature is in the permissible range. Notice: This fault can only be acknowledged once the permissible temperature limit minus 5 K has been fallen below.",
+"cls": "Power electronics faulted (5)",
+"rx": "OFF2",
+"ack": "IMMEDIATELY",
+"d": "g120c"
 }
 },
 "kw": [],
@@ -10352,13 +10357,13 @@ window.DRIVE_CODES = [
 ],
 "title": "전력부: 정류부 과열",
 "en": "Power unit: Rectifier overtemperature",
-"sub": "G120 · S120",
+"sub": "G120C · S120",
 "meaning": "정류부(입력 정류 다이오드) 온도가 한계를 넘었습니다.",
 "cls": "Power electronics faulted (5)",
 "react": "OFF2",
 "ack": "IMMEDIATELY",
 "models": [
-"g120",
+"g120c",
 "s120"
 ],
 "fam": "power",
@@ -10376,16 +10381,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Power unit: Rectifier overtemperature",
-"pg": 736,
-"c": "The temperature in the rectifier of the power unit has exceeded the permissible temperature limit. - Insufficient cooling, fan failure. - Overload. - Ambient temperature too high. - line supply phase failure. Fault value (r0949, interpret decimal): Temperature [0.01 °C].",
-"r": "- Check whether the fan is running. - Check the fan elements. - Check whether the ambient temperature is in the permissible range. - check the motor load. - check the line supply phases. Notice: This fault can only be acknowledged after the alarm threshold for alarm A05004 has been undershot.",
-"cls": "Power electronics faulted (5)",
-"rx": "OFF2",
-"ack": "IMMEDIATELY",
-"d": "g120c"
-},
 "s120": {
 "t": "Power unit: Rectifier overtemperature",
 "pg": 2628,
@@ -10395,6 +10390,16 @@ window.DRIVE_CODES = [
 "rx": "OFF2",
 "ack": "IMMEDIATELY",
 "d": "s120"
+},
+"g120c": {
+"t": "Power unit: Rectifier overtemperature",
+"pg": 736,
+"c": "The temperature in the rectifier of the power unit has exceeded the permissible temperature limit. - Insufficient cooling, fan failure. - Overload. - Ambient temperature too high. - line supply phase failure. Fault value (r0949, interpret decimal): Temperature [0.01 °C].",
+"r": "- Check whether the fan is running. - Check the fan elements. - Check whether the ambient temperature is in the permissible range. - check the motor load. - check the line supply phases. Notice: This fault can only be acknowledged after the alarm threshold for alarm A05004 has been undershot.",
+"cls": "Power electronics faulted (5)",
+"rx": "OFF2",
+"ack": "IMMEDIATELY",
+"d": "g120c"
 }
 },
 "kw": []
@@ -10482,13 +10487,13 @@ window.DRIVE_CODES = [
 ],
 "title": "전력부: 모터 홀드 브레이크 단락",
 "en": "Power unit: Motor holding brake short circuit detected",
-"sub": "G120 · S120 · S210",
+"sub": "G120C · S120 · S210",
 "meaning": "모터 홀드 브레이크 코일·배선 단락이 검출됐습니다.",
 "cls": "External measured value / signal state outside the permissible range (16)",
 "react": "OFF2",
 "ack": "IMMEDIATELY",
 "models": [
-"g120",
+"g120c",
 "s120",
 "s210"
 ],
@@ -10512,16 +10517,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Power unit: Motor holding brake short circuit detected",
-"pg": 737,
-"c": "A short-circuit at the motor holding brake terminals has been detected. Fault value (r0949, interpret decimal): Only for internal Siemens troubleshooting.",
-"r": "- check the motor holding brake for a short-circuit. - check the connection and cable for the motor holding brake.",
-"cls": "External measured value / signal state outside the permissible range (16)",
-"rx": "OFF2",
-"ack": "IMMEDIATELY",
-"d": "g120c"
-},
 "s120": {
 "t": "Power unit: Motor holding brake short circuit detected",
 "pg": 2634,
@@ -10541,6 +10536,16 @@ window.DRIVE_CODES = [
 "rx": "OFF2",
 "ack": "IMMEDIATELY",
 "d": "s210"
+},
+"g120c": {
+"t": "Power unit: Motor holding brake short circuit detected",
+"pg": 737,
+"c": "A short-circuit at the motor holding brake terminals has been detected. Fault value (r0949, interpret decimal): Only for internal Siemens troubleshooting.",
+"r": "- check the motor holding brake for a short-circuit. - check the connection and cable for the motor holding brake.",
+"cls": "External measured value / signal state outside the permissible range (16)",
+"rx": "OFF2",
+"ack": "IMMEDIATELY",
+"d": "g120c"
 }
 },
 "kw": []
@@ -10555,13 +10560,13 @@ window.DRIVE_CODES = [
 ],
 "title": "전력부: EEPROM 데이터 오류",
 "en": "EEPROM data error",
-"sub": "G120 · S120 · S210",
+"sub": "G120C · S120 · S210",
 "meaning": "파워유닛 EEPROM 데이터가 손상됐습니다. 교체 또는 기술지원이 필요합니다.",
 "cls": "Hardware/software error (1)",
 "react": "OFF2",
 "ack": "POWER ON",
 "models": [
-"g120",
+"g120c",
 "s120",
 "s210"
 ],
@@ -10585,16 +10590,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "EEPROM data error",
-"pg": 737,
-"c": "EEPROM data error of the power unit module. Fault value (r0949, interpret decimal): 0, 2, 3, 4: The EEPROM data read in from the power unit module is inconsistent. 1: EEPROM data is not compatible to the firmware of the Control Unit.",
-"r": "Replace power unit module.",
-"cls": "Hardware/software error (1)",
-"rx": "OFF2",
-"ack": "POWER ON",
-"d": "g120c"
-},
 "s120": {
 "t": "EEPROM data error",
 "pg": 2634,
@@ -10614,6 +10609,16 @@ window.DRIVE_CODES = [
 "rx": "OFF2",
 "ack": "POWER ON",
 "d": "s210"
+},
+"g120c": {
+"t": "EEPROM data error",
+"pg": 737,
+"c": "EEPROM data error of the power unit module. Fault value (r0949, interpret decimal): 0, 2, 3, 4: The EEPROM data read in from the power unit module is inconsistent. 1: EEPROM data is not compatible to the firmware of the Control Unit.",
+"r": "Replace power unit module.",
+"cls": "Hardware/software error (1)",
+"rx": "OFF2",
+"ack": "POWER ON",
+"d": "g120c"
 }
 },
 "kw": []
@@ -10628,13 +10633,13 @@ window.DRIVE_CODES = [
 ],
 "title": "전력부: 제동 초퍼 과전류",
 "en": "Power unit: Braking chopper overcurrent",
-"sub": "G120 · S120 · S210",
+"sub": "G120C · S120 · S210",
 "meaning": "제동 초퍼 전류가 한계를 넘었습니다. 제동저항 값·배선을 확인합니다.",
 "cls": "Braking Module faulted (14)",
 "react": "OFF2",
 "ack": "IMMEDIATELY",
 "models": [
-"g120",
+"g120c",
 "s120",
 "s210"
 ],
@@ -10658,16 +10663,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Power unit: Braking chopper overcurrent",
-"pg": 738,
-"c": "An overcurrent condition has occurred in the braking chopper.",
-"r": "- check whether the braking resistor has a short circuit. - for an external braking resistor, check whether the resistor may have been dimensioned too small. Note: The braking chopper is only enabled again at pulse enable after the fault has been acknowledged.",
-"cls": "Braking Module faulted (14)",
-"rx": "OFF2",
-"ack": "IMMEDIATELY",
-"d": "g120c"
-},
 "s120": {
 "t": "Power unit: Braking chopper overcurrent",
 "pg": 2635,
@@ -10687,6 +10682,16 @@ window.DRIVE_CODES = [
 "rx": "OFF2",
 "ack": "IMMEDIATELY",
 "d": "s210"
+},
+"g120c": {
+"t": "Power unit: Braking chopper overcurrent",
+"pg": 738,
+"c": "An overcurrent condition has occurred in the braking chopper.",
+"r": "- check whether the braking resistor has a short circuit. - for an external braking resistor, check whether the resistor may have been dimensioned too small. Note: The braking chopper is only enabled again at pulse enable after the fault has been acknowledged.",
+"cls": "Braking Module faulted (14)",
+"rx": "OFF2",
+"ack": "IMMEDIATELY",
+"d": "g120c"
 }
 },
 "kw": []
@@ -10701,13 +10706,13 @@ window.DRIVE_CODES = [
 ],
 "title": "전력부: 내부 팬 고장",
 "en": "Power unit: Internal fan faulty",
-"sub": "G120 · S120",
+"sub": "G120C · S120",
 "meaning": "파워유닛 내부 팬이 돌지 않거나 속도가 낮습니다.",
 "cls": "Auxiliary unit faulted (20)",
 "react": "OFF2",
 "ack": "IMMEDIATELY",
 "models": [
-"g120",
+"g120c",
 "s120"
 ],
 "fam": "power",
@@ -10725,16 +10730,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Power unit: Internal fan faulty",
-"pg": 738,
-"c": "The internal power unit fan has failed and is possibly defective.",
-"r": "Check the internal fan and replace if necessary.",
-"cls": "Auxiliary unit faulted (20)",
-"rx": "OFF2",
-"ack": "IMMEDIATELY",
-"d": "g120c"
-},
 "s120": {
 "t": "Power unit: Internal fan faulty",
 "pg": 2636,
@@ -10744,6 +10739,16 @@ window.DRIVE_CODES = [
 "rx": "OFF2",
 "ack": "IMMEDIATELY",
 "d": "s120"
+},
+"g120c": {
+"t": "Power unit: Internal fan faulty",
+"pg": 738,
+"c": "The internal power unit fan has failed and is possibly defective.",
+"r": "Check the internal fan and replace if necessary.",
+"cls": "Auxiliary unit faulted (20)",
+"rx": "OFF2",
+"ack": "IMMEDIATELY",
+"d": "g120c"
 }
 },
 "kw": []
@@ -10758,13 +10763,13 @@ window.DRIVE_CODES = [
 ],
 "title": "전력부: 방열판 저온",
 "en": "Power unit: undertemperature inverter heat sink",
-"sub": "G120 · S210",
+"sub": "G120C · S210",
 "meaning": "방열판 온도가 너무 낮습니다. 결로·저온 환경을 확인합니다.",
 "cls": "Power electronics faulted (5)",
 "react": "OFF2",
 "ack": "IMMEDIATELY",
 "models": [
-"g120",
+"g120c",
 "s210"
 ],
 "fam": "power",
@@ -10782,16 +10787,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Power unit: undertemperature inverter heat sink",
-"pg": 738,
-"c": "The actual inverter heat sink temperature is below the permissible minimum value. Possible causes: - the power unit is being operated at an ambient temperature that lies below the permissible range. - the temperature sensor evaluation is defective. Fault value (r0949, interpret decimal): inverter heat sink temperature [0.1 °C].",
-"r": "- ensure that higher ambient temperatures prevail. - replace the power unit.",
-"cls": "Power electronics faulted (5)",
-"rx": "OFF2",
-"ack": "IMMEDIATELY",
-"d": "g120c"
-},
 "s210": {
 "t": "Power unit: undertemperature inverter heat sink",
 "pg": 628,
@@ -10801,6 +10796,16 @@ window.DRIVE_CODES = [
 "rx": "OFF2",
 "ack": "IMMEDIATELY",
 "d": "s210"
+},
+"g120c": {
+"t": "Power unit: undertemperature inverter heat sink",
+"pg": 738,
+"c": "The actual inverter heat sink temperature is below the permissible minimum value. Possible causes: - the power unit is being operated at an ambient temperature that lies below the permissible range. - the temperature sensor evaluation is defective. Fault value (r0949, interpret decimal): inverter heat sink temperature [0.1 °C].",
+"r": "- ensure that higher ambient temperatures prevail. - replace the power unit.",
+"cls": "Power electronics faulted (5)",
+"rx": "OFF2",
+"ack": "IMMEDIATELY",
+"d": "g120c"
 }
 },
 "kw": []
@@ -10815,13 +10820,13 @@ window.DRIVE_CODES = [
 ],
 "title": "전력모듈 실제값 미수신",
 "en": "No new actual values received from the Power Module",
-"sub": "G120 · S120",
+"sub": "G120C · S120",
 "meaning": "파워모듈에서 새 실제값이 오지 않습니다. CU-PM 통신을 확인합니다.",
 "cls": "Internal (DRIVE-CLiQ) communication error (12)",
 "react": "OFF2",
 "ack": "IMMEDIATELY",
 "models": [
-"g120",
+"g120c",
 "s120"
 ],
 "fam": "power",
@@ -10839,16 +10844,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "No new actual values received from the Power Module",
-"pg": 739,
-"c": "More than one actual value telegram from the power unit module has failed.",
-"r": "Check the interface (adjustment and locking) to the power unit module.",
-"cls": "Internal (DRIVE-CLiQ) communication error (12)",
-"rx": "OFF2",
-"ack": "IMMEDIATELY",
-"d": "g120c"
-},
 "s120": {
 "t": "No new actual values received from the power unit",
 "pg": 2637,
@@ -10858,6 +10853,16 @@ window.DRIVE_CODES = [
 "rx": "OFF2",
 "ack": "IMMEDIATELY",
 "d": "s120"
+},
+"g120c": {
+"t": "No new actual values received from the Power Module",
+"pg": 739,
+"c": "More than one actual value telegram from the power unit module has failed.",
+"r": "Check the interface (adjustment and locking) to the power unit module.",
+"cls": "Internal (DRIVE-CLiQ) communication error (12)",
+"rx": "OFF2",
+"ack": "IMMEDIATELY",
+"d": "g120c"
 }
 },
 "kw": []
@@ -10872,13 +10877,13 @@ window.DRIVE_CODES = [
 ],
 "title": "설정값을 파워모듈로 전달할 수 없음",
 "en": "Setpoints can no longer be transferred to the Power Module",
-"sub": "G120 · S120",
+"sub": "G120C · S120",
 "meaning": "CU와 파워모듈 사이 전송이 끊겼습니다.",
 "cls": "Internal (DRIVE-CLiQ) communication error (12)",
 "react": "OFF2",
 "ack": "IMMEDIATELY",
 "models": [
-"g120",
+"g120c",
 "s120"
 ],
 "fam": "power",
@@ -10896,16 +10901,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Setpoints can no longer be transferred to the Power Module",
-"pg": 739,
-"c": "More than one setpoint telegram was not able to be transferred to the power unit module.",
-"r": "Check the interface (adjustment and locking) to the power unit module.",
-"cls": "Internal (DRIVE-CLiQ) communication error (12)",
-"rx": "OFF2",
-"ack": "IMMEDIATELY",
-"d": "g120c"
-},
 "s120": {
 "t": "Setpoints are no longer being transferred to the power unit",
 "pg": 2638,
@@ -10915,6 +10910,16 @@ window.DRIVE_CODES = [
 "rx": "OFF2",
 "ack": "IMMEDIATELY",
 "d": "s120"
+},
+"g120c": {
+"t": "Setpoints can no longer be transferred to the Power Module",
+"pg": 739,
+"c": "More than one setpoint telegram was not able to be transferred to the power unit module.",
+"r": "Check the interface (adjustment and locking) to the power unit module.",
+"cls": "Internal (DRIVE-CLiQ) communication error (12)",
+"rx": "OFF2",
+"ack": "IMMEDIATELY",
+"d": "g120c"
 }
 },
 "kw": []
@@ -10929,13 +10934,13 @@ window.DRIVE_CODES = [
 ],
 "title": "CU-PM 통신 오류",
 "en": "Communication error between the Control Unit and Power Module",
-"sub": "G120 · S120",
+"sub": "G120C · S120",
 "meaning": "컨트롤유닛(CU)과 파워모듈(PM) 사이 내부 통신이 끊겼습니다. CU가 빠졌거나 잘못 장착된 경우가 많습니다.",
 "cls": "Internal (DRIVE-CLiQ) communication error (12)",
 "react": "NONE",
 "ack": "IMMEDIATELY",
 "models": [
-"g120",
+"g120c",
 "s120"
 ],
 "fam": "power",
@@ -10953,16 +10958,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Communication error between the Control Unit and Power Module",
-"pg": 739,
-"c": "Communications between the Control Unit (CU) and Power Module (PM) via the interface no longer possible. The CU may have been withdrawn or is incorrectly inserted. Fault value (r0949, interpret hexadecimal): 0 hex: - a Control Unit with external 24 V supply was withdrawn from the Power Module during operation. - with the Power Module switched off, the external 24 V supply for the Control Unit was interrupted for some time. 1 hex: The Control Unit was withdrawn from the Power Module during operation, although the encoderless safe motion monitoring functions are enabled. This is not supported. After re-inserting the Control Unit in operation, communications to the Power Module no longer possible. 20A hex: The Control Unit was inserted on a Power Module, which has another code number. 20B hex: The Control Unit was inserted on a Power Module, which although it has the same code number, has a different serial number. The Control Unit executes an automatic warm restart to accept the new calibration data.",
-"r": "For fault value = 0 and 20A hex: Insert the Control Unit on an appropriate Power Module and continue operation. If required, carry out a POWER ON of the Control Unit. For fault value = 1 hex: Carry out a POWER ON of the Control Unit.",
-"cls": "Internal (DRIVE-CLiQ) communication error (12)",
-"rx": "NONE",
-"ack": "IMMEDIATELY",
-"d": "g120c"
-},
 "s120": {
 "t": "Communication error between the Control Unit and Power Module",
 "pg": 2638,
@@ -10972,6 +10967,16 @@ window.DRIVE_CODES = [
 "rx": "NONE",
 "ack": "IMMEDIATELY",
 "d": "s120"
+},
+"g120c": {
+"t": "Communication error between the Control Unit and Power Module",
+"pg": 739,
+"c": "Communications between the Control Unit (CU) and Power Module (PM) via the interface no longer possible. The CU may have been withdrawn or is incorrectly inserted. Fault value (r0949, interpret hexadecimal): 0 hex: - a Control Unit with external 24 V supply was withdrawn from the Power Module during operation. - with the Power Module switched off, the external 24 V supply for the Control Unit was interrupted for some time. 1 hex: The Control Unit was withdrawn from the Power Module during operation, although the encoderless safe motion monitoring functions are enabled. This is not supported. After re-inserting the Control Unit in operation, communications to the Power Module no longer possible. 20A hex: The Control Unit was inserted on a Power Module, which has another code number. 20B hex: The Control Unit was inserted on a Power Module, which although it has the same code number, has a different serial number. The Control Unit executes an automatic warm restart to accept the new calibration data.",
+"r": "For fault value = 0 and 20A hex: Insert the Control Unit on an appropriate Power Module and continue operation. If required, carry out a POWER ON of the Control Unit. For fault value = 1 hex: Carry out a POWER ON of the Control Unit.",
+"cls": "Internal (DRIVE-CLiQ) communication error (12)",
+"rx": "NONE",
+"ack": "IMMEDIATELY",
+"d": "g120c"
 }
 },
 "kw": [],
@@ -11001,13 +11006,13 @@ window.DRIVE_CODES = [
 ],
 "title": "파워유닛 구성 실패",
 "en": "Configuration of the power unit unsuccessful",
-"sub": "G120 · S120 · S210",
+"sub": "G120C · S120 · S210",
 "meaning": "파워유닛 구성(설정)이 완료되지 않았습니다. 설정을 다시 내려받습니다.",
 "cls": "Internal (DRIVE-CLiQ) communication error (12)",
 "react": "OFF2",
 "ack": "IMMEDIATELY",
 "models": [
-"g120",
+"g120c",
 "s120",
 "s210"
 ],
@@ -11031,16 +11036,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Configuration of the power unit unsuccessful",
-"pg": 739,
-"c": "A communication error has occurred while configuring the power unit using the Control Unit. The cause is not clear. Fault value (r0949, interpret decimal): 0: The output filter initialization was unsuccessful. 1: Activation/deactivation of the regenerative feedback functionality was unsuccessful.",
-"r": "- acknowledge the fault and continue operation. - if the fault reoccurs, carry out a POWER ON (switch-off/switch-on). - if required, replace the power unit.",
-"cls": "Internal (DRIVE-CLiQ) communication error (12)",
-"rx": "OFF2",
-"ack": "IMMEDIATELY",
-"d": "g120c"
-},
 "s120": {
 "t": "Configuration of the power unit unsuccessful",
 "pg": 2639,
@@ -11060,6 +11055,16 @@ window.DRIVE_CODES = [
 "rx": "OFF2",
 "ack": "IMMEDIATELY",
 "d": "s210"
+},
+"g120c": {
+"t": "Configuration of the power unit unsuccessful",
+"pg": 739,
+"c": "A communication error has occurred while configuring the power unit using the Control Unit. The cause is not clear. Fault value (r0949, interpret decimal): 0: The output filter initialization was unsuccessful. 1: Activation/deactivation of the regenerative feedback functionality was unsuccessful.",
+"r": "- acknowledge the fault and continue operation. - if the fault reoccurs, carry out a POWER ON (switch-off/switch-on). - if required, replace the power unit.",
+"cls": "Internal (DRIVE-CLiQ) communication error (12)",
+"rx": "OFF2",
+"ack": "IMMEDIATELY",
+"d": "g120c"
 }
 },
 "kw": []
@@ -11074,13 +11079,13 @@ window.DRIVE_CODES = [
 ],
 "title": "전력부: 전류 상승 과다",
 "en": "Power unit: Current increasing too quickly",
-"sub": "G120 · S120",
+"sub": "G120C · S120",
 "meaning": "전류가 허용 속도보다 빨리 상승했습니다. 모터 단락·파라미터를 확인합니다.",
 "cls": "Power electronics faulted (5)",
 "react": "OFF2",
 "ack": "IMMEDIATELY",
 "models": [
-"g120",
+"g120c",
 "s120"
 ],
 "fam": "power",
@@ -11098,16 +11103,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Power unit: Current increasing too quickly",
-"pg": 740,
-"c": "The power unit has detected an excessive rate of rise in the overvoltage range. - closed-loop control is incorrectly parameterized. - motor has a short-circuit or fault to ground (frame). - U/f operation: Up ramp set too low. - U/f operation: rated current of motor much greater than that of power unit. - power cables are not correctly connected. - power cables exceed the maximum permissible length. - power unit defective. Fault value (r0949, interpret bitwise binary): Bit 0: Phase U. Bit 1: Phase V. Bit 2: Phase W.",
-"r": "- check the motor data - if required, carry out commissioning. - check the motor circuit configuration (star-delta) - U/f operation: Increase up ramp. - U/f operation: Check assignment of rated currents of motor and power unit. - check the power cable connections. - check the power cables for short-circuit or ground fault. - check the length of the power cables. - replace power unit.",
-"cls": "Power electronics faulted (5)",
-"rx": "OFF2",
-"ack": "IMMEDIATELY",
-"d": "g120c"
-},
 "s120": {
 "t": "Power unit: Current increasing too quickly",
 "pg": 2639,
@@ -11117,6 +11112,16 @@ window.DRIVE_CODES = [
 "rx": "OFF2",
 "ack": "IMMEDIATELY",
 "d": "s120"
+},
+"g120c": {
+"t": "Power unit: Current increasing too quickly",
+"pg": 740,
+"c": "The power unit has detected an excessive rate of rise in the overvoltage range. - closed-loop control is incorrectly parameterized. - motor has a short-circuit or fault to ground (frame). - U/f operation: Up ramp set too low. - U/f operation: rated current of motor much greater than that of power unit. - power cables are not correctly connected. - power cables exceed the maximum permissible length. - power unit defective. Fault value (r0949, interpret bitwise binary): Bit 0: Phase U. Bit 1: Phase V. Bit 2: Phase W.",
+"r": "- check the motor data - if required, carry out commissioning. - check the motor circuit configuration (star-delta) - U/f operation: Increase up ramp. - U/f operation: Check assignment of rated currents of motor and power unit. - check the power cable connections. - check the power cables for short-circuit or ground fault. - check the length of the power cables. - replace power unit.",
+"cls": "Power electronics faulted (5)",
+"rx": "OFF2",
+"ack": "IMMEDIATELY",
+"d": "g120c"
 }
 },
 "kw": []
@@ -11131,13 +11136,13 @@ window.DRIVE_CODES = [
 ],
 "title": "전력부: 스위칭 횟수 과다",
 "en": "Power unit: Switching operations too frequent",
-"sub": "G120 · S120",
+"sub": "G120C · S120",
 "meaning": "단위시간 스위칭 횟수가 한계를 넘었습니다. 출력 주파수·펄스 주파수를 확인합니다.",
 "cls": "Power electronics faulted (5)",
 "react": "OFF2",
 "ack": "IMMEDIATELY",
 "models": [
-"g120",
+"g120c",
 "s120"
 ],
 "fam": "power",
@@ -11155,16 +11160,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Power unit: Switching operations too frequent",
-"pg": 740,
-"c": "The power unit has executed too many switching operations for current limitation. - closed-loop control is incorrectly parameterized. - motor has a short-circuit or fault to ground (frame). - U/f operation: Up ramp set too low. - U/f operation: rated current of motor much greater than that of power unit. - power cables are not correctly connected. - power cables exceed the maximum permissible length. - power unit defective. Fault value (r0949, interpret bitwise binary): Bit 0: Phase U. Bit 1: Phase V. Bit 2: Phase W.",
-"r": "- check the motor data - if required, carry out commissioning. - check the motor circuit configuration (star-delta) - U/f operation: Increase up ramp. - U/f operation: Check assignment of rated currents of motor and power unit. - check the power cable connections. - check the power cables for short-circuit or ground fault. - check the length of the power cables. - replace power unit.",
-"cls": "Power electronics faulted (5)",
-"rx": "OFF2",
-"ack": "IMMEDIATELY",
-"d": "g120c"
-},
 "s120": {
 "t": "Power unit: Switching operations too frequent",
 "pg": 2640,
@@ -11174,6 +11169,16 @@ window.DRIVE_CODES = [
 "rx": "OFF2",
 "ack": "IMMEDIATELY",
 "d": "s120"
+},
+"g120c": {
+"t": "Power unit: Switching operations too frequent",
+"pg": 740,
+"c": "The power unit has executed too many switching operations for current limitation. - closed-loop control is incorrectly parameterized. - motor has a short-circuit or fault to ground (frame). - U/f operation: Up ramp set too low. - U/f operation: rated current of motor much greater than that of power unit. - power cables are not correctly connected. - power cables exceed the maximum permissible length. - power unit defective. Fault value (r0949, interpret bitwise binary): Bit 0: Phase U. Bit 1: Phase V. Bit 2: Phase W.",
+"r": "- check the motor data - if required, carry out commissioning. - check the motor circuit configuration (star-delta) - U/f operation: Increase up ramp. - U/f operation: Check assignment of rated currents of motor and power unit. - check the power cable connections. - check the power cables for short-circuit or ground fault. - check the length of the power cables. - replace power unit.",
+"cls": "Power electronics faulted (5)",
+"rx": "OFF2",
+"ack": "IMMEDIATELY",
+"d": "g120c"
 }
 },
 "kw": []
@@ -11188,13 +11193,13 @@ window.DRIVE_CODES = [
 ],
 "title": "전력부: 실제값 검출 오류",
 "en": "PU: Actual value sensing fault",
-"sub": "G120 · S120",
+"sub": "G120C · S120",
 "meaning": "전류·전압 실제값 검출에 문제가 있습니다.",
 "cls": "Power electronics faulted (5)",
 "react": "OFF2",
 "ack": "IMMEDIATELY",
 "models": [
-"g120",
+"g120c",
 "s120"
 ],
 "fam": "power",
@@ -11212,16 +11217,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "PU: Actual value sensing fault",
-"pg": 740,
-"c": "At least one incorrect actual value channel was detected on the Power Stack Adapter (PSA). The incorrect actual value channels are displayed in the following diagnostic parameters.",
-"r": "Evaluate the diagnostic parameters. If the actual value channel is incorrect, check the components and if required, replace.",
-"cls": "Power electronics faulted (5)",
-"rx": "OFF2",
-"ack": "IMMEDIATELY",
-"d": "g120c"
-},
 "s120": {
 "t": "PU: Actual value sensing fault",
 "pg": 2640,
@@ -11231,6 +11226,16 @@ window.DRIVE_CODES = [
 "rx": "OFF2",
 "ack": "IMMEDIATELY",
 "d": "s120"
+},
+"g120c": {
+"t": "PU: Actual value sensing fault",
+"pg": 740,
+"c": "At least one incorrect actual value channel was detected on the Power Stack Adapter (PSA). The incorrect actual value channels are displayed in the following diagnostic parameters.",
+"r": "Evaluate the diagnostic parameters. If the actual value channel is incorrect, check the components and if required, replace.",
+"cls": "Power electronics faulted (5)",
+"rx": "OFF2",
+"ack": "IMMEDIATELY",
+"d": "g120c"
 }
 },
 "kw": []
@@ -11245,13 +11250,13 @@ window.DRIVE_CODES = [
 ],
 "title": "안전(SI P2): STOP A 동작",
 "en": "SI P2: STOP A initiated",
-"sub": "G120 · S120 · S210",
+"sub": "G120C · S120 · S210",
 "meaning": "해당 드라이브 오브젝트의 안전 감시 채널이 STOP A를 발생시켰습니다. F01600과 짝으로 나타나는 경우가 많습니다.",
 "cls": "Safety monitoring channel has identified an error (10)",
 "react": "OFF2",
 "ack": "STO 해제 후 리셋",
 "models": [
-"g120",
+"g120c",
 "s120",
 "s210"
 ],
@@ -11275,16 +11280,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "SI P2: STOP A initiated",
-"pg": 741,
-"c": "The drive-integrated \"Safety Integrated\" function on processor 2 has detected an error and initiated a STOP A. - forced checking procedure (test stop) of the safety switch-off signal path on processor 2 unsuccessful. - subsequent response to fault F30611 (defect in a monitoring channel). Fault value (r0949, interpret decimal): 0: Stop request from processor 1. 1005: Pulses suppressed although STO not selected and there is no internal STOP A present. 1010: Pulses enabled although STO is selected or an internal STOP A is present. 1011: Internal fault for the pulse enable in the Power Module. 9999: Subsequent response to fault F30611.",
-"r": "- select Safe Torque Off and de-select again. - Carry out a POWER ON (switch-off/switch-on) for all components. - replace Power Module involved. For fault value = 9999: - carry out diagnostics for fault F30611. Note: PM: Power Module STO: Safe Torque Off",
-"cls": "Safety monitoring channel has identified an error (10)",
-"rx": "OFF2",
-"ack": "IMMEDIATELY (POWER ON)",
-"d": "g120c"
-},
 "s120": {
 "t": "SI P2: STOP A initiated",
 "pg": 2641,
@@ -11304,6 +11299,16 @@ window.DRIVE_CODES = [
 "rx": "OFF2",
 "ack": "IMMEDIATELY",
 "d": "s210"
+},
+"g120c": {
+"t": "SI P2: STOP A initiated",
+"pg": 741,
+"c": "The drive-integrated \"Safety Integrated\" function on processor 2 has detected an error and initiated a STOP A. - forced checking procedure (test stop) of the safety switch-off signal path on processor 2 unsuccessful. - subsequent response to fault F30611 (defect in a monitoring channel). Fault value (r0949, interpret decimal): 0: Stop request from processor 1. 1005: Pulses suppressed although STO not selected and there is no internal STOP A present. 1010: Pulses enabled although STO is selected or an internal STOP A is present. 1011: Internal fault for the pulse enable in the Power Module. 9999: Subsequent response to fault F30611.",
+"r": "- select Safe Torque Off and de-select again. - Carry out a POWER ON (switch-off/switch-on) for all components. - replace Power Module involved. For fault value = 9999: - carry out diagnostics for fault F30611. Note: PM: Power Module STO: Safe Torque Off",
+"cls": "Safety monitoring channel has identified an error (10)",
+"rx": "OFF2",
+"ack": "IMMEDIATELY (POWER ON)",
+"d": "g120c"
 }
 },
 "kw": [],
@@ -11336,13 +11341,13 @@ window.DRIVE_CODES = [
 ],
 "title": "안전(SI P2): 감시채널 결함",
 "en": "SI P2: Defect in a monitoring channel",
-"sub": "G120 · S120 · S210",
+"sub": "G120C · S120 · S210",
 "meaning": "안전 감시 채널 두 곳의 결과가 다릅니다. 전원 재투입 후에도 반복되면 교체·지원 대상입니다.",
 "cls": "Safety monitoring channel has identified an error (10)",
 "react": "NONE (OFF1, OFF2, OFF3)",
 "ack": "IMMEDIATELY (POWER ON)",
 "models": [
-"g120",
+"g120c",
 "s120",
 "s210"
 ],
@@ -11366,16 +11371,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "SI P2: Defect in a monitoring channel",
-"pg": 741,
-"c": "The drive-integrated \"Safety Integrated\" function on processor 2 has detected a fault in the data cross-check between the two monitoring channels and has initiated a STOP F. As a consequence of this fault, fault F30600 (SI P2: STOP A initiated) is output. Fault value (r0949, interpret decimal): 0: Stop request from the other monitoring channel. 1 ... 999: Number of the cross-compared data that resulted in this fault. This number is also displayed in r9795. 2: SI enable safety functions (p9601, p9801). Crosswise data comparison is only carried out for the supported bits. 3: SI F-DI changeover discrepancy time (p9650, p9850). 8: SI PROFIsafe address (p9610, p9810). 9: SI debounce time for STO (p9651, p9851). 1000: Watchdog timer has expired. Within the time of approx. 5 x p9650, alternatively, the following was defined: - the signal at F-DI continually changed with time intervals less than or equal to the discrepancy time (p9650/p9850). - via PROFIsafe, STO (also as subsequent response) was continually selected and deselected with time intervals less than or equal to the discrepancy time (p9650/p9850). 1001, 1002: Initialization error, change timer / check timer. 2000: Status of the ",
-"r": "For fault values 1 ... 999 described in \"Cause\": - Check the cross data comparison that resulted in a STOP F. - Carry out a POWER ON (switch-off/switch-on). For fault value = 1000: - Check the wiring of the F-DI (contact problems). - PROFIsafe: Remove contact problems/faults at the PROFIBUS master/PROFINET controller. - Check the discrepancy time, and if required, increase the value (p9650/p9850). For fault value = 1001, 1002: - Carry out a POWER ON (switch-off/switch-on). For fault value = 2000, 2001, 2002, 2003: - Check the discrepancy time, and if required, increase the value (p9650/p9850). - Check the wiring of the F-DI (contact problems). - Check the causes of the STO selection in r9772. For fault value = 6000 ... 6999: Refer to the description of the message values in safety fault F01611. For fault values that are described in \"Cause\": - Carry out a POWER ON (switch-off/switch-on). - Contact Technical Support. - Replace Control Unit. Note: F-DI: Failsafe Digital Input STO: Safe Torque Off",
-"cls": "Safety monitoring channel has identified an error (10)",
-"rx": "NONE (OFF1, OFF2, OFF3)",
-"ack": "IMMEDIATELY (POWER ON)",
-"d": "g120c"
-},
 "s120": {
 "t": "SI P2: Defect in a monitoring channel",
 "pg": 2642,
@@ -11395,6 +11390,16 @@ window.DRIVE_CODES = [
 "rx": "NONE",
 "ack": "IMMEDIATELY",
 "d": "s210"
+},
+"g120c": {
+"t": "SI P2: Defect in a monitoring channel",
+"pg": 741,
+"c": "The drive-integrated \"Safety Integrated\" function on processor 2 has detected a fault in the data cross-check between the two monitoring channels and has initiated a STOP F. As a consequence of this fault, fault F30600 (SI P2: STOP A initiated) is output. Fault value (r0949, interpret decimal): 0: Stop request from the other monitoring channel. 1 ... 999: Number of the cross-compared data that resulted in this fault. This number is also displayed in r9795. 2: SI enable safety functions (p9601, p9801). Crosswise data comparison is only carried out for the supported bits. 3: SI F-DI changeover discrepancy time (p9650, p9850). 8: SI PROFIsafe address (p9610, p9810). 9: SI debounce time for STO (p9651, p9851). 1000: Watchdog timer has expired. Within the time of approx. 5 x p9650, alternatively, the following was defined: - the signal at F-DI continually changed with time intervals less than or equal to the discrepancy time (p9650/p9850). - via PROFIsafe, STO (also as subsequent response) was continually selected and deselected with time intervals less than or equal to the discrepancy time (p9650/p9850). 1001, 1002: Initialization error, change timer / check timer. 2000: Status of the ",
+"r": "For fault values 1 ... 999 described in \"Cause\": - Check the cross data comparison that resulted in a STOP F. - Carry out a POWER ON (switch-off/switch-on). For fault value = 1000: - Check the wiring of the F-DI (contact problems). - PROFIsafe: Remove contact problems/faults at the PROFIBUS master/PROFINET controller. - Check the discrepancy time, and if required, increase the value (p9650/p9850). For fault value = 1001, 1002: - Carry out a POWER ON (switch-off/switch-on). For fault value = 2000, 2001, 2002, 2003: - Check the discrepancy time, and if required, increase the value (p9650/p9850). - Check the wiring of the F-DI (contact problems). - Check the causes of the STO selection in r9772. For fault value = 6000 ... 6999: Refer to the description of the message values in safety fault F01611. For fault values that are described in \"Cause\": - Carry out a POWER ON (switch-off/switch-on). - Contact Technical Support. - Replace Control Unit. Note: F-DI: Failsafe Digital Input STO: Safe Torque Off",
+"cls": "Safety monitoring channel has identified an error (10)",
+"rx": "NONE (OFF1, OFF2, OFF3)",
+"ack": "IMMEDIATELY (POWER ON)",
+"d": "g120c"
 }
 },
 "kw": []
@@ -11409,13 +11414,13 @@ window.DRIVE_CODES = [
 ],
 "title": "안전(SI P2): 승인시험 필요",
 "en": "SI P2: Acceptance test required",
-"sub": "G120 · S120 · S210",
+"sub": "G120C · S120 · S210",
 "meaning": "안전 기능 승인시험(Acceptance test)이 필요합니다.",
 "cls": "Error in the parameterization / configuration / commissioning procedure (18)",
 "react": "OFF2",
 "ack": "IMMEDIATELY (POWER ON)",
 "models": [
-"g120",
+"g120c",
 "s120",
 "s210"
 ],
@@ -11439,16 +11444,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "SI P2: Acceptance test required",
-"pg": 743,
-"c": "The drive-integrated \"Safety Integrated\" function on processor 2 requires an acceptance test. Note: This fault results in a STOP A that can be acknowledged. Fault value (r0949, interpret decimal): 130: Safety parameters for processor 2 not available. Note: This fault value is always output when Safety Integrated is commissioned for the first time. 1000: Reference and actual checksum on processor 2 are not identical (booting). - at least one checksum-checked piece of data is defective. - safety parameters set offline and loaded into the Control Unit. 2000: Reference and actual checksum on processor 2 are not identical (commissioning mode). - reference checksum incorrectly entered on processor 2 (p9899 not equal to r9898). 2003: Acceptance test is required as a safety parameter has been changed. 2010: Enable of safety-related brake control between the two monitoring channels differ (p9602 not equal to p9802). 9999: Subsequent response of another safety-related fault that occurred when booting that requires an acceptance test.",
-"r": "For fault value = 130: - Carry out safety commissioning routine. For fault value = 1000: - Again carry out safety commissioning routine. - Replace the memory card or Control Unit. - Using STARTER, activate the safety parameters for the drive involved (change settings, copy parameters, activate settings). For fault value = 2000: - check the safety parameters on processor 2 and adapt the reference checksum (p9899). For fault value = 2003: - Carry out an acceptance test and generate an acceptance report. For fault value = 2010: - check the enable the safety-related brake control on both monitoring channels (p9602 = p9802). For fault value = 9999: - carry out diagnostics for the other safety-related fault that is present. See also: p9799 (SI reference checksum SI parameters (processor 1)), p9899 (SI reference checksum SI parameters (processor 2))",
-"cls": "Error in the parameterization / configuration / commissioning procedure (18)",
-"rx": "OFF2",
-"ack": "IMMEDIATELY (POWER ON)",
-"d": "g120c"
-},
 "s120": {
 "t": "SI P2: Acceptance test required",
 "pg": 2650,
@@ -11468,6 +11463,16 @@ window.DRIVE_CODES = [
 "rx": "OFF2",
 "ack": "IMMEDIATELY",
 "d": "s210"
+},
+"g120c": {
+"t": "SI P2: Acceptance test required",
+"pg": 743,
+"c": "The drive-integrated \"Safety Integrated\" function on processor 2 requires an acceptance test. Note: This fault results in a STOP A that can be acknowledged. Fault value (r0949, interpret decimal): 130: Safety parameters for processor 2 not available. Note: This fault value is always output when Safety Integrated is commissioned for the first time. 1000: Reference and actual checksum on processor 2 are not identical (booting). - at least one checksum-checked piece of data is defective. - safety parameters set offline and loaded into the Control Unit. 2000: Reference and actual checksum on processor 2 are not identical (commissioning mode). - reference checksum incorrectly entered on processor 2 (p9899 not equal to r9898). 2003: Acceptance test is required as a safety parameter has been changed. 2010: Enable of safety-related brake control between the two monitoring channels differ (p9602 not equal to p9802). 9999: Subsequent response of another safety-related fault that occurred when booting that requires an acceptance test.",
+"r": "For fault value = 130: - Carry out safety commissioning routine. For fault value = 1000: - Again carry out safety commissioning routine. - Replace the memory card or Control Unit. - Using STARTER, activate the safety parameters for the drive involved (change settings, copy parameters, activate settings). For fault value = 2000: - check the safety parameters on processor 2 and adapt the reference checksum (p9899). For fault value = 2003: - Carry out an acceptance test and generate an acceptance report. For fault value = 2010: - check the enable the safety-related brake control on both monitoring channels (p9602 = p9802). For fault value = 9999: - carry out diagnostics for the other safety-related fault that is present. See also: p9799 (SI reference checksum SI parameters (processor 1)), p9899 (SI reference checksum SI parameters (processor 2))",
+"cls": "Error in the parameterization / configuration / commissioning procedure (18)",
+"rx": "OFF2",
+"ack": "IMMEDIATELY (POWER ON)",
+"d": "g120c"
 }
 },
 "kw": []
@@ -11482,13 +11487,13 @@ window.DRIVE_CODES = [
 ],
 "title": "전력부: 타임슬라이스 오버플로",
 "en": "Power unit: Time slice overflow",
-"sub": "G120 · S120",
+"sub": "G120C · S120",
 "meaning": "파워유닛 내부 시간 할당을 초과했습니다. 펌웨어·기술지원 확인 대상입니다.",
 "cls": "Hardware/software error (1)",
 "react": "OFF2",
 "ack": "IMMEDIATELY",
 "models": [
-"g120",
+"g120c",
 "s120"
 ],
 "fam": "power",
@@ -11506,16 +11511,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Power unit: Time slice overflow",
-"pg": 746,
-"c": "A time slice overflow has occurred. Fault value (r0949, interpret decimal): xx: Time slice number xx",
-"r": "- Carry out a POWER ON (switch-off/switch-on) for all components. - Upgrade firmware to later version. - Contact Technical Support.",
-"cls": "Hardware/software error (1)",
-"rx": "OFF2",
-"ack": "IMMEDIATELY",
-"d": "g120c"
-},
 "s120": {
 "t": "Power unit: Time slice overflow",
 "pg": 2677,
@@ -11525,6 +11520,16 @@ window.DRIVE_CODES = [
 "rx": "OFF2",
 "ack": "IMMEDIATELY",
 "d": "s120"
+},
+"g120c": {
+"t": "Power unit: Time slice overflow",
+"pg": 746,
+"c": "A time slice overflow has occurred. Fault value (r0949, interpret decimal): xx: Time slice number xx",
+"r": "- Carry out a POWER ON (switch-off/switch-on) for all components. - Upgrade firmware to later version. - Contact Technical Support.",
+"cls": "Hardware/software error (1)",
+"rx": "OFF2",
+"ack": "IMMEDIATELY",
+"d": "g120c"
 }
 },
 "kw": []
@@ -11539,13 +11544,13 @@ window.DRIVE_CODES = [
 ],
 "title": "전력부: CRC 오류",
 "en": "Power unit: CRC",
-"sub": "G120 · S120",
+"sub": "G120C · S120",
 "meaning": "파워유닛 내부 데이터 CRC 검사에서 오류가 났습니다.",
 "cls": "Hardware/software error (1)",
 "react": "OFF2 (OFF1, OFF3)",
 "ack": "IMMEDIATELY",
 "models": [
-"g120",
+"g120c",
 "s120"
 ],
 "fam": "power",
@@ -11563,16 +11568,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Power unit: CRC",
-"pg": 747,
-"c": "A checksum error (CRC error) has occurred for the power unit.",
-"r": "- Carry out a POWER ON (switch-off/switch-on) for all components. - Upgrade firmware to later version. - Contact Technical Support.",
-"cls": "Hardware/software error (1)",
-"rx": "OFF2 (OFF1, OFF3)",
-"ack": "IMMEDIATELY",
-"d": "g120c"
-},
 "s120": {
 "t": "Power unit: CRC",
 "pg": 2677,
@@ -11582,6 +11577,16 @@ window.DRIVE_CODES = [
 "rx": "Infeed: OFF2 (OFF1)",
 "ack": "IMMEDIATELY",
 "d": "s120"
+},
+"g120c": {
+"t": "Power unit: CRC",
+"pg": 747,
+"c": "A checksum error (CRC error) has occurred for the power unit.",
+"r": "- Carry out a POWER ON (switch-off/switch-on) for all components. - Upgrade firmware to later version. - Contact Technical Support.",
+"cls": "Hardware/software error (1)",
+"rx": "OFF2 (OFF1, OFF3)",
+"ack": "IMMEDIATELY",
+"d": "g120c"
 }
 },
 "kw": []
@@ -11596,13 +11601,13 @@ window.DRIVE_CODES = [
 ],
 "title": "전력부: EEPROM 체크섬 오류",
 "en": "Power unit: EEPROM checksum error",
-"sub": "G120 · S120 · S210",
+"sub": "G120C · S120 · S210",
 "meaning": "파워유닛 EEPROM 체크섬이 맞지 않습니다.",
 "cls": "Hardware/software error (1)",
 "react": "OFF2",
 "ack": "IMMEDIATELY",
 "models": [
-"g120",
+"g120c",
 "s120",
 "s210"
 ],
@@ -11626,16 +11631,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Power unit: EEPROM checksum error",
-"pg": 747,
-"c": "Internal parameter data is corrupted. Fault value (r0949, interpret hexadecimal): 01: EEPROM access error. 02: Too many blocks in the EEPROM.",
-"r": "Replace the module.",
-"cls": "Hardware/software error (1)",
-"rx": "OFF2",
-"ack": "IMMEDIATELY",
-"d": "g120c"
-},
 "s120": {
 "t": "Power unit: EEPROM checksum error",
 "pg": 2678,
@@ -11655,6 +11650,16 @@ window.DRIVE_CODES = [
 "rx": "OFF2",
 "ack": "IMMEDIATELY",
 "d": "s210"
+},
+"g120c": {
+"t": "Power unit: EEPROM checksum error",
+"pg": 747,
+"c": "Internal parameter data is corrupted. Fault value (r0949, interpret hexadecimal): 01: EEPROM access error. 02: Too many blocks in the EEPROM.",
+"r": "Replace the module.",
+"cls": "Hardware/software error (1)",
+"rx": "OFF2",
+"ack": "IMMEDIATELY",
+"d": "g120c"
 }
 },
 "kw": []
@@ -11669,13 +11674,13 @@ window.DRIVE_CODES = [
 ],
 "title": "전력부: 스위칭 정보 무효",
 "en": "Power unit: Switching information not valid",
-"sub": "G120 · S120",
+"sub": "G120C · S120",
 "meaning": "파워유닛 스위칭 상태 정보가 유효하지 않습니다.",
 "cls": "Hardware/software error (1)",
 "react": "OFF2",
 "ack": "IMMEDIATELY",
 "models": [
-"g120",
+"g120c",
 "s120"
 ],
 "fam": "power",
@@ -11693,16 +11698,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Power unit: Switching information not valid",
-"pg": 747,
-"c": "For 3P gating unit, the following applies: The last switching status word in the setpoint telegram is identified by the end ID. Such an end ID was not found.",
-"r": "- Carry out a POWER ON (switch-off/switch-on) for all components. - Upgrade firmware to later version. - Contact Technical Support.",
-"cls": "Hardware/software error (1)",
-"rx": "OFF2",
-"ack": "IMMEDIATELY",
-"d": "g120c"
-},
 "s120": {
 "t": "Power unit: Switching information not valid",
 "pg": 2678,
@@ -11712,6 +11707,16 @@ window.DRIVE_CODES = [
 "rx": "OFF2",
 "ack": "IMMEDIATELY",
 "d": "s120"
+},
+"g120c": {
+"t": "Power unit: Switching information not valid",
+"pg": 747,
+"c": "For 3P gating unit, the following applies: The last switching status word in the setpoint telegram is identified by the end ID. Such an end ID was not found.",
+"r": "- Carry out a POWER ON (switch-off/switch-on) for all components. - Upgrade firmware to later version. - Contact Technical Support.",
+"cls": "Hardware/software error (1)",
+"rx": "OFF2",
+"ack": "IMMEDIATELY",
+"d": "g120c"
 }
 },
 "kw": []
@@ -11726,13 +11731,13 @@ window.DRIVE_CODES = [
 ],
 "title": "전력부: 내부 소프트웨어 오류",
 "en": "Power unit: Internal software error",
-"sub": "G120 · S120",
+"sub": "G120C · S120",
 "meaning": "파워유닛 내부 소프트웨어 오류입니다. 전원 재투입 후 반복되면 지원을 요청합니다.",
 "cls": "Hardware/software error (1)",
 "react": "OFF1 (NONE, OFF2, OFF3)",
 "ack": "POWER ON",
 "models": [
-"g120",
+"g120c",
 "s120"
 ],
 "fam": "power",
@@ -11750,16 +11755,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Power unit: Internal software error",
-"pg": 747,
-"c": "An internal software error has occurred in the power unit. Fault value (r0949, interpret decimal): Only for internal Siemens troubleshooting.",
-"r": "- replace power unit. - if required, upgrade the firmware in the power unit. - Contact Technical Support.",
-"cls": "Hardware/software error (1)",
-"rx": "OFF1 (NONE, OFF2, OFF3)",
-"ack": "POWER ON",
-"d": "g120c"
-},
 "s120": {
 "t": "Power unit: Internal software error",
 "pg": 2682,
@@ -11769,6 +11764,16 @@ window.DRIVE_CODES = [
 "rx": "Infeed: OFF1 (NONE, OFF2)",
 "ack": "POWER ON",
 "d": "s120"
+},
+"g120c": {
+"t": "Power unit: Internal software error",
+"pg": 747,
+"c": "An internal software error has occurred in the power unit. Fault value (r0949, interpret decimal): Only for internal Siemens troubleshooting.",
+"r": "- replace power unit. - if required, upgrade the firmware in the power unit. - Contact Technical Support.",
+"cls": "Hardware/software error (1)",
+"rx": "OFF1 (NONE, OFF2, OFF3)",
+"ack": "POWER ON",
+"d": "g120c"
 }
 },
 "kw": []
@@ -11783,13 +11788,13 @@ window.DRIVE_CODES = [
 ],
 "title": "전력부: I2C 버스 오류",
 "en": "Power unit: I2C bus error occurred",
-"sub": "G120 · S120",
+"sub": "G120C · S120",
 "meaning": "파워유닛 내부 I2C 버스 통신 오류입니다.",
 "cls": "Hardware/software error (1)",
 "react": "OFF2 (IASC/DCBRK, NONE, OFF1, OFF3, STOP2)",
 "ack": "IMMEDIATELY",
 "models": [
-"g120",
+"g120c",
 "s120"
 ],
 "fam": "power",
@@ -11807,16 +11812,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Power unit: I2C bus error occurred",
-"pg": 748,
-"c": "Communications error with an EEPROM or an analog/digital converter. Fault value (r0949, interpret hexadecimal): 80000000 hex: - internal software error. 00000001 hex ... 0000FFFF hex: - module fault.",
-"r": "For fault value = 80000000 hex: - Upgrade firmware to later version. For fault value = 00000001 hex ... 0000FFFF hex: - replace the module.",
-"cls": "Hardware/software error (1)",
-"rx": "OFF2 (IASC/DCBRK, NONE, OFF1, OFF3, STOP2)",
-"ack": "IMMEDIATELY",
-"d": "g120c"
-},
 "s120": {
 "t": "Power unit: I2C bus error occurred",
 "pg": 2687,
@@ -11826,6 +11821,16 @@ window.DRIVE_CODES = [
 "rx": "Infeed: NONE (OFF1, OFF2)",
 "ack": "IMMEDIATELY",
 "d": "s120"
+},
+"g120c": {
+"t": "Power unit: I2C bus error occurred",
+"pg": 748,
+"c": "Communications error with an EEPROM or an analog/digital converter. Fault value (r0949, interpret hexadecimal): 80000000 hex: - internal software error. 00000001 hex ... 0000FFFF hex: - module fault.",
+"r": "For fault value = 80000000 hex: - Upgrade firmware to later version. For fault value = 00000001 hex ... 0000FFFF hex: - replace the module.",
+"cls": "Hardware/software error (1)",
+"rx": "OFF2 (IASC/DCBRK, NONE, OFF1, OFF3, STOP2)",
+"ack": "IMMEDIATELY",
+"d": "g120c"
 }
 },
 "kw": []
@@ -11840,13 +11845,13 @@ window.DRIVE_CODES = [
 ],
 "title": "전력부: 내부 소프트웨어 오류",
 "en": "Power unit: Internal software error",
-"sub": "G120 · S120 · S210",
+"sub": "G120C · S120 · S210",
 "meaning": "파워유닛 내부 소프트웨어 오류입니다.",
 "cls": "Hardware/software error (1)",
 "react": "OFF2",
 "ack": "POWER ON",
 "models": [
-"g120",
+"g120c",
 "s120",
 "s210"
 ],
@@ -11870,16 +11875,6 @@ window.DRIVE_CODES = [
 }
 ],
 "per": {
-"g120": {
-"t": "Power unit: Internal software error",
-"pg": 748,
-"c": "An internal software error has occurred. Fault value (r0949, interpret decimal): Information about the fault source. Only for internal Siemens troubleshooting.",
-"r": "- if necessary, upgrade the firmware in the power unit to a later version. - Contact Technical Support.",
-"cls": "Hardware/software error (1)",
-"rx": "OFF2",
-"ack": "POWER ON",
-"d": "g120c"
-},
 "s120": {
 "t": "Power unit: Internal software error",
 "pg": 2688,
@@ -11899,6 +11894,16 @@ window.DRIVE_CODES = [
 "rx": "OFF2",
 "ack": "POWER ON",
 "d": "s210"
+},
+"g120c": {
+"t": "Power unit: Internal software error",
+"pg": 748,
+"c": "An internal software error has occurred. Fault value (r0949, interpret decimal): Information about the fault source. Only for internal Siemens troubleshooting.",
+"r": "- if necessary, upgrade the firmware in the power unit to a later version. - Contact Technical Support.",
+"cls": "Hardware/software error (1)",
+"rx": "OFF2",
+"ack": "POWER ON",
+"d": "g120c"
 }
 },
 "kw": []

@@ -12,7 +12,7 @@
 
   var state = {
     view: 'search', cat: 'all', type: 'all', model: 'all', q: '',
-    savedOnly: false, sort: 'relevance', sel: null,
+    savedOnly: false, sort: 'relevance', sel: null, maMode: 'ma',
     ledDev: DB.led.devices[0].id, ledState: {},
     zswBase: 'hex', triagePath: []
   };
@@ -69,11 +69,19 @@
     return s;
   }
 
+  function hasModel(c, m) {
+    var ms = c.models || [];
+    if (m === 'all') return true;
+    /* G120 칩은 G120 계열 전체(모듈형 CU240B-2/E-2 + 컴팩트 G120C)를 함께 보여 줍니다.
+       카드마다 어느 매뉴얼에서 확인했는지는 per[].d 로 구분해 표기합니다. */
+    if (m === 'g120') return ms.indexOf('g120') > -1 || ms.indexOf('g120c') > -1;
+    return ms.indexOf(m) > -1;
+  }
   function filtered() {
     var q = norm(state.q);
     var list = DB.cards.filter(function (c) {
       if (state.cat !== 'all' && c.cat !== state.cat) return false;
-      if (state.model !== 'all' && (c.models || []).indexOf(state.model) === -1) return false;
+      if (state.model !== 'all' && !hasModel(c, state.model)) return false;
       if (state.type !== 'all' && c.type !== state.type) return false;
       if (state.savedOnly && !saved.has(c.id)) return false;
       if (q && score(c, q) === 0) return false;
@@ -159,8 +167,9 @@
       var total = DB.cards.filter(function (x) { return state.cat === 'all' || x.cat === state.cat; }).length;
       var html = '<button type="button" class="chip' + (state.model === 'all' ? ' is-on' : '') + '" data-model="all">전체<span class="n">' + total + '</span></button>';
       META.models.forEach(function (m) {
-        var num = DB.cards.filter(function (x) { return (x.models || []).indexOf(m.id) > -1; }).length;
-        html += '<button type="button" class="chip' + (state.model === m.id ? ' is-on' : '') + '" data-model="' + m.id + '">' + esc(m.label) + '<span class="n">' + num + '</span></button>';
+        var num = DB.cards.filter(function (x) { return hasModel(x, m.id); }).length;
+        var tip = m.id === 'g120' ? ' title="G120 계열 전체 (CU240B-2/E-2 · G120C 포함)"' : (m.id === 'g120c' ? ' title="G120C List Manual 02/2023로 확인된 코드"' : '');
+        html += '<button type="button" class="chip' + (state.model === m.id ? ' is-on' : '') + '" data-model="' + m.id + '"' + tip + '>' + esc(m.label) + '<span class="n">' + num + '</span></button>';
       });
       var plc = DB.cards.filter(function (x) { return x.models && x.models.indexOf('plc') > -1; }).length;
       if (plc) html += '<button type="button" class="chip' + (state.model === 'plc' ? ' is-on' : '') + '" data-model="plc">PLC·기타<span class="n">' + plc + '</span></button>';
@@ -230,6 +239,7 @@
     $('#resultCount').textContent = (q ? '검색 결과 ' : '') + list.length + '건';
     $('#queryHint').textContent = q ? '입력: ' + state.q : '';
     $('#empty').hidden = list.length > 0;
+    if (window.PD3 && PD3.onEmpty) PD3.onEmpty(list.length === 0, state);
     $('#grid').innerHTML = list.map(function (c) {
       var codes = (c.codes || []).slice(0, 2).map(function (x) { return '<span class="code">' + esc(x) + '</span>'; }).join('');
       var isSaved = saved.has(c.id);
@@ -271,17 +281,24 @@
   }
 
   /* ---------------- detail ---------------- */
+  function isDriveCard(c) {
+    var ms = c.models || [];
+    return ms.some(function (m) { return m === 'v20' || m === 'g120' || m === 'g120c' || m === 's120' || m === 's210' || m === 'v90'; });
+  }
   var detail = $('#detail'), overlay = $('#overlay');
   function openDetail(id) {
     var c = CARD[id]; if (!c) return;
     state.sel = id;
     $('#detailCrumb').textContent = typeLabel(c.type) + ' · ' + (DB.cats.filter(function (x) { return x.id === c.cat; })[0] || {}).label;
     var html = '';
+    if (isDriveCard(c) && window.PD3DATA) html += '<div class="d-warn-shock" role="note">' + esc(window.PD3DATA.shock) + '</div>';
     html += '<div class="d-head"><div class="d-codes">' + (c.codes || []).map(function (x) { return '<span class="code">' + esc(x) + '</span>'; }).join('') + '</div>' +
       '<h2>' + esc(c.title) + '</h2><div class="d-family">' + esc(c.sub) + '</div>' +
       '<div class="d-actions"><button class="d-action" data-act="save" type="button">☆ 저장</button>' +
       '<button class="d-action" data-act="done" type="button">✓ 점검 완료</button>' +
-      '<button class="d-action" data-act="copy" type="button">⧉ 복사</button></div></div>';
+      '<button class="d-action" data-act="copy" type="button">⧉ 복사</button>' +
+      '<button class="d-action" data-act="kakao" type="button">💬 카톡용 텍스트</button>' +
+      '<button class="d-action" data-act="png" type="button">🖼 공유 카드 PNG</button></div></div>';
     if (c.en || c.cls) {
       html += '<div class="d-meta">' +
         (c.en ? '<span><b>공식 명칭</b> ' + esc(c.en) + '</span>' : '') +
@@ -296,9 +313,9 @@
     html += '<div class="d-sec"><h4>TIA / PC 확인 위치</h4><p class="d-meaning" style="border-left-color:var(--teal)">' + esc(c.tia || '—') + '</p></div>';
     if (c.params && c.params.length) html += '<div class="d-sec"><h4>확인 파라미터</h4><div class="d-params">' + c.params.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('') + '</div></div>';
     if (c.per) {
-      var labs = { v20: 'V20', g120: 'G120', s120: 'S120', s210: 'S210', v90: 'V90' };
+      var labs = { v20: 'V20', g120c: 'G120C', g120: 'G120', s120: 'S120', s210: 'S210', v90: 'V90' };
       html += '<div class="d-sec"><h4>모델별 표기</h4><table class="d-table d-models"><tbody>' +
-        ['v20', 'g120', 's120', 's210', 'v90'].map(function (m) {
+        ['v20', 'g120c', 'g120', 's120', 's210', 'v90'].map(function (m) {
           var p = c.per[m];
           if (!p) return '<tr><td>' + labs[m] + '</td><td colspan="2" class="faint">이 매뉴얼에는 수록 없음</td></tr>';
           return '<tr><td><b>' + labs[m] + '</b></td><td>' + esc(p.t) + '<br><span class="faint">p.' + p.pg + ' · ' + esc(p.rx || '-') + ' / ' + esc(p.ack || '-') + '</span></td><td><button type="button" class="linkbtn" data-quote="' + m + '">원문</button></td></tr>';
@@ -345,6 +362,8 @@
           var txt = '[' + (c.codes || []).join(' / ') + '] ' + c.title + '\n\n' + c.meaning + '\n\n점검 순서\n' + (c.steps || []).map(function (s, i) { return (i + 1) + '. ' + s; }).join('\n') + '\n\n출처: ' + (c.src || []).map(function (s) { return s.t; }).join(' / ');
           copy(txt);
         }
+        if (act === 'kakao' && window.PD3) PD3.cardText(c);
+        if (act === 'png' && window.PD3) PD3.cardImage(c);
       });
     });
     $$('#detailBody [data-quote]').forEach(function (b) {
@@ -397,6 +416,7 @@
     if (view === 'zsw') renderZsw();
     if (view === 'save') renderSaved();
     if (view === 'calc') renderCalc();
+    if (window.PD3 && PD3.render) PD3.render(view);
     window.scrollTo({ top: 0, behavior: 'reduced' in window ? 'auto' : 'smooth' });
   }
   $$('.navbtn').forEach(function (b) {
@@ -716,20 +736,36 @@
     return Number(n).toLocaleString('ko-KR', { maximumFractionDigits: d == null ? 3 : d });
   }
   function renderCalc() {
+    var isV = state.maMode === 'v';
+    var lab = $('#maInLab');
+    if (lab) lab.textContent = isV ? '전압 (V)' : '전류 (mA)';
+    $$('#maMode [data-mamode]').forEach(function (b) { b.classList.toggle('is-on', b.getAttribute('data-mamode') === state.maMode); });
     var lo = parseFloat($('#maLo').value), hi = parseFloat($('#maHi').value), ma = parseFloat($('#maIn').value);
     var box = $('#maOut');
     if (isFinite(lo) && isFinite(hi) && isFinite(ma)) {
-      var pct = (ma - 4) / 16 * 100;
-      var eu = lo + (hi - lo) * (ma - 4) / 16;
-      var warn = ma < 3.8 ? ' — 4mA 미만: 단선·저전류를 의심합니다.' : (ma > 20.5 ? ' — 20mA 초과: 과전류·범위 초과입니다.' : '');
+      var pct, eu, warn;
+      if (isV) {
+        pct = ma / 10 * 100;
+        eu = lo + (hi - lo) * (ma / 10);
+        warn = ma < -0.15 ? ' — 0V 미만: 배선·영점을 확인합니다.' : (ma > 10.2 ? ' — 10V 초과: 범위 초과입니다.' : (ma > 10 ? ' — 10V 초과(오버레인지) 구간입니다.' : ''));
+      } else {
+        pct = (ma - 4) / 16 * 100;
+        eu = lo + (hi - lo) * (ma - 4) / 16;
+        warn = ma < 3.8 ? ' — 4mA 미만: 단선·저전류를 의심합니다.' : (ma > 20.5 ? ' — 20mA 초과: 과전류·범위 초과입니다.' : '');
+      }
       box.innerHTML = '<div><b>' + fmt(pct, 2) + ' %</b> · 공학 단위 <b>' + fmt(eu, 3) + '</b>' + (warn ? '<span class="calc-warn">' + warn + '</span>' : '') + '</div>';
-    } else { box.textContent = '범위와 전류를 입력하세요.'; }
+    } else { box.textContent = isV ? '범위와 전압을 입력하세요.' : '범위와 전류를 입력하세요.'; }
 
     var euIn = parseFloat($('#euIn').value), euBox = $('#euOut');
     if (isFinite(euIn) && isFinite(lo) && isFinite(hi) && hi !== lo) {
-      var mA = 4 + (euIn - lo) / (hi - lo) * 16;
-      euBox.innerHTML = '<div>공학 단위 ' + fmt(euIn, 3) + ' → <b>' + fmt(mA, 3) + ' mA</b>' + (mA < 4 || mA > 20 ? '<span class="calc-warn"> — 4–20mA 범위 밖입니다.</span>' : '') + '</div>';
-    } else { euBox.textContent = '공학 단위 값을 입력하면 전류로 환산합니다.'; }
+      if (isV) {
+        var vOut = (euIn - lo) / (hi - lo) * 10;
+        euBox.innerHTML = '<div>공학 단위 ' + fmt(euIn, 3) + ' → <b>' + fmt(vOut, 3) + ' V</b>' + (vOut < 0 || vOut > 10 ? '<span class="calc-warn"> — 0–10V 범위 밖입니다.</span>' : '') + '</div>';
+      } else {
+        var mA = 4 + (euIn - lo) / (hi - lo) * 16;
+        euBox.innerHTML = '<div>공학 단위 ' + fmt(euIn, 3) + ' → <b>' + fmt(mA, 3) + ' mA</b>' + (mA < 4 || mA > 20 ? '<span class="calc-warn"> — 4–20mA 범위 밖입니다.</span>' : '') + '</div>';
+      }
+    } else { euBox.textContent = isV ? '공학 단위 값을 입력하면 전압으로 환산합니다.' : '공학 단위 값을 입력하면 전류로 환산합니다.'; }
 
     var mode = $('#anMode').value, raw = parseFloat($('#anRaw').value);
     var aLo = parseFloat($('#anLo').value), aHi = parseFloat($('#anHi').value);
@@ -778,6 +814,9 @@
   heroStats(); quickCodes(); renderChips(); renderGrid(); renderInterp(); updateBadge();
   $('#sortSel').addEventListener('change', function (e) { state.sort = e.target.value; renderGrid(); });
   $('#savedOnly').addEventListener('change', function (e) { state.savedOnly = e.target.checked; renderGrid(); });
+  $$('#maMode [data-mamode]').forEach(function (b) {
+    b.addEventListener('click', function () { state.maMode = b.getAttribute('data-mamode'); renderCalc(); });
+  });
 
   /* hash deep link */
   function fromHash() {

@@ -62,10 +62,13 @@ footer.f a{margin-right:.9rem}
   details[open] summary::after{content:""}
   h2{page-break-after:avoid}
 }
+.shock{position:sticky;top:0;z-index:9;background:#3a1113;color:#ffe6e6;border-bottom:2px solid var(--warn);font-size:.86rem;font-weight:600;line-height:1.5;padding:.55rem 1rem;text-align:center}
+@media(prefers-color-scheme:light){.shock{background:#fff1f1;color:#7a1414}}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"지멘스 7001 연결 설정 시작 원인·조치","inLanguage":"ko","url":"https://sw391011-png.github.io/siemens/code/7001/","description":"7001 연결 설정 시작 — 연결 설정을 처음 시작한 상태입니다(TSEND_C). MB_CLIENT에서는 연결/해제 요청에 대한 서버 응답을 기다리는 첫 호출입니다. 주요 원인: 정상 진행 중, 상대가 응답하지 않으면 이 상태에서 오래 머묾.","about":[{"@type":"Thing","name":"7001"},{"@type":"Thing","name":"16#7001"}],"author":{"@type":"Organization","name":"PLC 닥터"},"publisher":{"@type":"Organization","name":"PLC 닥터"},"dateModified":"2026-12-16","citation":["https://docs.tia.siemens.cloud/r/en-us/v21/open-user-communication-s7-1200-s7-1500-s7-1200-g2/tsend_c-establishing-a-connection-and-sending-data-s7-1200-s7-1500-s7-1200-g2/tsend_c-establishing-a-connection-and-sending-data-s7-1200-s7-1500-s7-1200-g2","https://docs.tia.siemens.cloud/r/en-us/v21/modbus-tcp-s7-1200-s7-1500-s7-1200-g2/modbus-tcp-for-the-library-versions-v4.0-and-later-of-the-s7-1200-cpus-and-as-of-v3.x-of-the-s7-1500-cpus-s7-1200-s7-1500-s7-1200-g2/mb_client-communicating-via-profinet-as-a-modbus-tcp-client-s7-1200-s7-1500-s7-1200-g2/parameter-status-s7-1200-s7-1500-s7-1200-g2"]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"7001은(는) 무슨 뜻인가요?","acceptedAnswer":{"@type":"Answer","text":"연결 설정을 처음 시작한 상태입니다(TSEND_C). MB_CLIENT에서는 연결/해제 요청에 대한 서버 응답을 기다리는 첫 호출입니다."}},{"@type":"Question","name":"7001 조치 방법은?","acceptedAnswer":{"@type":"Answer","text":"BUSY가 1인지 확인하고 잠시 기다립니다. 계속 머물면 상대 IP·포트·방화벽과 케이블을 확인합니다."}}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"PLC 닥터","item":"https://sw391011-png.github.io/siemens/"},{"@type":"ListItem","position":2,"name":"코드 전체 목록","item":"https://sw391011-png.github.io/siemens/code/"},{"@type":"ListItem","position":3,"name":"7001","item":"https://sw391011-png.github.io/siemens/code/7001/"}]}]}</script>
 </head>
 <body>
+<div class="shock" role="note">⚡ 감전 주의: 전원 차단 후 DC링크 커패시터 방전(최소 5분 이상 대기 및 잔류전압 확인) 전까지 단자 접촉 금지</div>
 <header class="top"><div class="in"><a href="/siemens/"><b>PLC 닥터</b></a>
 <span class="tag">지멘스 알람 한글 해석</span>
 <a class="tag" href="/siemens/code/">코드 전체 목록</a>

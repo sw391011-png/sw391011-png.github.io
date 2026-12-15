@@ -62,10 +62,13 @@ footer.f a{margin-right:.9rem}
   details[open] summary::after{content:""}
   h2{page-break-after:avoid}
 }
+.shock{position:sticky;top:0;z-index:9;background:#3a1113;color:#ffe6e6;border-bottom:2px solid var(--warn);font-size:.86rem;font-weight:600;line-height:1.5;padding:.55rem 1rem;text-align:center}
+@media(prefers-color-scheme:light){.shock{background:#fff1f1;color:#7a1414}}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"지멘스 RUN S7-1500 LED 조합 판정표 원인·조치","inLanguage":"ko","url":"https://sw391011-png.github.io/siemens/code/run/","description":"RUN S7-1500 LED 조합 판정표 — RUN/STOP·ERROR·MAINT 세 LED의 조합으로 상태를 읽습니다. LED만으로 원인을 단정하지 말고 진단 버퍼를 함께 봅니다.","about":[{"@type":"Thing","name":"RUN"},{"@type":"Thing","name":"STOP"},{"@type":"Thing","name":"ERROR"}],"author":{"@type":"Organization","name":"PLC 닥터"},"publisher":{"@type":"Organization","name":"PLC 닥터"},"dateModified":"2026-12-16","citation":["https://docs.tia.siemens.cloud/r/simatic_s7_1500_et_200mp_manual_collection_enus_21/device-specific-information/central-processing-units/cpu-1511-1-pn-6es7511-1al03-0ab0/interrupts-error-messages-diagnostics-and-system-alarms/status-and-error-display-of-the-cpu"]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"RUN은(는) 무슨 뜻인가요?","acceptedAnswer":{"@type":"Answer","text":"RUN/STOP·ERROR·MAINT 세 LED의 조합으로 상태를 읽습니다. LED만으로 원인을 단정하지 말고 진단 버퍼를 함께 봅니다."}},{"@type":"Question","name":"RUN 조치 방법은?","acceptedAnswer":{"@type":"Answer","text":"RUN 녹색·나머지 소등: 정상 RUN. RUN 황색·나머지 소등: STOP. 진단 버퍼의 STOP 직전 항목을 봅니다. RUN 녹색·ERROR 적색 점멸: 진단 이벤트 있음. RUN 녹색·MAINT 황색 점등: 정비 요구(하드웨어 점검/교체 임박). RUN 녹색·MAINT 황색 점멸: 구성 불량(Bad configuration). RUN 황색·ERROR 적색 점멸·MAINT 황색 점멸: CPU 오류 상태 — 진단 버퍼 확인. 모두 소등: CPU 전원 부족."}}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"PLC 닥터","item":"https://sw391011-png.github.io/siemens/"},{"@type":"ListItem","position":2,"name":"코드 전체 목록","item":"https://sw391011-png.github.io/siemens/code/"},{"@type":"ListItem","position":3,"name":"RUN","item":"https://sw391011-png.github.io/siemens/code/run/"}]}]}</script>
 </head>
 <body>
+<div class="shock" role="note">⚡ 감전 주의: 전원 차단 후 DC링크 커패시터 방전(최소 5분 이상 대기 및 잔류전압 확인) 전까지 단자 접촉 금지</div>
 <header class="top"><div class="in"><a href="/siemens/"><b>PLC 닥터</b></a>
 <span class="tag">지멘스 알람 한글 해석</span>
 <a class="tag" href="/siemens/code/">코드 전체 목록</a>

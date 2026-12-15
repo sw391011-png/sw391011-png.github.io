@@ -182,9 +182,10 @@ ${style}
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>
 </head>
 <body>
-<header class="top"><div class="in"><a href="/siemens/"><b>PLC 닥터</b></a>
+<div class="shock" role="note">⚡ 감전 주의: 전원 차단 후 DC링크 커패시터 방전(최소 5분 이상 대기 및 잔류전압 확인) 전까지 단자 접촉 금지</div><header class="top"><div class="in"><a href="/siemens/"><b>PLC 닥터</b></a>
 <span class="tag">지멘스 알람 한글 해석</span>
 <a class="tag" href="/siemens/code/">코드 전체 목록</a>
+<a class="tag" href="/siemens/#view=dict">파라미터·용어</a>
 <a class="tag" href="https://eeelect.tistory.com/" target="_blank" rel="noopener">전기전기전기 블로그</a>
 </div></header>
 <div class="wrap">${b}</div>

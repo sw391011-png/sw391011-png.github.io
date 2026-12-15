@@ -62,10 +62,13 @@ footer.f a{margin-right:.9rem}
   details[open] summary::after{content:""}
   h2{page-break-after:avoid}
 }
+.shock{position:sticky;top:0;z-index:9;background:#3a1113;color:#ffe6e6;border-bottom:2px solid var(--warn);font-size:.86rem;font-weight:600;line-height:1.5;padding:.55rem 1rem;text-align:center}
+@media(prefers-color-scheme:light){.shock{background:#fff1f1;color:#7a1414}}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"지멘스 OB86 Fault_ID 읽기 원인·조치","inLanguage":"ko","url":"https://sw391011-png.github.io/siemens/code/ob86/","description":"OB86 Fault_ID 읽기 — DP 마스터 시스템·PROFINET IO 시스템·IO 디바이스·일부 서브모듈의 고장/복귀에서 OB86이 호출됩니다. 시작 정보의 Event_Class와 Fault_ID로 원인을 구분합니다. 주요 원인: IO 디바이스 전원/케이블 단선, 스테이…","about":[{"@type":"Thing","name":"OB86"},{"@type":"Thing","name":"랙 오류"},{"@type":"Thing","name":"스테이션 오류"}],"author":{"@type":"Organization","name":"PLC 닥터"},"publisher":{"@type":"Organization","name":"PLC 닥터"},"dateModified":"2026-12-16","citation":["https://docs.tia.siemens.cloud/r/en-us/v21/functional-description-of-s7-1500-cpus-s7-1500/organization-blocks-s7-1500/description-of-all-types-of-organization-blocks-s7-1500/rack-error-ob-s7-1500"]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"OB86은(는) 무슨 뜻인가요?","acceptedAnswer":{"@type":"Answer","text":"DP 마스터 시스템·PROFINET IO 시스템·IO 디바이스·일부 서브모듈의 고장/복귀에서 OB86이 호출됩니다. 시작 정보의 Event_Class와 Fault_ID로 원인을 구분합니다."}},{"@type":"Question","name":"OB86 조치 방법은?","acceptedAnswer":{"@type":"Answer","text":"OB86 시작 정보의 LADDR로 고장 장치를 특정합니다. Event_Class 39는 incoming, 38은 outgoing입니다. Fault_ID로 IO 시스템/디바이스/서브모듈을 구분합니다. 해당 장치의 전원·링크·장치명을 확인합니다."}}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"PLC 닥터","item":"https://sw391011-png.github.io/siemens/"},{"@type":"ListItem","position":2,"name":"코드 전체 목록","item":"https://sw391011-png.github.io/siemens/code/"},{"@type":"ListItem","position":3,"name":"OB86","item":"https://sw391011-png.github.io/siemens/code/ob86/"}]}]}</script>
 </head>
 <body>
+<div class="shock" role="note">⚡ 감전 주의: 전원 차단 후 DC링크 커패시터 방전(최소 5분 이상 대기 및 잔류전압 확인) 전까지 단자 접촉 금지</div>
 <header class="top"><div class="in"><a href="/siemens/"><b>PLC 닥터</b></a>
 <span class="tag">지멘스 알람 한글 해석</span>
 <a class="tag" href="/siemens/code/">코드 전체 목록</a>

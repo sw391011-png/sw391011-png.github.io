@@ -62,10 +62,13 @@ footer.f a{margin-right:.9rem}
   details[open] summary::after{content:""}
   h2{page-break-after:avoid}
 }
+.shock{position:sticky;top:0;z-index:9;background:#3a1113;color:#ffe6e6;border-bottom:2px solid var(--warn);font-size:.86rem;font-weight:600;line-height:1.5;padding:.55rem 1rem;text-align:center}
+@media(prefers-color-scheme:light){.shock{background:#fff1f1;color:#7a1414}}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"지멘스 ZSW1 상태워드 비트 해석 원인·조치","inLanguage":"ko","url":"https://sw391011-png.github.io/siemens/code/zsw1/","description":"ZSW1 상태워드 비트 해석 — ZSW1은 드라이브가 PLC에 보내는 16비트 상태입니다. 비트 0~10은 PROFIdrive 정의, 11~15는 제조사 정의입니다.","about":[{"@type":"Thing","name":"ZSW1"},{"@type":"Thing","name":"r0899"},{"@type":"Thing","name":"상태워드"}],"author":{"@type":"Organization","name":"PLC 닥터"},"publisher":{"@type":"Organization","name":"PLC 닥터"},"dateModified":"2026-12-16","citation":["https://cache.industry.siemens.com/dl/files/275/109981275/att_1314024/v1/A6V10556730.pdf"]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"ZSW1 상태워드 비트 해석은(는) 무슨 뜻인가요?","acceptedAnswer":{"@type":"Answer","text":"ZSW1은 드라이브가 PLC에 보내는 16비트 상태입니다. 비트 0~10은 PROFIdrive 정의, 11~15는 제조사 정의입니다."}},{"@type":"Question","name":"ZSW1 상태워드 비트 해석 조치 방법은?","acceptedAnswer":{"@type":"Answer","text":"ZSW1.0 준비, .1 운전 준비, .2 운전 인에이블을 확인합니다. .3이 1이면 폴트, .7이 1이면 경고입니다. .6이 1이면 스위치온 금지 — Enable이 안 되는 직접 원인입니다. .9는 마스터 제어 요청, .10은 비교 속도 도달입니다. 값을 16진수로 입력하면 이 앱의 상태워드 화면에서 비트를 풀 수 있습니다."}}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"PLC 닥터","item":"https://sw391011-png.github.io/siemens/"},{"@type":"ListItem","position":2,"name":"코드 전체 목록","item":"https://sw391011-png.github.io/siemens/code/"},{"@type":"ListItem","position":3,"name":"ZSW1","item":"https://sw391011-png.github.io/siemens/code/zsw1/"}]}]}</script>
 </head>
 <body>
+<div class="shock" role="note">⚡ 감전 주의: 전원 차단 후 DC링크 커패시터 방전(최소 5분 이상 대기 및 잔류전압 확인) 전까지 단자 접촉 금지</div>
 <header class="top"><div class="in"><a href="/siemens/"><b>PLC 닥터</b></a>
 <span class="tag">지멘스 알람 한글 해석</span>
 <a class="tag" href="/siemens/code/">코드 전체 목록</a>
