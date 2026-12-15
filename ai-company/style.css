@@ -355,3 +355,10 @@ button.ghost { background: transparent; }
 .vault-tree summary { cursor: pointer; color: var(--accent2); }
 .vault-tree pre { background: rgba(0,0,0,.3); border: 1px solid var(--line); border-radius: 10px; padding: .6rem .8rem; overflow-x: auto; font-size: .78rem; line-height: 1.6; margin: .4rem 0; }
 .vault-hint { margin: .4rem 0 0; color: #7fe0a0; }
+
+/* v9: 내 PC 연결기 */
+.bridge { border-color: rgba(255,107,74,.45); }
+.pill { font-size: .7rem; background: var(--grad); color: #fff; border-radius: 999px; padding: .05rem .5rem; vertical-align: middle; margin-left: .3rem; }
+.bridge-steps { margin: .4rem 0; padding-left: 1.3rem; font-size: .9rem; color: #cfd3dc; }
+.bridge-steps li { margin: .2rem 0; }
+.bridge code, .bridge-steps code { background: rgba(0,0,0,.35); border: 1px solid var(--line); border-radius: 6px; padding: 0 .3rem; font-size: .82rem; }

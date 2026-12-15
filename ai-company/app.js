@@ -26,6 +26,7 @@
       models: ['openai/gpt-6.2-sol', 'google/gemini-3.8-flash', 'anthropic/claude-sonnet-5-5'],
       keyHint: '해당 서비스의 키', keyUrl: ''
     },
+    bridge: { label: '내 PC 연결기 (구독 CLI, 자동 대화)', short: 'PC 연결기', models: ['claude', 'codex', 'gemini'] },
     manual: { label: '채팅창 연결 (키 없이, 로그인한 앱)', short: '채팅창', models: ['ChatGPT', 'Gemini', 'Claude', '피클', '뮤즈'] },
     demo: { label: '체험 모드 (키 없이)', short: '체험', models: ['demo'] },
     human: { label: '나 (사장님이 직접 참여)', short: '나', models: [''] }
@@ -165,6 +166,7 @@
         const hint = rs.provider === 'human' ? '회의 때 내 차례에 직접 입력해요.'
           : rs.provider === 'manual' ? `지금: ${rs.app} 채팅창 (키 없이, 로그인한 앱에 붙여넣기)` + (s.provider !== 'manual' ? ' · 이 AI 키가 없어 채팅창으로 대신해요' : '')
           : rs.provider === 'demo' ? '지금: 체험 모드 (예시 답변)'
+          : rs.provider === 'bridge' ? `지금: 내 PC 연결기 · ${rs.model} (로그인한 ${rs.app} 구독으로 자동 대화)`
           : `지금: ${PROVIDERS[rs.provider].short} API · ${rs.model}` + (s.provider === 'manual' ? ' (API 키가 있어 자동 전환)' : '');
         const hp = el('p', 'muted staff-now', hint);
         q('.s-role').closest('label').before(hp);
@@ -217,7 +219,35 @@
   });
 
   /* ── API 키 ───────────────────────────────────────────── */
+  function renderBridge() {
+    const box = $('#bridgeCard'); if (!box) return;
+    const names = { claude: 'Claude Code', codex: 'Codex (ChatGPT)', gemini: 'Gemini CLI' };
+    const on = Object.keys(names).filter(k => bridgeTools[k]);
+    box.innerHTML = `<h3>🔌 내 PC 연결기 · 붙여넣기 없이 자동 대화 <span class="pill">추천</span></h3>
+      <p class="muted">PC에 로그인해 둔 <b>Claude Code·Codex·Gemini CLI</b>를 이어서, 직원들이 API 키 없이 <b>내 구독으로</b> 서로 자동으로 대화해요. 연결되면 채팅창 직원은 자동으로 연결기로 바뀌어요.</p>
+      <ol class="bridge-steps">
+        <li><a href="https://nodejs.org/" target="_blank" rel="noopener">Node.js</a>를 설치하고, 쓰고 싶은 CLI에 로그인해 두기 <span class="muted">(claude · codex login · gemini)</span></li>
+        <li><a href="bridge/aico-bridge.mjs" download>연결기 파일(aico-bridge.mjs) 받기</a> → 받은 폴더에서 <code>node aico-bridge.mjs</code> 실행</li>
+        <li>창에 나온 <b>토큰</b>을 아래에 붙여넣고 「연결 확인」 (크롬이 「로컬 네트워크 접근」을 물으면 허용)</li>
+      </ol>
+      <div class="row"><label class="grow">연결기 주소<input id="bridgeUrl" value="${esc(bridgeUrl())}"></label>
+        <label class="grow">토큰<input id="bridgeToken" type="password" autocomplete="off" value="${esc(keys.bridge || '')}" placeholder="연결기 창의 토큰"></label>
+        <button id="bridgeTest" class="primary">연결 확인</button></div>
+      <p id="bridgeOut" class="${on.length ? 'vault-on' : 'muted'}">${keys.bridge ? (on.length ? '● 연결됨: ' + on.map(k => names[k]).join(', ') : '아직 확인 안 됨 · 연결기를 켜고 「연결 확인」을 눌러 주세요') : '토큰을 넣으면 연결돼요.'}</p>
+      <details class="vault-tree"><summary>폰에서도 쓰려면</summary><p class="muted">PC와 폰에 <a href="https://tailscale.com/download" target="_blank" rel="noopener">Tailscale</a>을 켜고, PC에서 <code>tailscale serve --bg 8787</code>을 실행하세요. 나오는 <code>https://내PC이름….ts.net</code> 주소를 폰의 연결기 주소에 넣고 같은 토큰을 쓰면 돼요. 회의는 PC의 CLI가 하고, 기록은 한 곳에 쌓여요.</p></details>`;
+    $('#bridgeUrl').onchange = e => { conf.bridgeUrl = e.target.value.trim(); saveConf(); };
+    $('#bridgeToken').onchange = e => { keys.bridge = e.target.value.trim(); saveKeys(); };
+    $('#bridgeTest').onclick = async () => {
+      conf.bridgeUrl = $('#bridgeUrl').value.trim(); saveConf();
+      keys.bridge = $('#bridgeToken').value.trim(); saveKeys();
+      const out = $('#bridgeOut'); out.className = 'muted'; out.textContent = '연결기 확인 중…';
+      try { await bridgeCheck(true); renderBridge(); alertBox(Object.values(bridgeTools).some(Boolean) ? '🔌 연결기와 이어졌어요.' : '연결은 됐지만 로그인된 CLI가 없어요.'); }
+      catch (e) { out.className = 'danger'; out.textContent = '❌ ' + (e.message === 'Failed to fetch' ? '연결기에 닿지 않아요. 연결기 창이 켜져 있는지, 주소가 맞는지 확인해 주세요.' : e.message); }
+    };
+  }
+
   function renderKeys() {
+    renderBridge();
     const list = $('#keyList');
     list.innerHTML = '';
     ['claude', 'openai', 'gemini', 'custom'].forEach(k => {
@@ -263,6 +293,28 @@
   /* 직원이 실제로 어떻게 말할지 정한다.
      - 채팅창 직원: 그 앱(ChatGPT·Gemini·Claude)의 API 키가 있으면 API로, 없으면 채팅창으로
      - API 직원: 키가 없으면 체험 모드 대신 같은 회사의 채팅창으로 */
+  /* 내 PC 연결기(bridge/aico-bridge.mjs): 로그인한 CLI로 키 없이 자동 대화 */
+  const BRIDGE_TOOL = { openai: 'codex', claude: 'claude', gemini: 'gemini' };
+  const BRIDGE_APP = { codex: 'ChatGPT', claude: 'Claude', gemini: 'Gemini' };
+  let bridgeTools = load('aico_bridge_tools', {});
+  const bridgeUrl = () => (conf.bridgeUrl || 'http://127.0.0.1:8787').replace(/\/$/, '');
+  const bridgeHas = t => !!(t && keys.bridge && bridgeTools[t]);
+  async function bridgeFetch(path, init) {
+    const res = await fetch(bridgeUrl() + path, Object.assign({}, init, { headers: Object.assign({ authorization: 'Bearer ' + (keys.bridge || ''), 'content-type': 'application/json' }, (init || {}).headers) }));
+    let j = {}; try { j = await res.json(); } catch {}
+    if (!res.ok) throw new Error(j.error || `연결기 응답 오류 HTTP ${res.status}`);
+    return j;
+  }
+  async function bridgeCheck(refresh) {
+    if (!keys.bridge) { bridgeTools = {}; return null; }
+    try {
+      const j = await bridgeFetch('/health' + (refresh ? '?refresh=1' : ''));
+      bridgeTools = j.tools || {};
+    } catch (e) { bridgeTools = {}; throw e; }
+    finally { localStorage.setItem('aico_bridge_tools', JSON.stringify(bridgeTools)); renderAttendees(); renderStaff(); }
+    return bridgeTools;
+  }
+
   function appProvider(name) {
     const n = String(name || '');
     if (/chat\s*gpt|지피티|openai|gpt/i.test(n)) return 'openai';
@@ -276,10 +328,13 @@
     if (p === 'manual') {
       const ap = appProvider(s.model);
       if (ap && keys[ap]) return { provider: ap, model: s.apiModel || PROVIDERS[ap].models[0], app: s.model };
+      if (ap && bridgeHas(BRIDGE_TOOL[ap])) return { provider: 'bridge', model: BRIDGE_TOOL[ap], app: s.model };
       return { provider: 'manual', model: s.model, app: s.model };
     }
+    if (p === 'bridge') return bridgeHas(s.model) ? { provider: 'bridge', model: s.model, app: BRIDGE_APP[s.model] } : { provider: 'manual', model: BRIDGE_APP[s.model] || 'ChatGPT', app: BRIDGE_APP[s.model] || 'ChatGPT' };
     if (p === 'custom') return keys.custom && conf.customBase ? { provider: 'custom', model: s.model } : { provider: 'demo', model: 'demo' };
     if (keys[p]) return { provider: p, model: s.model };
+    if (bridgeHas(BRIDGE_TOOL[p])) return { provider: 'bridge', model: BRIDGE_TOOL[p], app: PROVIDER_APP[p] };
     return { provider: 'manual', model: PROVIDER_APP[p], app: PROVIDER_APP[p] };
   }
   function effectiveProvider(s) { return resolveStaff(s).provider; }
@@ -296,6 +351,11 @@
   async function callAIx(s, system, user, signal, opts) {
     const web = !!(opts && opts.web);
     const provider = s.provider;
+    if (provider === 'bridge') {
+      const j = await bridgeFetch('/chat', { method: 'POST', signal, body: JSON.stringify({ tool: s.model, system, prompt: user }) });
+      if (!j.text) throw new Error('연결기에서 빈 응답');
+      return { text: j.text, sources: [] };
+    }
     const key = keys[provider];
     if (provider !== 'demo' && !key) throw new Error('API 키가 없습니다');
 
@@ -415,7 +475,7 @@
     const box = $('#attendees');
     box.innerHTML = '참석자: ' + conf.staff.map(s => {
       const r = resolveStaff(s); const p = r.provider;
-      const tag = p === 'human' ? '직접 참여' : p === 'demo' ? '체험' : p === 'manual' ? `${r.app || '직접'} 채팅창` : `${PROVIDERS[p].short} API`;
+      const tag = p === 'human' ? '직접 참여' : p === 'demo' ? '체험' : p === 'manual' ? `${r.app || '직접'} 채팅창` : p === 'bridge' ? `${r.app} · PC 자동` : `${PROVIDERS[p].short} API`;
       return `<span class="chip">${esc(s.emoji || '')} ${esc(s.name)} <small>${esc(s.title)} · ${esc(tag)}</small></span>`;
     }).join(' ');
     const demoCount = conf.staff.filter(s => effectiveProvider(s) === 'demo').length;
@@ -444,6 +504,7 @@
       '- 확인하지 않은 수치를 사실처럼 말하지 않는다. 추정이면 추정이라고 말한다.',
       meeting.web && !isSummary ? '- 웹 검색으로 최신 정보를 확인하고, 확인한 사실은 어디서 봤는지 짧게 밝힌다.' : '',
       '- 사장님이 한 말이 있으면 우선적으로 반영한다.',
+      meeting.auto ? `- 오늘 사장님은 회의를 지켜보기만 한다. 사장님 답을 기다리지 말고 너희끼리 서로의 발언을 이어받아 결론까지 낸다.${isSummary ? ' 너는 오늘 회의의 진행·정리를 맡았다.' : ''}` : '',
       vaultMemoText(s, meeting)
     ].filter(Boolean).join('\n');
   }
@@ -512,7 +573,7 @@
     return {
       id: uid(), topic, createdAt: Date.now(), updatedAt: Date.now(),
       company: clone(conf.company), staff: snapshotStaff(),
-      length: $('#length').value, mode: $('#mode').value, web: $('#webOn').checked, rounds: 0, messages: []
+      length: $('#length').value, mode: $('#mode').value, web: $('#webOn').checked, auto: $('#autoOn').checked, rounds: 0, messages: []
     };
   }
 
@@ -714,6 +775,10 @@
     }
   }
 
+  /* 나 빼고 회의: 사람 직원은 발언 차례를 건너뛰고, 마무리는 첫 AI 직원이 맡는다 */
+  const isHumanStaff = s => (s.effective || resolveStaff(s).provider) === 'human';
+  const meetingLead = m => (m.auto ? m.staff.find(x => !isHumanStaff(x)) : null) || m.staff[0];
+
   async function runRounds(n, withSummary) {
     ctrl = new AbortController();
     try {
@@ -724,6 +789,7 @@
         const roundNo = current.rounds;
         for (const s of current.staff) {
           if (ctrl.signal.aborted) return;
+          if (current.auto && isHumanStaff(s)) continue;
           flushOwner();
           setRunning(true, `${current.rounds}라운드 · ${s.name} 발언 중`);
           await speak(s, false);
@@ -734,7 +800,7 @@
       }
       if (withSummary && !ctrl.signal.aborted) {
         flushOwner();
-        const lead = current.staff[0];
+        const lead = meetingLead(current);
         setRunning(true, `${lead.name}이(가) 회의록 정리 중`);
         await speak(lead, true);
         const last = current.messages[current.messages.length - 1];
@@ -992,9 +1058,11 @@
     const rounds = parseInt($('#rounds').value, 10) || 1;
     const out = OUT_TOKENS[$('#length').value] || 450;
     const turns = [];
-    for (let i = 0; i < rounds; i++) staff.forEach(x => turns.push({ ...x, sum: false }));
-    if ($('#summaryOn').checked && staff[0]) turns.push({ ...staff[0], sum: true });
-    let ctx = 0, calls = 0, usd = 0, unknown = new Set(), chat = 0;
+    const auto = $('#autoOn').checked, act = staff.filter(x => !(auto && x.r.provider === 'human'));
+    for (let i = 0; i < rounds; i++) act.forEach(x => turns.push({ ...x, sum: false }));
+    const lead = (auto ? act[0] : staff[0]);
+    if ($('#summaryOn').checked && lead) turns.push({ ...lead, sum: true });
+    let ctx = 0, calls = 0, usd = 0, unknown = new Set(), chat = 0, bridge = 0;
     turns.forEach(t => {
       const o = t.sum ? 700 : out;
       const p = t.r.provider;
@@ -1005,21 +1073,26 @@
         if (pr) usd += (input * pr.in + o * pr.out) / 1e6;
         else unknown.add(PROVIDERS[p].short);
       } else if (p === 'manual') chat++;
+      else if (p === 'bridge') bridge++;
       ctx += o;
     });
-    return { calls, chat, usd, unknown: [...unknown] };
+    return { calls, chat, bridge, usd, unknown: [...unknown] };
   }
   function renderCost() {
     const box = $('#costInfo'); if (!box) return;
     const e = estimateCost();
-    if (!e.calls) { box.innerHTML = e.chat ? `💸 API 요금 없음 · 채팅창 붙여넣기 ${e.chat}번` : '💸 API 요금 없음'; return; }
+    const extra = [e.bridge ? `PC 연결기 자동 발언 ${e.bridge}번(구독 사용량)` : '', e.chat ? `채팅창 붙여넣기 ${e.chat}번` : ''].filter(Boolean).join(' · ');
+    if (!e.calls) { box.innerHTML = '💸 API 요금 없음' + (extra ? ' · ' + extra : ''); return; }
     const lo = Math.max(1, Math.round(e.usd * USD_KRW)), hi = Math.max(lo + 1, Math.round(e.usd * USD_KRW * 3));
     let t = `💸 API 호출 약 ${e.calls}번 · 예상 ${e.usd ? `${lo.toLocaleString()}~${hi.toLocaleString()}원` : '금액 미확인'}`;
     if (e.unknown.length) t += ` (${e.unknown.join('·')} 요금은 공식 가격표 확인)`;
     if ($('#webOn').checked) t += ' · 웹 검색 요금 별도';
+    if (extra) t += ' · ' + extra;
     box.innerHTML = t + `<br><span class="muted">추정치예요. 생각하는 모델은 더 나올 수 있고, 환율 ${USD_KRW.toLocaleString()}원 기준이에요.</span>`;
   }
-  ['#rounds', '#length', '#summaryOn', '#webOn'].forEach(id => $(id).addEventListener('change', renderCost));
+  ['#rounds', '#length', '#summaryOn', '#webOn', '#autoOn'].forEach(id => $(id).addEventListener('change', renderCost));
+  $('#autoOn').checked = conf.autoRun !== false;
+  $('#autoOn').addEventListener('change', e => { conf.autoRun = e.target.checked; saveConf(); });
 
   /* ── 예시 안건 ── */
   const TOPIC_IDEAS = [
@@ -1213,5 +1286,6 @@
   $('#btnVault').addEventListener('click', () => { if (current) vaultSave(current, true); });
   setRunning(false, '');
   loadModels();
+  if (keys.bridge) bridgeCheck(false).catch(() => {});
   if (!keys.claude && !keys.openai && !keys.gemini) $('#topic').placeholder = '예) 우리 회사 첫 번째 상품으로 무엇을 만들까? (키 없이도 체험 모드로 바로 해볼 수 있어요)';
 })();
