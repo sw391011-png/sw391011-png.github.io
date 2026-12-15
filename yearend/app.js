@@ -862,9 +862,9 @@ function buildPlan(base, s) {
   const pensionCap = Math.max(0, base.pension.cap);
   const capLimited = pensionCap < base.pension.room;
 
-  // 고향사랑기부 구간 (rate = 환급 기준, taxRate = 국세 결정세액 기준)
+  // 고향사랑기부 구간 (rate = 환급 기준, taxRate = 국세 결정세액 기준 — 첫 10만원은 지방세 포함 100%라 국세분은 100/110)
   const hBrackets = [
-    { from: 0, to: 100000, rate: 1.0, taxRate: 1.0, label: '첫 10만원은 전액 환급' },
+    { from: 0, to: 100000, rate: 1.0, taxRate: 100 / 110, label: '첫 10만원은 전액 환급' },
     { from: 100000, to: 200000, rate: 0.44, taxRate: 0.40, label: '10~20만원 구간 44%' },
     { from: 200000, to: HOMETOWN_LIMIT, rate: 0.165, taxRate: 0.15, label: '20만원 초과 16.5%' }
   ];
