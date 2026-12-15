@@ -24,7 +24,7 @@ import { mkdtempSync, readFileSync, writeFileSync, existsSync, rmSync } from 'no
 import { tmpdir, homedir } from 'node:os';
 import { join } from 'node:path';
 
-const VERSION = '1.0.0';
+const VERSION = '1.1.0';
 const args = process.argv.slice(2);
 const arg = (name, def) => { const i = args.indexOf(name); return i >= 0 && args[i + 1] ? args[i + 1] : def; };
 const PORT = parseInt(arg('--port', '8787'), 10);
@@ -33,6 +33,8 @@ const ORIGINS = new Set(['https://sw391011-png.github.io', 'http://localhost:800
 args.forEach((a, i) => { if (a === '--origin' && args[i + 1]) ORIGINS.add(args[i + 1].replace(/\/$/, '')); });
 const WIN = process.platform === 'win32';
 const TIMEOUT_MS = 4 * 60 * 1000;
+const APP_URL = arg('--app', 'https://sw391011-png.github.io/ai-company/');
+const OPEN = args.includes('--open');
 
 /* 토큰 */
 const CONF_FILE = join(homedir(), '.aico-bridge.json');
@@ -153,4 +155,15 @@ server.listen(PORT, HOST, async () => {
   console.log('   → 웹앱 「API 키」 탭의 「내 PC 연결기」에 주소와 토큰을 넣고 「연결 확인」을 누르세요.\n');
   Object.entries(TOOLS).forEach(([k, t]) => console.log(`   ${tools[k] ? '✅' : '⬜'} ${t.name}${tools[k] ? '  ' + tools[k] : '  (없음 · ' + t.install + ')'}`));
   console.log('\n   이 창을 닫으면 연결이 끊겨요. 끄려면 Ctrl+C\n');
+  if (OPEN) {
+    // 브라우저로 웹앱을 열면서 주소·토큰을 자동으로 넘긴다(# 뒤라 서버로 가지 않는다)
+    const url = `${APP_URL}#pair=${encodeURIComponent(conf.token)}&bridge=http://127.0.0.1:${PORT}`;
+    const [c, a] = WIN ? ['cmd', ['/c', 'start', '""', `"${url}"`]] : process.platform === 'darwin' ? ['open', [url]] : ['xdg-open', [url]];
+    const fail = () => console.log('   브라우저가 열리지 않으면 이 주소를 복사해 열어 주세요:\n   ' + url + '\n');
+    try {
+      const ch = spawn(c, a, { detached: true, stdio: 'ignore', windowsVerbatimArguments: WIN });
+      ch.on('error', fail); ch.unref();
+      console.log('   🌐 브라우저에서 AI 회사를 열어 자동으로 연결해요.\n');
+    } catch { fail(); }
+  }
 });

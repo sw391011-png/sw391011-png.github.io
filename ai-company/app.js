@@ -497,22 +497,88 @@
   });
 
   /* ── API 키 ───────────────────────────────────────────── */
+  /* 연결기 설정 과정 애니메이션: 4장면을 3초씩 돌린다 */
+  let demoTimer = null;
+  function startDemo() {
+    const d = $('#bridgeDemo'); if (!d) return;
+    const scenes = [...d.querySelectorAll('.scene')], dots = [...d.querySelectorAll('.demo-dots [data-s]')], pp = d.querySelector('.demo-pp');
+    let i = 0, playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const show = n => { i = (n + scenes.length) % scenes.length; scenes.forEach((s, k) => s.classList.toggle('on', k === i)); dots.forEach((b, k) => b.classList.toggle('on', k === i)); };
+    const tick = () => { clearTimeout(demoTimer); if (playing && document.body.contains(d)) demoTimer = setTimeout(() => { show(i + 1); tick(); }, 3200); };
+    dots.forEach(b => b.onclick = () => { show(+b.dataset.s); tick(); });
+    pp.onclick = () => { playing = !playing; pp.textContent = playing ? '⏸' : '▶'; tick(); };
+    pp.textContent = playing ? '⏸' : '▶';
+    show(0); tick();
+  }
+
   function renderBridge() {
     const box = $('#bridgeCard'); if (!box) return;
     const names = { claude: 'Claude Code', codex: 'Codex (ChatGPT)', gemini: 'Gemini CLI' };
     const on = Object.keys(names).filter(k => bridgeTools[k]);
     box.innerHTML = `<h3>🔌 내 PC 연결기 · 붙여넣기 없이 자동 대화 <span class="pill">추천</span></h3>
       <p class="muted">PC에 로그인해 둔 <b>Claude Code·Codex·Gemini CLI</b>를 이어서, 직원들이 API 키 없이 <b>내 구독으로</b> 서로 자동으로 대화해요. 연결되면 채팅창 직원은 자동으로 연결기로 바뀌어요.</p>
+      <div class="bridge-big">
+        <a class="dl-btn" href="bridge/aico-connect.bat" download="AI회사-연결기.bat">⬇️ 윈도우용 연결기 받기</a>
+        <span class="muted">받은 파일을 <b>더블클릭</b>하면 끝이에요. 필요한 프로그램 설치부터 연결까지 알아서 해요.</span>
+      </div>
       <ol class="bridge-steps">
-        <li><a href="https://nodejs.org/ko/download" target="_blank" rel="noopener">Node.js</a>를 설치하고, 쓰고 싶은 CLI에 로그인해 두기 <span class="muted">(claude · codex login · gemini)</span></li>
-        <li><a href="bridge/aico-bridge.mjs" download>연결기 파일(aico-bridge.mjs) 받기</a> → 받은 폴더에서 <code>node aico-bridge.mjs</code> 실행</li>
-        <li>창에 나온 <b>토큰</b>을 아래에 붙여넣고 「연결 확인」 (크롬이 「로컬 네트워크 접근」을 물으면 허용)</li>
+        <li>「Windows의 PC 보호」 창이 뜨면 <b>추가 정보 → 실행</b></li>
+        <li>설치를 물으면 <b>예</b> (처음 한 번만) · AI 프로그램이 없으면 무료 Gemini를 깔고 Google 로그인</li>
+        <li>브라우저에서 이 사이트가 다시 열리고 <b>「연결기와 자동으로 이어졌어요」</b>가 뜨면 완료. 검은 창은 켜 두세요</li>
       </ol>
+      <div class="demo" id="bridgeDemo" aria-label="연결기 설정 과정 애니메이션">
+        <div class="demo-screen">
+          <div class="scene s1"><div class="dwin"><div class="dbar">● ● ●  AI 회사 · 설정</div><div class="dpad"><span class="dl-btn fake">⬇️ 윈도우용 연결기 받기</span><div class="cursor"></div><div class="dfile">📄 AI회사-연결기.bat</div></div></div><p>① 받기 → 다운로드 폴더에서 <b>더블클릭</b></p></div>
+          <div class="scene s2"><div class="dwin blue"><div class="dpad"><b>Windows의 PC 보호</b><small>알 수 없는 앱의 실행을 막았습니다.</small><u>추가 정보</u><span class="dbtn">실행</span><div class="cursor"></div></div></div><p>② 파란 창이 뜨면 <b>추가 정보 → 실행</b></p></div>
+          <div class="scene s3"><div class="dwin term"><div class="dbar">명령 프롬프트 - AI회사-연결기.bat</div><div class="dpad mono"><i>[1/3] Node.js 준비 완료</i><i>[2/3] 연결기 최신 버전을 받는 중...</i><i>✅ Gemini CLI  0.40.0</i><i>🏢 AI 회사 연결기 실행 중</i><i>🌐 브라우저에서 AI 회사를 열어 자동으로 연결해요.</i></div></div><p>③ 검은 창이 알아서 설치·실행 (처음 한 번 「예」)</p></div>
+          <div class="scene s4"><div class="dwin"><div class="dbar">● ● ●  AI 회사</div><div class="dpad"><span class="chipx">📋 지피티 · PC 자동</span><span class="chipx">🛠️ 제미나이 · PC 자동</span><span class="chipx">📣 클로드 · PC 자동</span><div class="dtoast">🔌 PC 연결기와 자동으로 이어졌어요!</div></div></div><p>④ 브라우저가 열리며 <b>자동 연결 완료</b>. 검은 창은 켜 두기</p></div>
+        </div>
+        <div class="demo-dots"><button data-s="0"></button><button data-s="1"></button><button data-s="2"></button><button data-s="3"></button><button class="demo-pp">⏸</button></div>
+      </div>
+      <details class="guide-detail"><summary>📖 자세한 설명 (처음이라면 읽어 보세요)</summary>
+        <h4>이게 뭐예요?</h4>
+        <p>내 PC에서 돌아가는 작은 프로그램이에요. PC에 로그인해 둔 <b>Gemini CLI·Codex(ChatGPT)·Claude Code</b>를 이 사이트와 이어 줘서, 직원들이 붙여넣기 없이 서로 자동으로 대화해요. 요금은 각 서비스 구독(또는 무료 한도) 그대로이고, 대화 내용은 내 PC와 그 AI 회사 사이로만 오가요.</p>
+        <h4>가장 쉬운 방법 (윈도우)</h4>
+        <ol>
+          <li>위의 <b>「윈도우용 연결기 받기」</b>를 눌러 <code>AI회사-연결기.bat</code>을 받아요.</li>
+          <li>다운로드 폴더에서 파일을 <b>더블클릭</b>해요. 「Windows의 PC 보호」 창이 뜨면 <b>추가 정보 → 실행</b>.</li>
+          <li>Node.js가 없으면 자동으로 설치해요. 설치 확인 창에서 <b>예</b>를 눌러 주세요. (처음 한 번만)</li>
+          <li>AI 프로그램이 하나도 없으면 <b>무료 Gemini CLI</b>를 설치할지 물어요. <b>Y</b>를 누르면 설치 후 Gemini 창이 열려요. <b>Login with Google</b>을 고르고 브라우저에서 로그인한 다음, Gemini 창에 <code>/quit</code>를 입력하세요.</li>
+          <li>브라우저에서 이 사이트가 다시 열리고 「연결기와 자동으로 이어졌어요」가 뜨면 끝이에요.</li>
+          <li><b>검은 창은 회의하는 동안 켜 두세요.</b> 다음부터는 같은 파일을 더블클릭만 하면 돼요.</li>
+        </ol>
+        <h4>ChatGPT·Claude도 진짜 그 AI로 쓰려면</h4>
+        <p>시작 메뉴에서 <b>「명령 프롬프트」(cmd)</b>를 열고 아래를 한 줄씩 입력해요. 끝나면 연결기 파일을 다시 더블클릭하세요.</p>
+        <pre>npm.cmd install -g @openai/codex
+codex login
+
+npm.cmd install -g @anthropic-ai/claude-code
+claude</pre>
+        <p class="muted">codex login은 ChatGPT 계정, claude는 Claude 계정으로 로그인해요. Claude 창은 로그인 후 <code>/exit</code>로 닫아요.</p>
+        <h4>⚠️ 「npm.ps1 파일을 로드할 수 없습니다」 오류가 나면</h4>
+        <p>PowerShell 창에서 <code>npm</code>을 입력하면 윈도우 보안 설정(실행 정책) 때문에 막혀요. 셋 중 하나로 해결해요.</p>
+        <ul>
+          <li><b>npm 대신 npm.cmd</b>라고 입력: <code>npm.cmd install -g @google/gemini-cli</code></li>
+          <li>PowerShell 대신 <b>「명령 프롬프트」(cmd)</b> 창을 열어서 입력</li>
+          <li>연결기 파일(.bat)을 더블클릭: 이 파일은 처음부터 cmd로 돌아서 이 오류가 나지 않아요</li>
+        </ul>
+        <h4>잘 안 될 때</h4>
+        <ul>
+          <li><b>「연결기에 닿지 않아요」</b>: 검은 창이 켜져 있는지 확인하고, 연결기 파일을 다시 더블클릭하세요.</li>
+          <li><b>크롬이 「로컬 네트워크의 기기에 접근」을 물으면</b> 허용을 눌러 주세요. 이 PC의 연결기와 이야기하려는 거예요.</li>
+          <li><b>「토큰이 맞지 않아요」</b>: 연결기를 다시 켜면 브라우저가 새로 열리며 자동으로 다시 맞춰요.</li>
+          <li><b>로그인된 AI가 없다고 나오면</b>: 위 「ChatGPT·Claude도…」처럼 설치·로그인한 뒤 연결기를 다시 켜세요.</li>
+          <li>그래도 어렵다면 위의 <b>무료 Gemini 키</b> 방법을 쓰세요. 설치 없이 1분이면 돼요.</li>
+        </ul>
+      </details>
+      <details class="vault-tree"><summary>맥에서는</summary><p class="muted">터미널(⌘+스페이스 → 「터미널」)을 열고 아래 한 줄을 붙여넣어 Enter.</p><pre>curl -fsSL https://sw391011-png.github.io/ai-company/bridge/mac.sh | bash</pre></details>
+      <details class="vault-tree"><summary>직접 연결 (주소·토큰)</summary>
       <div class="row"><label class="grow">연결기 주소<input id="bridgeUrl" value="${esc(bridgeUrl())}"></label>
         <label class="grow">토큰<input id="bridgeToken" type="password" autocomplete="off" value="${esc(keys.bridge || '')}" placeholder="연결기 창의 토큰"></label>
-        <button id="bridgeTest" class="primary">연결 확인</button></div>
-      <p id="bridgeOut" class="${on.length ? 'vault-on' : 'muted'}">${keys.bridge ? (on.length ? '● 연결됨: ' + on.map(k => names[k]).join(', ') : '아직 확인 안 됨 · 연결기를 켜고 「연결 확인」을 눌러 주세요') : '토큰을 넣으면 연결돼요.'}</p>
+        <button id="bridgeTest">연결 확인</button></div></details>
+      <p id="bridgeOut" class="${on.length ? 'vault-on' : 'muted'}">${keys.bridge ? (on.length ? '● 연결됨: ' + on.map(k => names[k]).join(', ') : '아직 확인 안 됨 · 연결기를 켜고 「연결 확인」을 눌러 주세요') : '연결기를 켜면 자동으로 이어져요.'}</p>
       <details class="vault-tree"><summary>폰에서도 쓰려면</summary><p class="muted">PC와 폰에 <a href="https://tailscale.com/download" target="_blank" rel="noopener">Tailscale</a>을 켜고, PC에서 <code>tailscale serve --bg 8787</code>을 실행하세요. 나오는 <code>https://내PC이름….ts.net</code> 주소를 폰의 연결기 주소에 넣고 같은 토큰을 쓰면 돼요. 회의는 PC의 CLI가 하고, 기록은 한 곳에 쌓여요.</p></details>`;
+    startDemo();
     $('#bridgeUrl').onchange = e => { conf.bridgeUrl = e.target.value.trim(); saveConf(); };
     $('#bridgeToken').onchange = e => { keys.bridge = e.target.value.trim(); saveKeys(); };
     $('#bridgeTest').onclick = async () => {
@@ -526,6 +592,12 @@
 
   function renderKeys() {
     renderBridge();
+    const ek = $('#easyKey');
+    if (ek) {
+      ek.innerHTML = keys.gemini ? `<h3>🔑 무료 Gemini 키 · 연결됨</h3><p class="vault-on">● 저장됨. 직원들이 이 키로 자동으로 대화해요. 바꾸려면 아래 Gemini 칸을 고치세요.</p>`
+        : `<h3>🔑 가장 쉬운 방법 · 무료 Gemini 키 (1분)</h3><p class="muted">그림 순서대로 따라 하세요. 키 하나면 모든 직원이 자동으로 대화해요.</p>${geminiGuide('easyKeyIn')}`;
+      bindGeminiGuide('easyKeyIn');
+    }
     const list = $('#keyList');
     list.innerHTML = '';
     ['claude', 'openai', 'gemini', 'custom'].forEach(k => {
@@ -2269,25 +2341,44 @@
   $('#btnIntroStart').addEventListener('click', () => { showTab('meeting'); $('#topic').focus(); });
 
   /* ── 자동 대화 켜기 안내 ─────────────────────────────── */
+  /* 무료 Gemini 키 그림 안내 (회의 시작 안내·API 키 탭에서 같이 쓴다) */
+  function geminiGuide(id) {
+    return `<div class="gguide">
+      <div class="gstep"><div class="gnum">1</div><div class="gpic"><div class="gbar">🔒 aistudio.google.com</div><div class="gbody"><span class="gbtn">Google 계정으로 로그인</span></div></div>
+        <a class="dl-btn" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">🔑 키 발급 페이지 열기</a><small>새 창이 열려요. Google 로그인</small></div>
+      <div class="gstep"><div class="gnum">2</div><div class="gpic"><div class="gbar">API Keys</div><div class="gbody"><span class="gbtn blue">＋ Create API key</span><span class="gkey">AIzaSy••••••••• <b>📋</b></span></div></div>
+        <small><b>Create API key</b>(API 키 만들기)를 누르고, 생긴 키 옆 <b>📋 복사</b></small></div>
+      <div class="gstep"><div class="gnum">3</div><div class="gpic"><div class="gbar">AI 회사</div><div class="gbody"><span class="gkey">붙여넣기 → 저장</span></div></div>
+        <div class="row"><input id="${id}" type="password" placeholder="여기에 붙여넣기 (AIza…)" autocomplete="off"><button class="primary" id="${id}Save">저장</button></div></div>
+    </div>`;
+  }
+  function bindGeminiGuide(id, after) {
+    const btn = $('#' + id + 'Save'); if (!btn) return;
+    const inp = $('#' + id);
+    const save = () => {
+      const v = inp.value.trim(); if (!v) return inp.focus();
+      if (!/^AIza[\w-]{20,}$/.test(v)) alertBox('키 모양이 조금 달라요. AIza로 시작하는 키 전체를 복사했는지 확인해 주세요.');
+      keys.gemini = v; saveKeys(); conf.substitute = true; saveConf();
+      renderAttendees(); renderStaff(); renderKeys(); alertBox('🔑 저장했어요! 이제 AI끼리 자동으로 회의해요.'); if (after) after();
+    };
+    btn.onclick = save; inp.onkeydown = e => { if (e.key === 'Enter') save(); };
+    inp.addEventListener('paste', () => setTimeout(() => { if (/^AIza/.test(inp.value.trim())) save(); }, 50));
+  }
+
   function showSetup() {
     const box = $('#autoSetup'); if (!box) return;
     box.hidden = false;
     box.innerHTML = `<h3>🤖 AI끼리 자동으로 대화하려면, 아래 중 <u>하나만</u> 해 주세요</h3>
       <div class="setup-grid">
-        <div class="setup-opt"><b>① 무료 Gemini 키 (1분)</b><p class="muted">Google 계정으로 <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">AI Studio 키 발급</a> → 아래에 붙여넣기. 무료 한도 안에서는 요금이 없어요. 모든 직원이 이 키로 자기 역할을 맡아 대화해요.</p>
-          <div class="row"><input id="setupKey" type="password" placeholder="AIza…" autocomplete="off"><button class="primary" id="setupKeySave">저장하고 시작</button></div></div>
-        <div class="setup-opt"><b>② 내 PC 연결기 (구독 그대로)</b><p class="muted">PC에 로그인한 Claude Code·Codex·Gemini CLI로 각자 진짜 그 AI가 말해요. 키도 요금도 따로 없어요.</p>
+        <div class="setup-opt wide"><b>① 가장 쉬움 · 무료 Gemini 키 (1분)</b><p class="muted">모든 직원이 이 키 하나로 자기 역할을 맡아 대화해요. 무료 한도 안에서는 요금이 없어요.</p>${geminiGuide('setupKey')}</div>
+        <div class="setup-opt"><b>② 내 PC 연결기 (구독 그대로)</b><p class="muted">윈도우 파일 하나 더블클릭이면 연결돼요. ChatGPT·Gemini·Claude가 각자 진짜 그 AI로 말해요.</p>
           <button id="setupBridge">연결기 설정하러 가기 →</button></div>
         <div class="setup-opt"><b>③ ChatGPT·Claude API 키</b><p class="muted">이미 키가 있으면 「설정」 탭에 넣으세요. 쓴 만큼 요금이 나와요.</p>
           <button id="setupKeys">API 키 넣으러 가기 →</button></div>
       </div>
       <p class="muted small-links"><a href="#" id="setupDemo">일단 체험 모드로 구경</a> · <a href="#" id="setupPaste">그래도 채팅창 붙여넣기로 할래요</a></p>`;
     box.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    $('#setupKeySave').onclick = () => {
-      const v = $('#setupKey').value.trim(); if (!v) return $('#setupKey').focus();
-      keys.gemini = v; saveKeys(); conf.substitute = true; saveConf();
-      box.hidden = true; renderAttendees(); renderStaff(); renderKeys(); $('#btnStart').click();
-    };
+    bindGeminiGuide('setupKey', () => { box.hidden = true; $('#btnStart').click(); });
     $('#setupBridge').onclick = () => { showTab('keys'); setTimeout(() => $('#bridgeCard').scrollIntoView({ behavior: 'smooth' }), 50); };
     $('#setupKeys').onclick = () => { showTab('keys'); };
     $('#setupDemo').onclick = e => { e.preventDefault(); conf.staff.forEach(x => { if (resolveStaff(x).provider === 'none') { x.provider = 'demo'; if (!x.model || x.model === 'demo') x.model = PROVIDER_APP[appProvider(x.model)] || 'demo'; } }); saveConf(); box.hidden = true; renderAttendees(); renderStaff(); };
@@ -2391,7 +2482,21 @@
   syncMeetingView();
   renderProgress();
   loadModels();
-  if (keys.bridge) bridgeCheck(false).catch(() => {});
+  /* 연결기가 브라우저를 열며 넘긴 #pair=토큰&bridge=주소 를 받아 자동 연결 (토큰 복사 불필요) */
+  function autoPair() {
+    const m = location.hash.match(/pair=([\w-]+)(?:&bridge=([^&]+))?/);
+    if (!m) { if (keys.bridge) bridgeCheck(false).catch(() => {}); return; }
+    keys.bridge = m[1]; saveKeys();
+    if (m[2]) { conf.bridgeUrl = decodeURIComponent(m[2]); saveConf(); }
+    history.replaceState(null, '', location.pathname + location.search);
+    bridgeCheck(true).then(t => {
+      const on = Object.keys(t || {}).filter(k => t[k]);
+      renderKeys();
+      alertBox(on.length ? `🔌 PC 연결기와 자동으로 이어졌어요! (${on.join(', ')}) 이제 회의를 시작하세요.` : '🔌 연결기와 이어졌지만 로그인된 AI 프로그램이 없어요. 연결기 창의 안내를 확인해 주세요.');
+    }).catch(e => alertBox('연결기에 닿지 않아요: ' + e.message));
+  }
+  autoPair();
+  window.addEventListener('hashchange', () => { if (/pair=/.test(location.hash)) autoPair(); });
   if (!keys.claude && !keys.openai && !keys.gemini && !keys.bridge) $('#topic').placeholder = '예) 우리 회사 첫 번째 상품으로 무엇을 만들까? (키 없이도 체험 모드로 바로 해볼 수 있어요)';
 
   /* 첫 방문에만 소개를 보여 준다 */
