@@ -1304,9 +1304,9 @@ def main():
     assets.mkdir(parents=True, exist_ok=True)
     (assets / "site.css").write_text(CSS.strip() + "\n", encoding="utf-8")
 
-    urls = [(f"{BASE}/", latest), (f"{BASE}/recommend/", latest),
-            (f"{BASE}/calculator/", latest), (f"{BASE}/check/", latest),
-            (f"{BASE}/round/", latest)]
+    urls = [(f"{BASE}/", hist["latestDate"]), (f"{BASE}/recommend/", hist["latestDate"]),
+            (f"{BASE}/calculator/", hist["latestDate"]), (f"{BASE}/check/", hist["latestDate"]),
+            (f"{BASE}/round/", hist["latestDate"])]
 
     # 회차 페이지
     for i, row in enumerate(rounds):
