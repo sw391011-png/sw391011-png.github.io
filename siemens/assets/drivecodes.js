@@ -5159,7 +5159,7 @@ window.DRIVE_CODES = [
 "r": "• Reduce the motor load. • Check the surrounding temperature and the motor ventilation. • Check the wiring and the connection. • Check the motor temperature model pa- rameters. 311 Remedy",
 "cls": "Motor overload (8)",
 "rx": "OFF2",
-"ack": "IMMEDIATELY SINAMICS",
+"ack": "IMMEDIATELY",
 "d": "v90"
 }
 },
@@ -6260,7 +6260,7 @@ window.DRIVE_CODES = [
 "r": "Evaluate other queued faults via motor en- coder. SINAMICS V90, SIMOTICS S-1FL6 Operating Instructions, 05/2022, A5E37208830-010 Diagnostics 12.2 List of faults and alarms Remedy",
 "cls": "Actual posi- tion/speed value incorrect or not available (11)",
 "rx": "OFF2",
-"ack": "IMMEDIATELY 318",
+"ack": "IMMEDIATELY",
 "d": "v90"
 }
 },
@@ -6576,7 +6576,7 @@ window.DRIVE_CODES = [
 "r": "• Ensure that there is a DC link voltage. Check the DC link busbar. Enable the in- feed. • Replace the associated infeed or drive of the signaling component. 319 Remedy",
 "cls": "Infeed faulted (13)",
 "rx": "OFF2",
-"ack": "IMMEDIATELY SINAMICS",
+"ack": "IMMEDIATELY",
 "d": "v90"
 }
 },
@@ -7954,7 +7954,7 @@ window.DRIVE_CODES = [
 "r": "Restore the PROFINET connection and set the controller to RUN. SINAMICS V90, SIMOTICS S-1FL6 Operating Instructions, 05/2022, A5E37208830-010 Diagnostics 12.2 List of faults and alarms Remedy",
 "cls": "Communication to the higher-level controller faulted (9)",
 "rx": "OFF3",
-"ack": "IMMEDIATELY 320",
+"ack": "IMMEDIATELY",
 "d": "v90"
 }
 },
@@ -9294,7 +9294,7 @@ window.DRIVE_CODES = [
 "r": "• Reduce the continuous load. • Adapt the load duty cycle. • Check the motor and power unit rated currents. 321 Remedy",
 "cls": "Power electron- ics faulted (5)",
 "rx": "OFF2",
-"ack": "IMMEDIATELY SINAMICS",
+"ack": "IMMEDIATELY",
 "d": "v90"
 }
 },
@@ -9818,7 +9818,7 @@ window.DRIVE_CODES = [
 "r": "• Check the power cable connections. • Check the motor. SINAMICS V90, SIMOTICS S-1FL6 Operating Instructions, 05/2022, A5E37208830-010 Diagnostics 12.2 List of faults and alarms Remedy",
 "cls": "Ground fault/inter-phase short-circuit detected (7)",
 "rx": "OFF2",
-"ack": "IMMEDIATELY 322",
+"ack": "IMMEDIATELY",
 "d": "v90"
 }
 },
@@ -13728,7 +13728,7 @@ window.DRIVE_CODES = [
 "meaning": "절대값 엔코더와 모터 데이터가 맞지 않습니다.",
 "cls": "General drive fault (19)",
 "react": "OFF1",
-"ack": "IMMEDIATELY SINAMICS",
+"ack": "IMMEDIATELY",
 "models": [
 "v90"
 ],
@@ -13749,7 +13749,7 @@ window.DRIVE_CODES = [
 "r": "Use a suitable absolute encoder motor. 325 Remedy",
 "cls": "General drive fault (19)",
 "rx": "OFF1",
-"ack": "IMMEDIATELY SINAMICS",
+"ack": "IMMEDIATELY",
 "d": "v90"
 }
 },
@@ -13903,7 +13903,7 @@ window.DRIVE_CODES = [
 "meaning": "절대값 엔코더가 교체되어 재조정이 필요합니다.",
 "cls": "General drive fault (19)",
 "react": "OFF1",
-"ack": "IMMEDIATELY Alarm",
+"ack": "IMMEDIATELY",
 "models": [
 "v90"
 ],
@@ -13924,7 +13924,7 @@ window.DRIVE_CODES = [
 "r": "Contact the Hotline. Remedy",
 "cls": "General drive fault (19)",
 "rx": "OFF1",
-"ack": "IMMEDIATELY Alarm",
+"ack": "IMMEDIATELY",
 "d": "v90"
 }
 },
@@ -14427,7 +14427,7 @@ window.DRIVE_CODES = [
 "meaning": "DC링크 전압이 하한 임계에 도달했습니다.",
 "cls": "Infeed faulted (13)",
 "react": "OFF1",
-"ack": "IMMEDIATELY 312",
+"ack": "IMMEDIATELY",
 "models": [
 "v90"
 ],
@@ -14448,7 +14448,7 @@ window.DRIVE_CODES = [
 "r": "• Check the line supply voltage. • Check the infeed. • Reduce the lower DC link threshold. • Switch out (disable) the DC link voltage monitoring. SINAMICS V90, SIMOTICS S-1FL6 Operating Instructions, 05/2022, A5E37208830-010 Diagnostics 12.2 List of faults and alarms Remedy",
 "cls": "Infeed faulted (13)",
 "rx": "OFF1",
-"ack": "IMMEDIATELY 312",
+"ack": "IMMEDIATELY",
 "d": "v90"
 }
 },
@@ -14632,7 +14632,7 @@ window.DRIVE_CODES = [
 "meaning": "위치 실제값 전처리에서 오류가 났습니다.",
 "cls": "Applica- tion/technological function faulty (17)",
 "react": "OFF2",
-"ack": "IMMEDIATELY SINAMICS",
+"ack": "IMMEDIATELY",
 "models": [
 "v90"
 ],
@@ -14653,7 +14653,7 @@ window.DRIVE_CODES = [
 "r": "Check the encoder for the position actual value preprocessing. 315 Remedy",
 "cls": "Applica- tion/technological function faulty (17)",
 "rx": "OFF2",
-"ack": "IMMEDIATELY SINAMICS",
+"ack": "IMMEDIATELY",
 "d": "v90"
 }
 },
@@ -14893,7 +14893,7 @@ window.DRIVE_CODES = [
 "meaning": "목표 위치가 이송 범위 끝보다 큽니다.",
 "cls": "Error in the parameteriza- tion/configuration/commissioni ng procedure (18)",
 "react": "OFF1 (OFF2, OFF3)",
-"ack": "IMMEDIATELY 316",
+"ack": "IMMEDIATELY",
 "models": [
 "v90"
 ],
@@ -14914,7 +14914,7 @@ window.DRIVE_CODES = [
 "r": "Correct the target position. SINAMICS V90, SIMOTICS S-1FL6 Operating Instructions, 05/2022, A5E37208830-010 Diagnostics 12.2 List of faults and alarms Remedy",
 "cls": "Error in the parameteriza- tion/configuration/commissioni ng procedure (18)",
 "rx": "OFF1 (OFF2, OFF3)",
-"ack": "IMMEDIATELY 316",
+"ack": "IMMEDIATELY",
 "d": "v90"
 }
 },
@@ -15098,7 +15098,7 @@ window.DRIVE_CODES = [
 "meaning": "이송 중 인에이블 신호가 끊겼습니다.",
 "cls": "Applica- tion/technological function faulty (17)",
 "react": "OFF1",
-"ack": "IMMEDIATELY SINAMICS",
+"ack": "IMMEDIATELY",
 "models": [
 "v90"
 ],
@@ -15119,7 +15119,7 @@ window.DRIVE_CODES = [
 "r": "• Set the enable signals or check the cause of the fault that first occurred and then re- sult (for a standard assignment). • Check the assignment to enable the basic positioning function. 317 Remedy",
 "cls": "Applica- tion/technological function faulty (17)",
 "rx": "OFF1",
-"ack": "IMMEDIATELY SINAMICS",
+"ack": "IMMEDIATELY",
 "d": "v90"
 }
 },
