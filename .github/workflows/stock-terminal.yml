@@ -4,8 +4,6 @@ name: stock-terminal
 # 수집기 본체는 stock/collect_stock.py (표준 라이브러리 + curl만 사용).
 
 on:
-  schedule:
-    - cron: "*/10 * * * *"
   workflow_dispatch:
 
 permissions:
