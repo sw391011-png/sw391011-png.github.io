@@ -1,0 +1,731 @@
+/* 겨울 전기요금·난방비 계산기 — 화면 동작 */
+(function () {
+  'use strict';
+
+  var C = window.HeatingCalc;
+  if (!C) return;
+
+  var APPLIANCES = [
+    { id: 'mat', name: '전기장판', icon: '🛏️', watts: 150, hours: 8, maxHours: 24, on: false },
+    { id: 'heater', name: '온풍기', icon: '🔥', watts: 2000, hours: 3, maxHours: 12, on: false },
+    { id: 'radiator', name: '라디에이터·히터', icon: '♨️', watts: 1000, hours: 5, maxHours: 24, on: false },
+    { id: 'ac', name: '에어컨 난방', icon: '❄️', watts: 1000, hours: 4, maxHours: 12, on: false },
+    { id: 'induction', name: '인덕션', icon: '🍳', watts: 1800, hours: 0.5, maxHours: 6, on: false },
+    { id: 'dryer', name: '건조기', icon: '🧺', watts: 2500, hours: 1, maxHours: 6, on: false }
+  ];
+
+  var RESIDENCES = {
+    studio: { label: '원룸·오피스텔', contract: 'high' },
+    house: { label: '일반 주택·빌라', contract: 'low' },
+    apartment: { label: '아파트', contract: 'high' }
+  };
+
+  var RESIDENCE_HINT = {
+    studio: '원룸·오피스텔은 주택용 고압으로 계산해요. 고지서의 계약종별이 \'주택용 저압\'이면 위에서 저압으로 바꿔 주세요.',
+    house: '단독주택·빌라·다세대는 대부분 주택용 저압이에요. 아파트도 세대별 계약이면 저압이에요.',
+    apartment: '아파트 단지 전체가 한전과 고압으로 계약(단일계약)하면 주택용 고압이에요. 세대별 계약이면 저압으로 바꿔 주세요.'
+  };
+
+  var MONTH_HINT = {
+    winter: '12월은 동계예요. 구간은 200·400kWh이고 1,000kWh를 넘으면 슈퍼유저 요금이 붙어요.',
+    summer: '7~8월 하계는 구간이 300·450kWh로 넓어져요. 1,000kWh를 넘으면 슈퍼유저 요금이 붙어요.',
+    other: '3~6월·9~11월은 기타계절이에요. 구간은 200·400kWh이고 1,000kWh를 넘어도 슈퍼유저 요금은 없어요.'
+  };
+
+  var DEFAULTS = {
+    residence: 'house',
+    contract: 'low',
+    mode: 'usual',
+    usage: 350,
+    meterDays: 20,
+    household: 3,
+    discount: 'none',
+    month: 12
+  };
+
+  var state = {
+    residence: DEFAULTS.residence,
+    contract: DEFAULTS.contract,
+    mode: DEFAULTS.mode,
+    usage: DEFAULTS.usage,
+    meterDays: DEFAULTS.meterDays,
+    household: DEFAULTS.household,
+    discount: DEFAULTS.discount,
+    month: DEFAULTS.month,
+    appliances: APPLIANCES.map(function (a) {
+      return { id: a.id, watts: a.watts, hours: a.hours, on: a.on };
+    })
+  };
+
+  var $ = function (id) { return document.getElementById(id); };
+
+  var el = {
+    residenceGroup: $('residenceGroup'),
+    contractGroup: $('contractGroup'),
+    residenceHint: $('residenceHint'),
+    modeGroup: $('modeGroup'),
+    usageLabel: $('usageLabel'),
+    usageInput: $('usageInput'),
+    usageRange: $('usageRange'),
+    usageHint: $('usageHint'),
+    usageChips: $('usageChips'),
+    usageMinus: $('usageMinus'),
+    usagePlus: $('usagePlus'),
+    meterRow: $('meterRow'),
+    meterDays: $('meterDays'),
+    meterOut: $('meterOut'),
+    meterApply: $('meterApply'),
+    household: $('household'),
+    month: $('month'),
+    monthHint: $('monthHint'),
+    discount: $('discount'),
+    familyHint: $('familyHint'),
+    familyApply: $('familyApply'),
+    applianceList: $('applianceList'),
+    totalBill: $('totalBill'),
+    deltaLine: $('deltaLine'),
+    perPerson: $('perPerson'),
+    tierBadge: $('tierBadge'),
+    gaugeRemain: $('gaugeRemain'),
+    gaugeTrack: $('gaugeTrack'),
+    gaugeNote: $('gaugeNote'),
+    gScale1: $('gScale1'),
+    gScale2: $('gScale2'),
+    gScale3: $('gScale3'),
+    breakdown: $('breakdown'),
+    breakdownToggle: $('breakdownToggle'),
+    copyBtn: $('copyBtn'),
+    shareBtn: $('shareBtn'),
+    resetBtn: $('resetBtn'),
+    contribSub: $('contribSub'),
+    contribSummary: $('contribSummary'),
+    contribList: $('contribList'),
+    contribNote: $('contribNote'),
+    mobarBill: $('mobarBill'),
+    toast: $('toast')
+  };
+
+  var appNodes = {};
+  var lastResult = null;
+  var lastCopyText = '';
+  var toastTimer = null;
+
+  /* ── 유틸 ── */
+  function fmt(n) {
+    var v = Math.round(Number(n) || 0);
+    return v.toLocaleString('ko-KR');
+  }
+  function fmtKwh(v) {
+    var r = Math.round((Number(v) || 0) * 10) / 10;
+    if (Math.abs(r - Math.round(r)) < 0.05) return fmt(Math.round(r));
+    return r.toFixed(1);
+  }
+  function fmtRate(v) {
+    return (Math.round(v * 10) / 10).toFixed(1) + '원';
+  }
+  function fmtHours(h) {
+    var r = Math.round(h * 2) / 2;
+    return Math.abs(r - Math.round(r)) < 0.01 ? String(Math.round(r)) : r.toFixed(1);
+  }
+  function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
+  /* 받침 유무로 조사 고르기: josa('전기장판','이','가') → '이' */
+  function josa(word, withFinal, withoutFinal) {
+    var s = String(word || '');
+    var ch = s.charCodeAt(s.length - 1);
+    if (ch < 0xac00 || ch > 0xd7a3) return withFinal;
+    return ((ch - 0xac00) % 28) > 0 ? withFinal : withoutFinal;
+  }
+
+  function showToast(msg) {
+    el.toast.textContent = msg;
+    el.toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.toast.classList.remove('show'); }, 1900);
+  }
+
+  function copyText(text, okMsg) {
+    var done = function () { showToast(okMsg); };
+    var fallback = function () {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        if (ok) done(); else showToast('복사가 안 됐어요. 직접 선택해서 복사해 주세요.');
+      } catch (e) {
+        showToast('복사가 안 됐어요. 직접 선택해서 복사해 주세요.');
+      }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  /* ── 기기 카드 만들기 ── */
+  function buildAppliances() {
+    var frag = document.createDocumentFragment();
+    APPLIANCES.forEach(function (meta) {
+      var st = state.appliances.filter(function (a) { return a.id === meta.id; })[0];
+
+      var card = document.createElement('div');
+      card.className = 'app';
+      card.dataset.id = meta.id;
+
+      var head = document.createElement('div');
+      head.className = 'app-head';
+
+      var check = document.createElement('label');
+      check.className = 'app-check';
+      var cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.className = 'app-on';
+      cb.id = 'app-on-' + meta.id;
+      cb.checked = !!st.on;
+      var icon = document.createElement('span');
+      icon.className = 'app-icon';
+      icon.setAttribute('aria-hidden', 'true');
+      icon.textContent = meta.icon;
+      var name = document.createElement('span');
+      name.className = 'app-name';
+      name.textContent = meta.name;
+      check.appendChild(cb); check.appendChild(icon); check.appendChild(name);
+
+      var watt = document.createElement('span');
+      watt.className = 'app-watt';
+      watt.appendChild(document.createTextNode('평균 '));
+      var wi = document.createElement('input');
+      wi.type = 'number';
+      wi.className = 'app-w';
+      wi.inputMode = 'numeric';
+      wi.min = '10'; wi.max = '10000'; wi.step = '10';
+      wi.value = String(st.watts);
+      wi.setAttribute('aria-label', meta.name + ' 평균 소비전력 (와트)');
+      watt.appendChild(wi);
+      watt.appendChild(document.createTextNode(' W'));
+
+      head.appendChild(check); head.appendChild(watt);
+
+      var body = document.createElement('div');
+      body.className = 'app-body';
+      var hrow = document.createElement('div');
+      hrow.className = 'app-hours-row';
+      var hlab = document.createElement('span');
+      hlab.className = 'app-hours-label';
+      hlab.appendChild(document.createTextNode('하루 '));
+      var hout = document.createElement('output');
+      hout.className = 'app-hours-out';
+      hout.textContent = fmtHours(st.hours);
+      hlab.appendChild(hout);
+      hlab.appendChild(document.createTextNode('시간'));
+
+      var range = document.createElement('input');
+      range.type = 'range';
+      range.className = 'app-range';
+      range.min = '0'; range.max = String(meta.maxHours); range.step = '0.5';
+      range.value = String(st.hours);
+      range.setAttribute('aria-label', meta.name + ' 하루 사용 시간');
+
+      hrow.appendChild(hlab); hrow.appendChild(range);
+
+      var est = document.createElement('p');
+      est.className = 'app-est';
+
+      body.appendChild(hrow); body.appendChild(est);
+      card.appendChild(head); card.appendChild(body);
+      frag.appendChild(card);
+
+      appNodes[meta.id] = { meta: meta, card: card, cb: cb, wi: wi, range: range, hout: hout, est: est };
+
+      cb.addEventListener('change', function () {
+        st.on = cb.checked;
+        update();
+      });
+      wi.addEventListener('input', function () {
+        var v = Number(wi.value);
+        if (!isFinite(v)) return;
+        st.watts = clamp(v, 0, 10000);
+        update();
+      });
+      wi.addEventListener('blur', function () {
+        if (st.watts < 10) st.watts = 10;
+        wi.value = String(st.watts);
+        update();
+      });
+      range.addEventListener('input', function () {
+        st.hours = clamp(Number(range.value) || 0, 0, meta.maxHours);
+        update();
+      });
+    });
+    el.applianceList.appendChild(frag);
+  }
+
+  /* ── 입력 상태를 화면 컨트롤에 반영 ── */
+  function syncControls() {
+    // 주거 형태
+    Array.prototype.forEach.call(el.residenceGroup.querySelectorAll('[data-residence]'), function (b) {
+      var on = b.dataset.residence === state.residence;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-checked', on ? 'true' : 'false');
+    });
+    Array.prototype.forEach.call(el.contractGroup.querySelectorAll('[data-contract]'), function (b) {
+      var on = b.dataset.contract === state.contract;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-checked', on ? 'true' : 'false');
+    });
+    el.residenceHint.textContent = RESIDENCE_HINT[state.residence] || RESIDENCE_HINT.house;
+
+    // 사용량 모드
+    Array.prototype.forEach.call(el.modeGroup.querySelectorAll('[data-mode]'), function (b) {
+      var on = b.dataset.mode === state.mode;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-checked', on ? 'true' : 'false');
+    });
+    if (state.mode === 'meter') {
+      el.usageLabel.textContent = '이번 달 계량기 사용량';
+      el.usageHint.textContent = '검침일부터 오늘까지의 사용량을 넣고, 아래에서 한 달(30일)치로 환산해 보세요.';
+      el.meterRow.hidden = false;
+    } else {
+      el.usageLabel.textContent = '평소 한 달 사용량';
+      el.usageHint.textContent = '고지서나 한전ON 앱의 \'사용량\'을 넣으면 가장 정확해요.';
+      el.meterRow.hidden = true;
+    }
+    el.meterDays.value = String(state.meterDays);
+    var days = clamp(Number(state.meterDays) || 30, 1, 62);
+    el.meterOut.textContent = fmt(Math.round(state.usage * 30 / days)) + ' kWh';
+
+    el.usageInput.value = String(state.usage);
+    el.usageRange.value = String(Math.min(900, state.usage));
+    Array.prototype.forEach.call(el.usageChips.querySelectorAll('[data-usage]'), function (b) {
+      b.classList.toggle('is-active', Number(b.dataset.usage) === state.usage);
+    });
+
+    el.household.value = String(state.household);
+    el.month.value = String(state.month);
+    el.discount.value = state.discount;
+    el.monthHint.textContent = MONTH_HINT[C.seasonOf(state.month)];
+
+    var famHint = state.household >= 5 && state.discount === 'none';
+    el.familyHint.hidden = !famHint;
+
+    // 기기 컨트롤
+    state.appliances.forEach(function (st) {
+      var n = appNodes[st.id];
+      if (!n) return;
+      n.cb.checked = !!st.on;
+      n.wi.value = String(st.watts);
+      n.range.value = String(st.hours);
+      n.hout.textContent = fmtHours(st.hours);
+      n.range.disabled = !st.on;
+      n.card.classList.toggle('is-on', !!st.on);
+      n.card.classList.toggle('is-off', !st.on);
+    });
+  }
+
+  /* ── 결과 렌더 ── */
+  function update() {
+    var res = C.analyze({
+      baseUsage: state.usage,
+      contract: state.contract,
+      month: state.month,
+      discount: state.discount,
+      appliances: state.appliances
+    });
+    lastResult = res;
+    var bill = res.total;
+    var c = C.TARIFF.contracts[bill.contract];
+    var th = bill.thresholds;
+
+    // 큰 숫자
+    el.totalBill.textContent = fmt(bill.total);
+    el.mobarBill.textContent = fmt(bill.total) + '원';
+
+    if (res.extraKwh > 0.0001) {
+      el.deltaLine.innerHTML = '난방기기 빼면 ' + fmt(res.base.total) + '원 → <b>+' + fmt(res.addedCost) + '원</b> (' + fmtKwh(res.extraKwh) + 'kWh 추가)';
+    } else {
+      el.deltaLine.innerHTML = '아래 <b>3번</b>에서 난방기기를 체크하면 오르는 요금이 보여요.';
+    }
+
+    var hhLabel = state.household >= 6 ? '6인 이상' : state.household + '인';
+    el.perPerson.textContent = hhLabel + ' 가구 · 1인당 ' + fmt(bill.total / state.household) + '원 · kWh당 평균 ' + (bill.usage > 0 ? bill.perKwh.toFixed(1) : '0.0') + '원';
+
+    // ── 누진 게이지 ──
+    var isSuper = bill.superKwh > 0;
+    var tierForBadge = isSuper ? '4' : String(bill.tier);
+    el.tierBadge.dataset.tier = tierForBadge;
+    el.tierBadge.textContent = isSuper ? '슈퍼유저 구간' : '누진 ' + bill.tier + '단계';
+    el.gaugeRemain.textContent = '사용량 ' + fmt(bill.usage) + 'kWh';
+
+    var b = res.boundary;
+    var note = '';
+    var warn = false;
+    if (bill.tier === 1 && b.kind === 'tier') {
+      note = '1단계예요. <b>' + fmt(b.remain) + 'kWh</b>를 더 쓰면 2단계 — ' + (th[0] + 1) + 'kWh부터는 kWh당 ' + fmtRate(c.rates[0]) + ' → ' + fmtRate(c.rates[1]) + ', 기본요금은 ' + fmt(c.basic[0]) + '원 → ' + fmt(c.basic[1]) + '원이 돼요.';
+      if (b.remain <= 30) { warn = true; }
+    } else if (bill.tier === 2) {
+      var jump2 = c.basic[2] - c.basic[1];
+      note = '2단계예요. <b>' + fmt(b.remain) + 'kWh</b>를 더 쓰면 3단계 — ' + (th[1] + 1) + 'kWh부터 기본요금이 ' + fmt(c.basic[1]) + '원 → ' + fmt(c.basic[2]) + '원(+' + fmt(jump2) + '원)으로 오르고, ' + th[1] + 'kWh를 넘는 사용량에는 kWh당 ' + fmtRate(c.rates[2]) + '이 붙어요.';
+      if (b.remain <= 30) { warn = true; }
+    } else if (bill.tier === 3 && !bill.superSeason) {
+      note = '3단계예요. 이 달은 기타계절이라 1,000kWh를 넘어도 슈퍼유저 요금이 없어요. ' + th[1] + 'kWh를 넘는 사용량에는 kWh당 ' + fmtRate(c.rates[2]) + '이 붙어요.';
+    } else if (bill.tier === 3 && bill.superSeason && !isSuper) {
+      note = '3단계예요. 1,000kWh를 넘으면 ' + bill.seasonLabel + ' 슈퍼유저 — <b>' + fmt(b.remain) + 'kWh</b> 남았어요. 넘는 부분에만 kWh당 ' + fmtRate(c.superRate) + '이 붙어요.';
+      if (b.remain <= 50) { warn = true; }
+    } else if (isSuper) {
+      note = '슈퍼유저 구간이에요. 1,000kWh를 넘은 <b>' + fmt(bill.superKwh) + 'kWh</b>에 kWh당 ' + fmtRate(c.superRate) + '이 붙었어요(3단계 단가 ' + fmtRate(c.rates[2]) + '의 ' + (c.superRate / c.rates[2]).toFixed(1) + '배).';
+    } else {
+      note = '3단계 상단 구간이에요. 더 써도 기본요금은 그대로고 전력량 단가만 붙어요.';
+    }
+    if (warn) {
+      var nearTxt = b.kind === 'super'
+        ? '⚠ 슈퍼유저까지 ' + fmt(b.remain) + 'kWh! 조금만 더 쓰면 넘는 부분에 kWh당 ' + fmtRate(c.superRate) + '이 붙어요. '
+        : (b.kind === 'tier' && b.nextTier === 3
+          ? '⚠ 3단계까지 ' + fmt(b.remain) + 'kWh! 조금만 더 쓰면 기본요금이 ' + fmt(c.basic[2] - c.basic[1]) + '원 올라요. '
+          : '⚠ 다음 구간까지 ' + fmt(b.remain) + 'kWh! ');
+      note = nearTxt + note;
+      el.gaugeNote.classList.add('is-warn');
+    } else {
+      el.gaugeNote.classList.remove('is-warn');
+    }
+    el.gaugeNote.innerHTML = note;
+
+    // 게이지 채우기
+    var segs = el.gaugeTrack.querySelectorAll('.gseg i');
+    var fills = [
+      bill.usage > 0 ? clamp(bill.usage / th[0], 0, 1) : 0,
+      clamp((bill.usage - th[0]) / (th[1] - th[0]), 0, 1),
+      bill.superSeason ? clamp((bill.usage - th[1]) / (1000 - th[1]), 0, 1) : clamp((bill.usage - th[1]) / 300, 0, 1),
+      bill.superSeason ? clamp((bill.usage - 1000) / 300, 0, 1) : 0
+    ];
+    for (var i = 0; i < segs.length; i++) segs[i].style.width = (fills[i] * 100).toFixed(1) + '%';
+    var superOff = !bill.superSeason;
+    el.gaugeTrack.classList.toggle('no-super', superOff);
+    el.gaugeTrack.parentNode.querySelector('.gauge-scale').classList.toggle('no-super', superOff);
+    el.gScale1.textContent = fmt(th[0]);
+    el.gScale2.textContent = fmt(th[1]);
+    el.gScale3.textContent = '1,000';
+
+    // ── 요금 내역 ──
+    var rows = [];
+    function row(label, value, cls, detail) {
+      rows.push('<div class="brow' + (cls ? ' ' + cls : '') + '"><dt>' + label + (detail ? '<span class="sub-detail">' + detail + '</span>' : '') + '</dt><dd>' + value + '</dd></div>');
+    }
+    row('기본요금', fmt(bill.basic) + '원', '', bill.tier + '단계');
+    if (bill.segments.t1.kwh > 0) row('1단계 ' + fmt(bill.segments.t1.kwh) + 'kWh', fmt(bill.segments.t1.amount) + '원', '', '× ' + fmtRate(bill.segments.t1.rate));
+    if (bill.segments.t2.kwh > 0) row('2단계 ' + fmt(bill.segments.t2.kwh) + 'kWh', fmt(bill.segments.t2.amount) + '원', '', '× ' + fmtRate(bill.segments.t2.rate));
+    if (bill.segments.t3.kwh > 0) row('3단계 ' + fmt(bill.segments.t3.kwh) + 'kWh', fmt(bill.segments.t3.amount) + '원', '', '× ' + fmtRate(bill.segments.t3.rate));
+    if (bill.segments.super.kwh > 0) row('슈퍼유저 ' + fmt(bill.segments.super.kwh) + 'kWh', fmt(bill.segments.super.amount) + '원', '', '× ' + fmtRate(bill.segments.super.rate));
+    row('기후환경요금', fmt(bill.climate) + '원', '', fmtRate(bill.climateRate) + ' × ' + fmt(bill.usage) + 'kWh');
+    row('연료비조정요금', fmt(bill.fuel) + '원', '', '+' + fmtRate(bill.fuelRate) + ' × ' + fmt(bill.usage) + 'kWh');
+    if (bill.discount > 0) row(bill.discountLabel, '−' + fmt(bill.discount) + '원', 'discount');
+    row('전기요금계', fmt(bill.subtotal) + '원', 'subtotal');
+    row('부가가치세', fmt(bill.vat) + '원', '', '10%');
+    row('전력산업기반기금', fmt(bill.fund) + '원', '', '2.7%');
+    row('청구 예상액', fmt(bill.total) + '원', 'total');
+    el.breakdown.innerHTML = rows.join('');
+
+    // ── 기기 카드 옆 예상 ──
+    var itemById = {};
+    res.items.forEach(function (it) { itemById[it.id] = it; });
+    state.appliances.forEach(function (st) {
+      var n = appNodes[st.id];
+      if (!n) return;
+      var it = itemById[st.id];
+      if (st.on) {
+        n.est.innerHTML = '월 <b>' + fmtKwh(it.kwh) + '</b>kWh · 월 약 <b>' + fmt(it.contribution) + '</b>원';
+      } else {
+        var possible = C.applianceKwh(st.watts, st.hours);
+        n.est.innerHTML = '체크하면 월 <b>' + fmtKwh(possible) + '</b>kWh가 더해져요';
+        if (n.hout) n.hout.textContent = fmtHours(st.hours);
+      }
+    });
+
+    // ── 기여도 ──
+    var active = res.items.filter(function (it) { return it.on && it.kwh > 0; })
+      .sort(function (a, b2) { return b2.contribution - a.contribution; });
+    if (!active.length) {
+      el.contribSummary.hidden = true;
+      el.contribNote.hidden = true;
+      el.contribList.innerHTML = '<li class="contrib-empty">위 계산기 <b>3번</b>에서 난방기기를 체크하면 기기별 한 달 기여도와 절약액이 여기에 나타나요.</li>';
+    } else {
+      var top = active.reduce(function (a, b3) { return b3.save1h > a.save1h ? b3 : a; }, active[0]);
+      var topMeta = APPLIANCES.filter(function (m) { return m.id === top.id; })[0];
+      var sumHtml = '<b>' + topMeta.icon + ' ' + topMeta.name + '</b>' + josa(topMeta.name, '이', '가') + '이번 달 요금을 가장 많이 올렸어요 — ';
+      if (top.hours >= 3) {
+        sumHtml += '하루 3시간 줄이면 <span class="sum-amount">월 ' + fmt(top.save3h) + '원</span> 절약';
+      } else {
+        sumHtml += '하루 1시간 줄이면 <span class="sum-amount">월 ' + fmt(top.save1h) + '원</span> 절약';
+      }
+      sumHtml += ' · 난방기기를 모두 빼면 월 <span class="sum-amount">' + fmt(res.addedCost) + '원</span> 아껴요.';
+      el.contribSummary.innerHTML = sumHtml;
+      el.contribSummary.hidden = false;
+      el.contribNote.hidden = false;
+
+      var html = active.map(function (it) {
+        var meta = APPLIANCES.filter(function (m) { return m.id === it.id; })[0];
+        var chips = '';
+        if (it.hours <= 1) {
+          chips += '<span class="save-chip">끄면 월 ' + fmt(it.contribution) + '원 절약</span>';
+        } else {
+          chips += '<span class="save-chip">하루 1시간 ↓ 월 ' + fmt(it.save1h) + '원 절약</span>';
+          if (it.hours >= 3) chips += '<span class="save-chip">하루 3시간 ↓ 월 ' + fmt(it.save3h) + '원 절약</span>';
+        }
+        var pct = Math.round(it.billShare * 1000) / 10;
+        return '<li class="citem">' +
+          '<div class="citem-top">' +
+            '<span class="citem-name">' + meta.icon + ' ' + meta.name + '<small>하루 ' + fmtHours(it.hours) + '시간 · ' + fmtKwh(it.kwh) + 'kWh · ' + fmt(it.watts) + 'W</small></span>' +
+            '<span class="citem-cost">' + fmt(it.contribution) + '원<small>전체의 ' + pct + '%</small></span>' +
+          '</div>' +
+          '<div class="cbar"><i style="width:' + Math.max(4, Math.round(it.share * 100)) + '%"></i></div>' +
+          '<p class="citem-tip">' + chips + '</p>' +
+        '</li>';
+      }).join('');
+      el.contribList.innerHTML = html;
+    }
+
+    lastCopyText = buildCopyText(res);
+  }
+
+  function buildCopyText(res) {
+    var bill = res.total;
+    var c = C.TARIFF.contracts[bill.contract];
+    var lines = [];
+    lines.push('⚡ 겨울 전기요금 예상 (' + bill.month + '월 · ' + bill.seasonLabel + ', ' + c.label + ')');
+    lines.push('· 주거 형태: ' + (RESIDENCES[state.residence] ? RESIDENCES[state.residence].label : '') + ' (' + c.label + ')');
+    lines.push('· 사용량: ' + fmt(bill.usage) + 'kWh' + (res.extraKwh > 0 ? ' (평소 ' + fmt(res.baseUsage) + ' + 난방기기 ' + fmtKwh(res.extraKwh) + ')' : ''));
+    lines.push('· 이번 달 예상 전기요금: ' + fmt(bill.total) + '원 (부가세·전력기금 포함)');
+    lines.push('· 누진 단계: ' + (bill.superKwh > 0 ? '3단계 + 슈퍼유저' : bill.tier + '단계') + ' · 기본요금 ' + fmt(bill.basic) + '원 · kWh당 평균 ' + (bill.usage > 0 ? bill.perKwh.toFixed(1) : '0.0') + '원');
+    if (bill.discount > 0) lines.push('· 할인: ' + bill.discountLabel + ' −' + fmt(bill.discount) + '원');
+    if (res.extraKwh > 0) {
+      lines.push('· 난방기기 추가 요금: +' + fmt(res.addedCost) + '원');
+      var active = res.items.filter(function (it) { return it.on && it.kwh > 0; })
+        .sort(function (a, b2) { return b2.contribution - a.contribution; });
+      active.forEach(function (it) {
+        var meta = APPLIANCES.filter(function (m) { return m.id === it.id; })[0];
+        var tip = it.hours > 1 ? ' · 하루 1시간 줄이면 월 ' + fmt(it.save1h) + '원 절약' : '';
+        lines.push('  - ' + meta.name + ' 하루 ' + fmtHours(it.hours) + '시간(' + fmtKwh(it.kwh) + 'kWh): 월 ' + fmt(it.contribution) + '원' + tip);
+      });
+    }
+    lines.push('→ 내 값으로 다시 계산: https://sw391011-png.github.io/heating-bill/' + shareQuery());
+    return lines.join('\n');
+  }
+
+  /* ── 링크 공유 ── */
+  function shareQuery() {
+    var p = new URLSearchParams();
+    p.set('r', state.residence);
+    p.set('c', state.contract);
+    p.set('m', String(state.month));
+    p.set('u', String(state.usage));
+    p.set('hh', String(state.household));
+    p.set('d', state.discount);
+    var acts = state.appliances.filter(function (a) { return a.on; }).map(function (a) {
+      return a.id + ':' + a.watts + ':' + a.hours;
+    });
+    if (acts.length) p.set('a', acts.join(','));
+    return '?' + p.toString();
+  }
+
+  function loadFromUrl() {
+    var p;
+    try { p = new URLSearchParams(window.location.search); } catch (e) { return; }
+    if (!p || !p.toString()) return;
+
+    var num = function (key, lo, hi, fallback) {
+      if (!p.has(key)) return fallback;
+      var v = Number(p.get(key));
+      if (!isFinite(v)) return fallback;
+      return clamp(v, lo, hi);
+    };
+
+    if (p.has('r') && RESIDENCES[p.get('r')]) state.residence = p.get('r');
+    if (p.has('c') && (p.get('c') === 'low' || p.get('c') === 'high')) {
+      state.contract = p.get('c');
+    } else if (RESIDENCES[state.residence]) {
+      state.contract = RESIDENCES[state.residence].contract;
+    }
+    if (p.has('m')) state.month = Math.round(num('m', 1, 12, state.month));
+    if (p.has('u')) state.usage = Math.round(num('u', 0, 3000, state.usage));
+    if (p.has('hh')) state.household = Math.round(num('hh', 1, 6, state.household));
+    if (p.has('d') && C.DISCOUNTS[p.get('d')]) state.discount = p.get('d');
+    if (p.get('mode') === 'meter') state.mode = 'meter';
+
+    if (p.has('a')) {
+      state.appliances.forEach(function (a) { a.on = false; });
+      p.get('a').split(',').forEach(function (part) {
+        var bits = part.split(':');
+        var target = state.appliances.filter(function (a) { return a.id === bits[0]; })[0];
+        if (!target) return;
+        var w = Number(bits[1]);
+        var h = Number(bits[2]);
+        if (isFinite(w)) target.watts = clamp(w, 10, 10000);
+        if (isFinite(h)) target.hours = clamp(h, 0, 24);
+        target.on = true;
+      });
+    }
+  }
+
+  /* ── 이벤트 연결 ── */
+  function bindEvents() {
+    el.residenceGroup.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-residence]');
+      if (!btn) return;
+      state.residence = btn.dataset.residence;
+      state.contract = RESIDENCES[state.residence] ? RESIDENCES[state.residence].contract : state.contract;
+      syncControls();
+      update();
+    });
+
+    el.contractGroup.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-contract]');
+      if (!btn) return;
+      state.contract = btn.dataset.contract;
+      syncControls();
+      update();
+    });
+
+    el.modeGroup.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-mode]');
+      if (!btn) return;
+      state.mode = btn.dataset.mode;
+      syncControls();
+      update();
+    });
+
+    el.usageInput.addEventListener('input', function () {
+      var v = Number(el.usageInput.value);
+      if (!isFinite(v)) return;
+      state.usage = clamp(Math.round(v), 0, 3000);
+      syncUsageBits();
+      update();
+    });
+    el.usageInput.addEventListener('blur', function () {
+      el.usageInput.value = String(state.usage);
+      syncControls();
+    });
+    el.usageRange.addEventListener('input', function () {
+      state.usage = clamp(Number(el.usageRange.value) || 0, 0, 3000);
+      el.usageInput.value = String(state.usage);
+      syncUsageBits();
+      update();
+    });
+    el.usageMinus.addEventListener('click', function () { stepUsage(-10); });
+    el.usagePlus.addEventListener('click', function () { stepUsage(10); });
+    el.usageChips.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-usage]');
+      if (!btn) return;
+      state.usage = clamp(Number(btn.dataset.usage) || 0, 0, 3000);
+      el.usageInput.value = String(state.usage);
+      el.usageRange.value = String(Math.min(900, state.usage));
+      syncUsageBits();
+      update();
+    });
+
+    el.meterDays.addEventListener('input', function () {
+      var d = Number(el.meterDays.value);
+      if (!isFinite(d)) return;
+      state.meterDays = clamp(Math.round(d), 1, 62);
+      var days = state.meterDays;
+      el.meterOut.textContent = fmt(Math.round(state.usage * 30 / days)) + ' kWh';
+    });
+    el.meterApply.addEventListener('click', function () {
+      var d = clamp(Number(el.meterDays.value) || 30, 1, 62);
+      state.meterDays = Math.round(d);
+      state.usage = clamp(Math.round(state.usage * 30 / state.meterDays), 0, 3000);
+      state.mode = 'usual';
+      syncControls();
+      update();
+      showToast('한 달(30일) 환산값 ' + fmt(state.usage) + 'kWh를 넣었어요');
+    });
+
+    el.household.addEventListener('change', function () {
+      state.household = clamp(Number(el.household.value) || 1, 1, 6);
+      syncControls();
+      update();
+    });
+
+    el.month.addEventListener('change', function () {
+      state.month = clamp(Number(el.month.value) || 12, 1, 12);
+      syncControls();
+      update();
+    });
+
+    el.discount.addEventListener('change', function () {
+      state.discount = C.DISCOUNTS[el.discount.value] ? el.discount.value : 'none';
+      syncControls();
+      update();
+    });
+
+    el.familyApply.addEventListener('click', function () {
+      state.discount = 'family';
+      syncControls();
+      update();
+      showToast('대가족·다자녀·출산가구 30% 할인을 적용했어요');
+    });
+
+    el.copyBtn.addEventListener('click', function () {
+      if (!lastCopyText) return;
+      copyText(lastCopyText, '결과를 복사했어요');
+      if (typeof window.gtag === 'function') window.gtag('event', 'copy_result', { event_category: 'heating_bill' });
+    });
+
+    el.shareBtn.addEventListener('click', function () {
+      var url = window.location.origin + window.location.pathname + shareQuery();
+      copyText(url, '내 설정이 담긴 링크를 복사했어요');
+    });
+
+    el.resetBtn.addEventListener('click', function () {
+      state.residence = DEFAULTS.residence;
+      state.contract = DEFAULTS.contract;
+      state.mode = DEFAULTS.mode;
+      state.usage = DEFAULTS.usage;
+      state.meterDays = DEFAULTS.meterDays;
+      state.household = DEFAULTS.household;
+      state.discount = DEFAULTS.discount;
+      state.month = DEFAULTS.month;
+      state.appliances = APPLIANCES.map(function (a) {
+        return { id: a.id, watts: a.watts, hours: a.hours, on: a.on };
+      });
+      syncControls();
+      update();
+      showToast('처음 상태로 돌렸어요');
+    });
+
+    el.breakdownToggle.addEventListener('click', function () {
+      var collapsed = el.breakdown.classList.toggle('is-collapsed');
+      el.breakdownToggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+      el.breakdownToggle.textContent = collapsed ? '펼치기' : '접기';
+    });
+  }
+
+  function syncUsageBits() {
+    el.usageRange.value = String(Math.min(900, state.usage));
+    Array.prototype.forEach.call(el.usageChips.querySelectorAll('[data-usage]'), function (b) {
+      b.classList.toggle('is-active', Number(b.dataset.usage) === state.usage);
+    });
+    if (state.mode === 'meter') {
+      var days = clamp(Number(state.meterDays) || 30, 1, 62);
+      el.meterOut.textContent = fmt(Math.round(state.usage * 30 / days)) + ' kWh';
+    }
+  }
+
+  function stepUsage(delta) {
+    state.usage = clamp(state.usage + delta, 0, 3000);
+    el.usageInput.value = String(state.usage);
+    syncUsageBits();
+    update();
+  }
+
+  /* ── 시작 ── */
+  buildAppliances();
+  loadFromUrl();
+  syncControls();
+  update();
+  bindEvents();
+})();
