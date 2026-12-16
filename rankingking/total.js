@@ -576,6 +576,26 @@
   }
 
   /* ══ 렌더: 공통 ═════════════════════════ */
+  /* 빌드가 total.html 안에 넣어 둔 '있는 페이지' 목록(rkPageLinks). 목록에 있는 상품에만
+     '가격 기록'·'몰별 비교'를 단다 — 페이지가 없는 상품에는 링크를 만들지 않는다(404 방지). */
+  var PAGE_LINKS = null;
+  function pageLinks() {
+    if (PAGE_LINKS) return PAGE_LINKS;
+    PAGE_LINKS = {};
+    var node = document.getElementById("rkPageLinks");
+    if (node) {
+      try { PAGE_LINKS = JSON.parse(node.textContent) || {}; } catch (e) { PAGE_LINKS = {}; }
+    }
+    return PAGE_LINKS;
+  }
+  function goLinksHTML(it) {
+    var paths = pageLinks()[it.m + ":" + it.id];
+    if (!paths || !paths.length) return "";
+    return '<p class="rk-go-row">' + paths.map(function (path) {
+      var label = path.indexOf("item/") === 0 ? "가격 기록" : "몰별 비교";
+      return '<a class="rk-go" href="' + esc(path) + '">' + label + "</a>";
+    }).join("") + "</p>";
+  }
   function detailHash(it) {
     return "./#m=" + encodeURIComponent(it.m) + "&t=" + encodeURIComponent(it.tabKey) + "&p=" + encodeURIComponent(it.id);
   }
@@ -817,7 +837,7 @@
         '<a class="lb-name" href="' + esc(detailHash(it)) + '">' + esc(it.name) + "</a>" +
         '<div class="lb-sub">' + sub.join('<span class="sep">·</span>') + (unit ? " " + unit : "") +
           (sig ? '<span class="sep">·</span><span class="st">' + signalShort(sig) + "</span>" : "") +
-        "</div>" +
+        "</div>" + goLinksHTML(it) +
       "</div>" +
       '<div class="lb-meta">' +
         '<div class="lb-price">' + priceHTML(it) + "</div>" +
@@ -872,7 +892,7 @@
     return '<li><span class="ts-no">' + (i + 1) + "</span>" +
       '<span class="ts-thumb">' + img + "</span>" +
       '<div class="ts-main"><p class="ts-name"><a href="' + esc(link) + '" rel="noreferrer">' + esc(it.name) + "</a></p>" +
-        '<p class="ts-sub">' + sub.join('<span class="sep">·</span>') + "</p></div>" +
+        '<p class="ts-sub">' + sub.join('<span class="sep">·</span>') + "</p>" + goLinksHTML(it) + "</div>" +
       '<div class="ts-meta"><b>' + (it.vehicle ? esc(it.metric || "판매 실적") : won(it.price)) + "</b>" +
         "<span>" + it.score.toFixed(1) + "점 · 지표 " + metricCount(it) + "/6</span></div></li>";
   }

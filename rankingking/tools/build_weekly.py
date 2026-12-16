@@ -43,41 +43,59 @@ def _best_rank(mall, pid):
     return (min(ranks) if ranks else 9999), tab
 
 
+def mall_rows(key):
+    """한 몰의 상품별 주간 변동 행. (최신 관측일, 행 목록)을 돌려준다. 자료가 없으면 (None, []).
+
+    행에는 'first'(창 안 가장 이른 관측가, 없으면 None)와 'fresh'(새로 진입 여부)가 붙고,
+    가격 내림/오름 기준을 넘긴 행에만 old·change·since가 붙는다.
+    """
+    hist_path = ROOT / f"data/price-history/{key}.json"
+    if not hist_path.exists():
+        return None, []
+    hist = json.loads(hist_path.read_text())
+    days = [date.fromisoformat(d) for d in hist["days"]]
+    if not days:
+        return None, []
+    mall = _load(f"data/{key}.json")
+    last = days[-1]
+    win_start = last - timedelta(days=WINDOW)
+    before = [i for i, d in enumerate(days) if d < last - timedelta(days=WINDOW - 1)]
+    rows = []
+    for pid, p in mall["products"].items():
+        if p.get("type") == "vehicle":
+            continue
+        series = hist["series"].get(pid)
+        if not series or len(series) != len(days) or not series[-1]:
+            continue
+        now = int(series[-1])
+        old_idx = next((i for i, d in enumerate(days[:-1]) if d >= win_start and series[i]), None)
+        rank, tab = _best_rank(mall, pid)
+        row = {"mall": key, "label": mall["label"], "id": pid, "name": p["name"],
+               "url": p.get("productUrl") or "", "now": now, "rank": rank, "tab": tab,
+               "first": int(series[old_idx]) if old_idx is not None else None}
+        if old_idx is not None:
+            old = int(series[old_idx])
+            change = (now - old) / old if old else 0
+            if MIN_CHANGE <= abs(change) <= MAX_CHANGE and abs(now - old) >= 100:
+                row = dict(row, old=old, change=change, since=days[old_idx].isoformat())
+        row["fresh"] = len(before) >= MIN_BEFORE and all(not series[i] for i in before) and rank < 9999
+        rows.append(row)
+    return last, rows
+
+
 def compute(mall_keys):
     """mall_keys: 사이트에 실린 몰 순서. 반환값은 페이지를 그리는 데 필요한 자료만 담는다."""
     latest_day = None
     drops, rises, fresh = [], [], []
     for key in mall_keys:
-        hist_path = ROOT / f"data/price-history/{key}.json"
-        if not hist_path.exists():
+        last, rows = mall_rows(key)
+        if last is None:
             continue
-        hist = json.loads(hist_path.read_text())
-        days = [date.fromisoformat(d) for d in hist["days"]]
-        if not days:
-            continue
-        mall = _load(f"data/{key}.json")
-        last = days[-1]
         latest_day = max(latest_day or last, last)
-        win_start = last - timedelta(days=WINDOW)
-        before = [i for i, d in enumerate(days) if d < last - timedelta(days=WINDOW - 1)]
-        for pid, p in mall["products"].items():
-            if p.get("type") == "vehicle":
-                continue
-            series = hist["series"].get(pid)
-            if not series or len(series) != len(days) or not series[-1]:
-                continue
-            now = int(series[-1])
-            old_idx = next((i for i, d in enumerate(days[:-1]) if d >= win_start and series[i]), None)
-            rank, tab = _best_rank(mall, pid)
-            row = {"mall": key, "label": mall["label"], "id": pid, "name": p["name"],
-                   "url": p.get("productUrl") or "", "now": now, "rank": rank, "tab": tab}
-            if old_idx is not None:
-                old = int(series[old_idx])
-                change = (now - old) / old if old else 0
-                if MIN_CHANGE <= abs(change) <= MAX_CHANGE and abs(now - old) >= 100:
-                    row = dict(row, old=old, change=change, since=days[old_idx].isoformat())
-                    (drops if change < 0 else rises).append(row)
-            if len(before) >= MIN_BEFORE and all(not series[i] for i in before) and rank < 9999:
+        for row in rows:
+            if "change" in row:
+                (drops if row["change"] < 0 else rises).append(row)
+            if row["fresh"]:
                 fresh.append(row)
 
     drops.sort(key=lambda r: (r["change"], r["rank"]))
