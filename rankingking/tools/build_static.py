@@ -496,7 +496,7 @@ def page(path, title, description, content, *, ranking=False, jsonld="", image=N
     og_image = image or OG_IMAGE
     og_alt = image_alt or OG_IMAGE_ALT
     nav = " ".join(link(url, label) for url, label in NAV.items() if url != path)
-    extra_css = f'\n  <link rel="stylesheet" href="{BASE}malls/rankings.css">' if ranking else ""
+    extra_css = f'\n  <link rel="stylesheet" href="{BASE}malls/rankings.css?v=4">' if ranking else ""
     body_class = ' class="mall-ranking"' if ranking else ""
     heading = "" if ranking else f"\n    <h1>{escape(title.split(' | ')[0])}</h1>"
     ld_block = f"\n  {jsonld}" if jsonld else ""
