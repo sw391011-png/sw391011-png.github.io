@@ -20,11 +20,13 @@
   function num(v) { var n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : NaN; }
   function fmt(n, d) {
     if (!isFinite(n)) return '—';
-    return Number(n).toLocaleString('ko-KR', { maximumFractionDigits: d == null ? 3 : d });
+    n = Number(n) + 0;                    /* -0 → 0 */
+    return n.toLocaleString('ko-KR', { maximumFractionDigits: d == null ? 3 : d });
   }
   /* CSV·클립보드용 — 자릿수 고정, 천 단위 쉼표 없음 */
   function plain(n, d) {
     if (!isFinite(n)) return '';
+    n = Number(n) + 0;                    /* -0 → 0 */
     var s = Number(n).toFixed(d == null ? 3 : d);
     if (s.indexOf('.') > -1) s = s.replace(/0+$/, '').replace(/\.$/, '');
     return s === '-0' ? '0' : s;
