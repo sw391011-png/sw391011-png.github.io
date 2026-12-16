@@ -1,13 +1,13 @@
 {
-  "name": "AI 회사 — 여러 AI와 회의하기",
+  "name": "AI 회사 — AI 직원과 단톡하기",
   "short_name": "AI 회사",
-  "description": "사장님은 나, 직원은 AI · 총괄은 으악이. 역할을 주고 회의시키고 결론 카드까지.",
+  "description": "사장님은 나, 직원은 AI · 방장은 으악이. 방마다 필요한 사람만 짧게 답하고, 공지로 정리해요.",
   "lang": "ko",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#111318",
-  "theme_color": "#111318",
+  "background_color": "#0f1116",
+  "theme_color": "#0f1116",
   "icons": [
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
