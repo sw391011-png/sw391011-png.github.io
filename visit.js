@@ -35,11 +35,26 @@
   }
 
   /* GA4: 측정 ID(예: "G-ABC123XYZ")를 넣으면 이 스크립트를 쓰는 모든 페이지에서 GA4가 켜집니다.
-     비어 있으면 아무것도 불러오지 않습니다. */
-  var GA_ID = "";
+     비어 있으면 아무것도 불러오지 않습니다. 랭킹킹(rankingking/visit.js)과 같은 측정 ID입니다. */
+  var GA_ID = "G-VT48Q4WBN4";
+
+  /* 페이지가 이미 같은 ID로 GA4를 켜 두었으면(직접 넣은 측정 태그 등) 한 번 더 보내지 않습니다.
+     gtag('config')는 부를 때마다 조회를 하나씩 세므로, 두 번 부르면 방문이 두 번 잡힙니다. */
+  function gaAlreadyOn() {
+    try {
+      var dl = window.dataLayer;
+      if (!dl || !dl.length) return false;
+      for (var i = 0; i < dl.length; i++) {
+        var a = dl[i];
+        if (a && a[0] === "config" && a[1] === GA_ID) return true;
+      }
+    } catch (e) {}
+    return false;
+  }
 
   function loadGA() {
     if (!/^G-[A-Z0-9]+$/.test(GA_ID)) return;
+    if (gaAlreadyOn()) return;
     try {
       window.dataLayer = window.dataLayer || [];
       window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
