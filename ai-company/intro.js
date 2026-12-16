@@ -13,13 +13,14 @@
     { emoji: '🐢', name: '으악이', title: '총괄 CEO', provider: 'manual', model: '뮤즈' },
     { emoji: '🛠️', name: '클로드', title: '제작팀', provider: 'manual', model: 'Claude' },
     { emoji: '🎬', name: '제미나이', title: '영상팀', provider: 'manual', model: 'Gemini' },
-    { emoji: '🎨', name: '지피티', title: '이미지 보조', provider: 'manual', model: 'ChatGPT' }
+    { emoji: '🎨', name: '지피티', title: '이미지 보조', provider: 'manual', model: 'ChatGPT' },
+    { emoji: '🗂️', name: 'Hark', title: '비서 · 상황 확인', provider: 'manual', model: 'Hark' }
   ];
 
   function staffList() {
     try {
       const c = JSON.parse(localStorage.getItem('aico_conf_v1'));
-      if (c && Array.isArray(c.staff) && c.staff.length) return { staff: c.staff.slice(0, 5), company: (c.company && c.company.name) || 'AI 회사' };
+      if (c && Array.isArray(c.staff) && c.staff.length) return { staff: c.staff.slice(0, 6), company: (c.company && c.company.name) || 'AI 회사' };
     } catch (e) {}
     return { staff: DEFAULT, company: 'AI 회사' };
   }
@@ -32,6 +33,7 @@
     if (/gpt|openai|지피티/i.test(name)) return { key: 'gpt', label: 'ChatGPT', color: '#19a37f', hair: '#3a2a1e', shirt: '#1f8a6c', tone: '#f6d2b8' };
     if (/gemini|제미나이/i.test(name)) return { key: 'gemini', label: 'Gemini', color: '#5b7cfa', hair: '#1d1d2b', shirt: '#4b5fd6', tone: '#efc9a6' };
     if (/claude|클로드|anthropic/i.test(name)) return { key: 'claude', label: 'Claude', color: '#d97757', hair: '#6b3b22', shirt: '#c4673f', tone: '#f8d6bd' };
+    if (/hark/i.test(name) || /^hark$/i.test(s.name || '')) return { key: 'etc', label: 'Hark (비서 AI)', color: '#b08900', hair: '#3a2f1a', shirt: '#8a6d1f', tone: '#f6d2b8' };
     if (/피클|pickle/i.test(name)) return { key: 'pickle', label: '피클', color: '#7bb342', hair: '#2e3b1f', shirt: '#6a9c37', tone: '#f6d2b8' };
     if (/으악이|뮤즈|muse|meta/i.test(name) || /으악이/.test(s.name || '')) return { key: 'muse', label: '으악이(뮤즈)', color: '#a06cf0', hair: '#2a1d3b', shirt: '#8c5ad8', tone: '#f3cdb0' };
     return { key: 'etc', label: m || 'AI', color: '#8a93a6', hair: '#333', shirt: '#5c6475', tone: '#f3cdb0' };
@@ -45,6 +47,7 @@
     if (/제작/.test(t)) return { key: 'make', prop: 'laptop', label: '제작', says: ['카드·편집 패키지로 만들게요', '게시까지 협의하죠', '완성본으로 낼게요'], desc: '카드·편집 패키지를 만들고 제작·게시를 협의해요.' };
     if (/영상/.test(t)) return { key: 'video', prop: 'megaphone', label: '영상', says: ['장면 영상으로 만들게요', '화면이 내용과 맞는지 볼게요', '이미지부터 잡죠'], desc: '이미지·영상을 맡고 장면 영상을 제작해요.' };
     if (/이미지/.test(t)) return { key: 'image', prop: 'note', label: '이미지 보조', says: ['캐릭터 시트부터 만들게요', '이미지 재료 준비할게요', '보조 이미지 낼게요'], desc: '캐릭터 시트와 캐릭터·이미지 보조를 맡아요.' };
+    if (/비서|상황 확인/.test(t)) return { key: 'etc', prop: 'note', label: '비서 · 상황 확인', says: ['상황 파일로 확인할게요', 'VM 상태 정리해 둘게요'], desc: '사장님 비서 AI. hark/상황.md로 VM 상황을 확인해요.' };
     if (/비평|리스크|검토|비관|팩트/.test(t)) return { key: 'risk', prop: 'magnifier', label: '검토', says: ['그 가정은 위험해요', '최악의 경우는요?', '근거가 더 필요해요'], desc: '허점과 위험을 찾아내고 고칠 점을 제안해요.' };
     return { key: 'etc', prop: 'note', label: '의견', says: ['제 생각엔요…', '한 가지 보태면', '좋은 지적이에요'], desc: '맡은 분야의 관점에서 의견을 내요.' };
   }
@@ -115,7 +118,7 @@
   function renderOffice(data) {
     const box = document.getElementById('office'); if (!box) return;
     const seats = [[50, 18], [84, 42], [72, 80], [28, 80], [16, 42]];
-    const list = data.staff.slice(0, 5);
+    const list = data.staff.slice(0, 6);
     box.innerHTML = `<div class="room">
       <div class="room-wall"><div class="window"></div><div class="board">📌 오늘의 안건<br><b>첫 상품, 무엇으로 시작할까?</b></div><div class="clock">🕒</div></div>
       <div class="room-floor">
