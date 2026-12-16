@@ -2619,8 +2619,6 @@ claude</pre>
   }
   function renderCost() {
     const box = $('#costInfo'); if (!box) return;
-    box.innerHTML = '🏢 VM 회의실에서 클로드·GPT가 진짜로 회의해요 · API 요금 없음';
-    return;
     const e = estimateCost();
     const extra = [e.bridge ? `PC 연결기 자동 발언 ${e.bridge}번(구독 사용량)` : '', e.chat ? `채팅창 붙여넣기 ${e.chat}번` : ''].filter(Boolean).join(' · ');
     if (!e.calls) { box.innerHTML = '💸 API 요금 없음' + (extra ? ' · ' + extra : ''); return; }
