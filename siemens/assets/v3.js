@@ -194,6 +194,7 @@
       '  <div class="calc-out" id="svOut" aria-live="polite"></div>' +
       '  <p class="mini">계산은 브라우저 안에서만 합니다. 보정 후에는 반드시 짧은 구간에서 다시 재 보세요.</p>' +
       '</div>' +
+      '<div id="camCalc"></div>' +
       '<div class="card-panel">' +
       '  <h3>참고 — 3상 유도전동기 용량별 전류(계산값)</h3>' +
       '  <p class="mini">I = P×1000 ÷ (√3 × V × cosφ × η). 효율·역률은 4극 표준형의 통상 범위에서 잡은 <b>가정값</b>이며, 표에 함께 적었습니다. 실제 값은 명판이 우선입니다.</p>' +
@@ -230,6 +231,7 @@
     renderMotorTable();
     renderServoGuide();
     calcPt100(); calcRpm(); calcServo();
+    if (window.PDCAM && window.PDCAM.render) window.PDCAM.render();
   }
 
   /* PT100 — IEC 60751 Callendar–Van Dusen
