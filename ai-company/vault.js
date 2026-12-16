@@ -92,7 +92,7 @@
   const staffFile = s => `${clean(s.name)}-${clean(s.title)}`.slice(0, 40);
   const staffLink = s => `[[${B()}/직원/${staffFile(s)}|${clean(s.name)}]]`;
   const yq = s => '"' + String(s).replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\n/g, ' ') + '"';
-  const aiLabel = s => { const p = s.effective || s.provider; return p === 'human' ? '사람(사장님)' : p === 'manual' ? `${s.app || s.model} 채팅창` : p === 'demo' ? '체험 모드' : `${p} API ${s.effModel || s.model || ''}`.trim(); };
+  const aiLabel = s => { const p = s.effective || s.provider; return p === 'human' ? '사람(사장님)' : p === 'manual' ? `${s.app || s.model} 채팅창` : p === 'demo' ? '자동 답변' : `${p} API ${s.effModel || s.model || ''}`.trim(); };
   const isDecision = t => /결정|판정|최종본|결론/.test(t);
   const isTodo = t => /할 ?일|담당|다음 단계|다음 회의/.test(t);
 
