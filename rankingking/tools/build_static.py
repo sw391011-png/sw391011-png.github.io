@@ -540,12 +540,28 @@ def page(path, title, description, content, *, ranking=False, jsonld="", image=N
 """
 
 
+ROW_LINKS = {}
+
+
+def build_row_links():
+    ROW_LINKS.clear()
+    for m in ITEM_MADE:
+        ROW_LINKS.setdefault((m["m"], str(m["id"])), []).append((m["path"], "가격·순위 기록"))
+    for g in COMPARE_MADE:
+        for k in g.get("keys") or []:
+            ROW_LINKS.setdefault((k[0], str(k[1])), []).append((g["path"], "몰별 최저가 비교"))
+    return len(ROW_LINKS)
+
+
 def item_row(key, mall, tab_key, item, ranked=True, delta=None, prev_rank=None):
     p = mall["products"][item["id"]]
     rank = int(item["rank"])
     url = app_url(key, tab_key, p["id"])
     official_text = "차종 정보 보기" if p.get("type") == "vehicle" else "판매처 보기"
     official = source(p["productUrl"], official_text) if p.get("productUrl") else ""
+    extra_links = [link(path, label) for path, label in ROW_LINKS.get((key, str(p["id"])), [])]
+    if extra_links:
+        official = " · ".join(([official] if official else []) + extra_links)
     row_class = "ranking-row is-leading" if rank <= 3 else "ranking-row"
     extra = ""
     if p.get("type") == "vehicle" and p.get("metricLabel"):
@@ -1706,6 +1722,7 @@ def compare_pages():
         LAST_MOD[path] = kst_now().date().isoformat()
         made.append({"slug": g["slug"], "name": name, "low": g["low"], "low_label": low_item["label"],
                      "gap": g["gap"], "n": len(g["items"]), "path": path,
+                     "keys": [(x["m"], str(x["id"])) for x in g["items"]],
                      "img": low_item["img"], "emoji": low_item["emoji"]})
 
     rows = "".join(
@@ -2473,6 +2490,8 @@ if __name__ == "__main__":
         record_ranks()          # 오늘 순위를 data/rank-history/ 에 쌓는다(상품별 순위 표용)
     compared = compare_pages()  # ⚖️ 몰 간 최저가 비교
     items_made = item_pages()   # 🧾 상품별 가격·순위 기록(상위 300)
+    if build_row_links():
+        mall_pages(index)
     seasons = season_pages()    # 🎄 시즌 기획(크리스마스 활성·설 준비)
     rss_count = rss_feed()      # 📡 주간·시즌·최신 랭킹·비교 RSS
     if not args.check:
