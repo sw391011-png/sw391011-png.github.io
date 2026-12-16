@@ -801,6 +801,15 @@
     toast('화면 모드: ' + ({ auto: '자동', light: '라이트', dark: '다크' })[ls('aico40_theme', 'auto')]);
   }
 
+  /* 보관함: 저장된 원문은 그대로 두고, 화면에 보여 줄 때만 지금 쓰는 말로 바꾼다 */
+  function arcWording(v) {
+    return String(v == null ? '' : v)
+      .replace(/회의실/g, '대화방')
+      .replace(/회의록/g, '대화 기록')
+      .replace(/회의/g, '대화')
+      .replace(/안건/g, '주제');
+  }
+
   /* ── 보관함 (읽기 전용) ───────────────────────────────── */
   function loadArchive() {
     if (S.archive) { renderArchive(); return; }
@@ -827,7 +836,7 @@
     $('archiveNote').innerHTML = '지난 기록 <b>' + S.archive.length + '건</b>을 <span class="ro-tag">🔒 읽기 전용</span> 으로 모아 두었어요. 고치거나 지울 수 없습니다.';
     list.innerHTML = S.archive.map(function (m, i) {
       var when = m.when || (m.updated_at || '');
-      return '<button class="arc-item" data-arc="' + i + '"><b>' + esc(m.agenda || m.title || '기록') + '</b>' +
+      return '<button class="arc-item" data-arc="' + i + '"><b>' + esc(arcWording(m.agenda || m.title || '기록')) + '</b>' +
         '<small>' + esc(when) + ' · ' + (m.sections ? m.sections.length : 0) + '개 항목</small></button>';
     }).join('');
     Array.prototype.forEach.call(list.querySelectorAll('[data-arc]'), function (b) {
@@ -841,11 +850,11 @@
     var box = $('archiveView');
     if (!m) { box.hidden = true; box.innerHTML = ''; return; }
     var html = '<div class="card" style="margin-top:4px"><div class="row between">' +
-      '<h3 style="margin:0">' + esc(m.agenda || m.title || '기록') + '</h3>' +
+      '<h3 style="margin:0">' + esc(arcWording(m.agenda || m.title || '기록')) + '</h3>' +
       '<span class="ro-tag">🔒 읽기 전용</span></div>' +
       '<p class="muted small" style="margin:4px 0 0">' + esc(m.when || '') + ' · ' + esc(m.file || '') + '</p>';
     (m.sections || []).forEach(function (s) {
-      html += '<div class="sec"><h4>' + esc(s.heading || '') + '</h4>' + md(s.body || '') + '</div>';
+      html += '<div class="sec"><h4>' + esc(arcWording(s.heading || '')) + '</h4>' + md(arcWording(s.body || '')) + '</div>';
     });
     html += '<div class="row" style="margin-top:12px"><button class="btn sm ghost" id="btnArcClose">접기</button></div></div>';
     box.hidden = false;
