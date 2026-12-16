@@ -1679,6 +1679,7 @@ def compare_pages():
          '쿠폰·배송비·회원가는 반영되지 않습니다. 제휴 링크는 넣지 않았고 각 몰 공식 상품 페이지만 잇습니다.</p></section>',
          ranking=True)
     LAST_MOD[f"{COMPARE_DIR}/"] = kst_now().date().isoformat()
+    COMPARE_MADE.extend(made)
     return made
 
 
