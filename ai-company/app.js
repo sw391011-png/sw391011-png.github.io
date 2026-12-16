@@ -19,8 +19,8 @@
       note: '평소엔 조용해요. "정리해줘" 하거나 대화가 길어지면 공지를 올려요.' },
     { key: '클로드', name: '클로드', emoji: '✍️', role: '기획 · 글', cli: 'Claude Code CLI', color: '#d97a4e',
       note: '기획과 글을 맡아요. 결과물이 길면 여러 메시지로 나눠 보내요.' },
-    { key: '제미나이', name: '제미나이', emoji: '🔎', role: '조사 · 팩트체크', cli: 'Gemini CLI', color: '#4f7cff',
-      note: '다른 사람 말이 회사 기억과 틀리면 바로잡아요.' },
+    { key: '제미나이', name: '제미나이', emoji: '🔎', role: '조사 · 팩트체크', cli: 'Antigravity CLI (agy)', color: '#4f7cff',
+      note: '다른 사람 말이 회사 기억과 틀리면 바로잡아요. 로그인이 풀리면 로그인 필요로 표시돼요.' },
     { key: 'GPT', name: 'GPT', emoji: '🛠️', role: '개발', cli: 'Codex CLI', color: '#12a67c',
       note: '코드와 배포를 맡아요. 로그인이 안 되면 휴가 중으로 표시되고, 그 말은 제미나이가 대신 받아요.' }
   ];
@@ -749,16 +749,24 @@
     var v = st.gpt || (st.members && st.members.GPT && st.members.GPT.status) || '';
     return String(v).toLowerCase() === 'vacation' || String(v).toLowerCase() === '휴가';
   }
+  function geminiLoginNeeded() {
+    var st = S.status || {};
+    var v = st.gemini || (st.members && st.members['제미나이'] && st.members['제미나이'].status) || '';
+    v = String(v).toLowerCase();
+    return v === 'login_needed' || v === 'login' || v === '로그인 필요';
+  }
   function renderMembers() {
     var typingNames = [];
     S.rooms.forEach(function (r) { (r.typing || []).forEach(function (n) { typingNames.push(n); }); });
     if (S.room) (S.room.typing || []).forEach(function (n) { if (typingNames.indexOf(n) < 0) typingNames.push(n); });
     $('memberList').innerHTML = MEMBERS.map(function (m) {
       var vac = m.key === 'GPT' && gptVacation();
+      var loginNeeded = m.key === '제미나이' && geminiLoginNeeded();
       var typing = typingNames.indexOf(m.key) >= 0;
       var badges = '<span class="badge on">' + esc(m.cli) + '</span>';
       if (typing) badges += '<span class="badge typing">입력 중</span>';
       if (vac) badges += '<span class="badge vacation">휴가 중</span>';
+      if (loginNeeded) badges += '<span class="badge vacation">제미나이 로그인 필요</span>';
       if (m.key === '으악이') badges += '<span class="badge">방장</span>';
       return '<div class="member" style="' + whoVars(m) + '">' +
         '<span class="m-av" aria-hidden="true">' + m.emoji + '</span>' +
@@ -1131,7 +1139,7 @@
     autoGrow();
   }
 
-  /* ── 상태 읽기 (휴가) ─────────────────────────────────── */
+  /* ── 상태 읽기 (휴가·제미나이 로그인) ─────────────────────────────────── */
   function loadStatus() {
     if (!S.token) return Promise.resolve();
     return gh('/repos/' + REPO + '/contents/status.json').then(function (j) {
