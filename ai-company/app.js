@@ -877,7 +877,7 @@
   function createRoom(name) {
     var title = String(name || '').trim();
     if (!title) { toast('방 이름을 적어 주세요'); return Promise.reject(new Error('empty')); }
-    if (!S.token) { toast('설정 탭에서 연결을 마치면 방을 만들 수 있어요'); return Promise.reject(new Error('no-token')); }
+    if (!S.token) { toast('설정에서 준비를 마치면 방을 만들 수 있어요'); return Promise.reject(new Error('no-token')); }
     return gh('/repos/' + REPO + '/issues', {
       method: 'POST',
       body: { title: title, body: '이 방은 AI 회사 단톡방입니다. 사장님이 말을 걸면 필요한 멤버가 짧게 답해요.', labels: [LABEL] }
@@ -890,7 +890,7 @@
     });
   }
   function createDefaultRooms() {
-    if (!S.token) { toast('설정 탭에서 연결을 마치면 방을 만들 수 있어요'); return; }
+    if (!S.token) { toast('설정에서 준비를 마치면 방을 만들 수 있어요'); return; }
     var names = ['랭킹킹방', '동화방', '잡담방'];
     if (!confirm('기본 방 3개(' + names.join(' · ') + ')를 만들까요?')) return;
     toast('방을 만드는 중…');
