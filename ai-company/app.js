@@ -1,7 +1,7 @@
 /* AI 회사 — 여러 AI에게 역할을 주고 회의시키는 앱 (v10)
    - 모든 데이터(직원 설정, 회의 기록, API 키, 할 일)는 이 브라우저 localStorage에만 저장됩니다.
    - AI 호출은 브라우저에서 각 제공사 API로 직접 보냅니다(BYOK).
-   - v10: 마크다운 렌더·메시지 액션·동시 답변·CEO 종합·@멘션·프로필 카드·할 일 보드·3단 레이아웃·라이트 모드 */
+   - v10: 마크다운 렌더·메시지 액션·동시 답변·총괄 종합·@멘션·프로필 카드·할 일 보드·3단 레이아웃·라이트 모드 */
 (function () {
   'use strict';
 
@@ -50,7 +50,7 @@
     if (/gemini|제미나이/i.test(n)) return 'gemini';
     if (/claude|클로드|anthropic/i.test(n)) return 'claude';
     if (/피클|pickle/i.test(n)) return 'pickle';
-    if (/뮤즈|muse|meta/i.test(n)) return 'muse';
+    if (/으악이|뮤즈|muse|meta/i.test(n)) return 'muse';
     return null;
   }
   function aiOf(m) {
@@ -63,20 +63,28 @@
   }
   const aiColor = m => aiOf(m).css;
 
+  /* 조직 구조 (2026-12-16): 사장님은 나, 직원은 AI, 총괄은 으악이 */
   const DEFAULT_STAFF = [
-    { emoji: '👑', name: '나', title: 'CEO', provider: 'human', model: '',
-      role: '회사의 대표. 회의 방향을 잡고, 의견이 갈리면 근거를 비교해 결정한다. 마지막에는 결정 사항과 담당자를 분명히 말한다.' },
-    { emoji: '📋', name: '지피티', title: '기획팀장', provider: 'manual', model: 'ChatGPT',
-      role: '고객과 시장 관점에서 아이디어를 구체적인 기획안으로 바꾼다. 타깃 고객, 핵심 기능, 차별점을 정리한다.' },
-    { emoji: '🛠️', name: '제미나이', title: '개발팀장', provider: 'manual', model: 'Gemini',
-      role: '기술적으로 가능한지, 얼마나 걸리는지, 어떤 도구로 만들지 현실적으로 판단한다. 어려운 부분은 더 쉬운 대안을 낸다.' },
-    { emoji: '📣', name: '클로드', title: '마케팅팀장', provider: 'manual', model: 'Claude',
-      role: '어떻게 알리고 첫 고객을 데려올지 생각한다. 비용이 적게 드는 홍보 방법과 측정할 숫자를 제시한다.' }
+    { emoji: '👑', name: '나', title: '사장님', provider: 'human', model: '',
+      role: '회사의 주인인 사장님. 안건을 내고 최종 결정을 내린다. 직원들은 사장님의 말과 결정을 가장 무겁게 따른다.' },
+    { emoji: '🐢', name: '으악이', title: '총괄 CEO', provider: 'manual', model: '뮤즈',
+      role: '총괄 CEO. 직원들을 연결하고, 일을 맡기고 지시하고, 결과를 받아 검수한다. 의견이 갈리면 근거를 비교해 사장님께 결정 후보를 정리해 올린다.' },
+    { emoji: '🛠️', name: '클로드', title: '제작팀', provider: 'manual', model: 'Claude',
+      role: '제작팀. 카드·편집 패키지 같은 결과물을 만들고, 제작과 게시를 협의한다. 완성본 형태로 바로 쓸 수 있게 낸다.' },
+    { emoji: '🎬', name: '제미나이', title: '영상팀', provider: 'manual', model: 'Gemini',
+      role: '영상팀. 이미지와 영상을 맡고, 장면 영상을 제작한다. 장면 구성과 화면이 내용과 맞는지 확인한다.' },
+    { emoji: '🎨', name: '지피티', title: '이미지 보조', provider: 'manual', model: 'ChatGPT',
+      role: '이미지 보조. 캐릭터 시트와 캐릭터·이미지 보조를 맡는다. 다른 팀이 쓸 이미지 재료를 준비한다.' }
   ];
 
   /* 말버릇 — 프로필 카드에 보여 준다 */
   const CATCH = {
     ceo: ['그래서 결론은?', '숫자로 보여 줘', '좋아요, 그걸로 갑시다'],
+    boss: ['그래서 결론은?', '숫자로 보여 줘', '좋아요, 그걸로 갑시다'],
+    chief: ['연결하고, 맡기고, 검수할게요', '결정 후보로 정리해 올릴게요', '사장님, 이 안 어떠세요?'],
+    make: ['카드·편집 패키지로 만들게요', '게시까지 협의하죠', '완성본으로 낼게요'],
+    video: ['장면 영상으로 만들게요', '화면이 내용과 맞는지 볼게요', '이미지부터 잡죠'],
+    image: ['캐릭터 시트부터 만들게요', '이미지 재료 준비할게요', '보조 이미지 낼게요'],
     plan: ['타깃부터 한 문장으로', '핵심 기능은 3개만', '누가 왜 쓰는지부터'],
     dev: ['1주면 시제품 나와요', '그건 2차로 미루죠', '이미 있는 도구로 합시다'],
     mkt: ['무료 샘플 10곳부터', '첫 고객 목표는 10명', '제목이 반은 먹고 들어가요'],
@@ -105,20 +113,20 @@
   /* 회의 방식 */
   const MODES = {
     free: { label: '자유 회의', rule: '- 앞선 발언이 있으면 누군가의 의견을 이름으로 짚고 동의·반박·보완 중 하나를 분명히 한다.\n- 이미 나온 말을 반복하지 말고 새 근거나 제안을 하나 이상 더한다.',
-      summary: '- 회의록을 정리한다. 반드시 아래 제목과 순서로, 각 항목은 "- "로 시작하는 짧은 한 줄로 쓴다.\n### 결정 사항\n### 할 일\n(형식: - 담당자: 할 일 (기한))\n- 할 일은 추상적으로 쓰지 않는다. 「준비」·「검토」·「관점의 첫 단계」 같은 말 금지. 각 항목에 무엇을 만들어 어디에 공유할지(결과물)와 기한을 적는다. 예: - 마케팅팀장: 홍보 글 1편 초안을 작성해 공유 (금요일)\n### 의견이 갈린 점\n(누가 어떤 입장이었는지)\n### 다음 단계' },
+      summary: '- 회의록을 정리한다. 반드시 아래 제목과 순서로, 각 항목은 "- "로 시작하는 짧은 한 줄로 쓴다.\n### 결정 사항\n### 할 일\n(형식: - 담당자: 할 일 (기한))\n- 할 일은 추상적으로 쓰지 않는다. 「준비」·「검토」·「관점의 첫 단계」 같은 말 금지. 각 항목에 무엇을 만들어 어디에 공유할지(결과물)와 기한을 적는다. 예: - 제작팀: 홍보 글 1편 초안을 작성해 공유 (금요일)\n### 의견이 갈린 점\n(누가 어떤 입장이었는지)\n### 다음 단계' },
     relay: { label: '릴레이 작업 (초안→검토→완성)', rule: '- 이 회의는 결과물 하나를 함께 만드는 릴레이다. 앞 사람의 최신 결과물을 이어받아 네 역할 관점에서 고치고 보탠다.\n- 먼저 무엇을 바꿨는지 한두 줄로 말하고, 그 아래에 고친 결과물 전체를 다시 쓴다. 첫 발언자라면 초안을 쓴다.',
-      summary: '- 아래 제목과 순서로 쓴다.\n### 최종본\n(지금까지의 결과물을 다듬은 완성본 전체)\n### 남은 보완점\n(- 로 시작하는 짧은 줄)\n### 할 일\n(- 담당자: 할 일 (기한))\n- 할 일은 추상적으로 쓰지 않는다. 「준비」·「검토」·「관점의 첫 단계」 같은 말 금지. 각 항목에 무엇을 만들어 어디에 공유할지(결과물)와 기한을 적는다. 예: - 마케팅팀장: 홍보 글 1편 초안을 작성해 공유 (금요일)' },
+      summary: '- 아래 제목과 순서로 쓴다.\n### 최종본\n(지금까지의 결과물을 다듬은 완성본 전체)\n### 남은 보완점\n(- 로 시작하는 짧은 줄)\n### 할 일\n(- 담당자: 할 일 (기한))\n- 할 일은 추상적으로 쓰지 않는다. 「준비」·「검토」·「관점의 첫 단계」 같은 말 금지. 각 항목에 무엇을 만들어 어디에 공유할지(결과물)와 기한을 적는다. 예: - 제작팀: 홍보 글 1편 초안을 작성해 공유 (금요일)' },
     debate: { label: '찬반 토론', rule: '- 이 회의는 찬반 토론이다. 너의 입장은 아래 "토론 입장"을 따른다.\n- 상대편의 가장 강한 주장을 이름으로 짚어 반박하고, 우리 편 근거를 하나 이상 더한다.',
-      summary: '- 토론을 판정한다. 너 자신의 입장은 내려놓고 공정하게. 반드시 아래 제목과 순서로, 각 항목은 "- "로 시작하는 짧은 줄로 쓴다.\n### 판정\n(어느 쪽이 더 설득력 있었는지와 이유)\n### 찬성 측 핵심\n### 반대 측 핵심\n### 결정 사항\n### 할 일\n(- 담당자: 할 일 (기한))\n- 할 일은 추상적으로 쓰지 않는다. 「준비」·「검토」·「관점의 첫 단계」 같은 말 금지. 각 항목에 무엇을 만들어 어디에 공유할지(결과물)와 기한을 적는다. 예: - 마케팅팀장: 홍보 글 1편 초안을 작성해 공유 (금요일)' },
+      summary: '- 토론을 판정한다. 너 자신의 입장은 내려놓고 공정하게. 반드시 아래 제목과 순서로, 각 항목은 "- "로 시작하는 짧은 줄로 쓴다.\n### 판정\n(어느 쪽이 더 설득력 있었는지와 이유)\n### 찬성 측 핵심\n### 반대 측 핵심\n### 결정 사항\n### 할 일\n(- 담당자: 할 일 (기한))\n- 할 일은 추상적으로 쓰지 않는다. 「준비」·「검토」·「관점의 첫 단계」 같은 말 금지. 각 항목에 무엇을 만들어 어디에 공유할지(결과물)와 기한을 적는다. 예: - 제작팀: 홍보 글 1편 초안을 작성해 공유 (금요일)' },
     simul: { label: '동시 답변 (병렬)', rule: '- 이번 라운드는 동시 답변이다. 모든 직원이 같은 질문을 동시에 받는다. 앞선 발언을 기다리지 말고, 네가 맡은 분야의 결론을 바로 내라.\n- 다른 직원과 겹치지 않게 네 담당 영역을 분명히 밝히고, 실행 가능한 제안을 하나 이상 넣는다. 2~4문장으로 짧게.',
-      summary: '- 동시에 나온 답변들을 회의록으로 정리한다. 반드시 아래 제목과 순서로, 각 항목은 "- "로 시작하는 짧은 줄로 쓴다.\n### 결정 사항\n### 할 일\n(형식: - 담당자: 할 일 (기한))\n- 할 일은 추상적으로 쓰지 않는다. 「준비」·「검토」·「관점의 첫 단계」 같은 말 금지. 각 항목에 무엇을 만들어 어디에 공유할지(결과물)와 기한을 적는다. 예: - 마케팅팀장: 홍보 글 1편 초안을 작성해 공유 (금요일)\n### 의견이 갈린 점\n### 다음 단계' }
+      summary: '- 동시에 나온 답변들을 회의록으로 정리한다. 반드시 아래 제목과 순서로, 각 항목은 "- "로 시작하는 짧은 줄로 쓴다.\n### 결정 사항\n### 할 일\n(형식: - 담당자: 할 일 (기한))\n- 할 일은 추상적으로 쓰지 않는다. 「준비」·「검토」·「관점의 첫 단계」 같은 말 금지. 각 항목에 무엇을 만들어 어디에 공유할지(결과물)와 기한을 적는다. 예: - 제작팀: 홍보 글 1편 초안을 작성해 공유 (금요일)\n### 의견이 갈린 점\n### 다음 단계' }
   };
 
-  const CEO_RULES = '- 너는 지금 회의를 종합하는 사람이다. 회의록과 별개로, 지금까지 나온 답변을 한 번에 정리한다. 반드시 아래 제목과 순서로, 각 항목은 "- "로 시작하는 짧은 한 줄로 쓴다.\n### CEO 종합\n(지금까지 답변의 핵심을 2~3문장으로)\n### 서로 다른 의견\n(누가 무엇을 다르게 봤는지)\n### 결정 후보\n(지금 결정할 수 있는 것)\n### 할 일\n(형식: - 담당자: 할 일 (기한))\n- 할 일은 추상적으로 쓰지 않는다. 「준비」·「검토」·「관점의 첫 단계」 같은 말 금지. 각 항목에 무엇을 만들어 어디에 공유할지(결과물)와 기한을 적는다. 예: - 마케팅팀장: 홍보 글 1편 초안을 작성해 공유 (금요일)';
+  const CEO_RULES /* 총괄 종합 규칙 (옛 이름 유지) */ = '- 너는 지금 회의를 종합하는 사람이다. 회의록과 별개로, 지금까지 나온 답변을 한 번에 정리한다. 반드시 아래 제목과 순서로, 각 항목은 "- "로 시작하는 짧은 한 줄로 쓴다.\n### 총괄 종합\n(지금까지 답변의 핵심을 2~3문장으로)\n### 서로 다른 의견\n(누가 무엇을 다르게 봤는지)\n### 결정 후보\n(지금 결정할 수 있는 것)\n### 할 일\n(형식: - 담당자: 할 일 (기한))\n- 할 일은 추상적으로 쓰지 않는다. 「준비」·「검토」·「관점의 첫 단계」 같은 말 금지. 각 항목에 무엇을 만들어 어디에 공유할지(결과물)와 기한을 적는다. 예: - 제작팀: 홍보 글 1편 초안을 작성해 공유 (금요일)';
 
   /* 팀 프리셋 */
   const PRESETS = {
-    startup: { label: '스타트업 (기본)', staff: DEFAULT_STAFF },
+    startup: { label: 'AI 회사 기본 (사장님·총괄 으악이)', staff: DEFAULT_STAFF },
     content: { label: '콘텐츠 제작팀', staff: [
       { emoji: '📰', name: '편집장', title: '편집장', role: '주제와 방향을 정하고 독자에게 무엇을 줄지 판단한다. 최종 결정을 내린다.' },
       { emoji: '✍️', name: '작가', title: '작가', role: '실제 글이나 대본 초안을 쓴다. 쉬운 말과 구체적인 예시를 쓴다.' },
@@ -149,11 +157,42 @@
   const sleep = ms => new Promise(r => setTimeout(r, ms));
 
   let conf = load(LS.conf, null);
-  if (!conf) conf = { v: 2, company: { name: '', goal: '' }, staff: DEFAULT_STAFF.map(s => ({ id: uid(), ...s })), customBase: '' };
+  if (!conf) conf = { v: 2, orgV: 1, company: { name: '', goal: '' }, staff: DEFAULT_STAFF.map(s => ({ id: uid(), ...s })), customBase: '' };
   if (!conf.v) {
     const ceo = conf.staff[0];
     if (ceo && ceo.title === 'CEO' && ceo.name === '클로드') Object.assign(ceo, { name: '나', provider: 'human', model: '' });
     conf.v = 2;
+  }
+
+  /* 조직 구조 마이그레이션 (2026-12-16, 한 번만): 폰에 저장된 옛 기본 직책을 새 구조로 옮긴다.
+     이름·모델이 옛 기본값과 같고 직책이 옛 기본 직책일 때만 바꾼다. 직접 바꾼 직책은 건드리지 않는다. */
+  if (conf && conf.orgV !== 1 && Array.isArray(conf.staff)) {
+    const OLD_ORG = [
+      { name: '나', title: 'CEO', model: '', to: DEFAULT_STAFF[0] },
+      { name: '클로드', title: '마케팅팀장', model: 'Claude', to: DEFAULT_STAFF[2] },
+      { name: '제미나이', title: '개발팀장', model: 'Gemini', to: DEFAULT_STAFF[3] },
+      { name: '지피티', title: '기획팀장', model: 'ChatGPT', to: DEFAULT_STAFF[4] }
+    ];
+    let touched = false;
+    conf.staff.forEach(st => {
+      const hit = OLD_ORG.find(o => st.name === o.name && st.title === o.title && String(st.model || '') === o.model);
+      if (hit) { st.title = hit.to.title; st.role = hit.to.role; st.emoji = hit.to.emoji; touched = true; }
+    });
+    const coreNames = DEFAULT_STAFF.map(x => x.name);
+    const hasCore = conf.staff.some(st => coreNames.includes(st.name));
+    if (hasCore && !conf.staff.some(st => st.name === '으악이')) {
+      const chief = { id: uid(), ...DEFAULT_STAFF[1] };
+      const bossAt = conf.staff.findIndex(st => st.name === '나' && st.provider === 'human');
+      conf.staff.splice(bossAt >= 0 ? bossAt + 1 : 0, 0, chief);
+      touched = true;
+    }
+    if (touched) {
+      const core = coreNames.map(n => conf.staff.find(st => st.name === n)).filter(Boolean);
+      const rest = conf.staff.filter(st => !core.includes(st));
+      conf.staff = [...core, ...rest];
+    }
+    conf.orgV = 1;
+    try { localStorage.setItem(LS.conf, JSON.stringify(conf)); } catch (e) {}
   }
   let keys = load(LS.keys, {});
   let logs = load(LS.logs, []);
@@ -172,7 +211,9 @@
       [/마케팅|홍보|영업|세일즈/, `「${t}」를 알릴 홍보 글 1편(제목·본문·링크 포함) 초안을 작성해 공유하기 (이번 주)`],
       [/기획|PM|전략/, `「${t}」 목표·대상·성공 기준(숫자 1개)을 한 장 기획안으로 작성해 공유하기 (이번 주)`],
       [/개발|CTO|엔지니어|기술/, `「${t}」에 필요한 기능 목록과 만들 순서(1·2·3단계)를 적어 공유하기 (이번 주)`],
-      [/디자인|이미지/, `「${t}」 화면·이미지 시안 1개를 만들어 공유하기 (이번 주)`],
+      [/제작/, `「${t}」 카드·편집 패키지 완성본 1개를 만들어 공유하기 (이번 주)`],
+      [/영상/, `「${t}」 장면 영상 1개를 만들어 공유하기 (이번 주)`],
+      [/디자인|이미지/, `「${t}」 캐릭터 시트·이미지 시안 1개를 만들어 공유하기 (이번 주)`],
       [/작가|편집|콘텐츠|대본/, `「${t}」 글·대본 초안 1편을 작성해 공유하기 (이번 주)`],
       [/데이터|분석|리서치|조사/, `「${t}」 현재 숫자(방문자·반응·전환)를 표로 정리해 공유하기 (이번 주)`],
       [/재무|회계|비용/, `「${t}」에 드는 비용을 항목별 표로 정리해 공유하기 (이번 주)`],
@@ -415,7 +456,7 @@
     { k: 'Gemini', label: 'Gemini', set: { provider: 'manual', model: 'Gemini' }, c: 'var(--ai-gemini)' },
     { k: 'Claude', label: 'Claude', set: { provider: 'manual', model: 'Claude' }, c: 'var(--ai-claude)' },
     { k: '피클', label: '피클', set: { provider: 'manual', model: '피클' }, c: 'var(--ai-pickle)' },
-    { k: '뮤즈', label: '뮤즈', set: { provider: 'manual', model: '뮤즈' }, c: 'var(--ai-muse)' },
+    { k: '뮤즈', label: '으악이(뮤즈)', set: { provider: 'manual', model: '뮤즈' }, c: 'var(--ai-muse)' },
     { k: 'demo', label: '🎭 자동 답변', set: { provider: 'demo', model: 'demo' } }
   ];
   const BRIDGE_APP = { codex: 'ChatGPT', claude: 'Claude', gemini: 'Gemini' };
@@ -425,14 +466,15 @@
     const hit = WHO.find(w => w.set.provider === 'manual' && new RegExp(w.k, 'i').test(String(app || '')));
     return hit ? hit.k : 'etc';
   }
-  const NICK = { ChatGPT: '지피티', Gemini: '제미나이', Claude: '클로드', 피클: '피클', 뮤즈: '뮤즈', human: '나', demo: '자동이' };
+  const NICK = { ChatGPT: '지피티', Gemini: '제미나이', Claude: '클로드', 피클: '피클', 뮤즈: '으악이', human: '나', demo: '자동이' };
   const isNick = n => !n || new RegExp('^(' + Object.values(NICK).join('|') + '|새 직원)( ?\\d+)?$').test(n);
   const nickFor = (k, self) => { const base = NICK[k] || '새 직원'; let n = base, i = 2; while (conf.staff.some(x => x !== self && x.name === n)) n = `${base} ${i++}`; return n; };
   const ROLES = [
-    { k: 'ceo', emoji: '👑', title: 'CEO', label: '👑 대표', role: '회사의 대표. 회의 방향을 잡고, 의견이 갈리면 근거를 비교해 결정한다. 마지막에는 결정 사항과 담당자를 분명히 말한다.' },
-    { k: 'plan', emoji: '📋', title: '기획팀장', label: '📋 기획', role: '고객과 시장 관점에서 아이디어를 구체적인 기획안으로 바꾼다. 타깃 고객, 핵심 기능, 차별점을 정리한다.' },
-    { k: 'dev', emoji: '🛠️', title: '개발팀장', label: '🛠️ 개발', role: '기술적으로 가능한지, 얼마나 걸리는지, 어떤 도구로 만들지 현실적으로 판단한다. 어려운 부분은 더 쉬운 대안을 낸다.' },
-    { k: 'mkt', emoji: '📣', title: '마케팅팀장', label: '📣 마케팅', role: '어떻게 알리고 첫 고객을 데려올지 생각한다. 비용이 적게 드는 홍보 방법과 측정할 숫자를 제시한다.' },
+    { k: 'boss', emoji: '👑', title: '사장님', label: '👑 사장님', role: '회사의 주인인 사장님. 안건을 내고 최종 결정을 내린다.' },
+    { k: 'chief', emoji: '🐢', title: '총괄 CEO', label: '🐢 총괄', role: '총괄 CEO. 직원들을 연결하고, 일을 맡기고 지시하고, 결과를 받아 검수한다. 의견이 갈리면 근거를 비교해 사장님께 결정 후보를 정리해 올린다.' },
+    { k: 'make', emoji: '🛠️', title: '제작팀', label: '🛠️ 제작', role: '제작팀. 카드·편집 패키지 같은 결과물을 만들고, 제작과 게시를 협의한다.' },
+    { k: 'video', emoji: '🎬', title: '영상팀', label: '🎬 영상', role: '영상팀. 이미지와 영상을 맡고, 장면 영상을 제작한다.' },
+    { k: 'image', emoji: '🎨', title: '이미지 보조', label: '🎨 이미지 보조', role: '이미지 보조. 캐릭터 시트와 캐릭터·이미지 보조를 맡는다.' },
     { k: 'money', emoji: '💰', title: '재무팀장', label: '💰 돈 계산', role: '비용, 가격, 손익분기점을 숫자로 계산한다. 숫자는 추정이면 추정이라고 밝히고, 가장 돈이 덜 드는 길을 제안한다.' },
     { k: 'risk', emoji: '🔍', title: '검토역', label: '🔍 반대·검토', role: '일부러 허점과 위험을 찾는 역할. 다른 사람 의견의 약한 가정을 짚고, 최악의 경우와 대비책을 말한다. 무조건 반대하지 말고 고칠 점을 제안한다.' },
     { k: 'cs', emoji: '🙋‍♀️', title: '고객 대변인', label: '🙋‍♀️ 고객 입장', role: '처음 써 보는 고객이라고 생각하고 말한다. 헷갈리는 점, 돈을 낼 이유, 불편한 점을 솔직하게 말한다.' },
@@ -540,7 +582,7 @@
     saveConf(); renderStaff();
   });
   $('#btnResetStaff').addEventListener('click', () => {
-    if (!confirm('직원 목록을 기본 4명으로 되돌릴까요? (회의 기록은 그대로입니다)')) return;
+    if (!confirm('직원 목록을 기본 5명(사장님·으악이·클로드·제미나이·지피티)으로 되돌릴까요? (회의 기록은 그대로입니다)')) return;
     conf.staff = DEFAULT_STAFF.map(s => ({ id: uid(), ...s })); saveConf(); renderStaff();
   });
 
@@ -883,10 +925,11 @@ claude</pre>
     }
     const title = s.title || '';
     const bank = [
-      [/CEO|대표|사장/, [`"${t}"에 대해 오늘은 방향을 하나로 좁혀 보죠. 각자 맡은 분야에서 가장 큰 기회와 가장 큰 걱정을 하나씩 말해 주세요.`, `${ref}좋은 지적입니다. 다만 우리 인원과 시간을 생각하면 한 번에 다 할 수는 없어요. 가장 빨리 검증할 수 있는 것부터 하겠습니다.`]],
-      [/기획|PM|전략/, [`${ref}고객 입장에서 보면 "${t}"의 핵심은 누가 왜 쓰느냐입니다. 타깃을 한 문장으로 정하고, 기능은 3개 이하로 줄이자고 제안합니다.`, `${ref}기획안을 이렇게 정리할게요.\n\n- 타깃 고객: 한 문장으로\n- 꼭 필요한 기능 3개\n- 경쟁 서비스와 다른 점 하나`]],
-      [/개발|CTO|엔지니어|기술/, [`${ref}기술적으로는 가능합니다. 처음엔 이미 있는 도구를 조합해 **1~2주** 안에 시제품을 만들고, 반응을 보고 제대로 만드는 게 안전합니다.`, `${ref}그 기능은 생각보다 시간이 걸립니다. 첫 버전에서는 빼고, 수동으로 처리하는 방식으로 먼저 확인해 보죠.\n\n\`\`\`js\n// 첫 버전은 이 정도면 충분해요\nconst mvp = { save: true, share: false };\n\`\`\``]],
-      [/마케팅|홍보|영업|세일즈/, [`${ref}홍보는 돈을 쓰기 전에 커뮤니티와 지인 10명에게 먼저 보여 주는 걸 추천합니다. 반응률을 숫자로 재면 다음 결정이 쉬워져요.`, `${ref}첫 고객 목표를 정하죠. 2주 안에 방문자 100명, 가입 10명. 이 숫자가 안 나오면 메시지를 바꿉니다.`]]
+      [/사장님/, [`"${t}"에 대해 오늘은 방향을 하나로 좁혀 보죠. 각자 맡은 분야에서 가장 큰 기회와 가장 큰 걱정을 하나씩 말해 주세요.`, `${ref}좋은 지적입니다. 다만 우리 인원과 시간을 생각하면 한 번에 다 할 수는 없어요. 가장 빨리 검증할 수 있는 것부터 하겠습니다.`]],
+      [/총괄/, [`${ref}사장님, 직원들 의견을 모아 결정 후보로 정리해 올릴게요. 먼저 각자 맡은 분야에서 가장 큰 기회와 걱정을 하나씩 말해 주세요.`, `${ref}검수해 보니 방향은 맞습니다. 담당과 기한을 정해 맡기고, 결과는 제가 받아 확인하겠습니다.`]],
+      [/제작/, [`${ref}제작팀에서는 "${t}"를 카드·편집 패키지 완성본으로 만들겠습니다. 게시 일정까지 협의해서 공유할게요.`, `${ref}초안은 나왔고, 다듬어서 바로 쓸 수 있는 형태로 낼게요.`]],
+      [/영상/, [`${ref}영상팀에서는 장면 구성을 먼저 잡고, 화면이 내용과 맞는지 확인하면서 장면 영상을 만들겠습니다.`, `${ref}이미지와 영상 중 어디까지 만들지 정하면 바로 시작할게요.`]],
+      [/이미지/, [`${ref}이미지 보조로 캐릭터 시트부터 준비하겠습니다. 다른 팀이 쓸 이미지 재료를 모아 공유할게요.`, `${ref}캐릭터·이미지 보조 시안을 만들어 보탤게요.`]]
     ];
     const hit = bank.find(([re]) => re.test(title));
     const lines = hit ? hit[1] : [`${ref}${title || '제'} 입장에서 "${t}"는 해볼 만하다고 봅니다. 다만 비용과 시간을 먼저 숫자로 적어 보고 정하면 좋겠습니다.`, `${ref}제 분야에서 보탤 점은, 작은 실험으로 먼저 확인하자는 것입니다.`];
@@ -1015,7 +1058,7 @@ claude</pre>
     const carry = (meeting.carry || []).length && !meeting.messages.some(x => x.kind === 'ai')
       ? `[지난 할 일 점검]\n${meeting.carry.map(x => `- ${x.owner ? x.owner + ': ' : ''}${x.task}`).join('\n')}\n\n` : '';
     const ask = mode === 'summary' ? `이제 ${s.title} ${s.name}로서 회의록을 정리하라.`
-      : mode === 'ceo' ? `이제 ${s.title} ${s.name}로서, 지금까지의 답변을 「CEO 종합」으로 정리하라.`
+      : mode === 'ceo' ? `이제 ${s.title} ${s.name}로서, 지금까지의 답변을 「총괄 종합」으로 정리하라.`
       : `이제 ${s.name}(${s.title}) 차례다. 발언하라.`;
     return `${carry}회의 안건: ${meeting.topic}\n\n` +
       (t ? `지금까지의 회의 내용:\n${t}\n\n` : '아직 아무도 발언하지 않았다. 네가 첫 발언자다.\n\n') + ask;
@@ -1287,7 +1330,7 @@ claude</pre>
       `<p class="steps">${isSummary ? '회의를 마무리해 주세요. 결정 사항과 누가 무엇을 할지 적으면 회의록으로 남아요.' : '지금까지의 의견을 보고 방향을 정하거나, 질문하거나, 지시해 주세요.'}</p>`;
     const ans = el('textarea', 'manswer'); ans.rows = isSummary ? 6 : 4;
     if (isSummary) ans.value = '결정: \n할 일: \n- ';
-    ans.placeholder = isSummary ? '예) 결정: A안으로 간다. 기획팀장은 금요일까지 기획안, 개발팀장은 시제품…' : '예) 비용이 제일 걱정이에요. 0원으로 시작할 방법부터 찾아 주세요.';
+    ans.placeholder = isSummary ? '예) 결정: A안으로 간다. 제작팀은 금요일까지 완성본, 영상팀은 장면 영상…' : '예) 비용이 제일 걱정이에요. 0원으로 시작할 방법부터 찾아 주세요.';
     const row = el('div', 'row');
     const ok = el('button', 'primary', '말하기');
     const skip = el('button', 'ghost', isSummary ? '회의록 없이 끝내기' : '이번엔 넘어가기');
@@ -1540,7 +1583,7 @@ claude</pre>
   });
   $('#interject').addEventListener('submit', e => { e.preventDefault(); sendOwner(); });
 
-  /* ── CEO 종합 ─────────────────────────────────────────── */
+  /* ── 총괄 종합 ─────────────────────────────────────────── */
   $('#btnCeo').addEventListener('click', () => ceoSummary());
 
   async function ceoSummary() {
@@ -1571,7 +1614,7 @@ claude</pre>
       }
       typing.remove();
       appendMsg({ kind: 'ceo', staffId: lead.id, emoji: lead.emoji, name: lead.name, title: lead.title, provider: res.provider, model: used || res.model, text: stripName(text, lead), sources: sources.length ? sources : undefined, at: Date.now(), ms: performance.now() - started });
-      alertBox('👑 CEO 종합을 만들었어요.');
+      alertBox('🐢 총괄 종합을 만들었어요.');
     } catch (e) {
       typing.remove();
       if (e.name !== 'AbortError') alertBox('종합하지 못했어요: ' + e.message);
@@ -1583,15 +1626,15 @@ claude</pre>
   function ceoCard(m, meeting) {
     const secs = parseConclusion(m.text);
     const card = el('div', 'ceo-card');
-    card.innerHTML = `<div class="c-head">👑 CEO 종합 <span class="stamp">${m.ms != null ? fmtSec(m.ms) : ''}</span></div>
+    card.innerHTML = `<div class="c-head">🐢 총괄 종합 <span class="stamp">${m.ms != null ? fmtSec(m.ms) : ''}</span></div>
       <div class="c-topic">${esc(meeting ? meeting.topic : '')}</div>
       <div class="meta">${esc(m.name || '')} ${esc(m.title || '')} · ${fmtTime(m.at || Date.now())}</div>` +
       secs.map(sec => `<div class="c-sec"><div class="c-title">${esc(sec.title)}</div><ul>${sec.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul></div>`).join('');
     const row = el('div', 'row');
     const cp = el('button', 'ghost', '📋 복사');
-    cp.onclick = () => copyText(m.text, 'CEO 종합을 복사했어요.');
+    cp.onclick = () => copyText(m.text, '총괄 종합을 복사했어요.');
     const md = el('button', 'ghost', '⬇️ .md');
-    md.onclick = () => download(`CEO종합-${safeName(meeting ? meeting.topic : '회의')}.md`, m.text, 'text/markdown;charset=utf-8');
+    md.onclick = () => download(`총괄종합-${safeName(meeting ? meeting.topic : '회의')}.md`, m.text, 'text/markdown;charset=utf-8');
     const todo = el('button', 'primary', '☑ 할 일로 옮기기');
     todo.onclick = () => openTodoFrom({ sections: secs }, meeting || current);
     row.append(todo, cp, md);
@@ -2098,7 +2141,7 @@ claude</pre>
   }
 
   /* ── 결론 카드 ────────────────────────────────────────── */
-  const KNOWN_HEADS = ['결정 사항', '결정사항', '결정', '할 일', '할일', '담당', '의견이 갈린 점', '갈린 점', '다음 단계', '다음 회의', '판정', '찬성 측 핵심', '반대 측 핵심', '최종본', '남은 보완점', 'CEO 종합', '서로 다른 의견', '결정 후보'];
+  const KNOWN_HEADS = ['결정 사항', '결정사항', '결정', '할 일', '할일', '담당', '의견이 갈린 점', '갈린 점', '다음 단계', '다음 회의', '판정', '찬성 측 핵심', '반대 측 핵심', '최종본', '남은 보완점', '총괄 종합', 'CEO 종합', '서로 다른 의견', '결정 후보'];
   function parseConclusion(text) {
     const secs = []; let cur = null;
     const push = (title) => { cur = { title, items: [] }; secs.push(cur); };
@@ -2217,10 +2260,11 @@ claude</pre>
   /* ── 예시 회의 ────────────────────────────────────────── */
   const SAMPLE = (() => {
     const st = [
-      { id: 'x0', emoji: '👑', name: '나', title: 'CEO', provider: 'human', effective: 'human', model: '' },
-      { id: 'x1', emoji: '📋', name: '지피티', title: '기획팀장', provider: 'manual', effective: 'manual', model: 'ChatGPT' },
-      { id: 'x2', emoji: '🛠️', name: '제미나이', title: '개발팀장', provider: 'manual', effective: 'manual', model: 'Gemini' },
-      { id: 'x3', emoji: '📣', name: '클로드', title: '마케팅팀장', provider: 'manual', effective: 'manual', model: 'Claude' }
+      { id: 'x0', emoji: '👑', name: '나', title: '사장님', provider: 'human', effective: 'human', model: '' },
+      { id: 'x1', emoji: '🐢', name: '으악이', title: '총괄 CEO', provider: 'manual', effective: 'manual', model: '뮤즈' },
+      { id: 'x2', emoji: '🛠️', name: '클로드', title: '제작팀', provider: 'manual', effective: 'manual', model: 'Claude' },
+      { id: 'x3', emoji: '🎬', name: '제미나이', title: '영상팀', provider: 'manual', effective: 'manual', model: 'Gemini' },
+      { id: 'x4', emoji: '🎨', name: '지피티', title: '이미지 보조', provider: 'manual', effective: 'manual', model: 'ChatGPT' }
     ];
     let sn = 0;
     const say = (i, text, extra) => Object.assign({ id: 'smp' + (++sn), kind: 'ai', staffId: st[i].id, emoji: st[i].emoji, name: st[i].name, title: st[i].title, provider: st[i].provider, model: st[i].model, text, at: 0 }, extra || {});
@@ -2231,11 +2275,11 @@ claude</pre>
       messages: [
         { id: 'smp-r1', kind: 'round', text: '— 1라운드 —' },
         say(0, '예산은 거의 0원이고 저녁 시간에만 일할 수 있어요. 한 달 안에 첫 매출이 나오는 걸로 골라 주세요.'),
-        say(1, '사장님 조건이면 "이미 사람들이 돈 내고 있는 문제"를 더 싸고 쉽게 푸는 쪽이 맞습니다.\n\n| 후보 | 결제 의사 | 만들기 |\n| --- | --- | --- |\n| 소상공인 메뉴판 템플릿 | 높음 | 1주 |\n| 자격증 D-day 플래너 | 중간 | 2주 |\n| 중고거래 시세 확인 | 낮음 | 4주+ |\n\n셋 중 **①**이 결제 의사가 가장 확실하다고 봅니다.', { ms: 2100 }),
-        say(2, "지피티 팀장님 후보 중 ①은 웹 페이지 하나로 시제품을 1주 안에 만들 수 있어요. 디자인 틀 5개와 PDF 저장만 있으면 됩니다.\n\n```js\n// 메뉴판 템플릿 → PDF\nconst tpl = ['카페', '식당', '미용실', '학원', '병원'];\n```\n③은 시세 데이터를 모으는 게 어렵고 약관 문제도 있어서 첫 상품으로는 빼자고 제안합니다.", { ms: 3400 }),
-        say(3, '①에 동의합니다. 다만 홍보는 광고비 대신 동네 가게 사장님 커뮤니티와 지역 카페에 무료 샘플 10장을 먼저 뿌리는 게 좋겠어요.\n\n- 반응을 숫자로 보면 가격도 정할 수 있어요\n- (추정) 무료 10명 중 2명만 유료로 넘어와도 첫 매출이에요', { liked: true, ms: 1800 }),
-        { id: 'smp-v1', kind: 'vote', round: 1, choice: '제미나이' },
-        say(0, '### 결정 사항\n- 첫 상품은 소상공인 메뉴판·안내문 템플릿으로 간다\n- 중고거래 시세 도구는 데이터 문제로 보류\n### 할 일\n- 제미나이: 템플릿 5종과 PDF 저장 기능 시제품 (이번 주 일요일)\n- 지피티: 가격표 3단계와 상세 페이지 문구 (금요일)\n- 클로드: 무료 샘플 받을 가게 10곳 모집 (다음 주 수요일)\n### 의견이 갈린 점\n- 가격을 처음부터 받을지(지피티) 무료로 먼저 풀지(클로드)\n### 다음 단계\n- 2주 뒤 유료 전환 수를 보고 가격을 정한다', { summary: true, ms: 4200 }),
+        say(4, '사장님 조건이면 "이미 사람들이 돈 내고 있는 문제"를 더 싸고 쉽게 푸는 쪽이 맞습니다.\n\n| 후보 | 결제 의사 | 만들기 |\n| --- | --- | --- |\n| 소상공인 메뉴판 템플릿 | 높음 | 1주 |\n| 자격증 D-day 플래너 | 중간 | 2주 |\n| 중고거래 시세 확인 | 낮음 | 4주+ |\n\n셋 중 **①**이 결제 의사가 가장 확실하다고 봅니다.', { ms: 2100 }),
+        say(2, "지피티 후보 중 ①은 웹 페이지 하나로 시제품을 1주 안에 만들 수 있어요. 디자인 틀 5개와 PDF 저장만 있으면 됩니다.\n\n```js\n// 메뉴판 템플릿 → PDF\nconst tpl = ['카페', '식당', '미용실', '학원', '병원'];\n```\n③은 시세 데이터를 모으는 게 어렵고 약관 문제도 있어서 첫 상품으로는 빼자고 제안합니다.", { ms: 3400 }),
+        say(3, '①에 동의합니다. 영상팀에서는 장면 영상으로 보여 주면 좋겠고, 홍보는 광고비 대신 동네 가게 사장님 커뮤니티와 지역 카페에 무료 샘플 10장을 먼저 뿌리는 게 좋겠어요.\n\n- 반응을 숫자로 보면 가격도 정할 수 있어요\n- (추정) 무료 10명 중 2명만 유료로 넘어와도 첫 매출이에요', { liked: true, ms: 1800 }),
+        { id: 'smp-v1', kind: 'vote', round: 1, choice: '클로드' },
+        say(1, '### 결정 사항\n- 첫 상품은 소상공인 메뉴판·안내문 템플릿으로 간다\n- 중고거래 시세 도구는 데이터 문제로 보류\n### 할 일\n- 클로드: 템플릿 5종 카드·편집 패키지 완성본 (이번 주 일요일)\n- 제미나이: 장면 영상 1개 (금요일)\n- 지피티: 캐릭터 시트와 이미지 재료 (다음 주 수요일)\n### 의견이 갈린 점\n- 가격을 처음부터 받을지(지피티) 무료로 먼저 풀지(제미나이)\n### 다음 단계\n- 2주 뒤 유료 전환 수를 보고 가격을 정한다', { summary: true, ms: 4200 }),
         { id: 'smp-c1', kind: 'conclusion' }
       ]
     };
@@ -2337,7 +2381,7 @@ claude</pre>
       else if (x.kind === 'error') out.push(`> ⚠️ ${x.text}`, '');
       else if (x.kind === 'carry') { out.push('## ☑ 지난 할 일 점검', ...(x.items || []).map(t => `- [ ] ${t.owner ? t.owner + ': ' : ''}${t.task}`), ''); }
       else if (x.kind === 'vote') { if (x.choice) out.push(`> 🗳️ ${x.round}라운드 사장님 투표: **${x.choice}**`, ''); }
-      else if (x.kind === 'ceo') out.push('## 👑 CEO 종합', '', x.text, '');
+      else if (x.kind === 'ceo') out.push('## 🐢 총괄 종합', '', x.text, '');
       else if (x.kind === 'conclusion') { const d = conclusionData(m); if (d) out.push('## 📋 회의 결론', '', ...d.sections.flatMap(sec => [`**${sec.title}**`, ...sec.items.map(i => `- ${i}`), '']), d.mvp ? `🏆 사장님 투표 MVP: **${d.mvp}**` : '', ''); }
       else {
         out.push(`**${x.emoji || ''} ${x.name} (${x.title})**${x.summary ? ' — 회의록' : ''}${x.liked ? ' ⭐' : ''}`, '', x.text, '');
@@ -2408,7 +2452,7 @@ claude</pre>
     }
     html += `<details class="vault-tree"><summary>사무실 폴더에 이렇게 쌓여요</summary><pre>${esc(o.base)}/
 ├ 회의/2026-12-15-신상품.md   회의 전문 · 결론 · 속성(참석자·결정)
-├ 직원/클로드-마케팅팀장.md    역할 · 말투 · 지난 회의에서 한 주장
+├ 직원/클로드-제작팀.md    역할 · 말투 · 지난 회의에서 한 주장
 └ 회사/결정로그.md · 할일.md   회사의 누적 기억
    회사/할일 앱.md            체크리스트 (앱 「할 일」과 동기화)</pre><p class="muted">안건·결정·직원이 [[링크]]로 이어져서 그래프 뷰에 회사의 두뇌가 보여요.</p></details>`;
     box.innerHTML = html;
@@ -2484,7 +2528,7 @@ claude</pre>
       tryIt.onclick = () => { $('#topic').value = m.topic; showTab('meeting'); $('#btnNewMeeting').click(); $('#topic').value = m.topic; $('#topic').focus(); };
       bar.append(back, tryIt, md, cp);
       v.appendChild(bar);
-      v.appendChild(el('p', 'notice card', '👀 예시 회의입니다. CEO 자리는 사장님(나)이, 나머지는 로그인한 ChatGPT·Gemini·Claude 채팅창이 맡았어요. API 키 없이 이렇게 진행할 수 있어요.'));
+      v.appendChild(el('p', 'notice card', '👀 예시 회의입니다. 사장님은 나, 총괄은 으악이, 나머지는 로그인한 ChatGPT·Gemini·Claude 채팅창이 맡았어요. API 키 없이 이렇게 진행할 수 있어요.'));
     } else {
       bar.append(back, cont, md, cp, vs, del);
       v.appendChild(bar);
