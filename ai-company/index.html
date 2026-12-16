@@ -39,7 +39,7 @@
 <meta name="apple-mobile-web-app-title" content="AI 회사">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="style.css?v=34">
+<link rel="stylesheet" href="style.css?v=35">
 </head>
 <body>
 <div class="app-shell">
@@ -244,6 +244,12 @@
             <p class="attendees" id="attendees"></p>
             <div class="start-row"><button class="primary" id="btnStart">VM 회의 시작</button><p class="cost" id="costInfo"></p></div>
             <p class="muted vault-hint" id="vaultHint" hidden></p>
+          </div>
+          <div class="card" id="vmResultsWrap" style="margin-top:16px">
+            <h2 style="margin:0 0 6px">🏢 VM 회의 결과</h2>
+            <p class="muted" id="vmResultsUpdated">VM 회의 발언·결론 불러오는 중…</p>
+            <div id="vmResults"><p class="muted">불러오는 중…</p></div>
+            <p><a href="vm.html">VM 회의실에서 새 회의 시작 →</a></p>
           </div>
         </div>
 
@@ -467,11 +473,11 @@
   </div>
 </template>
 
-<script src="vault.js?v=34"></script>
-<script src="qr.js?v=34"></script>
-<script src="app.js?v=34"></script>
-<script src="intro.js?v=34"></script>
-<script src="work.js?v=34"></script>
+<script src="vault.js?v=35"></script>
+<script src="qr.js?v=35"></script>
+<script src="app.js?v=35"></script>
+<script src="intro.js?v=35"></script>
+<script src="work.js?v=35"></script>
 <script src="/visit.js" defer></script>
 </body>
 </html>
