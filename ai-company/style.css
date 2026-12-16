@@ -1375,17 +1375,18 @@ button.primary:hover:not(:disabled) { background: var(--grad); color: #fff; }
   #wkLimits { grid-column: 1 / -1; grid-row: 2; }
 }
 
-/* 폰·태블릿: 사무실 바닥을 낮추고 책상은 한 줄 */
+/* 폰·태블릿: 사무실 바닥을 낮춰 다른 카드와 균형 */
 @media (max-width: 900px) {
-  .vo-floor { height: 240px; }
-  .vo-zone.work { left: 2%; top: 1%; width: 96%; height: 52%; }
-  .vo-zone.room { left: 2%; top: 56%; width: 96%; height: 42%; }
-  .vo-desk { width: 16%; }
-  .vo-table { width: 44%; height: 26%; }
+  .vo-floor { height: 244px; }
 }
+/* 폰(560px 이하): 사무실 바닥을 더 낮추고, 업무 공간과 회의실을 위아래로 놓고 책상은 한 줄 */
 @media (max-width: 560px) {
   .vo-floor { height: 232px; }
+  .vo-zone.work { left: 2%; top: 1%; width: 96%; height: 52%; }
+  .vo-zone.room { left: 2%; top: 56%; width: 96%; height: 42%; }
   .vo-zone > span { display: none; }
+  .vo-desk { width: 16%; }
+  .vo-table { width: 44%; height: 26%; }
   .vo-p { width: 60px; }
   .vo-tag { max-width: 74px; overflow: hidden; text-overflow: ellipsis; font-size: .54rem; }
   .vo-bubble { max-width: 112px; font-size: .64rem; }
