@@ -39,7 +39,7 @@
 <meta name="apple-mobile-web-app-title" content="AI 회사">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="style.css?v=30">
+<link rel="stylesheet" href="style.css?v=31">
 </head>
 <body>
 <div class="app-shell">
@@ -80,6 +80,7 @@
         </div>
       </div>
       <nav class="tabs" role="tablist" aria-label="메뉴">
+        <button class="tab" data-tab="office" role="tab">사무실 <span class="tab-badge" id="tabOfficeBadge" hidden></span></button>
         <button class="tab active" data-tab="meeting" role="tab">회의실</button>
         <button class="tab" data-tab="logs" role="tab">기록</button>
         <button class="tab" data-tab="todo" role="tab">할 일 <span class="tab-badge" id="tabTodoBadge" hidden></span></button>
@@ -141,12 +142,59 @@
           <details><summary>API 키 없이도 되나요?</summary><p>네. PC 연결기(내 구독)나 무료 Gemini 키 중 하나만 있으면 AI끼리 자동으로 대화합니다. 둘 다 없으면 채팅창에 붙여넣는 방식으로 진행하고, 직원별로 「체험」을 고르면 예시 답변으로 흐름만 볼 수 있어요.</p></details>
           <details><summary>API 키는 안전한가요?</summary><p>키는 이 브라우저의 저장소에만 보관되고, 각 AI 회사 서버로 요청 헤더에 담아 직접 보냅니다. 이 사이트 서버로는 보내지 않습니다. 공용 PC에서는 다 쓴 뒤 「설정」 탭에서 키를 지워 주세요.</p></details>
           <details><summary>비용은 얼마나 드나요?</summary><p>채팅창 방식과 직접 참여는 무료입니다. API 방식은 쓰는 만큼 각 AI 회사에 요금이 나가며, 회의 시작 버튼 옆에 예상 호출 수와 대략적인 금액을 보여 줍니다. 모델 단가표(models.json)의 가격으로 계산해요.</p></details>
+          <details><summary>회의 말고 일을 맡길 수도 있나요?</summary><p>네. 「사무실」 탭에서 할 일을 적고 직원을 고르면 AI가 결과물을 써 와요. 끝난 일은 「대표실」에서 승인하거나 수정 요청을 하고, 승인한 것은 「결과물」에 모여요. 「할 일」 탭의 「🤖 맡기기」로도 넘길 수 있어요.</p></details>
           <details><summary>한 명만 부를 수 있나요?</summary><p>네. 입력창에 「@이름」을 쓰면 그 직원만 답합니다. 「@」를 치면 직원 목록이 떠서 골라 넣을 수 있어요. 직원 이름을 누르면 사용 AI·역할·말버릇이 담긴 프로필 카드가 열립니다.</p></details>
           <details><summary>할 일은 어디에 쌓이나요? 끝낸 일은 따로 볼 수 있나요?</summary><p>결론 카드나 CEO 종합에서 「☑ 할 일로 옮기기」를 누르면 「할 일」 탭에 담당·상태와 함께 쌓입니다. 체크한 일은 <b>「✅ 완료 목록」</b>으로 옮겨져 완료 시각·담당이 함께 남고, 「↩ 되돌리기」로 다시 안 한 일로 돌리거나 지울 수 있어요. 새 회의를 시작할 때 미완료 할 일이 있으면 첫 안건으로 점검하자고 알려 줍니다.</p></details>
           <details><summary>회의 기록은 어디에 저장되나요? 휴대폰과 같이 볼 수 있나요?</summary><p>이 브라우저에 저장되고, 「설정 → 기기 동기화」에서 방 코드를 한 번 맞춰 두면 <b>PC와 휴대폰이 같은 회의 기록·할 일·완료 목록·직원 설정</b>을 함께 봐요. 로그인이 필요 없고, 주고받는 내용은 방 코드로 암호화돼요. 마크다운 저장·JSON 백업도 그대로 있어요.</p></details>
           <details><summary>휴대폰에서도 쓸 수 있나요?</summary><p>네. 앱으로 설치할 수 있고, 화면 아래 탭바로 회의실·기록·할 일·직원·설정을 오가요. 입력창은 화면 아래에 고정돼 있어요.</p></details>
           <details><summary>옵시디언과 연결되나요?</summary><p>네. PC의 크롬·엣지에서 「기록」 탭의 「볼트 폴더 연결」로 내 옵시디언 볼트를 고르면, 회의가 끝날 때마다 회의 노트·결정로그·할일·직원 노트가 볼트에 쌓입니다. 다음 회의에서는 직원들이 지난 결정과 관련 노트를 기억하고 말해요. 파일은 내 컴퓨터의 볼트에만 저장됩니다.</p></details>
         </section>
+      </section>
+
+      <!-- 사무실: 현황 · 일 맡기기 · 대표실 · 결과물 · 사내 채팅 (work.js) -->
+      <section id="tab-office" class="panel">
+        <div class="of-head"><h2 id="ofTitle">AI 회사</h2><span class="muted" id="ofDate"></span></div>
+        <div class="of-stats" id="ofStats"></div>
+        <div class="vo" id="vOffice" aria-label="가상 사무실: 직원들의 지금 상태"></div>
+        <div class="of-nav" id="ofNav" role="tablist" aria-label="사무실 메뉴"></div>
+
+        <div id="of-now">
+          <div class="card" id="wkForm">
+            <h3>📝 일 맡기기</h3>
+            <textarea id="wkTask" rows="3" aria-label="맡길 일" placeholder="예) 동네 카페 사장님께 보낼 제휴 제안 문자를 3가지로 써 줘"></textarea>
+            <div class="pick-label">누구에게 맡길까요?</div>
+            <div class="pick" id="wkWho" role="group" aria-label="맡길 직원"></div>
+            <div class="pick-label">어떻게 할까요?</div>
+            <div class="wk-mode" id="wkMode" role="group" aria-label="일하는 방식">
+              <button type="button" data-mode="careful"><b>꼼꼼히</b><small>초안 → 동료 검토 → 완성 · AI 호출 3번</small></button>
+              <button type="button" data-mode="quick"><b>빠르게</b><small>바로 완성 · AI 호출 1번</small></button>
+            </div>
+            <label class="small">참고 자료 <select id="wkRef"></select></label>
+            <label class="check"><input type="checkbox" id="wkWeb"> 🔎 웹 검색으로 최신 정보 확인 (API 연결 직원만)</label>
+            <button type="button" class="primary wk-go" id="wkGo">맡기기</button>
+            <p class="muted">일하는 동안 이 화면을 켜 두세요. 화면을 끄면 멈출 수 있고, 그때는 「이어서 하기」를 누르면 돼요.</p>
+          </div>
+          <div id="wkAll"></div>
+          <div id="wkStaff"></div>
+          <details class="card" id="wkLimits" hidden>
+            <summary>📊 AI 하루 한도 정하기</summary>
+            <p class="muted">구독이나 API의 실제 잔여량은 AI 회사가 알려 주지 않아요. 하루에 쓸 횟수를 직접 정해 두면, 이 기기에서 부른 횟수로 남은 양을 보여 드려요. 넘어도 막지는 않아요.</p>
+            <div id="wkLimitRows"></div>
+          </details>
+        </div>
+        <div id="of-boss" hidden></div>
+        <div id="of-box" hidden>
+          <input id="boxQ" type="search" class="search" placeholder="결과물 검색" aria-label="결과물 검색">
+          <div id="boxList"></div>
+        </div>
+        <div id="of-chat" hidden>
+          <div class="card rm-card">
+            <div class="rm-to"><div class="pick" id="roomTo" role="group" aria-label="받는 사람"></div><button type="button" class="ghost" id="roomClear">비우기</button></div>
+            <div class="rm-list" id="roomList" aria-live="polite"></div>
+            <form class="rm-form" id="roomForm" autocomplete="off"><textarea id="roomText" rows="1" aria-label="채팅 입력" placeholder="메시지 보내기 (@이름으로 한 명만)"></textarea><button type="submit" class="primary" id="roomSend" aria-label="보내기">➤</button></form>
+          </div>
+          <p class="muted">「모두」를 고르면 직원 수만큼 AI를 불러요.</p>
+        </div>
       </section>
 
       <!-- 회의실 -->
@@ -160,7 +208,6 @@
             </div>
             <img class="hero-card" src="sample-card.png" alt="회의 결론 카드 예시" id="heroCard">
           </div>
-          <div class="vo" id="vOffice" aria-label="가상 사무실: 직원들의 지금 상태"></div>
           <div class="card setup" id="meetingSetup">
             <p class="muted" id="iosHint" hidden>📲 아이폰은 Safari 공유 버튼 → 「홈 화면에 추가」로 앱처럼 쓸 수 있어요.</p>
 
@@ -169,6 +216,7 @@
             <label class="topic-label">회의 안건
               <textarea id="topic" rows="2" placeholder="예) 우리 회사 첫 번째 상품으로 무엇을 만들까?"></textarea>
             </label>
+            <p class="muted draft-note" id="draftNote" hidden>💾 적던 안건이 저장됐어요. 나갔다 와도 그대로 있어요.</p>
             <div class="ideas" id="topicIdeas" aria-label="예시 안건"></div>
             <div class="settings-grid">
               <label class="small">회의 방식
@@ -338,6 +386,7 @@
 
 <!-- 모바일 하단 탭바 -->
 <nav class="bottom-bar" id="bottomBar" role="tablist" aria-label="주요 메뉴">
+  <button class="bbtn" data-tab="office"><span aria-hidden="true">🏢</span><small>사무실</small><em class="bbadge" id="bbOfficeBadge" hidden></em></button>
   <button class="bbtn active" data-tab="meeting"><span aria-hidden="true">💬</span><small>회의실</small></button>
   <button class="bbtn" data-tab="logs"><span aria-hidden="true">🗂️</span><small>기록</small></button>
   <button class="bbtn" data-tab="todo"><span aria-hidden="true">☑️</span><small>할 일</small><em class="bbadge" id="bbTodoBadge" hidden></em></button>
@@ -358,6 +407,15 @@
     <div class="modal-head"><h2 id="todoModalTitle">할 일로 옮기기</h2><button class="icon-btn" data-close="todoModal" aria-label="닫기">✕</button></div>
     <div class="modal-body" id="todoModalBody"></div>
     <div class="modal-foot"><button data-close="todoModal">취소</button><button class="primary" id="todoModalOk">옮기기</button></div>
+  </div>
+</div>
+
+<!-- 결과물 보기 -->
+<div class="modal" id="workModal" role="dialog" aria-modal="true" aria-labelledby="workTitle" hidden>
+  <div class="modal-card wk-modal">
+    <div class="modal-head"><h2 id="workTitle">결과물</h2><button class="icon-btn" data-close="workModal" aria-label="닫기">✕</button></div>
+    <div class="modal-body" id="workBody"></div>
+    <div class="modal-foot"><button id="workDel" class="ghost danger">지우기</button><button id="workCopy">복사</button><button id="workSave">파일 저장</button><button id="workFixBtn">✏️ 수정 요청</button><button class="primary" id="workOk">👍 승인</button></div>
   </div>
 </div>
 
@@ -408,10 +466,11 @@
   </div>
 </template>
 
-<script src="vault.js?v=30"></script>
-<script src="qr.js?v=30"></script>
-<script src="app.js?v=30"></script>
-<script src="intro.js?v=30"></script>
+<script src="vault.js?v=31"></script>
+<script src="qr.js?v=31"></script>
+<script src="app.js?v=31"></script>
+<script src="intro.js?v=31"></script>
+<script src="work.js?v=31"></script>
 <script src="/visit.js" defer></script>
 </body>
 </html>

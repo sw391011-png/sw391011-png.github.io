@@ -159,7 +159,7 @@
     for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + i * 2 * Math.PI / n; out.push([cx + Math.cos(a) * rx, cy + Math.sin(a) * ry]); }
     return out;
   }
-  const LABEL = { idle: '💻 업무 중', ready: '🪑 착석', thinking: '💭 생각 중', talking: '💬 발언 중', waiting: '⏳ 채팅창 답 기다림', mine: '✍️ 내 차례' };
+  const LABEL = { idle: '💻 업무 중', ready: '🪑 착석', thinking: '💭 생각 중', talking: '💬 발언 중', waiting: '⏳ 채팅창 답 기다림', mine: '✍️ 내 차례', work: '✏️ 일하는 중', done: '✅ 확인 기다림' };
   function liveRender() {
     const box = Live.el; if (!box) return;
     const list = Live.staff.slice(0, 6);
@@ -178,19 +178,20 @@
   }
   function livePlace() {
     const box = Live.el; if (!box) return;
+    box.classList.toggle('in-meeting', Live.inMeeting);
     const ps = [...box.querySelectorAll('.vo-p')], seats = seatsFor(ps.length), desks = desksFor(ps.length), up = narrow() ? 13 : 15;
     ps.forEach((p, i) => {
       const [x, y] = Live.inMeeting ? seats[i] : [desks[i][0], desks[i][1] - up];
       p.style.left = x + '%'; p.style.top = y + '%';
       const st = Live.states[p.dataset.id] || { s: Live.inMeeting ? 'ready' : 'idle' };
-      ['thinking', 'talking', 'waiting', 'mine'].forEach(c => p.classList.toggle(c, st.s === c));
+      ['thinking', 'talking', 'waiting', 'mine', 'work', 'done'].forEach(c => p.classList.toggle(c, st.s === c));
       p.classList.toggle('at-desk', !Live.inMeeting);
       p.querySelector('.vo-st').textContent = LABEL[st.s] || '';
       p.querySelector('.vo-bubble').textContent = st.t || '';
     });
   }
   let lastNarrow = narrow();
-  window.addEventListener('resize', () => { if (narrow() !== lastNarrow) { lastNarrow = narrow(); liveRender(); } });
+  window.addEventListener('resize', () => { if (narrow() !== lastNarrow) { lastNarrow = narrow(); liveRender(); if (window.AIWork) window.AIWork.office(); } });
   window.AIOffice = {
     mount(el, staff, company) { Live.el = el; Live.staff = staff || staffList().staff; Live.company = company || staffList().company; Live.states = {}; liveRender(); },
     setStaff(staff, company) { Live.staff = staff; if (company) Live.company = company; Live.states = {}; liveRender(); },

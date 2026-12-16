@@ -357,6 +357,7 @@
     if (name === 'todo') renderTodos();
     if (name === 'keys') { renderKeys(); renderSync(); }
     if (name === 'staff') renderStaff();
+    if (name === 'office' && window.AIWork) window.AIWork.render();
     if (name === 'intro') setTimeout(() => window.dispatchEvent(new Event('resize')), 0);
     $('#rail')?.classList.remove('open');
     if ($('#railScrim')) $('#railScrim').hidden = true;
@@ -630,8 +631,8 @@ claude</pre>
         const model = (conf.staff.find(s => s.provider === k) || {}).model || p.models[0];
         out.textContent = `${model}(으)로 테스트 중…`;
         try {
-          const r = await callAI({ provider: k, model }, '짧게 답한다.', '연결 테스트입니다. "연결 성공"이라고만 답하세요.', null);
-          out.textContent = '✅ ' + r.slice(0, 60);
+          const r = await callAIx({ provider: k, model }, '짧게 답한다.', '연결 테스트입니다. "연결 성공"이라고만 답하세요.', null, {});
+          out.textContent = '✅ ' + r.text.slice(0, 60) + (r.switched ? ` (지금 ${model}이 붐벼서 ${r.model}로 답했어요)` : '');
         } catch (e) { out.textContent = '❌ ' + e.message; }
       });
       row.append(inp, show, test);
@@ -649,13 +650,17 @@ claude</pre>
   $('#btnShowIntro').addEventListener('click', () => { showTab('intro'); setTimeout(() => window.dispatchEvent(new Event('resize')), 0); });
 
   /* ── AI 호출 ──────────────────────────────────────────── */
+  const BUSY = [500, 502, 503, 504, 529];
   async function readErr(res) {
     let d = '';
     try { const j = await res.json(); d = j?.error?.message || j?.message || JSON.stringify(j).slice(0, 200); } catch { d = ''; }
     const hint = res.status === 401 || res.status === 403 ? ' (키를 확인해 주세요)'
       : res.status === 429 ? ' (요청 한도 초과, 잠시 뒤 다시)'
-      : res.status === 404 ? ' (모델 이름을 확인해 주세요)' : '';
-    return new Error(`HTTP ${res.status} ${d}${hint}`.trim());
+      : res.status === 404 ? ' (모델 이름을 확인해 주세요)'
+      : BUSY.includes(res.status) ? ' (AI 서버가 붐벼요. 키 문제가 아니니 잠시 뒤 다시 해 주세요)' : '';
+    const err = new Error(`HTTP ${res.status} ${d}${hint}`.trim());
+    err.status = res.status;
+    return err;
   }
 
   /* 내 PC 연결기(bridge/aico-bridge.mjs): 로그인한 CLI로 키 없이 자동 대화 */
@@ -716,7 +721,32 @@ claude</pre>
     return out;
   }
 
+  /* 오늘 이 기기에서 AI를 몇 번 불렀는지 센다 (사무실의 사용량 표시) */
+  const dayKey = t => { const d = new Date(t || Date.now()); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+  const usageKey = s => (s.provider === 'bridge' ? 'bridge:' + s.model : s.provider);
+  function usageToday() { const u = load('aico_usage_v1', null); return u && u.day === dayKey() && u.n ? u : { day: dayKey(), n: {} }; }
+  function countUse(s) { if (s.provider === 'demo') return; const u = usageToday(), k = usageKey(s); u.n[k] = (u.n[k] || 0) + 1; saveRaw('aico_usage_v1', u); }
+  const waitFor = (ms, signal) => new Promise((ok, no) => {
+    const stop = () => { clearTimeout(t); no(new DOMException('aborted', 'AbortError')); };
+    const t = setTimeout(() => { if (signal) signal.removeEventListener('abort', stop); ok(); }, ms);
+    if (signal) { if (signal.aborted) stop(); else signal.addEventListener('abort', stop, { once: true }); }
+  });
+
+  /* 서버가 붐비면(503 등) 잠깐 쉬고 두 번 더, 그래도 안 되면 Gemini는 가벼운 모델로 한 번 더 부른다 */
+  const GEMINI_LITE = 'gemini-3.5-flash-lite';
   async function callAIx(s, system, user, signal, opts) {
+    const once = async m => { countUse(m); return Object.assign(await callOnce(m, system, user, signal, opts), { model: m.model }); };
+    let last;
+    for (const ms of [0, 2000, 5000]) {
+      if (ms) await waitFor(ms, signal);
+      try { return await once(s); } catch (e) { if (!BUSY.includes(e.status)) throw e; last = e; }
+    }
+    if (s.provider === 'gemini' && s.model !== GEMINI_LITE) return Object.assign(await once({ ...s, model: GEMINI_LITE }), { switched: true });
+    throw last;
+  }
+
+  async function callOnce(s, system, user, signal, opts) {
+    const max = (opts && opts.max) || 0;
     const web = !!(opts && opts.web);
     const provider = s.provider;
     if (provider === 'bridge') {
@@ -734,7 +764,7 @@ claude</pre>
           'content-type': 'application/json', 'x-api-key': key,
           'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true'
         },
-        body: JSON.stringify(Object.assign({ model: s.model, max_tokens: web ? 4000 : 1500, system, messages: [{ role: 'user', content: user }] },
+        body: JSON.stringify(Object.assign({ model: s.model, max_tokens: max || (web ? 4000 : 1500), system, messages: [{ role: 'user', content: user }] },
           web ? { tools: [{ type: 'web_search_20260318', name: 'web_search', max_uses: 3 }] } : {}))
       });
       if (!res.ok) throw await readErr(res);
@@ -747,7 +777,7 @@ claude</pre>
       });
       const text = content.filter(c => c.type === 'text').map(c => c.text).join('').trim();
       if (!text) throw new Error('빈 응답');
-      return { text, sources: uniqSources(sources) };
+      return { text, sources: uniqSources(sources), cut: j.stop_reason === 'max_tokens' };
     }
 
     if (provider === 'gemini') {
@@ -758,7 +788,7 @@ claude</pre>
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: system }] },
           contents: [{ role: 'user', parts: [{ text: user }] }],
-          generationConfig: { maxOutputTokens: 4096 },
+          generationConfig: { maxOutputTokens: max || 4096 },
           ...(web ? { tools: [{ google_search: {} }] } : {})
         })
       });
@@ -769,14 +799,14 @@ claude</pre>
       const text = parts.filter(p => !p.thought).map(p => p.text || '').join('').trim();
       if (!text) throw new Error('빈 응답 (안전 필터 또는 토큰 한도)');
       const chunks = cand.groundingMetadata?.groundingChunks || [];
-      return { text, sources: uniqSources(chunks.map(c => c.web && { title: c.web.title, url: c.web.uri })) };
+      return { text, sources: uniqSources(chunks.map(c => c.web && { title: c.web.title, url: c.web.uri })), cut: cand.finishReason === 'MAX_TOKENS' };
     }
 
     if (provider === 'openai' && web) {
       const res = await fetch('https://api.openai.com/v1/responses', {
         method: 'POST', signal,
         headers: { 'content-type': 'application/json', authorization: 'Bearer ' + key },
-        body: JSON.stringify({ model: s.model, instructions: system, input: user, tools: [{ type: 'web_search' }], max_output_tokens: 6000 })
+        body: JSON.stringify({ model: s.model, instructions: system, input: user, tools: [{ type: 'web_search' }], max_output_tokens: max || 6000 })
       });
       if (!res.ok) throw await readErr(res);
       const j = await res.json();
@@ -795,7 +825,7 @@ claude</pre>
     if (provider === 'openai' || provider === 'custom') {
       const base = provider === 'openai' ? 'https://api.openai.com/v1' : conf.customBase.replace(/\/+$/, '');
       const body = { model: s.model, messages: [{ role: 'system', content: system }, { role: 'user', content: user }] };
-      if (provider === 'openai') body.max_completion_tokens = 4096; else body.max_tokens = 1500;
+      if (provider === 'openai') body.max_completion_tokens = max || 4096; else body.max_tokens = max ? Math.min(max, 4096) : 1500;
       const res = await fetch(base + '/chat/completions', {
         method: 'POST', signal,
         headers: { 'content-type': 'application/json', authorization: 'Bearer ' + key },
@@ -805,7 +835,7 @@ claude</pre>
       const j = await res.json();
       const text = (j?.choices?.[0]?.message?.content || '').trim();
       if (!text) throw new Error('빈 응답');
-      return { text, sources: [] };
+      return { text, sources: [], cut: j?.choices?.[0]?.finish_reason === 'length' };
     }
 
     throw new Error('알 수 없는 AI: ' + provider);
@@ -1160,6 +1190,7 @@ claude</pre>
     const key = inM ? current.id : 'conf:' + JSON.stringify(conf.staff.map(s => [s.id, s.name, s.title, s.provider, s.model]));
     if (key !== officeFor) { officeFor = key; window.AIOffice.setStaff(inM ? current.staff : conf.staff, (inM ? current.company : conf.company).name); }
     window.AIOffice.meeting(inM);
+    if (window.AIWork) window.AIWork.office();
   }
   function officeSay(id, st, text) {
     speakingId = st === 'talking' ? id : (speakingId === id ? null : speakingId);
@@ -1257,7 +1288,7 @@ claude</pre>
       return { text: demoReply(s, meeting, meeting.messages.filter(m => m.staffId === s.id).length, !!mode), sources: [] };
     }
     const out = await callAIx({ provider: res.provider, model: res.model }, systemPrompt(s, meeting, mode), userPrompt(s, meeting, mode), signal, { web: meeting.web && !mode && res.provider !== 'custom' });
-    return { text: out.text, sources: out.sources || [] };
+    return { text: out.text, sources: out.sources || [], model: out.model };
   }
 
   function stripName(text, s) {
@@ -1272,7 +1303,7 @@ claude</pre>
     officeSay(s.id, res.provider === 'human' ? 'mine' : res.provider === 'manual' ? 'waiting' : 'thinking', res.provider === 'human' ? '음… 내 생각은' : '');
     const started = performance.now();
     try {
-      let text, sources = [];
+      let text, sources = [], used = '';
       if (res.provider === 'demo') {
         const r = await answerText(s, current, mode, signal); text = r.text; sources = r.sources;
       } else if (res.provider === 'human') {
@@ -1284,13 +1315,13 @@ claude</pre>
         text = await manualTurn({ ...s, model: res.app || s.model }, systemPrompt(s, current, mode), userPrompt(s, current, mode), signal);
         if (text == null) return true;
       } else {
-        const r = await answerText(s, current, mode, signal); text = r.text; sources = r.sources;
+        const r = await answerText(s, current, mode, signal); text = r.text; sources = r.sources; used = r.model;
       }
       text = stripName(text, s);
       typing.remove();
       appendMsg({
         kind: isCeo ? 'ceo' : 'ai', staffId: s.id, emoji: s.emoji, name: s.name, title: s.title,
-        provider: res.provider, model: res.provider === 'manual' ? (res.app || s.model) : (res.model || s.model || 'demo'),
+        provider: res.provider, model: res.provider === 'manual' ? (res.app || s.model) : (used || res.model || s.model || 'demo'),
         text, sources: sources && sources.length ? sources : undefined, summary: !!isSummary, at: Date.now(),
         ms: performance.now() - started
       });
@@ -1313,17 +1344,17 @@ claude</pre>
       const started = performance.now();
       const res = resolveOf(s, current);
       try {
-        let text, sources = [];
+        let text, sources = [], used = '';
         if (res.provider === 'demo') { const r = await answerText(s, current, false, signal); text = r.text; sources = r.sources; }
         else if (res.provider === 'manual') {
           text = await manualTurn({ ...s, model: res.app || s.model }, systemPrompt(s, current, false), userPrompt(s, current, false), signal);
           if (text == null) return;
         } else {
-          const r = await answerText(s, current, false, signal); text = r.text; sources = r.sources;
+          const r = await answerText(s, current, false, signal); text = r.text; sources = r.sources; used = r.model;
         }
         appendMsg({
           kind: 'ai', staffId: s.id, emoji: s.emoji, name: s.name, title: s.title,
-          provider: res.provider, model: res.provider === 'manual' ? (res.app || s.model) : (res.model || s.model || 'demo'),
+          provider: res.provider, model: res.provider === 'manual' ? (res.app || s.model) : (used || res.model || s.model || 'demo'),
           text: stripName(text, s), sources: sources && sources.length ? sources : undefined, at: Date.now(), ms: performance.now() - started
         });
         officeSay(s.id, 'ready', '');
@@ -1407,6 +1438,27 @@ claude</pre>
     syncMeetingView();
   }
 
+  /* 적던 안건·회의 설정은 시작을 누르지 않아도 저장한다 (이 기기) */
+  const DRAFT = 'aico_draft_v1';
+  const draftSel = ['mode', 'rounds', 'length'], draftChk = ['webOn', 'autoOn', 'summaryOn'];
+  function saveDraft() {
+    const d = { topic: $('#topic').value };
+    draftSel.forEach(k => { d[k] = $('#' + k).value; });
+    draftChk.forEach(k => { d[k] = $('#' + k).checked; });
+    saveRaw(DRAFT, d);
+    const n = $('#draftNote'); if (n) n.hidden = !d.topic.trim();
+  }
+  function loadDraft() {
+    const d = load(DRAFT, null); if (!d || typeof d !== 'object') return;
+    if (typeof d.topic === 'string') $('#topic').value = d.topic;
+    draftSel.forEach(k => { const s = $('#' + k); if ([...s.options].some(o => o.value === d[k])) s.value = d[k]; });
+    draftChk.forEach(k => { if (typeof d[k] === 'boolean') $('#' + k).checked = d[k]; });
+    $('#draftNote').hidden = !$('#topic').value.trim();
+  }
+  loadDraft();
+  ['input', 'change'].forEach(ev => $('#meetingSetup').addEventListener(ev, saveDraft));
+  $('#meetingSetup').addEventListener('click', () => setTimeout(() => { if (!current) saveDraft(); }, 0));
+
   $('#btnStart').addEventListener('click', () => {
     const topic = $('#topic').value.trim();
     if (!topic) { $('#topic').focus(); return alertBox('회의 안건을 입력해 주세요.'); }
@@ -1414,6 +1466,7 @@ claude</pre>
     if (needsSetup()) { showSetup(); return; }
     current = newMeeting(topic);
     persistMeeting(current);
+    $('#topic').value = ''; saveDraft();
     $('#meetingSetup').hidden = true;
     $('#chatWrap').hidden = false;
     renderChat();
@@ -1433,7 +1486,6 @@ claude</pre>
     current = null;
     $('#chatWrap').hidden = true;
     $('#meetingSetup').hidden = false;
-    $('#topic').value = '';
     syncMeetingView();
     renderAttendees();
     renderCarryHint();
@@ -1460,7 +1512,7 @@ claude</pre>
     const typing = typingRow(`${lead.name}이(가) 지금까지 답변을 종합하는 중`);
     const started = performance.now();
     try {
-      let text, sources = [];
+      let text, sources = [], used = '';
       if (res.provider === 'human') {
         typing.remove();
         text = await humanTurn(lead, false, new AbortController().signal);
@@ -1471,10 +1523,10 @@ claude</pre>
         if (text == null) return;
       } else {
         const r = await answerText(lead, current, 'ceo', new AbortController().signal);
-        text = r.text; sources = r.sources;
+        text = r.text; sources = r.sources; used = r.model;
       }
       typing.remove();
-      appendMsg({ kind: 'ceo', staffId: lead.id, emoji: lead.emoji, name: lead.name, title: lead.title, provider: res.provider, model: res.model, text: stripName(text, lead), sources: sources.length ? sources : undefined, at: Date.now(), ms: performance.now() - started });
+      appendMsg({ kind: 'ceo', staffId: lead.id, emoji: lead.emoji, name: lead.name, title: lead.title, provider: res.provider, model: used || res.model, text: stripName(text, lead), sources: sources.length ? sources : undefined, at: Date.now(), ms: performance.now() - started });
       alertBox('👑 CEO 종합을 만들었어요.');
     } catch (e) {
       typing.remove();
@@ -1832,7 +1884,11 @@ claude</pre>
     }
     const del = el('button', 't-del', '✕'); del.title = '삭제';
     del.onclick = () => { if (!confirm('이 할 일을 지울까요?')) return; delTodo(t); };
-    row.append(cb, body, del);
+    if (t.status !== 'done' && window.AIWork) {
+      const give = el('button', 't-give', '🤖 맡기기'); give.title = 'AI 직원에게 이 일을 맡기기';
+      give.onclick = () => window.AIWork.assignTodo(t);
+      row.append(cb, body, give, del);
+    } else row.append(cb, body, del);
     return row;
   }
 
@@ -2398,8 +2454,8 @@ claude</pre>
   }
 
   $('#btnExportAll').addEventListener('click', () => {
-    if (!logs.length) return alertBox('저장할 기록이 없습니다.');
-    download(`ai-company-기록-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify({ app: 'ai-company', version: 1, conf, todos, logs }, null, 2), 'application/json');
+    if (!logs.length && !(window.AIWork && window.AIWork.pack(0).works.length)) return alertBox('저장할 기록이 없습니다.');
+    download(`ai-company-기록-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify({ app: 'ai-company', version: 1, conf, todos, logs, ...(window.AIWork ? window.AIWork.pack(0) : {}) }, null, 2), 'application/json');
   });
   $('#importFile').addEventListener('change', async e => {
     const f = e.target.files[0];
@@ -2407,7 +2463,7 @@ claude</pre>
     if (!f) return;
     try {
       const j = JSON.parse(await f.text());
-      if (!Array.isArray(j.logs) && !Array.isArray(j.todos)) throw new Error('형식이 다릅니다');
+      if (!Array.isArray(j.logs) && !Array.isArray(j.todos) && !Array.isArray(j.works)) throw new Error('형식이 다릅니다');
       importBundle(j);
       renderLogs(); renderRail();
     } catch (err) { alertBox('불러오지 못했습니다: ' + err.message); }
@@ -2659,6 +2715,7 @@ claude</pre>
     if (full || (conf.u || 0) > cut) env.conf = conf;
     env.logs = logs.filter(m => m && !m.sample && itemU(m) > cut).sort((a, b) => itemU(b) - itemU(a));
     env.todos = todos.filter(t => t && itemU(t) > cut);
+    if (window.AIWork) Object.assign(env, window.AIWork.pack(cut));
     env.tombs = Object.entries(tombs).filter(([, u]) => u > cut);
     if (sync.includeKeys && (full || (sync.keysAt || 0) > cut)) env.keys = keys;
     return env;
@@ -2706,6 +2763,7 @@ claude</pre>
           if (i >= 0 && u >= itemU(todos[i])) { todos.splice(i, 1); n++; }
         }
       });
+      if (window.AIWork) n += window.AIWork.merge(env);
       if (env.keys && sync.includeKeys) { keys = env.keys; saveRaw(LS.keys, keys); n++; }
     } finally { applyingRemote = false; }
     saveRaw(LS.tomb, tombs);
@@ -2759,8 +2817,9 @@ claude</pre>
     let env = buildEnvelope(full);
     let b64 = await packSync(env);
     let guard = 0;
-    while (b64.length > SYNC_CHUNK * SYNC_MAX_PARTS && env.logs.length > 0 && guard < 60) {
-      env.logs = env.logs.slice(0, Math.max(0, env.logs.length - 3));
+    while (b64.length > SYNC_CHUNK * SYNC_MAX_PARTS && (env.logs.length > 0 || (env.works || []).length > 0) && guard < 120) {
+      if ((env.works || []).length > env.logs.length) env.works = env.works.slice(0, Math.max(0, env.works.length - 3));
+      else env.logs = env.logs.slice(0, Math.max(0, env.logs.length - 3));
       b64 = await packSync(env);
       guard++;
     }
@@ -2972,7 +3031,7 @@ claude</pre>
   function saveSyncFile() {
     try {
       download('ai-company-동기화-' + new Date().toISOString().slice(0, 10) + '.json',
-        JSON.stringify({ app: 'ai-company', version: 2, at: Date.now(), conf, logs, todos, tombs }, null, 2), 'application/json');
+        JSON.stringify({ app: 'ai-company', version: 2, at: Date.now(), conf, logs, todos, tombs, ...(window.AIWork ? window.AIWork.pack(0) : {}) }, null, 2), 'application/json');
       alertBox('동기화 파일을 저장했어요. 다른 기기의 「파일 불러오기」로 열면 내용이 합쳐져요.');
     } catch (e) { alertBox('파일로 저장하지 못했어요.'); }
   }
@@ -2996,10 +3055,12 @@ claude</pre>
       conf: j.conf || null,
       logs: Array.isArray(j.logs) ? j.logs : [],
       todos: Array.isArray(j.todos) ? j.todos : [],
+      works: Array.isArray(j.works) ? j.works : [],
+      room: Array.isArray(j.room) ? j.room : [],
       tombs: j.tombs && typeof j.tombs === 'object' ? Object.entries(j.tombs) : (Array.isArray(j.tombs) ? j.tombs : []),
       keys: sync.includeKeys ? (j.keys || null) : null
     };
-    if (!env.logs.length && !env.todos.length && !env.conf) return alertBox('담긴 내용이 없어요.');
+    if (!env.logs.length && !env.todos.length && !env.works.length && !env.conf) return alertBox('담긴 내용이 없어요.');
     const n = mergeEnvelope(env);
     renderSync();
     alertBox(n ? '📥 이 기기에 ' + n + '개 항목을 더했어요.' : '이미 같은 내용이에요.');
@@ -3053,6 +3114,15 @@ claude</pre>
     if (sync.room && !syncBusy && Date.now() - (sync.lastOkAt || 0) > 20000) syncNow().catch(() => {});
   });
 
+  /* 사무실(work.js)이 쓰는 통로 */
+  window.AICO = {
+    get conf() { return conf; }, get todos() { return todos; }, get tombs() { return tombs; }, get dev() { return sync.dev; },
+    inMeeting: () => !!current && !$('#chatWrap').hidden,
+    $, $$, el, esc, md, uid, load, save, saveRaw, saveConf, alertBox, download, fmtTime, copyText, dayKey, safeName,
+    aiOfStaff, aiTag, resolveStaff, usageToday, usageKey, callAIx, stripName, showSetup, showTab, openModal, closeModal, openProfile, markDone,
+    saveTombs: () => saveRaw(LS.tomb, tombs), scheduleSync: () => scheduleSync(2500)
+  };
+
   applyTheme(themeNow());
   window.matchMedia('(prefers-color-scheme: light)').addEventListener?.('change', () => { if (themeNow() === 'auto') applyTheme('auto'); });
   saveConf(true);
@@ -3072,7 +3142,6 @@ claude</pre>
     setTimeout(() => { const c = $('#syncCard'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 80);
   };
   if (window.AIVault) { window.AIVault.onChange(renderVault); renderVault(); }
-  if (window.matchMedia('(max-width: 900px)').matches) { const vo = $('#vOffice'); if (vo) vo.classList.add('folded'); }
   $('#btnVault').addEventListener('click', () => { if (current) vaultSave(current, true); else alertBox('열린 회의가 없어요.'); });
   setRunning(false, '');
   syncMeetingView();
@@ -3097,7 +3166,7 @@ claude</pre>
 
   /* 첫 방문에만 소개를 보여 준다 */
   const seenIntro = localStorage.getItem(LS.intro);
-  showTab(seenIntro ? 'meeting' : 'intro');
+  showTab(seenIntro ? 'office' : 'intro');
   localStorage.setItem(LS.intro, '1');
   if (sync.room) setTimeout(() => { syncNow().catch(() => {}); }, 1200);
   if (!handleSyncHash()) { /* #sync=·#load= 링크가 아니면 그대로 */ }
