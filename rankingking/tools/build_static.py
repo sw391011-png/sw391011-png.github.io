@@ -1930,6 +1930,38 @@ def item_pages():
     return ITEM_MADE
 
 
+def freeze_old_items():
+    """대상에서 빠져 더 갱신되지 않는 item/ 페이지를 '그날까지의 기록'으로 바꾼다.
+
+    파일은 지우지 않는다(검색으로 들어온 사람이 빈 화면을 보지 않게). '현재' 표현을
+    '마지막 관측'으로 바꾸고, 판매 중이라고 알리는 Product 구조화 데이터는 뺀다.
+    상품이 다시 대상이 되면 item_pages()가 새로 만들므로 안내는 저절로 사라진다.
+    """
+    if not ITEM_MADE:           # 자료를 못 읽은 날 멀쩡한 페이지까지 바꾸지 않는다.
+        return 0
+    count = 0
+    for file in sorted((ROOT / ITEM_DIR).glob("*-*.html")):
+        text = file.read_text()
+        last = re.search(r"관측 기간 \d{4}-\d{2}-\d{2} ~ (\d{4})-(\d{2})-(\d{2})", text)
+        if f"{ITEM_DIR}/{file.name}" in OUTPUT or "data-frozen=" in text or not last:
+            continue
+        y, m, d = (int(x) for x in last.groups())
+        text = text.replace("</h1>", (
+            f'</h1><p class="stale-badge" role="status" data-frozen="{y}-{m:02d}-{d:02d}">'
+            f'📌 {y}년 {m}월 {d}일까지의 기록입니다. 이 페이지는 더 갱신하지 않아 지금 가격·순위와 다를 수 있습니다.</p>'), 1)
+        text = re.sub(r"([·,]) 현재 (?=[\d,]+원)", r"\1 마지막 관측 ", text)
+        text = text.replace("· 현재 순위 ", "· 마지막 순위 ", 1)
+
+        def drop_product(match):
+            node = json.loads(match.group(1))
+            node["@graph"] = [x for x in node["@graph"] if x.get("@type") != "Product"]
+            return ld_json(node)
+        text = re.sub(r'<script type="application/ld\+json">(.*?)</script>', drop_product, text, flags=re.S)
+        file.write_text(text)
+        count += 1
+    return count
+
+
 # ── 🎄 시즌 기획 페이지 (season/) ─────────────────────────────────
 SEASON_GROUPS = (
     ("🎁 뷰티·향기", ("향수", "디퓨저", "캔들", "핸드크림", "립", "크림", "세럼", "마스크팩", "미스트",
@@ -2523,3 +2555,5 @@ if __name__ == "__main__":
         else:
             file.parent.mkdir(parents=True, exist_ok=True)
             file.write_text(content)
+    if not args.check:
+        print(f"[item] 갱신이 끝난 기록 페이지 {freeze_old_items()}건에 안내를 붙였습니다.")
