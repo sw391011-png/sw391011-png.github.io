@@ -247,6 +247,8 @@ body.mall-ranking {
   background: #f4f6fb;
 }
 .rk-thumb img {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
@@ -255,11 +257,16 @@ body.mall-ranking {
   background: #fff;
 }
 .rk-thumb-fb {
-  display: none;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
   font-size: 1.7rem;
   line-height: 1;
 }
-.rk-thumb--empty .rk-thumb-fb { display: block; }
+/* 사진이 오기 전에는 몰 이모지가 보이고(preload 자리), 사진이 덮는다.
+   사진이 실패해 img가 빠지면 그 자리에 이모지가 그대로 남는다. */
+.rk-thumb--empty .rk-thumb-fb { color: #6b7185; }
 .rk-thumb--sm { width: 56px; height: 56px; border-radius: .6rem; }
 .rk-thumb--lg {
   width: 140px;
@@ -294,8 +301,8 @@ body.mall-ranking {
 /* 사진 카드 격자(비교 목록·시즌 선물) */
 .rk-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
-  gap: .85rem;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: .9rem;
   margin: .6rem 0 1.25rem;
   padding: 0;
   list-style: none;
@@ -368,6 +375,7 @@ body.mall-ranking {
   position: absolute;
   top: .3rem;
   left: .3rem;
+  z-index: 1;
   display: grid;
   place-items: center;
   min-width: 1.5rem;
@@ -430,9 +438,9 @@ body.mall-ranking {
 }
 
 /* 비교 표 안의 사진 칸 */
-.cmp-table td.thumb { width: 56px; padding: .35rem .45rem; }
-.cmp-table td.thumb .rk-thumb { width: 52px; height: 52px; border-radius: .5rem; }
-.cmp-table td.thumb .rk-thumb-fb { font-size: 1.2rem; }
+.cmp-table td.thumb { width: 64px; padding: .35rem .45rem; }
+.cmp-table td.thumb .rk-thumb { width: 64px; height: 64px; border-radius: .55rem; }
+.cmp-table td.thumb .rk-thumb-fb { font-size: 1.4rem; }
 @media (max-width: 560px) {
   .rk-thumb { width: 64px; height: 64px; }
   .rk-thumb--lg { width: 104px; height: 104px; }
