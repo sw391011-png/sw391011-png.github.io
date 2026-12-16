@@ -52,7 +52,7 @@
     var f = favCache.filter(function (x) { return keyOf(x.m, x.i) === k; })[0];
     if (!f) f = localList().filter(function (x) { return keyOf(x.m, x.i) === k; })[0];
     if (!f) return null;
-    var migrated = { price: f.price || 0, rank: f.rank || null, at: f.ts || null };
+    var migrated = { price: f.price || 0, savedPrice: f.price || 0, rank: f.rank || null, at: f.ts || null };
     all[k] = migrated;
     metaSave();
     return migrated;
@@ -62,8 +62,12 @@
     var all = metaAll();
     var k = keyOf(m, i);
     var prev = all[k];
+    /* savedPrice = 찜한 순간의 가격. 재방문 때 지금 가격과 비교해 하락 배지를 띄운다.
+       (price 는 예전 이름이라 그대로 두고 savedPrice 를 함께 쓴다) */
+    var saved = Number((snap && snap.price) || (prev && (prev.savedPrice || prev.price)) || 0) || 0;
     all[k] = {
-      price: (snap && snap.price) || (prev && prev.price) || 0,
+      price: saved,
+      savedPrice: saved,
       rank: (snap && snap.rank) || (prev && prev.rank) || null,
       at: Date.now()
     };

@@ -1113,3 +1113,46 @@ body.mode-rising .intro,body.mode-wish .intro,body.mode-coupon .intro{display:no
 /* 헤더 아이콘 옆 글자 */
 .icon-btn.with-label{width:auto;padding:0 8px;gap:4px;display:inline-flex;align-items:center}
 .icon-btn.with-label .ib-label{font-size:12px;font-weight:650;letter-spacing:-.03em;color:var(--text-2)}
+
+/* ── v3: 시즌 기획 링크 · 갱신 지연 공지 ── */
+.season-links {
+  margin: 1rem 0;
+  padding: 1rem 1.1rem;
+  border: 1px solid #ffd7c9;
+  border-radius: 1rem;
+  background: linear-gradient(120deg, #fff7f3, #fff1f6);
+}
+.season-links h2 { margin: 0 0 .5rem; font-size: 1.02rem; }
+.season-links ul { margin: 0; padding: 0; list-style: none; display: grid; gap: .45rem; }
+.season-links a {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+  align-items: baseline;
+  padding: .55rem .7rem;
+  border-radius: .7rem;
+  background: #fff;
+  border: 1px solid #ffdfd4;
+  color: inherit;
+  text-decoration: none;
+}
+.season-links b { font-size: .96rem; }
+.season-links span { color: #6b6b73; font-size: .85rem; }
+.stale-notice {
+  margin: 1rem 0;
+  padding: .9rem 1rem;
+  border: 1px solid #f0d08a;
+  border-radius: .9rem;
+  background: #fffaf0;
+}
+.stale-notice h2 { margin: 0 0 .35rem; font-size: 1rem; color: #7a5310; }
+.stale-notice p { margin: 0 0 .4rem; font-size: .88rem; color: #6b5327; }
+.stale-notice ul { margin: 0; padding-left: 1.1rem; font-size: .88rem; }
+.stale-badge.is-short {
+  margin-left: .4rem;
+  padding: .1rem .45rem;
+  font-size: .74rem;
+  vertical-align: middle;
+}
+.mall .mall-stale { margin-left: .25rem; font-size: .8em; }
+.bdg.stale { background: #fff3d1; color: #7a5310; border-color: #f0d08a; }

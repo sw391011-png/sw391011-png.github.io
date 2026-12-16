@@ -99,3 +99,21 @@ Pillow로 1200×630 PNG를 굽습니다(몰 이름·오늘 1위 상품명·가�
 - `.github/workflows/rankingking-build.yml` 이 `rankingking/data/` 가 바뀔 때마다 `rankingking/` 페이지를 다시 만들어 커밋합니다.
 - 예전 주소에서 알림을 구독한 기기를 위해 `daiso/sw.js` 를 남겨 두었습니다.
 - 방문 집계 `site` 값은 예전과 같은 `daiso` 입니다(`rankingking/visit.js`). 주소가 바뀌어도 누적 방문자가 두 줄로 쪼개지지 않습니다.
+
+## v3 고도화 (2026-12-16 추가) — 제휴 링크 없이
+
+사용자 지시로 **제휴(쿠팡 파트너스·알리익스프레스·알라딘/예스24 제휴) 링크와 공정위 고지는 넣지 않았습니다.**
+모든 외부 링크는 각 몰의 공식 상품 페이지입니다.
+
+| 산출물 | 경로 | 만드는 곳 | 기준 |
+| --- | --- | --- | --- |
+| 몰별 최저가 비교 | `compare/index.html`, `compare/{몰}-{상품ID}.html` | `compare_pages()` | `data/cross-mall.json`의 그룹 42개. 같은 몰은 최저가 하나만, 가격 0원 제외 |
+| 상품별 가격·순위 기록 | `item/index.html`, `item/{몰}-{상품ID}.html` | `item_pages()` | `data/price-history` 관측 2일 이상 → 랭킹 등장 횟수(관측 일수) 상위 300개, 몰당 최대 40개 |
+| 일별 순위 기록 | `data/rank-history/{몰}.json` | `record_ranks()` | 이 빌드부터 매일 쌓음(`days` + `ranks[상품ID][날짜]`). 없는 날은 페이지에 `—` |
+| 시즌 | `season/christmas.html`, `season/seollal.html` | `season_pages()` | 상품명·브랜드·카테고리 낱말 매칭. `SEASONS`의 `start`~`end` 안에서만 홈·내비·RSS·사이트맵 노출, 밖이면 `noindex` |
+| RSS | `rss.xml` | `rss_feed()` | 시즌(활성)·주간 2주·아카이브·비교·가격 기록·통합 랭킹. 모든 생성 페이지 `<head>`에 `<link rel="alternate">` |
+| 36시간 지연 배지 | 몰 페이지 상단·홈 목록·탭·카드 | `freshness()` / app.js `staleHours()` | `meta.updatedAt` 기준 36시간 초과 시 `⏰ 어제 기준` |
+
+- 순위 기록은 **2026-12-16 빌드부터** 쌓입니다(그 이전 날짜의 과거 순위는 만들지 않음).
+- 시즌 페이지는 `SEASONS`에 항목을 추가하면 다음 빌드부터 자동으로 생깁니다(예: `start=date(2027,1,1)`인 설날).
+- `price/`(30일 이상)와 `item/`(상위 300개)는 목적이 달라 둘 다 유지합니다. 12월 현재 가격 기록은 최대 12일이라 `price/`는 0건입니다.

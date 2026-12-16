@@ -170,3 +170,63 @@ body.mall-ranking {
 .ranking-more a {
   color: #213ca4;
 }
+
+/* ── v3: 36시간 지연 배지 · 순위 변동 · 최저가 비교 표 · 가격 그래프 ── */
+.stale-badge {
+  display: inline-block;
+  margin: .4rem 0 .2rem;
+  padding: .35rem .7rem;
+  border-radius: .6rem;
+  border: 1px solid #f0d08a;
+  background: #fff7e6;
+  color: #7a5310;
+  font-size: .85rem;
+  font-weight: 700;
+}
+.ranking-hero .stale-badge {
+  background: #fff3d1;
+  border-color: #ffd98a;
+  color: #573a04;
+}
+.rk-move {
+  display: inline-block;
+  margin-right: .35rem;
+  padding: 0 .35rem;
+  border-radius: .35rem;
+  font-size: .78rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  vertical-align: .05em;
+}
+.rk-move.up { background: #ffe9e6; color: #c8321f; }
+.rk-move.down { background: #e7f4ff; color: #1259a8; }
+.rk-move.new { background: #eaf7ec; color: #1a7f37; }
+.price-down { color: #1a7f37; font-weight: 700; }
+.price-up { color: #c8321f; font-weight: 700; }
+.cmp-table { overflow-x: auto; margin: .5rem 0 1rem; }
+.cmp-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .92rem;
+}
+.cmp-table th,
+.cmp-table td {
+  padding: .55rem .6rem;
+  border-bottom: 1px solid #e6e9f2;
+  text-align: left;
+  vertical-align: top;
+}
+.cmp-table th { background: #f5f7fc; font-size: .82rem; color: #444b60; white-space: nowrap; }
+.cmp-table td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cmp-table tr.is-best td { background: #f1fbf3; font-weight: 700; }
+.cmp-table tr.is-own td { background: #eef2ff; }
+.price-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 260px;
+  margin: .4rem 0 1rem;
+  border: 1px solid #e6e9f2;
+  border-radius: .75rem;
+}
+.ranking-kings a { text-decoration: none; }

@@ -97,6 +97,14 @@
   function mallMeta(key) {
     return (state.index.malls || []).filter(function (m) { return m.key === key; })[0];
   }
+  /* ⏰ 갱신 지연: 마지막 수집(meta.updatedAt)이 36시간을 넘긴 몰인지 (정적 페이지·서버 배지와 같은 기준) */
+  var STALE_HOURS = 36;
+  function staleHours(m) {
+    if (!m || !m.updatedAt) return 0;
+    var t = Date.parse(m.updatedAt);
+    if (!isFinite(t)) return 0;
+    return (Date.now() - t) / 3600000;
+  }
   function mallLabel(key) {
     var m = mallMeta(key);
     return m ? m.label : key;
@@ -266,8 +274,12 @@
       el.malls.innerHTML = list.map(function (key) {
         var m = mallMeta(key);
         if (!m) return "";
+        var hrs = staleHours(m);
         return '<button class="mall" type="button" role="tab" data-mall="' + esc(m.key) + '">' +
-          esc(m.label) + "</button>";
+          esc(m.label) +
+          (hrs > STALE_HOURS
+            ? '<span class="mall-stale" title="36시간 넘게 새 랭킹을 받지 못해 직전 수집값입니다">⏰</span>'
+            : "") + "</button>";
       }).join("");
       el.malls.setAttribute("data-built", stamp);
     }
@@ -563,7 +575,11 @@
     var m = currentData();
     var t = m && m.tabs[currentTab()];
     if (!m || !t) { el.basisLine.textContent = ""; return; }
-    el.basisLine.textContent = "기준: " + t.basis;
+    /* 몰 데이터(data/{몰}.json)는 meta.updatedAt, index.json의 몰 항목은 updatedAt을 쓴다 */
+    var hrs = staleHours(mallMeta(state.mall)) || staleHours((m && m.meta) || null);
+    el.basisLine.textContent = (hrs > STALE_HOURS
+      ? "⏰ 어제 기준 — 이 몰은 " + Math.floor(hrs / 24) + "일 전에 마지막으로 수집됐어요. · "
+      : "") + "기준: " + t.basis;
   }
 
   function renderActive() {
@@ -847,6 +863,7 @@
     if (unitBit) sub.push(unitBit);
     var favOn = !!(window.RKFav && window.RKFav.has(x.mall, p.id));
     var extraBadges = ydayBadges(x);
+    if (staleHours(mallMeta(x.mall)) > STALE_HOURS) extraBadges.unshift(["stale", "⏰ 어제 기준"]);
     if (isNewItem(x.mall, x.tabKey, p.id)) extraBadges.unshift(["newin", "신규"]);
     var pb = priceBadge(x.mall, p);
     if (pb) extraBadges.unshift(pb);
@@ -2154,7 +2171,7 @@
 
   function buildNoti() {
     var map = itemIndexMap();
-    var out = { targets: [], lows: [], kws: [], count: 0, ok: !!map };
+    var out = { targets: [], lows: [], drops: [], kws: [], count: 0, ok: !!map };
     if (!map) return Promise.resolve(out);
     var W = window.RKWatch;
     var t = (W && W.targets()) || {};
@@ -2180,12 +2197,19 @@
       rows.forEach(function (r) { hist[r.m] = r.h; });
       favs.forEach(function (f) {
         var x = map[f.m + ":" + f.i], h = hist[f.m];
+        /* 찜한 순간(savedPrice)보다 지금 가격이 낮으면 재방문 알림에 따로 모은다 */
+        var mm = (window.RKFav && window.RKFav.meta) ? window.RKFav.meta(f.m, f.i) : null;
+        var saved = (mm && (mm.savedPrice || mm.price)) || f.price || 0;
+        if (x && x.p > 0 && saved > 0 && x.p < saved) {
+          out.drops.push({ m: x.m, i: x.i, n: x.n, p: x.p, im: x.im, saved: saved, diff: saved - x.p });
+        }
         if (!x || !h || !(x.p > 0)) return;
         var s = signalStats(priceWindow(h, f.i, "all"));
         if (!s || s.days < 2 || !s.varies) return;
         if (s.cur <= s.min) out.lows.push({ m: x.m, i: x.i, n: x.n, p: x.p, im: x.im, days: s.days });
       });
-      out.count = out.targets.length + out.lows.length +
+      out.drops.sort(function (a, b) { return b.diff - a.diff; });
+      out.count = out.targets.length + out.lows.length + out.drops.length +
         out.kws.reduce(function (a, k) { return a + k.hits.length; }, 0);
       return out;
     });
@@ -2214,6 +2238,12 @@
       if (seen[k] === today) return;
       seen[k] = today;
       fresh.push("🔻 " + String(n.n).slice(0, 24) + " 관측 최저가 " + won(n.p));
+    });
+    (out.drops || []).forEach(function (n) {
+      var k = "d:" + n.m + ":" + n.i + ":" + today;
+      if (seen[k] === today) return;
+      seen[k] = today;
+      fresh.push("📉 " + String(n.n).slice(0, 24) + " " + won(n.saved) + " → " + won(n.p));
     });
     if (!fresh.length) return;
     var pruned = {};
@@ -2329,6 +2359,14 @@
             return notiRowHTML(x, "목표 " + won(x.target) + " 이하");
           }).join("") + "</ul>"
         : '<p class="nt-empty">아직 목표가에 닿은 상품이 없어요. 상품 상세에서 목표가를 정해두면 여기에 모아드려요.</p>') +
+      "</section>";
+
+    html += '<section class="nt-sec"><h3>📉 찜한 상품 가격 하락 <span class="nt-n">' + out.drops.length + "</span></h3>" +
+      (out.drops.length
+        ? '<ul class="nt-list">' + out.drops.slice(0, 20).map(function (x) {
+            return notiRowHTML(x, "찜할 때 " + won(x.saved) + " → 지금 " + won(x.p) + " (" + num(x.diff) + "원 내림)");
+          }).join("") + "</ul>"
+        : '<p class="nt-empty">찜한 상품이 그때보다 싸지면 여기에 모아드려요. 찜한 순간의 가격과 오늘 가격을 비교합니다.</p>') +
       "</section>";
 
     html += '<section class="nt-sec"><h3>🔻 찜한 상품 관측 최저가 <span class="nt-n">' + out.lows.length + "</span></h3>" +
@@ -3328,7 +3366,7 @@
           var ctx = findItem(f.m, f.i);
           var it = ctx ? ctx.it : null;
           var meta = (window.RKFav && window.RKFav.meta) ? window.RKFav.meta(f.m, f.i) : null;
-          var wishPrice = (meta && meta.price) || f.price || 0;
+          var wishPrice = (meta && (meta.savedPrice || meta.price)) || f.price || 0;
           var wishRank = (meta && meta.rank) || null;
           var bits = [];
           if (wishPrice && p && p.price) {
@@ -3336,10 +3374,18 @@
             var ppct = wishPrice ? (pdiff / wishPrice) * 100 : 0;
             bits.push("찜 시점 " + num(wishPrice) + "원 → 지금 " + num(p.price) + "원" +
               (pdiff === 0 ? " (변동 없음)" : " (" + (pdiff < 0 ? "▼" : "▲") + Math.abs(ppct).toFixed(1) + "%)"));
+            if (pdiff < 0) {
+              changed.push({ m: f.m, i: f.i, name: (p && p.name) || f.name, kind: "drop",
+                             diff: pdiff, pct: ppct });
+            }
           }
           if (wishRank && it && it.rank) bits.push("찜할 때 " + num(wishRank) + "위 → 지금 " + num(it.rank) + "위");
 
           var ybadges = [];
+          /* 📉 찜한 뒤 가격이 내렸으면 응답 카드와 '오늘 바뀐 상품'에 하락 표시 */
+          if (wishPrice > 0 && p && p.price > 0 && p.price < wishPrice) {
+            ybadges.push(["yday-down", "📉 가격 하락 (-" + num(wishPrice - p.price) + "원)"]);
+          }
           var prev = histPrevPrice(state.priceHist[f.m], f.i);
           if (prev && p && p.price && prev.price !== p.price) {
             var yd = p.price - prev.price;
@@ -3394,7 +3440,9 @@
     }
     var html = '<div class="wc-head"><b>오늘 바뀐 상품 ' + changed.length + '</b><span>어제 기록·전일 순위와 달라진 찜 상품</span></div><ul class="wc-list">';
     changed.slice(0, 6).forEach(function (c) {
-      var move = c.kind === "price"
+      var move = c.kind === "drop"
+        ? "📉 찜할 때보다 " + num(Math.abs(c.diff)) + "원 내림 (" + Math.abs(c.pct).toFixed(1) + "%)"
+        : c.kind === "price"
         ? "어제 " + (c.diff < 0 ? "▼" : "▲") + num(Math.abs(c.diff)) + "원 (" + c.pct.toFixed(1) + "%)"
         : "전일 대비 " + (c.diff > 0 ? "▲" : "▼") + num(Math.abs(c.diff)) + "위";
       html += '<li><button type="button" class="wc-item" data-wc="' + esc(c.m + ":" + c.i) + '">' +
