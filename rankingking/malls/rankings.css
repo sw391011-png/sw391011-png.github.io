@@ -445,4 +445,10 @@ body.mall-ranking {
   .rk-thumb { width: 64px; height: 64px; }
   .rk-thumb--lg { width: 104px; height: 104px; }
   .rk-cards { grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: .6rem; }
+  /* 모바일에서는 히어로 글이 화면을 다 채우지 않게 줄여 사진 카드가 먼저 보이게 한다. */
+  .ranking-hero { padding: 1.1rem; }
+  .ranking-hero h1 { font-size: 1.45rem; }
+  .ranking-hero p { font-size: .9rem; line-height: 1.55; }
+  .ranking-jump { gap: .4rem; }
+  .ranking-jump a { padding: .35rem .7rem; font-size: .85rem; }
 }
