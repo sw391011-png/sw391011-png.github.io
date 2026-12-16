@@ -1454,6 +1454,7 @@ button.primary:hover:not(:disabled) { background: var(--grad); color: #fff; }
 .vm-latest .vm-sec { background: transparent; }
 .vm-filter { margin: .2rem 0 .55rem; }
 .vm-logsec-title { font-size: .82rem; font-weight: 800; color: var(--text-3); margin: .9rem 0 .25rem; letter-spacing: .02em; }
+.logrow .vm-badge { display: inline-block; margin-top: 0; margin-right: .4rem; font-size: .68rem; padding: .1rem .5rem; vertical-align: middle; }
 .vm-empty { color: var(--text-3); font-size: .86rem; padding: .6rem 0; margin: 0; }
 .vm-note { font-size: .8rem; color: var(--text-3); margin: .35rem 0 0; }
 .vm-mdlink { display: inline-flex; align-items: center; padding: .3rem .7rem; border: 1px solid var(--line); border-radius: var(--r-md); font-size: .82rem; font-weight: 600; min-height: 2.1rem; }
