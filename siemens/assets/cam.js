@@ -551,6 +551,7 @@
     var vals = pts.map(function (p) { return p[key]; });
     var vmin = Math.min.apply(null, vals.concat([0])), vmax = Math.max.apply(null, vals.concat([0]));
     if (!(vmax > vmin)) { vmax = vmin + 1; }
+    var rmin = vmin, rmax = vmax;
     var span = vmax - vmin;
     vmin -= span * 0.08; vmax += span * 0.08;
     var px = function (m) { return L + (m - x0) / (x1 - x0) * (W - L - R); };
@@ -565,8 +566,8 @@
     });
 
     var g = '';
-    var levels = [vmax - span * 0.08, vmin + span * 0.08];
-    if (vmin < 0 && vmax > 0) levels.push(0);
+    var levels = [rmax, rmin];
+    if (rmin < 0 && rmax > 0) levels.push(0);
     levels.forEach(function (v) {
       var y = py(v);
       g += '<line x1="' + L + '" y1="' + y.toFixed(1) + '" x2="' + (W - R) + '" y2="' + y.toFixed(1) + '" class="cam-grid' + (Math.abs(v) < 1e-9 ? ' is-zero' : '') + '"/>';
