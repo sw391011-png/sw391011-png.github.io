@@ -1345,7 +1345,7 @@ button.primary:hover:not(:disabled) { background: var(--grad); color: #fff; }
 /* 가상 사무실: 높이를 낮춰 다른 카드와 균형 */
 .vo { margin: .1rem 0 .55rem; }
 .vo-head { padding: .4rem .8rem; }
-.vo-floor { height: 250px; }
+.vo-floor { height: 262px; }
 
 /* 일 맡기기: 한 화면에 들어오게 조밀하게 */
 #wkForm { padding: .85rem .95rem; }
