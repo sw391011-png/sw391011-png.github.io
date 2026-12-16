@@ -725,7 +725,10 @@
       card.innerHTML = '<h3>🔗 연결</h3>' +
         '<div class="conn"><span class="dot on"></span><div><b>연결됨</b><small>' + esc(REPO) + ' · GitHub 비공개 저장소</small></div>' +
         '<span style="flex:1"></span><button class="btn sm ghost" id="btnTokenClear">연결 해제</button></div>' +
-        '<p class="muted small" style="margin:10px 0 0">토큰은 이 브라우저에만 저장돼요. 폰과 PC에서 쓰려면 각 기기에서 한 번씩 넣어 주세요.</p>';
+        '<p class="muted small" style="margin:10px 0 0">토큰은 이 브라우저에만 저장돼요. 폰과 PC에서 쓰려면 각 기기에서 한 번씩 넣어 주세요.</p>' +
+        '<div class="row" style="margin-top:10px;flex-wrap:wrap">' +
+        '<a class="btn sm ghost" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub 토큰 만들기 ↗</a>' +
+        '<a class="btn sm ghost" href="https://github.com/apps/pickle/installations/new" target="_blank" rel="noopener">피클 앱 설치 ↗</a></div>';
       var cl = $('btnTokenClear');
       if (cl) cl.onclick = function () {
         if (!confirm('저장된 연결을 지울까요? 대화는 저장소에 그대로 남아 있어요.')) return;
@@ -737,8 +740,10 @@
         '<p class="muted small" style="margin-top:0">한 번만 넣으면 됩니다. 넣은 뒤에는 이 화면 말고 다른 곳에서 연결을 묻지 않아요.</p>' +
         '<label class="field" for="tokenInput">저장소 토큰</label>' +
         '<input id="tokenInput" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…">' +
-        '<div class="row" style="margin-top:10px"><button class="btn primary sm" id="btnTokenSave">연결하기</button>' +
-        '<a class="btn sm ghost" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">토큰 만들기 ↗</a></div>' +
+        '<div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="btn primary sm" id="btnTokenSave">연결하기</button>' +
+        '<a class="btn sm ghost" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub 토큰 만들기 ↗</a>' +
+        '<a class="btn sm ghost" href="https://github.com/apps/pickle/installations/new" target="_blank" rel="noopener">피클 앱 설치 ↗</a></div>' +
+        '<p class="muted small" style="margin:8px 0 0">토큰 만들기는 GitHub 발급 페이지로 바로 가요. 피클 앱 설치는 별도 버튼이에요.</p>' +
         '<p class="muted small" style="margin:10px 0 0">' +
           '· <b>Fine-grained</b> 토큰 하나를 만들고, 저장소는 <b>' + esc(REPO) + '</b> 만 고릅니다.<br>' +
           '· 권한은 <b>Issues: Read and write</b>, <b>Contents: Read</b> 만, 만료는 <b>90일</b>로 두면 충분해요.<br>' +
