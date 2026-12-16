@@ -22,7 +22,7 @@
 import http from 'node:http';
 import { spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
-import { mkdtempSync, readFileSync, writeFileSync, existsSync, rmSync, mkdirSync, statSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync, existsSync, rmSync, mkdirSync, statSync, readdirSync } from 'node:fs';
 import { tmpdir, homedir } from 'node:os';
 import { join, isAbsolute, resolve, sep } from 'node:path';
 
@@ -121,6 +121,16 @@ function saveFiles({ targets, files }) {
     if (!st || !st.isDirectory()) return { dir: base, ok: false, error: '이 PC에 그 폴더가 없어요.' };
     const segs = String(sub || '').split('/').map(x => x.trim()).filter(Boolean);
     if (!segs.length || segs.length > 3 || segs.some(x => BAD_SEG.test(x) || x === '.' || x === '..' || x.length > 120)) return { dir: base, ok: false, error: '폴더 이름에 쓸 수 없는 글자가 있어요.' };
+    // {번호}: 그 폴더 안 「01_제목」 순서 번호. 같은 이름이 이미 있으면 그 번호를 다시 쓴다(다시 저장).
+    for (let i = 0; i < segs.length; i++) {
+      if (!segs[i].includes('{번호}')) continue;
+      const parent = resolve(base, ...segs.slice(0, i));
+      let names = []; try { names = readdirSync(parent, { withFileTypes: true }).filter(d => d.isDirectory()).map(d => d.name); } catch {}
+      const [pre, post] = segs[i].split('{번호}');
+      const same = names.find(n => n.startsWith(pre) && n.endsWith(post) && /^\d+$/.test(n.slice(pre.length, n.length - post.length)));
+      const max = names.reduce((m, n) => { const x = n.match(/^(\d+)_/); return x ? Math.max(m, +x[1]) : m; }, 0);
+      segs[i] = same || pre + String(max + 1).padStart(2, '0') + post;
+    }
     const out = resolve(base, ...segs);
     const root = resolve(base), pre = root.endsWith(sep) ? root : root + sep;
     if (!out.startsWith(pre)) return { dir: base, ok: false, error: '폴더 밖에는 쓸 수 없어요.' };

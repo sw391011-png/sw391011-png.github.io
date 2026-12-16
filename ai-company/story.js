@@ -3,13 +3,12 @@
    · 버튼 하나로 전래동화 한 편(또는 두 편)을 만든다. API 키 없이,
      내 PC 연결기(aico-bridge)에 로그인해 둔 Gemini CLI를 부르고,
      안 되면 Claude Code → Codex 순서로 넘어간다.
-   · 요청문은 설정의 [동화 요청문 틀]을 그대로 쓰고 {제목}과 {이미_만든_편}만 바꾼다.
+   · 요청문은 설정의 [동화 요청문 틀]을 그대로 쓰고 {제목}과 {이미 만든 편}만 바꾼다.
    · 자동 검사(6문단 · 공백 포함 1,400~1,600자 · 대본에 제목/장면 번호/괄호/이모지 없음 ·
      thumb.txt 정확히 2줄)에 떨어지면 딱 한 번만 다시 쓴다.
    · 통과하면 볼트 폴더(동화/YYYY-MM-DD_제목/)와 영상 폴더에 파일 4개를 저장한다.
      저장은 연결기가 PC에서 한다. 이 파일은 app.js와 따로 돈다.
-   · 검사를 통과하면 AI 회사 단톡의 「동화방」에 결과를 올리고 @뮤즈에게 전달한다
-     (원하면 @피클도). 단톡방과 같은 GitHub 토큰(설정 탭에서 넣은 것)을 쓴다.
+   · 누구에게 전달할지는 사장님이 정한다(자동 전달 없음).
    ========================================================================= */
 (function () {
   'use strict';
@@ -19,16 +18,31 @@
   var TOOLS = { gemini: 'Gemini CLI', claude: 'Claude Code', codex: 'Codex' };
   var FILES = ['script.txt', 'thumb.txt', 'image_prompts.md', 'youtube.txt'];
 
+  /* 사장님의 [동화 요청문 틀] 그대로. {제목}과 {이미 만든 편}만 바뀐다. */
   var DEFAULT_TEMPLATE = [
-    '한국 전래동화 「{제목}」을 어린이 유튜브 낭독 영상용으로 새로 써 줘.',
+    '유튜브에 매일 올리는 5분짜리 한국 전래동화 낭독 영상을 만들고 있어. 이번 편의 이야기와 그림 준비를 맡아 줘.',
     '',
-    '이미 만든 편(겹치지 않게): {이미_만든_편}',
+    '[이야기]',
+    '- 동화: {제목}',
+    '- 제목이 비어 있으면 아래 이미 만든 편은 빼고, 아이들이 좋아할 만한 한국 전래동화 하나를 골라.',
+    '  이미 만든 편: {이미 만든 편}',
+    '- 듣는 사람: 4~9살 아이와 부모. 무섭거나 잔인한 장면은 순하게 바꾸고, 피나 죽음을 자세히 그리지 마.',
+    '- 말투: 할머니가 들려주듯 "~했습니다", "~했지요". 의성어·의태어를 넉넉히. 짧은 문장 위주.',
+    '- 첫 문단은 이야기 속 가장 궁금한 순간을 먼저 살짝 보여 주는 한두 문장으로 시작해.',
+    '- 마지막 문단은 교훈 한 줄 + "재미있게 보셨다면 구독과 좋아요 부탁드려요. 다음 옛이야기에서 또 만나요."로 끝내.',
     '',
-    '- 대본은 6문단, 공백 포함 1,400~1,600자.',
-    '- 대본에는 제목, 장면 번호, 괄호, 이모지를 넣지 않는다.',
-    '- 썸네일 문구는 정확히 2줄.',
-    '- 문단마다 그림 프롬프트를 하나씩 쓴다.',
-    '- 유튜브 제목, 설명, 태그를 쓴다.'
+    '[형식]',
+    '- 정확히 6문단. 문단 하나 = 그림 한 장. 문단 사이는 빈 줄 하나.',
+    '- 전체 공백 포함 1,400~1,600자, 각 문단 230~280자.',
+    '- 대본에는 제목, 장면 번호, 괄호 설명, 이모지, 따옴표 외 특수문자 없이 소리 내어 읽을 글만.',
+    '- 대사는 큰따옴표. 숫자는 한글로.',
+    '',
+    '[돌려 줄 것: 순서대로, 각각 코드 블록 하나씩]',
+    '1. script.txt : 대본 6문단',
+    '2. 등장인물 고정 설명 (영어): 주요 인물의 생김새, 옷 색, 나이를 한 줄씩',
+    '3. 그림 요청문 6개 (영어): 문단마다 하나, 맨 앞에 2번 설명. 스타일은 모두 "warm Korean folk-tale picture book illustration, soft watercolor and gouache, gentle colors, cute rounded characters, 16:9 wide composition, no text, no letters, no watermark". 화면 아래 1/4에는 자막이 들어가니 얼굴이나 중요한 것을 두지 마.',
+    '4. thumb.txt : 2줄. 1줄 = 썸네일 큰 글자(10자 이내), 2줄 = "전래동화"',
+    '5. 유튜브 제목(검색어 먼저, 40자 이내), 설명 3줄, 태그 10개'
   ].join('\n');
 
   var FORMAT = [
@@ -46,7 +60,8 @@
     '유튜브 제목, 설명, 태그'
   ].join('\n');
 
-  var FIRST_MADE = ['콩쥐팥쥐', '별주부전', '흥부와 놀부', '견우와 직녀', '반쪽이'];
+  var FIRST_MADE = ['팥죽 할멈과 호랑이', '은혜 갚은 까치', '해와 달이 된 오누이', '심청전', '선녀와 나무꾼', '우렁각시', '구렁덩덩 신선비',
+    '콩쥐팥쥐', '별주부전', '흥부와 놀부', '견우와 직녀', '반쪽이'];
 
   /* ── 저장소 ─────────────────────────────────────────── */
   function load(k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
@@ -54,10 +69,9 @@
   var C = Object.assign({
     bridge: 'http://127.0.0.1:8787', token: '',
     order: ['gemini', 'claude', 'codex'],
-    template: DEFAULT_TEMPLATE, format: true,
+    template: DEFAULT_TEMPLATE, format: false,
     made: FIRST_MADE.slice(),
-    vaultDir: '', vaultSub: '동화', videoDir: '', pattern: '{날짜}_{제목}',
-    post: true, room: '동화방', to: '뮤즈'
+    vaultDir: '', vaultSub: '동화', videoDir: '', pattern: '{월}월{일}일/{번호}_{제목}'
   }, load(KEY, {}));
   function saveConf() { save(KEY, C); }
   var hist = load(HIST, []); if (!Array.isArray(hist)) hist = [];
@@ -134,8 +148,8 @@
 
   /* ── 요청문 · 해석 · 검사 ───────────────────────────── */
   function buildPrompt(title, made) {
-    var t = title || '(AI가 고름: 이미 만든 편과 겹치지 않는 한국 전래동화 한 편을 골라 그 제목으로 쓴다)';
-    var p = String(C.template || '').split('{제목}').join(t).split('{이미_만든_편}').join(made.join(', ') || '없음');
+    var m = made.join(', ') || '없음';
+    var p = String(C.template || '').split('{제목}').join(title || '').split('{이미 만든 편}').join(m).split('{이미_만든_편}').join(m);
     return C.format ? p + '\n\n' + FORMAT : p;
   }
   function unfence(s) { return String(s || '').replace(/^\s*```[\w.-]*\s*\n/, '').replace(/\n\s*```\s*$/, '').trim(); }
@@ -148,8 +162,43 @@
     if (/제목|title/.test(n)) return 'title';
     return '';
   }
+  /* 요청문 틀의 [돌려 줄 것] 순서: 1 script.txt · 2 등장인물(영) · 3 그림 요청문 6개(영) · 4 thumb.txt · 5 유튜브 */
+  function blockKey(label) {
+    var n = String(label || '').toLowerCase();
+    if (/script|대본/.test(n)) return 'script.txt';
+    if (/thumb|썸네일/.test(n)) return 'thumb.txt';
+    if (/등장인물|인물|character/.test(n)) return 'chars';
+    if (/그림|이미지|image|prompt/.test(n)) return 'images';
+    if (/youtube|유튜브/.test(n)) return 'youtube.txt';
+    return '';
+  }
+  function parseBlocks(text) {
+    var re = /```[^\n]*\n([\s\S]*?)```/g, m, last = 0, blocks = [];
+    while ((m = re.exec(text))) {
+      var before = text.slice(last, m.index).split('\n').map(function (x) { return x.trim(); }).filter(Boolean);
+      blocks.push({ label: before.slice(-2).join(' '), body: m[1].trim() });
+      last = re.lastIndex;
+    }
+    if (blocks.length < 4) return null;
+    var by = {};
+    blocks.forEach(function (b) {
+      var k = blockKey(b.label);
+      if (!k) { var head = b.body.split('\n')[0]; if (/^(script|thumb)\.txt\s*[:：]?\s*$/i.test(head)) k = blockKey(head); }
+      if (k && !by[k]) by[k] = b.body;
+    });
+    var pos = blocks.length >= 5 ? { 'script.txt': 0, chars: 1, images: 2, 'thumb.txt': 3, 'youtube.txt': 4 } : { 'script.txt': 0, images: 1, 'thumb.txt': 2, 'youtube.txt': 3 };
+    if (!(by['script.txt'] && by['thumb.txt'])) { by = {}; Object.keys(pos).forEach(function (k) { by[k] = blocks[pos[k]].body; }); }
+    var strip = function (t) { return String(t || '').replace(/^\s*(script|thumb)\.txt\s*[:：]?\s*\n/i, '').trim(); };
+    var out = { 'script.txt': strip(by['script.txt']), 'thumb.txt': strip(by['thumb.txt']), 'youtube.txt': by['youtube.txt'] || '' };
+    var img = [];
+    if (by.chars) img.push('## 등장인물 고정 설명\n\n' + by.chars.trim());
+    if (by.images) img.push('## 그림 요청문 (문단 1~6)\n\n' + by.images.trim());
+    out['image_prompts.md'] = img.join('\n\n');
+    return out;
+  }
   function parse(raw) {
     var text = String(raw || '').replace(/\r\n?/g, '\n');
+    if (!/^[ \t]*={2,}.+={2,}[ \t]*$/m.test(text)) { var pb = parseBlocks(text); if (pb) return pb; }
     var out = {}, re = /^[ \t]*(?:={2,}[ \t]*(.+?)[ \t]*={2,}|#{1,4}[ \t]+(.+?))[ \t]*$/gm, m, marks = [];
     while ((m = re.exec(text))) { var k = keyOf(m[1] || m[2]); if (k) marks.push({ k: k, at: m.index, end: re.lastIndex, strong: !!m[1] }); }
     if (marks.some(function (x) { return x.strong; })) marks = marks.filter(function (x) { return x.strong; });
@@ -200,52 +249,14 @@
     if (o['thumb.txt']) o['thumb.txt'] = o['thumb.txt'].split('\n').map(function (l) { return l.trim(); }).filter(Boolean).join('\n') + '\n';
     return o;
   }
-  function folderName(title) {
+  function fill(pattern, title) {
     var t = String(title || '제목없음').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '').replace(/\s+/g, ' ').trim() || '제목없음';
-    return String(C.pattern || '{날짜}_{제목}').split('{날짜}').join(today()).split('{제목}').join(t).replace(/[\\/]/g, '_');
+    var d = new Date();
+    return String(pattern).split('{날짜}').join(today()).split('{월}').join(String(d.getMonth() + 1)).split('{일}').join(String(d.getDate()))
+      .split('{제목}').join(t).replace(/\\/g, '/').split('/').map(function (x) { return x.trim(); }).filter(Boolean).join('/');
   }
-
-  /* ── 동화방에 올리기 (단톡방과 같은 저장소·토큰) ─────── */
-  var REPO = 'sw391011-png/aico-office', LABEL = '단톡';
-  function ghToken() { try { return localStorage.getItem('aico40_token') || ''; } catch (e) { return ''; } }
-  function gh(path, opts) {
-    opts = opts || {};
-    return fetch('https://api.github.com' + path, {
-      method: opts.method || 'GET', cache: 'no-store',
-      headers: { Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + ghToken(), 'Content-Type': 'application/json' },
-      body: opts.body ? JSON.stringify(opts.body) : undefined
-    }).then(function (res) {
-      return res.json().catch(function () { return null; }).then(function (j) {
-        if (!res.ok) throw new Error((j && j.message) || ('GitHub 오류 ' + res.status));
-        return j;
-      });
-    });
-  }
-  function postBody(item, pickle) {
-    var who = ['@' + (String(C.to || '뮤즈').replace(/^@/, '').trim() || '뮤즈')];
-    if (pickle) who.push('@피클');
-    var f = item.files || {};
-    var saved = (item.saved || []).filter(function (r) { return r.ok; }).map(function (r) { return '- ' + r.label + ': `' + r.path + '`'; }).join('\n');
-    var sec = function (name) { return f[name] ? '\n\n**' + name + '**\n```\n' + f[name].trim() + '\n```' : ''; };
-    return who.join(' ') + ' 📖 「' + (item.title || '제목 없음') + '」 동화 다 만들었어요. 영상 작업 이어서 부탁해요.' +
-      '\n\n- 자동 검사: ' + (item.check && item.check.ok ? '모두 통과' : '통과 못함') + ' (' + (item.check ? item.check.items.map(function (r) { return r.label; }).slice(0, 2).join(', ') : '') + ')' +
-      (saved ? '\n' + saved : '\n- PC 폴더에는 저장되지 않았어요.') +
-      sec('script.txt') + sec('thumb.txt') + sec('image_prompts.md') + sec('youtube.txt');
-  }
-  function postToRoom(item, pickle) {
-    var s = step('「' + (C.room || '동화방') + '」에 올리기');
-    if (!ghToken()) { item.posted = { ok: false, error: '단톡방 연결이 안 돼 있어요(설정 탭).' }; done(s, 'bad', item.posted.error); return Promise.resolve(); }
-    return gh('/repos/' + REPO + '/issues?labels=' + encodeURIComponent(LABEL) + '&state=open&per_page=50').then(function (list) {
-      var want = norm(C.room || '동화방');
-      var room = (list || []).filter(function (it) { return !it.pull_request && norm(it.title) === want; })[0] ||
-        (list || []).filter(function (it) { return !it.pull_request && /동화/.test(it.title || ''); })[0];
-      if (!room) throw new Error('「' + (C.room || '동화방') + '」을 찾지 못했어요.');
-      return gh('/repos/' + REPO + '/issues/' + room.number + '/comments', { method: 'POST', body: { body: postBody(item, pickle) } }).then(function () {
-        item.posted = { ok: true, room: room.title, number: room.number, to: '@' + C.to + (pickle ? ' · @피클' : '') };
-        done(s, 'ok', item.posted.to + '에게 전달');
-      });
-    }).catch(function (e) { item.posted = { ok: false, error: e.message }; done(s, 'bad', e.message); });
-  }
+  function folderName(title) { return fill('{날짜}_{제목}', title); }   // 볼트: 동화/YYYY-MM-DD_제목
+  function videoName(title) { return fill(C.pattern || '{월}월{일}일/{번호}_{제목}', title); }
 
   /* ── 실행 ───────────────────────────────────────────── */
   var R = { busy: false, steps: [], current: null };
@@ -272,18 +283,37 @@
     return next();
   }
 
-  function makeOne(title, made, idx, total, pickle) {
+  /* 제목을 비워 두면 먼저 AI에게 제목만 하나 받아, 그 제목으로 요청문 틀을 채운다(폴더 이름에 쓰려고) */
+  function pickTitle(title, made, tools, head) {
+    if (title) return Promise.resolve(title);
+    var s = step(head + 'AI가 제목 고르기');
+    done(s, 'ok');
+    var ask = '아래 이미 만든 편은 빼고, 4~9살 아이와 부모가 좋아할 만한 한국 전래동화 하나를 골라 제목만 한 줄로 답해. 다른 말은 쓰지 마.\n이미 만든 편: ' + (made.join(', ') || '없음');
+    return write(ask, tools).then(function (r) {
+      var t = String(r.text || '').split('\n').map(function (x) { return x.trim(); }).filter(Boolean)[0] || '';
+      t = t.replace(/^(제목|동화)\s*[:：]\s*/, '').replace(/^[#*\s「『"'“]+|[」』"'”*.\s]+$/g, '').slice(0, 40);
+      if (!t) throw new Error('AI가 제목을 고르지 못했어요. 제목을 적고 다시 눌러 주세요.');
+      if (made.some(function (m) { return norm(m) === norm(t); })) throw new Error('AI가 이미 만든 「' + t + '」을 골랐어요. 제목을 적고 다시 눌러 주세요.');
+      step('고른 제목: ' + t).st = 'ok';
+      return t;
+    });
+  }
+
+  function makeOne(title, made, idx, total) {
     var head = total > 1 ? '[' + idx + '/' + total + '편] ' : '';
     var item = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), at: Date.now(), ask: title || '', title: title || '', status: 'run' };
     R.current = item;
-    var s = step(head + '요청문 만들기' + (title ? ' · ' + title : ' · AI가 제목 고름'));
-    var prompt = buildPrompt(title, made);
-    done(s, 'ok', '{제목}·{이미_만든_편}만 바꿈');
     var tools = usableTools();
-    var got, chk;
-    return write(prompt, tools).then(function (r) {
+    var got, chk, prompt;
+    return pickTitle(title, made, tools, head).then(function (t) {
+      title = t; item.title = t;
+      var s = step(head + '요청문 만들기 · ' + t);
+      prompt = buildPrompt(t, made);
+      done(s, 'ok', '{제목}·{이미 만든 편}만 바꿈');
+      return write(prompt, tools);
+    }).then(function (r) {
       got = r; item.tool = r.tool;
-      var p = parse(r.text); item.title = title || p.title || '';
+      var p = parse(r.text);
       var s2 = step('자동 검사');
       item.files = cleanFiles(p); chk = check(item.files, item.title);
       if (chk.ok) { done(s2, 'ok', '모두 통과'); return; }
@@ -293,7 +323,6 @@
       var rest = tools.slice(tools.indexOf(r.tool));
       return write(prompt + fixNote(chk), rest).then(function (r2) {
         var p2 = parse(r2.text); item.tool = r2.tool;
-        item.title = title || p2.title || item.title;
         item.files = cleanFiles(p2); chk = check(item.files, item.title);
         var s4 = step('다시 검사');
         done(s4, chk.ok ? 'ok' : 'bad', chk.ok ? '모두 통과' : '그래도 못 맞췄어요. 저장하지 않았어요.');
@@ -302,8 +331,6 @@
       item.check = chk; item.raw = undefined;
       if (!chk.ok) { item.status = 'fail'; return item; }
       return saveItem(item).then(function () {
-        if (C.post) return postToRoom(item, pickle);
-      }).then(function () {
         if (item.title && !madeList().some(function (m) { return norm(m) === norm(item.title); })) { C.made = madeList().concat(item.title); saveConf(); }
         return item;
       });
@@ -317,7 +344,7 @@
   function targets(item) {
     var t = [], f = folderName(item.title);
     if (C.vaultDir) t.push({ dir: C.vaultDir, sub: (String(C.vaultSub || '').trim() ? String(C.vaultSub).trim().replace(/\\/g, '/') + '/' : '') + f, label: '볼트' });
-    if (C.videoDir) t.push({ dir: C.videoDir, sub: f, label: '영상 폴더' });
+    if (C.videoDir) t.push({ dir: C.videoDir, sub: videoName(item.title), label: '영상 폴더' });
     return t;
   }
   function saveItem(item) {
@@ -338,7 +365,6 @@
     var raw = ($('storyTitle').value || '').trim();
     var titles = raw ? raw.split(/\s*[,，]\s*/).filter(Boolean) : [];
     var plan = []; for (var i = 0; i < count; i++) plan.push(titles[i] || '');
-    var pickle = !!($('storyPickle') && $('storyPickle').checked);
     R = { busy: true, steps: [], current: null, results: [] };
     renderButtons(); renderRun(); $('storyResult').innerHTML = '';
     var s0 = step('연결기 확인');
@@ -351,7 +377,7 @@
       var chain = Promise.resolve();
       plan.forEach(function (t, k) {
         chain = chain.then(function () {
-          return makeOne(t, made, k + 1, plan.length, pickle).then(function (it) {
+          return makeOne(t, made, k + 1, plan.length).then(function (it) {
             R.results.push(it); renderResult();
             if (it.title) made = made.concat(it.title);
           });
@@ -410,7 +436,7 @@
       '<p class="small muted" style="margin:0 0 8px">' + esc(new Date(it.at).toLocaleString('ko-KR')) + (it.tool ? ' · ' + TOOLS[it.tool] : '') + '</p>' +
       (it.error ? '<p class="small warn">' + esc(it.error) + '</p>' : '') +
       (chips ? '<div class="row chips">' + chips + '</div>' : '') +
-      (saved || it.posted ? '<ul class="saved small">' + saved + (it.posted ? '<li>' + (it.posted.ok ? '💬 ' + esc(it.posted.room) + '에 올림 · ' + esc(it.posted.to) : '✗ 동화방에 못 올림: ' + esc(it.posted.error)) + '</li>' : '') + '</ul>' : '') +
+      (saved ? '<ul class="saved small">' + saved + '</ul>' : '') +
       (files.length ? '<div class="file-tabs">' + files.map(function (f, k) { return '<button class="btn sm' + (k ? '' : ' on') + '" data-f="' + f + '">' + f + '</button>'; }).join('') + '</div>' +
         '<pre class="file-view">' + esc(it.files[files[0]]) + '</pre>' +
         '<div class="row"><button class="btn sm" data-act="copy">복사</button><button class="btn sm ghost" data-act="dl">이 파일 받기</button>' +
@@ -434,8 +460,6 @@
         if (R.busy) return;
         R = { busy: true, steps: [], results: R.results || [] }; renderButtons();
         checkBridge(false).then(function () { return saveItem(it); }).then(function () {
-          if (C.post && !(it.posted && it.posted.ok)) return postToRoom(it, !!($('storyPickle') && $('storyPickle').checked));
-        }).then(function () {
           if (it.status === 'saved' && it.title && !madeList().some(function (m) { return norm(m) === norm(it.title); })) { C.made = madeList().concat(it.title); saveConf(); renderSettingsMade(); }
           saveHist(); R.busy = false; renderButtons(); renderResult();
         });
@@ -478,17 +502,16 @@
           '<label class="field" for="storyTitle">동화 제목</label>' +
           '<input type="text" id="storyTitle" maxlength="80" placeholder="비워 두면 AI가 골라요 · 2편은 쉼표로 (예: 해님달님, 금도끼 은도끼)">' +
           '<div class="row story-go"><button class="btn primary" id="storyGo1">📖 동화 만들기</button><button class="btn" id="storyGo2">2편 한 번에</button></div>' +
-          '<label class="row small story-pickle"><input type="checkbox" id="storyPickle"> 🥒 이번엔 @피클에게도 전달 <span class="muted" id="storyPostNote"></span></label>' +
         '</div>' +
         '<div class="card" id="storyRun" hidden></div>' +
         '<div id="storyResult"></div>' +
         '<details class="card done-box" id="storyHistWrap" hidden><summary>🗂️ 지난 동화 <b id="storyHistCount">0</b></summary><div id="storyHist"></div></details>' +
         '<details class="card adv" id="storySet"><summary>⚙️ 동화 설정 <span class="chev">▾</span></summary><div class="adv-body">' +
           '<label class="field" for="storyTpl">동화 요청문 틀</label>' +
-          '<p class="small muted" style="margin:0 0 6px">사장님의 [동화 요청문 틀]을 그대로 붙여 넣고, 제목 자리에 <code>{제목}</code>, 이미 만든 편 자리에 <code>{이미_만든_편}</code>을 남겨 두세요. 이 두 곳만 바뀌어요. 처음 들어 있는 글은 임시 틀이에요.</p>' +
+          '<p class="small muted" style="margin:0 0 6px">사장님의 [동화 요청문 틀]이 그대로 들어 있어요. <code>{제목}</code>과 <code>{이미 만든 편}</code> 두 곳만 바뀌어요. 고칠 때도 이 두 자리는 남겨 두세요.</p>' +
           '<textarea id="storyTpl" rows="10" spellcheck="false"></textarea>' +
-          '<div class="row" style="margin-top:6px"><button class="btn sm ghost" id="storyTplReset">임시 틀로 되돌리기</button></div>' +
-          '<label class="row small" style="margin-top:10px"><input type="checkbox" id="storyFmt"> 요청문 뒤에 [출력 형식] 안내 붙이기 <span class="muted">(파일 4개로 나누는 데 필요. 틀에 이미 형식이 있으면 꺼도 돼요)</span></label>' +
+          '<div class="row" style="margin-top:6px"><button class="btn sm ghost" id="storyTplReset">처음 틀로 되돌리기</button></div>' +
+          '<label class="row small" style="margin-top:10px"><input type="checkbox" id="storyFmt"> 요청문 뒤에 [출력 형식] 안내 붙이기 <span class="muted">(보통은 꺼 두세요. 틀의 [돌려 줄 것] 순서대로 코드 블록 5개를 나눠 담아요)</span></label>' +
           '<label class="field" for="storyMade" style="margin-top:12px">이미 만든 편 · 한 줄에 하나 · 다 만들면 자동으로 추가돼요</label>' +
           '<textarea id="storyMade" rows="6" spellcheck="false"></textarea>' +
           '<label class="field" for="storyVault" style="margin-top:12px">볼트 폴더 (PC 전체 경로)</label>' +
@@ -496,13 +519,10 @@
           '<label class="field" for="storyVaultSub" style="margin-top:10px">볼트 안 하위 폴더</label>' +
           '<input type="text" id="storyVaultSub" spellcheck="false" placeholder="동화">' +
           '<label class="field" for="storyVideo" style="margin-top:10px">영상 폴더 (make_videos.py가 읽는 곳)</label>' +
-          '<input type="text" id="storyVideo" spellcheck="false" placeholder="예) C:\\동화영상\\stories">' +
-          '<label class="field" for="storyPattern" style="margin-top:10px">폴더 이름 규칙</label>' +
-          '<input type="text" id="storyPattern" spellcheck="false" placeholder="{날짜}_{제목}">' +
+          '<input type="text" id="storyVideo" spellcheck="false" placeholder="예) D:\\동화">' +
+          '<label class="field" for="storyPattern" style="margin-top:10px">영상 폴더 안 이름 규칙 · <span class="muted">{월} {일} {날짜} {번호} {제목}</span></label>' +
+          '<input type="text" id="storyPattern" spellcheck="false" placeholder="{월}월{일}일/{번호}_{제목}">' +
           '<p class="small muted" id="storyPathPreview"></p>' +
-          '<label class="row small" style="margin-top:12px"><input type="checkbox" id="storyPost"> 다 만들면 단톡 방에 올려 전달하기</label>' +
-          '<div class="row" style="margin-top:6px;flex-wrap:nowrap"><div style="flex:1"><label class="field" for="storyRoom">방 이름</label><input type="text" id="storyRoom" placeholder="동화방"></div>' +
-          '<div style="flex:1"><label class="field" for="storyTo">받는 직원</label><input type="text" id="storyTo" placeholder="뮤즈"></div></div>' +
           '<label class="field" for="storyOrder" style="margin-top:10px">AI 순서</label>' +
           '<select id="storyOrder"><option value="gemini,claude,codex">Gemini → Claude Code → Codex</option><option value="gemini,codex,claude">Gemini → Codex → Claude Code</option><option value="claude,gemini,codex">Claude Code → Gemini → Codex</option><option value="codex,gemini,claude">Codex → Gemini → Claude Code</option></select>' +
           '<div class="row" style="margin-top:12px"><button class="btn sm primary" id="storySetSave">설정 저장</button></div>' +
@@ -521,10 +541,9 @@
       C.template = $('storyTpl').value; C.format = $('storyFmt').checked;
       C.made = $('storyMade').value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
       C.vaultDir = $('storyVault').value.trim(); C.vaultSub = $('storyVaultSub').value.trim();
-      C.videoDir = $('storyVideo').value.trim(); C.pattern = $('storyPattern').value.trim() || '{날짜}_{제목}';
+      C.videoDir = $('storyVideo').value.trim(); C.pattern = $('storyPattern').value.trim() || '{월}월{일}일/{번호}_{제목}';
       C.order = $('storyOrder').value.split(',');
-      C.post = $('storyPost').checked; C.room = $('storyRoom').value.trim() || '동화방'; C.to = $('storyTo').value.trim().replace(/^@/, '') || '뮤즈';
-      saveConf(); postNote(); toast('동화 설정을 저장했어요');
+      saveConf(); toast('동화 설정을 저장했어요');
     };
     renderBridge(); renderHistory();
     checkBridge(false);
@@ -534,21 +553,15 @@
     renderSettingsMade();
     $('storyVault').value = C.vaultDir; $('storyVaultSub').value = C.vaultSub; $('storyVideo').value = C.videoDir; $('storyPattern').value = C.pattern;
     $('storyOrder').value = (C.order || []).join(',');
-    $('storyPost').checked = !!C.post; $('storyRoom').value = C.room; $('storyTo').value = C.to;
-    preview(); postNote();
-  }
-  function postNote() {
-    var n = $('storyPostNote'); if (!n) return;
-    $('storyPickle').disabled = !C.post;
-    n.textContent = !C.post ? '(단톡 전달 꺼짐 · 동화 설정)' : !ghToken() ? '(단톡방 연결이 필요해요 · 설정 탭)' : '(다 되면 「' + C.room + '」에 올려 @' + C.to + '에게 전달해요)';
+    preview();
   }
   function preview() {
-    var f = String($('storyPattern').value || '{날짜}_{제목}').split('{날짜}').join(today()).split('{제목}').join('해님달님');
+    var f = folderName('견우와 직녀'), vf = fill($('storyPattern').value.trim() || '{월}월{일}일/{번호}_{제목}', '견우와 직녀').split('{번호}').join('01');
     var v = $('storyVault').value.trim(), sub = $('storyVaultSub').value.trim(), vd = $('storyVideo').value.trim();
     var sl = /\\/.test(v + vd) ? '\\' : '/';
     var lines = [];
     if (v) lines.push('볼트: ' + v + sl + (sub ? sub + sl : '') + f + sl);
-    if (vd) lines.push('영상: ' + vd + sl + f + sl);
+    if (vd) lines.push('영상: ' + vd + sl + vf.split('/').join(sl) + sl);
     $('storyPathPreview').textContent = lines.length ? '예시 → ' + lines.join('  ·  ') + '  (파일: ' + FILES.join(', ') + ')' : '폴더를 적지 않으면 저장 대신 결과 카드에서 파일을 받을 수 있어요.';
   }
 

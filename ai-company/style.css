@@ -503,4 +503,3 @@ input:focus, select:focus { outline: 2px solid rgba(255,212,59,.6); outline-offs
 #view-story details.card > summary::-webkit-details-marker { display: none; }
 #view-story #storyHist .card { margin-top: 10px; box-shadow: none; }
 #view-story .file-tabs .btn.on { background: var(--brand); color: var(--brand-ink); border-color: transparent; }
-#view-story .story-pickle { margin-top: 10px; gap: 6px; }
