@@ -8,20 +8,20 @@
 <meta name="theme-color" content="#0e0f14">
 <meta name="color-scheme" content="dark light">
 <title>AI 회사 — 여러 AI에게 역할을 주고 회의시키기</title>
-<meta name="description" content="ChatGPT·Gemini·Claude 등 여러 AI를 한 회사의 직원으로 앉히고 역할을 정해 회의를 시킵니다. 동시 답변·@멘션·CEO 종합·할 일 보드까지. 대화는 모두 기록으로 남습니다.">
+<meta name="description" content="ChatGPT·Gemini·Claude 등 여러 AI를 한 회사의 직원으로 앉히고 역할을 정해 회의를 시킵니다. 동시 답변·@멘션·총괄 종합·할 일 보드까지. 대화는 모두 기록으로 남습니다.">
 <link rel="canonical" href="https://sw391011-png.github.io/ai-company/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:site_name" content="AI 회사">
 <meta property="og:url" content="https://sw391011-png.github.io/ai-company/">
 <meta property="og:title" content="AI 회사 — 여러 AI에게 역할을 주고 회의시키기">
-<meta property="og:description" content="내가 CEO, ChatGPT·Gemini·Claude가 직원. AI끼리 알아서 회의하고 결론 카드까지 받아 보세요.">
+<meta property="og:description" content="사장님은 나, 직원은 AI · 총괄은 으악이. 클로드는 제작팀, 제미나이는 영상팀, 지피티는 이미지 보조예요.">
 <meta property="og:image" content="https://sw391011-png.github.io/ai-company/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="AI 회사 — 여러 AI에게 역할을 주고 회의시키기">
-<meta name="twitter:description" content="내가 CEO, ChatGPT·Gemini·Claude가 직원. 키 없이 회의하고 결론 카드까지.">
+<meta name="twitter:description" content="사장님은 나, 직원은 AI · 총괄은 으악이. 키 없이 회의하고 결론 카드까지.">
 <meta name="twitter:image" content="https://sw391011-png.github.io/ai-company/og.png">
 <link rel="manifest" href="manifest.webmanifest">
 <script type="application/ld+json">
@@ -30,7 +30,7 @@
 {"@type":"Question","name":"API 키는 안전한가요?","acceptedAnswer":{"@type":"Answer","text":"키는 이 브라우저 저장소에만 보관되고 각 AI 회사 서버로 요청 헤더에 담아 직접 보냅니다. 이 사이트 서버로는 보내지 않습니다. 기기 동기화에서 키를 함께 보내려면 직접 고르셔야 하고, 그때도 방 코드로 암호화해서 보냅니다."}},
 {"@type":"Question","name":"비용은 얼마나 드나요?","acceptedAnswer":{"@type":"Answer","text":"채팅창 방식과 직접 참여는 무료입니다. API 방식은 쓰는 만큼 요금이 나가며, 회의 시작 버튼 옆에 예상 호출 수와 대략적인 금액을 보여 줍니다."}},
 {"@type":"Question","name":"회의 기록은 어디에 저장되나요? 회의실·할 일을 휴대폰과 같이 볼 수 있나요?","acceptedAnswer":{"@type":"Answer","text":"기록은 이 브라우저에 저장되고, 「설정 → 기기 동기화」에서 방 코드를 한 번 맞춰 두면 PC와 휴대폰이 같은 회의 기록·할 일·완료 목록·직원 설정을 함께 봅니다. 로그인이 필요 없고, 주고받는 내용은 방 코드로 암호화됩니다. JSON 백업·불러오기와 으악이 VM 사무실 폴더 연결도 쓸 수 있습니다. 웹페이지는 VM에 직접 쓰지 않고, 브라우저에서 고른 동기화 폴더에 저장합니다."}},
-{"@type":"Question","name":"여러 AI가 동시에 답하게 할 수 있나요?","acceptedAnswer":{"@type":"Answer","text":"네. 회의 방식에서 「동시 답변」을 고르면 직원들이 한꺼번에 답해 대기 시간이 크게 줄어듭니다. 끝난 뒤 「CEO 종합」으로 답변들을 한 번에 정리할 수 있습니다."}}
+{"@type":"Question","name":"여러 AI가 동시에 답하게 할 수 있나요?","acceptedAnswer":{"@type":"Answer","text":"네. 회의 방식에서 「동시 답변」을 고르면 직원들이 한꺼번에 답해 대기 시간이 크게 줄어듭니다. 끝난 뒤 「총괄 종합」으로 답변들을 한 번에 정리할 수 있습니다."}}
 ]}
 </script>
 <link rel="icon" href="icon-192.png" type="image/png">
@@ -39,7 +39,7 @@
 <meta name="apple-mobile-web-app-title" content="AI 회사">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="style.css?v=37.2">
+<link rel="stylesheet" href="style.css?v=38">
 </head>
 <body>
 <div class="app-shell">
@@ -95,8 +95,9 @@
       <!-- 소개 (첫 방문에만 자동 표시) -->
       <section id="tab-intro" class="panel">
         <div class="intro-lead">
+          <img src="euagi.jpg" alt="으악이 기본 아바타" width="96" height="96" style="width:96px;height:96px;object-fit:cover;border-radius:50%;display:block;margin-bottom:8px" loading="lazy">
           <h2>AI 직원들이 일하는 회사</h2>
-          <p class="muted">나는 CEO, ChatGPT·Gemini·Claude는 팀장이에요. 팀장마다 생김새·말버릇·맡은 일이 달라요. 「직원」 탭에서 바꾸면 이 그림도 같이 바뀌어요.</p>
+          <p class="muted">사장님은 나, 직원은 AI · 총괄은 으악이예요. 클로드는 제작팀, 제미나이는 영상팀, 지피티는 이미지 보조예요. 「직원」 탭에서 바꾸면 이 그림도 같이 바뀌어요.</p>
         </div>
         <h3 class="intro-h">① 우리 회사 조직도</h3>
         <div id="introOrg" class="org"></div>
@@ -104,17 +105,17 @@
         <div id="office" class="office2" aria-label="AI 직원들이 회의 테이블에 둘러앉아 차례로 말하는 모습"></div>
         <h3 class="intro-h">③ 회의는 이렇게 흘러가요</h3>
         <ol class="flow">
-          <li><span>📌</span><b>안건</b><small>CEO가 주제를 던져요</small></li>
-          <li><span>💬</span><b>1라운드</b><small>팀장들이 의견</small></li>
+          <li><span>📌</span><b>안건</b><small>사장님이 주제를 던져요</small></li>
+          <li><span>💬</span><b>1라운드</b><small>직원들이 의견</small></li>
           <li><span>🗳️</span><b>투표</b><small>좋은 안에 한 표씩</small></li>
           <li><span>🔁</span><b>반박·보완</b><small>앞사람 말을 받아 다듬기</small></li>
-          <li><span>👑</span><b>CEO 종합</b><small>답변을 한 번에 정리</small></li>
+          <li><span>🐢</span><b>총괄 종합</b><small>으악이가 답변을 한 번에 정리</small></li>
           <li><span>🖼️</span><b>결론 카드</b><small>결정·할 일 이미지로 공유</small></li>
         </ol>
         <p class="muted intro-sync">📱 <b>PC·휴대폰 동기화</b>: 「설정 → 기기 동기화」에서 방 코드를 <b>한 번만</b> 맞추면 회의 기록·할 일·완료 목록·직원 설정이 두 기기에서 같이 보여요. 로그인 없이, 방 코드로 암호화해서 주고받아요.</p>
         <h3 class="intro-h">④ 실제 화면</h3>
         <div class="steps-grid">
-          <figure class="card"><div class="step-n">1</div><img src="intro-team.png" alt="직원 화면: CEO는 나, ChatGPT·Gemini·Claude가 팀장" loading="lazy"><figcaption><b>직원 뽑기</b><br>내가 CEO, ChatGPT·Gemini·Claude가 기획·개발·마케팅 팀장이에요. 역할은 마음대로 바꿔요.</figcaption></figure>
+          <figure class="card"><div class="step-n">1</div><img src="intro-team.png" alt="직원 화면: 사장님은 나, 총괄은 으악이, 클로드 제작팀·제미나이 영상팀·지피티 이미지 보조" loading="lazy"><figcaption><b>직원 뽑기</b><br>사장님은 나, 총괄은 으악이, 클로드는 제작팀·제미나이는 영상팀·지피티는 이미지 보조예요. 역할은 마음대로 바꿔요.</figcaption></figure>
           <figure class="card"><div class="step-n">2</div><img src="intro-work.png" alt="회의실 화면: 직원들이 차례로 의견을 내는 모습" loading="lazy"><figcaption><b>회의 시키기</b><br>안건을 주면 직원들이 앞사람 말을 받아 동의하고 반박해요. @이름으로 한 명만 부를 수도 있어요.</figcaption></figure>
           <figure class="card"><div class="step-n">3</div><img src="sample-card.png" alt="회의 결론 카드 이미지" loading="lazy"><figcaption><b>결론 받기</b><br>결정 사항과 할 일이 결론 카드로 정리되고, 할 일은 체크리스트로 옮겨요.</figcaption></figure>
         </div>
@@ -122,13 +123,13 @@
 
         <section class="about" id="about">
           <h2>AI 회사는 어떤 서비스인가요?</h2>
-          <p>AI 회사는 여러 AI를 한 회사의 직원처럼 앉혀 두고 회의를 시키는 무료 웹 도구입니다. 사용자는 CEO 자리에서 안건을 내고, ChatGPT·Gemini·Claude 같은 AI가 기획·개발·마케팅 팀장 역할을 맡아 서로의 의견을 이어받아 동의하거나 반박합니다. 회의가 끝나면 대표가 결정 사항, 담당자별 할 일, 의견이 갈린 점을 결론 카드로 정리하고, 모든 대화는 이 브라우저에 기록으로 남습니다.</p>
+          <p>AI 회사는 여러 AI를 한 회사의 직원처럼 앉혀 두고 회의를 시키는 무료 웹 도구입니다. 사용자는 사장님 자리에서 안건을 내고, 총괄 으악이가 직원들을 연결·지시·검수합니다. 클로드는 제작팀(카드·편집 패키지), 제미나이는 영상팀(장면 영상 제작), 지피티는 이미지 보조(캐릭터 시트)를 맡아 서로의 의견을 이어받아 동의하거나 반박합니다. 회의가 끝나면 으악이가 결정 사항, 담당자별 할 일, 의견이 갈린 점을 결론 카드로 정리하고, 모든 대화는 이 브라우저에 기록으로 남습니다.</p>
 
           <h3>사용법</h3>
           <ol>
-            <li><b>직원 정하기</b>: 「직원」 탭에서 직원 이름, 직책, 어떤 AI를 쓸지, 역할 지시를 적습니다. 첫 자리는 CEO인 나입니다.</li>
+            <li><b>직원 정하기</b>: 「직원」 탭에서 직원 이름, 직책, 어떤 AI를 쓸지, 역할 지시를 적습니다. 첫 자리는 사장님인 나, 두 번째는 총괄 CEO 으악이입니다.</li>
             <li><b>안건 입력</b>: 「회의실」에서 안건을 적거나 예시 안건을 누르고, 회의 방식과 라운드 수를 고릅니다.</li>
-            <li><b>회의 진행</b>: AI끼리 자동으로 대화합니다. 「@이름」으로 한 명만 부르거나, 「👑 CEO 종합」으로 지금까지 답변을 한 번에 정리할 수 있어요.</li>
+            <li><b>회의 진행</b>: AI끼리 자동으로 대화합니다. 「@이름」으로 한 명만 부르거나, 「🐢 총괄 종합」으로 지금까지 답변을 한 번에 정리할 수 있어요.</li>
             <li><b>결론 받기</b>: 라운드마다 최고 의견에 투표하고, 끝나면 결론 카드를 이미지로 저장하거나 공유합니다. 할 일은 「할 일」 보드로 옮겨 체크합니다.</li>
           </ol>
 
@@ -136,7 +137,7 @@
           <dl>
             <dt>자유 회의</dt><dd>각자 맡은 분야에서 의견을 내고 앞사람 의견에 동의·반박·보완합니다. 아이디어를 넓게 모을 때 좋습니다.</dd>
             <dt>릴레이 작업</dt><dd>한 사람이 초안을 쓰면 다음 사람이 고쳐 쓰고, 마지막에 완성본이 나옵니다. 소개글, 기획서, 대본처럼 결과물 하나를 만들 때 좋습니다.</dd>
-            <dt>찬반 토론</dt><dd>대표가 사회를 보고 나머지가 찬성과 반대로 나뉘어 토론한 뒤, 대표가 판정합니다. 할지 말지 정해야 할 때 좋습니다.</dd>
+            <dt>찬반 토론</dt><dd>총괄 으악이가 사회를 보고 나머지가 찬성과 반대로 나뉘어 토론한 뒤, 으악이가 판정합니다. 할지 말지 정해야 할 때 좋습니다.</dd>
             <dt>동시 답변</dt><dd>모든 직원에게 같은 질문을 동시에 보내 한꺼번에 답을 받습니다. 대기 시간이 1/3로 줄고, 서로의 답을 비교하기 좋습니다.</dd>
           </dl>
 
@@ -144,16 +145,16 @@
           <details><summary>API 키 없이도 되나요?</summary><p>네. PC 연결기(내 구독)나 무료 Gemini 키 중 하나만 있으면 AI끼리 자동으로 대화합니다. 둘 다 없으면 채팅창에 붙여넣는 방식으로 진행하고, 연결이 없어도 회의는 바로 시작돼요.</p></details>
           <details><summary>API 키는 안전한가요?</summary><p>키는 이 브라우저의 저장소에만 보관되고, 각 AI 회사 서버로 요청 헤더에 담아 직접 보냅니다. 이 사이트 서버로는 보내지 않습니다. 공용 PC에서는 다 쓴 뒤 「설정」 탭에서 키를 지워 주세요.</p></details>
           <details><summary>비용은 얼마나 드나요?</summary><p>채팅창 방식과 직접 참여는 무료입니다. API 방식은 쓰는 만큼 각 AI 회사에 요금이 나가며, 회의 시작 버튼 옆에 예상 호출 수와 대략적인 금액을 보여 줍니다. 모델 단가표(models.json)의 가격으로 계산해요.</p></details>
-          <details><summary>회의 말고 일을 맡길 수도 있나요?</summary><p>네. 「사무실」 탭에서 할 일을 적고 직원을 고르면 AI가 결과물을 써 와요. 끝난 일은 「대표실」에서 승인하거나 수정 요청을 하고, 승인한 것은 「결과물」에 모여요. 「할 일」 탭의 「🤖 맡기기」로도 넘길 수 있어요.</p></details>
+          <details><summary>회의 말고 일을 맡길 수도 있나요?</summary><p>네. 「사무실」 탭에서 할 일을 적고 직원을 고르면 AI가 결과물을 써 와요. 끝난 일은 「사장실」에서 승인하거나 수정 요청을 하고, 승인한 것은 「결과물」에 모여요. 「할 일」 탭의 「🤖 맡기기」로도 넘길 수 있어요.</p></details>
           <details><summary>한 명만 부를 수 있나요?</summary><p>네. 입력창에 「@이름」을 쓰면 그 직원만 답합니다. 「@」를 치면 직원 목록이 떠서 골라 넣을 수 있어요. 직원 이름을 누르면 사용 AI·역할·말버릇이 담긴 프로필 카드가 열립니다.</p></details>
-          <details><summary>할 일은 어디에 쌓이나요? 끝낸 일은 따로 볼 수 있나요?</summary><p>결론 카드나 CEO 종합에서 「☑ 할 일로 옮기기」를 누르면 「할 일」 탭에 담당·상태와 함께 쌓입니다. 체크한 일은 <b>「✅ 완료 목록」</b>으로 옮겨져 완료 시각·담당이 함께 남고, 「↩ 되돌리기」로 다시 안 한 일로 돌리거나 지울 수 있어요. 새 회의를 시작할 때 미완료 할 일이 있으면 첫 안건으로 점검하자고 알려 줍니다.</p></details>
+          <details><summary>할 일은 어디에 쌓이나요? 끝낸 일은 따로 볼 수 있나요?</summary><p>결론 카드나 총괄 종합에서 「☑ 할 일로 옮기기」를 누르면 「할 일」 탭에 담당·상태와 함께 쌓입니다. 체크한 일은 <b>「✅ 완료 목록」</b>으로 옮겨져 완료 시각·담당이 함께 남고, 「↩ 되돌리기」로 다시 안 한 일로 돌리거나 지울 수 있어요. 새 회의를 시작할 때 미완료 할 일이 있으면 첫 안건으로 점검하자고 알려 줍니다.</p></details>
           <details><summary>회의 기록은 어디에 저장되나요? 휴대폰과 같이 볼 수 있나요?</summary><p>이 브라우저에 저장되고, 「설정 → 기기 동기화」에서 방 코드를 한 번 맞춰 두면 <b>PC와 휴대폰이 같은 회의 기록·할 일·완료 목록·직원 설정</b>을 함께 봐요. 로그인이 필요 없고, 주고받는 내용은 방 코드로 암호화돼요. 마크다운 저장·JSON 백업도 그대로 있어요.</p></details>
           <details><summary>휴대폰에서도 쓸 수 있나요?</summary><p>네. 앱으로 설치할 수 있고, 화면 아래 탭바로 회의실·기록·할 일·직원·설정을 오가요. 입력창은 화면 아래에 고정돼 있어요.</p></details>
           <details><summary>으악이 VM 사무실과 연결되나요?</summary><p>회사의 기억은 으악이 VM 사무실(~/workspace/ai-office/)에 모읍니다. 다만 이 웹페이지는 VM에 직접 쓸 수 없어서, PC의 크롬·엣지에서 「기록」 탭의 「사무실 폴더 연결」로 VM 사무실과 동기화된 폴더를 고르면, 회의가 끝날 때마다 회의 노트·결정로그·할일·직원 노트가 그 폴더에 쌓입니다. 다음 회의에서는 직원들이 지난 결정과 관련 노트를 기억하고 말해요. 파일은 고른 폴더에만 저장됩니다.</p></details>
         </section>
       </section>
 
-      <!-- 사무실: 현황 · 일 맡기기 · 대표실 · 결과물 · 사내 채팅 (work.js) -->
+      <!-- 사무실: 현황 · 일 맡기기 · 사장실 · 결과물 · 사내 채팅 (work.js) -->
       <section id="tab-office" class="panel">
         <div class="of-head"><div class="of-head-main"><span class="of-eyebrow">사무실</span><h2 id="ofTitle">AI 회사</h2></div><span class="muted of-date" id="ofDate"></span></div>
         <div class="of-stats" id="ofStats"></div>
@@ -206,7 +207,8 @@
         <div class="meeting-scroll" id="meetingScroll">
           <div class="hero" id="hero">
             <div class="hero-text">
-              <h1>내가 CEO, <span>ChatGPT·Gemini·Claude</span>가 직원</h1>
+              <img src="euagi.jpg" alt="으악이 기본 아바타" width="72" height="72" style="width:72px;height:72px;object-fit:cover;border-radius:50%;display:block;margin-bottom:8px" loading="lazy">
+              <h1>사장님은 나, 직원은 AI · 총괄은 <span>으악이</span></h1>
               <p>안건을 주면 AI 직원들이 서로 의견을 주고받고, 결정 사항과 할 일을 결론 카드로 정리해요. 붙여넣기 없이 <b>AI끼리 알아서</b> 대화해요. 무료 Gemini 키 하나나 내 PC 연결기면 돼요.</p>
               <div class="row"><button id="btnSample">👀 예시 회의 보기</button><button class="ghost" id="btnIntro">어떻게 일하나요?</button></div>
             </div>
@@ -264,7 +266,7 @@
             <div class="chat-actions">
               <button id="btnStop">⏹ 멈추기</button>
               <button id="btnMore">＋ 한 라운드 더</button>
-              <button id="btnCeo" class="ceo-btn" title="지금까지의 답변을 한 번에 종합합니다">👑 CEO 종합</button>
+              <button id="btnCeo" class="ceo-btn" title="으악이가 지금까지의 답변을 한 번에 종합합니다">🐢 총괄 종합</button>
               <button id="btnVault" class="icon-text" title="으악이 VM 사무실 폴더에 회의 노트로 저장">🗂️ 사무실 저장</button>
               <button id="btnNewMeeting">＋ 새 회의</button>
             </div>
@@ -284,7 +286,7 @@
         <div class="panel-head">
           <div>
             <h2>할 일 보드</h2>
-            <p class="muted">결론 카드와 CEO 종합에서 뽑은 할 일을 담당·상태로 관리해요. 끝낸 일은 보드 아래 <b>완료 목록</b>에 완료 시각과 함께 쌓이고, 언제든 되돌리거나 지울 수 있어요.</p>
+            <p class="muted">결론 카드와 총괄 종합에서 뽑은 할 일을 담당·상태로 관리해요. 끝낸 일은 보드 아래 <b>완료 목록</b>에 완료 시각과 함께 쌓이고, 언제든 되돌리거나 지울 수 있어요.</p>
           </div>
           <div class="head-actions">
             <button id="btnTodoAdd">＋ 할 일 추가</button>
@@ -447,7 +449,7 @@
     <div class="staff-head">
       <input class="emoji" maxlength="4" title="아이콘">
       <input class="s-name" placeholder="이름 (예: 클로드)">
-      <input class="s-title" placeholder="직책 (예: CEO)">
+      <input class="s-title" placeholder="직책 (예: 제작팀)">
       <div class="order">
         <button class="up" title="위로">▲</button>
         <button class="down" title="아래로">▼</button>
@@ -475,11 +477,11 @@
   </div>
 </template>
 
-<script src="vault.js?v=37.2"></script>
-<script src="qr.js?v=37.2"></script>
-<script src="app.js?v=37.2"></script>
-<script src="intro.js?v=37.2"></script>
-<script src="work.js?v=37.2"></script>
+<script src="vault.js?v=38"></script>
+<script src="qr.js?v=38"></script>
+<script src="app.js?v=38"></script>
+<script src="intro.js?v=38"></script>
+<script src="work.js?v=38"></script>
 <script src="/visit.js" defer></script>
 </body>
 </html>
