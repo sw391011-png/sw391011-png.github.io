@@ -417,6 +417,7 @@ button { -webkit-tap-highlight-color: transparent; }
 .ad-label { display: block; font-size: .66rem; letter-spacing: .06em; color: var(--muted); margin-bottom: 4px; }
 
 .site-footer { margin-top: 40px; border-top: 1px solid var(--line); padding: 24px 0 34px; color: var(--muted); font-size: .78rem; line-height: 1.75; }
+#calc, #result, #contrib { scroll-margin-top: 82px; }
 .site-footer p { margin: 0 0 6px; }
 .site-footer b { color: var(--soft); }
 .footer-meta a { color: var(--ice); }

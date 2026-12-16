@@ -456,7 +456,7 @@
     } else {
       var top = active.reduce(function (a, b3) { return b3.save1h > a.save1h ? b3 : a; }, active[0]);
       var topMeta = APPLIANCES.filter(function (m) { return m.id === top.id; })[0];
-      var sumHtml = '<b>' + topMeta.icon + ' ' + topMeta.name + '</b>' + josa(topMeta.name, '이', '가') + '이번 달 요금을 가장 많이 올렸어요 — ';
+      var sumHtml = '<b>' + topMeta.icon + ' ' + topMeta.name + '</b>' + josa(topMeta.name, '이', '가') + ' 이번 달 요금을 가장 많이 올렸어요 — ';
       if (top.hours >= 3) {
         sumHtml += '하루 3시간 줄이면 <span class="sum-amount">월 ' + fmt(top.save3h) + '원</span> 절약';
       } else {
