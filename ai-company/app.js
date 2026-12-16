@@ -745,8 +745,9 @@
         '<a class="btn sm ghost" href="https://github.com/apps/pickle/installations/new" target="_blank" rel="noopener">피클 앱 설치 ↗</a></div>' +
         '<p class="muted small" style="margin:8px 0 0">토큰 만들기는 GitHub 발급 페이지로 바로 가요. 피클 앱 설치는 별도 버튼이에요.</p>' +
         '<p class="muted small" style="margin:10px 0 0">' +
-          '· <b>Fine-grained</b> 토큰 하나를 만들고, 저장소는 <b>' + esc(REPO) + '</b> 만 고릅니다.<br>' +
+          '· <b>Fine-grained</b> 토큰 하나를 만들고, <b>Repository access</b>에서 <b>Only select repositories</b>를 고른 뒤 <b>aico-office</b>를 꼭 체크합니다. 이 선택이 빠지면 연결할 때 "저장소를 찾지 못했어요"가 떠요.<br>' +
           '· 권한은 <b>Issues: Read and write</b>, <b>Contents: Read</b> 만, 만료는 <b>90일</b>로 두면 충분해요.<br>' +
+          '· aico-office 저장소보다 먼저 만든 토큰은 대상에 이 저장소가 없을 수 있어요. 그럴 땐 토큰을 편집해 aico-office를 추가하거나 새로 만들어 주세요.<br>' +
           '· 저장소 전체 권한이 있는 예전 토큰(ghp_)은 쓰지 마세요. <b>github_pat_</b> 로 시작하는 토큰을 권해요.' +
         '</p><p class="muted small" id="tokenErr" style="color:var(--danger);margin:6px 0 0" hidden></p>';
       var sv = $('btnTokenSave');
@@ -788,8 +789,9 @@
       if (err) {
         err.hidden = false;
         err.textContent = e && e.status === 404
-          ? '저장소를 찾지 못했어요. 저장소 이름과 토큰 대상(aico-office)을 확인해 주세요.'
-          : (e && e.status === 401 ? '토큰이 맞지 않아요. 새로 만든 토큰을 다시 넣어 주세요.' : '지금은 확인할 수 없어요. 잠시 뒤 다시 시도해 주세요.');
+          ? '이 토큰으로는 aico-office 저장소가 보이지 않아요. GitHub 토큰 설정에서 Repository access → Only select repositories → aico-office가 선택됐는지 확인해 주세요. 권한은 Issues: Read and write, Contents: Read예요. 저장소보다 먼저 만든 토큰이면 대상에 없을 수 있어, 토큰을 편집해 추가하거나 새로 만들어 주세요.'
+          : (e && e.status === 401 ? '토큰이 맞지 않아요. 새로 만든 토큰을 다시 넣어 주세요.'
+            : (e && e.status === 403 ? '토큰 권한이 부족해요. 대상 저장소 aico-office 선택과 권한 Issues: Read and write, Contents: Read를 확인해 주세요.' : '지금은 확인할 수 없어요. 잠시 뒤 다시 시도해 주세요.'));
       }
     });
   }
