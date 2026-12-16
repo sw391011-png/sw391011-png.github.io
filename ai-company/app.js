@@ -857,7 +857,7 @@
     var html = '<div class="card" style="margin-top:4px"><div class="row between">' +
       '<h3 style="margin:0">' + esc(arcWording(m.agenda || m.title || '기록')) + '</h3>' +
       '<span class="ro-tag">🔒 읽기 전용</span></div>' +
-      '<p class="muted small" style="margin:4px 0 0">' + esc(m.when || '') + ' · ' + esc(m.file || '') + '</p>';
+      '<p class="muted small" style="margin:4px 0 0">' + esc(m.when || '') + ' · ' + esc(arcWording(m.file || '')) + '</p>';
     (m.sections || []).forEach(function (s) {
       html += '<div class="sec"><h4>' + esc(arcWording(s.heading || '')) + '</h4>' + md(arcWording(s.body || '')) + '</div>';
     });
