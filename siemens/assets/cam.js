@@ -199,7 +199,7 @@
       var vmax = (isFinite(T) && T > 0) ? c.cv * Math.abs(h) / T : 0;
       var amax = (isFinite(T) && T > 0) ? c.ca * Math.abs(h) / (T * T) : 0;
       out.segs.push({
-        i: i, ref: s, curve: c, dM: dM, h: h, T: T, vmax: vmax, amax: amax,
+        i: i, ref: s, curve: c, m0: s.m0, m1: s.m1, dM: dM, h: h, T: T, vmax: vmax, amax: amax,
         vStart: (isFinite(T) && T > 0) ? h * c.f(0).v / T : 0,
         vEnd: (isFinite(T) && T > 0) ? h * c.f(1).v / T : 0
       });
