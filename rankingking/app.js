@@ -1223,7 +1223,7 @@
     return p;
   }
 
-  /* ── 🏷️ 가격 신호 (역대 최저가·평균 대비·거품 할인) ─────────
+  /* ── 🏷️ 가격 신호 (관측 이후 최저·평균 대비·거품 할인) ─────────
      data/deal-signals.json 은 매일 아침 8시쯤 갱신 파이프라인이 실제 수집가 기록
      (data/price-history/*.json)만 읽어 미리 계산해 둔 값입니다. 파일이 없거나
      아직 관측이 짧으면 배지만 조용히 빠집니다. */
@@ -1261,7 +1261,7 @@
   function sigLabel(s, short, code) {
     var c = code || (s.b && s.b[0]) || "";
     var p = Math.round(Math.abs(s.pct || 0));
-    if (c === "lowest") return short ? "역대 최저가" : "역대 최저가 · 지금이 관측 최저예요";
+    if (c === "lowest") return short ? "관측 이후 최저" : "관측 이후 최저 · 지금이 관측한 가장 낮은 가격이에요";
     if (c === "cheap") return short ? "평균 -" + p + "%" : "관측 평균가보다 " + p + "% 저렴";
     if (c === "warn") return short ? "평균 +" + p + "%" : "관측 평균가보다 " + p + "% 비쌈";
     if (c === "gouge") return short ? "거품 할인 의심" : "거품 할인 의심 · 표기 할인폭보다 실제 가격이 높아요";
@@ -1843,7 +1843,7 @@
       var pct = function (v) { return hi === lo ? 50 : Math.max(0, Math.min(100, (v - lo) / (hi - lo) * 100)); };
       var curPct = Math.max(5, Math.min(95, pct(s.cur)));
       html += '<div class="sig-bar" role="img" aria-label="' +
-        esc("관측 최저 " + won(s.min) + ", 평균 " + won(s.avg) + ", 현재 " + won(s.cur) + ", 역대 최고 " + won(s.max)) + '">' +
+        esc("관측 최저 " + won(s.min) + ", 평균 " + won(s.avg) + ", 현재 " + won(s.cur) + ", 관측 최고 " + won(s.max)) + '">' +
         '<span class="sig-track"></span>' +
         '<span class="sig-mark mark-min" style="left:' + pct(s.min).toFixed(1) + '%"></span>' +
         '<span class="sig-mark mark-avg" style="left:' + pct(s.avg).toFixed(1) + '%"></span>' +
@@ -1854,7 +1854,7 @@
           '<span><i class="lg-min"></i>관측 최저 <b>' + won(s.min) + "</b></span>" +
           '<span><i class="lg-avg"></i>평균가 <b>' + won(s.avg) + "</b></span>" +
           '<span><i class="lg-cur"></i>현재가 <b>' + won(s.cur) + "</b></span>" +
-          '<span><i class="lg-max"></i>역대 최고 <b>' + won(s.max) + "</b></span>" +
+          '<span><i class="lg-max"></i>관측 최고 <b>' + won(s.max) + "</b></span>" +
         "</div>";
     } else if (s.days >= 2) {
       html += '<p class="sig-flat">기록된 ' + s.days + '일 동안 가격이 ' + won(s.cur) +

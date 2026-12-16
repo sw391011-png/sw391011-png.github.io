@@ -497,7 +497,7 @@ def page(path, title, description, content, *, ranking=False, jsonld="", image=N
     og_image = image or OG_IMAGE
     og_alt = image_alt or OG_IMAGE_ALT
     nav = " ".join(link(url, label) for url, label in NAV.items() if url != path)
-    extra_css = f'\n  <link rel="stylesheet" href="{BASE}malls/rankings.css?v=5">' if ranking else ""
+    extra_css = f'\n  <link rel="stylesheet" href="{BASE}malls/rankings.css?v=6">' if ranking else ""
     body_class = ' class="mall-ranking"' if ranking else ""
     heading = "" if ranking else f"\n    <h1>{escape(title.split(' | ')[0])}</h1>"
     ld_block = f"\n  {jsonld}" if jsonld else ""
@@ -567,6 +567,10 @@ def item_row(key, mall, tab_key, item, ranked=True, delta=None, prev_rank=None):
     extra = ""
     if p.get("type") == "vehicle" and p.get("metricLabel"):
         extra = f' <span class="ranking-metric">{escape(p["metricLabel"])}</span>'
+    code = str((p.get("extra") or {}).get("품번") or "").strip()
+    if code:
+        # 다이소몰·유니클로 품번을 본문 글자로 노출한다('품번' 롱테일 검색용). 데이터에 있는 값만 쓴다.
+        extra += f' <span class="ranking-code">품번 {escape(code)}</span>'
     return (
         f'<li class="{row_class}" value="{rank}">'
         f'<span class="ranking-number" aria-label="{rank}위">{rank}</span>'
@@ -1842,7 +1846,8 @@ def item_pages():
         rank_now = int(ctx[1].get("rank") or 0) if ctx else 0
         move = move_html(ctx[1]) if ctx else ""
         name = p["name"]
-        title = f"{short(name, 46)} 가격·순위 기록 — 최저 {won(low)} | 랭킹킹"
+        title = (f"{short(name, 34)} 가격·순위 기록 — {obs[0][0]}~{obs[-1][0]} 관측, "
+                 f"최저 {won(low)} | 랭킹킹")
         desc = (f"{c['ml']}에서 {obs[0][0]}부터 {obs[-1][0]}까지 {c['n']}일 관측한 '{short(name, 60)}'의 "
                 f"가격과 순위 기록입니다. 최저 {won(low)}({low_day}), 최고 {won(high)}, 평균 {won(avg)}, 현재 {won(now)}.")
         rows = []
@@ -1860,6 +1865,9 @@ def item_pages():
             prev = v
         rank_note = (f'관측한 {len(ranks)}일 동안 가장 높은 순위는 {best_rank}위입니다.'
                      if ranks else "순위 기록은 이 페이지를 만든 날부터 쌓입니다. 다음 갱신부터 날짜별 순위가 채워집니다.")
+        code = str((p.get("extra") or {}).get("품번") or "").strip()
+        code_line = (f'<p>품번 <strong>{escape(code)}</strong> — {escape(c["ml"])} 상품번호(품번)입니다. '
+                     '매장에서 같은 상품을 찾을 때 상품명과 함께 이 번호를 쓰면 편합니다.</p>' if code else "")
         content = (
             f'<section class="ranking-hero"><div class="rk-hero-media">'
             f'{thumb_html(p.get("image"), name, emoji=mall_badge(key), kind="rk-thumb--lg", eager=True)}'
@@ -1867,6 +1875,7 @@ def item_pages():
             f'<p>{escape(c["ml"])}에서 {c["n"]}일 동안 매일 관측한 표시가입니다. '
             f'최저 {won(low)} · 최고 {won(high)} · 평균 {won(avg)} · 현재 {won(now)}</p>'
             f'<p>관측 기간 {obs[0][0]} ~ {obs[-1][0]} · 현재 순위 {rank_now}위 {move} · {escape(rank_note)}</p>'
+            f'{code_line}'
             f'<p class="ranking-links"><a class="ranking-app" href="{app_url(key, None, pid)}">랭킹킹 앱에서 상품 보기 →</a> '
             f'{link("malls/" + key + ".html", c["ml"] + " 전체 순위")} '
             + (f'· {source(p["productUrl"], "판매처 보기")} ' if p.get("productUrl") else "")
@@ -2073,6 +2082,26 @@ def season_row(x, item_index):
         f'<span class="rk-card-foot">{" · ".join(foot_bits)}</span></li>')
 
 
+def season_price_bands(picks, item_index):
+    """가격대 묶음(5천 원 이하 / 1만 원 이하) — 관측한 표시가만으로 나눈다(추정·보간 없음).
+
+    두 번째 묶음은 5천 원 초과 1만 원 이하만 담아 첫 묶음과 겹치지 않게 한다.
+    """
+    bands = (
+        ("price-under-5k", "5천 원 이하", lambda v: 0 < v <= 5000),
+        ("price-under-10k", "1만 원 이하", lambda v: 5000 < v <= 10000),
+    )
+    out = []
+    for sid, label, test in bands:
+        group = [x for x in picks if test(num(x["p"].get("price")))]
+        group.sort(key=lambda x: (num(x["p"].get("price")), x["rank"]))
+        if not group:
+            continue
+        rows = "".join(season_row(x, item_index) for x in group)
+        out.append((sid, label, group, rows))
+    return out
+
+
 def season_pages():
     """시즌 페이지를 만들고, 활성 시즌만 홈·내비·RSS·사이트맵에 노출한다."""
     item_index = {(m["m"], m["id"]): m["path"] for m in ITEM_MADE}
@@ -2100,6 +2129,15 @@ def season_pages():
                 order.append(label)
             grouped[label].append(x)
         sections, jump = [], []
+        for sid, label, group, rows in season_price_bands(picks, item_index):
+            note = "오늘 관측한 표시가로 골랐습니다. "
+            if sid == "price-under-10k":
+                note = "5천 원 초과 1만 원 이하 상품만 담았습니다(위 5천 원 이하 묶음과 겹치지 않게). "
+            jump.append(f'<a href="#{sid}">{escape(label)}</a>')
+            sections.append(
+                f'<section class="ranking-section" id="{sid}"><h2>{escape(label)} 선물 {len(group)}개</h2>'
+                f'<p class="ranking-basis">{escape(note)}가격은 판매처에서 결제 전에 한 번 더 확인하세요.</p>'
+                f'<ul class="rk-cards" role="list">{rows}</ul></section>')
         for i, label in enumerate(order):
             rows = "".join(season_row(x, item_index) for x in grouped[label])
             sid = f"gift{i + 1}"
@@ -2116,6 +2154,7 @@ def season_pages():
             f'<p>{escape(desc)}</p>'
             f'<p>관측 {escape(when)} 기준 · 상품명·카테고리에 시즌 낱말이 있는 상품을 몰별 랭킹에서 골랐습니다. '
             f'앞의 숫자는 그 몰 랭킹 순위이고, 실제로 선물용 포장이 되는지까지 확인한 것은 아닙니다.</p>'
+            f'<p>예산부터 정한다면 아래 <strong>가격대 묶음</strong>에서 5천 원 이하·1만 원 이하 선물만 모아 볼 수 있습니다.</p>'
             f'{open_note}'
             f'<nav class="ranking-jump" aria-label="선물 분류 바로가기">{"".join(jump)}</nav>'
             f'<p class="ranking-links">{link("total.html", "통합 랭킹 TOP 100")} · '
