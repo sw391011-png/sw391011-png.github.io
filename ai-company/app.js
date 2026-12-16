@@ -1,9 +1,10 @@
 /* =========================================================================
-   AI 회사 — 단톡방 (v45)  app.js
+   AI 회사 — 단톡방 (v47)  app.js
    · 방 1개 = 라벨 '단톡' 이슈 1개, 메시지 1개 = 댓글 1개 (비공개 저장소)
    · 열린 방은 8초마다 새로 읽는다. 닫힌 방은 읽지 않는다.
    · 토큰이 없을 때는 설정 탭에서만 연결을 안내한다.
    · v45: 입력창에 "/"를 치면 방별 명령어(/제목 · /블로그) 목록이 뜬다.
+   · v47: Hark(비서 · 상황 확인, 외부 비서 AI)를 멤버로 추가. @Hark면 으악이가 상황 파일을 갱신하고 안내한다.
    ========================================================================= */
 (function () {
   'use strict';
@@ -22,8 +23,25 @@
     { key: '제미나이', name: '제미나이', emoji: '🔎', role: '조사 · 팩트체크', cli: 'Antigravity CLI (agy)', color: '#4f7cff',
       note: '다른 사람 말이 회사 기억과 틀리면 바로잡아요. 로그인이 풀리면 로그인 필요로 표시돼요.' },
     { key: 'GPT', name: 'GPT', emoji: '🛠️', role: '개발', cli: 'Codex CLI', color: '#12a67c',
-      note: '코드와 배포를 맡아요. 로그인이 안 되면 휴가 중으로 표시되고, 그 말은 제미나이가 대신 받아요.' }
+      note: '코드와 배포를 맡아요. 로그인이 안 되면 휴가 중으로 표시되고, 그 말은 제미나이가 대신 받아요.' },
+    { key: 'Hark', name: 'Hark', emoji: '🗂️', role: '비서 · 상황 확인', cli: '외부 비서 AI', color: '#b08900',
+      note: '사장님 비서 AI예요. VM 상황은 hark/상황.md로 확인해요. @Hark로 부르면 으악이가 상황 파일을 갱신하고 안내해요.' }
   ];
+
+  /* 폰에 저장된 옛 직원 명단(aico_conf_v1)에도 Hark를 한 번만 넣어 둔다.
+     이미 있으면 건드리지 않고, 지운 뒤에는 다시 넣지 않는다. */
+  (function migrateHarkStaff() {
+    try {
+      if (localStorage.getItem('aico47_hark_staff')) return;
+      var c = JSON.parse(localStorage.getItem('aico_conf_v1') || 'null');
+      if (c && Array.isArray(c.staff) && c.staff.length &&
+          !c.staff.some(function (s) { return /^hark$/i.test(String((s && s.name) || '')); })) {
+        c.staff.push({ emoji: '🗂️', name: 'Hark', title: '비서 · 상황 확인', provider: 'manual', model: 'Hark' });
+        localStorage.setItem('aico_conf_v1', JSON.stringify(c));
+      }
+      localStorage.setItem('aico47_hark_staff', '1');
+    } catch (e) {}
+  })();
 
   /* ── 저장 ─────────────────────────────────────────────── */
   function ls(k, d) { try { var v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } }
@@ -475,7 +493,7 @@
       st.textContent = typing.join(', ') + '가 입력 중…';
     } else {
       st.className = '';
-      st.textContent = (S.room.labels && S.room.labels.indexOf('vacation') >= 0) ? '휴가 중인 멤버가 있어요' : '멤버 4명 · 사장님';
+      st.textContent = (S.room.labels && S.room.labels.indexOf('vacation') >= 0) ? '휴가 중인 멤버가 있어요' : '멤버 ' + MEMBERS.length + '명 · 사장님';
     }
   }
 
@@ -768,6 +786,7 @@
       if (vac) badges += '<span class="badge vacation">휴가 중</span>';
       if (loginNeeded) badges += '<span class="badge vacation">제미나이 로그인 필요</span>';
       if (m.key === '으악이') badges += '<span class="badge">방장</span>';
+      if (m.key === 'Hark') badges += '<span class="badge">외부 비서</span>';
       return '<div class="member" style="' + whoVars(m) + '">' +
         '<span class="m-av" aria-hidden="true">' + m.emoji + '</span>' +
         '<div class="m-body">' +
@@ -1032,7 +1051,7 @@
   var mentionIdx = 0, mentionQuery = null;
   function mentionCandidates(q) {
     var list = MEMBERS.map(function (m) { return { name: m.name, emoji: m.emoji, role: m.role }; });
-    list.push({ name: '모두', emoji: '📣', role: '세 명 모두' });
+    list.push({ name: '모두', emoji: '📣', role: '직원 세 명 모두' });
     var qq = String(q || '').replace(/^@/, '');
     if (!qq) return list;
     return list.filter(function (x) { return x.name.indexOf(qq) === 0 || x.name.toLowerCase().indexOf(qq.toLowerCase()) === 0; });
