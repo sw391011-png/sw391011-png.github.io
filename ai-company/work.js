@@ -241,11 +241,11 @@
     $('#ofTitle').textContent = c;
     $('#ofDate').textContent = new Date().toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'long' });
     $('#ofStats').innerHTML = [
-      ['now', `${ai.filter(s => busy.has(s.id)).length}/${ai.length}`, '일하는 중', busy.size],
-      ['now', works.filter(w => isToday(w.createdAt)).length, '오늘 맡긴 일', 0],
-      ['boss', rev.length, '내 차례 · 확인 대기', rev.length],
-      ['box', done.length, '결과물 보관함', 0]
-    ].map(([v, n, l, hot]) => `<button type="button" class="of-stat${hot ? ' hot' : ''}" data-go="${v}"><b>${n}</b><small>${l}</small></button>`).join('');
+      ['now', `${ai.filter(s => busy.has(s.id)).length}/${ai.length}`, '일하는 중', '🏃', busy.size],
+      ['now', works.filter(w => isToday(w.createdAt)).length, '오늘 맡긴 일', '📥', 0],
+      ['boss', rev.length, '확인 대기', '👑', rev.length],
+      ['box', done.length, '결과물', '🗂️', 0]
+    ].map(([v, n, l, ic, hot]) => `<button type="button" class="of-stat${hot ? ' hot' : ''}" data-go="${v}" title="${l} 보기"><b>${n}</b><small><i aria-hidden="true">${ic}</i> ${l}</small></button>`).join('');
     $('#ofNav').innerHTML = [['now', '업무 현황', 0], ['boss', '대표실', rev.length], ['box', '결과물', done.length], ['chat', '사내 채팅', 0]]
       .map(([v, l, n]) => `<button type="button" role="tab" aria-selected="${ui.view === v}" class="${ui.view === v ? 'on' : ''}" data-go="${v}">${l}${n ? ` <em>${n}</em>` : ''}</button>`).join('');
     ['now', 'boss', 'box', 'chat'].forEach(v => { $('#of-' + v).hidden = ui.view !== v; });
@@ -276,7 +276,7 @@
       const mine = cur.filter(w => w.staffId === s.id).sort((a, b) => (isOpen(b) - isOpen(a)) || b.createdAt - a.createdAt);
       const p = A.resolveStaff(s).provider, off = false;
       return `<div class="wk-person"><div class="wk-head">${av(s)}<button type="button" class="wk-name" data-prof="${esc(s.id)}"><b>${esc(s.name)}</b> <small>${esc(s.title)} · ${esc(A.aiTag(s, null))}</small></button></div>
-        ${mine.length ? mine.map(row).join('') : `<p class="wk-idle">쉬는 중이에요. 일을 맡겨 보세요.</p>`}${usageHtml(s)}</div>`;
+        ${mine.length ? mine.map(row).join('') : `<p class="wk-idle">쉬는 중</p>`}${usageHtml(s)}</div>`;
     }).join('') + orphan(cur, ai);
     drawLimits(ai);
   }

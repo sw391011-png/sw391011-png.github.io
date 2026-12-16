@@ -149,10 +149,13 @@
 
   /* ── 회의실 탭의 가상 사무실: 평소엔 각자 책상, 회의가 시작되면 회의실로 모인다 ── */
   const Live = { el: null, staff: [], inMeeting: false, states: {} };
+  let foldTouched = false;
   const narrow = () => window.matchMedia('(max-width: 560px)').matches;
   function desksFor(n) {
     if (!narrow()) return n <= 4 ? [[17, 42], [43, 42], [17, 84], [43, 84]] : [[13, 42], [31, 42], [49, 42], [13, 84], [31, 84], [49, 84]];
-    return n <= 4 ? [[14, 33], [38, 33], [62, 33], [86, 33]] : [[18, 26], [50, 26], [82, 26], [18, 44], [50, 44], [82, 44]];
+    /* 폰: 낮은 바닥(232px)에 한 줄로 고르게 앉힌다. 두 줄로 두면 이름표·책상이 잘려 보인다 */
+    const k = Math.max(1, n);
+    return Array.from({ length: k }, (_, i) => [Math.round(((i + 0.5) / k) * 1000) / 10, 24]);
   }
   function seatsFor(n) {
     const [cx, cy, rx, ry] = narrow() ? [50, 73, 32, 15] : [79, 56, 13.5, 27], out = [];
@@ -163,6 +166,8 @@
   function liveRender() {
     const box = Live.el; if (!box) return;
     const list = Live.staff.slice(0, 6);
+    /* 폰에서는 사무실 그림을 접어 두고, 상태 줄만 보여 준다(한 화면 밀도를 낮춘다). 한 번 펼치면 그대로 둔다 */
+    if (!foldTouched) box.classList.toggle('folded', narrow());
     const folded = box.classList.contains('folded');
     box.innerHTML = `<div class="vo-head"><b>🏢 ${esc(Live.company || 'AI 회사')} 사무실</b><span class="vo-now" id="voNow">${Live.inMeeting ? '회의 중' : '모두 자리에서 일하는 중'}</span><button type="button" class="vo-fold" aria-expanded="${!folded}">${folded ? '펼치기' : '접기'}</button></div>
       <div class="vo-floor">
@@ -173,7 +178,7 @@
         ${list.map((s, i) => `<div class="vo-p" data-id="${esc(s.id || i)}" style="--c:${brainOf(s).color}">
           <div class="vo-bubble"></div>${person(s, i, 56)}<div class="vo-tag"><b>${esc(s.name)}</b> ${esc(s.title)}</div><div class="vo-st"></div></div>`).join('')}
       </div>`;
-    box.querySelector('.vo-fold').onclick = e => { const f = box.classList.toggle('folded'); e.target.textContent = f ? '펼치기' : '접기'; e.target.setAttribute('aria-expanded', String(!f)); };
+    box.querySelector('.vo-fold').onclick = e => { foldTouched = true; const f = box.classList.toggle('folded'); e.target.textContent = f ? '펼치기' : '접기'; e.target.setAttribute('aria-expanded', String(!f)); };
     livePlace();
   }
   function livePlace() {

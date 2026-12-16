@@ -39,7 +39,7 @@
 <meta name="apple-mobile-web-app-title" content="AI 회사">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="style.css?v=36">
+<link rel="stylesheet" href="style.css?v=37">
 </head>
 <body>
 <div class="app-shell">
@@ -155,7 +155,7 @@
 
       <!-- 사무실: 현황 · 일 맡기기 · 대표실 · 결과물 · 사내 채팅 (work.js) -->
       <section id="tab-office" class="panel">
-        <div class="of-head"><h2 id="ofTitle">AI 회사</h2><span class="muted" id="ofDate"></span></div>
+        <div class="of-head"><div class="of-head-main"><span class="of-eyebrow">사무실</span><h2 id="ofTitle">AI 회사</h2></div><span class="muted of-date" id="ofDate"></span></div>
         <div class="of-stats" id="ofStats"></div>
         <div class="vo" id="vOffice" aria-label="가상 사무실: 직원들의 지금 상태"></div>
         <div class="of-nav" id="ofNav" role="tablist" aria-label="사무실 메뉴"></div>
@@ -163,7 +163,7 @@
         <div id="of-now">
           <div class="card" id="wkForm">
             <h3>📝 일 맡기기</h3>
-            <textarea id="wkTask" rows="3" aria-label="맡길 일" placeholder="예) 동네 카페 사장님께 보낼 제휴 제안 문자를 3가지로 써 줘"></textarea>
+            <textarea id="wkTask" rows="2" aria-label="맡길 일" placeholder="예) 동네 카페 사장님께 보낼 제휴 제안 문자를 3가지로 써 줘"></textarea>
             <div class="pick-label">누구에게 맡길까요?</div>
             <div class="pick" id="wkWho" role="group" aria-label="맡길 직원"></div>
             <div class="pick-label">어떻게 할까요?</div>
@@ -176,8 +176,10 @@
             <button type="button" class="primary wk-go" id="wkGo">맡기기</button>
             <p class="muted">일하는 동안 이 화면을 켜 두세요. 화면을 끄면 멈출 수 있고, 그때는 「이어서 하기」를 누르면 돼요.</p>
           </div>
-          <div id="wkAll"></div>
-          <div id="wkStaff"></div>
+          <div class="wk-side">
+            <div id="wkAll"></div>
+            <div id="wkStaff"></div>
+          </div>
           <details class="card" id="wkLimits" hidden>
             <summary>📊 AI 하루 한도 정하기</summary>
             <p class="muted">구독이나 API의 실제 잔여량은 AI 회사가 알려 주지 않아요. 하루에 쓸 횟수를 직접 정해 두면, 이 기기에서 부른 횟수로 남은 양을 보여 드려요. 넘어도 막지는 않아요.</p>
@@ -473,11 +475,11 @@
   </div>
 </template>
 
-<script src="vault.js?v=36"></script>
-<script src="qr.js?v=36"></script>
-<script src="app.js?v=36"></script>
-<script src="intro.js?v=36"></script>
-<script src="work.js?v=36"></script>
+<script src="vault.js?v=37"></script>
+<script src="qr.js?v=37"></script>
+<script src="app.js?v=37"></script>
+<script src="intro.js?v=37"></script>
+<script src="work.js?v=37"></script>
 <script src="/visit.js" defer></script>
 </body>
 </html>
