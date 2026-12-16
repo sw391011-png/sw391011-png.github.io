@@ -598,7 +598,7 @@ let s = Number(Tags("Tag_Temp").Read()).toFixed(1) + " ℃";</code></pre>
           <ul class="hw-list">
             <li>서버 모듈 없이 투입하거나 운전 중 뽑으면 <b>스테이션 스톱</b>입니다. 모든 I/O 모듈이 실패로 떨어지고 대체값을 내보내는데, <b>인터페이스 모듈은 PROFINET 데이터 교환을 계속합니다</b> — “통신은 살아 있는데 입출력이 전부 0”인 증상이 여기서 나옵니다.</li>
             <li>진단에는 <b>Station stop – missing or wrong server module</b>(0x0602 / 0x0693)이 남습니다. 서버 모듈을 두 개 이상 꽂아도 오류(0x068C)입니다.</li>
-            <li>인터페이 모듈 LED로는 MAINT 1 + ERROR 65(슬롯) 패턴이 “서버 모듈 없음”을 가리킵니다.</li>
+            <li>인터페이스 모듈 LED로는 MAINT 1 + ERROR 65(슬롯) 패턴이 “서버 모듈 없음”을 가리킵니다.</li>
             <li>다시 끼우면 스테이션은 자동으로 재시작하지만, 그 사이에도 잠깐 전체가 실패 상태를 거칩니다. 운전 중 교체는 하지 않는 것이 좋습니다.</li>
           </ul>
           <p class="mini">설정에서 서버 모듈을 마지막 슬롯에 올리고 <b>Group diagnostics: Missing supply voltage L+</b>를 켜 두면, 24V가 빠졌을 때 어느 그룹인지 바로 나옵니다.</p>
