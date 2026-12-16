@@ -425,3 +425,24 @@ input:focus, select:focus { outline: 2px solid rgba(255,212,59,.6); outline-offs
   .msgs { padding: 16px 18px 8px; }
   .msg .body { max-width: min(72%, 620px); }
 }
+
+/* 1순위: 복사 버튼 · 할 일 체크 · 2시간 경고 */
+.codeblock { position: relative; }
+.codeblock .code-copy {
+  position: absolute; top: 10px; right: 6px; z-index: 2;
+  border: 1px solid #2a3040; background: #1c2130; color: #e6e9f0;
+  border-radius: 8px; font-size: 11.5px; font-weight: 700; padding: 4px 10px; cursor: pointer;
+}
+.task { cursor: pointer; }
+.task .t-chk {
+  flex: none; width: 20px; height: 20px; border-radius: 6px; margin-top: 1px;
+  border: 1.5px solid var(--line); display: grid; place-items: center;
+  font-size: 13px; font-weight: 800; color: #fff;
+}
+.task.done { opacity: .62; }
+.task.done .t-chk { background: var(--brand, #6aa84f); border-color: transparent; }
+.task.done .t-text { text-decoration: line-through; }
+.two-hour {
+  margin: 8px 0; padding: 10px 12px; border-radius: 12px; font-size: 13px; font-weight: 700;
+  background: #fff3bf; color: #7a5c00; border: 1px solid #ffe066;
+}
