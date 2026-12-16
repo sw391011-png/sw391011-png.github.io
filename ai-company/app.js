@@ -426,6 +426,10 @@
     if (!document.getElementById('tab-' + name)) name = 'meeting';
     $$('.tab, .bbtn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
     $$('.panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + name));
+    /* #meeting·#logs 같은 탭 해시로 들어왔을 때 탭 선택을 주소에도 반영한다 */
+    if (/^#(office|meeting|logs|todo|staff|keys|intro)$/.test(location.hash) && location.hash !== '#' + name) {
+      try { history.replaceState(null, '', location.pathname + location.search + '#' + name); } catch (e) {}
+    }
     if (name === 'logs') renderLogs();
     if (name === 'meeting') { renderAttendees(); renderCarryHint(); renderSide(); }
     if (name === 'todo') renderTodos();
@@ -1530,37 +1534,316 @@ claude</pre>
   ['input', 'change'].forEach(ev => $('#meetingSetup').addEventListener(ev, saveDraft));
   $('#meetingSetup').addEventListener('click', () => setTimeout(() => { if (!current) saveDraft(); }, 0));
 
-  /* VM 회의 결과를 메인에서도 보여준다 (meetings.json, 30초 자동 갱신) */
-  async function loadVmResults() {
-    const list = $('#vmResults'); if (!list) return;
+  /* ── v39: VM 회의 통합 (새 화면 없이 이 앱의 회의실·기록 안에서 접수·진행·결과) ── */
+  const VM = {
+    repo: 'sw391011-png/sw391011-png.github.io', patKey: 'aico_gh_pat', reqKey: 'aico_vm_reqs_v1',
+    data: null, loadError: '', filter: 'all', mode: load('aico_meet_mode', 'vm') === 'normal' ? 'normal' : 'vm',
+    gh: { state: 'none', login: '', err: '' }, firstRender: true
+  };
+  let ghPat = ''; try { ghPat = localStorage.getItem(VM.patKey) || ''; } catch (e) { ghPat = ''; }
+  let vmReqs = load(VM.reqKey, []); if (!Array.isArray(vmReqs)) vmReqs = [];
+
+  function ghApi(path, opts) {
+    const o = Object.assign({}, opts || {});
+    const headers = Object.assign({ 'Accept': 'application/vnd.github+json' }, o.headers || {});
+    if (ghPat) headers.Authorization = 'Bearer ' + ghPat;
+    o.headers = headers;
+    return fetch('https://api.github.com' + path, o).then(async res => {
+      if (!res.ok) {
+        let msg = 'HTTP ' + res.status;
+        try { const j = await res.json(); if (j && j.message) msg = j.message; } catch (e) {}
+        throw Object.assign(new Error(msg), { status: res.status });
+      }
+      return res.json();
+    });
+  }
+
+  function vmTimeMs(when) {
+    const t = Date.parse(String(when || '').replace(' ', 'T') + ':00+09:00');
+    return isNaN(t) ? 0 : t;
+  }
+  function vmList() {
+    const arr = (VM.data && Array.isArray(VM.data.meetings)) ? VM.data.meetings.slice() : [];
+    return arr.sort((a, b) => vmTimeMs(b.when) - vmTimeMs(a.when));
+  }
+  function vmFind(when) { return vmList().find(m => String(m.when) === String(when) || String(m.file) === String(when)); }
+  function vmConclusion(m) { return (m.sections || []).find(s => /결론/.test(s.heading || '')) || null; }
+  function vmSectionsHtml(m, skipConclusion) {
+    return (Array.isArray(m.sections) ? m.sections : []).map(s => {
+      const c = /결론/.test(s.heading || '');
+      if (skipConclusion && c) return '';
+      return '<div class="vm-sec' + (c ? ' conclusion' : '') + '"><h4>' + esc(s.heading || '') + '</h4><div class="vm-sec-body">' + md(s.body || '') + '</div></div>';
+    }).join('');
+  }
+  function vmMarkdown(m) {
+    return '# AI 회사 회의 — ' + (m.when || '') + '\n\n**안건:** ' + (m.agenda || '') + '\n\n' +
+      (m.sections || []).map(s => '## ' + (s.heading || '') + '\n\n' + (s.body || '')).join('\n\n') + '\n';
+  }
+  /* 결론 카드의 「할 일」 목록을 (담당자, 할 일)로 뽑는다 */
+  function vmTodoItems(m) {
+    const c = vmConclusion(m); if (!c) return [];
+    const lines = String(c.body || '').replace(/\r/g, '').split('\n');
+    let inTodo = false; const out = [];
+    lines.forEach(line => {
+      if (/\*\*\s*할\s*일\s*\*\*/.test(line)) { inTodo = true; return; }
+      if (/\*\*\s*(결정|갈린|다음|비고)/.test(line)) inTodo = false;
+      if (!inTodo) return;
+      const mm = line.match(/^\s*[-*•]\s+(.+)$/); if (!mm) return;
+      let s = mm[1].trim(), owner = '', task = s;
+      const om = s.match(/^\(([^)]+)\)\s*(.+)$/);
+      if (om) { owner = om[1].trim(); task = om[2].trim(); }
+      else { const cm = s.match(/^([^:：]{1,24})[:：]\s*(.+)$/); if (cm) { owner = cm[1].trim(); task = cm[2].trim(); } }
+      if (task) out.push({ owner, task });
+    });
+    return out;
+  }
+  function vmOpenTodos(m) {
+    const items = vmTodoItems(m);
+    if (!items.length) return alertBox('결론 카드에서 「할 일」 목록을 찾지 못했어요.');
+    const owners = [...new Set(items.map(it => it.owner).filter(Boolean))];
+    const fake = { id: 'vm:' + (m.when || m.agenda || 'meeting'), topic: m.agenda || 'VM 회의', staff: owners.map(n => ({ name: n })) };
+    openTodoFrom({ sections: [{ title: '할 일', items: items.map(it => (it.owner ? it.owner + ': ' : '') + it.task) }] }, fake);
+  }
+
+  /* GitHub 토큰 상태 */
+  function renderVmGh() {
+    const st = $('#vmGhStatus'), form = $('#vmGhForm'), clr = $('#vmGhClear');
+    if (!st) return;
+    const s = VM.gh.state;
+    st.className = 'vm-gh-status ' + (s === 'on' ? 'on' : s === 'err' ? 'err' : 'off');
+    if (s === 'on') st.innerHTML = '● GitHub 연결됨 · <b>@' + esc(VM.gh.login || '') + '</b>';
+    else if (s === 'checking') st.textContent = '○ GitHub 연결 확인 중…';
+    else if (s === 'err') st.textContent = '⚠️ GitHub 토큰 연결 실패' + (VM.gh.err ? ' · ' + VM.gh.err : '');
+    else st.textContent = '○ GitHub 토큰 미연결 — 연결하면 앱 안에서 바로 접수돼요';
+    if (form) form.hidden = (s === 'on');
+    if (clr) clr.hidden = !ghPat;
+    const b = $('#btnVmStart'), hint = $('#vmStartHint');
+    if (b) b.textContent = ghPat ? '🏢 VM 회의 시작 (바로 접수)' : '🌐 VM 회의 시작 (GitHub 이슈 화면)';
+    if (hint) hint.textContent = ghPat ? '버튼을 누르면 이 앱 안에서 GitHub 이슈가 만들어지고 바로 접수돼요.' : '토큰이 없으면 GitHub 이슈 작성 화면이 열려요. 「Submit new issue」만 누르면 접수돼요.';
+  }
+  async function vmGhCheck() {
+    if (!ghPat) { VM.gh = { state: 'none', login: '', err: '' }; renderVmGh(); return; }
+    VM.gh = { state: 'checking', login: '', err: '' }; renderVmGh();
+    try {
+      const j = await ghApi('/user');
+      VM.gh = { state: 'on', login: (j && j.login) || '', err: '' };
+    } catch (e) {
+      VM.gh = { state: 'err', login: '', err: e.message || '연결 실패' };
+    }
+    renderVmGh();
+    if (VM.gh.state === 'on' && vmReqs.some(r => !r.meetingWhen)) refreshVmReqs();
+  }
+
+  /* 실행 방식: 일반 AI 회의 ↔ VM 회의 */
+  function setMeetMode(mode) {
+    VM.mode = mode === 'normal' ? 'normal' : 'vm';
+    try { saveRaw('aico_meet_mode', VM.mode); } catch (e) {}
+    $$('#meetModePick [data-meetmode]').forEach(b => b.classList.toggle('on', b.dataset.meetmode === VM.mode));
+    const vp = $('#vmPane'), np = $('#normalPane');
+    if (vp) vp.hidden = VM.mode !== 'vm';
+    if (np) np.hidden = VM.mode !== 'normal';
+  }
+  $$('#meetModePick [data-meetmode]').forEach(b => b.addEventListener('click', () => setMeetMode(b.dataset.meetmode)));
+
+  /* 내 VM 회의 접수 현황 */
+  function renderVmTracker() {
+    const box = $('#vmTracker'); if (!box) return;
+    if (!vmReqs.length) { box.hidden = true; box.innerHTML = ''; return; }
+    box.hidden = false;
+    let html = '<details class="vm-meet" open data-vmkey="track"><summary><span class="vm-meet-title">📋 내 VM 회의 접수 현황 (' + vmReqs.length + ')</span><span class="vm-meet-meta">접수한 안건의 진행 상태 · 20초마다 확인</span></summary>';
+    vmReqs.forEach(r => {
+      const m = r.meetingWhen ? vmFind(r.meetingWhen) : null;
+      let badge, status;
+      if (m) { badge = '<span class="vm-badge done">✅ 회의 완료</span>'; status = '결과가 나왔어요 · ' + esc(m.when) + ' KST'; }
+      else if (r.state === 'closed') { badge = '<span class="vm-badge done">✅ 이슈 처리됨</span>'; status = '회의록 반영을 확인하는 중…'; }
+      else { badge = '<span class="vm-badge open">⏳ 진행 중</span>'; status = '보통 5분 안에 결과가 나와요'; }
+      html += '<div class="vm-req"><div class="vm-req-main"><b>' + badge + esc(r.agenda) + '</b>' +
+        '<span class="muted">#' + esc(r.number) + ' · ' + fmtTime(r.at) + ' 접수 · ' + status + '</span></div>' +
+        '<div class="vm-actions">' +
+        (m ? '<button type="button" class="primary" data-vmtrack="' + esc(m.when) + '">결과 보기</button>' : '') +
+        '<button type="button" class="ghost" data-vmopen="' + esc(r.url || ('https://github.com/' + VM.repo + '/issues/' + r.number)) + '">이슈 #' + esc(r.number) + ' ↗</button>' +
+        (!m ? '<button type="button" class="ghost" data-vmrefresh="1">상태 새로고침</button>' : '') +
+        '</div></div>';
+    });
+    html += '</details>';
+    box.innerHTML = html;
+    box.querySelectorAll('[data-vmtrack]').forEach(b => b.onclick = () => { const m = vmFind(b.dataset.vmtrack); if (m) { VM.filter = 'vm'; showTab('logs'); viewVmLog(m); } });
+    box.querySelectorAll('[data-vmopen]').forEach(b => b.onclick = () => window.open(b.dataset.vmopen, '_blank', 'noopener'));
+    box.querySelectorAll('[data-vmrefresh]').forEach(b => b.onclick = () => { b.disabled = true; refreshVmReqs().finally(() => { b.disabled = false; }); });
+  }
+
+  /* VM 회의 결과 (meetings.json) — 회의실 탭 안에서 최신 결론 + 펼쳐 보기 */
+  function renderVmResults(force) {
+    const box = $('#vmResults'); if (!box) return;
     const updated = $('#vmResultsUpdated');
+    if (!VM.data) {
+      if (updated) updated.textContent = VM.loadError ? 'VM 회의록을 아직 불러오지 못했어요. 잠시 뒤 자동으로 다시 시도해요.' : 'VM 회의 발언·결론 불러오는 중…';
+      if (force) box.innerHTML = '<p class="muted">불러오는 중…</p>';
+      return;
+    }
+    const ms = vmList();
+    if (updated) updated.textContent = '마지막 갱신: ' + (VM.data.updated_at || '') + ' · 회의 ' + ms.length + '건 · 30초마다 자동 갱신';
+    if (!ms.length) { box.innerHTML = '<p class="vm-empty">아직 VM 회의가 없어요. 위에서 안건을 넣어 첫 회의를 시작해 보세요.</p>'; return; }
+    const openKeys = new Set([...box.querySelectorAll('details.vm-meet[open]')].map(d => d.dataset.vmkey));
+    if (VM.firstRender) openKeys.add('m0');
+    const latest = ms[0], lc = vmConclusion(latest);
+    let html = '<div class="vm-latest">' +
+      '<div class="vm-meet-meta"><span class="vm-badge vm">🏢 VM 회의</span> ' + esc(latest.when || '') + ' KST · 최신</div>' +
+      '<h3>📌 ' + esc(latest.agenda || '') + '</h3>' +
+      (lc ? '<div class="vm-sec conclusion"><h4>' + esc(lc.heading || '결론') + '</h4><div class="vm-sec-body">' + md(lc.body || '') + '</div></div>'
+          : '<p class="vm-empty">아직 결론 카드가 없어요. 아래 발언을 확인해 보세요.</p>') +
+      '<div class="vm-actions">' +
+      '<button type="button" class="primary" data-vmtodo="' + esc(latest.when) + '">☑ 할 일로 옮기기</button>' +
+      '<button type="button" data-vmlog="' + esc(latest.when) + '">🗂️ 기록에서 전체 보기</button>' +
+      '</div>' +
+      (latest.file ? '<p class="vm-note">원본 마크다운: <a href="meetings/' + encodeURIComponent(latest.file) + '" target="_blank" rel="noopener">' + esc(latest.file) + '</a></p>' : '') +
+      '<details class="vm-meet" data-vmkey="m0"' + (openKeys.has('m0') ? ' open' : '') + '><summary><span class="vm-meet-title">💬 발언 전체 보기 (' + ((latest.sections || []).length) + '개)</span><span class="vm-meet-meta">' + esc(latest.when || '') + ' · ' + esc(latest.agenda || '') + '</span></summary>' +
+      vmSectionsHtml(latest, !!lc) + '</details>' +
+      '</div>';
+    if (ms.length > 1) {
+      html += '<div class="vm-logsec-title">이전 VM 회의 ' + (ms.length - 1) + '건</div>';
+      ms.slice(1).forEach((m, i) => {
+        const key = 'm' + (i + 1);
+        html += '<details class="vm-meet" data-vmkey="' + key + '"' + (openKeys.has(key) ? ' open' : '') + '>' +
+          '<summary><span class="vm-meet-title">📌 ' + esc(m.agenda || '') + '</span><span class="vm-meet-meta">' + esc(m.when || '') + ' KST · 발언 ' + ((m.sections || []).length) + '개</span></summary>' +
+          vmSectionsHtml(m) +
+          '<div class="vm-actions"><button type="button" data-vmtodo="' + esc(m.when) + '">☑ 할 일로 옮기기</button><button type="button" data-vmlog="' + esc(m.when) + '">🗂️ 기록에서 보기</button></div>' +
+          (m.file ? '<p class="vm-note">원본 마크다운: <a href="meetings/' + encodeURIComponent(m.file) + '" target="_blank" rel="noopener">' + esc(m.file) + '</a></p>' : '') +
+          '</details>';
+      });
+    }
+    box.innerHTML = html;
+    VM.firstRender = false;
+    box.querySelectorAll('[data-vmtodo]').forEach(b => b.onclick = () => { const m = vmFind(b.dataset.vmtodo); if (m) vmOpenTodos(m); });
+    box.querySelectorAll('[data-vmlog]').forEach(b => b.onclick = () => { const m = vmFind(b.dataset.vmlog); if (m) { VM.filter = 'vm'; showTab('logs'); viewVmLog(m); } });
+  }
+
+  function matchVmReqs() {
+    if (!VM.data || !vmReqs.length) return false;
+    const ms = vmList(); const norm = s => String(s || '').replace(/\s+/g, ' ').trim().toLowerCase();
+    let ch = false;
+    vmReqs.forEach(r => {
+      if (r.meetingWhen) return;
+      let hit = ms.find(m => norm(m.agenda) === norm(r.agenda));
+      if (!hit) hit = ms.find(m => { const mt = vmTimeMs(m.when); return mt && mt >= (r.at || 0) - 5 * 60000 && mt <= (r.at || 0) + 30 * 60000; });
+      if (hit) { r.meetingWhen = hit.when; r.meetingFile = hit.file || ''; ch = true; }
+    });
+    if (ch) saveRaw(VM.reqKey, vmReqs);
+    return ch;
+  }
+
+  async function refreshVmReqs() {
+    const pending = vmReqs.filter(r => !r.meetingWhen).slice(0, 3);
+    let ch = false;
+    for (const r of pending) {
+      try {
+        const j = await ghApi('/repos/' + VM.repo + '/issues/' + r.number);
+        if (j.state && j.state !== r.state) { r.state = j.state; ch = true; }
+        if (j.state === 'closed' && !r.closedAt) { r.closedAt = Date.parse(j.closed_at) || Date.now(); ch = true; }
+      } catch (e) { /* 토큰 없음·한도 초과 등은 조용히 넘어간다 */ }
+    }
+    if (matchVmReqs()) ch = true;
+    if (ch) saveRaw(VM.reqKey, vmReqs);
+    renderVmTracker();
+  }
+
+  /* meetings.json 불러오기 (30초 자동 갱신) */
+  async function loadVmData() {
     try {
       const res = await fetch('meetings.json?t=' + Date.now(), { cache: 'no-store' });
       if (!res.ok) throw new Error(res.status);
       const data = await res.json();
-      const meetings = Array.isArray(data.meetings) ? data.meetings : [];
-      if (updated) updated.textContent = '마지막 갱신: ' + (data.updated_at || '') + ' · 회의 ' + meetings.length + '건 · 30초마다 자동 갱신';
-      list.innerHTML = meetings.length ? meetings.map(m =>
-        '<section style="margin:18px 0">' +
-        '<div style="border:1px solid rgba(148,163,184,.35);border-radius:14px;padding:12px 16px"><b>📌 안건</b> ' + esc(m.agenda) +
-        '<br><span class="muted">' + esc(m.when) + ' KST</span></div>' +
-        (Array.isArray(m.sections) ? m.sections : []).map(sec =>
-          '<div style="border:1px solid ' + (String(sec.heading || '').includes('결론') ? '#f59e0b' : 'rgba(148,163,184,.35)') +
-          ';border-radius:14px;padding:12px 16px;margin:10px 0;white-space:pre-wrap;word-break:break-word">' +
-          '<h3 style="margin:0 0 8px">' + esc(sec.heading) + '</h3>' + esc(sec.body) + '</div>').join('') +
-        '</section>').join('')
-        : '<p class="muted">아직 VM 회의가 없어요. 위에서 회의를 시작해 보세요.</p>';
+      const sig = JSON.stringify(data);
+      const changed = !VM.data || VM._sig !== sig;
+      VM.data = data; VM._sig = sig; VM.loadError = '';
+      if (matchVmReqs()) renderVmTracker();
+      if (changed) {
+        renderVmResults();
+        renderVmTracker();
+        const lv = $('#logView');
+        if ($('#tab-logs') && $('#tab-logs').classList.contains('active') && (!lv || lv.hidden)) renderLogs();
+      } else if (VM.loadError) { renderVmResults(); }
     } catch (e) {
-      if (updated) updated.textContent = 'VM 회의 결과를 아직 불러오지 못했어요. 잠시 뒤 자동으로 다시 시도해요.';
+      VM.loadError = String(e.message || e);
+      const updated = $('#vmResultsUpdated');
+      if (updated && !VM.data) updated.textContent = 'VM 회의록을 아직 불러오지 못했어요. 잠시 뒤 자동으로 다시 시도해요.';
+      else if (updated) updated.textContent = 'VM 회의록 갱신에 실패했어요 · 잠시 뒤 다시 시도해요 (' + (VM.data.updated_at || '') + ') ';
     }
   }
-  loadVmResults();
-  setInterval(loadVmResults, 30000);
 
-  /* 회의 시작은 진짜 AI가 도는 VM 회의실로 바로 연결한다 (입력한 안건 전달) */
+  /* VM 회의 시작: 토큰이 있으면 앱 안에서 GitHub API로 [VM회의] 이슈 생성, 없으면 이슈 작성 화면 안내 */
+  async function vmStart() {
+    const agenda = ($('#topic').value || '').trim();
+    if (!agenda) { $('#topic').focus(); return alertBox('회의 안건을 입력해 주세요.'); }
+    const title = '[VM회의] ' + agenda;
+    const body = '> 이 이슈를 제출하면 으악이 VM이 회의를 시작합니다. 제목을 바꾸지 마세요.\n\n' + agenda;
+    if (!ghPat) {
+      const url = 'https://github.com/' + VM.repo + '/issues/new?title=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(body);
+      window.open(url, '_blank', 'noopener');
+      alertBox('GitHub 이슈 작성 화면을 열었어요. 「Submit new issue」를 누르면 접수돼요.');
+      return;
+    }
+    const btn = $('#btnVmStart'); const old = btn ? btn.textContent : '';
+    if (btn) { btn.disabled = true; btn.textContent = '⏳ 접수 중…'; }
+    try {
+      const issue = await ghApi('/repos/' + VM.repo + '/issues', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title, body })
+      });
+      vmReqs.unshift({ id: uid(), number: issue.number, agenda, title: issue.title || title, url: issue.html_url, at: Date.now(), state: 'open' });
+      vmReqs = vmReqs.slice(0, 8); saveRaw(VM.reqKey, vmReqs);
+      $('#topic').value = ''; saveDraft();
+      alertBox('✅ VM 회의를 접수했어요 (#' + issue.number + '). 보통 5분 안에 결과가 나와요.');
+      renderVmTracker();
+      setTimeout(() => refreshVmReqs(), 4000);
+    } catch (e) {
+      const extra = e.status === 403 ? ' · 토큰에 Issues 쓰기(repo) 권한이 있는지 확인해 주세요.' : e.status === 401 ? ' · 토큰이 만료됐을 수 있어요. 다시 저장해 주세요.' : '';
+      alertBox('VM 회의를 접수하지 못했어요: ' + e.message + extra);
+      if (e.status === 401) { ghPat = ''; try { localStorage.removeItem(VM.patKey); } catch (err) {} VM.gh = { state: 'none', login: '', err: '' }; renderVmGh(); }
+      else if (e.status === 403) { VM.gh = { state: 'err', login: '', err: e.message }; renderVmGh(); }
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = old; }
+    }
+  }
+
+  $('#vmGhSave')?.addEventListener('click', () => {
+    const v = ($('#vmGhPat').value || '').trim();
+    if (!v) return alertBox('GitHub 토큰을 붙여넣어 주세요.');
+    if (!/^(ghp_|github_pat_|gho_|ghu_|ghs_)/.test(v)) alertBox('토큰이 ghp_… 또는 github_pat_… 모양인지 확인해 주세요.');
+    ghPat = v; try { localStorage.setItem(VM.patKey, v); } catch (e) {}
+    const inp = $('#vmGhPat'); if (inp) inp.value = '';
+    vmGhCheck();
+  });
+  $('#vmGhClear')?.addEventListener('click', () => {
+    if (!confirm('저장된 GitHub 토큰을 지울까요?')) return;
+    ghPat = ''; try { localStorage.removeItem(VM.patKey); } catch (e) {}
+    VM.gh = { state: 'none', login: '', err: '' }; renderVmGh();
+  });
+  $('#btnVmStart')?.addEventListener('click', vmStart);
+  $('#btnVmAllLogs')?.addEventListener('click', () => { VM.filter = 'vm'; showTab('logs'); });
+
+  setMeetMode(VM.mode);
+  renderVmGh();
+  if (ghPat) vmGhCheck();
+  renderVmTracker();
+  loadVmData();
+  setInterval(loadVmData, 30000);
+  setInterval(() => { if (vmReqs.some(r => !r.meetingWhen) && document.visibilityState === 'visible') refreshVmReqs(); }, 20000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { loadVmData(); if (ghPat && vmReqs.some(r => !r.meetingWhen)) refreshVmReqs(); } });
+
+  /* 일반 AI 회의 시작 (v39에서 되살림: 기존에는 VM 화면으로 튕겼다) */
   $('#btnStart').addEventListener('click', () => {
     const topic = $('#topic').value.trim();
-    location.href = 'vm.html' + (topic ? '?agenda=' + encodeURIComponent(topic) : '');
+    if (!topic) { $('#topic').focus(); return alertBox('회의 안건을 입력해 주세요.'); }
+    if (!conf.staff.length) return alertBox('직원을 먼저 추가해 주세요.');
+    current = newMeeting(topic);
+    persistMeeting(current);
+    $('#topic').value = ''; saveDraft();
+    $('#meetingSetup').hidden = true;
+    $('#chatWrap').hidden = false;
+    renderChat();
+    syncMeetingView();
+    runRounds(parseInt($('#rounds').value, 10), $('#summaryOn').checked);
   });
 
   $('#btnStop').addEventListener('click', () => { if (ctrl) ctrl.abort(); });
@@ -2467,36 +2750,111 @@ claude</pre>
     }
   }
 
+  /* 기록 탭: VM 회의록(meetings.json)과 일반 회의를 칩(전체/VM/일반)으로 한 화면에서 */
   function renderLogs() {
     $('#logView').hidden = true;
     const list = $('#logList');
     list.hidden = false;
     list.innerHTML = '';
-    const sampleBtn = el('button', 'logrow sample');
-    sampleBtn.innerHTML = `<b>👀 예시 회의: ${esc(SAMPLE.topic)}</b><span class="muted">설정 없이 결과를 먼저 구경해 보세요 · 결론 카드·투표 포함</span>`;
-    sampleBtn.onclick = () => viewLog(SAMPLE);
-    list.appendChild(sampleBtn);
-    if (!logs.length) { list.appendChild(el('p', 'muted', '아직 내 회의 기록이 없습니다. 회의실에서 회의를 시작해 보세요.')); return; }
+    const vms = vmList();
+    const filter = VM.filter || 'all';
+
+    const chips = el('div', 'pick vm-filter');
+    chips.setAttribute('role', 'group'); chips.setAttribute('aria-label', '기록 종류');
+    const counts = { all: vms.length + logs.length, vm: vms.length, general: logs.length };
+    [['all', '전체'], ['vm', '🏢 VM 회의록'], ['general', '💬 일반 회의']].forEach(([k, label]) => {
+      const b = el('button', 'chip-btn' + (filter === k ? ' on' : ''), label + ' ' + counts[k]);
+      b.type = 'button'; b.dataset.logfilter = k;
+      b.addEventListener('click', () => { VM.filter = k; renderLogs(); });
+      chips.appendChild(b);
+    });
+    list.appendChild(chips);
+
     const q = el('input', 'search'); q.type = 'search'; q.placeholder = '기록 검색 (안건·발언 내용)';
     list.appendChild(q);
-    const box = el('div');
-    list.appendChild(box);
+    const vmBox = el('div'); const genBox = el('div');
+    list.appendChild(vmBox); list.appendChild(genBox);
+
     const draw = () => {
-      box.innerHTML = '';
       const term = q.value.trim().toLowerCase();
-      const found = logs.filter(m => !term || (m.topic || '').toLowerCase().includes(term) || (m.messages || []).some(x => (x.text || '').toLowerCase().includes(term)))
-        .sort((a, b) => (b.updatedAt || b.createdAt) - (a.updatedAt || a.createdAt));
-      if (!found.length) { box.innerHTML = '<p class="muted">검색 결과가 없습니다.</p>'; return; }
-      found.forEach(m => {
-        const row = el('button', 'logrow');
-        const n = m.messages.filter(x => x.kind === 'ai').length;
-        row.innerHTML = `<b>${esc(m.topic)}</b><span class="muted">${fmtTime(m.createdAt)} · 발언 ${n}개 · ${m.staff.map(s => esc(s.name)).join(', ')}</span>`;
-        row.addEventListener('click', () => viewLog(m));
-        box.appendChild(row);
-      });
+      /* VM 회의록 */
+      vmBox.innerHTML = '';
+      if (filter !== 'general') {
+        vmBox.appendChild(el('div', 'vm-logsec-title', '🏢 VM 회의록 ' + vms.length));
+        const foundVm = vms.filter(m => !term || (m.agenda || '').toLowerCase().includes(term) || (m.sections || []).some(s => (String(s.body || '') + ' ' + String(s.heading || '')).toLowerCase().includes(term)));
+        if (!VM.data && !VM.loadError) vmBox.appendChild(el('p', 'vm-empty', 'VM 회의록 불러오는 중…'));
+        else if (!foundVm.length) vmBox.appendChild(el('p', 'vm-empty', VM.loadError ? 'VM 회의록을 불러오지 못했어요. 잠시 뒤 다시 시도해요.' : (term ? '검색 결과가 없어요.' : '아직 VM 회의록이 없어요.')));
+        else foundVm.forEach(m => {
+          const row = el('button', 'logrow vm-logrow'); row.type = 'button';
+          const n = (m.sections || []).length;
+          row.innerHTML = `<b><span class="vm-badge vm">🏢 VM</span>${esc(m.agenda)}</b><span class="muted">${esc(m.when || '')} KST · 발언 ${n}개 · ${vmConclusion(m) ? '결론 있음' : '결론 없음'}</span>`;
+          row.addEventListener('click', () => viewVmLog(m));
+          vmBox.appendChild(row);
+        });
+      }
+      /* 일반 회의 */
+      genBox.innerHTML = '';
+      if (filter !== 'vm') {
+        genBox.appendChild(el('div', 'vm-logsec-title', '💬 일반 회의 ' + logs.length));
+        const sampleBtn = el('button', 'logrow sample'); sampleBtn.type = 'button';
+        sampleBtn.innerHTML = `<b>👀 예시 회의: ${esc(SAMPLE.topic)}</b><span class="muted">설정 없이 결과를 먼저 구경해 보세요 · 결론 카드·투표 포함</span>`;
+        sampleBtn.onclick = () => viewLog(SAMPLE);
+        genBox.appendChild(sampleBtn);
+        if (!logs.length) genBox.appendChild(el('p', 'muted', '아직 내 회의 기록이 없습니다. 회의실에서 회의를 시작해 보세요.'));
+        else {
+          const found = logs.filter(m => !term || (m.topic || '').toLowerCase().includes(term) || (m.messages || []).some(x => (x.text || '').toLowerCase().includes(term)))
+            .sort((a, b) => (b.updatedAt || b.createdAt) - (a.updatedAt || a.createdAt));
+          if (!found.length) genBox.appendChild(el('p', 'muted', '검색 결과가 없습니다.'));
+          found.forEach(m => {
+            const row = el('button', 'logrow'); row.type = 'button';
+            const n = m.messages.filter(x => x.kind === 'ai').length;
+            row.innerHTML = `<b>${esc(m.topic)}</b><span class="muted">${fmtTime(m.createdAt)} · 발언 ${n}개 · ${m.staff.map(s => esc(s.name)).join(', ')}</span>`;
+            row.addEventListener('click', () => viewLog(m));
+            genBox.appendChild(row);
+          });
+        }
+      }
     };
     q.addEventListener('input', draw);
     draw();
+  }
+
+  /* VM 회의록 읽기 (기록 탭 안에서 바로 펼쳐 보기) */
+  function viewVmLog(m) {
+    $('#logList').hidden = true;
+    const v = $('#logView'); v.hidden = false; v.innerHTML = '';
+    const bar = el('div', 'row');
+    const back = el('button', 'ghost', '← 목록'); back.type = 'button';
+    back.onclick = () => { showTab('logs'); };
+    const todo = el('button', 'primary', '☑ 할 일로 옮기기'); todo.type = 'button';
+    todo.onclick = () => vmOpenTodos(m);
+    const cp = el('button', null, '복사'); cp.type = 'button';
+    cp.onclick = async () => { try { await navigator.clipboard.writeText(vmMarkdown(m)); alertBox('복사했습니다.'); } catch (e) { alertBox('복사하지 못했습니다.'); } };
+    bar.append(back, todo, cp);
+    if (m.file) {
+      const link = el('a', 'vm-mdlink', '원본 마크다운');
+      link.href = 'meetings/' + encodeURIComponent(m.file); link.target = '_blank'; link.rel = 'noopener';
+      bar.appendChild(link);
+    }
+    v.appendChild(bar);
+    v.appendChild(el('div', 'vm-meet-meta', '🏢 VM 회의 · ' + (m.when || '') + ' KST'));
+    v.appendChild(el('h2', null, m.agenda || 'VM 회의'));
+    const secs = Array.isArray(m.sections) ? m.sections : [];
+    const c = vmConclusion(m);
+    if (c) {
+      const cb = el('div', 'vm-sec conclusion');
+      cb.innerHTML = '<h4>' + esc(c.heading || '결론 카드') + '</h4><div class="vm-sec-body">' + md(c.body || '') + '</div>';
+      v.appendChild(cb);
+    }
+    const rest = secs.filter(s => s !== c);
+    if (rest.length) {
+      const det = el('details', 'vm-meet'); det.open = true;
+      det.innerHTML = '<summary><span class="vm-meet-title">💬 발언 전체 (' + rest.length + '개)</span><span class="vm-meet-meta">' + esc(m.when || '') + ' KST</span></summary>' +
+        rest.map(s => '<div class="vm-sec"><h4>' + esc(s.heading || '') + '</h4><div class="vm-sec-body">' + md(s.body || '') + '</div></div>').join('');
+      v.appendChild(det);
+    }
+    if (m.file) v.appendChild(el('p', 'vm-note', '원본 파일: meetings/' + m.file));
+    window.scrollTo({ top: 0 });
   }
 
   function viewLog(m) {
@@ -2563,7 +2921,7 @@ claude</pre>
   $('#heroCard').addEventListener('click', openSample);
   $('#btnIntroSample').addEventListener('click', openSample);
   $('#btnIntro').addEventListener('click', () => showTab('intro'));
-  $('#btnIntroStart').addEventListener('click', () => { location.href = 'vm.html'; });
+  $('#btnIntroStart').addEventListener('click', () => { showTab('meeting'); setMeetMode(VM.mode); setTimeout(() => { const t = $('#topic'); if (t) t.focus(); }, 60); });
 
   /* ── 자동 대화 켜기 안내 ─────────────────────────────── */
   /* 무료 Gemini 키 그림 안내 (회의 시작 안내·API 키 탭에서 같이 쓴다) */
@@ -3232,12 +3590,34 @@ claude</pre>
     }).catch(e => alertBox('연결기에 닿지 않아요: ' + e.message));
   }
   autoPair();
-  window.addEventListener('hashchange', () => { if (/pair=/.test(location.hash)) autoPair(); });
+  window.addEventListener('hashchange', () => {
+    if (/pair=/.test(location.hash)) { autoPair(); return; }
+    const h = (location.hash || '').replace(/^#/, '');
+    if (['office', 'meeting', 'logs', 'todo', 'staff', 'keys', 'intro'].includes(h)) showTab(h);
+  });
   if (!keys.claude && !keys.openai && !keys.gemini && !keys.bridge) $('#topic').placeholder = '예) 우리 회사 첫 번째 상품으로 무엇을 만들까? (바로 해볼 수 있어요)';
+
+  /* 예전 별도 화면(vm.html·meetings.html)에서 넘어온 링크 호환: ?meet=vm&agenda=… / ?log=vm → 앱 안 탭으로 */
+  const TABS = ['office', 'meeting', 'logs', 'todo', 'staff', 'keys', 'intro'];
+  const hashTab = (location.hash || '').replace(/^#/, '');
+  let startTab = TABS.includes(hashTab) ? hashTab : '';
+  try {
+    const qs = new URLSearchParams(location.search);
+    const mq = qs.get('meet'), aq = qs.get('agenda'), lq = qs.get('log');
+    if (mq === 'vm' || mq === '1') {
+      setMeetMode('vm');
+      if (aq) { $('#topic').value = aq; saveDraft(); }
+      if (!startTab) startTab = 'meeting';
+    }
+    if (lq === 'vm') { VM.filter = 'vm'; if (!startTab) startTab = 'logs'; }
+    if (mq || aq || lq) {
+      try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
+    }
+  } catch (e) {}
 
   /* 첫 방문에만 소개를 보여 준다 */
   const seenIntro = localStorage.getItem(LS.intro);
-  showTab(seenIntro ? 'office' : 'intro');
+  showTab(startTab || (seenIntro ? 'office' : 'intro'));
   localStorage.setItem(LS.intro, '1');
   if (sync.room) setTimeout(() => { syncNow().catch(() => {}); }, 1200);
   if (!handleSyncHash()) { /* #sync=·#load= 링크가 아니면 그대로 */ }

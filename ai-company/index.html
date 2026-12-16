@@ -39,7 +39,7 @@
 <meta name="apple-mobile-web-app-title" content="AI 회사">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="style.css?v=38">
+<link rel="stylesheet" href="style.css?v=39">
 </head>
 <body>
 <div class="app-shell">
@@ -83,8 +83,6 @@
         <button class="tab" data-tab="office" role="tab">사무실 <span class="tab-badge" id="tabOfficeBadge" hidden></span></button>
         <button class="tab active" data-tab="meeting" role="tab">회의실</button>
         <button class="tab" data-tab="logs" role="tab">기록</button>
-        <a class="tab" href="vm.html" role="tab" style="text-decoration:none;display:inline-flex;align-items:center">VM 회의실</a>
-        <a class="tab" href="meetings.html" role="tab" style="text-decoration:none;display:inline-flex;align-items:center">VM 회의록</a>
         <button class="tab" data-tab="todo" role="tab">할 일 <span class="tab-badge" id="tabTodoBadge" hidden></span></button>
         <button class="tab" data-tab="staff" role="tab">직원</button>
         <button class="tab" data-tab="keys" role="tab">설정</button>
@@ -219,41 +217,74 @@
 
             <div class="carry-hint" id="carryHint" hidden></div>
 
+            <div class="vm-switch" id="meetModePick" role="group" aria-label="회의 실행 방식">
+              <button type="button" class="chip-btn" data-meetmode="vm">🏢 VM 회의 <small>API 키 불필요</small></button>
+              <button type="button" class="chip-btn" data-meetmode="normal">💬 일반 AI 회의</button>
+            </div>
+
             <label class="topic-label">회의 안건
               <textarea id="topic" rows="2" placeholder="예) 우리 회사 첫 번째 상품으로 무엇을 만들까?"></textarea>
             </label>
             <p class="muted draft-note" id="draftNote" hidden>💾 적던 안건이 저장됐어요. 나갔다 와도 그대로 있어요.</p>
             <div class="ideas" id="topicIdeas" aria-label="예시 안건"></div>
-            <div class="settings-grid">
-              <label class="small">회의 방식
-                <select id="mode">
-                  <option value="free" selected>자유 회의</option>
-                  <option value="relay">릴레이 작업 (초안→검토→완성)</option>
-                  <option value="debate">찬반 토론</option>
-                  <option value="simul">동시 답변 (병렬 · 빠름)</option>
-                </select>
-              </label>
-              <label class="small">라운드 수
-                <select id="rounds"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option></select>
-              </label>
-              <label class="small">발언 길이
-                <select id="length"><option value="short">짧게</option><option value="normal" selected>보통</option><option value="long">길게</option></select>
-              </label>
+
+            <div id="vmPane" hidden>
+              <div class="vm-lead">🏢 <b>VM 회의</b> — 으악이 VM에서 총괄 으악이, 클로드 기획팀장, GPT 개발팀장이 구독으로 실제 회의해요. <b>API 키가 필요 없어요.</b></div>
+              <div class="vm-gh">
+                <div class="vm-gh-status off" id="vmGhStatus">○ GitHub 연결 확인 중…</div>
+                <div class="vm-gh-row" id="vmGhForm">
+                  <input id="vmGhPat" type="password" placeholder="GitHub 토큰 (ghp_… / github_pat_…)" autocomplete="off" aria-label="GitHub 토큰">
+                  <button type="button" id="vmGhSave">저장</button>
+                </div>
+                <button type="button" id="vmGhClear" class="ghost" hidden style="min-height:2rem;padding:.25rem .6rem;font-size:.8rem;margin-top:.35rem">저장된 토큰 지우기</button>
+                <p class="muted" style="margin:.35rem 0 0">토큰은 이 브라우저에만 저장돼요(repo 권한). 연결하면 새 창 없이 여기서 바로 [VM회의] 이슈가 접수돼요.</p>
+              </div>
+              <div class="start-row">
+                <button type="button" class="primary" id="btnVmStart">🏢 VM 회의 시작</button>
+                <p class="muted" id="vmStartHint" style="margin:0"></p>
+              </div>
+              <ol class="vm-steps">
+                <li><b>접수</b> — 안건을 넣으면 [VM회의] 이슈가 만들어져요.</li>
+                <li><b>회의</b> — 으악이 VM이 최대 약 5분 안에 안건을 확인해 회의를 진행해요(회의 자체 약 1분).</li>
+                <li><b>결과</b> — 끝나면 아래 <b>🏢 VM 회의 결과</b>에 자동으로 나타나요(30초마다 갱신).</li>
+              </ol>
             </div>
-            <div class="checks">
-              <label class="check"><input type="checkbox" id="webOn"> 🔎 웹 검색으로 최신 정보 확인</label>
-              <label class="check"><input type="checkbox" id="autoOn" checked> 🍿 나 빼고 AI끼리 진행 (나는 지켜보다 아래 입력창으로 끼어들기)</label>
-              <label class="check"><input type="checkbox" id="summaryOn" checked> 끝나면 회의 마무리 (결론 카드)</label>
+
+            <div id="normalPane">
+              <div class="settings-grid">
+                <label class="small">회의 방식
+                  <select id="mode">
+                    <option value="free" selected>자유 회의</option>
+                    <option value="relay">릴레이 작업 (초안→검토→완성)</option>
+                    <option value="debate">찬반 토론</option>
+                    <option value="simul">동시 답변 (병렬 · 빠름)</option>
+                  </select>
+                </label>
+                <label class="small">라운드 수
+                  <select id="rounds"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option></select>
+                </label>
+                <label class="small">발언 길이
+                  <select id="length"><option value="short">짧게</option><option value="normal" selected>보통</option><option value="long">길게</option></select>
+                </label>
+              </div>
+              <div class="checks">
+                <label class="check"><input type="checkbox" id="webOn"> 🔎 웹 검색으로 최신 정보 확인</label>
+                <label class="check"><input type="checkbox" id="autoOn" checked> 🍿 나 빼고 AI끼리 진행 (나는 지켜보다 아래 입력창으로 끼어들기)</label>
+                <label class="check"><input type="checkbox" id="summaryOn" checked> 끝나면 회의 마무리 (결론 카드)</label>
+              </div>
+              <p class="attendees" id="attendees"></p>
+              <div class="start-row"><button class="primary" id="btnStart">회의 시작</button><p class="cost" id="costInfo"></p></div>
+              <p class="muted vault-hint" id="vaultHint" hidden></p>
             </div>
-            <p class="attendees" id="attendees"></p>
-            <div class="start-row"><button class="primary" id="btnStart">VM 회의 시작</button><p class="cost" id="costInfo"></p></div>
-            <p class="muted vault-hint" id="vaultHint" hidden></p>
           </div>
           <div class="card" id="vmResultsWrap" style="margin-top:16px">
-            <h2 style="margin:0 0 6px">🏢 VM 회의 결과</h2>
+            <div class="vm-head">
+              <h2 style="margin:0 0 6px">🏢 VM 회의 결과</h2>
+              <button type="button" class="ghost" id="btnVmAllLogs">🗂️ VM 회의록 전체 보기</button>
+            </div>
             <p class="muted" id="vmResultsUpdated">VM 회의 발언·결론 불러오는 중…</p>
+            <div id="vmTracker" hidden></div>
             <div id="vmResults"><p class="muted">불러오는 중…</p></div>
-            <p><a href="vm.html">VM 회의실에서 새 회의 시작 →</a></p>
           </div>
         </div>
 
@@ -477,11 +508,11 @@
   </div>
 </template>
 
-<script src="vault.js?v=38"></script>
-<script src="qr.js?v=38"></script>
-<script src="app.js?v=38"></script>
-<script src="intro.js?v=38"></script>
-<script src="work.js?v=38"></script>
+<script src="vault.js?v=39"></script>
+<script src="qr.js?v=39"></script>
+<script src="app.js?v=39"></script>
+<script src="intro.js?v=39"></script>
+<script src="work.js?v=39"></script>
 <script src="/visit.js" defer></script>
 </body>
 </html>

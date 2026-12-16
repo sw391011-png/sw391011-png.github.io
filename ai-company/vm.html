@@ -1,80 +1,25 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI 회사 — VM 회의실</title>
-<meta name="description" content="안건을 넣으면 으악이 VM에서 총괄 으악이, 클로드 제작팀, 지피티 이미지 보조가 회의하고 결론을 보여줍니다. API 키 없이 구독으로 실행됩니다.">
+<title>AI 회사 — 회의실로 이동</title>
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://sw391011-png.github.io/ai-company/">
+<meta http-equiv="refresh" content="0; url=./index.html?meet=vm#meeting">
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#0f172a;color:#e5e7eb;line-height:1.7}
-.wrap{max-width:860px;margin:0 auto;padding:24px 18px 60px}
-a{color:#93c5fd}.back{display:inline-block;margin-bottom:14px;text-decoration:none}
-h1{font-size:26px;margin:6px 0}.meta{color:#94a3b8;font-size:14px}
-.box{background:#1e293b;border:1px solid #334155;border-radius:16px;padding:18px;margin:16px 0}
-textarea{width:100%;min-height:76px;border-radius:12px;border:1px solid #475569;background:#0f172a;color:#f8fafc;padding:12px;font-size:16px;font-family:inherit}
-button{margin-top:12px;width:100%;padding:14px;border:0;border-radius:12px;background:linear-gradient(90deg,#fb7185,#f59e0b);color:#111827;font-size:17px;font-weight:700;cursor:pointer}
-button:active{opacity:.85}
-.steps{color:#cbd5e1;font-size:15px}.steps b{color:#fbbf24}
-.meeting{margin:26px 0}.agenda{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:14px 18px}
-.agenda b{color:#fbbf24}
-.card{background:#1e293b;border:1px solid #334155;border-radius:16px;padding:16px 20px;margin:12px 0;white-space:pre-wrap;word-break:break-word}
-.card h3{margin:0 0 8px;font-size:17px;color:#f8fafc}
-.conclusion{border-color:#f59e0b;background:#292524}
-.empty{color:#94a3b8;text-align:center;padding:30px 0}
-</style></head><body><main class="wrap">
-<a class="back" href="./">← AI 회사로 돌아가기</a>
-<img src="euagi.jpg" alt="으악이 기본 아바타" width="72" height="72" style="width:72px;height:72px;object-fit:cover;border-radius:50%;display:block;margin-bottom:8px">
-<h1>🏢 AI 회사 — VM 회의실</h1>
-<p class="meta">회의는 으악이 VM에서 돌아갑니다. 사장님은 나, 총괄은 으악이, 클로드는 제작팀, 지피티는 이미지 보조로 구독으로 참석해요. API 키가 필요 없어요.</p>
-
-<section class="box">
-  <label for="agenda"><b>📌 회의 안건</b></label>
-  <textarea id="agenda" placeholder="예) 랭킹킹 일 방문자수 100명 목표를 어떻게 달성할까?"></textarea>
-  <button id="start">VM 회의 시작</button>
-  <p class="steps">
-    1. 버튼을 누르면 GitHub 이슈 작성 화면이 열려요. <b>Submit new issue</b>만 누르면 접수돼요.<br>
-    2. VM이 최대 약 5분 안에 안건을 확인해 회의를 진행해요 (회의 자체 약 1분).<br>
-    3. 끝나면 이 페이지 아래에 발언과 결론이 나타나요. 자동으로 새로고침돼요.
-  </p>
-</section>
-
-<p class="meta" id="updated">회의록 불러오는 중…</p>
-<div id="list"><p class="empty">불러오는 중…</p></div>
-</main>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0f172a;color:#e5e7eb;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;text-align:center;padding:24px;line-height:1.7}
+a{color:#93c5fd}.box{max-width:420px}
+</style></head><body>
+<div class="box">
+  <p>🏢 VM 회의는 이제 <b>AI 회사</b> 앱 안「회의실」탭에서 열려요.</p>
+  <p><a id="go" href="./index.html?meet=vm#meeting">AI 회사 회의실로 이동</a></p>
+</div>
 <script>
-const REPO = 'sw391011-png/sw391011-png.github.io';
-const agendaParam = new URLSearchParams(location.search).get('agenda');
-if (agendaParam) document.getElementById('agenda').value = agendaParam;
-document.getElementById('start').onclick = () => {
-  const agenda = document.getElementById('agenda').value.trim();
-  if (!agenda) { alert('안건을 입력해 주세요.'); return; }
-  const title = '[VM회의] ' + agenda;
-  const body = '> 이 이슈를 제출하면 으악이 VM이 회의를 시작합니다. 제목을 바꾸지 마세요.\n\n' + agenda;
-  const url = 'https://github.com/' + REPO + '/issues/new?title=' +
-    encodeURIComponent(title) + '&body=' + encodeURIComponent(body);
-  window.open(url, '_blank');
-};
-const esc = s => String(s || '').replace(/[&<>"']/g, c =>
-  ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-async function load() {
-  try {
-    const res = await fetch('meetings.json?t=' + Date.now(), {cache: 'no-store'});
-    if (!res.ok) throw new Error(res.status);
-    const data = await res.json();
-    document.getElementById('updated').textContent =
-      '마지막 갱신: ' + (data.updated_at || '') + ' · 회의 ' + data.meetings.length + '건';
-    document.getElementById('list').innerHTML = data.meetings.length
-      ? data.meetings.map(m =>
-          '<section class="meeting"><div class="agenda"><b>📌 안건</b> ' +
-          esc(m.agenda) + '<br><span class="meta">' + esc(m.when) + ' KST</span></div>' +
-          m.sections.map(s =>
-            '<div class="card' + (s.heading.includes('결론') ? ' conclusion' : '') +
-            '"><h3>' + esc(s.heading) + '</h3>' + esc(s.body) + '</div>').join('') +
-          '</section>').join('')
-      : '<p class="empty">아직 회의가 없어요. 위에서 첫 안건을 넣어 보세요.</p>';
-  } catch (e) {
-    document.getElementById('updated').textContent = '회의록을 아직 불러오지 못했어요. 잠시 뒤 자동으로 다시 시도해요.';
-  }
-}
-load();
-setInterval(load, 30000);
+(function () {
+  var q = new URLSearchParams(location.search);
+  var agenda = q.get('agenda') || '';
+  var to = './index.html?meet=vm' + (agenda ? '&agenda=' + encodeURIComponent(agenda) : '') + '#meeting';
+  var go = document.getElementById('go'); if (go) go.href = to;
+  location.replace(to);
+})();
 </script>
 </body></html>

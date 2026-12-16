@@ -1405,3 +1405,61 @@ button.primary:hover:not(:disabled) { background: var(--grad); color: #fff; }
   .wk-mode button { flex-direction: column; align-items: flex-start; gap: .05rem; }
 }
 
+
+/* ── v39: VM 회의 통합 (별도 화면 없이 회의실·기록 안에서) ───────── */
+.vm-switch { display: flex; gap: .4rem; flex-wrap: wrap; margin: 0 0 .7rem; }
+.vm-switch .chip-btn small { font-size: .68rem; font-weight: 600; opacity: .85; margin-left: .15rem; }
+.vm-switch .chip-btn.on { background: var(--grad); }
+.vm-lead { background: color-mix(in srgb, var(--violet) 10%, var(--surface-2)); border: 1px solid color-mix(in srgb, var(--violet) 30%, var(--line)); border-radius: var(--r-md); padding: .65rem .8rem; font-size: .86rem; color: var(--text-2); line-height: 1.55; margin: .35rem 0 .6rem; }
+.vm-gh { border: 1px solid var(--line); border-radius: var(--r-md); padding: .6rem .75rem; margin: .5rem 0; background: var(--surface-2); }
+.vm-gh-status { font-size: .84rem; font-weight: 700; margin-bottom: .35rem; display: flex; align-items: center; gap: .35rem; flex-wrap: wrap; }
+.vm-gh-status.on { color: var(--ok); }
+.vm-gh-status.off { color: var(--text-3); }
+.vm-gh-status.err { color: var(--danger); }
+.vm-gh-row { display: flex; gap: .4rem; flex-wrap: wrap; }
+.vm-gh-row input { flex: 1 1 12rem; min-width: 0; font-family: var(--f-mono); }
+.vm-gh-row button { flex: 0 0 auto; }
+.vm-steps { margin: .55rem 0 0; padding-left: 1.15rem; color: var(--text-3); font-size: .8rem; line-height: 1.65; }
+.vm-steps li { margin: .1rem 0; }
+.vm-track { margin: .2rem 0 .8rem; }
+.vm-req { display: flex; gap: .5rem; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; border: 1px solid var(--line); border-radius: var(--r-md); padding: .55rem .7rem; margin: .35rem 0; background: var(--surface-2); font-size: .86rem; }
+.vm-req-main { min-width: 0; flex: 1 1 12rem; }
+.vm-req-main b { display: block; font-size: .9rem; line-height: 1.45; }
+.vm-badge { display: inline-block; font-size: .7rem; font-weight: 800; border-radius: 999px; padding: .08rem .5rem; margin-right: .3rem; vertical-align: middle; letter-spacing: .01em; }
+.vm-badge.vm { background: color-mix(in srgb, var(--violet) 22%, transparent); color: var(--violet); }
+.vm-badge.open { background: color-mix(in srgb, var(--warn) 20%, transparent); color: var(--warn); }
+.vm-badge.done { background: color-mix(in srgb, var(--ok) 20%, transparent); color: var(--ok); }
+.vm-meet { border: 1px solid var(--line); border-radius: var(--r-md); padding: .55rem .75rem; margin: .45rem 0; background: var(--surface); }
+.vm-meet > summary { cursor: pointer; list-style: none; display: flex; flex-direction: column; gap: .12rem; }
+.vm-meet > summary::-webkit-details-marker { display: none; }
+.vm-meet > summary .vm-meet-title { font-weight: 700; font-size: .92rem; }
+.vm-meet > summary .vm-meet-meta { font-size: .76rem; color: var(--text-3); }
+.vm-meet[open] > summary { margin-bottom: .5rem; padding-bottom: .45rem; border-bottom: 1px solid var(--line); }
+.vm-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; flex-wrap: wrap; }
+.vm-head h2 { margin: 0; }
+.vm-head button { min-height: 2rem; padding: .25rem .65rem; font-size: .8rem; }
+.vm-sec { border: 1px solid var(--line); border-radius: var(--r-md); padding: .65rem .8rem; margin: .5rem 0; background: var(--surface-2); }
+.vm-sec h4 { margin: 0 0 .3rem; font-size: .9rem; }
+.vm-sec .vm-sec-body { font-size: .88rem; color: var(--text-2); line-height: 1.65; }
+.vm-sec.conclusion { border-color: color-mix(in srgb, var(--warn) 55%, var(--line)); background: color-mix(in srgb, var(--warn) 8%, var(--surface-2)); }
+.vm-sec.conclusion .vm-sec-body { color: var(--text); }
+.vm-sec-body p { margin: .3rem 0; }
+.vm-sec-body ul, .vm-sec-body ol { margin: .3rem 0; padding-left: 1.15rem; }
+.vm-sec-body li { margin: .22rem 0; }
+.vm-sec-body strong { color: var(--text); }
+.vm-actions { display: flex; gap: .4rem; flex-wrap: wrap; margin: .45rem 0 .1rem; }
+.vm-actions button { min-height: 2.1rem; padding: .3rem .7rem; font-size: .82rem; }
+.vm-latest { padding: .65rem .8rem; border: 1px solid color-mix(in srgb, var(--brand) 38%, var(--line)); border-radius: var(--r-md); background: var(--surface-2); margin: .45rem 0 .7rem; }
+.vm-latest h3 { margin: .25rem 0 .45rem; font-size: 1rem; }
+.vm-latest .vm-sec { background: transparent; }
+.vm-filter { margin: .2rem 0 .55rem; }
+.vm-logsec-title { font-size: .82rem; font-weight: 800; color: var(--text-3); margin: .9rem 0 .25rem; letter-spacing: .02em; }
+.vm-empty { color: var(--text-3); font-size: .86rem; padding: .6rem 0; margin: 0; }
+.vm-note { font-size: .8rem; color: var(--text-3); margin: .35rem 0 0; }
+.vm-mdlink { display: inline-flex; align-items: center; padding: .3rem .7rem; border: 1px solid var(--line); border-radius: var(--r-md); font-size: .82rem; font-weight: 600; min-height: 2.1rem; }
+.vm-mdlink:hover { text-decoration: none; background: var(--tint-2); }
+@media (max-width: 600px) {
+  .vm-switch .chip-btn { flex: 1 1 auto; }
+  .vm-actions button { flex: 1 1 auto; }
+  .vm-head button { width: 100%; }
+}
