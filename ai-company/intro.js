@@ -9,16 +9,17 @@
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   const DEFAULT = [
-    { emoji: '👑', name: '나', title: 'CEO', provider: 'human', model: '' },
-    { emoji: '📋', name: '지피티', title: '기획팀장', provider: 'manual', model: 'ChatGPT' },
-    { emoji: '🛠️', name: '제미나이', title: '개발팀장', provider: 'manual', model: 'Gemini' },
-    { emoji: '📣', name: '클로드', title: '마케팅팀장', provider: 'manual', model: 'Claude' }
+    { emoji: '👑', name: '나', title: '사장님', provider: 'human', model: '' },
+    { emoji: '🐢', name: '으악이', title: '총괄 CEO', provider: 'manual', model: '뮤즈' },
+    { emoji: '🛠️', name: '클로드', title: '제작팀', provider: 'manual', model: 'Claude' },
+    { emoji: '🎬', name: '제미나이', title: '영상팀', provider: 'manual', model: 'Gemini' },
+    { emoji: '🎨', name: '지피티', title: '이미지 보조', provider: 'manual', model: 'ChatGPT' }
   ];
 
   function staffList() {
     try {
       const c = JSON.parse(localStorage.getItem('aico_conf_v1'));
-      if (c && Array.isArray(c.staff) && c.staff.length) return { staff: c.staff.slice(0, 4), company: (c.company && c.company.name) || 'AI 회사' };
+      if (c && Array.isArray(c.staff) && c.staff.length) return { staff: c.staff.slice(0, 5), company: (c.company && c.company.name) || 'AI 회사' };
     } catch (e) {}
     return { staff: DEFAULT, company: 'AI 회사' };
   }
@@ -32,17 +33,18 @@
     if (/gemini|제미나이/i.test(name)) return { key: 'gemini', label: 'Gemini', color: '#5b7cfa', hair: '#1d1d2b', shirt: '#4b5fd6', tone: '#efc9a6' };
     if (/claude|클로드|anthropic/i.test(name)) return { key: 'claude', label: 'Claude', color: '#d97757', hair: '#6b3b22', shirt: '#c4673f', tone: '#f8d6bd' };
     if (/피클|pickle/i.test(name)) return { key: 'pickle', label: '피클', color: '#7bb342', hair: '#2e3b1f', shirt: '#6a9c37', tone: '#f6d2b8' };
-    if (/뮤즈|muse|meta/i.test(name)) return { key: 'muse', label: '뮤즈', color: '#a06cf0', hair: '#2a1d3b', shirt: '#8c5ad8', tone: '#f3cdb0' };
+    if (/으악이|뮤즈|muse|meta/i.test(name) || /으악이/.test(s.name || '')) return { key: 'muse', label: '으악이(뮤즈)', color: '#a06cf0', hair: '#2a1d3b', shirt: '#8c5ad8', tone: '#f3cdb0' };
     return { key: 'etc', label: m || 'AI', color: '#8a93a6', hair: '#333', shirt: '#5c6475', tone: '#f3cdb0' };
   }
 
   /* 무슨 일을 하는지: 소품과 말버릇 */
   function jobOf(s, i) {
     const t = String(s.title || '') + ' ' + String(s.role || '');
-    if (i === 0 || /CEO|대표|사장|위원장|편집장/.test(t)) return { key: 'ceo', prop: 'crown', label: '결정', says: ['그래서 결론은?', '0원으로 시작할 방법부터!', '좋아요, 그걸로 갑시다'], desc: '안건을 내고, 의견이 갈리면 결정해요. 마지막에 결론 카드를 정리해요.' };
-    if (/기획|PM|전략|작가/.test(t)) return { key: 'plan', prop: 'clipboard', label: '기획', says: ['타깃부터 한 문장으로', '핵심 기능은 3개만', '경쟁 서비스와 다른 점은?'], desc: '아이디어를 고객·시장 관점의 기획안으로 바꿔요.' };
-    if (/개발|CTO|엔지니어|기술|재무|분석/.test(t)) return { key: 'dev', prop: 'laptop', label: '실행', says: ['시제품은 1주면 돼요', '그 기능은 2차로 미루죠', '숫자로 계산해 볼게요'], desc: '되는지, 얼마나 걸리는지, 무엇으로 만들지 현실적으로 따져요.' };
-    if (/마케팅|홍보|영업|SNS|세일즈/.test(t)) return { key: 'mkt', prop: 'megaphone', label: '홍보', says: ['무료 샘플 10곳부터!', '첫 고객 목표는 10명', '제목이 반은 먹고 들어가요'], desc: '어떻게 알리고 첫 고객을 데려올지 생각해요.' };
+    if (/사장님/.test(t)) return { key: 'ceo', prop: 'crown', label: '사장님', says: ['그래서 결론은?', '0원으로 시작할 방법부터!', '좋아요, 그걸로 갑시다'], desc: '회사의 주인인 사장님. 안건을 내고 최종 결정을 내려요.' };
+    if (/총괄/.test(t)) return { key: 'chief', prop: 'clipboard', label: '총괄', says: ['연결하고, 맡기고, 검수할게요', '결정 후보로 정리해 올릴게요', '사장님, 이 안 어떠세요?'], desc: '직원들을 연결하고, 일을 맡기고 지시하고, 결과를 받아 검수해요.' };
+    if (/제작/.test(t)) return { key: 'make', prop: 'laptop', label: '제작', says: ['카드·편집 패키지로 만들게요', '게시까지 협의하죠', '완성본으로 낼게요'], desc: '카드·편집 패키지를 만들고 제작·게시를 협의해요.' };
+    if (/영상/.test(t)) return { key: 'video', prop: 'megaphone', label: '영상', says: ['장면 영상으로 만들게요', '화면이 내용과 맞는지 볼게요', '이미지부터 잡죠'], desc: '이미지·영상을 맡고 장면 영상을 제작해요.' };
+    if (/이미지/.test(t)) return { key: 'image', prop: 'note', label: '이미지 보조', says: ['캐릭터 시트부터 만들게요', '이미지 재료 준비할게요', '보조 이미지 낼게요'], desc: '캐릭터 시트와 캐릭터·이미지 보조를 맡아요.' };
     if (/비평|리스크|검토|비관|팩트/.test(t)) return { key: 'risk', prop: 'magnifier', label: '검토', says: ['그 가정은 위험해요', '최악의 경우는요?', '근거가 더 필요해요'], desc: '허점과 위험을 찾아내고 고칠 점을 제안해요.' };
     return { key: 'etc', prop: 'note', label: '의견', says: ['제 생각엔요…', '한 가지 보태면', '좋은 지적이에요'], desc: '맡은 분야의 관점에서 의견을 내요.' };
   }
@@ -50,6 +52,7 @@
   /* 사람 모양 SVG (정면, 상반신). 표정·소품으로 성격을 드러낸다 */
   function person(s, i, size) {
     const b = brainOf(s), j = jobOf(s, i), id = 'p' + i + Math.random().toString(36).slice(2, 6);
+    if (s.name === '으악이') return `<img class="person euagi-photo" src="euagi.jpg" alt="으악이 기본 아바타" width="${size}" height="${size}" style="width:${size}px;height:${size}px;object-fit:cover;border-radius:50%;display:block;margin:0 auto" loading="lazy">`;
     const hair = {
       human: `<path d="M34 40c0-16 11-24 26-24s26 8 26 24c-6-7-14-10-26-10s-20 3-26 10z" fill="${b.hair}"/>`,
       gpt: `<path d="M33 44c-1-18 11-28 27-28s28 10 27 28c-4-9-12-13-20-13-6 4-17 6-34 13z" fill="${b.hair}"/>`,
@@ -93,7 +96,7 @@
   /* 조직도 */
   function renderOrg(data) {
     const box = document.getElementById('introOrg'); if (!box) return;
-    const [ceo, ...team] = data.staff;
+    const [boss, ...team] = data.staff;
     const card = (s, i) => {
       const b = brainOf(s), j = jobOf(s, i);
       return `<div class="org-card" style="--c:${b.color}">
@@ -104,15 +107,15 @@
         <div class="org-says">“${esc(j.says[0])}”</div>
       </div>`;
     };
-    box.innerHTML = `<div class="org-top">${card(ceo, 0)}</div><div class="org-line" aria-hidden="true"></div><div class="org-team">${team.map((s, i) => card(s, i + 1)).join('')}</div>`;
+    box.innerHTML = `<div class="org-top">${card(boss, 0)}</div><div class="org-line" aria-hidden="true"></div><div class="org-team">${team.map((s, i) => card(s, i + 1)).join('')}</div>`;
   }
 
   /* 사무실 장면: 회의 테이블에 둘러앉아 차례로 말한다 */
   let timer = null;
   function renderOffice(data) {
     const box = document.getElementById('office'); if (!box) return;
-    const seats = [[50, 22], [82, 50], [50, 77], [18, 50]];
-    const list = data.staff.slice(0, 4);
+    const seats = [[50, 18], [84, 42], [72, 80], [28, 80], [16, 42]];
+    const list = data.staff.slice(0, 5);
     box.innerHTML = `<div class="room">
       <div class="room-wall"><div class="window"></div><div class="board">📌 오늘의 안건<br><b>첫 상품, 무엇으로 시작할까?</b></div><div class="clock">🕒</div></div>
       <div class="room-floor">
