@@ -1378,6 +1378,9 @@ button.primary:hover:not(:disabled) { background: var(--grad); color: #fff; }
 /* 폰·태블릿: 사무실 바닥을 낮춰 다른 카드와 균형 */
 @media (max-width: 900px) {
   .vo-floor { height: 244px; }
+  /* 사내 채팅이 화면 밖으로 넘치지 않게: 카드는 내용만큼, 대화 목록만 스크롤 */
+  .rm-card { height: auto; }
+  .rm-list { flex: 0 1 auto; min-height: 7rem; max-height: 46vh; }
 }
 /* 폰(560px 이하): 사무실 바닥을 더 낮추고, 업무 공간과 회의실을 위아래로 놓고 책상은 한 줄 */
 @media (max-width: 560px) {
