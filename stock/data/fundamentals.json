@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-17T01:07:00+09:00",
+ "updated": "2026-12-17T01:17:22+09:00",
  "items": [
   {
    "ticker": "000660",
@@ -143,9 +143,9 @@
   },
   {
    "per": null,
-   "pbr": 41.9331,
+   "pbr": 42.084793,
    "eps": 8.85,
-   "marketCap": 4700143353856,
+   "marketCap": 4717146537984,
    "divYield": 0.32,
    "high52w": 360.83,
    "low52w": 243.42,
@@ -155,9 +155,9 @@
   },
   {
    "per": null,
-   "pbr": 4.337879,
-   "eps": 12.37,
-   "marketCap": 2662248742912,
+   "pbr": 4.3447504,
+   "eps": 12.57,
+   "marketCap": 2666465853440,
    "divYield": null,
    "high52w": 287.2,
    "low52w": 196.0,
@@ -167,9 +167,9 @@
   },
   {
    "per": null,
-   "pbr": 6.622784,
+   "pbr": 6.632255,
    "eps": 19.16,
-   "marketCap": 3115734007808,
+   "marketCap": 3120189931520,
    "divYield": 0.92,
    "high52w": 559.15,
    "low52w": 349.2,
@@ -179,21 +179,21 @@
   },
   {
    "per": null,
-   "pbr": 10.738134,
+   "pbr": 10.725501,
    "eps": 8.98,
-   "marketCap": 2855999897600,
+   "marketCap": 2852639997952,
    "divYield": 0.81,
    "high52w": 243.37,
-   "low52w": 118.52,
+   "low52w": 118.25,
    "beta": 2.318,
    "ticker": "NVDA",
    "market": "US"
   },
   {
    "per": null,
-   "pbr": 38.52607,
-   "eps": 1.52,
-   "marketCap": 432673488896,
+   "pbr": 38.380177,
+   "eps": 1.49,
+   "marketCap": 431035023360,
    "divYield": null,
    "high52w": 212.94,
    "low52w": 106.37,
@@ -203,9 +203,9 @@
   },
   {
    "per": null,
-   "pbr": 16.007174,
+   "pbr": 15.969099,
    "eps": 0.9,
-   "marketCap": 1429198733312,
+   "marketCap": 1425799249920,
    "divYield": null,
    "high52w": 498.83,
    "low52w": 297.38,
