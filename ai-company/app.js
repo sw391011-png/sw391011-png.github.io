@@ -1,8 +1,9 @@
 /* =========================================================================
-   AI 회사 — 단톡방 (v40)  app.js
+   AI 회사 — 단톡방 (v45)  app.js
    · 방 1개 = 라벨 '단톡' 이슈 1개, 메시지 1개 = 댓글 1개 (비공개 저장소)
    · 열린 방은 8초마다 새로 읽는다. 닫힌 방은 읽지 않는다.
    · 토큰이 없을 때는 설정 탭에서만 연결을 안내한다.
+   · v45: 입력창에 "/"를 치면 방별 명령어(/제목 · /블로그) 목록이 뜬다.
    ========================================================================= */
 (function () {
   'use strict';
@@ -447,6 +448,7 @@
     var r = null;
     for (var i = 0; i < S.rooms.length; i++) if (S.rooms[i].number === n) r = S.rooms[i];
     S.room = { number: n, title: r ? r.title : ('방 ' + n), labels: r ? r.labels : [], typing: r ? r.typing : [], comments: [] };
+    hideSlash();
     $('roomListPane').hidden = true;
     $('roomView').hidden = false;
     $('msgs').innerHTML = '<p class="muted small" style="text-align:center;margin:20px 0">불러오는 중…</p>';
@@ -456,6 +458,7 @@
   }
   function closeRoom() {
     S.room = null;
+    hideSlash();
     $('roomView').hidden = true;
     $('roomListPane').hidden = false;
     renderRooms();
@@ -992,6 +995,7 @@
     var prev = input.value;
     input.value = ''; input.style.height = 'auto';
     hideMention();
+    hideSlash();
     var optimistic = {
       id: 'tmp' + Date.now(), mine: true, ai: false, notice: false, name: '사장님',
       text: t, at: new Date().toISOString()
@@ -1033,6 +1037,7 @@
     if (!m) { hideMention(); return; }
     var cands = mentionCandidates(m[2]);
     if (!cands.length) { hideMention(); return; }
+    hideSlash();
     mentionQuery = m[2];
     mentionIdx = 0;
     var pop = $('mentionPop');
@@ -1062,6 +1067,68 @@
     var t = $('msgInput');
     t.style.height = 'auto';
     t.style.height = Math.min(132, t.scrollHeight) + 'px';
+  }
+
+  /* ── / 명령어 (방별 슬래시 명령) ──────────────────────── */
+  var SLASH = [
+    { cmd: '/제목', room: '동화', icon: '📖',
+      desc: '다음 동화 제목 후보 3개 + 썸네일 문구 2개(8자 이내) + 제미나이 원작·저작권 확인' },
+    { cmd: '/블로그', room: '랭킹킹', icon: '🛒',
+      desc: '이번 주 가격 내린 상품 TOP 10 네이버 블로그 초안 (item/ 링크 포함)' }
+  ];
+  function slashFor(title) {
+    var t = String(title || '');
+    return SLASH.filter(function (c) { return t.indexOf(c.room) >= 0; });
+  }
+  var slashIdx = 0;
+  function updateSlash() {
+    var pop = $('slashPop'), input = $('msgInput');
+    if (!pop || !input) return;
+    var pos = input.selectionStart;
+    if (pos == null) pos = input.value.length;
+    var m = input.value.slice(0, pos).match(/(^|\s)\/([^\s\/]{0,12})$/);
+    if (!m) { hideSlash(); return; }
+    var q = String(m[2] || '').toLowerCase();
+    var list = slashFor(S.room && S.room.title);
+    slashIdx = 0;
+    hideMention();
+    if (!list.length) {
+      /* 이 방에 쓸 수 있는 명령어가 없을 때의 안내 */
+      pop.innerHTML = '<div class="sp-head">이 방에는 전용 명령어가 없어요</div>' +
+        '<div class="sp-empty">' + SLASH.map(function (c) {
+          return '<b>' + esc(c.cmd) + '</b> — ' + esc(c.room) + '방';
+        }).join('<br>') + '</div>';
+      pop.dataset.n = '0';
+      pop.hidden = false;
+      return;
+    }
+    var shown = q ? list.filter(function (c) { return c.cmd.slice(1).toLowerCase().indexOf(q) === 0; }) : list.slice();
+    var head = '이 방에서 쓸 수 있는 명령어';
+    if (!shown.length) { shown = list.slice(); head = '“/' + esc(q) + '” 대신 이 명령어를 써요'; }
+    pop.innerHTML = '<div class="sp-head">' + head + '</div>' + shown.map(function (c, i) {
+      return '<button type="button" data-cmd="' + esc(c.cmd) + '" class="' + (i === 0 ? 'on' : '') + '">' +
+        '<span class="sp-ic">' + c.icon + '</span>' +
+        '<span class="sp-tx"><b>' + esc(c.cmd) + '</b><small>' + esc(c.desc) + '</small></span></button>';
+    }).join('');
+    pop.dataset.n = String(shown.length);
+    pop.hidden = false;
+    Array.prototype.forEach.call(pop.querySelectorAll('button'), function (b) {
+      b.onmousedown = function (e) { e.preventDefault(); insertSlash(b.dataset.cmd); };
+      b.onclick = function (e) { e.preventDefault(); insertSlash(b.dataset.cmd); };
+    });
+  }
+  function hideSlash() { var p = $('slashPop'); if (p) p.hidden = true; }
+  function insertSlash(cmd) {
+    var input = $('msgInput');
+    if (!input) return;
+    var pos = input.selectionStart;
+    if (pos == null) pos = input.value.length;
+    var before = input.value.slice(0, pos).replace(/(^|\s)\/[^\s\/]{0,12}$/, function (all, sp) { return sp + cmd; });
+    input.value = before + input.value.slice(pos);
+    input.selectionStart = input.selectionEnd = before.length;
+    input.focus();
+    hideSlash();
+    autoGrow();
   }
 
   /* ── 상태 읽기 (휴가) ─────────────────────────────────── */
@@ -1131,14 +1198,28 @@
       sendMessage($('msgInput').value);
     });
     var input = $('msgInput');
-    input.addEventListener('input', function () { autoGrow(); updateMention(); });
+    input.addEventListener('input', function () { autoGrow(); updateMention(); updateSlash(); });
     input.addEventListener('keydown', function (e) {
       if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
         e.preventDefault();
+        if (!$('slashPop').hidden && $('slashPop').dataset.n !== '0') {
+          var sc = $('slashPop').querySelector('button.on') || $('slashPop').querySelector('button');
+          if (sc) { insertSlash(sc.dataset.cmd); return; }
+        }
         if (!$('mentionPop').hidden) { var on = $('mentionPop').querySelector('button.on'); if (on) { insertMention(on.dataset.mn); return; } }
         sendMessage(input.value);
       }
-      if (e.key === 'Escape') hideMention();
+      if (e.key === 'Escape') { hideMention(); hideSlash(); }
+      if (e.key === 'ArrowDown' && !$('slashPop').hidden && $('slashPop').dataset.n !== '0') {
+        e.preventDefault();
+        var sl = $('slashPop').querySelectorAll('button');
+        if (sl.length) { slashIdx = (slashIdx + 1) % sl.length; Array.prototype.forEach.call(sl, function (x, i) { x.classList.toggle('on', i === slashIdx); }); }
+      }
+      if (e.key === 'ArrowUp' && !$('slashPop').hidden && $('slashPop').dataset.n !== '0') {
+        e.preventDefault();
+        var su = $('slashPop').querySelectorAll('button');
+        if (su.length) { slashIdx = (slashIdx - 1 + su.length) % su.length; Array.prototype.forEach.call(su, function (x, i) { x.classList.toggle('on', i === slashIdx); }); }
+      }
       if (e.key === 'ArrowDown' && !$('mentionPop').hidden) {
         e.preventDefault();
         var items = $('mentionPop').querySelectorAll('button');
@@ -1150,7 +1231,7 @@
         if (it.length) { mentionIdx = (mentionIdx - 1 + it.length) % it.length; it.forEach(function (x, i) { x.classList.toggle('on', i === mentionIdx); }); }
       }
     });
-    input.addEventListener('blur', function () { setTimeout(hideMention, 120); });
+    input.addEventListener('blur', function () { setTimeout(function () { hideMention(); hideSlash(); }, 120); });
 
     $('btnOrganize').onclick = function () {
       if (!S.room) return;
@@ -1211,7 +1292,8 @@
   window.__aico = {
     S: S, md: md, parseNotice: parseNotice, parseTask: parseTask,
     renderMessages: renderMessages, renderNotice: renderNotice, renderRooms: renderRooms,
-    renderTodo: renderTodo, renderMembers: renderMembers, renderSettings: renderSettings, goTab: goTab
+    renderTodo: renderTodo, renderMembers: renderMembers, renderSettings: renderSettings, goTab: goTab,
+    slashFor: slashFor, updateSlash: updateSlash
   };
 
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
