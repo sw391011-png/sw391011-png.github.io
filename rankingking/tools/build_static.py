@@ -37,6 +37,7 @@ PRICE_PAGE_CAP = 300         # 한 번에 만드는 가격 변동 페이지 수 
 COMPARE_DIR = "compare"      # 몰 간 최저가 비교(compare/index.html, compare/{슬러그}.html)
 ITEM_DIR = "item"            # 상품별 가격·순위 기록(item/{슬러그}.html, 랭킹 등장 상위 300개)
 ITEM_PAGE_CAP = 300
+ITEM_MALL_MIN = 10           # 몰 랭킹 페이지에 보이는 상품 중 기록 페이지가 있는 상품 수의 하한(300개에 더해 채운다)
 ITEM_PER_MALL_CAP = 40
 SEASON_DIR = "season"        # 시즌 기획 페이지(season/christmas.html, season/seollal.html)
 RSS_PATH = "rss.xml"         # 주간·시즌·최신 랭킹·비교 RSS
@@ -1768,7 +1769,7 @@ ITEM_MADE = []
 
 
 def item_pages():
-    """가격 기록이 쌓인 상품 중 랭킹 등장 횟수 상위 300개의 정적 페이지.
+    """가격 기록이 쌓인 상품 중 랭킹 등장 횟수 상위 300개 + 몰별 최소 ITEM_MALL_MIN개의 정적 페이지.
 
     가격은 data/price-history의 실제 관측값만 쓰고, 순위는 data/rank-history에
     쌓인 날짜별 값만 쓴다(없는 날은 빈 칸).
@@ -1803,6 +1804,19 @@ def item_pages():
         picked.append(c)
         if len(picked) >= ITEM_PAGE_CAP:
             break
+    # 몰 랭킹 페이지에서 이어질 곳이 없는 몰이 없도록, 지금 보이는 상품을 순위 순으로 더 채운다.
+    by_id = {(c["m"], c["id"]): c for c in cand}
+    chosen = {(c["m"], c["id"]) for c in picked}
+    for key in {c["m"]: None for c in cand}:
+        tabs = data(key).get("tabs") or {}
+        shown = sorted((int(it["rank"]), n, str(it["id"]))
+                       for n, t in enumerate(MALLS[key]["tabs"] or tuple(tabs)) for it in tabs[t]["items"][:TOP_N])
+        ids = list(dict.fromkeys((key, pid) for _, _, pid in shown))
+        lack = ITEM_MALL_MIN - sum(1 for k in ids if k in chosen)
+        for k in [k for k in ids if k in by_id and k not in chosen][:max(0, lack)]:
+            chosen.add(k)
+            picked.append(by_id[k])
+    picked.sort(key=lambda c: -c["n"])  # 목록 페이지는 관측 일수 순
 
     for c in picked:
         key, pid, p, obs = c["m"], c["id"], c["p"], c["obs"]
@@ -1898,10 +1912,10 @@ def item_pages():
         with_photo = sum(1 for m in ITEM_MADE if m["img"])
         page(f"{ITEM_DIR}/",
              f"상품별 가격·순위 기록 — 랭킹에 오른 {len(ITEM_MADE)}개 상품 | 랭킹킹",
-             (f"17개 쇼핑몰 랭킹에 가장 자주 오른 상품 {len(ITEM_MADE)}개의 날짜별 가격과 순위 기록입니다(최대 300개). "
+             (f"17개 쇼핑몰 랭킹에 자주 오른 상품과 몰별 상위 상품 {len(ITEM_MADE)}개의 날짜별 가격과 순위 기록입니다. "
               "최저·최고·평균과 추이 그래프, 전일 대비 변동을 함께 봅니다."),
              f'<section class="ranking-hero"><h1>상품별 가격·순위 기록</h1>'
-             f'<p>랭킹킹이 매일 같은 상품 ID로 관측한 가격 기록 중, 랭킹에 가장 많이 오른 {len(ITEM_MADE)}개 상품을 골랐습니다. '
+             f'<p>랭킹킹이 매일 같은 상품 ID로 관측한 가격 기록 중, 랭킹에 자주 오른 상품과 몰별 상위 상품 {len(ITEM_MADE)}개를 골랐습니다. '
              f'날짜별 가격과 순위 변동, 최저·최고·평균을 한 페이지에 정리했습니다.</p>'
              f'<p>순위 기록은 이 페이지를 만든 날부터 날짜별로 쌓입니다. 관측하지 못한 날은 건너뜜니다.</p>'
              f'<p class="ranking-links">{link(COMPARE_DIR + "/", "몰별 최저가 비교")} · '
