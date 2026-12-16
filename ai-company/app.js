@@ -1454,18 +1454,10 @@ claude</pre>
   ['input', 'change'].forEach(ev => $('#meetingSetup').addEventListener(ev, saveDraft));
   $('#meetingSetup').addEventListener('click', () => setTimeout(() => { if (!current) saveDraft(); }, 0));
 
+  /* 회의 시작은 진짜 AI가 도는 VM 회의실로 바로 연결한다 (입력한 안건 전달) */
   $('#btnStart').addEventListener('click', () => {
     const topic = $('#topic').value.trim();
-    if (!topic) { $('#topic').focus(); return alertBox('회의 안건을 입력해 주세요.'); }
-    if (!conf.staff.length) return alertBox('직원을 먼저 추가해 주세요.');
-    current = newMeeting(topic);
-    persistMeeting(current);
-    $('#topic').value = ''; saveDraft();
-    $('#meetingSetup').hidden = true;
-    $('#chatWrap').hidden = false;
-    renderChat();
-    syncMeetingView();
-    runRounds(parseInt($('#rounds').value, 10), $('#summaryOn').checked);
+    location.href = 'vm.html' + (topic ? '?agenda=' + encodeURIComponent(topic) : '');
   });
 
   $('#btnStop').addEventListener('click', () => { if (ctrl) ctrl.abort(); });
@@ -2240,6 +2232,8 @@ claude</pre>
   }
   function renderCost() {
     const box = $('#costInfo'); if (!box) return;
+    box.innerHTML = '🏢 VM 회의실에서 클로드·GPT가 진짜로 회의해요 · API 요금 없음';
+    return;
     const e = estimateCost();
     const extra = [e.bridge ? `PC 연결기 자동 발언 ${e.bridge}번(구독 사용량)` : '', e.chat ? `채팅창 붙여넣기 ${e.chat}번` : ''].filter(Boolean).join(' · ');
     if (!e.calls) { box.innerHTML = '💸 API 요금 없음' + (extra ? ' · ' + extra : ''); return; }
@@ -2465,7 +2459,7 @@ claude</pre>
   $('#heroCard').addEventListener('click', openSample);
   $('#btnIntroSample').addEventListener('click', openSample);
   $('#btnIntro').addEventListener('click', () => showTab('intro'));
-  $('#btnIntroStart').addEventListener('click', () => { showTab('meeting'); $('#topic').focus(); });
+  $('#btnIntroStart').addEventListener('click', () => { location.href = 'vm.html'; });
 
   /* ── 자동 대화 켜기 안내 ─────────────────────────────── */
   /* 무료 Gemini 키 그림 안내 (회의 시작 안내·API 키 탭에서 같이 쓴다) */
