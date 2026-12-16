@@ -822,18 +822,31 @@
       .replace(/대화이/g, '대화가').replace(/대화을/g, '대화를').replace(/대화은/g, '대화는');
   }
 
-  /* ── 보관함 (읽기 전용) ───────────────────────────────── */
+  /* ── 보관함 (읽기 전용, aico-office Contents API) ─────── */
+  function b64ToText(b64) {
+    var bin = atob(String(b64 || '').replace(/\n/g, ''));
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder('utf-8').decode(bytes);
+  }
   function loadArchive() {
     if (S.archive) { renderArchive(); return; }
-    fetch('meetings.json', { cache: 'no-store' }).then(function (r) {
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      return r.json();
-    }).then(function (j) {
-      S.archive = (j && j.meetings) || [];
+    var note = $('archiveNote'), list = $('archiveList');
+    if (!S.token) {
+      if (note) note.textContent = '설정에서 연결을 마치면 지난 기록을 볼 수 있어요.';
+      if (list) list.innerHTML = '';
+      return;
+    }
+    if (list) list.innerHTML = '<p class="muted small">불러오는 중…</p>';
+    gh('/repos/' + REPO + '/contents/archive/index.json').then(function (j) {
+      if (!j || !j.content) throw new Error('empty');
+      var idx = JSON.parse(b64ToText(j.content));
+      S.archive = (idx && idx.meetings) || [];
       renderArchive();
     }).catch(function () {
-      S.archive = [];
-      renderArchive();
+      S.archive = null;
+      if (list) list.innerHTML = '';
+      if (note) note.textContent = '보관함을 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.';
     });
   }
   function renderArchive() {
