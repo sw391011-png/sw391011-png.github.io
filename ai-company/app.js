@@ -1,10 +1,11 @@
 /* =========================================================================
-   AI 회사 — 단톡방 (v47)  app.js
+   AI 회사 — 단톡방 (v48)  app.js
    · 방 1개 = 라벨 '단톡' 이슈 1개, 메시지 1개 = 댓글 1개 (비공개 저장소)
    · 열린 방은 8초마다 새로 읽는다. 닫힌 방은 읽지 않는다.
    · 토큰이 없을 때는 설정 탭에서만 연결을 안내한다.
    · v45: 입력창에 "/"를 치면 방별 명령어(/제목 · /블로그) 목록이 뜬다.
    · v47: Hark(비서 · 상황 확인, 외부 비서 AI)를 멤버로 추가. @Hark면 으악이가 상황 파일을 갱신하고 안내한다.
+   · v48: 피클(검토 · 의견, 외부 AI)을 멤버로 추가. @피클이면 으악이가 pickle/전달.md에 남기고 안내한다.
    ========================================================================= */
 (function () {
   'use strict';
@@ -25,7 +26,9 @@
     { key: 'GPT', name: 'GPT', emoji: '🛠️', role: '개발', cli: 'Codex CLI', color: '#12a67c',
       note: '코드와 배포를 맡아요. 로그인이 안 되면 휴가 중으로 표시되고, 그 말은 제미나이가 대신 받아요.' },
     { key: 'Hark', name: 'Hark', emoji: '🗂️', role: '비서 · 상황 확인', cli: '외부 비서 AI', color: '#b08900',
-      note: '사장님 비서 AI예요. VM 상황은 hark/상황.md로 확인해요. @Hark로 부르면 으악이가 상황 파일을 갱신하고 안내해요.' }
+      note: '사장님 비서 AI예요. VM 상황은 hark/상황.md로 확인해요. @Hark로 부르면 으악이가 상황 파일을 갱신하고 안내해요.' },
+    { key: '피클', name: '피클', emoji: '🥒', role: '검토 · 의견', cli: '외부 AI (토마토)', color: '#7bb342',
+      note: '토마토 쪽 AI예요. 이 방에서 직접 답하지 않고 aico-office pickle/ 폴더로 의견·검토를 주고받아요. @피클로 부르면 으악이가 전달 파일을 남기고 안내해요.' }
   ];
 
   /* 폰에 저장된 옛 직원 명단(aico_conf_v1)에도 Hark를 한 번만 넣어 둔다.
@@ -40,6 +43,18 @@
         localStorage.setItem('aico_conf_v1', JSON.stringify(c));
       }
       localStorage.setItem('aico47_hark_staff', '1');
+    } catch (e) {}
+  })();
+  (function migratePickleStaff() {
+    try {
+      if (localStorage.getItem('aico48_pickle_staff')) return;
+      var c = JSON.parse(localStorage.getItem('aico_conf_v1') || 'null');
+      if (c && Array.isArray(c.staff) && c.staff.length &&
+          !c.staff.some(function (s) { return /^(피클|pickle)$/i.test(String((s && s.name) || '')); })) {
+        c.staff.push({ emoji: '🥒', name: '피클', title: '검토 · 의견', provider: 'manual', model: '피클' });
+        localStorage.setItem('aico_conf_v1', JSON.stringify(c));
+      }
+      localStorage.setItem('aico48_pickle_staff', '1');
     } catch (e) {}
   })();
 
@@ -787,6 +802,7 @@
       if (loginNeeded) badges += '<span class="badge vacation">제미나이 로그인 필요</span>';
       if (m.key === '으악이') badges += '<span class="badge">방장</span>';
       if (m.key === 'Hark') badges += '<span class="badge">외부 비서</span>';
+      if (m.key === '피클') badges += '<span class="badge">외부 AI</span>';
       return '<div class="member" style="' + whoVars(m) + '">' +
         '<span class="m-av" aria-hidden="true">' + m.emoji + '</span>' +
         '<div class="m-body">' +
