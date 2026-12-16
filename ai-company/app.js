@@ -1454,6 +1454,33 @@ claude</pre>
   ['input', 'change'].forEach(ev => $('#meetingSetup').addEventListener(ev, saveDraft));
   $('#meetingSetup').addEventListener('click', () => setTimeout(() => { if (!current) saveDraft(); }, 0));
 
+  /* VM 회의 결과를 메인에서도 보여준다 (meetings.json, 30초 자동 갱신) */
+  async function loadVmResults() {
+    const list = $('#vmResults'); if (!list) return;
+    const updated = $('#vmResultsUpdated');
+    try {
+      const res = await fetch('meetings.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) throw new Error(res.status);
+      const data = await res.json();
+      const meetings = Array.isArray(data.meetings) ? data.meetings : [];
+      if (updated) updated.textContent = '마지막 갱신: ' + (data.updated_at || '') + ' · 회의 ' + meetings.length + '건 · 30초마다 자동 갱신';
+      list.innerHTML = meetings.length ? meetings.map(m =>
+        '<section style="margin:18px 0">' +
+        '<div style="border:1px solid rgba(148,163,184,.35);border-radius:14px;padding:12px 16px"><b>📌 안건</b> ' + esc(m.agenda) +
+        '<br><span class="muted">' + esc(m.when) + ' KST</span></div>' +
+        (Array.isArray(m.sections) ? m.sections : []).map(sec =>
+          '<div style="border:1px solid ' + (String(sec.heading || '').includes('결론') ? '#f59e0b' : 'rgba(148,163,184,.35)') +
+          ';border-radius:14px;padding:12px 16px;margin:10px 0;white-space:pre-wrap;word-break:break-word">' +
+          '<h3 style="margin:0 0 8px">' + esc(sec.heading) + '</h3>' + esc(sec.body) + '</div>').join('') +
+        '</section>').join('')
+        : '<p class="muted">아직 VM 회의가 없어요. 위에서 회의를 시작해 보세요.</p>';
+    } catch (e) {
+      if (updated) updated.textContent = 'VM 회의 결과를 아직 불러오지 못했어요. 잠시 뒤 자동으로 다시 시도해요.';
+    }
+  }
+  loadVmResults();
+  setInterval(loadVmResults, 30000);
+
   /* 회의 시작은 진짜 AI가 도는 VM 회의실로 바로 연결한다 (입력한 안건 전달) */
   $('#btnStart').addEventListener('click', () => {
     const topic = $('#topic').value.trim();
