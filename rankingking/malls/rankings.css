@@ -230,3 +230,211 @@ body.mall-ranking {
   border-radius: .75rem;
 }
 .ranking-kings a { text-decoration: none; }
+
+/* ── v4: 상품 사진(썸네일) ─────────────────────────────────────────
+   몰 CDN 사진을 그대로 불러오고(referrerpolicy=no-referrer), 못 불러오면
+   깨진 아이콘 대신 몰 이모지 자리표시가 남는다. */
+.rk-thumb {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 72px;
+  height: 72px;
+  overflow: hidden;
+  border: 1px solid #e6e9f2;
+  border-radius: .7rem;
+  background: #f4f6fb;
+}
+.rk-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  background: #fff;
+}
+.rk-thumb-fb {
+  display: none;
+  font-size: 1.7rem;
+  line-height: 1;
+}
+.rk-thumb--empty .rk-thumb-fb { display: block; }
+.rk-thumb--sm { width: 56px; height: 56px; border-radius: .6rem; }
+.rk-thumb--lg {
+  width: 140px;
+  height: 140px;
+  border: 1px solid rgba(255, 255, 255, .5);
+  border-radius: 1rem;
+  background: #fff;
+  box-shadow: 0 10px 26px rgba(4, 9, 24, .35);
+}
+.rk-thumb--lg .rk-thumb-fb { font-size: 3rem; }
+.rk-thumb--card {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  border-radius: .75rem;
+  background: #fff;
+}
+.rk-thumb--card .rk-thumb-fb { font-size: 2.4rem; }
+
+/* 히어로(상세 페이지 상단) 사진 + 제목 배치 */
+.rk-hero-media {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 1rem 1.25rem;
+  margin-bottom: .5rem;
+}
+.rk-hero-media > .rk-thumb { align-self: flex-start; }
+.rk-hero-media > div { flex: 1 1 14rem; min-width: 0; }
+.rk-hero-media h1 { margin: 0 0 .5rem; }
+
+/* 사진 카드 격자(비교 목록·시즌 선물) */
+.rk-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  gap: .85rem;
+  margin: .6rem 0 1.25rem;
+  padding: 0;
+  list-style: none;
+}
+.rk-card {
+  display: flex;
+  flex-direction: column;
+  gap: .45rem;
+  padding: .6rem;
+  border: 1px solid #e6e9f2;
+  border-radius: 1rem;
+  background: #fff;
+  transition: border-color .15s, box-shadow .15s, transform .15s;
+}
+.rk-card:hover {
+  border-color: #cbd6fc;
+  box-shadow: 0 10px 24px rgba(23, 29, 45, .1);
+  transform: translateY(-2px);
+}
+.rk-card > a {
+  display: flex;
+  flex-direction: column;
+  gap: .55rem;
+  width: 100%;
+  color: inherit;
+  text-decoration: none;
+}
+.rk-card-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .2rem .6rem;
+  margin-top: auto;
+  color: #535767;
+  font-size: .78rem;
+}
+.rk-card-body {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  gap: .2rem;
+  min-width: 0;
+}
+.rk-card-title {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: #171d2d;
+  font-size: .93rem;
+  font-weight: 800;
+  line-height: 1.35;
+}
+.rk-card-price {
+  color: #213ca4;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.rk-card-meta { color: #535767; font-size: .78rem; line-height: 1.45; }
+.rk-card-badge {
+  display: inline-block;
+  margin-bottom: .15rem;
+  padding: .05rem .45rem;
+  border-radius: 999px;
+  background: #eef2ff;
+  color: #203ba0;
+  font-size: .72rem;
+  font-weight: 800;
+}
+.rk-rank-badge {
+  position: absolute;
+  top: .3rem;
+  left: .3rem;
+  display: grid;
+  place-items: center;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  padding: 0 .3rem;
+  border-radius: .5rem;
+  background: rgba(17, 23, 43, .82);
+  color: #fff;
+  font-size: .78rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 사진 + 설명 상품 줄(가격·순위 기록 목록) */
+.rk-prods {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: .6rem;
+  margin: .6rem 0 1.25rem;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 760px) {
+  .rk-prods { grid-template-columns: 1fr 1fr; }
+}
+.rk-prod {
+  border: 1px solid #e6e9f2;
+  border-radius: .9rem;
+  background: #fff;
+}
+.rk-prod > a {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: .75rem;
+  align-items: center;
+  padding: .65rem;
+  color: inherit;
+  text-decoration: none;
+}
+.rk-prod > a:hover { background: #f7f9ff; border-radius: .9rem; }
+.rk-prod-body { display: flex; flex-direction: column; gap: .15rem; min-width: 0; }
+.rk-prod-name {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: #171d2d;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.rk-prod-meta {
+  color: #535767;
+  font-size: .8rem;
+  font-variant-numeric: tabular-nums;
+}
+.rk-prod-price {
+  color: #213ca4;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 비교 표 안의 사진 칸 */
+.cmp-table td.thumb { width: 56px; padding: .35rem .45rem; }
+.cmp-table td.thumb .rk-thumb { width: 52px; height: 52px; border-radius: .5rem; }
+.cmp-table td.thumb .rk-thumb-fb { font-size: 1.2rem; }
+@media (max-width: 560px) {
+  .rk-thumb { width: 64px; height: 64px; }
+  .rk-thumb--lg { width: 104px; height: 104px; }
+  .rk-cards { grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: .6rem; }
+}

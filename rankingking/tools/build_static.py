@@ -174,10 +174,14 @@ NAV = {"": "인기 랭킹", "total.html": "통합 랭킹", "compare/": "몰별 �
        "privacy.html": "개인정보처리방침"}
 OUTPUT = {}
 LAST_MOD = {}
+_DATA_CACHE = {}
 
 
 def data(name):
-    return json.loads((DATA_ROOT / f"data/{name}.json").read_text())
+    """data/{name}.json 을 한 번만 읽어 둔다(페이지 300장을 만들며 같은 파일을 되풀이해 읽지 않도록)."""
+    if name not in _DATA_CACHE:
+        _DATA_CACHE[name] = json.loads((DATA_ROOT / f"data/{name}.json").read_text())
+    return _DATA_CACHE[name]
 
 
 def num(value):
@@ -197,6 +201,44 @@ def value_label(p):
     if p.get("type") == "vehicle" and p.get("metricText"):
         return str(p["metricText"])
     return money(p)
+
+
+def mall_badge(key):
+    """사진을 못 불러왔을 때 쓰는 몰 아이콘(이모지)."""
+    try:
+        emoji = str(data(key).get("emoji") or "")
+    except (OSError, ValueError):
+        emoji = ""
+    return emoji or "🛍️"
+
+
+def image_url(value):
+    """https 사진 주소만 통과시킨다(빈 값·http·깨진 주소는 빈 문자열)."""
+    url = str(value or "")
+    parts = urlsplit(url)
+    return url if parts.scheme == "https" and parts.hostname else ""
+
+
+def thumb_html(image, label, *, emoji="🛍️", kind="", rank=None, eager=False):
+    """상품 사진 한 칸.
+
+    몰 CDN 사진을 그대로 쓴다. referrer 를 보내지 않고(referrerpolicy=no-referrer),
+    화면 밖 사진은 게으르게 불러온다(lazy). 사진이 없거나 막혀 못 불러오면 깨진
+    아이콘 대신 몰 이모지 자리표시가 그 자리에 남는다(레이아웃이 흔들리지 않음).
+    """
+    url = image_url(image)
+    cls = "rk-thumb" + (f" {kind}" if kind else "") + ("" if url else " rk-thumb--empty")
+    pieces = []
+    if url:
+        loading = "eager" if eager else "lazy"
+        pieces.append(
+            f'<img src="{escape(url)}" alt="{escape(short(str(label or "상품"), 80))}" '
+            f'loading="{loading}" decoding="async" referrerpolicy="no-referrer" '
+            "onerror=\"this.parentNode.classList.add('rk-thumb--empty');this.remove()\">")
+    if rank:
+        pieces.append(f'<span class="rk-rank-badge">{escape(str(rank))}</span>')
+    pieces.append(f'<span class="rk-thumb-fb" aria-hidden="true">{emoji or "🛍️"}</span>')
+    return f'<span class="{cls}">{"".join(pieces)}</span>'
 
 
 def product_node(p, canonical, *, availability=True):
@@ -1548,12 +1590,16 @@ def compare_pages():
         raw = json.loads(src.read_text())
     except (OSError, ValueError):
         return []
-    labels = {}
+    labels, emojis, prods = {}, {}, {}
     for key in MALLS:
         try:
-            labels[key] = data(key)["label"]
+            mall = data(key)
         except (OSError, ValueError):
-            labels[key] = key
+            labels[key], emojis[key], prods[key] = key, "🛍️", {}
+            continue
+        labels[key] = mall["label"]
+        emojis[key] = mall.get("emoji") or "🛍️"
+        prods[key] = mall.get("products") or {}
     groups, seen = [], set()
     for g in raw.get("groups") or []:
         best = {}
@@ -1567,8 +1613,10 @@ def compare_pages():
                 url = ""
             cur = best.get(key)
             if not cur or price < cur["price"]:
+                # 사진은 같은 몰·같은 상품 ID의 products 항목에서만 가져온다(추정 없음).
+                image = image_url((prods.get(key, {}).get(pid) or {}).get("image"))
                 best[key] = {"m": key, "label": labels[key], "id": pid, "name": name,
-                             "price": price, "url": url}
+                             "price": price, "url": url, "img": image, "emoji": emojis[key]}
         items = sorted(best.values(), key=lambda x: (x["price"], x["m"]))
         if len(items) < 2:
             continue
@@ -1603,6 +1651,7 @@ def compare_pages():
         body = "".join(
             '<tr' + (' class="is-best"' if i == 1 else '') + '>'
             f'<td class="num">{i}</td>'
+            f'<td class="thumb">{thumb_html(x["img"], x["name"], emoji=x["emoji"], kind="rk-thumb--sm")}</td>'
             f'<td><a href="{BASE}malls/{x["m"]}.html">{escape(x["label"])}</a></td>'
             f'<td>{escape(x["name"])}</td>'
             f'<td class="num">{won(x["price"])}</td>'
@@ -1610,16 +1659,19 @@ def compare_pages():
             f'<td>' + (f'<a href="{https_href(x["url"])}" rel="noreferrer">공식 상품</a>' if x["url"] else "—") + '</td></tr>'
             for i, x in enumerate(g["items"], 1))
         content = (
-            f'<section class="ranking-hero"><h1>{escape(short(name, 70))} 최저가 비교</h1>'
+            f'<section class="ranking-hero"><div class="rk-hero-media">'
+            f'{thumb_html(low_item["img"], name, emoji=low_item["emoji"], kind="rk-thumb--lg", eager=True)}'
+            f'<div><h1>{escape(short(name, 70))} 최저가 비교</h1>'
             f'<p>{escape(desc)}</p>'
             f'<p>관측 {escape(when)} 기준 · 랭킹킹이 매일 각 몰 랭킹에서 본 표시가입니다. '
             f'쿠폰·회원 등급·배송비·옵션 구성은 빠져 있으니 결제 전에 각 몰에서 다시 확인하세요.</p>'
             f'<p class="ranking-links">{link(COMPARE_DIR + "/", "다른 최저가 비교 모두 보기")} · '
-            f'{link("total.html", "17개 쇼핑몰 통합 랭킹 TOP 100")}</p></section>'
+            f'{link("total.html", "17개 쇼핑몰 통합 랭킹 TOP 100")}</p></div></div></section>'
             f'<section class="ranking-section"><h2>몰별 가격</h2>'
             f'<p class="ranking-basis">이름이 비슷해 같은 상품으로 묶은 결과입니다. 판(권)수·옵션·구성이 다를 수 있으니 '
             f'같은 상품인지 상품 페이지에서 확인하세요. 가장 싼 곳을 맨 위에 두었습니다.</p>'
-            '<div class="cmp-table"><table><thead><tr><th scope="col">순서</th><th scope="col">몰</th>'
+            '<div class="cmp-table"><table><thead><tr><th scope="col">순서</th><th scope="col">사진</th>'
+            '<th scope="col">몰</th>'
             '<th scope="col">상품명</th><th scope="col">관측가</th><th scope="col">최저가 대비</th>'
             f'<th scope="col">링크</th></tr></thead><tbody>{body}</tbody></table></div></section>'
             '<section><h2>이 비교를 읽는 법</h2><p>가격 차이는 같은 날 관측한 표시가의 차이입니다. '
@@ -1645,6 +1697,7 @@ def compare_pages():
                  "itemListElement": [
                      {"@type": "ListItem", "position": i,
                       "item": {"@type": "Product", "name": x["name"], "url": x["url"] or canonical,
+                               **({"image": x["img"]} if x["img"] else {}),
                                "offers": {"@type": "Offer", "price": x["price"], "priceCurrency": "KRW",
                                           "url": x["url"] or canonical}}}
                      for i, x in enumerate(g["items"], 1)]},
@@ -1652,14 +1705,21 @@ def compare_pages():
         }))
         LAST_MOD[path] = kst_now().date().isoformat()
         made.append({"slug": g["slug"], "name": name, "low": g["low"], "low_label": low_item["label"],
-                     "gap": g["gap"], "n": len(g["items"]), "path": path})
+                     "gap": g["gap"], "n": len(g["items"]), "path": path,
+                     "img": low_item["img"], "emoji": low_item["emoji"]})
 
     rows = "".join(
-        f'<li><a href="{escape(BASE + m["path"])}">{escape(short(m["name"], 60))}</a> — '
-        f'{escape(m["low_label"])} {won(m["low"])}'
-        + (f' · {m["n"]}개 몰 · 최대 {won(m["gap"])} 차이' if m["gap"] else f' · {m["n"]}개 몰 같은 가격')
-        + '</li>'
+        '<li class="rk-card"><a href="' + escape(BASE + m["path"]) + '">'
+        + thumb_html(m["img"], m["name"], emoji=m["emoji"], kind="rk-thumb--card")
+        + '<span class="rk-card-body">'
+        f'<span class="rk-card-badge">{m["n"]}개 몰</span>'
+        f'<span class="rk-card-title">{escape(short(m["name"], 60))}</span>'
+        f'<span class="rk-card-price">{won(m["low"])}</span>'
+        f'<span class="rk-card-meta">{escape(m["low_label"])} 최저'
+        + (f' · 최대 {won(m["gap"])} 차이' if m["gap"] else ' · 같은 가격')
+        + '</span></span></a></li>'
         for m in made)
+    with_photo = sum(1 for m in made if m["img"])
     total_gap = sum(m["gap"] for m in made)
     page(f"{COMPARE_DIR}/",
          f"몰별 최저가 비교 — 이름이 같은 상품 {len(made)}개 가격 나란히 | 랭킹킹",
@@ -1673,7 +1733,10 @@ def compare_pages():
          f'도서는 판형·부록, 마트 상품은 중량과 구성까지 확인하세요.</p>'
          f'<p class="ranking-links">{link("total.html", "통합 랭킹 TOP 100")} · '
          f'{link(ITEM_DIR + "/", "상품별 가격·순위 기록")} · {link("weekly/", "이번 주 가격 내린 상품")}</p></section>'
-         f'<section><h2>가격 차이가 큰 순서</h2><ul class="ranking-kings">{rows}</ul></section>'
+         f'<section><h2>가격 차이가 큰 순서 — 사진으로 먼저 보기</h2>'
+         f'<p class="ranking-basis">각 카드의 사진은 그 상품을 가장 싸게 파는 몰의 공식 상품 사진입니다'
+         + (f'({with_photo}/{len(made)}개 상품 사진 있음)' if with_photo else '') + '. </p>'
+         f'<ul class="rk-cards" role="list">{rows}</ul></section>'
          '<section><h2>비교 기준</h2><p>상품명을 정규화(특가·증정 같은 홍보 문구 제거, 수량·용량 일치)해 묶고, '
          '카테고리 계열이 다르면 비교하지 않습니다. 가격은 매일 아침 각 몰 랭킹에서 본 표시가로, '
          '쿠폰·배송비·회원가는 반영되지 않습니다. 제휴 링크는 넣지 않았고 각 몰 공식 상품 페이지만 잇습니다.</p></section>',
@@ -1767,14 +1830,16 @@ def item_pages():
         rank_note = (f'관측한 {len(ranks)}일 동안 가장 높은 순위는 {best_rank}위입니다.'
                      if ranks else "순위 기록은 이 페이지를 만든 날부터 쌓입니다. 다음 갱신부터 날짜별 순위가 채워집니다.")
         content = (
-            f'<section class="ranking-hero"><h1>{escape(name)} 가격·순위 기록</h1>'
+            f'<section class="ranking-hero"><div class="rk-hero-media">'
+            f'{thumb_html(p.get("image"), name, emoji=mall_badge(key), kind="rk-thumb--lg", eager=True)}'
+            f'<div><h1>{escape(name)} 가격·순위 기록</h1>'
             f'<p>{escape(c["ml"])}에서 {c["n"]}일 동안 매일 관측한 표시가입니다. '
             f'최저 {won(low)} · 최고 {won(high)} · 평균 {won(avg)} · 현재 {won(now)}</p>'
             f'<p>관측 기간 {obs[0][0]} ~ {obs[-1][0]} · 현재 순위 {rank_now}위 {move} · {escape(rank_note)}</p>'
             f'<p class="ranking-links"><a class="ranking-app" href="{app_url(key, None, pid)}">랭킹킹 앱에서 상품 보기 →</a> '
             f'{link("malls/" + key + ".html", c["ml"] + " 전체 순위")} '
             + (f'· {source(p["productUrl"], "판매처 보기")} ' if p.get("productUrl") else "")
-            + f'· {link(COMPARE_DIR + "/", "몰별 최저가 비교")}</p></section>'
+            + f'· {link(COMPARE_DIR + "/", "몰별 최저가 비교")}</p></div></div></section>'
             f'<section class="ranking-section"><h2>가격 추이</h2>'
             f'<p class="ranking-basis">관측한 날만 선으로 잇습니다. 값이 없는 날은 건너뜁니다.</p>'
             f'{spark_svg(obs, name)}</section>'
@@ -1800,12 +1865,20 @@ def item_pages():
         }))
         LAST_MOD[path] = obs[-1][0]
         ITEM_MADE.append({"slug": slug, "m": key, "id": pid, "ml": c["ml"], "name": name, "low": low,
-                          "now": now, "n": c["n"], "path": path, "rank": rank_now})
+                          "now": now, "n": c["n"], "path": path, "rank": rank_now,
+                          "img": image_url(p.get("image")), "emoji": mall_badge(key)})
 
     if ITEM_MADE:
         rows = "".join(
-            f'<li>{link(m["path"], short(m["name"], 62))} — {escape(m["ml"])} · {m["n"]}일 관측 · '
-            f'현재 {won(m["now"])} (최저 {won(m["low"])})</li>' for m in ITEM_MADE)
+            '<li class="rk-prod"><a href="' + escape(BASE + m["path"]) + '">'
+            + thumb_html(m["img"], m["name"], emoji=m["emoji"])
+            + '<span class="rk-prod-body">'
+            f'<span class="rk-prod-name">{escape(short(m["name"], 62))}</span>'
+            f'<span class="rk-prod-price">{won(m["now"])}</span>'
+            f'<span class="rk-prod-meta">{escape(m["ml"])} · {m["n"]}일 관측 · 최저 {won(m["low"])}</span>'
+            '</span></a></li>'
+            for m in ITEM_MADE)
+        with_photo = sum(1 for m in ITEM_MADE if m["img"])
         page(f"{ITEM_DIR}/",
              f"상품별 가격·순위 기록 — 랭킹에 오른 {len(ITEM_MADE)}개 상품 | 랭킹킹",
              (f"17개 쇼핑몰 랭킹에 가장 자주 오른 상품 {len(ITEM_MADE)}개의 날짜별 가격과 순위 기록입니다(최대 300개). "
@@ -1816,7 +1889,11 @@ def item_pages():
              f'<p>순위 기록은 이 페이지를 만든 날부터 날짜별로 쌓입니다. 관측하지 못한 날은 건너뜜니다.</p>'
              f'<p class="ranking-links">{link(COMPARE_DIR + "/", "몰별 최저가 비교")} · '
              f'{link("weekly/", "이번 주 가격 내린 상품")} · {link("total.html", "통합 랭킹 TOP 100")}</p></section>'
-             f'<section><h2>가장 자주 순위에 오른 상품</h2><ul class="ranking-kings">{rows}</ul></section>',
+             f'<section><h2>가장 자주 순위에 오른 상품 — 사진으로 먼저 보기</h2>'
+             f'<p class="ranking-basis">카드 사진은 각 몰의 공식 상품 사진이고, 가격은 오늘 관측값입니다'
+             + (f' ({with_photo}/{len(ITEM_MADE)}개 상품 사진 있음)' if with_photo else '') + '. '
+             '관측 일수가 많은 순서입니다.</p>'
+             f'<ul class="rk-prods" role="list">{rows}</ul></section>',
              ranking=True)
         LAST_MOD[f"{ITEM_DIR}/"] = kst_now().date().isoformat()
     return ITEM_MADE
@@ -1913,16 +1990,24 @@ def season_picks(cfg, limit=48, per_mall=4):
 
 
 def season_row(x, item_index):
+    """선물 후보 하나를 사진이 큰 카드로 만든다(사진 → 이름 → 가격 → 몰·링크)."""
     p = x["p"]
     official = source(p["productUrl"], "공식 상품") if p.get("productUrl") else ""
     item_path = item_index.get((x["m"], x["id"]))
-    extra = (" · " + link(item_path, "가격 기록")) if item_path else ""
-    rank_html = f'{x["rank"]}' if x["rank"] < 99 else "—"
-    return (f'<li class="ranking-row"><span class="ranking-number">{rank_html}</span>'
-            f'<a class="ranking-name" href="{app_url(x["m"], x["tabKey"], x["id"])}">{escape(p["name"])}</a>'
-            f'<div class="ranking-detail">{move_html(x["it"])}<strong class="ranking-price">{money(p)}</strong>'
-            f'<div class="ranking-seller">{escape(x["ml"])} · {escape(x["tabLabel"])}'
-            f'{" " + official if official else ""}{extra}</div></div></li>')
+    rank_html = f'{x["rank"]}' if x["rank"] < 99 else ""
+    foot_bits = [f'<span>{escape(x["ml"])} {escape(x["tabLabel"])}</span>']
+    if official:
+        foot_bits.append(official)
+    foot_bits.append(link(item_path, "가격 기록") if item_path else link(COMPARE_DIR + "/", "최저가 비교"))
+    move = move_html(x["it"])
+    return (
+        '<li class="rk-card"><a href="' + app_url(x["m"], x["tabKey"], x["id"]) + '">'
+        + thumb_html(p.get("image"), p["name"], emoji=mall_badge(x["m"]), kind="rk-thumb--card", rank=rank_html)
+        + '<span class="rk-card-body">'
+        f'<span class="rk-card-title">{escape(p["name"])}</span>'
+        f'<span class="rk-card-price">{move}{money(p)}</span>'
+        '</span></a>'
+        f'<span class="rk-card-foot">{" · ".join(foot_bits)}</span></li>')
 
 
 def season_pages():
@@ -1958,7 +2043,7 @@ def season_pages():
             jump.append(f'<a href="#{sid}">{escape(label)}</a>')
             sections.append(
                 f'<section class="ranking-section" id="{sid}"><h2>{escape(label)} {len(grouped[label])}개</h2>'
-                f'<ol class="ranking-list" role="list">{rows}</ol></section>')
+                f'<ul class="rk-cards" role="list">{rows}</ul></section>')
         open_note = ("" if active else
                      f'<p class="stale-badge" role="status">🗓 이 페이지는 {cfg["start"].year}년 {cfg["start"].month}월 '
                      f'{cfg["start"].day}일부터 자동으로 열립니다. 지금은 검색에 노출하지 않고 미리 만들어 두는 단계입니다.</p>')
@@ -1994,6 +2079,7 @@ def season_pages():
                      {"@type": "ListItem", "position": i,
                       "item": {"@type": "Product", "name": x["p"]["name"],
                                "url": x["p"].get("productUrl") or canonical,
+                               **({"image": image_url(x["p"].get("image"))} if image_url(x["p"].get("image")) else {}),
                                "offers": {"@type": "Offer", "price": num(x["p"].get("price")),
                                           "priceCurrency": "KRW",
                                           "url": x["p"].get("productUrl") or canonical}}}
