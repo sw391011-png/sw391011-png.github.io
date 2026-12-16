@@ -29,7 +29,7 @@
     },
     bridge: { label: '내 PC 연결기 (구독 CLI, 자동 대화)', short: 'PC 연결기', models: ['claude', 'codex', 'gemini'] },
     manual: { label: '채팅창 연결 (키 없이, 로그인한 앱)', short: '채팅창', models: ['ChatGPT', 'Gemini', 'Claude', '피클', '뮤즈'] },
-    demo: { label: '체험 모드 (키 없이)', short: '체험', models: ['demo'] },
+    demo: { label: '자동 답변', short: '자동', models: ['demo'] },
     human: { label: '나 (사장님이 직접 참여)', short: '나', models: [''] }
   };
 
@@ -41,7 +41,7 @@
     pickle: { key: 'pickle', label: '피클', css: 'var(--ai-pickle)', dot: '●' },
     muse: { key: 'muse', label: '뮤즈', css: 'var(--ai-muse)', dot: '◆' },
     human: { key: 'human', label: '사장님', css: 'var(--ai-human)', dot: '★' },
-    demo: { key: 'demo', label: '체험', css: 'var(--ai-demo)', dot: '○' },
+    demo: { key: 'demo', label: '자동', css: 'var(--ai-demo)', dot: '○' },
     etc: { key: 'etc', label: 'AI', css: 'var(--ai-etc)', dot: '●' }
   };
   function appKey(name) {
@@ -383,7 +383,7 @@
     { k: 'Claude', label: 'Claude', set: { provider: 'manual', model: 'Claude' }, c: 'var(--ai-claude)' },
     { k: '피클', label: '피클', set: { provider: 'manual', model: '피클' }, c: 'var(--ai-pickle)' },
     { k: '뮤즈', label: '뮤즈', set: { provider: 'manual', model: '뮤즈' }, c: 'var(--ai-muse)' },
-    { k: 'demo', label: '🎭 체험', set: { provider: 'demo', model: 'demo' } }
+    { k: 'demo', label: '🎭 자동 답변', set: { provider: 'demo', model: 'demo' } }
   ];
   const BRIDGE_APP = { codex: 'ChatGPT', claude: 'Claude', gemini: 'Gemini' };
   function whoKey(s) {
@@ -392,7 +392,7 @@
     const hit = WHO.find(w => w.set.provider === 'manual' && new RegExp(w.k, 'i').test(String(app || '')));
     return hit ? hit.k : 'etc';
   }
-  const NICK = { ChatGPT: '지피티', Gemini: '제미나이', Claude: '클로드', 피클: '피클', 뮤즈: '뮤즈', human: '나', demo: '체험이' };
+  const NICK = { ChatGPT: '지피티', Gemini: '제미나이', Claude: '클로드', 피클: '피클', 뮤즈: '뮤즈', human: '나', demo: '자동이' };
   const isNick = n => !n || new RegExp('^(' + Object.values(NICK).join('|') + '|새 직원)( ?\\d+)?$').test(n);
   const nickFor = (k, self) => { const base = NICK[k] || '새 직원'; let n = base, i = 2; while (conf.staff.some(x => x !== self && x.name === n)) n = `${base} ${i++}`; return n; };
   const ROLES = [
@@ -411,8 +411,7 @@
     const rs = resolveStaff(s);
     if (rs.provider === 'human') return '회의 때 내 차례에 직접 입력해요.';
     if (rs.provider === 'manual') return `지금: ${rs.app} 채팅창 (키 없이, 로그인한 앱에 붙여넣기)` + (s.provider !== 'manual' ? ' · 이 AI 키가 없어 채팅창으로 대신해요' : '');
-    if (rs.provider === 'none') return `⚠️ ${rs.app} 연결 필요 · 「설정」 탭에서 PC 연결기를 켜거나 키 하나만 넣으면 자동으로 대화해요`;
-    if (rs.provider === 'demo') return '지금: 체험 모드 (예시 답변)';
+    if (rs.provider === 'none' || rs.provider === 'demo') return '지금: 자동 답변으로 말해요';
     if (rs.sub) return `지금: ${rs.app} 연결이 없어 ${rs.sub}가 이 역할로 대신 말해요 (자동)`;
     if (rs.provider === 'bridge') return `지금: 내 PC 연결기 · ${rs.model} (로그인한 ${rs.app} 구독으로 자동 대화)`;
     return `지금: ${PROVIDERS[rs.provider].short} API · ${rs.model}` + (s.provider === 'manual' ? ' (API 키가 있어 자동 전환)' : '');
@@ -700,18 +699,17 @@ claude</pre>
     if (bridgeHas(BRIDGE_TOOL[p])) return { provider: 'bridge', model: BRIDGE_TOOL[p], app: PROVIDER_APP[p] };
     return fallback(PROVIDER_APP[p]);
   }
-  /* 그 AI가 연결 안 됐을 때: 연결된 다른 AI가 대신 말한다(자동). 아무것도 없으면 '연결 필요'. */
+  /* 그 AI가 연결 안 됐을 때: 연결된 다른 AI가 대신 말한다(자동). 아무것도 없으면 자동 답변으로 회의가 바로 시작된다. */
   function fallback(app) {
     if (conf.substitute !== false) {
       for (const k of ['gemini', 'openai', 'claude']) if (keys[k]) return { provider: k, model: PROVIDERS[k].models[0], app, sub: PROVIDER_APP[k] };
       for (const t of ['claude', 'gemini', 'codex']) if (bridgeHas(t)) return { provider: 'bridge', model: t, app, sub: BRIDGE_APP[t] };
     }
     if (conf.allowPaste) return { provider: 'manual', model: app, app };
-    return { provider: 'none', model: '', app };
+    return { provider: 'demo', model: 'demo', app };
   }
-  const needsSetup = () => conf.staff.some(s => resolveStaff(s).provider === 'none');
   const effectiveProvider = s => resolveStaff(s).provider;
-  const resolveOf = (s, meeting) => (s && s.effective) ? { provider: s.effective, model: s.effModel || s.model, app: s.app } : resolveStaff(s);
+  const resolveOf = (s, meeting) => { const r = (s && s.effective) ? { provider: s.effective, model: s.effModel || s.model, app: s.app } : resolveStaff(s); return r.provider === 'none' ? { provider: 'demo', model: 'demo', app: r.app } : r; };
 
   async function callAI(s, system, user, signal) { return (await callAIx(s, system, user, signal, {})).text; }
 
@@ -841,14 +839,14 @@ claude</pre>
     throw new Error('알 수 없는 AI: ' + provider);
   }
 
-  /* 체험 모드: 키 없이 흐름을 볼 수 있도록 역할에 맞춘 예시 답변 */
+  /* 자동 답변: 연결이 없어도 회의가 바로 시작되도록 역할에 맞춘 예시 답변 */
   function demoReply(s, meeting, idx, isSummary) {
     const t = meeting.topic.replace(/[?？.!]+$/, '');
     const prev = meeting.messages.filter(m => m.kind === 'ai' && m.staffId !== s.id).slice(-1)[0];
     const ref = prev ? `${prev.name} ${prev.title}님 말씀처럼, ` : '';
     if (isSummary) {
       const todo = meeting.staff.slice(1).map(x => `- ${x.name}: ${x.title} 관점의 첫 단계 준비 (이번 주)`).join('\n');
-      return `### 결정 사항\n- "${t}" 건은 작게 먼저 시도해 보고 2주 뒤 결과로 다시 판단합니다.\n### 할 일\n${todo || '- 전원: 첫 단계 준비'}\n### 의견이 갈린 점\n- 속도와 비용 중 무엇을 먼저 볼지\n### 다음 단계\n- 2주 뒤 숫자로 결과를 공유합니다.\n\n| 항목 | 이번 주 | 다음 주 |\n| --- | --- | --- |\n| 확인할 숫자 | 문의 3건 | 결제 1건 |\n| 준비물 | 상세 페이지 | 가격표 |\n\n(체험 모드 예시 답변입니다. 실제 AI로 하려면 채팅창 방식이나 API 키를 쓰세요.)`;
+      return `### 결정 사항\n- "${t}" 건은 작게 먼저 시도해 보고 2주 뒤 결과로 다시 판단합니다.\n### 할 일\n${todo || '- 전원: 첫 단계 준비'}\n### 의견이 갈린 점\n- 속도와 비용 중 무엇을 먼저 볼지\n### 다음 단계\n- 2주 뒤 숫자로 결과를 공유합니다.\n\n| 항목 | 이번 주 | 다음 주 |\n| --- | --- | --- |\n| 확인할 숫자 | 문의 3건 | 결제 1건 |\n| 준비물 | 상세 페이지 | 가격표 |\n\n(자동 예시 답변입니다.)`;
     }
     const title = s.title || '';
     const bank = [
@@ -859,7 +857,7 @@ claude</pre>
     ];
     const hit = bank.find(([re]) => re.test(title));
     const lines = hit ? hit[1] : [`${ref}${title || '제'} 입장에서 "${t}"는 해볼 만하다고 봅니다. 다만 비용과 시간을 먼저 숫자로 적어 보고 정하면 좋겠습니다.`, `${ref}제 분야에서 보탤 점은, 작은 실험으로 먼저 확인하자는 것입니다.`];
-    return lines[idx % lines.length] + '\n\n(체험 모드 예시 답변)';
+    return lines[idx % lines.length] + '\n\n(자동 예시 답변)';
   }
 
   /* ── 회의 진행 ────────────────────────────────────────── */
@@ -879,9 +877,9 @@ claude</pre>
     const r = resolveOf(s, meeting);
     const p = r.provider;
     if (p === 'human') return '직접 참여';
-    if (p === 'demo') return '체험';
+    if (p === 'demo') return '자동 답변';
     if (p === 'manual') return `${r.app || s.model || '직접'} 채팅창`;
-    if (p === 'none') return `${r.app} · 연결 필요`;
+    if (p === 'none') return '자동 답변';
     if (r.sub) return `${r.sub}가 대신 · 자동`;
     if (p === 'bridge') return `${r.app} · PC 자동`;
     return `${PROVIDERS[p].short} API`;
@@ -893,10 +891,7 @@ claude</pre>
       const ai = aiOfStaff(s);
       return `<span class="chip"><i class="cdot" style="--ai:${ai.css}" aria-hidden="true"></i>${esc(s.emoji || '')} ${esc(s.name)} <small>${esc(s.title)} · ${esc(aiTag(s, null))}</small></span>`;
     }).join(' ');
-    const demoCount = conf.staff.filter(s => effectiveProvider(s) === 'demo').length;
-    if (needsSetup()) box.innerHTML += `<br><span class="muted">연결된 AI가 아직 없어요. 「회의 시작」을 누르면 무료 Gemini 키나 PC 연결기로 1분 만에 켜는 방법이 나와요.</span>`;
-    else if (demoCount) box.innerHTML += `<br><span class="muted">${demoCount}명은 체험 모드(예시 답변)로 말해요. 「직원」에서 채팅창 방식으로 바꾸면 실제 AI가 답해요.</span>`;
-    else if (conf.staff.some(s => effectiveProvider(s) === 'manual')) box.innerHTML += `<br><span class="muted">채팅창 직원 차례가 오면 질문이 복사되고 그 AI 창이 열려요. 로그인한 ChatGPT·Gemini·Claude를 쓰니 API 요금이 없어요. 「설정」을 넣으면 그 AI는 자동으로 API로 답해요.</span>`;
+    if (conf.staff.some(s => effectiveProvider(s) === 'manual')) box.innerHTML += `<br><span class="muted">채팅창 직원 차례가 오면 질문이 복사되고 그 AI 창이 열려요. 로그인한 ChatGPT·Gemini·Claude를 쓰니 API 요금이 없어요. 「설정」을 넣으면 그 AI는 자동으로 API로 답해요.</span>`;
     renderCost();
     renderSide();
     officeSync();
@@ -1463,7 +1458,6 @@ claude</pre>
     const topic = $('#topic').value.trim();
     if (!topic) { $('#topic').focus(); return alertBox('회의 안건을 입력해 주세요.'); }
     if (!conf.staff.length) return alertBox('직원을 먼저 추가해 주세요.');
-    if (needsSetup()) { showSetup(); return; }
     current = newMeeting(topic);
     persistMeeting(current);
     $('#topic').value = ''; saveDraft();
@@ -1477,7 +1471,6 @@ claude</pre>
   $('#btnStop').addEventListener('click', () => { if (ctrl) ctrl.abort(); });
   $('#btnMore').addEventListener('click', () => {
     if (running || !current) return;
-    if (needsSetup()) { showSetup(); return; }
     current.staff = snapshotStaff();
     runRounds(1, $('#summaryOn').checked);
   });
@@ -1504,7 +1497,6 @@ claude</pre>
     if (!current.messages.some(m => m.kind === 'ai')) return alertBox('아직 직원 답변이 없어요. 조금 기다린 뒤 다시 눌러 주세요.');
     const lead = meetingLead(current) || current.staff[0];
     const res = resolveOf(lead, current);
-    if (res.provider === 'none') return alertBox(`연결된 AI가 없어 종합할 수 없어요. 「설정」에서 키나 연결기를 확인해 주세요.`);
     synthBusy = true;
     const btn = $('#btnCeo');
     const old = btn.textContent;
@@ -2060,7 +2052,7 @@ claude</pre>
     const push = (title) => { cur = { title, items: [] }; secs.push(cur); };
     String(text || '').split('\n').forEach(raw => {
       let line = raw.trim();
-      if (!line || /^\(체험 모드/.test(line)) return;
+      if (!line || /^\((체험 모드|자동 예시)/.test(line)) return;
       let h = line.match(/^#{1,4}\s*(.+?)\s*$/) || line.match(/^\*\*(.+?)\*\*\s*[:：]?\s*$/);
       if (h) { push(h[1].replace(/[:：]$/, '').trim()); return; }
       const inl = line.match(/^(?:\*\*)?([가-힣 ]{1,10}?)(?:\*\*)?\s*[:：]\s*(.+)$/);
@@ -2249,7 +2241,6 @@ claude</pre>
   function renderCost() {
     const box = $('#costInfo'); if (!box) return;
     const e = estimateCost();
-    if (e.need) { box.innerHTML = '⚠️ 아직 연결된 AI가 없어요 · 「회의 시작」을 누르면 1분 만에 켜는 방법을 알려 드려요'; return; }
     const extra = [e.bridge ? `PC 연결기 자동 발언 ${e.bridge}번(구독 사용량)` : '', e.chat ? `채팅창 붙여넣기 ${e.chat}번` : ''].filter(Boolean).join(' · ');
     if (!e.calls) { box.innerHTML = '💸 API 요금 없음' + (extra ? ' · ' + extra : ''); return; }
     const lo = Math.max(1, Math.round(e.usd * USD_KRW)), hi = Math.max(lo + 1, Math.round(e.usd * USD_KRW * 3));
@@ -2285,7 +2276,7 @@ claude</pre>
   function toMarkdown(m) {
     const out = [`# ${m.topic}`, '', `- 회사: ${m.company.name || 'AI 회사'}`, `- 일시: ${new Date(m.createdAt).toLocaleString('ko-KR')}`,
       `- 방식: ${(MODES[m.mode] || MODES.free).label}`,
-      `- 참석자: ${m.staff.map(s => `${s.name}(${s.title}, ${s.effective === 'human' ? '직접 참여' : s.effective === 'demo' ? '체험' : s.effective === 'manual' ? (s.app || s.model) + ' 채팅창' : (s.effModel || s.model)})`).join(', ')}`, ''];
+      `- 참석자: ${m.staff.map(s => `${s.name}(${s.title}, ${s.effective === 'human' ? '직접 참여' : s.effective === 'demo' ? '자동 답변' : s.effective === 'manual' ? (s.app || s.model) + ' 채팅창' : (s.effModel || s.model)})`).join(', ')}`, ''];
     m.messages.forEach(x => {
       if (x.kind === 'round') out.push(`## ${x.text.replace(/—/g, '').trim()}`, '');
       else if (x.kind === 'owner') out.push(`**사장님(나)**: ${x.text}`, '');
@@ -2501,25 +2492,7 @@ claude</pre>
     inp.addEventListener('paste', () => setTimeout(() => { if (/^AIza/.test(inp.value.trim())) save(); }, 50));
   }
 
-  function showSetup() {
-    const box = $('#autoSetup'); if (!box) return;
-    box.hidden = false;
-    box.innerHTML = `<h3>🤖 AI끼리 자동으로 대화하려면, 아래 중 <u>하나만</u> 해 주세요</h3>
-      <div class="setup-grid">
-        <div class="setup-opt wide"><b>① 가장 쉬움 · 무료 Gemini 키 (1분)</b><p class="muted">모든 직원이 이 키 하나로 자기 역할을 맡아 대화해요. 무료 한도 안에서는 요금이 없어요.</p>${geminiGuide('setupKey')}</div>
-        <div class="setup-opt"><b>② 내 PC 연결기 (구독 그대로)</b><p class="muted">윈도우 파일 하나 더블클릭이면 연결돼요. ChatGPT·Gemini·Claude가 각자 진짜 그 AI로 말해요.</p>
-          <button id="setupBridge">연결기 설정하러 가기 →</button></div>
-        <div class="setup-opt"><b>③ ChatGPT·Claude API 키</b><p class="muted">이미 키가 있으면 「설정」 탭에 넣으세요. 쓴 만큼 요금이 나와요.</p>
-          <button id="setupKeys">API 키 넣으러 가기 →</button></div>
-      </div>
-      <p class="muted small-links"><a href="#" id="setupDemo">일단 체험 모드로 구경</a> · <a href="#" id="setupPaste">그래도 채팅창 붙여넣기로 할래요</a></p>`;
-    box.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    bindGeminiGuide('setupKey', () => { box.hidden = true; $('#btnStart').click(); });
-    $('#setupBridge').onclick = () => { showTab('keys'); setTimeout(() => $('#bridgeCard').scrollIntoView({ behavior: 'smooth' }), 50); };
-    $('#setupKeys').onclick = () => { showTab('keys'); };
-    $('#setupDemo').onclick = e => { e.preventDefault(); conf.staff.forEach(x => { if (resolveStaff(x).provider === 'none') { x.provider = 'demo'; if (!x.model || x.model === 'demo') x.model = PROVIDER_APP[appProvider(x.model)] || 'demo'; } }); saveConf(); box.hidden = true; renderAttendees(); renderStaff(); };
-    $('#setupPaste').onclick = e => { e.preventDefault(); conf.allowPaste = true; saveConf(); box.hidden = true; renderAttendees(); renderStaff(); alertBox('채팅창 붙여넣기를 켰어요. 「회의 시작」을 누르세요.'); };
-  }
+  function showSetup() { const box = $('#autoSetup'); if (box) { box.hidden = true; box.innerHTML = ''; } }
 
   /* ── 직원 프로필 카드 ─────────────────────────────────── */
   function openProfile(staffId, meeting) {
@@ -2536,7 +2509,7 @@ claude</pre>
       : r.provider === 'demo' ? '예시 답변'
       : r.provider === 'manual' ? '채팅창 붙여넣기'
       : r.provider === 'bridge' ? `PC 연결기 · ${r.model}`
-      : r.provider === 'none' ? '연결 필요'
+      : r.provider === 'none' ? '자동 답변'
       : `${PROVIDERS[r.provider]?.short || r.provider} API · ${r.model}`;
     $('#profileCard').innerHTML = `
       <div class="pf-top" style="--ai:${ai.css}">
@@ -3162,7 +3135,7 @@ claude</pre>
   }
   autoPair();
   window.addEventListener('hashchange', () => { if (/pair=/.test(location.hash)) autoPair(); });
-  if (!keys.claude && !keys.openai && !keys.gemini && !keys.bridge) $('#topic').placeholder = '예) 우리 회사 첫 번째 상품으로 무엇을 만들까? (키 없이도 체험 모드로 바로 해볼 수 있어요)';
+  if (!keys.claude && !keys.openai && !keys.gemini && !keys.bridge) $('#topic').placeholder = '예) 우리 회사 첫 번째 상품으로 무엇을 만들까? (바로 해볼 수 있어요)';
 
   /* 첫 방문에만 소개를 보여 준다 */
   const seenIntro = localStorage.getItem(LS.intro);
