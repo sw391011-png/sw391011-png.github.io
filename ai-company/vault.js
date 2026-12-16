@@ -1,8 +1,8 @@
-/* AI 회사 — 옵시디언 볼트 연결 (회사의 기억)
-   브라우저의 폴더 접근 기능(File System Access API)으로 사용자가 고른 볼트 폴더에만 읽고 씁니다.
+/* AI 회사 — 으악이 VM 사무실 폴더 연결 (회사의 기억)
+   브라우저의 폴더 접근 기능(File System Access API)으로 사용자가 고른 사무실 폴더에만 읽고 씁니다.
    서버로 보내는 것은 없습니다. PC의 크롬·엣지에서 동작하고, 지원하지 않는 브라우저에서는 안내만 보여 줍니다.
 
-   볼트 구조 (기본 폴더 이름: AI회사)
+   사무실 폴더 구조 (기본 폴더 이름: AI회사)
    AI회사/회의/2026-12-15-신상품.md   회의 전문, 결론, 속성(참석자·결정)
    AI회사/직원/클로드-마케팅팀장.md    역할, 지난 회의에서 한 주장
    AI회사/회사/결정로그.md · 할일.md  회사의 누적 기억
@@ -14,7 +14,7 @@
   const OPT_KEY = 'aico_vault_v1';
   const opts = Object.assign({ base: 'AI회사', autoSave: true, useMemory: true, name: '' }, (() => { try { return JSON.parse(localStorage.getItem(OPT_KEY)) || {}; } catch (e) { return {}; } })());
   const saveOpts = () => localStorage.setItem(OPT_KEY, JSON.stringify(opts));
-  let root = null;       // 볼트 폴더 핸들
+  let root = null;       // 사무실 폴더 핸들
   let state = 'none';    // none | need-permission | ready
   const listeners = new Set();
   const emit = () => listeners.forEach(f => { try { f(); } catch (e) {} });
@@ -114,7 +114,7 @@
   }
 
   async function saveMeeting(m, data) {
-    if (state !== 'ready') throw new Error('볼트가 연결되지 않았어요.');
+    if (state !== 'ready') throw new Error('사무실 폴더가 연결되지 않았어요.');
     const path = await meetingPath(m), link = `[[${path.replace(/\.md$/, '')}|${clean(m.topic)}]]`;
     const date = ymd(m.createdAt), secs = data ? data.sections : [];
     const decisions = secs.filter(x => isDecision(x.title)).flatMap(x => x.items);
@@ -199,7 +199,7 @@
     const out = { company: '', staff: {}, notes: [] };
     const log = await readFile(`${B()}/회사/결정로그.md`), todo = await readFile(`${B()}/회사/할일.md`);
     const decs = tail(log, 14, /^(## |- )/), open = tail(todo, 10, /^- \[ \]/);
-    // 관련 노트 검색 (볼트 전체, 이 회의 노트 제외)
+    // 관련 노트 검색 (사무실 폴더 전체, 이 회의 노트 제외)
     const kws = keywords(meeting.topic), files = [];
     if (kws.length) {
       await walk(root, '', files, 0);
@@ -230,9 +230,9 @@
     return out;
   }
 
-  /* ── 할 일 보드 동기화: 앱의 「할 일」 목록을 볼트 체크리스트로 쓴다 ── */
+  /* ── 할 일 보드 동기화: 앱의 「할 일」 목록을 사무실 폴더 체크리스트로 쓴다 ── */
   async function saveTodos(list) {
-    if (state !== 'ready') throw new Error('볼트가 연결되지 않았어요.');
+    if (state !== 'ready') throw new Error('사무실 폴더가 연결되지 않았어요.');
     const open = list.filter(t => t.status !== 'done');
     const done = list.filter(t => t.status === 'done');
     const line = t => `- [${t.status === 'done' ? 'x' : ' '}] ${t.owner ? clean(t.owner) + ': ' : ''}${clean(t.task)}${t.topic ? ' (' + clean(t.topic).slice(0, 28) + ')' : ''}`;
