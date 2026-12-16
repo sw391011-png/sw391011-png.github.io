@@ -14,13 +14,14 @@
     { emoji: '🛠️', name: '클로드', title: '제작팀', provider: 'manual', model: 'Claude' },
     { emoji: '🎬', name: '제미나이', title: '영상팀', provider: 'manual', model: 'Gemini' },
     { emoji: '🎨', name: '지피티', title: '이미지 보조', provider: 'manual', model: 'ChatGPT' },
-    { emoji: '🗂️', name: 'Hark', title: '비서 · 상황 확인', provider: 'manual', model: 'Hark' }
+    { emoji: '🗂️', name: 'Hark', title: '비서 · 상황 확인', provider: 'manual', model: 'Hark' },
+    { emoji: '🥒', name: '피클', title: '검토 · 의견', provider: 'manual', model: '피클' }
   ];
 
   function staffList() {
     try {
       const c = JSON.parse(localStorage.getItem('aico_conf_v1'));
-      if (c && Array.isArray(c.staff) && c.staff.length) return { staff: c.staff.slice(0, 6), company: (c.company && c.company.name) || 'AI 회사' };
+      if (c && Array.isArray(c.staff) && c.staff.length) return { staff: c.staff.slice(0, 7), company: (c.company && c.company.name) || 'AI 회사' };
     } catch (e) {}
     return { staff: DEFAULT, company: 'AI 회사' };
   }
@@ -118,7 +119,7 @@
   function renderOffice(data) {
     const box = document.getElementById('office'); if (!box) return;
     const seats = [[50, 18], [84, 42], [72, 80], [28, 80], [16, 42]];
-    const list = data.staff.slice(0, 6);
+    const list = data.staff.slice(0, 7);
     box.innerHTML = `<div class="room">
       <div class="room-wall"><div class="window"></div><div class="board">📌 오늘의 안건<br><b>첫 상품, 무엇으로 시작할까?</b></div><div class="clock">🕒</div></div>
       <div class="room-floor">
