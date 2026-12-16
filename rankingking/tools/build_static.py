@@ -431,7 +431,9 @@ def spark_svg(obs, name):
     lo, hi = min(prices), max(prices)
     span = (hi - lo) or 1
     width, height = 720, 220
-    left, right, top, bottom = 58, 18, 18, 42
+    # 왼쪽 여백은 가격 글자 길이에 맞춘다(13px 글꼴: 숫자 약 8.5, 쉼표 4.5, '원' 13).
+    label_w = max(sum(4.5 if ch == "," else 8.5 if ch.isdigit() else 13 for ch in won(v)) for v in (lo, hi))
+    left, right, top, bottom = max(58, math.ceil(label_w) + 14), 18, 18, 42
 
     def px(i):
         n = len(obs)
