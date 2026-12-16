@@ -15,7 +15,7 @@
     window.__PD_ERRORS.push({ type: 'rejection', msg: String((e.reason && e.reason.message) || e.reason || '') });
   });
 </script>
-<meta name="description" content="지멘스 알람 한글 해석 — SINAMICS G120·S120·V20·S210·V90 드라이브 F/A 코드 270여 개를 한글 원인·조치와 공식 매뉴얼 쪽수로 찾는 현장용 코드 사전. 모델 필터(G120C 분리), 주문번호(MLFB) 자동 인식, STW1 조립기, 4-20mA·0-10V·PT100·rpm↔Hz 환산, 서보 이동거리·기어비 보정, 파라미터 30선, 고장 일지 CSV, S7-1200/1500 LED 진단, 인쇄 지원.">
+<meta name="description" content="지멘스 알람 한글 해석 — SINAMICS G120·S120·V20·S210·V90 드라이브 F/A 코드 270여 개를 한글 원인·조치와 공식 매뉴얼 쪽수로 찾는 현장용 코드 사전. 모델 필터(G120C 분리), 주문번호(MLFB) 자동 인식, STW1 조립기, 4-20mA·0-10V·PT100·rpm↔Hz 환산, 서보 이동거리·기어비 보정, 전자캠(Cam) 데이터 계산기, WinCC Unified(JavaScript 치트시트·인증서·연결)와 KTP Mobile 패널(접속함 Box ID·F주소·안전 회로) 가이드, 파라미터 30선, 고장 일지 CSV, S7-1200/1500 LED 진단, 인쇄 지원.">
 <meta name="keywords" content="지멘스 알람 한글 해석, SINAMICS F30001, F07011, F07802, F07901, F30027, G120 알람, S120 고장코드, V20 Fault, V90 알람, S210, PROFINET BF, MC_Power ErrorID, S7-1200 LED">
 <meta name="author" content="PLC 닥터">
 <meta name="theme-color" content="#0b0f14">
@@ -26,7 +26,7 @@
 <meta name="apple-mobile-web-app-title" content="PLC 닥터">
 <link rel="canonical" href="https://sw391011-png.github.io/siemens/">
 <meta property="og:title" content="지멘스 알람 한글 해석 — PLC 닥터">
-<meta property="og:description" content="G120·S120·V20·S210·V90 알람 코드를 한글로. 모델 필터·MLFB 자동 인식·현장 계산기·S7-1200 LED·인쇄용 목록.">
+<meta property="og:description" content="G120·S120·V20·S210·V90 알람 코드를 한글로. 모델 필터·MLFB 자동 인식·전자캠 계산기·WinCC Unified/KTP Mobile 가이드·S7-1200 LED·인쇄용 목록.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://sw391011-png.github.io/siemens/">
 <meta property="og:site_name" content="PLC 닥터">
@@ -35,10 +35,11 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230b0f14'/%3E%3Cpath d='M22 34h56M22 50h56M22 66h56' stroke='%23f5a524' stroke-width='7' stroke-linecap='round'/%3E%3Ccircle cx='36' cy='34' r='9' fill='%230b0f14' stroke='%2300c2a8' stroke-width='5'/%3E%3Ccircle cx='64' cy='50' r='9' fill='%230b0f14' stroke='%2300c2a8' stroke-width='5'/%3E%3Ccircle cx='44' cy='66' r='9' fill='%230b0f14' stroke='%2300c2a8' stroke-width='5'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="./icon-180.png">
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="stylesheet" href="./assets/style.css?v=3.0.5">
-<link rel="stylesheet" href="./assets/cam.css?v=3.0.5">
+<link rel="stylesheet" href="./assets/style.css?v=3.0.6">
+<link rel="stylesheet" href="./assets/cam.css?v=3.0.6">
+<link rel="stylesheet" href="./assets/hmi.css?v=3.0.6">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebApplication","name":"PLC 닥터","url":"https://sw391011-png.github.io/siemens/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","browserRequirements":"JavaScript 지원 브라우저","inLanguage":"ko","description":"지멘스 SINAMICS G120·S120·V20·S210·V90 드라이브 알람·고장 코드를 한글 원인·조치와 공식 매뉴얼 쪽수로 검색하는 현장용 코드 사전입니다.","alternateName":"지멘스 알람 한글 해석","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"featureList":["지멘스 알람 한글 해석","모델 필터(V20·G120·S120·S210·V90)","주문번호(MLFB) 자동 인식","코드별 정적 페이지","S7-1200/S7-1500 LED 진단","4-20mA·아날로그 환산 계산기","모터 정격전류 계산기","인쇄용 목록·PDF"]}
+{"@context":"https://schema.org","@type":"WebApplication","name":"PLC 닥터","url":"https://sw391011-png.github.io/siemens/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","browserRequirements":"JavaScript 지원 브라우저","inLanguage":"ko","description":"지멘스 SINAMICS G120·S120·V20·S210·V90 드라이브 알람·고장 코드를 한글 원인·조치와 공식 매뉴얼 쪽수로 검색하는 현장용 코드 사전입니다.","alternateName":"지멘스 알람 한글 해석","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"featureList":["지멘스 알람 한글 해석","모델 필터(V20·G120·S120·S210·V90)","주문번호(MLFB) 자동 인식","코드별 정적 페이지","S7-1200/S7-1500 LED 진단","4-20mA·아날로그 환산 계산기","모터 정격전류 계산기","인쇄용 목록·PDF","전자캠(Cam) 데이터 계산기","WinCC Unified 스크립트·인증서 가이드","KTP Mobile 접속함·안전 회로 가이드"]}
 </script>
 <style>
 .action-tool { box-sizing:border-box; max-inline-size:min(100% - 24px, 65rem); margin:1rem auto; padding:.7rem .9rem; border:1px solid currentColor; border-color:color-mix(in srgb, currentColor 25%, transparent); border-radius:12px; overflow-wrap:anywhere; grid-column:1/-1; }
@@ -80,6 +81,7 @@
     <button class="navbtn" data-view="triage" type="button">증상 진단</button>
     <button class="navbtn" data-view="zsw" type="button">상태워드</button>
     <button class="navbtn" data-view="calc" type="button">계산기</button>
+    <button class="navbtn" data-view="hmi" type="button">HMI</button>
     <button class="navbtn" data-view="dict" type="button">사전</button>
     <button class="navbtn" data-view="log" type="button">일지</button>
     <button class="navbtn" data-view="save" type="button">내 점검<span class="badge" id="saveBadge" hidden>0</span></button>
@@ -294,6 +296,263 @@
     </div>
   </section>
 
+  <!-- ================= HMI 가이드 (WinCC Unified · KTP Mobile) ================= -->
+  <section class="view" id="view-hmi" aria-label="HMI 가이드" hidden>
+    <div class="pagehead">
+      <p class="eyebrow">HMI FIELD GUIDE</p>
+      <h2>WinCC Unified · <em>KTP Mobile</em> 현장 대응</h2>
+      <p>Comfort(VBS)에서 Unified(JavaScript)로 옮겨 오며 막히는 문법, S7-1200/1500과 연결이 안 될 때의 인증서·시간 문제, 모바일 패널의 접속함(Box ID)·F주소·안전 회로를 지멘스 공식 문서로 확인한 범위에서만 정리했습니다. <b>문서로 확인한 사실</b>과 <b>현장 점검 순서(경험칙)</b>를 구분해 표시했고, 확인되지 않은 알람 번호나 API는 적지 않았습니다.</p>
+    </div>
+
+    <div class="seg hmi-tabs" id="hmiTabs" role="group" aria-label="HMI 가이드 종류">
+      <button type="button" data-hmitab="wincc" class="is-on">WinCC Unified</button>
+      <button type="button" data-hmitab="ktp">KTP Mobile 패널</button>
+    </div>
+
+    <!-- ---------- WinCC Unified ---------- -->
+    <div id="hmiWincc">
+      <div class="card-panel">
+        <h3>Comfort(VBS) → Unified(JavaScript) 치트시트 <span class="src-tag">공식 문서 확인 API</span></h3>
+        <p class="mini">Unified는 JavaScript(V8 엔진)로 스크립트를 씁니다. 스크립트는 원칙적으로 서버 쪽(Node.js)에서 실행되며, <code>fetch</code>·<code>XMLHttpRequest</code>·<code>fs</code>·<code>import</code> 같은 외부 자원 접근은 막혀 있습니다. 파일은 <code>HMIRuntime.FileSystem.ReadFile()</code>·<code>WriteFile()</code>을 씁니다. 출처: <a href="https://docs.tia.siemens.cloud/r/en-us/v20/runtime-scripting-rt-unified/basics-rt-unified" target="_blank" rel="noopener">TIA Portal 정보 시스템 — Runtime scripting (RT Unified)</a></p>
+
+        <div class="hmi-snip">
+          <div class="hmi-snip-h"><span>태그 읽기 / 쓰기 (동기)</span><button type="button" class="hmi-copy" data-copy>복사</button></div>
+          <pre><code>// 태그 읽기 — Tags 는 HMIRuntime.Tags 의 별칭
+let level = Tags("HMI_Tag_Level").Read();
+
+// 태그 쓰기
+Tags("HMI_Tag_Level").Write(75.5);
+
+// 읽은 값의 상태까지 확인
+let tag = Tags("HMI_Tag_Level");
+let v = tag.Read();
+if (tag.LastError !== 0) {
+  HMIRuntime.Trace("read error: " + tag.ErrorDescription);
+}
+HMIRuntime.Trace("value=" + v + " quality=" + tag.QualityCode);</code></pre>
+        </div>
+
+        <div class="hmi-snip">
+          <div class="hmi-snip-h"><span>여러 태그를 한 번에 — TagSet (권장)</span><button type="button" class="hmi-copy" data-copy>복사</button></div>
+          <pre><code>// 여러 태그는 TagSet 으로 한 번에 읽고 씁니다 (개별 Read 반복보다 부하가 적음)
+let ts = Tags.CreateTagSet(["Tag_Speed", "Tag_Temp", "Tag_Mode"]);
+ts.Read();                        // 동기 읽기
+HMIRuntime.Trace(ts.Item("Tag_Speed").Value);
+
+// 비동기 읽기 — Promise
+ts.ReadAsync()
+  .then(function (set) { HMIRuntime.Trace("speed=" + set.Item("Tag_Speed").Value); })
+  .catch(function (err) { HMIRuntime.Trace("read failed: " + err); });</code></pre>
+        </div>
+
+        <div class="hmi-snip">
+          <div class="hmi-snip-h"><span>태그 값이 바뀔 때 실행 — 구독</span><button type="button" class="hmi-copy" data-copy>복사</button></div>
+          <pre><code>// 태그 변경 구독 (폴링 대신)
+let subs = HMIRuntime.Tags.CreateSubscription(
+  ["HMI_Tag_1", "HMI_Tag_2"],
+  function (tagArray) {
+    for (let i = 0; i < tagArray.length; i++) {
+      HMIRuntime.Trace(tagArray[i].Name + " = " + tagArray[i].Value);
+    }
+  }
+);
+subs.Start();</code></pre>
+        </div>
+
+        <div class="hmi-snip">
+          <div class="hmi-snip-h"><span>화면 전환</span><button type="button" class="hmi-copy" data-copy>복사</button></div>
+          <pre><code>// 지정한 화면 창(ScreenWindow)에 화면을 로드
+HMIRuntime.UI.SysFct.ChangeScreen("Motor_Detail", "~/ScreenWindow_1");
+
+// 비동기 + 성공/실패 처리
+HMIRuntime.UI.SysFct.ChangeScreenAsync("Motor_Detail", "~/ScreenWindow_1")
+  .then(function () { HMIRuntime.Trace("screen changed"); })
+  .catch(function (err) {
+    HMIRuntime.Trace("change failed: " + err + " " + HMIRuntime.GetDetailedErrorDescription(err));
+  });</code></pre>
+          <p class="mini">객체 경로는 파일 경로와 비슷합니다. <code>~</code>는 자기 화면 계층의 최상위 화면 창, <code>//</code>는 이름 없는 최상위 화면 창의 객체, <code>/Main screen window_1/...</code>는 화면 관리에서 메인 화면 창을 지정했을 때의 표기입니다. <b>팝업 안의 스크립트</b>에서 바깥 최상위 창을 지정하려면 <code>UI.Windows(0).Name</code>을 씁니다.</p>
+        </div>
+
+        <div class="hmi-snip">
+          <div class="hmi-snip-h"><span>Faceplate 팝업 열기 (인터페이스 값 전달)</span><button type="button" class="hmi-copy" data-copy>복사</button></div>
+          <pre><code>// Faceplate 를 팝업으로 열고 인터페이스에 태그·값을 넘깁니다
+let data = { MotorName: { Tag: "Motor1.Name" }, Speed: { Tag: "Motor1.Speed" } };
+let po = UI.OpenFaceplateInPopup("fpMotor", "Motor 1", data);
+po.Left = 100;
+po.Top = 150;
+po.Visible = true;</code></pre>
+          <p class="mini">인터페이스 묶음(UDT)을 쓰면 <code>data</code>에 <code>{ MotorName: { Tag: "Motor1.Name", Indicator: 0xffffff00 } }</code>처럼 색·표시값도 함께 넘길 수 있습니다. 텍스트 목록은 <code>{ Index: { Tag: "TagListIndex", Textlist: "@Default.TLState" } }</code> 형태입니다. 출처: <a href="https://support.industry.siemens.com/cs/ww/en/view/109758536" target="_blank" rel="noopener">SIMATIC WinCC Unified Tips and Tricks for Scripting (JavaScript)</a></p>
+        </div>
+
+        <div class="hmi-snip">
+          <div class="hmi-snip-h"><span>객체 속성 바꾸기 · 타이머 · 문자열</span><button type="button" class="hmi-copy" data-copy>복사</button></div>
+          <pre><code>// 화면 객체 속성 바꾸기 (경로, 속성, 값)
+HMIRuntime.UI.SysFct.SetPropertyValue("./ScreenWindow_1/Button_1", "Text", "정지");
+
+// 타이머 (비동기 스크립트 문맥)
+HMIRuntime.Timers.SetTimeout(function () {
+  HMIRuntime.Trace("1초 뒤 실행");
+}, 1000);
+
+// 문자열·숫자 다루기는 일반 JavaScript 그대로
+let txt = "모터 " + (index + 1) + "호기";
+let s = Number(Tags("Tag_Temp").Read()).toFixed(1) + " ℃";</code></pre>
+        </div>
+
+        <table class="mini-table hmi-table">
+          <thead><tr><th>하고 싶은 일</th><th>Unified(JavaScript) — 문서 확인 API</th></tr></thead>
+          <tbody>
+            <tr><td>태그 하나 읽기</td><td><code>Tags("Tag").Read()</code> · 비동기로 읽으려면 <code>Tags.CreateTagSet(["Tag"]).ReadAsync()</code></td></tr>
+            <tr><td>태그 하나 쓰기</td><td><code>Tags("Tag").Write(value)</code></td></tr>
+            <tr><td>값·품질·시각</td><td><code>.Value</code> · <code>.QualityCode</code> · <code>.TimeStamp</code> · <code>.LastError</code> · <code>.ErrorDescription</code></td></tr>
+            <tr><td>여러 태그 한 번에</td><td><code>Tags.CreateTagSet([...])</code> → <code>Read()</code>/<code>Write()</code>, <code>ReadAsync()</code>/<code>WriteAsync()</code></td></tr>
+            <tr><td>태그 증감·비트</td><td><code>Increase()</code> · <code>Decrease()</code> · <code>SetBit()</code> · <code>ResetBit()</code></td></tr>
+            <tr><td>화면 전환</td><td><code>HMIRuntime.UI.SysFct.ChangeScreen(screen, windowPath)</code> · <code>ChangeScreenAsync</code></td></tr>
+            <tr><td>Faceplate 팝업</td><td><code>UI.OpenFaceplateInPopup(type, title, data)</code></td></tr>
+            <tr><td>로그 남기기</td><td><code>HMIRuntime.Trace("...")</code></td></tr>
+          </tbody>
+        </table>
+        <p class="mini warn">동기 <code>Read()</code>는 값이 올 때까지 스크립트를 멈춥니다. 데이터베이스·파일·여러 태그처럼 오래 걸릴 수 있는 작업은 <code>ReadAsync()</code>/<code>WriteAsync()</code>(Promise)를 쓰고, 같은 스크립트에서 <code>Write()</code> 직후 <code>Read()</code>하면 갱신 전 옛 값이 읽힐 수 있다는 점을 기억하세요(공식 Tips 문서의 "JavaScript 태그" 항목).</p>
+      </div>
+
+      <div class="card-panel">
+        <h3>연결·통신·인증서 — S7-1200/1500과 안 붙을 때 <span class="src-tag">공식 문서 확인값</span></h3>
+        <p class="mini">Runtime Unified와 S7-1200/1500은 펌웨어에 따라 통신 방식이 다릅니다.</p>
+        <table class="mini-table">
+          <thead><tr><th>PLC 펌웨어</th><th>통신 방식</th><th>인증서</th></tr></thead>
+          <tbody>
+            <tr><td>S7-1200 &lt; V4.5 · S7-1500 &lt; V2.9</td><td>레거시 통신 (CSI로 암호화)</td><td>사용 안 함</td></tr>
+            <tr><td>S7-1200 ≥ V4.5 · S7-1500 ≥ V2.9</td><td>보안 통신 (TLS로 암호화)</td><td>PLC 인증서 필요</td></tr>
+          </tbody>
+        </table>
+        <p class="mini">PLC 장치 구성의 <b>Protection &amp; Security &gt; Connection mechanism</b>에 <b>"Only allow secure PG/PC and HMI communication"</b> 옵션이 있습니다. 켜면 PLC는 항상 보안 통신만 사용하고, 끄면 TLS를 지원하는 상대와는 인증서 기반 보안 통신, 지원하지 않는 상대와는 CSI로 통신합니다. 지멘스는 이 옵션을 켜 두도록 권장합니다. 출처: <a href="https://docs.tia.siemens.cloud/r/en-us/v20/basics-rt-unified/basics-of-communication-rt-unified/secure-communication-and-certificates-rt-unified" target="_blank" rel="noopener">Secure communication and certificates (RT Unified)</a></p>
+
+        <h4 class="hmi-h4">보안 통신이 성립하는 조건 (하나라도 어긋나면 연결 거부)</h4>
+        <ol class="steps4">
+          <li><b>PLC 펌웨어</b> — S7-1200 V4.5 이상, S7-1500 V2.9 이상.</li>
+          <li><b>유효한 PLC 인증서</b> — 자체 서명(self-signed) 또는 CA 발급 인증서(CA 루트·CRL 포함)가 PLC에 구성되어 있어야 합니다.</li>
+          <li><b>신뢰 관계</b> — HMI가 PLC 인증서(또는 그 CA 루트)를 신뢰해야 합니다. 처음 연결 요청에서 신뢰하지 않으면 인증서가 "untrusted"로 표시되고 <b>연결이 거부</b>되며 시스템 이벤트가 남습니다. 재연결 시간(ReconnectTime)이 지나면 다시 시도합니다.</li>
+          <li><b>시스템 시간</b> — HMI의 시스템 시간이 인증서 유효기간 안에 있어야 합니다. 시간이 틀리면 인증서가 무효가 되어 TLS 연결이 서지 않습니다. (PLC에 설정된 시간대는 무관)</li>
+        </ol>
+        <p class="mini">인증서를 신뢰시키는 위치(공식 문서 표기) — <b>Unified PC</b>: SIMATIC Runtime Manager &gt; Settings &gt; Certificates · <b>Unified Panel</b>: Control Panel &gt; Security &gt; Certificates</p>
+        <p class="mini"><b>ChangeConnection</b> 시스템 함수로 PLC를 바꾼 경우: 교대 PLC가 자체 서명 인증서면 <b>수동으로 신뢰</b>해야 하고, 같은 CA가 발급했으면 자동 연결, 다른 CA면 연결할 수 없습니다.</p>
+
+        <h4 class="hmi-h4">현장 점검 순서 <span class="src-tag">경험칙 · 문서 확인값 아님</span></h4>
+        <ol class="steps4">
+          <li><b>핑·포트</b> — HMI(PC/패널)와 PLC가 같은 서브넷인지, 상대 IP에 응답하는지 확인합니다.</li>
+          <li><b>장치 이름/IP</b> — TIA Portal에서 다운로드한 장치 이름과 실제 장치가 다르면 PROFINET 통신이 서지 않습니다.</li>
+          <li><b>시간</b> — HMI와 PLC 시간을 맞춥니다(패널은 NTP 설정, PC는 OS 시간). 인증서 오류의 절반은 시간에서 나옵니다.</li>
+          <li><b>인증서 상태</b> — 위 경로에서 PLC 인증서가 trusted인지, 만료되지 않았는지 봅니다. 새 프로젝트를 PLC에 내리면 인증서가 바뀌어 다시 신뢰해야 할 수 있습니다.</li>
+          <li><b>보안 옵션</b> — PLC가 "Only allow secure PG/PC and HMI communication"인데 HMI가 레거시만 지원하는 펌웨어라면 붙지 않습니다.</li>
+          <li><b>방화벽·VPN</b> — PC 런타임에서 접속할 때 OS 방화벽·보안 프로그램이 막는 경우가 있습니다.</li>
+        </ol>
+      </div>
+
+      <div class="card-panel">
+        <h3>자주 겪는 화면·Faceplate·태그 이슈 <span class="src-tag">공식 문서 확인값</span></h3>
+        <table class="mini-table">
+          <thead><tr><th>증상</th><th>확인할 것</th></tr></thead>
+          <tbody>
+            <tr><td>태그 값이 안 읽히고 <code>LastError</code>가 0이 아님</td><td><code>ErrorDescription</code>을 Trace로 찍어 확인. 태그 이름·철자, PLC 연결 상태를 먼저 봅니다.</td></tr>
+            <tr><td>품질 코드가 BAD</td><td>초기화 직후에는 <b>BAD NON-SPECIFIC</b>, 쓰기 직후나 잘못된 읽기 후에는 <b>BAD OUT OF SERVICE</b>가 돌아옵니다. 품질 코드는 <code>QQSSSLL</code> 구조로 QQ가 Good/Uncertain/Bad를 뜻합니다.</td></tr>
+            <tr><td>Faceplate 팝업이 비어 있음</td><td>런타임에는 <b>HMI 장치에 실제로 사용된 Faceplate 버전</b>만 존재합니다. 스크립트에 적은 이름/버전이 장치에 없으면 팝업이 비어 보일 수 있습니다. (Readme WinCC Unified Runtime)</td></tr>
+            <tr><td>화면 전환이 안 됨</td><td>화면 이름과 <b>화면 창 경로</b>를 함께 확인합니다. 경로 표기(<code>~/</code>, <code>//</code>, <code>/Main screen window_1/</code>)가 틀리면 전환되지 않습니다.</td></tr>
+            <tr><td>스크립트가 실행되지 않음</td><td>버튼 이벤트인지 동적화(dynamization)인지 문맥을 확인합니다. JavaScript 태그·전역 정의는 <b>호출된 스크립트 문맥 안에서만</b> 보입니다.</td></tr>
+            <tr><td><code>fetch('/api')</code>·외부 모듈 import 실패</td><td>Unified 스크립트는 외부 자원 접근이 막혀 있습니다. 파일은 <code>HMIRuntime.FileSystem.*</code>, 외부 통신은 별도 앱(패널은 Edge 앱)으로 분리합니다.</td></tr>
+          </tbody>
+        </table>
+        <p class="mini warn">알람 번호(예: 시스템 알람 17xxxxx)는 판본·장치마다 달라 이 화면에서 추측해 적지 않습니다. 알람 화면의 원문 문구와 그 장치 매뉴얼의 "시스템 알람" 표를 대조하세요.</p>
+      </div>
+    </div>
+
+    <!-- ---------- KTP Mobile ---------- -->
+    <div id="hmiKtp" hidden>
+      <div class="card-panel">
+        <h3>대상 기기와 접속함 <span class="src-tag">Mobile Panels 2nd Generation · 07/2024</span></h3>
+        <p class="mini">KTP Mobile 2세대는 패널 본체 + 연결 케이블 + <b>접속함(Connection Box)</b>이 한 세트입니다. 접속함은 <b>compact · standard · advanced</b> 세 가지이며, 패널 전원(24V DC, SELV/PELV)은 접속함 단자대에서 연결 케이블로 공급됩니다.</p>
+        <table class="mini-table">
+          <thead><tr><th>기기</th><th>주문번호</th><th>비고</th></tr></thead>
+          <tbody>
+            <tr><td>KTP400F Mobile</td><td>6AV2125-2DB23-0AX0</td><td>4" F-패널 (SD 백업 미지원)</td></tr>
+            <tr><td>KTP700 Mobile</td><td>6AV2125-2GB03-0AX0</td><td>7" 표준</td></tr>
+            <tr><td>KTP700F Mobile</td><td>6AV2125-2GB23-0AX0</td><td>7" F-패널</td></tr>
+            <tr><td>KTP900 Mobile</td><td>6AV2125-2JB03-0AX0</td><td>9" 표준</td></tr>
+            <tr><td>KTP900F Mobile</td><td>6AV2125-2JB23-0AX0</td><td>9" F-패널</td></tr>
+          </tbody>
+        </table>
+        <p class="mini">출처: <a href="https://support.industry.siemens.com/cs/ww/en/view/109477845" target="_blank" rel="noopener">SIMATIC HMI Mobile Panels 2nd Generation Operating Instructions (07/2024, A5E33876626-AE)</a></p>
+      </div>
+
+      <div class="card-panel">
+        <h3>Connection Box · Box ID · F-주소 체크 <span class="src-tag">공식 매뉴얼 확인값</span></h3>
+        <div class="hmi-snip">
+          <div class="hmi-snip-h"><span>커넥터를 꽂았는데 화면이 안 뜨거나 통신이 안 될 때 — 점검 순서</span><button type="button" class="hmi-copy" data-copy>복사</button></div>
+          <pre><code>[ ] 접속함 24V DC 전원 · 차단기 · 터미널 체결 (패널은 접속함에서 전원을 받음)
+[ ] 연결 케이블 완전 체결 (커넥터를 기울이지 않고 끝까지)
+[ ] 케이블 재체결 시 약 1초 대기 후 다시 꽂기
+[ ] Box ID 로터리 스위치 값 = TIA에서 지정한 접속점 ID
+[ ] F-패널: F-destination address = 패널의 PROFIsafe 주소 (네트워크 내 유일)
+[ ] F-패널: Safety operation 에서 운전 모드 선택 + Verify Box ID 입력
+[ ] PROFINET IO 사용 + 디바이스 이름이 HW Config와 일치
+[ ] 프로젝트 전송 여부 (Start Center / Transfer 모드)</code></pre>
+        </div>
+
+        <h4 class="hmi-h4">Box ID (접속점 식별) — 매뉴얼 그대로</h4>
+        <ul class="hmi-list">
+          <li>접속함마다 <b>고유한 Box ID</b>를 설정합니다. 같은 ID를 두 번 쓰지 않습니다.</li>
+          <li>로터리 스위치로 <b>00 ~ FF(0~255)</b>까지 설정할 수 있습니다. <b>"00"은 "Stop button evaluated by safety relay" 운전 모드에서만</b> 사용하고, <b>"FF"(255)는 예약값이라 사용할 수 없습니다.</li>
+          <li>Box ID를 바꿀 때는 <b>접속함 전원을 먼저 분리</b>한 뒤 로터리 스위치를 돌립니다. 변경 후 Safety operation 다이얼로그에서 확인하고, <b>패널 연결 케이블을 뽑았다가 다시 꽂습니다</b>.</li>
+          <li>F 파라미터에서 Box ID가 <b>0 또는 254 초과</b>이면 유효하지 않은 ID로 처리되어 <b>비상정지·확인 버튼이 비활성</b>됩니다(유효 범위 1~254).</li>
+          <li>Box ID는 PLC로 전달되어 <b>접속점 감지(connection point detection)</b>에 쓰입니다. TIA에서 만든 "Box ID" 태그는 <b>읽기 전용</b>이며 손으로 덮어쓸 수 없습니다.</li>
+        </ul>
+        <h4 class="hmi-h4">F-주소 / PROFIsafe</h4>
+        <ul class="hmi-list">
+          <li><b>F-destination address</b>는 패널의 PROFIsafe 주소와 같아야 하고, <b>PROFINET 네트워크 안에서 유일</b>해야 합니다.</li>
+          <li>F 시스템에는 패널마다 <b>F_FB_KTP_Mobile</b> F-블록이 배정되어 패널을 감시합니다.</li>
+          <li>F-모니터링 시간은 수동 지정할 수 있고, 감시 장치 수에 따라 조정합니다.</li>
+        </ul>
+      </div>
+
+      <div class="card-panel">
+        <h3>비상정지(E-Stop) · 3단 Enabling 스위치 — 왜 꽂지 않으면 정지될까 <span class="src-tag">공식 매뉴얼 확인값</span></h3>
+        <table class="mini-table">
+          <thead><tr><th>접속함</th><th>패널이 연결되지 않았을 때 안전 회로</th><th>결과</th></tr></thead>
+          <tbody>
+            <tr><td>compact · standard</td><td>안전 회로가 <b>열림(open)</b></td><td>그대로면 비상정지/정지가 걸려 설비가 안전 상태로 갑니다</td></tr>
+            <tr><td>advanced</td><td>안전 회로가 <b>바이패스되어 닫힘</b></td><td>다른 접속함으로 옮겨 꽂을 때 정지가 걸리지 않음(하드웨어 F 시스템 전용)</td></tr>
+          </tbody>
+        </table>
+        <p class="mini">즉 <b>"케이블을 뽑았는데 기계가 비상정지"</b>는 고장이 아니라 compact/standard 접속함의 정상 동작입니다. 반대로 advanced는 바이패스 기능이 있어, <b>비 F 패널을 advanced에 꽂으면 안전 회로가 열려</b> 설비가 안전 상태로 갑니다. F 시스템에서는 <b>compact+standard를 함께</b> 쓰거나 <b>advanced만</b> 쓰고, 두 종류를 섞지 않아야 재체결 시 의도치 않은 정지가 생기지 않습니다.</p>
+        <ul class="hmi-list">
+          <li><b>Enabling 스위치 3단</b> — 1 중립(열림) · 2 누름(닫힘, Enable) · 3 끝까지(열림, Panic). 3단에서 손을 떼면 <b>2단(Enable)을 건너뛰고</b> 1단으로 돌아갑니다. 안전 정지 후 확인(acknowledge)은 필요 없습니다.</li>
+          <li><b>비상정지 버튼</b> — F-패널이 <b>접속함에 연결된 상태에서만</b> 비상정지/정지를 발생시킬 수 있습니다.</li>
+          <li><b>PROFIsafe F 시스템</b> — 패널을 접속함에 연결하고 프로젝트를 시작하면 자동으로 안전 프로그램에 로그온되어 비상정지·Enabling이 활성화됩니다. <b>케이블을 뽑기 전에 안전 프로그램에서 로그오프</b>해야 하며, 로그오프 없이 뽑으면 설비가 안전 상태로 전환됩니다.</li>
+          <li><b>운전 모드 선택</b> — Safety operation 다이얼로그에서 "Stop button evaluated by safety relay" / "E-stop button evaluated by safety relay" / "E-stop button evaluated by PROFIsafe" 중 하나를 고르고, 릴레이 평가 모드에서는 Box ID(1~254)를 Verify Box ID에 입력합니다.</li>
+        </ul>
+      </div>
+
+      <div class="card-panel">
+        <h3>네트워크 · 프로젝트 전송 · 터치 보정 <span class="src-tag">공식 매뉴얼 확인값</span></h3>
+        <table class="mini-table">
+          <thead><tr><th>기능</th><th>데이터 경로</th></tr></thead>
+          <tbody>
+            <tr><td>SD 메모리 카드 백업</td><td>SD (KTP400F Mobile은 미지원)</td></tr>
+            <tr><td>USB 스틱 저장</td><td>USB</td></tr>
+            <tr><td>복원 / OS 업데이트 / 공장 초기화 / 프로젝트 전송</td><td>Ethernet</td></tr>
+          </tbody>
+        </table>
+        <ul class="hmi-list">
+          <li><b>PROFINET</b> — Control Panel의 PROFINET 아이콘에서 "PROFINET IO enabled"를 켜고 <b>디바이스 이름</b>을 넣습니다. 이름이 <b>STEP 7 HW Config의 이름과 다르면 프로젝트는 PROFIsafe 연결 없이 시작</b>합니다. 이름은 127자 이내(영문·숫자·하이픈·점), 밑줄·공백·특수문자 불가.</li>
+          <li><b>NTP</b> — 시간 서버를 최대 4개까지 지정해 자동 동기화할 수 있습니다. 인증서·알람 시각 문제를 줄이려면 HMI와 PLC 시간을 맞춰 두세요.</li>
+          <li><b>Transfer 모드</b> — Off / Manual / Automatic. Automatic은 설정 PC에서 전송을 걸면 <b>실행 중 프로젝트가 즉시 닫히므로</b> 시운전 후에는 Off나 Manual로 두고, Control Panel에 암호를 거세요.</li>
+          <li><b>터치 보정</b> — Control Panel &gt; OP 아이콘 &gt; <b>Touch</b> 탭 &gt; <b>Recalibrate</b> &gt; 십자선 중심을 순서대로 터치. 정해진 시간 안에 터치하지 않으면 <b>기존 설정이 유지</b>됩니다. 백업 복원·OS 업데이트 후에는 재보정이 필요할 수 있습니다.</li>
+          <li><b>OS 업데이트 주의</b> — OS를 업데이트하면 장치의 데이터가 지워집니다. 사용자 관리·레시피·라이선스 키를 먼저 백업하세요.</li>
+        </ul>
+        <p class="mini warn">안전 관련 설정(운전 모드, 비상정지 평가 방식, F-주소)은 설비의 안전 개념에 속합니다. 변경은 안전 책임자와 확인하고, 매뉴얼의 해당 절과 함께 검토하세요. 이 화면은 매뉴얼 내용을 정리한 참고 자료이며, 안전 승인 문서가 아닙니다.</p>
+      </div>
+    </div>
+  </section>
+
   <!-- ================= 사전(파라미터·용어) ================= -->
   <section class="view" id="view-dict" aria-label="파라미터·용어 사전" hidden>
     <div class="pagehead">
@@ -478,12 +737,13 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="./assets/data.js?v=3.0.5"></script>
-<script src="./assets/drivecodes.js?v=3.0.5"></script>
-<script src="./assets/v3data.js?v=3.0.5"></script>
-<script src="./assets/app.js?v=3.0.5"></script>
-<script src="./assets/v3.js?v=3.0.5"></script>
-<script src="./assets/cam.js?v=3.0.5"></script>
+<script src="./assets/data.js?v=3.0.6"></script>
+<script src="./assets/drivecodes.js?v=3.0.6"></script>
+<script src="./assets/v3data.js?v=3.0.6"></script>
+<script src="./assets/app.js?v=3.0.6"></script>
+<script src="./assets/v3.js?v=3.0.6"></script>
+<script src="./assets/cam.js?v=3.0.6"></script>
+<script src="./assets/hmi.js?v=3.0.6"></script>
 <script src="/visit.js" defer></script>
 </body>
 </html>
