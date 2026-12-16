@@ -1651,7 +1651,8 @@ def compare_pages():
          f'<section><h2>가격 차이가 큰 순서</h2><ul class="ranking-kings">{rows}</ul></section>'
          '<section><h2>비교 기준</h2><p>상품명을 정규화(특가·증정 같은 홍보 문구 제거, 수량·용량 일치)해 묶고, '
          '카테고리 계열이 다르면 비교하지 않습니다. 가격은 매일 아침 각 몰 랭킹에서 본 표시가로, '
-         '쿠폰·배송비·회원가는 반영되지 않습니다. 제휴 링크는 넣지 않았고 각 몰 공식 상품 페이지만 잇습니다.</p></section>')
+         '쿠폰·배송비·회원가는 반영되지 않습니다. 제휴 링크는 넣지 않았고 각 몰 공식 상품 페이지만 잇습니다.</p></section>',
+         ranking=True)
     LAST_MOD[f"{COMPARE_DIR}/"] = kst_now().date().isoformat()
     return made
 
@@ -1789,7 +1790,8 @@ def item_pages():
              f'<p>순위 기록은 이 페이지를 만든 날부터 날짜별로 쌓입니다. 관측하지 못한 날은 건너뜜니다.</p>'
              f'<p class="ranking-links">{link(COMPARE_DIR + "/", "몰별 최저가 비교")} · '
              f'{link("weekly/", "이번 주 가격 내린 상품")} · {link("total.html", "통합 랭킹 TOP 100")}</p></section>'
-             f'<section><h2>가장 자주 순위에 오른 상품</h2><ul class="ranking-kings">{rows}</ul></section>')
+             f'<section><h2>가장 자주 순위에 오른 상품</h2><ul class="ranking-kings">{rows}</ul></section>',
+             ranking=True)
         LAST_MOD[f"{ITEM_DIR}/"] = kst_now().date().isoformat()
     return ITEM_MADE
 
