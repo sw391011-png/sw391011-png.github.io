@@ -37,6 +37,8 @@
     room: null,          // { number, title, labels:[], typing:[], comments:[] }
     seen: lsjson('aico40_seen', {}),
     todos: lsjson('aico40_todos', []),
+    noticeDone: lsjson('aico44_notice_done', {}),
+    usage: lsjson('aico44_usage', {}),
     gptVac: ls('aico40_gptvac', ''),   // '', 'on', 'off'
     status: null,
     archive: null,
@@ -122,6 +124,34 @@
     }
   }
 
+  /* ── 하루 2시간 ───────────────────────────────────────── */
+  function todayKey() { var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function usageMinToday() { return Math.round((S.usage[todayKey()] || 0) / 60); }
+  function doneMinToday() {
+    var k = todayKey();
+    return S.todos.filter(function (t) {
+      return t.done && t.doneAt && new Date(t.doneAt).toDateString() === new Date().toDateString();
+    }).reduce(function (a, t) { return a + (t.min || 0); }, 0);
+  }
+  function overTwoHours() { return usageMinToday() >= 120 || doneMinToday() >= 120; }
+  function twoHourBanner() {
+    if (!overTwoHours()) return '';
+    return '<div class="two-hour">🐢 으악이: 오늘은 여기까지 해요. 하루 2시간을 넘겼어요' +
+      ' (앱 사용 ' + usageMinToday() + '분 · 끝낸 일 예상 ' + doneMinToday() + '분). 남은 건 내일 브리핑에 넣어요.</div>';
+  }
+  function tickUsage() {
+    if (document.hidden) return;
+    var k = todayKey();
+    S.usage[k] = (S.usage[k] || 0) + 30;
+    lsjset('aico44_usage', S.usage);
+    if (overTwoHours() && !S._twoHourToasted) {
+      S._twoHourToasted = true;
+      toast('🐢 오늘은 여기까지 해요. 하루 2시간을 넘겼어요');
+      if (S.tab === 'todo') renderTodo();
+      if (S.room) renderNotice();
+    }
+  }
+
   /* ── GitHub ───────────────────────────────────────────── */
   function gh(path, opts) {
     opts = opts || {};
@@ -180,7 +210,8 @@
       if (i % 2 === 1) {
         var code = parts[i].replace(/^\n/, '');
         code = code.replace(/\n[ \t]*$/, '');
-        out += '<pre><code>' + esc(code) + '</code></pre>';
+        out += '<div class="codeblock"><button class="code-copy" type="button" data-copy-block="' + esc(code) + '">복사</button>' +
+          '<pre><code>' + esc(code) + '</code></pre></div>';
       } else {
         out += mdBlocks(parts[i]);
       }
@@ -567,6 +598,10 @@
       '<span class="n-prev">' + esc(oneLine(preview, 42)) + '</span>' +
       (p.tasks.length ? '<span class="n-cnt">할 일 ' + p.tasks.length + '</span>' : '') +
       '<span class="n-time">' + esc(timeText(n.at)) + '</span></summary><div class="n-body">';
+    html += twoHourBanner();
+    if (p.intro.length) {
+      html += '<div class="n-sec"><ul>' + p.intro.map(function (t) { return '<li>' + mdInlineEsc(t) + '</li>'; }).join('') + '</ul></div>';
+    }
     if (p.known.length) {
       html += '<div class="n-sec"><b>정한 것</b><ul>' + p.known.map(function (t) { return '<li>' + mdInlineEsc(t) + '</li>'; }).join('') + '</ul></div>';
     }
@@ -574,7 +609,10 @@
       html += '<div class="n-sec"><b>할 일 <span class="muted">' + p.tasks.length + '개</span></b>';
       p.tasks.forEach(function (t) {
         var cls = t.who === '사장님' ? 'me' : (t.who ? '' : '');
-        html += '<div class="task" data-task="' + esc(t.text) + '" data-who="' + esc(t.who) + '" data-min="' + (t.min || '') + '">' +
+        var key = n.id + ':' + t.text;
+        var done = !!S.noticeDone[key];
+        html += '<div class="task' + (done ? ' done' : '') + '" data-task="' + esc(t.text) + '" data-who="' + esc(t.who) + '" data-min="' + (t.min || '') + '" data-key="' + esc(key) + '" role="button" tabindex="0" aria-pressed="' + done + '" title="탭하면 완료 표시">' +
+          '<span class="t-chk" aria-hidden="true">' + (done ? '✓' : '') + '</span>' +
           (t.who ? '<span class="who ' + cls + '">' + esc(t.who) + '</span>' : '') +
           '<span class="t-text">' + mdInlineEsc(t.text) + '</span>' +
           (t.min ? '<span class="min">' + esc(minText(t.min)) + '</span>' : '') + '</div>';
@@ -599,6 +637,22 @@
     if (cp) cp.onclick = function () { copyText(n.text); };
     Array.prototype.forEach.call(box.querySelectorAll('[data-copy-prompt]'), function (b) {
       b.onclick = function () { copyText(b.dataset.copyPrompt); };
+    });
+    Array.prototype.forEach.call(box.querySelectorAll('.task[data-key]'), function (el) {
+      el.onclick = function () {
+        var key = el.dataset.key;
+        if (S.noticeDone[key]) { delete S.noticeDone[key]; }
+        else {
+          S.noticeDone[key] = Date.now();
+          S.todos.forEach(function (x) {
+            if (!x.done && x.text === el.dataset.task) { x.done = true; x.doneAt = Date.now(); }
+          });
+          lsjset('aico40_todos', S.todos);
+          toast('완료로 표시했어요');
+        }
+        lsjset('aico44_notice_done', S.noticeDone);
+        renderNotice(); renderTodo();
+      };
     });
   }
   function mdInlineEsc(t) { return mdInline(esc(t)); }
@@ -641,6 +695,7 @@
       '<div class="stat"><b>' + (totalMin ? minText(totalMin) : '-') + '</b><small>걸리는 시간</small></div>' +
       '<div class="stat"><b>' + done.length + '</b><small>끝낸 일</small></div>';
     $('todoEmpty').hidden = !!open.length;
+    var tb = $('twoHourBox'); if (tb) tb.innerHTML = twoHourBanner();
     $('todoList').innerHTML = open.map(todoHtml).join('');
     $('doneList').innerHTML = done.length ? done.map(todoHtml).join('') : '<p class="muted small" style="margin:8px 0 0">아직 없어요.</p>';
     $('doneCount').textContent = done.length;
@@ -1116,6 +1171,10 @@
       renderRooms();
       toast('안 읽음 표시를 지웠어요');
     };
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('[data-copy-block]') : null;
+      if (b) { e.stopPropagation(); copyText(b.dataset.copyBlock); }
+    });
     document.addEventListener('visibilitychange', function () { if (!document.hidden) tick(); });
     window.addEventListener('online', function () { tick(); });
   }
@@ -1133,6 +1192,7 @@
       renderRooms();
     }
     startPolling();
+    setInterval(tickUsage, 30000);
     // 주소에 방 번호가 있으면 바로 열기 (#room=12)
     var m = (location.hash || '').match(/room=(\d+)/);
     if (m) {
