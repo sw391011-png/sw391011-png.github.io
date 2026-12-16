@@ -1385,6 +1385,7 @@ button.primary:hover:not(:disabled) { background: var(--grad); color: #fff; }
 }
 @media (max-width: 560px) {
   .vo-floor { height: 232px; }
+  .vo-zone > span { display: none; }
   .vo-p { width: 60px; }
   .vo-tag { max-width: 74px; overflow: hidden; text-overflow: ellipsis; font-size: .54rem; }
   .vo-bubble { max-width: 112px; font-size: .64rem; }
