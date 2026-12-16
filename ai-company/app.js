@@ -6,6 +6,7 @@
    · v45: 입력창에 "/"를 치면 방별 명령어(/제목 · /블로그) 목록이 뜬다.
    · v47: Hark(비서 · 상황 확인, 외부 비서 AI)를 멤버로 추가. @Hark면 으악이가 상황 파일을 갱신하고 안내한다.
    · v48: 피클(검토 · 의견, 외부 AI)을 멤버로 추가. @피클이면 으악이가 pickle/전달.md에 남기고 안내한다.
+   · v49: 「📖 동화」 탭 추가(story.js). 버튼 하나로 동화 한 편, PC 연결기의 Gemini CLI로 쓰고 자동 저장.
    ========================================================================= */
 (function () {
   'use strict';
@@ -343,7 +344,7 @@
   /* ── 탭 ───────────────────────────────────────────────── */
   function goTab(tab) {
     S.tab = tab;
-    var views = { chat: 'view-chat', todo: 'view-todo', members: 'view-members', settings: 'view-settings' };
+    var views = { chat: 'view-chat', story: 'view-story', todo: 'view-todo', members: 'view-members', settings: 'view-settings' };
     Object.keys(views).forEach(function (k) { $(views[k]).classList.toggle('active', k === tab); });
     var btns = document.querySelectorAll('.tabbar button');
     for (var i = 0; i < btns.length; i++) btns[i].classList.toggle('active', btns[i].dataset.tab === tab);

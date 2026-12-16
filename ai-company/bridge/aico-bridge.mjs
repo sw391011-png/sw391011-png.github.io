@@ -15,16 +15,18 @@
   - 토큰이 맞는 요청만 받습니다. 토큰은 처음 실행할 때 만들어 ~/.aico-bridge.json 에 저장합니다.
   - 허용한 웹앱 주소(Origin)에서 온 요청만 받습니다.
   - AI는 빈 임시 폴더에서 읽기 전용으로 실행되어 내 파일을 고치지 않습니다.
+  - 「📖 동화」 저장(/save)은 웹앱 설정에 적은, 이미 있는 폴더 안에만 정해진 파일 4개
+    (script.txt, thumb.txt, image_prompts.md, youtube.txt)를 씁니다.
   - Node 18 이상, 외부 패키지 없음.
 */
 import http from 'node:http';
 import { spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
-import { mkdtempSync, readFileSync, writeFileSync, existsSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync, existsSync, rmSync, mkdirSync, statSync } from 'node:fs';
 import { tmpdir, homedir } from 'node:os';
-import { join } from 'node:path';
+import { join, isAbsolute, resolve, sep } from 'node:path';
 
-const VERSION = '1.1.0';
+const VERSION = '1.2.0';
 const args = process.argv.slice(2);
 const arg = (name, def) => { const i = args.indexOf(name); return i >= 0 && args[i + 1] ? args[i + 1] : def; };
 const PORT = parseInt(arg('--port', '8787'), 10);
@@ -74,11 +76,13 @@ async function detect() {
 }
 
 const okModel = m => (m && /^[\w.\-:/]+$/.test(m) ? m : null);
-async function chat({ tool, system, prompt, model }) {
+async function chat({ tool, system, prompt, model, mode }) {
   if (!TOOLS[tool]) throw new Error('알 수 없는 도구: ' + tool);
   if (!found[tool]) await detect();
   if (!found[tool]) throw new Error(`${TOOLS[tool].name}이(가) 이 PC에 없어요. 설치: ${TOOLS[tool].install}`);
-  const text = `[지시]\n${system || ''}\n\n[요청]\n${prompt || ''}\n\n(파일이나 명령 도구는 쓰지 말고, 회의 발언 내용만 답한다.)`;
+  // mode 'raw': 웹앱이 만든 요청문을 한 글자도 바꾸지 않고 그대로 넘긴다(📖 동화 만들기).
+  const text = mode === 'raw' ? String(prompt || '')
+    : `[지시]\n${system || ''}\n\n[요청]\n${prompt || ''}\n\n(파일이나 명령 도구는 쓰지 말고, 회의 발언 내용만 답한다.)`;
   const cwd = mkdtempSync(join(tmpdir(), 'aico-'));
   const m = okModel(model);
   try {
@@ -102,6 +106,28 @@ async function chat({ tool, system, prompt, model }) {
       throw new Error(tail(r.err || r.out) || 'Gemini CLI 응답 없음');
     }
   } finally { try { rmSync(cwd, { recursive: true, force: true }); } catch {} }
+}
+/* 📖 동화 결과 저장: 이미 있는 폴더 안에, 정해진 이름의 파일만 쓴다 */
+const SAVE_FILES = new Set(['script.txt', 'thumb.txt', 'image_prompts.md', 'youtube.txt']);
+const BAD_SEG = /[\\/:*?"<>|\u0000-\u001f]/;
+function saveFiles({ targets, files }) {
+  if (!Array.isArray(targets) || !targets.length || targets.length > 4) throw new Error('저장할 폴더가 없어요.');
+  const names = Object.keys(files || {});
+  if (!names.length || names.some(n => !SAVE_FILES.has(n) || typeof files[n] !== 'string')) throw new Error('저장할 수 없는 파일 이름이에요.');
+  return targets.map(({ dir, sub }) => {
+    const base = String(dir || '').trim();
+    if (!isAbsolute(base)) return { dir: base, ok: false, error: '전체 경로(예: C:\\영상\\동화)로 적어 주세요.' };
+    let st; try { st = statSync(base); } catch { st = null; }
+    if (!st || !st.isDirectory()) return { dir: base, ok: false, error: '이 PC에 그 폴더가 없어요.' };
+    const segs = String(sub || '').split('/').map(x => x.trim()).filter(Boolean);
+    if (!segs.length || segs.length > 3 || segs.some(x => BAD_SEG.test(x) || x === '.' || x === '..' || x.length > 120)) return { dir: base, ok: false, error: '폴더 이름에 쓸 수 없는 글자가 있어요.' };
+    const out = resolve(base, ...segs);
+    const root = resolve(base), pre = root.endsWith(sep) ? root : root + sep;
+    if (!out.startsWith(pre)) return { dir: base, ok: false, error: '폴더 밖에는 쓸 수 없어요.' };
+    mkdirSync(out, { recursive: true });
+    names.forEach(n => writeFileSync(join(out, n), files[n], 'utf8'));
+    return { dir: base, path: out, ok: true };
+  });
 }
 const tail = s => String(s || '').trim().split('\n').slice(-3).join(' ').slice(0, 300);
 
@@ -139,6 +165,13 @@ const server = http.createServer(async (req, res) => {
       const text = await enqueue(() => chat(j));
       console.log(`  ✓ ${TOOLS[j.tool]?.name || j.tool} 답변 (${((Date.now() - started) / 1000).toFixed(1)}초, ${text.length}자)`);
       return send(res, 200, { text }, origin);
+    }
+    if (req.method === 'POST' && url.pathname === '/save') {
+      let body = '';
+      for await (const c of req) { body += c; if (body.length > 400000) return send(res, 413, { error: '요청이 너무 길어요' }, origin); }
+      const results = saveFiles(JSON.parse(body || '{}'));
+      results.forEach(r => console.log(r.ok ? `  💾 저장: ${r.path}` : `  ✗ 저장 실패: ${r.dir} (${r.error})`));
+      return send(res, 200, { results }, origin);
     }
     send(res, 404, { error: 'not found' }, origin);
   } catch (e) {

@@ -40,7 +40,7 @@
 <meta name="apple-mobile-web-app-title" content="AI 회사">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="style.css?v=48">
+<link rel="stylesheet" href="style.css?v=49">
 </head>
 <body>
 <div class="app">
@@ -82,6 +82,9 @@
         </form>
       </div>
     </section>
+
+    <!-- ── 동화 (story.js가 채운다) ─────────────────────── -->
+    <section class="view" id="view-story" aria-label="동화"></section>
 
     <!-- ── 할 일 ────────────────────────────────────────── -->
     <section class="view" id="view-todo" aria-label="할 일">
@@ -152,6 +155,7 @@
 
   <nav class="tabbar" id="tabbar" role="tablist" aria-label="주요 메뉴">
     <button data-tab="chat" class="active" role="tab"><span aria-hidden="true">💬</span>단톡<em class="tab-badge" id="badgeChat" hidden></em></button>
+    <button data-tab="story" role="tab"><span aria-hidden="true">📖</span>동화</button>
     <button data-tab="todo" role="tab"><span aria-hidden="true">☑️</span>할 일<em class="tab-badge" id="badgeTodo" hidden></em></button>
     <button data-tab="members" role="tab"><span aria-hidden="true">👥</span>멤버</button>
     <button data-tab="settings" role="tab"><span aria-hidden="true">⚙️</span>설정</button>
@@ -173,7 +177,8 @@
   </div>
 </div>
 
-<script src="app.js?v=48"></script>
+<script src="story.js?v=49"></script>
+<script src="app.js?v=49"></script>
 <script src="/visit.js" defer></script>
 </body>
 </html>
