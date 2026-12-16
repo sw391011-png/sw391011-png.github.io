@@ -296,6 +296,9 @@
     if (s.pay === 'installment' && r.ratio <= 0.2 && s.months <= 24) {
       tips.push('할부를 36~48개월로 늘리면 월 부담은 줄지만 총 이자는 늘어납니다. 이자 총액을 함께 비교해 보세요.');
     }
+    if (s.pay === 'cash') {
+      tips.push('현금 구매라 월 부담에 차값은 들어가지 않아요. 차값이 5년 뒤 얼마가 되는지(감가)는 <b>TCO 계산기</b>에서 확인할 수 있습니다.');
+    }
     if (r.cash.total > 0) {
       tips.push('계약 전에 <b>' + shortWon(r.cash.total) + '</b>의 현금과 별도로 비상금 <b>' + shortWon(r.total * 3) + '</b>(3개월치)을 남겨 두세요.');
     }
