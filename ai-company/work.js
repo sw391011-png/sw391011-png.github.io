@@ -1,4 +1,4 @@
-/* AI 회사 — 사무실: 일 맡기기 · 진행률 · 대표실(확인) · 결과물 보관함 · 사내 채팅
+/* AI 회사 — 사무실: 일 맡기기 · 진행률 · 사장실(확인) · 결과물 보관함 · 사내 채팅
    app.js가 열어 준 통로(window.AICO)만 쓴다. 데이터는 이 브라우저에 저장되고, 기기 동기화에 함께 실린다.
    진행률은 실제로 끝난 단계 수로만 계산한다(꾸며낸 숫자 없음). */
 (function () {
@@ -18,9 +18,9 @@
   let tab = ''; try { tab = sessionStorage.getItem('aico_tab') || ''; if (!tab) { tab = uid(); sessionStorage.setItem('aico_tab', tab); } } catch (e) { tab = uid(); }
 
   const PLAN = {
-    quick: ['작성', '대표 확인'],
-    careful: ['초안', '동료 검토', '고쳐 쓰기', '대표 확인'],
-    revise: ['수정', '대표 확인']
+    quick: ['작성', '사장님 확인'],
+    careful: ['초안', '동료 검토', '고쳐 쓰기', '사장님 확인'],
+    revise: ['수정', '사장님 확인']
   };
   const ST = { queued: '대기', working: '일하는 중', review: '확인 대기', stopped: '멈춤', error: '오류', done: '완료' };
   const planOf = w => PLAN[w.plan] || PLAN.quick;
@@ -152,7 +152,7 @@
       }
       live.delete(w.id);
       touch(w, { status: 'review', step: planOf(w).length - 1, note: '' });
-      alertBox(`✅ ${s.name}${josa(s.name)} 일을 끝냈어요. 「대표실」에서 확인해 주세요.`);
+      alertBox(`✅ ${s.name}${josa(s.name)} 일을 끝냈어요. 「사장실」에서 확인해 주세요.`);
     } catch (e) {
       live.delete(w.id);
       if (!works.includes(w)) { /* 지운 일 */ }
@@ -246,7 +246,7 @@
       ['boss', rev.length, '확인 대기', '👑', rev.length],
       ['box', done.length, '결과물', '🗂️', 0]
     ].map(([v, n, l, ic, hot]) => `<button type="button" class="of-stat${hot ? ' hot' : ''}" data-go="${v}" title="${l} 보기"><b>${n}</b><small><i aria-hidden="true">${ic}</i> ${l}</small></button>`).join('');
-    $('#ofNav').innerHTML = [['now', '업무 현황', 0], ['boss', '대표실', rev.length], ['box', '결과물', done.length], ['chat', '사내 채팅', 0]]
+    $('#ofNav').innerHTML = [['now', '업무 현황', 0], ['boss', '사장실', rev.length], ['box', '결과물', done.length], ['chat', '사내 채팅', 0]]
       .map(([v, l, n]) => `<button type="button" role="tab" aria-selected="${ui.view === v}" class="${ui.view === v ? 'on' : ''}" data-go="${v}">${l}${n ? ` <em>${n}</em>` : ''}</button>`).join('');
     ['now', 'boss', 'box', 'chat'].forEach(v => { $('#of-' + v).hidden = ui.view !== v; });
     if (ui.view === 'now') drawNow(ai);
@@ -312,7 +312,7 @@
     const q = ($('#boxQ').value || '').trim().toLowerCase();
     const list = done.filter(w => !q || (w.task + ' ' + w.name + ' ' + textOf(w)).toLowerCase().includes(q)).sort((a, b) => (b.doneAt || 0) - (a.doneAt || 0));
     $('#boxList').innerHTML = list.length ? list.map(w => `<button type="button" class="wk-item" data-open="${esc(w.id)}">${av(staffOf(w), w)}<span><b>${esc(clip(w.task, 60))}</b><small>${esc(w.name)} · ${fmtTime(w.doneAt || w.u)} · ${textOf(w).length.toLocaleString()}자</small></span></button>`).join('')
-      : `<p class="wk-empty">${q ? '검색 결과가 없어요.' : '아직 보관한 결과물이 없어요. 「대표실」에서 승인하면 여기에 모여요.'}</p>`;
+      : `<p class="wk-empty">${q ? '검색 결과가 없어요.' : '아직 보관한 결과물이 없어요. 「사장실」에서 승인하면 여기에 모여요.'}</p>`;
   }
 
   /* ── 결과물 크게 보기 ── */
