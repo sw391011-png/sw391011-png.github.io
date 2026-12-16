@@ -1585,8 +1585,8 @@ claude</pre>
     const lines = String(c.body || '').replace(/\r/g, '').split('\n');
     let inTodo = false; const out = [];
     lines.forEach(line => {
-      if (/\*\*\s*할\s*일\s*\*\*/.test(line)) { inTodo = true; return; }
-      if (/\*\*\s*(결정|갈린|다음|비고)/.test(line)) inTodo = false;
+      if (/^\s*(?:\*\*|#{2,4}\s*)\s*할\s*일/.test(line)) { inTodo = true; return; }
+      if (inTodo && /^\s*(?:\*\*|#{2,4}\s*)\s*(결정|갈린|다음|비고)/.test(line)) inTodo = false;
       if (!inTodo) return;
       const mm = line.match(/^\s*[-*•]\s+(.+)$/); if (!mm) return;
       let s = mm[1].trim(), owner = '', task = s;
