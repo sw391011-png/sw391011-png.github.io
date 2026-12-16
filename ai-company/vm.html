@@ -40,6 +40,8 @@ button:active{opacity:.85}
 </main>
 <script>
 const REPO = 'sw391011-png/sw391011-png.github.io';
+const agendaParam = new URLSearchParams(location.search).get('agenda');
+if (agendaParam) document.getElementById('agenda').value = agendaParam;
 document.getElementById('start').onclick = () => {
   const agenda = document.getElementById('agenda').value.trim();
   if (!agenda) { alert('안건을 입력해 주세요.'); return; }
