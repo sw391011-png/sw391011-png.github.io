@@ -106,9 +106,8 @@
   }
   async function ask(s, kind, user, signal, web, sample) {
     const r = A.resolveStaff(s);
-    if (r.provider === 'none' || r.provider === 'manual') { const e = new Error(`${s.name}에 연결된 AI가 없어요. 「설정」에서 키나 PC 연결기를 확인해 주세요.`); e.setup = true; throw e; }
     if (r.provider === 'human') throw new Error('사장님 자리에는 AI 일을 맡길 수 없어요.');
-    if (r.provider === 'demo') { await new Promise(ok => setTimeout(ok, 700)); return { text: sample + '\n\n(체험 모드 예시예요. 실제 AI가 쓴 글이 아닙니다.)', model: '체험' }; }
+    if (['demo', 'none', 'manual'].includes(r.provider)) { await new Promise(ok => setTimeout(ok, 700)); return { text: sample + '\n\n(자동 예시예요. 실제 AI가 쓴 글이 아닙니다.)', model: '자동' }; }
     const out = await A.callAIx({ provider: r.provider, model: r.model }, system(s, kind), user, signal, { web: !!web && r.provider !== 'custom', max: kind === 'chat' ? 0 : MAX_OUT });
     return { ...out, text: A.stripName(out.text, s) };
   }
@@ -163,10 +162,9 @@
   }
   function retry(w) {
     const s = staffOf(w); if (!s) return alertBox('맡은 직원이 지금 명단에 없어요. 새로 맡겨 주세요.');
-    if (A.resolveStaff(s).provider === 'none') return needSetup();
     touch(w, { status: 'queued', note: '', tab }); pump();
   }
-  function needSetup() { A.showTab('meeting'); A.showSetup(); alertBox('먼저 AI를 하나 연결해 주세요.'); }
+  function needSetup() { alertBox('AI 직원을 먼저 추가해 주세요.'); }
   function remove(w) {
     if (!confirm('이 일과 결과물을 지울까요? 되돌릴 수 없어요.')) return false;
     const c = live.get(w.id); works = works.filter(x => x !== w); if (c) c.abort();
@@ -191,8 +189,6 @@
     if (!task) { ta.focus(); return alertBox('맡길 일을 적어 주세요.'); }
     const s = aiStaff().find(x => x.id === pick);
     if (!s) return alertBox('맡길 직원을 골라 주세요.');
-    const p = A.resolveStaff(s).provider;
-    if (p === 'none' || p === 'manual') return needSetup();
     works.unshift({ id: uid(), task, staffId: s.id, name: s.name, title: s.title, emoji: s.emoji, plan: ui.mode === 'quick' ? 'quick' : 'careful', step: 0, status: 'queued', web: $('#wkWeb').checked, refId: $('#wkRef').value || '', todoId: todoId || '', tab, createdAt: Date.now(), u: Date.now(), versions: [] });
     todoId = null; ta.value = ''; $('#wkRef').value = '';
     saveWorks(true); render(); pump();
@@ -278,9 +274,9 @@
     $('#wkAll').innerHTML = cur.length ? `<div class="wk-all"><span>전체 진행률</span><b>${all}%</b><small>일 ${cur.length}개 · 끝난 단계 기준</small></div>${bar(all)}` : '';
     $('#wkStaff').innerHTML = ai.map(s => {
       const mine = cur.filter(w => w.staffId === s.id).sort((a, b) => (isOpen(b) - isOpen(a)) || b.createdAt - a.createdAt);
-      const p = A.resolveStaff(s).provider, off = p === 'none' || p === 'manual';
+      const p = A.resolveStaff(s).provider, off = false;
       return `<div class="wk-person"><div class="wk-head">${av(s)}<button type="button" class="wk-name" data-prof="${esc(s.id)}"><b>${esc(s.name)}</b> <small>${esc(s.title)} · ${esc(A.aiTag(s, null))}</small></button></div>
-        ${mine.length ? mine.map(row).join('') : `<p class="wk-idle">${off ? '연결된 AI가 없어요. 「설정」에서 연결하면 일을 맡길 수 있어요.' : '쉬는 중이에요. 일을 맡겨 보세요.'}</p>`}${usageHtml(s)}</div>`;
+        ${mine.length ? mine.map(row).join('') : `<p class="wk-idle">쉬는 중이에요. 일을 맡겨 보세요.</p>`}${usageHtml(s)}</div>`;
     }).join('') + orphan(cur, ai);
     drawLimits(ai);
   }
@@ -368,7 +364,6 @@
     const ta = $('#roomText'), text = ta.value.trim(); if (!text) return;
     const ai = aiStaff(); let to = ui.to === 'all' ? ai : ai.filter(s => s.id === ui.to);
     const called = ai.filter(s => text.includes('@' + s.name)); if (called.length) to = called;
-    to = to.filter(s => !['none', 'manual'].includes(A.resolveStaff(s).provider));
     if (!to.length) return needSetup();
     ta.value = '';
     room.push({ id: uid(), me: true, text, at: Date.now() }); saveRoom();
