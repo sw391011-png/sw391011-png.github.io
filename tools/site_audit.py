@@ -83,6 +83,8 @@ class PageParser(HTMLParser):
         elif tag == "title" and self.title is None:
             self.in_title, self.title = True, ""
         elif tag == "meta":
+            if a.get("http-equiv", "").lower() == "refresh":
+                self.meta["refresh"] = a.get("content", "")
             k = (a.get("name") or a.get("property") or "").lower()
             if k:
                 self.meta[k] = a.get("content", "")
@@ -179,6 +181,7 @@ class Audit:
         info.update(title=(p.title or "").strip(), desc=p.meta.get("description"),
                     robots=p.meta.get("robots", "") + " " + (hdr.get("X-Robots-Tag", "") if hdr else ""),
                     canonical=p.canonical, viewport=p.meta.get("viewport"),
+                    refresh=p.meta.get("refresh"),
                     og=p.meta.get("og:title"), lang=p.lang)
         info["links"] = [urllib.parse.urljoin(final, h) for h in p.links
                          if not h.startswith(("mailto:", "tel:", "javascript:", "#", "data:", "sms:", "intent:"))]
@@ -265,6 +268,10 @@ class Audit:
                 continue
             if p["final"] != u:
                 self.issue(u, "주의", "리다이렉트", "→ " + p["final"])
+            if p.get("refresh") and "url=" in p["refresh"].lower():
+                # 주소 이전용 리다이렉트 페이지: 색인 대상이 아니므로 meta 검사 생략
+                self.issue(u, "참고", "meta refresh 리다이렉트", "→ " + p["refresh"].split("=", 1)[-1].strip())
+                continue
             noidx = "noindex" in (p.get("robots") or "").lower()
             miss = "참고" if noidx else "오류"   # 일부러 noindex인 페이지는 색인 대상이 아님
             if not p.get("title"):
