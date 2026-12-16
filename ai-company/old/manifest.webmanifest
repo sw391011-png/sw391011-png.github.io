@@ -1,7 +1,7 @@
 {
-  "name": "AI 회사 — 여러 AI와 회의하기",
+  "name": "AI 회사 — 여러 AI와 대화하기",
   "short_name": "AI 회사",
-  "description": "사장님은 나, 직원은 AI · 총괄은 으악이. 역할을 주고 회의시키고 결론 카드까지.",
+  "description": "사장님은 나, 직원은 AI · 총괄은 으악이. 역할을 주고 대화시키고 결론 카드까지.",
   "lang": "ko",
   "start_url": "./",
   "scope": "./",

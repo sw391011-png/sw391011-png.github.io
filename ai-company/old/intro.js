@@ -1,4 +1,4 @@
-/* AI 회사 — 소개 탭: 조직도, 사무실 장면, 회의 흐름
+/* AI 회사 — 소개 탭: 조직도, 사무실 장면, 대화 흐름
    참고: ChatDev의 역할별 가상 회사(CEO·CTO·프로그래머가 단계별 세미나),
          AI 오피스 시각화(책상의 아바타 + 생각 중·발언 중 상태 표시),
          Gather 같은 가상 오피스의 위에서 본 사무실 구도.
@@ -40,7 +40,7 @@
   /* 무슨 일을 하는지: 소품과 말버릇 */
   function jobOf(s, i) {
     const t = String(s.title || '') + ' ' + String(s.role || '');
-    if (/사장님/.test(t)) return { key: 'ceo', prop: 'crown', label: '사장님', says: ['그래서 결론은?', '0원으로 시작할 방법부터!', '좋아요, 그걸로 갑시다'], desc: '회사의 주인인 사장님. 안건을 내고 최종 결정을 내려요.' };
+    if (/사장님/.test(t)) return { key: 'ceo', prop: 'crown', label: '사장님', says: ['그래서 결론은?', '0원으로 시작할 방법부터!', '좋아요, 그걸로 갑시다'], desc: '회사의 주인인 사장님. 주제을 내고 최종 결정을 내려요.' };
     if (/총괄/.test(t)) return { key: 'chief', prop: 'clipboard', label: '총괄', says: ['연결하고, 맡기고, 검수할게요', '결정 후보로 정리해 올릴게요', '사장님, 이 안 어떠세요?'], desc: '직원들을 연결하고, 일을 맡기고 지시하고, 결과를 받아 검수해요.' };
     if (/제작/.test(t)) return { key: 'make', prop: 'laptop', label: '제작', says: ['카드·편집 패키지로 만들게요', '게시까지 협의하죠', '완성본으로 낼게요'], desc: '카드·편집 패키지를 만들고 제작·게시를 협의해요.' };
     if (/영상/.test(t)) return { key: 'video', prop: 'megaphone', label: '영상', says: ['장면 영상으로 만들게요', '화면이 내용과 맞는지 볼게요', '이미지부터 잡죠'], desc: '이미지·영상을 맡고 장면 영상을 제작해요.' };
@@ -110,16 +110,16 @@
     box.innerHTML = `<div class="org-top">${card(boss, 0)}</div><div class="org-line" aria-hidden="true"></div><div class="org-team">${team.map((s, i) => card(s, i + 1)).join('')}</div>`;
   }
 
-  /* 사무실 장면: 회의 테이블에 둘러앉아 차례로 말한다 */
+  /* 사무실 장면: 대화 테이블에 둘러앉아 차례로 말한다 */
   let timer = null;
   function renderOffice(data) {
     const box = document.getElementById('office'); if (!box) return;
     const seats = [[50, 18], [84, 42], [72, 80], [28, 80], [16, 42]];
     const list = data.staff.slice(0, 5);
     box.innerHTML = `<div class="room">
-      <div class="room-wall"><div class="window"></div><div class="board">📌 오늘의 안건<br><b>첫 상품, 무엇으로 시작할까?</b></div><div class="clock">🕒</div></div>
+      <div class="room-wall"><div class="window"></div><div class="board">📌 오늘의 주제<br><b>첫 상품, 무엇으로 시작할까?</b></div><div class="clock">🕒</div></div>
       <div class="room-floor">
-        <div class="mtable"><span class="paper">📄 회의록</span><span class="cup">☕</span></div>
+        <div class="mtable"><span class="paper">📄 대화 기록</span><span class="cup">☕</span></div>
         ${list.map((s, i) => `<div class="seat2" style="left:${seats[i][0]}%;top:${seats[i][1]}%;--glow:${brainOf(s).color}" data-i="${i}">
           <div class="bubble2"></div>
           ${person(s, i, 96)}
@@ -150,7 +150,7 @@
     if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) timer = setInterval(step, 2600);
   }
 
-  /* ── 회의실 탭의 가상 사무실: 평소엔 각자 책상, 회의가 시작되면 회의실로 모인다 ── */
+  /* ── 대화방 탭의 가상 사무실: 평소엔 각자 책상, 대화가 시작되면 대화방로 모인다 ── */
   const Live = { el: null, staff: [], inMeeting: false, states: {} };
   let foldTouched = false;
   const narrow = () => window.matchMedia('(max-width: 560px)').matches;
@@ -172,10 +172,10 @@
     /* 폰에서는 사무실 그림을 접어 두고, 상태 줄만 보여 준다(한 화면 밀도를 낮춘다). 한 번 펼치면 그대로 둔다 */
     if (!foldTouched) box.classList.toggle('folded', narrow());
     const folded = box.classList.contains('folded');
-    box.innerHTML = `<div class="vo-head"><b>🏢 ${esc(Live.company || 'AI 회사')} 사무실</b><span class="vo-now" id="voNow">${Live.inMeeting ? '회의 중' : '모두 자리에서 일하는 중'}</span><button type="button" class="vo-fold" aria-expanded="${!folded}">${folded ? '펼치기' : '접기'}</button></div>
+    box.innerHTML = `<div class="vo-head"><b>🏢 ${esc(Live.company || 'AI 회사')} 사무실</b><span class="vo-now" id="voNow">${Live.inMeeting ? '대화 중' : '모두 자리에서 일하는 중'}</span><button type="button" class="vo-fold" aria-expanded="${!folded}">${folded ? '펼치기' : '접기'}</button></div>
       <div class="vo-floor">
         <div class="vo-zone work"><span>업무 공간</span></div>
-        <div class="vo-zone room"><span>회의실</span><div class="vo-table"><i>📄</i><i>☕</i></div></div>
+        <div class="vo-zone room"><span>대화방</span><div class="vo-table"><i>📄</i><i>☕</i></div></div>
         ${list.map((s, i) => `<div class="vo-desk" style="left:${desksFor(list.length)[i][0]}%;top:${desksFor(list.length)[i][1]}%;--c:${brainOf(s).color}"><div class="vo-monitor"></div><div class="vo-plate">${esc(s.name)}<span class="pt"> · ${esc(s.title)}</span></div></div>`).join('')}
         <div class="vo-deco plant1">🪴</div><div class="vo-deco plant2">🪴</div><div class="vo-deco water">🚰</div><div class="vo-deco shelf">📚</div>
         ${list.map((s, i) => `<div class="vo-p" data-id="${esc(s.id || i)}" style="--c:${brainOf(s).color}">
@@ -206,7 +206,7 @@
     meeting(on) {
       if (Live.inMeeting === !!on) return;
       Live.inMeeting = !!on; Live.states = {};
-      const now = Live.el && Live.el.querySelector('#voNow'); if (now) now.textContent = on ? '회의실로 모였어요' : '모두 자리에서 일하는 중';
+      const now = Live.el && Live.el.querySelector('#voNow'); if (now) now.textContent = on ? '대화방로 모였어요' : '모두 자리에서 일하는 중';
       livePlace();
     },
     state(id, s, text) {
