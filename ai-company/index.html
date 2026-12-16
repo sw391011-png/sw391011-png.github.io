@@ -39,7 +39,7 @@
 <meta name="apple-mobile-web-app-title" content="AI 회사">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="style.css?v=32">
+<link rel="stylesheet" href="style.css?v=33">
 </head>
 <body>
 <div class="app-shell">
@@ -141,7 +141,7 @@
           </dl>
 
           <h3>자주 묻는 질문</h3>
-          <details><summary>API 키 없이도 되나요?</summary><p>네. PC 연결기(내 구독)나 무료 Gemini 키 중 하나만 있으면 AI끼리 자동으로 대화합니다. 둘 다 없으면 채팅창에 붙여넣는 방식으로 진행하고, 직원별로 「체험」을 고르면 예시 답변으로 흐름만 볼 수 있어요.</p></details>
+          <details><summary>API 키 없이도 되나요?</summary><p>네. PC 연결기(내 구독)나 무료 Gemini 키 중 하나만 있으면 AI끼리 자동으로 대화합니다. 둘 다 없으면 채팅창에 붙여넣는 방식으로 진행하고, 연결이 없어도 회의는 바로 시작돼요.</p></details>
           <details><summary>API 키는 안전한가요?</summary><p>키는 이 브라우저의 저장소에만 보관되고, 각 AI 회사 서버로 요청 헤더에 담아 직접 보냅니다. 이 사이트 서버로는 보내지 않습니다. 공용 PC에서는 다 쓴 뒤 「설정」 탭에서 키를 지워 주세요.</p></details>
           <details><summary>비용은 얼마나 드나요?</summary><p>채팅창 방식과 직접 참여는 무료입니다. API 방식은 쓰는 만큼 각 AI 회사에 요금이 나가며, 회의 시작 버튼 옆에 예상 호출 수와 대략적인 금액을 보여 줍니다. 모델 단가표(models.json)의 가격으로 계산해요.</p></details>
           <details><summary>회의 말고 일을 맡길 수도 있나요?</summary><p>네. 「사무실」 탭에서 할 일을 적고 직원을 고르면 AI가 결과물을 써 와요. 끝난 일은 「대표실」에서 승인하거나 수정 요청을 하고, 승인한 것은 「결과물」에 모여요. 「할 일」 탭의 「🤖 맡기기」로도 넘길 수 있어요.</p></details>
@@ -242,7 +242,6 @@
               <label class="check"><input type="checkbox" id="summaryOn" checked> 끝나면 회의 마무리 (결론 카드)</label>
             </div>
             <p class="attendees" id="attendees"></p>
-            <div class="card setup-card" id="autoSetup" hidden></div>
             <div class="start-row"><button class="primary" id="btnStart">회의 시작</button><p class="cost" id="costInfo"></p></div>
             <p class="muted vault-hint" id="vaultHint" hidden></p>
           </div>
@@ -338,7 +337,7 @@
         <div class="card sync" id="syncCard"></div>
         <div class="card notice">
           키는 <b>이 브라우저에만</b> 저장되고, 각 AI 회사 서버로 직접 전송됩니다. 이 사이트 서버에는 보내지 않습니다.
-          공용 PC에서는 다 쓴 뒤 키를 지워 주세요. 직원은 연결기 → API 키 → 채팅창 순서로 <b>자동으로</b> 연결돼요. (테스트로 직원별 「체험」을 고른 경우에만 예시 답변으로 말합니다.)
+          공용 PC에서는 다 쓴 뒤 키를 지워 주세요. 직원은 연결기 → API 키 → 채팅창 순서로 <b>자동으로</b> 연결돼요. (연결이 없으면 자동 답변으로 회의가 바로 시작됩니다.)
         </div>
         <div class="card easy" id="easyKey"></div>
     <div class="card bridge" id="bridgeCard"></div>
@@ -468,11 +467,11 @@
   </div>
 </template>
 
-<script src="vault.js?v=32"></script>
-<script src="qr.js?v=32"></script>
-<script src="app.js?v=32"></script>
-<script src="intro.js?v=32"></script>
-<script src="work.js?v=32"></script>
+<script src="vault.js?v=33"></script>
+<script src="qr.js?v=33"></script>
+<script src="app.js?v=33"></script>
+<script src="intro.js?v=33"></script>
+<script src="work.js?v=33"></script>
 <script src="/visit.js" defer></script>
 </body>
 </html>
