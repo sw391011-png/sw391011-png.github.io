@@ -562,7 +562,10 @@
     var n = latestNotice();
     if (!n) { box.innerHTML = ''; return; }
     var p = parseNotice(n.text);
-    var html = '<details class="notice" id="noticeCard" open><summary>📌 공지' +
+    var preview = p.known[0] || (p.tasks[0] && p.tasks[0].text) || (p.open[0] || '');
+    var html = '<details class="notice" id="noticeCard"><summary>📌 공지' +
+      '<span class="n-prev">' + esc(oneLine(preview, 42)) + '</span>' +
+      (p.tasks.length ? '<span class="n-cnt">할 일 ' + p.tasks.length + '</span>' : '') +
       '<span class="n-time">' + esc(timeText(n.at)) + '</span></summary><div class="n-body">';
     if (p.known.length) {
       html += '<div class="n-sec"><b>정한 것</b><ul>' + p.known.map(function (t) { return '<li>' + mdInlineEsc(t) + '</li>'; }).join('') + '</ul></div>';
