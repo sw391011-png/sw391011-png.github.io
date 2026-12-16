@@ -280,12 +280,23 @@ def stale_badge_html(fr, *, short=False):
             f' ({hours // 24}일 {hours % 24}시간 전)이라 직전 랭킹을 보여 줍니다. 다음 수집이 되면 자동으로 사라집니다.</p>')
 
 
-def move_html(item):
-    """전일 대비 순위 변동(▲3·▼2·NEW). 비교 기준이 없으면 아무것도 그리지 않는다."""
-    delta = item.get("delta")
-    if isinstance(delta, (int, float)) and not isinstance(delta, bool) and delta != 0:
+def move_html(item, delta=None, prev_rank=None):
+    """전일 대비 순위 변동(▲3·▼2·NEW). 비교 기준이 없으면 아무것도 그리지 않는다.
+
+    delta 는 몰 데이터의 값이 우선이고, 없으면 data/rising.json의 전일 대비(d),
+    그것도 없으면 이 사이트가 쌓은 어제 순위(prev_rank)와 비교한다.
+    """
+    if delta is None:
+        delta = item.get("delta")
+    if not (isinstance(delta, (int, float)) and not isinstance(delta, bool)):
+        delta = None
+        if prev_rank and item.get("rank"):
+            diff = int(prev_rank) - int(item["rank"])
+            if diff != 0:
+                delta = diff
+    if delta:
         up = delta > 0
-        return (f'<span class="rk-move {"up" if up else "down"}" title="전일 대비">'
+        return (f'<span class="rk-move {"up" if up else "down"}" title="전일 대비 순위">'
                 f'{"▲" if up else "▼"}{abs(int(delta))}</span>')
     if "NEW" in (item.get("badges") or []):
         return '<span class="rk-move new" title="전일 랭킹에 없던 상품">NEW</span>'
@@ -487,7 +498,7 @@ def page(path, title, description, content, *, ranking=False, jsonld="", image=N
 """
 
 
-def item_row(key, mall, tab_key, item, ranked=True):
+def item_row(key, mall, tab_key, item, ranked=True, delta=None, prev_rank=None):
     p = mall["products"][item["id"]]
     rank = int(item["rank"])
     url = app_url(key, tab_key, p["id"])
@@ -501,7 +512,7 @@ def item_row(key, mall, tab_key, item, ranked=True):
         f'<li class="{row_class}" value="{rank}">'
         f'<span class="ranking-number" aria-label="{rank}위">{rank}</span>'
         f'<a class="ranking-name" href="{url}">{escape(p["name"])}</a>'
-        f'<div class="ranking-detail">{move_html(item)}<strong class="ranking-price">{value_label(p)}</strong>{extra}'
+        f'<div class="ranking-detail">{move_html(item, delta, prev_rank)}<strong class="ranking-price">{value_label(p)}</strong>{extra}'
         + (f'<div class="ranking-seller">{official}</div>' if official else "")
         + '</div></li>'
     )
@@ -585,6 +596,12 @@ def vehicle_compare_html(current_key):
 
 def mall_pages(index):
     fres = freshness()
+    rise_map = {}
+    try:
+        for x in data("rising").get("items") or []:
+            rise_map[(x.get("m"), str(x.get("i")))] = x.get("d")
+    except (OSError, ValueError):
+        pass
     first_items = {}
     labels = {}
     for key in MALLS:
@@ -606,9 +623,17 @@ def mall_pages(index):
         canonical = f"{BASE}malls/{key}.html"
         sections = []
         jump_links = []
+        rh = rank_history(key)
+        prev_day = ""
+        for d in sorted(rh.get("days") or []):
+            if d < str(meta["updatedAt"])[:10] or d < kst_now().date().isoformat():
+                prev_day = d
         for tab_key in tabs:
             tab = mall["tabs"][tab_key]
-            rows = [item_row(key, mall, tab_key, item) for item in tab["items"][:TOP_N]]
+            rows = [item_row(key, mall, tab_key, item,
+                             delta=rise_map.get((key, str(item["id"]))),
+                             prev_rank=(rh.get("ranks", {}).get(str(item["id"])) or {}).get(prev_day))
+                    for item in tab["items"][:TOP_N]]
             jump_links.append(f'<a href="#{escape(tab_key)}">{escape(tab["label"])}</a>')
             intro = mall["tabs"][tab_key].get("basis") or meta["basis"]
             sections.append(
