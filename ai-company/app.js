@@ -1,5 +1,5 @@
 /* =========================================================================
-   AI 회사 — 단톡방 (v57)  app.js
+   AI 회사 — 단톡방 (v58)  app.js
    · 방 1개 = 라벨 '단톡' 이슈 1개, 메시지 1개 = 댓글 1개 (비공개 저장소)
    · 열린 방은 8초마다 새로 읽는다. 닫힌 방은 읽지 않는다.
    · 토큰이 없을 때는 설정 탭에서만 연결을 안내한다.
@@ -725,12 +725,14 @@
     hydrateAttachments(box);
     Array.prototype.forEach.call(box.querySelectorAll('.bubble'), function (b) {
       b.addEventListener('pointerdown', function (e) {
-        if (e.target && e.target.closest && e.target.closest('video, .att-play')) return;
+        if (e.target && e.target.closest && e.target.closest('video, .att-play, .review-patch-button')) return;
         b._lp = setTimeout(function () { copyText(b.dataset.raw || ''); }, 550);
       });
       ['pointerup', 'pointerleave', 'pointermove', 'pointercancel'].forEach(function (ev) {
         b.addEventListener(ev, function () { clearTimeout(b._lp); });
       });
+      var patchBtn = b.querySelector('.review-patch-button');
+      if (patchBtn) patchBtn.onclick = function (e) { e.stopPropagation(); downloadReviewPatch(patchBtn); };
       var cbtn = b.querySelector('.copy');
       if (cbtn) cbtn.onclick = function (e) { e.stopPropagation(); copyText(b.dataset.raw || ''); };
     });
@@ -928,10 +930,41 @@
     });
   }
 
+  function downloadReviewPatch(button) {
+    if (button.disabled || !window.RankingKingReviewPatch) return;
+    var status = button.parentNode.querySelector('.review-patch-state');
+    button.disabled = true;
+    status.textContent = '최신 공개 코드를 확인하고 있어요.';
+    window.RankingKingReviewPatch.build(function (url, opts) { return fetch(url, opts); })
+      .then(function (result) {
+        if (!result.patch) {
+          status.textContent = '두 수정이 모두 이미 반영돼 있어요.';
+          return;
+        }
+        var a = document.createElement('a');
+        var href = URL.createObjectURL(new Blob([result.patch], { type: 'text/x-diff;charset=utf-8' }));
+        a.href = href;
+        a.download = 'rankingking-review-' + result.base.slice(0, 8) + '.patch';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(href); }, 1000);
+        status.textContent = '검토용 패치를 받았어요. 코드 반영이나 배포는 하지 않았어요.';
+      }).catch(function (error) {
+        status.textContent = error && error.message ? error.message : '패치를 만들지 못했어요.';
+      }).finally(function () { button.disabled = false; });
+  }
+
   function messageHtml(m) {
     var mem = m.ai ? memberOf(m.name) : null;
     var split = splitAttachments(m.text);
     var bodyHtml = (split.text ? md(split.text) : '') + attHtml(split.atts);
+    if (window.RankingKingReviewPatch && window.RankingKingReviewPatch.supports(S.room, m)) {
+      bodyHtml += '<div class="review-patch"><button type="button" class="review-patch-button">검토용 수정안 받기</button>' +
+        '<span>위젯 유입 추적·크리스마스 예산 단위만 수정해요. 저장소에는 반영하지 않아요.</span>' +
+        '<a href="https://github.com/sw391011-png/sw391011-png.github.io/pull/26" target="_blank" rel="noopener noreferrer">기존 수정안 PR #26 보기</a>' +
+        '<small class="review-patch-state" role="status" aria-live="polite"></small></div>';
+    }
     if (m.mine) {
       return '<div class="msg me" style="--who:#e09428;--who-bg:#e0942822;--who-bd:#e0942855;--who-ink:#b57213">' +
         '<div class="body">' +
@@ -1753,6 +1786,6 @@
   };
 
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
-    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js?v=57').catch(function () {}); });
+    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js?v=58').catch(function () {}); });
   }
 })();
