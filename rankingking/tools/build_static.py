@@ -192,9 +192,26 @@ def num(value):
         return 0
 
 
+CHICKEN_UNIT = 20000      # 🐔 치킨 환산 기준: 치킨 한 마리 2만 원
+
+
 def money(p):
     price = num(p.get("price"))
     return f"{price:,}원" if price > 0 else "가격 정보 없음"
+
+
+def chicken_label(p):
+    """2만 원 이상 상품만 '치킨 약 N마리'. 차량(판매 대수)은 환산하지 않는다."""
+    if p.get("type") == "vehicle":
+        return ""
+    n = num(p.get("price")) // CHICKEN_UNIT
+    return f"치킨 약 {n:,}마리" if n >= 1 else ""
+
+
+def chicken_pill(p):
+    """홈 '오늘 몰별 1위' 한 줄에 붙는 치킨 환산 배지."""
+    label = chicken_label(p)
+    return f' <i class="chicken">{escape(label)}</i>' if label else ""
 
 
 def value_label(p):
@@ -1994,6 +2011,9 @@ def item_pages():
         code = str((p.get("extra") or {}).get("품번") or "").strip()
         code_line = (f'<p>품번 <strong>{escape(code)}</strong> — {escape(c["ml"])} 상품번호(품번)입니다. '
                      '매장에서 같은 상품을 찾을 때 상품명과 함께 이 번호를 쓰면 편합니다.</p>' if code else "")
+        chicken = chicken_label(p)
+        chicken_line = (f'<p class="chicken-line">{escape(chicken)}'
+                        '<span>· 치킨 한 마리 2만 원 기준</span></p>') if chicken else ""
         content = (
             f'<section class="ranking-hero"><div class="rk-hero-media">'
             f'{thumb_html(p.get("image"), name, emoji=mall_badge(key), kind="rk-thumb--lg", eager=True)}'
@@ -2001,6 +2021,7 @@ def item_pages():
             f'{three}'
             f'<p>{escape(c["ml"])}에서 {c["n"]}일 동안 매일 관측한 표시가입니다. '
             f'최저 {won(low)} · 최고 {won(high)} · 평균 {won(avg)} · 현재 {won(now)}</p>'
+            f'{chicken_line}'
             f'<p>관측 기간 {obs[0][0]} ~ {obs[-1][0]} · 현재 순위 {rank_now}위 {move} · {escape(rank_note)}</p>'
             f'{code_line}'
             f'<p class="ranking-links"><a class="ranking-app" href="{app_url(key, None, pid)}">랭킹킹 앱에서 상품 보기 →</a> '
@@ -2740,7 +2761,10 @@ def home():
         p = m["products"][first[0]["id"]]
         (cars if p.get("type") == "vehicle" else tops).append(
             f'<li><a href="./malls/{key}.html"><b>{escape(m["label"])}</b> '
-            f'<span>{escape(p["name"])}</span> <em>{escape(value_label(p))}</em></a></li>')
+            f'<span>{escape(p["name"])}</span> <em>{escape(value_label(p))}{chicken_pill(p)}</em></a></li>')
+    chicken_note = ('<p class="intro-chicken">2만 원이 넘는 상품 뒤에는 '
+                    '<b>치킨 한 마리 2만 원</b> 기준으로 환산한 마릿수를 붙였어요.</p>')
+    chicken_note = chicken_note if any('class="chicken"' in t for t in tops) else ""
     car_month = data("kia")["meta"].get("monthLabel", "") if "kia" in MALLS else ""
     car_block = (f'<p class="intro-cars-title">자동차 월간 판매 1위 <small>({escape(car_month)} 국내 판매 대수)</small></p>'
                  f'<ul class="intro-cars">{"".join(cars)}</ul>') if cars else ""
@@ -2752,7 +2776,7 @@ def home():
         f'위에서 몰을 고르거나 <a href="./total.html">통합 랭킹 TOP 100</a>, '
         f'<a href="./weekly/">이번 주 가격 내린 상품</a>부터 보세요.</p>\n'
         f'  <details class="intro-tops" open><summary>오늘 몰별 1위 ({len(tops)}개 쇼핑몰)</summary>'
-        f'<ul>{"".join(tops)}</ul>{car_block}</details>\n'
+        f'<ul>{"".join(tops)}</ul>{chicken_note}{car_block}</details>\n'
         f'</section>')
     replace_block("HOME-BASIS", f'다이소몰 급상승 상위 {len(items)}개 · {escape(mall["meta"]["updatedLabel"])} KST · {source(tab["sourceUrl"], "공식 순위 출처")}')
     fres = freshness()

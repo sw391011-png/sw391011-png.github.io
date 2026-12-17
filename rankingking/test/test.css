@@ -1,0 +1,134 @@
+/* 랭킹킹 쇼핑 성향 테스트 — test.css
+   style.css의 토큰·타이포를 그대로 쓰고, 이 화면에만 필요한 것만 더한다. */
+
+.tk-body{background:var(--bg)}
+
+/* ── 머리 안내 ─────────────────────────────── */
+.tk-intro{margin-bottom:10px}
+.tk-intro h1{font-size:19px;line-height:1.35}
+.tk-intro p{margin-top:8px}
+.tk-intro .tk-note{color:var(--muted);font-size:12px}
+.tk-intro .tk-updated{margin-top:6px;color:var(--muted-2);font-size:11.5px}
+
+/* ── 선택 화면 ─────────────────────────────── */
+.tk-stage{margin:0 16px 8px;max-width:1200px;scroll-margin-top:120px}
+@media (min-width:700px){.tk-stage{margin-left:24px;margin-right:24px}}
+
+.tk-bar{
+  position:sticky;bottom:10px;z-index:20;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  margin:0 0 10px;padding:8px 10px 8px 14px;border:1px solid var(--line-strong);border-radius:999px;
+  background:rgba(255,255,255,.96);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  box-shadow:0 6px 20px rgba(17,17,19,.08);
+}
+.tk-count{margin:0;font-size:13px;color:var(--text-2);font-weight:650}
+.tk-count b{font-size:16px;color:var(--accent);font-weight:800}
+.tk-bar .btn{min-height:38px;padding:0 16px;font-size:13.5px;border-radius:999px}
+
+.tk-grid{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;
+  margin:0;padding:0;list-style:none;
+}
+@media (min-width:560px){.tk-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}}
+@media (min-width:900px){.tk-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}}
+
+.tk-skel{
+  height:250px;border-radius:var(--radius-lg);border:1px solid var(--line);
+  background:linear-gradient(100deg,#f4f4f5 20%,#fafafa 40%,#f4f4f5 60%);
+  background-size:200% 100%;animation:tk-shimmer 1.1s linear infinite;
+}
+@keyframes tk-shimmer{from{background-position:120% 0}to{background-position:-20% 0}}
+
+.tk-pick{
+  position:relative;display:flex;flex-direction:column;width:100%;height:100%;
+  padding:0;border:2px solid var(--line);border-radius:var(--radius-lg);
+  background:var(--surface);text-align:left;overflow:hidden;
+  transition:border-color .15s ease,box-shadow .15s ease,transform .12s ease;
+}
+.tk-pick:hover{border-color:var(--line-strong)}
+.tk-pick:active{transform:scale(.99)}
+.tk-pick:focus-visible{outline:3px solid var(--accent-soft);outline-offset:2px}
+.tk-pick[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+
+.tk-thumb{
+  position:relative;display:block;aspect-ratio:1/1;background:var(--image);overflow:hidden;
+}
+.tk-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.tk-thumb .tk-fb{
+  position:absolute;inset:0;display:grid;place-items:center;font-size:34px;
+  background:var(--image);opacity:0;
+}
+.tk-thumb.is-empty img{display:none}
+.tk-thumb.is-empty .tk-fb{opacity:1}
+
+.tk-info{display:flex;flex-direction:column;gap:4px;padding:9px 10px 11px;min-height:76px}
+.tk-name{
+  font-size:12.5px;line-height:1.4;font-weight:600;color:var(--text);letter-spacing:-.02em;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all;
+}
+.tk-price{font-size:13.5px;font-weight:800;color:var(--text);letter-spacing:-.02em}
+.tk-price small{font-weight:600;color:var(--muted);font-size:11px;margin-left:4px}
+
+.tk-order{
+  position:absolute;top:8px;left:8px;width:26px;height:26px;border-radius:999px;
+  display:none;place-items:center;background:var(--accent);color:#fff;
+  font-size:13px;font-weight:800;box-shadow:0 2px 8px rgba(49,87,232,.35);
+}
+.tk-pick[aria-pressed="true"] .tk-order{display:grid}
+
+.tk-loading{margin:14px 2px;color:var(--muted);font-size:12.5px;text-align:center}
+.tk-error{margin:10px 0;padding:16px;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);text-align:center}
+.tk-error p{margin:0 0 6px;font-size:13px}
+.tk-error .btn{margin-top:8px}
+
+/* ── 결과 화면 ─────────────────────────────── */
+.tk-result{margin:0 16px 8px;max-width:680px;scroll-margin-top:120px}
+@media (min-width:700px){.tk-result{margin-left:auto;margin-right:auto}}
+
+.tk-rcard{
+  padding:22px 18px 18px;border:1px solid var(--line);border-radius:var(--radius-lg);
+  background:var(--surface);box-shadow:var(--shadow);
+}
+.tk-rlabel{margin:0;font-size:12px;color:var(--muted);font-weight:650}
+.tk-rname{margin:6px 0 0;font-size:26px;line-height:1.3;font-weight:850;letter-spacing:-.04em}
+.tk-rname .tk-emoji{font-size:24px;margin-right:6px;vertical-align:2px}
+.tk-rdesc{margin:10px 0 0;font-size:14px;line-height:1.65;color:var(--text-2);word-break:keep-all}
+
+.tk-picks{margin:16px 0 0;padding:14px 0 0;border-top:1px dashed var(--line-strong);display:flex;flex-direction:column;gap:10px}
+.tk-pickrow{display:flex;align-items:center;gap:10px}
+.tk-pickrow .num{
+  flex:0 0 auto;width:20px;height:20px;border-radius:999px;background:var(--accent-soft);color:var(--accent);
+  font-size:11px;font-weight:800;display:grid;place-items:center;
+}
+.tk-pickrow .thumb{flex:0 0 auto;width:44px;height:44px;border-radius:10px;overflow:hidden;background:var(--image);display:grid;place-items:center;font-size:18px}
+.tk-pickrow .thumb img{width:100%;height:100%;object-fit:cover}
+.tk-pickrow .body{min-width:0;display:flex;flex-direction:column;gap:2px}
+.tk-pickrow .nm{font-size:12.5px;font-weight:600;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tk-pickrow .meta{font-size:11.5px;color:var(--muted)}
+.tk-pickrow .meta b{color:var(--text-2);font-weight:700}
+
+.tk-actions{display:grid;gap:8px;margin-top:16px}
+@media (min-width:520px){.tk-actions{grid-template-columns:1fr 1fr}}
+.tk-actions .btn{width:100%;min-height:44px;font-size:14px}
+.tk-actions .btn.primary{grid-column:1/-1}
+
+.tk-rfoot{margin:12px 0 0;font-size:11.5px;color:var(--muted);line-height:1.7}
+.tk-rfoot a{color:var(--accent);font-weight:650}
+.tk-rfoot .sep{color:var(--muted-2);margin:0 4px}
+
+/* ── 도움말 ─────────────────────────────────── */
+.tk-help{margin:14px 16px 24px;padding:14px 16px;border:1px solid var(--line);border-radius:var(--radius-lg);background:var(--surface);max-width:1200px}
+.tk-help h2{font-size:14px;font-weight:750}
+.tk-help ul{margin:8px 0 0;padding-left:2px;list-style:none;display:grid;gap:6px}
+.tk-help li{position:relative;padding-left:14px;font-size:12.5px;line-height:1.6;color:var(--text-2)}
+.tk-help li::before{content:"·";position:absolute;left:2px;color:var(--accent);font-weight:800}
+@media (min-width:700px){.tk-help{margin-left:auto;margin-right:auto}}
+
+/* ── 토스트 ─────────────────────────────────── */
+.tk-toast{
+  position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom,0px));transform:translate(-50%,12px);
+  max-width:min(92vw,420px);padding:11px 16px;border-radius:999px;
+  background:#111113;color:#fff;font-size:12.5px;font-weight:600;line-height:1.4;text-align:center;
+  opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease;z-index:90;
+}
+.tk-toast.is-on{opacity:1;transform:translate(-50%,0)}
