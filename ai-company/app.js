@@ -1,5 +1,5 @@
 /* =========================================================================
-   AI 회사 — 단톡방 (v48)  app.js
+   AI 회사 — 단톡방 (v50)  app.js
    · 방 1개 = 라벨 '단톡' 이슈 1개, 메시지 1개 = 댓글 1개 (비공개 저장소)
    · 열린 방은 8초마다 새로 읽는다. 닫힌 방은 읽지 않는다.
    · 토큰이 없을 때는 설정 탭에서만 연결을 안내한다.
@@ -7,6 +7,7 @@
    · v47: Hark(비서 · 상황 확인, 외부 비서 AI)를 멤버로 추가. @Hark면 으악이가 상황 파일을 갱신하고 안내한다.
    · v48: 피클(검토 · 의견, 외부 AI)을 멤버로 추가. @피클이면 으악이가 pickle/전달.md에 남기고 안내한다.
    · v49: 「📖 동화」 탭 추가(story.js). 버튼 하나로 동화 한 편, PC 연결기의 Gemini CLI로 쓰고 자동 저장.
+   · v50: 직원 상태 표시. 멤버 탭 작업 중/대기/로그인 필요+마지막 활동, 내 메시지에 👀 읽음 표시.
    ========================================================================= */
 (function () {
   'use strict';
@@ -270,6 +271,7 @@
       name: name,
       text: m ? body.slice(m[0].length) : body,
       at: c.created_at,
+      eyes: !!(c.reactions && c.reactions.eyes),
       htmlUrl: c.html_url || ''
     };
   }
@@ -508,8 +510,10 @@
       st.className = 'typing';
       st.textContent = typing.join(', ') + '가 입력 중…';
     } else {
-      st.className = '';
-      st.textContent = (S.room.labels && S.room.labels.indexOf('vacation') >= 0) ? '휴가 중인 멤버가 있어요' : '멤버 ' + MEMBERS.length + '명 · 사장님';
+      var working = workingNames();
+      st.className = working.length ? 'typing' : '';
+      st.textContent = working.length ? (working.join(', ') + '가 일하는 중…')
+        : ((S.room.labels && S.room.labels.indexOf('vacation') >= 0) ? '휴가 중인 멤버가 있어요' : '멤버 ' + MEMBERS.length + '명 · 사장님 · 대기 중');
     }
   }
 
@@ -601,7 +605,7 @@
     if (m.mine) {
       return '<div class="msg me" style="--who:#e09428;--who-bg:#e0942822;--who-bd:#e0942855;--who-ink:#b57213">' +
         '<div class="body">' +
-          '<div class="who-line"><b>나</b><time>' + esc(timeText(m.at)) + '</time></div>' +
+          '<div class="who-line"><b>나</b><time>' + esc(timeText(m.at)) + '</time>' + (m.eyes ? '<span class="eyes" title="읽음">👀 읽음</span>' : '') + '</div>' +
           '<div class="bubble" data-raw="' + esc(m.text) + '">' + md(m.text) + '<button class="copy" type="button">복사</button></div>' +
         '</div></div>';
     }
@@ -789,26 +793,64 @@
     v = String(v).toLowerCase();
     return v === 'login_needed' || v === 'login' || v === '로그인 필요';
   }
+  function memberStatus(m) {
+    var st = S.status || {};
+    var entry = (st.members && st.members[m.key]) || {};
+    return entry;
+  }
+  function workingNames() {
+    var names = [];
+    MEMBERS.forEach(function (m) {
+      if (memberStatus(m).status === 'working') names.push(m.key);
+    });
+    return names;
+  }
+  function relTime(iso) {
+    if (!iso) return '아직 기록 없음';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '아직 기록 없음';
+    var diff = Math.floor((Date.now() - d.getTime()) / 1000);
+    var when = (d.getMonth() + 1) + '/' + d.getDate() + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+    if (diff < 60) return '방금 전 (' + when + ')';
+    if (diff < 3600) return Math.floor(diff / 60) + '분 전 (' + when + ')';
+    if (diff < 86400) return Math.floor(diff / 3600) + '시간 전 (' + when + ')';
+    return Math.floor(diff / 86400) + '일 전 (' + when + ')';
+  }
   function renderMembers() {
     var typingNames = [];
     S.rooms.forEach(function (r) { (r.typing || []).forEach(function (n) { typingNames.push(n); }); });
     if (S.room) (S.room.typing || []).forEach(function (n) { if (typingNames.indexOf(n) < 0) typingNames.push(n); });
-    $('memberList').innerHTML = MEMBERS.map(function (m) {
+    var worker = (S.status && S.status.worker) || null;
+    var head = worker && worker.last_seen_at
+      ? '<div class="member-head">워커 살아 있음 · 마지막 확인 ' + esc(relTime(worker.last_seen_at)) + '</div>'
+      : '<div class="member-head">직원 상태를 불러오는 중이에요</div>';
+    $('memberList').innerHTML = head + MEMBERS.map(function (m) {
+      var entry = memberStatus(m);
       var vac = m.key === 'GPT' && gptVacation();
       var loginNeeded = m.key === '제미나이' && geminiLoginNeeded();
       var typing = typingNames.indexOf(m.key) >= 0;
-      var badges = '<span class="badge on">' + esc(m.cli) + '</span>';
+      var working = typing || entry.status === 'working';
+      var stateLabel, stateClass;
+      if (loginNeeded || entry.status === 'login_needed') { stateLabel = '🔴 로그인 필요'; stateClass = 'vacation'; }
+      else if (vac || entry.status === 'vacation') { stateLabel = '🟠 휴가 중'; stateClass = 'vacation'; }
+      else if (working) { stateLabel = '🟢 일하는 중'; stateClass = 'typing'; }
+      else if (entry.status === 'external' || m.key === 'Hark' || m.key === '피클') { stateLabel = '⚪ 외부 대기'; stateClass = ''; }
+      else { stateLabel = '⚪ 대기 중'; stateClass = ''; }
+      var badges = '<span class="badge ' + stateClass + '">' + stateLabel + '</span>';
       if (typing) badges += '<span class="badge typing">입력 중</span>';
-      if (vac) badges += '<span class="badge vacation">휴가 중</span>';
-      if (loginNeeded) badges += '<span class="badge vacation">제미나이 로그인 필요</span>';
       if (m.key === '으악이') badges += '<span class="badge">방장</span>';
-      if (m.key === 'Hark') badges += '<span class="badge">외부 비서</span>';
-      if (m.key === '피클') badges += '<span class="badge">외부 AI</span>';
+      var activity = '마지막 활동: ' + relTime(entry.last_activity_at);
+      if (working && (entry.room || entry.task)) {
+        activity += ' · ' + [entry.room, entry.task].filter(Boolean).join(' — ');
+      } else if (entry.room) {
+        activity += ' · ' + entry.room;
+      }
       return '<div class="member" style="' + whoVars(m) + '">' +
         '<span class="m-av" aria-hidden="true">' + m.emoji + '</span>' +
         '<div class="m-body">' +
           '<div class="m-name">' + esc(m.name) + badges + '</div>' +
           '<div class="m-role">' + esc(m.role) + ' · ' + esc(m.cli) + '</div>' +
+          '<div class="m-line m-status">' + esc(activity) + '</div>' +
           '<div class="m-line">' + esc(m.note) + '</div>' +
           (m.key === 'GPT' ? '<div class="m-tools"><button class="btn sm ghost" data-vac="' + (gptVacation() ? 'off' : 'on') + '">' +
             (gptVacation() ? '근무 중으로 표시' : '휴가 중으로 표시') + '</button>' +
@@ -1201,9 +1243,9 @@
       S.lastListAt = Date.now();
       refreshRooms();
     }
-    if (Date.now() - lastStatusAt > 60000) {
+    if (Date.now() - lastStatusAt > 15000) {
       lastStatusAt = Date.now();
-      loadStatus().then(function () { if (S.tab === 'members') renderMembers(); });
+      loadStatus().then(function () { if (S.tab === 'members') renderMembers(); if (S.room) renderRoomHead(); });
     }
   }
   function startPolling() {
