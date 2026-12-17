@@ -1,19 +1,19 @@
 {
- "updated": "2026-12-17T11:56:09+09:00",
+ "updated": "2026-12-17T12:05:41+09:00",
  "items": [
   {
    "ticker": "000660",
    "market": "KR",
-   "per": 4.68,
-   "pbr": 2.82,
+   "per": 4.69,
+   "pbr": 2.83,
    "eps": 261625.0,
    "bps": 433826.0,
-   "cnsPer": 3.46,
+   "cnsPer": 3.47,
    "divYield": 1.92,
    "foreignRate": 49.04,
    "targetPrice": 2920952.0,
    "recommend": "4.00",
-   "marketValue": "865조 8,289억"
+   "marketValue": "867조 5,959억"
   },
   {
    "ticker": "005380",
@@ -46,30 +46,30 @@
   {
    "ticker": "010120",
    "market": "KR",
-   "per": 48.5,
-   "pbr": 8.88,
+   "per": 48.69,
+   "pbr": 8.92,
    "eps": 3091.0,
    "bps": 16872.0,
-   "cnsPer": 40.2,
+   "cnsPer": 40.36,
    "divYield": 0.41,
    "foreignRate": 18.44,
    "targetPrice": 253895.0,
    "recommend": "4.00",
-   "marketValue": "22조 4,850억"
+   "marketValue": "22조 5,750억"
   },
   {
    "ticker": "012450",
    "market": "KR",
-   "per": 22.56,
-   "pbr": 2.96,
+   "per": 22.53,
+   "pbr": 2.95,
    "eps": 28364.0,
    "bps": 216471.0,
-   "cnsPer": 20.73,
+   "cnsPer": 20.7,
    "divYield": 1.07,
    "foreignRate": 45.04,
    "targetPrice": 1189000.0,
    "recommend": "4.00",
-   "marketValue": "33조 6억"
+   "marketValue": "32조 9,490억"
   },
   {
    "ticker": "035420",
@@ -130,16 +130,16 @@
   {
    "ticker": "298040",
    "market": "KR",
-   "per": 31.49,
-   "pbr": 7.63,
+   "per": 31.52,
+   "pbr": 7.64,
    "eps": 70186.0,
    "bps": 289626.0,
-   "cnsPer": 26.93,
+   "cnsPer": 26.95,
    "divYield": 0.35,
    "foreignRate": 25.89,
    "targetPrice": 3416667.0,
    "recommend": "4.00",
-   "marketValue": "20조 6,073억"
+   "marketValue": "20조 6,259억"
   },
   {
    "per": null,
@@ -156,7 +156,7 @@
   {
    "per": null,
    "pbr": 4.4098525,
-   "eps": 12.57,
+   "eps": 12.37,
    "marketCap": 2706420269056,
    "divYield": null,
    "high52w": 287.2,
@@ -192,7 +192,7 @@
   {
    "per": null,
    "pbr": 39.253384,
-   "eps": 1.49,
+   "eps": 1.52,
    "marketCap": 440841699328,
    "divYield": null,
    "high52w": 212.94,
