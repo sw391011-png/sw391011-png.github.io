@@ -1,5 +1,5 @@
 /* =========================================================================
-   AI 회사 — 단톡방 (v54)  app.js
+   AI 회사 — 단톡방 (v55)  app.js
    · 방 1개 = 라벨 '단톡' 이슈 1개, 메시지 1개 = 댓글 1개 (비공개 저장소)
    · 열린 방은 8초마다 새로 읽는다. 닫힌 방은 읽지 않는다.
    · 토큰이 없을 때는 설정 탭에서만 연결을 안내한다.
@@ -10,6 +10,7 @@
    · v50: 직원 상태 표시. 멤버 탭 작업 중/대기/로그인 필요+마지막 활동, 내 메시지에 👀 읽음 표시.
    · v53: 첨부 동영상 재생. 큰 파일도 raw로 받아 방 안에서 바로 재생(▶ 버튼·일시정지·소리·전체화면).
    · v54: 역할분담 공지(12월 17일부터) 반영. 클로드 작가 격 개발자, 제미나이 조사·분석팀, GPT 카피라이터, 으악이 방장.
+   · v55: 클로드 한도 초과 임시 재분담. 클로드 휴식 중 표시, 대본은 제미나이, 코드 수정안은 GPT, 최종 다듬기는 으악이.
    ========================================================================= */
 (function () {
   'use strict';
@@ -22,13 +23,13 @@
 
   var MEMBERS = [
     { key: '으악이', name: '으악이', emoji: '🐢', role: '👑 방장', cli: 'Claude', color: '#6aa84f',
-      note: '일 나눠주기, 세 명 결과 모아 최종본 정리, 마감 관리를 맡아요. 제작 순서: GPT 제목 → 클로드 대본 → 제미나이 검토 → 으악이 최종.' },
-    { key: '클로드', name: '클로드', emoji: '✍️', role: '🟠 작가 격 개발자', cli: 'Claude Code CLI', color: '#d97a4e',
-      note: '긴 한국어 글, 자연스러운 문체, 코드. 동화·야담 대본 초안과 다듬기(5분=1,800~2,100자), 사이트 코드 수정안·뷰즈 지시문·상품 판정 문구를 맡아요.' },
-    { key: '제미나이', name: '제미나이', emoji: '🔎', role: '🔵 조사·분석팀', cli: 'Antigravity CLI (agy)', color: '#4f7cff',
-      note: '유튜브 영상 분석, 최신 검색, 긴 자료 한 번에 읽기. 벤치마크 분석·키워드/태그 조사·반응 정리, 경쟁 사이트·SEO 점검·쇼츠 가격 전날 재확인을 맡아요.' },
-    { key: 'GPT', name: 'GPT', emoji: '🟢', role: '🟢 카피라이터', cli: 'Codex CLI', color: '#12a67c',
-      note: '짧고 톡 튀는 문구, 아이디어 여러 개 빠르게. 제목 후보 5개·썸네일 문구·퀴즈 문제, 쇼츠 첫 1초 훅 문구·제목 후보를 맡아요. 1월 2일 이후 무료 버전이라 긴 작업은 맡기지 않아요.' },
+      note: '일 나눠주기, 결과 모아 최종본 정리·문체 다듬기, 마감 관리를 맡아요. 제작 순서: GPT 제목 → 제미나이 대본 → 으악이 최종 (클로드 휴식 중 임시).' },
+    { key: '클로드', name: '클로드', emoji: '✍️', role: '🟠 작가 격 개발자 (휴식 중)', cli: 'Claude Code CLI', color: '#d97a4e',
+      note: '한도 초과로 쉬는 중이에요 (오늘 22:30 리셋 예정). 대본은 제미나이, 코드 수정안은 GPT, 최종 다듬기는 으악이가 임시로 맡아요.' },
+    { key: '제미나이', name: '제미나이', emoji: '🔎', role: '🔵 조사·분석팀 + 대본 임시 담당', cli: 'Antigravity CLI (agy)', color: '#4f7cff',
+      note: '동화·야담 대본 초안과 다듬기(5분=1,800~2,100자, 클로드 휴식 중 임시), 유튜브 영상 분석, 최신 검색, 긴 자료 한 번에 읽기. 벤치마크 분석·키워드/태그 조사·반응 정리, 경쟁 사이트·SEO 점검·쇼츠 가격 전날 재확인을 맡아요.' },
+    { key: 'GPT', name: 'GPT', emoji: '🟢', role: '🟢 카피라이터 + 코드 수정안 임시 담당', cli: 'Codex CLI', color: '#12a67c',
+      note: '짧고 톡 튀는 문구, 아이디어 여러 개 빠르게. 제목 후보 5개·썸네일 문구·퀴즈 문제, 쇼츠 첫 1초 훅 문구·제목 후보, 사이트 코드 수정안·뷰즈 지시문·상품 판정 문구 초안(클로드 휴식 중 임시)을 맡아요. 1월 2일 이후 무료 버전이라 긴 작업은 맡기지 않아요.' },
     { key: 'Hark', name: 'Hark', emoji: '🗂️', role: '비서 · 상황 확인', cli: '외부 비서 AI', color: '#b08900',
       note: '사장님 비서 AI예요. VM 상황은 hark/상황.md로 확인해요. @Hark로 부르면 으악이가 상황 파일을 갱신하고 안내해요.' },
     { key: '피클', name: '피클', emoji: '🥒', role: '검토 · 의견', cli: '외부 AI (토마토)', color: '#7bb342',
@@ -1038,6 +1039,7 @@
       var working = typing || entry.status === 'working';
       var stateLabel, stateClass;
       if (loginNeeded || entry.status === 'login_needed') { stateLabel = '🔴 로그인 필요'; stateClass = 'vacation'; }
+      else if (entry.status === 'resting') { stateLabel = '🟠 한도 초과 휴식 중'; stateClass = 'vacation'; }
       else if (vac || entry.status === 'vacation') { stateLabel = '🟠 휴가 중'; stateClass = 'vacation'; }
       else if (working) { stateLabel = '🟢 일하는 중'; stateClass = 'typing'; }
       else if (entry.status === 'external' || m.key === 'Hark' || m.key === '피클') { stateLabel = '⚪ 외부 대기'; stateClass = ''; }
@@ -1621,6 +1623,6 @@
   };
 
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
-    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js?v=54').catch(function () {}); });
+    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js?v=55').catch(function () {}); });
   }
 })();
