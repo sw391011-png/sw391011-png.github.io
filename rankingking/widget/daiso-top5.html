@@ -243,7 +243,7 @@
         if (!p) { return ''; }
         var img = String(p.image || '');
         img = /^https:\/\//.test(img) ? img : '';
-        var href = SITE + '#m=daiso&t=' + encodeURIComponent(tabKey) + '&p=' + encodeURIComponent(item.id);
+        var href = SITE + utm + '#m=daiso&t=' + encodeURIComponent(tabKey) + '&p=' + encodeURIComponent(item.id);
         var thumb = img
           ? '<span class="rk-w-thumb"><img src="' + esc(img) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()"></span>'
           : '<span class="rk-w-thumb" aria-hidden="true">🛒</span>';

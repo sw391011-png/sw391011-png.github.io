@@ -2448,7 +2448,7 @@ def budget_section(picks, item_index):
             f"상품 하나씩입니다. 오늘 값은 {brief}이고, 표시가라 결제 전에 판매처에서 한 번 더 확인하세요.")
     return (
         '<section class="ranking-section" id="budget-top1">'
-        '<h2>산타가 못 정했다면 — 예산별 오늘 1등 (1만 / 3만 / 7만)</h2>'
+        '<h2>산타가 못 정했다면 — 예산별 오늘 1등 (1만 원 이하 / 3만 원대 / 7만 원대)</h2>'
         f'<p class="ranking-basis">{escape(note)}</p>'
         f'<ul class="rk-cards" role="list">{cards}</ul></section>')
 
