@@ -2002,7 +2002,8 @@ SEASONS = (
         start=date(2026, 11, 15), end=date(2026, 12, 26),
         title="크리스마스 선물 랭킹 — 지금 많이 사는 선물 TOP {n} ({date}) | 랭킹킹",
         desc=("크리스마스 선물을 고를 때 참고할 수 있게, 17개 쇼핑몰 랭킹에서 상품명·카테고리에 선물·겨울·파티 관련 "
-              "낱말이 있는 상품을 모아 가격과 순위로 정리했습니다. 다이소 소품부터 올리브영·무신사·카카오 선물하기까지 한 번에 비교하세요."),
+              "낱말이 있는 상품을 모아 가격과 순위로 정리했습니다. 1만·3만·7만 원 예산별 오늘 1등도 함께 골라 "
+              "두었으니 다이소 소품부터 올리브영·무신사·카카오 선물하기까지 한 번에 비교하세요."),
         keywords=("크리스마스", "산타", "루돌프", "트리", "오너먼트", "겨울", "선물세트", "선물", "파티", "케이크",
                   "초콜릿", "캔들", "디퓨저", "머그", "텀블러", "니트", "머플러", "장갑", "양말", "담요", "다이어리",
                   "키링", "스티커", "향수", "핸드크림", "립", "마스크팩"),
@@ -2071,22 +2072,29 @@ def season_picks(cfg, limit=48, per_mall=4):
     return out
 
 
-def season_row(x, item_index):
-    """선물 후보 하나를 사진이 큰 카드로 만든다(사진 → 이름 → 가격 → 몰·링크)."""
+def season_row(x, item_index, *, badge=""):
+    """선물 후보 하나를 사진이 큰 카드로 만든다(사진 → 이름 → 가격 → 몰·링크).
+
+    badge 를 넘기면 카드 맨 위에 작은 딱지('1만 원 이하 1등')를 붙이고, 그 몰 랭킹에서
+    어느 정도 앞선 상품인지(순위÷목록 길이)를 발밑에 적는다 — 예산별 1등 카드용.
+    """
     p = x["p"]
     official = source(p["productUrl"], "공식 상품") if p.get("productUrl") else ""
     item_path = item_index.get((x["m"], x["id"]))
     rank_html = f'{x["rank"]}' if x["rank"] < 99 else ""
     foot_bits = [f'<span>{escape(x["ml"])} {escape(x["tabLabel"])}</span>']
+    if badge and x.get("n"):
+        foot_bits.append(f'<span>몰 랭킹 {x["rank"]}위 · 상위 {round(x["rank"] / x["n"] * 100)}%</span>')
     if official:
         foot_bits.append(official)
     foot_bits.append(link(item_path, "가격 기록") if item_path else link(COMPARE_DIR + "/", "최저가 비교"))
     move = move_html(x["it"])
+    badge_html = f'<span class="rk-card-badge">{escape(badge)}</span>' if badge else ""
     return (
         '<li class="rk-card"><a href="' + app_url(x["m"], x["tabKey"], x["id"]) + '">'
         + thumb_html(p.get("image"), p["name"], emoji=mall_badge(x["m"]), kind="rk-thumb--card", rank=rank_html)
-        + '<span class="rk-card-body">'
-        f'<span class="rk-card-title">{escape(p["name"])}</span>'
+        + '<span class="rk-card-body">' + badge_html
+        + f'<span class="rk-card-title">{escape(p["name"])}</span>'
         f'<span class="rk-card-price">{move}{money(p)}</span>'
         '</span></a>'
         f'<span class="rk-card-foot">{" · ".join(foot_bits)}</span></li>')
@@ -2110,6 +2118,109 @@ def season_price_bands(picks, item_index):
         rows = "".join(season_row(x, item_index) for x in group)
         out.append((sid, label, group, rows))
     return out
+
+
+# ── 🎅 예산별 오늘 1등 (1만 / 3만 / 7만) ─────────────────────────────
+# 산타가 못 정했을 때 바로 고를 수 있게, 예산 구간마다 상품 하나만 골라 페이지 맨 위에 놓는다.
+# 몰마다 랭킹 목록 길이가 달라 순위 숫자를 그대로 견줄 수 없으므로 '순위 ÷ 목록 길이'로 본다.
+BUDGET_BANDS = (
+    ("1만 원 이하", 1, 10000),
+    ("3만 원대", 30000, 39999),
+    ("7만 원대", 70000, 79999),
+)
+BUDGET_SKIP = ("aliexpress", "naver")   # 마켓플레이스는 같은 상품도 이름·가격이 제각각이라 뺀다.
+BUDGET_WORDS = ("크리스마스", "산타", "루돌프", "오너먼트", "겨울", "선물세트", "선물", "케이크", "초콜릿",
+                "캔들", "디퓨저", "머그", "텀블러", "머플러", "목도리", "장갑", "양말", "담요", "다이어리",
+                "키링", "스티커", "향수", "핸드크림", "마스크팩", "홍삼", "한과", "약과")
+BUDGET_WORDS_EXACT = ("트리", "립", "니트", "파티", "향")   # '트리머'·'클립'에 묻히지 않게 낱말 단위로만
+
+
+def budget_word_hit(text):
+    """상품 글에 선물 낱말이 있는지. 짧은 낱말은 낱말 단위로만 맞춘다."""
+    tokens = set(re.split(r"[^0-9A-Za-z가-힣]+", text))
+    hits = {w for w in BUDGET_WORDS if w in text}
+    hits.update(w for w in BUDGET_WORDS_EXACT if w in tokens)
+    return hits
+
+
+def budget_picks():
+    """예산 구간마다 오늘의 1등 선물 하나 — 그 몰 랭킹에서 가장 앞선 상품.
+
+    상위 비율(순위÷목록 길이)이 같으면 순위가 앞선 쪽, 그다음 구매·리뷰 지표가 많은 쪽을 쓴다.
+    관측한 표시가만 보고 고르며 값을 손대지 않는다. 구간에 후보가 없으면 그 칸은 빼고 만든다.
+    """
+    out = []
+    for label, lo, hi in BUDGET_BANDS:
+        best, best_score = None, None
+        for key in MALLS:
+            if key in BUDGET_SKIP:
+                continue
+            try:
+                mall = data(key)
+            except (OSError, ValueError):
+                continue
+            for tab_key, tab in (mall.get("tabs") or {}).items():
+                items = tab.get("items") or []
+                if not items:
+                    continue
+                for it in items:
+                    pid = str(it.get("id"))
+                    p = (mall.get("products") or {}).get(pid)
+                    if not p or p.get("type") == "vehicle":
+                        continue
+                    price = num(p.get("price"))
+                    if not lo <= price <= hi:
+                        continue
+                    text = " ".join([str(p.get("name") or ""), str(p.get("brand") or ""),
+                                     str(p.get("categoryText") or "")])
+                    if not budget_word_hit(text):
+                        continue
+                    rank = num(it.get("rank")) or 99
+                    stats = p.get("stats") or {}
+                    pull = num(stats.get("purchases")) + num(p.get("reviews"))
+                    score = (rank / len(items), rank, -pull)
+                    if best_score is not None and score >= best_score:
+                        continue
+                    best, best_score = {
+                        "m": key, "ml": mall["label"], "id": pid, "p": p, "it": it,
+                        "tabKey": tab_key, "tabLabel": tab.get("label") or tab_key,
+                        "rank": rank, "n": len(items),
+                    }, score
+        if best:
+            out.append((label, best))
+    return out
+
+
+def budget_section(picks, item_index):
+    """'산타가 못 정했다면 — 예산별 오늘 1등' 3칸 카드 묶음."""
+    if not picks:
+        return ""
+    cards = "".join(season_row(x, item_index, badge=f"{label} 1등") for label, x in picks)
+    brief = " · ".join(f'{label} {x["ml"]} {money(x["p"])}' for label, x in picks)
+    note = ("각 예산에서 오늘 선물 낱말이 있는 상품 가운데 그 몰 랭킹에서 가장 앞선(순위÷목록 길이) "
+            f"상품 하나씩입니다. 오늘 값은 {brief}이고, 표시가라 결제 전에 판매처에서 한 번 더 확인하세요.")
+    return (
+        '<section class="ranking-section" id="budget-top1">'
+        '<h2>산타가 못 정했다면 — 예산별 오늘 1등 (1만 / 3만 / 7만)</h2>'
+        f'<p class="ranking-basis">{escape(note)}</p>'
+        f'<ul class="rk-cards" role="list">{cards}</ul></section>')
+
+
+def budget_jsonld(picks, canonical):
+    """예산별 1등 3개를 ItemList 구조화 데이터로 만든다(값은 관측값 그대로)."""
+    if not picks:
+        return []
+    return [{"@type": "ItemList", "@id": canonical + "#budget", "name": "예산별 오늘 1등",
+             "numberOfItems": len(picks),
+             "itemListElement": [
+                 {"@type": "ListItem", "position": i,
+                  "item": {"@type": "Product", "name": x["p"]["name"],
+                           "url": x["p"].get("productUrl") or canonical,
+                           **({"image": image_url(x["p"].get("image"))} if image_url(x["p"].get("image")) else {}),
+                           "offers": {"@type": "Offer", "price": num(x["p"].get("price")),
+                                      "priceCurrency": "KRW",
+                                      "url": x["p"].get("productUrl") or canonical}}}
+                 for i, (_, x) in enumerate(picks, 1)]}]
 
 
 def season_pages():
@@ -2159,17 +2270,24 @@ def season_pages():
                      f'<p class="stale-badge" role="status">🗓 이 페이지는 {cfg["start"].year}년 {cfg["start"].month}월 '
                      f'{cfg["start"].day}일부터 자동으로 열립니다. 지금은 검색에 노출하지 않고 미리 만들어 두는 단계입니다.</p>')
         others = [link(o["path"], o["name"]) for o in SEASONS if o["key"] != cfg["key"] and season_active(o)]
+        # 🎅 예산별 오늘 1등 — 산타가 못 정한 사람이 맨 위에서 바로 고르게 한다(크리스마스 전용).
+        budget = budget_picks() if cfg["key"] == "christmas" else []
+        budget_block = (budget_section(budget, item_index) + "\n    ") if budget else ""
+        budget_jump = '<a href="#budget-top1">🎅 예산별 1등</a>' if budget else ""
+        budget_note = ("<p>예산부터 정했다면 아래 <strong>예산별 오늘 1등</strong>에서 1만·3만·7만 원짜리 하나씩 보거나, "
+                       "<strong>가격대 묶음</strong>에서 5천 원 이하·1만 원 이하 선물만 모아 볼 수 있습니다.</p>")
         content = (
             f'<section class="ranking-hero"><h1>{cfg["emoji"]} {escape(cfg["name"])} — 지금 많이 사는 선물 {len(picks)}개</h1>'
             f'<p>{escape(desc)}</p>'
             f'<p>관측 {escape(when)} 기준 · 상품명·카테고리에 시즌 낱말이 있는 상품을 몰별 랭킹에서 골랐습니다. '
             f'앞의 숫자는 그 몰 랭킹 순위이고, 실제로 선물용 포장이 되는지까지 확인한 것은 아닙니다.</p>'
-            f'<p>예산부터 정한다면 아래 <strong>가격대 묶음</strong>에서 5천 원 이하·1만 원 이하 선물만 모아 볼 수 있습니다.</p>'
-            f'{open_note}'
-            f'<nav class="ranking-jump" aria-label="선물 분류 바로가기">{"".join(jump)}</nav>'
+            + (budget_note if budget else '<p>예산부터 정한다면 아래 <strong>가격대 묶음</strong>에서 5천 원 이하·1만 원 이하 선물만 모아 볼 수 있습니다.</p>')
+            + f'{open_note}'
+            + f'<nav class="ranking-jump" aria-label="선물 분류 바로가기">{budget_jump}{"".join(jump)}</nav>'
             f'<p class="ranking-links">{link("total.html", "통합 랭킹 TOP 100")} · '
             f'{link(COMPARE_DIR + "/", "몰별 최저가 비교")} · {link(ITEM_DIR + "/", "상품별 가격 기록")}'
             + ((" · " + " · ".join(others)) if others else "") + '</p></section>'
+            + budget_block
             + "\n    ".join(sections)
             + f'<section><h2>선물 고를 때 확인할 것</h2><p>{escape(cfg["tip"])}</p>'
             f'<p>{link("guide.html", "랭킹킹 구매 가이드")} · {link("weekly/", "이번 주 가격 내린 상품")}</p></section>'
@@ -2196,7 +2314,7 @@ def season_pages():
                                           "priceCurrency": "KRW",
                                           "url": x["p"].get("productUrl") or canonical}}}
                      for i, x in enumerate(picks, 1)]},
-            ],
+            ] + budget_jsonld(budget, canonical),
         }))
         LAST_MOD[path] = kst_now().date().isoformat()
         made[cfg["key"]] = {"cfg": cfg, "active": active, "count": len(picks), "path": path,
