@@ -242,6 +242,13 @@ def thumb_html(image, label, *, emoji="🛍️", kind="", rank=None, eager=False
     return f'<span class="{cls}">{"".join(pieces)}</span>'
 
 
+def stock_url(p):
+    """몰 자료에 '품절' 표시가 있으면 OutOfStock, 아니면 InStock(랭킹에 판매 중으로 오른 상품)."""
+    flags = (p.get("flags") or []) if isinstance(p, dict) else []
+    sold = any("품절" in str(x) for x in flags)
+    return "https://schema.org/OutOfStock" if sold else "https://schema.org/InStock"
+
+
 def product_node(p, canonical, *, availability=True):
     """상품 하나를 구조화 데이터 노드로 만든다.
 
@@ -264,7 +271,7 @@ def product_node(p, canonical, *, availability=True):
         node["brand"] = {"@type": "Brand", "name": p["brand"]}
     offer = {"@type": "Offer", "price": price, "priceCurrency": "KRW", "url": url}
     if availability:
-        offer["availability"] = "https://schema.org/InStock"
+        offer["availability"] = stock_url(p)
     node["offers"] = offer
     return node
 
@@ -358,6 +365,96 @@ def price_history(key):
         return json.loads(path.read_text())
     except (OSError, ValueError):
         return None
+
+
+_OBS_CACHE = {}
+
+
+def price_obs(key, pid):
+    """data/price-history 에서 상품 하나의 실제 관측가 [(날짜, 가격), …]. 없으면 []."""
+    if key not in _OBS_CACHE:
+        hist = price_history(key) or {}
+        days = [str(x)[:10] for x in (hist.get("days") or [])]
+        table = {}
+        for sid, values in (hist.get("series") or {}).items():
+            table[str(sid)] = [(days[i], int(v)) for i, v in enumerate(values or [])
+                               if i < len(days) and isinstance(v, (int, float))
+                               and not isinstance(v, bool) and v > 0]
+        _OBS_CACHE[key] = table
+    return _OBS_CACHE[key].get(str(pid)) or []
+
+
+VERDICT_WORD = {"cheap": "싸요", "normal": "보통", "pricey": "비싸요"}
+
+
+def verdict(obs, shown_price=None):
+    """기록한 가격으로 내리는 한 줄 판정(싸요 / 보통 / 비싸요).
+
+    기록이 12월 5일부터라 '120일 최저가' 같은 표현은 쓰지 않고 '기록 중 최저'라고 쓴다.
+    기록 2일 미만이거나, 화면에 보이는 가격이 마지막 기록과 다르면(오늘 기록이 아직 없음)
+    판정하지 않는다(None). 기준은 data/deal-signals.json 과 같다(평균보다 2% 싸면 싸요, 5% 비싸면 비싸요).
+    """
+    if len(obs) < build_deal_signals.MIN_OBS_FOR_VERDICT:
+        return None
+    vals = [v for _, v in obs]
+    lo, hi, cur, n = min(vals), max(vals), vals[-1], len(vals)
+    if shown_price and int(shown_price) != cur:
+        return None
+    avg = round(sum(vals) / n)
+    pct = (cur - avg) / avg * 100 if avg else 0.0
+    p = round(abs(pct))
+    out = {"n": n, "lo": lo, "hi": hi, "cur": cur, "avg": avg, "pct": pct, "since": obs[0][0],
+           "lowest": False}
+    if lo == hi:
+        out.update(level="normal", text=f"기록한 {n}일 동안 가격이 그대로예요")
+    elif cur <= lo:
+        out.update(level="cheap", lowest=True, text="지금이 기록 중 최저가예요")
+    elif cur <= avg * (1 - build_deal_signals.CHEAP_MARGIN):
+        out.update(level="cheap", text=f"최근 기록 {n}일 평균보다 {p}% 싸요")
+    elif cur >= avg * (1 + build_deal_signals.WARN_MARGIN):
+        out.update(level="pricey", text=f"최근 기록 {n}일 평균보다 {p}% 비싸요")
+    elif p == 0:
+        out.update(level="normal", text=f"최근 기록 {n}일 평균과 같아요")
+    else:
+        out.update(level="normal", text=f"최근 기록 {n}일 평균보다 {p}% {'싸요' if pct < 0 else '비싸요'}")
+    out["word"] = VERDICT_WORD[out["level"]]
+    return out
+
+
+def verdict_html(v, *, short=False):
+    """판정 한 줄. short 는 목록 카드용(판정 낱말 + 짧은 이유)."""
+    if not v:
+        return ""
+    return (f'<span class="rk-verdict is-{v["level"]}"><b>{v["word"]}</b> '
+            f'<span>{escape(v["text"])}</span></span>')
+
+
+def fresh_html(updated_at):
+    """카드마다 붙이는 신선도 표시. 정적 HTML이라 날짜와 시각을 쓰고,
+    fresh.js 가 보는 날짜에 맞춰 '오늘 아침 8:06 기준'처럼 바꿔 준다."""
+    dt = iso_dt(updated_at)
+    if not dt:
+        return ""
+    dt = dt.astimezone(KST)
+    return (f'<time class="rk-fresh" datetime="{dt.isoformat()}">'
+            f'{dt.month}월 {dt.day}일 {dt.hour}:{dt.minute:02d} 기준</time>')
+
+
+def mall_updated(key):
+    try:
+        return (data(key).get("meta") or {}).get("updatedAt") or ""
+    except (OSError, ValueError):
+        return ""
+
+
+def short_won(v):
+    """245만원·1,000원 — 맨 위 한 줄처럼 크게 보여 줄 때."""
+    v = int(v)
+    if v >= 10000 and v % 10000 == 0:
+        return f"{v // 10000:,}만원"
+    if v >= 100000:
+        return f"{v / 10000:,.1f}".rstrip("0").rstrip(".") + "만원"
+    return f"{v:,}원"
 
 
 def rank_history_path(key):
@@ -499,11 +596,12 @@ def page(path, title, description, content, *, ranking=False, jsonld="", image=N
     og_image = image or OG_IMAGE
     og_alt = image_alt or OG_IMAGE_ALT
     nav = " ".join(link(url, label) for url, label in NAV.items() if url != path)
-    extra_css = f'\n  <link rel="stylesheet" href="{BASE}malls/rankings.css?v=6">' if ranking else ""
+    extra_css = f'\n  <link rel="stylesheet" href="{BASE}malls/rankings.css?v=7">' if ranking else ""
     body_class = ' class="mall-ranking"' if ranking else ""
     heading = "" if ranking else f"\n    <h1>{escape(title.split(' | ')[0])}</h1>"
     ld_block = f"\n  {jsonld}" if jsonld else ""
     robots = '\n  <meta name="robots" content="noindex,follow">' if noindex else ""
+    fresh_js = f'\n  <script src="{BASE}fresh.js?v=1" defer></script>' if 'class="rk-fresh"' in content else ""
     OUTPUT[path] = f"""<!doctype html>
 <html lang="ko">
 <head>
@@ -537,7 +635,7 @@ def page(path, title, description, content, *, ranking=False, jsonld="", image=N
     {content}
   </main>
   <footer><nav aria-label="랭킹킹 안내">{nav}</nav></footer>
-  <script src="{BASE}visit.js?v=4" defer></script>
+  <script src="{BASE}visit.js?v=4" defer></script>{fresh_js}
 </body>
 </html>
 """
@@ -565,7 +663,12 @@ def item_row(key, mall, tab_key, item, ranked=True, delta=None, prev_rank=None):
     extra_links = [link(path, label) for path, label in ROW_LINKS.get((key, str(p["id"])), [])]
     if extra_links:
         official = " · ".join(([official] if official else []) + extra_links)
-    row_class = "ranking-row is-leading" if rank <= 3 else "ranking-row"
+    row_class = "ranking-row has-thumb is-leading" if rank <= 3 else "ranking-row has-thumb"
+    thumb = thumb_html(p.get("image"), p["name"], emoji=mall_badge(key), kind="rk-thumb--sm", eager=rank <= 3)
+    judge = ""
+    if p.get("type") != "vehicle" and num(p.get("price")) > 0:
+        judge = verdict_html(verdict(price_obs(key, p["id"]), num(p.get("price"))), short=True)
+    fresh = fresh_html(mall_updated(key))
     extra = ""
     if p.get("type") == "vehicle" and p.get("metricLabel"):
         extra = f' <span class="ranking-metric">{escape(p["metricLabel"])}</span>'
@@ -576,7 +679,10 @@ def item_row(key, mall, tab_key, item, ranked=True, delta=None, prev_rank=None):
     return (
         f'<li class="{row_class}" value="{rank}">'
         f'<span class="ranking-number" aria-label="{rank}위">{rank}</span>'
-        f'<a class="ranking-name" href="{url}">{escape(p["name"])}</a>'
+        f'{thumb}'
+        f'<div class="ranking-main"><a class="ranking-name" href="{url}">{escape(p["name"])}</a>'
+        + (f'<div class="ranking-judge">{judge}</div>' if judge else "")
+        + f'{fresh}</div>'
         f'<div class="ranking-detail">{move_html(item, delta, prev_rank)}<strong class="ranking-price">{value_label(p)}</strong>{extra}'
         + (f'<div class="ranking-seller">{official}</div>' if official else "")
         + '</div></li>'
@@ -1722,6 +1828,8 @@ def compare_pages():
                       "item": {"@type": "Product", "name": x["name"], "url": x["url"] or canonical,
                                **({"image": x["img"]} if x["img"] else {}),
                                "offers": {"@type": "Offer", "price": x["price"], "priceCurrency": "KRW",
+                                          "availability": stock_url(
+                                              (data(x["m"]).get("products") or {}).get(str(x["id"])) or {}),
                                           "url": x["url"] or canonical}}}
                      for i, x in enumerate(g["items"], 1)]},
             ],
@@ -1873,6 +1981,16 @@ def item_pages():
             prev = v
         rank_note = (f'관측한 {len(ranks)}일 동안 가장 높은 순위는 {best_rank}위입니다.'
                      if ranks else "순위 기록은 이 페이지를 만든 날부터 쌓입니다. 다음 갱신부터 날짜별 순위가 채워집니다.")
+        judge = verdict(obs, now)
+        low_flag = ('<span class="rk-low-flag">기록 중 최저가</span>'
+                    if judge and judge["lowest"] else "")
+        three = (
+            f'<div class="rk-three">{verdict_html(judge)}<dl>'
+            f'<div><dt>기록 중 최고</dt><dd>{won(high)}</dd></div>'
+            f'<div class="is-now"><dt>지금</dt><dd>{won(now)}{low_flag}</dd></div>'
+            f'<div><dt>기록 중 최저</dt><dd>{won(low)} <small>({escape(low_day)})</small></dd></div>'
+            f'</dl><p class="rk-three-note">{escape(obs[0][0])}부터 {c["n"]}일 기록한 값입니다 · '
+            f'{fresh_html(mall_updated(key))}</p></div>')
         code = str((p.get("extra") or {}).get("품번") or "").strip()
         code_line = (f'<p>품번 <strong>{escape(code)}</strong> — {escape(c["ml"])} 상품번호(품번)입니다. '
                      '매장에서 같은 상품을 찾을 때 상품명과 함께 이 번호를 쓰면 편합니다.</p>' if code else "")
@@ -1880,6 +1998,7 @@ def item_pages():
             f'<section class="ranking-hero"><div class="rk-hero-media">'
             f'{thumb_html(p.get("image"), name, emoji=mall_badge(key), kind="rk-thumb--lg", eager=True)}'
             f'<div><h1>{escape(name)} 가격·순위 기록</h1>'
+            f'{three}'
             f'<p>{escape(c["ml"])}에서 {c["n"]}일 동안 매일 관측한 표시가입니다. '
             f'최저 {won(low)} · 최고 {won(high)} · 평균 {won(avg)} · 현재 {won(now)}</p>'
             f'<p>관측 기간 {obs[0][0]} ~ {obs[-1][0]} · 현재 순위 {rank_now}위 {move} · {escape(rank_note)}</p>'
@@ -1970,6 +2089,10 @@ def freeze_old_items():
             f'📌 {y}년 {m}월 {d}일까지의 기록입니다. 이 페이지는 더 갱신하지 않아 지금 가격·순위와 다를 수 있습니다.</p>'), 1)
         text = re.sub(r"([·,]) 현재 (?=[\d,]+원)", r"\1 마지막 관측 ", text)
         text = text.replace("· 현재 순위 ", "· 마지막 순위 ", 1)
+        # 3줄 카드: '지금'을 '마지막 기록'으로, 오늘 기준 판정·최저가 표시는 뺀다.
+        text = text.replace("<dt>지금</dt>", "<dt>마지막 기록</dt>")
+        text = re.sub(r'<span class="rk-verdict[^"]*"><b>[^<]*</b> <span>[^<]*</span></span>', "", text)
+        text = text.replace('<span class="rk-low-flag">기록 중 최저가</span>', "")
 
         def drop_product(match):
             node = json.loads(match.group(1))
@@ -2194,6 +2317,7 @@ def season_pages():
                                **({"image": image_url(x["p"].get("image"))} if image_url(x["p"].get("image")) else {}),
                                "offers": {"@type": "Offer", "price": num(x["p"].get("price")),
                                           "priceCurrency": "KRW",
+                                          "availability": stock_url(x["p"]),
                                           "url": x["p"].get("productUrl") or canonical}}}
                      for i, x in enumerate(picks, 1)]},
             ],
@@ -2420,16 +2544,70 @@ def build_og_images(dry_run=False):
     return OG_READY
 
 
+def home_thumb(image, alt, eager):
+    url = image_url(image)
+    if not url:
+        return '<div class="thumb noimg"></div>'
+    return (f'<div class="thumb"><img src="{escape(url)}" alt="{escape(short(str(alt or "상품"), 80))}" '
+            f'width="320" height="320" loading="{"eager" if eager else "lazy"}" decoding="async" '
+            "referrerpolicy=\"no-referrer\" onerror=\"this.onerror=null;this.parentNode.classList.add('noimg');this.remove()\"></div>")
+
+
+def home_rising():
+    """홈 맨 위 '오늘 급상승 TOP 5' — 빌드 때 HTML에 박아 검색봇도 같은 화면을 본다.
+
+    data/rising.json 의 전일 대비 상승폭(d) 순. 자료가 없으면 섹션째 뺀다(빈 칸을 보이지 않는다).
+    """
+    try:
+        rising = data("rising")
+    except (OSError, ValueError):
+        return ""
+    items = [x for x in rising.get("items") or [] if isinstance(x.get("d"), (int, float)) and x["d"] > 0]
+    items.sort(key=lambda x: (-x["d"], x.get("rk") or 999))
+    items = items[:5]
+    if not items:
+        return ""
+    pages = {(m["m"], str(m["id"])): m["path"] for m in ITEM_MADE}
+    rows = []
+    for n, x in enumerate(items, 1):
+        key, pid = x["m"], str(x["i"])
+        href = escape("./" + pages[(key, pid)]) if (key, pid) in pages else app_url(key, x.get("t"), pid)
+        price = num(x.get("p"))
+        judge = verdict_html(verdict(price_obs(key, pid), price), short=True) if price else ""
+        rows.append(
+            f'<li class="hr-row"><a href="{href}">'
+            + thumb_html(x.get("im"), x.get("n"), emoji=mall_badge(key), kind="hr-thumb", rank=n, eager=n <= 2)
+            + '<span class="hr-body">'
+            f'<span class="hr-mall">{escape(x.get("ml") or key)} · {escape(x.get("tl") or "")}</span>'
+            f'<span class="hr-name">{escape(x.get("n") or "")}</span>'
+            f'<span class="hr-meta"><b class="hr-up">▲{int(x["d"])}</b> {int(x["prev"])}위 → {int(x["rk"])}위'
+            + (f' · <strong>{price:,}원</strong>' if price else "") + '</span>'
+            + (f'<span class="hr-judge">{judge}</span>' if judge else "")
+            + fresh_html(mall_updated(key))
+            + '</span></a></li>')
+    day = date_label(rising.get("updatedAt"))
+    return ('<section class="home-rising" id="homeRising" aria-labelledby="homeRisingTitle">\n'
+            f'  <h2 id="homeRisingTitle">🔥 오늘 급상승 TOP {len(items)}</h2>\n'
+            f'  <p class="home-rising-note">{escape(day)} 아침, 어제 같은 랭킹보다 순위가 가장 많이 오른 상품이에요.</p>\n'
+            f'  <ol class="hr-list">{"".join(rows)}</ol>\n'
+            '</section>')
+
+
 def home():
     mall = data("daiso")
     tab = mall["tabs"]["rising"]
     items = []
     for item in tab["items"][:8]:
         p = mall["products"][item["id"]]
-        items.append(f'    <li class="card"><div class="info"><p>{int(item["rank"])}위</p>'
+        judge = verdict_html(verdict(price_obs("daiso", p["id"]), num(p.get("price"))), short=True)
+        items.append(f'    <li class="card">{home_thumb(p.get("image"), p["name"], len(items) < 4)}'
+                     f'<div class="info"><p>{int(item["rank"])}위</p>'
                      f'<p class="name"><a href="{https_href(p["productUrl"])}" rel="noreferrer">{escape(p["name"])}</a></p>'
-                     f'<div class="price-row"><span class="price">{money(p)}</span></div></div></li>')
+                     f'<div class="price-row"><span class="price">{money(p)}</span></div>'
+                     + (f'<p class="card-judge">{judge}</p>' if judge else "")
+                     + f'<p class="card-fresh">{fresh_html(mall["meta"].get("updatedAt"))}</p></div></li>')
     replace_block("HOME-ITEMS", "\n".join(items))
+    replace_block("HOME-RISING", home_rising())
     idx = data("index")
     replace_block("HOME-UPDATED", f'갱신 {escape(idx.get("updatedLabel") or mall["meta"]["updatedLabel"])}')
     replace_block("FOOT-UPDATED", escape(idx.get("updatedLabel") or mall["meta"]["updatedLabel"]))
