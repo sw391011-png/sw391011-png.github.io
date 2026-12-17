@@ -1,5 +1,5 @@
 /* =========================================================================
-   AI 회사 — 단톡방 (v52)  app.js
+   AI 회사 — 단톡방 (v53)  app.js
    · 방 1개 = 라벨 '단톡' 이슈 1개, 메시지 1개 = 댓글 1개 (비공개 저장소)
    · 열린 방은 8초마다 새로 읽는다. 닫힌 방은 읽지 않는다.
    · 토큰이 없을 때는 설정 탭에서만 연결을 안내한다.
@@ -8,6 +8,7 @@
    · v48: 피클(검토 · 의견, 외부 AI)을 멤버로 추가. @피클이면 으악이가 pickle/전달.md에 남기고 안내한다.
    · v49: 「📖 동화」 탭 추가(story.js). 버튼 하나로 동화 한 편, PC 연결기의 Gemini CLI로 쓰고 자동 저장.
    · v50: 직원 상태 표시. 멤버 탭 작업 중/대기/로그인 필요+마지막 활동, 내 메시지에 👀 읽음 표시.
+   · v53: 첨부 동영상 재생. 큰 파일도 raw로 받아 방 안에서 바로 재생(▶ 버튼·일시정지·소리·전체화면).
    ========================================================================= */
 (function () {
   'use strict';
@@ -582,6 +583,10 @@
     var sig = list.map(function (m) { return m.id + ':' + (m.eyes ? 1 : 0) + ':' + String(m.text || '').length; }).join('|');
     if (sig === S._msgSig && box.children.length) { renderNotice(); return; }
     S._msgSig = sig;
+    S._videoState = {};
+    Array.prototype.forEach.call(box.querySelectorAll('video.att-video[data-att-path]'), function (v) {
+      if (v.currentTime > 0) S._videoState[v.dataset.attPath] = { time: v.currentTime, paused: v.paused };
+    });
     var html = '', lastDay = '';
     list.forEach(function (m) {
       var day = m.at ? new Date(m.at).toDateString() : '';
@@ -595,7 +600,8 @@
     box.innerHTML = html;
     hydrateAttachments(box);
     Array.prototype.forEach.call(box.querySelectorAll('.bubble'), function (b) {
-      b.addEventListener('pointerdown', function () {
+      b.addEventListener('pointerdown', function (e) {
+        if (e.target && e.target.closest && e.target.closest('video, .att-play')) return;
         b._lp = setTimeout(function () { copyText(b.dataset.raw || ''); }, 550);
       });
       ['pointerup', 'pointerleave', 'pointermove', 'pointercancel'].forEach(function (ev) {
@@ -644,36 +650,93 @@
       var meta = '<div class="att-meta">' + esc(a.name) + ' · ' + esc(fmtSize(a.size)) + '</div>';
       var attrs = ' data-att-path="' + esc(a.path) + '" data-att-mime="' + esc(a.mime) + '" data-att-name="' + esc(a.name) + '"';
       if (kind === 'image') return '<div class="att"><img class="att-media" alt="' + esc(a.name) + '"' + attrs + '>' + meta + '</div>';
-      if (kind === 'video') return '<div class="att"><video class="att-media" controls preload="metadata" playsinline' + attrs + '></video>' + meta + '</div>';
+      if (kind === 'video') return '<div class="att"><div class="att-video-wrap">' +
+        '<video class="att-media att-video" controls preload="metadata" playsinline' + attrs + '></video>' +
+        '<button type="button" class="att-play" aria-label="동영상 재생">▶</button>' +
+        '<div class="att-loading">동영상 받는 중…</div></div>' + meta + '</div>';
       return '<button type="button" class="att-file"' + attrs + '>📎 <span>' + esc(a.name) + '</span><small>' + esc(fmtSize(a.size)) + ' · 다운로드</small></button>';
     }).join('') + '</div>';
   }
-  function fetchAttachment(path, mime) {
+  function attMime(path, mime, name) {
+    if (mime && mime !== 'application/octet-stream') return mime;
+    var n = String(name || path || '').toLowerCase();
+    if (/\.mp4$/.test(n)) return 'video/mp4';
+    if (/\.mov$/.test(n)) return 'video/quicktime';
+    if (/\.webm$/.test(n)) return 'video/webm';
+    if (/\.m4v$/.test(n)) return 'video/x-m4v';
+    if (/\.png$/.test(n)) return 'image/png';
+    if (/\.jpe?g$/.test(n)) return 'image/jpeg';
+    if (/\.gif$/.test(n)) return 'image/gif';
+    if (/\.webp$/.test(n)) return 'image/webp';
+    return mime || 'application/octet-stream';
+  }
+  function fetchAttachment(path, mime, name) {
     if (S._attCache[path]) return S._attCache[path];
     var enc = path.split('/').map(encodeURIComponent).join('/');
-    S._attCache[path] = gh('/repos/' + REPO + '/contents/' + enc + '?ref=main').then(function (d) {
-      var b64 = String((d && d.content) || '').replace(/\s/g, '');
-      var bin = atob(b64), bytes = new Uint8Array(bin.length);
-      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      var blob = new Blob([bytes], { type: mime || 'application/octet-stream' });
+    /* Contents API는 1MB 넘는 파일의 content를 비워서 준다(동영상이 안 틀어지던 원인).
+       raw 미디어 타입으로 받으면 25MB 첨부도 그대로 온다. */
+    var headers = { 'Accept': 'application/vnd.github.raw+json' };
+    if (S.token) headers['Authorization'] = 'Bearer ' + S.token;
+    S._attCache[path] = fetch(API + '/repos/' + REPO + '/contents/' + enc + '?ref=main', {
+      headers: headers, cache: 'no-store'
+    }).then(function (res) {
+      if (!res.ok) { var e = new Error('HTTP ' + res.status); e.status = res.status; throw e; }
+      return res.blob();
+    }).then(function (raw) {
+      var type = attMime(path, mime, name);
+      var blob = raw.type === type ? raw : new Blob([raw], { type: type });
+      if (!blob.size) throw new Error('빈 파일');
       return { url: URL.createObjectURL(blob), blob: blob };
     }).catch(function (e) { delete S._attCache[path]; throw e; });
     return S._attCache[path];
   }
   function hydrateAttachments(box) {
     Array.prototype.forEach.call(box.querySelectorAll('.att-media[data-att-path]'), function (el) {
-      fetchAttachment(el.dataset.attPath, el.dataset.attMime).then(function (r) {
-        if (el.src !== r.url) el.src = r.url;
+      var isVideo = el.tagName === 'VIDEO';
+      var wrap = isVideo ? el.parentNode : null;
+      var playBtn = wrap ? wrap.querySelector('.att-play') : null;
+      var loading = wrap ? wrap.querySelector('.att-loading') : null;
+      if (isVideo) {
+        var syncBtn = function () {
+          if (playBtn) playBtn.hidden = !el.paused && !el.ended;
+          if (playBtn) playBtn.textContent = el.ended ? '↻' : '▶';
+        };
+        el.addEventListener('play', syncBtn);
+        el.addEventListener('pause', syncBtn);
+        el.addEventListener('ended', syncBtn);
+        el.addEventListener('loadedmetadata', function () {
+          if (loading) loading.hidden = true;
+          var saved = (S._videoState || {})[el.dataset.attPath];
+          if (saved && saved.time > 0 && saved.time < el.duration - 0.5) {
+            try { el.currentTime = saved.time; } catch (e) {}
+            if (!saved.paused) el.play().catch(function () {});
+          }
+          syncBtn();
+        });
+        el.addEventListener('error', function () {
+          if (loading) { loading.hidden = false; loading.textContent = '이 기기에서 재생이 안 돼요. 아래 이름 눌러 받아서 봐주세요'; }
+          if (playBtn) playBtn.hidden = true;
+        }, true);
+        if (playBtn) playBtn.onclick = function (e) {
+          e.stopPropagation();
+          if (!el.src) { toast('동영상 받는 중이에요'); return; }
+          if (el.paused || el.ended) el.play().catch(function () { toast('재생이 안 돼요'); });
+          else el.pause();
+        };
+      }
+      fetchAttachment(el.dataset.attPath, el.dataset.attMime, el.dataset.attName).then(function (r) {
+        if (el.src !== r.url) { el.src = r.url; if (isVideo) el.load(); }
+        if (loading && el.readyState >= 1) loading.hidden = true;
       }).catch(function () {
-        el.insertAdjacentHTML('afterend', '<div class="att-meta">첨부를 불러오지 못했어요</div>');
-        el.remove();
+        if (isVideo && loading) { loading.hidden = false; loading.textContent = '동영상을 불러오지 못했어요'; if (playBtn) playBtn.hidden = true; }
+        else { el.insertAdjacentHTML('afterend', '<div class="att-meta">첨부를 불러오지 못했어요</div>'); el.remove(); }
       });
       if (el.tagName === 'IMG') el.onclick = function () { if (el.src) window.open(el.src, '_blank'); };
     });
   }
   function downloadAttachment(path, mime, name) {
     toast('첨부 받는 중…');
-    fetchAttachment(path, mime).then(function (r) {
+    fetchAttachment(path, mime, name).then(function (r) {
       var a = document.createElement('a');
       a.href = r.url; a.download = name || '첨부파일';
       document.body.appendChild(a); a.click(); a.remove();
@@ -688,7 +751,7 @@
       '<div class="att-prev-list">' + S.pendingAtts.map(function (p, i) {
         var f = p.file, kind = attKind({ name: f.name, mime: f.type });
         var thumb = kind === 'image' ? '<img src="' + p.url + '" alt="">'
-          : kind === 'video' ? '<video src="' + p.url + '" muted playsinline preload="metadata"></video>'
+          : kind === 'video' ? '<video src="' + p.url + '" controls playsinline preload="metadata"></video>'
           : '<span class="att-prev-ico">📎</span>';
         return '<div class="att-prev">' + thumb +
           '<div class="att-prev-meta"><b>' + esc(f.name) + '</b><small>' + esc(fmtSize(f.size)) + '</small></div>' +
@@ -1557,6 +1620,6 @@
   };
 
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
-    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js?v=52').catch(function () {}); });
+    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js?v=53').catch(function () {}); });
   }
 })();
