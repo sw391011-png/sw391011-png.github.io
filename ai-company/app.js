@@ -1,5 +1,5 @@
 /* =========================================================================
-   AI 회사 — 단톡방 (v50)  app.js
+   AI 회사 — 단톡방 (v52)  app.js
    · 방 1개 = 라벨 '단톡' 이슈 1개, 메시지 1개 = 댓글 1개 (비공개 저장소)
    · 열린 방은 8초마다 새로 읽는다. 닫힌 방은 읽지 않는다.
    · 토큰이 없을 때는 설정 탭에서만 연결을 안내한다.
@@ -8,7 +8,7 @@
    · v48: 피클(검토 · 의견, 외부 AI)을 멤버로 추가. @피클이면 으악이가 pickle/전달.md에 남기고 안내한다.
    · v49: 「📖 동화」 탭 추가(story.js). 버튼 하나로 동화 한 편, PC 연결기의 Gemini CLI로 쓰고 자동 저장.
    · v50: 직원 상태 표시. 멤버 탭 작업 중/대기/로그인 필요+마지막 활동, 내 메시지에 👀 읽음 표시.
-   · v51: 동화 탭을 없애고, 단톡 동화방 입력창 옆 「📖 동화」 버튼으로 연다.
+   · v53: 동화 탭을 없애고, 단톡 동화방 입력창 옆 「📖 동화」 버튼으로 연다.
    ========================================================================= */
 (function () {
   'use strict';
@@ -83,6 +83,9 @@
     loadingRooms: false,
     loadingRoom: false,
     sending: false,
+    pendingAtts: [],   // 보내기 전 첨부 {file, url}
+    _attCache: {},     // path -> Promise<{url, blob}>
+    _msgSig: '',
     lastListAt: 0
   };
 
@@ -488,6 +491,7 @@
     hideSlash();
     $('roomListPane').hidden = true;
     $('roomView').hidden = false;
+    S._msgSig = '';
     $('msgs').innerHTML = '<p class="muted small" style="text-align:center;margin:20px 0">불러오는 중…</p>';
     $('noticeBox').innerHTML = '';
     renderRoomHead();
@@ -578,6 +582,9 @@
       renderNotice();
       return;
     }
+    var sig = list.map(function (m) { return m.id + ':' + (m.eyes ? 1 : 0) + ':' + String(m.text || '').length; }).join('|');
+    if (sig === S._msgSig && box.children.length) { renderNotice(); return; }
+    S._msgSig = sig;
     var html = '', lastDay = '';
     list.forEach(function (m) {
       var day = m.at ? new Date(m.at).toDateString() : '';
@@ -589,6 +596,7 @@
       html += messageHtml(m);
     });
     box.innerHTML = html;
+    hydrateAttachments(box);
     Array.prototype.forEach.call(box.querySelectorAll('.bubble'), function (b) {
       b.addEventListener('pointerdown', function () {
         b._lp = setTimeout(function () { copyText(b.dataset.raw || ''); }, 550);
@@ -603,13 +611,147 @@
     if (near || S.justSent) { box.scrollTop = box.scrollHeight; S.justSent = false; }
   }
 
+
+  /* ── 첨부 (파일·사진·동영상) ───────────────────────────
+     저장: aico-office attachments/ 폴더 (Contents API, 토큰 재사용)
+     댓글 형식: [첨부] 경로 | 이름 | MIME | 바이트수  (봇이 경로로 읽음)
+     비공개 저장소라 화면 표시는 토큰으로 받아 Blob URL로 보여준다. */
+  var ATT_MAX_BYTES = 25 * 1024 * 1024;  // 파일당 25MB (GitHub 한계 안내)
+  var ATT_MAX_COUNT = 5;
+  function fmtSize(n) {
+    n = Number(n) || 0;
+    if (n < 1024) return n + 'B';
+    if (n < 1024 * 1024) return Math.round(n / 1024) + 'KB';
+    return (n / 1024 / 1024).toFixed(1) + 'MB';
+  }
+  function splitAttachments(text) {
+    var atts = [], keep = [];
+    String(text == null ? '' : text).split('\n').forEach(function (line) {
+      var m = line.trim().match(/^\[첨부\]\s+(\S+)\s*\|\s*([^|]+?)\s*\|\s*([^|]*?)\s*\|\s*(\d+)\s*$/);
+      if (m) atts.push({ path: m[1], name: m[2].trim(), mime: m[3].trim(), size: Number(m[4]) });
+      else keep.push(line);
+    });
+    return { text: keep.join('\n').replace(/\n{3,}/g, '\n\n').trim(), atts: atts };
+  }
+  function attKind(a) {
+    if (/^image\//.test(a.mime || '')) return 'image';
+    if (/^video\//.test(a.mime || '')) return 'video';
+    if (/\.(png|jpe?g|gif|webp|bmp|svg)$/i.test(a.name)) return 'image';
+    if (/\.(mp4|mov|webm|m4v)$/i.test(a.name)) return 'video';
+    return 'file';
+  }
+  function attHtml(atts) {
+    if (!atts.length) return '';
+    return '<div class="atts">' + atts.map(function (a) {
+      var kind = attKind(a);
+      var meta = '<div class="att-meta">' + esc(a.name) + ' · ' + esc(fmtSize(a.size)) + '</div>';
+      var attrs = ' data-att-path="' + esc(a.path) + '" data-att-mime="' + esc(a.mime) + '" data-att-name="' + esc(a.name) + '"';
+      if (kind === 'image') return '<div class="att"><img class="att-media" alt="' + esc(a.name) + '"' + attrs + '>' + meta + '</div>';
+      if (kind === 'video') return '<div class="att"><video class="att-media" controls preload="metadata" playsinline' + attrs + '></video>' + meta + '</div>';
+      return '<button type="button" class="att-file"' + attrs + '>📎 <span>' + esc(a.name) + '</span><small>' + esc(fmtSize(a.size)) + ' · 다운로드</small></button>';
+    }).join('') + '</div>';
+  }
+  function fetchAttachment(path, mime) {
+    if (S._attCache[path]) return S._attCache[path];
+    var enc = path.split('/').map(encodeURIComponent).join('/');
+    S._attCache[path] = gh('/repos/' + REPO + '/contents/' + enc + '?ref=main').then(function (d) {
+      var b64 = String((d && d.content) || '').replace(/\s/g, '');
+      var bin = atob(b64), bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      var blob = new Blob([bytes], { type: mime || 'application/octet-stream' });
+      return { url: URL.createObjectURL(blob), blob: blob };
+    }).catch(function (e) { delete S._attCache[path]; throw e; });
+    return S._attCache[path];
+  }
+  function hydrateAttachments(box) {
+    Array.prototype.forEach.call(box.querySelectorAll('.att-media[data-att-path]'), function (el) {
+      fetchAttachment(el.dataset.attPath, el.dataset.attMime).then(function (r) {
+        if (el.src !== r.url) el.src = r.url;
+      }).catch(function () {
+        el.insertAdjacentHTML('afterend', '<div class="att-meta">첨부를 불러오지 못했어요</div>');
+        el.remove();
+      });
+      if (el.tagName === 'IMG') el.onclick = function () { if (el.src) window.open(el.src, '_blank'); };
+    });
+  }
+  function downloadAttachment(path, mime, name) {
+    toast('첨부 받는 중…');
+    fetchAttachment(path, mime).then(function (r) {
+      var a = document.createElement('a');
+      a.href = r.url; a.download = name || '첨부파일';
+      document.body.appendChild(a); a.click(); a.remove();
+    }).catch(function () { toast('첨부를 받지 못했어요'); });
+  }
+  function renderAttachPreview() {
+    var box = $('attachPreview');
+    if (!box) return;
+    if (!S.pendingAtts.length) { box.hidden = true; box.innerHTML = ''; return; }
+    box.hidden = false;
+    box.innerHTML = '<div class="att-prev-head">첨부 ' + S.pendingAtts.length + '개 · 파일당 25MB까지, 한 번에 5개까지 (GitHub 저장소 한계)</div>' +
+      '<div class="att-prev-list">' + S.pendingAtts.map(function (p, i) {
+        var f = p.file, kind = attKind({ name: f.name, mime: f.type });
+        var thumb = kind === 'image' ? '<img src="' + p.url + '" alt="">'
+          : kind === 'video' ? '<video src="' + p.url + '" muted playsinline preload="metadata"></video>'
+          : '<span class="att-prev-ico">📎</span>';
+        return '<div class="att-prev">' + thumb +
+          '<div class="att-prev-meta"><b>' + esc(f.name) + '</b><small>' + esc(fmtSize(f.size)) + '</small></div>' +
+          '<button type="button" class="att-prev-x" data-att-rm="' + i + '" aria-label="첨부 빼기">✕</button></div>';
+      }).join('') + '</div>';
+    Array.prototype.forEach.call(box.querySelectorAll('[data-att-rm]'), function (b) {
+      b.onclick = function () {
+        var removed = S.pendingAtts.splice(Number(b.dataset.attRm), 1)[0];
+        if (removed) URL.revokeObjectURL(removed.url);
+        renderAttachPreview();
+      };
+    });
+  }
+  function addAttachments(fileList) {
+    var files = Array.prototype.slice.call(fileList || []);
+    var added = 0;
+    files.forEach(function (f) {
+      if (S.pendingAtts.length >= ATT_MAX_COUNT) { toast('첨부는 한 번에 5개까지예요'); return; }
+      if (f.size > ATT_MAX_BYTES) { toast('「' + f.name + '」는 25MB를 넘어요. GitHub 저장소 한계라 올릴 수 없어요'); return; }
+      S.pendingAtts.push({ file: f, url: URL.createObjectURL(f) });
+      added++;
+    });
+    if (added) renderAttachPreview();
+  }
+  function fileToB64(file) {
+    return file.arrayBuffer().then(function (buf) {
+      var bytes = new Uint8Array(buf), bin = '', CH = 0x8000;
+      for (var i = 0; i < bytes.length; i += CH) {
+        bin += String.fromCharCode.apply(null, bytes.subarray(i, i + CH));
+      }
+      return btoa(bin);
+    });
+  }
+  function uploadAttachment(file) {
+    var now = new Date();
+    var day = now.getFullYear() + pad(now.getMonth() + 1) + pad(now.getDate());
+    var stamp = pad(now.getHours()) + pad(now.getMinutes()) + pad(now.getSeconds());
+    var rand = Math.random().toString(36).slice(2, 8);
+    var safe = file.name.replace(/[^\p{L}\p{N}._-]+/gu, '_').replace(/^\.+/, '') || 'file';
+    var path = 'attachments/' + day + '/' + stamp + '-' + rand + '-' + safe;
+    var enc = path.split('/').map(encodeURIComponent).join('/');
+    return fileToB64(file).then(function (b64) {
+      return gh('/repos/' + REPO + '/contents/' + enc, {
+        method: 'PUT',
+        body: { message: '첨부: ' + file.name, content: b64, branch: 'main' }
+      });
+    }).then(function () {
+      return { path: path, name: file.name.replace(/\|/g, '_'), mime: file.type || 'application/octet-stream', size: file.size };
+    });
+  }
+
   function messageHtml(m) {
     var mem = m.ai ? memberOf(m.name) : null;
+    var split = splitAttachments(m.text);
+    var bodyHtml = (split.text ? md(split.text) : '') + attHtml(split.atts);
     if (m.mine) {
       return '<div class="msg me" style="--who:#e09428;--who-bg:#e0942822;--who-bd:#e0942855;--who-ink:#b57213">' +
         '<div class="body">' +
           '<div class="who-line"><b>나</b><time>' + esc(timeText(m.at)) + '</time>' + (m.eyes ? '<span class="eyes" title="읽음">👀 읽음</span>' : '') + '</div>' +
-          '<div class="bubble" data-raw="' + esc(m.text) + '">' + md(m.text) + '<button class="copy" type="button">복사</button></div>' +
+          '<div class="bubble" data-raw="' + esc(m.text) + '">' + bodyHtml + '<button class="copy" type="button">복사</button></div>' +
         '</div></div>';
     }
     var style = whoVars(mem);
@@ -621,7 +763,7 @@
         '<div class="who-line"><b>' + esc(name) + '</b>' +
           (mem ? '<span class="muted" style="font-size:11px">' + esc(mem.role) + '</span>' : '') +
           '<time>' + esc(timeText(m.at)) + '</time></div>' +
-        '<div class="bubble" data-raw="' + esc(m.text) + '">' + (m.notice ? '<span class="md-tag">📌 공지</span>' : '') + md(m.text) +
+        '<div class="bubble" data-raw="' + esc(m.text) + '">' + (m.notice ? '<span class="md-tag">📌 공지</span>' : '') + bodyHtml +
           '<button class="copy" type="button">복사</button></div>' +
       '</div></div>';
   }
@@ -825,8 +967,8 @@
     if (S.room) (S.room.typing || []).forEach(function (n) { if (typingNames.indexOf(n) < 0) typingNames.push(n); });
     var worker = (S.status && S.status.worker) || null;
     var head = worker && worker.last_seen_at
-      ? '<div class="member-head">워커 살아 있음 · 마지막 확인 ' + esc(relTime(worker.last_seen_at)) + '</div>'
-      : '<div class="member-head">직원 상태를 불러오는 중이에요</div>';
+      ? '<div class="member-head">직원 ' + MEMBERS.length + '명 · 워커 살아 있음 · 마지막 확인 ' + esc(relTime(worker.last_seen_at)) + '</div>'
+      : '<div class="member-head">직원 ' + MEMBERS.length + '명 · 상태를 불러오는 중이에요</div>';
     $('memberList').innerHTML = head + MEMBERS.map(function (m) {
       var entry = memberStatus(m);
       var vac = m.key === 'GPT' && gptVacation();
@@ -872,7 +1014,7 @@
       card.innerHTML = '<h3>🔗 연결</h3>' +
         '<div class="conn"><span class="dot on"></span><div><b>연결됨</b><small>' + esc(REPO) + ' · GitHub 비공개 저장소</small></div>' +
         '<span style="flex:1"></span><button class="btn sm ghost" id="btnTokenClear">연결 해제</button></div>' +
-        '<p class="muted small" style="margin:10px 0 0">토큰은 이 브라우저에만 저장돼요. 폰과 PC에서 쓰려면 각 기기에서 한 번씩 넣어 주세요.</p>' +
+        '<p class="muted small" style="margin:10px 0 0">토큰은 이 브라우저에만 저장돼요. 폰과 PC에서 쓰려면 각 기기에서 한 번씩 넣어 주세요. 첨부(파일·사진·동영상)는 aico-office attachments/ 폴더에 올라가니 토큰에 Contents: Read and write 권한이 필요해요. 파일당 25MB까지, 한 번에 5개까지예요.</p>' +
         '<div class="row" style="margin-top:10px;flex-wrap:wrap">' +
         '<a class="btn sm ghost" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub 토큰 만들기 ↗</a>' +
         '<a class="btn sm ghost" href="https://github.com/apps/pickle/installations/new" target="_blank" rel="noopener">피클 앱 설치 ↗</a></div>';
@@ -893,7 +1035,7 @@
         '<p class="muted small" style="margin:8px 0 0">토큰 만들기는 GitHub 발급 페이지로 바로 가요. 피클 앱 설치는 별도 버튼이에요.</p>' +
         '<p class="muted small" style="margin:10px 0 0">' +
           '· <b>Fine-grained</b> 토큰 하나를 만들고, <b>Repository access</b>에서 <b>Only select repositories</b>를 고른 뒤 <b>aico-office</b>를 꼭 체크합니다. 이 선택이 빠지면 연결할 때 "저장소를 찾지 못했어요"가 떠요.<br>' +
-          '· 권한은 <b>Issues: Read and write</b>, <b>Contents: Read</b> 만, 만료는 <b>90일</b>로 두면 충분해요.<br>' +
+          '· 권한은 <b>Issues: Read and write</b>, <b>Contents: Read and write</b> (첨부 파일 올리기용) 만, 만료는 <b>90일</b>로 두면 충분해요.<br>' +
           '· aico-office 저장소보다 먼저 만든 토큰은 대상에 이 저장소가 없을 수 있어요. 그럴 땐 토큰을 편집해 aico-office를 추가하거나 새로 만들어 주세요.<br>' +
           '· 저장소 전체 권한이 있는 예전 토큰(ghp_)은 쓰지 마세요. <b>github_pat_</b> 로 시작하는 토큰을 권해요.' +
         '</p><p class="muted small" id="tokenErr" style="color:var(--danger);margin:6px 0 0" hidden></p>';
@@ -936,9 +1078,9 @@
       if (err) {
         err.hidden = false;
         err.textContent = e && e.status === 404
-          ? '이 토큰으로는 aico-office 저장소가 보이지 않아요. GitHub 토큰 설정에서 Repository access → Only select repositories → aico-office가 선택됐는지 확인해 주세요. 권한은 Issues: Read and write, Contents: Read예요. 저장소보다 먼저 만든 토큰이면 대상에 없을 수 있어, 토큰을 편집해 추가하거나 새로 만들어 주세요.'
+          ? '이 토큰으로는 aico-office 저장소가 보이지 않아요. GitHub 토큰 설정에서 Repository access → Only select repositories → aico-office가 선택됐는지 확인해 주세요. 권한은 Issues: Read and write, Contents: Read and write예요. 저장소보다 먼저 만든 토큰이면 대상에 없을 수 있어, 토큰을 편집해 추가하거나 새로 만들어 주세요.'
           : (e && e.status === 401 ? '토큰이 맞지 않아요. 새로 만든 토큰을 다시 넣어 주세요.'
-            : (e && e.status === 403 ? '토큰 권한이 부족해요. 대상 저장소 aico-office 선택과 권한 Issues: Read and write, Contents: Read를 확인해 주세요.' : '지금은 확인할 수 없어요. 잠시 뒤 다시 시도해 주세요.'));
+            : (e && e.status === 403 ? '토큰 권한이 부족해요. 대상 저장소 aico-office 선택과 권한 Issues: Read and write, Contents: Read and write를 확인해 주세요.' : '지금은 확인할 수 없어요. 잠시 뒤 다시 시도해 주세요.'));
       }
     });
   }
@@ -1076,7 +1218,8 @@
   /* ── 보내기 ────────────────────────────────────────────── */
   function sendMessage(text) {
     var t = String(text || '').trim();
-    if (!t || !S.room || S.sending) return;
+    var atts = S.pendingAtts.slice();
+    if ((!t && !atts.length) || !S.room || S.sending) return;
     if (!S.token) { toast('지금은 보낼 수 없어요'); return; }
     S.sending = true;
     $('btnSend').disabled = true;
@@ -1085,28 +1228,49 @@
     input.value = ''; input.style.height = 'auto';
     hideMention();
     hideSlash();
-    var optimistic = {
-      id: 'tmp' + Date.now(), mine: true, ai: false, notice: false, name: '사장님',
-      text: t, at: new Date().toISOString()
-    };
-    S.room.comments.push(optimistic);
-    S.justSent = true;
-    renderMessages();
-    gh('/repos/' + REPO + '/issues/' + S.room.number + '/comments', { method: 'POST', body: { body: t } })
-      .then(function () {
-        S.sending = false;
-        $('btnSend').disabled = false;
-        S.lastSendAt = Date.now();
-        refreshRoom();
-      })
-      .catch(function () {
-        S.sending = false;
-        $('btnSend').disabled = false;
-        S.room.comments = S.room.comments.filter(function (c) { return c.id !== optimistic.id; });
-        renderMessages();
-        input.value = prev;
-        toast('보내지 못했어요. 잠시 뒤 다시 보내 주세요.');
+    var roomNumber = S.room.number;
+    var uploaded = [];
+    var chain = Promise.resolve();
+    if (atts.length) toast('첨부 올리는 중…');
+    atts.forEach(function (p) {
+      chain = chain.then(function () {
+        return uploadAttachment(p.file).then(function (u) { uploaded.push(u); });
       });
+    });
+    chain.then(function () {
+      var lines = uploaded.map(function (u) {
+        return '[첨부] ' + u.path + ' | ' + u.name + ' | ' + u.mime + ' | ' + u.size;
+      });
+      var body = (t || '첨부한 거 봐줘') + (lines.length ? '\n\n' + lines.join('\n') : '');
+      var optimistic = {
+        id: 'tmp' + Date.now(), mine: true, ai: false, notice: false, name: '사장님',
+        text: body, at: new Date().toISOString()
+      };
+      if (S.room && S.room.number === roomNumber) {
+        S.room.comments.push(optimistic);
+        S.justSent = true;
+        renderMessages();
+      }
+      return gh('/repos/' + REPO + '/issues/' + roomNumber + '/comments', { method: 'POST', body: { body: body } });
+    }).then(function () {
+      S.sending = false;
+      $('btnSend').disabled = false;
+      S.lastSendAt = Date.now();
+      atts.forEach(function (p) { URL.revokeObjectURL(p.url); });
+      S.pendingAtts = S.pendingAtts.filter(function (p) { return atts.indexOf(p) < 0; });
+      renderAttachPreview();
+      refreshRoom();
+    }).catch(function (e) {
+      S.sending = false;
+      $('btnSend').disabled = false;
+      input.value = prev;
+      if (atts.length && (e && (e.status === 403 || e.status === 404))) {
+        toast('첨부를 올리지 못했어요. 토큰에 Contents: Read and write 권한이 있는지 설정에서 확인해 주세요');
+      } else {
+        toast('보내지 못했어요. 잠시 뒤 다시 보내 주세요.');
+      }
+      refreshRoom();
+    });
   }
 
   /* ── @ 멘션 ───────────────────────────────────────────── */
@@ -1282,6 +1446,14 @@
       if (e.key === 'Enter') { e.preventDefault(); $('newRoomOk').click(); }
     });
 
+    var btnAttach = $('btnAttach'), fileInput = $('fileInput');
+    if (btnAttach && fileInput) {
+      btnAttach.onclick = function () { fileInput.click(); };
+      fileInput.addEventListener('change', function () {
+        addAttachments(fileInput.files);
+        fileInput.value = '';
+      });
+    }
     var form = $('composer');
     form.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -1343,6 +1515,8 @@
       toast('안 읽음 표시를 지웠어요');
     };
     document.addEventListener('click', function (e) {
+      var af = e.target.closest ? e.target.closest('.att-file[data-att-path]') : null;
+      if (af) { downloadAttachment(af.dataset.attPath, af.dataset.attMime, af.dataset.attName); return; }
       var b = e.target.closest ? e.target.closest('[data-copy-block]') : null;
       if (b) { e.stopPropagation(); copyText(b.dataset.copyBlock); }
     });
@@ -1383,10 +1557,10 @@
     S: S, md: md, parseNotice: parseNotice, parseTask: parseTask,
     renderMessages: renderMessages, renderNotice: renderNotice, renderRooms: renderRooms,
     renderTodo: renderTodo, renderMembers: renderMembers, renderSettings: renderSettings, goTab: goTab,
-    slashFor: slashFor, updateSlash: updateSlash
+    slashFor: slashFor, updateSlash: updateSlash, splitAttachments: splitAttachments, attHtml: attHtml, messageHtml: messageHtml
   };
 
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
-    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js?v=52').catch(function () {}); });
   }
 })();
