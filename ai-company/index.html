@@ -40,7 +40,7 @@
 <meta name="apple-mobile-web-app-title" content="AI 회사">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="style.css?v=51">
+<link rel="stylesheet" href="style.css?v=52">
 </head>
 <body>
 <div class="app">
@@ -73,9 +73,12 @@
         </div>
         <div id="noticeBox"></div>
         <div class="msgs" id="msgs" aria-live="polite"></div>
+        <div id="attachPreview" hidden></div>
         <form class="composer" id="composer" autocomplete="off">
           <div class="mention-pop" id="mentionPop" hidden></div>
           <div class="slash-pop" id="slashPop" hidden></div>
+          <button type="button" class="tool" id="btnAttach" title="파일·사진·동영상 첨부 (파일당 25MB까지)">📎</button>
+          <input type="file" id="fileInput" multiple hidden aria-label="첨부 파일 선택">
           <button type="button" class="tool" id="btnOrganize" title="으악이에게 정리를 부탁합니다">📌 정리</button>
           <textarea id="msgInput" rows="1" placeholder="메시지를 보내요 (@이름으로 한 명만 · /로 명령어)" aria-label="메시지 입력"></textarea>
           <button type="submit" class="send" id="btnSend" aria-label="보내기">↑</button>
@@ -177,8 +180,8 @@
   </div>
 </div>
 
-<script src="story.js?v=51"></script>
-<script src="app.js?v=51"></script>
+<script src="story.js?v=52"></script>
+<script src="app.js?v=52"></script>
 <script src="/visit.js" defer></script>
 </body>
 </html>
