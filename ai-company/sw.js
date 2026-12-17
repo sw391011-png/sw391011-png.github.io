@@ -1,7 +1,7 @@
-/* AI 회사 단톡방 서비스 워커 (v56): 앱 화면 파일만 캐시해 오프라인에서도 열리게 한다.
+/* AI 회사 단톡방 서비스 워커 (v57): 앱 화면 파일만 캐시해 오프라인에서도 열리게 한다.
    GitHub API 호출은 다른 주소라 건드리지 않는다. 새 버전은 네트워크 우선으로 받는다. */
-const CACHE = 'ai-company-v56';
-const SHELL = ['./', 'index.html', 'style.css?v=56', 'story.js?v=56', 'app.js?v=56', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'euagi.jpg'];
+const CACHE = 'ai-company-v57';
+const SHELL = ['./', 'index.html', 'style.css?v=57', 'story.js?v=57', 'app.js?v=57', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'euagi.jpg'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()).catch(() => self.skipWaiting()));
