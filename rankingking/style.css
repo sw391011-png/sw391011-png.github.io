@@ -1189,6 +1189,18 @@ body.mode-rising .intro,body.mode-wish .intro,body.mode-coupon .intro{display:no
 .sig-three .is-now dd{color:var(--accent)}
 .sig-low-flag{margin-left:4px;padding:1px 6px;border-radius:6px;background:#E5F6EA;color:#17692F;font-size:11px;font-weight:800}
 
+/* ── 2026-12-17 (2): 한 문장 약속 · 오늘의 한 줄 ── */
+.intro h1#introTitle{font-size:19px;font-weight:800;letter-spacing:-.04em;line-height:1.3}
+.intro-promise{margin-top:4px}
+.intro-today{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin-top:10px!important;padding:10px 12px;border-radius:10px;background:var(--accent-soft,#EEF2FF);color:var(--text)!important;font-size:14px!important;line-height:1.4!important}
+.intro-today .it-label{flex:0 0 100%;font-size:11px;font-weight:700;color:var(--accent);letter-spacing:-.01em}
+.intro-today a{color:var(--text)!important;font-weight:600!important}
+.intro-today b{font-weight:800}
+.intro-today em{font-style:normal;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums}
+.intro-today .it-vs{color:var(--muted);font-size:12px;font-weight:700}
+.intro-today small{flex:0 0 100%;font-size:11px;color:var(--muted)}
+.intro-more{margin-top:8px!important}
+
 /* ── 🧪 쇼핑 성향 테스트 입구 (홈 맨 위) ───────────────────── */
 .test-cta{margin:10px 16px 0}
 .test-cta a{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid #C7D2FE;border-radius:var(--radius-lg);background:linear-gradient(120deg,#EEF2FF,#F8FAFF)}

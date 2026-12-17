@@ -13,7 +13,7 @@ import math
 import re
 import sys
 from pathlib import Path
-from urllib.parse import urlencode, urlsplit
+from urllib.parse import quote, urlencode, urlsplit
 from xml.etree import ElementTree as ET
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -580,8 +580,13 @@ def spark_svg(obs, name):
     )
 
 
+def site_url(path):
+    """사이트 안 주소. 한글 파일 이름(item/…-슈가로로-스파클링.html)은 %인코딩해 쓴다(영문 경로는 그대로)."""
+    return BASE + quote(path, safe="/#")
+
+
 def link(path, title):
-    return f'<a href="{escape(BASE + path)}">{escape(title)}</a>'
+    return f'<a href="{escape(site_url(path))}">{escape(title)}</a>'
 
 
 def source(url, title):
@@ -609,11 +614,11 @@ def website_ref():
 
 def page(path, title, description, content, *, ranking=False, jsonld="", image=None, image_alt=None,
          noindex=False):
-    canonical = BASE + path
+    canonical = site_url(path)
     og_image = image or OG_IMAGE
     og_alt = image_alt or OG_IMAGE_ALT
     nav = " ".join(link(url, label) for url, label in NAV.items() if url != path)
-    extra_css = f'\n  <link rel="stylesheet" href="{BASE}malls/rankings.css?v=7">' if ranking else ""
+    extra_css = f'\n  <link rel="stylesheet" href="{BASE}malls/rankings.css?v=8">' if ranking else ""
     body_class = ' class="mall-ranking"' if ranking else ""
     heading = "" if ranking else f"\n    <h1>{escape(title.split(' | ')[0])}</h1>"
     ld_block = f"\n  {jsonld}" if jsonld else ""
@@ -932,6 +937,25 @@ def weekly_row(r, *, n=None, kind="price"):
             f'{name}<div class="ranking-detail"><span>{escape(r["label"])}</span> · {value}{seller}</div></li>')
 
 
+def drop_card(n, r, pages):
+    """주간 '많이 내린 10개' 카드 — 사진·이전가→지금가·내린 폭. 사진은 몰 자료에 있는 것만 쓴다."""
+    try:
+        p = (data(r["mall"]).get("products") or {}).get(str(r["id"])) or {}
+    except (OSError, ValueError):
+        p = {}
+    key = (r["mall"], str(r["id"]))
+    href = escape(site_url(pages[key])) if key in pages else app_url(r["mall"], r["tab"], r["id"])
+    seller = (f' · {source(r["url"], "판매처 보기")}' if urlsplit(r["url"]).scheme == "https" else "")
+    return (f'<li class="rk-drop"><span class="ranking-number">{n}</span>'
+            + thumb_html(p.get("image"), r["name"], emoji=mall_badge(r["mall"]), eager=n <= 3)
+            + '<div class="rk-drop-body">'
+            f'<span class="rk-drop-mall">{escape(r["label"])}</span>'
+            f'<a class="ranking-name" href="{href}">{escape(r["name"])}</a>'
+            f'<span class="rk-drop-prices"><span class="rk-drop-pct">−{abs(r["change"]):.0%}</span> '
+            f'<span class="rk-drop-was">{won(r["old"])}</span> → <span class="rk-drop-now">{won(r["now"])}</span>'
+            f'{seller}</span></div></li>')
+
+
 def weekly_pages():
     """이번 주 페이지(weekly/YYYY-Www.html)를 만들고, 지난 주 페이지는 그대로 둔 채 목록(weekly/)을 다시 쓴다."""
     w = build_weekly.compute(list(MALLS))
@@ -944,7 +968,7 @@ def weekly_pages():
     since = w["window_start"]
     basis = f"{since.month}월 {since.day}일 → {latest.month}월 {latest.day}일 관측가 비교"
     path = f"weekly/{wid}.html"
-    title = f"이번 주 가격 내린 상품·새로 뜬 상품 ({span}) | 랭킹킹"
+    title = f"이번 주 많이 내린 10개·새로 뜬 상품 ({span}) | 랭킹킹"
     desc = (f"{span} 17개 쇼핑몰 랭킹에서 가격이 내린 상품 {w['drop_count']}개, 오른 상품 {w['rise_count']}개, "
             f"새로 순위에 든 상품 {w['fresh_count']}개를 정리했습니다. 다이소·올리브영·무신사·코스트코·마켓컬리 등 "
             f"매일 관측한 판매가를 비교합니다.")
@@ -956,7 +980,9 @@ def weekly_pages():
         return (f'<section class="ranking-section" id="{sid}"><h2>{escape(heading)}</h2>'
                 f'<p class="ranking-basis">{escape(note)}</p><ol class="ranking-list" role="list">{"".join(rows)}</ol></section>')
 
-    drops = [weekly_row(r, n=i) for i, r in enumerate(w["drops"], 1)]
+    pages = {(m["m"], str(m["id"])): m["path"] for m in ITEM_MADE}
+    top10 = [drop_card(i, r, pages) for i, r in enumerate(w["drops"][:10], 1)]
+    drops = [weekly_row(r, n=i) for i, r in enumerate(w["drops"][10:], 11)]
     rises = [weekly_row(r, n=i) for i, r in enumerate(w["rises"], 1)]
     fresh = [weekly_row(r, n=i, kind="fresh") for i, r in enumerate(w["fresh"], 1)]
     climb = []
@@ -975,11 +1001,16 @@ def weekly_pages():
         f'<p>{escape(desc)}</p>'
         f'<p>관측 기준 <time datetime="{latest.isoformat()}">{latest.year}년 {latest.month}월 {latest.day}일</time> · '
         f'이번 주 동안 매일 갱신되고, 주가 끝나면 이 페이지는 그대로 보관됩니다.</p>'
-        f'<nav class="ranking-jump" aria-label="이번 주 목록 바로가기"><a href="#drops">가격 내림</a>'
+        f'<nav class="ranking-jump" aria-label="이번 주 목록 바로가기"><a href="#top10">많이 내린 10개</a>'
         f'<a href="#fresh">새로 진입</a><a href="#climb">순위 급상승</a><a href="#rises">가격 오름</a></nav>'
         f'<p class="ranking-links">{link("weekly/", "지난 주 기록 모아보기")} · {link("total.html", "17개 쇼핑몰 통합 랭킹 TOP 100")}</p></section>'
-        + section("drops", f"가격 내린 상품 TOP {len(drops)}",
-                  f"{basis}. 3% 미만, 100원 미만, 50% 넘는 변동(옵션·표시 방식 변경일 수 있음)은 뺐습니다.", drops)
+        + (f'<section class="ranking-section" id="top10"><h2>이번 주 많이 내린 {len(top10)}개</h2>'
+           f'<p class="ranking-basis">{escape(basis)}. 내린 비율이 큰 순서입니다. 3% 미만, 100원 미만, '
+           '50% 넘는 변동(옵션·표시 방식 변경일 수 있음)은 뺐습니다.</p>'
+           f'<ol class="rk-drops" role="list">{"".join(top10)}</ol></section>'
+           if top10 else section("top10", "이번 주 많이 내린 10개", basis, []))
+        + (section("drops", f"더 내린 상품 {len(drops)}개 (11위부터)", f"{basis}. 기준은 위와 같습니다.", drops)
+           if drops else "")
         + section("fresh", f"새로 순위에 든 상품 {len(fresh)}개",
                   f"최근 7일 사이 처음 랭킹에 오른 상품을 현재 순위 순으로, 몰마다 3개까지 골랐습니다. 전체 {w['fresh_count']}개.", fresh)
         + section("climb", "오늘 순위가 가장 많이 오른 상품",
@@ -1004,14 +1035,17 @@ def weekly_pages():
         a, b = build_weekly.week_range(d)
         label = f"{a.year}년 {a.month}월 {a.day}일~{b.month}월 {b.day}일 가격·순위 변동"
         items.append(f'<li>{link(f"weekly/{week}.html", label)}' + (" (이번 주)" if week == wid else "") + "</li>")
-    teaser = "".join(f'<li>{escape(r["label"])} · {escape(r["name"])} — {won(r["old"])} → {won(r["now"])}</li>'
-                     for r in w["drops"][:5])
+    teaser = "".join(drop_card(i, r, pages) for i, r in enumerate(w["drops"][:10], 1))
     page("weekly/", "주간 가격·순위 변동 모아보기 | 랭킹킹",
          "랭킹킹이 매주 17개 쇼핑몰 랭킹에서 가격이 내린 상품, 새로 순위에 든 상품, 순위가 크게 오른 상품을 정리한 기록입니다.",
-         f'<p>매주 월요일부터 일요일까지 17개 쇼핑몰 랭킹의 가격과 순위 변화를 한 장으로 정리합니다.</p>'
-         f'<section><h2>이번 주 가격 내린 상품 미리 보기</h2><ul>{teaser}</ul>'
+         f'<section class="ranking-hero"><h1>주간 가격·순위 변동 모아보기</h1>'
+         f'<p>매주 월요일부터 일요일까지 17개 쇼핑몰 랭킹의 가격과 순위 변화를 한 장으로 정리합니다.</p></section>'
+         f'<section class="ranking-section"><h2>이번 주 많이 내린 10개</h2>'
+         f'<p class="ranking-basis">{escape(basis)}. 내린 비율이 큰 순서입니다.</p>'
+         f'<ol class="rk-drops" role="list">{teaser}</ol>'
          f'<p>{link(path, "이번 주 전체 보기 →")}</p></section>'
-         f'<section><h2>주별 기록</h2><ul>{"".join(items)}</ul></section>')
+         f'<section class="ranking-section"><h2>주별 기록</h2><ul>{"".join(items)}</ul></section>',
+         ranking=True)
     LAST_MOD["weekly/"] = latest.isoformat()
     share_page(w, path, span)
 
@@ -1858,7 +1892,7 @@ def compare_pages():
                      "img": low_item["img"], "emoji": low_item["emoji"]})
 
     rows = "".join(
-        '<li class="rk-card"><a href="' + escape(BASE + m["path"]) + '">'
+        '<li class="rk-card"><a href="' + escape(site_url(m["path"])) + '">'
         + thumb_html(m["img"], m["name"], emoji=m["emoji"], kind="rk-thumb--card")
         + '<span class="rk-card-body">'
         f'<span class="rk-card-badge">{m["n"]}개 몰</span>'
@@ -1903,6 +1937,67 @@ ITEM_MADE = []
 ITEM_NOINDEX = set()
 
 
+ITEM_SLUGS_PATH = "item-slugs.json"   # data/item-slugs.json — 상품별 한글 주소(한 번 정하면 바꾸지 않는다)
+
+
+def name_slug(name, max_words=3, max_len=24):
+    """상품명에서 주소에 넣을 낱말 몇 개. 괄호 속 옵션·증정 문구는 빼고 한글·영문·숫자만 남긴다."""
+    text = re.sub(r"\[[^\]]*\]|\([^)]*\)|\{[^}]*\}|<[^>]*>", " ", str(name or ""))
+    out, length = [], 0
+    for w in re.findall(r"[0-9A-Za-z가-힣]+", text):
+        if out and length + len(w) > max_len:
+            break
+        out.append(w.lower())
+        length += len(w) + 1
+        if len(out) >= max_words:
+            break
+    return "-".join(out)
+
+
+def item_slugs():
+    """상품명이 조금 바뀌어도 주소가 흔들리지 않게, 처음 정한 한글 주소를 data/item-slugs.json 에 적어 둔다."""
+    path = DATA_ROOT / "data" / ITEM_SLUGS_PATH
+    try:
+        table = json.loads(path.read_text())
+    except (OSError, ValueError):
+        table = {}
+    ITEM_SLUG_TABLE.clear()
+    ITEM_SLUG_TABLE.update(table if isinstance(table, dict) else {})
+    return ITEM_SLUG_TABLE
+
+
+ITEM_SLUG_TABLE = {}
+ITEM_REDIRECTS = set()       # 예전 주소 → 한글 주소 안내 페이지(사이트맵에 넣지 않는다)
+
+
+def save_item_slugs():
+    path = DATA_ROOT / "data" / ITEM_SLUGS_PATH
+    text = json.dumps(dict(sorted(ITEM_SLUG_TABLE.items())), ensure_ascii=False, indent=0) + "\n"
+    if not path.exists() or path.read_text() != text:
+        path.write_text(text)
+
+
+def redirect_page(target, name):
+    """예전 주소를 새 주소로 넘기는 작은 안내 페이지(meta refresh + canonical)."""
+    t = escape(target)
+    label = escape(short(str(name or "상품"), 60))
+    return f"""<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{label} 가격·순위 기록 — 주소가 바뀌었어요 | 랭킹킹</title>
+  <link rel="canonical" href="{t}">
+  <meta http-equiv="refresh" content="0; url={t}">
+  <script>location.replace({json.dumps(target)} + location.hash);</script>
+</head>
+<body>
+  <p><a href="{t}">{label} 가격·순위 기록</a>으로 옮겼습니다.</p>
+</body>
+</html>
+"""
+
+
 def item_pages():
     """가격 기록이 쌓인 상품 중 랭킹 등장 횟수 상위 300개 + 몰별 최소 ITEM_MALL_MIN개의 정적 페이지.
 
@@ -1911,6 +2006,7 @@ def item_pages():
     """
     ITEM_MADE.clear()
     ITEM_NOINDEX.clear()
+    ITEM_REDIRECTS.clear()
     cand = []
     for key in MALLS:
         try:
@@ -1954,11 +2050,18 @@ def item_pages():
             picked.append(by_id[k])
     picked.sort(key=lambda c: -c["n"])  # 목록 페이지는 관측 일수 순
 
+    slugs = item_slugs()
     for c in picked:
         key, pid, p, obs = c["m"], c["id"], c["p"], c["obs"]
-        slug = f"{key}-{slugify_id(pid)}"
+        old_slug = f"{key}-{slugify_id(pid)}"
+        words = slugs.setdefault(f"{key}:{pid}", name_slug(p.get("name")))
+        slug = f"{old_slug}-{words}" if words else old_slug
         path = f"{ITEM_DIR}/{slug}.html"
-        canonical = BASE + path
+        canonical = site_url(path)
+        if slug != old_slug and (ROOT / ITEM_DIR / f"{old_slug}.html").exists():
+            # 예전 주소(item/{몰}-{ID}.html)는 새 한글 주소로 넘기는 안내 페이지로 남긴다(링크·검색 유입이 끊기지 않게).
+            OUTPUT[f"{ITEM_DIR}/{old_slug}.html"] = redirect_page(canonical, p.get("name"))
+            ITEM_REDIRECTS.add(f"{ITEM_DIR}/{old_slug}.html")
         prices = [v for _, v in obs]
         low, high = min(prices), max(prices)
         flat = low == high          # 관측 기간 내 가격 변동 0원 → noindex·사이트맵 제외
@@ -2060,7 +2163,7 @@ def item_pages():
 
     if ITEM_MADE:
         rows = "".join(
-            '<li class="rk-prod"><a href="' + escape(BASE + m["path"]) + '">'
+            '<li class="rk-prod"><a href="' + escape(site_url(m["path"])) + '">'
             + thumb_html(m["img"], m["name"], emoji=m["emoji"])
             + '<span class="rk-prod-body">'
             f'<span class="rk-prod-name">{escape(short(m["name"], 62))}</span>'
@@ -2534,8 +2637,8 @@ def rss_feed():
     entries = "".join(
         "  <item>\n"
         f"    <title>{escape(it['title'])}</title>\n"
-        f"    <link>{escape(BASE + it['path'])}</link>\n"
-        f"    <guid isPermaLink=\"true\">{escape(BASE + it['path'])}</guid>\n"
+        f"    <link>{escape(site_url(it['path']))}</link>\n"
+        f"    <guid isPermaLink=\"true\">{escape(site_url(it['path']))}</guid>\n"
         f"    <pubDate>{rfc822(it['date'])}</pubDate>\n"
         f"    <description>{escape(it['desc'])}</description>\n"
         "  </item>\n" for it in unique)
@@ -2711,7 +2814,7 @@ def home_rising():
     rows = []
     for n, x in enumerate(items, 1):
         key, pid = x["m"], str(x["i"])
-        href = escape("./" + pages[(key, pid)]) if (key, pid) in pages else app_url(key, x.get("t"), pid)
+        href = escape("./" + quote(pages[(key, pid)], safe="/")) if (key, pid) in pages else app_url(key, x.get("t"), pid)
         price = num(x.get("p"))
         judge = verdict_html(verdict(price_obs(key, pid), price), short=True) if price else ""
         rows.append(
@@ -2751,7 +2854,7 @@ def home():
     idx = data("index")
     replace_block("HOME-UPDATED", f'갱신 {escape(idx.get("updatedLabel") or mall["meta"]["updatedLabel"])}')
     replace_block("FOOT-UPDATED", escape(idx.get("updatedLabel") or mall["meta"]["updatedLabel"]))
-    tops, cars = [], []
+    tops, cars, firsts = [], [], []
     for key, cfg in MALLS.items():
         m = data(key)
         tabs = cfg["tabs"] or tuple(m["tabs"])
@@ -2759,6 +2862,8 @@ def home():
         if not first:
             continue
         p = m["products"][first[0]["id"]]
+        if p.get("type") != "vehicle" and num(p.get("price")) > 0:
+            firsts.append((num(p["price"]), key, m["label"], p))
         (cars if p.get("type") == "vehicle" else tops).append(
             f'<li><a href="./malls/{key}.html"><b>{escape(m["label"])}</b> '
             f'<span>{escape(p["name"])}</span> <em>{escape(value_label(p))}{chicken_pill(p)}</em></a></li>')
@@ -2768,15 +2873,28 @@ def home():
     car_month = data("kia")["meta"].get("monthLabel", "") if "kia" in MALLS else ""
     car_block = (f'<p class="intro-cars-title">자동차 월간 판매 1위 <small>({escape(car_month)} 국내 판매 대수)</small></p>'
                  f'<ul class="intro-cars">{"".join(cars)}</ul>') if cars else ""
+    # 🟡 홍보가 되는 맨 위 한 줄 — 오늘 몰별 1위 중 가장 싼 것과 가장 비싼 것을 나란히(실제 오늘 값만).
+    today_line = ""
+    if len(firsts) >= 2:
+        firsts.sort(key=lambda x: (x[0], x[1]))
+        lo, hi = firsts[0], firsts[-1]
+        if hi[0] > lo[0]:
+            today_line = (
+                '  <p class="intro-today"><span class="it-label">오늘의 한 줄</span> '
+                f'<a href="./malls/{lo[1]}.html"><b>{escape(lo[2])} 1등</b> <em>{short_won(lo[0])}</em></a>'
+                ' <span class="it-vs">vs</span> '
+                f'<a href="./malls/{hi[1]}.html"><b>{escape(hi[2])} 1등</b> <em>{short_won(hi[0])}</em></a>'
+                f'<small>{escape(short(lo[3]["name"], 22))} · {escape(short(hi[3]["name"], 22))}</small></p>\n')
     replace_block(
         "HOME-INTRO",
         f'<section class="intro" id="intro" aria-labelledby="introTitle">\n'
-        f'  <h1 id="introTitle">랭킹킹 — 다이소·올리브영·무신사 등 17개 쇼핑몰 + 자동차 2개 브랜드 인기순위</h1>\n'
-        f'  <p>랭킹킹은 각 몰이 공개한 판매 랭킹을 매일 아침 모아, 순위와 가격, 가격 변화를 한곳에서 비교하는 무료 서비스예요. '
-        f'위에서 몰을 고르거나 <a href="./total.html">통합 랭킹 TOP 100</a>, '
-        f'<a href="./weekly/">이번 주 가격 내린 상품</a>부터 보세요.</p>\n'
+        f'  <h1 id="introTitle">오늘 모두가 산 1등, 한 화면에</h1>\n'
+        f'  <p class="intro-promise">다이소·올리브영·무신사 등 {MALL_COUNT_TEXT}가 공개한 판매 1위를 매일 아침 모아 보여 드려요.</p>\n'
+        + today_line +
         f'  <details class="intro-tops" open><summary>오늘 몰별 1위 ({len(tops)}개 쇼핑몰)</summary>'
         f'<ul>{"".join(tops)}</ul>{chicken_note}{car_block}</details>\n'
+        f'  <p class="intro-more">순위와 가격 변화를 더 보려면 <a href="./total.html">통합 랭킹 TOP 100</a>, '
+        f'<a href="./weekly/">이번 주 많이 내린 10개</a>부터 보세요.</p>\n'
         f'</section>')
     replace_block("HOME-BASIS", f'다이소몰 급상승 상위 {len(items)}개 · {escape(mall["meta"]["updatedLabel"])} KST · {source(tab["sourceUrl"], "공식 순위 출처")}')
     fres = freshness()
@@ -2860,12 +2978,12 @@ def home():
     paths.append(ITEM_DIR + "/")
     # 가격 변동이 없어 noindex 한 상품 페이지는 사이트맵에서 뺀다(색인 신호를 한 방향으로 맞춘다).
     paths += sorted(p for p in OUTPUT if p.startswith(ITEM_DIR + "/") and not p.endswith("/")
-                    and p not in ITEM_NOINDEX)
+                    and p not in ITEM_NOINDEX and p not in ITEM_REDIRECTS)
     paths += [s["path"] for s in SEASON_DONE.values() if s["active"]]
     paths.append("about.html")
     for url in paths:
         node = ET.SubElement(root, f"{{{ns}}}url")
-        ET.SubElement(node, f"{{{ns}}}loc").text = BASE + url
+        ET.SubElement(node, f"{{{ns}}}loc").text = site_url(url)
         if url in LAST_MOD:
             ET.SubElement(node, f"{{{ns}}}lastmod").text = LAST_MOD[url]
     ET.indent(root)
@@ -2901,13 +3019,15 @@ if __name__ == "__main__":
     mall_pages(index)
     total_page(index)
     total_static(index)
-    weekly_pages()
     archive_pages(index)
     made = price_pages()
     if not args.check:
         record_ranks()          # 오늘 순위를 data/rank-history/ 에 쌓는다(상품별 순위 표용)
     compared = compare_pages()  # ⚖️ 몰 간 최저가 비교
     items_made = item_pages()   # 🧾 상품별 가격·순위 기록(상위 300)
+    weekly_pages()              # 주간 '많이 내린 10개'는 상품 기록 페이지로 이어지도록 그 뒤에 만든다
+    if not args.check:
+        save_item_slugs()       # 한글 주소는 한 번 정하면 그대로 쓴다(data/item-slugs.json)
     if build_row_links():
         mall_pages(index)
     seasons = season_pages()    # 🎄 시즌 기획(크리스마스 활성·설 준비)

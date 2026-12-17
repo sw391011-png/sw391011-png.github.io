@@ -536,3 +536,11 @@ body.mall-ranking {
 .rk-drop-pct { color: #1a7f37; font-weight: 800; font-size: 1.05rem; font-variant-numeric: tabular-nums; }
 .rk-drop-was { color: #8a90a2; text-decoration: line-through; font-size: .82rem; }
 .rk-drop-now { color: #213ca4; font-weight: 800; }
+.rk-drop .rk-thumb { width: 64px; height: 64px; }
+.rk-drop-body { display: flex; flex-direction: column; gap: .15rem; min-width: 0; }
+.rk-drop-mall { color: #6b7185; font-size: .78rem; }
+.rk-drop-prices { font-size: .88rem; font-variant-numeric: tabular-nums; }
+@media (max-width: 480px) {
+  .rk-drop { grid-template-columns: 1.6rem 56px minmax(0, 1fr); }
+  .rk-drop .rk-thumb { width: 56px; height: 56px; }
+}
