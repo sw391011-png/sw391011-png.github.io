@@ -91,6 +91,14 @@
       .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   }
   function num(n) { return (n || 0).toLocaleString("ko-KR"); }
+  /* 🐔 치킨 환산: 2만 원 이상 상품 상세에만 '치킨 약 N마리' 한 줄(치킨 한 마리 2만 원 기준) */
+  function chickenLineHTML(p) {
+    if (!p || p.type === "vehicle") return "";
+    var n = Math.floor((Number(p.price) || 0) / 20000);
+    return n >= 1
+      ? '<p class="chicken-line">치킨 약 ' + n.toLocaleString("ko-KR") + '마리 <span>· 치킨 한 마리 2만 원 기준</span></p>'
+      : "";
+  }
   function norm(s) { return String(s || "").toLowerCase().replace(/\s+/g, ""); }
   function store(key, val) {
     try { if (val === undefined) return localStorage.getItem(key); localStorage.setItem(key, val); }
@@ -2731,6 +2739,7 @@
               ? '<p class="price">' + num(p.price) + "<span>원</span>" +
                 (p.basePrice && p.discountRate ? '<span class="was">' + num(p.basePrice) + "원</span>" : "") + "</p>"
               : '<p class="price-none">가격 정보 없음</p>')) +
+          chickenLineHTML(p) +
           '<p class="cat">' + esc(p.categoryText) + (p.brand ? " · " + esc(p.brand) : "") + "</p>" +
         "</div>" +
       "</div>" +

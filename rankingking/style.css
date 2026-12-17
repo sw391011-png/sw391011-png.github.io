@@ -1092,7 +1092,7 @@ body.has-cmp .footer{padding-bottom:calc(96px + var(--safe-b))}
 .intro-tops li a{display:flex;gap:6px;align-items:baseline;color:var(--text-2);font-weight:400;min-width:0}
 .intro-tops li b{flex:0 0 auto;color:var(--text);font-weight:700}
 .intro-tops li span{flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.intro-tops li em{flex:0 0 auto;font-style:normal;color:var(--muted)}
+.intro-tops li em{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;font-style:normal;color:var(--muted)}
 @media (min-width:700px){.intro{margin-left:24px;margin-right:24px}}
 @media (max-width:420px){.intro{margin-left:14px;margin-right:14px}}
 body.mode-rising .intro,body.mode-wish .intro,body.mode-coupon .intro{display:none}
@@ -1200,3 +1200,25 @@ body.mode-rising .intro,body.mode-wish .intro,body.mode-coupon .intro{display:no
 .intro-today .it-vs{color:var(--muted);font-size:12px;font-weight:700}
 .intro-today small{flex:0 0 100%;font-size:11px;color:var(--muted)}
 .intro-more{margin-top:8px!important}
+
+/* ── 🧪 쇼핑 성향 테스트 입구 (홈 맨 위) ───────────────────── */
+.test-cta{margin:10px 16px 0}
+.test-cta a{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid #C7D2FE;border-radius:var(--radius-lg);background:linear-gradient(120deg,#EEF2FF,#F8FAFF)}
+.test-cta a:hover{background:linear-gradient(120deg,#E5EBFF,#F3F7FF)}
+.test-cta .tc-emoji{flex:0 0 auto;font-size:21px;line-height:1}
+.test-cta .tc-body{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 auto}
+.test-cta .tc-body b{font-size:13.5px;font-weight:800;letter-spacing:-.03em;color:var(--text)}
+.test-cta .tc-body span{font-size:11.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.test-cta .tc-go{flex:0 0 auto;font-size:12px;font-weight:750;color:var(--accent)}
+@media (min-width:700px){.test-cta{margin-left:24px;margin-right:24px}}
+@media (max-width:420px){.test-cta{margin-left:14px;margin-right:14px}}
+
+/* ── 🐔 치킨 환산: 홈 '오늘 몰별 1위' 한 줄에만 ─────────────── */
+.intro-tops li a{flex-wrap:wrap;row-gap:2px}
+.intro-tops li .chicken{flex:0 0 auto;font-style:normal;font-size:10.5px;font-weight:750;line-height:1.5;color:#8A4B00;background:#FFF4E5;border-radius:999px;padding:1px 6px;white-space:nowrap}
+.intro p.intro-chicken{margin-top:8px;font-size:11px;color:var(--muted-2)}
+.intro p.intro-chicken b{font-weight:700;color:var(--muted)}
+
+/* 🐔 치킨 환산: 상품 상세(바텀시트) */
+.sheet .chicken-line{display:inline-flex;align-items:center;gap:6px;margin:8px 0 0;padding:5px 10px;border-radius:999px;background:#FFF7EA;color:#8A4B00;font-size:12px;font-weight:750}
+.sheet .chicken-line span{font-weight:600;font-size:10.5px;color:#A98C6B}
