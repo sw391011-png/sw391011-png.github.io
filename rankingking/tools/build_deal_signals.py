@@ -309,9 +309,9 @@ def build_signals(malls: dict[str, dict]) -> dict:
                     elif cur >= avg and disc >= DISCOUNT_NOTE:
                         # 할인율은 높게 적혀 있지만 관측 평균가보다는 비싼 경우
                         rec["b"].append("disc")
-            if rec["b"]:
-                rec["pct"] = round((cur - avg) / avg * 100, 1) if avg else 0
-                items[f"{mall}:{pid}"] = rec
+            # 배지가 없는 '보통' 상품도 남긴다(앱 카드의 한 줄 판정이 싸요/보통/비싸요를 모두 쓴다).
+            rec["pct"] = round((cur - avg) / avg * 100, 1) if avg else 0
+            items[f"{mall}:{pid}"] = rec
         newest = max(newest, (m.get("meta") or {}).get("updatedAt") or "")
 
     return {"version": 1, "updatedAt": newest, "days": days_map, "count": len(items), "items": items}

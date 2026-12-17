@@ -464,3 +464,75 @@ body.mall-ranking {
   .ranking-jump { gap: .4rem; }
   .ranking-jump a { padding: .35rem .7rem; font-size: .85rem; }
 }
+
+/* ── v5 (2026-12-17): 카드 사진 · 한 줄 판정 · 최고/현재/최저 · 신선도 ── */
+.ranking-row.has-thumb { grid-template-columns: 2rem 56px minmax(0, 1fr) auto; }
+.ranking-main { display: flex; flex-direction: column; gap: .2rem; min-width: 0; }
+.ranking-judge { line-height: 1.35; }
+.rk-verdict {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .3rem;
+  font-size: .8rem;
+  color: #444b60;
+}
+.rk-verdict b {
+  padding: .05rem .45rem;
+  border-radius: .4rem;
+  font-size: .78rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.rk-verdict.is-cheap b { background: #e5f6ea; color: #17692f; }
+.rk-verdict.is-normal b { background: #eef0f5; color: #444b60; }
+.rk-verdict.is-pricey b { background: #ffeae6; color: #b42b18; }
+.rk-fresh { color: #6b7185; font-size: .74rem; font-variant-numeric: tabular-nums; }
+@media (max-width: 480px) {
+  .ranking-row.has-thumb { grid-template-columns: 2rem 56px minmax(0, 1fr); }
+  .ranking-row.has-thumb .ranking-detail { grid-column: 3; }
+}
+
+/* 상품 페이지: 기록 중 최고 · 현재 · 기록 중 최저 3줄 카드 */
+.rk-three {
+  margin: .9rem 0 .3rem;
+  padding: .85rem 1rem;
+  border: 1px solid #e0e4ef;
+  border-radius: .9rem;
+  background: #fff;
+  color: #171d2d;
+}
+.rk-three .rk-verdict { font-size: .95rem; margin-bottom: .55rem; }
+.rk-three .rk-verdict b { font-size: .9rem; }
+.rk-three dl { display: grid; gap: .3rem; margin: 0; }
+.rk-three dl > div { display: flex; justify-content: space-between; gap: 1rem; }
+.rk-three dt { color: #5b6172; font-size: .88rem; }
+.rk-three dd { margin: 0; font-weight: 800; font-variant-numeric: tabular-nums; }
+.rk-three .is-now dd { color: #213ca4; font-size: 1.05rem; }
+.rk-three .is-now dt { color: #171d2d; font-weight: 700; }
+.rk-three .rk-low-flag {
+  margin-left: .35rem;
+  padding: .02rem .4rem;
+  border-radius: .35rem;
+  background: #e5f6ea;
+  color: #17692f;
+  font-size: .74rem;
+  font-weight: 800;
+}
+.rk-three .rk-three-note { margin: .55rem 0 0; color: #6b7185; font-size: .78rem; }
+
+/* 주간 많이 내린 10개 */
+.rk-drops { display: grid; gap: .55rem; padding: 0; list-style: none; }
+.rk-drop {
+  display: grid;
+  grid-template-columns: 2rem 64px minmax(0, 1fr);
+  gap: .4rem .75rem;
+  align-items: center;
+  padding: .7rem;
+  border: 1px solid #e0e4ef;
+  border-radius: .85rem;
+  background: #fff;
+}
+.rk-drop-pct { color: #1a7f37; font-weight: 800; font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+.rk-drop-was { color: #8a90a2; text-decoration: line-through; font-size: .82rem; }
+.rk-drop-now { color: #213ca4; font-weight: 800; }
