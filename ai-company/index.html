@@ -40,7 +40,7 @@
 <meta name="apple-mobile-web-app-title" content="AI 회사">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="style.css?v=49">
+<link rel="stylesheet" href="style.css?v=50">
 </head>
 <body>
 <div class="app">
@@ -77,14 +77,12 @@
           <div class="mention-pop" id="mentionPop" hidden></div>
           <div class="slash-pop" id="slashPop" hidden></div>
           <button type="button" class="tool" id="btnOrganize" title="으악이에게 정리를 부탁합니다">📌 정리</button>
+          <button type="button" class="tool" id="btnStory" title="버튼 하나로 동화 한 편 만들기" hidden>📖 동화</button>
           <textarea id="msgInput" rows="1" placeholder="메시지를 보내요 (@이름으로 한 명만 · /로 명령어)" aria-label="메시지 입력"></textarea>
           <button type="submit" class="send" id="btnSend" aria-label="보내기">↑</button>
         </form>
       </div>
     </section>
-
-    <!-- ── 동화 (story.js가 채운다) ─────────────────────── -->
-    <section class="view" id="view-story" aria-label="동화"></section>
 
     <!-- ── 할 일 ────────────────────────────────────────── -->
     <section class="view" id="view-todo" aria-label="할 일">
@@ -155,12 +153,14 @@
 
   <nav class="tabbar" id="tabbar" role="tablist" aria-label="주요 메뉴">
     <button data-tab="chat" class="active" role="tab"><span aria-hidden="true">💬</span>단톡<em class="tab-badge" id="badgeChat" hidden></em></button>
-    <button data-tab="story" role="tab"><span aria-hidden="true">📖</span>동화</button>
     <button data-tab="todo" role="tab"><span aria-hidden="true">☑️</span>할 일<em class="tab-badge" id="badgeTodo" hidden></em></button>
     <button data-tab="members" role="tab"><span aria-hidden="true">👥</span>멤버</button>
     <button data-tab="settings" role="tab"><span aria-hidden="true">⚙️</span>설정</button>
   </nav>
 </div>
+
+<!-- 동화방의 「📖 동화」 버튼으로 여는 화면 (story.js가 채운다) -->
+<section class="story-sheet" id="view-story" aria-label="동화 만들기" hidden></section>
 
 <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
 
@@ -177,8 +177,8 @@
   </div>
 </div>
 
-<script src="story.js?v=49"></script>
-<script src="app.js?v=49"></script>
+<script src="story.js?v=50"></script>
+<script src="app.js?v=50"></script>
 <script src="/visit.js" defer></script>
 </body>
 </html>

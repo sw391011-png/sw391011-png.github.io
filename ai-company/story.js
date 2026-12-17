@@ -487,8 +487,9 @@
   function mount() {
     var view = $('view-story'); if (!view) return;
     view.innerHTML =
+      '<div class="story-top"><button class="back" id="storyClose" aria-label="동화방으로">‹</button><b>📖 동화 만들기</b></div>' +
       '<div class="page">' +
-        '<div class="page-head"><div class="grow"><h2>📖 동화 만들기</h2><p>버튼 하나로 전래동화 한 편. 다 되면 알아서 저장해요.</p></div></div>' +
+        '<p class="small muted" style="margin:0 0 12px">버튼 하나로 전래동화 한 편. 다 되면 알아서 저장해요.</p>' +
         '<div class="card" id="storyBridge"></div>' +
         '<details class="card adv story-help" id="storyBridgeBox"><summary>🔌 연결기 켜는 법 <span class="chev">▾</span></summary><div class="adv-body">' +
           '<p class="small" style="margin-top:0"><b>윈도우</b>: <a href="bridge/aico-connect.bat" download>aico-connect.bat</a>을 받아 더블클릭하세요. 검은 창이 뜨고 이 화면이 다시 열리면 연결된 거예요. 창은 켜 둔 채로 두세요.</p>' +
@@ -529,6 +530,7 @@
         '</div></details>' +
       '</div>';
 
+    $('storyClose').onclick = close;
     $('storyGo1').onclick = function () { start(1); };
     $('storyGo2').onclick = function () { start(2); };
     $('storyBridgeUrl').value = C.bridge; $('storyToken').value = C.token;
@@ -546,8 +548,9 @@
       saveConf(); toast('동화 설정을 저장했어요');
     };
     renderBridge(); renderHistory();
-    checkBridge(false);
   }
+  function open() { var v = $('view-story'); if (!v) return; v.hidden = false; if (!R.busy) checkBridge(false); }
+  function close() { var v = $('view-story'); if (v) v.hidden = true; }
   function fillSettings() {
     $('storyTpl').value = C.template; $('storyFmt').checked = !!C.format;
     renderSettingsMade();
@@ -568,5 +571,5 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
 
   /* 점검용 창구 */
-  window.__story = { parse: parse, check: check, buildPrompt: buildPrompt, paragraphs: paragraphs, folderName: folderName, conf: C, bridge: function () { return B; }, start: start };
+  window.__story = { parse: parse, check: check, buildPrompt: buildPrompt, paragraphs: paragraphs, folderName: folderName, conf: C, bridge: function () { return B; }, start: start, open: open, close: close };
 })();
