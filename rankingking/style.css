@@ -1092,7 +1092,7 @@ body.has-cmp .footer{padding-bottom:calc(96px + var(--safe-b))}
 .intro-tops li a{display:flex;gap:6px;align-items:baseline;color:var(--text-2);font-weight:400;min-width:0}
 .intro-tops li b{flex:0 0 auto;color:var(--text);font-weight:700}
 .intro-tops li span{flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.intro-tops li em{flex:0 0 auto;font-style:normal;color:var(--muted)}
+.intro-tops li em{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;font-style:normal;color:var(--muted)}
 @media (min-width:700px){.intro{margin-left:24px;margin-right:24px}}
 @media (max-width:420px){.intro{margin-left:14px;margin-right:14px}}
 body.mode-rising .intro,body.mode-wish .intro,body.mode-coupon .intro{display:none}
@@ -1156,3 +1156,69 @@ body.mode-rising .intro,body.mode-wish .intro,body.mode-coupon .intro{display:no
 }
 .mall .mall-stale { margin-left: .25rem; font-size: .8em; }
 .bdg.stale { background: #fff3d1; color: #7a5310; border-color: #f0d08a; }
+
+/* ── 2026-12-17: 한 줄 판정 · 신선도 · 홈 급상승 TOP 5 · 최고/현재/최저 ── */
+.rk-verdict{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:4px;font-size:11.5px;color:var(--text-2);letter-spacing:-.02em;line-height:1.35}
+.rk-verdict b{padding:1px 6px;border-radius:6px;font-size:11px;font-weight:800;white-space:nowrap}
+.rk-verdict.is-cheap b{background:#E5F6EA;color:#17692F}
+.rk-verdict.is-normal b{background:var(--soft);color:var(--text-2)}
+.rk-verdict.is-pricey b{background:#FFEAE6;color:#B42B18}
+.card-judge{margin-top:5px}
+.card-fresh{margin-top:3px;font-size:10.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.rk-fresh{font-size:10.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.home-rising{margin:10px 16px 4px;padding:14px 16px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg)}
+.home-rising h2{font-size:14.5px;font-weight:750;letter-spacing:-.03em}
+.home-rising-note{margin-top:4px;font-size:12px;color:var(--muted);line-height:1.5;word-break:keep-all}
+.hr-list{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:8px}
+.hr-row a{display:flex;gap:10px;align-items:flex-start;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);min-width:0}
+.hr-row a:hover,.hr-row a:focus-visible{border-color:var(--accent)}
+.hr-thumb{position:relative;flex:0 0 64px;width:64px;height:64px;border-radius:8px;overflow:hidden;background:var(--image);display:grid;place-items:center}
+.hr-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#fff}
+.hr-thumb .rk-thumb-fb{font-size:24px}
+.hr-thumb .rk-rank-badge{position:absolute;left:4px;top:4px;z-index:1;min-width:18px;padding:0 4px;border-radius:5px;background:rgba(17,17,19,.78);color:#fff;font-size:11px;font-weight:800;text-align:center;line-height:18px}
+.hr-body{display:flex;flex-direction:column;gap:2px;min-width:0}
+.hr-mall{font-size:11px;color:var(--muted)}
+.hr-name{font-size:12.5px;font-weight:650;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hr-meta{font-size:11.5px;color:var(--text-2);font-variant-numeric:tabular-nums}
+.hr-up{color:var(--up);font-weight:800}
+.sig-three{display:grid;gap:4px;margin:10px 0 8px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.sig-three>div{display:flex;justify-content:space-between;gap:12px;font-size:13px}
+.sig-three dt{color:var(--muted)}
+.sig-three dd{margin:0;font-weight:800;font-variant-numeric:tabular-nums}
+.sig-three .is-now dt{color:var(--text);font-weight:700}
+.sig-three .is-now dd{color:var(--accent)}
+.sig-low-flag{margin-left:4px;padding:1px 6px;border-radius:6px;background:#E5F6EA;color:#17692F;font-size:11px;font-weight:800}
+
+/* ── 2026-12-17 (2): 한 문장 약속 · 오늘의 한 줄 ── */
+.intro h1#introTitle{font-size:19px;font-weight:800;letter-spacing:-.04em;line-height:1.3}
+.intro-promise{margin-top:4px}
+.intro-today{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin-top:10px!important;padding:10px 12px;border-radius:10px;background:var(--accent-soft,#EEF2FF);color:var(--text)!important;font-size:14px!important;line-height:1.4!important}
+.intro-today .it-label{flex:0 0 100%;font-size:11px;font-weight:700;color:var(--accent);letter-spacing:-.01em}
+.intro-today a{color:var(--text)!important;font-weight:600!important}
+.intro-today b{font-weight:800}
+.intro-today em{font-style:normal;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums}
+.intro-today .it-vs{color:var(--muted);font-size:12px;font-weight:700}
+.intro-today small{flex:0 0 100%;font-size:11px;color:var(--muted)}
+.intro-more{margin-top:8px!important}
+
+/* ── 🧪 쇼핑 성향 테스트 입구 (홈 맨 위) ───────────────────── */
+.test-cta{margin:10px 16px 0}
+.test-cta a{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid #C7D2FE;border-radius:var(--radius-lg);background:linear-gradient(120deg,#EEF2FF,#F8FAFF)}
+.test-cta a:hover{background:linear-gradient(120deg,#E5EBFF,#F3F7FF)}
+.test-cta .tc-emoji{flex:0 0 auto;font-size:21px;line-height:1}
+.test-cta .tc-body{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 auto}
+.test-cta .tc-body b{font-size:13.5px;font-weight:800;letter-spacing:-.03em;color:var(--text)}
+.test-cta .tc-body span{font-size:11.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.test-cta .tc-go{flex:0 0 auto;font-size:12px;font-weight:750;color:var(--accent)}
+@media (min-width:700px){.test-cta{margin-left:24px;margin-right:24px}}
+@media (max-width:420px){.test-cta{margin-left:14px;margin-right:14px}}
+
+/* ── 🐔 치킨 환산: 홈 '오늘 몰별 1위' 한 줄에만 ─────────────── */
+.intro-tops li a{flex-wrap:wrap;row-gap:2px}
+.intro-tops li .chicken{flex:0 0 auto;font-style:normal;font-size:10.5px;font-weight:750;line-height:1.5;color:#8A4B00;background:#FFF4E5;border-radius:999px;padding:1px 6px;white-space:nowrap}
+.intro p.intro-chicken{margin-top:8px;font-size:11px;color:var(--muted-2)}
+.intro p.intro-chicken b{font-weight:700;color:var(--muted)}
+
+/* 🐔 치킨 환산: 상품 상세(바텀시트) */
+.sheet .chicken-line{display:inline-flex;align-items:center;gap:6px;margin:8px 0 0;padding:5px 10px;border-radius:999px;background:#FFF7EA;color:#8A4B00;font-size:12px;font-weight:750}
+.sheet .chicken-line span{font-weight:600;font-size:10.5px;color:#A98C6B}

@@ -13,7 +13,7 @@ import math
 import re
 import sys
 from pathlib import Path
-from urllib.parse import urlencode, urlsplit
+from urllib.parse import quote, urlencode, urlsplit
 from xml.etree import ElementTree as ET
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -192,9 +192,26 @@ def num(value):
         return 0
 
 
+CHICKEN_UNIT = 20000      # 🐔 치킨 환산 기준: 치킨 한 마리 2만 원
+
+
 def money(p):
     price = num(p.get("price"))
     return f"{price:,}원" if price > 0 else "가격 정보 없음"
+
+
+def chicken_label(p):
+    """2만 원 이상 상품만 '치킨 약 N마리'. 차량(판매 대수)은 환산하지 않는다."""
+    if p.get("type") == "vehicle":
+        return ""
+    n = num(p.get("price")) // CHICKEN_UNIT
+    return f"치킨 약 {n:,}마리" if n >= 1 else ""
+
+
+def chicken_pill(p):
+    """홈 '오늘 몰별 1위' 한 줄에 붙는 치킨 환산 배지."""
+    label = chicken_label(p)
+    return f' <i class="chicken">{escape(label)}</i>' if label else ""
 
 
 def value_label(p):
@@ -242,6 +259,13 @@ def thumb_html(image, label, *, emoji="🛍️", kind="", rank=None, eager=False
     return f'<span class="{cls}">{"".join(pieces)}</span>'
 
 
+def stock_url(p):
+    """몰 자료에 '품절' 표시가 있으면 OutOfStock, 아니면 InStock(랭킹에 판매 중으로 오른 상품)."""
+    flags = (p.get("flags") or []) if isinstance(p, dict) else []
+    sold = any("품절" in str(x) for x in flags)
+    return "https://schema.org/OutOfStock" if sold else "https://schema.org/InStock"
+
+
 def product_node(p, canonical, *, availability=True):
     """상품 하나를 구조화 데이터 노드로 만든다.
 
@@ -264,7 +288,7 @@ def product_node(p, canonical, *, availability=True):
         node["brand"] = {"@type": "Brand", "name": p["brand"]}
     offer = {"@type": "Offer", "price": price, "priceCurrency": "KRW", "url": url}
     if availability:
-        offer["availability"] = "https://schema.org/InStock"
+        offer["availability"] = stock_url(p)
     node["offers"] = offer
     return node
 
@@ -358,6 +382,96 @@ def price_history(key):
         return json.loads(path.read_text())
     except (OSError, ValueError):
         return None
+
+
+_OBS_CACHE = {}
+
+
+def price_obs(key, pid):
+    """data/price-history 에서 상품 하나의 실제 관측가 [(날짜, 가격), …]. 없으면 []."""
+    if key not in _OBS_CACHE:
+        hist = price_history(key) or {}
+        days = [str(x)[:10] for x in (hist.get("days") or [])]
+        table = {}
+        for sid, values in (hist.get("series") or {}).items():
+            table[str(sid)] = [(days[i], int(v)) for i, v in enumerate(values or [])
+                               if i < len(days) and isinstance(v, (int, float))
+                               and not isinstance(v, bool) and v > 0]
+        _OBS_CACHE[key] = table
+    return _OBS_CACHE[key].get(str(pid)) or []
+
+
+VERDICT_WORD = {"cheap": "싸요", "normal": "보통", "pricey": "비싸요"}
+
+
+def verdict(obs, shown_price=None):
+    """기록한 가격으로 내리는 한 줄 판정(싸요 / 보통 / 비싸요).
+
+    기록이 12월 5일부터라 '120일 최저가' 같은 표현은 쓰지 않고 '기록 중 최저'라고 쓴다.
+    기록 2일 미만이거나, 화면에 보이는 가격이 마지막 기록과 다르면(오늘 기록이 아직 없음)
+    판정하지 않는다(None). 기준은 data/deal-signals.json 과 같다(평균보다 2% 싸면 싸요, 5% 비싸면 비싸요).
+    """
+    if len(obs) < build_deal_signals.MIN_OBS_FOR_VERDICT:
+        return None
+    vals = [v for _, v in obs]
+    lo, hi, cur, n = min(vals), max(vals), vals[-1], len(vals)
+    if shown_price and int(shown_price) != cur:
+        return None
+    avg = round(sum(vals) / n)
+    pct = (cur - avg) / avg * 100 if avg else 0.0
+    p = round(abs(pct))
+    out = {"n": n, "lo": lo, "hi": hi, "cur": cur, "avg": avg, "pct": pct, "since": obs[0][0],
+           "lowest": False}
+    if lo == hi:
+        out.update(level="normal", text=f"기록한 {n}일 동안 가격이 그대로예요")
+    elif cur <= lo:
+        out.update(level="cheap", lowest=True, text="지금이 기록 중 최저가예요")
+    elif cur <= avg * (1 - build_deal_signals.CHEAP_MARGIN):
+        out.update(level="cheap", text=f"최근 기록 {n}일 평균보다 {p}% 싸요")
+    elif cur >= avg * (1 + build_deal_signals.WARN_MARGIN):
+        out.update(level="pricey", text=f"최근 기록 {n}일 평균보다 {p}% 비싸요")
+    elif p == 0:
+        out.update(level="normal", text=f"최근 기록 {n}일 평균과 같아요")
+    else:
+        out.update(level="normal", text=f"최근 기록 {n}일 평균보다 {p}% {'싸요' if pct < 0 else '비싸요'}")
+    out["word"] = VERDICT_WORD[out["level"]]
+    return out
+
+
+def verdict_html(v, *, short=False):
+    """판정 한 줄. short 는 목록 카드용(판정 낱말 + 짧은 이유)."""
+    if not v:
+        return ""
+    return (f'<span class="rk-verdict is-{v["level"]}"><b>{v["word"]}</b> '
+            f'<span>{escape(v["text"])}</span></span>')
+
+
+def fresh_html(updated_at):
+    """카드마다 붙이는 신선도 표시. 정적 HTML이라 날짜와 시각을 쓰고,
+    fresh.js 가 보는 날짜에 맞춰 '오늘 아침 8:06 기준'처럼 바꿔 준다."""
+    dt = iso_dt(updated_at)
+    if not dt:
+        return ""
+    dt = dt.astimezone(KST)
+    return (f'<time class="rk-fresh" datetime="{dt.isoformat()}">'
+            f'{dt.month}월 {dt.day}일 {dt.hour}:{dt.minute:02d} 기준</time>')
+
+
+def mall_updated(key):
+    try:
+        return (data(key).get("meta") or {}).get("updatedAt") or ""
+    except (OSError, ValueError):
+        return ""
+
+
+def short_won(v):
+    """245만원·1,000원 — 맨 위 한 줄처럼 크게 보여 줄 때."""
+    v = int(v)
+    if v >= 10000 and v % 10000 == 0:
+        return f"{v // 10000:,}만원"
+    if v >= 100000:
+        return f"{v / 10000:,.1f}".rstrip("0").rstrip(".") + "만원"
+    return f"{v:,}원"
 
 
 def rank_history_path(key):
@@ -466,8 +580,13 @@ def spark_svg(obs, name):
     )
 
 
+def site_url(path):
+    """사이트 안 주소. 한글 파일 이름(item/…-슈가로로-스파클링.html)은 %인코딩해 쓴다(영문 경로는 그대로)."""
+    return BASE + quote(path, safe="/#")
+
+
 def link(path, title):
-    return f'<a href="{escape(BASE + path)}">{escape(title)}</a>'
+    return f'<a href="{escape(site_url(path))}">{escape(title)}</a>'
 
 
 def source(url, title):
@@ -495,15 +614,16 @@ def website_ref():
 
 def page(path, title, description, content, *, ranking=False, jsonld="", image=None, image_alt=None,
          noindex=False):
-    canonical = BASE + path
+    canonical = site_url(path)
     og_image = image or OG_IMAGE
     og_alt = image_alt or OG_IMAGE_ALT
     nav = " ".join(link(url, label) for url, label in NAV.items() if url != path)
-    extra_css = f'\n  <link rel="stylesheet" href="{BASE}malls/rankings.css?v=6">' if ranking else ""
+    extra_css = f'\n  <link rel="stylesheet" href="{BASE}malls/rankings.css?v=8">' if ranking else ""
     body_class = ' class="mall-ranking"' if ranking else ""
     heading = "" if ranking else f"\n    <h1>{escape(title.split(' | ')[0])}</h1>"
     ld_block = f"\n  {jsonld}" if jsonld else ""
     robots = '\n  <meta name="robots" content="noindex,follow">' if noindex else ""
+    fresh_js = f'\n  <script src="{BASE}fresh.js?v=1" defer></script>' if 'class="rk-fresh"' in content else ""
     OUTPUT[path] = f"""<!doctype html>
 <html lang="ko">
 <head>
@@ -537,7 +657,7 @@ def page(path, title, description, content, *, ranking=False, jsonld="", image=N
     {content}
   </main>
   <footer><nav aria-label="랭킹킹 안내">{nav}</nav></footer>
-  <script src="{BASE}visit.js?v=4" defer></script>
+  <script src="{BASE}visit.js?v=4" defer></script>{fresh_js}
 </body>
 </html>
 """
@@ -565,7 +685,12 @@ def item_row(key, mall, tab_key, item, ranked=True, delta=None, prev_rank=None):
     extra_links = [link(path, label) for path, label in ROW_LINKS.get((key, str(p["id"])), [])]
     if extra_links:
         official = " · ".join(([official] if official else []) + extra_links)
-    row_class = "ranking-row is-leading" if rank <= 3 else "ranking-row"
+    row_class = "ranking-row has-thumb is-leading" if rank <= 3 else "ranking-row has-thumb"
+    thumb = thumb_html(p.get("image"), p["name"], emoji=mall_badge(key), kind="rk-thumb--sm", eager=rank <= 3)
+    judge = ""
+    if p.get("type") != "vehicle" and num(p.get("price")) > 0:
+        judge = verdict_html(verdict(price_obs(key, p["id"]), num(p.get("price"))), short=True)
+    fresh = fresh_html(mall_updated(key))
     extra = ""
     if p.get("type") == "vehicle" and p.get("metricLabel"):
         extra = f' <span class="ranking-metric">{escape(p["metricLabel"])}</span>'
@@ -576,7 +701,10 @@ def item_row(key, mall, tab_key, item, ranked=True, delta=None, prev_rank=None):
     return (
         f'<li class="{row_class}" value="{rank}">'
         f'<span class="ranking-number" aria-label="{rank}위">{rank}</span>'
-        f'<a class="ranking-name" href="{url}">{escape(p["name"])}</a>'
+        f'{thumb}'
+        f'<div class="ranking-main"><a class="ranking-name" href="{url}">{escape(p["name"])}</a>'
+        + (f'<div class="ranking-judge">{judge}</div>' if judge else "")
+        + f'{fresh}</div>'
         f'<div class="ranking-detail">{move_html(item, delta, prev_rank)}<strong class="ranking-price">{value_label(p)}</strong>{extra}'
         + (f'<div class="ranking-seller">{official}</div>' if official else "")
         + '</div></li>'
@@ -809,6 +937,25 @@ def weekly_row(r, *, n=None, kind="price"):
             f'{name}<div class="ranking-detail"><span>{escape(r["label"])}</span> · {value}{seller}</div></li>')
 
 
+def drop_card(n, r, pages):
+    """주간 '많이 내린 10개' 카드 — 사진·이전가→지금가·내린 폭. 사진은 몰 자료에 있는 것만 쓴다."""
+    try:
+        p = (data(r["mall"]).get("products") or {}).get(str(r["id"])) or {}
+    except (OSError, ValueError):
+        p = {}
+    key = (r["mall"], str(r["id"]))
+    href = escape(site_url(pages[key])) if key in pages else app_url(r["mall"], r["tab"], r["id"])
+    seller = (f' · {source(r["url"], "판매처 보기")}' if urlsplit(r["url"]).scheme == "https" else "")
+    return (f'<li class="rk-drop"><span class="ranking-number">{n}</span>'
+            + thumb_html(p.get("image"), r["name"], emoji=mall_badge(r["mall"]), eager=n <= 3)
+            + '<div class="rk-drop-body">'
+            f'<span class="rk-drop-mall">{escape(r["label"])}</span>'
+            f'<a class="ranking-name" href="{href}">{escape(r["name"])}</a>'
+            f'<span class="rk-drop-prices"><span class="rk-drop-pct">−{abs(r["change"]):.0%}</span> '
+            f'<span class="rk-drop-was">{won(r["old"])}</span> → <span class="rk-drop-now">{won(r["now"])}</span>'
+            f'{seller}</span></div></li>')
+
+
 def weekly_pages():
     """이번 주 페이지(weekly/YYYY-Www.html)를 만들고, 지난 주 페이지는 그대로 둔 채 목록(weekly/)을 다시 쓴다."""
     w = build_weekly.compute(list(MALLS))
@@ -821,7 +968,7 @@ def weekly_pages():
     since = w["window_start"]
     basis = f"{since.month}월 {since.day}일 → {latest.month}월 {latest.day}일 관측가 비교"
     path = f"weekly/{wid}.html"
-    title = f"이번 주 가격 내린 상품·새로 뜬 상품 ({span}) | 랭킹킹"
+    title = f"이번 주 많이 내린 10개·새로 뜬 상품 ({span}) | 랭킹킹"
     desc = (f"{span} 17개 쇼핑몰 랭킹에서 가격이 내린 상품 {w['drop_count']}개, 오른 상품 {w['rise_count']}개, "
             f"새로 순위에 든 상품 {w['fresh_count']}개를 정리했습니다. 다이소·올리브영·무신사·코스트코·마켓컬리 등 "
             f"매일 관측한 판매가를 비교합니다.")
@@ -833,7 +980,9 @@ def weekly_pages():
         return (f'<section class="ranking-section" id="{sid}"><h2>{escape(heading)}</h2>'
                 f'<p class="ranking-basis">{escape(note)}</p><ol class="ranking-list" role="list">{"".join(rows)}</ol></section>')
 
-    drops = [weekly_row(r, n=i) for i, r in enumerate(w["drops"], 1)]
+    pages = {(m["m"], str(m["id"])): m["path"] for m in ITEM_MADE}
+    top10 = [drop_card(i, r, pages) for i, r in enumerate(w["drops"][:10], 1)]
+    drops = [weekly_row(r, n=i) for i, r in enumerate(w["drops"][10:], 11)]
     rises = [weekly_row(r, n=i) for i, r in enumerate(w["rises"], 1)]
     fresh = [weekly_row(r, n=i, kind="fresh") for i, r in enumerate(w["fresh"], 1)]
     climb = []
@@ -852,11 +1001,16 @@ def weekly_pages():
         f'<p>{escape(desc)}</p>'
         f'<p>관측 기준 <time datetime="{latest.isoformat()}">{latest.year}년 {latest.month}월 {latest.day}일</time> · '
         f'이번 주 동안 매일 갱신되고, 주가 끝나면 이 페이지는 그대로 보관됩니다.</p>'
-        f'<nav class="ranking-jump" aria-label="이번 주 목록 바로가기"><a href="#drops">가격 내림</a>'
+        f'<nav class="ranking-jump" aria-label="이번 주 목록 바로가기"><a href="#top10">많이 내린 10개</a>'
         f'<a href="#fresh">새로 진입</a><a href="#climb">순위 급상승</a><a href="#rises">가격 오름</a></nav>'
         f'<p class="ranking-links">{link("weekly/", "지난 주 기록 모아보기")} · {link("total.html", "17개 쇼핑몰 통합 랭킹 TOP 100")}</p></section>'
-        + section("drops", f"가격 내린 상품 TOP {len(drops)}",
-                  f"{basis}. 3% 미만, 100원 미만, 50% 넘는 변동(옵션·표시 방식 변경일 수 있음)은 뺐습니다.", drops)
+        + (f'<section class="ranking-section" id="top10"><h2>이번 주 많이 내린 {len(top10)}개</h2>'
+           f'<p class="ranking-basis">{escape(basis)}. 내린 비율이 큰 순서입니다. 3% 미만, 100원 미만, '
+           '50% 넘는 변동(옵션·표시 방식 변경일 수 있음)은 뺐습니다.</p>'
+           f'<ol class="rk-drops" role="list">{"".join(top10)}</ol></section>'
+           if top10 else section("top10", "이번 주 많이 내린 10개", basis, []))
+        + (section("drops", f"더 내린 상품 {len(drops)}개 (11위부터)", f"{basis}. 기준은 위와 같습니다.", drops)
+           if drops else "")
         + section("fresh", f"새로 순위에 든 상품 {len(fresh)}개",
                   f"최근 7일 사이 처음 랭킹에 오른 상품을 현재 순위 순으로, 몰마다 3개까지 골랐습니다. 전체 {w['fresh_count']}개.", fresh)
         + section("climb", "오늘 순위가 가장 많이 오른 상품",
@@ -881,14 +1035,17 @@ def weekly_pages():
         a, b = build_weekly.week_range(d)
         label = f"{a.year}년 {a.month}월 {a.day}일~{b.month}월 {b.day}일 가격·순위 변동"
         items.append(f'<li>{link(f"weekly/{week}.html", label)}' + (" (이번 주)" if week == wid else "") + "</li>")
-    teaser = "".join(f'<li>{escape(r["label"])} · {escape(r["name"])} — {won(r["old"])} → {won(r["now"])}</li>'
-                     for r in w["drops"][:5])
+    teaser = "".join(drop_card(i, r, pages) for i, r in enumerate(w["drops"][:10], 1))
     page("weekly/", "주간 가격·순위 변동 모아보기 | 랭킹킹",
          "랭킹킹이 매주 17개 쇼핑몰 랭킹에서 가격이 내린 상품, 새로 순위에 든 상품, 순위가 크게 오른 상품을 정리한 기록입니다.",
-         f'<p>매주 월요일부터 일요일까지 17개 쇼핑몰 랭킹의 가격과 순위 변화를 한 장으로 정리합니다.</p>'
-         f'<section><h2>이번 주 가격 내린 상품 미리 보기</h2><ul>{teaser}</ul>'
+         f'<section class="ranking-hero"><h1>주간 가격·순위 변동 모아보기</h1>'
+         f'<p>매주 월요일부터 일요일까지 17개 쇼핑몰 랭킹의 가격과 순위 변화를 한 장으로 정리합니다.</p></section>'
+         f'<section class="ranking-section"><h2>이번 주 많이 내린 10개</h2>'
+         f'<p class="ranking-basis">{escape(basis)}. 내린 비율이 큰 순서입니다.</p>'
+         f'<ol class="rk-drops" role="list">{teaser}</ol>'
          f'<p>{link(path, "이번 주 전체 보기 →")}</p></section>'
-         f'<section><h2>주별 기록</h2><ul>{"".join(items)}</ul></section>')
+         f'<section class="ranking-section"><h2>주별 기록</h2><ul>{"".join(items)}</ul></section>',
+         ranking=True)
     LAST_MOD["weekly/"] = latest.isoformat()
     share_page(w, path, span)
 
@@ -1722,6 +1879,8 @@ def compare_pages():
                       "item": {"@type": "Product", "name": x["name"], "url": x["url"] or canonical,
                                **({"image": x["img"]} if x["img"] else {}),
                                "offers": {"@type": "Offer", "price": x["price"], "priceCurrency": "KRW",
+                                          "availability": stock_url(
+                                              (data(x["m"]).get("products") or {}).get(str(x["id"])) or {}),
                                           "url": x["url"] or canonical}}}
                      for i, x in enumerate(g["items"], 1)]},
             ],
@@ -1733,7 +1892,7 @@ def compare_pages():
                      "img": low_item["img"], "emoji": low_item["emoji"]})
 
     rows = "".join(
-        '<li class="rk-card"><a href="' + escape(BASE + m["path"]) + '">'
+        '<li class="rk-card"><a href="' + escape(site_url(m["path"])) + '">'
         + thumb_html(m["img"], m["name"], emoji=m["emoji"], kind="rk-thumb--card")
         + '<span class="rk-card-body">'
         f'<span class="rk-card-badge">{m["n"]}개 몰</span>'
@@ -1778,6 +1937,67 @@ ITEM_MADE = []
 ITEM_NOINDEX = set()
 
 
+ITEM_SLUGS_PATH = "item-slugs.json"   # data/item-slugs.json — 상품별 한글 주소(한 번 정하면 바꾸지 않는다)
+
+
+def name_slug(name, max_words=3, max_len=24):
+    """상품명에서 주소에 넣을 낱말 몇 개. 괄호 속 옵션·증정 문구는 빼고 한글·영문·숫자만 남긴다."""
+    text = re.sub(r"\[[^\]]*\]|\([^)]*\)|\{[^}]*\}|<[^>]*>", " ", str(name or ""))
+    out, length = [], 0
+    for w in re.findall(r"[0-9A-Za-z가-힣]+", text):
+        if out and length + len(w) > max_len:
+            break
+        out.append(w.lower())
+        length += len(w) + 1
+        if len(out) >= max_words:
+            break
+    return "-".join(out)
+
+
+def item_slugs():
+    """상품명이 조금 바뀌어도 주소가 흔들리지 않게, 처음 정한 한글 주소를 data/item-slugs.json 에 적어 둔다."""
+    path = DATA_ROOT / "data" / ITEM_SLUGS_PATH
+    try:
+        table = json.loads(path.read_text())
+    except (OSError, ValueError):
+        table = {}
+    ITEM_SLUG_TABLE.clear()
+    ITEM_SLUG_TABLE.update(table if isinstance(table, dict) else {})
+    return ITEM_SLUG_TABLE
+
+
+ITEM_SLUG_TABLE = {}
+ITEM_REDIRECTS = set()       # 예전 주소 → 한글 주소 안내 페이지(사이트맵에 넣지 않는다)
+
+
+def save_item_slugs():
+    path = DATA_ROOT / "data" / ITEM_SLUGS_PATH
+    text = json.dumps(dict(sorted(ITEM_SLUG_TABLE.items())), ensure_ascii=False, indent=0) + "\n"
+    if not path.exists() or path.read_text() != text:
+        path.write_text(text)
+
+
+def redirect_page(target, name):
+    """예전 주소를 새 주소로 넘기는 작은 안내 페이지(meta refresh + canonical)."""
+    t = escape(target)
+    label = escape(short(str(name or "상품"), 60))
+    return f"""<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{label} 가격·순위 기록 — 주소가 바뀌었어요 | 랭킹킹</title>
+  <link rel="canonical" href="{t}">
+  <meta http-equiv="refresh" content="0; url={t}">
+  <script>location.replace({json.dumps(target)} + location.hash);</script>
+</head>
+<body>
+  <p><a href="{t}">{label} 가격·순위 기록</a>으로 옮겼습니다.</p>
+</body>
+</html>
+"""
+
+
 def item_pages():
     """가격 기록이 쌓인 상품 중 랭킹 등장 횟수 상위 300개 + 몰별 최소 ITEM_MALL_MIN개의 정적 페이지.
 
@@ -1786,6 +2006,7 @@ def item_pages():
     """
     ITEM_MADE.clear()
     ITEM_NOINDEX.clear()
+    ITEM_REDIRECTS.clear()
     cand = []
     for key in MALLS:
         try:
@@ -1829,11 +2050,18 @@ def item_pages():
             picked.append(by_id[k])
     picked.sort(key=lambda c: -c["n"])  # 목록 페이지는 관측 일수 순
 
+    slugs = item_slugs()
     for c in picked:
         key, pid, p, obs = c["m"], c["id"], c["p"], c["obs"]
-        slug = f"{key}-{slugify_id(pid)}"
+        old_slug = f"{key}-{slugify_id(pid)}"
+        words = slugs.setdefault(f"{key}:{pid}", name_slug(p.get("name")))
+        slug = f"{old_slug}-{words}" if words else old_slug
         path = f"{ITEM_DIR}/{slug}.html"
-        canonical = BASE + path
+        canonical = site_url(path)
+        if slug != old_slug and (ROOT / ITEM_DIR / f"{old_slug}.html").exists():
+            # 예전 주소(item/{몰}-{ID}.html)는 새 한글 주소로 넘기는 안내 페이지로 남긴다(링크·검색 유입이 끊기지 않게).
+            OUTPUT[f"{ITEM_DIR}/{old_slug}.html"] = redirect_page(canonical, p.get("name"))
+            ITEM_REDIRECTS.add(f"{ITEM_DIR}/{old_slug}.html")
         prices = [v for _, v in obs]
         low, high = min(prices), max(prices)
         flat = low == high          # 관측 기간 내 가격 변동 0원 → noindex·사이트맵 제외
@@ -1873,15 +2101,30 @@ def item_pages():
             prev = v
         rank_note = (f'관측한 {len(ranks)}일 동안 가장 높은 순위는 {best_rank}위입니다.'
                      if ranks else "순위 기록은 이 페이지를 만든 날부터 쌓입니다. 다음 갱신부터 날짜별 순위가 채워집니다.")
+        judge = verdict(obs, now)
+        low_flag = ('<span class="rk-low-flag">기록 중 최저가</span>'
+                    if judge and judge["lowest"] else "")
+        three = (
+            f'<div class="rk-three">{verdict_html(judge)}<dl>'
+            f'<div><dt>기록 중 최고</dt><dd>{won(high)}</dd></div>'
+            f'<div class="is-now"><dt>지금</dt><dd>{won(now)}{low_flag}</dd></div>'
+            f'<div><dt>기록 중 최저</dt><dd>{won(low)} <small>({escape(low_day)})</small></dd></div>'
+            f'</dl><p class="rk-three-note">{escape(obs[0][0])}부터 {c["n"]}일 기록한 값입니다 · '
+            f'{fresh_html(mall_updated(key))}</p></div>')
         code = str((p.get("extra") or {}).get("품번") or "").strip()
         code_line = (f'<p>품번 <strong>{escape(code)}</strong> — {escape(c["ml"])} 상품번호(품번)입니다. '
                      '매장에서 같은 상품을 찾을 때 상품명과 함께 이 번호를 쓰면 편합니다.</p>' if code else "")
+        chicken = chicken_label(p)
+        chicken_line = (f'<p class="chicken-line">{escape(chicken)}'
+                        '<span>· 치킨 한 마리 2만 원 기준</span></p>') if chicken else ""
         content = (
             f'<section class="ranking-hero"><div class="rk-hero-media">'
             f'{thumb_html(p.get("image"), name, emoji=mall_badge(key), kind="rk-thumb--lg", eager=True)}'
             f'<div><h1>{escape(name)} 가격·순위 기록</h1>'
+            f'{three}'
             f'<p>{escape(c["ml"])}에서 {c["n"]}일 동안 매일 관측한 표시가입니다. '
             f'최저 {won(low)} · 최고 {won(high)} · 평균 {won(avg)} · 현재 {won(now)}</p>'
+            f'{chicken_line}'
             f'<p>관측 기간 {obs[0][0]} ~ {obs[-1][0]} · 현재 순위 {rank_now}위 {move} · {escape(rank_note)}</p>'
             f'{code_line}'
             f'<p class="ranking-links"><a class="ranking-app" href="{app_url(key, None, pid)}">랭킹킹 앱에서 상품 보기 →</a> '
@@ -1920,7 +2163,7 @@ def item_pages():
 
     if ITEM_MADE:
         rows = "".join(
-            '<li class="rk-prod"><a href="' + escape(BASE + m["path"]) + '">'
+            '<li class="rk-prod"><a href="' + escape(site_url(m["path"])) + '">'
             + thumb_html(m["img"], m["name"], emoji=m["emoji"])
             + '<span class="rk-prod-body">'
             f'<span class="rk-prod-name">{escape(short(m["name"], 62))}</span>'
@@ -1970,6 +2213,10 @@ def freeze_old_items():
             f'📌 {y}년 {m}월 {d}일까지의 기록입니다. 이 페이지는 더 갱신하지 않아 지금 가격·순위와 다를 수 있습니다.</p>'), 1)
         text = re.sub(r"([·,]) 현재 (?=[\d,]+원)", r"\1 마지막 관측 ", text)
         text = text.replace("· 현재 순위 ", "· 마지막 순위 ", 1)
+        # 3줄 카드: '지금'을 '마지막 기록'으로, 오늘 기준 판정·최저가 표시는 뺀다.
+        text = text.replace("<dt>지금</dt>", "<dt>마지막 기록</dt>")
+        text = re.sub(r'<span class="rk-verdict[^"]*"><b>[^<]*</b> <span>[^<]*</span></span>', "", text)
+        text = text.replace('<span class="rk-low-flag">기록 중 최저가</span>', "")
 
         def drop_product(match):
             node = json.loads(match.group(1))
@@ -2002,7 +2249,8 @@ SEASONS = (
         start=date(2026, 11, 15), end=date(2026, 12, 26),
         title="크리스마스 선물 랭킹 — 지금 많이 사는 선물 TOP {n} ({date}) | 랭킹킹",
         desc=("크리스마스 선물을 고를 때 참고할 수 있게, 17개 쇼핑몰 랭킹에서 상품명·카테고리에 선물·겨울·파티 관련 "
-              "낱말이 있는 상품을 모아 가격과 순위로 정리했습니다. 다이소 소품부터 올리브영·무신사·카카오 선물하기까지 한 번에 비교하세요."),
+              "낱말이 있는 상품을 모아 가격과 순위로 정리했습니다. 1만·3만·7만 원 예산별 오늘 1등도 함께 골라 "
+              "두었으니 다이소 소품부터 올리브영·무신사·카카오 선물하기까지 한 번에 비교하세요."),
         keywords=("크리스마스", "산타", "루돌프", "트리", "오너먼트", "겨울", "선물세트", "선물", "파티", "케이크",
                   "초콜릿", "캔들", "디퓨저", "머그", "텀블러", "니트", "머플러", "장갑", "양말", "담요", "다이어리",
                   "키링", "스티커", "향수", "핸드크림", "립", "마스크팩"),
@@ -2071,22 +2319,29 @@ def season_picks(cfg, limit=48, per_mall=4):
     return out
 
 
-def season_row(x, item_index):
-    """선물 후보 하나를 사진이 큰 카드로 만든다(사진 → 이름 → 가격 → 몰·링크)."""
+def season_row(x, item_index, *, badge=""):
+    """선물 후보 하나를 사진이 큰 카드로 만든다(사진 → 이름 → 가격 → 몰·링크).
+
+    badge 를 넘기면 카드 맨 위에 작은 딱지('1만 원 이하 1등')를 붙이고, 그 몰 랭킹에서
+    어느 정도 앞선 상품인지(순위÷목록 길이)를 발밑에 적는다 — 예산별 1등 카드용.
+    """
     p = x["p"]
     official = source(p["productUrl"], "공식 상품") if p.get("productUrl") else ""
     item_path = item_index.get((x["m"], x["id"]))
     rank_html = f'{x["rank"]}' if x["rank"] < 99 else ""
     foot_bits = [f'<span>{escape(x["ml"])} {escape(x["tabLabel"])}</span>']
+    if badge and x.get("n"):
+        foot_bits.append(f'<span>몰 랭킹 {x["rank"]}위 · 상위 {round(x["rank"] / x["n"] * 100)}%</span>')
     if official:
         foot_bits.append(official)
     foot_bits.append(link(item_path, "가격 기록") if item_path else link(COMPARE_DIR + "/", "최저가 비교"))
     move = move_html(x["it"])
+    badge_html = f'<span class="rk-card-badge">{escape(badge)}</span>' if badge else ""
     return (
         '<li class="rk-card"><a href="' + app_url(x["m"], x["tabKey"], x["id"]) + '">'
         + thumb_html(p.get("image"), p["name"], emoji=mall_badge(x["m"]), kind="rk-thumb--card", rank=rank_html)
-        + '<span class="rk-card-body">'
-        f'<span class="rk-card-title">{escape(p["name"])}</span>'
+        + '<span class="rk-card-body">' + badge_html
+        + f'<span class="rk-card-title">{escape(p["name"])}</span>'
         f'<span class="rk-card-price">{move}{money(p)}</span>'
         '</span></a>'
         f'<span class="rk-card-foot">{" · ".join(foot_bits)}</span></li>')
@@ -2110,6 +2365,110 @@ def season_price_bands(picks, item_index):
         rows = "".join(season_row(x, item_index) for x in group)
         out.append((sid, label, group, rows))
     return out
+
+
+# ── 🎅 예산별 오늘 1등 (1만 / 3만 / 7만) ─────────────────────────────
+# 산타가 못 정했을 때 바로 고를 수 있게, 예산 구간마다 상품 하나만 골라 페이지 맨 위에 놓는다.
+# 몰마다 랭킹 목록 길이가 달라 순위 숫자를 그대로 견줄 수 없으므로 '순위 ÷ 목록 길이'로 본다.
+BUDGET_BANDS = (
+    ("1만 원 이하", 1, 10000),
+    ("3만 원대", 30000, 39999),
+    ("7만 원대", 70000, 79999),
+)
+BUDGET_SKIP = ("aliexpress", "naver")   # 마켓플레이스는 같은 상품도 이름·가격이 제각각이라 뺀다.
+BUDGET_WORDS = ("크리스마스", "산타", "루돌프", "오너먼트", "겨울", "선물세트", "선물", "케이크", "초콜릿",
+                "캔들", "디퓨저", "머그", "텀블러", "머플러", "목도리", "장갑", "양말", "담요", "다이어리",
+                "키링", "스티커", "향수", "핸드크림", "마스크팩", "홍삼", "한과", "약과")
+BUDGET_WORDS_EXACT = ("트리", "립", "니트", "파티", "향")   # '트리머'·'클립'에 묻히지 않게 낱말 단위로만
+
+
+def budget_word_hit(text):
+    """상품 글에 선물 낱말이 있는지. 짧은 낱말은 낱말 단위로만 맞춘다."""
+    tokens = set(re.split(r"[^0-9A-Za-z가-힣]+", text))
+    hits = {w for w in BUDGET_WORDS if w in text}
+    hits.update(w for w in BUDGET_WORDS_EXACT if w in tokens)
+    return hits
+
+
+def budget_picks():
+    """예산 구간마다 오늘의 1등 선물 하나 — 그 몰 랭킹에서 가장 앞선 상품.
+
+    상위 비율(순위÷목록 길이)이 같으면 순위가 앞선 쪽, 그다음 구매·리뷰 지표가 많은 쪽을 쓴다.
+    관측한 표시가만 보고 고르며 값을 손대지 않는다. 구간에 후보가 없으면 그 칸은 빼고 만든다.
+    """
+    out = []
+    for label, lo, hi in BUDGET_BANDS:
+        best, best_score = None, None
+        for key in MALLS:
+            if key in BUDGET_SKIP:
+                continue
+            try:
+                mall = data(key)
+            except (OSError, ValueError):
+                continue
+            for tab_key, tab in (mall.get("tabs") or {}).items():
+                items = tab.get("items") or []
+                if not items:
+                    continue
+                for it in items:
+                    pid = str(it.get("id"))
+                    p = (mall.get("products") or {}).get(pid)
+                    if not p or p.get("type") == "vehicle":
+                        continue
+                    price = num(p.get("price"))
+                    if not lo <= price <= hi:
+                        continue
+                    text = " ".join([str(p.get("name") or ""), str(p.get("brand") or ""),
+                                     str(p.get("categoryText") or "")])
+                    if not budget_word_hit(text):
+                        continue
+                    rank = num(it.get("rank")) or 99
+                    stats = p.get("stats") or {}
+                    pull = num(stats.get("purchases")) + num(p.get("reviews"))
+                    score = (rank / len(items), rank, -pull)
+                    if best_score is not None and score >= best_score:
+                        continue
+                    best, best_score = {
+                        "m": key, "ml": mall["label"], "id": pid, "p": p, "it": it,
+                        "tabKey": tab_key, "tabLabel": tab.get("label") or tab_key,
+                        "rank": rank, "n": len(items),
+                    }, score
+        if best:
+            out.append((label, best))
+    return out
+
+
+def budget_section(picks, item_index):
+    """'산타가 못 정했다면 — 예산별 오늘 1등' 3칸 카드 묶음."""
+    if not picks:
+        return ""
+    cards = "".join(season_row(x, item_index, badge=f"{label} 1등") for label, x in picks)
+    brief = " · ".join(f'{label} {x["ml"]} {money(x["p"])}' for label, x in picks)
+    note = ("각 예산에서 오늘 선물 낱말이 있는 상품 가운데 그 몰 랭킹에서 가장 앞선(순위÷목록 길이) "
+            f"상품 하나씩입니다. 오늘 값은 {brief}이고, 표시가라 결제 전에 판매처에서 한 번 더 확인하세요.")
+    return (
+        '<section class="ranking-section" id="budget-top1">'
+        '<h2>산타가 못 정했다면 — 예산별 오늘 1등 (1만 원 이하 / 3만 원대 / 7만 원대)</h2>'
+        f'<p class="ranking-basis">{escape(note)}</p>'
+        f'<ul class="rk-cards" role="list">{cards}</ul></section>')
+
+
+def budget_jsonld(picks, canonical):
+    """예산별 1등 3개를 ItemList 구조화 데이터로 만든다(값은 관측값 그대로)."""
+    if not picks:
+        return []
+    return [{"@type": "ItemList", "@id": canonical + "#budget", "name": "예산별 오늘 1등",
+             "numberOfItems": len(picks),
+             "itemListElement": [
+                 {"@type": "ListItem", "position": i,
+                  "item": {"@type": "Product", "name": x["p"]["name"],
+                           "url": x["p"].get("productUrl") or canonical,
+                           **({"image": image_url(x["p"].get("image"))} if image_url(x["p"].get("image")) else {}),
+                           "offers": {"@type": "Offer", "price": num(x["p"].get("price")),
+                                      "priceCurrency": "KRW",
+                                      "availability": stock_url(x["p"]),
+                                      "url": x["p"].get("productUrl") or canonical}}}
+                 for i, (_, x) in enumerate(picks, 1)]}]
 
 
 def season_pages():
@@ -2159,17 +2518,24 @@ def season_pages():
                      f'<p class="stale-badge" role="status">🗓 이 페이지는 {cfg["start"].year}년 {cfg["start"].month}월 '
                      f'{cfg["start"].day}일부터 자동으로 열립니다. 지금은 검색에 노출하지 않고 미리 만들어 두는 단계입니다.</p>')
         others = [link(o["path"], o["name"]) for o in SEASONS if o["key"] != cfg["key"] and season_active(o)]
+        # 🎅 예산별 오늘 1등 — 산타가 못 정한 사람이 맨 위에서 바로 고르게 한다(크리스마스 전용).
+        budget = budget_picks() if cfg["key"] == "christmas" else []
+        budget_block = (budget_section(budget, item_index) + "\n    ") if budget else ""
+        budget_jump = '<a href="#budget-top1">🎅 예산별 1등</a>' if budget else ""
+        budget_note = ("<p>예산부터 정했다면 아래 <strong>예산별 오늘 1등</strong>에서 1만·3만·7만 원짜리 하나씩 보거나, "
+                       "<strong>가격대 묶음</strong>에서 5천 원 이하·1만 원 이하 선물만 모아 볼 수 있습니다.</p>")
         content = (
             f'<section class="ranking-hero"><h1>{cfg["emoji"]} {escape(cfg["name"])} — 지금 많이 사는 선물 {len(picks)}개</h1>'
             f'<p>{escape(desc)}</p>'
             f'<p>관측 {escape(when)} 기준 · 상품명·카테고리에 시즌 낱말이 있는 상품을 몰별 랭킹에서 골랐습니다. '
             f'앞의 숫자는 그 몰 랭킹 순위이고, 실제로 선물용 포장이 되는지까지 확인한 것은 아닙니다.</p>'
-            f'<p>예산부터 정한다면 아래 <strong>가격대 묶음</strong>에서 5천 원 이하·1만 원 이하 선물만 모아 볼 수 있습니다.</p>'
-            f'{open_note}'
-            f'<nav class="ranking-jump" aria-label="선물 분류 바로가기">{"".join(jump)}</nav>'
+            + (budget_note if budget else '<p>예산부터 정한다면 아래 <strong>가격대 묶음</strong>에서 5천 원 이하·1만 원 이하 선물만 모아 볼 수 있습니다.</p>')
+            + f'{open_note}'
+            + f'<nav class="ranking-jump" aria-label="선물 분류 바로가기">{budget_jump}{"".join(jump)}</nav>'
             f'<p class="ranking-links">{link("total.html", "통합 랭킹 TOP 100")} · '
             f'{link(COMPARE_DIR + "/", "몰별 최저가 비교")} · {link(ITEM_DIR + "/", "상품별 가격 기록")}'
             + ((" · " + " · ".join(others)) if others else "") + '</p></section>'
+            + budget_block
             + "\n    ".join(sections)
             + f'<section><h2>선물 고를 때 확인할 것</h2><p>{escape(cfg["tip"])}</p>'
             f'<p>{link("guide.html", "랭킹킹 구매 가이드")} · {link("weekly/", "이번 주 가격 내린 상품")}</p></section>'
@@ -2194,9 +2560,10 @@ def season_pages():
                                **({"image": image_url(x["p"].get("image"))} if image_url(x["p"].get("image")) else {}),
                                "offers": {"@type": "Offer", "price": num(x["p"].get("price")),
                                           "priceCurrency": "KRW",
+                                          "availability": stock_url(x["p"]),
                                           "url": x["p"].get("productUrl") or canonical}}}
                      for i, x in enumerate(picks, 1)]},
-            ],
+            ] + budget_jsonld(budget, canonical),
         }))
         LAST_MOD[path] = kst_now().date().isoformat()
         made[cfg["key"]] = {"cfg": cfg, "active": active, "count": len(picks), "path": path,
@@ -2270,8 +2637,8 @@ def rss_feed():
     entries = "".join(
         "  <item>\n"
         f"    <title>{escape(it['title'])}</title>\n"
-        f"    <link>{escape(BASE + it['path'])}</link>\n"
-        f"    <guid isPermaLink=\"true\">{escape(BASE + it['path'])}</guid>\n"
+        f"    <link>{escape(site_url(it['path']))}</link>\n"
+        f"    <guid isPermaLink=\"true\">{escape(site_url(it['path']))}</guid>\n"
         f"    <pubDate>{rfc822(it['date'])}</pubDate>\n"
         f"    <description>{escape(it['desc'])}</description>\n"
         "  </item>\n" for it in unique)
@@ -2420,20 +2787,74 @@ def build_og_images(dry_run=False):
     return OG_READY
 
 
+def home_thumb(image, alt, eager):
+    url = image_url(image)
+    if not url:
+        return '<div class="thumb noimg"></div>'
+    return (f'<div class="thumb"><img src="{escape(url)}" alt="{escape(short(str(alt or "상품"), 80))}" '
+            f'width="320" height="320" loading="{"eager" if eager else "lazy"}" decoding="async" '
+            "referrerpolicy=\"no-referrer\" onerror=\"this.onerror=null;this.parentNode.classList.add('noimg');this.remove()\"></div>")
+
+
+def home_rising():
+    """홈 맨 위 '오늘 급상승 TOP 5' — 빌드 때 HTML에 박아 검색봇도 같은 화면을 본다.
+
+    data/rising.json 의 전일 대비 상승폭(d) 순. 자료가 없으면 섹션째 뺀다(빈 칸을 보이지 않는다).
+    """
+    try:
+        rising = data("rising")
+    except (OSError, ValueError):
+        return ""
+    items = [x for x in rising.get("items") or [] if isinstance(x.get("d"), (int, float)) and x["d"] > 0]
+    items.sort(key=lambda x: (-x["d"], x.get("rk") or 999))
+    items = items[:5]
+    if not items:
+        return ""
+    pages = {(m["m"], str(m["id"])): m["path"] for m in ITEM_MADE}
+    rows = []
+    for n, x in enumerate(items, 1):
+        key, pid = x["m"], str(x["i"])
+        href = escape("./" + quote(pages[(key, pid)], safe="/")) if (key, pid) in pages else app_url(key, x.get("t"), pid)
+        price = num(x.get("p"))
+        judge = verdict_html(verdict(price_obs(key, pid), price), short=True) if price else ""
+        rows.append(
+            f'<li class="hr-row"><a href="{href}">'
+            + thumb_html(x.get("im"), x.get("n"), emoji=mall_badge(key), kind="hr-thumb", rank=n, eager=n <= 2)
+            + '<span class="hr-body">'
+            f'<span class="hr-mall">{escape(x.get("ml") or key)} · {escape(x.get("tl") or "")}</span>'
+            f'<span class="hr-name">{escape(x.get("n") or "")}</span>'
+            f'<span class="hr-meta"><b class="hr-up">▲{int(x["d"])}</b> {int(x["prev"])}위 → {int(x["rk"])}위'
+            + (f' · <strong>{price:,}원</strong>' if price else "") + '</span>'
+            + (f'<span class="hr-judge">{judge}</span>' if judge else "")
+            + fresh_html(mall_updated(key))
+            + '</span></a></li>')
+    day = date_label(rising.get("updatedAt"))
+    return ('<section class="home-rising" id="homeRising" aria-labelledby="homeRisingTitle">\n'
+            f'  <h2 id="homeRisingTitle">🔥 오늘 급상승 TOP {len(items)}</h2>\n'
+            f'  <p class="home-rising-note">{escape(day)} 아침, 어제 같은 랭킹보다 순위가 가장 많이 오른 상품이에요.</p>\n'
+            f'  <ol class="hr-list">{"".join(rows)}</ol>\n'
+            '</section>')
+
+
 def home():
     mall = data("daiso")
     tab = mall["tabs"]["rising"]
     items = []
     for item in tab["items"][:8]:
         p = mall["products"][item["id"]]
-        items.append(f'    <li class="card"><div class="info"><p>{int(item["rank"])}위</p>'
+        judge = verdict_html(verdict(price_obs("daiso", p["id"]), num(p.get("price"))), short=True)
+        items.append(f'    <li class="card">{home_thumb(p.get("image"), p["name"], len(items) < 4)}'
+                     f'<div class="info"><p>{int(item["rank"])}위</p>'
                      f'<p class="name"><a href="{https_href(p["productUrl"])}" rel="noreferrer">{escape(p["name"])}</a></p>'
-                     f'<div class="price-row"><span class="price">{money(p)}</span></div></div></li>')
+                     f'<div class="price-row"><span class="price">{money(p)}</span></div>'
+                     + (f'<p class="card-judge">{judge}</p>' if judge else "")
+                     + f'<p class="card-fresh">{fresh_html(mall["meta"].get("updatedAt"))}</p></div></li>')
     replace_block("HOME-ITEMS", "\n".join(items))
+    replace_block("HOME-RISING", home_rising())
     idx = data("index")
     replace_block("HOME-UPDATED", f'갱신 {escape(idx.get("updatedLabel") or mall["meta"]["updatedLabel"])}')
     replace_block("FOOT-UPDATED", escape(idx.get("updatedLabel") or mall["meta"]["updatedLabel"]))
-    tops, cars = [], []
+    tops, cars, firsts = [], [], []
     for key, cfg in MALLS.items():
         m = data(key)
         tabs = cfg["tabs"] or tuple(m["tabs"])
@@ -2441,21 +2862,39 @@ def home():
         if not first:
             continue
         p = m["products"][first[0]["id"]]
+        if p.get("type") != "vehicle" and num(p.get("price")) > 0:
+            firsts.append((num(p["price"]), key, m["label"], p))
         (cars if p.get("type") == "vehicle" else tops).append(
             f'<li><a href="./malls/{key}.html"><b>{escape(m["label"])}</b> '
-            f'<span>{escape(p["name"])}</span> <em>{escape(value_label(p))}</em></a></li>')
+            f'<span>{escape(p["name"])}</span> <em>{escape(value_label(p))}{chicken_pill(p)}</em></a></li>')
+    chicken_note = ('<p class="intro-chicken">2만 원이 넘는 상품 뒤에는 '
+                    '<b>치킨 한 마리 2만 원</b> 기준으로 환산한 마릿수를 붙였어요.</p>')
+    chicken_note = chicken_note if any('class="chicken"' in t for t in tops) else ""
     car_month = data("kia")["meta"].get("monthLabel", "") if "kia" in MALLS else ""
     car_block = (f'<p class="intro-cars-title">자동차 월간 판매 1위 <small>({escape(car_month)} 국내 판매 대수)</small></p>'
                  f'<ul class="intro-cars">{"".join(cars)}</ul>') if cars else ""
+    # 🟡 홍보가 되는 맨 위 한 줄 — 오늘 몰별 1위 중 가장 싼 것과 가장 비싼 것을 나란히(실제 오늘 값만).
+    today_line = ""
+    if len(firsts) >= 2:
+        firsts.sort(key=lambda x: (x[0], x[1]))
+        lo, hi = firsts[0], firsts[-1]
+        if hi[0] > lo[0]:
+            today_line = (
+                '  <p class="intro-today"><span class="it-label">오늘의 한 줄</span> '
+                f'<a href="./malls/{lo[1]}.html"><b>{escape(lo[2])} 1등</b> <em>{short_won(lo[0])}</em></a>'
+                ' <span class="it-vs">vs</span> '
+                f'<a href="./malls/{hi[1]}.html"><b>{escape(hi[2])} 1등</b> <em>{short_won(hi[0])}</em></a>'
+                f'<small>{escape(short(lo[3]["name"], 22))} · {escape(short(hi[3]["name"], 22))}</small></p>\n')
     replace_block(
         "HOME-INTRO",
         f'<section class="intro" id="intro" aria-labelledby="introTitle">\n'
-        f'  <h1 id="introTitle">랭킹킹 — 다이소·올리브영·무신사 등 17개 쇼핑몰 + 자동차 2개 브랜드 인기순위</h1>\n'
-        f'  <p>랭킹킹은 각 몰이 공개한 판매 랭킹을 매일 아침 모아, 순위와 가격, 가격 변화를 한곳에서 비교하는 무료 서비스예요. '
-        f'위에서 몰을 고르거나 <a href="./total.html">통합 랭킹 TOP 100</a>, '
-        f'<a href="./weekly/">이번 주 가격 내린 상품</a>부터 보세요.</p>\n'
+        f'  <h1 id="introTitle">오늘 모두가 산 1등, 한 화면에</h1>\n'
+        f'  <p class="intro-promise">다이소·올리브영·무신사 등 {MALL_COUNT_TEXT}가 공개한 판매 1위를 매일 아침 모아 보여 드려요.</p>\n'
+        + today_line +
         f'  <details class="intro-tops" open><summary>오늘 몰별 1위 ({len(tops)}개 쇼핑몰)</summary>'
-        f'<ul>{"".join(tops)}</ul>{car_block}</details>\n'
+        f'<ul>{"".join(tops)}</ul>{chicken_note}{car_block}</details>\n'
+        f'  <p class="intro-more">순위와 가격 변화를 더 보려면 <a href="./total.html">통합 랭킹 TOP 100</a>, '
+        f'<a href="./weekly/">이번 주 많이 내린 10개</a>부터 보세요.</p>\n'
         f'</section>')
     replace_block("HOME-BASIS", f'다이소몰 급상승 상위 {len(items)}개 · {escape(mall["meta"]["updatedLabel"])} KST · {source(tab["sourceUrl"], "공식 순위 출처")}')
     fres = freshness()
@@ -2539,12 +2978,12 @@ def home():
     paths.append(ITEM_DIR + "/")
     # 가격 변동이 없어 noindex 한 상품 페이지는 사이트맵에서 뺀다(색인 신호를 한 방향으로 맞춘다).
     paths += sorted(p for p in OUTPUT if p.startswith(ITEM_DIR + "/") and not p.endswith("/")
-                    and p not in ITEM_NOINDEX)
+                    and p not in ITEM_NOINDEX and p not in ITEM_REDIRECTS)
     paths += [s["path"] for s in SEASON_DONE.values() if s["active"]]
     paths.append("about.html")
     for url in paths:
         node = ET.SubElement(root, f"{{{ns}}}url")
-        ET.SubElement(node, f"{{{ns}}}loc").text = BASE + url
+        ET.SubElement(node, f"{{{ns}}}loc").text = site_url(url)
         if url in LAST_MOD:
             ET.SubElement(node, f"{{{ns}}}lastmod").text = LAST_MOD[url]
     ET.indent(root)
@@ -2580,13 +3019,15 @@ if __name__ == "__main__":
     mall_pages(index)
     total_page(index)
     total_static(index)
-    weekly_pages()
     archive_pages(index)
     made = price_pages()
     if not args.check:
         record_ranks()          # 오늘 순위를 data/rank-history/ 에 쌓는다(상품별 순위 표용)
     compared = compare_pages()  # ⚖️ 몰 간 최저가 비교
     items_made = item_pages()   # 🧾 상품별 가격·순위 기록(상위 300)
+    weekly_pages()              # 주간 '많이 내린 10개'는 상품 기록 페이지로 이어지도록 그 뒤에 만든다
+    if not args.check:
+        save_item_slugs()       # 한글 주소는 한 번 정하면 그대로 쓴다(data/item-slugs.json)
     if build_row_links():
         mall_pages(index)
     seasons = season_pages()    # 🎄 시즌 기획(크리스마스 활성·설 준비)

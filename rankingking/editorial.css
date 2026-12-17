@@ -58,3 +58,21 @@ footer nav {
   flex-wrap: wrap;
   gap: .75rem 1.25rem;
 }
+
+/* 🐔 치킨 환산: 상품 상세(가격·순위 기록) 상단 — 2만 원 이상만 */
+.ranking-hero p.chicken-line {
+  display: inline-block;
+  margin: .6rem 0 .1rem;
+  padding: .3rem .75rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .16);
+  color: #fff;
+  font-weight: 700;
+}
+
+.ranking-hero p.chicken-line span {
+  margin-left: .4rem;
+  font-weight: 600;
+  font-size: .8em;
+  color: #cdd9ff;
+}

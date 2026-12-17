@@ -541,3 +541,10 @@ img.att-media { cursor: zoom-in; }
 .att-play[hidden] { display: none; }
 .att-loading { position: absolute; left: 8px; right: 8px; bottom: 44px; text-align: center; color: #fff; font-size: 12px; font-weight: 700; text-shadow: 0 1px 4px rgba(0,0,0,.8); pointer-events: none; }
 .att-loading[hidden] { display: none; }
+
+/* 랭킹킹방, 검토용 수정안 */
+.review-patch { display: grid; gap: 6px; margin-top: 10px; }
+.review-patch-button { width: fit-content; min-height: 44px; padding: 6px 12px; border: 1px solid currentColor; border-radius: 9px; background: transparent; color: inherit; font: inherit; font-weight: 700; cursor: pointer; }
+.review-patch-button:disabled { cursor: wait; opacity: .7; }
+.review-patch-button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.review-patch > span, .review-patch-state { font-size: .8em; }

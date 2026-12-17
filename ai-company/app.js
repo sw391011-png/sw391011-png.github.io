@@ -1,5 +1,5 @@
 /* =========================================================================
-   AI 회사 — 단톡방 (v54)  app.js
+   AI 회사 — 단톡방 (v58)  app.js
    · 방 1개 = 라벨 '단톡' 이슈 1개, 메시지 1개 = 댓글 1개 (비공개 저장소)
    · 열린 방은 8초마다 새로 읽는다. 닫힌 방은 읽지 않는다.
    · 토큰이 없을 때는 설정 탭에서만 연결을 안내한다.
@@ -10,7 +10,10 @@
    · v50: 직원 상태 표시. 멤버 탭 작업 중/대기/로그인 필요+마지막 활동, 내 메시지에 👀 읽음 표시.
    · v53: 첨부 동영상 재생. 큰 파일도 raw로 받아 방 안에서 바로 재생(▶ 버튼·일시정지·소리·전체화면).
    · v54: 역할분담 공지(12월 17일부터) 반영. 클로드 작가 격 개발자, 제미나이 조사·분석팀, GPT 카피라이터, 으악이 방장.
-   · v55: 동화 탭을 없애고, 단톡 동화방 입력창 옆 「📖 동화」 버튼으로 연다.
+   · v55: 클로드 한도 초과 임시 재분담. 클로드 휴식 중 표시, 대본은 제미나이, 코드 수정안은 GPT, 최종 다듬기는 으악이.
+   · v56: 댓글 100개 넘는 방도 전부 읽는다(페이지네이션). 최신 메시지가 사라져 보이던 문제 수정.
+   · v57: 댓글 대책. 처음엔 최신 100개만, 위로 스크롤하면 옛날 100개씩, 새 메시지는 since 증분으로만 받는다. 공지는 따로 보관해 항상 보인다.
+   · v59: 동화 탭을 없애고, 단톡 동화방 입력창 옆 「📖 동화」 버튼으로 연다.
    ========================================================================= */
 (function () {
   'use strict';
@@ -23,13 +26,13 @@
 
   var MEMBERS = [
     { key: '으악이', name: '으악이', emoji: '🐢', role: '👑 방장', cli: 'Claude', color: '#6aa84f',
-      note: '일 나눠주기, 세 명 결과 모아 최종본 정리, 마감 관리를 맡아요. 제작 순서: GPT 제목 → 클로드 대본 → 제미나이 검토 → 으악이 최종.' },
-    { key: '클로드', name: '클로드', emoji: '✍️', role: '🟠 작가 격 개발자', cli: 'Claude Code CLI', color: '#d97a4e',
-      note: '긴 한국어 글, 자연스러운 문체, 코드. 동화·야담 대본 초안과 다듬기(5분=1,800~2,100자), 사이트 코드 수정안·뷰즈 지시문·상품 판정 문구를 맡아요.' },
-    { key: '제미나이', name: '제미나이', emoji: '🔎', role: '🔵 조사·분석팀', cli: 'Antigravity CLI (agy)', color: '#4f7cff',
-      note: '유튜브 영상 분석, 최신 검색, 긴 자료 한 번에 읽기. 벤치마크 분석·키워드/태그 조사·반응 정리, 경쟁 사이트·SEO 점검·쇼츠 가격 전날 재확인을 맡아요.' },
-    { key: 'GPT', name: 'GPT', emoji: '🟢', role: '🟢 카피라이터', cli: 'Codex CLI', color: '#12a67c',
-      note: '짧고 톡 튀는 문구, 아이디어 여러 개 빠르게. 제목 후보 5개·썸네일 문구·퀴즈 문제, 쇼츠 첫 1초 훅 문구·제목 후보를 맡아요. 1월 2일 이후 무료 버전이라 긴 작업은 맡기지 않아요.' },
+      note: '일 나눠주기, 결과 모아 최종본 정리·문체 다듬기, 마감 관리를 맡아요. 제작 순서: GPT 제목 → 제미나이 대본 → 으악이 최종 (클로드 휴식 중 임시).' },
+    { key: '클로드', name: '클로드', emoji: '✍️', role: '🟠 작가 격 개발자 (휴식 중)', cli: 'Claude Code CLI', color: '#d97a4e',
+      note: '한도 초과로 쉬는 중이에요 (오늘 22:30 리셋 예정). 대본은 제미나이, 코드 수정안은 GPT, 최종 다듬기는 으악이가 임시로 맡아요.' },
+    { key: '제미나이', name: '제미나이', emoji: '🔎', role: '🔵 조사·분석팀 + 대본 임시 담당', cli: 'Antigravity CLI (agy)', color: '#4f7cff',
+      note: '동화·야담 대본 초안과 다듬기(5분=1,800~2,100자, 클로드 휴식 중 임시), 유튜브 영상 분석, 최신 검색, 긴 자료 한 번에 읽기. 벤치마크 분석·키워드/태그 조사·반응 정리, 경쟁 사이트·SEO 점검·쇼츠 가격 전날 재확인을 맡아요.' },
+    { key: 'GPT', name: 'GPT', emoji: '🟢', role: '🟢 카피라이터 + 코드 수정안 임시 담당', cli: 'Codex CLI', color: '#12a67c',
+      note: '짧고 톡 튀는 문구, 아이디어 여러 개 빠르게. 제목 후보 5개·썸네일 문구·퀴즈 문제, 쇼츠 첫 1초 훅 문구·제목 후보, 사이트 코드 수정안·뷰즈 지시문·상품 판정 문구 초안(클로드 휴식 중 임시)을 맡아요. 1월 2일 이후 무료 버전이라 긴 작업은 맡기지 않아요.' },
     { key: 'Hark', name: 'Hark', emoji: '🗂️', role: '비서 · 상황 확인', cli: '외부 비서 AI', color: '#b08900',
       note: '사장님 비서 AI예요. VM 상황은 hark/상황.md로 확인해요. @Hark로 부르면 으악이가 상황 파일을 갱신하고 안내해요.' },
     { key: '피클', name: '피클', emoji: '🥒', role: '검토 · 의견', cli: '외부 AI (토마토)', color: '#7bb342',
@@ -489,7 +492,8 @@
   function openRoom(n) {
     var r = null;
     for (var i = 0; i < S.rooms.length; i++) if (S.rooms[i].number === n) r = S.rooms[i];
-    S.room = { number: n, title: r ? r.title : ('방 ' + n), labels: r ? r.labels : [], typing: r ? r.typing : [], comments: [] };
+    S.room = { number: n, title: r ? r.title : ('방 ' + n), labels: r ? r.labels : [], typing: r ? r.typing : [], comments: [],
+      total: null, startIdx: 0, sinceIso: '', loadingOlder: false, notice: lsjson('aico57_notice_' + n, null) };
     hideSlash();
     $('roomListPane').hidden = true;
     $('roomView').hidden = false;
@@ -526,33 +530,147 @@
     }
   }
 
+  /* ── 댓글 대책 (v57) ─────────────────────────────────────
+     처음엔 최신 100개만, 위로 스크롤하면 옛날 100개씩 더,
+     폴링은 since 증분으로 새/바뀐 댓글만 받는다.
+     공지는 따로 보관(localStorage)해 옛날 공지도 항상 보인다. */
+  var PAGE_SIZE = 100;
+  function fetchCommentPage(n, page) {
+    return gh('/repos/' + REPO + '/issues/' + n + '/comments?per_page=' + PAGE_SIZE + '&page=' + page)
+      .then(function (arr) { return arr || []; });
+  }
+  /* 전체 total개 중 [fromIdx, toIdx) 구간만 받는다 (0-based, 오래된 순) */
+  function fetchCommentRange(n, fromIdx, toIdx) {
+    if (toIdx <= fromIdx) return Promise.resolve([]);
+    var firstPage = Math.floor(fromIdx / PAGE_SIZE) + 1;
+    var lastPage = Math.floor((toIdx - 1) / PAGE_SIZE) + 1;
+    var pages = [];
+    for (var pg = firstPage; pg <= lastPage; pg++) pages.push(pg);
+    return Promise.all(pages.map(function (pg) { return fetchCommentPage(n, pg); }))
+      .then(function (chunks) {
+        var all = [];
+        chunks.forEach(function (c) { all = all.concat(c); });
+        var offset = fromIdx - (firstPage - 1) * PAGE_SIZE;
+        return all.slice(offset, offset + (toIdx - fromIdx));
+      });
+  }
+  function rememberNotice(n, parsedList) {
+    if (!S.room || S.room.number !== n) return;
+    var best = S.room.notice || null;
+    (parsedList || []).forEach(function (m) {
+      if (m.notice && (!best || m.id > best.id)) best = m;
+    });
+    if (best && best !== S.room.notice) {
+      S.room.notice = best;
+      lsjset('aico57_notice_' + n, best);
+    }
+  }
+  /* 최신 구간에 공지가 없고 보관된 것도 없으면 옛 구간을 거슬러 한 번만 찾는다 */
+  function findNoticeBackwards(n, beforeIdx) {
+    if (!S.room || S.room.number !== n || S.room.notice || beforeIdx <= 0) return;
+    var from = Math.max(0, beforeIdx - PAGE_SIZE);
+    fetchCommentRange(n, from, beforeIdx).then(function (raw) {
+      if (!S.room || S.room.number !== n) return;
+      rememberNotice(n, raw.map(parseComment));
+      if (S.room.notice) { renderNotice(); return; }
+      findNoticeBackwards(n, from);
+    }).catch(function () {});
+  }
+  function applyIssue(issue) {
+    var labels = (issue.labels || []).map(function (l) { return typeof l === 'string' ? l : l.name; });
+    S.room.title = issue.title || S.room.title;
+    S.room.labels = labels;
+    S.room.typing = labels.filter(function (x) { return /^typing:/.test(x); }).map(function (x) { return x.replace(/^typing:/, ''); });
+    S.room.state = issue.state;
+  }
+  function afterRoomUpdate(n) {
+    renderRoomHead();
+    renderMessages();
+    markSeen(n, S.room.total || 0);
+    var r = S.rooms.filter(function (x) { return x.number === n; })[0];
+    if (r) {
+      r.title = S.room.title; r.labels = S.room.labels; r.typing = S.room.typing;
+      r.comments = S.room.total || r.comments;
+      var last = S.room.comments[S.room.comments.length - 1];
+      if (last) { r.lastText = (last.mine ? '나: ' : (last.ai ? last.name + ': ' : '')) + oneLine(last.text, 60); r.lastAt = last.at; }
+    }
+    renderRooms();
+  }
+  function loadLatest(n, issue) {
+    var total = issue.comments || 0;
+    var from = Math.max(0, total - PAGE_SIZE);
+    return fetchCommentRange(n, from, total).then(function (raw) {
+      if (!S.room || S.room.number !== n) return;
+      S.room.total = total;
+      S.room.startIdx = from;
+      S.room.comments = raw.map(parseComment);
+      S.room.sinceIso = raw.length ? (raw[raw.length - 1].updated_at || raw[raw.length - 1].created_at || '') : '';
+      rememberNotice(n, S.room.comments);
+      afterRoomUpdate(n);
+      if (!S.room.notice) findNoticeBackwards(n, from);
+    });
+  }
+  function loadOlder() {
+    if (!S.token || !S.room || S.room.loadingOlder || S.loadingRoom) return;
+    if (!S.room.startIdx) return;
+    var n = S.room.number;
+    var to = S.room.startIdx;
+    var from = Math.max(0, to - PAGE_SIZE);
+    S.room.loadingOlder = true;
+    renderMessages();
+    fetchCommentRange(n, from, to).then(function (raw) {
+      if (!S.room || S.room.number !== n) return;
+      var older = raw.map(parseComment);
+      var seen = {};
+      S.room.comments.forEach(function (m) { seen[m.id] = 1; });
+      older = older.filter(function (m) { return !seen[m.id]; });
+      S.room.comments = older.concat(S.room.comments);
+      S.room.startIdx = from;
+      rememberNotice(n, older);
+      S.room.loadingOlder = false;
+      renderMessages(true);
+    }).catch(function () {
+      if (S.room && S.room.number === n) { S.room.loadingOlder = false; renderMessages(); }
+    });
+  }
   function refreshRoom(initial) {
     if (!S.token || !S.room || S.loadingRoom) return Promise.resolve();
     var n = S.room.number;
     S.loadingRoom = true;
-    return Promise.all([
-      gh('/repos/' + REPO + '/issues/' + n),
-      gh('/repos/' + REPO + '/issues/' + n + '/comments?per_page=100')
-    ]).then(function (out) {
-      var issue = out[0] || {};
-      var comments = out[1] || [];
+    return gh('/repos/' + REPO + '/issues/' + n).then(function (issue) {
+      issue = issue || {};
       if (!S.room || S.room.number !== n) return;
-      var labels = (issue.labels || []).map(function (l) { return typeof l === 'string' ? l : l.name; });
-      S.room.title = issue.title || S.room.title;
-      S.room.labels = labels;
-      S.room.typing = labels.filter(function (x) { return /^typing:/.test(x); }).map(function (x) { return x.replace(/^typing:/, ''); });
-      S.room.comments = comments.map(parseComment);
-      S.room.state = issue.state;
-      renderRoomHead();
-      renderMessages();
-      markSeen(n, comments.length);
-      var r = S.rooms.filter(function (x) { return x.number === n; })[0];
-      if (r) {
-        r.title = S.room.title; r.labels = labels; r.typing = S.room.typing; r.comments = comments.length;
-        var last = S.room.comments[S.room.comments.length - 1];
-        if (last) { r.lastText = (last.mine ? '나: ' : (last.ai ? last.name + ': ' : '')) + oneLine(last.text, 60); r.lastAt = last.at; }
+      applyIssue(issue);
+      var total = issue.comments || 0;
+      /* 처음 열 때, 댓글 수가 줄었을 때(삭제), 기준이 없을 때는 최신 100개만 다시 */
+      if (initial || S.room.total == null || total < S.room.total || !S.room.sinceIso) {
+        return loadLatest(n, issue);
       }
-      renderRooms();
+      /* 증분: 마지막으로 본 시각 이후 새/바뀐 댓글만 (👀 반응 포함) */
+      var since = new Date(new Date(S.room.sinceIso).getTime() - 2000).toISOString();
+      return gh('/repos/' + REPO + '/issues/' + n + '/comments?per_page=' + PAGE_SIZE +
+          '&since=' + encodeURIComponent(since)).then(function (raw) {
+        if (!S.room || S.room.number !== n) return;
+        raw = raw || [];
+        if (raw.length >= PAGE_SIZE) return loadLatest(n, issue); /* 한꺼번에 몰리면 최신 구간으로 */
+        var byId = {};
+        S.room.comments.forEach(function (m) { byId[m.id] = m; });
+        var added = 0;
+        raw.forEach(function (c) {
+          var parsed = parseComment(c);
+          if (c.updated_at && c.updated_at > S.room.sinceIso) S.room.sinceIso = c.updated_at;
+          if (byId[c.id]) {
+            var idx = S.room.comments.indexOf(byId[c.id]);
+            S.room.comments[idx] = parsed;
+          } else if (!S.room.comments.length || c.id > S.room.comments[S.room.comments.length - 1].id) {
+            S.room.comments.push(parsed);
+            added++;
+          }
+        });
+        S.room.total = total;
+        rememberNotice(n, raw.map(parseComment));
+        afterRoomUpdate(n);
+      });
     }).catch(function (e) {
       if (initial) {
         $('msgs').innerHTML = '<div class="empty" style="margin:18px"><span class="emoji">🌀</span>' +
@@ -574,9 +692,10 @@
     return m.scrollHeight - m.scrollTop - m.clientHeight < 120;
   }
 
-  function renderMessages() {
+  function renderMessages(preserveScroll) {
     var box = $('msgs');
     var near = isNearBottom();
+    var prevH = box.scrollHeight, prevTop = box.scrollTop;
     var list = (S.room && S.room.comments) || [];
     if (!list.length) {
       box.innerHTML = '<div class="empty" style="margin:18px"><span class="emoji">👋</span><b>아직 대화가 없어요.</b><br>' +
@@ -592,6 +711,10 @@
       if (v.currentTime > 0) S._videoState[v.dataset.attPath] = { time: v.currentTime, paused: v.paused };
     });
     var html = '', lastDay = '';
+    if (S.room && S.room.startIdx > 0) {
+      html += '<p class="muted small" style="text-align:center;margin:10px 0">' +
+        (S.room.loadingOlder ? '옛날 대화 불러오는 중…' : '위로 스크롤하면 옛날 대화 ' + S.room.startIdx + '개를 더 볼 수 있어요') + '</p>';
+    }
     list.forEach(function (m) {
       var day = m.at ? new Date(m.at).toDateString() : '';
       if (day && day !== lastDay) {
@@ -605,17 +728,20 @@
     hydrateAttachments(box);
     Array.prototype.forEach.call(box.querySelectorAll('.bubble'), function (b) {
       b.addEventListener('pointerdown', function (e) {
-        if (e.target && e.target.closest && e.target.closest('video, .att-play')) return;
+        if (e.target && e.target.closest && e.target.closest('video, .att-play, .review-patch-button')) return;
         b._lp = setTimeout(function () { copyText(b.dataset.raw || ''); }, 550);
       });
       ['pointerup', 'pointerleave', 'pointermove', 'pointercancel'].forEach(function (ev) {
         b.addEventListener(ev, function () { clearTimeout(b._lp); });
       });
+      var patchBtn = b.querySelector('.review-patch-button');
+      if (patchBtn) patchBtn.onclick = function (e) { e.stopPropagation(); downloadReviewPatch(patchBtn); };
       var cbtn = b.querySelector('.copy');
       if (cbtn) cbtn.onclick = function (e) { e.stopPropagation(); copyText(b.dataset.raw || ''); };
     });
     renderNotice();
-    if (near || S.justSent) { box.scrollTop = box.scrollHeight; S.justSent = false; }
+    if (preserveScroll) { box.scrollTop = prevTop + (box.scrollHeight - prevH); }
+    else if (near || S.justSent) { box.scrollTop = box.scrollHeight; S.justSent = false; }
   }
 
 
@@ -807,10 +933,41 @@
     });
   }
 
+  function downloadReviewPatch(button) {
+    if (button.disabled || !window.RankingKingReviewPatch) return;
+    var status = button.parentNode.querySelector('.review-patch-state');
+    button.disabled = true;
+    status.textContent = '최신 공개 코드를 확인하고 있어요.';
+    window.RankingKingReviewPatch.build(function (url, opts) { return fetch(url, opts); })
+      .then(function (result) {
+        if (!result.patch) {
+          status.textContent = '두 수정이 모두 이미 반영돼 있어요.';
+          return;
+        }
+        var a = document.createElement('a');
+        var href = URL.createObjectURL(new Blob([result.patch], { type: 'text/x-diff;charset=utf-8' }));
+        a.href = href;
+        a.download = 'rankingking-review-' + result.base.slice(0, 8) + '.patch';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(href); }, 1000);
+        status.textContent = '검토용 패치를 받았어요. 코드 반영이나 배포는 하지 않았어요.';
+      }).catch(function (error) {
+        status.textContent = error && error.message ? error.message : '패치를 만들지 못했어요.';
+      }).finally(function () { button.disabled = false; });
+  }
+
   function messageHtml(m) {
     var mem = m.ai ? memberOf(m.name) : null;
     var split = splitAttachments(m.text);
     var bodyHtml = (split.text ? md(split.text) : '') + attHtml(split.atts);
+    if (window.RankingKingReviewPatch && window.RankingKingReviewPatch.supports(S.room, m)) {
+      bodyHtml += '<div class="review-patch"><button type="button" class="review-patch-button">검토용 수정안 받기</button>' +
+        '<span>위젯 유입 추적·크리스마스 예산 단위만 수정해요. 저장소에는 반영하지 않아요.</span>' +
+        '<a href="https://github.com/sw391011-png/sw391011-png.github.io/pull/26" target="_blank" rel="noopener noreferrer">기존 수정안 PR #26 보기</a>' +
+        '<small class="review-patch-state" role="status" aria-live="polite"></small></div>';
+    }
     if (m.mine) {
       return '<div class="msg me" style="--who:#e09428;--who-bg:#e0942822;--who-bd:#e0942855;--who-ink:#b57213">' +
         '<div class="body">' +
@@ -835,8 +992,12 @@
   /* ── 공지 고정 카드 ───────────────────────────────────── */
   function latestNotice() {
     var list = (S.room && S.room.comments) || [];
-    for (var i = list.length - 1; i >= 0; i--) if (list[i].notice) return list[i];
-    return null;
+    var best = (S.room && S.room.notice) || null;
+    for (var i = list.length - 1; i >= 0; i--) {
+      if (list[i].notice && (!best || list[i].id > best.id)) best = list[i];
+      if (list[i].notice) break;
+    }
+    return best;
   }
   function renderNotice() {
     var box = $('noticeBox');
@@ -1041,6 +1202,7 @@
       var working = typing || entry.status === 'working';
       var stateLabel, stateClass;
       if (loginNeeded || entry.status === 'login_needed') { stateLabel = '🔴 로그인 필요'; stateClass = 'vacation'; }
+      else if (entry.status === 'resting') { stateLabel = '🟠 한도 초과 휴식 중'; stateClass = 'vacation'; }
       else if (vac || entry.status === 'vacation') { stateLabel = '🟠 휴가 중'; stateClass = 'vacation'; }
       else if (working) { stateLabel = '🟢 일하는 중'; stateClass = 'typing'; }
       else if (entry.status === 'external' || m.key === 'Hark' || m.key === '피클') { stateLabel = '⚪ 외부 대기'; stateClass = ''; }
@@ -1495,6 +1657,9 @@
     $('themeBtn').onclick = cycleTheme;
     $('roomBack').onclick = closeRoom;
     if ($('btnStory')) $('btnStory').onclick = function () { if (window.__story) window.__story.open(); };
+    $('msgs').addEventListener('scroll', function () {
+      if (this.scrollTop < 80) loadOlder();
+    });
     $('btnRoomReload').onclick = function () { refreshRoom(); toast('새로고침했어요'); };
     $('btnNewRoom').onclick = openNewRoom;
     $('newRoomOk').onclick = function () {
@@ -1625,6 +1790,6 @@
   };
 
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
-    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js?v=54').catch(function () {}); });
+    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js?v=58').catch(function () {}); });
   }
 })();

@@ -76,6 +76,14 @@
    "wishKeywords"
   ].forEach(function (id) { el[id] = document.getElementById(id); });
 
+  /* 빈 상태 문구는 HTML에 넣지 않는다(검색봇이 '찜한 상품이 없어요' 같은 말을 본문으로 읽지 않게).
+     화면에서 쓸 때를 위해 data-empty-* 값을 여기서 채운다. */
+  Array.prototype.forEach.call(document.querySelectorAll(".empty[data-empty-title]"), function (box) {
+    var t = box.querySelector("strong"), sub = box.querySelector("p.muted");
+    if (t && !t.textContent) t.textContent = box.getAttribute("data-empty-title");
+    if (sub && !sub.textContent) sub.textContent = box.getAttribute("data-empty-sub") || "";
+  });
+
   /* ── utils ───────────────────────────── */
   function esc(s) {
     return String(s == null ? "" : s)
@@ -83,6 +91,14 @@
       .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   }
   function num(n) { return (n || 0).toLocaleString("ko-KR"); }
+  /* 🐔 치킨 환산: 2만 원 이상 상품 상세에만 '치킨 약 N마리' 한 줄(치킨 한 마리 2만 원 기준) */
+  function chickenLineHTML(p) {
+    if (!p || p.type === "vehicle") return "";
+    var n = Math.floor((Number(p.price) || 0) / 20000);
+    return n >= 1
+      ? '<p class="chicken-line">치킨 약 ' + n.toLocaleString("ko-KR") + '마리 <span>· 치킨 한 마리 2만 원 기준</span></p>'
+      : "";
+  }
   function norm(s) { return String(s || "").toLowerCase().replace(/\s+/g, ""); }
   function store(key, val) {
     try { if (val === undefined) return localStorage.getItem(key); localStorage.setItem(key, val); }
@@ -885,9 +901,12 @@
         '<p class="name">' + markName(p.name) + "</p>" +
         (p.type === "vehicle" ? "" : '<p class="summary">' + esc(p.summary) + "</p>") +
         priceRow +
+        verdictHTML(verdictOf(x.mall, p)) +
         (sub.length ? '<div class="sub-row">' + sub.join("") + "</div>" : "") +
         '<p class="cat">' + esc(p.categoryText) + (p.brand ? " · " + esc(p.brand) : "") + "</p>" +
         (x.note ? '<p class="wish-note">' + esc(x.note) + "</p>" : "") +
+        (mallMeta(x.mall) && mallMeta(x.mall).updatedAt
+          ? '<p class="card-fresh"><time class="rk-fresh">' + esc(freshLabel(mallMeta(x.mall).updatedAt)) + "</time></p>" : "") +
         buy +
       "</div>" +
       '<button class="card-hit" type="button" aria-label="' + esc(p.name) + ' 상세 보기"></button>' +
@@ -1261,7 +1280,7 @@
   function sigLabel(s, short, code) {
     var c = code || (s.b && s.b[0]) || "";
     var p = Math.round(Math.abs(s.pct || 0));
-    if (c === "lowest") return short ? "관측 이후 최저" : "관측 이후 최저 · 지금이 관측한 가장 낮은 가격이에요";
+    if (c === "lowest") return short ? "기록 중 최저가" : "기록 중 최저가 · 지금이 기록한 가장 낮은 가격이에요";
     if (c === "cheap") return short ? "평균 -" + p + "%" : "관측 평균가보다 " + p + "% 저렴";
     if (c === "warn") return short ? "평균 +" + p + "%" : "관측 평균가보다 " + p + "% 비쌈";
     if (c === "gouge") return short ? "거품 할인 의심" : "거품 할인 의심 · 표기 할인폭보다 실제 가격이 높아요";
@@ -1274,6 +1293,41 @@
     return "관측 " + (s.n || 0) + "일 · 최저 " + num(s.lo) + "원 · 평균 " + num(s.avg) +
       "원 · 최고 " + num(s.hi) + "원 · 현재 " + num(s.cur) + "원";
   }
+  /* 한 줄 판정(싸요 / 보통 / 비싸요). 기준은 deal-signals.json·정적 페이지와 같다.
+     기록이 12월 5일부터라 '120일 최저가' 대신 '기록 중 최저가'라고 쓴다.
+     카드 가격과 마지막 기록가가 다르면(오늘 기록이 아직 없음) 판정하지 않는다. */
+  function verdictOf(mall, p) {
+    if (!p || !p.price || p.metricText) return null;
+    var s = signalOf(mall, p.id);
+    if (!s || !s.n || s.n < 2 || !s.avg || s.cur !== p.price) return null;
+    var n = s.n, pct = (s.cur - s.avg) / s.avg * 100, pr = Math.round(Math.abs(pct));
+    if (s.lo === s.hi) return ["normal", "보통", "기록한 " + n + "일 동안 가격이 그대로예요"];
+    if (s.cur <= s.lo) return ["cheap", "싸요", "지금이 기록 중 최저가예요"];
+    if (s.cur <= s.avg * 0.98) return ["cheap", "싸요", "최근 기록 " + n + "일 평균보다 " + pr + "% 싸요"];
+    if (s.cur >= s.avg * 1.05) return ["pricey", "비싸요", "최근 기록 " + n + "일 평균보다 " + pr + "% 비싸요"];
+    if (!pr) return ["normal", "보통", "최근 기록 " + n + "일 평균과 같아요"];
+    return ["normal", "보통", "최근 기록 " + n + "일 평균보다 " + pr + "% " + (pct < 0 ? "싸요" : "비싸요")];
+  }
+  function verdictHTML(v) {
+    if (!v) return "";
+    return '<p class="card-judge"><span class="rk-verdict is-' + v[0] + '"><b>' + v[1] + "</b> <span>" +
+      esc(v[2]) + "</span></span></p>";
+  }
+  /* 카드마다 붙이는 신선도: '오늘 아침 8:06 기준' · '어제 아침 8:06 기준' · '12월 15일 8:06 기준' (한국 시간) */
+  function freshLabel(iso) {
+    var t = Date.parse(iso || "");
+    if (!isFinite(t)) return "";
+    var k = new Date(t + 9 * 3600000), now = new Date(Date.now() + 9 * 3600000);
+    var dayKey = function (d) { return d.getUTCFullYear() * 10000 + (d.getUTCMonth() + 1) * 100 + d.getUTCDate(); };
+    var y = new Date(now.getTime() - 86400000);
+    var h = k.getUTCHours(), m = k.getUTCMinutes();
+    var part = h < 6 ? "새벽" : h < 12 ? "아침" : h < 18 ? "오후" : "저녁";
+    var clock = (h > 12 ? h - 12 : h) + ":" + (m < 10 ? "0" : "") + m;
+    if (dayKey(k) === dayKey(now)) return "오늘 " + part + " " + clock + " 기준";
+    if (dayKey(k) === dayKey(y)) return "어제 " + part + " " + clock + " 기준";
+    return (k.getUTCMonth() + 1) + "월 " + k.getUTCDate() + "일 " + clock + " 기준";
+  }
+
   function priceBadge(mall, p) {
     if (!p || !p.price) return null;
     var s = signalOf(mall, p.id);
@@ -1821,7 +1875,7 @@
   function signalBadgeHTML(s) {
     if (s.days < 2) return '<span class="sig-badge neutral">기록 1일차 · 기준가 수집 중</span>';
     if (!s.varies) return '<span class="sig-badge neutral">가격 변동 없음 · 기준가 수집 중</span>';
-    if (s.cur <= s.min) return '<span class="sig-badge good">🟢 지금이 관측 최저가! 구매 타이밍</span>';
+    if (s.cur <= s.min) return '<span class="sig-badge good">🟢 지금이 기록 중 최저가! 구매 타이밍</span>';
     if (s.cur < s.avg) {
       return '<span class="sig-badge good">🟢 평균가(' + won(s.avg) + ')보다 ' +
         Math.round((s.avg - s.cur) / s.avg * 100) + '% 저렴</span>';
@@ -1839,6 +1893,11 @@
     var html = '<div class="ph-signal"><div class="sig-head">' + signalBadgeHTML(s) +
       (s.days >= 2 ? '<span class="sig-days">기록 ' + s.days + "일</span>" : "") + "</div>";
     if (s.days >= 2 && s.varies) {
+      html += '<dl class="sig-three">' +
+        '<div><dt>기록 중 최고</dt><dd>' + won(s.max) + "</dd></div>" +
+        '<div class="is-now"><dt>지금</dt><dd>' + won(s.cur) +
+          (s.cur <= s.min ? ' <span class="sig-low-flag">기록 중 최저가</span>' : "") + "</dd></div>" +
+        '<div><dt>기록 중 최저</dt><dd>' + won(s.min) + "</dd></div></dl>";
       var lo = Math.min(s.min, s.avg, s.cur), hi = Math.max(s.max, s.avg, s.cur);
       var pct = function (v) { return hi === lo ? 50 : Math.max(0, Math.min(100, (v - lo) / (hi - lo) * 100)); };
       var curPct = Math.max(5, Math.min(95, pct(s.cur)));
@@ -2680,6 +2739,7 @@
               ? '<p class="price">' + num(p.price) + "<span>원</span>" +
                 (p.basePrice && p.discountRate ? '<span class="was">' + num(p.basePrice) + "원</span>" : "") + "</p>"
               : '<p class="price-none">가격 정보 없음</p>')) +
+          chickenLineHTML(p) +
           '<p class="cat">' + esc(p.categoryText) + (p.brand ? " · " + esc(p.brand) : "") + "</p>" +
         "</div>" +
       "</div>" +
