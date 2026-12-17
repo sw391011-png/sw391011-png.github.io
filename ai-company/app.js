@@ -1,5 +1,5 @@
 /* =========================================================================
-   AI 회사 — 단톡방 (v50)  app.js
+   AI 회사 — 단톡방 (v51)  app.js
    · 방 1개 = 라벨 '단톡' 이슈 1개, 메시지 1개 = 댓글 1개 (비공개 저장소)
    · 열린 방은 8초마다 새로 읽는다. 닫힌 방은 읽지 않는다.
    · 토큰이 없을 때는 설정 탭에서만 연결을 안내한다.
@@ -822,8 +822,8 @@
     if (S.room) (S.room.typing || []).forEach(function (n) { if (typingNames.indexOf(n) < 0) typingNames.push(n); });
     var worker = (S.status && S.status.worker) || null;
     var head = worker && worker.last_seen_at
-      ? '<div class="member-head">워커 살아 있음 · 마지막 확인 ' + esc(relTime(worker.last_seen_at)) + '</div>'
-      : '<div class="member-head">직원 상태를 불러오는 중이에요</div>';
+      ? '<div class="member-head">직원 ' + MEMBERS.length + '명 · 워커 살아 있음 · 마지막 확인 ' + esc(relTime(worker.last_seen_at)) + '</div>'
+      : '<div class="member-head">직원 ' + MEMBERS.length + '명 · 상태를 불러오는 중이에요</div>';
     $('memberList').innerHTML = head + MEMBERS.map(function (m) {
       var entry = memberStatus(m);
       var vac = m.key === 'GPT' && gptVacation();
@@ -1383,6 +1383,6 @@
   };
 
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
-    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js?v=51').catch(function () {}); });
   }
 })();
