@@ -503,7 +503,7 @@ def page(path, title, description, content, *, ranking=False, jsonld="", image=N
     body_class = ' class="mall-ranking"' if ranking else ""
     heading = "" if ranking else f"\n    <h1>{escape(title.split(' | ')[0])}</h1>"
     ld_block = f"\n  {jsonld}" if jsonld else ""
-    robots = '\n  <meta name="robots" content="noindex, follow">' if noindex else ""
+    robots = '\n  <meta name="robots" content="noindex,follow">' if noindex else ""
     OUTPUT[path] = f"""<!doctype html>
 <html lang="ko">
 <head>
@@ -1772,6 +1772,10 @@ def compare_pages():
 
 # ── 🧾 상품별 가격·순위 기록 (item/) ────────────────────────────────
 ITEM_MADE = []
+# 관측 기간 내 가격이 한 번도 안 바뀐 상품 페이지. 같은 값만 늘어놓은 페이지라
+# 색인시켜 봐야 검색에 보탬이 되지 않고 얇은 페이지로 잡히므로 noindex 하고
+# sitemap.xml 에서도 뺀다(링크는 남겨 방문자·크롤러가 이어 볼 수 있게 둔다).
+ITEM_NOINDEX = set()
 
 
 def item_pages():
@@ -1781,6 +1785,7 @@ def item_pages():
     쌓인 날짜별 값만 쓴다(없는 날은 빈 칸).
     """
     ITEM_MADE.clear()
+    ITEM_NOINDEX.clear()
     cand = []
     for key in MALLS:
         try:
@@ -1831,6 +1836,7 @@ def item_pages():
         canonical = BASE + path
         prices = [v for _, v in obs]
         low, high = min(prices), max(prices)
+        flat = low == high          # 관측 기간 내 가격 변동 0원 → noindex·사이트맵 제외
         avg = round(sum(prices) / len(prices))
         now = num(p.get("price")) or prices[-1]
         low_day = next(d for d, v in obs if v == low)
@@ -1892,7 +1898,7 @@ def item_pages():
             f'<section><h2>같은 몰의 기록</h2><p>{link(ITEM_DIR + "/", "가격 기록이 쌓인 상품 모아보기")} · '
             f'{link("malls/" + key + ".html", c["ml"] + " 인기순위")} · {link("weekly/", "이번 주 가격 내린 상품")}</p></section>'
         )
-        page(path, title, desc, content, ranking=True, jsonld=ld_json({
+        page(path, title, desc, content, ranking=True, noindex=flat, jsonld=ld_json({
             "@context": "https://schema.org",
             "@graph": [
                 {"@type": "WebPage", "@id": canonical + "#page", "url": canonical,
@@ -1906,8 +1912,10 @@ def item_pages():
             ],
         }))
         LAST_MOD[path] = obs[-1][0]
+        if flat:
+            ITEM_NOINDEX.add(path)
         ITEM_MADE.append({"slug": slug, "m": key, "id": pid, "ml": c["ml"], "name": name, "low": low,
-                          "now": now, "n": c["n"], "path": path, "rank": rank_now,
+                          "now": now, "n": c["n"], "path": path, "rank": rank_now, "flat": flat,
                           "img": image_url(p.get("image")), "emoji": mall_badge(key)})
 
     if ITEM_MADE:
@@ -2529,7 +2537,9 @@ def home():
     paths.append(COMPARE_DIR + "/")
     paths += sorted(p for p in OUTPUT if p.startswith(COMPARE_DIR + "/") and not p.endswith("/"))
     paths.append(ITEM_DIR + "/")
-    paths += sorted(p for p in OUTPUT if p.startswith(ITEM_DIR + "/") and not p.endswith("/"))
+    # 가격 변동이 없어 noindex 한 상품 페이지는 사이트맵에서 뺀다(색인 신호를 한 방향으로 맞춘다).
+    paths += sorted(p for p in OUTPUT if p.startswith(ITEM_DIR + "/") and not p.endswith("/")
+                    and p not in ITEM_NOINDEX)
     paths += [s["path"] for s in SEASON_DONE.values() if s["active"]]
     paths.append("about.html")
     for url in paths:

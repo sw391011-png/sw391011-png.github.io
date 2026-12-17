@@ -17,6 +17,7 @@ python3 rankingking/tools/build_deal_signals.py   # 가격 신호·교차 비교
 - `about.html` — 몰별 원자료와 순위 기준 안내.
 - `index.html` — 홈 급상승 목록(`HOME-ITEMS`·`HOME-BASIS`)과 몰별 링크(`MALL-LINKS`).
 - `sitemap.xml` — 위에서 만든 정적 페이지 전체(`lastmod` 포함). 주간·아카이브·가격 페이지도 들어갑니다.
+  가격 변동이 없어 `noindex` 한 `item/` 상품 페이지는 여기서 빠집니다.
 - `og/{몰}.png` — 몰별 공유 썸네일(1200×630, 오늘 1위 상품명·가격·몰 이름). `malls/*.html`의 `og:image`·`twitter:image`가 이 파일을 가리킵니다.
 - `archive/{YYYY}-{MM}-w{N}.html` — 달력 기준 주(1~7일=1주)의 인기상품 스냅샷. `archive/index.html`이 목록입니다.
 - `price/{몰}-{상품ID}.html` — 30일 이상 관측된 상품의 가격 변동 페이지(아래 참고).
@@ -108,7 +109,7 @@ Pillow로 1200×630 PNG를 굽습니다(몰 이름·오늘 1위 상품명·가�
 | 산출물 | 경로 | 만드는 곳 | 기준 |
 | --- | --- | --- | --- |
 | 몰별 최저가 비교 | `compare/index.html`, `compare/{몰}-{상품ID}.html` | `compare_pages()` | `data/cross-mall.json`의 그룹 42개. 같은 몰은 최저가 하나만, 가격 0원 제외 |
-| 상품별 가격·순위 기록 | `item/index.html`, `item/{몰}-{상품ID}.html` | `item_pages()` | `data/price-history` 관측 2일 이상 → 랭킹 등장 횟수(관측 일수) 상위 300개, 몰당 최대 40개 |
+| 상품별 가격·순위 기록 | `item/index.html`, `item/{몰}-{상품ID}.html` | `item_pages()` | `data/price-history` 관측 2일 이상 → 랭킹 등장 횟수(관측 일수) 상위 300개, 몰당 최대 40개. 관측 기간 내 최저가=최고가(변동 0원)면 `noindex,follow` + `sitemap.xml` 제외, 변동이 있으면 `index` 유지·사이트맵 포함 |
 | 일별 순위 기록 | `data/rank-history/{몰}.json` | `record_ranks()` | 이 빌드부터 매일 쌓음(`days` + `ranks[상품ID][날짜]`). 없는 날은 페이지에 `—` |
 | 시즌 | `season/christmas.html`, `season/seollal.html` | `season_pages()` | 상품명·브랜드·카테고리 낱말 매칭. `SEASONS`의 `start`~`end` 안에서만 홈·내비·RSS·사이트맵 노출, 밖이면 `noindex` |
 | RSS | `rss.xml` | `rss_feed()` | 시즌(활성)·주간 2주·아카이브·비교·가격 기록·통합 랭킹. 모든 생성 페이지 `<head>`에 `<link rel="alternate">` |
