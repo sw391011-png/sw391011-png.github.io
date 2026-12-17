@@ -1,5 +1,5 @@
 /* =========================================================================
-   AI 회사 — 단톡방 (v55)  app.js
+   AI 회사 — 단톡방 (v56)  app.js
    · 방 1개 = 라벨 '단톡' 이슈 1개, 메시지 1개 = 댓글 1개 (비공개 저장소)
    · 열린 방은 8초마다 새로 읽는다. 닫힌 방은 읽지 않는다.
    · 토큰이 없을 때는 설정 탭에서만 연결을 안내한다.
@@ -11,6 +11,7 @@
    · v53: 첨부 동영상 재생. 큰 파일도 raw로 받아 방 안에서 바로 재생(▶ 버튼·일시정지·소리·전체화면).
    · v54: 역할분담 공지(12월 17일부터) 반영. 클로드 작가 격 개발자, 제미나이 조사·분석팀, GPT 카피라이터, 으악이 방장.
    · v55: 클로드 한도 초과 임시 재분담. 클로드 휴식 중 표시, 대본은 제미나이, 코드 수정안은 GPT, 최종 다듬기는 으악이.
+   · v56: 댓글 100개 넘는 방도 전부 읽는다(페이지네이션). 최신 메시지가 사라져 보이던 문제 수정.
    ========================================================================= */
 (function () {
   'use strict';
@@ -524,13 +525,26 @@
     }
   }
 
+  function fetchAllComments(n) {
+    var all = [];
+    function page(p) {
+      return gh('/repos/' + REPO + '/issues/' + n + '/comments?per_page=100&page=' + p)
+        .then(function (arr) {
+          arr = arr || [];
+          all = all.concat(arr);
+          return arr.length === 100 ? page(p + 1) : all;
+        });
+    }
+    return page(1);
+  }
+
   function refreshRoom(initial) {
     if (!S.token || !S.room || S.loadingRoom) return Promise.resolve();
     var n = S.room.number;
     S.loadingRoom = true;
     return Promise.all([
       gh('/repos/' + REPO + '/issues/' + n),
-      gh('/repos/' + REPO + '/issues/' + n + '/comments?per_page=100')
+      fetchAllComments(n)
     ]).then(function (out) {
       var issue = out[0] || {};
       var comments = out[1] || [];
