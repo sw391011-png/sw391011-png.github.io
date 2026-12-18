@@ -1436,7 +1436,7 @@ def total_static(index):
     car_html = (f'<h3>자동차 월간 판매 1위</h3><p class="ts-note">자동차는 가격 대신 지난달 국내 판매 대수(도매 기준)로 공개돼 따로 모았어요.</p>'
                 f'<ul class="ts-kings">{"".join(cars)}</ul>') if cars else ""
     html = (f'<section class="ts" id="totalStatic" aria-labelledby="tsTitle">\n'
-            f'  <h2 id="tsTitle">통합 랭킹 TOP 20 <small>{escape(when)} 기준</small></h2>\n'
+            f'  <h2 id="tsTitle">몰 균형 추천 TOP 20 <small>{escape(when)} 기준</small></h2>\n'
             f'  <p class="ts-note">몰 안에서의 백분위로 환산한 순위·평점·후기·순위 변동·할인·가격 내림을 100점 만점으로 합친 점수예요. '
             f'몰당 최대 3개로 제한하고 같은 몰이 연속 나오지 않게 섞었습니다(섞은 순서라 바로 아래 행보다 점수가 높을 수 있어요). '
             f'"지표 n/6"은 그 몰이 실제로 공개한 지표 수예요.</p>\n'
@@ -1452,7 +1452,7 @@ def total_static(index):
                       lambda m: m.group(1) + "갱신 " + escape(when) + m.group(2), html_doc)
     n_malls = len({it["m"] for it in items if not it["vehicle"]})
     stats = (f'<div class="tot-stat"><b>{n_malls}개</b><span>쇼핑몰</span></div>\n'
-             f'      <div class="tot-stat"><b>{len(items):,}개</b><span>상품</span></div>\n'
+             f'      <div class="tot-stat"><b>{sum(not it["vehicle"] for it in items):,}개</b><span>상품</span></div>\n'
              f'      <div class="tot-stat"><b>{escape(when)}</b><span>기준 (매일 아침 8시쯤 갱신)</span></div>')
     html_doc = re.sub(r'(<div class="tot-stats" id="totStats">\n      ).*?(\n    </div>)',
                       lambda m: m.group(1) + stats + m.group(2), html_doc, count=1, flags=re.S)
