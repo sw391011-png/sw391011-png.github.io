@@ -1,89 +1,89 @@
 {
- "updated": "2026-12-18T09:45:19+09:00",
+ "updated": "2026-12-18T09:55:42+09:00",
  "items": [
   {
    "ticker": "000660",
    "market": "KR",
-   "per": 4.72,
-   "pbr": 2.85,
+   "per": 4.82,
+   "pbr": 2.91,
    "eps": 261625.0,
    "bps": 433826.0,
-   "cnsPer": 3.49,
+   "cnsPer": 3.56,
    "divYield": 1.85,
    "foreignRate": 49.07,
    "targetPrice": 2920952.0,
    "recommend": "4.00",
-   "marketValue": "873조 6,037억"
+   "marketValue": "890조 9,203억"
   },
   {
    "ticker": "005380",
    "market": "KR",
-   "per": 9.47,
+   "per": 9.52,
    "pbr": 0.61,
    "eps": 28621.0,
    "bps": 443872.0,
-   "cnsPer": 8.25,
+   "cnsPer": 8.29,
    "divYield": 3.77,
    "foreignRate": 23.59,
    "targetPrice": 473333.0,
    "recommend": "4.00",
-   "marketValue": "55조 1,394억"
+   "marketValue": "55조 4,446억"
   },
   {
    "ticker": "005930",
    "market": "KR",
-   "per": 5.64,
-   "pbr": 1.93,
+   "per": 5.67,
+   "pbr": 1.94,
    "eps": 31809.0,
    "bps": 92903.0,
-   "cnsPer": 3.96,
+   "cnsPer": 3.98,
    "divYield": 3.3,
    "foreignRate": 45.61,
    "targetPrice": 460000.0,
    "recommend": "4.00",
-   "marketValue": "1,048조 2,378억"
+   "marketValue": "1,054조 6,687억"
   },
   {
    "ticker": "010120",
    "market": "KR",
-   "per": 50.11,
-   "pbr": 9.18,
+   "per": 50.37,
+   "pbr": 9.23,
    "eps": 3091.0,
    "bps": 16872.0,
-   "cnsPer": 41.54,
+   "cnsPer": 41.75,
    "divYield": 0.4,
    "foreignRate": 18.44,
    "targetPrice": 253895.0,
    "recommend": "4.00",
-   "marketValue": "23조 2,350억"
+   "marketValue": "23조 3,550억"
   },
   {
    "ticker": "012450",
    "market": "KR",
-   "per": 22.85,
-   "pbr": 2.99,
+   "per": 22.74,
+   "pbr": 2.98,
    "eps": 28364.0,
    "bps": 216471.0,
-   "cnsPer": 20.99,
+   "cnsPer": 20.9,
    "divYield": 1.1,
    "foreignRate": 45.04,
    "targetPrice": 1189000.0,
    "recommend": "4.00",
-   "marketValue": "33조 4,131억"
+   "marketValue": "33조 2,584억"
   },
   {
    "ticker": "035420",
    "market": "KR",
-   "per": 13.87,
+   "per": 13.91,
    "pbr": 0.82,
    "eps": 10869.0,
    "bps": 183891.0,
-   "cnsPer": 13.08,
+   "cnsPer": 13.12,
    "divYield": 1.76,
    "foreignRate": 34.57,
    "targetPrice": 288238.0,
    "recommend": "4.00",
-   "marketValue": "23조 9,301억"
+   "marketValue": "23조 9,936억"
   },
   {
    "ticker": "047810",
@@ -116,30 +116,30 @@
   {
    "ticker": "267260",
    "market": "KR",
-   "per": 23.95,
-   "pbr": 8.74,
+   "per": 24.08,
+   "pbr": 8.79,
    "eps": 23385.0,
    "bps": 64055.0,
-   "cnsPer": 23.39,
+   "cnsPer": 23.51,
    "divYield": 1.65,
    "foreignRate": 32.87,
    "targetPrice": 831158.0,
    "recommend": "4.00",
-   "marketValue": "20조 1,864억"
+   "marketValue": "20조 2,945억"
   },
   {
    "ticker": "298040",
    "market": "KR",
-   "per": 31.66,
-   "pbr": 7.67,
+   "per": 31.8,
+   "pbr": 7.71,
    "eps": 70186.0,
    "bps": 289626.0,
-   "cnsPer": 27.07,
+   "cnsPer": 27.19,
    "divYield": 0.34,
    "foreignRate": 25.87,
    "targetPrice": 3416667.0,
    "recommend": "4.00",
-   "marketValue": "20조 7,191억"
+   "marketValue": "20조 8,124억"
   },
   {
    "per": null,
@@ -156,7 +156,7 @@
   {
    "per": null,
    "pbr": 4.57089,
-   "eps": 12.57,
+   "eps": 12.37,
    "marketCap": 2805252227072,
    "divYield": null,
    "high52w": 287.2,
@@ -192,7 +192,7 @@
   {
    "per": null,
    "pbr": 41.79361,
-   "eps": 1.49,
+   "eps": 1.52,
    "marketCap": 469370142720,
    "divYield": null,
    "high52w": 212.94,
