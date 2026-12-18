@@ -303,7 +303,7 @@
     return '<article class="top1-card is-multi" data-key="' + esc(e.key) + '">' +
       '<div class="t1-head"><a class="t1-mall" href="../malls/' + esc(e.key) + '.html">' + esc(mallDisplay(e.key)) + "</a>" +
       '<span class="t1-flag ' + e.change.type + '" title="' + esc(e.change.text) + '">' + esc(e.change.text) + "</span></div>" +
-      '<div class="t1-multi-head">1위 상품 <b>' + e.count + "</b>개</div>" +
+      '<div class="t1-multi-head">1위 상품 <b>' + e.count + "</b>개 <span class=\"t1-multi-note\">탭·카테고리별 1위 포함</span></div>" +
       '<ul class="t1-multi">' + rows + "</ul></article>";
   }
 

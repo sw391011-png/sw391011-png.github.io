@@ -49,6 +49,7 @@
 /* 한 몰에 1위 상품이 여럿일 때(탭·카테고리별 1위) — 컴팩트 목록 */
 .t1-multi-head{font-size:10.5px;font-weight:650;color:var(--muted);letter-spacing:-.01em;margin-top:-2px}
 .t1-multi-head b{color:var(--text);font-weight:800}
+.t1-multi-note{font-weight:500;color:var(--muted)}
 .t1-multi{display:flex;flex-direction:column;gap:0}
 .t1-mrow{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line);min-width:0}
 .t1-mrow:first-child{border-top:0;padding-top:2px}

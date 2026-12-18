@@ -1,4 +1,4 @@
-/* 랭킹킹 — 12월 국산차 판매 순위 (/rankingking/car-rank/)
+/* 랭킹킹 — 국산차 월간 판매 순위 (/rankingking/car-rank/)
    data/hyundai.json · data/kia.json 의 실제 vehicle 상품(stats.sales·metricText·category)만 읽어
    현대·기아 월간 국내 판매 대수 순위를 비교합니다. 가격 등 없는 수치는 만들지 않습니다. */
 (function () {
