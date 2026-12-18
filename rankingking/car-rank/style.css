@@ -1,0 +1,97 @@
+/* 12월 국산차 판매 순위 전용 */
+.filter-card{display:flex;flex-direction:column;gap:10px;padding:14px}
+.filter-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.tab-desc{font-size:12px;font-weight:600;color:var(--muted)}
+.sub-label{flex:0 0 34px;font-size:11px;font-weight:750;color:var(--muted);letter-spacing:-.01em}
+
+/* TOP 3 */
+.podium{display:grid;grid-template-columns:1fr;gap:10px}
+.pod{position:relative;display:flex;flex-direction:column;gap:8px;padding:14px;background:var(--surface);border:1px solid var(--line);border-radius:16px;min-width:0;overflow:hidden}
+.pod.is-first{border-color:var(--text);box-shadow:0 0 0 2px var(--text) inset}
+.pod-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pod-rank{display:inline-flex;align-items:baseline;gap:2px;font-size:12px;font-weight:800;letter-spacing:-.02em;color:var(--muted)}
+.pod-rank b{font-size:22px;font-weight:900;color:var(--text);line-height:1;letter-spacing:-.05em}
+.pod.is-first .pod-rank b{color:var(--accent)}
+.pod-brand{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:6px;font-size:10.5px;font-weight:750;letter-spacing:-.01em;background:var(--soft);color:var(--text-2)}
+.pod-brand.hyundai{background:#EEF2FF;color:#2B4BCB}
+.pod-brand.kia{background:#FEF2F2;color:#B91C1C}
+.pod-img{width:100%;height:118px;display:flex;align-items:center;justify-content:center;background:var(--image);border-radius:12px;overflow:hidden}
+.pod-img img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.pod-name{font-size:19px;font-weight:800;letter-spacing:-.04em;line-height:1.25}
+.pod-name a:hover{text-decoration:underline;text-underline-offset:2px}
+.pod-meta{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.pod-units{font-size:20px;font-weight:850;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.pod-units small{font-size:11.5px;font-weight:600;color:var(--muted);margin-left:3px}
+.pod-cat{font-size:11px;font-weight:600;color:var(--muted)}
+.pod-bar{height:6px;border-radius:99px;background:var(--soft);overflow:hidden}
+.pod-bar i{display:block;height:100%;border-radius:99px;background:var(--text)}
+.pod.is-first .pod-bar i{background:var(--accent)}
+.pod-share{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+
+/* 전체 순위 */
+.rank-list{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.rk-row{display:flex;align-items:center;gap:10px;padding:11px 13px;border-top:1px solid var(--line);min-width:0}
+.rk-row:first-child{border-top:0}
+.rk-no{flex:0 0 28px;text-align:center;font-size:15px;font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums}
+.rk-row.is-top .rk-no{color:var(--text)}
+.rk-img{flex:0 0 62px;width:62px;height:48px;border-radius:9px;background:var(--image);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.rk-img img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.rk-main{flex:1 1 auto;min-width:0}
+.rk-title{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.rk-name{font-size:14px;font-weight:750;letter-spacing:-.03em;line-height:1.3}
+.rk-name a:hover{text-decoration:underline;text-underline-offset:2px}
+.rk-cat{font-size:10.5px;font-weight:600;color:var(--muted)}
+.rk-brand{display:inline-flex;align-items:center;height:19px;padding:0 6px;border-radius:5px;font-size:10px;font-weight:750;letter-spacing:-.01em;background:var(--soft);color:var(--text-2)}
+.rk-brand.hyundai{background:#EEF2FF;color:#2B4BCB}
+.rk-brand.kia{background:#FEF2F2;color:#B91C1C}
+.rk-bar{margin-top:5px;height:5px;border-radius:99px;background:var(--soft);overflow:hidden}
+.rk-bar i{display:block;height:100%;border-radius:99px;background:var(--text-2);opacity:.55}
+.rk-row.is-top .rk-bar i{background:var(--accent);opacity:1}
+.rk-side{flex:0 0 auto;text-align:right}
+.rk-side b{display:block;font-size:14.5px;font-weight:850;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.2}
+.rk-side b small{font-size:10.5px;font-weight:600;color:var(--muted);margin-left:1px}
+.rk-side span{display:block;margin-top:2px;font-size:10.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+
+/* 브랜드 비교 */
+.brand-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.brand-card{padding:14px;background:var(--surface);border:1px solid var(--line);border-radius:14px;min-width:0}
+.brand-card .bc-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.brand-card h3{font-size:14px;font-weight:800;letter-spacing:-.03em}
+.brand-card .bc-total{margin-top:6px;font-size:22px;font-weight:850;letter-spacing:-.045em;font-variant-numeric:tabular-nums;line-height:1.2}
+.brand-card .bc-total small{font-size:11px;font-weight:600;color:var(--muted);margin-left:2px}
+.brand-card .bc-sub{margin-top:3px;font-size:11px;color:var(--muted);line-height:1.5}
+.brand-card .bc-bar{margin-top:9px;height:6px;border-radius:99px;background:var(--soft);overflow:hidden}
+.brand-card .bc-bar i{display:block;height:100%;border-radius:99px}
+.brand-card.hyundai .bc-bar i{background:#3157E8}
+.brand-card.kia .bc-bar i{background:#DC2626}
+.brand-card .bc-win{margin-top:9px;padding-top:8px;border-top:1px dashed var(--line);font-size:11px;color:var(--text-2);letter-spacing:-.01em}
+.brand-card .bc-win b{font-weight:750}
+
+.cmp-wrap{margin-top:10px;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow-x:auto}
+.cmp-table{width:100%;border-collapse:collapse;font-size:12px;min-width:360px}
+.cmp-table th,.cmp-table td{padding:9px 10px;text-align:right;border-top:1px solid var(--line);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cmp-table thead th{border-top:0;font-size:10.5px;font-weight:700;color:var(--muted);letter-spacing:-.01em}
+.cmp-table th:first-child,.cmp-table td:first-child{text-align:left;font-weight:700;color:var(--text-2)}
+.cmp-table td.num{font-weight:650}
+.cmp-table td.num small{font-weight:500;color:var(--muted-2);margin-left:2px}
+.cmp-table td.zero{color:var(--muted-2);font-weight:500}
+.cmp-table tfoot td{font-weight:800;color:var(--text);border-top:1.5px solid var(--line-strong)}
+
+#brandNotes p{font-size:12px;line-height:1.68;color:var(--text-2);letter-spacing:-.02em;word-break:keep-all;margin-top:8px}
+#brandNotes p:first-child{margin-top:0}
+#brandNotes p b{color:var(--text);font-weight:750}
+#brandNotes a{color:var(--accent);text-decoration:underline;text-underline-offset:2px}
+
+@media (min-width:640px){
+  .podium{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .pod.is-first{order:-1}
+}
+@media (max-width:420px){
+  .rk-img{flex-basis:52px;width:52px;height:42px}
+  .rk-row{gap:8px;padding:10px}
+  .rk-no{flex-basis:22px;font-size:13px}
+  .rk-side b{font-size:13.5px}
+  .brand-cards{grid-template-columns:1fr 1fr;gap:8px}
+  .brand-card{padding:11px}
+  .brand-card .bc-total{font-size:18px}
+}
