@@ -2908,6 +2908,11 @@ def home():
         ("./compare/", "몰별 최저가 비교 — 같은 상품 가격 나란히"),
         ("./item/", "상품별 가격·순위 기록"),
         ("./weekly/", "이번 주 가격 내린 상품·새로 뜬 상품"),
+        ("./daiso-code/", "다이소 품번 검색 — 상품 번호·이름으로 찾기"),
+        ("./daiso-category/", "다이소 카테고리별 1등 — 11개 대분류 오늘 1위"),
+        ("./car-rank/", "국산차 월간 판매 순위 — 12월 최신·11월 실적 (현대·기아)"),
+        ("./daily-top1/", "날짜별 1등 기록 — 달력·타임라인"),
+        ("./daiso-checklist/", "다이소 매장용 체크리스트 (인쇄·PDF)"),
         ("./ott.html", "OTT 순위"),
         ("./seller.html", "셀러용 소싱 보드"),
         ("./guide.html", "랭킹킹 구매 가이드"),
@@ -2961,7 +2966,15 @@ def home():
     ET.register_namespace("", ns)
     root = ET.Element(f"{{{ns}}}urlset")
     paths = ["", "total.html", "ott.html", "guide.html", "privacy.html", "seller.html",
-             "daiso-storage.html", "market-notes.html"]
+             "daiso-storage.html", "market-notes.html",
+             "daiso-code/", "daiso-category/", "car-rank/", "daily-top1/", "daiso-checklist/"]
+    # 품번 검색·카테고리 1등·국산차 순위·날짜별 1등·매장 체크리스트는 data/*.json 을 브라우저에서 읽는
+    # 손으로 만든 페이지다. 매일 다시 만드는 sitemap 에서 빠지지 않게 여기에 적고,
+    # lastmod 는 원자료 갱신일을 쓴다.
+    new_pages_day = str(data("index").get("updatedAt") or "")[:10]
+    if new_pages_day:
+        for _np in ("daiso-code/", "daiso-category/", "car-rank/", "daily-top1/", "daiso-checklist/"):
+            LAST_MOD.setdefault(_np, new_pages_day)
     paths += [p for p in OUTPUT if p.startswith("malls/")]
     paths.append("weekly/")
     paths += sorted((f"weekly/{p.name}" for p in (ROOT / "weekly").glob("*-W*.html")
