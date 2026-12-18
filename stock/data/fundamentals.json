@@ -1,11 +1,11 @@
 {
- "updated": "2026-12-18T13:45:30+09:00",
+ "updated": "2026-12-18T13:55:37+09:00",
  "items": [
   {
    "ticker": "000660",
    "market": "KR",
-   "per": 4.69,
-   "pbr": 2.83,
+   "per": 4.68,
+   "pbr": 2.82,
    "eps": 261625.0,
    "bps": 433826.0,
    "cnsPer": 3.46,
@@ -13,21 +13,21 @@
    "foreignRate": 49.07,
    "targetPrice": 2920952.0,
    "recommend": "4.00",
-   "marketValue": "867조 2,425억"
+   "marketValue": "865조 1,221억"
   },
   {
    "ticker": "005380",
    "market": "KR",
-   "per": 9.59,
+   "per": 9.61,
    "pbr": 0.62,
    "eps": 28621.0,
    "bps": 443872.0,
-   "cnsPer": 8.36,
+   "cnsPer": 8.37,
    "divYield": 3.77,
    "foreignRate": 23.59,
    "targetPrice": 473333.0,
    "recommend": "4.00",
-   "marketValue": "55조 8,516억"
+   "marketValue": "55조 9,533억"
   },
   {
    "ticker": "005930",
@@ -60,16 +60,16 @@
   {
    "ticker": "012450",
    "market": "KR",
-   "per": 22.35,
-   "pbr": 2.93,
+   "per": 22.28,
+   "pbr": 2.92,
    "eps": 28364.0,
    "bps": 216471.0,
-   "cnsPer": 20.54,
+   "cnsPer": 20.48,
    "divYield": 1.1,
    "foreignRate": 45.04,
    "targetPrice": 1189000.0,
    "recommend": "4.00",
-   "marketValue": "32조 6,912억"
+   "marketValue": "32조 5,881억"
   },
   {
    "ticker": "035420",
@@ -116,30 +116,30 @@
   {
    "ticker": "267260",
    "market": "KR",
-   "per": 23.82,
-   "pbr": 8.7,
+   "per": 23.78,
+   "pbr": 8.68,
    "eps": 23385.0,
    "bps": 64055.0,
-   "cnsPer": 23.26,
+   "cnsPer": 23.22,
    "divYield": 1.65,
    "foreignRate": 32.87,
    "targetPrice": 831158.0,
    "recommend": "4.00",
-   "marketValue": "20조 783억"
+   "marketValue": "20조 422억"
   },
   {
    "ticker": "298040",
    "market": "KR",
-   "per": 31.56,
-   "pbr": 7.65,
+   "per": 31.45,
+   "pbr": 7.62,
    "eps": 70186.0,
    "bps": 289626.0,
-   "cnsPer": 26.99,
+   "cnsPer": 26.89,
    "divYield": 0.34,
    "foreignRate": 25.87,
    "targetPrice": 3416667.0,
    "recommend": "4.00",
-   "marketValue": "20조 6,539억"
+   "marketValue": "20조 5,793억"
   },
   {
    "per": null,
@@ -156,7 +156,7 @@
   {
    "per": null,
    "pbr": 4.57089,
-   "eps": 12.37,
+   "eps": 12.57,
    "marketCap": 2805252227072,
    "divYield": null,
    "high52w": 287.2,
@@ -192,7 +192,7 @@
   {
    "per": null,
    "pbr": 41.79361,
-   "eps": 1.52,
+   "eps": 1.49,
    "marketCap": 469370142720,
    "divYield": null,
    "high52w": 212.94,
