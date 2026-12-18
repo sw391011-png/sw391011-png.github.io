@@ -1489,6 +1489,7 @@ def total_page(index):
     updated = data("index").get("updatedAt")
     if updated:
         LAST_MOD["total.html"] = str(updated)[:10]
+        LAST_MOD[""] = str(updated)[:10]  # 홈도 같은 원자료로 매일 다시 만든다
 
 
 # ── 빈 섹션 숨기기 ─────────────────────────────────────────────────
@@ -2888,7 +2889,7 @@ def home():
     replace_block(
         "HOME-INTRO",
         f'<section class="intro" id="intro" aria-labelledby="introTitle">\n'
-        f'  <h1 id="introTitle">오늘 모두가 산 1등, 한 화면에</h1>\n'
+        f'  <h1 id="introTitle"><span class="intro-brand">랭킹킹 · 쇼핑몰 인기순위 모음</span>오늘 모두가 산 1등, 한 화면에</h1>\n'
         f'  <p class="intro-promise">다이소·올리브영·무신사 등 {MALL_COUNT_TEXT}가 공개한 판매 1위를 매일 아침 모아 보여 드려요.</p>\n'
         + today_line +
         f'  <details class="intro-tops" open><summary>오늘 몰별 1위 ({len(tops)}개 쇼핑몰)</summary>'
