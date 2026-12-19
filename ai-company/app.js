@@ -14,6 +14,7 @@
    · v56: 댓글 100개 넘는 방도 전부 읽는다(페이지네이션). 최신 메시지가 사라져 보이던 문제 수정.
    · v57: 댓글 대책. 처음엔 최신 100개만, 위로 스크롤하면 옛날 100개씩, 새 메시지는 since 증분으로만 받는다. 공지는 따로 보관해 항상 보인다.
    · v59: 원래 역할분담 복귀. 클로드 작가 격 개발자, 제미나이 조사·분석팀, GPT 카피라이터, 으악이 방장. 제작 순서 GPT 제목 → 클로드 대본 → 제미나이 검토 → 으악이 최종.
+   · v60: 동화 탭을 없애고, 단톡 동화방 입력창 옆 「📖 동화」 버튼으로 연다.
    ========================================================================= */
 (function () {
   'use strict';
@@ -355,7 +356,7 @@
   /* ── 탭 ───────────────────────────────────────────────── */
   function goTab(tab) {
     S.tab = tab;
-    var views = { chat: 'view-chat', story: 'view-story', todo: 'view-todo', members: 'view-members', settings: 'view-settings' };
+    var views = { chat: 'view-chat', todo: 'view-todo', members: 'view-members', settings: 'view-settings' };
     Object.keys(views).forEach(function (k) { $(views[k]).classList.toggle('active', k === tab); });
     var btns = document.querySelectorAll('.tabbar button');
     for (var i = 0; i < btns.length; i++) btns[i].classList.toggle('active', btns[i].dataset.tab === tab);
@@ -515,6 +516,8 @@
   function renderRoomHead() {
     if (!S.room) return;
     $('roomTitle').textContent = S.room.title || ('방 ' + S.room.number);
+    // 동화방에서만 「📖 동화」 버튼을 보여 준다
+    var sb = $('btnStory'); if (sb) sb.hidden = !(/동화/.test(S.room.title || '') && window.__story);
     var st = $('roomStatus');
     var typing = S.room.typing || [];
     if (typing.length) {
@@ -1653,6 +1656,7 @@
     });
     $('themeBtn').onclick = cycleTheme;
     $('roomBack').onclick = closeRoom;
+    if ($('btnStory')) $('btnStory').onclick = function () { if (window.__story) window.__story.open(); };
     $('msgs').addEventListener('scroll', function () {
       if (this.scrollTop < 80) loadOlder();
     });
