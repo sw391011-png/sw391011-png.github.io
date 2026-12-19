@@ -459,6 +459,9 @@
     });
     $("giftNote").textContent = r.block ? "금품 대신 마음을 전하는 방법이에요" : TASTE[r.taste].label + " 기준으로 가격대별로 골랐어요";
 
+    /* 랭킹킹 인기 선물 (실패해도 위 판정에는 영향 없음) */
+    try { renderRankingGifts(r); } catch (e) { var rkBox = $("rkGiftCard"); if (rkBox) rkBox.hidden = true; }
+
     /* 지뢰 */
     var ml = $("mineList");
     ml.innerHTML = "";
@@ -497,6 +500,214 @@
       void card.offsetWidth;
       card.style.animation = "";
     }
+  }
+
+  /* ── 랭킹킹 인기 선물 연동 (읽기 전용) ─────────────────── */
+  var RK_MALLS = [
+    { key: "kakao", badge: "카카오 선물하기", emoji: "🎁", tab: "ranking" },
+    { key: "oliveyoung", badge: "올리브영", emoji: "🧴", tab: "selling" },
+    { key: "daiso", badge: "다이소", emoji: "🛒", tab: "daily" },
+    { key: "kurly", badge: "마켓컬리", emoji: "🥬", tab: "ranking" },
+    { key: "emart", badge: "이마트", emoji: "🟠", tab: "all" }
+  ];
+  var RK_BASE = "../rankingking/data/";
+  var RK_HOME = "/rankingking/";
+  var RK_MALL_BONUS = { kakao: 1.5, oliveyoung: 0.6, daiso: 0, kurly: -0.2, emart: -0.4 };
+  /* 선물로 어색한 생활 소모품·생활용품 */
+  var RK_SKIP = ["화장지", "휴지", "물티슈", "키친타월", "키친타올", "주방티슈", "세제", "쓰레기", "봉투", "건전지", "생수", "두부", "계란", "달걀", "라면", "즉석밥", "생리대", "기저귀", "리필", "티슈", "고양이", "강아지", "사료", "반려", "배변", "화장솜", "면봉", "치약", "칫솔", "수세미", "행주", "고무장갑", "호일", "이쑤시개", "빨대", "스펀지", "걸레", "대걸레", "섬유유연제", "제습", "탈취", "벌레", "우산"];
+  /* 선물에 어울리는 낱말 */
+  var RK_GIFT_WORDS = ["선물", "세트", "기프트", "케이크", "과일", "한우", "갈비", "홍삼", "비타민", "유산균", "영양", "견과", "꿀", "초콜릿", "쿠키", "커피", "원두", "티백", "향수", "퍼퓸", "디퓨저", "캔들", "핸드크림", "크림", "세럼", "에센스", "립", "틴트", "쿠션", "마스크팩", "선크림", "바디", "샴푸", "헤어", "텀블러", "머그", "보틀", "키링", "파우치", "양말", "머플러", "장갑", "무드등", "가습", "담요", "이불", "와인", "떡", "빵", "꽃", "화분", "목걸이", "귀걸이", "팔찌", "시계", "지갑", "가방", "레고", "퍼즐", "보드게임", "키즈", "아동", "입욕", "배쓰", "홍차", "녹차", "볼펜", "다이어리", "노트", "스티커", "인형", "장난감", "피규어", "블록", "문구"];
+  /* 마트·컬리는 장보기용 생필품이 많아 선물용 낱말이 있을 때만 고른다 */
+  var RK_GROCERY_WORDS = ["선물", "세트", "한우", "과일", "홍삼", "견과", "꿀", "케이크", "초콜릿", "와인", "갈비", "스테이크", "굴비", "참치", "오메가", "유산균", "비타민", "영양", "커피", "원두", "티백", "떡", "빵", "샴페인", "막걸리", "전복", "장어", "안심", "등심", "채끝", "불고기", "치즈", "버터", "대추", "곶감", "사과", "귤", "딸기", "샤인머스캣", "포도", "멜론"];
+  var rkCache = null, rkSeq = 0;
+
+  function rkHasAny(text, words) {
+    for (var i = 0; i < words.length; i++) if (text.indexOf(words[i]) >= 0) return true;
+    return false;
+  }
+  function rkCountWords(text, words) {
+    var n = 0;
+    for (var i = 0; i < words.length; i++) if (text.indexOf(words[i]) >= 0) n++;
+    return n;
+  }
+  function rkFetch(url) {
+    var opts = { cache: "no-store" };
+    var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 6000) : null;
+    if (ctrl) opts.signal = ctrl.signal;
+    function done() { if (timer) clearTimeout(timer); }
+    return fetch(url, opts).then(function (res) {
+      done();
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return res.json();
+    }, function (err) { done(); throw err; });
+  }
+  function rkFlatten(meta, d) {
+    if (!d || !d.tabs || !d.products || typeof d.products !== "object") return null;
+    var tabKey = d.tabs[meta.tab] ? meta.tab : Object.keys(d.tabs)[0];
+    if (!tabKey) return null;
+    var tab = d.tabs[tabKey] || {}, rows = Array.isArray(tab.items) ? tab.items : [];
+    var count = Number(tab.count) || rows.length || 100;
+    var out = [];
+    rows.forEach(function (row) {
+      var id = row && row.id != null ? String(row.id) : "";
+      var p = d.products[id];
+      var rank = Number(row && row.rank);
+      if (!p || typeof p.name !== "string" || typeof p.price !== "number" || !(p.price > 0) || !(rank >= 1)) return;
+      var cat = p.category && typeof p.category === "object" ? [p.category.large, p.category.middle, p.category.small].filter(Boolean).join(" ") : "";
+      var catText = cat + " " + (p.categoryText || "");
+      out.push({
+        mall: meta.key, badge: meta.badge, emoji: meta.emoji, tab: tabKey,
+        id: id, rank: rank, count: count, name: p.name.replace(/\s+/g, " ").trim(),
+        price: p.price, image: typeof p.image === "string" ? p.image : "",
+        text: (p.name + " " + catText + " " + (p.summary || "")), cats: catText
+      });
+    });
+    return out.length ? { key: meta.key, items: out } : null;
+  }
+  function rkLoadAll() {
+    if (rkCache) return rkCache;
+    rkCache = Promise.all(RK_MALLS.map(function (meta) {
+      return rkFetch(RK_BASE + meta.key + ".json")
+        .then(function (d) { return rkFlatten(meta, d); })
+        .catch(function () { return null; });
+    })).then(function (arr) {
+      var ok = arr.filter(Boolean);
+      if (!ok.length) rkCache = null;
+      return ok;
+    });
+    return rkCache;
+  }
+  function rkEligible(x, budget) {
+    if (!(x.price > 0) || x.price > budget) return false;
+    if (rkHasAny(x.text, RK_SKIP)) return false;
+    if (x.mall === "kurly" || x.mall === "emart") {
+      if (!rkHasAny(x.text, RK_GROCERY_WORDS)) return false;
+    }
+    if (x.mall === "daiso") {
+      if (/청소\/욕실|반려동물|공구\/디지털/.test(x.cats)) return false;
+    }
+    if (x.mall === "oliveyoung" && x.rank > 30 && !rkHasAny(x.text, RK_GIFT_WORDS)) return false;
+    return true;
+  }
+  function rkScore(x, budget) {
+    var fit = Math.min(1, x.price / budget);            /* 예산에 가까울수록 */
+    var rank = 1 - Math.min(x.rank, x.count) / (x.count + 1); /* 몰 안 순위가 높을수록 */
+    var gw = rkCountWords(x.text, RK_GIFT_WORDS);
+    return rank * 3 + fit * 3 + Math.min(gw, 2) * 1.2 + (RK_MALL_BONUS[x.mall] || 0);
+  }
+  function rkPick(malls, budget) {
+    var strict = [], loose = [], all = [];
+    malls.forEach(function (m) {
+      m.items.forEach(function (x) {
+        if (x.price > budget) return;
+        all.push(x);
+        if (rkEligible(x, budget)) {
+          var row = { x: x, s: rkScore(x, budget) };
+          strict.push(row);
+        } else if (!rkHasAny(x.text, RK_SKIP)) {
+          loose.push({ x: x, s: rkScore(x, budget) });
+        }
+      });
+    });
+    strict.sort(function (a, b) { return b.s - a.s; });
+    var out = [], used = {}, per = {};
+    function take(row, cap) {
+      var k = row.x.mall + ":" + row.x.id;
+      if (used[k]) return false;
+      if (cap && (per[row.x.mall] || 0) >= 2) return false;
+      used[k] = 1; per[row.x.mall] = (per[row.x.mall] || 0) + 1; out.push(row.x); return true;
+    }
+    strict.forEach(function (row) { if (out.length < 5) take(row, true); });
+    if (out.length < 3) {
+      strict.forEach(function (row) { if (out.length < 5) take(row, false); });
+    }
+    if (out.length < 3) {
+      loose.sort(function (a, b) { return b.s - a.s; });
+      per = {};
+      loose.forEach(function (row) { if (out.length < 5 && per[row.x.mall] !== 2) take(row, true); });
+    }
+    if (out.length < 3) {
+      all.sort(function (a, b) { return (a.rank / a.count) - (b.rank / b.count) || b.price - a.price; });
+      per = {};
+      all.forEach(function (x) { if (out.length < 5) { var k = x.mall + ":" + x.id; if (!used[k] && (per[x.mall] || 0) < 2) { used[k] = 1; per[x.mall] = (per[x.mall] || 0) + 1; out.push(x); } } });
+    }
+    return out;
+  }
+  function rkWon(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ",") + "원"; }
+  function rkCard(x) {
+    var li = document.createElement("li");
+    li.className = "rk-gift";
+    var a = document.createElement("a");
+    a.className = "rk-gift-link";
+    a.href = RK_HOME + "#m=" + encodeURIComponent(x.mall) + "&t=" + encodeURIComponent(x.tab) + "&p=" + encodeURIComponent(x.id);
+    a.setAttribute("data-mall", x.mall);
+    a.setAttribute("data-id", x.id);
+    var thumb = document.createElement("span");
+    thumb.className = "rk-thumb";
+    var src = "";
+    try { var u = new URL(x.image, location.href); if (u.protocol === "https:") src = u.href; } catch (e) {}
+    if (src) {
+      var img = document.createElement("img");
+      img.src = src; img.alt = ""; img.loading = "lazy"; img.decoding = "async"; img.referrerPolicy = "no-referrer";
+      img.addEventListener("error", function () {
+        var ph = document.createElement("span"); ph.className = "rk-ph"; ph.setAttribute("aria-hidden", "true"); ph.textContent = x.emoji || "🎁";
+        if (img.parentNode) img.parentNode.replaceChild(ph, img);
+      }, { once: true });
+      thumb.appendChild(img);
+    } else {
+      var ph2 = document.createElement("span"); ph2.className = "rk-ph"; ph2.setAttribute("aria-hidden", "true"); ph2.textContent = x.emoji || "🎁";
+      thumb.appendChild(ph2);
+    }
+    var body = document.createElement("span"); body.className = "rk-body";
+    var badge = document.createElement("span"); badge.className = "rk-badge rk-mall-" + x.mall;
+    badge.textContent = (x.emoji ? x.emoji + " " : "") + x.badge;
+    var name = document.createElement("strong"); name.className = "rk-name"; name.textContent = x.name;
+    var meta = document.createElement("span"); meta.className = "rk-meta";
+    var price = document.createElement("b"); price.className = "rk-price"; price.textContent = rkWon(x.price);
+    var rank = document.createElement("span"); rank.className = "rk-rank"; rank.textContent = x.rank + "위";
+    meta.appendChild(price); meta.appendChild(rank);
+    body.appendChild(badge); body.appendChild(name); body.appendChild(meta);
+    a.appendChild(thumb); a.appendChild(body);
+    li.appendChild(a);
+    return li;
+  }
+  function renderRankingGifts(r) {
+    var card = $("rkGiftCard"), list = $("rkGiftList"), note = $("rkGiftNote"), all = $("rkGiftAll");
+    if (!card || !list || !note) return;
+    if (all) all.href = RK_HOME;
+    var seq = ++rkSeq;
+    list.innerHTML = "";
+    if (r.block) {
+      card.hidden = false;
+      note.textContent = "선물 대신 마음을 전하는 경우예요. 오늘 많이 팔리는 선물 구경만 해도 좋아요.";
+      return;
+    }
+    var budget = Math.round((r.method === "group" && r.perNote ? r.max * r.perNote : r.max) * 10000);
+    if (!(budget > 0)) { card.hidden = true; return; }
+    var budgetLabel = fmtM(budget / 10000);
+    var budgetNote = r.method === "group" && r.perNote ? "총 여유 금액 " + budgetLabel + "만 원 이하 (" + r.perNote + "명 기준)" : "여유 금액 " + budgetLabel + "만 원 이하";
+    card.hidden = false;
+    note.textContent = budgetNote + " · 오늘 인기 상품을 불러오는 중…";
+    rkLoadAll().then(function (malls) {
+      if (seq !== rkSeq) return;
+      var picked = rkPick(malls, budget);
+      list.innerHTML = "";
+      if (!picked.length) {
+        note.textContent = malls.length
+          ? "이 예산에 맞는 인기 선물을 찾지 못했어요. 랭킹킹에서 직접 둘러보세요."
+          : "인기 선물 순위를 불러오지 못했어요. 랭킹킹에서 직접 둘러보세요.";
+        return;
+      }
+      note.textContent = budgetNote +
+        (malls.length < RK_MALLS.length ? " · 일부 쇼핑몰은 불러오지 못했어요" : "") +
+        " · 랭킹킹 오늘 순위 상위 상품이에요.";
+      picked.forEach(function (x) { list.appendChild(rkCard(x)); });
+    }).catch(function () {
+      if (seq !== rkSeq) return;
+      list.innerHTML = "";
+      note.textContent = "인기 선물 순위를 불러오지 못했어요. 랭킹킹에서 직접 둘러보세요.";
+    });
   }
 
   /* ── 공유 ─────────────────────────────────────────────── */

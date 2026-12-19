@@ -344,3 +344,35 @@ button{font-family:inherit}
 .plain-list{margin:4px 0 18px;padding-left:20px;line-height:1.75;font-size:14px;color:var(--ink-2)}
 .plain-list .msg-k{display:inline-block;margin-right:6px;padding:1px 8px;border-radius:999px;background:var(--bg-soft);font-size:11.5px;font-weight:700;color:var(--muted)}
 .hero .eyebrow a{color:inherit}
+
+/* ── v1.2.0: 랭킹킹 인기 선물 연동 ── */
+.rk-gift-card{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);padding:18px 16px;margin-top:14px;box-shadow:var(--shadow)}
+.rk-gift-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.rk-gift{min-width:0}
+.rk-gift-link{display:flex;flex-direction:column;height:100%;text-decoration:none;color:inherit;background:var(--bg-soft);border:1px solid var(--line-2);border-radius:14px;overflow:hidden;transition:border-color .15s ease,transform .12s ease}
+.rk-gift-link:hover{border-color:var(--red-2);transform:translateY(-2px)}
+.rk-thumb{display:block;position:relative;aspect-ratio:1/1;background:var(--bg2);overflow:hidden}
+.rk-thumb img{display:block;width:100%;height:100%;object-fit:cover}
+.rk-ph{display:flex;align-items:center;justify-content:center;width:100%;height:100%;font-size:34px;background:var(--bg-soft);color:var(--muted)}
+.rk-body{display:flex;flex-direction:column;gap:4px;padding:10px 10px 11px;min-width:0;flex:1 1 auto}
+.rk-badge{align-self:flex-start;font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:999px;background:var(--gold-soft);color:var(--gold);white-space:nowrap;line-height:1.5}
+.rk-mall-kakao{background:#fff1d6;color:#8a5a00}
+.rk-mall-oliveyoung{background:#e6f4ea;color:#1c7340}
+.rk-mall-daiso{background:#fde8e8;color:#ad2228}
+.rk-mall-kurly{background:#e8f0fb;color:#2a579f}
+.rk-mall-emart{background:#fff0de;color:#a85400}
+.rk-name{font-size:12.5px;font-weight:700;line-height:1.4;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all}
+.rk-meta{margin-top:auto;padding-top:4px;display:flex;align-items:baseline;justify-content:space-between;gap:4px}
+.rk-price{font-size:14px;font-weight:900;color:var(--red);letter-spacing:-.02em;white-space:nowrap}
+.rk-rank{font-size:11px;font-weight:800;color:var(--muted);white-space:nowrap}
+.rk-gift-foot{margin-top:12px;text-align:center}
+.rk-gift-all{display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:9px 15px;border:1px solid var(--line);border-radius:999px;background:var(--bg-soft);color:var(--ink-2);font-size:12.5px;font-weight:800;text-decoration:none}
+.rk-gift-all:hover{border-color:var(--red-2);color:var(--red)}
+@media (min-width:560px){
+  .rk-gift-list{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (min-width:820px){
+  .rk-gift-card{padding:22px 22px}
+  .rk-gift-list{grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+  .rk-gift-foot{text-align:left}
+}
