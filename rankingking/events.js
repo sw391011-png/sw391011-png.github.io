@@ -155,11 +155,27 @@
   }
 
   /* ── 상태 계산 ────────────────────────── */
+  /* ends_at: 시각까지 정해진 마감(예: "2026-12-23T00:00", 시간대 없으면 KST). 있으면 그 시각부터 숨긴다. */
+  function endsAtMs(e) {
+    var s = String((e && e.ends_at) || "").trim();
+    if (!s) return NaN;
+    if (!/([zZ]|[+-]\d\d:?\d\d)$/.test(s)) s = s.replace(" ", "T") + "+09:00";
+    return Date.parse(s);
+  }
+  function endTime(e) {
+    var m = /T(\d\d:\d\d)/.exec(String((e && e.ends_at) || ""));
+    return m ? m[1] : "";
+  }
+  function endLabel(e) {
+    var t = endTime(e);
+    return fmtDot(e.expires_at) + (t ? " " + t : "");
+  }
   function decorate(e, today) {
     var hasEnd = !!e.expires_at;
     var dLeft = hasEnd ? dayDiff(today, e.expires_at) : null;
     var dStart = e.starts_at ? dayDiff(today, e.starts_at) : null;
-    var expired = dLeft !== null && dLeft < 0;
+    var endMs = endsAtMs(e);
+    var expired = !isNaN(endMs) ? (Date.now() >= endMs) : (dLeft !== null && dLeft < 0);
     var upcoming = !expired && dStart !== null && dStart > 0;
     return {
       data: e,
@@ -175,7 +191,7 @@
     if (item.expired) return { cls: "", text: "종료 " + fmtDot(item.data.expires_at) };
     if (item.upcoming) return { cls: "up", text: fmtKorean(item.data.starts_at) + " 시작" };
     if (item.ongoing) return { cls: "soon", text: "상시 진행" };
-    if (item.dDay === 0) return { cls: "today", text: "오늘 마감" };
+    if (item.dDay === 0) return { cls: "today", text: endTime(item.data) ? "오늘 " + endTime(item.data) + " 마감" : "오늘 마감" };
     if (item.dDay <= 3) return { cls: "d3", text: "D-" + item.dDay };
     if (item.dDay <= 7) return { cls: "week", text: "이번 주 마감" };
     return { cls: "soon", text: fmtDot(item.data.expires_at) + "까지" };
@@ -185,7 +201,7 @@
     if (item.expired) return "종료 " + fmtDot(e.expires_at);
     if (item.upcoming) return fmtKorean(e.starts_at) + " 시작";
     if (item.ongoing) return "상시 진행";
-    return fmtDot(e.expires_at) + " 마감";
+    return endLabel(e) + " 마감";
   }
   function mallLabel(key) { return MALL_LABEL[key] || key; }
   function mallMatches(e, key) {
@@ -403,7 +419,7 @@
     var dl = deadline(item);
     var url = safeUrl(e.url);
     var period = (e.starts_at ? fmtDot(e.starts_at) : "확인되지 않음") + " ~ " +
-      (e.expires_at ? fmtDot(e.expires_at) : "상시");
+      (e.expires_at ? endLabel(e) : "상시");
     return '<div class="cp-hero">' +
         '<div class="cp-hero-emoji" aria-hidden="true">' + esc(e.emoji || "🎉") + "</div>" +
         "<div>" +
@@ -712,7 +728,7 @@
         e.title,
         "혜택: " + e.summary,
         e.conditions ? "조건: " + e.conditions : "",
-        "기간: " + (e.starts_at ? fmtDot(e.starts_at) : "확인되지 않음") + " ~ " + (e.expires_at ? fmtDot(e.expires_at) : "상시") + " (" + dl.text + ")",
+        "기간: " + (e.starts_at ? fmtDot(e.starts_at) : "확인되지 않음") + " ~ " + (e.expires_at ? endLabel(e) : "상시") + " (" + dl.text + ")",
         safeUrl(e.url) ? "공식: " + e.url : ""
       ].filter(Boolean);
       copyText(lines.join("\n")).then(function () {

@@ -1539,10 +1539,21 @@ def _coupon_is_live(c, today):
     return (not exp) or exp >= today
 
 
-def _event_is_live(e, today):
-    """진행 중 이벤트: 종료일이 지나지 않았고 시작일이 됐거나 없는 항목."""
+def _event_is_live(e, today, now=None):
+    """진행 중 이벤트: 종료일이 지나지 않았고 시작일이 됐거나 없는 항목.
+    ends_at(시각까지 정한 마감)이 있으면 그 시각이 지난 경우 종료로 본다."""
     exp = str(e.get("expires_at") or "")[:10]
     start = str(e.get("starts_at") or "")[:10]
+    ends_at = str(e.get("ends_at") or "").strip()
+    if ends_at:
+        try:
+            end_dt = datetime.fromisoformat(ends_at.replace("Z", "+00:00"))
+            if end_dt.tzinfo is None:
+                end_dt = end_dt.replace(tzinfo=KST)
+            if (now or datetime.now(KST)) >= end_dt:
+                return False
+        except ValueError:
+            pass
     if exp and exp < today:
         return False
     if start and start > today:
@@ -1568,8 +1579,9 @@ def section_availability():
     try:
         raw = json.loads((ROOT / "data" / "events.json").read_text())
         events = raw.get("events") if isinstance(raw, dict) else None
-        today = date.today().isoformat()
-        available["event"] = any(_event_is_live(e, today) for e in (events or []))
+        now = datetime.now(KST)
+        today = now.date().isoformat()
+        available["event"] = any(_event_is_live(e, today, now) for e in (events or []))
     except (OSError, ValueError):
         pass
     return available
