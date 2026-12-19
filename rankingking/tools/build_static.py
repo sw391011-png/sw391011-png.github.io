@@ -1521,12 +1521,16 @@ MODE_BUTTONS = {
                '<button class="mode-btn" type="button" role="tab" data-mode="rising" aria-selected="false" hidden aria-hidden="true" tabindex="-1">트렌드</button>'),
     "coupon": ('<button class="mode-btn" type="button" role="tab" data-mode="coupon" aria-selected="false">할인쿠폰</button>',
                '<button class="mode-btn" type="button" role="tab" data-mode="coupon" aria-selected="false" hidden aria-hidden="true" tabindex="-1">할인쿠폰</button>'),
+    "event": ('<button class="mode-btn" type="button" role="tab" data-mode="event" aria-selected="false">진행중 이벤트</button>',
+              '<button class="mode-btn" type="button" role="tab" data-mode="event" aria-selected="false" hidden aria-hidden="true" tabindex="-1">진행중 이벤트</button>'),
 }
 PANEL_TAGS = {
     "coupon": ('<section class="coupon-panel" id="couponPanel" aria-label="오늘의 할인쿠폰" hidden>',
                '<section class="coupon-panel" id="couponPanel" aria-label="오늘의 할인쿠폰" hidden data-off="1" aria-hidden="true">'),
     "rising": ('<section class="feed-panel" id="feedPanel" aria-label="오늘 급상승" hidden>',
                '<section class="feed-panel" id="feedPanel" aria-label="오늘 급상승" hidden data-off="1" aria-hidden="true">'),
+    "event": ('<section class="coupon-panel event-panel" id="eventPanel" aria-label="진행중 이벤트" hidden>',
+              '<section class="coupon-panel event-panel" id="eventPanel" aria-label="진행중 이벤트" hidden data-off="1" aria-hidden="true">'),
 }
 
 
@@ -1535,9 +1539,20 @@ def _coupon_is_live(c, today):
     return (not exp) or exp >= today
 
 
+def _event_is_live(e, today):
+    """진행 중 이벤트: 종료일이 지나지 않았고 시작일이 됐거나 없는 항목."""
+    exp = str(e.get("expires_at") or "")[:10]
+    start = str(e.get("starts_at") or "")[:10]
+    if exp and exp < today:
+        return False
+    if start and start > today:
+        return False
+    return True
+
+
 def section_availability():
-    """홈의 트렌드·할인쿠폰 섹션에 실제로 보여 줄 자료가 있는지 본다."""
-    available = {"rising": False, "coupon": False}
+    """홈의 트렌드·할인쿠폰·진행중 이벤트 섹션에 실제로 보여 줄 자료가 있는지 본다."""
+    available = {"rising": False, "coupon": False, "event": False}
     try:
         rising = data("rising")
         available["rising"] = bool(rising.get("items") or rising.get("highlights"))
@@ -1550,16 +1565,23 @@ def section_availability():
         available["coupon"] = any(_coupon_is_live(c, today) for c in (coupons or []))
     except (OSError, ValueError):
         pass
+    try:
+        raw = json.loads((ROOT / "data" / "events.json").read_text())
+        events = raw.get("events") if isinstance(raw, dict) else None
+        today = date.today().isoformat()
+        available["event"] = any(_event_is_live(e, today) for e in (events or []))
+    except (OSError, ValueError):
+        pass
     return available
 
 
 def section_blocks():
     """자료가 없는 섹션의 모드 버튼·패널을 `hidden` 으로 바꾼다."""
     available = section_availability()
-    for key, name in (("rising", "MODE-RISING"), ("coupon", "MODE-COUPON")):
+    for key, name in (("rising", "MODE-RISING"), ("coupon", "MODE-COUPON"), ("event", "MODE-EVENT")):
         on, off = MODE_BUTTONS[key]
         replace_block(name, "    " + (on if available[key] else off))
-    for key, name in (("coupon", "PANEL-COUPON"), ("rising", "PANEL-RISING")):
+    for key, name in (("coupon", "PANEL-COUPON"), ("rising", "PANEL-RISING"), ("event", "PANEL-EVENT")):
         on, off = PANEL_TAGS[key]
         replace_block(name, "  " + (on if available[key] else off))
     return available

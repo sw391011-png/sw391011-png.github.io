@@ -2979,7 +2979,8 @@
   function hideMode(mode) {
     var b = modeBtn(mode);
     if (b) { b.hidden = true; b.setAttribute("aria-hidden", "true"); b.tabIndex = -1; }
-    var panel = mode === "coupon" ? document.getElementById("couponPanel") : el.feedPanel;
+    var panel = mode === "coupon" ? document.getElementById("couponPanel")
+      : (mode === "event" ? document.getElementById("eventPanel") : el.feedPanel);
     if (panel) { panel.hidden = true; panel.setAttribute("data-off", "1"); }
     document.body.setAttribute("data-" + mode + "-off", "1");
   }
@@ -2995,23 +2996,37 @@
   function setMode(mode, opts) {
     opts = opts || {};
     /* 자료가 없는 섹션으로는 들어가지 않는다 — 숨긴 상태를 유지하고 인기 랭킹으로 돌린다. */
-    if ((mode === "rising" || mode === "coupon") && modeOff(mode)) {
+    if ((mode === "rising" || mode === "coupon" || mode === "event") && modeOff(mode)) {
       hideMode(mode);
       mode = "rank";
     }
     if (mode === "coupon") {
+      /* events.js 내부 모드가 남아 있을 수 있으므로(딥링크 진입 포함) 항상 정리한다 — 이벤트 모드가 아니면 no-op */
+      if (window.RKEvents) window.RKEvents.hide({ hash: false, silent: true });
       state.mode = "coupon";
       el.feedPanel.hidden = true;
       el.wishPanel.hidden = true;
-      document.body.classList.remove("mode-rising", "mode-wish");
+      document.body.classList.remove("mode-rising", "mode-wish", "mode-event");
       document.body.classList.add("mode-coupon");
       syncModeBtns();
       if (window.RKCoupon) window.RKCoupon.show(opts);
       return;
     }
-    if (state.mode === "coupon" && window.RKCoupon) window.RKCoupon.hide({ hash: false, silent: true });
+    if (mode === "event") {
+      if (window.RKCoupon) window.RKCoupon.hide({ hash: false, silent: true });
+      state.mode = "event";
+      el.feedPanel.hidden = true;
+      el.wishPanel.hidden = true;
+      document.body.classList.remove("mode-rising", "mode-wish", "mode-coupon");
+      document.body.classList.add("mode-event");
+      syncModeBtns();
+      if (window.RKEvents) window.RKEvents.show(opts);
+      return;
+    }
+    if (window.RKCoupon) window.RKCoupon.hide({ hash: false, silent: true });
+    if (window.RKEvents) window.RKEvents.hide({ hash: false, silent: true });
     state.mode = mode;
-    document.body.classList.remove("mode-coupon", "mode-rising", "mode-wish");
+    document.body.classList.remove("mode-coupon", "mode-rising", "mode-wish", "mode-event");
     if (mode === "rising") document.body.classList.add("mode-rising");
     if (mode === "wish") document.body.classList.add("mode-wish");
     el.feedPanel.hidden = mode !== "rising";
@@ -3851,7 +3866,7 @@
   });
   window.addEventListener("popstate", function () {
     var h = parseHash();
-    if (h.view === "coupon") { closeSheet(true); return; }  /* 쿠폰 모드 해시는 coupon.js가 처리 */
+    if (h.view === "coupon" || h.view === "event") { closeSheet(true); return; }  /* 쿠폰·이벤트 모드 해시는 coupon.js·events.js가 처리 */
     if (h.view === "rising") {
       state.feedCat = h.fc || "all";
       setMode("rising", { hash: false });

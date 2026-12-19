@@ -319,6 +319,8 @@ main{max-width:1200px;margin:0 auto;padding-bottom:12px}
 .cp-banner-txt b{font-size:12.5px;font-weight:700;color:var(--text);letter-spacing:-.02em;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cp-banner-txt span{font-size:11.5px;color:var(--muted);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cp-banner-go{font-size:12px;font-weight:700;color:var(--accent);flex:0 0 auto}
+.ev-banner{background:var(--accent-soft)}
+.ev-banner .cp-banner-go{color:var(--accent)}
 
 .ad-wrap{margin:20px 16px 8px;border:1px solid var(--line);border-radius:12px;padding:8px;background:var(--surface)}
 .ad-label{display:block;font-size:9.5px;color:var(--muted-2);letter-spacing:.06em;margin-bottom:4px}
@@ -607,6 +609,12 @@ details.more .official{font-size:12px;color:var(--text-2);line-height:1.75;white
 
 /* ── 쿠폰 모드 (coupon.js) ──────────────── */
 .coupon-panel{padding:0 0 6px;max-width:1200px;margin:0 auto}
+.ev-types{display:flex;gap:4px;overflow-x:auto;padding:0 16px 8px;scrollbar-width:none}
+.ev-types::-webkit-scrollbar{display:none}
+.ev-types .cp-chip{background:var(--soft);height:28px;font-size:11.5px;border-radius:999px}
+.ev-types .cp-chip.is-on{background:var(--accent);color:#fff}
+.ev-types .cp-chip.is-on .n{color:rgba(255,255,255,.72)}
+.cp-cat.ev-type-badge{background:var(--accent-soft);color:var(--accent)}
 .cp-head{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;padding:20px 16px 2px;flex-wrap:wrap}
 .cp-head h2{font-size:19px;font-weight:800;letter-spacing:-.045em;line-height:1.3}
 .cp-sub{font-size:11.5px;color:var(--muted);margin-top:4px;letter-spacing:-.01em}
@@ -674,7 +682,7 @@ details.more .official{font-size:12px;color:var(--text-2);line-height:1.75;white
 .cp-code code{font-size:15px;font-weight:800;letter-spacing:1px;color:var(--text)}
 .cp-toast{position:fixed;left:50%;bottom:calc(24px + var(--safe-b));transform:translate(-50%,16px);z-index:120;background:var(--text);color:#fff;font-size:12.5px;font-weight:700;line-height:1.4;padding:10px 16px;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:.22s;max-width:calc(100vw - 32px);text-align:center}
 .cp-toast.show{opacity:1;transform:translate(-50%,0)}
-body.mode-coupon #updatedLabel{display:none}
+body.mode-coupon #updatedLabel,body.mode-event #updatedLabel{display:none}
 
 /* ── 가격 변화 (상세 시트) ──────────────── */
 .price-hist .ph-body{margin-top:2px}
@@ -721,7 +729,7 @@ body.mode-coupon #updatedLabel{display:none}
   .cards{padding:0 24px;gap:32px 20px}
   .cards:not(.grid){padding:0 24px}
   .list-head,.basis,.active-filters{padding-left:24px;padding-right:24px}
-  .feed-head,.feed-note,.cp-head,.cp-tools,.cp-meta-row,.cp-chips,.cp-foot-note{padding-left:24px;padding-right:24px}
+  .feed-head,.feed-note,.cp-head,.cp-tools,.cp-meta-row,.cp-chips,.cp-foot-note,.ev-types{padding-left:24px;padding-right:24px}
   .cp-list,.cards{padding-left:24px;padding-right:24px}
   .cp-banner{width:calc(100% - 48px);margin-left:24px;margin-right:24px}
   .howto,.ad-wrap,.mall-dir{margin-left:24px;margin-right:24px}
@@ -760,19 +768,24 @@ body.mode-coupon #updatedLabel{display:none}
 /* 모드별 숨김 */
 body.mode-rising .filter-bar,body.mode-rising .tabs-row,body.mode-rising .chips,
 body.mode-rising .search-row,body.mode-rising .list-head,body.mode-rising #basisLine,
-body.mode-rising #activeFilters,body.mode-rising #cpBanner,body.mode-rising #cards,
+body.mode-rising #activeFilters,body.mode-rising #cpBanner,body.mode-rising #evBanner,body.mode-rising #cards,
 body.mode-rising #empty,body.mode-rising #sentinel,body.mode-rising #loading,
 body.mode-rising .ad-wrap,body.mode-rising .howto{display:none!important}
 body.mode-wish .filter-bar,body.mode-wish .tabs-row,body.mode-wish .chips,
 body.mode-wish .search-row,body.mode-wish .list-head,body.mode-wish #basisLine,
-body.mode-wish #activeFilters,body.mode-wish #cpBanner,body.mode-wish #cards,
+body.mode-wish #activeFilters,body.mode-wish #cpBanner,body.mode-wish #evBanner,body.mode-wish #cards,
 body.mode-wish #empty,body.mode-wish #sentinel,body.mode-wish #loading,
 body.mode-wish .ad-wrap,body.mode-wish .howto{display:none!important}
 body.mode-coupon .filter-bar,body.mode-coupon .tabs-row,body.mode-coupon .chips,
 body.mode-coupon .search-row,body.mode-coupon .list-head,body.mode-coupon #basisLine,
-body.mode-coupon #activeFilters,body.mode-coupon #cpBanner,body.mode-coupon #cards,
+body.mode-coupon #activeFilters,body.mode-coupon #cpBanner,body.mode-coupon #evBanner,body.mode-coupon #cards,
 body.mode-coupon #empty,body.mode-coupon #sentinel,body.mode-coupon #loading,
 body.mode-coupon .ad-wrap,body.mode-coupon .howto{display:none!important}
+body.mode-event .filter-bar,body.mode-event .tabs-row,body.mode-event .chips,
+body.mode-event .search-row,body.mode-event .list-head,body.mode-event #basisLine,
+body.mode-event #activeFilters,body.mode-event #cpBanner,body.mode-event #evBanner,body.mode-event #cards,
+body.mode-event #empty,body.mode-event #sentinel,body.mode-event #loading,
+body.mode-event .ad-wrap,body.mode-event .howto{display:none!important}
 
 /* 스크롤 시 헤더 다이어트 ─────────────────────────────────────────
    헤더의 높이(=문서 높이)는 절대 바꾸지 않고 transform으로 위로 밀어 올린다.
@@ -1096,7 +1109,10 @@ body.has-cmp .footer{padding-bottom:calc(96px + var(--safe-b))}
 .intro-tops li em{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;font-style:normal;color:var(--muted)}
 @media (min-width:700px){.intro{margin-left:24px;margin-right:24px}}
 @media (max-width:420px){.intro{margin-left:14px;margin-right:14px}}
-body.mode-rising .intro,body.mode-wish .intro,body.mode-coupon .intro{display:none}
+body.mode-rising .intro,body.mode-wish .intro,body.mode-coupon .intro,body.mode-event .intro{display:none}
+/* 쿠폰·이벤트 모드에서는 홈 홍보 섹션(테스트 배너·급상승·시즌 링크·지연 안내)을 숨겨 목록이 바로 보이게 한다 */
+body.mode-coupon .test-cta,body.mode-coupon .home-rising,body.mode-coupon .season-links,body.mode-coupon .stale-notice,
+body.mode-event .test-cta,body.mode-event .home-rising,body.mode-event .season-links,body.mode-event .stale-notice{display:none!important}
 /* 모바일: 몰·카테고리 줄이 옆으로 넘어간다는 것이 보이도록 오른쪽 흐림을 넓힌다 */
 @media (max-width:700px){
   .malls.fade-r,.tabs.fade-r,.chips.fade-r{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 48px),transparent 100%);mask-image:linear-gradient(90deg,#000 calc(100% - 48px),transparent 100%)}
@@ -1232,4 +1248,4 @@ body.mode-rising .intro,body.mode-wish .intro,body.mode-coupon .intro{display:no
 .home-faq .home-kw li{padding:0}
 .home-faq .home-kw li::before{display:none}
 .home-faq .home-kw a{display:inline-block;padding:5px 10px;border:1px solid var(--line);border-radius:999px;font-size:12px;color:var(--text-2)}
-body.mode-rising .home-faq,body.mode-wish .home-faq,body.mode-coupon .home-faq{display:none!important}
+body.mode-rising .home-faq,body.mode-wish .home-faq,body.mode-coupon .home-faq,body.mode-event .home-faq{display:none!important}
