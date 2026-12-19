@@ -22,40 +22,50 @@
   function isLegal(s) { return s.rel === "official" || !!s.legal; }
   function holidayNow() { return D.holidayWindow(D.kstToday()); }
 
-  /* 현재 담임·교과 선생님(학교)만 '선물 불가'. 어린이집·유치원·학원 상황(daycare)은
-     민간 어린이집·학원 강사 관행 금액으로 계산하고, 국공립·유치원 교원은 청탁금지법 스위치로 5만 원 한도를 따로 적용합니다. */
+  /* 현재 담임·교과 선생님(학교)은 '선물 불가'. 어린이집·유치원·학원 상황(daycare)은
+     민간 어린이집·학원 강사 관행 금액으로 계산하되, 청탁금지법 스위치를 켜면(국공립·사립 유치원 담임·담당 교원)
+     평가·지도 관계라 5만 원 이하의 선물도 허용되지 않아 0원 · 선물 불가(손편지·카드만)로 판정합니다. */
   function hardTeacher(s) { return s.rel === "teacher" && s.sit !== "daycare"; }
+  function daycareLegal(s) { return s.sit === "daycare" && s.rel === "teacher" && isLegal(s); }
+  function blockedTeacher(s) { return hardTeacher(s) || daycareLegal(s); }
 
-  /* 금액 판정 대신 '선물 불가'를 내는 경우 (학교 선생님 / 직무상 직접 이해관계) */
+  /* 금액 판정 대신 '선물 불가'를 내는 경우 (학교 담임·교과 선생님 / 청탁금지법 대상 유치원 담임·담당 교원 / 직무상 직접 이해관계) */
   function blocked(s, planned) {
-    var teacher = hardTeacher(s);
+    var teacher = blockedTeacher(s);
+    var dc = s.sit === "daycare" && s.rel === "teacher";
     var grade = teacher
-      ? { name: "선물 불가", desc: "현재 담임·교과 선생님께는 금액과 상관없이 선물이 안 돼요", tone: "warn", head: "손편지로 마음을 전하세요" }
+      ? (dc
+        ? { name: "선물 불가", desc: "국공립·사립 유치원 담임·담당 교원은 평가·지도 관계라 5만 원 이하도 선물이 허용되지 않아요", tone: "warn", head: "손편지·카드만 가능해요" }
+        : { name: "선물 불가", desc: "현재 담임·교과 선생님께는 금액과 상관없이 선물이 안 돼요", tone: "warn", head: "손편지로 마음을 전하세요" })
       : { name: "선물 불가", desc: "직무상 직접 이해관계라 5만 원 이하라도 안 돼요", tone: "warn", head: "이 사이엔 0원이 정답" };
-    var gifts = teacher ? [
+    var gifts = teacher ? (dc ? [
+      { n: "아이가 직접 쓴 손편지", w: "금액과 상관없이 허용되는 건 아이 손으로 쓴 편지뿐이에요", price: "0원" },
+      { n: "아이가 직접 만든 감사 카드", w: "산 물건이 아니라 아이가 만든 것이면 돼요", price: "0원" },
+      { n: "반 아이들 공동 손도장·그림 카드", w: "학부모가 돈을 모아 산 선물은 안 돼요. 아이들이 만든 것만 가능해요", price: "0원" }
+    ] : [
       { n: "학생이 직접 쓴 손편지", w: "권익위가 허용 사례로 드는 유일한 '선물'이에요", price: "0원" },
       { n: "직접 만든 감사 카드", w: "산 물건이 아니라 학생이 만든 것이면 돼요", price: "0원" },
       { n: "학급 대표의 공개 카네이션", w: "스승의 날 학생 대표가 공개적으로 드리는 꽃은 허용돼요(개인은 안 돼요)", price: "학급 공동" }
-    ] : [
+    ]) : [
       { n: "감사 인사 문자·메일", w: "금품 없이 마음만 전하면 문제없어요", price: "0원" },
       { n: "업무 끝난 뒤로 미루기", w: "인허가·입찰·평가가 끝나 직무 관련이 사라진 뒤에 일반 기준(5만 원)을 따르세요", price: "나중에" },
       { n: "기관 공식 감사 창구", w: "칭찬 민원·감사 글은 금품이 아니라 안전해요", price: "0원" }
     ];
     var mines = teacher ? [
-      { n: "커피·케이크 기프티콘", w: "몇천 원짜리라도 안 돼요. 선생님이 신고·반환해도 준 쪽은 과태료 대상" },
+      { n: "커피·케이크 기프티콘", w: dc ? "몇천 원짜리라도 안 돼요. 5만 원 이하도 허용되지 않아요" : "몇천 원짜리라도 안 돼요. 선생님이 신고·반환해도 준 쪽은 과태료 대상" },
       { n: "상품권·현금", w: "금액과 상관없이 안 돼요" },
-      { n: "학부모 개인 카네이션·꽃", w: "학생 대표가 공개적으로 드리는 것만 허용돼요" }
+      { n: dc ? "학부모가 드리는 꽃·카네이션" : "학부모 개인 카네이션·꽃", w: dc ? "평가·지도 관계라 학부모 개인 선물은 안 돼요" : "학생 대표가 공개적으로 드리는 것만 허용돼요" }
     ] : [
       { n: "5만 원 이하 소액 선물", w: "직접 이해관계면 소액도 사교·의례 예외가 안 돼요" },
       { n: "식사·음료 대접", w: "음식물도 금품이라 똑같이 안 돼요" },
       { n: "여럿이 나눠서 주기", w: "준 사람이 여럿이어도 직무 관련이면 안 돼요" }
     ];
-    var msgs = teacher ? [
+    var msgs = teacher ? (dc ? MSG.daycare : [
       { k: "손편지 첫 줄", v: "선생님, 한 해 동안 가르쳐 주셔서 감사합니다. 덕분에 학교 가는 게 즐거웠어요." },
       { k: "학부모 문자", v: "선생님, 늘 아이를 살펴 주셔서 감사합니다. 마음만 전합니다." },
       { k: "졸업 후 인사", v: "선생님 덕분에 무사히 졸업했어요. 찾아뵙고 인사드릴게요." },
       { k: "카드용", v: "선생님, 늘 건강하세요. 감사합니다." }
-    ] : [
+    ]) : [
       { k: "감사 문자", v: "꼼꼼히 살펴 주셔서 감사합니다. 덕분에 잘 마무리했습니다." },
       { k: "격식", v: "업무 처리에 애써 주셔서 감사드립니다. 마음으로만 인사 전합니다." },
       { k: "칭찬 민원", v: "담당자분이 친절하고 정확하게 안내해 주셔서 감사했습니다." },
@@ -66,7 +76,7 @@
       planned: planned, budget: s.budget, past: s.past, legal: isLegal(s), direct: !!s.direct,
       base: [0, 0, 0], mult: 0, typ: 0, min: 0, max: 0, totalAmt: 0, perNote: 0, pastFloor: 0, legalCap: 0,
       amount: 0, ratio: 0, grade: grade, sense: planned > 0 ? 5 : 100, block: teacher ? "teacher" : "direct",
-      oneLine: teacher ? "선생님께는 산 물건보다 손편지 한 장이 정답이에요" : "직접 이해관계에선 금액보다 '안 주는 것'이 예의예요",
+      oneLine: teacher ? (dc ? "국공립·사립 유치원 담임·담당 교원은 5만 원 이하도 선물 불가 — 손편지·카드만 가능해요" : "선생님께는 산 물건보다 손편지 한 장이 정답이에요") : "직접 이해관계에선 금액보다 '안 주는 것'이 예의예요",
       gifts: gifts, mines: mines, msgs: msgs, alerts: legalAlerts(s, planned)
     };
   }
@@ -79,11 +89,16 @@
       out.push({ tone: "info", text: "졸업하거나 진급해 평가 관계가 끝난 선생님께는 5만 원 이하 선물이 가능해요(현금·금액상품권 제외). 어린이집 교사는 청탁금지법 대상이 아니라 원 규정을 따르세요." });
       return out;
     }
-    if (s.rel === "teacher") {
-      /* daycare 상황의 선생님: 국공립·유치원 교원과 민간 어린이집·학원 강사를 구분해 안내 */
-      out.push({ tone: "warn", text: "국공립·공립 유치원 교원은 교육공무원, 사립 유치원 교원은 사립학교 교직원이라 청탁금지법 적용 대상일 수 있어요. 직무 관련이면 일반 선물 5만 원까지(현금·금액상품권 불가)이고, 현재 담임·담당 원아의 평가·지도 관계라면 선물 없이 손편지·카드만 권해요. 국공립·유치원 교원이라면 위 청탁금지법 스위치를 켜서 다시 판정하세요." });
+    if (s.sit === "daycare" && s.rel === "teacher") {
+      /* daycare 상황의 선생님: 국공립·사립 유치원 담임·담당 교원과 민간 어린이집·학원 강사를 구분해 안내 */
+      if (isLegal(s)) {
+        out.push({ tone: "warn", text: "국공립·사립 유치원 담임·담당 교원은 평가·지도 관계라 청탁금지법상 5만 원 이하의 선물도 허용되지 않아요. 금액과 상관없이 0원 · 선물 불가이고, 아이가 직접 쓴 손편지·카드만 가능해요." });
+        out.push({ tone: "info", text: "졸업하거나 진급해 평가·지도 관계가 끝난 선생님께는 5만 원 이하 선물이 가능해요(현금·금액상품권 제외)." });
+        return out;
+      }
+      out.push({ tone: "warn", text: "국공립·사립 유치원 담임·담당 교원은 평가·지도 관계라 5만 원 이하의 선물도 허용되지 않아요(0원 · 선물 불가). 아이가 직접 쓴 손편지·카드만 가능해요. 국공립·사립 유치원 교원이라면 위 청탁금지법 스위치를 켜서 다시 판정하세요." });
       out.push({ tone: "info", text: "민간 어린이집 보육교사와 학원 강사는 청탁금지법 대상은 아니지만 원·학원 자체 규정이 더 엄격할 수 있어요. 관행 금액은 3~5만 원대예요." });
-      if (!isLegal(s)) return out;
+      return out;
     }
     if (!isLegal(s)) {
       if (s.rel === "client") out.push({ tone: "info", text: "민간 거래처끼리는 법정 한도가 없어요. 대신 우리 회사와 상대 회사의 윤리규정(선물 한도·신고 기준)을 먼저 확인하세요." });
@@ -108,7 +123,7 @@
   }
 
   function compute(s, planned) {
-    if (hardTeacher(s) || (isLegal(s) && s.direct)) return blocked(s, planned);
+    if (blockedTeacher(s) || (isLegal(s) && s.direct)) return blocked(s, planned);
     var base = BASE[s.sit][s.rel];
     var mult = INT[s.intimacy].mult * METH[s.method].mult * BUD[s.budget].mult;
     mult = clamp(mult, 0.5, 1.8);
@@ -214,8 +229,8 @@
   }
 
   function pickLine(s, amount, typ, grade) {
-    if (s.sit === "daycare" && s.rel === "teacher" && isLegal(s)) return "국공립·유치원 교원은 청탁금지법 5만 원 한도 — 손편지·카드가 가장 안전해요";
-    if (s.sit === "daycare" && s.rel === "teacher") return "민간 어린이집·학원은 3~5만 원대 — 국공립·유치원 교원이면 5만 원 한도예요";
+    if (s.sit === "daycare" && s.rel === "teacher" && isLegal(s)) return "국공립·사립 유치원 담임·담당 교원은 5만 원 이하도 선물 불가 — 손편지·카드만 가능해요";
+    if (s.sit === "daycare" && s.rel === "teacher") return "민간 어린이집·학원은 3~5만 원대 — 국공립·사립 유치원 담임·담당 교원은 5만 원 이하도 허용되지 않아요(0원 · 선물 불가)";
     if (isLegal(s) && s.method === "cash") return "청탁금지법 대상에겐 현금·금액상품권 말고 실물이나 교환권으로";
     if (isLegal(s) && amount > 5) return "일반 선물 한도는 5만 원 — 넘으면 농수산물만 돼요";
     if (s.method === "group") return "한 명이 " + fmtM(amount) + "만 원씩이면 팀 선물로 딱 좋아요";
@@ -326,9 +341,13 @@
     var note = $("relNote"), lg = $("legalSwitch"), dw = $("directWrap");
     var hardT = hardTeacher(state);
     var noteTxt = state.rel === "teacher" && state.sit === "daycare"
-      ? "국공립·유치원 교원은 청탁금지법 적용 대상일 수 있어요. 아래 스위치로 5만 원 한도를 적용하고, 민간 어린이집·학원 강사는 관행 금액으로 판정해요."
+      ? "국공립·사립 유치원 담임·담당 교원은 평가·지도 관계라 5만 원 이하도 선물이 허용되지 않아요(0원 · 선물 불가, 손편지·카드만). 아래 청탁금지법 스위치를 켜면 선물 불가로 판정하고, 민간 어린이집·학원 강사는 관행 금액(3~5만 원대)으로 판정해요."
       : REL_NOTE[state.rel] || "";
     if (note) { note.textContent = noteTxt; note.hidden = !noteTxt; }
+    var legalNote = $("legalNote");
+    if (legalNote) legalNote.textContent = (state.rel === "teacher" && state.sit === "daycare")
+      ? "국공립·사립 유치원 담임·담당 교원은 평가·지도 관계라 5만 원 이하도 선물이 불가해요(0원 · 선물 불가, 손편지·카드만). 여러 명이 모아도 합산합니다."
+      : "직무와 관련된 사이라면 일반 선물은 5만 원까지예요. 여러 명이 모아도 합산합니다.";
     if (hardT) state.legal = false;
     if (lg) { lg.checked = isLegal(state); lg.disabled = state.rel === "official" || hardT; }
     if (dw) dw.hidden = !isLegal(state) || hardT;
@@ -443,9 +462,11 @@
       li.appendChild(s1); li.appendChild(s2); bd.appendChild(li);
     }
     if (r.block === "teacher") {
-      row("관계", "현재 담임·교과 선생님");
+      var dcBlock = r.sit === "daycare";
+      row("관계", dcBlock ? "국공립·사립 유치원 담임·담당 교원" : "현재 담임·교과 선생님");
       row("청탁금지법", "평가·지도 관계 → 직무 관련");
-      row("사교·의례 예외(5만 원)", "적용 안 됨");
+      if (dcBlock) row("5만 원 이하 선물", "허용되지 않음 (0원 · 선물 불가)");
+      else row("사교·의례 예외(5만 원)", "적용 안 됨");
       row("최종 추천", "손편지·카드 (0원)", "total");
     } else if (r.block) {
       row("관계", REL[r.rel].label + " · 직무상 직접 이해관계");
@@ -1043,7 +1064,7 @@
         var url = URL.createObjectURL(blob);
         var a = document.createElement("a");
         a.href = url;
-        a.download = "선물-판정-" + fmtM(last.amount) + "만원.png";
+        a.download = "선물-판정-" + (last.block ? "선물불가" : fmtM(last.amount) + "만원") + ".png";
         document.body.appendChild(a); a.click(); document.body.removeChild(a);
         setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
         toast("결과 카드를 저장했어요 🖼️");
