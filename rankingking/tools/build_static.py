@@ -2708,7 +2708,10 @@ def season_pages():
             + f'<nav class="ranking-jump" aria-label="선물 분류 바로가기">{budget_jump}{"".join(jump)}</nav>'
             f'<p class="ranking-links">{link("total.html", "통합 랭킹 TOP 100")} · '
             f'{link(COMPARE_DIR + "/", "몰별 최저가 비교")} · {link(ITEM_DIR + "/", "상품별 가격 기록")}'
-            + ((" · " + " · ".join(others)) if others else "") + '</p></section>'
+            + ((" · " + " · ".join(others)) if others else "") + '</p>'
+            + (f'<p class="ranking-links"><strong>{link("gift/", "🎁 예산·받는 사람으로 선물 6개 골라 보기")}</strong></p>'
+               if cfg["key"] == "christmas" else "")
+            + '</section>'
             + budget_block
             + "\n    ".join(sections)
             + f'<section><h2>선물 고를 때 확인할 것</h2><p>{escape(cfg["tip"])}</p>'
@@ -3082,6 +3085,7 @@ def home():
         ("./vs/", "인기상품 A vs B 비교 — 몰별 1위와 맞수 가격·후기 나란히"),
         ("./item/", "상품별 가격·순위 기록"),
         ("./weekly/", "이번 주 가격 내린 상품·새로 뜬 상품"),
+        ("./gift/", "🎁 예산별 선물 고르기 — 받는 사람·분위기로 6개 추천"),
         ("./daiso-code/", "다이소 품번 검색 — 상품 번호·이름으로 찾기"),
         ("./daiso-category/", "다이소 카테고리별 1등 — 11개 대분류 오늘 1위"),
         ("./car-rank/", "국산차 월간 판매 순위 — 12월 최신·11월 실적 (현대·기아)"),
@@ -3141,13 +3145,13 @@ def home():
     root = ET.Element(f"{{{ns}}}urlset")
     paths = ["", "total.html", "ott.html", "guide.html", "privacy.html", "seller.html",
              "daiso-storage.html", "market-notes.html",
-             "daiso-code/", "daiso-category/", "car-rank/", "daily-top1/", "daiso-checklist/", "test/"]
+             "daiso-code/", "daiso-category/", "car-rank/", "daily-top1/", "daiso-checklist/", "test/", "gift/"]
     # 품번 검색·카테고리 1등·국산차 순위·날짜별 1등·매장 체크리스트는 data/*.json 을 브라우저에서 읽는
     # 손으로 만든 페이지다. 매일 다시 만드는 sitemap 에서 빠지지 않게 여기에 적고,
     # lastmod 는 원자료 갱신일을 쓴다.
     new_pages_day = str(data("index").get("updatedAt") or "")[:10]
     if new_pages_day:
-        for _np in ("daiso-code/", "daiso-category/", "car-rank/", "daily-top1/", "daiso-checklist/", "test/"):
+        for _np in ("daiso-code/", "daiso-category/", "car-rank/", "daily-top1/", "daiso-checklist/", "test/", "gift/"):
             LAST_MOD.setdefault(_np, new_pages_day)
     paths += [p for p in OUTPUT if p.startswith("malls/")]
     paths.append("weekly/")
