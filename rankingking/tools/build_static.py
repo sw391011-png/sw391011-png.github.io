@@ -3141,13 +3141,13 @@ def home():
     root = ET.Element(f"{{{ns}}}urlset")
     paths = ["", "total.html", "ott.html", "guide.html", "privacy.html", "seller.html",
              "daiso-storage.html", "market-notes.html",
-             "daiso-code/", "daiso-category/", "car-rank/", "daily-top1/", "daiso-checklist/"]
+             "daiso-code/", "daiso-category/", "car-rank/", "daily-top1/", "daiso-checklist/", "test/"]
     # 품번 검색·카테고리 1등·국산차 순위·날짜별 1등·매장 체크리스트는 data/*.json 을 브라우저에서 읽는
     # 손으로 만든 페이지다. 매일 다시 만드는 sitemap 에서 빠지지 않게 여기에 적고,
     # lastmod 는 원자료 갱신일을 쓴다.
     new_pages_day = str(data("index").get("updatedAt") or "")[:10]
     if new_pages_day:
-        for _np in ("daiso-code/", "daiso-category/", "car-rank/", "daily-top1/", "daiso-checklist/"):
+        for _np in ("daiso-code/", "daiso-category/", "car-rank/", "daily-top1/", "daiso-checklist/", "test/"):
             LAST_MOD.setdefault(_np, new_pages_day)
     paths += [p for p in OUTPUT if p.startswith("malls/")]
     paths.append("weekly/")

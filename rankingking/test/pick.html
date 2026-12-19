@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#ffffff" />
+<title>쇼핑 성향 테스트 — 오늘 몰별 1등 3개로 보는 내 쇼핑 유형 | 랭킹킹</title>
+<meta name="description" content="오늘 16개 쇼핑몰 1등 상품 중 나라면 살 것 3개를 고르면, 내 쇼핑 성향을 9가지 유형으로 알려드려요. 결과 카드는 이미지로 저장하고 친구에게 링크로 보낼 수 있어요. 30초면 끝나요." />
+<meta property="og:title" content="쇼핑 성향 테스트 — 오늘 몰별 1등 3개로 보는 내 쇼핑 유형 | 랭킹킹" />
+<meta property="og:description" content="오늘 16개 쇼핑몰 1등 상품 중 나라면 살 것 3개를 고르면 내 쇼핑 성향이 나와요. 30초 테스트, 결과 카드 저장과 링크 공유까지." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://sw391011-png.github.io/rankingking/test/pick.html" />
+<meta property="og:site_name" content="랭킹킹" />
+<meta property="og:locale" content="ko_KR" />
+<meta property="og:image" content="https://sw391011-png.github.io/rankingking/og.png" />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="랭킹킹 쇼핑 성향 테스트 — 오늘 몰별 1등 3개를 골라보는 30초 테스트" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="쇼핑 성향 테스트 — 오늘 몰별 1등 3개로 보는 내 쇼핑 유형 | 랭킹킹" />
+<meta name="twitter:description" content="오늘 16개 쇼핑몰 1등 상품 중 3개를 고르면 내 쇼핑 성향이 나와요. 결과 카드 저장·링크 공유까지 30초." />
+<meta name="twitter:image" content="https://sw391011-png.github.io/rankingking/og.png" />
+<link rel="canonical" href="https://sw391011-png.github.io/rankingking/test/pick.html" />
+<link rel="manifest" href="../manifest.webmanifest" />
+<link rel="alternate" type="application/rss+xml" title="랭킹킹 RSS" href="https://sw391011-png.github.io/rankingking/rss.xml" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23111113'/><text y='70' x='50' font-size='52' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'>킹</text></svg>" />
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<link rel="stylesheet" href="../style.css?v=29" />
+<link rel="stylesheet" href="test.css?v=1" />
+</head>
+<body class="tk-body">
+<a class="skip" href="#tkGrid">상품 고르기로 바로가기</a>
+
+<header class="appbar" id="appbar">
+  <div class="bar-top">
+    <a class="brand" href="../" aria-label="랭킹킹 홈">
+      <p class="wordmark">랭킹킹<span aria-hidden="true">.</span></p>
+    </a>
+    <div class="bar-meta">
+      <a class="icon-btn with-label" href="../" aria-label="랭킹킹 홈으로" title="홈">🏠<span class="ib-label">홈</span></a>
+    </div>
+  </div>
+  <div class="modes" role="tablist" aria-label="보기 모드">
+    <a class="mode-btn mode-link" href="../">인기 랭킹</a>
+    <a class="mode-btn mode-link" href="../total.html">🏆 통합랭킹</a>
+    <a class="mode-btn mode-link" href="../compare/">몰별 최저가 비교</a>
+    <button class="mode-btn is-on" type="button" role="tab" aria-selected="true">🧪 성향 테스트</button>
+  </div>
+</header>
+
+<main>
+  <section class="intro tk-intro" id="tkIntro" aria-labelledby="tkTitle">
+    <h1 id="tkTitle">나는 어떤 쇼핑러? 30초 테스트</h1>
+    <p>오늘 각 몰 1등 상품 중 나라면 살 것 <strong>3개</strong>를 골라보세요. 고른 상품이 내 쇼핑 성향을 알려줘요.</p>
+    <p class="tk-note">사진은 각 몰의 오늘 1등 상품이에요. <strong>몰 이름은 결과에서 공개</strong>하고, 가격은 매일 아침 바뀌어요.</p>
+    <p class="tk-updated" id="tkUpdated"></p>
+  </section>
+
+  <section class="tk-stage" id="pickStage" aria-label="상품 3개 고르기">
+    <div class="tk-bar">
+      <p class="tk-count"><b id="tkCount">0</b>/3 선택</p>
+      <button class="btn primary" id="tkGo" type="button" disabled>결과 보기</button>
+    </div>
+    <ul class="tk-grid" id="tkGrid" aria-live="polite">
+      <li class="tk-skel" aria-hidden="true"></li>
+      <li class="tk-skel" aria-hidden="true"></li>
+      <li class="tk-skel" aria-hidden="true"></li>
+      <li class="tk-skel" aria-hidden="true"></li>
+    </ul>
+    <p class="tk-loading" id="tkLoading">오늘 몰별 1등을 불러오는 중이에요…</p>
+    <div class="tk-error" id="tkError" hidden>
+      <p><strong>상품을 다 불러오지 못했어요</strong></p>
+      <p class="muted">잠시 뒤 다시 시도해 주세요. 오늘 데이터가 아직 갱신되지 않았을 수 있어요.</p>
+      <button class="btn ghost" id="tkReload" type="button">다시 불러오기</button>
+    </div>
+  </section>
+
+  <section class="tk-result" id="resultStage" aria-live="polite" aria-labelledby="tkResultName" hidden></section>
+
+  <section class="tk-help">
+    <h2>이렇게 골라요</h2>
+    <ul>
+      <li>몰 이름은 숨겨져 있어요. 사진·상품명·가격만 보고 평소 쇼핑하듯 고르면 돼요.</li>
+      <li>같은 상품을 한 번 더 누르면 선택이 풀려요. 3개를 고르면 결과가 바로 나와요.</li>
+      <li>결과는 <strong>고른 몰의 유형 중 가장 많은 것</strong>이고, 동점이면 <strong>먼저 고른 상품</strong>의 유형이에요.</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="footer">
+  <p class="foot-brand">랭킹킹.</p>
+  <nav aria-label="랭킹킹 안내">
+    <a href="../">인기 랭킹</a> · <a href="../total.html">통합 랭킹</a> · <a href="../compare/">몰별 최저가 비교</a> · <a href="../item/">가격·순위 기록</a> · <a href="../about.html">서비스 소개·데이터 출처</a> · <a href="../privacy.html">개인정보처리방침</a>
+  </nav>
+  <p class="foot-note">상품은 각 몰이 공개한 오늘 랭킹의 1위이고, 가격은 수집 시점 기준이에요. 구매 전 공식몰에서 다시 확인하세요. 이 사이트는 각 몰의 공식 서비스가 아닙니다.</p>
+</footer>
+
+<div class="tk-toast" id="tkToast" role="status" aria-live="polite"></div>
+
+<script src="test.js?v=1" defer></script>
+<script src="../visit.js?v=4" defer></script>
+</body>
+</html>
