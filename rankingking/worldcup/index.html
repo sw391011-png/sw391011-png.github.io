@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>오늘의 쇼핑몰 1등 월드컵 | 랭킹킹</title>
+<meta name="description" content="쇼핑몰 인기상품 16개 중 하나씩 골라 내 장바구니의 우승 상품을 찾고 친구에게 공유해 보세요.">
+<link rel="canonical" href="https://sw391011-png.github.io/rankingking/worldcup/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="오늘의 쇼핑몰 1등 월드컵 | 랭킹킹">
+<meta property="og:description" content="지금 두 상품 중 딱 하나만 살 수 있다면?">
+<meta property="og:url" content="https://sw391011-png.github.io/rankingking/worldcup/">
+<meta property="og:image" content="https://sw391011-png.github.io/rankingking/og.png">
+<link rel="stylesheet" href="./worldcup.css">
+<script src="../share.js" defer></script>
+<script src="./worldcup.js" data-worldcup-rpc="https://tzhbjhojehlomjwqyufi.supabase.co/rest/v1/rpc/" data-worldcup-key="sb_publishable_pirg3EnA1JhTNSN9CVRE7g_MhNz2Niu" defer></script>
+</head>
+<body>
+<header class="top"><a href="../">랭킹킹</a><span>쇼핑몰 인기순위</span></header>
+<main>
+  <div class="hero">
+    <p class="eyebrow">장바구니 토너먼트</p>
+    <h1>쇼핑몰 1등 월드컵</h1>
+    <p>두 상품 중 딱 하나만 산다면? 마음에 드는 쪽을 골라요.</p>
+  </div>
+  <p id="status" role="status" class="muted">출전 상품을 불러오는 중이에요.</p>
+  <noscript><p>월드컵을 하려면 브라우저에서 자바스크립트를 켜 주세요.</p></noscript>
+  <p id="source" class="source" hidden></p>
+  <section id="game" aria-labelledby="match" hidden>
+    <div class="match-head">
+      <h2 id="match" tabindex="-1"></h2>
+      <progress id="progress" max="15" value="0" aria-label="월드컵 진행"></progress>
+    </div>
+    <div class="duel" id="duel"></div>
+  </section>
+  <section id="result" aria-labelledby="result-title" hidden>
+    <div class="champion">
+      <p class="eyebrow">CHAMPION · 우승 상품</p>
+      <h2 id="result-title" tabindex="-1"></h2>
+      <div id="winner"></div>
+      <p id="stats" class="stats" role="status" hidden></p>
+      <div id="actions" class="buttons" data-rk-share>
+        <button type="button" data-share>내 결과 공유하기</button>
+        <button type="button" id="restart">다시 하기</button>
+        <p class="rk-share-msg" role="status"></p>
+      </div>
+    </div>
+    <section id="semi" class="semi" aria-labelledby="semi-title" hidden>
+      <h3 id="semi-title">내 4강 상품</h3>
+      <ul id="semifinal-list"></ul>
+    </section>
+    <nav class="next" aria-label="다음에 해볼 것">
+      <a href="../test/">쇼핑 성향 테스트 →</a>
+      <a href="../season/christmas.html" id="gift-link">선물 고르기 →</a>
+    </nav>
+  </section>
+</main>
+<footer>후보는 쇼핑몰별 대표 랭킹에서 가져와요. 가격은 수집 당시 값이며, 현재 가격은 상품 페이지에서 확인해 주세요.</footer>
+</body>
+</html>
