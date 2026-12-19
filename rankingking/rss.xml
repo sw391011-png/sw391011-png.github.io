@@ -6,13 +6,83 @@
   <atom:link href="https://sw391011-png.github.io/rankingking/rss.xml" rel="self" type="application/rss+xml"/>
   <description>다이소·올리브영·무신사 등 17개 쇼핑몰과 자동차 2개 브랜드의 공개 랭킹, 가격 기록, 주간 변동, 시즌 기획, 몰별 최저가 비교를 매일 아침 갱신합니다.</description>
   <language>ko-KR</language>
-  <lastBuildDate>Sat, 19 Dec 2026 08:00:00 +0900</lastBuildDate>
+  <lastBuildDate>Sun, 20 Dec 2026 08:00:00 +0900</lastBuildDate>
   <item>
     <title>🎄 크리스마스 선물 랭킹 (48개)</title>
     <link>https://sw391011-png.github.io/rankingking/season/christmas.html</link>
     <guid isPermaLink="true">https://sw391011-png.github.io/rankingking/season/christmas.html</guid>
-    <pubDate>Sat, 19 Dec 2026 08:00:00 +0900</pubDate>
+    <pubDate>Sun, 20 Dec 2026 08:00:00 +0900</pubDate>
     <description>크리스마스 선물을 고를 때 참고할 수 있게, 17개 쇼핑몰 랭킹에서 상품명·카테고리에 선물·겨울·파티 관련 낱말이 있는 상품을 모아 가격과 순위로 정리했습니다. 1만·3만·7만 원 예산별 오늘 1등도 함께 골라 두었으니 다이소 소품부터 올리브영·무신사·카카오 선물하기까지 한 번에 비교하세요.</description>
+  </item>
+  <item>
+    <title>몰별 최저가 비교 (40개 상품)</title>
+    <link>https://sw391011-png.github.io/rankingking/compare/</link>
+    <guid isPermaLink="true">https://sw391011-png.github.io/rankingking/compare/</guid>
+    <pubDate>Sun, 20 Dec 2026 08:00:00 +0900</pubDate>
+    <description>이름이 같은 상품을 몰별로 나란히 놓고 가장 싼 곳과 차액을 정리했습니다.</description>
+  </item>
+  <item>
+    <title>최저가 비교 · 카구라바치 12</title>
+    <link>https://sw391011-png.github.io/rankingking/compare/aladin-409826403.html</link>
+    <guid isPermaLink="true">https://sw391011-png.github.io/rankingking/compare/aladin-409826403.html</guid>
+    <pubDate>Sun, 20 Dec 2026 08:00:00 +0900</pubDate>
+    <description>알라딘 5,850원 · 2개 몰 비교</description>
+  </item>
+  <item>
+    <title>최저가 비교 · 에스트라 아토베리어365 로션 150ml 기획(+토너25ml+클렌징폼3g*3EA)</title>
+    <link>https://sw391011-png.github.io/rankingking/compare/oliveyoung-A000000264460.html</link>
+    <guid isPermaLink="true">https://sw391011-png.github.io/rankingking/compare/oliveyoung-A000000264460.html</guid>
+    <pubDate>Sun, 20 Dec 2026 08:00:00 +0900</pubDate>
+    <description>올리브영 26,700원 · 2개 몰 비교</description>
+  </item>
+  <item>
+    <title>최저가 비교 · 김화농협 철원 오대쌀 10kg</title>
+    <link>https://sw391011-png.github.io/rankingking/compare/costco-686497.html</link>
+    <guid isPermaLink="true">https://sw391011-png.github.io/rankingking/compare/costco-686497.html</guid>
+    <pubDate>Sun, 20 Dec 2026 08:00:00 +0900</pubDate>
+    <description>코스트코 38,990원 · 2개 몰 비교</description>
+  </item>
+  <item>
+    <title>최저가 비교 · 아토베리어365 크림 80ml 3개</title>
+    <link>https://sw391011-png.github.io/rankingking/compare/musinsa-4656181.html</link>
+    <guid isPermaLink="true">https://sw391011-png.github.io/rankingking/compare/musinsa-4656181.html</guid>
+    <pubDate>Sun, 20 Dec 2026 08:00:00 +0900</pubDate>
+    <description>무신사 69,300원 · 2개 몰 비교</description>
+  </item>
+  <item>
+    <title>최저가 비교 · 2027 큰별쌤 최태성의 기출 500제 한국사능력검정시험 심화(1, 2, 3급)</title>
+    <link>https://sw391011-png.github.io/rankingking/compare/aladin-407570726.html</link>
+    <guid isPermaLink="true">https://sw391011-png.github.io/rankingking/compare/aladin-407570726.html</guid>
+    <pubDate>Sun, 20 Dec 2026 08:00:00 +0900</pubDate>
+    <description>알라딘 19,800원 · 2개 몰 비교</description>
+  </item>
+  <item>
+    <title>최저가 비교 · 2027 큰별쌤 최태성의 한국사능력검정시험 심화(1, 2, 3급) 개념서 (상)</title>
+    <link>https://sw391011-png.github.io/rankingking/compare/aladin-407570075.html</link>
+    <guid isPermaLink="true">https://sw391011-png.github.io/rankingking/compare/aladin-407570075.html</guid>
+    <pubDate>Sun, 20 Dec 2026 08:00:00 +0900</pubDate>
+    <description>알라딘 17,100원 · 2개 몰 비교</description>
+  </item>
+  <item>
+    <title>최저가 비교 · 2027 큰별쌤 최태성의 한국사능력검정시험 심화(1, 2, 3급) 개념서 (하)</title>
+    <link>https://sw391011-png.github.io/rankingking/compare/aladin-407570222.html</link>
+    <guid isPermaLink="true">https://sw391011-png.github.io/rankingking/compare/aladin-407570222.html</guid>
+    <pubDate>Sun, 20 Dec 2026 08:00:00 +0900</pubDate>
+    <description>알라딘 16,650원 · 2개 몰 비교</description>
+  </item>
+  <item>
+    <title>최저가 비교 · [냉동] 삼겹살 바로구이 (1,000g)</title>
+    <link>https://sw391011-png.github.io/rankingking/compare/emart-1000337134399.html</link>
+    <guid isPermaLink="true">https://sw391011-png.github.io/rankingking/compare/emart-1000337134399.html</guid>
+    <pubDate>Sun, 20 Dec 2026 08:00:00 +0900</pubDate>
+    <description>이마트 12,980원 · 2개 몰 비교</description>
+  </item>
+  <item>
+    <title>상품별 가격·순위 기록 (358개)</title>
+    <link>https://sw391011-png.github.io/rankingking/item/</link>
+    <guid isPermaLink="true">https://sw391011-png.github.io/rankingking/item/</guid>
+    <pubDate>Sun, 20 Dec 2026 08:00:00 +0900</pubDate>
+    <description>랭킹에 가장 자주 오른 상품의 날짜별 가격과 순위 기록</description>
   </item>
   <item>
     <title>주간 가격·순위 변동 (12월 14일~12월 20일)</title>
@@ -27,76 +97,6 @@
     <guid isPermaLink="true">https://sw391011-png.github.io/rankingking/archive/2026-12-w3.html</guid>
     <pubDate>Sat, 19 Dec 2026 08:00:00 +0900</pubDate>
     <description>17개 쇼핑몰 + 자동차 2개 브랜드 몰별 TOP 5 주간 스냅샷</description>
-  </item>
-  <item>
-    <title>몰별 최저가 비교 (40개 상품)</title>
-    <link>https://sw391011-png.github.io/rankingking/compare/</link>
-    <guid isPermaLink="true">https://sw391011-png.github.io/rankingking/compare/</guid>
-    <pubDate>Sat, 19 Dec 2026 08:00:00 +0900</pubDate>
-    <description>이름이 같은 상품을 몰별로 나란히 놓고 가장 싼 곳과 차액을 정리했습니다.</description>
-  </item>
-  <item>
-    <title>최저가 비교 · 카구라바치 12</title>
-    <link>https://sw391011-png.github.io/rankingking/compare/aladin-409826403.html</link>
-    <guid isPermaLink="true">https://sw391011-png.github.io/rankingking/compare/aladin-409826403.html</guid>
-    <pubDate>Sat, 19 Dec 2026 08:00:00 +0900</pubDate>
-    <description>알라딘 5,850원 · 2개 몰 비교</description>
-  </item>
-  <item>
-    <title>최저가 비교 · 에스트라 아토베리어365 로션 150ml 기획(+토너25ml+클렌징폼3g*3EA)</title>
-    <link>https://sw391011-png.github.io/rankingking/compare/oliveyoung-A000000264460.html</link>
-    <guid isPermaLink="true">https://sw391011-png.github.io/rankingking/compare/oliveyoung-A000000264460.html</guid>
-    <pubDate>Sat, 19 Dec 2026 08:00:00 +0900</pubDate>
-    <description>올리브영 26,700원 · 2개 몰 비교</description>
-  </item>
-  <item>
-    <title>최저가 비교 · 김화농협 철원 오대쌀 10kg</title>
-    <link>https://sw391011-png.github.io/rankingking/compare/costco-686497.html</link>
-    <guid isPermaLink="true">https://sw391011-png.github.io/rankingking/compare/costco-686497.html</guid>
-    <pubDate>Sat, 19 Dec 2026 08:00:00 +0900</pubDate>
-    <description>코스트코 38,990원 · 2개 몰 비교</description>
-  </item>
-  <item>
-    <title>최저가 비교 · 아토베리어365 크림 80ml 3개</title>
-    <link>https://sw391011-png.github.io/rankingking/compare/musinsa-4656181.html</link>
-    <guid isPermaLink="true">https://sw391011-png.github.io/rankingking/compare/musinsa-4656181.html</guid>
-    <pubDate>Sat, 19 Dec 2026 08:00:00 +0900</pubDate>
-    <description>무신사 69,300원 · 2개 몰 비교</description>
-  </item>
-  <item>
-    <title>최저가 비교 · 2027 큰별쌤 최태성의 기출 500제 한국사능력검정시험 심화(1, 2, 3급)</title>
-    <link>https://sw391011-png.github.io/rankingking/compare/aladin-407570726.html</link>
-    <guid isPermaLink="true">https://sw391011-png.github.io/rankingking/compare/aladin-407570726.html</guid>
-    <pubDate>Sat, 19 Dec 2026 08:00:00 +0900</pubDate>
-    <description>알라딘 19,800원 · 2개 몰 비교</description>
-  </item>
-  <item>
-    <title>최저가 비교 · 2027 큰별쌤 최태성의 한국사능력검정시험 심화(1, 2, 3급) 개념서 (상)</title>
-    <link>https://sw391011-png.github.io/rankingking/compare/aladin-407570075.html</link>
-    <guid isPermaLink="true">https://sw391011-png.github.io/rankingking/compare/aladin-407570075.html</guid>
-    <pubDate>Sat, 19 Dec 2026 08:00:00 +0900</pubDate>
-    <description>알라딘 17,100원 · 2개 몰 비교</description>
-  </item>
-  <item>
-    <title>최저가 비교 · 2027 큰별쌤 최태성의 한국사능력검정시험 심화(1, 2, 3급) 개념서 (하)</title>
-    <link>https://sw391011-png.github.io/rankingking/compare/aladin-407570222.html</link>
-    <guid isPermaLink="true">https://sw391011-png.github.io/rankingking/compare/aladin-407570222.html</guid>
-    <pubDate>Sat, 19 Dec 2026 08:00:00 +0900</pubDate>
-    <description>알라딘 16,650원 · 2개 몰 비교</description>
-  </item>
-  <item>
-    <title>최저가 비교 · [냉동] 삼겹살 바로구이 (1,000g)</title>
-    <link>https://sw391011-png.github.io/rankingking/compare/emart-1000337134399.html</link>
-    <guid isPermaLink="true">https://sw391011-png.github.io/rankingking/compare/emart-1000337134399.html</guid>
-    <pubDate>Sat, 19 Dec 2026 08:00:00 +0900</pubDate>
-    <description>이마트 12,980원 · 2개 몰 비교</description>
-  </item>
-  <item>
-    <title>상품별 가격·순위 기록 (358개)</title>
-    <link>https://sw391011-png.github.io/rankingking/item/</link>
-    <guid isPermaLink="true">https://sw391011-png.github.io/rankingking/item/</guid>
-    <pubDate>Sat, 19 Dec 2026 08:00:00 +0900</pubDate>
-    <description>랭킹에 가장 자주 오른 상품의 날짜별 가격과 순위 기록</description>
   </item>
   <item>
     <title>가격 기록 · 올리브 짜파게티 (140gx5입)</title>
