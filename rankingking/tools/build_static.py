@@ -18,6 +18,7 @@ from xml.etree import ElementTree as ET
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_deal_signals  # noqa: E402  가격 신호·교차 비교 자료 생성
+import build_worldcup  # noqa: E402  쇼핑몰 1등 월드컵 후보
 import build_weekly  # noqa: E402  주간 가격·순위 변동
 
 ROOT = Path(__file__).resolve().parents[1]          # rankingking/ — 만들어지는 페이지와 원자료(data/)
@@ -3141,13 +3142,13 @@ def home():
     root = ET.Element(f"{{{ns}}}urlset")
     paths = ["", "total.html", "ott.html", "guide.html", "privacy.html", "seller.html",
              "daiso-storage.html", "market-notes.html",
-             "daiso-code/", "daiso-category/", "car-rank/", "daily-top1/", "daiso-checklist/", "test/"]
+             "daiso-code/", "daiso-category/", "car-rank/", "daily-top1/", "daiso-checklist/", "test/", "worldcup/"]
     # 품번 검색·카테고리 1등·국산차 순위·날짜별 1등·매장 체크리스트는 data/*.json 을 브라우저에서 읽는
     # 손으로 만든 페이지다. 매일 다시 만드는 sitemap 에서 빠지지 않게 여기에 적고,
     # lastmod 는 원자료 갱신일을 쓴다.
     new_pages_day = str(data("index").get("updatedAt") or "")[:10]
     if new_pages_day:
-        for _np in ("daiso-code/", "daiso-category/", "car-rank/", "daily-top1/", "daiso-checklist/", "test/"):
+        for _np in ("daiso-code/", "daiso-category/", "car-rank/", "daily-top1/", "daiso-checklist/", "test/", "worldcup/"):
             LAST_MOD.setdefault(_np, new_pages_day)
     paths += [p for p in OUTPUT if p.startswith("malls/")]
     paths.append("weekly/")
@@ -3230,6 +3231,7 @@ if __name__ == "__main__":
         print(f"[compare] 최저가 비교 {len(compared)}건 · [item] 가격·순위 기록 {len(items_made)}건 "
               f"· [season] " + ", ".join(f'{k}{"*" if v["active"] else ""}' for k, v in seasons.items())
               + f" · [rss] {rss_count}개 항목")
+    OUTPUT.update(build_worldcup.build(ROOT, OUTPUT))
     home()
     stamp_month_titles(index)   # 홈·통합 랭킹 제목에 'YYYY년 M월'
     for path, content in OUTPUT.items():
