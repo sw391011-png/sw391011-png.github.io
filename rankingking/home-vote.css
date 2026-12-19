@@ -1,0 +1,13 @@
+.home-vote { margin:1rem 0; padding:1rem; border:1px solid #d9e2f4; border-radius:16px; background:#f6f8ff; color:#171a27; }
+.home-vote [hidden], .home-vote[hidden] { display:none; }
+.home-vote h2 { font-size:1.14rem; margin:0 0 .4rem; }
+.home-vote p, .home-vote ul { margin:.48rem 0; }
+.home-vote .home-vote-actions { display:flex; gap:.5rem; flex-wrap:wrap; }
+.home-vote button { font:inherit; min-height:44px; border-radius:10px; padding:.45rem .85rem; color:#18399c; border:1px solid #b8c8f1; background:white; cursor:pointer; }
+.home-vote button[aria-pressed="true"] { background:#2347bb; color:white; border-color:#2347bb; }
+.home-vote button:disabled { opacity:.65; cursor:wait; }
+.home-vote button:focus-visible,.home-vote textarea:focus-visible { outline:2px solid #2347bb; outline-offset:2px; }
+.home-vote .home-vote-hint { font-size:.85rem; color:#495776; }
+.home-vote [role="status"]:empty { display:none; }
+.home-vote textarea { display:block; width:100%; box-sizing:border-box; margin:.4rem 0; min-height:56px; max-width:36rem; font:inherit; padding:.45rem; }
+.home-vote li { overflow-wrap:anywhere; }
