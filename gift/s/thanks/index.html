@@ -18,7 +18,7 @@
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="../../styles.css?v=1.1.0">
+<link rel="stylesheet" href="../../styles.css?v=1.3.0">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"감사·명절 선물은 얼마가 적당한가요?","acceptedAnswer":{"@type":"Answer","text":"감사·명절 선물은 상대가 공직자·교직원인지부터 확인하세요. 일반 관계라면 2~5만 원, 부모님·어른은 5~30만 원으로 폭이 넓습니다."}},{"@type":"Question","name":"직장 상사에게 감사·명절 선물을 해도 되나요?","acceptedAnswer":{"@type":"Answer","text":"직장에서는 개인보다 팀 단위로 1인 1~3만 원씩 모아 한 가지를 준비하는 편이 안전합니다. 상사가 공무원이고 직무 관련이 있다면 일반 선물은 5만 원까지예요."}},{"@type":"Question","name":"선생님께 감사·명절 선물을 해도 되나요?","acceptedAnswer":{"@type":"Answer","text":"현재 담임·교과 선생님께는 청탁금지법상 가액과 상관없이 선물이 안 됩니다. 학생이 직접 쓴 손편지나 카드만 괜찮아요."}},{"@type":"Question","name":"추석에 공무원에게 선물해도 되나요?","acceptedAnswer":{"@type":"Answer","text":"직무 관련 공무원에게 사교·의례 목적이라면 일반 선물 5만 원, 농수산물 15만 원(추석 전 24일~후 5일 30만 원)까지입니다. 인허가·입찰·평가처럼 직접 이해관계가 있으면 금액과 상관없이 안 돼요."}}]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"선물 금액 판정소","item":"https://sw391011-png.github.io/gift/"},{"@type":"ListItem","position":2,"name":"감사·명절 선물 얼마","item":"https://sw391011-png.github.io/gift/s/thanks/"}]}</script>
 </head>
@@ -69,6 +69,12 @@
         <li><span class="msg-k">격식</span> 올 한 해 많이 배우고 도움 받았습니다. 작은 마음이니 편하게 받아주세요.</li>
         <li><span class="msg-k">카드용</span> 감사한 마음 담아 보냅니다. 따뜻한 연휴 되세요.</li>
     </ul>
+    <div class="rk-gift-card" id="rkGiftCard" data-sit="thanks" data-budget="50000" data-budget-label="5만 원" hidden>
+      <h3><span aria-hidden="true">🎁</span> 이 예산으로 지금 잘 팔리는 선물</h3>
+      <p class="card-lead" id="rkGiftNote">랭킹킹 인기 순위에서 골라요 · 친구 기준 적정 예산 5만 원 이하</p>
+      <ul class="rk-gift-list" id="rkGiftList"></ul>
+      <div class="rk-gift-foot"><a class="rk-gift-all" id="rkGiftAll" href="/rankingking/?utm_source=gift&amp;utm_medium=referral&amp;utm_content=static_thanks">랭킹킹 전체 순위 보러가기 →</a></div>
+    </div>
     <div class="ad-slot" aria-label="광고">
       <span class="ad-label">광고</span>
       <ins class="adsbygoogle" style="display:block;width:100%;min-height:90px" data-ad-client="ca-pub-1228559005793652" data-ad-format="auto" data-full-width-responsive="true"></ins>
@@ -94,6 +100,9 @@
       <a class="sit-link" href="/gift/s/baby-birth/">👶 출산 선물 얼마</a>
       <a class="sit-link" href="/gift/s/graduation/">🎓 졸업·입학 선물 얼마</a>
       <a class="sit-link" href="/gift/s/first-birthday/">🎈 돌 선물 얼마</a>
+      <a class="sit-link" href="/gift/s/daycare-teacher/">🧒 어린이집 선생님 선물 얼마</a>
+      <a class="sit-link" href="/gift/s/parents-day/">🌷 어버이날 선물 얼마</a>
+      <a class="sit-link" href="/gift/s/opening-career/">🏢 개업 선물 얼마</a>
     </div>
   </section>
 </main>
@@ -107,5 +116,6 @@
 </footer>
 <script>(function(){var y=String(new Date(Date.now()+324e5).getUTCFullYear());document.querySelectorAll('.yr').forEach(function(e){e.textContent=y});document.title=document.title.replace(/20\d\d/,y);})();</script>
 <script src="/visit.js" defer></script>
+<script src="../../rk-static.js" defer></script>
 </body>
 </html>
