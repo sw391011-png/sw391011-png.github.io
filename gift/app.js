@@ -22,9 +22,13 @@
   function isLegal(s) { return s.rel === "official" || !!s.legal; }
   function holidayNow() { return D.holidayWindow(D.kstToday()); }
 
-  /* 금액 판정 대신 '선물 불가'를 내는 경우 (선생님 / 직무상 직접 이해관계) */
+  /* 현재 담임·교과 선생님(학교)만 '선물 불가'. 어린이집·유치원·학원 상황(daycare)은
+     민간 어린이집·학원 강사 관행 금액으로 계산하고, 국공립·유치원 교원은 청탁금지법 스위치로 5만 원 한도를 따로 적용합니다. */
+  function hardTeacher(s) { return s.rel === "teacher" && s.sit !== "daycare"; }
+
+  /* 금액 판정 대신 '선물 불가'를 내는 경우 (학교 선생님 / 직무상 직접 이해관계) */
   function blocked(s, planned) {
-    var teacher = s.rel === "teacher";
+    var teacher = hardTeacher(s);
     var grade = teacher
       ? { name: "선물 불가", desc: "현재 담임·교과 선생님께는 금액과 상관없이 선물이 안 돼요", tone: "warn", head: "손편지로 마음을 전하세요" }
       : { name: "선물 불가", desc: "직무상 직접 이해관계라 5만 원 이하라도 안 돼요", tone: "warn", head: "이 사이엔 0원이 정답" };
@@ -70,10 +74,16 @@
   /* 청탁금지법 관련 안내 문구 [{tone, text}] */
   function legalAlerts(s, planned) {
     var out = [];
-    if (s.rel === "teacher") {
+    if (hardTeacher(s)) {
       out.push({ tone: "warn", text: "현재 담임·교과 선생님은 학생을 평가·지도하는 관계라, 청탁금지법상 가액과 상관없이 선물이 안 돼요. 학생이 직접 쓴 손편지·카드만 괜찮아요." });
       out.push({ tone: "info", text: "졸업하거나 진급해 평가 관계가 끝난 선생님께는 5만 원 이하 선물이 가능해요(현금·금액상품권 제외). 어린이집 교사는 청탁금지법 대상이 아니라 원 규정을 따르세요." });
       return out;
+    }
+    if (s.rel === "teacher") {
+      /* daycare 상황의 선생님: 국공립·유치원 교원과 민간 어린이집·학원 강사를 구분해 안내 */
+      out.push({ tone: "warn", text: "국공립·공립 유치원 교원은 교육공무원, 사립 유치원 교원은 사립학교 교직원이라 청탁금지법 적용 대상일 수 있어요. 직무 관련이면 일반 선물 5만 원까지(현금·금액상품권 불가)이고, 현재 담임·담당 원아의 평가·지도 관계라면 선물 없이 손편지·카드만 권해요. 국공립·유치원 교원이라면 위 청탁금지법 스위치를 켜서 다시 판정하세요." });
+      out.push({ tone: "info", text: "민간 어린이집 보육교사와 학원 강사는 청탁금지법 대상은 아니지만 원·학원 자체 규정이 더 엄격할 수 있어요. 관행 금액은 3~5만 원대예요." });
+      if (!isLegal(s)) return out;
     }
     if (!isLegal(s)) {
       if (s.rel === "client") out.push({ tone: "info", text: "민간 거래처끼리는 법정 한도가 없어요. 대신 우리 회사와 상대 회사의 윤리규정(선물 한도·신고 기준)을 먼저 확인하세요." });
@@ -98,7 +108,7 @@
   }
 
   function compute(s, planned) {
-    if (s.rel === "teacher" || (isLegal(s) && s.direct)) return blocked(s, planned);
+    if (hardTeacher(s) || (isLegal(s) && s.direct)) return blocked(s, planned);
     var base = BASE[s.sit][s.rel];
     var mult = INT[s.intimacy].mult * METH[s.method].mult * BUD[s.budget].mult;
     mult = clamp(mult, 0.5, 1.8);
@@ -126,10 +136,16 @@
       max = Math.max(max, typ * 1.3);
     }
 
-    var legalCap = 0;
+    var legalCap = 0, softCap = 0;
     var legal = isLegal(s);
     if (legal) {
       legalCap = 5;
+      if (typ > 5) typ = 5;
+      if (max > 5) max = 5;
+      if (min > 5) min = 5;
+    } else if (s.sit === "daycare" && s.rel === "teacher") {
+      /* 민간 어린이집·학원 강사도 5만 원을 넘기지 않게 */
+      softCap = 5;
       if (typ > 5) typ = 5;
       if (max > 5) max = 5;
       if (min > 5) min = 5;
@@ -138,6 +154,9 @@
     var step = s.method === "group" ? 0.5 : 1;
     function rd(v) { return Math.max(step, Math.round(v / step) * step); }
     typ = rd(typ); min = rd(Math.min(min, typ * 0.8)); max = rd(Math.max(max, typ * 1.3));
+    /* 법정·관행 상한은 반올림 뒤에도 다시 적용해 범위가 한도를 넘지 않게 */
+    var cap = legal ? legalCap : softCap;
+    if (cap) { if (typ > cap) typ = cap; if (max > cap) max = cap; if (min > cap) min = cap; }
     if (min > typ) min = typ;
     if (max < typ) max = typ;
 
@@ -184,7 +203,7 @@
       sit: s.sit, rel: s.rel, intimacy: s.intimacy, taste: s.taste, method: s.method, group: s.group,
       planned: planned, budget: s.budget, past: s.past, legal: legal, direct: !!s.direct,
       base: base, mult: mult, typ: typ, min: min, max: max,
-      totalAmt: totalAmt, perNote: perNote, pastFloor: pastFloor, legalCap: legalCap,
+      totalAmt: totalAmt, perNote: perNote, pastFloor: pastFloor, legalCap: legalCap, softCap: softCap,
       amount: amount, ratio: ratio, grade: grade, sense: sense,
       oneLine: pickLine(s, amount, typ, grade),
       gifts: pickGifts(s.sit, s.method === "group" ? totalAmt : (planned > 0 ? amount : typ), s.taste),
@@ -195,6 +214,8 @@
   }
 
   function pickLine(s, amount, typ, grade) {
+    if (s.sit === "daycare" && s.rel === "teacher" && isLegal(s)) return "국공립·유치원 교원은 청탁금지법 5만 원 한도 — 손편지·카드가 가장 안전해요";
+    if (s.sit === "daycare" && s.rel === "teacher") return "민간 어린이집·학원은 3~5만 원대 — 국공립·유치원 교원이면 5만 원 한도예요";
     if (isLegal(s) && s.method === "cash") return "청탁금지법 대상에겐 현금·금액상품권 말고 실물이나 교환권으로";
     if (isLegal(s) && amount > 5) return "일반 선물 한도는 5만 원 — 넘으면 농수산물만 돼요";
     if (s.method === "group") return "한 명이 " + fmtM(amount) + "만 원씩이면 팀 선물로 딱 좋아요";
@@ -262,13 +283,13 @@
         var gWrap = $("groupWrap");
         if (gWrap) gWrap.hidden = state.method !== "group";
       }
-      if (key === "rel") syncRel();
+      if (key === "rel" || key === "sit") syncRel();
       noteReset();
       syncProgress();
       if (judged && ready()) render(compute(state, state.planned), false);
     });
   }
-  function ready() { return !!(state.sit && state.rel && (state.rel === "teacher" || (state.intimacy && state.method))); }
+  function ready() { return !!(state.sit && state.rel && (hardTeacher(state) || (state.intimacy && state.method))); }
   function noteReset() {
     var n = $("submitNote");
     if (!n) return;
@@ -282,12 +303,13 @@
       c.setAttribute("aria-checked", String(c.getAttribute("data-v")) === String(value) ? "true" : "false");
     });
   }
-  /* 필수는 1·2·3·5번 4단계. 4번(취향)과 6번은 선택. 선생님은 1·2번만 필수. */
+  /* 필수는 1·2·3·5번 4단계. 4번(취향)과 6번은 선택. 학교 담임 선생님만 1·2번으로 판정. */
   function syncProgress() {
-    var teacher = state.rel === "teacher";
-    var need = [state.sit, state.rel, teacher || state.intimacy, teacher || state.method];
+    var hardT = hardTeacher(state);
+    var need = [state.sit, state.rel, hardT || state.intimacy, hardT || state.method];
     var filled = need.filter(Boolean).length;
     var msg = !state.sit ? "상황부터 골라 주세요" : !state.rel ? "누구에게 주는지 알려주세요" :
+      hardT ? (judged ? "판정 완료 — 아래 결과를 확인하세요" : "아래 버튼을 누르면 판정!") :
       filled < 4 ? (!state.intimacy ? "친밀도를 골라 주세요" : "전달 방법을 골라 주세요") :
       judged ? "판정 완료 — 아래 결과를 확인하세요" : "아래 버튼을 누르면 판정! (4·6번은 선택)";
     $("progressFill").style.width = (filled / 4 * 100) + "%";
@@ -302,10 +324,15 @@
   };
   function syncRel() {
     var note = $("relNote"), lg = $("legalSwitch"), dw = $("directWrap");
-    if (note) { note.textContent = REL_NOTE[state.rel] || ""; note.hidden = !REL_NOTE[state.rel]; }
-    if (lg) { lg.checked = isLegal(state); lg.disabled = state.rel === "official" || state.rel === "teacher"; }
-    if (dw) dw.hidden = !isLegal(state) || state.rel === "teacher";
-    document.querySelectorAll("[data-skip-teacher]").forEach(function (el) { el.classList.toggle("is-dim", state.rel === "teacher"); });
+    var hardT = hardTeacher(state);
+    var noteTxt = state.rel === "teacher" && state.sit === "daycare"
+      ? "국공립·유치원 교원은 청탁금지법 적용 대상일 수 있어요. 아래 스위치로 5만 원 한도를 적용하고, 민간 어린이집·학원 강사는 관행 금액으로 판정해요."
+      : REL_NOTE[state.rel] || "";
+    if (note) { note.textContent = noteTxt; note.hidden = !noteTxt; }
+    if (hardT) state.legal = false;
+    if (lg) { lg.checked = isLegal(state); lg.disabled = state.rel === "official" || hardT; }
+    if (dw) dw.hidden = !isLegal(state) || hardT;
+    document.querySelectorAll("[data-skip-teacher]").forEach(function (el) { el.classList.toggle("is-dim", hardT); });
   }
 
   function initForm() {
@@ -353,8 +380,8 @@
   }
 
   function judge() {
-    var teacher = state.rel === "teacher";
-    var missing = !state.sit ? "sitChips" : !state.rel ? "relChips" : (!teacher && !state.intimacy) ? "intChips" : (!teacher && !state.method) ? "methChips" : "";
+    var hardT = hardTeacher(state);
+    var missing = !state.sit ? "sitChips" : !state.rel ? "relChips" : (!hardT && !state.intimacy) ? "intChips" : (!hardT && !state.method) ? "methChips" : "";
     if (missing) {
       var note = $("submitNote");
       note.textContent = missing === "sitChips" ? "먼저 어떤 상황인지 골라 주세요." :
@@ -372,9 +399,13 @@
   }
 
   /* ── 렌더 ─────────────────────────────────────────────── */
+  function relLabelOf(sit, rel) {
+    if (rel === "teacher" && sit === "daycare") return "선생님";
+    return REL[rel].label;
+  }
   function describe(r) {
-    if (r.block) return SIT[r.sit].label + " · " + REL[r.rel].label;
-    return SIT[r.sit].label + " · " + REL[r.rel].label + " · " + INT[r.intimacy].short + (r.method === "group" ? " · 공동 " + GROUP[r.group].label : "");
+    if (r.block) return SIT[r.sit].label + " · " + relLabelOf(r.sit, r.rel);
+    return SIT[r.sit].label + " · " + relLabelOf(r.sit, r.rel) + " · " + INT[r.intimacy].short + (r.method === "group" ? " · 공동 " + GROUP[r.group].label : "");
   }
 
   function render(r, animate) {
@@ -428,6 +459,7 @@
       if (r.method === "group") row("공동 선물 (" + GROUP[r.group].label + ")", "총 " + fmtM(r.totalAmt) + "만 ÷ " + r.perNote + "명");
       if (r.past > 0) row("받은 금액 반영", "적정 " + r.past + "만 이상");
       if (r.legalCap) row("청탁금지법 한도", "일반 선물 최대 5만 원");
+      if (r.softCap) row("어린이집·유치원·학원 관행 상한", "최대 5만 원");
       row("최종 추천", fmtM(r.typ) + "만 원", "total");
     }
 
@@ -460,6 +492,8 @@
     $("giftNote").textContent = r.block ? "금품 대신 마음을 전하는 방법이에요" : TASTE[r.taste].label + " 기준으로 가격대별로 골랐어요";
 
     /* 랭킹킹 인기 선물 (실패해도 위 판정에는 영향 없음) */
+    var promoBox = $("rkPromo");
+    if (promoBox) { promoBox.hidden = true; promoBox.innerHTML = ""; }
     try { renderRankingGifts(r); } catch (e) { var rkBox = $("rkGiftCard"); if (rkBox) rkBox.hidden = true; }
 
     /* 지뢰 */
@@ -683,6 +717,7 @@
     if (r.block) {
       card.hidden = false;
       note.textContent = "선물 대신 마음을 전하는 경우예요. 오늘 많이 팔리는 선물 구경만 해도 좋아요.";
+      var pb0 = $("rkPromo"); if (pb0) { pb0.hidden = true; pb0.innerHTML = ""; }
       return;
     }
     var budget = Math.round((r.method === "group" && r.perNote ? r.max * r.perNote : r.max) * 10000);
@@ -699,17 +734,122 @@
         note.textContent = malls.length
           ? "이 예산에 맞는 인기 선물을 찾지 못했어요. 랭킹킹에서 직접 둘러보세요."
           : "인기 선물 순위를 불러오지 못했어요. 랭킹킹에서 직접 둘러보세요.";
+        var pb1 = $("rkPromo"); if (pb1) { pb1.hidden = true; pb1.innerHTML = ""; }
         return;
       }
       note.textContent = budgetNote +
         (malls.length < RK_MALLS.length ? " · 일부 쇼핑몰은 불러오지 못했어요" : "") +
         " · 랭킹킹 오늘 순위 상위 상품이에요.";
       picked.forEach(function (x) { list.appendChild(rkCard(x)); });
+      try { renderRankingPromos(picked, seq); } catch (e) { var pb2 = $("rkPromo"); if (pb2) pb2.hidden = true; }
     }).catch(function () {
       if (seq !== rkSeq) return;
       list.innerHTML = "";
       note.textContent = "인기 선물 순위를 불러오지 못했어요. 랭킹킹에서 직접 둘러보세요.";
+      var pb3 = $("rkPromo"); if (pb3) { pb3.hidden = true; pb3.innerHTML = ""; }
     });
+  }
+
+  /* ── 랭킹킹 쿠폰·이벤트 한 줄 배지 (#rkGiftCard 아래) ────── */
+  var RK_PROMO_BRANDS = {
+    kakao: ["카카오", "카카오톡", "카카오 선물하기"],
+    oliveyoung: ["올리브영"],
+    daiso: ["다이소"],
+    kurly: ["컬리", "마켓컬리"],
+    emart: ["이마트"]
+  };
+  var RK_PROMO_MALL_NAME = { kakao: "카카오 선물하기", oliveyoung: "올리브영", daiso: "다이소", kurly: "마켓컬리", emart: "이마트" };
+  var promoCache = null;
+  function promoLoad() {
+    if (promoCache) return promoCache;
+    promoCache = Promise.all([
+      rkFetch("../coupon/coupons.json").catch(function () { return null; }),
+      rkFetch(RK_BASE + "events.json").catch(function () { return null; })
+    ]).then(function (arr) {
+      var c = arr[0] && Array.isArray(arr[0].coupons) ? arr[0].coupons : [];
+      var e = arr[1] && Array.isArray(arr[1].events) ? arr[1].events : [];
+      return { coupons: c, events: e };
+    });
+    return promoCache;
+  }
+  function promoTokens(brand) {
+    return String(brand || "").split(/\s*[×,&/]\s*|\s+/).filter(Boolean);
+  }
+  function promoMatches(brand, mall) {
+    var aliases = RK_PROMO_BRANDS[mall] || [];
+    if (!aliases.length) return false;
+    if (aliases.indexOf(String(brand || "").trim()) >= 0) return true;
+    var tokens = promoTokens(brand);
+    for (var i = 0; i < tokens.length; i++) if (aliases.indexOf(tokens[i]) >= 0) return true;
+    return false;
+  }
+  function promoValid(item, today) {
+    if (!item) return false;
+    var now = new Date(Date.now() + 9 * 3600e3);
+    var hhmm = ("0" + now.getUTCHours()).slice(-2) + ":" + ("0" + now.getUTCMinutes()).slice(-2);
+    var nowStr = today + "T" + hhmm;
+    var start = String(item.starts_at || "").slice(0, 10);
+    if (start && start > today) return false;
+    var endsAt = String(item.ends_at || "");
+    var endDate = String(item.expires_at || item.end_date || "").slice(0, 10);
+    if (endsAt) {
+      if (endsAt.length > 10) { if (nowStr >= endsAt.slice(0, 16)) return false; }
+      else if (today > endsAt.slice(0, 10)) return false;
+    }
+    if (endDate && endDate < today) return false;
+    if (!endsAt && !endDate) return false;
+    return true;
+  }
+  /* events.json 은 mall_ids 가 정확히 일치할 때만 매칭(오매칭 금지, rankingking/events.js 와 같은 규칙) */
+  function promoEventMatches(ev, mall) {
+    if (Array.isArray(ev.mall_ids)) return ev.mall_ids.indexOf(mall) >= 0;
+    return promoMatches(ev.brand, mall);
+  }
+  function renderRankingPromos(picked, seq) {
+    var box = $("rkPromo");
+    if (!box) return;
+    box.hidden = true; box.innerHTML = "";
+    if (!picked || !picked.length) return;
+    var malls = [];
+    picked.forEach(function (x) { if (malls.indexOf(x.mall) < 0) malls.push(x.mall); });
+    promoLoad().then(function (data) {
+      if (seq !== undefined && seq !== rkSeq) return;
+      var today = D.kstToday();
+      var couponCand = [], eventCand = [];
+      malls.forEach(function (mall) {
+        if (!RK_PROMO_BRANDS[mall]) return;
+        var mallName = RK_PROMO_MALL_NAME[mall] || mall;
+        var c = data.coupons.filter(function (it) { return promoMatches(it.brand, mall) && promoValid(it, today); })[0];
+        if (c) couponCand.push({ type: "coupon", mall: mall, item: c, label: "🎟️ " + mallName + " 쿠폰" });
+        var evs = data.events.filter(function (it) { return promoEventMatches(it, mall) && promoValid(it, today); });
+        var e = evs.filter(function (it) { return promoMatches(it.brand, mall); })[0] || evs[0];
+        if (e) eventCand.push({ type: "event", mall: mall, item: e, label: "🎉 " + mallName + " 진행중 이벤트" });
+      });
+      var lines = [];
+      if (couponCand.length) lines.push(couponCand[0]);
+      if (eventCand.length) {
+        var pickEv = null;
+        for (var i = 0; i < eventCand.length; i++) {
+          if (!lines.length || eventCand[i].mall !== lines[0].mall) { pickEv = eventCand[i]; break; }
+        }
+        if (!pickEv) pickEv = eventCand[0];
+        lines.push(pickEv);
+      }
+      lines = lines.slice(0, 2);
+      if (!lines.length) return;
+      box.innerHTML = "";
+      lines.forEach(function (ln) {
+        var a = document.createElement("a");
+        a.className = "rk-promo-badge rk-promo-" + ln.type;
+        a.href = RK_HOME + RK_UTM + encodeURIComponent("promo_" + ln.type + "_" + ln.mall) + "#view=" + ln.type;
+        a.setAttribute("title", ln.item.title || "");
+        a.setAttribute("data-mall", ln.mall);
+        a.setAttribute("data-type", ln.type);
+        a.textContent = ln.label + " →";
+        box.appendChild(a);
+      });
+      box.hidden = false;
+    }).catch(function () { box.hidden = true; box.innerHTML = ""; });
   }
 
   /* ── 공유 ─────────────────────────────────────────────── */
@@ -963,6 +1103,263 @@
     });
   }
 
+  /* ── 받은 선물 답례 역계산 모드 ─────────────────────────── */
+  var rstate = { amt: 0, rel: "", sit: "" };
+  var retSeq = 0;
+  var RET_RATIO = {
+    family: [0.7, 0.9, 1.0], lover: [0.7, 0.9, 1.0], friend: [0.6, 0.8, 1.0],
+    work: [0.5, 0.7, 0.9], neighbor: [0.5, 0.7, 0.8], client: [0.5, 0.7, 0.9],
+    teacher: [0.5, 0.6, 0.8], official: [0.5, 0.6, 0.7]
+  };
+  function computeReturn(amt, rel, sit) {
+    var rr = RET_RATIO[rel] || [0.5, 0.7, 0.9];
+    var adj = sit === "reply" ? 0.1 : sit === "hospital" ? -0.05 : 0;
+    var min = Math.max(1, Math.round(amt * Math.max(0.4, rr[0] + adj)));
+    var typ = Math.max(1, Math.round(amt * (rr[1] + adj)));
+    var max = Math.max(1, Math.round(amt * Math.min(1.0, rr[2] + adj)));
+    if (min > typ) min = typ;
+    if (max < typ) max = typ;
+    if (min === typ && typ === max && amt >= 2) min = Math.max(1, typ - 1);
+    var name, desc, tone = "good";
+    var ratio = typ / amt;
+    if (rel === "official" || rel === "teacher") {
+      name = "선물은 신중히"; desc = "공직자·교원에게 답례 선물을 다시 보내면 법·규정에 걸릴 수 있어요"; tone = "warn";
+    } else if (ratio <= 0.6) {
+      name = "부담 없는 답례"; desc = "받은 금액의 절반 정도, 가볍게 마음만 돌려주는 금액";
+    } else if (ratio <= 0.8) {
+      name = "적정 답례"; desc = "무안하지 않고 서로 편한 답례 구간";
+    } else if (ratio <= 0.95) {
+      name = "넉넉한 답례"; desc = "받은 마음을 거의 그대로 돌려주는 금액";
+    } else {
+      name = "받은 만큼 그대로"; desc = "받은 금액을 그대로 돌려주는 정직한 답례";
+    }
+    var line;
+    if (rel === "official" || rel === "teacher") line = "답례 선물보다 감사 문자·손편지가 안전해요";
+    else if (amt <= 3) line = "5만 원 이하 선물엔 커피 기프티콘·베이커리처럼 소소한 답례로 충분해요";
+    else if (sit === "reply") line = "결혼·출산 답례는 받은 마음의 절반 정도가 기준이에요";
+    else if (rel === "family") line = "부모님·친척은 금액보다 함께 밥 먹거나 여행하는 게 더 고마워요";
+    else if (amt >= 30) line = "큰 금액은 현금보다 함께 식사나 홈파티로 돌려주는 편이 부담이 적어요";
+    else if (sit === "hospital") line = "병문안 답례는 다음에 문병·식사로 돌려주는 게 자연스러워요";
+    else line = "받은 금액의 50~80%면 무안하지 않아요";
+    return { amt: amt, rel: rel, sit: sit, min: min, typ: typ, max: max, name: name, desc: desc, tone: tone, line: line, ratio: ratio };
+  }
+  function renderGiftItems(ul, gifts) {
+    if (!ul) return;
+    ul.innerHTML = "";
+    gifts.forEach(function (g) {
+      var li = document.createElement("li");
+      li.className = "gift";
+      var head = document.createElement("div"); head.className = "gift-head";
+      var nm = document.createElement("b"); nm.textContent = g.n;
+      var tag = document.createElement("span"); tag.className = "gift-tag"; tag.textContent = g.price;
+      head.appendChild(nm); head.appendChild(tag);
+      var why = document.createElement("p"); why.className = "gift-why"; why.textContent = g.w;
+      li.appendChild(head); li.appendChild(why);
+      ul.appendChild(li);
+    });
+  }
+  function renderReturnGifts(r) {
+    var card = $("retRkCard"), list = $("retRkList"), note = $("retRkNote"), all = $("retRkAll");
+    if (!card || !list || !note) return;
+    if (all) all.href = RK_HOME + RK_UTM + "return";
+    var seq = ++retSeq;
+    list.innerHTML = "";
+    var budget = Math.round(r.max * 10000);
+    if (!(budget > 0)) { card.hidden = true; return; }
+    card.hidden = false;
+    note.textContent = "답례 예산 " + fmtM(r.max) + "만 원 이하 · 오늘 인기 상품을 불러오는 중…";
+    rkLoadAll().then(function (malls) {
+      if (seq !== retSeq) return;
+      var picked = rkPick(malls, budget);
+      list.innerHTML = "";
+      if (!picked.length) {
+        note.textContent = malls.length
+          ? "이 예산에 맞는 답례 선물을 찾지 못했어요. 랭킹킹에서 직접 둘러보세요."
+          : "인기 선물 순위를 불러오지 못했어요. 랭킹킹에서 직접 둘러보세요.";
+        return;
+      }
+      note.textContent = "답례 예산 " + fmtM(r.max) + "만 원 이하 · 랭킹킹 오늘 순위 상위 상품이에요.";
+      picked.forEach(function (x) { list.appendChild(rkCard(x)); });
+    }).catch(function () {
+      if (seq !== retSeq) return;
+      list.innerHTML = "";
+      note.textContent = "인기 선물 순위를 불러오지 못했어요. 랭킹킹에서 직접 둘러보세요.";
+    });
+  }
+  function renderReturn(r) {
+    var box = $("retResult");
+    if (box) box.hidden = false;
+    var card = $("retCard");
+    if (card) card.setAttribute("data-tone", r.tone);
+    $("retBig").textContent = fmtM(r.typ);
+    $("retRange").textContent = "최소 " + fmtM(r.min) + "만 · 적정 " + fmtM(r.typ) + "만 · 여유 " + fmtM(r.max) + "만 원";
+    $("retGrade").textContent = r.name;
+    $("retDesc").textContent = r.desc;
+    $("retLine").textContent = r.line;
+    var bd = $("retBd");
+    if (bd) {
+      bd.innerHTML = "";
+      function row(k, v, cls) {
+        var li = document.createElement("li");
+        if (cls) li.className = cls;
+        var s1 = document.createElement("span"); s1.className = "bd-k"; s1.textContent = k;
+        var s2 = document.createElement("span"); s2.className = "bd-v"; s2.textContent = v;
+        li.appendChild(s1); li.appendChild(s2); bd.appendChild(li);
+      }
+      row("받은 선물", fmtM(r.amt) + "만 원");
+      row("관계 (" + REL[r.rel].label + ")", "받은 금액의 " + Math.round(r.ratio * 100) + "%");
+      row("받은 상황 (" + SIT[r.sit].label + ")", r.sit === "reply" ? "답례는 조금 더" : r.sit === "hospital" ? "조금 가볍게" : "기본 비율");
+      row("최종 적정 답례", fmtM(r.typ) + "만 원 (" + fmtM(r.min) + "~" + fmtM(r.max) + "만)", "total");
+    }
+    var gifts = pickGifts("reply", r.max, "unknown");
+    renderGiftItems($("retGiftList"), gifts);
+    var gn = $("retGiftNote");
+    if (gn) gn.textContent = "답례 예산 " + fmtM(r.max) + "만 원에 맞춰 골랐어요";
+    try { renderReturnGifts(r); } catch (e) { var rc = $("retRkCard"); if (rc) rc.hidden = true; }
+  }
+  function initReturn() {
+    var relBox = $("retRelChips"), sitBox = $("retSitChips");
+    if (relBox && !relBox.children.length) {
+      Object.keys(REL).forEach(function (k) {
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "chip"; b.setAttribute("role", "radio"); b.setAttribute("aria-checked", "false"); b.setAttribute("data-v", k);
+        var e = document.createElement("span"); e.className = "c-emoji"; e.setAttribute("aria-hidden", "true"); e.textContent = REL[k].emoji;
+        var l = document.createElement("span"); l.className = "c-label"; l.textContent = REL[k].label;
+        b.appendChild(e); b.appendChild(l); relBox.appendChild(b);
+      });
+    }
+    if (sitBox && !sitBox.children.length) {
+      Object.keys(SIT).forEach(function (k) {
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "chip"; b.setAttribute("role", "radio"); b.setAttribute("aria-checked", "false"); b.setAttribute("data-v", k);
+        var e = document.createElement("span"); e.className = "c-emoji"; e.setAttribute("aria-hidden", "true"); e.textContent = SIT[k].emoji;
+        var l = document.createElement("span"); l.className = "c-label"; l.textContent = SIT[k].label;
+        b.appendChild(e); b.appendChild(l); sitBox.appendChild(b);
+      });
+    }
+    function pick(box, key, cast) {
+      if (!box) return;
+      box.addEventListener("click", function (e) {
+        var chip = e.target.closest(".chip");
+        if (!chip || !box.contains(chip)) return;
+        box.querySelectorAll(".chip").forEach(function (c) { c.setAttribute("aria-checked", "false"); });
+        chip.setAttribute("aria-checked", "true");
+        var v = chip.getAttribute("data-v");
+        rstate[key] = cast ? cast(v) : v;
+        if (key === "amt") { var inp = $("retAmount"); if (inp) inp.value = v; }
+        var n = $("retNote"); if (n) { n.classList.remove("is-warn"); n.textContent = "받은 금액과 관계만 골라도 바로 계산돼요."; }
+      });
+    }
+    pick($("retAmtChips"), "amt", function (v) { return Number(v) || 0; });
+    pick(relBox, "rel");
+    pick(sitBox, "sit");
+    var amtInput = $("retAmount");
+    if (amtInput) amtInput.addEventListener("input", function () {
+      var v = clamp(Number(amtInput.value) || 0, 0, 1000);
+      rstate.amt = v;
+      var box = $("retAmtChips");
+      if (box) box.querySelectorAll(".chip").forEach(function (c) { c.setAttribute("aria-checked", String(c.getAttribute("data-v")) === String(v) ? "true" : "false"); });
+    });
+    var btn = $("retBtn");
+    if (btn) btn.addEventListener("click", function () {
+      var note = $("retNote");
+      var miss = !(rstate.amt > 0) ? "받은 금액을 입력하거나 칩을 골라 주세요." : !rstate.rel ? "누가 준 선물인지 골라 주세요." : !rstate.sit ? "무슨 일로 받았는지 골라 주세요." : "";
+      if (miss) {
+        if (note) { note.textContent = miss; note.classList.add("is-warn"); }
+        return;
+      }
+      if (note) { note.classList.remove("is-warn"); note.textContent = "답례 금액을 계산했어요."; }
+      renderReturn(computeReturn(rstate.amt, rstate.rel, rstate.sit));
+      var res = $("retResult");
+      if (res) res.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  }
+  var mode = "give";
+  function setMode(m) {
+    mode = m === "return" ? "return" : "give";
+    var give = $("givePanel"), ret = $("returnPanel"), mg = $("modeGive"), mr = $("modeReturn");
+    if (give) give.hidden = mode !== "give";
+    if (ret) ret.hidden = mode !== "return";
+    if (mg) { mg.classList.toggle("is-on", mode === "give"); mg.setAttribute("aria-selected", mode === "give" ? "true" : "false"); }
+    if (mr) { mr.classList.toggle("is-on", mode === "return"); mr.setAttribute("aria-selected", mode === "return" ? "true" : "false"); }
+    var res = $("result");
+    if (res) res.hidden = mode === "return" ? true : !judged;
+  }
+  function initMode() {
+    var mg = $("modeGive"), mr = $("modeReturn");
+    if (mg) mg.addEventListener("click", function () { setMode("give"); });
+    if (mr) mr.addEventListener("click", function () { setMode("return"); });
+  }
+
+  /* ── 선물 메모장 (localStorage) ──────────────────────────── */
+  var LEDGER_KEY = "gift-ledger-v1";
+  function ledgerLoad() {
+    try { var a = JSON.parse(localStorage.getItem(LEDGER_KEY) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+  }
+  function ledgerStore(list) {
+    try { localStorage.setItem(LEDGER_KEY, JSON.stringify(list.slice(0, 60))); } catch (e) {}
+  }
+  function ledgerRender() {
+    var list = $("ledgerList"), cnt = $("ledgerCount");
+    if (!list) return;
+    var items = ledgerLoad();
+    if (cnt) cnt.textContent = String(items.length);
+    list.innerHTML = "";
+    if (!items.length) {
+      var li0 = document.createElement("li");
+      li0.className = "ledger-empty";
+      li0.textContent = "아직 기록이 없어요. 판정 결과에서 [📝 내역에 기록]을 누르면 여기에 쌓여요.";
+      list.appendChild(li0);
+      return;
+    }
+    items.forEach(function (it) {
+      var li = document.createElement("li");
+      li.className = "ledger-item";
+      var date = document.createElement("span"); date.className = "lg-date"; date.textContent = it.date || "";
+      var body = document.createElement("span"); body.className = "lg-body";
+      var memo = document.createElement("b"); memo.className = "lg-memo"; memo.textContent = it.memo || "이름 없음";
+      var sub = document.createElement("small"); sub.className = "lg-sub"; sub.textContent = (it.sitLabel || "") + (it.relLabel ? " · " + it.relLabel : "");
+      body.appendChild(memo); body.appendChild(sub);
+      var amt = document.createElement("span"); amt.className = "lg-amt"; amt.textContent = it.amount > 0 ? fmtM(it.amount) + "만 원" : "선물 불가";
+      var del = document.createElement("button"); del.type = "button"; del.className = "lg-del"; del.setAttribute("data-id", it.id); del.setAttribute("aria-label", "기록 삭제"); del.textContent = "삭제";
+      li.appendChild(date); li.appendChild(body); li.appendChild(amt); li.appendChild(del);
+      list.appendChild(li);
+    });
+  }
+  function ledgerSave() {
+    if (!last) return;
+    var memoEl = $("memoNote");
+    var memo = memoEl ? memoEl.value.trim() : "";
+    if (!memo) memo = last.block ? "선물 불가" : (REL[last.rel] ? REL[last.rel].label : SIT[last.sit].short);
+    var items = ledgerLoad();
+    items.unshift({
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      date: D.kstToday(),
+      memo: memo.slice(0, 40),
+      sit: last.sit, sitLabel: SIT[last.sit].label,
+      rel: last.rel, relLabel: relLabelOf(last.sit, last.rel),
+      amount: last.block ? 0 : last.amount
+    });
+    ledgerStore(items);
+    ledgerRender();
+    if (memoEl) memoEl.value = "";
+    toast("선물 내역에 기록했어요 📝");
+  }
+  function initLedger() {
+    var btn = $("memoSaveBtn");
+    if (btn) btn.addEventListener("click", ledgerSave);
+    var list = $("ledgerList");
+    if (list) list.addEventListener("click", function (e) {
+      var b = e.target.closest(".lg-del");
+      if (!b) return;
+      var id = b.getAttribute("data-id");
+      ledgerStore(ledgerLoad().filter(function (it) { return it.id !== id; }));
+      ledgerRender();
+      toast("기록을 삭제했어요");
+    });
+    ledgerRender();
+  }
+
   /* ── 테마 ─────────────────────────────────────────────── */
   function initTheme() {
     var btn = $("themeBtn");
@@ -1004,6 +1401,9 @@
     initDates();
     initTheme();
     initForm();
+    initMode();
+    initReturn();
+    initLedger();
     $("judgeBtn").addEventListener("click", judge);
     $("cardBtn").addEventListener("click", saveCard);
     $("copyLinkBtn").addEventListener("click", function () {
