@@ -512,6 +512,7 @@
   ];
   var RK_BASE = "../rankingking/data/";
   var RK_HOME = "/rankingking/";
+  var RK_UTM = "?utm_source=gift&utm_medium=referral&utm_content=";
   var RK_MALL_BONUS = { kakao: 1.5, oliveyoung: 0.6, daiso: 0, kurly: -0.2, emart: -0.4 };
   /* 선물로 어색한 생활 소모품·생활용품 */
   var RK_SKIP = ["화장지", "휴지", "물티슈", "키친타월", "키친타올", "주방티슈", "세제", "쓰레기", "봉투", "건전지", "생수", "두부", "계란", "달걀", "라면", "즉석밥", "생리대", "기저귀", "리필", "티슈", "고양이", "강아지", "사료", "반려", "배변", "화장솜", "면봉", "치약", "칫솔", "수세미", "행주", "고무장갑", "호일", "이쑤시개", "빨대", "스펀지", "걸레", "대걸레", "섬유유연제", "제습", "탈취", "벌레", "우산"];
@@ -531,7 +532,8 @@
     return n;
   }
   function rkFetch(url) {
-    var opts = { cache: "no-store" };
+    /* 하루 한 번 갱신되는 JSON이라 브라우저 HTTP 캐시를 그대로 쓴다 */
+    var opts = { cache: "default" };
     var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
     var timer = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 6000) : null;
     if (ctrl) opts.signal = ctrl.signal;
@@ -601,11 +603,11 @@
     malls.forEach(function (m) {
       m.items.forEach(function (x) {
         if (x.price > budget) return;
+        if (rkHasAny(x.text, RK_SKIP)) return;
         all.push(x);
         if (rkEligible(x, budget)) {
-          var row = { x: x, s: rkScore(x, budget) };
-          strict.push(row);
-        } else if (!rkHasAny(x.text, RK_SKIP)) {
+          strict.push({ x: x, s: rkScore(x, budget) });
+        } else {
           loose.push({ x: x, s: rkScore(x, budget) });
         }
       });
@@ -640,7 +642,7 @@
     li.className = "rk-gift";
     var a = document.createElement("a");
     a.className = "rk-gift-link";
-    a.href = RK_HOME + "#m=" + encodeURIComponent(x.mall) + "&t=" + encodeURIComponent(x.tab) + "&p=" + encodeURIComponent(x.id);
+    a.href = RK_HOME + RK_UTM + encodeURIComponent("gift_" + x.mall) + "#m=" + encodeURIComponent(x.mall) + "&t=" + encodeURIComponent(x.tab) + "&p=" + encodeURIComponent(x.id);
     a.setAttribute("data-mall", x.mall);
     a.setAttribute("data-id", x.id);
     var thumb = document.createElement("span");
@@ -675,7 +677,7 @@
   function renderRankingGifts(r) {
     var card = $("rkGiftCard"), list = $("rkGiftList"), note = $("rkGiftNote"), all = $("rkGiftAll");
     if (!card || !list || !note) return;
-    if (all) all.href = RK_HOME;
+    if (all) all.href = RK_HOME + RK_UTM + "all";
     var seq = ++rkSeq;
     list.innerHTML = "";
     if (r.block) {
