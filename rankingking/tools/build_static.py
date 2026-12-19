@@ -2831,6 +2831,188 @@ def season_pages():
     return made
 
 
+# ── 📅 2026 연말 결산 (yearend/2026.html) ──────────────────────────
+# 랭킹킹 가격 기록은 2026-12-05부터 쌓였다. 그래서 '올해 1년'이 아니라 12월 관측분만으로 정리하고,
+# 페이지에도 그 기간을 그대로 적는다(추정·보간 없음). 12월 31일이 지나면 다시 만들지 않고 그대로 보관한다.
+YEAREND_PATH = "yearend/2026.html"
+YEAREND_FIRST = date(2026, 12, 1)
+YEAREND_LAST = date(2026, 12, 31)
+YEAREND_MIN_CHANGE = 0.03     # 주간 페이지와 같은 기준: 3% 미만·100원 미만·50% 넘는 변동은 뺀다
+YEAREND_MAX_CHANGE = 0.50
+YEAREND_DONE = {}
+
+
+def yearend_changes():
+    """12월 첫 관측가와 마지막 관측가를 몰마다 비교한다. 오늘 랭킹에 남아 있는 상품만 센다."""
+    first_day, last_day = YEAREND_FIRST.isoformat(), YEAREND_LAST.isoformat()
+    rows, tracked, changed, latest = [], 0, 0, ""
+    for key in MALLS:
+        try:
+            mall = data(key)
+        except (OSError, ValueError):
+            continue
+        hist = price_history(key) or {}
+        days = [str(x)[:10] for x in (hist.get("days") or []) if first_day <= str(x)[:10] <= last_day]
+        if not days:
+            continue
+        mall_last = days[-1]
+        latest = max(latest, mall_last)
+        for pid, p in (mall.get("products") or {}).items():
+            if p.get("type") == "vehicle" or num(p.get("price")) <= 0:
+                continue
+            obs = [(d, v) for d, v in price_obs(key, pid) if first_day <= d <= last_day]
+            if len(obs) < 2 or obs[-1][0] != mall_last:
+                continue
+            tracked += 1
+            old, now = obs[0][1], obs[-1][1]
+            if len({v for _, v in obs}) > 1:
+                changed += 1
+            change = (now - old) / old if old else 0
+            if not (YEAREND_MIN_CHANGE <= abs(change) <= YEAREND_MAX_CHANGE and abs(now - old) >= 100):
+                continue
+            rank, tab = 9999, None
+            for tk, t in (mall.get("tabs") or {}).items():
+                for it in t.get("items") or []:
+                    if str(it.get("id")) == str(pid) and num(it.get("rank")) and num(it.get("rank")) < rank:
+                        rank, tab = num(it.get("rank")), tk
+            rows.append({"mall": key, "label": mall["label"], "id": pid, "name": p["name"],
+                         "url": p.get("productUrl") or "", "old": old, "now": now, "change": change,
+                         "since": obs[0][0], "rank": rank, "tab": tab})
+    drops = sorted((r for r in rows if r["change"] < 0), key=lambda r: (r["change"], r["rank"]))
+    rises = sorted((r for r in rows if r["change"] > 0), key=lambda r: (-r["change"], r["rank"]))
+    return {"drops": drops, "rises": rises, "tracked": tracked, "changed": changed, "latest": latest}
+
+
+def yearend_firsts():
+    """오늘 몰별 1위(몰 페이지 첫 목록의 1등). 차량은 판매 대수라 가격 비교에서 뺀다."""
+    out = []
+    for key, cfg in MALLS.items():
+        try:
+            mall = data(key)
+        except (OSError, ValueError):
+            continue
+        tabs = cfg["tabs"] or tuple(mall.get("tabs") or {})
+        if not tabs or tabs[0] not in (mall.get("tabs") or {}):
+            continue
+        tab = mall["tabs"][tabs[0]]
+        items = tab.get("items") or []
+        if not items:
+            continue
+        p = (mall.get("products") or {}).get(str(items[0]["id"]))
+        if not p or p.get("type") == "vehicle" or num(p.get("price")) <= 0:
+            continue
+        out.append({"m": key, "ml": mall["label"], "id": str(items[0]["id"]), "p": p, "it": items[0],
+                    "tabKey": tabs[0], "tabLabel": tab.get("label") or tabs[0], "rank": 1})
+    return out
+
+
+def yearend_page():
+    """2026 연말 결산 페이지. 12월 31일까지만 매일 다시 만들고, 그 뒤에는 저장된 파일을 그대로 둔다."""
+    if kst_now().date() > YEAREND_LAST:
+        if (ROOT / YEAREND_PATH).exists():
+            LAST_MOD[YEAREND_PATH] = YEAREND_LAST.isoformat()
+            YEAREND_DONE["path"] = YEAREND_PATH
+        return YEAREND_DONE
+    ch = yearend_changes()
+    firsts = yearend_firsts()
+    if not ch["latest"] or not firsts:
+        return YEAREND_DONE
+    latest = date.fromisoformat(ch["latest"])
+    start = min([r["since"] for r in ch["drops"] + ch["rises"]] or [latest.isoformat()])
+    start_d = date.fromisoformat(start)
+    span = f"{start_d.month}월 {start_d.day}일~{latest.month}월 {latest.day}일"
+    item_index = {(m["m"], m["id"]): m["path"] for m in ITEM_MADE}
+    pages = {(m["m"], str(m["id"])): m["path"] for m in ITEM_MADE}
+    def per_mall(rows, n, cap=2):
+        """한 몰(특히 알리익스프레스 1~2천 원 상품)이 목록을 채우지 않게 몰마다 cap개까지만 담는다."""
+        seen, out = {}, []
+        for r in rows:
+            if seen.get(r["mall"], 0) >= cap:
+                continue
+            seen[r["mall"]] = seen.get(r["mall"], 0) + 1
+            out.append(r)
+            if len(out) >= n:
+                break
+        return out
+
+    top_drops = per_mall(ch["drops"], 10)
+    top_rises = per_mall(ch["rises"], 5)
+    cheap = min(firsts, key=lambda x: num(x["p"]["price"]))
+    dear = max(firsts, key=lambda x: num(x["p"]["price"]))
+    pct = round(ch["changed"] / ch["tracked"] * 100) if ch["tracked"] else 0
+    title = f"2026 연말 결산 — 17개 쇼핑몰 1위·12월 가장 많이 내린 상품 ({latest.month}월 {latest.day}일 기준) | 랭킹킹"
+    desc = (f"랭킹킹이 2026년 12월 매일 아침 기록한 17개 쇼핑몰 랭킹으로 연말 결산을 정리했습니다. "
+            f"오늘 몰별 1위 {len(firsts)}개, {span} 가격이 가장 많이 내린 상품 {len(top_drops)}개와 오른 상품, "
+            f"숫자로 본 12월을 한 장에 모았습니다.")
+    facts = [
+        ("기록한 상품", f"{ch['tracked']:,}개", f"{span} 동안 이틀 이상 관측했고 오늘도 랭킹에 있는 상품"),
+        ("한 번이라도 값이 바뀐 상품", f"{ch['changed']:,}개 ({pct}%)", "같은 몰·같은 상품 번호 기준"),
+        ("3% 넘게 내린 상품", f"{len(ch['drops']):,}개", "100원 미만·50% 넘는 변동은 뺐습니다"),
+        ("3% 넘게 오른 상품", f"{len(ch['rises']):,}개", "기준은 내린 상품과 같습니다"),
+        ("가장 싼 몰별 1위", f"{cheap['ml']} {money(cheap['p'])}", short(cheap["p"]["name"], 30)),
+        ("가장 비싼 몰별 1위", f"{dear['ml']} {money(dear['p'])}", short(dear["p"]["name"], 30)),
+    ]
+    fact_rows = "".join(
+        f'<tr><th scope="row">{escape(a)}</th><td><strong>{escape(b)}</strong></td><td>{escape(c)}</td></tr>'
+        for a, b, c in facts)
+    cards = "".join(season_row(x, item_index, badge=f'{x["ml"]} 1위') for x in firsts)
+    drop_html = "".join(drop_card(i, r, pages) for i, r in enumerate(top_drops, 1))
+    rise_html = "".join(weekly_row(r, n=i) for i, r in enumerate(top_rises, 1))
+    basis = f"{span} 관측가 비교 · 같은 몰·같은 상품 번호의 12월 첫 관측가와 마지막 관측가"
+    content = (
+        f'<section class="ranking-hero"><h1>📅 2026 연말 결산 — 17개 쇼핑몰 1위와 12월 가격 변화</h1>'
+        f'<p>{escape(desc)}</p>'
+        f'<p>관측 기간 <time datetime="{start}">{start_d.month}월 {start_d.day}일</time>~'
+        f'<time datetime="{latest.isoformat()}">{latest.month}월 {latest.day}일</time> · 랭킹킹의 가격 기록은 '
+        '12월 5일부터 쌓였기 때문에 1년 전체가 아니라 12월 기록으로 정리했습니다. 12월 31일까지 매일 갱신하고, '
+        '그 뒤에는 이 페이지를 그대로 보관합니다.</p>'
+        '<nav class="ranking-jump" aria-label="연말 결산 바로가기"><a href="#numbers">숫자로 본 12월</a>'
+        '<a href="#firsts">몰별 1위</a><a href="#drops">많이 내린 10개</a><a href="#rises">오른 상품</a></nav>'
+        f'<p class="ranking-links">{link("weekly/", "주간 가격·순위 변동")} · {link("total.html", "통합 랭킹 TOP 100")} · '
+        f'{link("daily-top1/", "날짜별 1등 기록")}</p></section>'
+        f'<section class="ranking-section" id="numbers"><h2>숫자로 본 12월</h2>'
+        f'<p class="ranking-basis">{escape(basis)}.</p>'
+        f'<div class="table-wrap"><table><thead><tr><th scope="col">항목</th><th scope="col">값</th>'
+        f'<th scope="col">기준</th></tr></thead><tbody>{fact_rows}</tbody></table></div></section>'
+        f'<section class="ranking-section" id="firsts"><h2>몰별 1위 {len(firsts)}개 ({latest.month}월 {latest.day}일 아침)</h2>'
+        f'<p class="ranking-basis">{latest.month}월 {latest.day}일 아침 각 몰 랭킹 첫 목록의 1등입니다. '
+        '자동차는 판매 대수 기준이라 뺐습니다.</p>'
+        f'<ul class="rk-cards" role="list">{cards}</ul></section>'
+        + (f'<section class="ranking-section" id="drops"><h2>12월에 가장 많이 내린 {len(top_drops)}개</h2>'
+           f'<p class="ranking-basis">{escape(basis)}. 내린 비율이 큰 순서이고, 한 몰이 목록을 채우지 않게 몰마다 2개까지 담았습니다. '
+           f'조건에 맞는 전체 {len(ch["drops"]):,}개 중 일부입니다.</p>'
+           f'<ol class="rk-drops" role="list">{drop_html}</ol></section>' if top_drops else "")
+        + (f'<section class="ranking-section" id="rises"><h2>12월에 값이 오른 상품 TOP {len(top_rises)}</h2>'
+           f'<p class="ranking-basis">{escape(basis)}. 오른 비율이 큰 순서이고, 몰마다 2개까지 담았습니다.</p>'
+           f'<ol class="ranking-list" role="list">{rise_html}</ol></section>' if top_rises else "")
+        + '<section><h2>읽는 법</h2><p>가격은 랭킹킹이 매일 아침 각 몰 랭킹에서 관측한 표시가입니다. 쿠폰, 회원 등급, '
+          '옵션, 배송비에 따라 실제 결제액은 달라질 수 있으니 구매 전에 판매처에서 다시 확인하세요. '
+          '순위는 각 몰이 공개한 랭킹을 그대로 옮겼고, 판매·리뷰·추천 등 순위 기준은 몰마다 다릅니다.</p>'
+          f'<p>{link("about.html", "서비스·데이터 출처")} · {link("guide.html", "구매 가이드")}</p></section>'
+    )
+    canonical = BASE + YEAREND_PATH
+    page(YEAREND_PATH, title, desc, content, ranking=True, jsonld=ld_json({
+        "@context": "https://schema.org",
+        "@graph": [
+            {"@type": "CollectionPage", "@id": canonical + "#page", "url": canonical,
+             "name": "2026 연말 결산", "description": desc, "inLanguage": "ko-KR",
+             "datePublished": "2026-12-20", "dateModified": latest.isoformat(), "isPartOf": website_ref()},
+            {"@type": "BreadcrumbList", "@id": canonical + "#breadcrumb", "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": SITE, "item": BASE},
+                {"@type": "ListItem", "position": 2, "name": "2026 연말 결산", "item": canonical}]},
+            {"@type": "ItemList", "@id": canonical + "#firsts", "name": "12월 몰별 1위",
+             "numberOfItems": len(firsts),
+             "itemListElement": [{"@type": "ListItem", "position": i, "name": x["p"]["name"],
+                                  "url": x["p"].get("productUrl") or canonical}
+                                 for i, x in enumerate(firsts, 1)]},
+        ],
+    }))
+    LAST_MOD[YEAREND_PATH] = latest.isoformat()
+    YEAREND_DONE.update({"path": YEAREND_PATH, "drops": len(ch["drops"]), "rises": len(ch["rises"]),
+                         "tracked": ch["tracked"], "firsts": len(firsts), "span": span})
+    return YEAREND_DONE
+
+
 # ── 📡 RSS (rss.xml) — 주간·시즌·최신 랭킹·비교 ──────────────────
 def rfc822(day, hour=8):
     """'2026-12-16' → RSS pubDate(RFC 822, KST)."""
@@ -3216,6 +3398,8 @@ def home():
     for cfg in SEASONS:
         if season_active(cfg):
             hub_rows.insert(3, (f"./{cfg['path']}", f"{cfg['emoji']} {cfg['name']}"))
+    if YEAREND_DONE.get("path"):
+        hub_rows.insert(3, (f"./{YEAREND_DONE['path']}", "📅 2026 연말 결산 — 12월 몰별 1위·많이 내린 상품"))
     hub_items = "".join(f'<li><a href="{href}">{escape(label)}</a></li>' for href, label in hub_rows)
 
     # 시즌 기획 페이지 노출(활성 시즌만) + 갱신 지연 공지
@@ -3291,6 +3475,8 @@ def home():
     paths += sorted(p for p in OUTPUT if p.startswith(ITEM_DIR + "/") and not p.endswith("/")
                     and p not in ITEM_NOINDEX and p not in ITEM_REDIRECTS)
     paths += [s["path"] for s in SEASON_DONE.values() if s["active"]]
+    if YEAREND_DONE.get("path"):
+        paths.append(YEAREND_DONE["path"])
     paths.append("about.html")
     for url in paths:
         node = ET.SubElement(root, f"{{{ns}}}url")
@@ -3348,13 +3534,15 @@ if __name__ == "__main__":
     if build_row_links():
         mall_pages(index)
     seasons = season_pages()    # 🎄 시즌 기획(크리스마스 활성·설 준비)
+    yearend = yearend_page()    # 📅 2026 연말 결산(12월 31일까지 갱신, 그 뒤 보관)
     rss_count = rss_feed()      # 📡 주간·시즌·최신 랭킹·비교 RSS
     if not args.check:
         days = f"최대 {PRICE_STATS['max_days']}일" if PRICE_STATS["max_days"] else "관측 자료 없음"
         print(f"[price] {PRICE_MIN_DAYS}일 이상 관측 상품 {len(made)}건 생성 · {days}")
         print(f"[compare] 최저가 비교 {len(compared)}건 · [item] 가격·순위 기록 {len(items_made)}건 "
               f"· [season] " + ", ".join(f'{k}{"*" if v["active"] else ""}' for k, v in seasons.items())
-              + f" · [rss] {rss_count}개 항목")
+              + f" · [rss] {rss_count}개 항목"
+              + (f" · [yearend] 내림 {yearend['drops']}·오름 {yearend['rises']}" if yearend.get("drops") is not None else ""))
     home()
     stamp_month_titles(index)   # 홈·통합 랭킹 제목에 'YYYY년 M월'
     for path, content in OUTPUT.items():
