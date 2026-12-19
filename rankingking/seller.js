@@ -59,6 +59,14 @@
     if (n === null || n === undefined || isNaN(n)) return "–";
     return (Math.round(n * 10) / 10).toFixed(1);
   }
+  // 원자료의 0은 실제 0건인지 미수집인지 구분되지 않으므로 확인 불가(null)로 처리.
+  function observedReviews(value) {
+    return typeof value === "number" && Number.isFinite(value) && value > 0 ? value : null;
+  }
+  function compareReviews(a, b, descending) {
+    if (a.reviews === null || b.reviews === null) return Number(a.reviews === null) - Number(b.reviews === null);
+    return descending ? b.reviews - a.reviews : a.reviews - b.reviews;
+  }
   function mean(arr) {
     if (!arr.length) return 0;
     var s = 0;
@@ -173,11 +181,15 @@
     if (done < total) $("scopeLine").textContent = "몰 데이터 불러오는 중… (" + done + "/" + total + ")";
   }
 
+  function shoppingMallCount() {
+    return DATA.order.filter(function (key) { return (DATA.info[key] || {}).cat !== "auto"; }).length;
+  }
   function fillMallSelect() {
     var sel = $("mallSel");
-    var html = '<option value="all">전체 ' + DATA.order.length + "개 몰</option>";
+    var html = '<option value="all">전체 ' + shoppingMallCount() + "개 쇼핑몰</option>";
     DATA.order.forEach(function (key) {
       var m = DATA.info[key];
+      if (m.cat === "auto") return;
       var emoji = m.emoji ? m.emoji + " " : "";
       html += '<option value="' + esc(key) + '">' + esc(emoji + (m.label || key)) + "</option>";
     });
@@ -186,7 +198,6 @@
 
   function afterLoad() {
     buildRows();
-    buildReviewFlags();
     buildCatSelect();
     bind();
     syncControls();
@@ -228,7 +239,7 @@
             basePrice: p.basePrice > 0 ? p.basePrice : 0,
             discount: p.discountRate || 0,
             rating: p.rating || 0,
-            reviews: p.reviews || 0,
+            reviews: observedReviews(p.reviews),
             category: (p.category && p.category.large) || "미분류",
             url: safeUrl(p.productUrl),
             rank: it.rank || 999,
@@ -241,21 +252,6 @@
       Object.keys(seen).forEach(function (k) { rows.push(seen[k]); });
     });
     DATA.allRows = rows;
-  }
-
-  /* 리뷰 수를 공개하는 몰인지 (몰 안에 리뷰가 있는 상품이 하나라도 있으면 공개) */
-  function buildReviewFlags() {
-    DATA.hasReviews = {};
-    DATA.order.forEach(function (key) {
-      var d = DATA.malls[key];
-      if (!d || !d.products) { DATA.hasReviews[key] = false; return; }
-      var ids = Object.keys(d.products);
-      var ok = false;
-      for (var i = 0; i < ids.length; i++) {
-        if (d.products[ids[i]].reviews > 0) { ok = true; break; }
-      }
-      DATA.hasReviews[key] = ok;
-    });
   }
 
   /* ── 범위(몰·카테고리) ──────────────────── */
@@ -298,7 +294,7 @@
 
   function renderScopeLine(scope) {
     var mallLabel = state.mall === "all"
-      ? "전체 " + DATA.order.length + "개 몰"
+      ? "전체 " + shoppingMallCount() + "개 쇼핑몰"
       : (DATA.info[state.mall] || {}).label || state.mall;
     var catLabel = state.cat === "all" ? "전체 카테고리" : state.cat;
     var when = "";
@@ -319,19 +315,18 @@
     var prices = priced.map(function (r) { return r.price; });
     var discounted = scope.filter(function (r) { return r.discount > 0; });
     var discs = discounted.map(function (r) { return r.discount; });
-    var revs = scope.map(function (r) { return r.reviews; });
+    var revs = scope.filter(function (r) { return r.reviews !== null; }).map(function (r) { return r.reviews; });
     var revMed = median(revs);
     var share = priced.length ? (discounted.length / priced.length) * 100 : 0;
     var level = revMed < 50 ? "낮음" : revMed < 300 ? "보통" : "높음";
-    var levelIcon = revMed < 50 ? "🟢" : revMed < 300 ? "🟡" : "🔴";
 
     var cards = [
-      { k: "총 상품", v: fmtN(scope.length), u: "개", s: state.mall === "all" ? DATA.order.length + "개 몰 · 탭 중복 제거" : "선택한 몰 · 탭 중복 제거" },
+      { k: "총 상품", v: fmtN(scope.length), u: "개", s: state.mall === "all" ? shoppingMallCount() + "개 쇼핑몰 · 탭 중복 제거" : "선택한 몰 · 탭 중복 제거" },
       { k: "평균가", v: fmtN(Math.round(mean(prices))), u: "원", s: "가격 표시 " + fmtN(priced.length) + "개 기준" },
       { k: "중앙가격", v: fmtN(Math.round(median(prices))), u: "원", s: "가격 순 가운데 값" },
       { k: "평균 할인율", v: onePct(mean(discs)), u: "%", s: "할인 표시 " + fmtN(discounted.length) + "개 기준" },
       { k: "할인 상품 비중", v: onePct(share), u: "%", s: "가격 표시 상품 대비" },
-      { k: "평균 리뷰 수", v: fmtN(Math.round(mean(revs))), u: "개", s: levelIcon + " 경쟁 강도 " + level + " · 중앙 " + fmtN(Math.round(revMed)) }
+      { k: "평균 리뷰 수", v: revs.length ? fmtN(Math.round(mean(revs))) : "–", u: revs.length ? "개" : "", s: revs.length ? "확인 " + fmtN(revs.length) + "/" + fmtN(scope.length) + "개 · 중앙 " + fmtN(Math.round(revMed)) + " · 리뷰 규모 " + level : "확인된 리뷰 수 없음" }
     ];
     $("kpis").innerHTML = cards.map(function (c) {
       return '<article class="kpi"><p class="kpi-k">' + esc(c.k) + '</p>' +
@@ -345,11 +340,10 @@
     var map = {};
     scope.forEach(function (r) {
       var c = r.category || "미분류";
-      var g = map[c] || (map[c] = { cat: c, n: 0, prices: [], revs: [], revKnown: 0 });
+      var g = map[c] || (map[c] = { cat: c, n: 0, prices: [], revs: [] });
       g.n++;
       if (r.price > 0) g.prices.push(r.price);
-      g.revs.push(r.reviews);
-      if (DATA.hasReviews[r.mallKey]) g.revKnown++;
+      if (r.reviews !== null) g.revs.push(r.reviews);
     });
     var list = Object.keys(map).map(function (k) { return map[k]; });
     list.sort(function (a, b) { return (b.n - a.n) || a.cat.localeCompare(b.cat, "ko"); });
@@ -363,7 +357,7 @@
     var shown = state.catAll ? list : list.slice(0, CAT_LIMIT);
     var rows = shown.map(function (g) {
       var avgRev = Math.round(mean(g.revs));
-      var known = g.revKnown > 0;
+      var known = g.revs.length > 0;
       var level = !known ? ["none", "확인 불가"]
         : avgRev < 50 ? ["low", "낮음"] : avgRev < 300 ? ["mid", "보통"] : ["high", "높음"];
       var width = Math.max(4, Math.round((g.n / maxN) * 100));
@@ -375,7 +369,7 @@
         '<td class="num">' + won(Math.round(mean(g.prices))) + "</td>" +
         '<td class="num">' + won(Math.round(median(g.prices))) + "</td>" +
         '<td class="num">' + (g.prices.length ? fmtN(min) + "~" + fmtN(max) : "–") + "</td>" +
-        '<td class="num">' + (known ? fmtN(avgRev) : '<span class="none">–</span>') + "</td>" +
+        '<td class="num">' + (known ? fmtN(avgRev) + '<small title="리뷰 확인 상품 수"> (' + fmtN(g.revs.length) + "/" + fmtN(g.n) + ')</small>' : '<span class="none">–</span>') + "</td>" +
         '<td><span class="badge ' + level[0] + '">' + level[1] + "</span></td>" +
         "</tr>";
     });
@@ -485,7 +479,7 @@
         basePrice: p && p.basePrice > 0 ? p.basePrice : (x.bp || 0),
         discount: (p && p.discountRate) || x.dr || 0,
         rating: (p && p.rating) || x.r || 0,
-        reviews: (p && p.reviews) || x.rv || 0,
+        reviews: p ? observedReviews(p.reviews) : observedReviews(x.rv),
         category: cat,
         url: safeUrl(p && p.productUrl),
         rank: x.rk || 999,
@@ -539,7 +533,7 @@
     rows = rows.filter(function (r) {
       if (state.minP !== null && r.price < state.minP) return false;
       if (state.maxP !== null && r.price > state.maxP) return false;
-      if (state.maxRev !== null && r.reviews >= state.maxRev) return false;
+      if (state.maxRev !== null && (r.reviews === null || r.reviews >= state.maxRev)) return false;
       if (state.maxRank !== null && r.rank > state.maxRank) return false;
       if (state.minRating !== null && r.rating < state.minRating) return false;
       if (state.minDisc !== null && r.discount < state.minDisc) return false;
@@ -562,12 +556,12 @@
       });
       return rows;
     }
-    if (state.sort === "reviewsAsc") rows.sort(function (a, b) { return (a.reviews - b.reviews) || (b.discount - a.discount) || byRank(a, b); });
-    else if (state.sort === "reviewsDesc") rows.sort(function (a, b) { return (b.reviews - a.reviews) || byRank(a, b); });
+    if (state.sort === "reviewsAsc") rows.sort(function (a, b) { return compareReviews(a, b, false) || (b.discount - a.discount) || byRank(a, b); });
+    else if (state.sort === "reviewsDesc") rows.sort(function (a, b) { return compareReviews(a, b, true) || byRank(a, b); });
     else if (state.sort === "discountDesc") rows.sort(function (a, b) { return (b.discount - a.discount) || (a.price - b.price) || byRank(a, b); });
     else if (state.sort === "priceAsc") rows.sort(function (a, b) { return (a.price - b.price) || byRank(a, b); });
     else if (state.sort === "priceDesc") rows.sort(function (a, b) { return (b.price - a.price) || byRank(a, b); });
-    else if (state.sort === "ratingDesc") rows.sort(function (a, b) { return (b.rating - a.rating) || (a.reviews - b.reviews); });
+    else if (state.sort === "ratingDesc") rows.sort(function (a, b) { return (b.rating - a.rating) || compareReviews(a, b, false); });
     else rows.sort(byRank);
     return rows;
   }
@@ -644,11 +638,11 @@
       var down = ((DATA.trends && DATA.trends.priceDown) || []).length;
       out.push('<span class="muted">전일 대비 상승 ' + fmtN(riser) + "개 · 가격 인하 " + fmtN(down) + "개</span>");
     }
-    if (state.maxRev !== null || state.minRating !== null) {
-      var unknown = rows.filter(function (r) { return !DATA.hasReviews[r.mallKey]; }).length;
-      if (unknown) {
-        out.push('<span class="chip warn" title="리뷰 수를 공개하지 않는 몰의 상품은 리뷰 0으로 집계돼 조건을 통과하지만 경쟁도를 알 수 없습니다.">리뷰 미공개 몰 ' + fmtN(unknown) + "개 포함</span>");
-      }
+    if (state.maxRev !== null) {
+      out.push('<span class="chip warn">리뷰 수 확인 불가 상품 제외</span>');
+    } else {
+      var unknown = rows.filter(function (r) { return r.reviews === null; }).length;
+      if (unknown) out.push('<span class="chip warn">리뷰 수 확인 불가 ' + fmtN(unknown) + '개</span>');
     }
     if (state.preset || conds.length || state.source === "trend") {
       out.push('<button class="btn sm" type="button" id="clearFilters" style="height:28px;padding:0 9px;font-size:11px">조건 초기화</button>');
@@ -670,10 +664,12 @@
     var notes = [];
     notes.push("<b>계산 기준</b> 각 몰이 공개한 랭킹에 오른 상품만 셉니다. 한 상품이 여러 탭(급상승·일간·주간 등)에 있어도 한 번만 담고, 가장 높은 순위를 표시합니다.");
     if (noReview.length) {
-      notes.push("<b>리뷰 수 미공개</b> " + noReview.join("·") + "는 리뷰 수를 공개하지 않아 0으로 집계되므로, 이 몰이 포함되면 평균 리뷰 수가 실제보다 낮게 보입니다.");
+      notes.push("<b>리뷰 수 미공개</b> " + noReview.join("·") + "의 리뷰 수는 확인되지 않습니다.");
     }
+    var unknownReviews = scope.filter(function (r) { return r.reviews === null; }).length;
+    if (unknownReviews) notes.push("<b>리뷰 표본</b> 0 또는 미수집인 " + fmtN(unknownReviews) + "개는 확인 불가로 분류해 평균·중앙값 및 저리뷰 필터에서 제외합니다.");
     if (scope.some(function (r) { return r.reviews >= 99999; })) {
-      notes.push("<b>리뷰 수 주의</b> 네이버·이마트 등은 리뷰를 99,999+처럼 상한으로 표시하고 집계 기준도 몰마다 달라, 평균 리뷰 수가 부풀 수 있습니다. 경쟁 강도는 중앙값으로 보세요.");
+      notes.push("<b>리뷰 수 주의</b> 네이버·이마트 등은 리뷰를 99,999+처럼 상한으로 표시하고 집계 기준도 몰마다 달라, 평균 리뷰 수가 부풀 수 있습니다. 중앙값과 확인 상품 수를 함께 비교하세요.");
     }
     if (scope.some(function (r) { return r.category === "미분류"; })) {
       notes.push("<b>미분류</b> 상품 분류를 공개하지 않는 몰(네이버·이마트몰·마켓컬리 등)은 ‘미분류’로 묶었습니다.");
