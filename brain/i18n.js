@@ -339,7 +339,9 @@ window.BRAIN_I18N = {
     'seo.h1': '집중력 테스트, 무엇을 보나요',
     'seo.p2': '스트룹 과제는 글자의 <strong>색</strong>과 <strong>뜻</strong>이 어긋날 때 방해를 억제하는 힘을 봅니다. 정확도 70%, 속도 30%로 반영하며, 8문제를 2초 안에 판단합니다. 정확도가 높아도 지나치게 느리면 점수가 오르지 않고, 빠르게 찍기만 하면 정확도에서 떨어집니다.',
     'seo.h2': '반응속도 테스트를 볼 때 주의할 점',
-    'seo.p3': '반응속도는 기기·터치 지연·자세에 따라 수십 밀리초가 달라집니다. 그래서 4회를 재서 중앙값을 쓰고, 편차가 크면 <strong>“오늘 기록은 흔들렸어요”</strong>라고 알려드립니다. 같은 기기, 같은 자세, 같은 시간대에 다시 재면 변화 비교가 훨씬 정확해집니다.',
+    'seo.p3': '반응속도는 기기·터치 지연·자세에 따라 수십 밀리초가 달라집니다. 그래서 4회를 재서 중앙값을 쓰고, 편차가 크면 <strong>“오늘 기록은 흔들렸어요”</strong>라고 알려드립니다. ',
+    'seo.p3b': '다시 잴 때 아래 세 가지를 맞추면 변화 비교가 훨씬 정확해집니다.',
+    'seo.tip1': '같은 기기로 재기', 'seo.tip2': '같은 자세로 재기', 'seo.tip3': '같은 시간대에 재기',
     'seo.h3': '매일 재면 보이는 것',
     'seo.p4': '수면·카페인·운동 같은 태그를 함께 남기면, 어떤 조건에서 점수가 오르는지 리포트로 정리해 드립니다. 연속 측정일과 배지는 습관을 만들어 주고, 도전장 링크로 친구와 같은 문제로 겨룰 수 있습니다. 모든 기록은 이 기기에만 저장되고, 파일로 백업할 수 있습니다.',
 
@@ -684,7 +686,9 @@ window.BRAIN_I18N = {
     'seo.h1': 'What a focus test measures',
     'seo.p2': 'The Stroop task measures how well you suppress interference when a word\'s <strong>colour</strong> and <strong>meaning</strong> disagree. Accuracy counts 70% and speed 30%, with eight items judged within two seconds each. High accuracy with very slow answers will not lift the score, and pure guessing loses accuracy.',
     'seo.h2': 'Caveats for reaction speed tests',
-    'seo.p3': 'Reaction time shifts by tens of milliseconds with device, touch latency and posture. That is why we take the median of four tries and tell you when the spread was wide — <strong>“today\'s result wobbled”</strong>. Retesting on the same device, posture and time of day makes change far easier to read.',
+    'seo.p3': 'Reaction time shifts by tens of milliseconds with device, touch latency and posture. That is why we take the median of four tries and tell you when the spread was wide — <strong>“today\'s result wobbled”</strong>.',
+    'seo.p3b': 'When you retest, keeping these three the same makes change far easier to read.',
+    'seo.tip1': 'Use the same device', 'seo.tip2': 'Keep the same posture', 'seo.tip3': 'Test at the same time of day',
     'seo.h3': 'What daily testing reveals',
     'seo.p4': 'Tag sleep, caffeine or exercise and the report shows which conditions lift your score. Streaks and badges build the habit, and challenge links let friends play the same problems. Every record stays on this device and can be backed up to a file.',
 
@@ -1029,7 +1033,9 @@ window.BRAIN_I18N = {
     'seo.h1': '集中力テストが見ているもの',
     'seo.p2': 'ストループ課題は、文字の<strong>色</strong>と<strong>意味</strong>が食い違うときに干渉を抑える力を見ます。正確さ70%、速さ30%で反映し、8問を2秒以内に判断します。正確でも極端に遅いと点は伸びず、当てずっぽうでは正確さが落ちます。',
     'seo.h2': '反応速度テストの注意点',
-    'seo.p3': '反応速度は端末・タッチ遅延・姿勢で数十ミリ秒変わります。だから4回測って中央値を使い、ばらつきが大きいときは<strong>「今日の記録はぶれました」</strong>とお知らせします。同じ端末・姿勢・時間帯で測り直すと変化がはっきり見えます。',
+    'seo.p3': '反応速度は端末・タッチ遅延・姿勢で数十ミリ秒変わります。だから4回測って中央値を使い、ばらつきが大きいときは<strong>「今日の記録はぶれました」</strong>とお知らせします。',
+    'seo.p3b': '測り直すときは次の3つをそろえると、変化がはっきり見えます。',
+    'seo.tip1': '同じ端末で測る', 'seo.tip2': '同じ姿勢で測る', 'seo.tip3': '同じ時間帯に測る',
     'seo.h3': '毎日測ると見えること',
     'seo.p4': '睡眠・カフェイン・運動などのタグを残すと、どんな条件でスコアが上がるかをレポートします。連続記録とバッジが習慣を作り、挑戦状リンクで友達と同じ問題に挑めます。記録はすべてこの端末に保存され、ファイルにバックアップできます。',
 
