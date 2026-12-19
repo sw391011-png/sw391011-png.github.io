@@ -3095,6 +3095,37 @@ def home_rising():
             '</section>')
 
 
+def home_vote(key, mall, product):
+    """Render the question from the same numbered item shown under today's firsts."""
+    product_id = str(product.get("id", ""))
+    if key != "daiso" or not re.fullmatch(r"[A-Za-z0-9_-]{1,80}", product_id):
+        return ""
+    try:
+        updated = datetime.fromisoformat(mall["meta"]["updatedAt"])
+        if updated.tzinfo is None:
+            return ""
+        day = updated.astimezone(KST).date().isoformat()
+    except (KeyError, TypeError, ValueError):
+        return ""
+    return (
+        f'<section class="home-vote" id="homeVote" data-day="{day}" data-product="daiso:{product_id}" '
+        'aria-labelledby="homeVoteTitle" hidden>\n'
+        '  <h2 id="homeVoteTitle">오늘 1위, 나라면 살까?</h2>\n'
+        f'  <p><b>다이소 급상승 1위</b> · {escape(product["name"])} · {escape(value_label(product))}</p>\n'
+        '  <div class="home-vote-actions">'
+        '<button type="button" data-vote="yes" aria-pressed="false">살래요</button>'
+        '<button type="button" data-vote="no" aria-pressed="false">안 살래요</button></div>\n'
+        '  <p class="home-vote-hint">랭킹킹 계정으로 투표할 수 있어요. 구매 여부가 아닌 쇼핑 의견이에요.</p>\n'
+        '  <p data-count hidden></p><ul aria-label="공개된 한 줄 의견" hidden></ul>\n'
+        '  <form hidden><label for="homeVoteNote" data-note-label>한 줄 이유 남기기 (선택)</label>'
+        '<textarea id="homeVoteNote" maxlength="80" rows="2" placeholder="예: 집에 있는 걸 먼저 쓸래요" required></textarea>'
+        '<p class="home-vote-hint">연락처나 링크는 넣지 마세요. 운영자 확인 후 익명으로 보여요.</p>'
+        '<button type="submit">한 줄 남기기</button> <button type="button" data-remove hidden>내 의견 지우기</button>'
+        '</form><p role="status" aria-live="polite"></p>\n'
+        '</section>\n'
+    )
+
+
 def home():
     mall = data("daiso")
     tab = mall["tabs"]["rising"]
@@ -3114,6 +3145,7 @@ def home():
     replace_block("HOME-UPDATED", f'갱신 {escape(idx.get("updatedLabel") or mall["meta"]["updatedLabel"])}')
     replace_block("FOOT-UPDATED", escape(idx.get("updatedLabel") or mall["meta"]["updatedLabel"]))
     tops, cars, firsts = [], [], []
+    vote_block = ""
     for key, cfg in MALLS.items():
         m = data(key)
         tabs = cfg["tabs"] or tuple(m["tabs"])
@@ -3121,6 +3153,8 @@ def home():
         if not first:
             continue
         p = m["products"][first[0]["id"]]
+        if key == "daiso" and first[0].get("rank") == 1:
+            vote_block = home_vote(key, m, p)
         if p.get("type") != "vehicle" and num(p.get("price")) > 0:
             firsts.append((num(p["price"]), key, m["label"], p))
         (cars if p.get("type") == "vehicle" else tops).append(
@@ -3149,7 +3183,7 @@ def home():
         f'<section class="intro" id="intro" aria-labelledby="introTitle">\n'
         f'  <h1 id="introTitle"><span class="intro-brand">랭킹킹 · 쇼핑몰 인기순위 모음</span>오늘 모두가 산 1등, 한 화면에</h1>\n'
         f'  <p class="intro-promise">다이소·올리브영·무신사 등 {MALL_COUNT_TEXT}가 공개한 판매 1위를 매일 아침 모아 보여 드려요.</p>\n'
-        + today_line +
+        + today_line + vote_block +
         f'  <details class="intro-tops" open><summary>오늘 몰별 1위 ({len(tops)}개 쇼핑몰)</summary>'
         f'<ul>{"".join(tops)}</ul>{chicken_note}{car_block}</details>\n'
         f'  <p class="intro-more">순위와 가격 변화를 더 보려면 <a href="./total.html">통합 랭킹 TOP 100</a>, '
