@@ -1,0 +1,28 @@
+# 랭킹킹 새 주소를 IndexNow로 네이버·빙에 알리기 (로그인 없이)
+# 매일 rankingking-build 가 페이지를 다시 만든 뒤, 오늘 갱신된 주소만 보냅니다.
+# Actions 탭에서 직접 실행(Run workflow)하면 사이트맵의 모든 주소를 한 번에 보냅니다.
+name: indexnow
+
+on:
+  workflow_run:
+    workflows: [rankingking-build]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  submit:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: IndexNow 보내기
+        run: python3 .github/scripts/indexnow_submit.py ${{ github.event_name == 'workflow_dispatch' && '--all' || '' }}
