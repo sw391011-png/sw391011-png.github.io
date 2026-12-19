@@ -19,6 +19,7 @@ from xml.etree import ElementTree as ET
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_deal_signals  # noqa: E402  가격 신호·교차 비교 자료 생성
 import build_weekly  # noqa: E402  주간 가격·순위 변동
+import price_sanity  # noqa: E402  원 단위가 아닌 가격(한샘 맞춤설계 '9만원대/자') 정리
 
 ROOT = Path(__file__).resolve().parents[1]          # rankingking/ — 만들어지는 페이지와 원자료(data/)
 # 2026-12-14 주소 이전 마무리: 원자료도 /rankingking/data/ 로 옮겼다(수집기 build_site_data.py 도 같은 경로에 씀).
@@ -181,7 +182,9 @@ _DATA_CACHE = {}
 def data(name):
     """data/{name}.json 을 한 번만 읽어 둔다(페이지 300장을 만들며 같은 파일을 되풀이해 읽지 않도록)."""
     if name not in _DATA_CACHE:
-        _DATA_CACHE[name] = json.loads((DATA_ROOT / f"data/{name}.json").read_text())
+        obj = json.loads((DATA_ROOT / f"data/{name}.json").read_text())
+        price_sanity.clean_mall(name, obj)
+        _DATA_CACHE[name] = obj
     return _DATA_CACHE[name]
 
 
@@ -197,7 +200,10 @@ CHICKEN_UNIT = 20000      # 🐔 치킨 환산 기준: 치킨 한 마리 2만 �
 
 def money(p):
     price = num(p.get("price"))
-    return f"{price:,}원" if price > 0 else "가격 정보 없음"
+    if price > 0:
+        return f"{price:,}원"
+    # 한샘 맞춤설계처럼 몰이 '9만원대/자'로만 보여 주는 상품은 그 표기를 그대로 쓴다.
+    return str(p.get("metricText") or "가격 정보 없음")
 
 
 def chicken_label(p):
@@ -216,7 +222,7 @@ def chicken_pill(p):
 
 def value_label(p):
     """차량처럼 가격 대신 판매 대수를 보여 주는 상품은 그 지표를 쓴다."""
-    if p.get("type") == "vehicle" and p.get("metricText"):
+    if p.get("metricText") and (p.get("type") == "vehicle" or num(p.get("price")) <= 0):
         return str(p["metricText"])
     return money(p)
 
@@ -391,9 +397,11 @@ def price_history(key):
     if not path.exists():
         return None
     try:
-        return json.loads(path.read_text())
+        obj = json.loads(path.read_text())
     except (OSError, ValueError):
         return None
+    price_sanity.clean_history(key, obj)
+    return obj
 
 
 _OBS_CACHE = {}
@@ -1219,7 +1227,11 @@ TOTAL_W = {"rank": 45, "rating": 18, "review": 12, "rise": 15, "disc": 4, "drop"
 
 def _hist(key):
     path = DATA_ROOT / f"data/price-history/{key}.json"
-    return json.loads(path.read_text()) if path.exists() else None
+    if not path.exists():
+        return None
+    obj = json.loads(path.read_text())
+    price_sanity.clean_history(key, obj)
+    return obj
 
 
 def _caps(d, hist):
@@ -2185,25 +2197,60 @@ def stamp_month_titles(index):
         OUTPUT[path] = html
 
 
-def redirect_page(target, name):
+def redirect_page(target, name, *, title=None, body=None):
     """예전 주소를 새 주소로 넘기는 작은 안내 페이지(meta refresh + canonical)."""
     t = escape(target)
     label = escape(short(str(name or "상품"), 60))
+    title = title or f"{label} 가격·순위 기록 — 주소가 바뀌었어요 | 랭킹킹"
+    body = body or f'<a href="{t}">{label} 가격·순위 기록</a>으로 옮겼습니다.'
     return f"""<!doctype html>
 <html lang="ko">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{label} 가격·순위 기록 — 주소가 바뀌었어요 | 랭킹킹</title>
+  <title>{title}</title>
   <link rel="canonical" href="{t}">
   <meta http-equiv="refresh" content="0; url={t}">
   <script>location.replace({json.dumps(target)} + location.hash);</script>
 </head>
 <body>
-  <p><a href="{t}">{label} 가격·순위 기록</a>으로 옮겼습니다.</p>
+  <p>{body}</p>
 </body>
 </html>
 """
+
+
+def unit_price_item_redirects():
+    """단위 가격 상품(한샘 맞춤설계 '9만원대/자')의 예전 기록 페이지를 몰 랭킹 페이지로 넘긴다.
+
+    예전에는 '9'를 9원으로 읽어 '최저 9원' 기록 페이지가 만들어졌다. 원 단위 기록이 없으니
+    기록 페이지를 다시 만들지 않고, 그대로 두면 freeze_old_items()가 틀린 값을 남겨 두므로
+    몰 페이지로 넘기는 안내 페이지로 바꾼다(사이트맵에서도 빠진다).
+    """
+    for key in price_sanity.UNIT_PRICE_RULES:
+        try:
+            products = data(key).get("products") or {}
+        except (OSError, ValueError):
+            continue
+        target = site_url(f"malls/{key}.html")
+        for pid, p in products.items():
+            if num(p.get("price")) > 0 or not p.get("metricText"):
+                continue
+            for file in sorted((ROOT / ITEM_DIR).glob(f"{key}-{slugify_id(pid)}*.html")):
+                rest = file.name[len(f"{key}-{slugify_id(pid)}"):]
+                if rest != ".html" and not rest.startswith("-"):
+                    continue        # 1029514 와 10295140 처럼 앞자리만 같은 다른 상품은 건드리지 않는다.
+                path = f"{ITEM_DIR}/{file.name}"
+                if path in OUTPUT:
+                    continue
+                label = escape(short(str(p.get("name") or "상품"), 60))
+                OUTPUT[path] = redirect_page(
+                    target, p.get("name"),
+                    title=f"{label} — 가격은 1자당 가격대라 기록하지 않아요 | 랭킹킹",
+                    body=(f'{label}은(는) 한샘몰이 {escape(str(p["metricText"]))}처럼 1자(30cm)당 가격대로만 '
+                          f'보여 주는 맞춤 상품이라 원 단위 가격 기록을 만들지 않습니다. '
+                          f'<a href="{escape(target)}">한샘몰 인기랭킹</a>에서 지금 순위를 보세요.'))
+                ITEM_REDIRECTS.add(path)
 
 
 def item_pages():
@@ -2397,6 +2444,7 @@ def item_pages():
              f'<ul class="rk-prods" role="list">{rows}</ul></section>',
              ranking=True)
         LAST_MOD[f"{ITEM_DIR}/"] = kst_now().date().isoformat()
+    unit_price_item_redirects()
     return ITEM_MADE
 
 
@@ -3238,6 +3286,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="Fail if committed snapshots are out of date")
     args = parser.parse_args()
+    if not args.check:
+        # 원 단위가 아닌 가격(한샘 맞춤설계 '9만원대/자')을 원자료에서 먼저 바로잡는다.
+        # 앱(app.js 등)·가격 신호·주간 변동이 같은 파일을 읽으므로 파일 자체를 고쳐 둔다.
+        for _mall, (_n, _v) in price_sanity.fix_files(DATA_ROOT / "data").items():
+            print(f"[price-sanity] {_mall}: 상품 {_n}개 · 기록 값 {_v}개를 단위 가격으로 정리")
     index = data("index")
     if not args.check:
         # 🏷️ 가격 신호(deal-signals.json) · ⚖️ 교차 비교(cross-mall.json)

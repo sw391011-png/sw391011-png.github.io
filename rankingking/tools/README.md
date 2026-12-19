@@ -137,3 +137,17 @@ Pillow로 1200×630 PNG를 굽습니다(몰 이름·오늘 1위 상품명·가�
 | 한글 주소 | `item/{몰}-{ID}-{상품명 낱말}.html` | 낱말은 처음 정한 값을 `data/item-slugs.json`에 두고 계속 씀. 예전 `item/{몰}-{ID}.html`은 새 주소로 넘기는 안내 페이지(canonical + meta refresh)로 남기고 사이트맵에서는 뺌 |
 
 `data/deal-signals.json`은 배지가 없는 '보통' 상품도 남깁니다(앱 카드의 보통 판정용).
+
+## 단위 가격 정리 (`price_sanity.py`, 2026-12-19 추가)
+
+한샘몰 맞춤설계 붙박이장은 가격을 '9만원대/자(30cm)'처럼 1자당 가격대로만 보여 줍니다. 수집기가 숫자만 읽어
+`price: 9`로 저장하면 상품 기록·주간 변동 페이지에 '최저 9원'이 나오므로, `build_static.py`가 맨 먼저
+`price_sanity.fix_files()`로 원자료를 정리합니다.
+
+- `data/hanssem.json`: 1,000 미만 가격은 `price: 0`, `basePrice: null`로 비우고 표기를 `metricText`('9만원대/자')·
+  `metricLabel`('1자(30cm)당 가격대')로 옮깁니다. 앱과 정적 페이지는 가격 칸에 이 표기를 씁니다.
+- `data/price-history/hanssem.json`: 같은 값을 `null`로 바꿔 최저가·가격 신호·주간 변동에서 뺍니다.
+- 예전에 만들어진 `item/hanssem-{ID}…html`은 한샘 랭킹 페이지로 넘기는 안내 페이지가 되고 사이트맵에서 빠집니다.
+
+몰을 더하려면 `UNIT_PRICE_RULES`에 규칙을 넣으세요. 수집기(`work/daiso-ranking/build_site_data.py`, 이 저장소 밖)에서
+같은 처리를 하면 더 좋지만, 하지 않아도 빌드가 매번 같은 결과를 냅니다.
