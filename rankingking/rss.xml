@@ -15,21 +15,35 @@
     <description>크리스마스 선물을 고를 때 참고할 수 있게, 17개 쇼핑몰 랭킹에서 상품명·카테고리에 선물·겨울·파티 관련 낱말이 있는 상품을 모아 가격과 순위로 정리했습니다. 1만·3만·7만 원 예산별 오늘 1등도 함께 골라 두었으니 다이소 소품부터 올리브영·무신사·카카오 선물하기까지 한 번에 비교하세요.</description>
   </item>
   <item>
-    <title>🌅 새해 준비 랭킹 (44개)</title>
+    <title>🌅 새해 준비 랭킹 (45개)</title>
     <link>https://sw391011-png.github.io/rankingking/season/newyear.html</link>
     <guid isPermaLink="true">https://sw391011-png.github.io/rankingking/season/newyear.html</guid>
     <pubDate>Sun, 20 Dec 2026 08:00:00 +0900</pubDate>
     <description>2027년 새해를 준비할 때 참고할 수 있게, 17개 쇼핑몰 랭킹에서 다이어리·플래너·달력·운동·정리 관련 상품을 모아 가격과 순위로 정리했습니다. 신년 다이어리부터 홈트·정리수납·건강 관리 용품까지 다이소·무신사·예스24·올리브영 등에서 지금 많이 사는 상품을 한 번에 비교하세요.</description>
   </item>
   <item>
-    <title>🧧 설 선물세트 랭킹 (15개)</title>
+    <title>🧧 설 선물세트 랭킹 (16개)</title>
     <link>https://sw391011-png.github.io/rankingking/season/seollal.html</link>
     <guid isPermaLink="true">https://sw391011-png.github.io/rankingking/season/seollal.html</guid>
     <pubDate>Sun, 20 Dec 2026 08:00:00 +0900</pubDate>
     <description>설 명절 선물세트를 고를 때 참고할 수 있게, 17개 쇼핑몰 랭킹에서 명절·선물세트·한과·홍삼·정육 관련 상품을 모아 가격과 순위로 정리했습니다. 2027년 설(2월 7일)을 앞두고 매일 갱신합니다.</description>
   </item>
   <item>
-    <title>몰별 최저가 비교 (40개 상품)</title>
+    <title>주간 가격·순위 변동 (12월 14일~12월 20일)</title>
+    <link>https://sw391011-png.github.io/rankingking/weekly/2026-W51.html</link>
+    <guid isPermaLink="true">https://sw391011-png.github.io/rankingking/weekly/2026-W51.html</guid>
+    <pubDate>Sun, 20 Dec 2026 08:00:00 +0900</pubDate>
+    <description>이번 주 가격이 내린 상품과 새로 순위에 오른 상품 정리 · 2026-W51</description>
+  </item>
+  <item>
+    <title>주간 인기상품 스냅샷 (2026년 12월 3주 (12월 15일~12월 21일))</title>
+    <link>https://sw391011-png.github.io/rankingking/archive/2026-12-w3.html</link>
+    <guid isPermaLink="true">https://sw391011-png.github.io/rankingking/archive/2026-12-w3.html</guid>
+    <pubDate>Sun, 20 Dec 2026 08:00:00 +0900</pubDate>
+    <description>17개 쇼핑몰 + 자동차 2개 브랜드 몰별 TOP 5 주간 스냅샷</description>
+  </item>
+  <item>
+    <title>몰별 최저가 비교 (36개 상품)</title>
     <link>https://sw391011-png.github.io/rankingking/compare/</link>
     <guid isPermaLink="true">https://sw391011-png.github.io/rankingking/compare/</guid>
     <pubDate>Sun, 20 Dec 2026 08:00:00 +0900</pubDate>
@@ -43,25 +57,11 @@
     <description>알라딘 5,850원 · 2개 몰 비교</description>
   </item>
   <item>
-    <title>최저가 비교 · 에스트라 아토베리어365 로션 150ml 기획(+토너25ml+클렌징폼3g*3EA)</title>
-    <link>https://sw391011-png.github.io/rankingking/compare/oliveyoung-A000000264460.html</link>
-    <guid isPermaLink="true">https://sw391011-png.github.io/rankingking/compare/oliveyoung-A000000264460.html</guid>
-    <pubDate>Sun, 20 Dec 2026 08:00:00 +0900</pubDate>
-    <description>올리브영 26,700원 · 2개 몰 비교</description>
-  </item>
-  <item>
     <title>최저가 비교 · 김화농협 철원 오대쌀 10kg</title>
     <link>https://sw391011-png.github.io/rankingking/compare/costco-686497.html</link>
     <guid isPermaLink="true">https://sw391011-png.github.io/rankingking/compare/costco-686497.html</guid>
     <pubDate>Sun, 20 Dec 2026 08:00:00 +0900</pubDate>
     <description>코스트코 38,990원 · 2개 몰 비교</description>
-  </item>
-  <item>
-    <title>최저가 비교 · 아토베리어365 크림 80ml 3개</title>
-    <link>https://sw391011-png.github.io/rankingking/compare/musinsa-4656181.html</link>
-    <guid isPermaLink="true">https://sw391011-png.github.io/rankingking/compare/musinsa-4656181.html</guid>
-    <pubDate>Sun, 20 Dec 2026 08:00:00 +0900</pubDate>
-    <description>무신사 69,300원 · 2개 몰 비교</description>
   </item>
   <item>
     <title>최저가 비교 · 2027 큰별쌤 최태성의 기출 500제 한국사능력검정시험 심화(1, 2, 3급)</title>
@@ -85,115 +85,115 @@
     <description>알라딘 16,650원 · 2개 몰 비교</description>
   </item>
   <item>
-    <title>최저가 비교 · [냉동] 삼겹살 바로구이 (1,000g)</title>
-    <link>https://sw391011-png.github.io/rankingking/compare/emart-1000337134399.html</link>
-    <guid isPermaLink="true">https://sw391011-png.github.io/rankingking/compare/emart-1000337134399.html</guid>
+    <title>최저가 비교 · 고슴도치 딜레마</title>
+    <link>https://sw391011-png.github.io/rankingking/compare/aladin-409002995.html</link>
+    <guid isPermaLink="true">https://sw391011-png.github.io/rankingking/compare/aladin-409002995.html</guid>
     <pubDate>Sun, 20 Dec 2026 08:00:00 +0900</pubDate>
-    <description>이마트 12,980원 · 2개 몰 비교</description>
+    <description>알라딘 16,020원 · 2개 몰 비교</description>
   </item>
   <item>
-    <title>상품별 가격·순위 기록 (358개)</title>
+    <title>최저가 비교 · 공부의 종말</title>
+    <link>https://sw391011-png.github.io/rankingking/compare/aladin-405996682.html</link>
+    <guid isPermaLink="true">https://sw391011-png.github.io/rankingking/compare/aladin-405996682.html</guid>
+    <pubDate>Sun, 20 Dec 2026 08:00:00 +0900</pubDate>
+    <description>알라딘 19,800원 · 2개 몰 비교</description>
+  </item>
+  <item>
+    <title>최저가 비교 · 그랬다고 적었다</title>
+    <link>https://sw391011-png.github.io/rankingking/compare/aladin-400193697.html</link>
+    <guid isPermaLink="true">https://sw391011-png.github.io/rankingking/compare/aladin-400193697.html</guid>
+    <pubDate>Sun, 20 Dec 2026 08:00:00 +0900</pubDate>
+    <description>알라딘 15,300원 · 2개 몰 비교</description>
+  </item>
+  <item>
+    <title>상품별 가격·순위 기록 (355개)</title>
     <link>https://sw391011-png.github.io/rankingking/item/</link>
     <guid isPermaLink="true">https://sw391011-png.github.io/rankingking/item/</guid>
     <pubDate>Sun, 20 Dec 2026 08:00:00 +0900</pubDate>
     <description>랭킹에 가장 자주 오른 상품의 날짜별 가격과 순위 기록</description>
   </item>
   <item>
-    <title>주간 가격·순위 변동 (12월 14일~12월 20일)</title>
-    <link>https://sw391011-png.github.io/rankingking/weekly/2026-W51.html</link>
-    <guid isPermaLink="true">https://sw391011-png.github.io/rankingking/weekly/2026-W51.html</guid>
-    <pubDate>Sat, 19 Dec 2026 08:00:00 +0900</pubDate>
-    <description>이번 주 가격이 내린 상품과 새로 순위에 오른 상품 정리 · 2026-W51</description>
-  </item>
-  <item>
-    <title>주간 인기상품 스냅샷 (2026년 12월 3주 (12월 15일~12월 21일))</title>
-    <link>https://sw391011-png.github.io/rankingking/archive/2026-12-w3.html</link>
-    <guid isPermaLink="true">https://sw391011-png.github.io/rankingking/archive/2026-12-w3.html</guid>
-    <pubDate>Sat, 19 Dec 2026 08:00:00 +0900</pubDate>
-    <description>17개 쇼핑몰 + 자동차 2개 브랜드 몰별 TOP 5 주간 스냅샷</description>
-  </item>
-  <item>
     <title>가격 기록 · 올리브 짜파게티 (140gx5입)</title>
     <link>https://sw391011-png.github.io/rankingking/item/emart-0000008333613-%EC%98%AC%EB%A6%AC%EB%B8%8C-%EC%A7%9C%ED%8C%8C%EA%B2%8C%ED%8B%B0.html</link>
     <guid isPermaLink="true">https://sw391011-png.github.io/rankingking/item/emart-0000008333613-%EC%98%AC%EB%A6%AC%EB%B8%8C-%EC%A7%9C%ED%8C%8C%EA%B2%8C%ED%8B%B0.html</guid>
-    <pubDate>Sat, 19 Dec 2026 08:00:00 +0900</pubDate>
-    <description>이마트 15일 관측 · 현재 5,300원 (최저 5,300원)</description>
+    <pubDate>Sun, 20 Dec 2026 08:00:00 +0900</pubDate>
+    <description>이마트 16일 관측 · 현재 5,300원 (최저 5,300원)</description>
   </item>
   <item>
     <title>가격 기록 · 신라면 5입 600g (120gx5입)</title>
     <link>https://sw391011-png.github.io/rankingking/item/emart-0000008333648-%EC%8B%A0%EB%9D%BC%EB%A9%B4-5%EC%9E%85-600g.html</link>
     <guid isPermaLink="true">https://sw391011-png.github.io/rankingking/item/emart-0000008333648-%EC%8B%A0%EB%9D%BC%EB%A9%B4-5%EC%9E%85-600g.html</guid>
-    <pubDate>Sat, 19 Dec 2026 08:00:00 +0900</pubDate>
-    <description>이마트 15일 관측 · 현재 4,150원 (최저 4,150원)</description>
+    <pubDate>Sun, 20 Dec 2026 08:00:00 +0900</pubDate>
+    <description>이마트 16일 관측 · 현재 4,150원 (최저 4,150원)</description>
   </item>
   <item>
     <title>가격 기록 · 국산콩두부300g*2입</title>
     <link>https://sw391011-png.github.io/rankingking/item/emart-1000040538045-%EA%B5%AD%EC%82%B0%EC%BD%A9%EB%91%90%EB%B6%80300g-2%EC%9E%85.html</link>
     <guid isPermaLink="true">https://sw391011-png.github.io/rankingking/item/emart-1000040538045-%EA%B5%AD%EC%82%B0%EC%BD%A9%EB%91%90%EB%B6%80300g-2%EC%9E%85.html</guid>
-    <pubDate>Sat, 19 Dec 2026 08:00:00 +0900</pubDate>
-    <description>이마트 15일 관측 · 현재 3,480원 (최저 3,480원)</description>
+    <pubDate>Sun, 20 Dec 2026 08:00:00 +0900</pubDate>
+    <description>이마트 16일 관측 · 현재 3,480원 (최저 3,480원)</description>
   </item>
   <item>
     <title>가격 기록 · 1000ml 나100%</title>
     <link>https://sw391011-png.github.io/rankingking/item/emart-0000006615474-1000ml-%EB%82%98100.html</link>
     <guid isPermaLink="true">https://sw391011-png.github.io/rankingking/item/emart-0000006615474-1000ml-%EB%82%98100.html</guid>
-    <pubDate>Sat, 19 Dec 2026 08:00:00 +0900</pubDate>
-    <description>이마트 15일 관측 · 현재 2,970원 (최저 2,970원)</description>
+    <pubDate>Sun, 20 Dec 2026 08:00:00 +0900</pubDate>
+    <description>이마트 16일 관측 · 현재 2,970원 (최저 2,970원)</description>
   </item>
   <item>
     <title>가격 기록 · 수제망 햇양파 (1.8kg내외/망)</title>
     <link>https://sw391011-png.github.io/rankingking/item/emart-1000632836194-%EC%88%98%EC%A0%9C%EB%A7%9D-%ED%96%87%EC%96%91%ED%8C%8C.html</link>
     <guid isPermaLink="true">https://sw391011-png.github.io/rankingking/item/emart-1000632836194-%EC%88%98%EC%A0%9C%EB%A7%9D-%ED%96%87%EC%96%91%ED%8C%8C.html</guid>
-    <pubDate>Sat, 19 Dec 2026 08:00:00 +0900</pubDate>
-    <description>이마트 15일 관측 · 현재 4,980원 (최저 3,984원)</description>
+    <pubDate>Sun, 20 Dec 2026 08:00:00 +0900</pubDate>
+    <description>이마트 16일 관측 · 현재 4,980원 (최저 3,984원)</description>
   </item>
   <item>
     <title>가격 기록 · 흙대파 (봉)</title>
     <link>https://sw391011-png.github.io/rankingking/item/emart-0000009707916-%ED%9D%99%EB%8C%80%ED%8C%8C.html</link>
     <guid isPermaLink="true">https://sw391011-png.github.io/rankingking/item/emart-0000009707916-%ED%9D%99%EB%8C%80%ED%8C%8C.html</guid>
-    <pubDate>Sat, 19 Dec 2026 08:00:00 +0900</pubDate>
-    <description>이마트 15일 관측 · 현재 3,480원 (최저 2,384원)</description>
+    <pubDate>Sun, 20 Dec 2026 08:00:00 +0900</pubDate>
+    <description>이마트 16일 관측 · 현재 3,480원 (최저 2,384원)</description>
   </item>
   <item>
     <title>가격 기록 · 굿모닝 굿밀크 1L</title>
     <link>https://sw391011-png.github.io/rankingking/item/emart-1000277628967-%EA%B5%BF%EB%AA%A8%EB%8B%9D-%EA%B5%BF%EB%B0%80%ED%81%AC-1l.html</link>
     <guid isPermaLink="true">https://sw391011-png.github.io/rankingking/item/emart-1000277628967-%EA%B5%BF%EB%AA%A8%EB%8B%9D-%EA%B5%BF%EB%B0%80%ED%81%AC-1l.html</guid>
-    <pubDate>Sat, 19 Dec 2026 08:00:00 +0900</pubDate>
-    <description>이마트 15일 관측 · 현재 1,890원 (최저 1,890원)</description>
+    <pubDate>Sun, 20 Dec 2026 08:00:00 +0900</pubDate>
+    <description>이마트 16일 관측 · 현재 1,890원 (최저 1,890원)</description>
   </item>
   <item>
     <title>가격 기록 · 도톰한 물티슈 100매</title>
     <link>https://sw391011-png.github.io/rankingking/item/emart-1000051612209-%EB%8F%84%ED%86%B0%ED%95%9C-%EB%AC%BC%ED%8B%B0%EC%8A%88-100%EB%A7%A4.html</link>
     <guid isPermaLink="true">https://sw391011-png.github.io/rankingking/item/emart-1000051612209-%EB%8F%84%ED%86%B0%ED%95%9C-%EB%AC%BC%ED%8B%B0%EC%8A%88-100%EB%A7%A4.html</guid>
-    <pubDate>Sat, 19 Dec 2026 08:00:00 +0900</pubDate>
-    <description>이마트 15일 관측 · 현재 980원 (최저 980원)</description>
+    <pubDate>Sun, 20 Dec 2026 08:00:00 +0900</pubDate>
+    <description>이마트 16일 관측 · 현재 980원 (최저 980원)</description>
   </item>
   <item>
     <title>가격 기록 · 사피아노 신세틱 레더 벨트_30mm</title>
     <link>https://sw391011-png.github.io/rankingking/item/musinsa-1220731-%EC%82%AC%ED%94%BC%EC%95%84%EB%85%B8-%EC%8B%A0%EC%84%B8%ED%8B%B1-%EB%A0%88%EB%8D%94.html</link>
     <guid isPermaLink="true">https://sw391011-png.github.io/rankingking/item/musinsa-1220731-%EC%82%AC%ED%94%BC%EC%95%84%EB%85%B8-%EC%8B%A0%EC%84%B8%ED%8B%B1-%EB%A0%88%EB%8D%94.html</guid>
-    <pubDate>Sat, 19 Dec 2026 08:00:00 +0900</pubDate>
-    <description>무신사 15일 관측 · 현재 11,990원 (최저 10,990원)</description>
+    <pubDate>Sun, 20 Dec 2026 08:00:00 +0900</pubDate>
+    <description>무신사 16일 관측 · 현재 11,990원 (최저 10,990원)</description>
   </item>
   <item>
     <title>가격 기록 · 구운 김밥용 김 (10매/20g)</title>
     <link>https://sw391011-png.github.io/rankingking/item/nobrand-1000019550037-%EA%B5%AC%EC%9A%B4-%EA%B9%80%EB%B0%A5%EC%9A%A9-%EA%B9%80.html</link>
     <guid isPermaLink="true">https://sw391011-png.github.io/rankingking/item/nobrand-1000019550037-%EA%B5%AC%EC%9A%B4-%EA%B9%80%EB%B0%A5%EC%9A%A9-%EA%B9%80.html</guid>
-    <pubDate>Sat, 19 Dec 2026 08:00:00 +0900</pubDate>
-    <description>노브랜드 15일 관측 · 현재 2,380원 (최저 2,380원)</description>
+    <pubDate>Sun, 20 Dec 2026 08:00:00 +0900</pubDate>
+    <description>노브랜드 16일 관측 · 현재 2,380원 (최저 2,380원)</description>
   </item>
   <item>
     <title>17개 쇼핑몰 통합 랭킹 TOP 100</title>
     <link>https://sw391011-png.github.io/rankingking/total.html</link>
     <guid isPermaLink="true">https://sw391011-png.github.io/rankingking/total.html</guid>
-    <pubDate>Sat, 19 Dec 2026 08:00:00 +0900</pubDate>
+    <pubDate>Sun, 20 Dec 2026 08:00:00 +0900</pubDate>
     <description>몰별 랭킹을 백분위로 환산해 합친 통합 점수 TOP 100</description>
   </item>
   <item>
     <title>오늘의 인기 랭킹 — 다이소·올리브영·무신사 등</title>
     <link>https://sw391011-png.github.io/rankingking/</link>
     <guid isPermaLink="true">https://sw391011-png.github.io/rankingking/</guid>
-    <pubDate>Sat, 19 Dec 2026 08:00:00 +0900</pubDate>
+    <pubDate>Sun, 20 Dec 2026 08:00:00 +0900</pubDate>
     <description>달라지는 오늘의 쇼핑몰 인기순위</description>
   </item>
 </channel>
