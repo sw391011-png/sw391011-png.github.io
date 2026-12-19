@@ -11,6 +11,10 @@ self.addEventListener("activate", function (event) {
   event.waitUntil(self.clients.claim());
 });
 
+self.addEventListener("fetch", function () {
+  /* 설치 조건용. 캐시 동작은 바꾸지 않고 네트워크로 그대로 보낸다. */
+});
+
 self.addEventListener("push", function (event) {
   var data = {};
   try {
