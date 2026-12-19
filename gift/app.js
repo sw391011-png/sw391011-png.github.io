@@ -350,7 +350,7 @@
       : "직무와 관련된 사이라면 일반 선물은 5만 원까지예요. 여러 명이 모아도 합산합니다.";
     if (hardT) state.legal = false;
     if (lg) { lg.checked = isLegal(state); lg.disabled = state.rel === "official" || hardT; }
-    if (dw) dw.hidden = !isLegal(state) || hardT;
+    if (dw) dw.hidden = !isLegal(state) || blockedTeacher(state);
     document.querySelectorAll("[data-skip-teacher]").forEach(function (el) { el.classList.toggle("is-dim", hardT); });
   }
 
