@@ -306,7 +306,7 @@
   /* 필수는 1·2·3·5번 4단계. 4번(취향)과 6번은 선택. 학교 담임 선생님만 1·2번으로 판정. */
   function syncProgress() {
     var hardT = hardTeacher(state);
-    var need = [state.sit, state.rel, !hardT && state.intimacy, !hardT && state.method];
+    var need = [state.sit, state.rel, hardT || state.intimacy, hardT || state.method];
     var filled = need.filter(Boolean).length;
     var msg = !state.sit ? "상황부터 골라 주세요" : !state.rel ? "누구에게 주는지 알려주세요" :
       hardT ? (judged ? "판정 완료 — 아래 결과를 확인하세요" : "아래 버튼을 누르면 판정!") :
@@ -758,6 +758,7 @@
     kurly: ["컬리", "마켓컬리"],
     emart: ["이마트"]
   };
+  var RK_PROMO_MALL_NAME = { kakao: "카카오 선물하기", oliveyoung: "올리브영", daiso: "다이소", kurly: "마켓컬리", emart: "이마트" };
   var promoCache = null;
   function promoLoad() {
     if (promoCache) return promoCache;
@@ -784,15 +785,25 @@
   }
   function promoValid(item, today) {
     if (!item) return false;
-    var end = String(item.expires_at || item.ends_at || item.end_date || "").slice(0, 10);
+    var now = new Date(Date.now() + 9 * 3600e3);
+    var hhmm = ("0" + now.getUTCHours()).slice(-2) + ":" + ("0" + now.getUTCMinutes()).slice(-2);
+    var nowStr = today + "T" + hhmm;
     var start = String(item.starts_at || "").slice(0, 10);
-    if (!end || end < today) return false;
     if (start && start > today) return false;
+    var endsAt = String(item.ends_at || "");
+    var endDate = String(item.expires_at || item.end_date || "").slice(0, 10);
+    if (endsAt) {
+      if (endsAt.length > 10) { if (nowStr >= endsAt.slice(0, 16)) return false; }
+      else if (today > endsAt.slice(0, 10)) return false;
+    }
+    if (endDate && endDate < today) return false;
+    if (!endsAt && !endDate) return false;
     return true;
   }
-  function promoShortBrand(brand) {
-    var s = String(brand || "").split(" × ")[0].trim();
-    return s || String(brand || "").trim();
+  /* events.json 은 mall_ids 가 정확히 일치할 때만 매칭(오매칭 금지, rankingking/events.js 와 같은 규칙) */
+  function promoEventMatches(ev, mall) {
+    if (Array.isArray(ev.mall_ids)) return ev.mall_ids.indexOf(mall) >= 0;
+    return promoMatches(ev.brand, mall);
   }
   function renderRankingPromos(picked, seq) {
     var box = $("rkPromo");
@@ -807,10 +818,12 @@
       var couponCand = [], eventCand = [];
       malls.forEach(function (mall) {
         if (!RK_PROMO_BRANDS[mall]) return;
+        var mallName = RK_PROMO_MALL_NAME[mall] || mall;
         var c = data.coupons.filter(function (it) { return promoMatches(it.brand, mall) && promoValid(it, today); })[0];
-        if (c) couponCand.push({ type: "coupon", mall: mall, item: c, label: "🎟️ " + promoShortBrand(c.brand) + " 쿠폰" });
-        var e = data.events.filter(function (it) { return promoMatches(it.brand, mall) && promoValid(it, today); })[0];
-        if (e) eventCand.push({ type: "event", mall: mall, item: e, label: "🎉 " + promoShortBrand(e.brand) + " 진행중 이벤트" });
+        if (c) couponCand.push({ type: "coupon", mall: mall, item: c, label: "🎟️ " + mallName + " 쿠폰" });
+        var evs = data.events.filter(function (it) { return promoEventMatches(it, mall) && promoValid(it, today); });
+        var e = evs.filter(function (it) { return promoMatches(it.brand, mall); })[0] || evs[0];
+        if (e) eventCand.push({ type: "event", mall: mall, item: e, label: "🎉 " + mallName + " 진행중 이벤트" });
       });
       var lines = [];
       if (couponCand.length) lines.push(couponCand[0]);
