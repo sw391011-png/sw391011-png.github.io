@@ -170,7 +170,7 @@ MALLS = {
 }
 
 NAV = {"": "인기 랭킹", "total.html": "통합 랭킹", "compare/": "몰별 최저가 비교",
-       "item/": "가격·순위 기록", "weekly/": "주간 가격·순위 변동", "guide.html": "구매 가이드",
+       "vs/": "인기상품 A vs B", "item/": "가격·순위 기록", "weekly/": "주간 가격·순위 변동", "guide.html": "구매 가이드",
        "market-notes.html": "가격·순위 분석", "about.html": "서비스·데이터 출처",
        "privacy.html": "개인정보처리방침"}
 OUTPUT = {}
@@ -297,6 +297,18 @@ def date_label(updated_at):
     """'2026-12-14T08:03:24+09:00' → '12월 14일' (제목에 넣어 최신성을 보여 준다)."""
     m = re.match(r"\d{4}-(\d{2})-(\d{2})", str(updated_at or ""))
     return f"{int(m.group(1))}월 {int(m.group(2))}일" if m else ""
+
+
+def title_date(updated_at):
+    """'2026-12-19T08:05:57+09:00' → '2026년 12월 19일'. 몰 페이지 제목에 연도·월·일을 넣는다(매일 자동 갱신)."""
+    m = re.match(r"(\d{4})-(\d{2})-(\d{2})", str(updated_at or ""))
+    return f"{m.group(1)}년 {int(m.group(2))}월 {int(m.group(3))}일" if m else ""
+
+
+def title_month(updated_at):
+    """'2026-12-19T…' → '2026년 12월'. 홈·통합 랭킹 제목용."""
+    m = re.match(r"(\d{4})-(\d{2})", str(updated_at or ""))
+    return f"{m.group(1)}년 {int(m.group(2))}월" if m else ""
 
 
 def kst_now():
@@ -649,19 +661,28 @@ def page(path, title, description, content, *, ranking=False, jsonld="", image=N
   <meta name="twitter:image:alt" content="{escape(og_alt)}">
   <link rel="canonical" href="{canonical}">{robots}
   <link rel="alternate" type="application/rss+xml" title="랭킹킹 RSS" href="{BASE}{RSS_PATH}">
-  <link rel="stylesheet" href="{BASE}editorial.css">{extra_css}{ld_block}
+  <link rel="stylesheet" href="{BASE}editorial.css?v=2">{extra_css}{ld_block}
 </head>
 <body{body_class}>
   <header>{link("", "← 랭킹킹 홈")}</header>
   <main>{heading}
     {content}
   </main>
+  {SHARE_BAR}
   <footer><nav aria-label="랭킹킹 안내">{nav}</nav></footer>
-  <script src="{BASE}visit.js?v=4" defer></script>{fresh_js}
+  <script src="{BASE}visit.js?v=4" defer></script>
+  <script src="{BASE}share.js?v=1" defer></script>{fresh_js}
 </body>
 </html>
 """
 
+
+# 카카오톡 공유: 카카오 JavaScript 키가 저장소에 없어 카카오 SDK 대신 기기 공유 시트(Web Share API)를 연다.
+# 휴대폰에서는 공유 목록에 카카오톡이 뜨고, 공유 시트가 없는 PC에서는 링크를 복사해 붙여 넣게 한다(share.js).
+SHARE_BAR = ('<div class="rk-share" data-rk-share>'
+             '<button type="button" class="rk-share-btn rk-share-kakao" data-share>💬 카카오톡으로 공유</button>'
+             '<button type="button" class="rk-share-btn" data-copy>🔗 링크 복사</button>'
+             '<span class="rk-share-msg" role="status" aria-live="polite"></span></div>')
 
 ROW_LINKS = {}
 
@@ -810,7 +831,7 @@ def mall_pages(index):
         meta = mall["meta"]
         label = mall["label"]
         month = meta.get("monthLabel") or meta.get("updatedLabel", "")
-        title = cfg["title"].format(month=month, date=date_label(meta["updatedAt"]))
+        title = cfg["title"].format(month=month, date=title_date(meta["updatedAt"]))
         desc = cfg["desc"].format(month=month)
         tabs = cfg["tabs"] or tuple(mall["tabs"])
         canonical = f"{BASE}malls/{key}.html"
@@ -1978,6 +1999,158 @@ def save_item_slugs():
         path.write_text(text)
 
 
+# ── 🥊 인기상품 A vs B 비교 (vs/) ────────────────────────────────
+VS_DIR = "vs"
+
+
+def _vs_cell(v):
+    return escape(str(v)) if v not in (None, "") else "—"
+
+
+def vs_pages():
+    """몰마다 대표 탭의 1위와 같은 대분류 맞수(없으면 2위) 상품을 가격·평점·후기·가격 판정으로 나란히 놓는다.
+
+    주소는 몰마다 하나(vs/{몰}.html)로 고정하고 상품은 매일 바뀐다(옛 주소가 404가 되지 않게).
+    값은 몰 자료에 있는 것만 쓰고, 없는 값은 '—'로 둔다(추정·지어내기 없음). 자동차(판매 대수)는 뺀다.
+    """
+    made = []
+    for key, cfg in MALLS.items():
+        try:
+            mall = data(key)
+        except (OSError, ValueError):
+            continue
+        tabs = cfg["tabs"] or tuple(mall.get("tabs") or {})
+        if not tabs or tabs[0] not in (mall.get("tabs") or {}):
+            continue
+        tab = mall["tabs"][tabs[0]]
+        items = sorted(tab.get("items") or [], key=lambda x: num(x.get("rank")) or 999)
+        prods = mall.get("products") or {}
+        ranked = [(int(num(x.get("rank"))), prods.get(str(x["id"]))) for x in items[:TOP_N]]
+        ranked = [(r, p) for r, p in ranked if p and p.get("type") != "vehicle"]
+        if len(ranked) < 2:
+            continue
+        # 1위와 같은 대분류에서 가장 순위가 높은 상품을 맞수로 고른다(없으면 2위). 과메기 vs eSIM 같은 엉뚱한 비교를 줄인다.
+        (rank_a, a), rest = ranked[0], ranked[1:]
+        cat_a = str((a.get("category") or {}).get("large") or "") if isinstance(a.get("category"), dict) else ""
+        same = [(r, p) for r, p in rest if cat_a and isinstance(p.get("category"), dict)
+                and str(p["category"].get("large") or "") == cat_a]
+        rank_b, b = (same or rest)[0]
+        cat_note = f"같은 '{cat_a}' 분류에서 순위가 가장 높은 상품" if same else "바로 아래 순위 상품"
+        pair = [a, b]
+        label = mall["label"]
+        tab_label = tab.get("label") or ""
+        day = title_date(mall["meta"].get("updatedAt"))
+        path = f"{VS_DIR}/{key}.html"
+        canonical = BASE + path
+        title = f"{short(a['name'], 24)} vs {short(b['name'], 24)} — {label} 인기상품 비교 ({day}) | 랭킹킹"
+        pa, pb = num(a.get("price")), num(b.get("price"))
+        facts = []
+        if pa > 0 and pb > 0:
+            if pa == pb:
+                facts.append(f"두 상품 가격은 {won(pa)}으로 같아요.")
+            else:
+                facts.append(f"{'1위' if pa < pb else f'{rank_b}위'} 상품이 {won(abs(pa - pb))} 더 싸요.")
+        ra, rb = num(a.get("reviews")), num(b.get("reviews"))
+        if ra > 0 or rb > 0:
+            if ra != rb:
+                facts.append(f"후기는 {'1위' if ra > rb else f'{rank_b}위'} 상품이 {max(ra, rb):,}개로 더 많아요.")
+        desc = (f"{label} {tab_label} 1위 {short(a['name'], 40)}와 {rank_b}위 {short(b['name'], 40)}를 "
+                f"가격·평점·후기 수·기록 가격 판정으로 나란히 비교했습니다. {day} 관측 기준, 매일 아침 갱신됩니다. "
+                + " ".join(facts)).strip()
+        verdicts = []
+        for p in pair:
+            v = verdict(price_obs(key, p["id"]), num(p.get("price"))) if num(p.get("price")) > 0 else None
+            verdicts.append(verdict_html(v) if v else "판정 보류 (기록이 짧거나 오늘 가격이 아직 기록 전)")
+        rows = [
+            ("순위", f"{rank_a}위", f"{rank_b}위"),
+            ("가격", value_label(a), value_label(b)),
+            ("평점", a.get("rating"), b.get("rating")),
+            ("후기 수", f"{ra:,}개" if ra else "", f"{rb:,}개" if rb else ""),
+            ("브랜드", a.get("brand"), b.get("brand")),
+            ("카테고리", a.get("categoryText"), b.get("categoryText")),
+            ("한 줄 설명", a.get("summary"), b.get("summary")),
+        ]
+        body = "".join(f'<tr><th scope="row">{escape(r[0])}</th><td>{_vs_cell(r[1])}</td><td>{_vs_cell(r[2])}</td></tr>'
+                       for r in rows)
+        body += f'<tr><th scope="row">기록 가격 판정</th><td>{verdicts[0]}</td><td>{verdicts[1]}</td></tr>'
+        links = []
+        for p in pair:
+            parts = []
+            if p.get("productUrl"):
+                parts.append(source(p["productUrl"], "공식 상품 보기"))
+            parts += [link(lp, ll) for lp, ll in ROW_LINKS.get((key, str(p["id"])), [])]
+            links.append(" · ".join(parts) or "—")
+        body += f'<tr><th scope="row">링크</th><td>{links[0]}</td><td>{links[1]}</td></tr>'
+        heads = "".join(
+            f'<th scope="col">{thumb_html(p.get("image"), p["name"], emoji=mall_badge(key), kind="rk-thumb--sm", eager=True)}'
+            f'<span>{escape(short(p["name"], 50))}</span></th>' for p in pair)
+        content = (
+            f'<section class="ranking-hero"><h1>{escape(short(a["name"], 40))} vs {escape(short(b["name"], 40))}</h1>'
+            f'<p>{escape(label)} {escape(tab_label)} 1위와, {escape(cat_note)}({rank_b}위)을 나란히 놓았어요. {escape(" ".join(facts))}</p>'
+            f'<p>{escape(day)} 관측 기준 · 표시가와 몰이 공개한 평점·후기 수만 옮겼고, 쿠폰·배송비·옵션은 빠져 있어요.</p>'
+            f'<p class="ranking-links">{link("malls/" + key + ".html", label + " 인기순위 TOP 30")} · '
+            f'{link(VS_DIR + "/", "다른 몰 인기상품 A vs B")} · {link(COMPARE_DIR + "/", "같은 상품 몰별 최저가 비교")}</p></section>'
+            f'<section class="ranking-section"><h2>한눈에 비교</h2>'
+            f'<div class="cmp-table vs-table"><table><thead><tr><th scope="col">항목</th>{heads}</tr></thead>'
+            f'<tbody>{body}</tbody></table></div>'
+            f'<p class="ranking-basis">순위는 {escape(label)} 공식 랭킹({escape(tab_label)}) 기준이며 매일 바뀝니다. '
+            f'가격 판정은 랭킹킹이 12월 5일부터 기록한 가격과 비교한 결과예요.</p></section>'
+        )
+        page(path, title, desc, content, ranking=True, jsonld=ld_json({
+            "@context": "https://schema.org",
+            "@graph": [
+                {"@type": "WebPage", "@id": canonical + "#page", "url": canonical, "name": title,
+                 "description": desc, "inLanguage": "ko-KR", "isPartOf": website_ref()},
+                {"@type": "BreadcrumbList", "@id": canonical + "#breadcrumb", "itemListElement": [
+                    {"@type": "ListItem", "position": 1, "name": SITE, "item": BASE},
+                    {"@type": "ListItem", "position": 2, "name": "인기상품 A vs B 비교", "item": BASE + VS_DIR + "/"},
+                    {"@type": "ListItem", "position": 3, "name": f"{label} 인기상품 비교", "item": canonical}]},
+                {"@type": "ItemList", "@id": canonical + "#pair", "numberOfItems": 2,
+                 "itemListElement": [{"@type": "ListItem", "position": i, "item": product_node(p, canonical)}
+                                     for i, p in enumerate(pair, 1)]},
+            ],
+        }))
+        LAST_MOD[path] = str(mall["meta"].get("updatedAt") or "")[:10] or kst_now().date().isoformat()
+        made.append({"key": key, "label": label, "a": a, "b": b, "rb": rank_b, "path": path})
+    if not made:
+        return made
+    cards = "".join(
+        f'<li class="rk-card"><a href="{escape(site_url(m["path"]))}">'
+        + thumb_html(m["a"].get("image"), m["a"]["name"], emoji=mall_badge(m["key"]), kind="rk-thumb--card")
+        + '<span class="rk-card-body">'
+        f'<span class="rk-card-badge">{escape(m["label"])} 1위 vs {m["rb"]}위</span>'
+        f'<span class="rk-card-title">{escape(short(m["a"]["name"], 30))} vs {escape(short(m["b"]["name"], 30))}</span>'
+        f'<span class="rk-card-meta">{escape(value_label(m["a"]))} vs {escape(value_label(m["b"]))}</span>'
+        '</span></a></li>' for m in made)
+    month = title_month(data("index").get("updatedAt"))
+    page(f"{VS_DIR}/", f"인기상품 A vs B 비교 — {len(made)}개 쇼핑몰 1위와 맞수 ({month}) | 랭킹킹",
+         f"다이소·올리브영·무신사 등 {len(made)}개 쇼핑몰의 오늘 1위 상품과 같은 분류 맞수를 가격·평점·후기 수로 나란히 비교했습니다. 매일 아침 갱신됩니다.",
+         f'<section class="ranking-hero"><h1>인기상품 A vs B 비교 — {len(made)}개 쇼핑몰</h1>'
+         f'<p>몰마다 오늘 1위 상품과, 같은 분류에서 순위가 가장 높은 맞수를 골라 무엇이 더 싸고 후기가 많은지 나란히 놓았어요. 매일 아침 순위가 바뀌면 같이 바뀝니다.</p>'
+         f'<p class="ranking-links">{link("total.html", "통합 랭킹 TOP 100")} · {link(COMPARE_DIR + "/", "같은 상품 몰별 최저가 비교")}</p></section>'
+         f'<section><h2>몰별 1위와 맞수</h2><ul class="rk-cards" role="list">{cards}</ul></section>',
+         ranking=True)
+    LAST_MOD[f"{VS_DIR}/"] = str(data("index").get("updatedAt") or "")[:10] or kst_now().date().isoformat()
+    return made
+
+
+_YM_STAMP = r"(?:\d{4}년 \d{1,2}월 )?"
+
+
+def stamp_month_titles(index):
+    """홈(index.html)·통합 랭킹(total.html) 제목에 'YYYY년 M월'을 넣는다. 매일 빌드 때 새 달로 바뀐다.
+
+    <title>의 '— ' 바로 뒤에 넣고(공유 문구인 og:title은 그대로 둔다), 이미 들어 있던 'YYYY년 M월 '은 지우고 다시 넣어 여러 번 돌려도 같다.
+    """
+    ym = title_month(index.get("updatedAt"))
+    if not ym:
+        return
+    for path in ("index.html", "total.html"):
+        html = OUTPUT.get(path) or (ROOT / path).read_text()
+        html = re.sub(r"(<title>[^<]*?— )" + _YM_STAMP, lambda m: m.group(1) + ym + " ", html, count=1)
+        OUTPUT[path] = html
+
+
 def redirect_page(target, name):
     """예전 주소를 새 주소로 넘기는 작은 안내 페이지(meta refresh + canonical)."""
     t = escape(target)
@@ -2906,6 +3079,7 @@ def home():
     hub_rows = [
         ("./total.html", "17개 쇼핑몰 통합랭킹 TOP 100"),
         ("./compare/", "몰별 최저가 비교 — 같은 상품 가격 나란히"),
+        ("./vs/", "인기상품 A vs B 비교 — 몰별 1위와 맞수 가격·후기 나란히"),
         ("./item/", "상품별 가격·순위 기록"),
         ("./weekly/", "이번 주 가격 내린 상품·새로 뜬 상품"),
         ("./daiso-code/", "다이소 품번 검색 — 상품 번호·이름으로 찾기"),
@@ -2989,6 +3163,9 @@ def home():
     paths += sorted(p for p in OUTPUT if p.startswith(PRICE_DIR + "/") and not p.endswith("/"))
     paths.append(COMPARE_DIR + "/")
     paths += sorted(p for p in OUTPUT if p.startswith(COMPARE_DIR + "/") and not p.endswith("/"))
+    if VS_DIR + "/" in OUTPUT:
+        paths.append(VS_DIR + "/")
+        paths += sorted(p for p in OUTPUT if p.startswith(VS_DIR + "/") and not p.endswith("/"))
     paths.append(ITEM_DIR + "/")
     # 가격 변동이 없어 noindex 한 상품 페이지는 사이트맵에서 뺀다(색인 신호를 한 방향으로 맞춘다).
     paths += sorted(p for p in OUTPUT if p.startswith(ITEM_DIR + "/") and not p.endswith("/")
@@ -3038,6 +3215,7 @@ if __name__ == "__main__":
     if not args.check:
         record_ranks()          # 오늘 순위를 data/rank-history/ 에 쌓는다(상품별 순위 표용)
     compared = compare_pages()  # ⚖️ 몰 간 최저가 비교
+    vs_pages()                  # 🥊 인기상품 A vs B 비교
     items_made = item_pages()   # 🧾 상품별 가격·순위 기록(상위 300)
     weekly_pages()              # 주간 '많이 내린 10개'는 상품 기록 페이지로 이어지도록 그 뒤에 만든다
     if not args.check:
@@ -3053,6 +3231,7 @@ if __name__ == "__main__":
               f"· [season] " + ", ".join(f'{k}{"*" if v["active"] else ""}' for k, v in seasons.items())
               + f" · [rss] {rss_count}개 항목")
     home()
+    stamp_month_titles(index)   # 홈·통합 랭킹 제목에 'YYYY년 M월'
     for path, content in OUTPUT.items():
         file = ROOT / (path + "index.html" if path.endswith("/") else path)
         if args.check:

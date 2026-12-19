@@ -76,3 +76,14 @@ footer nav {
   font-size: .8em;
   color: #cdd9ff;
 }
+
+/* 공유 버튼(카카오톡·링크 복사) — share.js */
+.rk-share { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; max-width: 960px; margin: 1.5rem auto 0; padding: 0 1rem; }
+.rk-share-btn { font: inherit; font-size: .95rem; padding: .55rem .9rem; border: 1px solid #d7dbe6; border-radius: 999px; background: #fff; color: #1d2333; cursor: pointer; }
+.rk-share-kakao { background: #fee500; border-color: #fee500; color: #191919; font-weight: 600; }
+.rk-share-btn:focus-visible { outline: 2px solid #2548bb; outline-offset: 2px; }
+.rk-share-msg { font-size: .88rem; color: #5b6070; }
+/* 1위 vs 2위 표 */
+.vs-table thead th { vertical-align: top; }
+.vs-table thead th span { display: block; margin-top: .35rem; font-weight: 600; }
+.vs-table tbody th { white-space: nowrap; text-align: left; }
