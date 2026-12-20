@@ -34,7 +34,7 @@
 <link rel="manifest" href="./manifest.webmanifest" />
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="./style.css?v=1.0.1" />
+<link rel="stylesheet" href="./style.css?v=1.0.3" />
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebApplication","name":"겨울 전기요금 계산기 — 난방 누진 시뮬레이터","url":"https://sw391011-png.github.io/kwh/","applicationCategory":"FinanceApplication","operatingSystem":"Web","inLanguage":"ko","description":"한국전력 주택용(저압·고압) 요금표로 이번 달 전기요금과 전기장판·온풍기 등 난방가전을 추가했을 때의 누진 단계·추가 요금을 계산하는 무료 도구.","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"}}
 </script>
@@ -198,6 +198,7 @@
       </div>
 
       <p class="hint" id="boundaryHint" aria-live="polite"></p>
+      <p class="save-line" id="saveLine" aria-live="polite"></p>
 
       <dl class="mini-stats">
         <div><dt>1kWh 평균</dt><dd id="avgUnit">0원</dd></div>
@@ -273,7 +274,7 @@
       <div>
         <p class="eyebrow">근거 자료</p>
         <h2>한전 주택용 요금표</h2>
-        <p class="section-sub">2023년 5월 16일 시행 요금표가 지금까지 유지되고 있어요. 기후환경요금 9원, 연료비조정단가 5원(2026년 4분기)을 더해 계산합니다.</p>
+        <p class="section-sub">2023년 5월 16일 시행 요금표가 지금까지 유지되고 있어요. 기후환경요금 9원, 연료비조정단가 5원(2026년 4분기 확정 · 2027년 1분기 +5.0원 유지 전망)을 더해 계산합니다.</p>
       </div>
       <div class="segmented segmented-sm" role="radiogroup" aria-label="요금표 계약 종류">
         <button type="button" class="seg-btn is-active" role="radio" aria-checked="true" data-table="low">저압</button>
@@ -281,7 +282,8 @@
       </div>
     </div>
 
-    <div class="table-wrap">
+    <div class="table-shell">
+    <div class="table-wrap" tabindex="0" role="region" aria-label="한전 주택용 요금표. 모바일에서는 가로로 밀어 볼 수 있어요.">
       <table class="tariff-table" id="tariffTable">
         <caption class="sr-only">주택용 전력 누진 구간별 기본요금과 전력량요금</caption>
         <thead>
@@ -290,6 +292,9 @@
         <tbody id="tariffBody"></tbody>
       </table>
     </div>
+    <span class="table-fade" aria-hidden="true"></span>
+    </div>
+    <p class="scroll-hint" id="tariffScrollHint">← 옆으로 밀면 구간별 기본요금·전력량요금이 모두 보여요 →</p>
 
     <div class="ref-columns">
       <div class="ref-block">
@@ -322,12 +327,12 @@
           <label class="field-label" for="fuelInput">연료비조정단가</label>
           <div class="inline-right"><input id="fuelInput" class="num-input" type="number" min="-5" max="5" step="0.1" value="5" /> <span>원/kWh</span></div>
         </div>
-        <p class="field-hint">2026년 4분기(10~12월)는 +5.0원이에요. 2027년 1분기 연료비조정단가는 12월 21일 발표 예정이지만 작성 시점에는 공식 공지가 확인되지 않았어요(보도상 +5.0원 유지 전망). 한전 공지가 나오면 그 단가로 바꿔 주세요. 범위는 ±5원입니다.</p>
+        <p class="field-hint">2026년 4분기(10~12월)는 +5.0원이에요. 2027년 1분기 연료비조정단가는 12월 21일 공지 예정인데, 2026-12-21 02시 확인 기준 한전 공식 공지는 아직 게시되지 않았어요. 12월 14일 보도에서는 2027년 1분기도 현행과 같은 +5.0원(상한)으로 19분기 연속 유지할 것으로 전해졌어요. 한전 공지가 나오면 그 단가로 바꿔 주세요. 범위는 ±5원입니다.</p>
       </div>
     </details>
 
     <div class="sources">
-      <p><b>출처</b> 한국전력공사 주택용 전력 요금표(2023.5.16 시행) · 전기요금 청구액 계산방법 · 전기사업법 시행령 제36조(전력산업기반기금 2.7%) · 보조금24 복지할인 안내 · 한전 2026년 4분기 연료비조정단가 공지(2026.9.21) · 요금표 확인일 2026.12.06 · 2027년 1분기 연료비조정단가 2026-12-21 공지 예정(작성 시점 공식 발표 전, 보도상 +5.0원 유지 전망)</p>
+      <p><b>출처</b> 한국전력공사 주택용 전력 요금표(2023.5.16 시행) · 전기요금 청구액 계산방법 · 전기사업법 시행령 제36조(전력산업기반기금 2.7%) · 보조금24 복지할인 안내 · 한전 2026년 4분기 연료비조정단가 공지(2026.9.21) · 요금표 확인일 2026.12.06 · 2027년 1분기 연료비조정단가 2026-12-21 공지 예정(2026-12-21 02시 확인 기준 공식 공지 전 · 12/14 보도상 +5.0원 유지 전망)</p>
       <p>단가는 개정될 수 있어요. 청구 전에는 <a href="https://home.kepco.co.kr/kepco/front/html/CY/J/A/CYJAPP002.html" target="_blank" rel="noopener">한전 전기요금계산기</a>와 고지서로 한 번 더 확인해 주세요. 이 계산기는 참고용 추정치입니다.</p>
     </div>
   </section>
@@ -467,8 +472,8 @@
   <p class="rk-crosslink" style="margin:12px 0 0;font-size:13px;line-height:1.5"><a href="/rankingking/" style="color:inherit;text-decoration:underline">🏆 오늘 17개 쇼핑몰에서 제일 많이 팔린 상품 — 랭킹킹</a></p>
 </footer>
 
-<script src="./tariff.js?v=1.0.2"></script>
-<script src="./app.js?v=1.0.2"></script>
+<script src="./tariff.js?v=1.0.3"></script>
+<script src="./app.js?v=1.0.3"></script>
 <script src="/visit.js" defer></script>
 <!-- site-legal:start -->
 <nav class="site-legal" aria-label="사이트 안내" style="display:block;clear:both;text-align:center;padding:14px 16px 28px;font-size:12.5px;line-height:1.8;opacity:.8"><a href="/" style="color:inherit;text-decoration:underline;margin:0 6px">생활 도구 모음</a>·<a href="/about.html" style="color:inherit;text-decoration:underline;margin:0 6px">소개</a>·<a href="/privacy.html" style="color:inherit;text-decoration:underline;margin:0 6px">개인정보처리방침</a>·<a href="/contact.html" style="color:inherit;text-decoration:underline;margin:0 6px">문의</a></nav>

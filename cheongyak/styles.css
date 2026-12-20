@@ -323,3 +323,32 @@ em{font-style:normal}
 @media (prefers-reduced-motion:reduce){
   *{transition:none !important;animation:none !important}
 }
+
+/* ── 벤치마크 업그레이드: 실시간 배지 · 미래 점수 · 터치 44px ── */
+.score-pill{border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);box-shadow:0 3px 12px color-mix(in srgb,var(--accent) 18%,transparent)}
+.score-pill .live-dot{width:7px;height:7px;border-radius:50%;background:#e5484d;display:inline-block;animation:livePulse 1.5s ease-in-out infinite}
+.score-pill .live-word{font-size:.64rem;font-weight:800;color:#fff;background:#e5484d;border-radius:999px;padding:1px 6px}
+@keyframes livePulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.8)}}
+.text-btn{min-height:44px;padding:0 8px}
+.btn.small{min-height:44px}
+.tab{min-height:44px}
+.btn{min-height:44px}
+.fut-card{margin-top:12px}
+.fut-plans{display:grid;gap:6px;margin:8px 0}
+.fut-plan{display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:.86rem;font-weight:650;flex-wrap:wrap}
+.fut-plan input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:var(--accent)}
+.fut-plan em{font-style:normal;color:var(--muted);font-size:.74rem;font-weight:500}
+.fut-plan input[type=date]{margin-left:auto;height:40px;border:1px solid var(--line-strong);border-radius:8px;background:var(--card);color:var(--ink);padding:0 8px;font:inherit;font-size:.8rem}
+.fut-out{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.fut-cell{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--bg);min-width:0}
+.fut-cell span{display:block;font-size:.74rem;color:var(--muted);font-weight:650}
+.fut-cell b{display:block;font-size:1.35rem;letter-spacing:-.03em;line-height:1.2}
+.fut-cell b small{font-size:.72rem;color:var(--muted);font-weight:600}
+.fut-cell i{display:block;font-style:normal;font-size:.72rem;font-weight:700;color:var(--accent);margin-top:2px}
+.fut-cell.is-now{border-color:var(--accent);background:var(--accent-soft)}
+.fut-note{grid-column:1/-1;font-size:.78rem;color:var(--muted);margin:2px 0 0}
+@media (max-width:560px){.fut-out{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.check{min-height:44px}
+.brand{min-height:44px}
+.icon-btn{min-height:44px;min-width:44px}
+details summary{min-height:44px;padding-top:10px;padding-bottom:10px;box-sizing:border-box}

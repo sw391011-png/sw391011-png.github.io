@@ -8,7 +8,7 @@
 
   var STORE = 'car-cost-monthly-v1';
   var FUEL_PRICE = 1826;   // 2026-12-17 오피넷 전국 평균 휘발유 1,826원/L 반영
-  var CHARGE_PRICE = 320;  // 원/kWh 추정(가정용 완속·공용 급속 혼합)
+  var CHARGE_PRICE = 295;  // 원/kWh (carcost와 통일 · 공공완속 2026.08 기준)
   var TODAY = new Date(2026, 11, 17);
 
   var CLASSES = {
@@ -18,6 +18,15 @@
     large:   { name: '대형·SUV', cc: 2497, kmL: 9.0, ins: 1300000, ev: false },
     hybrid:  { name: '하이브리드', cc: 1598, kmL: 19.0, ins: 980000, ev: false },
     ev:      { name: '전기차', cc: 0, kwhKm: 5.2, ins: 1150000, ev: true }
+  };
+
+  var MODELS = {
+    avante:   { name: '아반떼 CN7', cls: 'small', cc: 1598, age: 5, price: 18000000, kmL: 15.5, ins: 880000 },
+    sonata:   { name: '쏘나타 DN8', cls: 'mid',   cc: 1999, age: 5, price: 24000000, kmL: 12.5, ins: 1100000 },
+    tucson:   { name: '투싼 NX4',  cls: 'large', cc: 1598, age: 5, price: 26000000, kmL: 12.0, ins: 1300000 },
+    k5:       { name: 'K5 DL3',    cls: 'mid',   cc: 1999, age: 6, price: 20000000, kmL: 12.0, ins: 1100000 },
+    sportage: { name: '스포티지 NQ5', cls: 'large', cc: 1598, age: 4, price: 30000000, kmL: 11.5, ins: 1300000 },
+    grandeur: { name: '그랜저 IG', cls: 'large', cc: 2497, age: 7, price: 23000000, kmL: 10.0, ins: 1300000 }
   };
 
   var COLORS = {
@@ -269,6 +278,14 @@
     /* 조언 */
     $('#advice').innerHTML = adviceHTML(s, r);
 
+    /* 감가 포함 TCO 한 줄 */
+    var tco = $('#tcoLine');
+    if (tco) {
+      var residual = 0.368; // 국산 5년 잔존가치 가정(카체크·스미스랩 참고)
+      var depMonthly = s.price * (1 - residual) / 60;
+      tco.innerHTML = '감가 포함 5년 TCO는 <b>월 약 ' + shortWon(r.total + depMonthly) + '</b> · 차값 ' + shortWon(s.price) + '의 5년 잔존가치 36.8% 가정(월 감가 ' + shortWon(depMonthly) + ') · <a href="/carcost/">카체크에서 3·5년 TCO 자세히 →</a>';
+    }
+
     /* 계산 근거 */
     $('#calcNotes').innerHTML = notesHTML(s, r);
 
@@ -345,7 +362,7 @@
       out.push('할부: 원금 ' + won(r.principal) + '원 · ' + s.months + '개월 · 연 ' + s.rate + '% 원리금균등 = 월 ' + won(r.loan) + '원');
     }
     out.push(r.isEV
-      ? '충전비: 월 ' + won(s.mileage) + 'km ÷ ' + s.kwhKm + 'km/kWh × ' + won(s.chargePrice) + '원 = 월 ' + won(r.fuel) + '원'
+      ? '충전비: 월 ' + won(s.mileage) + 'km ÷ ' + s.kwhKm + 'km/kWh × ' + won(s.chargePrice) + '원(공공완속 2026.08 기준) = 월 ' + won(r.fuel) + '원'
       : '기름값: 월 ' + won(s.mileage) + 'km ÷ ' + s.kmL + 'km/L × ' + won(s.fuelPrice) + '원 = 월 ' + won(r.fuel) + '원');
     out.push('보험료: 연 ' + won(s.insurance) + '원 ÷ 12 = 월 ' + won(s.insurance / 12) + '원 (추정치)');
     if (s.maintOn) out.push('정비 적립: 연 ' + won(s.maint) + '원 ÷ 12 = 월 ' + won(s.maint / 12) + '원');
@@ -637,6 +654,25 @@
   }
 
   /* ── 이벤트 ───────────────────────────── */
+  function applyModel(key) {
+    var m = MODELS[key];
+    if (!m) return;
+    var radio = document.querySelector('input[name=carClass][value="' + m.cls + '"]');
+    if (radio) radio.checked = true;
+    touched.insurance = true; touched.maint = true; touched.down = false;
+    $('#cc').value = won(m.cc);
+    $('#kmL').value = m.kmL;
+    $('#age').value = String(m.age);
+    $('#price').value = won(m.price);
+    $('#priceRange').value = String(m.price);
+    $('#insurance').value = won(m.ins);
+    $('#maint').value = won(maintDefault(m.age));
+    if (readState().pay === 'installment') $('#down').value = won(roundTo(m.price * 0.1, 10000));
+    applyClass(m.cls, true);
+    fillAll();
+    render();
+  }
+
   function bind() {
     var form = $('#form');
 
@@ -682,6 +718,10 @@
       }
       fillAll();
       render();
+    });
+
+    $$('#modelPresets button[data-model]').forEach(function (b) {
+      b.addEventListener('click', function () { applyModel(b.getAttribute('data-model')); });
     });
 
     $('#insReset').addEventListener('click', function () {

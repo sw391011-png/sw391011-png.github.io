@@ -521,6 +521,29 @@
     }
 
     renderHint(baseBill, bill, added);
+    renderSaveLine(bill);
+  }
+
+  function renderSaveLine(bill) {
+    var el = $('saveLine');
+    if (!el) return;
+    if (!(bill.usage > 0)) { el.hidden = true; return; }
+    el.hidden = false;
+    var cut = 0, basis = '';
+    if (state.on.length) {
+      state.on.forEach(function (id) {
+        var d = deviceById(id), c = state.cfg[id];
+        if (!d || !c) return;
+        if (d.mode === 'hours') cut += (c.w || 0) / 1000 * 1 * state.days;
+        else cut += deviceKwh(id) / Math.max(1, c.cycles || 1);
+      });
+      basis = '켜 둔 기기 하루 1시간 기준';
+    }
+    if (!(cut > 0)) { cut = bill.usage / 24; basis = '전체 사용량 하루 1시간(24시간) 기준'; }
+    cut = Math.min(cut, bill.usage);
+    var next = T.calcBill(Math.max(0, bill.usage - cut), billOpts());
+    var save = Math.max(0, bill.total - next.total);
+    el.innerHTML = '하루 1시간 덜 쓰면 한 달 <b>−' + fmt(save) + '원</b> · ' + fmt1(cut) + 'kWh 절약 (' + basis + ')';
   }
 
   function renderHint(baseBill, bill, added) {

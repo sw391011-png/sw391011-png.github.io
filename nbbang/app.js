@@ -5,6 +5,7 @@
   var NBB = window.NBB;
   var KEY_DB = 'nbbang.db.v1';
   var KEY_LAST = 'nbbang.last.v1';
+  var KEY_PAID = 'nbbang.paid.v1';
   var WEIGHTS = [0, 0.5, 1, 1.5, 2];
   var MAX_PEOPLE = 30;
   var MAX_ROUNDS = 8;
@@ -131,6 +132,26 @@
   function result() {
     if (!resultCache) resultCache = NBB.settle(meetingForCalc());
     return resultCache;
+  }
+
+  /* ── 송금 완료 체크 (localStorage · 모임별) ── */
+  function transferKey(t) { return t.from + '>' + t.to + '>' + Math.round(t.amount); }
+  function readPaidStore() {
+    try { return JSON.parse(localStorage.getItem(KEY_PAID) || '{}') || {}; } catch (e) { return {}; }
+  }
+  function paidForMeeting() {
+    var all = readPaidStore();
+    return all[state.id] || {};
+  }
+  function setPaidFlag(key, on) {
+    var all = readPaidStore();
+    var map = all[state.id] || (all[state.id] = {});
+    if (on) map[key] = Date.now(); else delete map[key];
+    try { localStorage.setItem(KEY_PAID, JSON.stringify(all)); } catch (e) {}
+  }
+  function transferText(t) {
+    var meet = (state.name || '').trim() || '모임';
+    return '[' + meet + '] ' + t.toName + '님, 정산금 ' + fmt(t.amount) + '원 보내주세요! (보내는 사람: ' + t.fromName + ')';
   }
   function personById(id) {
     for (var i = 0; i < state.people.length; i++) if (state.people[i].id === id) return state.people[i];
@@ -441,9 +462,14 @@
     var me = myId();
     var myRow = me ? res.people.filter(function (p) { return p.id === me; })[0] : null;
     var transferCount = res.transfers.length;
+    var paidMap = res.valid ? paidForMeeting() : {};
+    var doneCount = res.valid ? res.transfers.filter(function (t) { return !!paidMap[transferKey(t)]; }).length : 0;
+    var unpaidCount = res.valid ? transferCount - doneCount : 0;
 
     var badge = res.valid
-      ? '<span class="hero-badge">✓ 정산 완료</span>'
+      ? (transferCount > 0 && unpaidCount > 0
+        ? '<span class="hero-badge warn">미송금 ' + unpaidCount + '건</span>'
+        : '<span class="hero-badge">✓ ' + (transferCount > 0 ? '모두 송금 완료' : '정산 완료') + '</span>')
       : '<span class="hero-badge warn">확인 필요</span>';
 
     var html = '';
@@ -456,6 +482,7 @@
         '<span class="hero-pill">참석 <b>' + res.people.length + '</b>명</span>' +
         '<span class="hero-pill">차수 <b>' + res.rounds.length + '</b>개</span>' +
         '<span class="hero-pill">이체 <b>' + (res.valid ? transferCount : '–') + '</b>건</span>' +
+        (res.valid && transferCount > 0 ? '<span class="hero-pill">송금 완료 <b>' + doneCount + '</b>/' + transferCount + '</span>' : '') +
       '</div>' +
     '</div>';
 
@@ -535,14 +562,21 @@
     } else {
       html += '<div class="transfer-list">' + res.transfers.map(function (t) {
         var mine = t.from === me || t.to === me;
-        return '<div class="transfer-row' + (mine ? ' is-mine' : '') + '">' +
+        var tk = transferKey(t);
+        var isPaid = !!paidMap[tk];
+        return '<div class="transfer-row' + (mine ? ' is-mine' : '') + (isPaid ? ' is-paid' : '') + '">' +
           '<span class="avatar ' + (t.from === me ? 'mine' : avatarClass(t.fromName)) + '" aria-hidden="true">' + esc(initial(t.fromName)) + '</span>' +
           '<span class="t-name">' + esc(t.fromName) + '</span>' +
           '<span class="flow" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>' +
           '<span class="t-name">' + esc(t.toName) + '</span>' +
           '<span class="t-amount">' + fmt(t.amount) + '<em>원</em></span>' +
+          '<span class="t-actions">' +
+            '<button type="button" class="t-copy" data-act="copyTransfer" data-tkey="' + esc(tk) + '" aria-label="' + esc(t.toName) + '님께 보낼 카톡 문구 복사">문구 복사</button>' +
+            '<button type="button" class="t-paid" data-act="togglePaid" data-tkey="' + esc(tk) + '" aria-pressed="' + (isPaid ? 'true' : 'false') + '">' + (isPaid ? '✓ 송금 완료' : '송금 완료 체크') + '</button>' +
+          '</span>' +
         '</div>';
       }).join('') + '</div>';
+      html += '<p class="round-note">‘문구 복사’를 누르면 그 사람에게 보낼 카톡 문장 1건이 복사돼요. ‘송금 완료 체크’는 이 기기에만 저장되고, 완료한 건은 줄이 그어져요.</p>';
       if (!res.exactTransfers) {
         html += '<p class="round-note">인원이 많아 <b>간편 상계</b>로 정리했어요. 금액은 정확하지만 이체 횟수가 최소라는 보장은 없어요.</p>';
       }
@@ -868,6 +902,29 @@
       case 'copyText':
         copyResultText(true);
         break;
+      case 'copyTransfer': {
+        var tk2 = el.getAttribute('data-tkey');
+        var tr = result().transfers.filter(function (t) { return transferKey(t) === tk2; })[0];
+        if (!tr) break;
+        var msgText = transferText(tr);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(msgText).then(function () { toast(tr.toName + '님께 보낼 문구를 복사했어요. 카톡에 붙여넣으세요.'); },
+            function () { fallbackCopy(msgText); toast(tr.toName + '님께 보낼 문구를 복사했어요.'); });
+        } else {
+          fallbackCopy(msgText);
+          toast(tr.toName + '님께 보낼 문구를 복사했어요.');
+        }
+        break;
+      }
+      case 'togglePaid': {
+        var tk3 = el.getAttribute('data-tkey');
+        var nowOn = el.getAttribute('aria-pressed') !== 'true';
+        setPaidFlag(tk3, nowOn);
+        renderResults();
+        renderAside();
+        toast(nowOn ? '송금 완료로 체크했어요.' : '송금 완료 체크를 풀었어요.');
+        break;
+      }
       case 'copyLink': {
         var link = shareUrl();
         function linkDone() { toast('내 정산 링크를 복사했어요. 받은 사람은 같은 조건으로 볼 수 있어요.'); }
@@ -1750,7 +1807,7 @@
       step = 3;
     }
     render();
-    $('#splitExample')?.addEventListener('click', function () {
+    function loadSplitExample() {
       if (hasContent(state)) {
         toast('입력 중인 모임을 먼저 마무리해 주세요.');
         return;
@@ -1774,7 +1831,9 @@
       state.rounds = [first, second];
       invalidate();
       setStep(3);
-    });
+    }
+    $('#splitExample')?.addEventListener('click', loadSplitExample);
+    $('#topExample')?.addEventListener('click', loadSplitExample);
     // 오프라인 설치 (PWA)
     if ('serviceWorker' in navigator && location.protocol === 'https:') {
       window.addEventListener('load', function () {

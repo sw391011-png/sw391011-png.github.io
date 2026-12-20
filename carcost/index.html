@@ -32,7 +32,7 @@
 <link rel="apple-touch-icon" href="./icon-180.png">
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="stylesheet" href="./style.css?v=1.0.3">
+<link rel="stylesheet" href="./style.css?v=1.0.4">
 <script>
   window.__CC_ERRORS = [];
   function __ccIsExternal(msg) {
@@ -134,7 +134,7 @@
       <aside class="hero-receipt" id="heroReceipt" aria-label="내 차 비용 요약 영수증">
         <div class="receipt-top">
           <span class="receipt-brand">CAR CHECK · 견적서</span>
-          <span class="receipt-date">2026.12.06</span>
+          <span class="receipt-date" id="receiptDate">2026.12.21</span>
         </div>
         <div class="receipt-title">
           <strong id="hrName">아반떼 1.6 신차</strong>
@@ -383,6 +383,11 @@
                     <span class="input-wrap"><input data-field="resadj" type="number" min="30" max="150" step="5" value="100" inputmode="numeric" aria-label="잔존가치 보정 퍼센트"><i>%</i></span>
                   </label>
                 </div>
+                <label class="field">
+                  <span class="label">5년 뒤 예상 판매가 <em>선택 · 직접 입력</em></span>
+                  <span class="input-wrap"><input data-field="sellPrice" type="number" min="0" max="100000" step="10" value="0" inputmode="numeric" aria-label="5년 뒤 예상 판매가, 만원"><i>만원</i></span>
+                  <small class="hint" data-sell-hint>0이면 잔존가치 곡선으로 자동 계산합니다. 값을 넣으면 그 금액을 5년 뒤 시세로 씁니다.</small>
+                </label>
                 <label class="check-row">
                   <input type="checkbox" data-field="vat" checked>
                   <span>가격에 부가세 포함 (신차 기본, 취득세는 공급가액 기준)</span>
@@ -412,6 +417,10 @@
           <div id="resTco"></div>
           <div id="resInsight"></div>
           <div id="resCompare"></div>
+          <div class="result-actions" id="resultActions">
+            <button type="button" class="res-btn" id="shareCalc">조건 링크 복사</button>
+            <button type="button" class="res-btn" id="copyCalc">결과 복사</button>
+          </div>
         </aside>
       </div>
     </div>
@@ -631,6 +640,9 @@
   const address = button.parentElement.querySelector('textarea');
   const status = button.parentElement.querySelector('[data-share-status]');
   const url = new URL(location.pathname.replace(/index\.html$/, ''), location.origin);
+  // 메인 계산기 조건(URL에 실시간 동기화됨)을 함께 담습니다.
+  url.search = location.search;
+  url.searchParams.delete('tool');
   url.searchParams.set('tool', 'action');
   url.hash = 'action-tool';
   button.addEventListener('click', async () => {
@@ -713,9 +725,9 @@
   <div class="noscript">이 계산기는 JavaScript를 켜야 동작합니다. 계산 근거와 세금 표는 위 내용에서 확인할 수 있습니다.</div>
 </noscript>
 
-<script src="./data.js?v=1.0.3"></script>
-<script src="./calc.js?v=1.0.3"></script>
-<script src="./app.js?v=1.0.3"></script>
+<script src="./data.js?v=1.0.4"></script>
+<script src="./calc.js?v=1.0.4"></script>
+<script src="./app.js?v=1.0.4"></script>
 <script src="/visit.js" defer></script>
 <!-- site-legal:start -->
 <nav class="site-legal" aria-label="사이트 안내" style="display:block;clear:both;text-align:center;padding:14px 16px 28px;font-size:12.5px;line-height:1.8;opacity:.8"><a href="/" style="color:inherit;text-decoration:underline;margin:0 6px">생활 도구 모음</a>·<a href="/about.html" style="color:inherit;text-decoration:underline;margin:0 6px">소개</a>·<a href="/privacy.html" style="color:inherit;text-decoration:underline;margin:0 6px">개인정보처리방침</a>·<a href="/contact.html" style="color:inherit;text-decoration:underline;margin:0 6px">문의</a></nav>
