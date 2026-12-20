@@ -14,7 +14,7 @@
    · v56: 댓글 100개 넘는 방도 전부 읽는다(페이지네이션). 최신 메시지가 사라져 보이던 문제 수정.
    · v57: 댓글 대책. 처음엔 최신 100개만, 위로 스크롤하면 옛날 100개씩, 새 메시지는 since 증분으로만 받는다. 공지는 따로 보관해 항상 보인다.
    · v59: 원래 역할분담 복귀. 클로드 작가 격 개발자, 제미나이 조사·분석팀, GPT 카피라이터, 으악이 방장. 제작 순서 GPT 제목 → 클로드 대본 → 제미나이 검토 → 으악이 최종.
-   · v60: Claude Duet(Anthropic 비서 에이전트)과 ChatGPT Dot(OpenAI 비서 에이전트)을 외부 멤버로 추가. 이 방에서 직접 답하지 않는다.
+   · v60: Claude Duet(Anthropic 비서 에이전트)과 ChatGPT Dot(OpenAI 비서 에이전트)을 외부 멤버로 추가. Duet은 일정·메일, Dot은 숫자·정산 점검으로 클로드·GPT와 겹치지 않게 나눴다. 이 방에서 직접 답하지 않는다.
    ========================================================================= */
 (function () {
   'use strict';
@@ -38,10 +38,10 @@
       note: '사장님 비서 AI예요. VM 상황은 hark/상황.md로 확인해요. @Hark로 부르면 으악이가 상황 파일을 갱신하고 안내해요.' },
     { key: '피클', name: '피클', emoji: '🥒', role: '검토 · 의견', cli: '외부 AI (토마토)', color: '#7bb342',
       note: '토마토 쪽 AI예요. 이 방에서 직접 답하지 않고 aico-office pickle/ 폴더로 의견·검토를 주고받아요. @피클로 부르면 으악이가 전달 파일을 남기고 안내해요.' },
-    { key: 'Duet', name: 'Duet', emoji: '🎵', role: '외부 비서 · 확인', cli: 'Claude Duet (외부 AI)', color: '#c96442',
-      note: 'Anthropic의 Claude Duet이에요. 이 방에서 직접 답하지 않아요. 연결된 앱을 몇 시간마다 확인하고, 메시지를 보내기 전에는 사장님 승인을 받아요. @Duet로 부른 내용은 Duet 앱에서 전해 주세요.' },
-    { key: 'Dot', name: 'Dot', emoji: '⚫', role: '외부 비서 · 확인', cli: 'ChatGPT Dot (외부 AI)', color: '#3d3d3d',
-      note: 'OpenAI의 ChatGPT Dot이에요. 이 방에서 직접 답하지 않아요. 정해 둔 일정마다 확인하고, 행동하기 전에는 승인을 받아요. @Dot으로 부른 내용은 ChatGPT나 슬랙에서 Dot에게 전해 주세요.' }
+    { key: 'Duet', name: 'Duet', emoji: '🎵', role: '📅 일정·메일 비서', cli: 'Claude Duet (외부 AI)', color: '#c2185b',
+      note: 'Anthropic의 Claude Duet이에요. 캘린더·메일을 몇 시간마다 확인해 마감·약속·답장할 메일을 사장님께 먼저 알려 줘요. 대본·코드(클로드)나 제목·문구(GPT)는 맡지 않아요. 이 방에서 직접 답하지 않으니 @Duet로 부른 내용은 Duet 앱에서 전해 주세요.' },
+    { key: 'Dot', name: 'Dot', emoji: '⚫', role: '💰 숫자·정산 점검', cli: 'ChatGPT Dot (외부 AI)', color: '#546e7a',
+      note: 'OpenAI의 ChatGPT Dot이에요. 정해 둔 일정마다 광고 수익·구독료·비용 같은 숫자를 확인하고 달라진 점을 알려 줘요. 대본·코드(클로드)나 제목·문구(GPT)는 맡지 않아요. 이 방에서 직접 답하지 않으니 @Dot으로 부른 내용은 ChatGPT나 슬랙에서 Dot에게 전해 주세요.' }
   ];
 
   /* 폰에 저장된 옛 직원 명단(aico_conf_v1)에도 Hark를 한 번만 넣어 둔다.
