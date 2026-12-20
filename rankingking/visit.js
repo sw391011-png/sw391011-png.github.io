@@ -86,6 +86,23 @@
     } catch (e) { /* 집계 실패는 조용히 무시 */ }
   }
 
+  /* 자동화 브라우저(navigator.webdriver: 아침 점검·검수 봇 등)와 ?notrack=1 은 집계하지 않습니다.
+     사이트 공통 visit.js 와 같은 기준이라 하루 방문자 수에 봇 방문이 섞이지 않습니다.
+     ?notrack=1 은 그 탭에서 계속 유지되고, localStorage.hub_track_off='1' 이면 이 기기는 늘 빠집니다. */
+  function disabled() {
+    try { if (navigator.webdriver) return true; } catch (e) {}
+    try {
+      if (/[?&](?:notrack|nolog)=1(?:&|$)/.test(location.search)) {
+        try { sessionStorage.setItem("hub_notrack", "1"); } catch (e2) {}
+        return true;
+      }
+      if (sessionStorage.getItem("hub_notrack") === "1") return true;
+      if (localStorage.getItem("hub_track_off") === "1") return true;
+    } catch (e3) {}
+    return false;
+  }
+  if (disabled()) return;
+
   loadGA();
   /* 화면 표시를 막지 않도록 load 이후에 한 번만 보냅니다. */
   if (document.readyState === "complete") setTimeout(send, 0);
