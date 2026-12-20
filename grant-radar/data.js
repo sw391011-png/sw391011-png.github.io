@@ -30,9 +30,9 @@ window.GRANT_RADAR = {
       icon: "school"
     },
     loan: {
-      label: "정책자금 융자",
-      short: "융자(대출)",
-      desc: "상환 의무가 있는 대출·보증 — 무상 지원금이 아닙니다",
+      label: "융자·보증 등",
+      short: "융자·보증",
+      desc: "대출·보증·금융지원은 무상 지원금과 다릅니다",
       icon: "bank"
     }
   },
@@ -83,6 +83,9 @@ window.GRANT_RADAR = {
   notices: [
     {
       id: "voucher-2026",
+      openedBy: "2025-12-31",
+      verifiedAt: "2026-12-20",
+      budgetLimited: true,
       title: "2026년 소상공인 경영안정 바우처 지원사업",
       badge: "수정공고 · 공고 제2026-673호",
       org: "중소벤처기업부",
@@ -356,6 +359,7 @@ window.GRANT_RADAR = {
     },
     {
       id: "hope-return-homeplus-2027",
+      deadlineDate: "2026-12-23",
       title: "2027년 희망리턴패키지 재기사업화(재창업) — 홈플러스 피해 소상공인",
       badge: "2027년 사업",
       org: "중소벤처기업부",
@@ -372,7 +376,7 @@ window.GRANT_RADAR = {
       ageMin: null,
       ageMax: null,
       start: "2026-12-09T00:00:00+09:00",
-      deadline: "2026-12-23T23:59:59+09:00",
+      deadline: null,
       deadlineNote: "2026-12-23 마감 (마감 시각은 공고문 확인)",
       applyUrl: "https://www.sbiz24.kr/#/pbanc/872",
       applyLabel: "소상공인24 공고·신청 페이지",
@@ -400,6 +404,7 @@ window.GRANT_RADAR = {
     },
     {
       id: "busan-energy-voucher",
+      deadlineDate: "2026-12-31",
       title: "[부산] 소상공인 에너지바우처 (신청기간 연장)",
       badge: "기간 연장 공고",
       org: "부산광역시",
@@ -416,7 +421,7 @@ window.GRANT_RADAR = {
       ageMin: 0.3,
       ageMax: null,
       start: "2026-09-28T09:00:00+09:00",
-      deadline: "2026-12-31T23:59:59+09:00",
+      deadline: null,
       deadlineNote: "2026-12-31 마감 · 예산 소진 시 조기 마감될 수 있음",
       applyUrl: null,
       applyLabel: "",
@@ -447,6 +452,10 @@ window.GRANT_RADAR = {
     },
     {
       id: "yecheon-2027",
+      locality: "예천군",
+      openedBy: "2025-12-31",
+      verifiedAt: "2026-12-20",
+      deadlineDate: "2026-12-31",
       title: "[경북] 예천군 2027년 소상공인 경영안정 지원사업",
       badge: "2027년 사업",
       org: "경상북도 · 예천군",
@@ -463,7 +472,7 @@ window.GRANT_RADAR = {
       ageMin: 1,
       ageMax: null,
       start: "2026-12-07T00:00:00+09:00",
-      deadline: "2026-12-31T23:59:59+09:00",
+      deadline: null,
       deadlineNote: "2026-12-31 마감 (마감 시각은 공고문 확인)",
       applyUrl: null,
       applyLabel: "",
@@ -489,6 +498,8 @@ window.GRANT_RADAR = {
     },
     {
       id: "geumsan-2026",
+      locality: "금산군",
+      deadlineDate: "2026-12-24",
       title: "[충남] 금산군 2026년 소상공인 노후시설 개선 사업",
       badge: "지방보조금",
       org: "충청남도 · 금산군",
@@ -505,7 +516,7 @@ window.GRANT_RADAR = {
       ageMin: null,
       ageMax: null,
       start: "2026-12-17T00:00:00+09:00",
-      deadline: "2026-12-24T23:59:59+09:00",
+      deadline: null,
       deadlineNote: "2026-12-24 마감 (마감 시각은 공고문 확인)",
       applyUrl: null,
       applyLabel: "",
@@ -531,6 +542,8 @@ window.GRANT_RADAR = {
     },
     {
       id: "suncheon-ai-saas",
+      locality: "순천시",
+      budgetLimited: true,
       title: "[광주·전남] 순천시 AI 맞춤형 비즈니스 솔루션 보급사업",
       badge: "지원규모 50개소 내외",
       org: "전남광주통합특별시 · 순천시",
@@ -620,6 +633,8 @@ window.GRANT_RADAR = {
     },
     {
       id: "gwangsan-card-fee",
+      locality: "광산구",
+      deadlineDate: "2026-12-31",
       title: "[광주·전남] 광산구 임차 소상공인 카드수수료 지원사업",
       badge: "2026년 상시",
       org: "전남광주통합특별시 · 광산구",
@@ -636,7 +651,7 @@ window.GRANT_RADAR = {
       ageMin: null,
       ageMax: null,
       start: "2026-03-03T00:00:00+09:00",
-      deadline: "2026-12-31T23:59:59+09:00",
+      deadline: null,
       deadlineNote: "2026-12-31 마감",
       applyUrl: null,
       applyLabel: "",
@@ -704,6 +719,7 @@ window.GRANT_RADAR = {
     },
     {
       id: "yeongjong-guarantee",
+      locality: "영종구",
       title: "[인천] 영종구 소상공인 특례보증 지원사업",
       badge: "이차보전 2.5% · 3년",
       org: "인천광역시 · 영종구",
@@ -745,6 +761,7 @@ window.GRANT_RADAR = {
     },
     {
       id: "gwangmyeong-sangwon",
+      locality: "광명시",
       title: "[경기] 광명시 상권친화형 도시조성 지원사업 (소상공인 분야)",
       badge: "변경공고 · 2026.12.15",
       org: "경기도 · 광명시",
@@ -788,6 +805,8 @@ window.GRANT_RADAR = {
     },
     {
       id: "hwaseong-dongtan",
+      locality: "화성시",
+      deadlineDate: "2026-12-31",
       title: "[경기] 화성시 동탄 소공인복합지원센터 인프라 지원사업 (장비·시설)",
       badge: "제조 소공인",
       org: "경기도 · 화성시",
@@ -804,7 +823,7 @@ window.GRANT_RADAR = {
       ageMin: null,
       ageMax: null,
       start: "2026-02-02T00:00:00+09:00",
-      deadline: "2026-12-31T23:59:59+09:00",
+      deadline: null,
       deadlineNote: "2026-12-31 마감",
       applyUrl: "https://platform.hsbiz.or.kr/business/detail/N/1101",
       applyLabel: "화성산업진흥원 신청 페이지",
@@ -831,6 +850,8 @@ window.GRANT_RADAR = {
     },
     {
       id: "pocheon-furniture",
+      locality: "포천시",
+      deadlineDate: "2026-12-31",
       title: "[경기] 포천시 소공인가구지원센터 운영 지원사업",
       badge: "가구제조 소공인",
       org: "경기도 · 포천시",
@@ -847,7 +868,7 @@ window.GRANT_RADAR = {
       ageMin: null,
       ageMax: null,
       start: "2026-01-06T00:00:00+09:00",
-      deadline: "2026-12-31T23:59:59+09:00",
+      deadline: null,
       deadlineNote: "2026-12-31 마감",
       applyUrl: null,
       applyLabel: "",
@@ -873,6 +894,8 @@ window.GRANT_RADAR = {
     },
     {
       id: "jongno-livecommerce",
+      locality: "종로구",
+      deadlineDate: "2026-12-31",
       title: "[서울] 종로구 소상공인 라이브커머스 지원사업",
       badge: "재공고",
       org: "서울특별시 · 종로구",
@@ -889,7 +912,7 @@ window.GRANT_RADAR = {
       ageMin: null,
       ageMax: null,
       start: "2026-08-12T00:00:00+09:00",
-      deadline: "2026-12-31T23:59:59+09:00",
+      deadline: null,
       deadlineNote: "2026-12-31 마감",
       applyUrl: null,
       applyLabel: "",
@@ -915,6 +938,7 @@ window.GRANT_RADAR = {
     },
     {
       id: "sodam-square-jeonju",
+      deadlineDate: "2026-12-31",
       title: "2026 디지털커머스 전문기관(소담스퀘어 in 전주) 소상공인 지원 프로그램",
       badge: "2026년 상시",
       org: "중소벤처기업부",
@@ -931,7 +955,7 @@ window.GRANT_RADAR = {
       ageMin: null,
       ageMax: null,
       start: "2026-04-29T00:00:00+09:00",
-      deadline: "2026-12-31T23:59:59+09:00",
+      deadline: null,
       deadlineNote: "2026-12-31 마감",
       applyUrl: "https://fanfandaero.kr/portal/v2/preSprtBizPbancDetail.do?sprtBizCd=202603010500&sprtBizTrgtYn=Y&groupNo=",
       applyLabel: "판판대로 신청 페이지",
@@ -957,6 +981,7 @@ window.GRANT_RADAR = {
     },
     {
       id: "daejeon-market-consulting",
+      deadlineDate: "2026-12-31",
       title: "[대전] 소상공인 상권분석 경영컨설팅 지원사업 (하반기)",
       badge: "예비창업자도 신청 가능",
       org: "대전광역시",
@@ -973,7 +998,7 @@ window.GRANT_RADAR = {
       ageMin: null,
       ageMax: null,
       start: null,
-      deadline: "2026-12-31T23:59:59+09:00",
+      deadline: null,
       deadlineNote: "예산 소진시까지 · 선착순 (공고문상 2026.12.31.까지)",
       applyUrl: "https://8989.daejeon.go.kr/",
       applyLabel: "대전 소상공인 상권분석 서비스",
@@ -1002,6 +1027,7 @@ window.GRANT_RADAR = {
     },
     {
       id: "ansan-guarantee",
+      locality: "안산시",
       title: "[경기] 안산시 소상공인 특례보증 추가 지원",
       badge: "추가 지원 계획",
       org: "경기도 · 안산시",
