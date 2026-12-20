@@ -24,7 +24,7 @@
       type: "used", price: 1900, cls: "normal", fuel: "gasoline", cc: 1598, age: 4,
       eff: 13.0, km: 15000, fp: 1826, ins: 80, maint: 60, park: 0,
       loan: false, down: 380, months: 60, rate: 6.0, fee: 15,
-      resadj: 100, vat: false, regYear: 2026
+      resadj: 100, vat: false, regYear: 2026, sellPrice: 0
     };
     return Object.assign(base, over || {});
   }

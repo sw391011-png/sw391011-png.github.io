@@ -68,6 +68,10 @@
     var m = String(d.getMonth() + 1), dd = String(d.getDate());
     return d.getFullYear() + "." + (m.length < 2 ? "0" + m : m) + "." + (dd.length < 2 ? "0" + dd : dd);
   }
+  function isoDate(d) {
+    var m = String(d.getMonth() + 1), dd = String(d.getDate());
+    return d.getFullYear() + "-" + (m.length < 2 ? "0" + m : m) + "-" + (dd.length < 2 ? "0" + dd : dd);
+  }
   function todayStr() {
     var d = new Date();
     var m = String(d.getMonth() + 1), dd = String(d.getDate());
@@ -570,7 +574,8 @@
     var loans = calcLoans(v, s);
 
     /* 상단 pill */
-    $("topScore").innerHTML = "가점 <b>" + (s.ready ? s.total : "–") + "</b> / 84";
+    $("topScore").innerHTML = '<i class="live-dot" aria-hidden="true"></i><span class="live-word">실시간</span> 가점 <b>' + (s.ready ? s.total : "–") + "</b> / 84";
+    renderFuture(v, s);
 
     /* 가점 */
     if (s.ready) {
@@ -713,6 +718,48 @@
 
     save(v);
     window.__lastSummary = summary;
+  }
+
+  /* ── 미래 점수 시뮬레이터 ── */
+  function renderFuture(v, s) {
+    var out = $("futureOut");
+    if (!out) return;
+    if (!s.ready) { out.innerHTML = '<p class="fut-note">생년월일과 기준일을 넣으면 1·3·5년 뒤 예상 가점을 계산해 드려요.</p>'; return; }
+    var base = parseDate(v.base) || new Date();
+    var plans = {
+      marry: $("planMarry") && $("planMarry").checked, marryDate: $("planMarryDate") ? $("planMarryDate").value : "",
+      birth: $("planBirth") && $("planBirth").checked, birthDate: $("planBirthDate") ? $("planBirthDate").value : "",
+      parents: $("planParents") && $("planParents").checked
+    };
+    var steps = [0, 1, 3, 5];
+    var prev = s.total;
+    var cells = [];
+    steps.forEach(function (yr) {
+      var t = addYears(base, yr);
+      var nv = JSON.parse(JSON.stringify(v));
+      nv.base = isoDate(t);
+      var notes = [];
+      if (yr > 0) {
+        if (plans.marry) {
+          var md = parseDate(plans.marryDate) || base;
+          if (md <= t) { nv.married = true; nv.marryDate = isoDate(md); notes.push("결혼"); }
+        }
+        if (plans.birth) {
+          var bd = parseDate(plans.birthDate) || base;
+          if (bd <= t) { nv.childMinor = (nv.childMinor || 0) + 1; nv.lastBirth = isoDate(bd); notes.push("출산"); }
+        }
+        if (plans.parents && addYears(base, 3) <= t) {
+          nv.elderSame = true; nv.elderOwn = Math.max(1, nv.elderOwn || 0); notes.push("부모 전입");
+        }
+      }
+      var sc = calcScore(nv);
+      var delta = yr === 0 ? 0 : sc.total - prev;
+      prev = sc.total;
+      cells.push('<div class="fut-cell' + (yr === 0 ? ' is-now' : '') + '" data-year="' + yr + '"><span>' + (yr === 0 ? "지금" : yr + "년 뒤") + '</span><b id="futScore' + yr + '">' + sc.total + '<small>/84</small></b>' +
+        '<i>' + (yr === 0 ? "현재 " + s.total + "점" : (delta >= 0 ? "+" + delta + "점" : delta + "점") + (notes.length ? " · " + notes.join("·") : "")) + '</i></div>');
+    });
+    var last = cells.length ? prev : s.total;
+    out.innerHTML = cells.join("") + '<p class="fut-note">점수는 무주택 기간의 자연 증가(매년 +2점, 32점 상한)와 위에서 고른 이벤트를 반영한 추정이에요. 실제 공고 기준일·부양가족 등본 요건에 따라 달라질 수 있어요. 84점까지 ' + Math.max(0, 84 - last) + '점 남았어요.</p>';
   }
 
   function bdRow(name, score, max, sub) {
@@ -964,6 +1011,10 @@
       }
       var t = document.querySelector(".tabs");
       if (t) window.scrollTo({ top: t.getBoundingClientRect().top + window.pageYOffset - 62, behavior: "smooth" });
+    });
+    ["planMarry", "planMarryDate", "planBirth", "planBirthDate", "planParents"].forEach(function (id) {
+      var el = $(id);
+      if (el) el.addEventListener("change", render);
     });
     $("demoBtn").addEventListener("click", demo);
     $("resetBtn").addEventListener("click", reset);

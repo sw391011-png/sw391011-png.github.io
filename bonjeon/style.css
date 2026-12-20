@@ -775,3 +775,31 @@ main { padding-top: 6px; padding-bottom: 40px; }
     transition-duration: .001ms !important; scroll-behavior: auto !important;
   }
 }
+
+/* ── 벤치마크 업그레이드: 회당 금액 목표 · 중고 판매/관리비 · 오래 안 쓴 순 · 칩 힌트 · 44px ── */
+.chips-wrap{position:relative}
+.chips-fade{display:none}
+.chips-hint{display:none}
+@media(max-width:860px){
+  .chips{-webkit-mask-image:linear-gradient(to right,#000 86%,transparent);mask-image:linear-gradient(to right,#000 86%,transparent);padding-right:26px}
+  .chips-hint{display:block;margin:2px 0 0;font-size:11px;font-weight:600;color:var(--text-3);text-align:center}
+}
+.chip{min-height:44px}
+.select-wrap select{min-height:44px}
+.primary-btn{min-height:44px}
+.primary-btn.small{height:44px}
+.ghost-btn{min-height:44px}
+.link-btn{min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center}
+.icon-btn{min-width:44px;min-height:44px}
+.preset-btn{min-height:44px}
+.cat-option{min-height:44px}
+.use-btn{min-height:48px}
+.minus-btn{min-width:44px;min-height:44px}
+.cost-chip{min-height:36px;display:inline-flex;align-items:center}
+details.action-tool summary{min-height:44px;display:flex;align-items:center}
+.net-box{margin:12px 0 0;padding:12px 13px;border:1px solid var(--line);border-radius:14px;background:var(--surface-2)}
+.net-box h3{margin:0 0 6px;font-size:13px;font-weight:800}
+.net-box h3 span{font-size:11px;font-weight:600;color:var(--text-3);margin-left:4px}
+.net-line{display:flex;justify-content:space-between;gap:10px;padding:4px 0;font-size:12.5px;color:var(--text-2)}
+.net-line b{color:var(--text);font-weight:800;font-variant-numeric:tabular-nums}
+.net-line.total{border-top:1px dashed var(--line);margin-top:4px;padding-top:8px;font-weight:800;color:var(--text)}

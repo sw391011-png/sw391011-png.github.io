@@ -102,6 +102,46 @@ export class TradeDesk {
     this.setNotifyButton();
     this.setCoin(this.hooks.getSelected(), { fillEntry: true });
     this.startBookLoop();
+    this.importAlertsFromUrl();
+  }
+
+  /* 알림 조건을 URL(?alerts=SYM:type:price,...)로 불러오고 내보낸다 */
+  importAlertsFromUrl() {
+    let raw = '';
+    try { raw = new URLSearchParams(location.search).get('alerts') || ''; } catch (e) { raw = ''; }
+    if (!raw) return;
+    const added = [];
+    raw.split(',').forEach((part) => {
+      const bits = String(part).split(':');
+      if (bits.length !== 3) return;
+      const sym = bits[0].trim().toUpperCase();
+      const type = bits[1].trim();
+      const price = Number(bits[2]);
+      if (!sym || (type !== 'target' && type !== 'stop') || !Number.isFinite(price) || price <= 0) return;
+      if (this.alerts.some((a) => a.sym === sym && a.type === type && Math.abs(a.price - price) < 1e-9 && !a.firedAt)) return;
+      this.alerts.push({ id: uid(), sym, type, price, createdAt: Date.now(), firedAt: null, firedPrice: null });
+      added.push(sym + (type === 'target' ? ' 목표 ' : ' 손절 ') + fmtPrice(price) + '원');
+    });
+    try {
+      const url = new URL(location.href);
+      url.searchParams.delete('alerts');
+      history.replaceState(null, '', url.pathname + (url.search ? url.search : '') + url.hash);
+    } catch (e) { /* noop */ }
+    if (!added.length) return;
+    this.saveAlerts();
+    this.renderAlerts();
+    this.syncGuides();
+    this.toast(`링크에서 알림 조건 ${added.length}개를 불러왔습니다: ${esc(added.join(' · '))}`, 'ok');
+  }
+
+  buildAlertLink() {
+    const armed = this.alerts.filter((a) => !a.firedAt);
+    if (!armed.length) return '';
+    const param = armed.map((a) => `${a.sym}:${a.type}:${a.price}`).join(',');
+    const url = new URL(location.href);
+    url.searchParams.set('alerts', param);
+    url.hash = '';
+    return url.toString();
   }
 
   load() {
@@ -302,6 +342,26 @@ export class TradeDesk {
       if (!this.soundMuted) this.beep('target');
     });
     $('#alertNotifyBtn')?.addEventListener('click', () => this.askNotify());
+    $('#alertShareBtn')?.addEventListener('click', () => {
+      const status = $('#alertShareStatus');
+      const link = this.buildAlertLink();
+      if (!link) {
+        if (status) status.textContent = '등록된(감시 중인) 알림이 없어요.';
+        this.toast('먼저 알림을 등록해 주세요.', 'warn');
+        return;
+      }
+      const done = () => {
+        if (status) status.textContent = '조건 링크를 복사했어요 — 다른 기기·브라우저에서 열면 알림이 복원돼요.';
+        this.toast('알림 조건 링크를 복사했습니다.', 'ok');
+      };
+      const fail = () => {
+        if (status) status.textContent = '복사가 안 되면 아래 주소를 직접 복사하세요: ' + link;
+        try { prompt('아래 주소를 복사하세요', link); } catch (e) { /* noop */ }
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(link).then(done, fail);
+      } else { fail(); }
+    });
     $('#alertTestBtn')?.addEventListener('click', () => {
       const sym = this.hooks.getSelected();
       this.toast(`<b>${esc(this.nameOf(sym))}</b> 알림 테스트 — 이렇게 표시됩니다.`, 'target');

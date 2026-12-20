@@ -176,6 +176,12 @@
 
   function resaleValue(car, years) {
     var price = won((Number(car.price) || 0) * 10000);
+    /* 예상 판매가 직접 입력(만원, 5년 뒤 기준)이 있으면 그 값을 씁니다. */
+    var manual = Math.max(0, Number(car.sellPrice) || 0) * 10000;
+    if (manual > 0) {
+      if (years === 5 || years > 5) return won(manual);
+      return won(Math.max(0, price - (price - manual) * (years / 5)));
+    }
     var adj = Math.max(30, Math.min(150, Number(car.resadj) || 100)) / 100;
     var startRate = residualRate(car.age);
     var endRate = residualRate((Number(car.age) || 0) + years);
@@ -233,6 +239,7 @@
       monthlyInterest: L.on ? L.totalInterest / L.months : 0,
       interestPeriod: interestPeriod,
       resale: resale,
+      resaleManual: (Number(car.sellPrice) || 0) > 0,
       resaleRate: price ? resale / price : 0,
       depreciation: depreciation,
       tco: tco,
