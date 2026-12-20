@@ -2859,7 +2859,7 @@
      전용 매장 재고 조회 페이지가 있는 몰은 그 주소를, 없는 몰은 상품 페이지(매장 재고·픽업 안내)를 엽니다. */
   var STORE_MALLS = {
     daiso: 1, oliveyoung: 1, emart: 1, nobrand: 1, costco: 1,
-    uniqlo: 1, nike: 1, hanssem: 1, aladin: 1, yes24: 1, samsung: 1
+    uniqlo: 1, nike: 1, hanssem: 1, aladin: 1, yes24: 1, samsung: 1, muji: 1, topten: 1
   };
   var STORE_CHECK_URL = {
     daiso: "https://www.daisomall.co.kr/ms/msg/SCR_MSG_0015"   /* 다이소몰 ‘매장 상품 찾기’ */

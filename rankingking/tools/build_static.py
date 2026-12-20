@@ -172,6 +172,49 @@ MALLS = {
     ),
 }
 
+# 수집기가 데이터를 올리면 자동으로 켜지는 몰(2026-12-20 추가).
+# data/{몰}.json 과 data/index.json 의 malls 항목이 둘 다 있을 때만 MALLS 에 넣는다.
+# 하나라도 없으면 지금과 똑같이 빌드된다. 자동차(kia·hyundai) 앞에 끼워 몰 순서를 지킨다.
+UPCOMING_MALLS = {
+    "muji": dict(
+        title="무인양품 인기순위 ({date}) · 생활·의류·식품 베스트 | 랭킹킹",
+        desc="무인양품 공식 온라인스토어의 인기순위를 탭별로 정리했습니다. 수납·생활용품·의류·식품 가운데 지금 많이 찾는 상품을 가격과 함께 비교하세요.",
+        tabs=None,
+        tip="무인양품은 온라인스토어와 매장의 가격·재고가 다를 수 있습니다. 매장에서 살 때는 상품 번호로 재고를 확인하세요.",
+    ),
+    "topten": dict(
+        title="탑텐 인기순위 ({date}) · 여성·남성·키즈 베스트 | 랭킹킹",
+        desc="탑텐 공식몰의 인기순위를 탭별로 정리했습니다. 기본 티셔츠·이너웨어·아우터처럼 지금 잘 팔리는 의류를 가격과 함께 비교하세요.",
+        tabs=None,
+        tip="탑텐은 회원 할인과 기간 행사에 따라 결제 금액이 달라집니다. 사이즈와 최종 가격은 상품 페이지에서 확인하세요.",
+    ),
+}
+
+
+def _with_upcoming_malls(base):
+    try:
+        listed = {m.get("key") for m in json.loads((DATA_ROOT / "data/index.json").read_text()).get("malls") or []}
+    except (OSError, ValueError):
+        return base
+    ready = {k: v for k, v in UPCOMING_MALLS.items() if k in listed and (DATA_ROOT / f"data/{k}.json").exists()}
+    if not ready:
+        return base
+    out = {}
+    for k, v in base.items():
+        if k == "kia":
+            out.update(ready)
+        out[k] = v
+    for k, v in ready.items():
+        out.setdefault(k, v)
+    return out
+
+
+MALLS = _with_upcoming_malls(MALLS)
+_SHOP_COUNT = len([k for k in MALLS if k not in ("kia", "hyundai")])
+if _SHOP_COUNT != 17:
+    OG_IMAGE_ALT = OG_IMAGE_ALT.replace(MALL_COUNT_TEXT, f"{_SHOP_COUNT}개 쇼핑몰 + 자동차 2개 브랜드")
+    MALL_COUNT_TEXT = f"{_SHOP_COUNT}개 쇼핑몰 + 자동차 2개 브랜드"
+
 NAV = {"": "인기 랭킹", "total.html": "통합 랭킹", "compare/": "몰별 최저가 비교",
        "vs/": "인기상품 A vs B", "item/": "가격·순위 기록", "weekly/": "주간 가격·순위 변동", "guide.html": "구매 가이드",
        "market-notes.html": "가격·순위 분석", "about.html": "서비스·데이터 출처",
@@ -3767,6 +3810,10 @@ if __name__ == "__main__":
               + (f" · [yearend] 내림 {yearend['drops']}·오름 {yearend['rises']}" if yearend.get("drops") is not None else ""))
     home()
     stamp_month_titles(index)   # 홈·통합 랭킹 제목에 'YYYY년 M월'
+    if _SHOP_COUNT != 17:       # 새 몰(UPCOMING_MALLS)이 켜지면 페이지에 적힌 몰 수를 맞춘다
+        for path in list(OUTPUT):
+            if isinstance(OUTPUT[path], str):
+                OUTPUT[path] = OUTPUT[path].replace("17개 쇼핑몰", f"{_SHOP_COUNT}개 쇼핑몰")
     for path, content in OUTPUT.items():
         file = ROOT / (path + "index.html" if path.endswith("/") else path)
         if args.check:
