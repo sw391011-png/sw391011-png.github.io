@@ -14,4 +14,3 @@ Sitemap: https://sw391011-png.github.io/lunch/sitemap.xml
 Sitemap: https://sw391011-png.github.io/lotto/sitemap.xml
 Sitemap: https://sw391011-png.github.io/siemens/sitemap.xml
 Sitemap: https://sw391011-png.github.io/life-tools-kr/sitemap.xml
-Sitemap: https://sw391011-png.github.io/terms-watch/sitemap.xml
