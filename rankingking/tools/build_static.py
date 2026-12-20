@@ -3,6 +3,7 @@
 - malls/{key}.html : 17개 쇼핑몰 + 자동차 2개 브랜드 전체 정적 랭킹 페이지 (제목·설명·JSON-LD·내부 링크·몰별 OG 이미지)
 - total.html       : 통합 랭킹 페이지의 JSON-LD 블록(JSONLD 주석 사이)만 갱신
 - index.html       : 홈 급상승 목록(HOME-*), 몰별 링크(MALL-LINKS)
+- newyear/         : 새해 리셋 시즌 랜딩(기록템·정리수납템, 상품명 키워드로 모음)
 - sitemap.xml      : 위에서 만든 모든 정적 페이지
 """
 import argparse
@@ -41,6 +42,7 @@ ITEM_PAGE_CAP = 300
 ITEM_MALL_MIN = 10           # 몰 랭킹 페이지에 보이는 상품 중 기록 페이지가 있는 상품 수의 하한(300개에 더해 채운다)
 ITEM_PER_MALL_CAP = 40
 SEASON_DIR = "season"        # 시즌 기획 페이지(season/christmas.html, season/seollal.html)
+NEWYEAR_PATH = "newyear/"    # 새해 리셋 랜딩(newyear/index.html)
 RSS_PATH = "rss.xml"         # 주간·시즌·최신 랭킹·비교 RSS
 RANK_HIST = "rank-history"   # 상품별 일별 순위 기록(이 빌드부터 쌓는다)
 RANK_KEEP_DAYS = 120
@@ -2303,6 +2305,13 @@ def item_pages():
         for k in [k for k in ids if k in by_id and k not in chosen][:max(0, lack)]:
             chosen.add(k)
             picked.append(by_id[k])
+    # 새해 리셋(newyear/) 카드 클릭이 상품 기록으로 이어지게, 그 상품들도 기록 페이지를 만든다.
+    for _gid, _label, _words, _note in NEWYEAR_GROUPS:
+        for x in newyear_picks(_words):
+            k = (x["m"], x["id"])
+            if k in by_id and k not in chosen:
+                chosen.add(k)
+                picked.append(by_id[k])
     picked.sort(key=lambda c: -c["n"])  # 목록 페이지는 관측 일수 순
 
     slugs = item_slugs()
@@ -2843,6 +2852,164 @@ def season_pages():
                             "groups": [(g, len(grouped[g])) for g in order]}
     SEASON_DONE.update(made)
     return made
+
+
+
+# ── 🌅 새해 리셋 랜딩 (newyear/) ───────────────────────────────────
+# 1월 검색(다이어리·가계부·정리수납)을 받으려고 12월 말에 미리 연다. 상품명에 키워드가
+# 있는 상품만 기록템/정리수납템으로 모으고, 그룹이 3개 미만이면 그 그룹은 숨긴다.
+# 전체가 비면 페이지를 만들지 않는다(빈 페이지로 색인을 받지 않기 위해서다).
+NEWYEAR_GROUPS = (
+    ("record", "📓 기록템", ("다이어리", "달력", "플래너", "가계부", "캘린더", "스케줄러"),
+     "다이어리·달력·플래너·가계부처럼 새해 계획을 적는 상품입니다."),
+    ("storage", "🧺 정리수납템", ("정리", "수납", "서랍", "리빙박스"),
+     "정리함·수납함·서랍장·리빙박스처럼 집을 비우고 채우는 상품입니다."),
+)
+# 상품명에 낱말만 걸리고 실제로는 다른 상품인 경우(책 제목의 '정리하는', 가전+수납함,
+# 침대·옷장 같은 큰 가구)는 뺀다. 서랍장·수납장 같은 수납 가구는 남긴다.
+NEWYEAR_SKIP = ("정리하는", "판서노트", "+수납함", "수납침대", "붙박이장", "옷장", "침대")
+NEWYEAR_DONE = {}
+
+
+def newyear_picks(words, limit=24, per_mall=6):
+    """상품명에 그룹 낱말이 있는 상품을 몰별 랭킹에서 고른다(상품명만 본다, 추정 없음)."""
+    picks = []
+    for key in MALLS:
+        try:
+            mall = data(key)
+        except (OSError, ValueError):
+            continue
+        best = {}
+        for tab_key, tab in (mall.get("tabs") or {}).items():
+            for it in tab.get("items") or []:
+                pid = str(it.get("id"))
+                prod = (mall.get("products") or {}).get(pid)
+                if not prod or prod.get("type") == "vehicle" or num(prod.get("price")) <= 0:
+                    continue
+                name = str(prod.get("name") or "")
+                hits = [w for w in words if w in name]
+                if not hits or any(w in name for w in NEWYEAR_SKIP):
+                    continue
+                rank = num(it.get("rank")) or 99
+                if pid in best and best[pid]["rank"] <= rank:
+                    continue
+                best[pid] = {
+                    "m": key, "ml": mall["label"], "id": pid, "p": prod, "it": it,
+                    "tabKey": tab_key, "tabLabel": tab.get("label") or tab_key, "rank": rank,
+                    "score": len(hits) * 10 + max(0, 30 - rank)
+                             + min(num(prod.get("reviews")), 500) / 100,
+                }
+        picks.extend(best.values())
+    picks.sort(key=lambda x: (-x["score"], x["rank"]))
+    counts, out = {}, []
+    for x in picks:
+        if counts.get(x["m"], 0) >= per_mall:
+            continue
+        counts[x["m"]] = counts.get(x["m"], 0) + 1
+        out.append(x)
+        if len(out) >= limit:
+            break
+    return out
+
+
+def newyear_row(x, item_index):
+    """새해 리셋 카드 하나. 클릭은 상품 기록(item/) 페이지로, 없으면 랭킹 화면으로 간다.
+
+    현재 순위(카드 왼쪽 위 숫자)와 가격, 전일 대비 순위 변동(▲▼), 기록 가격 판정을 함께 적는다.
+    """
+    prod = x["p"]
+    item_path = item_index.get((x["m"], x["id"]))
+    href = site_url(item_path) if item_path else app_url(x["m"], x["tabKey"], x["id"])
+    official = source(prod["productUrl"], "공식 상품") if prod.get("productUrl") else ""
+    foot_bits = [f'<span>{escape(x["ml"])} {escape(x["tabLabel"])} {x["rank"]}위</span>']
+    if official:
+        foot_bits.append(official)
+    foot_bits.append(link(item_path, "가격 기록") if item_path
+                     else link(COMPARE_DIR + "/", "최저가 비교"))
+    judge = verdict_html(verdict(price_obs(x["m"], x["id"]), num(prod.get("price"))), short=True)
+    judge_html = f'<span class="rk-card-meta">{judge}</span>' if judge else ""
+    return (
+        '<li class="rk-card"><a href="' + escape(href) + '">'
+        + thumb_html(prod.get("image"), prod["name"], emoji=mall_badge(x["m"]),
+                     kind="rk-thumb--card", rank=str(x["rank"]))
+        + '<span class="rk-card-body">'
+        + f'<span class="rk-card-title">{escape(prod["name"])}</span>'
+        f'<span class="rk-card-price">{move_html(x["it"])}{money(prod)}</span>'
+        + judge_html
+        + '</span></a>'
+        f'<span class="rk-card-foot">{" · ".join(foot_bits)}</span></li>')
+
+
+def newyear_page():
+    """새해 리셋 랜딩(newyear/)을 만든다. 보여 줄 그룹이 하나도 없으면 만들지 않는다."""
+    item_index = {(m["m"], m["id"]): m["path"] for m in ITEM_MADE}
+    try:
+        when = date_label(data("index")["updatedAt"])
+    except (OSError, ValueError, KeyError):
+        when = ""
+    groups = []
+    for gid, label, words, note in NEWYEAR_GROUPS:
+        picks = newyear_picks(words)
+        if len(picks) >= 3:      # 3개 미만인 그룹은 숨긴다(자료가 쌓이면 자동으로 열린다)
+            groups.append((gid, label, note, picks))
+    if not groups:
+        NEWYEAR_DONE.clear()
+        return {}
+    total = sum(len(picks) for _, _, _, picks in groups)
+    title = f"새해 리셋 랭킹 — 다이어리·가계부·정리수납 많이 사는 순위 TOP {total} ({when}) | 랭킹킹"
+    desc = ("새해를 맞아 다이어리·달력·플래너·가계부와 정리함·수납함·서랍장·리빙박스를 "
+            f"{MALL_COUNT_TEXT} 랭킹에서 상품명 키워드로 모아 현재 순위·가격·최근 변동으로 "
+            "정리했습니다. 새해 준비템 가격 변동은 매일 갱신돼요.")
+    jump = "".join(f'<a href="#{gid}">{escape(label)}</a>' for gid, label, _, _ in groups)
+    sections = []
+    for gid, label, note, picks in groups:
+        rows = "".join(newyear_row(x, item_index) for x in picks)
+        sections.append(
+            f'<section class="ranking-section" id="{gid}"><h2>{escape(label)} {len(picks)}개</h2>'
+            f'<p class="ranking-basis">{escape(note)} 앞의 숫자는 그 몰 랭킹 순위입니다.</p>'
+            f'<ul class="rk-cards" role="list">{rows}</ul></section>')
+    content = (
+        '<section class="ranking-hero"><h1>🌅 새해 리셋 랭킹 — 기록템·정리수납템 '
+        f'{total}개</h1>'
+        f'<p>{escape(desc)}</p>'
+        f'<p>관측 {escape(when)} 기준 · 상품명에 다이어리·달력·플래너·가계부·정리·수납·서랍·'
+        '리빙박스 같은 낱말이 있는 상품만 골랐습니다. 가격 판정은 2026-12-05부터 기록한 '
+        '가격과 비교한 것이라 "기록 중 최저"까지만 말합니다.</p>'
+        f'<nav class="ranking-jump" aria-label="새해 리셋 분류 바로가기">{jump}</nav>'
+        f'<p class="ranking-links">{link("total.html", "통합 랭킹 TOP 100")} · '
+        f'{link(SEASON_DIR + "/newyear.html", "새해 준비 랭킹")} · '
+        f'{link(ITEM_DIR + "/", "상품별 가격 기록")}</p></section>'
+        + "\n    ".join(sections)
+        + '<section><h2>새해 준비템, 이렇게 챙기세요</h2>'
+        '<p>새해 준비템 가격 변동은 매일 갱신돼요. 마음에 드는 상품은 랭킹 화면에서 '
+        '하트(찜) 버튼을 눌러 두면 찜한 상품 목록에 모이고, 목표가를 정해 두면 '
+        '가격이 내려갈 때 확인할 수 있어요.</p>'
+        f'<p>{link("guide.html", "랭킹킹 구매 가이드")} · {link("weekly/", "이번 주 가격 내린 상품")}</p></section>'
+    )
+    canonical = BASE + NEWYEAR_PATH
+    all_picks = [x for _, _, _, picks in groups for x in picks]
+    page(NEWYEAR_PATH, title, desc, content, ranking=True, jsonld=ld_json({
+        "@context": "https://schema.org",
+        "@graph": [
+            {"@type": "CollectionPage", "@id": canonical + "#page", "url": canonical,
+             "name": "새해 리셋 랭킹", "description": desc, "inLanguage": "ko-KR",
+             "isPartOf": website_ref()},
+            {"@type": "BreadcrumbList", "@id": canonical + "#breadcrumb", "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": SITE, "item": BASE},
+                {"@type": "ListItem", "position": 2, "name": "새해 리셋 랭킹", "item": canonical}]},
+            {"@type": "ItemList", "@id": canonical + "#items", "name": "새해 리셋 상품",
+             "numberOfItems": len(all_picks),
+             "itemListElement": [
+                 {"@type": "ListItem", "position": i,
+                  "item": product_node(x["p"], canonical)}
+                 for i, x in enumerate(all_picks, 1)]},
+        ],
+    }))
+    LAST_MOD[NEWYEAR_PATH] = kst_now().date().isoformat()
+    NEWYEAR_DONE.clear()
+    NEWYEAR_DONE.update({"path": NEWYEAR_PATH, "count": total,
+                         "groups": [(label, len(picks)) for _, label, _, picks in groups]})
+    return dict(NEWYEAR_DONE)
 
 
 # ── 📅 2026 연말 결산 (yearend/2026.html) ──────────────────────────
@@ -3412,6 +3579,9 @@ def home():
     for cfg in SEASONS:
         if season_active(cfg):
             hub_rows.insert(3, (f"./{cfg['path']}", f"{cfg['emoji']} {cfg['name']}"))
+    if NEWYEAR_DONE.get("path"):
+        hub_rows.insert(3, (f"./{NEWYEAR_DONE['path']}",
+                            "🌅 새해 리셋 랭킹 — 다이어리·가계부·정리수납"))
     if YEAREND_DONE.get("path"):
         hub_rows.insert(3, (f"./{YEAREND_DONE['path']}", "📅 2026 연말 결산 — 12월 몰별 1위·많이 내린 상품"))
     hub_items = "".join(f'<li><a href="{href}">{escape(label)}</a></li>' for href, label in hub_rows)
@@ -3425,6 +3595,10 @@ def home():
         season_links.append(
             f'<li><a href="./{cfg["path"]}"><b>{cfg["emoji"]} {escape(cfg["name"])}</b> '
             f'<span>지금 많이 사는 선물 {done.get("count", 0)}개 · 몰별 순위와 가격</span></a></li>')
+    if NEWYEAR_DONE.get("path"):
+        season_links.append(
+            f'<li><a href="./{NEWYEAR_DONE["path"]}"><b>🌅 새해 리셋 랭킹</b> '
+            f'<span>다이어리·가계부·정리수납 {NEWYEAR_DONE.get("count", 0)}개 · 몰별 순위와 가격</span></a></li>')
     replace_block("SEASON-LINKS",
                   ('<section class="season-links" aria-labelledby="seasonTitle">\n'
                    '  <h2 id="seasonTitle">🎄 지금 열린 시즌 기획</h2>\n'
@@ -3489,6 +3663,8 @@ def home():
     paths += sorted(p for p in OUTPUT if p.startswith(ITEM_DIR + "/") and not p.endswith("/")
                     and p not in ITEM_NOINDEX and p not in ITEM_REDIRECTS)
     paths += [s["path"] for s in SEASON_DONE.values() if s["active"]]
+    if NEWYEAR_DONE.get("path"):
+        paths.append(NEWYEAR_DONE["path"])
     if YEAREND_DONE.get("path"):
         paths.append(YEAREND_DONE["path"])
     paths.append("about.html")
@@ -3548,6 +3724,7 @@ if __name__ == "__main__":
     if build_row_links():
         mall_pages(index)
     seasons = season_pages()    # 🎄 시즌 기획(크리스마스 활성·설 준비)
+    newyear = newyear_page()    # 🌅 새해 리셋 랜딩(기록템·정리수납템)
     yearend = yearend_page()    # 📅 2026 연말 결산(12월 31일까지 갱신, 그 뒤 보관)
     rss_count = rss_feed()      # 📡 주간·시즌·최신 랭킹·비교 RSS
     if not args.check:
@@ -3555,7 +3732,7 @@ if __name__ == "__main__":
         print(f"[price] {PRICE_MIN_DAYS}일 이상 관측 상품 {len(made)}건 생성 · {days}")
         print(f"[compare] 최저가 비교 {len(compared)}건 · [item] 가격·순위 기록 {len(items_made)}건 "
               f"· [season] " + ", ".join(f'{k}{"*" if v["active"] else ""}' for k, v in seasons.items())
-              + f" · [rss] {rss_count}개 항목"
+              + f" · [newyear] {newyear.get('count', 0)}개 · [rss] {rss_count}개 항목"
               + (f" · [yearend] 내림 {yearend['drops']}·오름 {yearend['rises']}" if yearend.get("drops") is not None else ""))
     home()
     stamp_month_titles(index)   # 홈·통합 랭킹 제목에 'YYYY년 M월'
