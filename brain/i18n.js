@@ -3,6 +3,7 @@
    key 규칙: 화면.요소 · {var} 자리는 런타임에 치환됩니다. */
 window.BRAIN_I18N = {
   ko: {
+    "fold.more": "펼쳐 보기 ▾", "fold.less": "접기 ▴", "result.rankOffline": "오프라인 — 개인 기록과 표준 분포로만 보여요", "result.rankLabelOffline": "오프라인 · 표준 분포 기준",
     'a11y.skip': '본문으로 바로가기',
     'brand.name': '오늘 내 뇌 상태',
     'brand.sub': '30초 뇌 컨디션 체크',
@@ -350,6 +351,7 @@ window.BRAIN_I18N = {
   },
 
   en: {
+    "fold.more": "Show more ▾", "fold.less": "Collapse ▴", "result.rankOffline": "Offline — showing personal record and standard norms only", "result.rankLabelOffline": "Offline · standard norms",
     'a11y.skip': 'Skip to content',
     'brand.name': 'My Brain Today',
     'brand.sub': '30-second brain check',
@@ -697,6 +699,7 @@ window.BRAIN_I18N = {
   },
 
   ja: {
+    "fold.more": "もっと見る ▾", "fold.less": "閉じる ▴", "result.rankOffline": "オフライン — 個人記録と標準分布のみ表示", "result.rankLabelOffline": "オフライン・標準分布基準",
     'a11y.skip': '本文へスキップ',
     'brand.name': '今日の脳コンディション',
     'brand.sub': '30秒ブレインチェック',

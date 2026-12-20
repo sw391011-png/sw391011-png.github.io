@@ -14,7 +14,7 @@ import {
 import { TerminalChart } from './js/chart.js?v=1.0.40';
 import { ProTerminalChart } from './js/funnest-chart.js?v=1.0.41';
 import { BTC_HOLDERS, HOLDER_CATS, BTC_SUPPLY_CAP } from './js/holders.js?v=1.0.40';
-import { TradeDesk } from './js/trade.js?v=1.0.40';
+import { TradeDesk } from './js/trade.js?v=1.0.42';
 
 /* ---------- 상수 ---------- */
 const BASE_COINS = ['BTC', 'ETH', 'XRP', 'DOGE', 'XLM', 'A', 'SOL'];

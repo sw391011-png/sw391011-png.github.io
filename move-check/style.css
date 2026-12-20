@@ -76,7 +76,7 @@ footer{color:var(--muted);font-size:.92rem;padding:7px 0 27px}
 .print-only{display:none}
 [hidden]{display:none!important}
 .ad-slot{margin:10px 0 6px;padding-top:10px;border-top:1px solid var(--line)}
-.ad-label{display:block;font-size:.72rem;letter-spacing:.08em;color:#7a8798;margin-bottom:4px}
+.ad-label{display:block;font-size:0.75rem;letter-spacing:.08em;color:#7a8798;margin-bottom:4px}
 .mobilebar{display:none}
 @media(max-width:540px){
   .frame{width:calc(100% - 28px)}
@@ -87,7 +87,7 @@ footer{color:var(--muted);font-size:.92rem;padding:7px 0 27px}
   .mobilebar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:8;align-items:center;justify-content:space-between;gap:10px;padding:9px 14px calc(9px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line);font-size:.9rem;color:var(--muted)}
   body{padding-bottom:74px}
   .hero-top{font-size:.95rem}
-  .device{font-size:.72rem;padding:2px 7px}
+  .device{font-size:0.75rem;padding:2px 7px}
 }
 @media(max-width:390px){
   .hero h1{font-size:2.35rem}
@@ -105,4 +105,53 @@ footer{color:var(--muted);font-size:.92rem;padding:7px 0 27px}
 }
 
 /* 광고가 채워지지 않으면 빈 영역을 남기지 않음 */
-.ad-slot:has(ins.adsbygoogle:empty){display:none}
+
+/* ==== bench-ux 2026-12-21: 공통 접근성·터치 타깃·표 스크롤 힌트 ==== */
+.bench-scrollwrap{position:relative;max-width:100%}
+.bench-tbl-hint{display:none;margin:0 0 6px;font-size:12.5px;font-weight:700;line-height:1.4;text-align:right;opacity:.78}
+.bench-scrollwrap.is-overflow>.bench-tbl-hint{display:block}
+.bench-scrollwrap.is-overflow::after{content:"";position:absolute;top:0;right:0;bottom:0;width:28px;pointer-events:none;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.92));border-radius:0 12px 12px 0;z-index:1}
+@media (prefers-color-scheme:dark){.bench-scrollwrap.is-overflow::after{background:linear-gradient(90deg,rgba(24,24,28,0),rgba(24,24,28,.9))}}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+.foot-links{flex-wrap:wrap;gap:4px 10px}
+.foot-links a,.site-legal a{display:inline-flex;align-items:center;min-height:44px;padding-inline:4px}
+.chip-sm,.mode-tab,.tab,.cat-tab{min-height:44px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;scroll-behavior:auto !important}}
+
+
+/* ==== 2026-12-21 2단계: 항목 30개 확장·위험 시 중단 안내·입주 후 할 일/.ics·사진 번호·압축 안내 ==== */
+.stop-note{margin:0 0 14px;padding:12px 14px;border:2px solid #b45309;border-radius:12px;background:#fff7e6;color:#3a2a0a;font-size:.92rem;line-height:1.6}
+.stop-note b{display:block;font-size:1rem;margin-bottom:2px}
+.stop-note p{margin:0}
+.item-stop{display:block;margin-top:4px;font-size:.8rem;font-weight:750;color:#b45309}
+.after-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:6px 0 10px}
+.after-top label{font-weight:750;font-size:.9rem}
+.date-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.after-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.after-item{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--line,#d7dbd4);border-radius:12px;background:var(--paper,#fff)}
+.after-item label{display:flex;align-items:center;gap:10px;flex:1 1 220px;min-height:44px;font-weight:750;cursor:pointer}
+.after-item input[type=checkbox]{width:24px;height:24px;flex:none}
+.after-item .ai-main{flex:1 1 220px;min-width:0}
+.after-item .ai-main small{display:block;color:var(--muted,#6b7280);font-size:.8rem;font-weight:600}
+.after-item .ai-date{font-size:.82rem;color:var(--muted,#6b7280);font-variant-numeric:tabular-nums}
+.after-item.done .ai-title{text-decoration:line-through;opacity:.6}
+.after-badge{flex:none;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:850;background:#eef4ff;color:#1d4ed8}
+.after-badge.soon{background:#fef3c7;color:#92400e}
+.after-badge.today{background:#fee2e2;color:#b91c1c}
+.after-badge.over{background:#e5e7eb;color:#4b5563}
+.photo-guide{margin:4px 0 0;font-size:.8rem;color:var(--muted,#6b7280);line-height:1.45}
+.photo-list figure{position:relative}
+.photo-list figcaption{font-size:.78rem;font-weight:800;margin-top:2px;color:#1d4ed8}
+button,input,select,summary,.outline,.primary{min-height:44px}
+.marker{min-height:44px}
+
+
+/* ==== 2026-12-21 2단계 마무리: 공통 터치 타깃 44px 보강 ==== */
+.site-foot a,.foot a,footer a,.foot-links a,.site-legal a,.rk-crosslink a,a[href*="rankingking"],a[href^="/"]:not(.brand):not(.logo){display:inline-flex;align-items:center;min-height:44px}
+.site-foot p a,.foot a{padding-inline:2px}
+header a,.brand,.logo,.mast a{min-height:44px;display:inline-flex;align-items:center}
+summary{min-height:44px}
+.action-tool label{min-height:44px;display:flex;align-items:center;gap:6px}
+.action-tool input[type=checkbox]{width:22px;height:22px}
+.vr-add{min-height:44px}
+.mode-tab,.tab,a[role="tab"],button[role="tab"]{min-width:44px}

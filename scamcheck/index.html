@@ -47,7 +47,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+KR:wght@400;700;800&display=swap">
-<link rel="stylesheet" href="./styles.css?v=1.0.0">
+<link rel="stylesheet" href="./styles.css?v=1.0.1">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebApplication","name":"사기체크 SCAMCHECK","url":"https://sw391011-png.github.io/scamcheck/","description":"의심되는 문자·카카오톡·이메일을 붙여넣으면 링크를 열지 않고 사기 위험도(0~100%)와 위험 신호, 상황별 대처 3단계와 공식 신고 채널을 알려주는 무료 다국어 웹앱입니다.","applicationCategory":"SecurityApplication","operatingSystem":"All","inLanguage":["ko","en","ja","zh-Hans","es","fr","de","vi"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"featureList":["단축 URL·위장 도메인·IP 접속·.apk 설치 유도 등 링크 위험 신호 판독","긴급성·협박·송금·인증번호·원격제어 앱 요구 등 문구 신호 판독(한국어·영어)","사기 위험도 0~100% 반원 게이지와 안전·주의·의심·고위험 4단계","아직 안 눌렀을 때 / 이미 눌렀을 때 상황별 대처 3단계","국가별 공식 신고 번호와 공식 사이트 안내(112·118·1332 등)","1080x1350 경고 카드 PNG 저장과 링크 공유, 개인정보 가림 처리","서버 전송 없는 브라우저 내 분석, 8개 언어 지원"]}
 </script>
@@ -114,7 +114,7 @@
   <section class="chips" id="chipSection">
     <div class="chips-h">⚡ <span id="chipH">빠른 예시</span></div>
     <div class="chipgrid" id="chips"></div>
-    <p style="margin:10px 2px 0;font-size:11.5px;color:var(--muted)">* <span id="demoNote">예시 속 링크는 실제로 존재하지 않는 데모 주소예요. 앱은 어떤 링크도 열지 않습니다.</span></p>
+    <p style="margin:10px 2px 0;font-size:12px;color:var(--muted)">* <span id="demoNote">예시 속 링크는 실제로 존재하지 않는 데모 주소예요. 앱은 어떤 링크도 열지 않습니다.</span></p>
   </section>
 
   <!-- 분석 연출 -->
@@ -171,6 +171,21 @@
       <div class="csel" id="csel"></div>
       <div class="calls" id="calls"></div>
       <div class="weblist" id="weblist"></div>
+
+      <div class="lookup" id="lookupBox" hidden>
+        <h3>🔎 내 입력값으로 직접 조회하기</h3>
+        <p class="sub" id="lookupSub">문자에서 찾은 전화번호·계좌·이메일·링크를 복사해 공식 조회 페이지에서 확인하세요. 복사한 값은 붙여넣기만 하면 돼요.</p>
+        <ul class="lookup-list" id="lookupList"></ul>
+        <div class="lookup-links">
+          <a href="https://cyberbureau.police.go.kr/mobile/tm/sub/sub_02.jsp" target="_blank" rel="noopener">경찰청 사이버안전지킴이 조회 ↗</a>
+          <a href="https://thecheat.co.kr/" target="_blank" rel="noopener nofollow">더치트 조회 ↗</a>
+        </div>
+        <div class="telrow" aria-label="신고 번호 바로 걸기">
+          <a class="tel" href="tel:112">📞 112 경찰</a>
+          <a class="tel" href="tel:118">📞 118 KISA</a>
+          <a class="tel" href="tel:1332">📞 1332 금감원</a>
+        </div>
+      </div>
     </div>
 
     <div class="card share">
@@ -183,6 +198,7 @@
       <div class="btns">
         <button class="cta" id="saveCard">🖼️ <span id="shCta">경고 카드 저장</span></button>
         <button class="cta ghost" id="copyLink">🔗 <span id="shLink">링크 복사</span></button>
+        <button class="cta ghost" id="shareResult">📤 <span id="shResult">결과 링크 복사</span></button>
       </div>
       <div class="note" id="shNote">카드에는 이 앱 주소만 담겨요.</div>
     </div>
@@ -207,17 +223,18 @@
   <p><b>사기체크 SCAMCHECK</b> — 링크를 열지 않고 주소와 문구만으로 판독합니다. 분석은 기기 안에서만 실행되고 서버로 전송되지 않습니다.</p>
   <p>공식 신고: 경찰 112 · 한국인터넷진흥원 118 · 금융감독원 1332</p>
   <p>이 앱은 참고용이며 사기 여부를 확정하지 않습니다. · <a href="../hub/">다른 도구 보기</a></p>
-  <p style="margin-top:10px"><span id="footUpdated">데이터 기준 2026-12</span></p>
+  <p style="margin-top:10px"><span id="footUpdated">패턴 데이터 v1.0.1 · 갱신 2026-12-21</span></p>
   <p class="rk-crosslink" style="margin:12px 0 0;font-size:13px;line-height:1.5"><a href="/rankingking/" style="color:inherit;text-decoration:underline">🏆 오늘 17개 쇼핑몰에서 제일 많이 팔린 상품 — 랭킹킹</a></p>
 </footer>
 
 <div class="toast" id="toast"></div>
-<script src="./data.js?v=1.0.0"></script>
-<script src="./i18n.js?v=1.0.0"></script>
+<script src="./data.js?v=1.0.1"></script>
+<script src="./i18n.js?v=1.0.1"></script>
 <script src="./engine.js?v=1.0.0"></script>
-<script src="./app.js?v=1.0.0"></script>
+<script src="./app.js?v=1.1.0"></script>
 <!-- site-legal:start -->
 <nav class="site-legal" aria-label="사이트 안내" style="display:block;clear:both;text-align:center;padding:14px 16px 28px;font-size:12.5px;line-height:1.8;opacity:.8"><a href="/" style="color:inherit;text-decoration:underline;margin:0 6px">생활 도구 모음</a>·<a href="/about.html" style="color:inherit;text-decoration:underline;margin:0 6px">소개</a>·<a href="/privacy.html" style="color:inherit;text-decoration:underline;margin:0 6px">개인정보처리방침</a>·<a href="/contact.html" style="color:inherit;text-decoration:underline;margin:0 6px">문의</a></nav>
 <!-- site-legal:end -->
+<script src="/bench-ux.js" defer></script>
 </body>
 </html>

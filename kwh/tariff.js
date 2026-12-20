@@ -1,15 +1,17 @@
 /* 겨울 전기요금 — 한국전력 주택용 전력 요금표 & 계산 엔진
  * 요금표 적용일: 2023-05-16 (이후 주택용 기본요금·전력량요금 동결)
- * 확인일: 2026-12-06 / 전력산업기반기금 2.7% (2025-07-01 시행, 전기사업법 시행령 §36)
+ * 확인일: 2026-12-21 / 전력산업기반기금 2.7% (2025-07-01 시행, 전기사업법 시행령 §36)
  * 연료비조정단가: 2026년 4분기(10~12월) +5.0원/kWh (한전 2026-09-21 공지, 상한 ±5원)
+ *   2027년 1분기(1~3월): 2026-12-21 공지 예정. 2026-12-21 02시 확인 기준 공식 공지 전,
+ *   12/14 보도상 +5.0원(상한) 19분기 연속 유지 전망 → 기본값을 동일하게 +5.0원으로 둠.
  */
 (function (global) {
   'use strict';
 
   var TARIFF = {
     effectiveFrom: '2023-05-16',
-    checkedAt: '2026-12-06',
-    fuelAdjustQuarter: '2026년 4분기',
+    checkedAt: '2026-12-21',
+    fuelAdjustQuarter: '2026년 4분기 (2027년 1분기 +5.0원 유지 전망)',
     climateRate: 9.0,        // 기후환경요금 원/kWh (2023-01-01 시행)
     fuelAdjustDefault: 5.0,  // 연료비조정단가 원/kWh (2026년 4분기)
     vatRate: 0.10,           // 부가가치세
@@ -96,10 +98,15 @@
     return { rows: rows, total: total, superKwh: superKwh, thresholds: th };
   }
 
+  /* 정액 복지할인의 '여름철' 확대 한도는 6~8월 기준으로 안내된다(heating-bill과 동일). */
+  function isSummerDiscountMonth(month) {
+    return month >= 6 && month <= 8;
+  }
+
   function discountAmount(gross, discountKey, month) {
     var d = DISCOUNTS[discountKey] || DISCOUNTS.none;
     if (!gross || gross <= 0 || d.kind === 'none') return { amount: 0, label: d.label };
-    var summer = seasonOf(month) === 'summer';
+    var summer = isSummerDiscountMonth(month);
     var cap = d.kind === 'rate' ? d.capSummer && summer ? d.capSummer : d.cap
       : (summer ? d.capSummer : d.cap);
     var raw = d.kind === 'rate' ? gross * d.rate : gross;
@@ -186,6 +193,7 @@
     TARIFF: TARIFF,
     DISCOUNTS: DISCOUNTS,
     seasonOf: seasonOf,
+    isSummerDiscountMonth: isSummerDiscountMonth,
     SEASON_LABEL: SEASON_LABEL,
     SEASON_MONTHS: SEASON_MONTHS,
     isSuperSeason: isSuperSeason,

@@ -5,6 +5,17 @@
 
   /* ── 기준 데이터 ───────────────────────────────────────── */
   var MEAL = { hall: 6.5, hotel: 14, small: 9, unknown: 7 };
+  var REGION = {
+    seoul:    { label: "서울", meal: 8.0 },
+    gyeongin: { label: "경인", meal: 6.2 },
+    metro:    { label: "광역시", meal: 5.4 },
+    local:    { label: "그 외 지방", meal: 5.0 }
+  };
+  var DIST = { total: "533만 건", avg: 11.7, items: [
+    { label: "5만 원", pct: 42.3, amt: 5 },
+    { label: "10만 원", pct: 39.7, amt: 10 },
+    { label: "그 외(20만 이상 등)", pct: 18.0, amt: 0 }
+  ] };
   var VENUE = {
     hall:    { label: "일반 웨딩홀·컨벤션", short: "일반 웨딩홀" },
     hotel:   { label: "5성급 호텔", short: "5성급 호텔" },
@@ -48,7 +59,7 @@
   ];
   var PURE_GRADE = { name: "순수 축하형", desc: "식대 0원, 전액 마음으로 직행", tone: "pure" };
 
-  var state = { rel: "", intimacy: "", att: "", venue: "", cheongmo: false, past: 0, budget: "normal" };
+  var state = { rel: "", intimacy: "", att: "", venue: "", cheongmo: false, past: 0, budget: "normal", region: "", mealCustom: 0 };
   var lastResult = null;
   var judged = false;
 
@@ -64,7 +75,7 @@
   /* ── 계산 ─────────────────────────────────────────────── */
   function compute(s, forceAmount) {
     var rel = REL[s.rel], int = INT[s.intimacy], att = ATT[s.att];
-    var meal = MEAL[s.venue] || MEAL.unknown;
+    var meal = (s.mealCustom > 0) ? s.mealCustom : (s.region && REGION[s.region] ? REGION[s.region].meal : (MEAL[s.venue] || MEAL.unknown));
     var meals = att.meals;
     var base = rel.base[int.idx];
     var covAmt = 0;
@@ -221,6 +232,21 @@
     bindGroup("pastChips", "past", function (v) { return Number(v) || 0; });
     bindGroup("budgetChips", "budget");
 
+    var rg = $("regionChips");
+    if (rg) rg.addEventListener("click", function (e) {
+      var chip = e.target.closest(".chip"); if (!chip) return;
+      var wasOn = chip.getAttribute("aria-checked") === "true";
+      rg.querySelectorAll(".chip").forEach(function (c) { c.setAttribute("aria-checked", "false"); });
+      if (wasOn) { state.region = ""; }
+      else { chip.setAttribute("aria-checked", "true"); state.region = chip.getAttribute("data-v"); var mc0 = $("mealCustom"); if (mc0) { mc0.value = ""; } state.mealCustom = 0; }
+      if (judged && state.rel && state.intimacy && state.att && state.venue) render(compute(state), false);
+    });
+    var mc = $("mealCustom");
+    if (mc) mc.addEventListener("input", function () {
+      state.mealCustom = clamp(Number(mc.value) || 0, 0, 100);
+      if (state.mealCustom > 0 && rg) { rg.querySelectorAll(".chip").forEach(function (c) { c.setAttribute("aria-checked", "false"); }); state.region = ""; }
+      if (judged && state.rel && state.intimacy && state.att && state.venue) render(compute(state), false);
+    });
     var cm = $("cheongmo");
     if (cm) cm.addEventListener("change", function () {
       state.cheongmo = cm.checked;
@@ -324,6 +350,7 @@
     if (r.budget !== "normal") row("예산 " + BUDGET[r.budget].label, r.budget === "light" ? "−15%" : "+15%");
     row("최종 추천", fmt(r.amount), "total");
 
+    updateDist(r.amount);
     $("sharePreview").textContent = buildText("group");
     var sb = $("shareBtn");
     if (navigator.share) sb.hidden = false;
@@ -683,10 +710,221 @@
     });
   }
 
+
+  /* ── 실제 송금 분포 비교 ───────────────────────────────── */
+  function updateDist(amount) {
+    var box = $("distCard"); if (!box) return;
+    var bucket = amount <= 7 ? 5 : amount <= 14 ? 10 : 0;
+    box.querySelectorAll(".dist-row").forEach(function (row) {
+      var f = row.querySelector(".dist-fill");
+      row.classList.toggle("is-mine", Number(f.getAttribute("data-amt")) === bucket);
+    });
+    var mine = $("distMine");
+    var diff = round1(amount - DIST.avg);
+    var cmp = diff === 0 ? "평균과 같아요" : (diff > 0 ? "평균보다 " + Math.abs(diff) + "만 원 높아요" : "평균보다 " + Math.abs(diff) + "만 원 낮아요");
+    var txt;
+    if (bucket === 5) txt = "실제 송금에서 5만 원은 42.3%로 가장 흔한 금액이에요. 내 판정 " + amount + "만 원은 이 구간에 들어요.";
+    else if (bucket === 10) txt = "실제 송금에서 10만 원은 39.7%로 두 번째로 흔한 금액이에요. 내 판정 " + amount + "만 원은 이 구간에 들어요.";
+    else txt = "20만 원 이상은 전체의 약 18%예요. 내 판정 " + amount + "만 원은 상위 약 18% 구간이에요.";
+    if (mine) mine.textContent = txt + " 실제 송금 평균 11.7만 원 기준으로는 " + cmp + ".";
+  }
+
+  /* ── 장례·돌잔치 모드 ─────────────────────────────────── */
+  var EV = {
+    funeral: {
+      title: "장례 부의금은 얼마가 무난할까요?",
+      kicker: "🕯️ 장례 부의금",
+      lead: "관계와 조문 여부로 부의금 범위를 알려드려요.",
+      rels: {
+        family:   { emoji: "👪", label: "친척·가족",     min: 10, typ: 20, max: 30, why: "직계 가족은 30~100만 원, 친척은 10~20만 원대가 흔해요." },
+        friend:   { emoji: "💛", label: "친한 친구",     min: 10, typ: 10, max: 20, why: "친한 친구는 10만 원, 각별하면 20만 원까지 내요." },
+        work:     { emoji: "💼", label: "직장 동료·상사", min: 5,  typ: 10, max: 10, why: "직장 동료는 5~10만 원대가 흔해요." },
+        neighbor: { emoji: "🏘️", label: "지인·이웃",     min: 5,  typ: 5,  max: 10, why: "알고 지내는 정도라면 5만 원이 무난해요." },
+        brief:    { emoji: "🤝", label: "얼굴만 아는 사이", min: 3, typ: 5, max: 5, why: "오래된 인연이 아니면 3~5만 원으로 충분해요." }
+      },
+      atts: {
+        meal:   { label: "조문 + 식사", mult: 1, note: "빈소에 가서 식사까지 해요." },
+        visit:  { label: "조문만", mult: 1, note: "식사 전에 인사하고 나와요." },
+        absent: { label: "직접 못 감(계좌·대신)", mult: 0.8, note: "대신 전달·계좌 송금이면 0.8배로 계산했어요." }
+      }
+    },
+    dol: {
+      title: "돌잔치 축의금은 얼마가 무난할까요?",
+      kicker: "🎈 돌잔치 축의금",
+      lead: "첫돌은 식사 여부보다 관계가 금액을 크게 좌우해요.",
+      rels: {
+        family:   { emoji: "👪", label: "친척·가족",     min: 10, typ: 20, max: 30, why: "가까운 친척은 20만 원 이상, 금반지(1돈 40~60만 원) 선물도 흔해요." },
+        friend:   { emoji: "💛", label: "친한 친구",     min: 5,  typ: 10, max: 10, why: "친한 친구는 5~10만 원대가 흔해요." },
+        work:     { emoji: "💼", label: "직장 동료",     min: 5,  typ: 5,  max: 10, why: "직장 동료는 5만 원이 무난해요." },
+        neighbor: { emoji: "🏘️", label: "지인·이웃",     min: 5,  typ: 5,  max: 5,  why: "알고 지내는 정도라면 5만 원이면 충분해요." }
+      },
+      atts: {
+        meal:   { label: "참석 + 식사", mult: 1, note: "식사까지 하면 1인 식대를 감안해요." },
+        visit:  { label: "참석만", mult: 0.9, note: "식사는 안 해도 자리는 잡아요." },
+        absent: { label: "불참(마음만)", mult: 0.8, note: "못 가면 0.8배로 계산했어요." }
+      }
+    }
+  };
+  var EV_CONV = [3, 5, 7, 10, 15, 20, 30, 50, 70, 100];
+  function evRound(v) {
+    var best = EV_CONV[0];
+    for (var i = 0; i < EV_CONV.length; i++) {
+      if (Math.abs(Math.log(EV_CONV[i] / v)) < Math.abs(Math.log(best / v))) best = EV_CONV[i];
+    }
+    return best;
+  }
+  var estate = { ev: "wedding", rel: "", att: "" };
+  function computeEv() {
+    var d = EV[estate.ev], r = d.rels[estate.rel], a = d.atts[estate.att];
+    var mn = evRound(r.min * a.mult), ty = evRound(r.typ * a.mult), mx = evRound(r.max * a.mult);
+    if (mn > ty) mn = ty; if (mx < ty) mx = ty;
+    return { ev: estate.ev, relLabel: r.label, attLabel: a.label, attNote: a.note, min: mn, typ: ty, max: mx, why: r.why };
+  }
+  function renderEv(res) {
+    var box = $("evResult"); box.hidden = false;
+    $("evHeadline").textContent = res.ev === "funeral" ? "부의금은 이 정도가 무난해요" : "돌잔치 축의금은 이 정도가 무난해요";
+    $("evBig").textContent = String(res.typ);
+    $("evRange").textContent = "최소 " + res.min + "만 · 적정 " + res.typ + "만 · 여유 " + res.max + "만 원";
+    $("evGrade").textContent = res.relLabel;
+    $("evDesc").textContent = res.attLabel;
+    $("evLine").textContent = res.ev === "funeral"
+      ? (estate.att === "absent" ? "직접 못 가면 계좌로 조의금을 보내고, 조문·위로 문자를 꼭 남겨요." : "흰 봉투 앞면에 '賻儀' 또는 '조의금', 뒷면에 보내는 사람 이름을 적어요.")
+      : "돌잔치에서는 현금과 함께 '○○의 첫돌을 축하해요' 한 줄이면 충분해요.";
+    var bd = $("evBd"); bd.innerHTML = "";
+    function row(k, v, cls) { var li = document.createElement("li"); if (cls) li.className = cls; var a = document.createElement("span"); a.className = "bd-k"; a.textContent = k; var b = document.createElement("span"); b.className = "bd-v"; b.textContent = v; li.appendChild(a); li.appendChild(b); bd.appendChild(li); }
+    row("관계", res.relLabel);
+    row("참석", res.attLabel + (res.attNote ? " · " + res.attNote : ""));
+    row("관행 기준", res.min + " / " + res.typ + " / " + res.max + "만 원");
+    row("최종 추천", res.typ + "만 원", "total");
+  }
+  function buildEvPanel(ev) {
+    var d = EV[ev];
+    $("evKicker").textContent = d.kicker;
+    $("evTitle").textContent = d.title;
+    $("evLead").textContent = d.lead;
+    estate.rel = ""; estate.att = "";
+    var rb = $("evRelChips"); rb.innerHTML = "";
+    Object.keys(d.rels).forEach(function (k) {
+      var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.setAttribute("role", "radio"); b.setAttribute("aria-checked", "false"); b.setAttribute("data-v", k);
+      b.innerHTML = '<span class="c-emoji" aria-hidden="true">' + d.rels[k].emoji + '</span><span class="c-label">' + d.rels[k].label + '</span>';
+      rb.appendChild(b);
+    });
+    var ab = $("evAttChips"); ab.innerHTML = "";
+    Object.keys(d.atts).forEach(function (k) {
+      var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.setAttribute("role", "radio"); b.setAttribute("aria-checked", "false"); b.setAttribute("data-v", k);
+      b.innerHTML = '<span class="c-label">' + d.atts[k].label + '</span>';
+      ab.appendChild(b);
+    });
+    $("evResult").hidden = true;
+    $("evNote").textContent = "관계와 참석 여부만 고르면 바로 나와요.";
+    $("evNote").classList.remove("is-warn");
+  }
+  function setEv(ev) {
+    estate.ev = ev === "funeral" ? "funeral" : ev === "dol" ? "dol" : "wedding";
+    var tabs = { wedding: $("evWedding"), funeral: $("evFuneral"), dol: $("evDol") };
+    Object.keys(tabs).forEach(function (k) { var t = tabs[k]; if (!t) return; t.classList.toggle("is-on", k === estate.ev); t.setAttribute("aria-selected", k === estate.ev ? "true" : "false"); });
+    document.querySelectorAll("#formArea > *").forEach(function (el) { if (el.classList.contains("ev-tabs")) return; el.hidden = true; });
+    if (estate.ev === "wedding") {
+      document.querySelectorAll("#formArea > *").forEach(function (el) { if (el.classList.contains("ev-tabs")) return; el.hidden = false; });
+      $("evPanel").hidden = true;
+      $("result").hidden = !judged;
+      return;
+    }
+    $("result").hidden = true;
+    $("evPanel").hidden = false;
+    buildEvPanel(estate.ev);
+  }
+  function initEvMode() {
+    if (!$("evPanel")) return;
+    ["evWedding", "evFuneral", "evDol"].forEach(function (id) {
+      var b = $(id); if (!b) return;
+      b.addEventListener("click", function () { setEv(id === "evWedding" ? "wedding" : id === "evFuneral" ? "funeral" : "dol"); });
+    });
+    function bindBox(boxId, key) {
+      var box = $(boxId); if (!box) return;
+      box.addEventListener("click", function (e) {
+        var chip = e.target.closest(".chip"); if (!chip) return;
+        box.querySelectorAll(".chip").forEach(function (c) { c.setAttribute("aria-checked", "false"); });
+        chip.setAttribute("aria-checked", "true");
+        estate[key] = chip.getAttribute("data-v");
+      });
+    }
+    bindBox("evRelChips", "rel"); bindBox("evAttChips", "att");
+    $("evBtn").addEventListener("click", function () {
+      if (!estate.rel || !estate.att) {
+        var n = $("evNote"); n.textContent = !estate.rel ? "먼저 어떤 사이인지 골라 주세요." : "참석은 어떻게 하는지 골라 주세요."; n.classList.add("is-warn"); return;
+      }
+      $("evNote").textContent = "금액을 판정했어요."; $("evNote").classList.remove("is-warn");
+      renderEv(computeEv());
+      $("evResult").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  }
+
+  /* ── 받은 축의금 장부 · 답례 제안 (localStorage) ──────────── */
+  var LG_KEY = "wedding-gift-ledger-v1";
+  function lgLoad() { try { var a = JSON.parse(localStorage.getItem(LG_KEY) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+  function lgStore(a) { try { localStorage.setItem(LG_KEY, JSON.stringify(a.slice(0, 100))); } catch (e) {} }
+  function lgReply(amt) {
+    var base = amt < 5 ? 5 : amt;
+    var conv = [3, 5, 7, 10, 15, 20, 30, 50, 70, 100, 150, 200];
+    var best = conv[0];
+    for (var i = 0; i < conv.length; i++) { if (Math.abs(conv[i] - base) < Math.abs(best - base)) best = conv[i]; }
+    var same = (best === Math.round(amt));
+    return { amt: best, same: same, plus: same ? Math.min(conv[conv.indexOf(best) + 1] || best + 10, best + 10) : best };
+  }
+  function lgRender() {
+    var list = $("lgList"); if (!list) return;
+    var items = lgLoad();
+    list.innerHTML = "";
+    if (!items.length) {
+      var p = document.createElement("li"); p.className = "lg-empty";
+      p.textContent = "아직 기록이 없어요. 결혼식·돌잔치·장례 때 받은 금액을 위에서 추가해 보세요.";
+      list.appendChild(p);
+    }
+    var sumIn = 0, sumOut = 0;
+    items.forEach(function (it) {
+      var rep = lgReply(it.amt); sumIn += it.amt; sumOut += rep.amt;
+      var li = document.createElement("li"); li.className = "lg-item";
+      var nm = document.createElement("b"); nm.textContent = it.name || "이름 없음";
+      var ev = document.createElement("span"); ev.textContent = (it.event || "경조사") + (it.date ? " · " + it.date : "");
+      var am = document.createElement("span"); am.className = "lg-amt"; am.textContent = "받은 " + it.amt + "만 원";
+      var del = document.createElement("button"); del.type = "button"; del.className = "lg-del"; del.textContent = "삭제"; del.setAttribute("data-id", it.id); del.setAttribute("aria-label", (it.name || "기록") + " 삭제");
+      var rp = document.createElement("span"); rp.className = "lg-reply";
+      rp.textContent = "→ 답례 제안: " + rep.amt + "만 원 (" + (rep.same ? "받은 금액과 같게, 조금 더 얹으려면 " + rep.plus + "만 원" : "받은 금액에 맞춘 관례 금액") + ")";
+      li.appendChild(nm); li.appendChild(ev); li.appendChild(am); li.appendChild(del); li.appendChild(rp);
+      list.appendChild(li);
+    });
+    var sm = $("lgSummary");
+    if (sm) sm.textContent = items.length ? "기록 " + items.length + "건 · 받은 합계 " + Math.round(sumIn * 10) / 10 + "만 원 · 앞으로 답례 예상 " + Math.round(sumOut * 10) / 10 + "만 원" : "";
+  }
+  function initLedger() {
+    var add = $("lgAdd"); if (!add) return;
+    var dt = $("lgDate"); if (dt && !dt.value) { var nd = new Date(); var p2 = function (n) { return (n < 10 ? "0" : "") + n; }; dt.value = nd.getFullYear() + "-" + p2(nd.getMonth() + 1) + "-" + p2(nd.getDate()); }
+    add.addEventListener("click", function () {
+      var name = ($("lgName").value || "").trim();
+      var amt = Number($("lgAmt").value) || 0;
+      if (!name) { toast("보낸 사람 이름을 적어 주세요"); $("lgName").focus(); return; }
+      if (amt <= 0) { toast("받은 금액을 만 원 단위로 적어 주세요"); $("lgAmt").focus(); return; }
+      var items = lgLoad();
+      items.unshift({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: name.slice(0, 24), event: $("lgEvent").value, amt: Math.round(amt * 10) / 10, date: $("lgDate").value || "" });
+      lgStore(items); lgRender();
+      $("lgName").value = ""; $("lgAmt").value = "";
+      toast("받은 축의금 장부에 추가했어요 📒");
+    });
+    $("lgList").addEventListener("click", function (e) {
+      var b = e.target.closest(".lg-del"); if (!b) return;
+      lgStore(lgLoad().filter(function (it) { return it.id !== b.getAttribute("data-id"); }));
+      lgRender(); toast("기록을 삭제했어요");
+    });
+    lgRender();
+  }
+
   /* ── 시작 ─────────────────────────────────────────────── */
   function init() {
     initTheme();
     initForm();
+    initEvMode();
+    initLedger();
     $("judgeBtn").addEventListener("click", judge);
     $("cardBtn").addEventListener("click", saveCard);
     $("copyLinkBtn").addEventListener("click", function () {

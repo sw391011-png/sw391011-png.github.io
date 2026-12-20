@@ -159,3 +159,32 @@ footer p{margin:4px 0}
   .result dd,.card dd{font-size:.94rem}
   .schedule-head button{width:100%}
 }
+
+/* ── 벤치마크 업그레이드: 그래프 · 중도상환 · 모바일 카드형 표 ── */
+.tradeoff{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:var(--m-bg);border:1px solid #4e7a6b;color:var(--ink);font-size:.93rem;line-height:1.5}
+.tradeoff strong{color:var(--mint)}
+.presets button{min-height:44px}
+.chart-panel{padding:12px;margin-top:8px}
+.chart-panel svg{display:block;width:100%;height:auto;max-height:420px}
+.chart-legend{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.84rem;color:var(--soft);margin:0 0 6px}
+.chart-legend .lg{display:inline-block;width:12px;height:12px;border-radius:3px;margin-left:8px}
+.chart-legend .lg:first-child{margin-left:0}
+.lg-bal{background:var(--mint)}.lg-prin{background:#3f9a80}.lg-int{background:#e0a458}
+.prepay-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px;margin-top:8px}
+.pp-fields{grid-template-columns:1fr 1fr}
+#pp-saved{display:block;font-size:clamp(1.5rem,5vw,2.3rem);font-weight:850;color:var(--mint);line-height:1.2;letter-spacing:-.04em;margin:2px 0 6px}
+#pp-caption{margin:6px 0 0;font-size:.9rem;color:var(--soft);font-weight:710}
+#prepay .heading{margin-bottom:2px}
+@media(max-width:780px){.prepay-grid{grid-template-columns:1fr}}
+@media(max-width:640px){
+  .table-wrap{overflow:visible;border:0;background:transparent;padding:0}
+  .table-wrap table{min-width:0;display:block}
+  .table-wrap caption{display:block;padding:4px 2px}
+  .table-wrap thead{display:none}
+  .table-wrap tbody{display:grid;gap:6px}
+  .table-wrap tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 10px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 11px;text-align:left}
+  .table-wrap th[scope=row]{grid-column:1/-1;border:0;padding:0 0 3px;color:var(--mint);font-size:.95rem;text-align:left}
+  .table-wrap td{border:0;padding:1px 0;font-size:.9rem;white-space:normal;text-align:right}
+  .table-wrap td::before{content:attr(data-label);float:left;color:var(--soft);font-size:.78rem;font-weight:600}
+}
+.presets button{min-width:44px}

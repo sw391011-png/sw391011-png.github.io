@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="dark">
 <meta name="google-adsense-account" content="ca-pub-1228559005793652">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1228559005793652" crossorigin="anonymous"></script>
-<title>실업급여 계산기 2027 | 1일 구직급여·지급일수·총액 계산 (2026·2025 비교)</title>
+<title>실업급여 계산기 2027 — 1일 구직급여·지급일수·총액</title>
 <meta name="description" content="2027년 최저임금 10,700원 반영. 하한 68,480원, 상한은 현행 68,100원과 개정안 70,568원을 시나리오로 비교해 1일 구직급여·소정급여일수·예상 총액을 계산합니다. 12월 퇴사 vs 1월 퇴사 비교, 수급자격 5문항 체크, 신청 타임라인, 결과 카드 PNG까지.">
 <meta name="keywords" content="실업급여 계산기, 2027 실업급여, 구직급여 계산, 실업급여 하한액, 실업급여 상한액, 2027 최저임금 10700원, 소정급여일수, 실업급여 총액, 12월 퇴사 1월 퇴사, 주 6일 지급, 단시간 실업급여, 수급자격">
 <meta name="author" content="전환의 숫자">
@@ -29,9 +29,9 @@
 <meta name="twitter:title" content="실업급여 계산기 2027 — 하한 68,480원·상한 시나리오 비교">
 <meta name="twitter:description" content="2027년 기준 1일 구직급여·지급일수·예상 총액 계산. 12월 퇴사 vs 1월 퇴사, 수급자격 5문항, 신청 타임라인.">
 <meta name="twitter:image" content="https://sw391011-png.github.io/job-benefit/og.png">
-<link rel="stylesheet" href="./style.css?v=7">
+<link rel="stylesheet" href="./style.css?v=8">
 <script defer src="./calc.js?v=8"></script>
-<script defer src="./app.js?v=8"></script>
+<script defer src="./app.js?v=10"></script>
 <style>
 .action-tool { box-sizing:border-box; max-inline-size:min(100% - 24px, 65rem); margin:1rem auto; padding:.7rem .9rem; border:1px solid currentColor; border-color:color-mix(in srgb, currentColor 25%, transparent); border-radius:12px; overflow-wrap:anywhere; grid-column:1/-1; }
 .action-tool summary { cursor:pointer; font-weight:700; padding:.25rem 0; }
@@ -55,6 +55,15 @@
     <nav aria-label="바로가기"><a href="#how">사용법</a><a href="#compare">12월 vs 1월</a><a href="#table">지급일수</a><a href="#links">2027 정리</a></nav>
   </div>
 </header>
+
+<div class="sticky-total" id="stickyTotal" hidden>
+  <div class="wrap sticky-total-inner">
+    <span>예상 총액</span>
+    <b id="stickyAmount">—</b>
+    <span class="sticky-daily" id="stickyDaily">—</span>
+    <a href="#result">결과로 ↓</a>
+  </div>
+</div>
 
 <main class="wrap">
   <section class="intro">
@@ -201,6 +210,7 @@
         <span class="badge" id="scenarioBadge" hidden></span>
       </div>
       <p class="value" id="total">—</p>
+      <p class="tax-free" id="taxFreeNote">구직급여는 소득세가 붙지 않는 <b>비과세</b> 소득이에요. 위 금액이 세후 실수령액과 같아요.</p>
       <div class="metrics">
         <div><p>1일 예상액</p><b id="daily">—</b></div>
         <div><p>소정급여일수</p><b id="days">—</b></div>
@@ -236,6 +246,7 @@
 
         <div class="result-actions">
           <button type="button" id="copy">결과 복사하기</button>
+          <button type="button" id="shareLink">내 조건 링크 복사</button>
           <button type="button" id="savePng">결과 카드 PNG 저장</button>
           <button type="button" id="sharePng">카드 공유하기</button>
           <a class="out" href="https://www.work24.go.kr/cm/c/f/1100/selecSimulate.do?systClId=SC00000010&amp;systId=SI00000001" target="_blank" rel="noopener">고용24 공식 모의계산 ↗</a>
@@ -276,6 +287,45 @@
   </section>
 
   <!-- 수급자격 간이 체크 -->
+  <!-- 조기재취업수당 계산기 -->
+  <section class="feature" id="early" aria-labelledby="earlyTitle">
+    <p class="kicker">FEATURE / 조기재취업</p>
+    <h2 id="earlyTitle">조기재취업수당 계산기</h2>
+    <p class="feature-lead">실업급여를 받다가 빨리 재취업해 <strong>12개월 이상</strong> 계속 일하면, 재취업 전날 기준 남은 소정급여일수의 <strong>절반</strong>을 한 번에 받을 수 있어요.</p>
+    <div class="mini-calc" id="earlyCalc">
+      <div class="pair">
+        <label>1일 구직급여 <input id="earlyDaily" type="number" min="0" step="1" inputmode="numeric" placeholder="위 결과에서 자동"></label>
+        <label>소정급여일수 <input id="earlyTotalDays" type="number" min="0" max="270" step="1" inputmode="numeric" placeholder="예: 150"></label>
+        <label>이미 받은 일수 <input id="earlyUsedDays" type="number" min="0" step="1" inputmode="numeric" value="0"></label>
+        <label>재취업일 <span class="help">선택 · 12개월 뒤 지급 시점 계산</span><input id="earlyReturnDate" type="date"></label>
+      </div>
+      <label class="checkline"><input type="checkbox" id="earlyKeep12"> <span>재취업 후 12개월 이상 계속 고용(또는 사업 영위) 중이에요</span></label>
+      <div class="early-out" id="earlyOut" role="status" aria-live="polite">위 결과를 계산하면 1일 구직급여와 소정급여일수가 자동으로 들어와요.</div>
+      <p class="help">조건: 실업 신고 후 14일이 지난 뒤 재취업, 재취업 전날 기준 소정급여일수의 1/2 이상 남음, 12개월 이상 계속 고용. 실제 지급은 고용센터 심사로 정해져요.</p>
+    </div>
+  </section>
+
+  <!-- 피보험단위기간 180일 계산기 -->
+  <section class="feature" id="insuredCalc" aria-labelledby="insuredTitle">
+    <p class="kicker">FEATURE / 피보험단위기간</p>
+    <h2 id="insuredTitle">피보험단위기간 180일 계산기</h2>
+    <p class="feature-lead">실업급여를 받으려면 이직 전 18개월 동안 <strong>피보험단위기간 180일</strong> 이상이어야 해요. 입사일·퇴사일·주 근무일수로 유급일수(임금 지급일 + 유급 주휴일)를 추정해 드려요.</p>
+    <div class="mini-calc" id="insuredCalcBox">
+      <div class="pair">
+        <label>입사일 <input id="insStart" type="date"></label>
+        <label>퇴사일(마지막 근무일) <input id="insEnd" type="date"></label>
+        <label>주 근무일수
+          <select id="insDays"><option value="5">주 5일</option><option value="6">주 6일</option><option value="4">주 4일</option><option value="3">주 3일</option><option value="2.5">주 2~3일(알바)</option></select>
+        </label>
+        <label>주휴일 유급 포함
+          <select id="insHoliday"><option value="1">포함(주 15시간 이상)</option><option value="0">미포함</option></select>
+        </label>
+      </div>
+      <div class="early-out" id="insuredOut" role="status" aria-live="polite">입사일과 퇴사일을 넣으면 피보험단위기간을 계산해요.</div>
+      <p class="help">주 5일 근무면 주휴일을 더해 주 6일 유급(약 7.3개월에 180일 안팎)이에요. 무급휴일·무급휴가·결근일은 빠지고, 실제 일수는 고용센터가 이직확인서와 급여대장으로 확인해요.</p>
+    </div>
+  </section>
+
   <section class="feature" id="elig" aria-labelledby="eligTitle">
     <p class="kicker">FEATURE / 02</p>
     <h2 id="eligTitle">수급자격 간이 체크 5문항</h2>

@@ -569,8 +569,9 @@
     if (Rec.state === 'recording' && t.scrollHeight - t.scrollTop - t.clientHeight < 90) {
       t.scrollTop = t.scrollHeight;
     }
+    /* 「텍스트로 옮겨 편집」은 받아쓴 내용이 없어도 항상 보여 둔다 */
     const toText = $('#btnToText');
-    if (toText) toText.hidden = lines.length === 0;
+    if (toText) toText.hidden = false;
     const ph = $('#transcriptPh');
     if (ph) ph.hidden = lines.length > 0 || (($('#manualText') || {}).value || '').trim().length > 0;
     setRecUI(Rec.state);
@@ -578,7 +579,12 @@
 
   /* 받아쓴 내용을 편집 가능한 텍스트로 옮깁니다 */
   $('#btnToText').addEventListener('click', () => {
-    if (!S.session || !S.session.lines.length) return;
+    if (!S.session || !S.session.lines.length) {
+      const ta0 = $('#manualText');
+      toast('옮길 받아쓴 내용이 없어요. 아래 입력창에 직접 적으면 돼요.');
+      if (ta0) ta0.focus();
+      return;
+    }
     const spoken = S.session.lines.map((l) => l.text).join('\n');
     const ta = $('#manualText');
     ta.value = (ta.value.trim() ? ta.value.trim() + '\n' : '') + spoken;
@@ -680,6 +686,83 @@ PLC 프로그램 백업은 이미 완료했습니다.
     return manual || spoken;
   }
 
+  /* 요약 문장 → 녹취 줄의 at(초) 시각을 찾아 붙인다 */
+  function attachSentenceTimes(a, lines) {
+    const norm = (x) => String(x || '').replace(/[\s.,!?~…"'“”‘’()\[\]{}:;·-]/g, '').toLowerCase();
+    const times = new Array(a.sentences.length).fill(null);
+    if (lines && lines.length) {
+      const nl = lines.map((l) => norm(l.text));
+      let from = 0;
+      a.sentences.forEach((s) => {
+        const t = norm(s.text);
+        let found = -1;
+        for (let k = from; k < nl.length && k < from + 4; k++) {
+          const L = nl[k];
+          if (L && (t.includes(L) || L.includes(t) || t.includes(L.slice(0, Math.min(8, L.length))))) { found = k; break; }
+        }
+        if (found < 0) {
+          for (let k = 0; k < nl.length; k++) {
+            const L = nl[k];
+            if (L && (t.includes(L) || L.includes(t))) { found = k; break; }
+          }
+        }
+        if (found >= 0) { times[s.i] = lines[found].at; from = found; }
+      });
+    }
+    a.sentences.forEach((s) => { s.at = times[s.i]; });
+    [a.points, a.todos, a.decisions].forEach((arr) => (arr || []).forEach((x) => { x.at = times[x.i] != null ? times[x.i] : null; }));
+  }
+
+  let reviewAudioUrl = '';
+  function ensureReviewAudio() {
+    const au = $('#reviewAudio');
+    if (!au || !S.session || !S.session.audio) return null;
+    if (!reviewAudioUrl) reviewAudioUrl = URL.createObjectURL(S.session.audio);
+    if (au.src !== reviewAudioUrl) au.src = reviewAudioUrl;
+    au.hidden = false;
+    return au;
+  }
+
+  function jumpToSource(kind, id) {
+    const a = S.analysis;
+    if (!a) return;
+    const list = kind === 'point' ? a.points : kind === 'todo' ? a.todos : kind === 'dec' ? a.decisions : a.sentences;
+    const item = (list || []).find((x) => x.id === id);
+    if (!item || item.at == null) { toast('이 항목은 녹취 시각과 연결되지 않았어요.'); return; }
+    const lines = (S.session && S.session.lines) || [];
+    let moved = false;
+    if (lines.length) {
+      let idx = 0, best = Infinity;
+      lines.forEach((l, i) => { const d = Math.abs(l.at - item.at); if (d < best) { best = d; idx = i; } });
+      if (window.innerWidth < 960) setView('record');
+      const nodes = $$('#transcriptLines .line-item');
+      nodes.forEach((n, i) => n.classList.toggle('jump-hit', i === idx));
+      const target = nodes[idx];
+      if (target) target.scrollIntoView({ block: 'center', behavior: reduceMotion ? 'auto' : 'smooth' });
+      moved = true;
+    } else {
+      const ta = $('#manualText');
+      const sent = (a.sentences.find((x) => x.i === item.i) || {}).text || item.text || '';
+      if (ta && sent) {
+        const pos = ta.value.indexOf(sent);
+        if (pos >= 0) {
+          ta.focus();
+          ta.setSelectionRange(pos, pos + sent.length);
+          ta.scrollTop = Math.max(0, (ta.scrollHeight - ta.clientHeight) * (pos / Math.max(1, ta.value.length)));
+          moved = true;
+        }
+      }
+    }
+    const au = ensureReviewAudio();
+    if (au) {
+      try { au.currentTime = Math.max(0, item.at / 1000); } catch (e) {}
+      const pr = au.play();
+      if (pr && pr.catch) pr.catch(function () {});
+    }
+    if (moved || au) toast(fmtTime(item.at, false) + ' 원문 위치로 이동했어요');
+    else toast('원문 위치를 찾지 못했어요.');
+  }
+
   function analyzeCurrent(auto) {
     if (Rec.state === 'recording' || Rec.state === 'paused') { toast('녹음을 먼저 종료해 주세요.', 'err'); return; }
     const text = sourceText();
@@ -693,6 +776,7 @@ PLC 프로그램 백업은 이미 완료했습니다.
       toast('문장을 나누지 못했어요. 마침표나 줄바꿈을 넣어 보세요.', 'err');
       return;
     }
+    attachSentenceTimes(a, S.session && S.session.lines);
     S.analysis = a;
     S.sel = emptySel();
     S.sel.headline = !!a.headline;
@@ -855,19 +939,19 @@ PLC 프로그램 백업은 이미 완료했습니다.
 
     /* 결정사항 */
     const dec = a.decisions.map((d) => optionHtml({
-      kind: 'dec', id: d.id, text: d.text, checked: S.sel.decisions.has(d.id),
+      kind: 'dec', id: d.id, text: d.text, checked: S.sel.decisions.has(d.id), at: d.at != null ? d.at : null,
       tags: [`<span class="tag kind-${d.kind === '검토 중' ? '검토중' : d.kind}">${d.kind}</span>`],
     })).join('');
 
     /* 주요 포인트 */
     const pts = a.points.map((p) => optionHtml({
-      kind: 'point', id: p.id, text: p.text, checked: S.sel.points.has(p.id),
+      kind: 'point', id: p.id, text: p.text, checked: S.sel.points.has(p.id), at: p.at != null ? p.at : null,
       tags: [`<span class="score">중요도 ${p.score}</span>`],
     })).join('');
 
     /* 할 일 */
     const todos = a.todos.map((t) => optionHtml({
-      kind: 'todo', id: t.id, text: t.text, checked: S.sel.todos.has(t.id),
+      kind: 'todo', id: t.id, text: t.text, checked: S.sel.todos.has(t.id), at: t.at != null ? t.at : null,
       tags: [
         t.due ? `<span class="tag due">${ic('cal')} ${escapeHtml(t.due)}</span>` : '',
         t.owner ? `<span class="tag">담당 ${escapeHtml(t.owner)}</span>` : '',
@@ -891,7 +975,7 @@ PLC 프로그램 백업은 이미 완료했습니다.
 
     /* 원문 문장 */
     const sents = a.sentences.map((s) => optionHtml({
-      kind: 'sentence', id: s.id, text: s.text, checked: S.sel.sentences.has(s.id),
+      kind: 'sentence', id: s.id, text: s.text, checked: S.sel.sentences.has(s.id), at: s.at != null ? s.at : null,
       tags: [], cls: 'sentence',
     })).join('');
 
@@ -961,6 +1045,13 @@ PLC 프로그램 백업은 이미 완료했습니다.
 
     // 인라인 편집
     $$('.opt .edit[data-edit]', host).forEach((b) => b.addEventListener('click', () => beginEdit(b.closest('.opt'))));
+
+    // 원문 줄·오디오 위치로 점프
+    $$('.opt .jump[data-jump]', host).forEach((b) => b.addEventListener('click', (e) => {
+      e.preventDefault(); e.stopPropagation();
+      const opt = b.closest('.opt');
+      if (opt) jumpToSource(opt.dataset.kind, opt.dataset.id);
+    }));
   }
 
   function emptyLine(t) { return `<p class="modal-note" style="padding:4px 2px">${t}</p>`; }
@@ -972,6 +1063,7 @@ PLC 프로그램 백업은 이미 완료했습니다.
         <span class="txt">${escapeHtml(o.text)}</span>
         ${o.tags && o.tags.length ? `<span class="meta">${o.tags.join('')}</span>` : ''}
       </span>
+      ${o.at != null ? `<button class="jump" type="button" data-jump aria-label="원문 ${fmtTime(o.at, false)} 위치로 이동" title="원문 ${fmtTime(o.at, false)} 위치로 이동">↪ ${fmtTime(o.at, false)}</button>` : ''}
       <button class="edit" type="button" data-edit aria-label="문장 수정" title="수정">${ic('edit')}</button>
     </label>`;
   }
@@ -1090,10 +1182,11 @@ PLC 프로그램 백업은 이미 완료했습니다.
       includeTranscript: !!S.includeTranscript,
       summary: { headline: a.headline, facts: a.facts },
       sel: { headline: !!sel.headline },
-      points: a.points.filter((p) => sel.points.has(p.id)).map((p) => ({ text: p.text })),
-      todos: a.todos.filter((t) => sel.todos.has(t.id)).map((t) => ({ text: t.text, due: t.due, owner: t.owner, done: false })),
-      decisions: a.decisions.filter((d) => sel.decisions.has(d.id)).map((d) => ({ text: d.text, kind: d.kind })),
-      pickedSentences: a.sentences.filter((s) => sel.sentences.has(s.id)).map((s) => ({ text: s.text })),
+      lines: ((S.session && S.session.lines) || []).map((l) => ({ text: l.text, at: l.at })),
+      points: a.points.filter((p) => sel.points.has(p.id)).map((p) => ({ text: p.text, at: p.at != null ? p.at : null })),
+      todos: a.todos.filter((t) => sel.todos.has(t.id)).map((t) => ({ text: t.text, due: t.due, owner: t.owner, done: false, at: t.at != null ? t.at : null })),
+      decisions: a.decisions.filter((d) => sel.decisions.has(d.id)).map((d) => ({ text: d.text, kind: d.kind, at: d.at != null ? d.at : null })),
+      pickedSentences: a.sentences.filter((s) => sel.sentences.has(s.id)).map((s) => ({ text: s.text, at: s.at != null ? s.at : null })),
       extra: sel.extra.slice(),
     };
 
@@ -1128,6 +1221,9 @@ PLC 프로그램 백업은 이미 완료했습니다.
     $('#manualText').value = '';
     autoGrow();
     $('#transcriptLines').innerHTML = '';
+    const rau = $('#reviewAudio');
+    if (rau) { rau.pause(); rau.removeAttribute('src'); rau.hidden = true; }
+    if (reviewAudioUrl) { try { URL.revokeObjectURL(reviewAudioUrl); } catch (e) {} reviewAudioUrl = ''; }
     $('#interimLine').textContent = '';
     $('#transcriptPh').hidden = false;
     $('#timer').innerHTML = '00:00';
@@ -1248,6 +1344,10 @@ PLC 프로그램 백업은 이미 완료했습니다.
       if (!items || !items.length) return '';
       return `<div class="detail-sec"><h3>${title}</h3><ul>${items.map(render).join('')}</ul></div>`;
     };
+    const atWrap = (x, inner, cls) => {
+      if (!(x && x.at != null && n.audio)) return `<li${cls ? ' class="' + cls + '"' : ''}>${inner}</li>`;
+      return `<li class="detail-item${cls ? ' ' + cls : ''}" data-at="${Number(x.at)}" tabindex="0" role="button" title="${fmtTime(x.at, false)} 위치로 이동">${inner}<span class="at">↪ ${fmtTime(x.at, false)}</span></li>`;
+    };
 
     sheetBody.innerHTML = `
       <div class="card">
@@ -1279,19 +1379,19 @@ PLC 프로그램 백업은 이미 완료했습니다.
       ${n.sel && n.sel.headline && n.summary && n.summary.headline ? `<div class="card"><div class="summary-line" style="margin:0"><span class="lab">한 줄 핵심</span><p>${escapeHtml(n.summary.headline)}</p></div></div>` : ''}
 
       <div class="card">
-        ${sec('결정사항', n.decisions, (x) => `<li>${escapeHtml(x.text)}<span class="m">${x.kind || ''}</span></li>`)}
-        ${sec('주요 포인트', n.points, (x) => `<li>${escapeHtml(x.text)}</li>`)}
-        ${sec('할 일', n.todos, (x) => `<li class="${x.done ? 'done' : ''}">${escapeHtml(x.text)}${x.due ? `<span class="m">· ${escapeHtml(x.due)}</span>` : ''}${x.owner ? `<span class="m">· ${escapeHtml(x.owner)}</span>` : ''}</li>`)}
-        ${sec('원문에서 고른 문장', n.pickedSentences, (x) => `<li>${escapeHtml(x.text)}</li>`)}
+        ${sec('결정사항', n.decisions, (x) => atWrap(x, `${escapeHtml(x.text)}<span class="m">${x.kind || ''}</span>`))}
+        ${sec('주요 포인트', n.points, (x) => atWrap(x, escapeHtml(x.text)))}
+        ${sec('할 일', n.todos, (x) => atWrap(x, `${escapeHtml(x.text)}${x.due ? `<span class="m">· ${escapeHtml(x.due)}</span>` : ''}${x.owner ? `<span class="m">· ${escapeHtml(x.owner)}</span>` : ''}`, x.done ? 'done' : ''))}
+        ${sec('원문에서 고른 문장', n.pickedSentences, (x) => atWrap(x, escapeHtml(x.text)))}
         ${sec('직접 추가', n.extra, (x) => `<li>${escapeHtml(x.text)}</li>`)}
         ${factSummary(n)}
         ${(!n.decisions || !n.decisions.length) && (!n.points || !n.points.length) && (!n.todos || !n.todos.length) && (!n.pickedSentences || !n.pickedSentences.length) ? `<p class="modal-note">선택해 저장한 요약 항목이 없어요 · 아래 원문은 그대로 보관되어 있습니다.</p>` : ''}
       </div>
 
       ${n.transcript ? `<div class="card">
-        <details ${n.includeTranscript ? '' : ''}>
+        <details ${n.includeTranscript ? 'open' : ''} id="detailTranscript">
           <summary style="cursor:pointer;font-weight:750;font-size:13.5px;color:var(--ink-2)">전체 녹취 보기 (${(n.transcript || '').length.toLocaleString()}자)</summary>
-          <p class="transcript-full" style="margin-top:10px">${escapeHtml(n.transcript)}</p>
+          ${(n.lines && n.lines.length) ? `<div class="transcript-full tr-lines" style="margin-top:10px">${n.lines.map((l) => `<span class="tr-line" data-at="${Number(l.at)}"><em>${fmtTime(l.at, false)}</em>${escapeHtml(l.text)}</span>`).join('')}</div>` : `<p class="transcript-full" style="margin-top:10px">${escapeHtml(n.transcript)}</p>`}
         </details>
       </div>` : ''}
 
@@ -1306,6 +1406,23 @@ PLC 프로그램 백업은 이미 완료했습니다.
         audioEl.src = url;
       }
     }
+    const detailJump = (at) => {
+      const audioEl = $('#detailAudio');
+      if (audioEl) { try { audioEl.currentTime = Math.max(0, at / 1000); } catch (e) {} const pr = audioEl.play(); if (pr && pr.catch) pr.catch(function () {}); }
+      const lines = $$('#sheetBody .tr-line');
+      if (lines.length) {
+        let best = lines[0], bd = Infinity;
+        lines.forEach((el) => { const d = Math.abs(Number(el.dataset.at) - at); if (d < bd) { bd = d; best = el; } });
+        lines.forEach((el) => el.classList.toggle('jump-hit', el === best));
+        const det = $('#detailTranscript'); if (det && !det.open) det.open = true;
+        best.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      }
+      toast(fmtTime(at, false) + ' 위치로 이동했어요');
+    };
+    $$('#sheetBody .detail-item[data-at]', sheetBody).forEach((el) => {
+      el.addEventListener('click', (ev) => { if (ev.target.closest('button')) return; detailJump(Number(el.dataset.at)); });
+      el.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); detailJump(Number(el.dataset.at)); } });
+    });
 
     const md = () => VNSum.selectedToMarkdown(n);
     $('#btnCopyMd').addEventListener('click', async () => {

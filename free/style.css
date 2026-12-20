@@ -11,7 +11,7 @@
     "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
 
   /* type scale */
-  --fs-11: 0.6875rem;
+  --fs-11: 0.75rem;
   --fs-12: 0.75rem;
   --fs-13: 0.8125rem;
   --fs-14: 0.875rem;
@@ -1317,7 +1317,7 @@ html[data-theme="dark"] .badge--now { color: var(--brand-ink); }
 }
 
 .value__label {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--ink-4);
   margin-top: 2px;
@@ -1925,7 +1925,7 @@ html[data-theme="dark"] .segmented__btn[aria-pressed="true"] {
 }
 
 .chip-toggle small {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--ink-4);
 }
@@ -2230,3 +2230,69 @@ html[data-theme="dark"] .privacy-note { color: var(--amber); }
     border: 1px solid CanvasText;
   }
 }
+
+/* ==== bench-ux 2026-12-21: 공통 접근성·터치 타깃·표 스크롤 힌트 ==== */
+.bench-scrollwrap{position:relative;max-width:100%}
+.bench-tbl-hint{display:none;margin:0 0 6px;font-size:12.5px;font-weight:700;line-height:1.4;text-align:right;opacity:.78}
+.bench-scrollwrap.is-overflow>.bench-tbl-hint{display:block}
+.bench-scrollwrap.is-overflow::after{content:"";position:absolute;top:0;right:0;bottom:0;width:28px;pointer-events:none;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.92));border-radius:0 12px 12px 0;z-index:1}
+@media (prefers-color-scheme:dark){.bench-scrollwrap.is-overflow::after{background:linear-gradient(90deg,rgba(24,24,28,0),rgba(24,24,28,.9))}}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+.foot-links{flex-wrap:wrap;gap:4px 10px}
+.foot-links a,.site-legal a{display:inline-flex;align-items:center;min-height:44px;padding-inline:4px}
+.chip-sm,.mode-tab,.tab,.cat-tab{min-height:44px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;scroll-behavior:auto !important}}
+
+
+/* ==== 2026-12-21 2단계: 생일 D-day 타임라인·자격 필터·탭 넘침·터치 타깃 ==== */
+.tabs{flex-wrap:wrap;overflow-x:visible;scrollbar-width:auto}
+.tab{height:auto;min-height:44px;padding:8px 13px}
+.icon-btn{min-width:44px;min-height:44px}
+.cond__edit{min-height:44px;padding:8px 12px}
+.check{min-height:44px}
+.toolbar__filter{min-height:44px}
+.search__clear{min-width:44px;min-height:44px}
+.chip,.segmented button,.month-btn,.month{min-height:44px}
+.bday-card{margin:16px 0 4px;padding:16px;border:1px solid var(--line);border-radius:var(--r-lg,20px);background:var(--surface);box-shadow:var(--shadow-sm,0 6px 20px rgba(0,0,0,.05))}
+.bday-head{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap}
+.bday-kicker{margin:0 0 4px;font-size:var(--fs-12);font-weight:800;color:var(--brand)}
+.bday-title{margin:0;font-size:var(--fs-17);font-weight:900;letter-spacing:-.02em}
+.bday-set{display:flex;gap:8px}
+.bday-field{display:flex;flex-direction:column;gap:3px;font-size:var(--fs-12);font-weight:700;color:var(--ink-3)}
+.bday-field select,.bday-field input{min-height:44px;padding:8px 10px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font-size:var(--fs-14);font-weight:700}
+.bday-field input{width:76px;text-align:center}
+.bday-body{margin-top:12px}
+.bday-empty{padding:12px;border-radius:12px;background:var(--bg-soft,var(--bg));font-size:var(--fs-13);color:var(--ink-2);line-height:1.6}
+.bday-dday{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.bday-dday b{font-size:28px;font-weight:900;color:var(--brand);letter-spacing:-.03em}
+.bday-dday span{font-size:var(--fs-13);color:var(--ink-2);font-weight:700}
+.bday-timeline{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.bday-timeline li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:10px;background:var(--bg);font-size:var(--fs-13);line-height:1.45}
+.bday-timeline li .bt-when{flex:0 0 62px;font-weight:800;color:var(--ink-2)}
+.bday-timeline li .bt-date{flex:0 0 76px;font-size:var(--fs-12);color:var(--ink-3)}
+.bday-timeline li .bt-task{flex:1 1 auto;color:var(--ink-2)}
+.bday-timeline li.is-done{opacity:.62}
+.bday-timeline li.is-done .bt-when::after{content:" ✓";color:#16a34a}
+.bday-timeline li.is-today{background:var(--brand-soft,var(--bg-soft));box-shadow:inset 0 0 0 1.5px var(--brand)}
+.bday-timeline li.is-today .bt-when{color:var(--brand)}
+.elig-filters{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.elig-chip{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink-2);font-size:var(--fs-12);font-weight:700;cursor:pointer}
+.elig-chip[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
+.elig-chip small{font-size:var(--fs-12);opacity:.75;font-weight:700}
+.card__how{margin:6px 0 0;font-size:var(--fs-12);line-height:1.5;color:var(--ink-3)}
+.card__how b{margin-right:4px;color:var(--ink-2)}
+@media (max-width:420px){
+  .tabs{flex-wrap:wrap}
+  .tab{flex:0 1 auto}
+}
+
+
+/* ==== 2026-12-21 2단계 마무리: 공통 터치 타깃 44px 보강 ==== */
+.site-foot a,.foot a,footer a,.foot-links a,.site-legal a,.rk-crosslink a,a[href*="rankingking"],a[href^="/"]:not(.brand):not(.logo){display:inline-flex;align-items:center;min-height:44px}
+.site-foot p a,.foot a{padding-inline:2px}
+header a,.brand,.logo,.mast a{min-height:44px;display:inline-flex;align-items:center}
+summary{min-height:44px}
+.action-tool label{min-height:44px;display:flex;align-items:center;gap:6px}
+.action-tool input[type=checkbox]{width:22px;height:22px}
+.vr-add{min-height:44px}
+.mode-tab,.tab,a[role="tab"],button[role="tab"]{min-width:44px}

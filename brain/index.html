@@ -70,7 +70,7 @@
     try { window.__BRAIN_ERRORS.push('promise: ' + String(e.reason && e.reason.message || e.reason)); } catch (_) {}
   });
 </script>
-<link rel="stylesheet" href="./styles.css?v=3.1.0">
+<link rel="stylesheet" href="./styles.css?v=3.2.0">
 <style>
 .action-tool { box-sizing:border-box; max-inline-size:min(100% - 24px, 65rem); margin:1rem auto; padding:.7rem .9rem; border:1px solid currentColor; border-color:color-mix(in srgb, currentColor 25%, transparent); border-radius:12px; overflow-wrap:anywhere; grid-column:1/-1; }
 .action-tool summary { cursor:pointer; font-weight:700; padding:.25rem 0; }
@@ -264,13 +264,14 @@
     </section>
 
     <!-- 미니게임 안내 -->
-    <section class="panel how" id="how">
+    <section class="panel how is-collapsed" id="how">
       <div class="panel-head">
         <div>
           <p class="eyebrow" data-i18n="how.eyebrow">측정 방법</p>
           <h2 data-i18n="how.title">다섯 가지 미니 과제</h2>
         </div>
         <p class="panel-sub" data-i18n="how.sub">연구에서 쓰는 과제 유형을 짧게 단순화했습니다. 빠른 체크는 앞의 3종만, 풀 챌린지는 5종 전부.</p>
+        <button type="button" class="panel-toggle fold-toggle" data-fold="how" aria-expanded="false" aria-controls="howPanel">펼쳐 보기 ▾</button>
       </div>
       <ol class="steps">
         <li>
@@ -342,12 +343,13 @@
       </div>
     </section>
 
-    <section class="panel faq" id="faq">
+    <section class="panel faq is-collapsed" id="faq">
       <div class="panel-head">
         <div>
           <p class="eyebrow" data-i18n="faq.eyebrow">알아두기</p>
           <h2 data-i18n="faq.title">점수를 어떻게 읽으면 좋을까요</h2>
         </div>
+        <button type="button" class="panel-toggle fold-toggle" data-fold="faq" aria-expanded="false" aria-controls="faqPanel">펼쳐 보기 ▾</button>
       </div>
       <div class="faq-grid">
         <details open>
@@ -723,8 +725,8 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="./i18n.js?v=3.1.0"></script>
-<script src="./app.js?v=3.1.0"></script>
+<script src="./i18n.js?v=3.2.0"></script>
+<script src="./app.js?v=3.2.0"></script>
 <script src="/visit.js" defer></script>
 <!-- site-legal:start -->
 <nav class="site-legal" aria-label="사이트 안내" style="display:block;clear:both;text-align:center;padding:14px 16px 28px;font-size:12.5px;line-height:1.8;opacity:.8"><a href="/" style="color:inherit;text-decoration:underline;margin:0 6px">생활 도구 모음</a>·<a href="/about.html" style="color:inherit;text-decoration:underline;margin:0 6px">소개</a>·<a href="/privacy.html" style="color:inherit;text-decoration:underline;margin:0 6px">개인정보처리방침</a>·<a href="/contact.html" style="color:inherit;text-decoration:underline;margin:0 6px">문의</a></nav>
