@@ -4,6 +4,13 @@
  *  - 금액·마감일·자격은 원문에 적힌 값만 사용하며, 추정값을 만들지 않습니다.
  *  - 정책자금(융자·보증)은 category:"loan"으로 구분하고 화면에서 '대출'임을 함께 표시합니다.
  *  - 원문 확인일: 2026-12-20 (KST). 신청 전 원문 공고를 다시 확인해야 합니다.
+ *
+ * 선택 필드
+ *  - until: 마감일(deadline) 없이 '예산 소진시까지'인 공고의 사업 연도 끝. 이 시각이 지나면 '마감'으로 표시합니다.
+ *  - openedBefore: 공고의 개업일 기준(YYYY-MM-DD, 이 날짜 이전 개업). 개업 연차 필터는 오늘 날짜로 계산합니다.
+ *  - paid: true 이면 이용료가 있는 공고라 '무상 지원' 집계에서 뺍니다.
+ *  - added: 새로 추가한 공고의 추가일(YYYY-MM-DD). 추가 후 3일 동안 알림 구독자에게 '새 공고'로 알립니다.
+ *    (.github/scripts/send_grantradar_push.py)
  */
 window.GRANT_RADAR = {
   version: "1.0.0",
@@ -37,7 +44,7 @@ window.GRANT_RADAR = {
     }
   },
   regions: [
-    { id: "all", label: "전국" },
+    { id: "all", label: "전체" },
     { id: "서울", label: "서울" },
     { id: "부산", label: "부산" },
     { id: "대구", label: "대구" },
@@ -98,7 +105,8 @@ window.GRANT_RADAR = {
       bizforms: ["sole", "corp", "side"],
       revMin: 1,
       revMax: 104000000,
-      ageMin: 1,
+      ageMin: null,
+      openedBefore: "2025-12-31",  /* 개업일 2025.12.31. 이전 — 업력은 오늘 날짜로 계산 */
       ageMax: null,
       start: "2026-02-09T09:00:00+09:00",
       deadline: "2026-12-31T18:00:00+09:00",
@@ -242,6 +250,7 @@ window.GRANT_RADAR = {
       ageMax: null,
       start: null,
       deadline: null,
+      until: "2026-12-31T23:59:59+09:00",  /* 2026년 사업 — 연말이 지나면 마감으로 표시 */
       deadlineNote: "예산 소진시까지 (2026년 사업)",
       applyUrl: "https://ols.semas.or.kr/ols/man/SMAN010M/page.do",
       applyLabel: "소상공인정책자금 온라인 신청",
@@ -288,6 +297,7 @@ window.GRANT_RADAR = {
       ageMax: null,
       start: null,
       deadline: null,
+      until: "2026-12-31T23:59:59+09:00",  /* 2026년 사업 — 연말이 지나면 마감으로 표시 */
       deadlineNote: "예산 소진시까지",
       applyUrl: "https://total.comwel.or.kr/",
       applyLabel: "근로복지공단 고용·산재보험 토탈서비스",
@@ -328,6 +338,7 @@ window.GRANT_RADAR = {
       ageMax: null,
       start: null,
       deadline: null,
+      until: "2026-12-31T23:59:59+09:00",  /* 2026년 사업 — 연말이 지나면 마감으로 표시 */
       deadlineNote: "예산 소진시까지",
       applyUrl: null,
       applyLabel: "",
@@ -413,7 +424,8 @@ window.GRANT_RADAR = {
       bizforms: ["sole", "corp", "side"],
       revMin: 1,
       revMax: 300000000,
-      ageMin: 0.3,
+      ageMin: null,
+      openedBefore: "2026-08-31",  /* 개업일 2026.8.31. 이전 — 업력은 오늘 날짜로 계산 */
       ageMax: null,
       start: "2026-09-28T09:00:00+09:00",
       deadline: "2026-12-31T23:59:59+09:00",
@@ -547,7 +559,7 @@ window.GRANT_RADAR = {
       ageMin: null,
       ageMax: null,
       start: "2026-12-09T00:00:00+09:00",
-      deadline: null,
+      deadline: "2026-12-31T23:59:59+09:00",
       deadlineNote: "예산 소진시까지 (공고문상 2026-12-31.까지)",
       applyUrl: null,
       applyLabel: "",
@@ -677,6 +689,7 @@ window.GRANT_RADAR = {
       ageMax: null,
       start: null,
       deadline: null,
+      until: "2026-12-31T23:59:59+09:00",  /* 당해연도(2026년) 사업 — 연말이 지나면 마감으로 표시 */
       deadlineNote: "예산 소진시까지",
       applyUrl: null,
       applyLabel: "",
@@ -1092,6 +1105,7 @@ window.GRANT_RADAR = {
       org: "서울특별시 양천구",
       operator: "양천구청 일자리경제과",
       category: "edu",
+      paid: true,
       amount: null,
       amountLabel: "독립 입주공간 제공 (유료)",
       amountNote: "월 임대료(부가세 별도): 3인실 238,200원 · 6인실 494,900원 · 8인실 563,990원. 관리비 별도.",

@@ -97,8 +97,13 @@
     return null;
   }
   function ddayInfo(n) {
-    if (!n.deadline) return { status: "open", label: "상시", cls: "d-open", days: null };
-    var now = new Date(), dl = new Date(n.deadline);
+    var now = new Date();
+    if (!n.deadline) {
+      /* 마감일 없이 '예산 소진시까지'인 공고도 사업 연도(until)가 끝나면 마감으로 본다 */
+      if (n.until && now.getTime() > new Date(n.until).getTime()) return { status: "expired", label: "마감", cls: "d-over", days: null };
+      return { status: "open", label: "상시", cls: "d-open", days: null };
+    }
+    var dl = new Date(n.deadline);
     if (now.getTime() > dl.getTime()) return { status: "expired", label: "마감", cls: "d-over", days: null };
     var days = dayNum(kstDateKey(dl)) - dayNum(kstDateKey(now));
     if (days <= 0) return { status: "today", label: "D-DAY", cls: "d-hot", days: 0 };
@@ -129,6 +134,15 @@
   }
 
   /* ── 매칭 로직 ───────────────────────────────────── */
+  /* 개업일 기준(openedBefore)이 있는 공고는 오늘(KST) 기준으로 필요한 최소 업력을 계산한다.
+   * 예: 개업일 2025.12.31. 이전 → 2026-12-20에는 약 0.97년이면 대상이므로 '1년 미만'에도 나온다. */
+  function minAgeYears(n) {
+    if (n.openedBefore) {
+      var days = dayNum(kstDateKey(new Date())) - dayNum(n.openedBefore);
+      return Math.max(0, days / 365.25);
+    }
+    return n.ageMin == null ? 0 : n.ageMin;
+  }
   var DIMS = ["region", "industry", "biz", "revenue", "age"];
   function matchesDim(n, dim, val) {
     if (val === "all") return true;
@@ -153,7 +167,7 @@
     if (dim === "age") {
       var ab = null; DATA.ageBands.forEach(function (b) { if (b.id === val) ab = b; });
       if (ab) {
-        var amin = n.ageMin == null ? 0 : n.ageMin;
+        var amin = minAgeYears(n);
         if (ab.max != null && ab.max <= amin) return false;
         if (n.ageMax != null && ab.min >= n.ageMax) return false;
       }
@@ -178,7 +192,7 @@
 
   function urgencyKey(n) {
     var d = ddayInfo(n);
-    if (d.status === "expired") return 3e15 + new Date(n.deadline).getTime();
+    if (d.status === "expired") return 3e15 + new Date(n.deadline || n.until).getTime();
     if (!n.deadline) return 2e15 + (n.amount ? -n.amount : 0);
     return new Date(n.deadline).getTime();
   }
@@ -214,7 +228,7 @@
   function renderHero() {
     var open = DATA.notices.filter(function (n) { var d = ddayInfo(n); return d.status !== "expired"; });
     var soon = open.filter(function (n) { var d = ddayInfo(n); return d.days != null && d.days <= 7; });
-    var free = open.filter(function (n) { return n.category !== "loan"; });
+    var free = open.filter(function (n) { return n.category !== "loan" && !n.paid; });
     var loan = open.filter(function (n) { return n.category === "loan"; });
     $("#heroTotal").textContent = DATA.notices.length;
     $("#statOpen").textContent = open.length;
@@ -260,12 +274,12 @@
     var freeSum = 0, loanSum = 0, freeCnt = 0, loanCnt = 0;
     open.forEach(function (n) {
       if (n.category === "loan") { loanCnt++; if (n.amount) loanSum += n.amount; }
-      else { freeCnt++; if (n.amount) freeSum += n.amount; }
+      else if (!n.paid) { freeCnt++; if (n.amount) freeSum += n.amount; }
     });
     var freeBig = freeCnt === 0 ? "해당 없음" : (freeSum ? "최대 " + wonShort(freeSum) : "금액 공고문 확인");
     var loanBig = loanCnt === 0 ? "해당 없음" : (loanSum ? "최대 " + wonShort(loanSum) : "한도 공고문 확인");
-    var freeEm = freeCnt === 0 ? "이 조건의 공고는 모두 융자(대출)입니다" : ("바우처·현금·설비·교육 " + freeCnt + "건 · 갚지 않아도 되는 지원");
-    var loanEm = loanCnt === 0 ? "이 조건의 공고는 모두 무상 지원입니다" : "대출 · 상환 의무 있음 (무상 지원금 아님)";
+    var freeEm = freeCnt === 0 ? "이 조건에는 무상 지원 공고가 없습니다" : ("바우처·현금·설비·교육 " + freeCnt + "건 · 갚지 않아도 되는 지원");
+    var loanEm = loanCnt === 0 ? "이 조건에는 융자(대출) 공고가 없습니다" : "대출 · 상환 의무 있음 (무상 지원금 아님)";
     var html = '<div class="summary-main">' +
       '<div class="sum-count"><strong>' + list.length + '</strong><span>건 매칭 (조건 ' + matched + '건 중)</span></div>' +
       '<ul class="sum-facts">' +
@@ -289,8 +303,8 @@
     var expired = d.status === "expired";
     var loan = n.category === "loan";
     var deadlineTxt = n.deadline ? ("~ " + fmtDeadline(n.deadline)) : (n.deadlineNote || "상시");
-    return '<article class="card cat-' + n.category + (expired ? " is-expired" : "") + (n.featured ? " is-featured" : "") + (loan ? " has-flag" : "") + '" data-id="' + n.id + '" tabindex="0" aria-label="' + esc(n.title) + ' 상세 보기">' +
-      (loan ? '<span class="card-flag">대출 · 상환 필요</span>' : '') +
+    return '<article class="card cat-' + n.category + (expired ? " is-expired" : "") + (n.featured ? " is-featured" : "") + ((loan || n.paid) ? " has-flag" : "") + '" data-id="' + n.id + '" tabindex="0" aria-label="' + esc(n.title) + ' 상세 보기">' +
+      (loan ? '<span class="card-flag">대출 · 상환 필요</span>' : (n.paid ? '<span class="card-flag paid">유료 · 무상 지원 아님</span>' : '')) +
       '<div class="card-top">' +
         '<span class="badge cat">' + esc(cat.label) + '</span>' +
         '<span class="badge dday ' + d.cls + '">' + d.label + '</span>' +
@@ -357,6 +371,7 @@
       '<span class="badge dday ' + d.cls + '">' + d.label + '</span>' +
       (n.badge ? '<span class="badge" style="background:var(--surface-3);color:var(--ink-2);border-color:var(--line)">' + esc(n.badge) + '</span>' : '') +
       (loan ? '<span class="badge" style="background:var(--red);color:#fff;border-color:var(--red)">대출 · 상환 필요</span>' : '') +
+      (n.paid ? '<span class="badge" style="background:var(--surface-3);color:var(--ink-2);border-color:var(--line)">유료 · 무상 지원 아님</span>' : '') +
       '</div>';
     h += '<h2 id="mTitle">' + esc(n.title) + '</h2>';
     h += '<p class="m-org">' + esc(n.org) + ' · ' + esc(n.operator) + '</p>';
@@ -630,21 +645,24 @@
       input.focus();
       return;
     }
+    var prev = { plan: alertState.plan, contact: alertState.contact, ts: alertState.ts };
     alertState.plan = "pro";
     alertState.contact = contact;
     alertState.ts = Date.now();
-    storeJSONSet(LS.pro, { contact: contact, ts: alertState.ts, cond: { region: state.region, industry: state.industry, biz: state.biz, revenue: state.revenue, age: state.age } });
 
     var finish = function (registered) {
       if (registered) {
+        storeJSONSet(LS.pro, { contact: contact, ts: alertState.ts, sent: true, cond: { region: state.region, industry: state.industry, biz: state.biz, revenue: state.revenue, age: state.age } });
         storeJSONSet(LS.alert, { plan: "pro", contact: contact, ts: alertState.ts });
         st.className = "ac-state ok";
         st.textContent = "PRO 사전 신청이 접수되었습니다. 결제는 아직 진행하지 않으며, 정식 오픈 시 등록한 연락처로 안내드립니다.";
         toast("PRO 사전 신청이 접수되었습니다.");
       } else {
-        st.className = "ac-state";
-        st.textContent = "PRO 사전 신청을 이 브라우저에 저장했습니다. 웹 알림 권한을 허용하면 조건과 신청 정보가 알림 서버에도 등록됩니다.";
-        toast("PRO 사전 신청이 이 기기에 저장되었습니다.");
+        /* 서버에 등록되지 않았으면 접수된 것처럼 보이지 않게 되돌린다 */
+        alertState.plan = prev.plan; alertState.contact = prev.contact; alertState.ts = prev.ts;
+        st.className = "ac-state err";
+        st.textContent = "아직 접수되지 않았습니다. PRO 사전 신청은 웹 알림과 함께 등록되므로, 브라우저 알림 권한을 허용한 뒤 다시 신청해 주세요. 웹 푸시를 지원하지 않는 브라우저라면 Chrome·Edge에서 다시 열어 주세요.";
+        toast("사전 신청이 접수되지 않았습니다. 알림 권한을 허용해 주세요.");
       }
       updateAlertUI();
     };
