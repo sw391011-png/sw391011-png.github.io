@@ -79,6 +79,17 @@
   <section class="filters" aria-label="필터">
     <div class="chips" id="categoryChips" role="tablist" aria-label="카테고리"></div>
 
+    <div class="kw-bar" aria-label="관심 키워드 알림">
+      <div class="kw-row">
+        <label class="sr-only" for="keywordInput">관심 키워드</label>
+        <input id="keywordInput" type="text" maxlength="20" placeholder="관심 키워드 (예: 커피, 1+1, 배달)">
+        <button type="button" id="keywordAdd" class="ghost-btn">🔔 키워드 추가</button>
+        <button type="button" id="kwOnlyBtn" class="ghost-btn" aria-pressed="false">관심 키워드만</button>
+      </div>
+      <div class="kw-chips" id="keywordChips"></div>
+      <p class="kw-alert" id="kwAlert" role="status" aria-live="polite" hidden></p>
+    </div>
+
     <div class="toolbar">
       <p class="result-meta" id="resultMeta" aria-live="polite">불러오는 중…</p>
       <div class="toolbar-right">
@@ -96,6 +107,14 @@
         </label>
       </div>
     </div>
+  </section>
+
+  <section class="mybox" id="myBox" aria-labelledby="myBoxTitle">
+    <div class="mybox-head">
+      <h2 id="myBoxTitle"><span aria-hidden="true">📥</span> 내 쿠폰함</h2>
+      <p class="mybox-count" id="myBoxCount">찜 0 · 사용완료 0</p>
+    </div>
+    <div class="mybox-list" id="myBoxList"></div>
   </section>
 
   <section id="couponList" class="grid" aria-label="쿠폰 목록"></section>
@@ -246,5 +265,6 @@
 <!-- site-legal:start -->
 <nav class="site-legal" aria-label="사이트 안내" style="display:block;clear:both;text-align:center;padding:14px 16px 28px;font-size:12.5px;line-height:1.8;opacity:.8"><a href="/" style="color:inherit;text-decoration:underline;margin:0 6px">생활 도구 모음</a>·<a href="/about.html" style="color:inherit;text-decoration:underline;margin:0 6px">소개</a>·<a href="/privacy.html" style="color:inherit;text-decoration:underline;margin:0 6px">개인정보처리방침</a>·<a href="/contact.html" style="color:inherit;text-decoration:underline;margin:0 6px">문의</a></nav>
 <!-- site-legal:end -->
+<script src="/bench-ux.js" defer></script>
 </body>
 </html>

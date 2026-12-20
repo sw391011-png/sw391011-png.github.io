@@ -105,6 +105,7 @@
     <div class="mode-tabs" role="tablist" aria-label="계산 모드">
       <button type="button" class="mode-tab is-on" id="modeGive" role="tab" aria-selected="true" aria-controls="givePanel">🎁 줄 때 얼마?</button>
       <button type="button" class="mode-tab" id="modeReturn" role="tab" aria-selected="false" aria-controls="returnPanel">🔄 받았을 때 답례는?</button>
+      <button type="button" class="mode-tab" id="modeFuneral" role="tab" aria-selected="false" aria-controls="funeralPanel">🕯️ 부의금(장례)</button>
     </div>
     <div id="givePanel">
     <div class="progress" aria-hidden="true">
@@ -321,6 +322,76 @@
         </div>
       </div>
     </div>
+
+    <div id="funeralPanel" hidden>
+      <div class="step">
+        <h2 class="step-title"><span class="step-num">1</span> 고인·상주와 어떤 사이인가요?</h2>
+        <p class="step-hint">조문 전에 관계만 골라도 부의금 범위가 나와요.</p>
+        <div class="chips chips-2" id="funRelChips" role="radiogroup" aria-label="장례 관계">
+          <button type="button" class="chip" data-v="family" role="radio" aria-checked="false"><span class="c-emoji" aria-hidden="true">👪</span><span class="c-label">부모님·직계 가족·친척<small>가장 가까운 사이</small></span></button>
+          <button type="button" class="chip" data-v="friend" role="radio" aria-checked="false"><span class="c-emoji" aria-hidden="true">💛</span><span class="c-label">친한 친구·동호회<small>자주 보는 사이</small></span></button>
+          <button type="button" class="chip" data-v="work" role="radio" aria-checked="false"><span class="c-emoji" aria-hidden="true">💼</span><span class="c-label">직장 동료·상사<small>팀 단위 모금 포함</small></span></button>
+          <button type="button" class="chip" data-v="neighbor" role="radio" aria-checked="false"><span class="c-emoji" aria-hidden="true">🏘️</span><span class="c-label">지인·이웃·모임<small>알고 지내는 정도</small></span></button>
+          <button type="button" class="chip" data-v="brief" role="radio" aria-checked="false"><span class="c-emoji" aria-hidden="true">🤝</span><span class="c-label">얼굴만 아는 사이<small>거래처·스쳐 지낸 인연</small></span></button>
+        </div>
+      </div>
+      <div class="step">
+        <h2 class="step-title"><span class="step-num">2</span> 조문은 어떻게 하나요?</h2>
+        <p class="step-hint">직접 못 가더라도 조의금과 위로 문자는 전하는 편이 좋아요.</p>
+        <div class="chips" id="funAttendChips" role="radiogroup" aria-label="조문 여부">
+          <button type="button" class="chip" data-v="meal" role="radio" aria-checked="false"><span class="c-label">조문 가서 식사까지<small>빈소 방문</small></span></button>
+          <button type="button" class="chip" data-v="visit" role="radio" aria-checked="false"><span class="c-label">조문만 하고 옴<small>식사 전에 인사</small></span></button>
+          <button type="button" class="chip" data-v="absent" role="radio" aria-checked="false"><span class="c-label">직접 못 감 (계좌·대신 전달)<small>마음만 전함</small></span></button>
+        </div>
+      </div>
+      <div class="step">
+        <label class="switch-row">
+          <span class="switch-label"><span aria-hidden="true">⚖️</span> 상대가 공직자·교직원·언론인이고 직무 관련 (청탁금지법)</span>
+          <input type="checkbox" id="funLegalSwitch" class="switch-input">
+          <span class="switch-ui" aria-hidden="true"></span>
+        </label>
+        <p class="addon-note">청탁금지법상 경조사비는 5만 원(화환·조화 포함 10만 원)까지예요.</p>
+      </div>
+      <div class="submit-row">
+        <button type="button" class="btn btn-primary btn-lg" id="funBtn"><span aria-hidden="true">🕯️</span> 부의금 판정 받기</button>
+        <p class="submit-note" id="funNote">관계와 조문 여부만 고르면 바로 나와요.</p>
+      </div>
+      <div class="fun-result" id="funResult" hidden aria-live="polite">
+        <p class="eyebrow"><span aria-hidden="true">🕯️</span> 부의금 판정 결과</p>
+        <div class="judge-card" id="funCard" data-tone="good">
+          <p class="jc-headline" id="funHeadline"></p>
+          <p class="jc-amount"><span id="funBig"></span><span class="jc-unit">만 원</span></p>
+          <p class="jc-range" id="funRange"></p>
+          <p class="jc-grade"><span class="jc-grade-name" id="funGrade"></span><span class="jc-grade-desc" id="funDesc"></span></p>
+          <p class="jc-line" id="funLine"></p>
+        </div>
+        <div class="breakdown-card">
+          <h3><span aria-hidden="true">🧮</span> 이 금액이 나온 이유</h3>
+          <ul class="bd-list" id="funBd"></ul>
+          <p class="bd-foot">부의금은 지역·집안 관습에 따라 달라요. 가까운 사이일수록 금액보다 조문과 오래 남는 기억이 중요해요.</p>
+        </div>
+        <div class="msg-card">
+          <h3><span aria-hidden="true">💬</span> 조의 위로 문자 · 봉투 문구</h3>
+          <p class="card-lead">이름만 바꿔서 보내세요.</p>
+          <div class="msg-list" id="funMsgList"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap budget-split" id="budgetSplit" aria-labelledby="bsTitle">
+    <h2 class="sec-title" id="bsTitle"><span aria-hidden="true">🧮</span> 총예산 나누기 — 인원 × 단가 합계</h2>
+    <p class="sec-lead">챙길 사람과 1인 예산을 넣으면 합계와 남는 예산을 계산해요. 총예산을 먼저 정하고 나누면 초과를 막을 수 있어요.</p>
+    <div class="bs-budget-row">
+      <label for="bsBudget">이번 선물 총예산 (만 원)</label>
+      <input type="number" id="bsBudget" min="0" max="100000" inputmode="numeric" value="20">
+    </div>
+    <ul class="bs-rows" id="bsRows"></ul>
+    <div class="bs-actions">
+      <button type="button" class="btn btn-soft" id="bsAdd"><span aria-hidden="true">➕</span> 사람 추가</button>
+      <button type="button" class="btn btn-ghost" id="bsReset">예시로 채우기</button>
+    </div>
+    <div class="bs-summary" id="bsSummary" role="status" aria-live="polite"></div>
   </section>
 
   <section class="wrap result" id="result" hidden aria-live="polite">
@@ -356,7 +427,7 @@
     <div class="legal-card" id="legalCard" hidden>
       <h3><span aria-hidden="true">⚖️</span> 꼭 확인하세요</h3>
       <ul class="legal-list" id="legalAlerts"></ul>
-      <p class="legal-src">출처: <a href="https://www.acrc.go.kr/" target="_blank" rel="noopener">국민권익위원회 청탁금지법 안내</a> · <a href="https://www.easylaw.go.kr/CSP/CnpClsMain.laf?popMenu=ov&amp;csmSeq=911" target="_blank" rel="noopener">찾기쉬운 생활법령</a></p>
+      <p class="legal-src">· <b>금액상품권(백화점·문화상품권·현금)</b>은 청탁금지법상 선물에 해당하지 않아 5만 원 이하라도 받을 수 없어요.<br>출처: <a href="https://www.acrc.go.kr/" target="_blank" rel="noopener">국민권익위원회 청탁금지법 안내</a> · <a href="https://www.easylaw.go.kr/CSP/CnpClsMain.laf?popMenu=ov&amp;csmSeq=911" target="_blank" rel="noopener">찾기쉬운 생활법령</a></p>
     </div>
 
     <div class="gift-card">
@@ -441,6 +512,11 @@
       
 <!-- RATES:END -->
     </div>
+    <div class="giftcert-note" role="note">
+      <b><span aria-hidden="true">💳</span> 금액상품권은 청탁금지법상 '선물'에 해당하지 않아요</b>
+      <p>백화점 상품권·문화상품권·현금처럼 금액이 적힌 상품권은 선물로 인정되지 않아, 공직자·교직원·언론인이 직무 관련으로 받으면 <b>5만 원 이하라도 안 돼요</b>. 물품·용역과 교환할 수 있는 상품권만 5만 원까지 허용돼요.</p>
+      <p class="giftcert-links">공식 확인: <a href="https://www.acrc.go.kr/" target="_blank" rel="noopener">국민권익위원회 청탁금지법 안내 ↗</a> · <a href="https://www.law.go.kr/법령/부정청탁및금품등수수의금지에관한법률" target="_blank" rel="noopener">국가법령정보센터 법령 원문 ↗</a></p>
+    </div>
     <p class="table-note">· 직장에서는 개인보다 <b>팀 단위 모금</b>이 안전해요. 1인 1~3만 원씩 모아 한 가지를 준비합니다.<br>· <b>학교 선생님</b>(현재 담임·교과)께는 청탁금지법상 가액과 상관없이 선물이 안 돼요. 학생이 직접 쓴 손편지·카드만 괜찮아요.<br>· <b>국공립·사립 유치원 담임·담당 교원</b>도 평가·지도 관계라 <b>5만 원 이하의 선물도 허용되지 않아요(0원 · 선물 불가)</b>. 아이가 직접 쓴 손편지·카드만 가능해요.<br>· <b>공직자·언론인·교직원</b>(직무 관련)은 일반 선물 <b>5만 원</b>, 농수산물·농수산가공품 <b>15만 원</b>이에요. <b>30만 원</b>은 설·추석 전 24일부터 후 5일까지, 농수산물·농수산가공품(원료의 50% 넘게 농수산물)에만 적용돼요. <span id="holidayNote"></span><br>· 청탁금지법 대상에게 <b>현금과 백화점·온누리상품권 같은 금액상품권</b>은 금액과 상관없이 안 되고, 물품·용역 교환권만 5만 원까지 돼요. 인허가 민원인·입찰 참여자·평가 대상자처럼 <b>직접 이해관계</b>가 있으면 5만 원 이하라도 안 돼요. 여럿이 모아도 합산해요.<br>· <b>민간 거래처</b>는 법정 한도가 없어요. 회사 윤리규정을 확인하세요.<br>· 결혼식 <b>답례품</b>은 하객 1인당 5,000~10,000원이 가장 흔한 구간입니다.<br>· 표시된 금액은 공개 통계가 없는 항목이 많아 <b>관행 기준</b>이며, 지역·집안 분위기에 따라 달라집니다.<br>· <span id="amendNote">2027년 4월 14일 개정 청탁금지법 시행이 예정돼 있어요. 시행되면 기준표를 다시 확인해 반영합니다.</span><br>· 청탁금지법 출처: <a href="https://www.acrc.go.kr/" target="_blank" rel="noopener">국민권익위원회 청탁금지법 안내</a> · <a href="https://www.easylaw.go.kr/CSP/CnpClsMain.laf?popMenu=ov&amp;csmSeq=911" target="_blank" rel="noopener">찾기쉬운 생활법령 — 부정청탁 및 금품수수 금지</a></p>
 
     <div class="ad-slot" aria-label="광고">
@@ -518,9 +594,10 @@
 
 <script src="/visit.js" defer></script>
 <script src="./data.js?v=1.2.1" defer></script>
-<script src="./app.js?v=1.3.1" defer></script>
+<script src="./app.js?v=1.4.0" defer></script>
 <!-- site-legal:start -->
 <nav class="site-legal" aria-label="사이트 안내" style="display:block;clear:both;text-align:center;padding:14px 16px 28px;font-size:12.5px;line-height:1.8;opacity:.8"><a href="/" style="color:inherit;text-decoration:underline;margin:0 6px">생활 도구 모음</a>·<a href="/about.html" style="color:inherit;text-decoration:underline;margin:0 6px">소개</a>·<a href="/privacy.html" style="color:inherit;text-decoration:underline;margin:0 6px">개인정보처리방침</a>·<a href="/contact.html" style="color:inherit;text-decoration:underline;margin:0 6px">문의</a></nav>
 <!-- site-legal:end -->
+<script src="/bench-ux.js" defer></script>
 </body>
 </html>

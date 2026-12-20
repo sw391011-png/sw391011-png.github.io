@@ -9,13 +9,24 @@
   "use strict";
 
   var ITEMS = [
-    { id: "meet",  emoji: "🍻", name: "회식·모임", hint: "남보다 더 낸 몫, 안 가도 됐던 자리", chips: [0, 12, 30, 60, 120] },
-    { id: "event", emoji: "💐", name: "경조사", hint: "마음보다 조금 더 넣은 봉투", chips: [0, 20, 50, 100, 200] },
-    { id: "cloth", emoji: "👕", name: "옷·잡화", hint: "만날 사람 떠올리며 산 옷", chips: [0, 24, 60, 120, 240] },
-    { id: "car",   emoji: "🚗", name: "차", hint: "남 보기 신경 쓰여 올린 차값 차액", chips: [0, 60, 120, 240, 480] },
-    { id: "holiday", emoji: "🎁", name: "명절·집안", hint: "빈손이 싫어 챙긴 선물·용돈", chips: [0, 20, 40, 80, 160] },
-    { id: "sns",   emoji: "📸", name: "SNS 외식", hint: "사진 한 장 위해 고른 식당·카페", chips: [0, 18, 36, 72, 144] },
-    { id: "hobby", emoji: "🎳", name: "취미·동호회", hint: "빼먹기 눈치 보여 나간 자리", chips: [0, 24, 48, 96, 192] }
+    { id: "meet",  emoji: "🍻", name: "회식·모임", hint: "남보다 더 낸 몫, 안 가도 됐던 자리", chips: [0, 12, 30, 60, 120],
+      preset: { label: "모임 1회 3만 원 × 연 10회", annual: 30 }, tip: { label: "모임을 절반만 가거나 더치페이로 바꾸면", rate: 0.5 } },
+    { id: "event", emoji: "💐", name: "경조사", hint: "마음보다 조금 더 넣은 봉투", chips: [0, 20, 50, 100, 200],
+      preset: { label: "경조사 1건 10만 원 × 연 5회", annual: 50 }, tip: { label: "꼭 챙길 경조사만 추리면", rate: 0.4 } },
+    { id: "cloth", emoji: "👕", name: "옷·잡화", hint: "만날 사람 떠올리며 산 옷", chips: [0, 24, 60, 120, 240],
+      preset: { label: "옷 1벌 15만 원 × 분기 4회", annual: 60 }, tip: { label: "옷은 한 철에 한 번만 몰아 사면", rate: 0.3 } },
+    { id: "car",   emoji: "🚗", name: "차", hint: "남 보기 신경 쓰여 올린 차값 차액", chips: [0, 60, 120, 240, 480],
+      preset: { label: "차값 차액 연 120만 원 기준", annual: 120 }, tip: { label: "차값 차액을 한 단계 낮추면", rate: 0.2 } },
+    { id: "holiday", emoji: "🎁", name: "명절·집안", hint: "빈손이 싫어 챙긴 선물·용돈", chips: [0, 20, 40, 80, 160],
+      preset: { label: "명절 선물 20만 원 × 연 2회", annual: 40 }, tip: { label: "명절 선물 예산을 정해 두면", rate: 0.3 } },
+    { id: "sns",   emoji: "📸", name: "SNS 외식", hint: "사진 한 장 위해 고른 식당·카페", chips: [0, 18, 36, 72, 144],
+      preset: { label: "SNS 외식 월 3만 원 × 12회", annual: 36 }, tip: { label: "SNS 외식 절반을 집밥·동네 식당으로 돌리면", rate: 0.5 } },
+    { id: "hobby", emoji: "🎳", name: "취미·동호회", hint: "빼먹기 눈치 보여 나간 자리", chips: [0, 24, 48, 96, 192],
+      preset: { label: "동호회 월 2만 원 × 12회", annual: 24 }, tip: { label: "동호회 참석을 절반으로 줄이면", rate: 0.4 } }
+  ];
+  var CYCLES = [
+    { v: 1, label: "연 1회" }, { v: 2, label: "연 2회" }, { v: 4, label: "분기 1회(연 4회)" },
+    { v: 12, label: "월 1회(연 12회)" }, { v: 24, label: "월 2회(연 24회)" }, { v: 52, label: "주 1회(연 52회)" }
   ];
   var RATIOS = [0, 30, 50, 90];
   var RATIO_LABEL = { 0: "0%", 30: "30%", 50: "50%", 90: "거의 다" };
@@ -122,6 +133,20 @@
         '<button type="button" class="fine-btn" data-act="plus" data-i="' + i + '" aria-label="' + it.name + " 5만 원 늘리기\">+</button>" +
         '<span class="fine-label">5만 원씩 조정</span>';
       card.appendChild(fine);
+
+      /* 시세 프리셋 + 주기 설정 */
+      var preset = document.createElement("button");
+      preset.type = "button"; preset.className = "preset-btn"; preset.setAttribute("data-preset", String(i));
+      preset.innerHTML = '<span aria-hidden="true">💡</span><span>시세 프리셋: ' + it.preset.label + ' = <b>' + it.preset.annual + '만 원</b> (눌러서 적용)</span>';
+      card.appendChild(preset);
+
+      var cyc = document.createElement("div"); cyc.className = "item-cycle";
+      var opts = CYCLES.map(function (c) { return '<option value="' + c.v + '">' + c.label + '</option>'; }).join("");
+      cyc.innerHTML = '<label>주기 <select class="cycle-sel" data-i="' + i + '" aria-label="' + it.name + ' 주기">' + opts + '</select></label>' +
+        '<label>1회 <input class="cycle-amt" data-i="' + i + '" type="number" min="0" max="1200" inputmode="numeric" value="' + (amounts[i] || "") + '" placeholder="0" aria-label="' + it.name + ' 1회 금액 (만 원)">만 원</label>' +
+        '<button type="button" class="cycle-apply" data-i="' + i + '">연 환산 적용 <b data-cycle-out="' + i + '">0만</b></button>';
+      card.appendChild(cyc);
+
       host.appendChild(card);
     });
     syncItems();
@@ -140,8 +165,23 @@
       amt.classList.toggle("is-zero", !amounts[i]);
       card.querySelector('[data-act="minus"]').disabled = amounts[i] <= 0;
       card.querySelector('[data-act="plus"]').disabled = amounts[i] >= MAX_ITEM;
+      var cAmt = card.querySelector(".cycle-amt");
+      if (cAmt && document.activeElement !== cAmt) cAmt.value = amounts[i] || "";
+      calcCycle(i);
     });
     $("#liveTotal").textContent = fmt(wonOf(totalMan()));
+  }
+
+  /* 주기 → 연 환산 미리보기 */
+  function calcCycle(i) {
+    var card = document.querySelector('.item[data-i="' + i + '"]');
+    if (!card) return 0;
+    var sel = card.querySelector(".cycle-sel"), inp = card.querySelector(".cycle-amt"), out = card.querySelector('[data-cycle-out="' + i + '"]');
+    if (!sel || !inp || !out) return 0;
+    var mult = Number(sel.value) || 1, one = Math.max(0, Number(inp.value) || 0);
+    var annual = Math.min(MAX_ITEM, Math.round(one * mult));
+    out.textContent = annual ? annual + "만" : "0만";
+    return annual;
   }
 
   function renderRatio() {
@@ -188,6 +228,29 @@
         '<span class="rbar-amt">' + (r.v ? r.v + "만" : "0원") + "</span>";
       bars.appendChild(row);
     });
+
+    /* 줄일 수 있는 항목 절약 제안 */
+    var tipsBox = $("#rcTips"), tipList = $("#rcTipList"), tipTotal = $("#rcTipsTotal");
+    if (tipsBox && tipList) {
+      tipList.innerHTML = "";
+      var rows2 = ITEMS.map(function (it, i) { return { it: it, v: amounts[i] }; })
+        .filter(function (r) { return r.v > 0; })
+        .map(function (r) { return { it: r.it, v: r.v, save: Math.round(r.v * r.it.tip.rate) }; })
+        .sort(function (a, b) { return b.save - a.save; });
+      if (rows2.length) {
+        var sumSave = 0;
+        rows2.forEach(function (r) {
+          sumSave += r.save;
+          var li = document.createElement("li");
+          li.innerHTML = '<span>' + r.it.emoji + ' ' + r.it.tip.label + " <b>연 " + r.save + "만 원</b> 절약</span>";
+          tipList.appendChild(li);
+        });
+        tipTotal.textContent = "상위 " + Math.min(3, rows2.length) + "개 항목만 바꿔도 연 " + rows2.slice(0, 3).reduce(function (a, r) { return a + r.save; }, 0) + "만 원 · 전체 합치면 연 " + sumSave + "만 원을 아낄 수 있어요.";
+        tipsBox.hidden = false;
+      } else {
+        tipsBox.hidden = true;
+      }
+    }
 
     $("#rcMeta").textContent = ITEMS.length + "개 항목 · 연간 기준" + (ratioPct() ? " · 눈치 " + RATIO_LABEL[ratioPct()] : "");
     updateSharePreview();
@@ -501,6 +564,24 @@
         if (!$("#result").hidden) renderResult();
         return;
       }
+      var presetBtn = e.target.closest(".preset-btn");
+      if (presetBtn) {
+        var pi = Number(presetBtn.getAttribute("data-preset"));
+        amounts[pi] = ITEMS[pi].preset.annual;
+        syncItems();
+        if (!$("#result").hidden) renderResult();
+        toast(ITEMS[pi].name + " 시세 프리셋 " + ITEMS[pi].preset.annual + "만 원을 넣었어요");
+        return;
+      }
+      var cycApply = e.target.closest(".cycle-apply");
+      if (cycApply) {
+        var ci = Number(cycApply.getAttribute("data-i"));
+        amounts[ci] = calcCycle(ci);
+        syncItems();
+        if (!$("#result").hidden) renderResult();
+        toast(ITEMS[ci].name + " 연 환산 " + amounts[ci] + "만 원을 적용했어요");
+        return;
+      }
       var fine = e.target.closest(".fine-btn");
       if (fine) {
         var idx = Number(fine.getAttribute("data-i"));
@@ -508,6 +589,19 @@
         amounts[idx] = Math.max(0, Math.min(MAX_ITEM, amounts[idx] + dir));
         syncItems();
         if (!$("#result").hidden) renderResult();
+      }
+    });
+
+    $("#itemList").addEventListener("input", function (e) {
+      if (e.target.classList.contains("cycle-amt") || e.target.classList.contains("cycle-sel")) {
+        var ci = Number(e.target.getAttribute("data-i"));
+        calcCycle(ci);
+      }
+    });
+    $("#itemList").addEventListener("change", function (e) {
+      if (e.target.classList.contains("cycle-sel")) {
+        var ci = Number(e.target.getAttribute("data-i"));
+        calcCycle(ci);
       }
     });
 

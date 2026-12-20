@@ -26,8 +26,8 @@
 <meta name="twitter:title" content="공고 읽어주는 체크리스트 — 마감·자격·서류 한눈에">
 <meta name="twitter:description" content="공고를 붙여넣고 마감일·자격·서류를 하나씩 확인하세요.">
 <meta name="twitter:image" content="https://sw391011-png.github.io/notice-check/og.png">
-<link rel="stylesheet" href="notice.css?v=2">
-<script defer src="notice.js?v=2"></script>
+<link rel="stylesheet" href="notice.css?v=3">
+<script defer src="notice.js?v=3"></script>
 <link rel="icon" href="assets/app-icon.svg" type="image/svg+xml">
 <style>
 .action-tool { box-sizing:border-box; max-inline-size:min(100% - 24px, 65rem); margin:1rem auto; padding:.7rem .9rem; border:1px solid currentColor; border-color:color-mix(in srgb, currentColor 25%, transparent); border-radius:12px; overflow-wrap:anywhere; grid-column:1/-1; }
@@ -65,6 +65,12 @@
     <div class="inputs">
       <label for="title">공고 제목 <span>선택</span></label><input id="title" maxlength="140" placeholder="예: 1기 모집 안내">
       <label for="source">공고 URL <span>선택</span></label><input id="source" type="url" inputmode="url" maxlength="500" placeholder="https://…">
+      <div class="url-tools" role="group" aria-label="공고 URL 도구">
+        <button type="button" id="cleanUrl">🧹 URL 정리</button>
+        <button type="button" id="fetchMeta">🪪 메타 가져오기</button>
+        <span class="sub" id="url-status" role="status"></span>
+      </div>
+      <div id="url-meta" class="url-meta" hidden></div>
       <label for="notice">복사한 공고 본문</label><textarea id="notice" rows="8" maxlength="45000" placeholder="모집 안내의 본문을 붙여넣으세요. 일정, 신청 자격, 제출서류가 포함되면 더 잘 찾아요."></textarea>
     </div>
     <div class="buttons"><button class="accent" type="button" id="extract">체크 항목 찾기</button><button type="button" id="clear">새 공고 준비</button></div>
@@ -76,6 +82,15 @@
     <p id="result-note" class="sub">공고를 붙여넣고 ‘체크 항목 찾기’를 눌러보세요. 직접 항목을 추가할 수도 있어요.</p>
     <div id="deadline" class="deadline" hidden></div>
     <div id="original"></div>
+    <section class="elig" id="eligBox" aria-labelledby="elig-title">
+      <div class="sect">
+        <div><p class="eyebrow">자격 대조표</p><h3 id="elig-title">내 조건 ↔ 공고 자격 근거 문장</h3></div>
+        <button type="button" id="eligSync">공고 자격 문장 불러오기</button>
+      </div>
+      <p class="sub">공고에서 찾은 자격 문장(근거) 옆에 내 조건을 적고 <b>충족·확인 필요·해당 없음</b>으로 표시하세요. 근거 문장은 원문 그대로 남고, 체크리스트 복사·인쇄에도 함께 들어가요.</p>
+      <div id="eligTable" class="elig-table" role="group" aria-label="자격 대조 행"></div>
+      <button type="button" id="eligAdd">＋ 대조 항목 직접 추가</button>
+    </section>
     <div class="tabs" aria-label="분류별 체크리스트">
       <button data-cat="all" aria-pressed="true">전체</button>
       <button data-cat="dates" aria-pressed="false">일정</button>
@@ -209,5 +224,6 @@
 <!-- site-legal:start -->
 <nav class="site-legal" aria-label="사이트 안내" style="display:block;clear:both;text-align:center;padding:14px 16px 28px;font-size:12.5px;line-height:1.8;opacity:.8"><a href="/" style="color:inherit;text-decoration:underline;margin:0 6px">생활 도구 모음</a>·<a href="/about.html" style="color:inherit;text-decoration:underline;margin:0 6px">소개</a>·<a href="/privacy.html" style="color:inherit;text-decoration:underline;margin:0 6px">개인정보처리방침</a>·<a href="/contact.html" style="color:inherit;text-decoration:underline;margin:0 6px">문의</a></nav>
 <!-- site-legal:end -->
+<script src="/bench-ux.js" defer></script>
 </body>
 </html>

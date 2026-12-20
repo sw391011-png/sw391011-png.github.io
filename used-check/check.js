@@ -7,6 +7,9 @@ const items=[
  {id:'lock',group:'먼저 확인',critical:true,title:'이전 계정·회사 잠금이 없어요',why:'로그인과 설정이 막히면 다른 기능이 멀쩡해도 내 기기로 쓰기 어려워요.',
   win:['설정 → 계정 → 회사 또는 학교 액세스를 열어 등록 여부를 판매자와 확인해요.','회사용이거나 설정 중 조직 로그인이 요구되면 조직 관리자나 판매자가 먼저 해제해야 해요. 이 화면만으로 확인이 끝나지 않으면 미확인으로 남겨요.'],
   mac:['지원하는 Mac이라면 판매자가 나의 찾기에서 기기를 제거하고 계정에서 로그아웃했는지 확인해요.','판매자가 미리 초기화한 기기는 Wi-Fi 연결 후 이전 소유자의 Apple 계정을 요구하지 않는지 확인해요. 초기화나 로그아웃은 판매자 본인에게 맡겨요.']},
+ {id:'serial',group:'먼저 확인',title:'일련번호·제조년월이 본체와 설정에 일치해요',why:'박스·영수증의 일련번호와 기기 자체의 일련번호가 다르면 다른 기기이거나 교환·도난 이력이 있을 수 있어요.',
+  win:['본체 하판 라벨의 일련번호(S/N)를 설정 → 시스템 → 정보의 일련번호·제조 정보와 비교해요.','박스나 영수증이 있으면 일련번호와 제조년월(또는 제조 주차)을 함께 대조해요.'],
+  mac:['Apple 메뉴 → 이 Mac에 관하여 → 추가 정보 또는 시스템 정보에서 일련번호를 확인해요.','본체 하판·박스 라벨의 일련번호와 제조년월이 같은지 비교해요.']},
  {id:'body',group:'먼저 확인',critical:true,title:'본체가 불룩하지 않고 균열이 없어요',why:'들뜬 하판이나 밀려 올라온 터치패드는 배터리 팽창 징후일 수 있어요.',
   steps:['평평한 곳에서 테두리와 하판 틈, 힌지, 터치패드를 눈으로 봐요.','들뜸이나 변형이 보이면 뜯거나 눌러보지 말고 확인을 멈춰요.']},
  {id:'spec',group:'먼저 확인',critical:true,title:'모델·메모리·저장 용량이 글과 일치해요',why:'비슷한 이름이라도 메모리와 저장 용량이 다를 수 있어요.',
@@ -25,6 +28,9 @@ const items=[
   steps:['동의받은 기기나 케이블로 사용할 USB·영상 단자를 시험해요.','판매자 동의하에 휴대폰 핫스팟에 연결해 Wi-Fi 연결이 유지되는지 봐요.']},
  {id:'audio',group:'써 보면서 확인',title:'스피커·카메라를 확인했어요',why:'화상회의에 쓸 예정이라면 현장에서 보면 좋아요.',
   steps:['잠깐 소리를 작게 재생해 찢어지는 소리가 나지 않는지 들어요.','판매자 허락을 받고 카메라 미리보기에서 화면이 보이는지 확인해요. 사진을 저장할 필요는 없어요.']},
+ {id:'findlock',group:'인수 직전',title:'내 계정으로 로그인해 분실 방지 잠금이 내 계정에 연결됐어요',why:'이전 소유자의 계정 잠금이 남으면 초기화 후에도 내 계정으로 쓰기 어려워요. 내 계정에서 나의 찾기·내 기기 찾기가 켜져 있는지도 확인하세요.',
+  win:['판매자 계정에서 로그아웃된 것을 확인한 뒤 내 Microsoft 계정으로 로그인해요.','설정 → 계정 → 내 기기 찾기(또는 장치 보안)에서 이 기기가 내 계정에만 연결됐는지 봐요.'],
+  mac:['판매자의 Apple 계정 로그아웃·나의 찾기 제거를 확인한 뒤 내 Apple 계정으로 로그인해요.','시스템 설정 → Apple 계정 → 나의 찾기에서 이 Mac이 내 계정에만 연결됐는지 확인해요.']},
  {id:'extras',group:'인수 직전',title:'받을 구성품과 거래 조건을 확인했어요',why:'충전기 포함 여부, 공개된 하자, 합의한 금액을 결제 전에 한 번 더 확인해요.',
   steps:['판매글과 실제 충전기·박스·기타 구성품이 일치하는지 확인해요.','금액과 확인한 하자를 서로 확인하고, 못 본 부분은 기록에 미확인으로 남겨요.']}
 ];
@@ -36,11 +42,11 @@ function verdict(entries,data){
   const fail=entries.filter(x=>state(x)==='f');
   const pending=entries.filter(x=>state(x)==='u');
   const good=entries.length-fail.length-pending.length;
-  if(fail.some(x=>x.critical))return {title:'결제 보류를 권해요',note:'필수 항목에서 이상이 있어요. 원인을 해소하고 현장에서 다시 확인하기 전에는 결제하지 않는 게 좋아요.',level:'hold',good,fail,pending};
+  if(fail.some(x=>x.critical))return {title:'결제 보류를 권해요',note:'필수 항목에서 이상이 있어요. 원인을 해소하고 현장에서 다시 확인하기 전에는 결제하지 않는 게 좋아요.',level:'hold',good,fail,pending,critFail:fail.filter(x=>x.critical).length};
   if(pending.some(x=>x.critical))return {title:good+fail.length?'필수 항목을 먼저 확인하세요':'아직 확인하지 않았어요',note:'전원·계정 잠금·본체·사양·충전부터 확인하세요. 미확인은 정상이 아니에요.',level:'check',good,fail,pending};
-  if(fail.length)return {title:'이상 항목을 다시 확인하세요',note:'이상이 기록된 항목을 판매자와 확인하세요. 확인된 하자와 미확인 항목을 따로 보세요.',level:'hold',good,fail,pending};
-  if(pending.length)return {title:'필수 확인 완료, 미확인 남음',note:'필수 항목에서 이상은 없지만 확인하지 않은 부분이 남았어요.',level:'check',good,fail,pending};
-  return {title:'확인한 항목에서 이상 없음',note:'보이지 않는 하자나 수명까지 보증하는 결과는 아니에요.',level:'ok',good,fail,pending};
+  if(fail.length)return {title:'이상 항목을 다시 확인하세요',note:'이상이 기록된 항목을 판매자와 확인하세요. 확인된 하자와 미확인 항목을 따로 보세요.',level:'hold',good,fail,pending,critFail:0};
+  if(pending.length)return {title:'필수 확인 완료, 미확인 남음',note:'필수 항목에서 이상은 없지만 확인하지 않은 부분이 남았어요.',level:'check',good,fail,pending,critFail:0};
+  return {title:'확인한 항목에서 이상 없음',note:'보이지 않는 하자나 수명까지 보증하는 결과는 아니에요.',level:'ok',good,fail,pending,critFail:0};
 }
 
 /* 판매자에게 보낼 확인 문구 */
@@ -49,7 +55,7 @@ function askMessage(entries,data,osName,model){
   const pending=entries.filter(x=>state(x)==='u');
   const fail=entries.filter(x=>state(x)==='f');
   const head=`안녕하세요, ${osName}${model?' '+model:''} 현장 점검 기록을 정리했어요.`;
-  if(!pending.length&&!fail.length)return head+'\n확인한 11개 항목에서 이상이 없었어요. 오늘 거래 진행하겠습니다. 감사합니다.';
+  if(!pending.length&&!fail.length)return head+'\n확인한 '+entries.length+'개 항목에서 이상이 없었어요. 오늘 거래 진행하겠습니다. 감사합니다.';
   const lines=[head,'아래 항목은 아직 확인하지 못했거나 다시 봐야 해서, 결제 전에 확인을 부탁드려요.',''];
   if(pending.length){lines.push('[아직 확인하지 못한 항목]');pending.forEach(x=>lines.push('- '+x.title));lines.push('');}
   if(fail.length){lines.push('[이상이 있었던 항목]');fail.forEach(x=>lines.push('- '+x.title));lines.push('');}
@@ -62,7 +68,8 @@ if(typeof module==='object')module.exports={items,verdict,askMessage,LABELS,CRIT
 if(typeof document!=='undefined'){
   const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
   const STORE='used-laptop-field-check-v2', OLD='used-laptop-field-check-v1';
-  const blank=()=>({model:'',values:{},deal:{date:'',price:'',place:''}});
+  const blankTools=()=>({pixel:'',keys:'',speaker:''});
+  const blank=()=>({model:'',values:{},deal:{date:'',price:'',place:''},tools:blankTools(),battery:{design:'',full:'',unit:'Wh'}});
   let app={os:'windows',windows:blank(),mac:blank()};
   const norm=v=>Object.hasOwn(LABELS,v)?v:'u';
 
@@ -79,6 +86,12 @@ if(typeof document!=='undefined'){
       app[k].deal={date:typeof d.date==='string'?d.date.slice(0,10):'',price:typeof d.price==='string'?d.price.slice(0,12):'',place:typeof d.place==='string'?d.place.slice(0,40):''};
     }
     app.os=x.os==='mac'?'mac':'windows';
+    for(const k of ['windows','mac']){
+      const t=x[k].tools||{};
+      app[k].tools={pixel:['p','f'].includes(t.pixel)?t.pixel:'',keys:['p','f'].includes(t.keys)?t.keys:'',speaker:['p','f'].includes(t.speaker)?t.speaker:''};
+      const b=x[k].battery||{};
+      app[k].battery={design:typeof b.design==='string'?b.design.slice(0,10):'',full:typeof b.full==='string'?b.full.slice(0,10):'',unit:b.unit==='mAh'?'mAh':'Wh'};
+    }
   })();
 
   const status=s=>{$('#toast').textContent=s;};
@@ -96,6 +109,7 @@ if(typeof document!=='undefined'){
     $('#good').textContent=f.good;
     $('#bad').textContent=f.fail.length;
     $('#open').textContent=f.pending.length;
+    if($('#crit'))$('#crit').textContent=f.critFail||0;
     $('#progress').max=items.length;
     $('#progress').value=items.length-f.pending.length;
     const checkedCritical=CRITICAL-f.pending.filter(x=>x.critical).length;
@@ -148,6 +162,7 @@ if(typeof document!=='undefined'){
     $('#deal-price').value=current().deal.price;
     $('#deal-place').value=current().deal.place;
     renderRows();renderResult();
+    if(typeof renderTools==='function')renderTools();
   }
 
   function summary(){
@@ -155,8 +170,13 @@ if(typeof document!=='undefined'){
     const date=d.date||new Date().toLocaleDateString('ko-KR');
     const lines=['중고 노트북 현장 점검 기록',`기종: ${osName()}${current().model?' · '+current().model:''}`,`점검일: ${date}`];
     if(d.price||d.place)lines.push(`거래 정보: ${[d.price?'판매가 '+d.price+'원':'',d.place].filter(Boolean).join(' · ')}`);
-    lines.push(`판정: ${f.title}`,`정상 ${f.good} · 이상 ${f.fail.length} · 미확인 ${f.pending.length}`,'',);
+    lines.push(`판정: ${f.title}`,`정상 ${f.good} · 이상 ${f.fail.length} · 미확인 ${f.pending.length} · 필수 이상 ${f.critFail||0}`,'');
     for(const i of items)lines.push(`[${LABELS[val(i)]}] ${i.title}${i.critical?' (필수)':''}`);
+    const t=current().tools||{}, b=current().battery||{};
+    const tLbl={p:'정상',f:'이상','':'미확인'};
+    lines.push('',`실측 테스트: 불량화소 ${tLbl[t.pixel||'']} · 키보드 ${tLbl[t.keys||'']} · 스피커 ${tLbl[t.speaker||'']}`);
+    const bh=batteryHealth(b);
+    if(bh)lines.push(`배터리 건강도: ${bh.pct}% (설계 ${b.design}${b.unit} · 완충 ${b.full}${b.unit}) — ${bh.grade}`);
     lines.push('','직접 확인한 항목만 기록한 것이며 기기 상태를 보증하지 않습니다.');
     return lines.join('\n');
   }
@@ -193,5 +213,142 @@ if(typeof document!=='undefined'){
     if(!confirm(osName()+'의 점검 기록을 모두 지울까요?'))return;
     app[app.os]=blank();$('#remaining').checked=false;save();renderAll();status('현재 기종의 기록을 지웠어요.');
   };
+
+  /* ================= 실측 테스트 · 배터리 건강도 ================= */
+  function batteryHealth(b){
+    const d=parseFloat(String(b?.design||'').replace(/,/g,'')), f=parseFloat(String(b?.full||'').replace(/,/g,''));
+    if(!(d>0)||!(f>0)||f>d*1.5)return null;
+    const pct=Math.round(f/d*1000)/10;
+    const grade=pct>=90?'좋음':pct>=80?'보통':pct>=70?'주의(교체 고려)':'교체 권장';
+    const cls=pct>=90?'g-good':pct>=80?'g-mid':'g-low';
+    return {pct,grade,cls};
+  }
+  function renderTools(){
+    const c=current(), t=c.tools||{}, L={p:'정상',f:'이상','':'아직 기록 전'};
+    for(const k of ['pixel','keys','speaker']){
+      const el=$('#'+({pixel:'pixelState',keys:'kbState',speaker:'spkState'})[k]);
+      if(el)el.textContent='결과: '+L[t[k]||''];
+      $$(`[data-tool="${k}"]`).forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.status||'')===(t[k]||''))));
+    }
+    const b=c.battery||{design:'',full:'',unit:'Wh'};
+    if($('#batDesign')&&document.activeElement!==$('#batDesign'))$('#batDesign').value=b.design||'';
+    if($('#batFull')&&document.activeElement!==$('#batFull'))$('#batFull').value=b.full||'';
+    if($('#batUnit'))$('#batUnit').value=b.unit||'Wh';
+    const out=$('#batOut');
+    if(out){
+      const h=batteryHealth(b);
+      out.innerHTML=h?`<b class="pct ${h.cls}">${h.pct}%</b> — <b>${h.grade}</b><br><span>완전 충전 용량 ÷ 설계 용량 = ${b.full} ÷ ${b.design} (${b.unit})</span><br><span>참고: 80% 이상이면 쓸 만하고, 70%대는 교체를 고려해요. 사이클 수·실사용 시간도 함께 보세요.</span>`:'';
+    }
+    renderKbStats();
+  }
+  /* 불량화소 전체 화면 */
+  const PIXEL=[['#ffffff','흰색'],['#000000','검정'],['#ff0000','빨강'],['#00b140','초록'],['#0047ff','파랑']];
+  let pxIx=0, pxPrevFocus=null;
+  function showPixel(ix){
+    pxIx=(ix+PIXEL.length)%PIXEL.length;
+    const ov=$('#pixelOverlay'); ov.style.background=PIXEL[pxIx][0];
+    ov.style.color=PIXEL[pxIx][0]==='#ffffff'?'#111':'#fff';
+    $('#pixelName').textContent=PIXEL[pxIx][1]+' ('+(pxIx+1)+'/'+PIXEL.length+')';
+    $('#pixelHint').textContent='화면을 누르거나 Space·Enter로 색을 바꿔요 · Esc로 끝내기';
+  }
+  function startPixel(){
+    pxPrevFocus=document.activeElement; pxIx=0;
+    const ov=$('#pixelOverlay'); ov.hidden=false; showPixel(0); ov.focus();
+    $('#pixelClose').focus();
+  }
+  function stopPixel(){
+    const ov=$('#pixelOverlay'); ov.hidden=true;
+    if(pxPrevFocus&&pxPrevFocus.focus)pxPrevFocus.focus();
+  }
+  /* 키보드 테스트 */
+  const KB_ROWS=[
+    [['Esc','Escape',1],['1','Digit1'],['2','Digit2'],['3','Digit3'],['4','Digit4'],['5','Digit5'],['6','Digit6'],['7','Digit7'],['8','Digit8'],['9','Digit9'],['0','Digit0'],['-','Minus'],['=','Equal'],['⌫','Backspace',1]],
+    [['Tab','Tab',1],['Q','KeyQ'],['W','KeyW'],['E','KeyE'],['R','KeyR'],['T','KeyT'],['Y','KeyY'],['U','KeyU'],['I','KeyI'],['O','KeyO'],['P','KeyP'],['[','BracketLeft'],[']','BracketRight']],
+    [['Caps','CapsLock'],['A','KeyA'],['S','KeyS'],['D','KeyD'],['F','KeyF'],['G','KeyG'],['H','KeyH'],['J','KeyJ'],['K','KeyK'],['L','KeyL'],[';','Semicolon'],["'",'Quote'],['Enter','Enter',1]],
+    [['⇧','ShiftLeft',1],['Z','KeyZ'],['X','KeyX'],['C','KeyC'],['V','KeyV'],['B','KeyB'],['N','KeyN'],['M','KeyM'],[',','Comma'],['.','Period'],['/','Slash'],['⇧','ShiftRight',1]],
+    [['Ctrl','ControlLeft'],['Alt','AltLeft'],['Space','Space',2],['Alt','AltRight'],['Ctrl','ControlRight']]
+  ];
+  const kbTested=new Set();
+  function buildKb(){
+    const host=$('#kbBoard'); if(!host)return;
+    host.innerHTML=KB_ROWS.map(r=>'<div class="kb-row">'+r.map(k=>`<span class="kb-key${k[2]===2?' wide':''}" data-code="${k[1]}">${k[0]}</span>`).join('')+'</div>').join('');
+  }
+  function renderKbStats(){
+    const all=$$('#kbBoard .kb-key').length;
+    if($('#kbStats'))$('#kbStats').textContent=`확인한 키 ${kbTested.size} / ${all}`+(all&&kbTested.size>=all?' — 모든 키를 확인했어요!':'');
+  }
+  function markKey(code){
+    const el=$(`#kbBoard .kb-key[data-code="${code}"]`);
+    if(el&&!kbTested.has(code)){kbTested.add(code);el.classList.add('on');renderKbStats();}
+  }
+  /* 스피커 테스트 */
+  let audioCtx=null, osc=null, gain=null, panner=null;
+  function audio(){
+    if(audioCtx)return audioCtx;
+    const AC=window.AudioContext||window.webkitAudioContext; if(!AC)return null;
+    audioCtx=new AC(); return audioCtx;
+  }
+  function spkStop(){
+    if(osc){try{osc.stop();}catch{} try{osc.disconnect();}catch{} osc=null;}
+    if($('#spkState')&&!$('#spkState').dataset.keep)$('#spkState').textContent='';
+  }
+  function spkPlay(pan){
+    const ac=audio(); if(!ac){if($('#spkState'))$('#spkState').textContent='이 브라우저는 소리 합성을 지원하지 않아요.';return;}
+    if(ac.state==='suspended')ac.resume();
+    spkStop();
+    osc=ac.createOscillator(); gain=ac.createGain(); gain.gain.value=0.12;
+    osc.type='sine'; osc.frequency.value=parseFloat($('#spkTone').value)||440;
+    if(ac.createStereoPanner){panner=ac.createStereoPanner(); panner.pan.value=pan; osc.connect(gain); gain.connect(panner); panner.connect(ac.destination);}
+    else{osc.connect(gain); gain.connect(ac.destination);}
+    osc.start();
+    const label=pan<0?'왼쪽 스피커':pan>0?'오른쪽 스피커':'양쪽 스피커';
+    if($('#spkState'))$('#spkState').textContent=label+'에서 '+(osc.frequency.value)+'Hz 소리를 내는 중이에요. 안 들리면 「소리 끄기」를 누르세요.';
+  }
+  function bindTools(){
+    buildKb(); renderTools();
+    $('#pixelStart').onclick=startPixel;
+    const ov=$('#pixelOverlay');
+    ov.onclick=(e)=>{ if(e.target.id!=='pixelClose') showPixel(pxIx+1); };
+    ov.onkeydown=(e)=>{
+      if(e.key==='Escape'){e.preventDefault();stopPixel();}
+      else if(e.key===' '||e.key==='Enter'){e.preventDefault();showPixel(pxIx+1);}
+    };
+    $('#pixelClose').onclick=(e)=>{e.stopPropagation();stopPixel();};
+    document.addEventListener('keydown',(e)=>{ if(!ov.hidden&&e.key==='Escape'){stopPixel();} });
+
+    let kbActive=false;
+    $('#kbCapture').addEventListener('focus',()=>{kbActive=true;});
+    $('#kbCapture').addEventListener('blur',()=>{kbActive=false;});
+    document.addEventListener('keydown',(e)=>{
+      if(!kbActive)return;
+      if(e.key==='Tab'||e.metaKey||e.ctrlKey||e.altKey&&!e.code.startsWith('Alt'))return;
+      if(e.code){markKey(e.code); if(e.code!=='Tab')e.preventDefault();}
+    });
+    $('#kbReset').onclick=()=>{kbTested.clear();$$('#kbBoard .kb-key').forEach(k=>k.classList.remove('on'));renderKbStats();};
+
+    $('#spkLeft').onclick=()=>spkPlay(-1);
+    $('#spkRight').onclick=()=>spkPlay(1);
+    $('#spkBoth').onclick=()=>spkPlay(0);
+    $('#spkStop').onclick=()=>{spkStop(); if($('#spkState'))$('#spkState').textContent='소리를 껐어요.';};
+    $('#spkTone').oninput=()=>{
+      $('#spkFreq').textContent=$('#spkTone').value+'Hz';
+      if(osc)osc.frequency.value=parseFloat($('#spkTone').value)||440;
+    };
+    $$('[data-tool]').forEach(b=>b.onclick=()=>{
+      const k=b.dataset.tool, v=b.dataset.status;
+      current().tools[k]=(current().tools[k]===v)?'':v; save(); renderTools();
+      status('실측 테스트 결과를 저장했어요.');
+    });
+    const updBat=()=>{
+      const b=current().battery;
+      b.design=$('#batDesign').value.replace(/[^\d.]/g,'').slice(0,10);
+      b.full=$('#batFull').value.replace(/[^\d.]/g,'').slice(0,10);
+      b.unit=$('#batUnit').value;
+      save(); renderTools();
+    };
+    $('#batDesign').oninput=updBat; $('#batFull').oninput=updBat; $('#batUnit').onchange=updBat;
+  }
+
   renderAll();
+  bindTools();
 }

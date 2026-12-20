@@ -11,6 +11,8 @@
   var RECENT_KEY = "lunch_recent_v1";
   var MUTE_KEY = "lunch_muted_v1";
   var AVOID_KEY = "lunch_avoid_v1";
+  var ALLERGY_KEY = "lunch_allergy_v1";
+  var RECENT_EXCL_KEY = "lunch_recent_excl_v1";
   var RECENT_DAYS = 3;
   var SITS = ["혼밥", "회식·모임", "비·국물", "해장", "다이어트", "고단백", "야식", "매운맛"];
   var BUDGETS = [
@@ -31,6 +33,20 @@
     { v: "견과", label: "🥜 견과" },
     { v: "갑각류", label: "🦐 갑각류" },
     { v: "밀가루", label: "🌾 밀가루" },
+    { v: "오이", label: "🥒 오이" },
+    { v: "고수", label: "🌿 고수" }
+  ];
+  var ALLERGENS = [
+    { v: "유제품", label: "🥛 유제품(우유)" },
+    { v: "견과", label: "🥜 견과(땅콩·호두)" },
+    { v: "갑각류", label: "🦐 갑각류(새우·게)" },
+    { v: "해산물", label: "🐟 해산물(생선·조개)" },
+    { v: "밀가루", label: "🌾 밀가루" },
+    { v: "면", label: "🍜 면류" },
+    { v: "돼지", label: "🐖 돼지고기" },
+    { v: "소", label: "🐄 소고기" },
+    { v: "닭", label: "🐔 닭고기" },
+    { v: "튀김", label: "🍤 튀김" },
     { v: "오이", label: "🥒 오이" },
     { v: "고수", label: "🌿 고수" }
   ];
@@ -63,7 +79,9 @@
     budget: new Set(),
     type: new Set(),
     avoid: new Set(),
+    allergy: new Set(),
     preset: "",
+    pick3: [],
     mode: "wheel",
     items: [],
     shared: false,
@@ -252,12 +270,27 @@
     state.avoid.forEach(function (v) { list.push(v); });
     try { localStorage.setItem(AVOID_KEY, JSON.stringify(list)); } catch (e) {}
   }
+  function loadAllergy() {
+    try {
+      var v = JSON.parse(localStorage.getItem(ALLERGY_KEY) || "[]");
+      return Array.isArray(v) ? v.filter(function (x) { return typeof x === "string"; }) : [];
+    } catch (e) { return []; }
+  }
+  function saveAllergy() {
+    var list = [];
+    state.allergy.forEach(function (v) { list.push(v); });
+    try { localStorage.setItem(ALLERGY_KEY, JSON.stringify(list)); } catch (e) {}
+  }
   function isAvoided(m) {
-    if (!state.avoid.size) return false;
     var hit = false;
     state.avoid.forEach(function (v) {
       if (hit) return;
       if (m.s.indexOf(v) !== -1 || (m.x && m.x.indexOf(v) !== -1)) hit = true;
+    });
+    if (hit) return true;
+    state.allergy.forEach(function (v) {
+      if (hit) return;
+      if (m.x && m.x.indexOf(v) !== -1) hit = true;
     });
     return hit;
   }
@@ -291,6 +324,7 @@
     renderGroup("budget", BUDGETS.map(function (b) { return b.v; }), "budget", BUDGETS);
     renderGroup("type", TYPES, "type");
     renderGroup("avoid", AVOIDS.map(function (a) { return a.v; }), "avoid", AVOIDS, "제외 안 함");
+    renderGroup("allergy", ALLERGENS.map(function (a) { return a.v; }), "allergy", ALLERGENS, "제외 안 함");
     renderPresets();
   }
   function renderGroup(key, values, stateKey, meta, allLabel) {
@@ -322,12 +356,13 @@
     state.shared = false;
     state.preset = "";
     if (key === "avoid") saveAvoid();
+    if (key === "allergy") saveAllergy();
     renderFilterState();
     renderPresets();
     mix(true);
   }
   function renderFilterState() {
-    ["sit", "budget", "type", "avoid"].forEach(function (key) {
+    ["sit", "budget", "type", "avoid", "allergy"].forEach(function (key) {
       var box = $("chips-" + key);
       Array.prototype.forEach.call(box.children, function (btn) {
         var v = btn.getAttribute("data-v") || "";
@@ -414,6 +449,8 @@
     } else {
       html = "조건에 맞는 메뉴 <b>" + p.length + "개</b> · 판 위 후보 <b>" + counts + "개</b>";
       if (state.avoid.size) html += ' <span class="pool-note">못 먹는 음식 ' + state.avoid.size + "종 제외</span>";
+      if (state.allergy.size) html += ' <span class="pool-note">알레르기 재료 ' + state.allergy.size + "종 제외</span>";
+      if (state.recentExclude) html += ' <span class="pool-note">최근 ' + RECENT_DAYS + "일 뽑은 메뉴 제외</span>";
     }
     $("poolText").innerHTML = html;
   }
@@ -505,19 +542,46 @@
     toast(m.n + ", 후보에서 뺐어요.");
   }
 
+  /* ── 후보 3개 추천 모드 ── */
+  function pickThree() {
+    var p = filteredPool();
+    var eligible = state.recentExclude ? p.filter(function (m) { return !isRecent(m.n); }) : p.filter(function (m) { return !isRecent(m.n); });
+    if (eligible.length < 3) eligible = p;
+    var chosen = shuffle(eligible).slice(0, 3);
+    state.pick3 = chosen;
+    renderPick3();
+    if (!chosen.length) toast("조건에 맞는 메뉴가 없어요. 필터를 하나씩 풀어보세요.");
+  }
+  function renderPick3() {
+    var list = $("pick3List");
+    if (!list) return;
+    if (!state.pick3.length) { list.innerHTML = ""; return; }
+    var ranks = ["🥇 1순위 추천", "🥈 대안 1", "🥉 대안 2"];
+    list.innerHTML = state.pick3.map(function (m, i) {
+      return '<li class="pick3-item' + (i === 0 ? " top" : "") + '">' +
+        '<div class="pick3-head"><span class="pick3-rank">' + ranks[i] + '</span><span class="pick3-type">' + esc(m.t) +
+          (m.price ? " · " + esc(m.price) : "") + (m.k ? " · 약 " + m.k + "kcal" : "") + '</span></div>' +
+        '<p class="pick3-name">' + esc(m.e + " " + m.n) + '</p>' +
+        '<p class="pick3-reason">' + esc(m.r || "") + '</p>' +
+        '<button type="button" class="btn small" data-pick3="' + i + '">이 메뉴로 결정</button>' +
+        '</li>';
+    }).join("");
+  }
+
   /* ── 뽑기 방식 전환 ── */
   function setMode(mode) {
     state.mode = mode;
-    var wheel = mode === "wheel";
-    var tw = $("tabWheel"), tt = $("tabTour");
-    tw.classList.toggle("on", wheel);
-    tw.setAttribute("aria-selected", String(wheel));
-    tt.classList.toggle("on", !wheel);
-    tt.setAttribute("aria-selected", String(!wheel));
+    var wheel = mode === "wheel", tour = mode === "tour", pick = mode === "pick";
+    var tw = $("tabWheel"), tt = $("tabTour"), tp = $("tabPick");
+    tw.classList.toggle("on", wheel); tw.setAttribute("aria-selected", String(wheel));
+    tt.classList.toggle("on", tour); tt.setAttribute("aria-selected", String(tour));
+    if (tp) { tp.classList.toggle("on", pick); tp.setAttribute("aria-selected", String(pick)); }
     $("panelWheel").hidden = !wheel;
-    $("panelTour").hidden = wheel;
+    $("panelTour").hidden = !tour;
+    if ($("panelPick")) $("panelPick").hidden = !pick;
     if (wheel) resizeCanvas();
-    else startTournament();
+    else if (tour) startTournament();
+    else if (pick) { if (!state.pick3.length) pickThree(); }
   }
 
   /* ── 토너먼트(판 위 8강) ── */
@@ -1239,6 +1303,7 @@
     $("chips-budget").addEventListener("click", onChipClick);
     $("chips-type").addEventListener("click", onChipClick);
     $("chips-avoid").addEventListener("click", onChipClick);
+    $("chips-allergy").addEventListener("click", onChipClick);
 
     $("chips-preset").addEventListener("click", function (e) {
       var btn = e.target.closest("button[data-preset]");
@@ -1247,6 +1312,19 @@
 
     $("tabWheel").addEventListener("click", function () { setMode("wheel"); });
     $("tabTour").addEventListener("click", function () { setMode("tour"); });
+    if ($("tabPick")) $("tabPick").addEventListener("click", function () { setMode("pick"); });
+    if ($("pickThreeBtn")) $("pickThreeBtn").addEventListener("click", function () { pickThree(); toast("1순위 + 대안 2개를 골랐어요 🎯"); });
+    if ($("pick3List")) $("pick3List").addEventListener("click", function (e) {
+      var btn = e.target.closest("button[data-pick3]");
+      if (!btn) return;
+      var m = state.pick3[parseInt(btn.getAttribute("data-pick3"), 10)];
+      if (!m) return;
+      showResult(m, false);
+      pushRecent(m.n);
+      syncUrl();
+      winSound();
+      try { $("resultCard").scrollIntoView({ behavior: "smooth", block: "center" }); } catch (err) {}
+    });
     $("tourMatch").addEventListener("click", function (e) {
       var btn = e.target.closest("button[data-pick]");
       if (btn) pickTournament(parseInt(btn.getAttribute("data-pick"), 10));
@@ -1269,7 +1347,8 @@
 
     $("recentExclude").addEventListener("change", function (e) {
       state.recentExclude = e.target.checked;
-      mix(true);
+      try { localStorage.setItem(RECENT_EXCL_KEY, state.recentExclude ? "1" : "0"); } catch (err) {}
+      if (state.mode === "pick") pickThree(); else mix(true);
       toast(state.recentExclude ? "최근 " + RECENT_DAYS + "일 뽑은 메뉴는 빼고 골라요." : "최근 기록도 다시 후보에 넣어요.");
     });
 
@@ -1437,6 +1516,12 @@
     updateSoundBtn();
     recent = loadRecent();
     loadAvoid().forEach(function (v) { state.avoid.add(v); });
+    loadAllergy().forEach(function (v) { state.allergy.add(v); });
+    try {
+      var rex = localStorage.getItem(RECENT_EXCL_KEY);
+      state.recentExclude = rex === "1";
+      if ($("recentExclude")) $("recentExclude").checked = state.recentExclude;
+    } catch (err) {}
     $("menuTotal").textContent = MENUS.length;
     var fc = $("faqMenuCount");
     if (fc) fc.textContent = MENUS.length;

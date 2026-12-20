@@ -63,7 +63,9 @@ window.SCAM_DATA = {
       urls:[ {label:"사이버범죄 신고시스템", url:"https://ecrm.police.go.kr"},
         {label:"개인정보침해 신고센터", url:"https://privacy.kisa.or.kr"},
         {label:"금융감독원", url:"https://www.fss.or.kr"},
-        {label:"명의도용방지 Msafer", url:"https://www.msafer.or.kr"} ] },
+        {label:"명의도용방지 Msafer", url:"https://www.msafer.or.kr"},
+        {label:"경찰청 사이버안전지킴이 (전화·계좌·이메일 조회)", url:"https://cyberbureau.police.go.kr/mobile/tm/sub/sub_02.jsp"},
+        {label:"더치트 (전화·계좌·이메일 피해 조회)", url:"https://thecheat.co.kr/"} ] },
     us:{ name:"United States", items:[
         {label:"Emergency", value:"911"},
         {label:"FTC fraud reporting", value:"1-877-382-4357"},
@@ -180,6 +182,6 @@ window.SCAM_DATA = {
     {name:"Coinbase",officialHosts:["coinbase.com"]},{name:"Binance",officialHosts:["binance.com"]},
     {name:"업비트",officialHosts:["upbit.com"]},{name:"빗썸",officialHosts:["bithumb.com"]}
   ],
-  meta:{ version:"1.0.0", typeCount:10, countryCount:8, demoLinks:true,
+  meta:{ version:"1.0.1", updated:"2026-12-21", typeCount:10, countryCount:8, demoLinks:true,
     note:"신호 기반 참고 자료이며 사기 여부를 확정하지 않습니다. 예시 링크는 실제로 접속되지 않는 데모 주소입니다." }
 };

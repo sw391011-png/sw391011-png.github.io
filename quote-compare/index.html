@@ -27,8 +27,8 @@
 <meta name="twitter:title" content="이사 견적 비교 — 기본가 말고 내가 낼 금액">
 <meta name="twitter:description" content="업체별 이사 견적을 같은 조건으로 맞춰 비교하는 무료 도구.">
 <link rel="icon" href="./assets/app-icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="./quote.css?v=3">
-<script defer src="./quote.js?v=3"></script>
+<link rel="stylesheet" href="./quote.css?v=4">
+<script defer src="./quote.js?v=4"></script>
 <style>
 .action-tool { box-sizing:border-box; max-inline-size:min(100% - 24px, 65rem); margin:1rem auto; padding:.7rem .9rem; border:1px solid currentColor; border-color:color-mix(in srgb, currentColor 25%, transparent); border-radius:12px; overflow-wrap:anywhere; grid-column:1/-1; }
 .action-tool summary { cursor:pointer; font-weight:700; padding:.25rem 0; }
@@ -80,6 +80,7 @@
       <label>도착지<input type="text" id="c-to" maxlength="40" placeholder="예: 경기 성남시 분당구"></label>
       <label>짐 양<select id="c-size"><option value="">선택</option><option>원룸</option><option>투룸</option><option>쓰리룸</option><option>사무실</option><option>기타</option></select></label>
       <label>엘리베이터<select id="c-elev"><option value="">선택</option><option>양쪽 있음</option><option>한쪽만 있음</option><option>없음</option></select></label>
+      <label>계약금 비율<select id="c-deposit"><option value="">선택 안 함</option><option value="10">계약금 10%</option><option value="20">계약금 20%</option><option value="30">계약금 30%</option><option value="50">계약금 50%</option></select></label>
     </div>
     <div class="cond-copy">
       <p id="cond-line" class="cond-line">조건을 입력하면 업체에 보낼 문장이 만들어져요.</p>
@@ -93,7 +94,12 @@
       <span id="mode" class="badge">내 견적</span>
     </div>
     <p id="compare-note" class="prompt" role="status"></p>
+    <div class="view-toggle" role="group" aria-label="비교 보기 방식">
+      <button type="button" id="viewCards" class="plain" aria-pressed="true">카드로 보기</button>
+      <button type="button" id="viewTable" class="plain" aria-pressed="false">표로 비교 (3곳 이상 편함)</button>
+    </div>
     <div id="summary" class="summary"></div>
+    <div id="compareTable" class="cmp-wrap" hidden></div>
   </section>
 
   <section aria-labelledby="quotes-heading">
@@ -221,5 +227,6 @@
 <!-- site-legal:start -->
 <nav class="site-legal" aria-label="사이트 안내" style="display:block;clear:both;text-align:center;padding:14px 16px 28px;font-size:12.5px;line-height:1.8;opacity:.8"><a href="/" style="color:inherit;text-decoration:underline;margin:0 6px">생활 도구 모음</a>·<a href="/about.html" style="color:inherit;text-decoration:underline;margin:0 6px">소개</a>·<a href="/privacy.html" style="color:inherit;text-decoration:underline;margin:0 6px">개인정보처리방침</a>·<a href="/contact.html" style="color:inherit;text-decoration:underline;margin:0 6px">문의</a></nav>
 <!-- site-legal:end -->
+<script src="/bench-ux.js" defer></script>
 </body>
 </html>

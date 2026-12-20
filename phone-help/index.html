@@ -29,8 +29,8 @@
 <meta name="twitter:description" content="갤럭시·카톡에서 자주 묻는 12가지를 단계별 그림으로 안내.">
 <meta name="twitter:image" content="https://sw391011-png.github.io/phone-help/og.png">
 <link rel="icon" href="assets/app-icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css">
-<script defer src="guide.js"></script>
+<link rel="stylesheet" href="style.css?v=3">
+<script defer src="guide.js?v=3"></script>
 <style>
 .action-tool { box-sizing:border-box; max-inline-size:min(100% - 24px, 65rem); margin:1rem auto; padding:.7rem .9rem; border:1px solid currentColor; border-color:color-mix(in srgb, currentColor 25%, transparent); border-radius:12px; overflow-wrap:anywhere; grid-column:1/-1; }
 .action-tool summary { cursor:pointer; font-weight:700; padding:.25rem 0; }
@@ -94,12 +94,28 @@
       <div id="guides" class="grid"></div>
       <noscript>단계별 안내를 보려면 자바스크립트를 켜 주세요.</noscript>
     </section>
+
+    <section class="section" id="symptom" aria-labelledby="symptom-title">
+      <div class="head">
+        <h2 id="symptom-title">증상으로 찾기</h2>
+        <span id="symptom-count" role="status"></span>
+      </div>
+      <p class="search-label" id="symptom-help">겪고 있는 증상을 골라보거나 직접 적어 보세요. 비슷한 안내를 찾아드려요.</p>
+      <div class="searchbox">
+        <input type="search" id="symptom-search" aria-labelledby="symptom-help" placeholder="예: 소리가 안 들려요, 글씨가 작아요" autocomplete="off">
+        <button type="button" id="symptom-clear" hidden>지우기</button>
+      </div>
+      <div class="chips-sym" id="symptom-chips" role="group" aria-label="자주 있는 증상"></div>
+      <div id="symptom-results" class="grid" aria-live="polite"></div>
+    </section>
   </section>
 
   <section id="viewer" hidden aria-labelledby="guide-title">
     <div class="guide-top">
       <a class="back" href="#/">‹ 전체 설명서</a>
       <div class="guide-actions">
+        <button class="quiet" type="button" id="speak" aria-pressed="false">🔊 읽어주기</button>
+        <button class="quiet" type="button" id="practice" aria-pressed="false">🧪 연습 모드</button>
         <button class="quiet" type="button" id="share">설명 링크 복사</button>
         <button class="quiet" type="button" id="print">인쇄하기</button>
       </div>
@@ -117,6 +133,9 @@
         <progress id="progress" aria-label="따라하기 진행률"></progress>
         <h2 id="step-title"></h2>
         <p id="step-body"></p>
+        <p class="practice-banner" id="practice-banner" hidden>🧪 연습 모드 — 화면에서 <b>‘여기’</b> 표시가 있는 곳을 직접 눌러 보세요.</p>
+        <p class="practice-fb" id="practice-feedback" role="status" aria-live="polite"></p>
+        <button class="quiet speak-step" type="button" id="speak-step" aria-pressed="false">🔊 이 단계 읽어주기</button>
         <div class="screen">
           <p class="diagram-label">설명용 그림 · 실제 화면과 다를 수 있어요</p>
           <p class="target"><span>지금 누를 곳</span><b id="screen-title"></b></p>
@@ -237,5 +256,6 @@
 <!-- site-legal:start -->
 <nav class="site-legal" aria-label="사이트 안내" style="display:block;clear:both;text-align:center;padding:14px 16px 28px;font-size:12.5px;line-height:1.8;opacity:.8"><a href="/" style="color:inherit;text-decoration:underline;margin:0 6px">생활 도구 모음</a>·<a href="/about.html" style="color:inherit;text-decoration:underline;margin:0 6px">소개</a>·<a href="/privacy.html" style="color:inherit;text-decoration:underline;margin:0 6px">개인정보처리방침</a>·<a href="/contact.html" style="color:inherit;text-decoration:underline;margin:0 6px">문의</a></nav>
 <!-- site-legal:end -->
+<script src="/bench-ux.js" defer></script>
 </body>
 </html>
