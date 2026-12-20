@@ -1337,7 +1337,7 @@
     return [code, sigLabel(s, true, code)];
   }
 
-  /* ── ⚖️ 19개 몰 같은 상품 교차 비교 ────────────────
+  /* ── ⚖️ 21개 몰 같은 상품 교차 비교 ────────────────
      tools/build_deal_signals.py 가 상품명·용량·묶음 수량을 정규화해 만든 그룹입니다. */
   var CROSS_URL = "/rankingking/data/cross-mall.json";
   function loadCross() {
@@ -2680,6 +2680,8 @@
           : mall === "daiso" ? "다이소몰 상품 페이지의 ‘리뷰’ 탭에서 실제 구매 후기를 볼 수 있습니다."
           : mall === "musinsa" ? "무신사 상품 페이지의 ‘스냅·후기’ 영역에서 실제 구매 후기를 볼 수 있습니다."
           : mall === "uniqlo" ? "유니클로 상품 페이지의 리뷰 영역에서 실제 구매 후기를 볼 수 있습니다."
+          : mall === "topten" ? "탑텐 상품 페이지의 후기·리뷰 영역에서 실제 구매 후기를 볼 수 있습니다."
+          : mall === "muji" ? "무인양품 상품 페이지의 리뷰 영역에서 실제 구매 후기를 볼 수 있습니다."
           : mall === "naver" ? "스마트스토어 상품 페이지의 구매평에서 실제 후기를 볼 수 있습니다."
           : mall === "costco" ? "코스트코 상품 페이지의 후기(리뷰) 영역에서 실제 후기를 볼 수 있습니다."
           : mall === "kakao" ? "상품 후기는 카카오톡 선물하기에서 확인할 수 있어요."
@@ -2859,7 +2861,7 @@
      전용 매장 재고 조회 페이지가 있는 몰은 그 주소를, 없는 몰은 상품 페이지(매장 재고·픽업 안내)를 엽니다. */
   var STORE_MALLS = {
     daiso: 1, oliveyoung: 1, emart: 1, nobrand: 1, costco: 1,
-    uniqlo: 1, nike: 1, hanssem: 1, aladin: 1, yes24: 1, samsung: 1
+    uniqlo: 1, topten: 1, nike: 1, muji: 1, hanssem: 1, aladin: 1, yes24: 1, samsung: 1
   };
   var STORE_CHECK_URL = {
     daiso: "https://www.daisomall.co.kr/ms/msg/SCR_MSG_0015"   /* 다이소몰 ‘매장 상품 찾기’ */
