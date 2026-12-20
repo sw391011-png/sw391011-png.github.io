@@ -82,7 +82,9 @@
         until = RATES.compactUntil;
       }
     }
-    if (car.fuel === "ev") {
+    /* 전기차 취득세 140만원 감면은 2026-12-31 취득분까지.
+       2027년 등록(regYear 2027)은 감면 종료를 반영해 감면 0원으로 계산한다. */
+    if (car.fuel === "ev" && Number(car.regYear) !== 2027) {
       var evRed = Math.min(gross, RATES.evCap);
       if (evRed > reduction) {
         reduction = evRed;

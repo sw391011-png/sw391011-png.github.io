@@ -1088,9 +1088,10 @@
       const [y, m, d] = data.updated_at.split('-').map(Number);
       el.updatedAt.dateTime = data.updated_at;
       el.updatedAt.textContent = `${y}년 ${m}월 ${d}일`;
+      el.todayLabel.textContent = `기준 ${y}년 ${m}월 ${d}일 확인 · 공식 안내 기준`;
+    } else {
+      el.todayLabel.textContent = '오늘의 무료 혜택 · 공식 안내 기준';
     }
-    el.todayLabel.textContent =
-      `${NOW.getFullYear()}년 ${NOW.getMonth() + 1}월 ${NOW.getDate()}일 ${WEEKDAYS[NOW.getDay()]}요일 · 매일 업데이트`;
   }
 
   async function loadData() {

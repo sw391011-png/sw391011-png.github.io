@@ -32,6 +32,13 @@
     other: '3~6월·9~11월은 기타계절이에요. 구간은 200·400kWh이고 1,000kWh를 넘어도 슈퍼유저 요금은 없어요.'
   };
 
+  var QUARTERS = {
+    '2026Q4': { label: '2026년 4분기 (10~12월)', fuel: 5.0, note: '한전 2026-09-21 공지 기준 +5.0원/kWh' },
+    '2027Q1': { label: '2027년 1분기 (1~3월)', fuel: 5.0, note: '2027년 1분기 연료비조정단가는 2026-12-21 공지 예정이었지만 작성 시점에는 공식 발표 전이에요. 보도(12-14) 기준 +5.0원 유지 전망을 적용했으니, 한전 공지 확인 후 직접 입력으로 바꿔 주세요.' },
+    custom: { label: '직접 입력', fuel: null, note: '한전 공지·고지서의 연료비조정단가를 직접 넣어 주세요. 범위는 ±5원입니다.' }
+  };
+  var STORE_KEY = 'heating-bill.v1';
+
   var DEFAULTS = {
     residence: 'house',
     contract: 'low',
@@ -40,7 +47,9 @@
     meterDays: 20,
     household: 3,
     discount: 'none',
-    month: 12
+    month: new Date().getMonth() + 1,
+    quarter: '2026Q4',
+    fuel: 5.0
   };
 
   var state = {
@@ -52,6 +61,8 @@
     household: DEFAULTS.household,
     discount: DEFAULTS.discount,
     month: DEFAULTS.month,
+    quarter: DEFAULTS.quarter,
+    fuel: DEFAULTS.fuel,
     appliances: APPLIANCES.map(function (a) {
       return { id: a.id, watts: a.watts, hours: a.hours, on: a.on };
     })
@@ -78,6 +89,9 @@
     household: $('household'),
     month: $('month'),
     monthHint: $('monthHint'),
+    quarterSelect: $('quarterSelect'),
+    fuelInput: $('fuelInput'),
+    quarterHint: $('quarterHint'),
     discount: $('discount'),
     familyHint: $('familyHint'),
     familyApply: $('familyApply'),
@@ -134,6 +148,39 @@
     var ch = s.charCodeAt(s.length - 1);
     if (ch < 0xac00 || ch > 0xd7a3) return withFinal;
     return ((ch - 0xac00) % 28) > 0 ? withFinal : withoutFinal;
+  }
+
+  /* ── 저장/복원 (localStorage) ── */
+  function saveState() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) { /* 저장 불가 환경 무시 */ }
+  }
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return false;
+      var s = JSON.parse(raw);
+      if (!s || typeof s !== 'object') return false;
+      if (s.residence && RESIDENCES[s.residence]) state.residence = s.residence;
+      if (s.contract === 'low' || s.contract === 'high') state.contract = s.contract;
+      if (s.mode === 'usual' || s.mode === 'meter') state.mode = s.mode;
+      if (isFinite(s.usage)) state.usage = clamp(Math.round(Number(s.usage)), 0, 3000);
+      if (isFinite(s.meterDays)) state.meterDays = clamp(Math.round(Number(s.meterDays)), 1, 62);
+      if (isFinite(s.household)) state.household = clamp(Math.round(Number(s.household)), 1, 6);
+      if (typeof s.discount === 'string' && C.DISCOUNTS[s.discount]) state.discount = s.discount;
+      if (isFinite(s.month) && s.month >= 1 && s.month <= 12) state.month = Math.round(Number(s.month));
+      if (typeof s.quarter === 'string' && QUARTERS[s.quarter]) state.quarter = s.quarter;
+      if (isFinite(s.fuel)) state.fuel = clamp(Number(s.fuel), -5, 5);
+      if (Array.isArray(s.appliances)) {
+        s.appliances.forEach(function (a) {
+          var t = state.appliances.filter(function (x) { return x.id === a.id; })[0];
+          if (!t) return;
+          if (isFinite(a.watts)) t.watts = clamp(Number(a.watts), 10, 10000);
+          if (isFinite(a.hours)) t.hours = clamp(Number(a.hours), 0, 24);
+          t.on = !!a.on;
+        });
+      }
+      return true;
+    } catch (e) { return false; }
   }
 
   function showToast(msg) {
@@ -310,6 +357,10 @@
     el.month.value = String(state.month);
     el.discount.value = state.discount;
     el.monthHint.textContent = MONTH_HINT[C.seasonOf(state.month)];
+    el.quarterSelect.value = state.quarter;
+    el.fuelInput.value = String(state.fuel);
+    el.fuelInput.disabled = state.quarter !== 'custom';
+    el.quarterHint.textContent = QUARTERS[state.quarter].note;
 
     var famHint = state.household >= 5 && state.discount === 'none';
     el.familyHint.hidden = !famHint;
@@ -335,6 +386,7 @@
       contract: state.contract,
       month: state.month,
       discount: state.discount,
+      fuel: state.fuel,
       appliances: state.appliances
     });
     lastResult = res;
@@ -490,6 +542,7 @@
     }
 
     lastCopyText = buildCopyText(res);
+    saveState();
   }
 
   function buildCopyText(res) {
@@ -500,6 +553,7 @@
     lines.push('· 주거 형태: ' + (RESIDENCES[state.residence] ? RESIDENCES[state.residence].label : '') + ' (' + c.label + ')');
     lines.push('· 사용량: ' + fmt(bill.usage) + 'kWh' + (res.extraKwh > 0 ? ' (평소 ' + fmt(res.baseUsage) + ' + 난방기기 ' + fmtKwh(res.extraKwh) + ')' : ''));
     lines.push('· 이번 달 예상 전기요금: ' + fmt(bill.total) + '원 (부가세·전력기금 포함)');
+    lines.push('· 연료비조정단가: +' + fmtRate(bill.fuelRate) + '/kWh' + (state.quarter === '2027Q1' ? ' (2027년 1분기 · 공식 발표 전 전망)' : state.quarter === '2026Q4' ? ' (2026년 4분기)' : ' (직접 입력)'));
     lines.push('· 누진 단계: ' + (bill.superKwh > 0 ? '3단계 + 슈퍼유저' : bill.tier + '단계') + ' · 기본요금 ' + fmt(bill.basic) + '원 · kWh당 평균 ' + (bill.usage > 0 ? bill.perKwh.toFixed(1) : '0.0') + '원');
     if (bill.discount > 0) lines.push('· 할인: ' + bill.discountLabel + ' −' + fmt(bill.discount) + '원');
     if (res.extraKwh > 0) {
@@ -525,6 +579,8 @@
     p.set('u', String(state.usage));
     p.set('hh', String(state.household));
     p.set('d', state.discount);
+    p.set('q', state.quarter);
+    p.set('f', String(state.fuel));
     var acts = state.appliances.filter(function (a) { return a.on; }).map(function (a) {
       return a.id + ':' + a.watts + ':' + a.hours;
     });
@@ -554,6 +610,8 @@
     if (p.has('u')) state.usage = Math.round(num('u', 0, 3000, state.usage));
     if (p.has('hh')) state.household = Math.round(num('hh', 1, 6, state.household));
     if (p.has('d') && C.DISCOUNTS[p.get('d')]) state.discount = p.get('d');
+    if (p.has('q') && QUARTERS[p.get('q')]) state.quarter = p.get('q');
+    if (p.has('f')) state.fuel = clamp(num('f', -5, 5, state.fuel), -5, 5);
     if (p.get('mode') === 'meter') state.mode = 'meter';
 
     if (p.has('a')) {
@@ -656,6 +714,23 @@
       update();
     });
 
+    el.quarterSelect.addEventListener('change', function () {
+      state.quarter = QUARTERS[el.quarterSelect.value] ? el.quarterSelect.value : '2026Q4';
+      if (state.quarter !== 'custom' && QUARTERS[state.quarter].fuel != null) {
+        state.fuel = QUARTERS[state.quarter].fuel;
+      }
+      syncControls();
+      update();
+    });
+
+    el.fuelInput.addEventListener('change', function () {
+      var v = Number(el.fuelInput.value);
+      if (!isFinite(v)) { el.fuelInput.value = String(state.fuel); return; }
+      state.fuel = clamp(v, -5, 5);
+      el.fuelInput.value = String(state.fuel);
+      update();
+    });
+
     el.discount.addEventListener('change', function () {
       state.discount = C.DISCOUNTS[el.discount.value] ? el.discount.value : 'none';
       syncControls();
@@ -688,7 +763,9 @@
       state.meterDays = DEFAULTS.meterDays;
       state.household = DEFAULTS.household;
       state.discount = DEFAULTS.discount;
-      state.month = DEFAULTS.month;
+      state.month = new Date().getMonth() + 1;
+      state.quarter = DEFAULTS.quarter;
+      state.fuel = DEFAULTS.fuel;
       state.appliances = APPLIANCES.map(function (a) {
         return { id: a.id, watts: a.watts, hours: a.hours, on: a.on };
       });
@@ -724,6 +801,7 @@
 
   /* ── 시작 ── */
   buildAppliances();
+  loadState();
   loadFromUrl();
   syncControls();
   update();

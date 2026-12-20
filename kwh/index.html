@@ -150,7 +150,7 @@
             <select id="discountSelect"></select>
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
           </div>
-          <p class="field-hint">대가족·다자녀·출산가구는 요금의 30%(월 16,000원 한도), 장애인·유공자·생계·의료급여는 월 16,000원(여름 20,000원)이에요. 한전에 신청해야 적용됩니다.</p>
+          <p class="field-hint">대가족·다자녀·출산가구는 요금의 30%(월 16,000원 한도), 장애인·유공자·생계·의료급여는 월 16,000원(여름철 6~8월 20,000원)이에요. 한전에 신청해야 적용됩니다.</p>
           <div class="inline-field">
             <label class="field-label" for="daysInput">이번 달 일수</label>
             <div class="inline-right"><input id="daysInput" class="num-input" type="number" min="1" max="31" step="1" value="30" /> <span>일</span></div>
@@ -322,12 +322,12 @@
           <label class="field-label" for="fuelInput">연료비조정단가</label>
           <div class="inline-right"><input id="fuelInput" class="num-input" type="number" min="-5" max="5" step="0.1" value="5" /> <span>원/kWh</span></div>
         </div>
-        <p class="field-hint">2026년 4분기(10~12월)는 +5.0원이에요. 분기가 바뀌면 한전 공지 단가로 다시 넣어 주세요. 범위는 ±5원입니다.</p>
+        <p class="field-hint">2026년 4분기(10~12월)는 +5.0원이에요. 2027년 1분기 연료비조정단가는 12월 21일 발표 예정이지만 작성 시점에는 공식 공지가 확인되지 않았어요(보도상 +5.0원 유지 전망). 한전 공지가 나오면 그 단가로 바꿔 주세요. 범위는 ±5원입니다.</p>
       </div>
     </details>
 
     <div class="sources">
-      <p><b>출처</b> 한국전력공사 주택용 전력 요금표(2023.5.16 시행) · 전기요금 청구액 계산방법 · 전기사업법 시행령 제36조(전력산업기반기금 2.7%) · 보조금24 복지할인 안내 · 한전 2026년 4분기 연료비조정단가 공지(2026.9.21) · 요금표 확인일 2026.12.06</p>
+      <p><b>출처</b> 한국전력공사 주택용 전력 요금표(2023.5.16 시행) · 전기요금 청구액 계산방법 · 전기사업법 시행령 제36조(전력산업기반기금 2.7%) · 보조금24 복지할인 안내 · 한전 2026년 4분기 연료비조정단가 공지(2026.9.21) · 요금표 확인일 2026.12.06 · 2027년 1분기 연료비조정단가 2026-12-21 공지 예정(작성 시점 공식 발표 전, 보도상 +5.0원 유지 전망)</p>
       <p>단가는 개정될 수 있어요. 청구 전에는 <a href="https://home.kepco.co.kr/kepco/front/html/CY/J/A/CYJAPP002.html" target="_blank" rel="noopener">한전 전기요금계산기</a>와 고지서로 한 번 더 확인해 주세요. 이 계산기는 참고용 추정치입니다.</p>
     </div>
   </section>
@@ -349,6 +349,11 @@
         <span class="lc-kicker">홈즈의 생활경제 노트</span>
         <b>생활비·에너지 요금 읽기</b>
         <span>고지서가 어렵게 느껴질 때</span>
+      </a>
+      <a class="link-card" href="../heating-bill/">
+        <span class="lc-kicker">난방비 상세 계산</span>
+        <b>겨울 전기요금·난방비 계산기</b>
+        <span>온풍기·전기장판 사용 시간별 요금 기여도와 기기별 절약액까지</span>
       </a>
     </div>
   </section>
@@ -462,8 +467,8 @@
   <p class="rk-crosslink" style="margin:12px 0 0;font-size:13px;line-height:1.5"><a href="/rankingking/" style="color:inherit;text-decoration:underline">🏆 오늘 17개 쇼핑몰에서 제일 많이 팔린 상품 — 랭킹킹</a></p>
 </footer>
 
-<script src="./tariff.js?v=1.0.1"></script>
-<script src="./app.js?v=1.0.1"></script>
+<script src="./tariff.js?v=1.0.2"></script>
+<script src="./app.js?v=1.0.2"></script>
 <script src="/visit.js" defer></script>
 <!-- site-legal:start -->
 <nav class="site-legal" aria-label="사이트 안내" style="display:block;clear:both;text-align:center;padding:14px 16px 28px;font-size:12.5px;line-height:1.8;opacity:.8"><a href="/" style="color:inherit;text-decoration:underline;margin:0 6px">생활 도구 모음</a>·<a href="/about.html" style="color:inherit;text-decoration:underline;margin:0 6px">소개</a>·<a href="/privacy.html" style="color:inherit;text-decoration:underline;margin:0 6px">개인정보처리방침</a>·<a href="/contact.html" style="color:inherit;text-decoration:underline;margin:0 6px">문의</a></nav>

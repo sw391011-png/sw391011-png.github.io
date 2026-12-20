@@ -7,7 +7,7 @@
   var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
 
   var STORE = 'car-cost-monthly-v1';
-  var FUEL_PRICE = 1830;   // 2026-12-17 오피넷 전국 평균 휘발유 1,826원/L 반영
+  var FUEL_PRICE = 1826;   // 2026-12-17 오피넷 전국 평균 휘발유 1,826원/L 반영
   var CHARGE_PRICE = 320;  // 원/kWh 추정(가정용 완속·공용 급속 혼합)
   var TODAY = new Date(2026, 11, 17);
 
@@ -66,8 +66,10 @@
     var clsEl = document.querySelector('input[name=carClass]:checked');
     var payEl = document.querySelector('input[name=pay]:checked');
     var mEl = document.querySelector('input[name=months]:checked');
+    var yEl = document.querySelector('input[name=regYear]:checked');
     return {
       carClass: clsEl ? clsEl.value : 'small',
+      regYear: yEl ? parseInt(yEl.value, 10) : 2026,
       cc: num($('#cc').value),
       age: parseInt($('#age').value, 10) || 1,
       price: num($('#price').value),
@@ -101,7 +103,8 @@
     var gross = base * ratePct / 100;
     var reduction = 0;
     if (isCompact) reduction = Math.min(gross, 750000);
-    if (isEV) reduction = Math.max(reduction, Math.min(gross, 1400000));
+    /* 전기차 취득세 140만원 감면은 2026-12-31 취득분까지. 2027년 등록은 감면 종료를 반영한다. */
+    if (isEV && s.regYear !== 2027) reduction = Math.max(reduction, Math.min(gross, 1400000));
     var acqPay = Math.max(0, Math.floor((gross - reduction) / 10) * 10);
 
     /* 자동차세 */
@@ -214,6 +217,17 @@
     var r = compute(s);
     lastState = s;
 
+    /* 등록연도 안내 배지 */
+    var regBadge = $('#regBadge');
+    if (regBadge) {
+      if (s.regYear === 2027) {
+        regBadge.hidden = false;
+        regBadge.textContent = r.isEV ? '2027년 등록 · 전기차 감면 종료 반영' : '2027년 등록 기준';
+      } else {
+        regBadge.hidden = true;
+      }
+    }
+
     /* 모바일 바·부담률 */
     $('#monthlyTotal').textContent = won(r.total);
     $('#ratioText').textContent = pct(r.ratio);
@@ -247,7 +261,7 @@
     $('#cashTotal').textContent = won(r.cash.total);
     var cashRows = [];
     cashRows.push(row(s.pay === 'installment' ? '선수금' : '차량 가격', won(r.cash.car) + '원'));
-    cashRows.push(row(r.isCompact ? '취득세 (경차 4%)' : r.isEV ? '취득세 (전기차 감면)' : '취득세 7%', won(r.cash.acq) + '원'));
+    cashRows.push(row(r.isCompact ? '취득세 (경차 4%)' : r.isEV ? (s.regYear === 2027 ? '취득세 (전기차 감면 종료)' : '취득세 (전기차 감면)') : '취득세 7%', won(r.cash.acq) + '원'));
     if (r.acq.reduction > 0) cashRows.push(row('감면 반영', '−' + won(r.acq.reduction) + '원', 'save'));
     cashRows.push(row('이전·등록 부대비용', won(r.cash.incidental) + '원'));
     $('#cashRows').innerHTML = cashRows.join('');
@@ -321,6 +335,7 @@
     var out = [];
     out.push('취득세: 과세표준 ' + won(r.acq.base) + '원 × ' + r.acq.ratePct + '% = ' + won(r.acq.gross) + '원');
     if (r.acq.reduction > 0) out.push('　└ 감면 ' + won(r.acq.reduction) + '원 반영 → 납부 ' + won(r.acq.pay) + '원');
+    if (r.isEV && s.regYear === 2027) out.push('　└ 2027년 등록분: 전기차 취득세 감면(140만원) 종료 반영 → 감면 0원');
     if (r.isEV) {
       out.push('자동차세: 전기차 정액 100,000원 + 지방교육세 30,000원 = 연 ' + won(r.taxAnnual) + '원');
     } else {
@@ -344,7 +359,7 @@
     var age = s.age;
     var downRatio = s.price > 0 ? Math.min(1, s.down / s.price) : 0.1;
     var fake = {
-      carClass: clsKey, cc: cc, age: age, price: price, pay: s.pay,
+      carClass: clsKey, cc: cc, age: age, price: price, pay: s.pay, regYear: s.regYear,
       down: roundTo(price * downRatio, 10000), months: s.months, rate: s.rate,
       salary: s.salary, mileage: s.mileage,
       insurance: insDefault(clsKey, age),
@@ -400,22 +415,23 @@
       localStorage.setItem(STORE, JSON.stringify(payload));
     } catch (e) {}
   }
-  function load() {
-    var raw = null;
-    try { raw = localStorage.getItem(STORE); } catch (e) {}
-    if (!raw) return false;
-    var s;
-    try { s = JSON.parse(raw); } catch (e) { return false; }
+  function applyState(s) {
     if (!s || !s.carClass || !CLASSES[s.carClass]) return false;
 
     var clsRadio = document.querySelector('input[name=carClass][value="' + s.carClass + '"]');
     if (clsRadio) clsRadio.checked = true;
-    setVal('#cc', s.cc); setVal('#price', s.price); setVal('#down', s.down);
-    setVal('#salary', s.salary); setVal('#mileage', s.mileage);
-    setVal('#insurance', s.insurance); setVal('#maint', s.maint);
-    setVal('#fuelPrice', s.fuelPrice); setVal('#kmL', s.kmL);
-    setVal('#chargePrice', s.chargePrice); setVal('#kwhKm', s.kwhKm);
-    setVal('#incidental', s.incidental);
+    if (s.cc != null) setVal('#cc', s.cc);
+    if (s.price != null) setVal('#price', s.price);
+    if (s.down != null) setVal('#down', s.down);
+    if (s.salary != null) setVal('#salary', s.salary);
+    if (s.mileage != null) setVal('#mileage', s.mileage);
+    if (s.insurance != null) setVal('#insurance', s.insurance);
+    if (s.maint != null) setVal('#maint', s.maint);
+    if (s.fuelPrice != null) setVal('#fuelPrice', s.fuelPrice);
+    if (s.kmL != null) setVal('#kmL', s.kmL);
+    if (s.chargePrice != null) setVal('#chargePrice', s.chargePrice);
+    if (s.kwhKm != null) setVal('#kwhKm', s.kwhKm);
+    if (s.incidental != null) setVal('#incidental', s.incidental);
     if (s.age) $('#age').value = clamp(s.age, 1, 12);
     if (s.rate != null) $('#rateRange').value = clamp(s.rate, 0, 15);
     if (s.months) {
@@ -424,13 +440,87 @@
     }
     var payR = document.querySelector('input[name=pay][value="' + (s.pay || 'cash') + '"]');
     if (payR) payR.checked = true;
-    $('#maintOn').checked = !!s.maintOn;
-    $('#dealerVat').checked = !!s.dealerVat;
+    var regR = document.querySelector('input[name=regYear][value="' + (s.regYear === 2027 ? '2027' : '2026') + '"]');
+    if (regR) regR.checked = true;
+    if (s.maintOn != null) $('#maintOn').checked = !!s.maintOn;
+    if (s.dealerVat != null) $('#dealerVat').checked = !!s.dealerVat;
 
-    touched.insurance = s._t ? !!s._t.insurance : true;
-    touched.maint = s._t ? !!s._t.maint : true;
-    touched.down = s._t ? !!s._t.down : true;
+    if (s._t) {
+      touched.insurance = !!s._t.insurance;
+      touched.maint = !!s._t.maint;
+      touched.down = !!s._t.down;
+    } else {
+      touched.insurance = true;
+      touched.maint = true;
+      touched.down = true;
+    }
     return true;
+  }
+
+  function load() {
+    var raw = null;
+    try { raw = localStorage.getItem(STORE); } catch (e) {}
+    if (!raw) return false;
+    var s;
+    try { s = JSON.parse(raw); } catch (e) { return false; }
+    return applyState(s);
+  }
+
+  function shareQuery() {
+    var s = lastState || readState();
+    var p = new URLSearchParams();
+    p.set('cls', s.carClass);
+    p.set('reg', String(s.regYear || 2026));
+    p.set('cc', String(s.cc));
+    p.set('age', String(s.age));
+    p.set('price', String(s.price));
+    p.set('pay', s.pay);
+    p.set('down', String(s.down));
+    p.set('months', String(s.months));
+    p.set('rate', String(s.rate));
+    p.set('salary', String(s.salary));
+    p.set('mileage', String(s.mileage));
+    p.set('ins', String(s.insurance));
+    p.set('maintOn', s.maintOn ? '1' : '0');
+    p.set('maint', String(s.maint));
+    p.set('fp', String(s.fuelPrice));
+    p.set('kmL', String(s.kmL));
+    p.set('cp', String(s.chargePrice));
+    p.set('kwhKm', String(s.kwhKm));
+    p.set('inc', String(s.incidental));
+    if (s.dealerVat) p.set('vat', '1');
+    return '?' + p.toString();
+  }
+
+  function loadFromUrl() {
+    var p;
+    try { p = new URLSearchParams(window.location.search); } catch (e) { return false; }
+    if (!p || !p.get('cls')) return false;
+    var get = function (k, fb) { return p.has(k) ? p.get(k) : fb; };
+    var n = function (k, fb) { var v = Number(get(k, fb)); return isFinite(v) ? v : fb; };
+    var s = {
+      carClass: p.get('cls'),
+      regYear: n('reg', 2026),
+      cc: n('cc', 0),
+      age: n('age', 5),
+      price: n('price', 0),
+      pay: get('pay', 'cash') === 'installment' ? 'installment' : 'cash',
+      down: n('down', 0),
+      months: n('months', 36),
+      rate: n('rate', 6.5),
+      salary: n('salary', 0),
+      mileage: n('mileage', 0),
+      insurance: n('ins', 0),
+      maintOn: get('maintOn', '1') === '1',
+      maint: n('maint', 0),
+      fuelPrice: n('fp', FUEL_PRICE),
+      kmL: n('kmL', 0),
+      chargePrice: n('cp', CHARGE_PRICE),
+      kwhKm: n('kwhKm', 0),
+      incidental: n('inc', 0),
+      dealerVat: get('vat', '0') === '1'
+    };
+    return applyState(s);
   }
 
   function setVal(sel, v) {
@@ -626,7 +716,7 @@
 
     $('#copyBtn').addEventListener('click', function () { copy(copyText(), $('#copyBtn')); });
     $('#shareBtn').addEventListener('click', function () {
-      copy('https://sw391011-png.github.io/car-cost/', $('#shareBtn'));
+      copy(window.location.origin + window.location.pathname + shareQuery(), $('#shareBtn'));
     });
 
     $('#mbarGo').addEventListener('click', function () {
@@ -648,7 +738,8 @@
 
   /* ── 시작 ─────────────────────────────── */
   function init() {
-    var restored = load();
+    var restored = loadFromUrl();
+    if (!restored) restored = load();
     var clsKey = (document.querySelector('input[name=carClass]:checked') || {}).value || 'small';
     applyClass(clsKey, restored);
     $('#loanFields').hidden = document.querySelector('input[name=pay]:checked').value !== 'installment';
