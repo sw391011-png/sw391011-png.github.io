@@ -2,9 +2,27 @@
  * 카카오 JavaScript 키가 없어 카카오 SDK 대신 기기 공유 시트(Web Share API)를 엽니다.
  * 휴대폰에서는 공유 목록에서 카카오톡을 고르면 되고, 공유 시트가 없는 브라우저(PC 등)는 링크를 복사합니다. */
 (function () {
-  function pageUrl() {
+  function pageUrl(method) {
     var c = document.querySelector('link[rel="canonical"]');
-    return (c && c.href) || location.href.split("#")[0];
+    var url;
+    try { url = new URL(c && c.href || location.pathname, location.origin); }
+    catch (e) { url = new URL(location.pathname, location.origin); }
+    if (url.origin !== location.origin) url = new URL(location.pathname, location.origin);
+    // 이전 유입의 UTM이나 해시(사용자 입력)를 재공유하지 않습니다.
+    url.search = "";
+    url.hash = "";
+    url.searchParams.set("utm_source", "rankingking_share");
+    url.searchParams.set("utm_medium", "referral");
+    url.searchParams.set("utm_campaign", "organic_share");
+    url.searchParams.set("utm_content", method);
+    return url.href;
+  }
+  function track(method) {
+    try {
+      if (typeof window.gtag === "function") {
+        window.gtag("event", "share", { method: method, content_type: "page" });
+      }
+    } catch (e) { /* 집계가 공유를 막지 않도록 */ }
   }
   function pageTitle() {
     return document.title.replace(/\s*\|\s*랭킹킹\s*$/, "");
@@ -14,8 +32,8 @@
     if (msg) msg.textContent = text;
   }
   function copy(box) {
-    var url = pageUrl();
-    function done() { say(box, "링크를 복사했어요. 카카오톡 대화창에 붙여 넣으세요."); }
+    var url = pageUrl("copy_link");
+    function done() { track("copy_link"); say(box, "링크를 복사했어요. 원하는 곳에 붙여 넣으세요."); }
     function fallback() {
       var t = document.createElement("textarea");
       t.value = url; t.setAttribute("readonly", ""); t.style.position = "fixed"; t.style.opacity = "0";
@@ -33,7 +51,8 @@
   }
   function share(box) {
     if (navigator.share) {
-      navigator.share({ title: pageTitle(), text: pageTitle() + " — 랭킹킹", url: pageUrl() })
+      navigator.share({ title: pageTitle(), text: pageTitle() + " — 랭킹킹", url: pageUrl("native_share") })
+        .then(function () { track("native_share"); })
         .catch(function (e) { if (!e || e.name !== "AbortError") copy(box); });
     } else {
       copy(box);
