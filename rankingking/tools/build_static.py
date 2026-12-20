@@ -681,7 +681,7 @@ def page(path, title, description, content, *, ranking=False, jsonld="", image=N
   {SHARE_BAR}
   <footer><nav aria-label="랭킹킹 안내">{nav}</nav></footer>
   <script src="{BASE}visit.js?v=4" defer></script>
-  <script src="{BASE}share.js?v=1" defer></script>{fresh_js}
+  <script src="{BASE}share.js?v=2" defer></script>{fresh_js}
 </body>
 </html>
 """
@@ -690,7 +690,7 @@ def page(path, title, description, content, *, ranking=False, jsonld="", image=N
 # 카카오톡 공유: 카카오 JavaScript 키가 저장소에 없어 카카오 SDK 대신 기기 공유 시트(Web Share API)를 연다.
 # 휴대폰에서는 공유 목록에 카카오톡이 뜨고, 공유 시트가 없는 PC에서는 링크를 복사해 붙여 넣게 한다(share.js).
 SHARE_BAR = ('<div class="rk-share" data-rk-share>'
-             '<button type="button" class="rk-share-btn rk-share-kakao" data-share>💬 카카오톡으로 공유</button>'
+             '<button type="button" class="rk-share-btn rk-share-kakao" data-share>공유하기</button>'
              '<button type="button" class="rk-share-btn" data-copy>🔗 링크 복사</button>'
              '<span class="rk-share-msg" role="status" aria-live="polite"></span></div>')
 
@@ -2940,6 +2940,39 @@ def newyear_row(x, item_index):
         f'<span class="rk-card-foot">{" · ".join(foot_bits)}</span></li>')
 
 
+def newyear_context(groups, when, item_index):
+    """Only promise groups actually rendered. Add a budget shortlist from observed rows."""
+    gids = {gid for gid, _, _, _ in groups}
+    topic = "다이어리·가계부·정리수납" if gids == {"record", "storage"} else (
+        "다이어리·가계부" if "record" in gids else "정리수납")
+    total = sum(len(picks) for _, _, _, picks in groups)
+    title = f"새해 {topic} 인기상품 {total}개 · 몰별 가격·순위 ({when}) | 랭킹킹"
+    desc = (f"새해 준비를 위한 {topic} 상품 {total}개를 상품명 키워드와 "
+            "쇼핑몰 공개 랭킹으로 골랐습니다. 몰별 관측 가격·순위와 가격 기록을 확인하세요. "
+            "몰마다 순위 기준이 다르며 실제 결제가는 달라질 수 있습니다.")
+    missing = ""
+    if "record" not in gids:
+        missing = '<p>다이어리·가계부 등 기록템은 현재 공개 랭킹에서 조건에 맞는 후보가 3개 미만이라 목록에 표시하지 않습니다.</p>'
+    elif "storage" not in gids:
+        missing = '<p>정리수납템은 현재 공개 랭킹에서 조건에 맞는 후보가 3개 미만이라 목록에 표시하지 않습니다.</p>'
+    shortlist = [x for gid, _, _, picks in groups if gid == "storage" for x in picks
+                 if x["m"] == "daiso" and 0 < num(x["p"].get("price")) <= 5000]
+    budget = ""
+    if shortlist:
+        shortlist.sort(key=lambda x: (num(x["p"].get("price")), x["rank"]))
+        links = []
+        for x in shortlist:
+            p = x["p"]
+            path = item_index.get((x["m"], x["id"]))
+            href = site_url(path) if path else app_url(x["m"], x["tabKey"], x["id"])
+            links.append(f'<li><a href="{escape(href)}">{escape(p["name"])}</a> · {money(p)}</li>')
+        budget = (f'<section class="ranking-section" id="budget-daiso"><h2>다이소 5천원 이하 정리수납템 {len(shortlist)}개</h2>'
+                  '<p class="ranking-basis">아래 전체 후보 중 다이소 표시가 5,000원 이하만 따로 모았습니다. '
+                  '배송비·옵션·매장 재고는 포함하지 않습니다. 구매 전 수납할 공간의 가로·세로·높이와 상품 규격을 확인하세요.</p>'
+                  f'<ul>{"".join(links)}</ul></section>')
+    return topic, title, desc, missing, budget
+
+
 def newyear_page():
     """새해 리셋 랜딩(newyear/)을 만든다. 보여 줄 그룹이 하나도 없으면 만들지 않는다."""
     item_index = {(m["m"], m["id"]): m["path"] for m in ITEM_MADE}
@@ -2956,10 +2989,7 @@ def newyear_page():
         NEWYEAR_DONE.clear()
         return {}
     total = sum(len(picks) for _, _, _, picks in groups)
-    title = f"새해 리셋 랭킹 — 다이어리·가계부·정리수납 많이 사는 순위 TOP {total} ({when}) | 랭킹킹"
-    desc = ("새해를 맞아 다이어리·달력·플래너·가계부와 정리함·수납함·서랍장·리빙박스를 "
-            f"{MALL_COUNT_TEXT} 랭킹에서 상품명 키워드로 모아 현재 순위·가격·최근 변동으로 "
-            "정리했습니다. 새해 준비템 가격 변동은 매일 갱신돼요.")
+    topic, title, desc, missing, budget = newyear_context(groups, when, item_index)
     jump = "".join(f'<a href="#{gid}">{escape(label)}</a>' for gid, label, _, _ in groups)
     sections = []
     for gid, label, note, picks in groups:
@@ -2969,17 +2999,18 @@ def newyear_page():
             f'<p class="ranking-basis">{escape(note)} 앞의 숫자는 그 몰 랭킹 순위입니다.</p>'
             f'<ul class="rk-cards" role="list">{rows}</ul></section>')
     content = (
-        '<section class="ranking-hero"><h1>🌅 새해 리셋 랭킹 — 기록템·정리수납템 '
-        f'{total}개</h1>'
+        f'<section class="ranking-hero"><h1>🌅 새해 리셋 랭킹 — {escape(topic)} {total}개</h1>'
         f'<p>{escape(desc)}</p>'
         f'<p>관측 {escape(when)} 기준 · 상품명에 다이어리·달력·플래너·가계부·정리·수납·서랍·'
         '리빙박스 같은 낱말이 있는 상품만 골랐습니다. 가격 판정은 2026-12-05부터 기록한 '
         '가격과 비교한 것이라 "기록 중 최저"까지만 말합니다.</p>'
-        f'<nav class="ranking-jump" aria-label="새해 리셋 분류 바로가기">{jump}</nav>'
-        f'<p class="ranking-links">{link("total.html", "통합 랭킹 TOP 100")} · '
+        + missing
+        + f'<nav class="ranking-jump" aria-label="새해 리셋 분류 바로가기">{jump}'
+        + ('<a href="#budget-daiso">다이소 5천원 이하</a>' if budget else '') + '</nav>'
+        + f'<p class="ranking-links">{link("total.html", "통합 랭킹 TOP 100")} · '
         f'{link(SEASON_DIR + "/newyear.html", "새해 준비 랭킹")} · '
         f'{link(ITEM_DIR + "/", "상품별 가격 기록")}</p></section>'
-        + "\n    ".join(sections)
+        + budget + "\n    ".join(sections)
         + '<section><h2>새해 준비템, 이렇게 챙기세요</h2>'
         '<p>새해 준비템 가격 변동은 매일 갱신돼요. 마음에 드는 상품은 랭킹 화면에서 '
         '하트(찜) 버튼을 눌러 두면 찜한 상품 목록에 모이고, 목표가를 정해 두면 '
@@ -3007,7 +3038,7 @@ def newyear_page():
     }))
     LAST_MOD[NEWYEAR_PATH] = kst_now().date().isoformat()
     NEWYEAR_DONE.clear()
-    NEWYEAR_DONE.update({"path": NEWYEAR_PATH, "count": total,
+    NEWYEAR_DONE.update({"path": NEWYEAR_PATH, "count": total, "topic": topic,
                          "groups": [(label, len(picks)) for _, label, _, picks in groups]})
     return dict(NEWYEAR_DONE)
 
@@ -3581,7 +3612,7 @@ def home():
             hub_rows.insert(3, (f"./{cfg['path']}", f"{cfg['emoji']} {cfg['name']}"))
     if NEWYEAR_DONE.get("path"):
         hub_rows.insert(3, (f"./{NEWYEAR_DONE['path']}",
-                            "🌅 새해 리셋 랭킹 — 다이어리·가계부·정리수납"))
+                            f"🌅 새해 리셋 랭킹 — {NEWYEAR_DONE['topic']}"))
     if YEAREND_DONE.get("path"):
         hub_rows.insert(3, (f"./{YEAREND_DONE['path']}", "📅 2026 연말 결산 — 12월 몰별 1위·많이 내린 상품"))
     hub_items = "".join(f'<li><a href="{href}">{escape(label)}</a></li>' for href, label in hub_rows)
@@ -3598,7 +3629,7 @@ def home():
     if NEWYEAR_DONE.get("path"):
         season_links.append(
             f'<li><a href="./{NEWYEAR_DONE["path"]}"><b>🌅 새해 리셋 랭킹</b> '
-            f'<span>다이어리·가계부·정리수납 {NEWYEAR_DONE.get("count", 0)}개 · 몰별 순위와 가격</span></a></li>')
+            f'<span>{escape(NEWYEAR_DONE["topic"])} {NEWYEAR_DONE.get("count", 0)}개 · 몰별 순위와 가격</span></a></li>')
     replace_block("SEASON-LINKS",
                   ('<section class="season-links" aria-labelledby="seasonTitle">\n'
                    '  <h2 id="seasonTitle">🎄 지금 열린 시즌 기획</h2>\n'
