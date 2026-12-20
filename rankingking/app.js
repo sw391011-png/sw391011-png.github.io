@@ -470,7 +470,7 @@
     if (state.extra.freedelivery && flags.indexOf("무료배송") === -1) return false;
     if (state.extra.early && flags.indexOf("새벽배송") === -1) return false;
     if (state.q) {
-      var hay = norm([p.name, p.brand, p.categoryText, p.summary, p.use, (p.tips || []).join(" ")].join(" "));
+      var hay = norm([p.name, p.brand, p.categoryText].join(" "));
       var toks = norm(state.q).split(/[,]/).filter(Boolean);
       for (var i = 0; i < toks.length; i++) { if (hay.indexOf(toks[i]) === -1) return false; }
     }
@@ -899,7 +899,6 @@
       '<div class="info">' +
         mallTag +
         '<p class="name">' + markName(p.name) + "</p>" +
-        (p.type === "vehicle" ? "" : '<p class="summary">' + esc(p.summary) + "</p>") +
         priceRow +
         verdictHTML(verdictOf(x.mall, p)) +
         (sub.length ? '<div class="sub-row">' + sub.join("") + "</div>" : "") +
@@ -1366,8 +1365,8 @@
       var gi = d && d.index ? d.index[mall + ":" + p.id] : undefined;
       var g = (gi === undefined || gi === null || !d.groups) ? null : d.groups[gi];
       if (!g) {
-        body.innerHTML = '<p class="cx-none">다른 19개 몰에서 <b>같은 상품을 찾지 못했어요</b>.<br>' +
-          "단독 판매이거나 이름이 달라 자동 비교가 어려운 상품입니다.</p>" +
+        body.innerHTML = '<p class="cx-none">수집한 다른 쇼핑몰에서 <b>같은 상품을 찾지 못했어요</b>.<br>' +
+          "비교 자료가 부족하거나 이름·옵션이 달라 자동 비교가 어려울 수 있어요. 단독 판매를 뜻하지는 않습니다.</p>" +
           '<p class="note">상품명·용량·묶음 수량을 기준으로 매일 자동 비교합니다. 같은 상품이 다른 몰에 들어오면 다음 갱신부터 표시됩니다.</p>';
         return;
       }
@@ -2747,12 +2746,9 @@
       voteSectionHTML(mall, p) +
       summaryBlock + stats + targetHTML(mall, p) + unitPriceHTML(p) + chartSec +
       crossSectionHTML(mall, p) +
-      '<div class="sec"><h3><span class="ico">💡</span>' + (p.type === "vehicle" ? "이 차종은" : "한눈에 보는 상품 특징") + '</h3><p class="lead">' + esc(p.summary) + "</p></div>" +
-      (p.use ? '<div class="sec"><h3><span class="ico">🧭</span>어디에 쓰면 좋을까요?</h3><p class="body-text">' + esc(p.use) + "</p></div>" : "") +
-      ((p.tips || []).length ? '<div class="sec"><h3><span class="ico">✅</span>활용 팁</h3><ul class="tips">' +
-        p.tips.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul>" +
-        '<p class="note">활용 팁은 상품명·카테고리·공식 설명에서 확인되는 정보를 바탕으로 정리한 안내이며, 공식 설명과 다를 수 있습니다.</p>' +
-        "</div>" : "") +
+      // 자동 생성 설명·사용법은 검증된 제조사 지침이 아니므로 표시하지 않습니다.
+      '<div class="sec"><h3><span class="ico">💡</span>구매 전 확인</h3>' +
+      '<p class="note">수집된 상품명·분류·가격을 참고하시고, 용도·사용법·주의사항은 공식 상품 페이지와 제품 표시를 확인하세요.</p></div>' +
       mineHTML +
       officialReview +
       '<div class="sec"><h3><span class="ico">📦</span>상품 정보</h3><table class="spec"><tbody>' + specRows + "</tbody></table>" + officialBlock + storeNote + "</div>" +
