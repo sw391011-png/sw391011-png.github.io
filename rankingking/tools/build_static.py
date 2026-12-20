@@ -3674,7 +3674,7 @@ def home():
     ns = "http://www.sitemaps.org/schemas/sitemap/0.9"
     ET.register_namespace("", ns)
     root = ET.Element(f"{{{ns}}}urlset")
-    paths = ["", "total.html", "ott.html", "guide.html", "privacy.html", "seller.html",
+    paths = ["", "en/", "ja/", "total.html", "ott.html", "guide.html", "privacy.html", "seller.html",
              "daiso-storage.html", "market-notes.html",
              "daiso-code/", "daiso-category/", "car-rank/", "daily-top1/", "daiso-checklist/", "test/", "gift/"]
     # 품번 검색·카테고리 1등·국산차 순위·날짜별 1등·매장 체크리스트는 data/*.json 을 브라우저에서 읽는
@@ -3682,7 +3682,7 @@ def home():
     # lastmod 는 원자료 갱신일을 쓴다.
     new_pages_day = str(data("index").get("updatedAt") or "")[:10]
     if new_pages_day:
-        for _np in ("daiso-code/", "daiso-category/", "car-rank/", "daily-top1/", "daiso-checklist/", "test/", "gift/"):
+        for _np in ("en/", "ja/", "daiso-code/", "daiso-category/", "car-rank/", "daily-top1/", "daiso-checklist/", "test/", "gift/"):
             LAST_MOD.setdefault(_np, new_pages_day)
     paths += [p for p in OUTPUT if p.startswith("malls/")]
     paths.append("weekly/")
