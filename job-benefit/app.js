@@ -540,7 +540,7 @@
       `· 조기재취업수당 참고(전액 남은 경우): ${won(r.early.amount)}`,
       '',
       '※ 실업인정 결과에 따라 실제 금액·입금일은 달라집니다. 정부 공식 서비스가 아닌 참고용 추정치입니다.',
-      '※ 계산: https://sw391011-png.github.io/job-benefit/'
+      '※ 계산: https://sw391011-png.github.io/job-benefit/' + shareQuery()
     ];
     return lines.filter((line) => line !== null).join('\n');
   }
@@ -571,6 +571,60 @@
     button.textContent = ok ? '복사했어요' : '복사하지 못했어요';
     button.classList.toggle('copied', ok);
     setTimeout(() => { button.textContent = '결과 복사하기'; button.classList.remove('copied'); }, 2200);
+  }
+
+  /* ── 내 조건 링크 공유 ─────────────────────────────────── */
+  function shareQuery() {
+    const p = new URLSearchParams();
+    const set = (key, id) => {
+      const el = $(id);
+      if (el && el.value !== '') p.set(key, el.value);
+    };
+    set('y', 'year');
+    set('age', 'age');
+    set('g', 'group');
+    set('b', 'band');
+    set('m', 'mode');
+    set('w', 'wage');
+    set('p', 'period');
+    set('ba', 'baseAmount');
+    set('kn', 'knownAmount');
+    set('h', 'hours');
+    set('d', 'lastDay');
+    const cap = form.querySelector('input[name="capScenario"]:checked');
+    p.set('cap', cap ? cap.value : 'current');
+    return '?' + p.toString();
+  }
+
+  function restoreFromUrl() {
+    let p;
+    try { p = new URLSearchParams(location.search); } catch (e) { return false; }
+    if (!p || !p.toString()) return false;
+    const map = { y: 'year', age: 'age', g: 'group', b: 'band', m: 'mode', w: 'wage', p: 'period', ba: 'baseAmount', kn: 'knownAmount', h: 'hours', d: 'lastDay' };
+    let any = false;
+    Object.keys(map).forEach((key) => {
+      if (!p.has(key)) return;
+      const el = $(map[key]);
+      if (el) { el.value = p.get(key); any = true; }
+    });
+    if (p.has('cap')) {
+      const r = form.querySelector(`input[name="capScenario"][value="${p.get('cap')}"]`);
+      if (r) r.checked = true;
+    }
+    return any;
+  }
+
+  async function copyShareLink() {
+    const button = $('shareLink');
+    const url = location.origin + location.pathname + shareQuery();
+    let ok = false;
+    if (navigator.clipboard && window.isSecureContext) {
+      try { await navigator.clipboard.writeText(url); ok = true; } catch (e) { ok = false; }
+    }
+    if (!ok) ok = copyFallback(url);
+    button.textContent = ok ? '링크 복사했어요' : '복사하지 못했어요';
+    button.classList.toggle('copied', ok);
+    setTimeout(() => { button.textContent = '내 조건 링크 복사'; button.classList.remove('copied'); }, 2200);
   }
 
   /* ── 예시 채우기 ──────────────────────────────────────── */
@@ -623,6 +677,7 @@
     button.addEventListener('click', () => applyExample(button.dataset.example));
   });
   $('copy').addEventListener('click', copyResult);
+  $('shareLink').addEventListener('click', copyShareLink);
   $('savePng').addEventListener('click', saveCard);
   $('sharePng').addEventListener('click', shareCard);
   $('cmpExample').addEventListener('click', () => applyExample('wage2027'));
@@ -634,10 +689,17 @@
   });
 
   /* ── 시작 ─────────────────────────────────────────────── */
+  const restoredFromUrl = restoreFromUrl();
   buildEligibility();
   syncMode();
   syncScope();
   reset(HINTS.fill);
   renderTimeline();
   renderCompare(null);
+  if (restoredFromUrl) {
+    syncMode();
+    syncScope();
+    renderTimeline();
+    render({ live: false });
+  }
 })();

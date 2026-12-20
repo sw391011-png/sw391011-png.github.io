@@ -96,10 +96,15 @@
     return { rows: rows, total: total, superKwh: superKwh, thresholds: th };
   }
 
+  /* 정액 복지할인의 '여름철' 확대 한도는 6~8월 기준으로 안내된다(heating-bill과 동일). */
+  function isSummerDiscountMonth(month) {
+    return month >= 6 && month <= 8;
+  }
+
   function discountAmount(gross, discountKey, month) {
     var d = DISCOUNTS[discountKey] || DISCOUNTS.none;
     if (!gross || gross <= 0 || d.kind === 'none') return { amount: 0, label: d.label };
-    var summer = seasonOf(month) === 'summer';
+    var summer = isSummerDiscountMonth(month);
     var cap = d.kind === 'rate' ? d.capSummer && summer ? d.capSummer : d.cap
       : (summer ? d.capSummer : d.cap);
     var raw = d.kind === 'rate' ? gross * d.rate : gross;
@@ -186,6 +191,7 @@
     TARIFF: TARIFF,
     DISCOUNTS: DISCOUNTS,
     seasonOf: seasonOf,
+    isSummerDiscountMonth: isSummerDiscountMonth,
     SEASON_LABEL: SEASON_LABEL,
     SEASON_MONTHS: SEASON_MONTHS,
     isSuperSeason: isSuperSeason,

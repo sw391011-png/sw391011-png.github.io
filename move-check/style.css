@@ -105,4 +105,3 @@ footer{color:var(--muted);font-size:.92rem;padding:7px 0 27px}
 }
 
 /* 광고가 채워지지 않으면 빈 영역을 남기지 않음 */
-.ad-slot:has(ins.adsbygoogle:empty){display:none}
