@@ -477,6 +477,51 @@
     return true;
   }
 
+  /* 다른 몰 1등 보기 — 다음 클릭으로 이어지는 링크 3개 */
+  var OTHER_PRIORITY = ["daiso", "oliveyoung", "musinsa", "costco", "kurly", "naver", "kakao", "emart", "samsung"];
+  function otherMallsFor(mall) {
+    var out = [];
+    var seen = {};
+    seen[mall] = 1;
+    var pool = OTHER_PRIORITY.concat((state.index && state.index.malls ? state.index.malls : []).map(function (m) { return m.key; }));
+    for (var i = 0; i < pool.length && out.length < 3; i++) {
+      var k = pool[i];
+      if (seen[k]) continue;
+      var meta = mallMeta(k);
+      if (!meta || !meta.tabs || !meta.tabs.length) continue;
+      seen[k] = 1;
+      out.push({ key: k, label: meta.label || k, tab: meta.tabs[0].key });
+    }
+    return out;
+  }
+  function otherFirstsHTML(mall) {
+    var list = otherMallsFor(mall);
+    if (!list.length) return "";
+    return '<span class="of-label">🏆 다른 몰 1등 보기</span>' + list.map(function (m) {
+      return '<button type="button" class="of-link" data-goto-mall="' + esc(m.key) + '" data-goto-tab="' + esc(m.tab) + '">' + esc(m.label) + ' 1등 <span aria-hidden="true">→</span></button>';
+    }).join("");
+  }
+  function renderOtherFirsts() {
+    var box = document.getElementById("otherFirsts");
+    if (!box) return;
+    if (state.mode !== "rank" || state.allMode || !state.mall) { box.hidden = true; return; }
+    var html = otherFirstsHTML(state.mall);
+    box.innerHTML = html;
+    box.hidden = !html;
+  }
+  function goOtherMall(key, tab) {
+    if (!mallMeta(key)) return;
+    if (state.mode !== "rank") setMode("rank", { hash: false });
+    closeSheet(false);
+    selectMall(key, tab || null, { hash: true, scroll: true });
+  }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-goto-mall]");
+    if (!b) return;
+    e.preventDefault();
+    goOtherMall(b.getAttribute("data-goto-mall"), b.getAttribute("data-goto-tab"));
+  });
+
   function apply() {
     var all = currentItems();
     state.filtered = sortFiltered(all.filter(passes));
@@ -501,6 +546,7 @@
       el.empty.hidden = true;
       appendChunk();
     }
+    renderOtherFirsts();
     setTimeout(mallFade, 0);
   }
 
@@ -2755,7 +2801,8 @@
       officialReview +
       '<div class="sec"><h3><span class="ico">📦</span>상품 정보</h3><table class="spec"><tbody>' + specRows + "</tbody></table>" + officialBlock + storeNote + "</div>" +
       '<div class="sec" style="padding-bottom:8px"><p class="note">가격·순위·후기 수는 수집 시점(' +
-        esc((currentData() && currentData().meta.updatedLabel) || "") + ") 기준입니다. 구매 전 공식몰에서 다시 확인하세요.</p></div>";
+        esc((currentData() && currentData().meta.updatedLabel) || "") + ") 기준입니다. 구매 전 공식몰에서 다시 확인하세요.</p></div>" +
+      (otherFirstsHTML(mall) ? '<div class="sec other-firsts-sheet"><h3><span class="ico">🏆</span>다른 몰 1등 보기</h3><div class="other-firsts">' + otherFirstsHTML(mall) + "</div></div>" : "");
   }
 
   function bindSheet(mall, p) {

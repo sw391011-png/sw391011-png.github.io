@@ -955,3 +955,10 @@ body.lefthand .corsi-grid{direction:rtl}
   .hero-copy .hero-note{order:7}
   .hero-copy .hero-facts{order:8}
 }
+
+/* 방법·FAQ 기본 접기 + RPC 오프라인 표시 (2026-12-21) */
+.panel.is-collapsed > :not(.panel-head){display:none}
+.panel-toggle{margin-left:auto;min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--line,#2a3550);background:transparent;color:var(--ink,#eef3ff);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.panel-toggle:hover{border-color:var(--muted,#8b9ac0)}
+.panel-toggle:focus-visible{outline:3px solid #93c5fd;outline-offset:2px}
+.rank-block.is-offline{border-style:dashed}

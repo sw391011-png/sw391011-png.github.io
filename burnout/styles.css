@@ -309,3 +309,17 @@ html[data-theme="light"] .btn--primary{color:#03110F}
   .breath[data-phase="out"]{opacity:.55}
   .gauge .fill,.bar i{transition:none}
 }
+
+/* 위기 상담 번호 상시 노출 · 예시 분포 추정 라벨 (2026-12-21) */
+.crisis-strip{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:center;
+  margin:0 auto;max-width:760px;padding:8px 14px;font-size:12px;line-height:1.5;color:var(--muted);
+  background:color-mix(in srgb, var(--surface-2, #141b30) 70%, transparent);border-bottom:1px solid var(--border, rgba(255,255,255,.12))}
+.crisis-strip .cs-lead{font-weight:800;color:var(--text)}
+.crisis-strip a{display:inline-flex;align-items:center;gap:4px;min-height:32px;padding:2px 6px;border-radius:8px;
+  color:var(--text);text-decoration:none;border:1px solid var(--border, rgba(255,255,255,.14))}
+.crisis-strip b{font-weight:800;color:var(--text);font-variant-numeric:tabular-nums}
+.crisis-strip a span{color:var(--muted);font-weight:600}
+.est-note{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;
+  color:var(--muted);border:1px dashed var(--border, rgba(255,255,255,.2));white-space:nowrap}
+.res-top{flex-wrap:wrap;gap:6px}
+.est-inline{font-weight:600;opacity:.85}
