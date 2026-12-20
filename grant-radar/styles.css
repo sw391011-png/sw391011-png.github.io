@@ -444,3 +444,9 @@ img,svg{display:block}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.001ms !important; transition-duration:.001ms !important; scroll-behavior:auto !important}
 }
+
+/* 추가 자격 입력은 작은 화면에서도 한 줄씩 충분히 넓게 배치합니다. */
+.exact-fields { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr)); margin:12px 0; }
+.exact-fields label { display:grid; gap:5px; font-size:.88rem; color:var(--ink-2); }
+.exact-fields input,.exact-fields select { min-width:0; width:100%; min-height:44px; padding:8px 10px; border:1px solid var(--line); border-radius:8px; color:var(--ink); background:var(--surface-3); font:inherit; }
+#removeLegacy[hidden] { display:none; }
