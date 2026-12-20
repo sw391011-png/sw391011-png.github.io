@@ -284,7 +284,7 @@ if(typeof document!=='undefined'){
     $('schedule-body').innerHTML=rows.map(r=>{
       const label=view==='year'?`${r.year}년차`:`${r.month}회`;
       const rateMark=view==='month'&&z.rows[r.month-2]&&z.rows[r.month-2].apr!==r.apr?` <span class="pill">${r.apr/RATE_SCALE}%</span>`:'';
-      return `<tr${r.extra?' class="has-extra"':''}><th scope="row">${label}${rateMark}</th><td>${NUM.format(r.payment)}</td><td>${NUM.format(r.principal)}</td><td>${NUM.format(r.interest)}</td>${hasExtra?`<td>${r.extra?NUM.format(r.extra)+(r.fee?`<small>수수료 ${NUM.format(r.fee)}</small>`:''):'–'}</td>`:''}<td>${NUM.format(r.balance)}</td></tr>`;
+      return `<tr${r.extra?' class="has-extra"':''}><th scope="row">${label}${rateMark}</th><td data-label="납입액">${NUM.format(r.payment)}</td><td data-label="원금">${NUM.format(r.principal)}</td><td data-label="이자">${NUM.format(r.interest)}</td>${hasExtra?`<td data-label="추가 상환">${r.extra?NUM.format(r.extra)+(r.fee?`<small>수수료 ${NUM.format(r.fee)}</small>`:''):'–'}</td>`:''}<td data-label="남은 원금">${NUM.format(r.balance)}</td></tr>`;
     }).join('');
     const shown=Math.min(rows.length,src.length),remaining=src.length-shown,unit=view==='year'?'년':'회';
     $('schedule-count').textContent=`전체 ${src.length}${unit} 중 ${shown}${unit} 표시`;
@@ -376,9 +376,14 @@ if(typeof document!=='undefined'){
       const firstDiff=suites[best].first-z.first;
       const firstTxt=firstDiff>0?`첫 달은 ${won(firstDiff)} 더`:(firstDiff<0?`첫 달은 ${won(-firstDiff)} 덜`:'첫 달은 같은 금액을');
       $('compare-note').textContent=`총이자가 가장 적은 건 ${METHOD[best].name}이에요. 선택한 ${METHOD[method].name}보다 ${won(d)} 적지만 ${firstTxt} 내요.`;
+      $('tradeoff').innerHTML=`<strong>${METHOD[best].name}</strong>이 총이자 ${won(d)} 적지만, <strong>첫 달 납입은 ${firstDiff===0?'같아요':won(Math.abs(firstDiff))+(firstDiff>0?' 더 내요':' 덜 내요')}.</strong>`;
     }else{
+      const second=Object.keys(METHOD).filter(k=>k!==method).sort((a,b2)=>suites[a].totalInterest-suites[b2].totalInterest)[0];
+      const diffFirst=suites[second].first-z.first;
       $('compare-note').textContent=`${METHOD[method].name}의 총이자가 네 방식 중 가장 적어요. 다만 첫 달·마지막 달 부담은 카드마다 달라요.`;
+      $('tradeoff').innerHTML=`<strong>${METHOD[method].name}</strong>이 총이자 가장 적음 · 첫 달 ${won(z.first)}`+(diffFirst<0?` <strong>(${METHOD[second].name}보다 ${won(-diffFirst)} 더)</strong>`:diffFirst>0?` <strong>(${METHOD[second].name}보다 ${won(diffFirst)} 적게)</strong>`:'');
     }
+    $('tradeoff').hidden=false;
     drawSchedule(z,method);
     drawChart(z);
     limits();
@@ -419,7 +424,7 @@ if(typeof document!=='undefined'){
     $('primary-caption').textContent='예상 첫 달 납입금';
     $('primary').textContent='조건을 입력해 주세요';
     $('primary-note').textContent=msg;
-    $('metrics').hidden=true;$('effect').hidden=true;
+    $('metrics').hidden=true;$('effect').hidden=true;$('tradeoff').hidden=true;
     for(const id of ['compare','schedule','chart-sec'])$(id).hidden=true;
     $('compare-note').textContent='';limits();
   }

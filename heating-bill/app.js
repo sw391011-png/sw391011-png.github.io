@@ -34,7 +34,7 @@
 
   var QUARTERS = {
     '2026Q4': { label: '2026년 4분기 (10~12월)', fuel: 5.0, note: '한전 2026-09-21 공지 기준 +5.0원/kWh' },
-    '2027Q1': { label: '2027년 1분기 (1~3월)', fuel: 5.0, note: '2027년 1분기 연료비조정단가는 2026-12-21 공지 예정이었지만 작성 시점에는 공식 발표 전이에요. 보도(12-14) 기준 +5.0원 유지 전망을 적용했으니, 한전 공지 확인 후 직접 입력으로 바꿔 주세요.' },
+    '2027Q1': { label: '2027년 1분기 (1~3월)', fuel: 5.0, note: '2026-12-21 02시 확인 기준 2027년 1분기 연료비조정단가는 아직 한전 공식 공지 전이에요(12-21 공지 예정). 12-14 보도 기준 +5.0원 19분기 연속 유지 전망을 적용했으니, 한전 공지 확인 후 직접 입력으로 바꿔 주세요.' },
     custom: { label: '직접 입력', fuel: null, note: '한전 공지·고지서의 연료비조정단가를 직접 넣어 주세요. 범위는 ±5원입니다.' }
   };
   var STORE_KEY = 'heating-bill.v1';
@@ -49,7 +49,8 @@
     discount: 'none',
     month: new Date().getMonth() + 1,
     quarter: '2026Q4',
-    fuel: 5.0
+    fuel: 5.0,
+    target: 0
   };
 
   var state = {
@@ -63,6 +64,7 @@
     month: DEFAULTS.month,
     quarter: DEFAULTS.quarter,
     fuel: DEFAULTS.fuel,
+    target: DEFAULTS.target,
     appliances: APPLIANCES.map(function (a) {
       return { id: a.id, watts: a.watts, hours: a.hours, on: a.on };
     })
@@ -92,6 +94,8 @@
     quarterSelect: $('quarterSelect'),
     fuelInput: $('fuelInput'),
     quarterHint: $('quarterHint'),
+    targetInput: $('targetInput'),
+    targetWarn: $('targetWarn'),
     discount: $('discount'),
     familyHint: $('familyHint'),
     familyApply: $('familyApply'),
@@ -170,6 +174,7 @@
       if (isFinite(s.month) && s.month >= 1 && s.month <= 12) state.month = Math.round(Number(s.month));
       if (typeof s.quarter === 'string' && QUARTERS[s.quarter]) state.quarter = s.quarter;
       if (isFinite(s.fuel)) state.fuel = clamp(Number(s.fuel), -5, 5);
+      if (isFinite(s.target)) state.target = clamp(Math.round(Number(s.target)), 0, 3000);
       if (Array.isArray(s.appliances)) {
         s.appliances.forEach(function (a) {
           var t = state.appliances.filter(function (x) { return x.id === a.id; })[0];
@@ -358,6 +363,7 @@
     el.discount.value = state.discount;
     el.monthHint.textContent = MONTH_HINT[C.seasonOf(state.month)];
     el.quarterSelect.value = state.quarter;
+    if (el.targetInput && document.activeElement !== el.targetInput) el.targetInput.value = String(state.target || 0);
     el.fuelInput.value = String(state.fuel);
     el.fuelInput.disabled = state.quarter !== 'custom';
     el.quarterHint.textContent = QUARTERS[state.quarter].note;
@@ -446,6 +452,28 @@
       el.gaugeNote.classList.remove('is-warn');
     }
     el.gaugeNote.innerHTML = note;
+
+    // ── 목표 사용량 경고 ──
+    var target = Math.max(0, Number(state.target) || 0);
+    if (el.targetWarn) {
+      if (target > 0 && bill.usage > 0) {
+        var optsT = { contract: state.contract, month: state.month, discount: state.discount, fuelAdjust: state.fuel };
+        var tBill = C.calcBill(target, optsT);
+        var overKwh = bill.usage - target;
+        el.targetWarn.hidden = false;
+        if (overKwh > 0) {
+          el.targetWarn.classList.add('is-over');
+          el.targetWarn.innerHTML = '⚠ 목표 ' + fmt(target) + 'kWh를 <b>' + fmt(overKwh) + 'kWh 초과</b> 예상 — 약 <b>+' + fmt(bill.total - tBill.total) + '원</b> 더 나가요.';
+        } else {
+          el.targetWarn.classList.remove('is-over');
+          el.targetWarn.innerHTML = '✓ 목표 ' + fmt(target) + 'kWh까지 <b>' + fmt(-overKwh) + 'kWh</b> 남았어요 · 목표 사용 시보다 약 ' + fmt(tBill.total - bill.total) + '원 적어요.';
+        }
+      } else {
+        el.targetWarn.hidden = true;
+      }
+    }
+
+    renderGuide(bill);
 
     // 게이지 채우기
     var segs = el.gaugeTrack.querySelectorAll('.gseg i');
@@ -543,6 +571,33 @@
 
     lastCopyText = buildCopyText(res);
     saveState();
+  }
+
+  function renderGuide(bill) {
+    var c = C.TARIFF.contracts[bill.contract];
+    var th = bill.thresholds;
+    var opts = { contract: bill.contract, month: bill.month, discount: 'none', fuelAdjust: bill.fuelRate };
+    var b1 = C.calcBill(th[1], opts), b2 = C.calcBill(th[1] + 1, opts);
+    var jump = b2.total - b1.total;
+    var g = function (id) { return document.getElementById(id); };
+    if (g('guideBoundaryTag')) {
+      g('guideBoundaryTag').textContent = th[1] + 'kWh 경계';
+      g('guideBoundaryTitle').textContent = '1kWh 더 썼을 뿐인데 +' + fmt(jump) + '원';
+      g('guideBoundaryBody').innerHTML = '전력량요금은 구간별로 나눠 계산하지만 <b>기본요금은 도달한 구간 금액 하나</b>만 붙어요. ' + c.label + ' 기준 ' + th[1] + 'kWh는 ' + fmt(b1.total) + '원, ' + (th[1] + 1) + 'kWh는 ' + fmt(b2.total) + '원이에요. 기본요금이 ' + fmt(c.basic[1]) + '원에서 ' + fmt(c.basic[2]) + '원으로 오르고 넘는 1kWh에는 ' + fmtRate(c.rates[2]) + '이 붙기 때문이에요.';
+    }
+    if (g('guideSuperTitle')) {
+      g('guideSuperTag').textContent = bill.superSeason ? bill.seasonLabel + ' 슈퍼유저' : '슈퍼유저 안내';
+      g('guideSuperTitle').textContent = '1,000kWh 넘으면 kWh당 ' + fmtRate(c.superRate);
+      var superEx = C.calcBill(1200, opts);
+      g('guideSuperBody').innerHTML = '12~2월과 7~8월에는 월 1,000kWh를 넘는 부분에 슈퍼유저 단가가 붙어요. ' + c.label + ' ' + fmtRate(c.superRate) + '원(3단계 ' + fmtRate(c.rates[2]) + '원의 약 ' + (c.superRate / c.rates[2]).toFixed(1) + '배)이에요. ' + c.label + '으로 1,200kWh를 쓰는 ' + (bill.superSeason ? bill.month + '월' : '동계·하계') + '이면 청구액이 약 ' + fmt(superEx.total) + '원까지 올라가요.';
+    }
+    if (g('guideHeaterTitle')) {
+      var kwh3 = C.applianceKwh(2000, 3), kwh1 = C.applianceKwh(2000, 1);
+      var baseU = 350;
+      var b0 = C.calcBill(baseU, opts), b3 = C.calcBill(baseU + kwh3, opts), b1h = C.calcBill(baseU + kwh3 - kwh1, opts);
+      g('guideHeaterTitle').textContent = '온풍기 하루 3시간 = 한 달 ' + fmtKwh(kwh3) + 'kWh';
+      g('guideHeaterBody').innerHTML = '2,000W 온풍기를 하루 3시간 켜면 한 달 ' + fmtKwh(kwh3) + 'kWh를 더 써요. ' + baseU + 'kWh를 쓰던 집이 ' + fmt(baseU + kwh3) + 'kWh가 되어 ' + th[1] + 'kWh 경계를 넘고, 전기요금은 ' + fmt(b0.total) + '원에서 약 ' + fmt(b3.total) + '원으로 뛰어요. 하루 1시간만 줄여도 ' + fmt(baseU + kwh3 - kwh1) + 'kWh가 되어 약 ' + fmt(b1h.total) + '원으로 내려가요. (' + c.label + ' · ' + bill.month + '월 기준)';
+    }
   }
 
   function buildCopyText(res) {
@@ -684,6 +739,18 @@
       syncUsageBits();
       update();
     });
+
+    if (el.targetInput) {
+      el.targetInput.addEventListener('input', function () {
+        var v = Number(el.targetInput.value);
+        if (!isFinite(v)) return;
+        state.target = clamp(Math.round(v), 0, 3000);
+        update();
+      });
+      el.targetInput.addEventListener('blur', function () {
+        el.targetInput.value = String(state.target || 0);
+      });
+    }
 
     el.meterDays.addEventListener('input', function () {
       var d = Number(el.meterDays.value);

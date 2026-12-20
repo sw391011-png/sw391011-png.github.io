@@ -64,6 +64,10 @@
     fName: $('#fName'),
     fPrice: $('#fPrice'),
     fTarget: $('#fTarget'),
+    fTargetAmount: $('#fTargetAmount'),
+    fResale: $('#fResale'),
+    fCare: $('#fCare'),
+    targetAmountHint: $('#targetAmountHint'),
     fDate: $('#fDate'),
     fMemo: $('#fMemo'),
     catOptions: $('#catOptions'),
@@ -90,10 +94,24 @@
   const num = (n) => Math.round(Number(n) || 0);
   const won = (n) => num(n).toLocaleString('ko-KR') + '원';
 
-  const perUse = (item) => (item.uses.length ? item.price / item.uses.length : item.price);
-  const achievedPct = (item) => clamp((item.uses.length / item.target) * 100, 0, 100);
-  const remaining = (item) => Math.max(0, item.target - item.uses.length);
-  const isDone = (item) => item.uses.length >= item.target;
+  // 실질 비용 = 구매가 + 관리비 − 예상 중고 판매가 (0원 미만은 0)
+  const netCostOf = (item) => {
+    const gross = num(item.price) + Math.max(0, num(item.care));
+    const resale = clamp(num(item.resale), 0, gross);
+    return Math.max(0, gross - resale);
+  };
+  // 목표 횟수: 목표 회당 금액이 있으면 ceil(실질 비용 ÷ 목표 회당 금액), 없으면 저장된 목표 횟수
+  const goalOf = (item) => {
+    if (num(item.targetAmount) > 0) {
+      const nc = netCostOf(item);
+      return clamp(Math.max(1, Math.ceil(nc / num(item.targetAmount))), 1, 99999);
+    }
+    return item.target;
+  };
+  const perUse = (item) => (item.uses.length ? netCostOf(item) / item.uses.length : netCostOf(item));
+  const achievedPct = (item) => clamp((item.uses.length / goalOf(item)) * 100, 0, 100);
+  const remaining = (item) => Math.max(0, goalOf(item) - item.uses.length);
+  const isDone = (item) => item.uses.length >= goalOf(item);
 
   function esc(str) {
     return String(str == null ? '' : str)
@@ -134,7 +152,11 @@
       if (!raw || typeof raw !== 'object') return null;
       const name = String(raw.name || '').trim().slice(0, 40);
       const price = Math.round(Number(raw.price));
-      const target = Math.round(Number(raw.target));
+      const targetAmount = Math.max(0, Math.round(Number(raw.targetAmount) || 0));
+      const resale = Math.max(0, Math.round(Number(raw.resale) || 0));
+      const care = Math.max(0, Math.round(Number(raw.care) || 0));
+      let target = Math.round(Number(raw.target));
+      if (targetAmount > 0 && (!Number.isFinite(target) || target < 1)) target = 1;
       if (!name || !Number.isFinite(price) || price <= 0 || !Number.isFinite(target) || target < 1) return null;
       const cat = CAT_MAP.has(raw.category) ? raw.category : 'etc';
       let uses = Array.isArray(raw.uses) ? raw.uses : [];
@@ -149,6 +171,9 @@
         category: cat,
         price: Math.min(price, 999999999),
         target: Math.min(target, 99999),
+        targetAmount: Math.min(targetAmount, 99999999),
+        resale: Math.min(resale, 999999999),
+        care: Math.min(care, 999999999),
         purchaseDate: typeof raw.purchaseDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.purchaseDate)
           ? raw.purchaseDate : todayInputValue(),
         memo: String(raw.memo || '').slice(0, 120),
@@ -255,7 +280,7 @@
     const totalUses = items.reduce((s, i) => s + i.uses.length, 0);
     const done = items.filter(isDone).length;
     const avg = items.length
-      ? items.reduce((s, i) => s + Math.min(1, i.uses.length / i.target), 0) / items.length * 100
+      ? items.reduce((s, i) => s + Math.min(1, i.uses.length / goalOf(i)), 0) / items.length * 100
       : 0;
     return { count: items.length, totalSpent, totalUses, done, avg };
   }
@@ -276,6 +301,10 @@
         return arr.sort((a, b) => cost(b) - cost(a));
       case 'recent':
         return arr.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+      case 'idle': {
+        const lastUse = (i) => i.uses.length ? new Date(i.uses[i.uses.length - 1]).getTime() : 0;
+        return arr.sort((a, b) => lastUse(a) - lastUse(b) || new Date(a.createdAt) - new Date(b.createdAt));
+      }
       case 'done':
         return arr.sort((a, b) =>
           (isDone(b) ? 1 : 0) - (isDone(a) ? 1 : 0) ||
@@ -350,6 +379,8 @@
     const pct = achievedPct(item);
     const rem = remaining(item);
     const cost = perUse(item);
+    const goal = goalOf(item);
+    const nc = netCostOf(item);
 
     let hint;
     if (done) hint = '본전 달성! 앞으로 쓰는 만큼이 이득이에요';
@@ -364,7 +395,7 @@
             ${done ? `<span class="badge-done" data-done-badge><span aria-hidden="true">✓</span> 본전 달성</span>` : ''}
           </span>
           <span class="card-name">${esc(item.name)}</span>
-          <span class="card-sub">${won(item.price)} · 목표 ${item.target.toLocaleString('ko-KR')}회</span>
+          <span class="card-sub">${won(nc)}${nc !== item.price ? ' 실질' : ''} · 목표 ${goal.toLocaleString('ko-KR')}회${item.targetAmount > 0 ? ` · 회당 ${won(item.targetAmount)} 목표` : ''}</span>
         </button>
 
         <div class="card-metric">
@@ -378,7 +409,7 @@
           <span data-bar style="width:${pct}%"></span>
         </div>
         <div class="progress-meta">
-          <span>${uses.toLocaleString('ko-KR')} / ${item.target.toLocaleString('ko-KR')}회</span>
+          <span>${uses.toLocaleString('ko-KR')} / ${goal.toLocaleString('ko-KR')}회</span>
           <b data-pct>${Math.round(pct)}%</b>
         </div>
         <p class="card-hint" data-hint><span class="dot" aria-hidden="true"></span>${hint}</p>
@@ -474,7 +505,7 @@
 
     const meta = $('.progress-meta', card);
     if (meta) {
-      meta.innerHTML = `<span>${uses.toLocaleString('ko-KR')} / ${item.target.toLocaleString('ko-KR')}회</span><b data-pct>${Math.round(pct)}%</b>`;
+      meta.innerHTML = `<span>${uses.toLocaleString('ko-KR')} / ${goalOf(item).toLocaleString('ko-KR')}회</span><b data-pct>${Math.round(pct)}%</b>`;
     }
 
     const hint = $('[data-hint]', card);
@@ -556,7 +587,7 @@
       const rect = (sourceEl || card || el.confetti).getBoundingClientRect();
       confettiBurst(rect.left + rect.width / 2, rect.top + rect.height / 2);
       toast('본전 달성!', {
-        sub: `${item.name} · ${item.target.toLocaleString('ko-KR')}회 사용 완료`,
+        sub: `${item.name} · ${goalOf(item).toLocaleString('ko-KR')}회 사용 완료`,
         icon: '🎉', gold: true, duration: 4600,
       });
     } else {
@@ -611,8 +642,9 @@
 
   function chartHTML(item) {
     const uses = item.uses.length;
-    const maxN = Math.max(item.target, uses, 2);
-    const price = item.price;
+    const goal = goalOf(item);
+    const maxN = Math.max(goal, uses, 2);
+    const price = netCostOf(item);
     const W = 320, H = 118, padL = 8, padR = 8, padT = 12, padB = 10;
     const lnMax = Math.log(maxN);
     const xOf = (n) => padL + ((W - padL - padR) * (lnMax === 0 ? 0 : Math.log(n) / lnMax));
@@ -633,14 +665,14 @@
 
     const curN = Math.max(1, uses);
     const cx = xOf(curN), cy = yOf(curN);
-    const tx = xOf(item.target), ty = yOf(item.target);
+    const tx = xOf(goal), ty = yOf(goal);
 
     return `
       <div class="chart-wrap">
         <svg viewBox="0 0 ${W} ${H}" role="img"
              aria-label="${uses
                ? `사용 ${uses.toLocaleString('ko-KR')}회 기준, 1회당 비용이 ${won(price)}에서 ${won(perUse(item))}까지 줄어드는 그래프`
-               : `목표 ${item.target.toLocaleString('ko-KR')}회까지 1회당 비용이 ${won(price)}에서 ${won(price / item.target)}으로 줄어드는 그래프`}">
+               : `목표 ${goal.toLocaleString('ko-KR')}회까지 1회당 비용이 ${won(price)}에서 ${won(price / goal)}으로 줄어드는 그래프`}">
           <defs>
             <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stop-color="#3182f6" stop-opacity=".22" />
@@ -660,19 +692,20 @@
           <span><i style="background:#3182f6"></i>사용할수록 1회당 비용</span>
           ${uses
             ? `<span><i style="background:#f5a623"></i>지금 ${uses.toLocaleString('ko-KR')}회 · ${won(perUse(item))}</span>`
-            : `<span><i style="background:#f5a623"></i>목표 ${item.target.toLocaleString('ko-KR')}회면 ${won(item.price / item.target)}</span>`}
+            : `<span><i style="background:#f5a623"></i>목표 ${goal.toLocaleString('ko-KR')}회면 ${won(price / goal)}</span>`}
         </div>
       </div>`;
   }
 
   function costChipsHTML(item) {
-    const price = item.price;
+    const price = netCostOf(item);
+    const goal = goalOf(item);
     const uses = item.uses.length;
     let chips;
     if (uses === 0) {
-      chips = [1, 10].filter(n => n < item.target).map(n =>
+      chips = [1, 10].filter(n => n < goal).map(n =>
         `<span class="cost-chip">${n}회 <b>${won(price / n)}</b></span>`);
-      chips.push(`<span class="cost-chip now">목표 ${item.target.toLocaleString('ko-KR')}회 <b>${won(price / item.target)}</b></span>`);
+      chips.push(`<span class="cost-chip now">목표 ${goal.toLocaleString('ko-KR')}회 <b>${won(price / goal)}</b></span>`);
     } else {
       chips = [1, 10, 50, 100].filter(n => n < uses).map(n =>
         `<span class="cost-chip">${n}회 <b>${won(price / n)}</b></span>`);
@@ -687,6 +720,10 @@
     const pct = achievedPct(item);
     const done = isDone(item);
     const cost = perUse(item);
+    const goal = goalOf(item);
+    const nc = netCostOf(item);
+    const heldDays = item.purchaseDate ? Math.max(1, Math.floor((Date.now() - new Date(item.purchaseDate + 'T00:00:00').getTime()) / 86400000) + 1) : 0;
+    const daily = heldDays ? nc / heldDays : 0;
     const log = groupLog(item);
     const shownLog = log.slice(0, logLimit);
     const moreLog = log.length - shownLog.length;
@@ -703,7 +740,7 @@
         <div>
           <span class="dh-label">지금 1회당 비용</span>
           <strong class="dh-value">${won(cost)}</strong>
-          <span class="dh-down${uses ? '' : ' muted'}">${uses ? `구매가 대비 ${(100 - (cost / item.price) * 100).toFixed(1)}% 절감` : '아직 사용 기록이 없어요'}</span>
+          <span class="dh-down${uses ? '' : ' muted'}">${uses ? `${nc !== item.price ? '실질 비용' : '구매가'} 대비 ${(100 - (cost / Math.max(1, nc)) * 100).toFixed(1)}% 절감` : '아직 사용 기록이 없어요'}</span>
         </div>
         <div class="dh-ring" role="img" aria-label="본전 달성률 ${Math.round(pct)}퍼센트">
           <svg viewBox="0 0 74 74" width="74" height="74" aria-hidden="true">
@@ -718,16 +755,27 @@
       <dl class="detail-stats">
         <div><dt>구매가</dt><dd>${won(item.price)}</dd></div>
         <div><dt>사용 횟수</dt><dd>${uses.toLocaleString('ko-KR')}회</dd></div>
-        <div><dt>목표 횟수</dt><dd>${item.target.toLocaleString('ko-KR')}회</dd></div>
-        <div><dt>${done ? '본전 이후 추가' : '본전까지'}</dt><dd>${done ? `${(uses - item.target).toLocaleString('ko-KR')}회` : `${remaining(item).toLocaleString('ko-KR')}회`}</dd></div>
+        <div><dt>목표 횟수</dt><dd>${goal.toLocaleString('ko-KR')}회</dd></div>
+        <div><dt>${done ? '본전 이후 추가' : '본전까지'}</dt><dd>${done ? `${(uses - goal).toLocaleString('ko-KR')}회` : `${remaining(item).toLocaleString('ko-KR')}회`}</dd></div>
       </dl>
+
+      ${(item.resale > 0 || item.care > 0 || item.targetAmount > 0) ? `
+      <div class="net-box">
+        <h3>실질 비용 <span>중고 판매·관리비 반영</span></h3>
+        <div class="net-line"><span>구매가</span><b>${won(item.price)}</b></div>
+        ${item.care > 0 ? `<div class="net-line"><span>관리비·수리비</span><b>+${won(item.care)}</b></div>` : ''}
+        ${item.resale > 0 ? `<div class="net-line"><span>예상 중고 판매가</span><b>−${won(item.resale)}</b></div>` : ''}
+        <div class="net-line total"><span>실질 비용</span><b>${won(nc)}</b></div>
+        ${heldDays ? `<div class="net-line"><span>보유 ${heldDays.toLocaleString('ko-KR')}일 · 하루 평균</span><b>${won(daily)}/일</b></div>` : ''}
+        ${item.targetAmount > 0 ? `<div class="net-line"><span>목표 회당 ${won(item.targetAmount)} → 목표</span><b>${goal.toLocaleString('ko-KR')}회</b></div>` : ''}
+      </div>` : ''}
 
       <div class="detail-progress">
         <div class="bar" role="progressbar" aria-label="본전 달성률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(pct)}">
           <span style="width:${pct}%; background:${done ? 'linear-gradient(90deg,#ffd166,#f5a623)' : ''}"></span>
         </div>
         <div class="progress-meta">
-          <span>${uses.toLocaleString('ko-KR')} / ${item.target.toLocaleString('ko-KR')}회</span>
+          <span>${uses.toLocaleString('ko-KR')} / ${goal.toLocaleString('ko-KR')}회</span>
           <b style="${done ? 'color:#b26b00' : ''}">${Math.round(pct)}%</b>
         </div>
       </div>
@@ -743,7 +791,7 @@
       ${item.memo ? `<p class="memo-box">📝 ${esc(item.memo)}</p>` : ''}
 
       <section class="detail-section" aria-labelledby="chartTitle">
-        <h3 id="chartTitle">1회당 비용 변화 <span>${uses ? `${won(item.price)} → ${won(cost)}` : `목표 ${item.target.toLocaleString('ko-KR')}회까지`}</span></h3>
+        <h3 id="chartTitle">1회당 비용 변화 <span>${uses ? `${won(nc)} → ${won(cost)}` : `목표 ${goal.toLocaleString('ko-KR')}회까지`}</span></h3>
         ${chartHTML(item)}
         ${costChipsHTML(item)}
       </section>
@@ -771,7 +819,7 @@
         <button class="ghost-btn" type="button" data-act="edit">수정</button>
         <button class="danger-btn" type="button" data-act="delete">삭제</button>
       </div>
-      <p class="meta-line">${item.purchaseDate ? `${prettyDate(item.purchaseDate)} 구매 · ` : ''}1회당 비용은 구매가 ÷ 사용 횟수로 계산해요</p>
+      <p class="meta-line">${item.purchaseDate ? `${prettyDate(item.purchaseDate)} 구매 · ` : ''}1회당 비용은 (구매가${item.care > 0 ? ' + 관리비' : ''}${item.resale > 0 ? ' − 예상 판매가' : ''}) ÷ 사용 횟수로 계산해요</p>
     `;
 
     if (opts.keepScroll) el.detailBody.scrollTop = bodyScroll;
@@ -802,7 +850,7 @@
       `${item.name} · ${won(item.price)}`,
       `${uses.toLocaleString('ko-KR')}회 사용 · 1회당 ${won(perUse(item))}`,
       done
-        ? `본전 달성! 목표 ${item.target.toLocaleString('ko-KR')}회를 넘겼어요 (${pct}%)`
+        ? `본전 달성! 목표 ${goalOf(item).toLocaleString('ko-KR')}회를 넘겼어요 (${pct}%)`
         : `본전까지 ${remaining(item)}회 남았어요 (${pct}%)`,
       SHARE_URL,
     ];
@@ -901,6 +949,9 @@
       el.fName.value = item.name;
       el.fPrice.value = Number(item.price).toLocaleString('ko-KR');
       el.fTarget.value = item.target;
+      el.fTargetAmount.value = item.targetAmount ? Number(item.targetAmount).toLocaleString('ko-KR') : '';
+      el.fResale.value = item.resale ? Number(item.resale).toLocaleString('ko-KR') : '';
+      el.fCare.value = item.care ? Number(item.care).toLocaleString('ko-KR') : '';
       el.fDate.value = item.purchaseDate || todayInputValue();
       el.fMemo.value = item.memo || '';
       setFormCategory(item.category);
@@ -912,6 +963,7 @@
     }
     el.fDate.max = todayInputValue();
     updatePresetState();
+    updateGoalPreview();
     openSheet(el.formSheet, { focus: true });
     setTimeout(() => el.fName.focus({ preventScroll: true }), 320);
   }
@@ -923,6 +975,24 @@
     });
   }
 
+  function rawDigits(input) { return input && input.value ? Number(input.value.replace(/[^\d]/g, '') || 0) : 0; }
+
+  function updateGoalPreview() {
+    if (!el.targetAmountHint) return;
+    const price = rawDigits(el.fPrice);
+    const care = rawDigits(el.fCare);
+    const resale = rawDigits(el.fResale);
+    const ta = rawDigits(el.fTargetAmount);
+    const gross = price + care;
+    const net = Math.max(0, gross - Math.min(resale, gross));
+    if (ta > 0 && net > 0) {
+      const n = Math.max(1, Math.ceil(net / ta));
+      el.targetAmountHint.textContent = `실질 비용 ${won(net)} ÷ ${won(ta)} → 목표 ${n.toLocaleString('ko-KR')}회로 자동 계산돼요.`;
+    } else {
+      el.targetAmountHint.textContent = '금액으로 목표를 잡으면 “1회당 이 금액 이하”가 되도록 목표 횟수를 자동으로 계산해요. 비우면 위 목표 횟수를 써요.';
+    }
+  }
+
   function handleSubmit(e) {
     e.preventDefault();
     clearErrors();
@@ -930,7 +1000,16 @@
     const name = el.fName.value.trim();
     const priceDigits = el.fPrice.value.replace(/[^\d]/g, '');
     const price = priceDigits ? Number(priceDigits) : NaN;
-    const target = Math.round(Number(el.fTarget.value));
+    const targetAmount = rawDigits(el.fTargetAmount);
+    const resale = rawDigits(el.fResale);
+    const care = rawDigits(el.fCare);
+    const targetRaw = Math.round(Number(el.fTarget.value));
+    let target = targetRaw;
+    if (targetAmount > 0 && Number.isFinite(price) && price > 0) {
+      const gross = price + care;
+      const net = Math.max(0, gross - Math.min(resale, gross));
+      target = Math.max(1, Math.ceil(net / targetAmount));
+    }
     const purchaseDate = el.fDate.value || todayInputValue();
     const memo = el.fMemo.value.trim().slice(0, 120);
 
@@ -939,7 +1018,8 @@
     else if (name.length > 40) { showError('name', '이름은 40자까지 쓸 수 있어요.'); bad = true; }
     if (!Number.isFinite(price) || price <= 0) { showError('price', '구매가를 숫자로 입력해 주세요.'); bad = true; }
     else if (price > 999999999) { showError('price', '구매가는 9억 9,999만 원까지 넣을 수 있어요.'); bad = true; }
-    if (!Number.isFinite(target) || target < 1) { showError('target', '목표 횟수는 1회 이상이어야 해요.'); bad = true; }
+    if (targetAmount > 99999999) { showError('target', '목표 회당 금액은 9,999만 원까지 넣을 수 있어요.'); bad = true; }
+    else if (!Number.isFinite(target) || target < 1) { showError('target', '목표 횟수나 목표 회당 금액 중 하나는 넣어 주세요.'); bad = true; }
     else if (target > 99999) { showError('target', '목표 횟수는 99,999회까지 넣을 수 있어요.'); bad = true; }
     if (bad) { el.formError.hidden = true; return; }
 
@@ -956,6 +1036,9 @@
       item.name = name;
       item.price = Math.round(price);
       item.target = Math.round(target);
+      item.targetAmount = targetAmount;
+      item.resale = resale;
+      item.care = care;
       item.category = formCategory;
       item.purchaseDate = purchaseDate;
       item.memo = memo;
@@ -965,10 +1048,11 @@
       renderAll();
       closeSheet(el.formSheet);
       if (state.detailId) renderDetail(item);
-      toast('수정했어요', { sub: `${name} · ${won(item.price)} · 목표 ${item.target}회`, icon: '✏️' });
+      toast('수정했어요', { sub: `${name} · ${won(netCostOf(item))} · 목표 ${goalOf(item)}회`, icon: '✏️' });
     } else {
       const item = {
         id: uid(), name, price: Math.round(price), target: Math.round(target),
+        targetAmount, resale, care,
         category: formCategory, purchaseDate, memo, uses: [],
         createdAt: new Date().toISOString(), completedAt: null,
       };
@@ -977,7 +1061,7 @@
       if (state.filter !== 'all' && state.filter !== item.category) state.filter = 'all';
       renderAll();
       closeSheet(el.formSheet);
-      toast('물건을 추가했어요', { sub: `${name} · 1회당 ${won(item.price)}부터 시작해요`, icon: '🪙' });
+      toast('물건을 추가했어요', { sub: `${name} · 1회당 ${won(netCostOf(item))}부터 시작해요 · 목표 ${goalOf(item)}회`, icon: '🪙' });
       const card = el.grid.querySelector(`.card[data-id="${CSS.escape(item.id)}"]`);
       if (card) card.scrollIntoView({ block: 'nearest', behavior: reduceMotion() ? 'auto' : 'smooth' });
     }
@@ -1385,6 +1469,16 @@
     el.fName.addEventListener('input', () => clearFieldError('name'));
     el.fTarget.addEventListener('input', () => clearFieldError('target'));
     el.fTarget.addEventListener('input', updatePresetState);
+    [el.fTargetAmount, el.fResale, el.fCare].forEach((inp) => {
+      if (!inp) return;
+      inp.addEventListener('input', () => {
+        const digits = inp.value.replace(/[^\d]/g, '').slice(0, 9);
+        inp.value = digits ? Number(digits).toLocaleString('ko-KR') : '';
+        clearFieldError('target');
+        updateGoalPreview();
+      });
+    });
+    el.fPrice.addEventListener('input', updateGoalPreview);
     el.targetPresets.addEventListener('click', (e) => {
       const btn = e.target.closest('[data-preset]');
       if (!btn) return;

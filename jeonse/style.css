@@ -1331,3 +1331,20 @@ input.money::placeholder { color: var(--muted-2); font-weight: 500; }
   .saved-item .si-body { flex: 1 1 100%; }
   .saved-item .si-diff { flex: 1 1 auto; text-align: left; }
 }
+
+/* ── 벤치마크 업그레이드 (v1.0.6): 세액공제 · 적정월세표 · HUG 보증료 ── */
+.btn.tiny, .btn.small { min-height: 44px; }
+.checkline { min-height: 44px; }
+.checkline input { width: 20px; height: 20px; }
+.tax-credit-box { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line); }
+.tax-tier { margin-top: 6px; }
+.tax-tier .hint { margin-top: 4px; }
+.sub-h { margin: 14px 0 6px; font-size: 14px; font-weight: 750; color: var(--ink-2); }
+#fairRentCard .table-scroll, #fairRentCard table { width: 100%; }
+.premium-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 8px; }
+#hugPremOut { margin: 4px 0 8px; }
+@media (max-width: 520px) { .premium-controls { grid-template-columns: 1fr; } }
+.quick button { min-height: 44px; min-width: 44px; }
+.action-tool summary { min-height: 44px; display: flex; align-items: center; }
+.linkbtn { min-height: 44px; }
+.brand { min-height: 44px; }

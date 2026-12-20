@@ -248,3 +248,20 @@ td small{display:block;font-size:.76rem;color:var(--alert)}
 @media(max-width:780px){.limit-grid{grid-template-columns:1fr}}
 .fields.fee .field:first-child,.fields.two .field:first-child{grid-column:auto}
 .print-only{display:none}
+
+/* 모바일 카드형 상환표 · 트레이드오프 한 줄 · 44px 칩 (main 벤치마크 업그레이드에서 가져옴) */
+.tradeoff{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:var(--m-bg);border:1px solid #4e7a6b;color:var(--ink);font-size:.93rem;line-height:1.5}
+.tradeoff strong{color:var(--mint)}
+.presets button,.mini button{min-height:44px;min-width:44px}
+@media(max-width:640px){
+  .table-wrap{overflow:visible;border:0;background:transparent;padding:0}
+  .table-wrap table{min-width:0;display:block}
+  .table-wrap caption{display:block;padding:4px 2px}
+  .table-wrap thead{display:none}
+  .table-wrap tbody{display:grid;gap:6px}
+  .table-wrap tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 10px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 11px;text-align:left}
+  .table-wrap tr.has-extra{border-color:#5d8a78}
+  .table-wrap th[scope=row]{grid-column:1/-1;border:0;padding:0 0 3px;color:var(--mint);font-size:.95rem;text-align:left;background:transparent}
+  .table-wrap td{border:0;padding:1px 0;font-size:.9rem;white-space:normal;text-align:right;background:transparent!important}
+  .table-wrap td::before{content:attr(data-label);float:left;color:var(--soft);font-size:.78rem;font-weight:600}
+}

@@ -52,21 +52,82 @@
 
   var saved = null;
   try { saved = JSON.parse(localStorage.getItem(STORE) || "null"); } catch (e) { saved = null; }
-  var state = {
+
+  /* ── URL 조건 읽기 (?mode=calc&a_price=2000&...) ── */
+  function readCarFromParams(p, pre) {
+    var def = pre === "b" ? window.CarData.DEFAULT_B : window.CarData.DEFAULT_A;
+    var obj = hydrate(null, def);
+    var any = false;
+    ["type", "cls", "fuel", "price", "cc", "age", "eff", "fp", "km", "ins", "maint", "park", "down", "months", "rate", "fee", "resadj", "sellPrice", "regYear"].forEach(function (k) {
+      var key = pre + "_" + k;
+      if (!p.has(key)) return;
+      any = true;
+      var raw = p.get(key);
+      if (typeof def[k] === "number") { var n = Number(raw); if (isFinite(n)) obj[k] = n; }
+      else obj[k] = raw;
+    });
+    ["loan", "vat"].forEach(function (k) {
+      var key = pre + "_" + k;
+      if (!p.has(key)) return;
+      any = true;
+      obj[k] = p.get(key) === "1";
+    });
+    if (p.has(pre + "_model")) { obj.model = p.get(pre + "_model"); any = true; }
+    return any ? obj : null;
+  }
+  function readStateFromUrl() {
+    var p;
+    try { p = new URLSearchParams(location.search); } catch (e) { return null; }
+    if (!p.has("mode") && !p.has("a_price")) return null;
+    var a = readCarFromParams(p, "a") || hydrate(saved && saved.a, window.CarData.DEFAULT_A);
+    var b = readCarFromParams(p, "b") || hydrate(saved && saved.b, window.CarData.DEFAULT_B);
+    return {
+      mode: p.get("mode") === "compare" ? "compare" : "calc",
+      tab: p.get("tab") === "b" ? "b" : "a",
+      horizon: Number(p.get("h")) === 3 ? 3 : 5,
+      a: a, b: b
+    };
+  }
+
+  var urlState = readStateFromUrl();
+  var state = urlState || {
     mode: saved && saved.mode === "compare" ? "compare" : "calc",
     tab: saved && saved.tab === "b" ? "b" : "a",
     horizon: saved && (saved.horizon === 3 || saved.horizon === 5) ? saved.horizon : 5,
     a: hydrate(saved && saved.a, window.CarData.DEFAULT_A),
     b: hydrate(saved && saved.b, window.CarData.DEFAULT_B)
   };
-  state.a.model = (saved && saved.a && typeof saved.a.model === "string") ? saved.a.model : "아반떼 1.6 신차";
-  state.b.model = (saved && saved.b && typeof saved.b.model === "string") ? saved.b.model : "쏘나타 2.0 2021";
+  state.a.model = (state.a && typeof state.a.model === "string" && state.a.model) ? state.a.model : "아반떼 1.6 신차";
+  state.b.model = (state.b && typeof state.b.model === "string" && state.b.model) ? state.b.model : "쏘나타 2.0 2021";
+
+  /* ── URL 조건 쓰기 ── */
+  function stateQuery() {
+    var p = new URLSearchParams();
+    p.set("mode", state.mode);
+    if (state.mode === "compare") p.set("tab", state.tab);
+    p.set("h", String(state.horizon));
+    ["a", "b"].forEach(function (pre) {
+      var c = state[pre];
+      ["type", "cls", "fuel", "price", "cc", "age", "eff", "fp", "km", "ins", "maint", "park", "down", "months", "rate", "fee", "resadj", "sellPrice", "regYear"].forEach(function (k) {
+        if (c[k] !== undefined && c[k] !== null && c[k] !== "") p.set(pre + "_" + k, String(c[k]));
+      });
+      p.set(pre + "_loan", c.loan ? "1" : "0");
+      p.set(pre + "_vat", c.vat ? "1" : "0");
+      if (c.model) p.set(pre + "_model", c.model);
+    });
+    return p.toString();
+  }
+  function syncUrl() {
+    try { history.replaceState(null, "", location.pathname + "?" + stateQuery() + location.hash); } catch (e) {}
+  }
+  function shareCalcUrl() { return location.origin + location.pathname + "?" + stateQuery(); }
 
   function carOf(key) { return state[key]; }
   function currentKey() { return state.mode === "compare" ? state.tab : "a"; }
   function currentCar() { return carOf(currentKey()); }
 
   function save() {
+    syncUrl();
     try {
       localStorage.setItem(STORE, JSON.stringify({ mode: state.mode, tab: state.tab, horizon: state.horizon, a: state.a, b: state.b }));
       var flag = $("#savedFlag");
@@ -105,10 +166,17 @@
     if (!p) return;
     var price = field(key, "price");
     if (price && document.activeElement !== price) price.value = nf.format(Number(car.price) || 0);
-    ["cc", "age", "eff", "fp", "km", "ins", "maint", "park", "down", "rate", "fee", "resadj"].forEach(function (n) {
+    ["cc", "age", "eff", "fp", "km", "ins", "maint", "park", "down", "rate", "fee", "resadj", "sellPrice"].forEach(function (n) {
       var el = field(key, n);
       if (el && document.activeElement !== el) el.value = car[n];
     });
+    var sellHint = $("[data-sell-hint]", p);
+    if (sellHint) {
+      var autoResale = C.resaleValue(Object.assign({}, car, { sellPrice: 0 }), 5);
+      sellHint.textContent = Number(car.sellPrice) > 0
+        ? "직접 입력한 " + man(Number(car.sellPrice) * 10000) + "을 5년 뒤 예상 판매가로 씁니다(3년은 비례 적용)."
+        : "0이면 잔존가치 곡선으로 자동 계산합니다. 현재 5년 뒤 약 " + man(autoResale) + ".";
+    }
     var months = field(key, "months");
     if (months) months.value = String(car.months);
     var loan = field(key, "loan");
@@ -267,7 +335,7 @@
     }
 
     // 숫자 필드
-    ["cc", "age", "eff", "fp", "km", "ins", "maint", "park", "down", "rate", "fee", "resadj"].forEach(function (name) {
+    ["cc", "age", "eff", "fp", "km", "ins", "maint", "park", "down", "rate", "fee", "resadj", "sellPrice"].forEach(function (name) {
       var el = field(key, name);
       if (!el) return;
       el.addEventListener("input", function () {
@@ -595,7 +663,7 @@
         '<svg class="stack-bar" viewBox="0 0 100 16" preserveAspectRatio="none" role="img" aria-label="TCO 구성: 감가, 취득세, 유지비, 이자">' + bars + "</svg>" +
         '<div class="stack-legend">' + legend + "</div>" +
         '<div class="tco-foot">' +
-          '<div><span>' + years + "년 뒤 예상 시세</span><b>" + man(r.resale) + " <small>(" + pct(r.resaleRate) + ")</small></b></div>" +
+          '<div><span>' + years + "년 뒤 예상 시세" + (r.resaleManual ? " <em>직접 입력</em>" : "") + "</span><b>" + man(r.resale) + " <small>(" + pct(r.resaleRate) + ")</small></b></div>" +
           '<div class="accent"><span>감가로 사라지는 돈</span><b>' + man(r.depreciation) + "</b></div>" +
         "</div>" +
         '<p class="tco-note">TCO = 차량가 + 취득세·등록비 + ' + years + "년 유지비 + 이자 − 예상 매각가. 할부 원금은 차량가에 포함되어 중복 계산하지 않습니다.</p>" +
@@ -886,6 +954,56 @@
       document.body.classList.remove("is-typing");
       setTimeout(updateStickyVisibility, 120);
     }
+  });
+
+  /* ---------- 조건 링크 공유 · 결과 복사 · 견적일 ---------- */
+  function todayLabel() {
+    var d = new Date();
+    return d.getFullYear() + "." + String(d.getMonth() + 1).padStart(2, "0") + "." + String(d.getDate()).padStart(2, "0");
+  }
+  var rd = $("#receiptDate");
+  if (rd) rd.textContent = todayLabel();
+
+  function copyPlain(text, okMsg) {
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      var ok = false; try { ok = document.execCommand("copy"); } catch (e) {}
+      ta.remove();
+      toast(ok ? okMsg : "복사가 막혔어요. 주소창의 링크를 길게 눌러 복사해 주세요.");
+    }
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(function () { toast(okMsg); }, fallback);
+    } else fallback();
+  }
+
+  function resultText() {
+    var lines = ["[카체크 견적 · " + todayLabel() + "]"];
+    if (state.mode === "compare") {
+      var A = C.compute(state.a, 5), B = C.compute(state.b, 5);
+      lines.push("A " + displayName(state.a) + ": 실구매가 " + man(A.purchaseCost) + " · 월 유지비 " + man(A.monthlyRun) + " · 5년 TCO " + man(A.tco));
+      lines.push("B " + displayName(state.b) + ": 실구매가 " + man(B.purchaseCost) + " · 월 유지비 " + man(B.monthlyRun) + " · 5년 TCO " + man(B.tco));
+      lines.push("5년 차이: " + man(Math.abs(B.tco - A.tco)) + " (" + (B.tco > A.tco ? "A" : "B") + "가 저렴)");
+    } else {
+      var car = state.a, r = C.compute(car, state.horizon), r5 = C.compute(car, 5);
+      lines.push("차량: " + displayName(car) + " · " + r5.price / 10000 + "만원");
+      lines.push("실구매가: " + man(r5.purchaseCost) + " (취득세 " + man(r5.acq.payable) + " + 등록비 " + man(r5.fee) + ")");
+      lines.push("월 실질 유지비: " + man(r5.monthlyRun) + " (연 " + man(r5.runYear) + ")");
+      lines.push("TCO " + state.horizon + "년: " + man(r.tco) + " · 월 " + krw(r.tco / (state.horizon * 12)));
+      lines.push("3년 TCO: " + man(r5.tco > 0 ? C.compute(car, 3).tco : 0) + " · 5년 TCO: " + man(r5.tco));
+      lines.push("5년 뒤 예상 시세: " + man(r5.resale) + (r5.resaleManual ? " (직접 입력)" : ""));
+    }
+    lines.push("조건 링크: " + shareCalcUrl());
+    lines.push("sw391011-png.github.io/carcost/");
+    return lines.join("\n");
+  }
+
+  $("#shareCalc") && $("#shareCalc").addEventListener("click", function () {
+    copyPlain(shareCalcUrl(), "현재 조건 링크를 복사했어요. 받는 사람이 같은 조건으로 열려요.");
+  });
+  $("#copyCalc") && $("#copyCalc").addEventListener("click", function () {
+    copyPlain(resultText(), "결과를 복사했어요.");
   });
 
   /* ---------- 시작 ---------- */

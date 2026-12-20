@@ -1236,3 +1236,63 @@ button.mkt-chip:focus-visible { outline: 2px solid var(--accent); outline-offset
   .mkt-chip.state { display: none; }
   .mkt-chip.breadth { min-width: 108px; }
 }
+
+/* ── 벤치마크 업그레이드: 종목 비교 · 관심 추가/검색 라벨 · 정적 h1 · 44px ── */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.coin-title h1, .coin-title h2{font-size:16px;font-weight:700;white-space:nowrap}
+.wb-add{flex:0 0 auto;min-height:44px;padding:0 10px;border-radius:8px;border:1px solid var(--border-soft);background:var(--panel-2);color:var(--text-2);font-size:11px;font-weight:700;white-space:nowrap}
+.wb-add:hover{border-color:var(--accent);color:var(--accent)}
+.watch-star{position:absolute;top:2px;right:2px;min-width:44px;min-height:44px;width:44px;height:44px;display:grid;place-items:center;border-radius:8px;color:var(--text-3);opacity:.7;font-size:13px;line-height:1}
+.watch-star:hover{background:var(--panel-3);color:var(--warn);opacity:1}
+.watch-star.on{color:var(--warn);opacity:1}
+.watch-row.is-pinned .watch-chip{border-color:color-mix(in srgb, var(--warn) 45%, transparent)}
+.watch-add-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;padding:8px;border:1px solid var(--border-soft);border-radius:10px;background:var(--panel-2)}
+.watch-add-row[hidden]{display:none}
+.watch-add-row input{flex:1 1 180px;min-width:0;height:44px;padding:0 10px;border-radius:8px;border:1px solid var(--border);background:var(--panel);color:var(--text);font-size:12px;outline:none}
+.watch-add-row input:focus{border-color:var(--accent)}
+.watch-add-confirm{min-height:44px;padding:0 14px;border-radius:8px;border:1px solid transparent;background:var(--accent);color:#fff;font-size:12px;font-weight:700}
+.watch-add-hint{flex:1 1 100%;margin:0;font-size:10.5px;line-height:1.5;color:var(--text-3)}
+.watch-search{height:44px;min-height:44px}
+.th-cmp{width:44px}
+.cmp-cell{text-align:center}
+.cmp-btn{min-width:40px;min-height:40px;width:40px;height:40px;border-radius:8px;border:1px solid var(--border-soft);background:var(--panel-2);color:var(--text-2);font-size:13px;font-weight:800;line-height:1}
+.cmp-btn:hover{border-color:var(--accent);color:var(--accent)}
+.cmp-btn.on{background:var(--accent);border-color:transparent;color:#fff}
+.compare-card{margin-top:12px;padding:12px;border:1px solid var(--border-soft);border-radius:12px;background:var(--panel-2)}
+.compare-card[hidden]{display:none}
+.compare-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.compare-head h3{font-size:13px;font-weight:800}
+.compare-head h3 span{margin-left:4px;font-size:11px;color:var(--text-3);font-weight:700}
+.cmp-clear{min-height:44px;padding:0 12px;border-radius:8px;border:1px solid var(--border-soft);background:var(--panel);color:var(--text-2);font-size:11.5px;font-weight:700}
+.cmp-clear:hover{border-color:var(--accent);color:var(--accent)}
+.compare-msg{margin:0 0 8px;padding:7px 9px;border-radius:8px;background:var(--accent-soft);color:var(--text);font-size:11.5px;font-weight:600}
+.compare-table{width:100%;border-collapse:collapse;font-size:12px;min-width:320px}
+.compare-table th,.compare-table td{padding:7px 8px;border-bottom:1px solid var(--border-soft);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.compare-table th:first-child,.compare-table td:first-child{text-align:left;color:var(--text-3);font-weight:600}
+.compare-table thead th{font-size:11.5px;font-weight:800;color:var(--text)}
+.compare-table thead th small{display:block;font-size:9.5px;font-weight:600;color:var(--text-3)}
+.compare-table tbody th{font-weight:600}
+.icon-btn{width:44px;height:44px;min-width:44px;min-height:44px}
+.seg button{min-height:40px}
+.seg.small button{height:40px;min-height:40px;padding:0 10px}
+.chips button{min-height:40px;height:40px}
+.mini-btn{min-height:40px}
+.watch-chip{min-height:44px}
+.market-toggle{min-height:44px}
+.toggles button{min-height:40px}
+@media(max-width:899px){
+  .icon-btn{width:44px;height:44px}
+  .seg.small button{height:40px;min-height:40px}
+  .chips button{height:44px;min-height:44px;padding:0 10px;font-size:11px}
+  .watch-search{width:148px;height:44px}
+  .wb-add{min-height:44px}
+  .scanner-table th:nth-child(10), .scanner-table td:nth-child(10){display:table-cell}
+  .cmp-btn{min-width:40px;min-height:40px;width:40px;height:40px}
+  .compare-table{min-width:300px}
+}
+
+.skip-link{min-height:40px;display:inline-flex;align-items:center}
+
+.seg button{min-width:44px}
+.toggles button{min-width:44px}
+details.action-tool summary{min-height:44px;display:flex;align-items:center}

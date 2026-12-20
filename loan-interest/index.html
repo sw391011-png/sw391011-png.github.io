@@ -27,8 +27,8 @@
 <meta name="twitter:title" content="대출이자 계산기 — 월 납입금·총이자 비교">
 <meta name="twitter:description" content="네 가지 상환 방식, 중도상환·금리 변동, DSR까지 한 번에 보는 대출이자 계산기.">
 <link rel="icon" href="./assets/app-icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="./style.css?v=4">
-<script defer src="./app.js?v=4"></script>
+<link rel="stylesheet" href="./style.css?v=5">
+<script defer src="./app.js?v=5"></script>
 <style>
 .action-tool { box-sizing:border-box; max-inline-size:min(100% - 24px, 65rem); margin:1rem auto; padding:.7rem .9rem; border:1px solid currentColor; border-color:color-mix(in srgb, currentColor 25%, transparent); border-radius:12px; overflow-wrap:anywhere; grid-column:1/-1; }
 .action-tool summary { cursor:pointer; font-weight:700; padding:.25rem 0; }
@@ -164,6 +164,7 @@
           <div id="end-row" hidden><dt>상환 완료</dt><dd id="end-month">–</dd></div>
           <div><dt>총상환액 (원금+이자+수수료)</dt><dd id="total-paid">–</dd></div>
         </dl>
+        <p class="tradeoff" id="tradeoff" hidden></p>
         <p id="effect" class="effect" hidden></p>
       </div>
       <div class="result-actions">
