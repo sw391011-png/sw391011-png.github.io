@@ -86,6 +86,7 @@ if (typeof document !== 'undefined') {
   const E = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   let rows = [], cat = 'all', sample = false, generated = false, dirty = false, onlyOpen = false;
   let dismissed = new Set();
+  let elig = [], submittedAt = '', urlMeta = null;
   try {
     const v = JSON.parse(localStorage.getItem(K));
     if (v) {
@@ -93,6 +94,9 @@ if (typeof document !== 'undefined') {
       rows = Array.isArray(v.rows) ? v.rows.filter(i => i && tags[i.tag] && i.id).slice(0, 180) : [];
       sample = !!v.sample; generated = !!v.generated; dirty = !!v.dirty;
       dismissed = new Set(Array.isArray(v.dismissed) ? v.dismissed : []);
+      elig = Array.isArray(v.elig) ? v.elig.filter(x => x && x.id).slice(0, 40).map(x => ({id:String(x.id), item:String(x.item||'').slice(0,40), mine:String(x.mine||'').slice(0,80), basis:String(x.basis||'').slice(0,300), result:['ok','check','no'].includes(x.result)?x.result:'check'})) : [];
+      submittedAt = typeof v.submittedAt === 'string' ? v.submittedAt : '';
+      urlMeta = v.urlMeta && typeof v.urlMeta === 'object' ? v.urlMeta : null;
     }
   } catch {}
   const validSource = () => {
@@ -105,7 +109,7 @@ if (typeof document !== 'undefined') {
   function save() {
     clearTimeout(timer);
     try {
-      localStorage.setItem(K, JSON.stringify({rows, sample, generated, dirty, dismissed:[...dismissed], title:$('title').value, source:$('source').value, notice:$('notice').value}));
+      localStorage.setItem(K, JSON.stringify({rows, elig, submittedAt, urlMeta, sample, generated, dirty, dismissed:[...dismissed], title:$('title').value, source:$('source').value, notice:$('notice').value}));
       $('saved').textContent = '이 브라우저에 저장됨';
     } catch { $('saved').textContent = '이 브라우저에서 저장하지 못했어요. 내려받기로 남길 수 있어요.'; }
   }
@@ -136,11 +140,104 @@ if (typeof document !== 'undefined') {
     head.append(Object.assign(document.createElement('span'), {className:cls, textContent:label}));
     const p = document.createElement('p');
     p.textContent = (dl.start ? '시작 ' + fmtDate(dl.start) : '') + (dl.end ? (dl.start ? ' ~ ' : '') + '마감 ' + fmtDate(dl.end) : '');
+    box.append(head, p);
+    const timeP = document.createElement('p');
+    if (end.hh !== null && end.hh !== undefined) {
+      timeP.innerHTML = '마감 시각 <span class="dl-time">' + String(end.hh).padStart(2, '0') + ':' + String(end.mi).padStart(2, '0') + '</span> 기준이에요.' +
+        (diff === 0 ? ' 오늘 마감이니 오늘 안에 접수·제출을 끝내세요.' : '');
+    } else {
+      timeP.textContent = '마감 시각은 본문에서 따로 확인하세요. (시각이 적혀 있으면 위 일정에 함께 표시돼요)';
+    }
+    box.append(timeP);
+    const subLabel = document.createElement('label');
+    subLabel.className = 'check dl-check';
+    const subInput = document.createElement('input');
+    subInput.type = 'checkbox'; subInput.id = 'dl-submitted'; subInput.checked = !!submittedAt;
+    subLabel.append(subInput, document.createTextNode(' 제출 완료로 표시'));
+    if (submittedAt) {
+      const tm = document.createElement('span');
+      tm.className = 'dl-sub-time';
+      const d2 = new Date(submittedAt);
+      tm.textContent = d2.toLocaleString('ko-KR', {month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit'}) + ' 완료';
+      subLabel.append(tm);
+    }
+    subInput.addEventListener('change', () => {
+      submittedAt = subInput.checked ? new Date().toISOString() : '';
+      save(); drawDeadline(); meta2();
+    });
+    box.append(subLabel);
     const note = document.createElement('p');
     note.className = 'dl-note';
     note.textContent = '본문에서 날짜를 읽어 추정한 값이에요. 변경 공고·추가 접수는 원문에서 다시 확인하세요.';
-    box.replaceChildren(head, p, note);
+    box.append(note);
   }
+  /* ── 자격 대조표 ── */
+  const RES_LABEL = {ok:'충족', check:'확인 필요', no:'해당 없음'};
+  function guessItem(text) {
+    const t = String(text || '');
+    if (/나이|연령|만\s*\d+세|미성년|청소년|성인/.test(t)) return '나이';
+    if (/거주|주민|거주지|관할|지역/.test(t)) return '거주지';
+    if (/소득|건강보험|기초생활|차상위|중위/.test(t)) return '소득·가구';
+    if (/사업자|예비창업|업력|폐업/.test(t)) return '사업자 여부';
+    if (/재학|학생|대학|휴학/.test(t)) return '재학 여부';
+    if (/수료|이전|기수|재참여|중복|제외|불가/.test(t)) return '중복·제한';
+    if (/농지|경작|스마트팜|귀농/.test(t)) return '농지·경작 여부';
+    return t.replace(/^[○●\-•※\s]+/, '').slice(0, 18) || '자격 항목';
+  }
+  function drawElig() {
+    const host = $('eligTable'); if (!host) return;
+    if (!elig.length) { host.innerHTML = '<p class="elig-empty">아직 자격 대조 항목이 없어요. 「공고 자격 문장 불러오기」를 누르거나 「+ 대조 항목 직접 추가」를 눌러보세요.</p>'; return; }
+    host.innerHTML = elig.map(r => `<div class="elig-row" data-eid="${E(r.id)}">
+      <label class="elig-cell">항목<input data-ef="item" maxlength="40" value="${E(r.item)}" aria-label="자격 항목"></label>
+      <label class="elig-cell">내 조건<input data-ef="mine" maxlength="80" value="${E(r.mine)}" placeholder="예: 만 31세, 부산 거주" aria-label="내 조건"></label>
+      <label class="elig-cell basis">근거 문장(공고 원문)<textarea data-ef="basis" maxlength="300" rows="2" aria-label="근거 문장">${E(r.basis)}</textarea></label>
+      <label class="elig-cell">대조 결과<select data-ef="result" aria-label="대조 결과">${['ok','check','no'].map(v => `<option value="${v}"${r.result === v ? ' selected' : ''}>${RES_LABEL[v]}</option>`).join('')}</select></label>
+      <button type="button" data-e-remove aria-label="${E(r.item || '대조')} 행 삭제">✕</button>
+    </div>`).join("");
+  }
+  function syncElig() {
+    const src = rows.filter(r => r.tag === 'eligibility');
+    if (!src.length && !elig.length) {
+      elig.push({id:'el-' + Date.now().toString(36) + Math.random().toString(36).slice(2,6), item:'', mine:'', basis:'', result:'check'});
+      $('input-status').textContent = '공고에서 자격 문장을 찾지 못해 빈 대조 행을 추가했어요. 직접 적어 보세요.';
+    }
+    for (const r of src) {
+      if (elig.some(x => normBasis(x.basis) === normBasis(r.excerpt))) continue;
+      elig.push({id:'el-' + Date.now().toString(36) + Math.random().toString(36).slice(2,6), item:guessItem(r.excerpt), mine:'', basis:r.excerpt, result:'check'});
+    }
+    if (src.length) $('input-status').textContent = '자격 문장 ' + src.length + '개를 대조표에 넣었어요. 내 조건을 적고 결과를 골라 보세요.';
+    drawElig(); save();
+  }
+  const normBasis = s => String(s || '').replace(/\s+/g, ' ').trim();
+  /* ── URL 정리·메타 ── */
+  const TRACK = /^(utm_|fbclid$|gclid$|igshid$|mc_cid$|mc_eid$|naver_|smi$|spm$|ref$|referrer$|from$|share$)/i;
+  function cleanSourceUrl(raw) {
+    let s = String(raw || '').trim();
+    if (!s) return '';
+    if (!/^https?:\/\//i.test(s)) s = 'https://' + s.replace(/^\/+/, '');
+    try {
+      const u = new URL(s);
+      [...u.searchParams.keys()].forEach(k => { if (TRACK.test(k)) u.searchParams.delete(k); });
+      u.hash = '';
+      return u.href;
+    } catch { return s; }
+  }
+  function drawUrlMeta() {
+    const box = $('url-meta'); if (!box) return;
+    const u = validSource();
+    if (!urlMeta && !u) { box.hidden = true; box.replaceChildren(); return; }
+    box.hidden = false;
+    let html = '';
+    if (urlMeta) html += '<b>' + E(urlMeta.title || '제목 없음') + '</b>' + (urlMeta.desc ? '<p class="um-desc">' + E(urlMeta.desc) + '</p>' : '') +
+      '<p class="um-host">' + E((urlMeta.site || '') + (urlMeta.at ? ' · 가져온 시각 ' + new Date(urlMeta.at).toLocaleString('ko-KR') : '')) + '</p>';
+    if (u) {
+      const x = new URL(u);
+      html += '<p class="um-host">정리된 주소: <b>' + E(x.hostname + x.pathname) + '</b>' + (x.search ? E(x.search) : '') + '</p>';
+    }
+    box.innerHTML = html;
+  }
+  function meta2() { drawUrlMeta(); }
+
   function counts() {
     const c = {all:rows.length, dates:0, eligibility:0, docs:0, process:0};
     for (const r of rows) c[r.tag]++;
@@ -153,6 +250,7 @@ if (typeof document !== 'undefined') {
     $('download').disabled = $('copy-list').disabled = !rows.length;
     $('original').innerHTML = validSource() ? '<p class="orig"><a target="_blank" rel="noopener noreferrer" href="' + E(validSource()) + '">공고 원문 열기</a></p>' : '';
     drawDeadline();
+    drawUrlMeta();
   }
   function draw() {
     meta();
@@ -195,6 +293,61 @@ if (typeof document !== 'undefined') {
     if (t) { cat = t.dataset.cat; draw(); }
   };
   $('only-open').onchange = () => { onlyOpen = $('only-open').checked; draw(); };
+  $('eligSync').onclick = syncElig;
+  $('eligAdd').onclick = () => {
+    if (elig.length >= 40) { $('input-status').textContent = '대조 항목은 40개까지 넣을 수 있어요.'; return; }
+    elig.push({id:'el-' + Date.now().toString(36) + Math.random().toString(36).slice(2,6), item:'', mine:'', basis:'', result:'check'});
+    drawElig(); elig[elig.length-1] && $('eligTable').querySelector('.elig-row:last-child input')?.focus(); save();
+  };
+  $('eligTable').addEventListener('input', e => {
+    const t = e.target, row = t.closest('.elig-row'); if (!row) return;
+    const r = elig.find(x => x.id === row.dataset.eid); if (!r) return;
+    const f = t.dataset.ef;
+    if (f === 'item' || f === 'mine' || f === 'basis') { r[f] = t.value; save(); }
+  });
+  $('eligTable').addEventListener('change', e => {
+    const t = e.target, row = t.closest('.elig-row'); if (!row) return;
+    const r = elig.find(x => x.id === row.dataset.eid); if (!r) return;
+    if (t.dataset.ef === 'result') { r.result = t.value; save(); }
+  });
+  $('eligTable').addEventListener('click', e => {
+    const b = e.target.closest('[data-e-remove]'); if (!b) return;
+    const row = b.closest('.elig-row'); elig = elig.filter(x => x.id !== row.dataset.eid);
+    drawElig(); save();
+  });
+  $('cleanUrl').onclick = () => {
+    const clean = cleanSourceUrl($('source').value);
+    if (!clean) { $('url-status').textContent = '먼저 공고 URL을 붙여넣어 주세요.'; return; }
+    $('source').value = clean;
+    $('url-status').textContent = 'utm 등 추적 파라미터와 #해시를 정리했어요.';
+    meta(); save();
+  };
+  $('fetchMeta').onclick = async () => {
+    const u = validSource();
+    if (!u) { $('url-status').textContent = 'https://로 시작하는 올바른 공고 URL을 넣어 주세요.'; return; }
+    $('url-status').textContent = '공고 페이지 메타(제목·설명)를 가져오는 중…';
+    try {
+      const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timerId = setTimeout(() => ctrl && ctrl.abort(), 8000);
+      const res = await fetch('https://api.allorigins.win/raw?url=' + encodeURIComponent(u), ctrl ? {signal: ctrl.signal} : {});
+      clearTimeout(timerId);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const html = await res.text();
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      const pick = sel => { const el = doc.querySelector(sel); return el ? (el.getAttribute('content') || el.textContent || '').trim() : ''; };
+      urlMeta = {
+        title: (pick('meta[property="og:title"]') || pick('title')).slice(0, 140),
+        desc: (pick('meta[property="og:description"]') || pick('meta[name="description"]')).slice(0, 300),
+        site: pick('meta[property="og:site_name"]') || new URL(u).hostname,
+        at: new Date().toISOString()
+      };
+      if (urlMeta.title && !$('title').value.trim()) $('title').value = urlMeta.title;
+      $('url-status').textContent = '메타를 가져왔어요. 제목·설명이 공고와 맞는지 확인하세요.';
+      meta(); save();
+    } catch {
+      $('url-status').textContent = '브라우저 보안(CORS)으로 공고 페이지를 직접 읽지 못했어요. 제목은 직접 적고 URL만 정리해 두세요.';
+    }
+  };
   $('items').onclick = e => {
     if (!e.target.matches('[data-remove]')) return;
     const id = e.target.closest('.card').dataset.id;
@@ -225,8 +378,10 @@ if (typeof document !== 'undefined') {
   };
   function wipe() {
     rows = []; sample = false; generated = false; dirty = false; dismissed.clear(); cat = 'all';
+    elig = []; submittedAt = ''; urlMeta = null; drawElig();
     onlyOpen = false; $('only-open').checked = false;
     for (const n of ['title', 'source', 'notice']) $(n).value = '';
+    if ($('url-status')) $('url-status').textContent = '';
   }
   $('clear').onclick = () => {
     if (($('notice').value || rows.length) && !confirm('이 브라우저의 공고와 체크리스트를 지울까요?')) return;
@@ -252,7 +407,20 @@ if (typeof document !== 'undefined') {
     $('notice').value = sampleText();
     run();
   };
-  const listText = () => [sample ? '가상 예시 · 실제 공고 아님' : '공고 체크리스트', $('title').value.trim(), validSource() || '', '체크는 지원 자격 충족을 의미하지 않습니다.', '', ...rows.map(r => [r.done ? '[x]' : '[ ]', tags[r.tag], r.manual ? '직접 추가' : '원문 ' + r.line + '번째 줄', r.excerpt, r.memo ? ' / 메모: ' + r.memo : ''].join(' '))].join('\n');
+  const listText = () => {
+    const dl = findDeadline($('notice').value);
+    const end = dl && (dl.end || dl.start);
+    const out = [sample ? '가상 예시 · 실제 공고 아님' : '공고 체크리스트', $('title').value.trim(), validSource() || ''];
+    if (end) out.push('마감 후보: ' + fmtDate(end) + (end.hh !== null ? ' (시각 기준)' : ' (시각 미확인)'));
+    out.push('제출 완료: ' + (submittedAt ? new Date(submittedAt).toLocaleString('ko-KR') + ' 완료' : '미완료'));
+    out.push('체크는 지원 자격 충족을 의미하지 않습니다.', '');
+    rows.forEach(r => out.push([r.done ? '[x]' : '[ ]', tags[r.tag], r.manual ? '직접 추가' : '원문 ' + r.line + '번째 줄', r.excerpt, r.memo ? ' / 메모: ' + r.memo : ''].join(' ')));
+    if (elig.length) {
+      out.push('', '[자격 대조표]');
+      elig.forEach(x => out.push('- ' + (x.item || '항목') + ': 내 조건 ' + (x.mine || '(미입력)') + ' → ' + RES_LABEL[x.result] + (x.basis ? ' / 근거: ' + x.basis : '')));
+    }
+    return out.join('\n');
+  };
   $('copy-list').onclick = async () => {
     const text = listText();
     clearTimeout(timer);
@@ -280,4 +448,5 @@ if (typeof document !== 'undefined') {
     if (prev) setTimeout(() => { onlyOpen = true; $('only-open').checked = true; draw(); }, 300);
   };
   draw();
+  drawElig();
 }

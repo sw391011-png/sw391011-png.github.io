@@ -1,22 +1,37 @@
 'use strict';
 (() => {
   const rooms = [
-    ['entry', '현관', ['현관문·도어록', '신발장·바닥']],
-    ['living', '거실·침실', ['벽·바닥·천장', '창문·방충망', '조명·콘센트 표시']],
-    ['kitchen', '주방', ['싱크대·수전', '수납장·상판', '포함된 가전 상태']],
-    ['bath', '욕실', ['수전·변기·세면대', '바닥·배수 상태', '환풍기·거울']],
-    ['utility', '베란다·다용도실', ['창문·결로 흔적', '세탁기 자리·배수']]
+    ['entry', '현관', ['현관문·도어록', '신발장·바닥', '문틀·벽면 균열', '인터폰·초인종']],
+    ['living', '거실·침실', ['벽·바닥·천장', '창문·방충망', '조명·콘센트 표시', '콘센트 접지·과열 흔적', '바닥 들뜸·걷는 소리', '커튼·블라인드', '벽걸이 TV 자리', '등기구 점멸·소음']],
+    ['kitchen', '주방', ['싱크대·수전', '수납장·상판', '포함된 가전 상태', '배수구·트랩 냄새', '가스 밸브·배관 연결', '후드·환풍기', '타일·코킹 오염']],
+    ['bath', '욕실', ['수전·변기·세면대', '바닥·배수 상태', '환풍기·거울', '타일 줄눈·곰팡이', '세면대·욕조 하부 누수 흔적', '문 잠금·손잡이']],
+    ['utility', '베란다·다용도실', ['창문·결로 흔적', '세탁기 자리·배수', '분전함·차단기 표시', '보일러·가스 배관 누설 흔적', '베란다 외벽·난간']]
+  ];
+  const DANGER_WORDS = ['가스', '누설', '누수', '배관', '전기', '차단기', '분전함', '콘센트', '보일러'];
+  const AFTER = [
+    { id: 'jeonip', label: '전입신고 (주민센터·정부24)', due: 14, note: '입주한 날부터 14일 이내 · 신분증·임대차계약서 지참' },
+    { id: 'hwak', label: '확정일자 받기 (주민센터·인터넷등기소)', due: 0, note: '임대차 계약서 지참 · 받는 날 바로' },
+    { id: 'lease-report', label: '주택 임대차계약 신고', due: 30, note: '계약 체결일부터 30일 이내 · 임대인·임차인 각각' },
+    { id: 'meter', label: '전기·수도·가스 계량기 지침 사진·문자 전달', due: 1, note: '입주 당일~다음 날 · 이사 전후 사용량 구분' },
+    { id: 'apt', label: '관리사무소 입주 신고 · 주차 등록', due: 1, note: '관리규약·주차 스티커·출입카드 안내' },
+    { id: 'key', label: '열쇠·카드·출입 비밀번호 변경 확인', due: 0, note: '이전 입주자·중개인 열쇠 회수 확인' },
+    { id: 'address', label: '주소 변경 (배송·은행·카드·휴대폰)', due: 7, note: '전입신고 후 주소 이전' },
+    { id: 'insure', label: '화재·누수 보험(보증금 보험 포함) 확인', due: 7, note: '계약서·특약 내용과 함께 확인' }
   ];
   const flat = rooms.flatMap(([id, room, items]) => items.map((name, i) => [id + '-' + i, room, name]));
   const fields = ['inspection-date', 'keys', 'electric', 'water', 'gas'];
   const label = { 'inspection-date': '점검일', keys: '열쇠·카드', electric: '전기 계량기', water: '수도 계량기', gas: '가스 계량기' };
   const textBy = { ok: '정상', issue: '이상 있음', na: '해당 없음', '': '미확인' };
-  const blank = () => ({ fields: {}, items: {}, sample: false });
+  const blank = () => ({ fields: {}, items: {}, after: { done: {}, moveDate: '' }, sample: false });
+  const normAfter = (a) => ({ done: (a && typeof a.done === 'object' && a.done) || {}, moveDate: (a && typeof a.moveDate === 'string') ? a.moveDate.slice(0, 10) : '' });
+  const isoDate = (s) => /^\d{4}-\d{2}-\d{2}$/.test(String(s || '')) ? String(s) : '';
   const key = 'move-day-check:v1';
 
   let data;
   try { data = JSON.parse(localStorage.getItem(key) || 'null') || blank(); } catch { data = blank(); }
   if (!data.fields || !data.items) data = blank();
+  data.after = normAfter(data.after);
+  data.sample = !!data.sample;
 
   const objectURLs = new Set();
   let pics = [];
@@ -77,6 +92,16 @@
 
   const itemNodes = new Map();
   const picBoxes = new Map();
+  function photoNumbers() {
+    const map = new Map();
+    let n = 0;
+    for (const [id] of flat) for (const p of pics) if (p.item === id) map.set(p.id, ++n);
+    return map;
+  }
+  function itemLabelOf(id) {
+    const row = flat.find(([fid]) => fid === id);
+    return row ? row[1] + ' / ' + row[2] : id;
+  }
 
   function picUI(id, box) {
     for (const img of box.querySelectorAll('img')) {
@@ -85,21 +110,25 @@
     }
     box.replaceChildren();
     const list = pics.filter((p) => p.item === id);
+    const nums = photoNumbers();
     list.forEach((pic, i) => {
+      const no = nums.get(pic.id) || (i + 1);
       const fig = document.createElement('figure');
       const img = document.createElement('img');
       const del = document.createElement('button');
       const dl = document.createElement('a');
-      img.alt = '점검 사진 ' + (i + 1);
+      img.alt = '점검 사진 #' + no + ' (' + itemLabelOf(id) + ')';
       img.src = URL.createObjectURL(pic.blob);
       objectURLs.add(img.src);
       dl.href = img.src;
-      dl.download = '입주점검-' + id + '-' + (i + 1) + '.jpg';
+      dl.download = '입주점검-사진' + no + '-' + id + '-' + (i + 1) + '.jpg';
       dl.className = 'outline';
-      dl.textContent = '사진 ' + (i + 1) + ' 저장';
+      dl.textContent = '사진 #' + no + ' 저장';
       del.type = 'button';
       del.className = 'outline';
-      del.textContent = '사진 ' + (i + 1) + ' 삭제';
+      del.textContent = '사진 #' + no + ' 삭제';
+      const cap = document.createElement('figcaption');
+      cap.textContent = '사진 #' + no + ' · ' + itemLabelOf(id);
       del.addEventListener('click', async () => {
         if (busy) return;
         try {
@@ -110,7 +139,7 @@
           status('사진을 삭제했어요.');
         } catch { status('사진을 삭제하지 못했어요.'); }
       });
-      fig.append(img, dl, del);
+      fig.append(img, cap, dl, del);
       box.append(fig);
     });
   }
@@ -156,6 +185,81 @@
       if (filter !== 'all') roomEl.open = true;
     }
   }
+
+  const addDays = (iso, n) => {
+    if (!iso) return '';
+    const d0 = new Date(iso + 'T12:00:00');
+    const d1 = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + n);
+    return d1.getFullYear() + '-' + String(d1.getMonth() + 1).padStart(2, '0') + '-' + String(d1.getDate()).padStart(2, '0');
+  };
+  const ddayOf = (iso) => {
+    if (!iso) return null;
+    const t = new Date(); t.setHours(0, 0, 0, 0);
+    const d = new Date(iso + 'T00:00:00');
+    return Math.round((d - t) / 86400000);
+  };
+  const ddayText = (n) => n === null ? '' : n < 0 ? 'D+' + (-n) + ' 지남' : n === 0 ? 'D-day 오늘' : 'D-' + n;
+  const ddayCls = (n) => n === null ? '' : n < 0 ? 'over' : n === 0 ? 'today' : n <= 3 ? 'soon' : '';
+  const moveDate = () => isoDate($('move-date') ? $('move-date').value : '') || isoDate(data.fields['inspection-date']) || today();
+  function renderAfter() {
+    const list = $('after-list'); if (!list) return;
+    const md = moveDate();
+    if ($('move-date') && document.activeElement !== $('move-date')) $('move-date').value = data.after.moveDate || md;
+    list.replaceChildren();
+    let done = 0;
+    AFTER.forEach((it) => {
+      const due = addDays(data.after.moveDate || md, it.due);
+      const n = ddayOf(due);
+      const isDone = !!data.after.done[it.id];
+      if (isDone) done++;
+      const li = document.createElement('li');
+      li.className = 'after-item' + (isDone ? ' done' : '');
+      const lab = document.createElement('label');
+      const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = isDone;
+      cb.setAttribute('aria-label', it.label + ' 완료 체크');
+      cb.addEventListener('change', () => { data.after.done[it.id] = cb.checked; if (!cb.checked) delete data.after.done[it.id]; store(); renderAfter(); });
+      const main = document.createElement('span'); main.className = 'ai-main';
+      const tt = document.createElement('span'); tt.className = 'ai-title'; tt.textContent = it.label;
+      const sm = document.createElement('small'); sm.textContent = it.note + ' · 기한 ' + due + (it.due === 0 ? ' (입주일)' : ' (입주일+' + it.due + '일)');
+      main.append(tt, sm);
+      lab.append(cb, main);
+      const badge = document.createElement('span'); badge.className = 'after-badge ' + ddayCls(n); badge.textContent = isDone ? '완료' : ddayText(n);
+      li.append(lab, badge);
+      list.append(li);
+    });
+    $('after-sum').textContent = '입주일 ' + (data.after.moveDate || md) + ' 기준 · ' + done + ' / ' + AFTER.length + '개 완료';
+    if ($('after-status')) $('after-status').textContent = '';
+  }
+  function icsAfter() {
+    const md = data.after.moveDate || moveDate();
+    const pad2 = (n) => String(n).padStart(2, '0');
+    const dstr = (iso) => iso.replace(/-/g, '');
+    const next = (iso) => { const d0 = new Date(iso + 'T12:00:00'); d0.setDate(d0.getDate() + 1); return '' + d0.getFullYear() + pad2(d0.getMonth() + 1) + pad2(d0.getDate()); };
+    const stamp = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
+    const escI = (s) => String(s || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
+    const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//move-check//after-move//KO', 'CALSCALE:GREGORIAN'];
+    AFTER.forEach((it) => {
+      const due = addDays(md, it.due);
+      lines.push('BEGIN:VEVENT');
+      lines.push('UID:move-after-' + it.id + '-' + dstr(due) + '@move-check');
+      lines.push('DTSTAMP:' + stamp);
+      lines.push('DTSTART;VALUE=DATE:' + dstr(due));
+      lines.push('DTEND;VALUE=DATE:' + next(due));
+      lines.push('SUMMARY:' + escI('[입주] ' + it.label + (data.after.done[it.id] ? ' (완료)' : '')));
+      lines.push('DESCRIPTION:' + escI(it.note + ' · 입주일 ' + md));
+      lines.push('BEGIN:VALARM', 'TRIGGER:-P1D', 'ACTION:DISPLAY', 'DESCRIPTION:' + escI(it.label + ' 하루 전'), 'END:VALARM');
+      lines.push('END:VEVENT');
+    });
+    lines.push('END:VCALENDAR');
+    const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = '입주후-할일-' + md.replace(/-/g, '') + '.ics';
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+    if ($('after-status')) $('after-status').textContent = '입주 후 할 일 ' + AFTER.length + '개를 .ics 캘린더 파일로 저장했어요. (하루 전 알림 포함)';
+  }
+  if ($('move-date')) $('move-date').addEventListener('change', () => { data.after.moveDate = isoDate($('move-date').value) || today(); store(); renderAfter(); });
+  if ($('after-ics')) $('after-ics').addEventListener('click', icsAfter);
 
   function update() {
     const checked = flat.filter(([id]) => part(id).status).length;
@@ -212,6 +316,12 @@
         const pbox = node.querySelector('.photo-list');
         const pStatus = node.querySelector('.photo-status');
         title.textContent = name;
+        if (DANGER_WORDS.some((w) => name.includes(w))) {
+          const tip = document.createElement('span');
+          tip.className = 'item-stop';
+          tip.textContent = '⚠ 위험 징후(냄새·스파크·물샘)가 보이면 점검을 멈추고 전문 기관에 연락하세요.';
+          title.append(tip);
+        }
         title.htmlFor = 'state-' + id;
         select.id = 'state-' + id;
         select.setAttribute('aria-label', name + ' 상태');
@@ -275,6 +385,7 @@
       $('inspection-date').value = today();
       store();
     }
+    renderAfter();
     update();
   }
 
@@ -284,8 +395,9 @@
   }));
 
   function issueLine(id, room, name) {
-    const n = pics.filter((p) => p.item === id).length;
-    return '• ' + room + ' / ' + name + ': ' + (part(id).note.trim() || '세부 내용 미기재') + (n ? ' (사진 ' + n + '장, 별도 첨부)' : '');
+    const nums = photoNumbers();
+    const ns = pics.filter((p) => p.item === id).map((p) => '#' + (nums.get(p.id) || '?'));
+    return '• ' + room + ' / ' + name + ': ' + (part(id).note.trim() || '세부 내용 미기재') + (ns.length ? ' (사진 ' + ns.join(', ') + ')' : '');
   }
 
   function make() {
@@ -303,6 +415,14 @@
       : issues.map(([id, room, name]) => issueLine(id, room, name))));
     if (unknown.length) {
       lines.push('', '[미확인 ' + unknown.length + '개]', unknown.map(([, r, n]) => r + ' / ' + n).join(', '));
+    }
+    if (pics.length) {
+      const nums = photoNumbers();
+      lines.push('', '[사진 번호 매핑]');
+      flat.forEach(([id, room, nm]) => {
+        const list = pics.filter((p) => p.item === id);
+        if (list.length) lines.push('사진 ' + list.map((p) => '#' + (nums.get(p.id) || '?')).join(', ') + ' → ' + room + ' / ' + nm);
+      });
     }
     lines.push('', '이상 항목의 확인과 조치 가능 일정을 알려주시면 감사하겠습니다.');
     return lines.join('\n').replace(/\n{3,}/g, '\n\n').trim();

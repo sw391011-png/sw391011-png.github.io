@@ -12,6 +12,16 @@
 <meta property="og:description" content="통신비·구독·배달비·카드 연회비, 바꾸면 1년에 얼마 남는지 3분 만에 확인하세요. 위약금 회수 시점까지 계산합니다.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://sw391011-png.github.io/money/">
+<meta property="og:image" content="https://sw391011-png.github.io/money/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="돈샘체크 — 바꾸면 1년에 얼마 남을까?">
+<meta property="og:site_name" content="돈샘체크">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="돈샘체크 · 생활비 절약 손익분기 계산기">
+<meta name="twitter:description" content="통신비·구독·배달비·카드 연회비, 바꾸면 1년에 얼마 남는지 3분 만에 확인하세요. 위약금 회수 시점까지 계산합니다.">
+<meta name="twitter:image" content="https://sw391011-png.github.io/money/og.png">
 <meta name="theme-color" content="#0b3d2e">
 <link rel="canonical" href="https://sw391011-png.github.io/money/">
 <style>
@@ -325,6 +335,51 @@
   @media (prefers-reduced-motion:reduce){
     *{animation:none !important; transition:none !important; scroll-behavior:auto}
   }
+
+/* ── 벤치마크 업그레이드: 구독 결제일 D-day · 일괄 .ics · 해지 표 · PNG · 44px ── */
+.linkbtn{min-height:44px;padding:0 8px;display:inline-flex;align-items:center}
+.chipbtn{min-height:44px;padding:0 12px}
+.row .del{min-width:44px;min-height:44px;width:44px;height:44px;font-size:17px}
+.rows .colhead.gridsub, .row.sub{grid-template-columns:44px minmax(0,1fr) 108px 44px}
+.rows .colhead.gridcard, .row.cardrow{grid-template-columns:minmax(0,1fr) 92px 72px 44px}
+.chk{min-width:44px;min-height:44px}
+.chk .box{width:24px;height:24px}
+.row.sub .sub-meta{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:-2px 0 2px 52px;font-size:11.5px;color:var(--muted);font-weight:600}
+.sub-mini{display:inline-flex;align-items:center;gap:5px;min-height:44px;font-size:11.5px;font-weight:700;color:#41544a}
+.sub-mini input{height:40px;border:1.5px solid var(--line);border-radius:10px;background:#fbfdfc;padding:0 8px;font-size:13px;font-weight:700;color:var(--ink);min-width:0}
+.sub-mini input.sub-day{width:60px;text-align:center}
+.sub-mini input.sub-trial{width:136px}
+.dday{display:inline-flex;gap:5px;flex-wrap:wrap}
+.dd{display:inline-flex;align-items:center;min-height:28px;padding:0 9px;border-radius:999px;background:#eef7f2;color:#1d6b4c;font-size:11px;font-weight:800;white-space:nowrap}
+.dd.urgent{background:#fff1e6;color:#b45309}
+.dd.expired{background:#f3f4f3;color:#7b8a82}
+.sub-tools{margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fbfdfc}
+.btn-ics{appearance:none;width:100%;min-height:46px;border:1.5px solid #bcd8c9;border-radius:12px;background:#fff;color:var(--green-d);font-size:13px;font-weight:800;cursor:pointer}
+.btn-ics:hover{background:#f4fbf7}
+.sub-tools .hint{margin:6px 0 0;font-size:11.5px;color:var(--grey);font-weight:500}
+.table-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px;-webkit-overflow-scrolling:touch}
+.cancel-table{width:100%;min-width:620px;border-collapse:collapse;font-size:12.5px;text-align:left}
+.cancel-table th,.cancel-table td{padding:10px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.cancel-table thead th{background:#f7fbf9;font-size:11.5px;color:#5d6b63;font-weight:800;white-space:nowrap}
+.cancel-table tbody th{white-space:nowrap;font-weight:800;color:var(--ink)}
+.cancel-table tbody tr:last-child th,.cancel-table tbody tr:last-child td{border-bottom:0}
+.scroll-hint{display:none}
+@media(max-width:640px){.scroll-hint{display:block;margin:6px 0 0;text-align:center;font-size:11px;font-weight:700;color:#7d8a82}}
+.btn-copy,.btn-share{min-height:44px}
+.btn-copy,.btn-share{padding:0 11px}
+.check{min-height:56px}
+.rangebox input[type=range]{height:44px}
+.rangebox input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:24px;height:24px;border-radius:50%;background:var(--green);border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.add{min-height:48px}
+details.action-tool summary{min-height:44px;display:flex;align-items:center}
+@media(max-width:430px){
+  .rows .colhead.gridsub, .row.sub{grid-template-columns:40px minmax(0,1fr) 92px 40px;gap:6px}
+  .rows .colhead.gridcard, .row.cardrow{grid-template-columns:minmax(0,1fr) 78px 64px 40px;gap:6px}
+  .row .del{width:40px;height:40px;min-width:40px;min-height:40px}
+  .row.sub .sub-meta{margin-left:0}
+}
+
+.used{min-height:44px}
 </style>
 <style>
 .action-tool { box-sizing:border-box; max-inline-size:min(100% - 24px, 65rem); margin:1rem auto; padding:.7rem .9rem; border:1px solid currentColor; border-color:color-mix(in srgb, currentColor 25%, transparent); border-radius:12px; overflow-wrap:anywhere; grid-column:1/-1; }
@@ -432,6 +487,10 @@
       <div class="colhead gridsub"><span></span><span>서비스</span><span style="text-align:right">월 요금(원)</span><span></span></div>
     </div>
     <button type="button" class="add" id="addSub">＋ 구독 추가</button>
+    <div class="sub-tools">
+      <button type="button" class="btn-ics" id="subIcsBtn">📅 결제일·무료체험 일괄 캘린더(.ics) 저장</button>
+      <p class="hint" id="subIcsHint">각 구독의 결제일(매월 반복)과 무료체험 종료일을 넣으면 한 파일(.ics)로 내보내요.</p>
+    </div>
     <p class="live" id="subLive"></p>
   </section>
 
@@ -491,6 +550,35 @@
     <p class="live" id="cardLive"></p>
   </section>
 
+  <section class="card" id="sec-cancel">
+    <div class="card-head">
+      <span class="step">!</span>
+      <div>
+        <h2>주요 서비스 해지 방법</h2>
+        <p class="sub">앱스토어로 결제한 구독은 앱이 아니라 스토어에서 해지해야 해요.</p>
+      </div>
+    </div>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="주요 서비스 해지 방법 표. 모바일에서는 가로로 밀어 볼 수 있어요.">
+      <table class="cancel-table">
+        <caption class="sr-only">주요 구독·통신·카드 서비스 해지 경로</caption>
+        <thead><tr><th scope="col">서비스</th><th scope="col">해지 경로</th><th scope="col">주의할 점</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">넷플릭스</th><td>앱·웹 → 계정 → 멤버십 → 멤버십 해지</td><td>해지해도 결제일까지는 시청 가능</td></tr>
+          <tr><th scope="row">유튜브 프리미엄</th><td>YouTube 앱 → 프로필 → 유료 멤버십 → 관리 → 해지</td><td>웹 결제는 youtube.com/paid_memberships</td></tr>
+          <tr><th scope="row">쿠팡 와우 멤버십</th><td>쿠팡 앱 → 마이쿠팡 → 멤버십 → 와우 멤버십 해지</td><td>와우 혜택 사용 중이면 기간 만료 후 해지 가능</td></tr>
+          <tr><th scope="row">멜론</th><td>앱·웹 → 내 정보 → 이용권 관리 → 해지</td><td>통신사 제휴 요금은 통신사 앱에서도 확인</td></tr>
+          <tr><th scope="row">티빙·웨이브·디즈니+</th><td>각 앱 → 계정/구독 → 정기 결제 해지</td><td>앱스토어 결제는 아래 스토어에서 해지</td></tr>
+          <tr><th scope="row">Apple 앱스토어 구독</th><td>iPhone 설정 → Apple ID → 구독 → 해지</td><td>해지 시점부터 만료일까지는 이용 가능</td></tr>
+          <tr><th scope="row">Google Play 구독</th><td>Play 스토어 → 프로필 → 결제 및 정기 결제 → 해지</td><td>앱을 지워도 구독은 자동 해지되지 않음</td></tr>
+          <tr><th scope="row">통신 약정·알뜰폰 이동</th><td>기존 통신사 앱/고객센터에서 위약금·할인반환금 확인 후 번호이동</td><td>약정 만료일·위약금을 먼저 확인하세요</td></tr>
+          <tr><th scope="row">카드 연회비</th><td>카드사 앱 → 카드 관리 → 해지, 또는 고객센터</td><td>전년도 사용 실적·포인트 소멸을 확인하세요</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="scroll-hint">← 옆으로 밀어 해지 경로와 주의점을 함께 보기 →</p>
+    <p class="tiny">2026-12 기준 안내예요. 앱 업데이트로 메뉴 이름이 바뀔 수 있으니 검색창에 ‘해지’를 쳐서 찾아도 돼요. 앱스토어 구독 확인: iPhone 설정 → Apple ID → 구독 / Android Google Play → 결제 및 정기 결제.</p>
+  </section>
+
   <!-- 결과 -->
   <section class="card result" id="result">
     <div class="card-head">
@@ -523,7 +611,7 @@
     <div class="bars" id="bars"></div>
 
     <div class="share">
-      <div class="share-head"><span>공유 문구</span><span class="sp"></span><button type="button" class="btn-copy" id="copyBtn">복사</button><button type="button" class="btn-share" id="shareBtn" hidden>공유</button></div>
+      <div class="share-head"><span>공유 문구</span><span class="sp"></span><button type="button" class="btn-copy" id="btnPng">🖼 카드 PNG</button><button type="button" class="btn-copy" id="copyBtn">복사</button><button type="button" class="btn-share" id="shareBtn" hidden>공유</button></div>
       <pre id="shareText"></pre>
     </div>
   </section>
@@ -607,7 +695,7 @@
     <nav>
       <a href="https://sw391011-png.github.io/">홈</a>
       <a href="https://sw391011-png.github.io/lotto/">로또 6/45 리얼 추첨기</a>
-      <a href="https://sw391011-png.github.io/terms-watch/">약관·혜택 변경 비교</a>
+      <a href="https://sw391011-png.github.io/changes/">약관·혜택 변경 비교</a>
       <a href="https://sw391011-png.github.io/privacy.html">개인정보 처리방침</a>
     </nav>
     <p>돈샘체크는 입력한 값을 서버로 보내지 않습니다. 입력값과 체크 기록은 이 브라우저(localStorage)에만 저장되며, 위의 '입력값 초기화'로 언제든 지울 수 있습니다.</p>
@@ -753,10 +841,10 @@
   var DEFAULTS = {
     tel: { now: 69000, next: 19000, penalty: 150000 },
     subs: [
-      { name: '넷플릭스', price: 17000, on: false },
-      { name: '유튜브 프리미엄', price: 14900, on: false },
-      { name: '쿠팡 와우 멤버십', price: 7890, on: false },
-      { name: '멜론', price: 10900, on: false }
+      { name: '넷플릭스', price: 17000, on: false, day: 15, trial: '' },
+      { name: '유튜브 프리미엄', price: 14900, on: false, day: 5, trial: '' },
+      { name: '쿠팡 와우 멤버십', price: 7890, on: false, day: 1, trial: '' },
+      { name: '멜론', price: 10900, on: false, day: 20, trial: '' }
     ],
     del: { orders: 12, tip: 3000, cut: 4 },
     cards: [
@@ -789,14 +877,60 @@
   setAmount($('#delTip'), state.del.tip);
 
   /* ---------- 구독 행 ---------- */
-  function subRow(sub) {    var row = document.createElement('div');
+  function subRow(sub) {
+    var row = document.createElement('div');
     row.className = 'row sub';
     row.innerHTML =
       '<label class="chk"><input type="checkbox" class="sub-check"' + (sub.on ? ' checked' : '') + ' aria-label="이 구독 해지"><span class="box"></span></label>' +
       '<input class="txt sub-name" type="text" maxlength="24" value="' + esc(sub.name) + '" aria-label="구독 서비스 이름" autocomplete="off">' +
       '<input class="amt sub-price" type="text" inputmode="numeric" value="' + fmt(sub.price) + '" aria-label="구독 월 요금" autocomplete="off">' +
-      '<button type="button" class="del" aria-label="이 구독 삭제">×</button>';
+      '<button type="button" class="del" aria-label="이 구독 삭제">×</button>' +
+      '<div class="sub-meta">' +
+        '<label class="sub-mini">결제일 <input class="sub-day" type="number" min="1" max="31" step="1" inputmode="numeric" value="' + (sub.day || '') + '" aria-label="매월 결제일">일</label>' +
+        '<label class="sub-mini">무료체험 종료 <input class="sub-trial" type="date" value="' + esc(sub.trial || '') + '" aria-label="무료체험 종료일"></label>' +
+        '<span class="dday" aria-live="polite"></span>' +
+      '</div>';
     return row;
+  }
+
+  /* ---------- 결제일·무료체험 D-day ---------- */
+  function startOfToday() { var d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+  function daysBetween(a, b) { return Math.round((b - a) / 86400000); }
+  function parseISODate(s) { var p = String(s || '').split('-'); return p.length === 3 && +p[0] ? new Date(+p[0], +p[1] - 1, +p[2]) : null; }
+  function nextPayDate(day) {
+    var t = startOfToday(), d = Math.min(31, Math.max(1, day || 1));
+    var y = t.getFullYear(), m = t.getMonth();
+    var dim = new Date(y, m + 1, 0).getDate();
+    var cand = new Date(y, m, Math.min(d, dim));
+    if (cand < t) { m += 1; y += Math.floor(m / 12); m = m % 12; dim = new Date(y, m + 1, 0).getDate(); cand = new Date(y, m, Math.min(d, dim)); }
+    return cand;
+  }
+  function refreshSubMeta() {
+    var today = startOfToday();
+    $$('#subRows .row.sub').forEach(function (row) {
+      var dayEl = $('.sub-day', row);
+      var day = parseInt(dayEl ? dayEl.value : '', 10) || 0;
+      var trialEl = $('.sub-trial', row);
+      var trial = trialEl ? trialEl.value : '';
+      var out = $('.dday', row);
+      if (!out) return;
+      var bits = [];
+      if (trial) {
+        var td = parseISODate(trial);
+        if (td) {
+          var dd = daysBetween(today, td);
+          if (dd < 0) bits.push('<span class="dd expired">무료체험 종료됨</span>');
+          else if (dd === 0) bits.push('<span class="dd urgent">오늘 무료체험 종료</span>');
+          else bits.push('<span class="dd' + (dd <= 3 ? ' urgent' : '') + '">무료체험 D-' + dd + '</span>');
+        }
+      }
+      if (day >= 1 && day <= 31) {
+        var nd = nextPayDate(day);
+        var pd = daysBetween(today, nd);
+        bits.push('<span class="dd' + (pd <= 3 ? ' urgent' : '') + '">다음 결제 D-' + pd + ' (' + (nd.getMonth() + 1) + '/' + nd.getDate() + ')</span>');
+      }
+      out.innerHTML = bits.join(' ');
+    });
   }
   state.subs.forEach(function (s) { $('#subRows').appendChild(subRow(s)); });
 
@@ -834,7 +968,9 @@
       return {
         name: ($('.sub-name', r) || {}).value || '',
         price: nOf($('.sub-price', r)),
-        on: !!($('.sub-check', r) && $('.sub-check', r).checked)
+        on: !!($('.sub-check', r) && $('.sub-check', r).checked),
+        day: parseInt(($('.sub-day', r) || {}).value, 10) || 0,
+        trial: ($('.sub-trial', r) || {}).value || ''
       };
     });
   }
@@ -1089,10 +1225,22 @@
     }
 
     /* 구독 */
+    refreshSubMeta();
     var s = $('#subLive');
+    var nextPay = null;
+    readSubs().forEach(function (sub) {
+      if (!sub.day) return;
+      var nd = nextPayDate(sub.day);
+      var dd = daysBetween(startOfToday(), nd);
+      if (!nextPay || dd < nextPay.dd) nextPay = { name: sub.name || '구독', dd: dd, date: nd };
+    });
     if (c.subSave > 0) {
       s.className = 'live';
-      s.innerHTML = '해지하면 월 <b>' + won(c.subSave) + '</b> · 1년 <b>' + man(c.subSave * 12) + '</b> 절약';
+      s.innerHTML = '해지하면 월 <b>' + won(c.subSave) + '</b> · 1년 <b>' + man(c.subSave * 12) + '</b> 절약' +
+        (nextPay ? ' · 가장 가까운 결제 ' + esc(nextPay.name) + ' D-' + nextPay.dd : '');
+    } else if (nextPay) {
+      s.className = 'live muted';
+      s.innerHTML = '가장 가까운 결제: <b>' + esc(nextPay.name) + ' D-' + nextPay.dd + '</b> (' + (nextPay.date.getMonth() + 1) + '/' + nextPay.date.getDate() + ') · 해지할 구독을 체크하면 절약액이 계산됩니다.';
     } else {
       s.className = 'live muted';
       s.innerHTML = '해지할 구독을 체크하면 월·연 절약액이 계산됩니다.';
@@ -1208,9 +1356,119 @@
     }
   });
 
+  /* 구독 일괄 .ics 내보내기 */
+  function foldIcsLine(line) {
+    var enc = new TextEncoder(), out = [], cur = '';
+    for (var ch of line) {
+      if (enc.encode(cur + ch).length > 75) { out.push(cur); cur = ' ' + ch; }
+      else cur += ch;
+    }
+    out.push(cur);
+    return out;
+  }
+  function icsDate(d) {
+    return d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+  }
+  function buildSubsIcs() {
+    var subs = readSubs(), stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
+    var lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//DonsaemCheck//Subscriptions//KO', 'CALSCALE:GREGORIAN'];
+    var count = 0;
+    subs.forEach(function (sub, idx) {
+      var nm = (sub.name || '').trim() || '구독';
+      var uidTail = Date.now().toString(36) + '-' + idx;
+      if (sub.day >= 1 && sub.day <= 31) {
+        var nd = nextPayDate(sub.day);
+        lines.push('BEGIN:VEVENT', 'UID:sub-pay-' + uidTail + '@money', 'DTSTAMP:' + stamp,
+          'DTSTART;VALUE=DATE:' + icsDate(nd), 'RRULE:FREQ=MONTHLY');
+        foldIcsLine('SUMMARY:' + nm + ' 결제일' + (sub.price ? ' (' + fmt(sub.price) + '원)' : '')).forEach(function (l) { lines.push(l); });
+        lines.push('DESCRIPTION:돈샘체크 구독 결제일 알림', 'BEGIN:VALARM', 'TRIGGER:-P1D', 'ACTION:DISPLAY', 'DESCRIPTION:' + nm + ' 결제일 전날', 'END:VALARM', 'END:VEVENT');
+        count++;
+      }
+      if (sub.trial) {
+        var td = parseISODate(sub.trial);
+        if (td) {
+          lines.push('BEGIN:VEVENT', 'UID:sub-trial-' + uidTail + '@money', 'DTSTAMP:' + stamp, 'DTSTART;VALUE=DATE:' + icsDate(td));
+          foldIcsLine('SUMMARY:' + nm + ' 무료체험 종료' + (sub.price ? ' (이후 ' + fmt(sub.price) + '원)' : '')).forEach(function (l) { lines.push(l); });
+          lines.push('DESCRIPTION:무료체험 종료 전에 유지할지 결정하세요.', 'END:VEVENT');
+          count++;
+        }
+      }
+    });
+    lines.push('END:VCALENDAR', '');
+    return count ? lines.join('\r\n') : '';
+  }
+  $('#subIcsBtn').addEventListener('click', function () {
+    var ics = buildSubsIcs();
+    if (!ics) { toast('결제일이나 무료체험 종료일을 먼저 넣어 주세요.'); return; }
+    var blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = 'money-subscriptions.ics';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    toast('구독 결제일·무료체험 일정을 캘린더 파일(.ics)로 저장했어요.');
+  });
+
+  /* 결과 카드 PNG (1080×1350) */
+  function drawMoneyCard() {
+    var c = calc();
+    var W = 1080, H = 1350;
+    var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    var ctx = cv.getContext('2d');
+    var g = ctx.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, '#0d3b2e'); g.addColorStop(1, '#0f8a5f');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = 'rgba(255,255,255,.08)'; ctx.beginPath(); ctx.arc(920, 120, 320, 0, Math.PI * 2); ctx.fill();
+    ctx.textAlign = 'left'; ctx.fillStyle = '#a7f3d0'; ctx.font = '900 46px "Malgun Gothic","Apple SD Gothic Neo",sans-serif';
+    ctx.fillText('💸 돈샘체크', 88, 150);
+    ctx.fillStyle = 'rgba(255,255,255,.78)'; ctx.font = '700 30px "Malgun Gothic","Apple SD Gothic Neo",sans-serif';
+    ctx.fillText('생활비 절약 손익분기 점검', 88, 200);
+    ctx.fillStyle = '#e9fff5'; ctx.font = '800 40px "Malgun Gothic","Apple SD Gothic Neo",sans-serif';
+    ctx.fillText(c.firstYear >= 0 ? '이렇게 바꾸면 1년에' : '첫해는 위약금 때문에 본전 전이지만', 88, 360);
+    var big = man(c.firstYear);
+    ctx.font = '900 ' + (big.length > 12 ? 130 : 160) + 'px "Malgun Gothic","Apple SD Gothic Neo",sans-serif';
+    ctx.fillStyle = '#ffffff'; ctx.fillText(big, 88, 540);
+    ctx.font = '700 36px "Malgun Gothic","Apple SD Gothic Neo",sans-serif'; ctx.fillStyle = '#c7f5e2';
+    ctx.fillText('월 ' + won(Math.round(c.monthly)) + ' · 3년 ' + man(c.threeYear) + (c.pen > 0 ? ' · 위약금 ' + won(c.pen) + ' 반영' : ''), 88, 620);
+    ctx.strokeStyle = 'rgba(255,255,255,.22)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(88, 700); ctx.lineTo(W - 88, 700); ctx.stroke();
+    var rows = [
+      ['통신비', c.telSave], ['구독료', c.subSave], ['배달비', c.delSave], ['카드 연회비(월)', c.cardSave / 12]
+    ];
+    rows.forEach(function (r, i) {
+      var y = 790 + i * 96;
+      ctx.fillStyle = 'rgba(255,255,255,.82)'; ctx.font = '700 36px "Malgun Gothic","Apple SD Gothic Neo",sans-serif';
+      ctx.fillText(r[0], 88, y);
+      ctx.textAlign = 'right'; ctx.fillStyle = '#ffffff'; ctx.font = '900 40px "Malgun Gothic","Apple SD Gothic Neo",sans-serif';
+      ctx.fillText(r[1] > 0 ? '월 ' + won(Math.round(r[1])) + ' 절약' : '—', W - 88, y);
+      ctx.textAlign = 'left';
+      ctx.strokeStyle = 'rgba(255,255,255,.12)'; ctx.beginPath(); ctx.moveTo(88, y + 32); ctx.lineTo(W - 88, y + 32); ctx.stroke();
+    });
+    ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.font = '700 30px "Malgun Gothic","Apple SD Gothic Neo",sans-serif';
+    ctx.fillText(c.firstYear >= 0 ? '3분이면 나도 계산해 볼 수 있어요' : (c.monthly > 0 ? c.be + '개월 뒤부터 이득이에요' : '남은 약정 기간을 확인해 보세요'), 88, 1200);
+    ctx.fillStyle = '#a7f3d0'; ctx.font = '900 36px "Malgun Gothic","Apple SD Gothic Neo",sans-serif';
+    ctx.fillText('sw391011-png.github.io/money', 88, 1270);
+    return cv;
+  }
+  var pngBtn = $('#btnPng');
+  if (pngBtn) {
+    pngBtn.addEventListener('click', function () {
+      try {
+        var cv = drawMoneyCard();
+        cv.toBlob(function (blob) {
+          if (!blob) { toast('이미지를 만들지 못했어요.'); return; }
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a'); a.href = url; a.download = '돈샘체크_절약카드.png';
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+          toast('결과 카드 PNG를 저장했어요 (1080×1350).');
+        }, 'image/png');
+      } catch (e) { toast('이미지를 만들지 못했어요.'); }
+    });
+  }
+
   /* 추가 버튼 */
   $('#addSub').addEventListener('click', function () {
-    var row = subRow({ name: '', price: 0, on: true });
+    var row = subRow({ name: '', price: 0, on: true, day: '', trial: '' });
     $('#subRows').appendChild(row);
     var nm = $('.sub-name', row); if (nm) { nm.focus(); }
     update();

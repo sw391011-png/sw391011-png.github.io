@@ -14,7 +14,8 @@
     docs: "grant_radar_docs_v1",
     alert: "grant_radar_alert_v1",
     pro: "grant_radar_pro_v1",
-    tracking: "grant_radar_tracking_v1"
+    tracking: "grant_radar_tracking_v1",
+    presets: "grant_radar_presets_v1"
   };
 
   // Existing users may revoke a previous opt-in; no new subscriptions or contacts are sent.
@@ -35,6 +36,7 @@
     type: "all",
     sort: "urgent",
     showExpired: false,
+    keyword: "",
     openId: null
   };
 
@@ -184,6 +186,70 @@
   }
 
   /* ── 필터 칩 렌더 ───────────────────────────────── */
+  /* ── 진단 조건 프리셋 ───────────────────────────── */
+  var PRESETS = [
+    { id: "seoul_food", label: "☕ 서울 음식·카페 개인사업자", cond: { region: "서울", industry: "food", biz: "sole", revenue: "r1", age: "a2" } },
+    { id: "online", label: "🛒 온라인 쇼핑몰·1인", cond: { region: "all", industry: "retail", biz: "side", revenue: "r1", age: "a1" } },
+    { id: "mfg_local", label: "🏭 경기 제조·소공인", cond: { region: "경기", industry: "mfg", biz: "corp", revenue: "r2", age: "a3" } },
+    { id: "pre_start", label: "🌱 예비창업자 (전국)", cond: { region: "all", industry: "pre", biz: "pre", revenue: "all", age: "all" } },
+    { id: "svc_freel", label: "💻 서비스·프리랜서", cond: { region: "all", industry: "svc", biz: "sole", revenue: "r1", age: "a1" } }
+  ];
+  function currentCond() {
+    return { region: state.region, industry: state.industry, biz: state.biz, revenue: state.revenue, age: state.age, city: state.city };
+  }
+  function applyCond(c) {
+    if (!c) return;
+    ["region", "industry", "biz", "revenue", "age"].forEach(function (k) { if (c[k]) state[k] = c[k]; });
+    state.city = c.city || "";
+    state.type = "all";
+    saveCond();
+    renderAll();
+    var sum = document.querySelector(".summary");
+    if (sum && sum.scrollIntoView) sum.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  function renderPresets() {
+    var box = $("#presetChips");
+    if (box) {
+      box.innerHTML = PRESETS.map(function (p) {
+        return '<button type="button" class="preset-chip" data-preset="' + p.id + '">' + esc(p.label) + "</button>";
+      }).join("");
+    }
+    var mine = storeJSON(LS.presets, []);
+    var host = $("#myPresets");
+    if (host) {
+      if (!Array.isArray(mine) || !mine.length) { host.innerHTML = ""; }
+      else {
+        host.innerHTML = mine.map(function (p, i) {
+          return '<span class="my-preset"><button type="button" class="mp-load" data-mine="' + i + '">★ ' + esc(p.name) + '</button><button type="button" class="mp-del" data-minedel="' + i + '" aria-label="' + esc(p.name) + ' 프리셋 삭제">✕</button></span>';
+        }).join("");
+      }
+    }
+  }
+
+  /* ── 키워드 검색 (AND / OR / NOT) ───────────────── */
+  function noticeSearchText(n) {
+    var cat = DATA.categories[n.category] || {};
+    return [n.title, n.badge, n.org, n.operator, n.target, n.amountLabel, n.amountNote, (n.benefits || []).join(" "), (n.eligibility || []).join(" "), cat.label || ""].join(" ").toLowerCase();
+  }
+  function parseKeyword(q) {
+    var tokens = String(q || "").trim().toLowerCase().split(/\s+/).filter(Boolean);
+    var ands = [], ors = [], nots = [];
+    tokens.forEach(function (t) {
+      if (t.charAt(0) === "-" && t.length > 1) nots.push(t.slice(1));
+      else if (t.indexOf("|") !== -1) ors.push(t.split("|").filter(Boolean));
+      else ands.push(t);
+    });
+    return { ands: ands, ors: ors, nots: nots, raw: tokens };
+  }
+  function matchesKeyword(n, kw) {
+    if (!kw.raw.length) return true;
+    var hay = noticeSearchText(n);
+    if (!kw.ands.every(function (t) { return hay.indexOf(t) !== -1; })) return false;
+    if (kw.ors.length && !kw.ors.every(function (alts) { return alts.some(function (t) { return hay.indexOf(t) !== -1; }); })) return false;
+    if (kw.nots.some(function (t) { return hay.indexOf(t) !== -1; })) return false;
+    return true;
+  }
+
   function renderChips() {
     function fill(el, items, dim) {
       var html = "";
@@ -281,7 +347,11 @@
       '<h3 class="card-title">' + esc(n.title) + '</h3>' +
       '<p class="card-org">' + esc(n.org) + ' · ' + esc(n.operator) + '</p>' +
       '<div class="card-amount"><strong>' + esc(n.amountLabel) + '</strong>' + (loan ? '<span>융자·보증 · 조건 원문 확인</span>' : (n.amountNote ? '<span>' + esc(n.amountNote) + '</span>' : '')) + '</div>' +
-      '<p class="card-target">' + esc(n.target) + '</p>' +
+      '<ul class="card-sum3">' +
+        '<li><b>자격</b><span>' + esc(n.target) + '</span></li>' +
+        '<li><b>금액</b><span>' + esc(n.amountLabel) + (loan ? ' (융자·보증)' : '') + '</span></li>' +
+        '<li><b>마감</b><span>' + esc(deadlineTxt) + ' · ' + esc(d.label) + '</span></li>' +
+      '</ul>' +
       '<div class="card-meta">' +
         '<span class="meta-pill">📍 ' + esc(regionText(n)) + '</span>' +
         '<span class="meta-pill">🗓 ' + esc(deadlineTxt) + '</span>' +
@@ -297,6 +367,8 @@
 
   function computeView() {
     var condMatched = DATA.notices.filter(function (n) { return state.savedOnly ? !!tracking(n.id) : matchesCond(n); });
+    var kw = parseKeyword(state.keyword);
+    if (kw.raw.length) condMatched = condMatched.filter(function (n) { return matchesKeyword(n, kw); });
     /* 타입 탭 카운트: 조건 + 만료 토글 반영, 타입 필터만 빼고 */
     var base = condMatched.filter(function (n) { return state.savedOnly || state.showExpired || ddayInfo(n).status !== "expired"; });
     var list = base.filter(function (n) { return state.type === "all" || n.category === state.type; });
@@ -307,6 +379,12 @@
   function renderAll() {
     var v = computeView();
     renderChips();
+    renderPresets();
+    var kwN = $("#kwNote");
+    if (kwN) {
+      var kw = parseKeyword(state.keyword);
+      kwN.textContent = kw.raw.length ? "🔍 키워드 '" + state.keyword.trim() + "' 결과 " + v.condMatched.length + "건" + (v.list.length !== v.condMatched.length ? " · 유형 탭 적용 후 " + v.list.length + "건" : "") : "";
+    }
     renderTabs(v.base);
     renderSummary(v.base.length, v.list);
     renderHero();
@@ -343,6 +421,11 @@
       '</div>';
     h += '<h2 id="mTitle">' + esc(n.title) + '</h2>';
     h += '<p class="m-org">' + esc(n.org) + ' · ' + esc(n.operator) + '</p>';
+    h += '<div class="m-sum3"><h3>3줄 요약</h3><ol>' +
+      '<li><b>자격</b> ' + esc(n.target) + '</li>' +
+      '<li><b>금액</b> ' + esc(n.amountLabel) + (loan ? ' (융자·보증 — 무상 지원금 아님)' : (n.amountNote ? ' — ' + esc(n.amountNote) : '')) + '</li>' +
+      '<li><b>마감</b> ' + esc(period) + (n.deadlineNote ? ' — ' + esc(n.deadlineNote) : '') + '</li>' +
+      '</ol></div>';
     h += '<div class="m-amount' + (loan ? " loan" : "") + '">' +
       (loan ? '<span class="m-loan-flag">융자·보증·금융지원 — 무상 지원금이 아닙니다</span>' : '') +
       '<strong>' + esc(n.amountLabel) + '</strong>' +
@@ -565,6 +648,47 @@
       var tab = ev.target.closest(".tab"); if (tab) selectType(tab.getAttribute("data-cat"));
     });
     $("#sortSel").addEventListener("change", function () { state.sort = this.value; renderAll(); });
+    var kwIn = $("#keywordInput");
+    if (kwIn) kwIn.addEventListener("input", function () { state.keyword = this.value || ""; renderAll(); });
+    var pChips = $("#presetChips");
+    if (pChips) pChips.addEventListener("click", function (ev) {
+      var b = ev.target.closest(".preset-chip"); if (!b) return;
+      var p = PRESETS.filter(function (x) { return x.id === b.getAttribute("data-preset"); })[0];
+      if (!p) return;
+      applyCond(p.cond);
+      $$("#presetChips .preset-chip").forEach(function (x) { x.classList.toggle("is-on", x === b); });
+      toast("프리셋 '" + p.label.replace(/^\S+\s/, "") + "' 조건을 적용했어요.");
+    });
+    var pSave = $("#presetSave");
+    if (pSave) pSave.addEventListener("click", function () {
+      var name = ($("#presetName").value || "").trim();
+      if (!name) { toast("프리셋 이름을 먼저 적어 주세요."); $("#presetName").focus(); return; }
+      var list = storeJSON(LS.presets, []);
+      if (!Array.isArray(list)) list = [];
+      list = list.filter(function (x) { return x && x.name !== name; });
+      list.unshift({ name: name.slice(0, 20), cond: currentCond() });
+      storeJSONSet(LS.presets, list.slice(0, 10));
+      $("#presetName").value = "";
+      renderPresets();
+      toast("내 조건 프리셋 '" + name + "'을 저장했어요.");
+    });
+    var myP = $("#myPresets");
+    if (myP) myP.addEventListener("click", function (ev) {
+      var load = ev.target.closest("[data-mine]"), del = ev.target.closest("[data-minedel]");
+      var list = storeJSON(LS.presets, []);
+      if (!Array.isArray(list)) list = [];
+      if (load) {
+        var p = list[Number(load.getAttribute("data-mine"))];
+        if (p) { applyCond(p.cond); toast("저장한 프리셋 '" + p.name + "'을 불러왔어요."); }
+      } else if (del) {
+        var i = Number(del.getAttribute("data-minedel"));
+        var nm = list[i] ? list[i].name : "";
+        list.splice(i, 1);
+        storeJSONSet(LS.presets, list);
+        renderPresets();
+        toast("프리셋 '" + nm + "'을 삭제했어요.");
+      }
+    });
     $("#showExpired").addEventListener("change", function () { state.showExpired = this.checked; renderAll(); });
     $("#resetBtn").addEventListener("click", function () {
       state.region = "all"; state.industry = "all"; state.biz = "all"; state.revenue = "all"; state.age = "all"; state.type = "all"; state.city = ""; state.opened = ""; state.revenue2025 = ""; state.savedOnly = false;

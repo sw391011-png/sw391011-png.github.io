@@ -48,6 +48,7 @@ const DEFAULTS = {
   withheldMode: 'auto', withheld: 0, ratio: 100,
   sim: { debit: 0, pension: 0, hometown: 0 },
   budget: 50,
+  smeEnabled: false, smeAge: 0, smeStart: '2026-01', smeDisabled: false, hometaxExpected: 0,
   checks: {}
 };
 
@@ -261,7 +262,32 @@ function compute(s, sim) {
   const taxAfterWork = Math.max(0, calc.tax - wc);
   const otherCredits = pensionCredit + rentCredit + medicalCredit + eduCredit + donationCredit + hometownDed + childCredit + marriageCredit + birthCredit + insuranceCredit;
   const appliedCredits = Math.min(otherCredits, taxAfterWork);
-  const determined = taxAfterWork - appliedCredits;
+  const baseDetermined = taxAfterWork - appliedCredits;
+
+  /* 중소기업 취업자 소득세 감면(조특법 §30): 청년 90%·5년, 60세 이상·장애인 70%·3년, 연 200만원 한도 */
+  const sme = { on: !!s.smeEnabled, eligible: false, rate: 0, years: 0, elapsed: -1, remainYears: 0,
+    annualCap: 2000000, credit: 0, label: '', totalCap: 0, reason: '' };
+  if (s.smeEnabled) {
+    const age = Number(s.smeAge) || 0;
+    if (age > 0 && age <= 34) { sme.rate = 0.9; sme.years = 5; sme.label = '청년 90% · 5년'; }
+    else if (age >= 60 || s.smeDisabled) { sme.rate = 0.7; sme.years = 3; sme.label = (age >= 60 ? '60세 이상' : '장애인') + ' 70% · 3년'; }
+    const m = /^(\d{4})-(\d{2})$/.exec(String(s.smeStart || ''));
+    if (sme.rate > 0 && m) {
+      const startIdx = Number(m[1]) * 12 + (Number(m[2]) - 1);
+      const curIdx = 2026 * 12;
+      if (startIdx > curIdx) sme.reason = '취업일이 2026년 뒤예요';
+      else {
+        sme.elapsed = Math.floor((curIdx - startIdx) / 12);
+        if (sme.elapsed < sme.years) {
+          sme.eligible = true;
+          sme.remainYears = sme.years - sme.elapsed;
+          sme.credit = Math.min(sme.annualCap, Math.floor(baseDetermined * sme.rate));
+          sme.totalCap = sme.annualCap * sme.remainYears;
+        } else sme.reason = `감면 기간(${sme.years}년)이 지났어요`;
+      }
+    } else if (sme.rate === 0) sme.reason = '청년(15~34세)·60세 이상·장애인만 대상이에요';
+  }
+  const determined = Math.max(0, baseDetermined - sme.credit);
 
   /* 연금저축·IRP 유효 상한 — 남은 결정세액(국세)을 0원으로 만드는 납입액.
      세액공제는 남은 세액까지만 적용되므로 이 금액을 넘겨 넣으면 공제가 사라지고 현금만 55세까지 묶인다. */
@@ -306,7 +332,7 @@ function compute(s, sim) {
     medicalCredit, eduCredit, donationCredit, hometownDed, hometownPaid,
     childCredit, marriageCredit, birthCredit,
     otherCredits, appliedCredits,
-    taxAfterWork, determined,
+    taxAfterWork, baseDetermined, determined, sme,
     autoWithheld, withheld, refundTax, total,
     refund: total
   };
@@ -408,7 +434,7 @@ function initInputs() {
     $(key).addEventListener('change', (e) => { state[key] = e.target.checked; onChange(); });
   });
 
-  ['housingOk', 'jeonseOk', 'mortgageOk', 'jobChange'].forEach((key) => {
+  ['housingOk', 'jeonseOk', 'mortgageOk', 'jobChange', 'smeEnabled', 'smeDisabled'].forEach((key) => {
     const el = $(key);
     if (!el) return;
     el.checked = !!state[key];
@@ -419,6 +445,37 @@ function initInputs() {
     });
   });
   if ($('jobChangeFields')) $('jobChangeFields').hidden = !state.jobChange;
+  ['smeEnabled', 'smeDisabled'].forEach((key) => { if ($(key)) $(key).checked = !!state[key]; });
+  if ($('smeFields')) $('smeFields').hidden = !state.smeEnabled;
+  if ($('smeEnabled')) $('smeEnabled').addEventListener('change', (e) => {
+    state.smeEnabled = e.target.checked;
+    if ($('smeFields')) $('smeFields').hidden = !e.target.checked;
+  });
+  if ($('smeAge')) {
+    $('smeAge').value = state.smeAge ? String(state.smeAge) : '';
+    $('smeAge').addEventListener('input', (e) => {
+      const d = e.target.value.replace(/[^\d]/g, '').slice(0, 3);
+      e.target.value = d;
+      state.smeAge = d ? Number(d) : 0;
+      onChange();
+    });
+  }
+  if ($('smeStart')) {
+    $('smeStart').value = state.smeStart || '2026-01';
+    $('smeStart').addEventListener('change', (e) => { state.smeStart = e.target.value || '2026-01'; onChange(); });
+  }
+  if ($('hometaxExpected')) {
+    const fmtExp = (v) => v ? nf.format(v) : '';
+    $('hometaxExpected').value = fmtExp(state.hometaxExpected || 0);
+    $('hometaxExpected').addEventListener('input', (e) => {
+      let raw = e.target.value.replace(/[^\d-]/g, '');
+      const neg = raw.startsWith('-');
+      const digits = raw.replace(/[^\d]/g, '').slice(0, 6);
+      e.target.value = digits ? (neg ? '−' : '') + nf.format(Number(digits)) : (neg ? '−' : '');
+      state.hometaxExpected = digits ? (neg ? -1 : 1) * Number(digits) : 0;
+      onChange();
+    });
+  }
   ['curMonths', 'prevMonths'].forEach((key) => {
     const el = $(key);
     if (!el || el.options.length) return;
@@ -483,6 +540,7 @@ function initInputs() {
     MONEY_FIELDS.forEach((k) => { const el = $(k); if (el) el.value = k === 'budget' ? '50' : ''; });
     ['dependents', 'children', 'seniors', 'disabled', 'childCredit'].forEach((k) => { if ($(k + 'Out')) $(k + 'Out').textContent = '0명'; });
     $('female').checked = false; $('single').checked = false; $('married').checked = false;
+    $('smeEnabled').checked = false; $('smeDisabled').checked = false; $('smeAge').value = ''; $('smeStart').value = '2026-01'; $('smeFields').hidden = true; $('hometaxExpected').value = '';
     $('birth').value = '0'; $('ratio').value = '100';
     document.querySelector('input[name="withheldMode"][value="auto"]').checked = true;
     toggleWithheld();
@@ -527,6 +585,7 @@ function render() {
   renderCardMini(base);
   renderTags(base);
   renderResult(base, withSim, hasInput);
+  renderSme(base, hasInput);
   renderSim(base, withSim, hasInput);
   renderPlan(base, hasInput);
   renderSticky(withSim, hasInput);
@@ -713,6 +772,57 @@ function renderResult(base, withSim, hasInput) {
   $('bEtc').textContent = hasInput ? '−' + won(withSim.medicalCredit + withSim.eduCredit + withSim.donationCredit) : '—';
   $('bHometown').textContent = hasInput ? '−' + won(withSim.hometownDed) : '—';
   $('bDetermined').textContent = hasInput ? won(withSim.determined) : '—';
+
+  const pl = $('paycheckLine');
+  if (pl) {
+    if (!hasInput) { pl.textContent = '총급여를 입력하면 2027년 2월 급여 변화가 여기에 나와요'; pl.classList.remove('is-neg'); }
+    else {
+      const v = withSim.total;
+      if (v > 0) { pl.innerHTML = `2027년 2월 급여에 <strong>+${won(v)}</strong> 더 받아요`; pl.classList.remove('is-neg'); }
+      else if (v < 0) { pl.innerHTML = `2027년 2월 급여에서 <strong>−${won(Math.abs(v))}</strong> 떼어요 (추납)`; pl.classList.add('is-neg'); }
+      else { pl.innerHTML = `2027년 2월 급여 변화 <strong>0원</strong>`; pl.classList.remove('is-neg'); }
+    }
+  }
+
+  const hd = $('hometaxDiff');
+  if (hd) {
+    const exp10k = Number(state.hometaxExpected) || 0;
+    if (hasInput && exp10k !== 0) {
+      const exp = exp10k * W, mine = withSim.total, diff = mine - exp;
+      hd.hidden = false;
+      hd.innerHTML = diff === 0
+        ? '홈택스 미리보기와 <strong>0원 차이</strong>로 같아요.'
+        : `홈택스 미리보기 ${wonSigned(exp)}보다 <strong>${diff > 0 ? '+' : '−'}${won(Math.abs(diff))}</strong> ${diff > 0 ? '많아요' : '적어요'}. 차이 원인 후보: 기납부세액 추정값(실제 원천징수영수증), 건보료·연금 실제 납부액, 홈택스에만 있는 공제·감면.`;
+    } else { hd.hidden = true; hd.textContent = ''; }
+  }
+}
+
+function renderSme(base, hasInput) {
+  const sme = base.sme;
+  const chip = $('smeStateChip');
+  const box = $('smeResult');
+  const note = $('smeNote');
+  if (!chip || !box || !note) return;
+  if (!state.smeEnabled) {
+    chip.textContent = '선택'; chip.className = 'card-hint';
+    note.textContent = '나이와 취업일을 넣으면 예상 감면세액을 계산해요.';
+    box.innerHTML = '';
+    return;
+  }
+  if (!sme.eligible) {
+    chip.textContent = '대상 아님'; chip.className = 'card-hint warn';
+    box.innerHTML = '';
+    note.textContent = sme.reason || '나이와 취업일을 확인해 주세요.';
+    return;
+  }
+  chip.textContent = '감면 적용'; chip.className = 'card-hint ok';
+  box.innerHTML = `
+    <div><span>올해 감면세액 (${sme.label})</span><strong id="smeCreditOut">${won(sme.credit)}</strong></div>
+    <div><span>남은 감면 ${sme.remainYears}년 한도</span><strong id="smeTotalCapOut">${won(sme.totalCap)}</strong></div>
+    <div><span>연 한도</span><strong>${man(sme.annualCap)}</strong></div>`;
+  note.textContent = sme.credit > 0
+    ? `결정세액의 ${pct(sme.rate)}(연 최대 200만원)을 감면했어요. 2026년 귀속은 취업 ${sme.elapsed + 1}년 차예요.`
+    : '남은 결정세액이 없어 감면될 세금이 없어요.';
 }
 
 function renderSim(base, withSim, hasInput) {
@@ -789,7 +899,8 @@ function renderChart(items, total, hasInput) {
   const parts = [];
 
   if (!hasInput) {
-    svg.innerHTML = `<title id="chartTitle">항목별 예상 절세액 비교 막대 차트</title><desc id="chartDesc">총급여를 입력하면 항목별 절세액이 표시됩니다.</desc><text x="${VBW / 2}" y="${VBH / 2}" text-anchor="middle" font-size="13" fill="#94A3B8">총급여를 입력하면 차트가 그려져요</text>`;
+    svg.setAttribute('aria-label', '항목별 예상 절세액 비교 막대 차트');
+    svg.innerHTML = `<desc id="chartDesc">총급여를 입력하면 항목별 절세액이 표시됩니다.</desc><text x="${VBW / 2}" y="${VBH / 2}" text-anchor="middle" font-size="13" fill="#94A3B8">총급여를 입력하면 차트가 그려져요</text>`;
     return;
   }
 
@@ -813,7 +924,8 @@ function renderChart(items, total, hasInput) {
   parts.push(`<text x="${x0 + maxW}" y="${VBH - 2}" font-size="9.5" fill="#94A3B8" text-anchor="end">${rows.some((r) => r.value > 0) ? compact(maxVal) : '0원'}</text>`);
 
   svg.setAttribute('viewBox', `0 0 ${VBW} ${VBH}`);
-  svg.innerHTML = `<title id="chartTitle">항목별 예상 절세액 비교 막대 차트</title><desc id="chartDesc">체크카드·현금영수증, 연금저축·IRP, 고향사랑기부 순으로 절세액과 합계를 비교합니다.</desc>` + parts.join('');
+  svg.setAttribute('aria-label', '항목별 예상 절세액 비교 막대 차트');
+  svg.innerHTML = `<desc id="chartDesc">체크카드·현금영수증, 연금저축·IRP, 고향사랑기부 순으로 절세액과 합계를 비교합니다.</desc>` + parts.join('');
 }
 
 /* ── 주택자금·보험료·국민성장펀드 렌더 ───────────── */
@@ -841,8 +953,13 @@ function renderHousing(base) {
 
 function renderSticky(withSim, hasInput) {
   const bar = $('stickyBar');
-  if (!hasInput) { bar.hidden = true; return; }
+  if (!bar) return;
   bar.hidden = false;
+  if (!hasInput) {
+    $('barDelta').textContent = '—';
+    $('barRefund').textContent = '—';
+    return;
+  }
   const delta = withSim.total - compute(state, { debit: 0, pension: 0, hometown: 0 }).total;
   $('barDelta').textContent = wonSigned(delta);
   $('barRefund').textContent = withSim.total < 0 ? '−' + compact(Math.abs(withSim.total)) : compact(withSim.total);

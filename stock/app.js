@@ -38,7 +38,7 @@ const IDX_BY_MARKET = {
 };
 const BASIS_INDEX = { all: ['KOSPI', '^IXIC'], kr: ['KOSPI'], us: ['^IXIC'] };
 const TF_LABEL = { '1d': '일봉', '1w': '주봉' };
-const STORE = { market: 'stock.market', symbol: 'stock.lastSymbol', settings: 'stock.settings' };
+const STORE = { market: 'stock.market', symbol: 'stock.lastSymbol', settings: 'stock.settings', compare: 'stock.compare', watch: 'stock.watch' };
 const CONCURRENCY = 4;
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -55,6 +55,8 @@ const state = {
   sort: null,
   settings: { theme: 'dark', updown: 'kr', autoInt: 60 },
   lastSymbol: { all: '005930', kr: '005930', us: 'NVDA' },
+  compare: [],
+  watchCustom: [],
   quotes: new Map(),
   indices: new Map(),
   fund: new Map(),
@@ -81,6 +83,10 @@ function loadStore() {
     if (s && typeof s === 'object') {
       MARKET_CYCLE.forEach((k) => { if (typeof s[k] === 'string') state.lastSymbol[k] = s[k]; });
     }
+    const cp = JSON.parse(localStorage.getItem(STORE.compare) || '[]');
+    if (Array.isArray(cp)) state.compare = cp.filter((t) => NAME_MAP.has(t)).slice(0, 3);
+    const wc = JSON.parse(localStorage.getItem(STORE.watch) || '[]');
+    if (Array.isArray(wc)) state.watchCustom = wc.filter((t) => NAME_MAP.has(t)).slice(0, 16);
     const g = JSON.parse(localStorage.getItem(STORE.settings) || 'null');
     if (g && typeof g === 'object') {
       if (['dark', 'light'].includes(g.theme)) state.settings.theme = g.theme;
@@ -97,6 +103,12 @@ function saveSymbols() {
 }
 function saveSettings() {
   try { localStorage.setItem(STORE.settings, JSON.stringify(state.settings)); } catch (e) { /* noop */ }
+}
+function saveCompare() {
+  try { localStorage.setItem(STORE.compare, JSON.stringify(state.compare)); } catch (e) { /* noop */ }
+}
+function saveWatch() {
+  try { localStorage.setItem(STORE.watch, JSON.stringify(state.watchCustom)); } catch (e) { /* noop */ }
 }
 
 /* ---------- URL 상태 ---------- */
@@ -841,7 +853,26 @@ function renderMarketBar() {
 function watchTickers() {
   const base = state.mode === 'kr' ? KR_LIST : state.mode === 'us' ? US_LIST : ALL_LIST;
   const q = $('#watchFilter')?.value.trim().toLowerCase() || '';
-  return base.filter(([t, n]) => !q || n.toLowerCase().includes(q) || t.toLowerCase().includes(q));
+  const matchQ = ([t, n]) => !q || n.toLowerCase().includes(q) || t.toLowerCase().includes(q);
+  const allowed = new Set(base.map(([t]) => t));
+  const pinned = (state.watchCustom || [])
+    .filter((t) => allowed.has(t) && NAME_MAP.has(t))
+    .map((t) => [t, NAME_MAP.get(t)])
+    .filter(matchQ);
+  const pinnedSet = new Set(pinned.map(([t]) => t));
+  return [...pinned, ...base.filter((x) => !pinnedSet.has(x[0]) && matchQ(x))];
+}
+
+function addWatch(t) {
+  if (!NAME_MAP.has(t)) return;
+  state.watchCustom = [t, ...(state.watchCustom || []).filter((x) => x !== t)];
+  saveWatch();
+  renderWatch();
+}
+function removeWatch(t) {
+  state.watchCustom = (state.watchCustom || []).filter((x) => x !== t);
+  saveWatch();
+  renderWatch();
 }
 
 function renderWatch() {
@@ -857,16 +888,20 @@ function renderWatch() {
     const q = state.quotes.get(t);
     const cur = q?.currency || (KR_TICKERS.has(t) ? 'KRW' : 'USD');
     const active = state.selected === t ? ' active' : '';
-    return `<li class="watch-row"><button class="watch-chip${active}" data-symbol="${esc(t)}">
+    const pinned = (state.watchCustom || []).includes(t);
+    const label = esc(q?.name || name);
+    return `<li class="watch-row${pinned ? ' is-pinned' : ''}"><button class="watch-chip${active}" data-symbol="${esc(t)}">
       <span class="chip-line">
         <span class="watch-sym">${esc(t)}</span>
-        <span class="watch-name">${esc(q?.name || name)}</span>
+        <span class="watch-name">${label}</span>
       </span>
       <span class="chip-line fig">
         <span class="watch-price">${q ? fmtPrice(q.price, cur) : '—'}</span>
         <span class="watch-change ${classOf(q?.changePct)}">${q ? fmtPct(q.changePct, 1) : '—'}</span>
       </span>
-    </button></li>`;
+    </button>${pinned
+      ? `<button type="button" class="watch-star on" data-unpin="${esc(t)}" aria-label="${label} 관심 고정 해제" title="관심 고정 해제">★</button>`
+      : `<button type="button" class="watch-star" data-pin="${esc(t)}" aria-label="${label} 맨 앞에 관심 고정" title="맨 앞에 고정">☆</button>`}</li>`;
   }).join('');
   /* 모바일에서 선택된 칩이 화면 밖이면 가로 스크롤로 보이게 */
   if (window.matchMedia('(max-width: 899px)').matches) {
@@ -932,7 +967,7 @@ function renderScanner() {
     sub.innerHTML = `관심종목 ${total}개 중 ${rows.length}개 표시 · 기술적 지표는 <b>일봉</b> 기준 · 지연 시세`;
   }
   if (!rows.length) {
-    body.innerHTML = '<tr><td colspan="9" class="empty-note">조건에 맞는 종목이 없습니다.</td></tr>';
+    body.innerHTML = '<tr><td colspan="10" class="empty-note">조건에 맞는 종목이 없습니다.</td></tr>';
     return;
   }
   body.innerHTML = rows.map((r) => {
@@ -944,6 +979,7 @@ function renderScanner() {
     const rsi = m?.rsi;
     const mcap = q.market === 'KR' ? (q.marketValue || '—') : (Number.isFinite(state.fund.get(r.ticker)?.marketCap) ? fmtUsdCap(state.fund.get(r.ticker).marketCap) : '—');
     const active = state.selected === r.ticker ? ' class="active"' : '';
+    const cmpOn = (state.compare || []).includes(r.ticker);
     return `<tr data-symbol="${esc(r.ticker)}"${active}>
       <td><span class="td-coin"><span class="sym">${esc(r.ticker)}</span><span class="nm"><b>${esc(q.name || r.name)}</b><small>${q.market === 'KR' ? '코스피' : '나스닥'} · ${cur === 'KRW' ? '원' : 'USD'}</small></span></span></td>
       <td class="num">${q.price != null ? fmtPrice(q.price, cur) : '…'}</td>
@@ -954,9 +990,78 @@ function renderScanner() {
       <td>${m ? `<span class="trend-chip ${tr.cls}">${tr.label}</span>` : '<span class="skel"></span>'}</td>
       <td class="num">${Number.isFinite(vr) ? `<span class="vol-cell"><span class="bar"><i style="width:${Math.min(100, (vr / 3) * 100)}%"></i></span>${vr.toFixed(2)}x</span>` : '…'}</td>
       <td>${sparkSvg(r.ticker)}</td>
+      <td class="cmp-cell"><button type="button" class="cmp-btn${cmpOn ? ' on' : ''}" data-act="cmp" data-symbol="${esc(r.ticker)}" aria-pressed="${cmpOn ? 'true' : 'false'}" aria-label="${esc(q.name || r.name)} 비교에 ${cmpOn ? '빼기' : '담기'}">${cmpOn ? '✓' : '＋'}</button></td>
     </tr>`;
   }).join('');
   drawSparks();
+  renderCompare();
+}
+
+/* ---------- 종목 비교 (최대 3종목) ---------- */
+function toggleCompare(t) {
+  if (!NAME_MAP.has(t)) return;
+  const i = state.compare.indexOf(t);
+  if (i >= 0) { state.compare.splice(i, 1); }
+  else if (state.compare.length >= 3) { showCompareMsg('최대 3종목까지 비교할 수 있어요. 하나를 빼고 담아 주세요.'); return; }
+  else { state.compare.push(t); }
+  hideCompareMsg();
+  saveCompare();
+  renderScanner();
+}
+let compareMsgTimer = null;
+function showCompareMsg(msg) {
+  const n = $('#compareMsg');
+  if (!n) return;
+  n.textContent = msg; n.hidden = false;
+  clearTimeout(compareMsgTimer);
+  compareMsgTimer = setTimeout(() => { n.hidden = true; }, 3200);
+}
+function hideCompareMsg() { const n = $('#compareMsg'); if (n) n.hidden = true; }
+
+function retPct(ticker, days) {
+  const m = state.metrics.get(ticker);
+  if (!m || !m.closes || m.closes.length <= days) return null;
+  const c = m.closes;
+  const a = c[c.length - 1 - days], b = c[c.length - 1];
+  return a > 0 ? (b / a - 1) * 100 : null;
+}
+function fmtRet(v) {
+  if (v == null) return '—';
+  return `<span class="${classOf(v)}">${v >= 0 ? '+' : ''}${v.toFixed(1)}%</span>`;
+}
+function renderCompare() {
+  const card = $('#compareCard');
+  if (!card) return;
+  const list = (state.compare || []).filter((t) => NAME_MAP.has(t));
+  const cnt = $('#compareCount');
+  if (cnt) cnt.textContent = list.length + '/3';
+  if (!list.length) { card.hidden = true; return; }
+  card.hidden = false;
+  const head = list.map((t) => `<th scope="col">${esc(NAME_MAP.get(t) || t)}<small>${esc(t)}</small></th>`).join('');
+  const row = (label, fn) => `<tr><th scope="row">${label}</th>${list.map((t) => `<td>${fn(t)}</td>`).join('')}</tr>`;
+  const priceFn = (t) => {
+    const q = state.quotes.get(t);
+    const cur = q?.currency || (KR_TICKERS.has(t) ? 'KRW' : 'USD');
+    return q && q.price != null ? fmtPrice(q.price, cur) : '—';
+  };
+  const per = (t) => { const f = state.fund.get(t) || {}; return Number.isFinite(f.per) ? (f.per < 0 ? `<span class="down">${f.per.toFixed(1)}</span>` : f.per.toFixed(1)) : '—'; };
+  const pbr = (t) => { const f = state.fund.get(t) || {}; return Number.isFinite(f.pbr) ? f.pbr.toFixed(2) : '—'; };
+  const div = (t) => { const f = state.fund.get(t) || {}; return Number.isFinite(f.divYield) ? f.divYield.toFixed(2) + '%' : '—'; };
+  const rsiFn = (t) => { const m = state.metrics.get(t); return m && Number.isFinite(m.rsi) ? `<span class="${m.rsi >= 70 ? 'up' : m.rsi <= 30 ? 'down' : ''}">${m.rsi.toFixed(1)}</span>` : '…'; };
+  const vr = (t) => { const m = state.metrics.get(t); return m && Number.isFinite(m.vr) ? m.vr.toFixed(2) + 'x' : '…'; };
+  const table = $('#compareTable');
+  if (table) {
+    table.innerHTML = `<thead><tr><th scope="col">지표</th>${head}</tr></thead><tbody>` +
+      row('현재가', priceFn) +
+      row('1개월 수익률', (t) => fmtRet(retPct(t, 21))) +
+      row('3개월 수익률', (t) => fmtRet(retPct(t, 63))) +
+      row('PER', per) +
+      row('PBR', pbr) +
+      row('배당수익률', div) +
+      row('RSI(14)', rsiFn) +
+      row('거래량 비율', vr) +
+      '</tbody>';
+  }
 }
 
 let scannerRerenderTimer = null;
@@ -1069,11 +1174,46 @@ function bindEvents() {
   $('#marketToggle').addEventListener('click', cycleMarket);
 
   $('#watchList').addEventListener('click', (e) => {
+    const pin = e.target.closest('[data-pin]');
+    if (pin) { addWatch(pin.dataset.pin); return; }
+    const unpin = e.target.closest('[data-unpin]');
+    if (unpin) { removeWatch(unpin.dataset.unpin); return; }
     const b = e.target.closest('[data-symbol]');
     if (b) selectSymbol(b.dataset.symbol, { scroll: true });
   });
 
   $('#watchFilter').addEventListener('input', renderWatch);
+
+  $('#watchAddBtn').addEventListener('click', () => {
+    const row = $('#watchAddRow');
+    row.hidden = !row.hidden;
+    $('#watchAddBtn').setAttribute('aria-expanded', String(!row.hidden));
+    if (!row.hidden) {
+      $('#watchAddHint').textContent = '수집 중인 16개 종목 중에서 골라 맨 앞에 고정해요. 입력값은 이 브라우저(localStorage)에 저장돼요.';
+      $('#watchAddInput').focus();
+    }
+  });
+  function confirmWatchAdd() {
+    const inp = $('#watchAddInput');
+    const hint = $('#watchAddHint');
+    const q = inp.value.trim().toLowerCase();
+    if (!q) { hint.textContent = '종목명이나 코드를 입력해 주세요.'; inp.focus(); return; }
+    const exact = ALL_LIST.find(([t, n]) => t.toLowerCase() === q || n.toLowerCase() === q);
+    const matches = exact ? [exact] : ALL_LIST.filter(([t, n]) => t.toLowerCase().includes(q) || n.toLowerCase().includes(q));
+    if (!matches.length) {
+      hint.textContent = '지금은 지연 시세를 수집하는 16개 종목만 추가할 수 있어요. 이 종목은 수집 스크립트(collect_stock.py)의 유니버스에 넣어야 데이터가 생겨요.';
+      return;
+    }
+    if (matches.length > 1) {
+      hint.textContent = '여러 종목이 찾아졌어요: ' + matches.map(([t, n]) => n + '(' + t + ')').join(', ') + ' — 코드를 넣으면 정확히 골라요.';
+      return;
+    }
+    addWatch(matches[0][0]);
+    inp.value = '';
+    hint.textContent = matches[0][1] + '(' + matches[0][0] + ')을(를) 관심종목 맨 앞에 고정했어요.';
+  }
+  $('#watchAddConfirm').addEventListener('click', confirmWatchAdd);
+  $('#watchAddInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); confirmWatchAdd(); } });
 
   $('#marketBar').addEventListener('click', (e) => {
     const b = e.target.closest('[data-index]');
@@ -1081,9 +1221,12 @@ function bindEvents() {
   });
 
   $('#scannerBody').addEventListener('click', (e) => {
+    const cmp = e.target.closest('[data-act="cmp"]');
+    if (cmp) { toggleCompare(cmp.dataset.symbol); return; }
     const tr = e.target.closest('tr[data-symbol]');
     if (tr) selectSymbol(tr.dataset.symbol, { scroll: true });
   });
+  $('#compareClear').addEventListener('click', () => { state.compare = []; hideCompareMsg(); saveCompare(); renderScanner(); });
 
   $('#scannerFilters').addEventListener('click', (e) => {
     const b = e.target.closest('[data-filter]');

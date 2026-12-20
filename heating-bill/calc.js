@@ -139,8 +139,9 @@
     var amountSuper = segSuper * c.superRate;
     var energy = Math.floor(amount1 + amount2 + amount3 + amountSuper);
 
+    var fuelRate = (typeof opts.fuelAdjust === 'number' && isFinite(opts.fuelAdjust)) ? opts.fuelAdjust : TARIFF.fuelAdjust;
     var climate = Math.floor(u * TARIFF.climate);
-    var fuel = Math.floor(u * TARIFF.fuelAdjust);
+    var fuel = Math.floor(u * fuelRate);
     var gross = basic + energy + climate + fuel;
 
     var discount = discountFor(gross, opts.discount, month);
@@ -177,7 +178,7 @@
       superRate: c.superRate,
       climate: climate,
       climateRate: TARIFF.climate,
-      fuelRate: TARIFF.fuelAdjust,
+      fuelRate: fuelRate,
       fuel: fuel,
       gross: gross,
       discountKey: discount.key,
@@ -220,7 +221,7 @@
    */
   function analyze(input) {
     input = input || {};
-    var opts = { contract: input.contract, month: input.month, discount: input.discount };
+    var opts = { contract: input.contract, month: input.month, discount: input.discount, fuelAdjust: input.fuel };
     var baseUsage = Math.max(0, Number(input.baseUsage) || 0);
     var list = (input.appliances || []).map(function (a) {
       var on = !!a.on;

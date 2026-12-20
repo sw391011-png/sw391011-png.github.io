@@ -661,3 +661,26 @@ body[data-season="may"] [data-season-show]:not([data-season-show~="may"]){displa
   #shareCanvas{max-width:min(88vw,320px)}
 }
 .couple-note{font-size:12px;color:var(--warn);background:var(--warn-soft);border-radius:9px;padding:9px 11px;line-height:1.6}
+
+/* ── 벤치마크 업그레이드 (v2.1) ── */
+.quick-nav{position:sticky;top:0;z-index:30;background:rgba(250,249,246,.95);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line-2)}
+.quick-nav-inner{display:flex;gap:6px;overflow-x:auto;padding:8px 16px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.quick-nav-inner::-webkit-scrollbar{display:none}
+.quick-nav a{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:#fff;font-size:12.5px;font-weight:700;color:var(--ink-2);white-space:nowrap}
+section[id],aside[id],div[id="resultCard"]{scroll-margin-top:70px}
+.season-switch button{min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;padding:0 12px}
+.paycheck-line{margin:0 0 12px;padding:10px 12px;border-radius:10px;background:var(--gold-soft,#FBF3E2);font-size:13px;font-weight:700;color:var(--ink-2);text-align:center;line-height:1.5}
+.paycheck-line strong{color:var(--green);font-size:15.5px}
+.paycheck-line.is-neg strong{color:var(--danger)}
+.hometax-compare{display:grid;gap:5px;margin:0 0 12px;padding:10px 12px;border:1px dashed var(--line);border-radius:10px}
+.hometax-compare label{font-size:11.5px;font-weight:700;color:var(--muted)}
+.hometax-compare .unit{font-weight:500;opacity:.78}
+.hometax-diff{margin:4px 0 0;font-size:12px;line-height:1.55;color:var(--ink-2)}
+.hometax-diff strong{color:var(--green)}
+@media print{.quick-nav,.sticky-bar{display:none!important}}
+.logo{min-height:44px}
+.seg-item{min-height:44px}
+.stepper.sm{grid-template-columns:44px 1fr 44px;height:48px}
+.breakdown summary{min-height:44px;display:flex;align-items:center}
+.check-item .ci-link{min-height:44px;padding:8px 0}
+@media (max-width:400px){.stepper{grid-template-columns:44px 1fr 44px}}

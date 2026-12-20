@@ -82,6 +82,65 @@
     try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) { /* 저장 불가 환경 무시 */ }
   }
 
+  /* URL 쿼리로 내 조건 그대로 공유 */
+  function shareQuery() {
+    var p = new URLSearchParams();
+    p.set('c', state.contract);
+    p.set('m', String(state.month));
+    p.set('u', String(state.base));
+    p.set('d', state.discount);
+    p.set('days', String(state.days));
+    p.set('f', String(state.fuel));
+    if (state.on.length) {
+      p.set('dev', state.on.map(function (id) {
+        var c = state.cfg[id];
+        var d = deviceById(id);
+        return d.mode === 'cycles' ? id + ':' + c.perCycle + ':' + c.cycles : id + ':' + c.w + ':' + c.hours;
+      }).join(','));
+    }
+    return '?' + p.toString();
+  }
+
+  function loadFromUrl() {
+    var p;
+    try { p = new URLSearchParams(window.location.search); } catch (e) { return false; }
+    if (!p || !p.toString()) return false;
+    var any = false;
+    var num = function (key, lo, hi, fallback) {
+      if (!p.has(key)) return fallback;
+      var v = Number(p.get(key));
+      return isFinite(v) ? clamp(v, lo, hi) : fallback;
+    };
+    if (p.has('c') && (p.get('c') === 'high' || p.get('c') === 'low')) { state.contract = p.get('c'); any = true; }
+    if (p.has('m')) { state.month = Math.round(num('m', 1, 12, state.month)); any = true; }
+    if (p.has('u')) { state.base = Math.round(num('u', 0, 3000, state.base)); any = true; }
+    if (p.has('d') && T.DISCOUNTS[p.get('d')]) { state.discount = p.get('d'); any = true; }
+    if (p.has('days')) { state.days = Math.round(num('days', 1, 31, state.days)); any = true; }
+    if (p.has('f')) { state.fuel = num('f', -5, 5, state.fuel); any = true; }
+    if (p.has('dev')) {
+      state.on = [];
+      p.get('dev').split(',').forEach(function (part) {
+        var bits = part.split(':');
+        var d = deviceById(bits[0]);
+        if (!d) return;
+        var a = Number(bits[1]);
+        var b = Number(bits[2]);
+        state.on.push(d.id);
+        if (isNaN(a) || isNaN(b)) return;
+        if (d.mode === 'cycles') {
+          state.cfg[d.id].perCycle = clamp(a, 0, 20);
+          state.cfg[d.id].cycles = clamp(b, 0, 21);
+        } else {
+          state.cfg[d.id].w = clamp(a, 0, 6000);
+          state.cfg[d.id].hours = clamp(b, 0, 24);
+        }
+        any = true;
+      });
+      any = true;
+    }
+    return any;
+  }
+
   /* ---------------- 계산 ---------------- */
 
   function billOpts() {
@@ -117,7 +176,8 @@
   /* ---------------- 초기화 ---------------- */
 
   function init() {
-    loadState();
+    var hadUrl = loadFromUrl();
+    if (!hadUrl) loadState();
     buildMonthSelect();
     buildDiscountSelect();
     buildUsageChips();
@@ -461,6 +521,29 @@
     }
 
     renderHint(baseBill, bill, added);
+    renderSaveLine(bill);
+  }
+
+  function renderSaveLine(bill) {
+    var el = $('saveLine');
+    if (!el) return;
+    if (!(bill.usage > 0)) { el.hidden = true; return; }
+    el.hidden = false;
+    var cut = 0, basis = '';
+    if (state.on.length) {
+      state.on.forEach(function (id) {
+        var d = deviceById(id), c = state.cfg[id];
+        if (!d || !c) return;
+        if (d.mode === 'hours') cut += (c.w || 0) / 1000 * 1 * state.days;
+        else cut += deviceKwh(id) / Math.max(1, c.cycles || 1);
+      });
+      basis = '켜 둔 기기 하루 1시간 기준';
+    }
+    if (!(cut > 0)) { cut = bill.usage / 24; basis = '전체 사용량 하루 1시간(24시간) 기준'; }
+    cut = Math.min(cut, bill.usage);
+    var next = T.calcBill(Math.max(0, bill.usage - cut), billOpts());
+    var save = Math.max(0, bill.total - next.total);
+    el.innerHTML = '하루 1시간 덜 쓰면 한 달 <b>−' + fmt(save) + '원</b> · ' + fmt1(cut) + 'kWh 절약 (' + basis + ')';
   }
 
   function renderHint(baseBill, bill, added) {
@@ -957,7 +1040,7 @@
       lines.push('사용량 ' + fmt1(bill.usage) + 'kWh (' + bill.tier + '단계)');
       lines.push('예상 청구액 ' + won(bill.total));
     }
-    lines.push(SITE);
+    lines.push(location.origin + location.pathname + shareQuery());
     return lines.join('\n');
   }
 
@@ -976,12 +1059,13 @@
   }
 
   function shareResult() {
+    var url = location.origin + location.pathname + shareQuery();
     var text = summaryText();
     if (navigator.share) {
-      navigator.share({ title: '겨울 전기요금 계산기', text: text, url: SITE }).catch(function () { });
+      navigator.share({ title: '겨울 전기요금 계산기', text: text, url: url }).catch(function () { });
       return;
     }
-    copyText(text).then(function () { toast('계산 결과를 복사했어요'); }).catch(function () { toast('복사하지 못했어요'); });
+    copyText(url).then(function () { toast('내 조건이 담긴 링크를 복사했어요'); }).catch(function () { toast('복사하지 못했어요'); });
   }
 
   function copyResult() {
