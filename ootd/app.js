@@ -133,7 +133,7 @@
     lat: CITIES[0].lat, lon: CITIES[0].lon,
     name: CITIES[0].name, label: CITIES[0].label,
     source: "default",
-    prefs: { sens: 0, style: "casual", gender: "m" },
+    prefs: { cold: 0, heat: 0, style: "casual", gender: "m", depart: 8, "return": 19 },
     kma: null, grid: null,
     timeKey: "am", dayIdx: 1,
     loading: false, err: null
@@ -180,10 +180,15 @@
       var o = JSON.parse(raw);
       if (o && o.prefs) {
         var s = o.prefs;
-        if ([-2, 0, 2].indexOf(s.sens) < 0) s.sens = 0;
+        if (typeof s.cold !== "number") s.cold = typeof s.sens === "number" && s.sens <= 0 ? s.sens : 0;
+        if (typeof s.heat !== "number") s.heat = typeof s.sens === "number" && s.sens >= 0 ? s.sens : 0;
+        if ([-2, 0, 1].indexOf(s.cold) < 0) s.cold = 0;
+        if ([-1, 0, 2].indexOf(s.heat) < 0) s.heat = 0;
         if (["casual", "office", "sport"].indexOf(s.style) < 0) s.style = "casual";
         if (["m", "f"].indexOf(s.gender) < 0) s.gender = "m";
-        state.prefs = s;
+        if (!(s.depart >= 0 && s.depart <= 23)) s.depart = 8;
+        if (!(s["return"] >= 0 && s["return"] <= 23)) s["return"] = 19;
+        state.prefs = { cold: s.cold, heat: s.heat, style: s.style, gender: s.gender, depart: s.depart, "return": s["return"] };
       }
       if (o && o.loc && isFinite(o.loc.lat) && isFinite(o.loc.lon)) {
         state.lat = o.loc.lat; state.lon = o.loc.lon;
@@ -452,7 +457,12 @@
   function effTemp(apparent) {
     var v = num(apparent);
     if (v == null) return null;
-    return v + (state.prefs.sens || 0);
+    var cold = state.prefs.cold || 0, heat = state.prefs.heat || 0;
+    var off = 0;
+    if (v <= 14) off = cold;
+    else if (v >= 24) off = heat;
+    else off = Math.abs(cold) >= Math.abs(heat) ? cold : heat;
+    return v + off;
   }
   function pickGender(v) {
     if (Array.isArray(v)) return state.prefs.gender === "f" ? (v[1] || v[0]) : v[0];
@@ -607,6 +617,8 @@
     renderHero();
     renderLook();
     renderTime();
+    renderCommute();
+    renderAir();
     renderChecklist();
     renderForecast();
     renderGuide();
@@ -630,7 +642,7 @@
     if (!s) { renderError(); return; }
     $("#curTemp").textContent = s.temp == null ? "--" : round(s.temp);
     $("#weatherDesc").textContent = s.info.text;
-    $("#feelsLine").textContent = "체감 " + (s.app == null ? "--" : round(s.app) + "°") + (state.prefs.sens ? " · 내 기준 " + round(s.effective) + "°" : "");
+    $("#feelsLine").textContent = "체감 " + (s.app == null ? "--" : round(s.app) + "°") + ((state.prefs.cold || state.prefs.heat) ? " · 내 기준 " + round(s.effective) + "°" : "");
     $("#heroIcon").textContent = s.info.icon;
     $("#maxTemp").textContent = s.max == null ? "--°" : round(s.max) + "°";
     $("#minTemp").textContent = s.min == null ? "--°" : round(s.min) + "°";
@@ -987,6 +999,61 @@
     }
   }
 
+  /* ───────── 출발·귀가 시간 기온차 ───────── */
+  function pointAt(hour, offset) {
+    var key = kstYmd(offset || 0);
+    var s = slotAt(key, hour, 4);
+    if (!s && !offset) { key = kstYmd(1); s = slotAt(key, hour, 4); }
+    if (!s) return null;
+    var month = parseInt(key.slice(4, 6), 10);
+    var a = feelsLike(s.temp, s.wsd, s.reh, month);
+    if (a == null) a = s.temp;
+    return { hour: s.hour, temp: s.temp, app: a, eff: effTemp(a), day: offset || 0 };
+  }
+  function renderCommute() {
+    var el2 = $("#commuteNote");
+    if (!el2) return;
+    var dh = state.prefs.depart, rh = state.prefs["return"];
+    var dep = pointAt(dh, 0);
+    var ret = pointAt(rh, rh <= dh ? 1 : 0);
+    if (!dep || !ret) {
+      el2.innerHTML = "날씨를 불러오면 <b>출발·귀가 시간</b>대 기온과 기온차를 알려드려요.";
+      return;
+    }
+    var bd = bandOf(dep.eff == null ? 15 : dep.eff), br = bandOf(ret.eff == null ? 15 : ret.eff);
+    var diff = Math.round(Math.abs((dep.eff || 0) - (ret.eff || 0)));
+    var tip = diff >= 6 ? "기온차가 커요 — 벗고 입기 편한 <b>겹쳐입기</b>와 겉옷을 꼭 챙기세요." :
+      diff >= 3 ? "기온차가 조금 있어요 — 가벼운 <b>겉옷 한 장</b>을 챙기면 좋아요." : "기온차가 작아요 — 한 겹으로도 괜찮아요.";
+    el2.innerHTML = "🚶 <b>출발 " + pad(dep.hour) + "시</b> " + round(dep.temp) + "° (체감 " + round(dep.eff) + "°, " + esc(shortLine(bd)) + ")<br>" +
+      "🌙 <b>귀가 " + pad(ret.hour) + "시</b> " + (ret.day ? "내일 " : "") + round(ret.temp) + "° (체감 " + round(ret.eff) + "°, " + esc(shortLine(br)) + ")<br>" +
+      "↔ 기온차 <b>" + diff + "°</b> — " + tip;
+  }
+
+  /* ───────── 미세먼지·자외선 안내 ───────── */
+  function renderAir() {
+    var box = $("#airBox");
+    if (!box) return;
+    var s = summary();
+    var m = new Date().getMonth() + 1;
+    var season = (m >= 12 || m <= 2) ? "winter" : (m >= 6 && m <= 8) ? "summer" : "mid";
+    var tips = [];
+    if (season === "winter") {
+      tips.push("겨울철 자외선은 약한 편이지만, 맑은 날 눈·빙판 반사가 강한 곳에서는 선글라스가 도움이 돼요.");
+      tips.push("미세먼지·초미세먼지가 '나쁨' 이상이면 외출 시 KF94 마스크를 챙기고 실내 환기는 짧게 하세요.");
+    } else if (season === "summer") {
+      tips.push("여름철 자외선 지수는 '높음~매우 높음'이 자주 나와요. 자외선 차단제·모자·양산을 챙기세요.");
+      tips.push("미세먼지가 나쁜 날에는 야외 활동 시간을 줄이고 귀가 후 손·얼굴을 씻어 주세요.");
+    } else {
+      tips.push("자외선 지수 '높음' 이상이면 자외선 차단제·모자를 챙기세요.");
+      tips.push("미세먼지 '나쁨' 이상이면 마스크를 챙기고 실외 운동은 줄이세요.");
+    }
+    if (s && s.wind != null && s.wind >= 9) tips.push("지금 바람이 강해요(" + s.wind.toFixed(1) + "m/s) — 미세먼지가 날릴 수 있어 마스크를 챙기세요.");
+    if (s && s.info && s.info.text && /비|눈/.test(s.info.text)) tips.push("지금 " + s.info.text + " — 우산·방수 겉옷을 챙기고, 미세먼지는 비 온 뒤 나아질 수 있어요.");
+    var tags = ['<span class="air-tag">😷 미세먼지: 에어코리아 확인</span>', '<span class="air-tag">☀️ 자외선: 기상청 생활기상지수 확인</span>'];
+    if (s) tags.push('<span class="air-tag">💨 바람 ' + (s.wind == null ? "--" : s.wind.toFixed(1) + "m/s") + '</span>');
+    box.innerHTML = '<div>' + tags.join("") + '</div><p style="margin:8px 0 0">' + tips.map(function (t) { return "· " + esc(t); }).join("<br>") + '</p>';
+  }
+
   function currentPeriod() {
     var h = kstHour();
     if (h < 11) return "am";
@@ -1281,9 +1348,19 @@
         });
       });
     }
-    bindSeg("#segSens", "sens", function (v) { state.prefs.sens = parseInt(v, 10) || 0; });
+    bindSeg("#segCold", "cold", function (v) { state.prefs.cold = parseInt(v, 10) || 0; });
+    bindSeg("#segHeat", "heat", function (v) { state.prefs.heat = parseInt(v, 10) || 0; });
     bindSeg("#segStyle", "style", function (v) { state.prefs.style = v; });
     bindSeg("#segGender", "gender", function (v) { state.prefs.gender = v; });
+
+    // 출발·귀가 시간 선택
+    var opts = "";
+    for (var hh = 5; hh <= 23; hh++) opts += '<option value="' + hh + '">' + pad(hh) + "시</option>";
+    var dSel = $("#departHour"), rSel = $("#returnHour");
+    if (dSel) { dSel.innerHTML = opts; dSel.value = String(state.prefs.depart); }
+    if (rSel) { rSel.innerHTML = opts; rSel.value = String(state.prefs["return"]); }
+    if (dSel) dSel.addEventListener("change", function () { state.prefs.depart = parseInt(dSel.value, 10) || 8; savePrefs(); renderCommute(); });
+    if (rSel) rSel.addEventListener("change", function () { state.prefs["return"] = parseInt(rSel.value, 10) || 19; savePrefs(); renderCommute(); });
 
     // 시간대 탭
     $$("#segTime button").forEach(function (b) {
@@ -1366,8 +1443,12 @@
     loadPrefs();
 
     // 설정 버튼 상태 복원
-    $$("#segSens button").forEach(function (b) {
-      var on = parseInt(b.dataset.v, 10) === state.prefs.sens;
+    $$("#segCold button").forEach(function (b) {
+      var on = parseInt(b.dataset.v, 10) === state.prefs.cold;
+      b.classList.toggle("is-on", on); b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    $$("#segHeat button").forEach(function (b) {
+      var on = parseInt(b.dataset.v, 10) === state.prefs.heat;
       b.classList.toggle("is-on", on); b.setAttribute("aria-pressed", on ? "true" : "false");
     });
     $$("#segStyle button").forEach(function (b) {

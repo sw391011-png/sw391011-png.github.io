@@ -7,8 +7,57 @@
 .deadline{margin:10px 0 0;padding:10px 13px;border:1px solid var(--edge);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;background:var(--paper)}.deadline .dl-head{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline}.deadline b{color:var(--accent);font-size:.92rem}.deadline .dday{font-weight:840;color:var(--green);font-size:.95rem}.deadline .dday.soon{color:#ffd8a8}.deadline .dday.over{color:#ffb3b3}.deadline p{margin:3px 0 0;font-size:.92rem;color:var(--soft)}.deadline .dl-note{font-size:.84rem}
 .list-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:0 0 8px}.only-open{display:inline-flex;align-items:center;gap:8px;font-size:.9rem;color:var(--soft);min-height:44px}.only-open input{width:20px;min-height:20px;accent-color:var(--green)}
 .card{border:1px solid var(--edge);border-radius:10px;background:var(--paper);margin-bottom:8px;padding:8px 11px;overflow-wrap:anywhere}.card.checked{border-color:#619b86}.card.checked .excerpt{opacity:.72}.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center}.check{display:flex;gap:8px;align-items:center;min-height:44px;font-weight:730}.check input{width:20px;min-height:20px;flex:none;accent-color:var(--green)}.row button{background:transparent;color:var(--soft);padding-inline:.55rem}.meta{margin:3px 0;color:var(--green);font-size:.87rem;font-weight:750}.excerpt{white-space:pre-wrap;background:var(--bg);border-radius:7px;padding:7px 9px;border-left:2px solid var(--edge);margin:5px 0 0;color:var(--soft);font-size:.94rem}.memo{padding:.35rem .5rem;min-height:44px;margin-top:4px}.add{margin:10px 0 0;padding:0 12px}.add summary{min-height:44px;padding:7px 0;font-weight:750;cursor:pointer}.add .inputs{padding-bottom:8px}.guard,footer{border-top:1px solid var(--edge);padding:13px 0;color:var(--soft)}.guard p{margin:4px 0}footer{margin-top:22px!important;font-size:.91rem}.no-rows,.orig{padding:9px 0;color:var(--soft)}.orig{margin:0}
-.ad{margin:20px 0 0;padding:10px 12px;border:1px solid var(--edge);border-radius:12px;background:var(--paper)}.ad-label{display:block;font-size:.72rem;letter-spacing:.08em;color:var(--soft);margin-bottom:4px}
+.ad{margin:20px 0 0;padding:10px 12px;border:1px solid var(--edge);border-radius:12px;background:var(--paper)}.ad-label{display:block;font-size:0.75rem;letter-spacing:.08em;color:var(--soft);margin-bottom:4px}
 @media(max-width:650px){.hero{grid-template-columns:1fr;gap:11px}.hero br{display:none}.hero p:not(.eyebrow){margin-top:5px}.editor{padding:11px}.hero h1{font-size:clamp(2.1rem,8vw,3.6rem)}}
 @media(max-width:430px){.sect{flex-wrap:wrap}.buttons button{flex:1 1 46%}}
 @media(max-width:360px){.shell{width:calc(100% - 24px)}.nav{font-size:.82rem}.tabs{gap:4px}.tabs button{padding-inline:.47rem}.editor{padding:8px}}
 @media print{:root{color-scheme:light;--bg:#fff;--paper:#fff;--ink:#111;--soft:#333;--green:#245649;--edge:#aaa}.mast,.hero,.editor,.tabs,.list-tools,.buttons,button,.sub,footer,.ad{display:none!important}.shell{width:100%}.card{break-inside:avoid}.deadline{display:block!important}}
+
+/* ==== bench-ux 2026-12-21: 공통 접근성·터치 타깃·표 스크롤 힌트 ==== */
+.bench-scrollwrap{position:relative;max-width:100%}
+.bench-tbl-hint{display:none;margin:0 0 6px;font-size:12.5px;font-weight:700;line-height:1.4;text-align:right;opacity:.78}
+.bench-scrollwrap.is-overflow>.bench-tbl-hint{display:block}
+.bench-scrollwrap.is-overflow::after{content:"";position:absolute;top:0;right:0;bottom:0;width:28px;pointer-events:none;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.92));border-radius:0 12px 12px 0;z-index:1}
+@media (prefers-color-scheme:dark){.bench-scrollwrap.is-overflow::after{background:linear-gradient(90deg,rgba(24,24,28,0),rgba(24,24,28,.9))}}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+.foot-links{flex-wrap:wrap;gap:4px 10px}
+.foot-links a,.site-legal a{display:inline-flex;align-items:center;min-height:44px;padding-inline:4px}
+.chip-sm,.mode-tab,.tab,.cat-tab{min-height:44px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;scroll-behavior:auto !important}}
+
+
+/* ==== 2026-12-21 2단계: 자격 대조표·마감 시각·제출 완료·URL 메타/정리·터치 44px ==== */
+.url-tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 2px}
+.url-tools button,.elig button,.elig-table button{min-height:44px;padding:6px 12px;border-radius:9px;border:1px solid var(--edge);background:var(--paper);color:var(--ink);font-weight:730;cursor:pointer;font-size:.86rem}
+.url-tools .sub{margin:0;flex:1 1 200px;min-width:0}
+.url-meta{margin:8px 0 0;padding:10px 12px;border:1px solid var(--edge);border-radius:10px;background:var(--paper);font-size:.88rem;line-height:1.55}
+.url-meta b{display:block;font-size:.95rem}
+.url-meta .um-desc{color:var(--soft);margin:4px 0 0}
+.url-meta .um-host{color:var(--soft);font-size:.82rem;margin-top:4px;overflow-wrap:anywhere}
+.elig{margin:14px 0 0;padding:12px 13px;border:1px solid var(--edge);border-radius:12px;background:var(--paper)}
+.elig .eyebrow{margin:0}
+.elig h3{margin:2px 0 4px;font-size:1.05rem}
+.elig .sect{align-items:flex-start;flex-wrap:wrap}
+.elig-table{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.elig-row{display:grid;grid-template-columns:1.1fr 1.2fr 1.7fr .9fr auto;gap:6px;align-items:end;padding:8px;border:1px solid var(--edge);border-radius:10px;background:var(--bg)}
+.elig-row .eh{display:none}
+.elig-cell{display:flex;flex-direction:column;gap:2px;font-size:.76rem;font-weight:730;color:var(--soft);min-width:0}
+.elig-cell input,.elig-cell textarea,.elig-cell select{width:100%;min-width:0;min-height:44px;border:1px solid var(--edge);border-radius:8px;background:var(--paper);color:var(--ink);padding:6px 8px;font-size:.86rem;font-weight:600;font-family:inherit}
+.elig-cell textarea{min-height:52px;resize:vertical;line-height:1.4}
+.elig-row button{padding:6px 10px;min-width:44px}
+.elig-empty{margin:0;padding:8px 0;color:var(--soft);font-size:.88rem}
+@media(max-width:720px){ .elig-row{grid-template-columns:1fr 1fr} .elig-row .basis{grid-column:1 / -1} .elig-row button{grid-column:2;justify-self:end} }
+.dl-check{margin-top:6px}
+.dl-sub-time{font-size:.82rem;font-weight:600;color:var(--soft);margin-left:6px}
+.dl-time{font-weight:800;color:var(--ink)}
+
+
+/* ==== 2026-12-21 2단계 마무리: 공통 터치 타깃 44px 보강 ==== */
+.site-foot a,.foot a,footer a,.foot-links a,.site-legal a,.rk-crosslink a,a[href*="rankingking"],a[href^="/"]:not(.brand):not(.logo){display:inline-flex;align-items:center;min-height:44px}
+.site-foot p a,.foot a{padding-inline:2px}
+header a,.brand,.logo,.mast a{min-height:44px;display:inline-flex;align-items:center}
+summary{min-height:44px}
+.action-tool label{min-height:44px;display:flex;align-items:center;gap:6px}
+.action-tool input[type=checkbox]{width:22px;height:22px}
+.vr-add{min-height:44px}
+.mode-tab,.tab,a[role="tab"],button[role="tab"]{min-width:44px}

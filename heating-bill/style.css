@@ -481,3 +481,31 @@ button { -webkit-tap-highlight-color: transparent; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; }
 }
+
+/* ── 벤치마크 업그레이드 (v2): 목표 사용량 경고 · 해설 동적 · 표 스크롤 힌트 · 44px ── */
+.target-row{margin-top:14px;padding:12px 14px;border:1px solid var(--line,#2B3A4C);border-radius:14px;background:var(--card-2,rgba(255,255,255,.03))}
+.target-row .field-label{margin-bottom:6px;display:block}
+.opt-label{font-size:.72em;font-weight:600;opacity:.65;margin-left:4px}
+.target-warn{margin:12px 0 0;padding:10px 12px;border-radius:12px;font-size:.86rem;line-height:1.55;border:1px solid #2E7D5B;background:rgba(46,125,91,.14);color:#B9F0D6}
+.target-warn.is-over{border-color:#B9770A;background:rgba(185,119,10,.16);color:#FFD9A8}
+.target-warn b{color:#FFE7C2}
+.table-shell{position:relative}
+.table-fade{display:none}
+.scroll-hint{display:none}
+@media(max-width:720px){
+  .table-fade{display:block;position:absolute;top:0;right:0;bottom:0;width:30px;pointer-events:none;border-radius:0 12px 12px 0;background:linear-gradient(to right,rgba(8,17,31,0),rgba(8,17,31,.92))}
+  .scroll-hint{display:block;margin:6px 0 0;text-align:center;font-size:11.5px;font-weight:650;opacity:.8}
+}
+.link-btn{min-height:44px;padding:0 6px}
+.chips button{min-height:44px}
+.seg button,.seg-btn{min-height:44px}
+.step-btn{min-height:44px;min-width:44px}
+.chip-apply{min-height:44px}
+.more summary,details summary{min-height:44px}
+.btn{min-height:44px}
+details.action-tool summary{min-height:44px;display:flex;align-items:center}
+
+.brand{min-height:44px}
+.link-btn{min-width:44px}
+.app-check{min-height:44px;display:inline-flex;align-items:center}
+select{min-height:44px}

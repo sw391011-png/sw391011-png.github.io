@@ -5,14 +5,25 @@
   var DATA_URL = "./coupons.json";
   var FALLBACK_CATEGORIES = ["편의점·마트", "카페·간식", "배달·외식", "쇼핑·패션", "페이·적립"];
 
+  var KKW = "coupon-keywords-v1";
+  var BOXW = "coupon-mybox-v1";
+  var SEENW = "coupon-kw-seen-v1";
+  function loadJSON(k, d) { try { var v = JSON.parse(localStorage.getItem(k) || "null"); return v == null ? d : v; } catch (e) { return d; } }
+  function saveJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+
   var state = {
     coupons: [],
     config: {},
     category: "전체",
     query: "",
     showExpired: false,
-    sort: "deadline"
+    sort: "deadline",
+    keywords: loadJSON(KKW, []),
+    kwOnly: false,
+    box: loadJSON(BOXW, {})
   };
+  if (!Array.isArray(state.keywords)) state.keywords = [];
+  if (!state.box || typeof state.box !== "object") state.box = {};
 
   var el = {
     grid: document.getElementById("couponList"),
@@ -39,7 +50,15 @@
     rUrl: document.getElementById("rUrl"),
     formLink: document.getElementById("formLink"),
     formHint: document.getElementById("formHint"),
-    copyReport: document.getElementById("copyReport")
+    copyReport: document.getElementById("copyReport"),
+    keywordInput: document.getElementById("keywordInput"),
+    keywordAdd: document.getElementById("keywordAdd"),
+    kwOnlyBtn: document.getElementById("kwOnlyBtn"),
+    keywordChips: document.getElementById("keywordChips"),
+    kwAlert: document.getElementById("kwAlert"),
+    myBox: document.getElementById("myBox"),
+    myBoxList: document.getElementById("myBoxList"),
+    myBoxCount: document.getElementById("myBoxCount")
   };
 
   /* ---------- 날짜 (KST 기준) ---------- */
@@ -176,6 +195,99 @@
     return arr;
   }
 
+  /* ── 관심 키워드 (로컬 매칭) ── */
+  function kwHay(item) {
+    var c = item.data || item;
+    return [c.brand, c.title, c.benefit, c.conditions, c.category].join(" ").toLowerCase();
+  }
+  function kwMatch(item) {
+    if (!state.keywords.length) return false;
+    var hay = kwHay(item);
+    return state.keywords.some(function (k) { return k && hay.indexOf(String(k).toLowerCase()) !== -1; });
+  }
+  function kwMatches(items) { return items.filter(kwMatch); }
+  function loadSeen() { var a = loadJSON(SEENW, []); return Array.isArray(a) ? a : []; }
+  function renderKeywords(all) {
+    if (!el.keywordChips) return;
+    el.keywordChips.innerHTML = state.keywords.map(function (k, i) {
+      return '<span class="kw-chip">🔔 ' + esc(k) + '<button type="button" data-kwdel="' + i + '" aria-label="' + esc(k) + ' 키워드 삭제">✕</button></span>';
+    }).join("");
+    if (el.kwOnlyBtn) {
+      el.kwOnlyBtn.setAttribute("aria-pressed", state.kwOnly ? "true" : "false");
+      el.kwOnlyBtn.style.background = state.kwOnly ? "var(--text)" : "";
+      el.kwOnlyBtn.style.color = state.kwOnly ? "#fff" : "";
+    }
+    if (el.kwAlert) {
+      if (!state.keywords.length || !all) { el.kwAlert.hidden = true; el.kwAlert.innerHTML = ""; }
+      else {
+        var hits = kwMatches(all);
+        var seen = loadSeen();
+        var fresh = hits.filter(function (x) { return seen.indexOf(x.data.id) === -1; });
+        el.kwAlert.hidden = false;
+        el.kwAlert.innerHTML = '🔔 관심 키워드와 맞는 쿠폰 <b>' + hits.length + '개</b>' +
+          (fresh.length ? ' · 새로 생긴 쿠폰 <b>' + fresh.length + '개</b>' : ' · 새 쿠폰 없음') +
+          (fresh.length ? ' <button type="button" id="kwSeenBtn">새 쿠폰 확인 완료</button>' : '');
+      }
+    }
+  }
+  function addKeyword() {
+    if (!el.keywordInput) return;
+    var v = (el.keywordInput.value || "").trim().replace(/^#/, "");
+    if (!v) { toast("관심 키워드를 입력해 주세요"); el.keywordInput.focus(); return; }
+    if (state.keywords.some(function (k) { return k.toLowerCase() === v.toLowerCase(); })) { toast("이미 추가한 키워드예요"); return; }
+    state.keywords.push(v.slice(0, 20));
+    saveJSON(KKW, state.keywords);
+    el.keywordInput.value = "";
+    render();
+    toast("'" + v + "' 키워드 알림을 켰어요 🔔");
+  }
+  function markSeen() {
+    var today = todayKST();
+    var all = state.coupons.map(function (c) { return decorate(c, today); });
+    saveJSON(SEENW, kwMatches(all).map(function (x) { return x.data.id; }));
+    render();
+    toast("관심 키워드 새 쿠폰을 확인 처리했어요");
+  }
+
+  /* ── 내 쿠폰함 (찜·사용완료) ── */
+  function boxCounts() {
+    var w = 0, d = 0;
+    Object.keys(state.box).forEach(function (id) { if (state.box[id] === "wish") w++; else if (state.box[id] === "done") d++; });
+    return { wish: w, done: d };
+  }
+  function renderMyBox(all) {
+    if (!el.myBoxList) return;
+    var cnt = boxCounts();
+    if (el.myBoxCount) el.myBoxCount.textContent = "찜 " + cnt.wish + " · 사용완료 " + cnt.done;
+    var picked = (all || []).filter(function (x) { return state.box[x.data.id]; });
+    picked.sort(function (a, b) {
+      var oa = state.box[a.data.id] === "wish" ? 0 : 1, ob = state.box[b.data.id] === "wish" ? 0 : 1;
+      return oa - ob || String(a.data.expires_at).localeCompare(String(b.data.expires_at));
+    });
+    if (!picked.length) {
+      el.myBoxList.innerHTML = '<p class="mybox-empty">아직 담은 쿠폰이 없어요. 카드의 ♡ 찜·✓ 사용완료를 누르면 여기에 모여요. (이 브라우저에만 저장)</p>';
+      return;
+    }
+    el.myBoxList.innerHTML = picked.map(function (x) {
+      var c = x.data, st = state.box[c.id];
+      var url = safeUrl(c.url);
+      return '<div class="mybox-item" data-mbid="' + esc(c.id) + '">' +
+        '<span class="mb-tag ' + st + '">' + (st === "wish" ? "♡ 찜" : "✓ 사용완료") + '</span>' +
+        '<span class="mb-title">' + esc(c.brand) + " · " + esc(c.title) + '<small>' + esc(deadlineLabel(x).text) + '</small></span>' +
+        (url ? '<a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">열기 ↗</a>' : '') +
+        '<button type="button" data-mbrm="' + esc(c.id) + '">빼기</button>' +
+        '</div>';
+    }).join("");
+  }
+  function toggleBox(id, kind) {
+    if (!id) return;
+    if (state.box[id] === kind) delete state.box[id];
+    else state.box[id] = kind;
+    saveJSON(BOXW, state.box);
+    render();
+    toast(state.box[id] === "wish" ? "찜한 쿠폰에 담았어요 ♡" : state.box[id] === "done" ? "사용완료로 표시했어요 ✓" : "내 쿠폰함에서 뺐어요");
+  }
+
   function cardHTML(item) {
     var c = item.data;
     var dl = deadlineLabel(item);
@@ -194,7 +306,9 @@
       action = '<button class="cta disabled" type="button" disabled>공식 페이지 확인</button>';
     }
 
-    return '<article class="card' + (item.expired ? " is-expired" : "") + '" data-id="' + esc(c.id) + '">' +
+    var st = state.box[c.id] || "";
+    var kwHit = kwMatch(item);
+    return '<article class="card' + (item.expired ? " is-expired" : "") + (kwHit ? " is-kw" : "") + '" data-id="' + esc(c.id) + '">' +
       '<div class="card-top">' +
         '<span class="brand-badge"><span class="emoji" aria-hidden="true">' + esc(c.emoji || "🏷️") + '</span>' +
           '<span class="name">' + esc(c.brand) + "</span></span>" +
@@ -203,6 +317,11 @@
       "<h3>" + esc(c.title) + "</h3>" +
       '<p class="benefit">' + esc(c.benefit) + "</p>" +
       '<p class="cond">' + esc(c.conditions) + "</p>" +
+      (kwHit ? '<span class="card-kw-badge">🔔 관심 키워드 일치</span>' : '') +
+      '<div class="card-tools">' +
+        '<button type="button" class="tool-btn wish" data-wish="' + esc(c.id) + '" aria-pressed="' + (st === "wish" ? "true" : "false") + '">♡ 찜</button>' +
+        '<button type="button" class="tool-btn done" data-done="' + esc(c.id) + '" aria-pressed="' + (st === "done" ? "true" : "false") + '">✓ 사용완료</button>' +
+      '</div>' +
       '<div class="card-foot">' +
         '<span class="deadline ' + dl.cls + '">' + esc(dl.text) + "</span>" +
         '<span class="verified">' + esc(fmtDot(c.verified_at)) + " 확인</span>" +
@@ -217,10 +336,13 @@
 
     renderStats(all, today);
     renderChips(all);
+    renderKeywords(all);
+    renderMyBox(all);
 
     var list = all.filter(function (i) {
       if (i.expired && !state.showExpired) return false;
       if (state.category !== "전체" && i.data.category !== state.category) return false;
+      if (state.kwOnly && !kwMatch(i)) return false;
       return matchesQuery(i, state.query);
     });
     list = sortItems(list);
@@ -322,12 +444,45 @@
     state.category = "전체";
     state.query = "";
     state.showExpired = false;
+    state.kwOnly = false;
     el.search.value = "";
     el.showExpired.checked = false;
     render();
   });
 
+  if (el.keywordAdd) el.keywordAdd.addEventListener("click", addKeyword);
+  if (el.keywordInput) el.keywordInput.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") { e.preventDefault(); addKeyword(); }
+  });
+  if (el.kwOnlyBtn) el.kwOnlyBtn.addEventListener("click", function () {
+    if (!state.keywords.length) { toast("먼저 관심 키워드를 추가해 주세요"); if (el.keywordInput) el.keywordInput.focus(); return; }
+    state.kwOnly = !state.kwOnly;
+    render();
+  });
+  if (el.keywordChips) el.keywordChips.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-kwdel]"); if (!b) return;
+    var i = Number(b.getAttribute("data-kwdel"));
+    var removed = state.keywords.splice(i, 1)[0];
+    saveJSON(KKW, state.keywords);
+    if (!state.keywords.length) state.kwOnly = false;
+    render();
+    toast("'" + removed + "' 키워드를 뺐어요");
+  });
+  if (el.kwAlert) el.kwAlert.addEventListener("click", function (e) {
+    if (e.target.closest("#kwSeenBtn")) markSeen();
+  });
+  if (el.myBoxList) el.myBoxList.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-mbrm]"); if (!b) return;
+    delete state.box[b.getAttribute("data-mbrm")];
+    saveJSON(BOXW, state.box);
+    render();
+    toast("내 쿠폰함에서 뺐어요");
+  });
   el.grid.addEventListener("click", function (e) {
+    var wb = e.target.closest("[data-wish]");
+    if (wb) { e.preventDefault(); toggleBox(wb.getAttribute("data-wish"), "wish"); return; }
+    var db = e.target.closest("[data-done]");
+    if (db) { e.preventDefault(); toggleBox(db.getAttribute("data-done"), "done"); return; }
     var btn = e.target.closest("[data-copy]");
     if (!btn) return;
     var code = btn.getAttribute("data-copy");

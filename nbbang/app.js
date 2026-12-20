@@ -5,6 +5,7 @@
   var NBB = window.NBB;
   var KEY_DB = 'nbbang.db.v1';
   var KEY_LAST = 'nbbang.last.v1';
+  var KEY_PAID = 'nbbang.paid.v1';
   var WEIGHTS = [0, 0.5, 1, 1.5, 2];
   var MAX_PEOPLE = 30;
   var MAX_ROUNDS = 8;
@@ -131,6 +132,26 @@
   function result() {
     if (!resultCache) resultCache = NBB.settle(meetingForCalc());
     return resultCache;
+  }
+
+  /* ── 송금 완료 체크 (localStorage · 모임별) ── */
+  function transferKey(t) { return t.from + '>' + t.to + '>' + Math.round(t.amount); }
+  function readPaidStore() {
+    try { return JSON.parse(localStorage.getItem(KEY_PAID) || '{}') || {}; } catch (e) { return {}; }
+  }
+  function paidForMeeting() {
+    var all = readPaidStore();
+    return all[state.id] || {};
+  }
+  function setPaidFlag(key, on) {
+    var all = readPaidStore();
+    var map = all[state.id] || (all[state.id] = {});
+    if (on) map[key] = Date.now(); else delete map[key];
+    try { localStorage.setItem(KEY_PAID, JSON.stringify(all)); } catch (e) {}
+  }
+  function transferText(t) {
+    var meet = (state.name || '').trim() || '모임';
+    return '[' + meet + '] ' + t.toName + '님, 정산금 ' + fmt(t.amount) + '원 보내주세요! (보내는 사람: ' + t.fromName + ')';
   }
   function personById(id) {
     for (var i = 0; i < state.people.length; i++) if (state.people[i].id === id) return state.people[i];
@@ -441,9 +462,14 @@
     var me = myId();
     var myRow = me ? res.people.filter(function (p) { return p.id === me; })[0] : null;
     var transferCount = res.transfers.length;
+    var paidMap = res.valid ? paidForMeeting() : {};
+    var doneCount = res.valid ? res.transfers.filter(function (t) { return !!paidMap[transferKey(t)]; }).length : 0;
+    var unpaidCount = res.valid ? transferCount - doneCount : 0;
 
     var badge = res.valid
-      ? '<span class="hero-badge">✓ 정산 완료</span>'
+      ? (transferCount > 0 && unpaidCount > 0
+        ? '<span class="hero-badge warn">미송금 ' + unpaidCount + '건</span>'
+        : '<span class="hero-badge">✓ ' + (transferCount > 0 ? '모두 송금 완료' : '정산 완료') + '</span>')
       : '<span class="hero-badge warn">확인 필요</span>';
 
     var html = '';
@@ -456,6 +482,7 @@
         '<span class="hero-pill">참석 <b>' + res.people.length + '</b>명</span>' +
         '<span class="hero-pill">차수 <b>' + res.rounds.length + '</b>개</span>' +
         '<span class="hero-pill">이체 <b>' + (res.valid ? transferCount : '–') + '</b>건</span>' +
+        (res.valid && transferCount > 0 ? '<span class="hero-pill">송금 완료 <b>' + doneCount + '</b>/' + transferCount + '</span>' : '') +
       '</div>' +
     '</div>';
 
@@ -535,14 +562,21 @@
     } else {
       html += '<div class="transfer-list">' + res.transfers.map(function (t) {
         var mine = t.from === me || t.to === me;
-        return '<div class="transfer-row' + (mine ? ' is-mine' : '') + '">' +
+        var tk = transferKey(t);
+        var isPaid = !!paidMap[tk];
+        return '<div class="transfer-row' + (mine ? ' is-mine' : '') + (isPaid ? ' is-paid' : '') + '">' +
           '<span class="avatar ' + (t.from === me ? 'mine' : avatarClass(t.fromName)) + '" aria-hidden="true">' + esc(initial(t.fromName)) + '</span>' +
           '<span class="t-name">' + esc(t.fromName) + '</span>' +
           '<span class="flow" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>' +
           '<span class="t-name">' + esc(t.toName) + '</span>' +
           '<span class="t-amount">' + fmt(t.amount) + '<em>원</em></span>' +
+          '<span class="t-actions">' +
+            '<button type="button" class="t-copy" data-act="copyTransfer" data-tkey="' + esc(tk) + '" aria-label="' + esc(t.toName) + '님께 보낼 카톡 문구 복사">문구 복사</button>' +
+            '<button type="button" class="t-paid" data-act="togglePaid" data-tkey="' + esc(tk) + '" aria-pressed="' + (isPaid ? 'true' : 'false') + '">' + (isPaid ? '✓ 송금 완료' : '송금 완료 체크') + '</button>' +
+          '</span>' +
         '</div>';
       }).join('') + '</div>';
+      html += '<p class="round-note">‘문구 복사’를 누르면 그 사람에게 보낼 카톡 문장 1건이 복사돼요. ‘송금 완료 체크’는 이 기기에만 저장되고, 완료한 건은 줄이 그어져요.</p>';
       if (!res.exactTransfers) {
         html += '<p class="round-note">인원이 많아 <b>간편 상계</b>로 정리했어요. 금액은 정확하지만 이체 횟수가 최소라는 보장은 없어요.</p>';
       }
@@ -581,10 +615,11 @@
       '<div class="result-card-head"><h3>정산 공유</h3><span class="muted">카톡에 붙여넣기</span></div>' +
       '<div class="share-actions">' +
         '<button type="button" class="btn btn-primary" data-act="copyText"' + (res.valid ? '' : ' disabled') + '>카톡용 텍스트 복사</button>' +
+        '<button type="button" class="btn btn-light" data-act="copyLink"' + (res.valid ? '' : ' disabled') + '>내 정산 링크 복사</button>' +
         '<button type="button" class="btn btn-light" data-act="saveImage"' + (res.valid ? '' : ' disabled') + '>영수증 이미지 저장</button>' +
         (canShare ? '<button type="button" class="btn btn-light" data-act="shareImage"' + (res.valid ? '' : ' disabled') + '>공유하기</button>' : '') +
       '</div>' +
-      '<p class="share-note">이미지는 영수증 스타일 PNG로 저장돼요. 저장하지 않고 바로 공유할 수도 있어요.</p>' +
+      '<p class="share-note">이미지는 영수증 스타일 PNG로 저장돼요. 내 정산 링크를 받은 사람은 같은 조건으로 결과를 보고 금액을 바꿔볼 수 있어요.</p>' +
     '</div>';
 
     root.innerHTML = html;
@@ -867,6 +902,40 @@
       case 'copyText':
         copyResultText(true);
         break;
+      case 'copyTransfer': {
+        var tk2 = el.getAttribute('data-tkey');
+        var tr = result().transfers.filter(function (t) { return transferKey(t) === tk2; })[0];
+        if (!tr) break;
+        var msgText = transferText(tr);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(msgText).then(function () { toast(tr.toName + '님께 보낼 문구를 복사했어요. 카톡에 붙여넣으세요.'); },
+            function () { fallbackCopy(msgText); toast(tr.toName + '님께 보낼 문구를 복사했어요.'); });
+        } else {
+          fallbackCopy(msgText);
+          toast(tr.toName + '님께 보낼 문구를 복사했어요.');
+        }
+        break;
+      }
+      case 'togglePaid': {
+        var tk3 = el.getAttribute('data-tkey');
+        var nowOn = el.getAttribute('aria-pressed') !== 'true';
+        setPaidFlag(tk3, nowOn);
+        renderResults();
+        renderAside();
+        toast(nowOn ? '송금 완료로 체크했어요.' : '송금 완료 체크를 풀었어요.');
+        break;
+      }
+      case 'copyLink': {
+        var link = shareUrl();
+        function linkDone() { toast('내 정산 링크를 복사했어요. 받은 사람은 같은 조건으로 볼 수 있어요.'); }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(link).then(linkDone).catch(function () { fallbackCopy(link); linkDone(); });
+        } else {
+          fallbackCopy(link);
+          linkDone();
+        }
+        break;
+      }
       case 'saveImage':
         saveReceipt('download');
         break;
@@ -1355,6 +1424,112 @@
     input.click();
   }
 
+  /* ── 내 정산 링크 (URL 쿼리로 조건 직렬화·복원) ── */
+  function encodeMeeting(m) {
+    function pidx(id) {
+      for (var i = 0; i < m.people.length; i++) if (m.people[i].id === id) return i;
+      return -1;
+    }
+    var payload = {
+      n: m.name || '',
+      d: m.date || '',
+      p: m.people.map(function (x) { return x.name; }),
+      r: (m.rounds || []).map(function (r) {
+        var w = [];
+        Object.keys(r.weights || {}).forEach(function (k) {
+          var i = pidx(k);
+          if (i >= 0) w.push([i, r.weights[k]]);
+        });
+        return {
+          t: r.title || '', pl: r.place || '', a: r.amount || '', al: r.alcohol || '', ao: r.alcOn ? 1 : 0,
+          py: (r.payers || []).map(function (x) { return [pidx(x.personId), x.amount || '']; }),
+          at: (r.attendees || []).map(pidx).filter(function (i) { return i >= 0; }),
+          w: w,
+          na: (r.noAlc || []).map(pidx).filter(function (i) { return i >= 0; })
+        };
+      }),
+      u: m.settings.unit || 1,
+      b: m.settings.bearer === 'treasurer' ? 'treasurer' : pidx(m.settings.bearer),
+      tr: pidx(m.settings.treasurerId),
+      me: pidx(m.myId)
+    };
+    var json = JSON.stringify(payload);
+    var bytes = new TextEncoder().encode(json);
+    var bin = '';
+    bytes.forEach(function (b) { bin += String.fromCharCode(b); });
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  function decodeMeeting(code) {
+    try {
+      var b64 = String(code).replace(/-/g, '+').replace(/_/g, '/');
+      while (b64.length % 4) b64 += '=';
+      var bin = atob(b64);
+      var bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      var o = JSON.parse(new TextDecoder().decode(bytes));
+      if (!o || !Array.isArray(o.p) || !Array.isArray(o.r)) return null;
+      var m = blankMeeting();
+      m.name = String(o.n || '');
+      m.date = /^\d{4}-\d{2}-\d{2}$/.test(o.d || '') ? o.d : todayISO();
+      m.people = o.p.slice(0, MAX_PEOPLE).map(function (name) {
+        return { id: uid('p'), name: String(name || '이름') };
+      });
+      var ids = m.people.map(function (p) { return p.id; });
+      function pick(idx) {
+        idx = Number(idx);
+        return (idx >= 0 && idx < ids.length) ? ids[idx] : null;
+      }
+      m.rounds = o.r.slice(0, MAX_ROUNDS).map(function (r, idx) {
+        var payers = (r.py || []).map(function (x) {
+          return { id: uid('pay'), personId: pick(x[0]), amount: String(x[1] || '') };
+        }).filter(function (x) { return x.personId; });
+        var weights = {};
+        (r.w || []).forEach(function (x) {
+          var id = pick(x[0]);
+          var w = Number(x[1]);
+          if (id && isFinite(w)) weights[id] = w;
+        });
+        return {
+          id: uid('r'),
+          title: String(r.t || ((idx + 1) + '차')),
+          place: String(r.pl || ''),
+          amount: String(r.a || ''),
+          alcohol: String(r.al || ''),
+          alcOn: !!r.ao,
+          payers: payers.length ? payers : [{ id: uid('pay'), personId: ids[0] || null, amount: '' }],
+          attendees: (r.at || []).map(pick).filter(Boolean),
+          weights: weights,
+          noAlc: (r.na || []).map(pick).filter(Boolean)
+        };
+      });
+      var unit = Number(o.u);
+      m.settings = {
+        unit: [1, 10, 100, 1000].indexOf(unit) >= 0 ? unit : 1,
+        bearer: 'treasurer',
+        treasurerId: pick(o.tr) || ids[0] || null
+      };
+      if (typeof o.b === 'string' && o.b === 'treasurer') m.settings.bearer = 'treasurer';
+      else {
+        var bearerId = pick(o.b);
+        if (bearerId) m.settings.bearer = bearerId;
+      }
+      m.myId = pick(o.me) || ids[0] || null;
+      return m;
+    } catch (e) { return null; }
+  }
+
+  function shareUrl() {
+    return location.origin + location.pathname + '?s=' + encodeMeeting(state);
+  }
+
+  function loadSharedFromUrl() {
+    var code = null;
+    try { code = new URLSearchParams(location.search).get('s'); } catch (e) { return null; }
+    if (!code) return null;
+    return decodeMeeting(code);
+  }
+
   /* ── 공유 텍스트 ──────────────────────────────── */
   function payerNamesOf(r) {
     var names = (r.payers || []).map(function (p) {
@@ -1626,8 +1801,13 @@
   /* ── 시작 ─────────────────────────────────────── */
   function init() {
     store = readStore();
+    var shared = loadSharedFromUrl();
+    if (shared) {
+      state = shared;
+      step = 3;
+    }
     render();
-    $('#splitExample')?.addEventListener('click', function () {
+    function loadSplitExample() {
       if (hasContent(state)) {
         toast('입력 중인 모임을 먼저 마무리해 주세요.');
         return;
@@ -1651,7 +1831,9 @@
       state.rounds = [first, second];
       invalidate();
       setStep(3);
-    });
+    }
+    $('#splitExample')?.addEventListener('click', loadSplitExample);
+    $('#topExample')?.addEventListener('click', loadSplitExample);
     // 오프라인 설치 (PWA)
     if ('serviceWorker' in navigator && location.protocol === 'https:') {
       window.addEventListener('load', function () {

@@ -294,6 +294,9 @@
     if (isDriveCard(c) && window.PD3DATA) html += '<div class="d-warn-shock" role="note">' + esc(window.PD3DATA.shock) + '</div>';
     html += '<div class="d-head"><div class="d-codes">' + (c.codes || []).map(function (x) { return '<span class="code">' + esc(x) + '</span>'; }).join('') + '</div>' +
       '<h2>' + esc(c.title) + '</h2><div class="d-family">' + esc(c.sub) + '</div>' +
+      '<div class="d-nav"><button class="d-navbtn" id="dPrev" type="button" aria-label="이전 코드">‹ 이전</button>' +
+      '<select id="dGroupSel" aria-label="코드 그룹 이동"><option value="">코드 그룹 이동</option></select>' +
+      '<button class="d-navbtn" id="dNext" type="button" aria-label="다음 코드">다음 ›</button></div>' +
       '<div class="d-actions"><button class="d-action" data-act="save" type="button">☆ 저장</button>' +
       '<button class="d-action" data-act="done" type="button">✓ 점검 완료</button>' +
       '<button class="d-action" data-act="copy" type="button">⧉ 복사</button>' +
@@ -321,6 +324,15 @@
           return '<tr><td><b>' + labs[m] + '</b></td><td>' + esc(p.t) + '<br><span class="faint">p.' + p.pg + ' · ' + esc(p.rx || '-') + ' / ' + esc(p.ack || '-') + '</span></td><td><button type="button" class="linkbtn" data-quote="' + m + '">원문</button></td></tr>';
         }).join('') + '</tbody></table></div>';
     }
+    if (c.per) {
+      var fl2 = { v20: 'V20', g120c: 'G120C', g120: 'G120', s120: 'S120', s210: 'S210', v90: 'V90' };
+      html += '<div class="d-sec"><h4>패밀리별 반응·확인 표</h4><div class="tbl-wrap"><table class="d-table d-family-table"><thead><tr><th scope="col">패밀리</th><th scope="col">정지 반응(rx)</th><th scope="col">확인(ack)</th><th scope="col">매뉴얼 쪽</th></tr></thead><tbody>' +
+        ['v20', 'g120c', 'g120', 's120', 's210', 'v90'].map(function (m) {
+          var pp = c.per[m];
+          if (!pp) return '<tr><th scope="row"><b>' + fl2[m] + '</b></th><td colspan="3" class="faint">이 매뉴얼에는 수록 없음</td></tr>';
+          return '<tr><th scope="row"><b>' + fl2[m] + '</b></th><td>' + esc(pp.rx || c.react || '-') + '</td><td>' + esc(pp.ack || c.ack || '-') + '</td><td class="num">p.' + pp.pg + '</td></tr>';
+        }).join('') + '</tbody></table></div></div>';
+    }
     html += '<div class="d-sec"><h4>리셋 / 확인</h4><dl class="d-kv"><dt>리셋</dt><dd>' + esc(c.ack || '—') + '</dd><dt>검증일</dt><dd>' + esc(DB.verified) + '</dd></dl></div>';
     if (c.slug) {
       html += '<div class="d-sec"><h4>이 코드만 따로 보기</h4><p class="mini"><a class="btn small" href="./code/' + esc(c.slug) + '/">' + esc((c.codes || [])[0]) + ' 코드 페이지 열기</a> <button type="button" class="btn small ghost" data-copylink="' + esc(c.slug) + '">링크 복사</button></p><p class="mini">검색·공유용 정적 페이지입니다. 인쇄하면 원인·조치·매뉴얼 쪽수가 한 장으로 나옵니다.</p></div>';
@@ -332,6 +344,7 @@
 
     $('#detailBody').innerHTML = html;
     $('#detailBody').scrollTop = 0;
+    bindDetailNav();
     detail.classList.add('is-open');
     detail.setAttribute('aria-hidden', 'false');
     if (window.innerWidth <= 760) { overlay.hidden = false; document.body.classList.add('no-scroll'); }
@@ -399,6 +412,46 @@
   }
   $('#detailClose').addEventListener('click', closeDetail);
   overlay.addEventListener('click', closeDetail);
+
+  /* ---------------- 상세: 코드 그룹·이전/다음 ---------------- */
+  function codeGroupKey(c) {
+    var code = (c.codes && c.codes[0]) || '';
+    var m = /^([FA])(\d{2})/.exec(code);
+    if (m) return m[1] + m[2] + 'xx';
+    return (c.cat || '기타') + 'xx';
+  }
+  function bindDetailNav() {
+    var list = filtered();
+    var idx = -1;
+    list.forEach(function (x, i) { if (x.id === state.sel) idx = i; });
+    var prev = $('#dPrev'), next = $('#dNext'), sel = $('#dGroupSel');
+    if (prev) { prev.disabled = idx <= 0; prev.onclick = function () { if (idx > 0) openDetail(list[idx - 1].id); }; }
+    if (next) { next.disabled = idx < 0 || idx >= list.length - 1; next.onclick = function () { if (idx >= 0 && idx < list.length - 1) openDetail(list[idx + 1].id); }; }
+    if (sel) {
+      var groups = [];
+      var counts = {};
+      list.forEach(function (c) {
+        var g = codeGroupKey(c);
+        counts[g] = (counts[g] || 0) + 1;
+        if (!groups.some(function (x) { return x.k === g; })) groups.push({ k: g, first: c.id });
+      });
+      var cur = idx >= 0 ? codeGroupKey(list[idx]) : '';
+      var catLabel = {};
+      (DB.cats || []).forEach(function (x) { catLabel[x.id] = x.label; });
+      sel.innerHTML = '<option value="">코드 그룹 이동 (' + groups.length + ')</option>' + groups.map(function (g) {
+        var isCode = /^[FA]/.test(g.k);
+        var label = isCode ? g.k.slice(0, 3) + (g.k[0] === 'F' ? ' 고장' : ' 알람') + ' (' + counts[g.k] + ')' : (catLabel[g.k.replace(/xx$/, '')] || g.k) + ' (' + counts[g.k] + ')';
+        return '<option value="' + esc(g.first) + '"' + (g.k === cur ? ' selected' : '') + '>' + esc(label) + '</option>';
+      }).join('');
+      sel.onchange = function () { if (sel.value && sel.value !== state.sel) openDetail(sel.value); };
+    }
+  }
+  document.addEventListener('keydown', function (e) {
+    if (!detail.classList.contains('is-open')) return;
+    if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    if (e.key === 'ArrowLeft' && !$('#dPrev').disabled) { e.preventDefault(); $('#dPrev').click(); }
+    if (e.key === 'ArrowRight' && !$('#dNext').disabled) { e.preventDefault(); $('#dNext').click(); }
+  });
 
   /* ---------------- views ---------------- */
   function go(view, keepQ) {

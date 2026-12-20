@@ -3,6 +3,7 @@
    Translations: Claude, generated 2026-12-11 per language request. */
 window.RD_I18N = {
   en: {
+    cvdOnLabel: "Color-blind mode on", cvdOffLabel: "Color-blind mode off", cvdTip: "Color-blind mode: dark stripes = wait, bright white = go", cvdOnToast: "Color-blind mode on", cvdOffToast: "Color-blind mode off",
     sub: "Wait for green. Tap faster than anyone on Earth.",
     start: "START DUEL", startPrecision: "PRECISION STOP", ready: "READY?",
     rounds: "5 ROUNDS", avgWins: "AVG WINS", globalRank: "GLOBAL RANK",
@@ -30,6 +31,7 @@ window.RD_I18N = {
     taunts: "I hit {ms}ms. Your move. Don't blink.|{tier} here. Beat me or stay quiet forever.|Too slow. I was celebrating at {ms}ms.|Beat by {d}ms. Tissue or rematch?|Lag. Definitely lag. Run it back.|You won by {d}ms. Enjoy it. It won't last.|One more. Your thumb was just warming up.|Wait for green. Tap faster than anyone on Earth."
   },
   ko: {
+    cvdOnLabel: "색약 모드 켜짐", cvdOffLabel: "색약 모드 꺼짐", cvdTip: "색약 모드: 어두운 줄무늬=대기, 밝은 흰색=출발", cvdOnToast: "색약 모드 켜짐", cvdOffToast: "색약 모드 꺼짐",
     sub: "초록 뜨면 눌러. 지구 누구보다 빨리.",
     start: "대결 시작", startPrecision: "정밀 스톱", ready: "준비?",
     rounds: "5라운드", avgWins: "평균으로 승부", globalRank: "세계 순위",
@@ -57,6 +59,7 @@ window.RD_I18N = {
     taunts: "{ms}ms 찍었다. 네 차례. 눈 깜빡이지 마.|{tier}다. 이기든가, 평생 조용히 하든가.|느려. 난 {ms}ms에 이미 세리머니 중이었어.|{d}ms 차로 이김. 휴지 줄까, 재대결 할래?|렉이야. 무조건 렉. 다시 해.|{d}ms 차로 이겼네. 즐겨둬. 오래 못 가.|한 번 더. 엄지 이제 막 풀렸거든.|초록 뜨면 눌러. 지구 누구보다 빨리."
   },
   ja: {
+    cvdOnLabel: "色覚サポート ON", cvdOffLabel: "色覚サポート OFF", cvdTip: "色覚モード：暗い縞＝待機、明るい白＝スタート", cvdOnToast: "色覚サポートをオンにしました", cvdOffToast: "色覚サポートをオフにしました",
     sub: "緑になるまで待て。地球上の誰よりも速くタップしろ。",
     start: "対戦開始", startPrecision: "精密ストップ", ready: "準備？",
     rounds: "5ラウンド", avgWins: "平均で勝負", globalRank: "世界ランク",
@@ -84,6 +87,7 @@ window.RD_I18N = {
     taunts: "{ms}msを叩き出した。次はお前だ。まばたき厳禁。|こちら{tier}。俺を超えるか、一生黙ってろ。|遅すぎ。{ms}msでもう祝ってた。|{d}ms差で撃破。ティッシュいる？それとも再戦？|ラグだ。絶対ラグ。もう一回。|{d}ms差の勝ちか。せいぜい味わえ。長くは続かない。|もう一回。親指はまだウォームアップ中だった。|緑になるまで待て。地球上の誰よりも速くタップしろ。"
   },
   zh: {
+    cvdOnLabel: "色觉辅助模式已开", cvdOffLabel: "色觉辅助模式已关", cvdTip: "色觉模式：深色条纹=等待，亮白=开始", cvdOnToast: "已开启色觉辅助模式", cvdOffToast: "已关闭色觉辅助模式",
     sub: "等它变绿。比地球上任何人都快地点下去。",
     start: "开始对决", startPrecision: "精准停表", ready: "准备好了？",
     rounds: "5 回合", avgWins: "平均定胜负", globalRank: "全球排名",
@@ -111,6 +115,7 @@ window.RD_I18N = {
     taunts: "我跑出了 {ms}ms。轮到你了，别眨眼。|{tier} 在此。赢我，或者永远闭嘴。|太慢了。我 {ms}ms 时就在庆祝了。|赢你 {d}ms。要纸巾还是再战？|卡了。绝对是卡了。再来！|你赢了 {d}ms。好好享受吧，不会太久的。|再来一局。你的拇指刚热完身。|等它变绿。比地球上任何人都快地点下去。"
   },
   es: {
+    cvdOnLabel: "Modo daltonismo activado", cvdOffLabel: "Modo daltonismo desactivado", cvdTip: "Modo daltonismo: rayas oscuras = espera, blanco brillante = ya", cvdOnToast: "Modo daltonismo activado", cvdOffToast: "Modo daltonismo desactivado",
     sub: "Espera el verde. Toca más rápido que nadie en la Tierra.",
     start: "INICIAR DUELO", startPrecision: "PARADA EXACTA", ready: "¿LISTO?",
     rounds: "5 RONDAS", avgWins: "GANA EL PROMEDIO", globalRank: "RANKING MUNDIAL",
@@ -138,6 +143,7 @@ window.RD_I18N = {
     taunts: "Hice {ms}ms. Te toca. No parpadees.|Aquí {tier}. Supérame o calla para siempre.|Muy lento. Yo ya celebraba a los {ms}ms.|Te gané por {d}ms. ¿Pañuelo o revancha?|Lag. Seguro que fue lag. Otra vez.|Ganaste por {d}ms. Disfrútalo. No durará.|Una más. Tu pulgar apenas estaba calentando.|Espera el verde. Toca más rápido que nadie en la Tierra."
   },
   fr: {
+    cvdOnLabel: "Mode daltonien activé", cvdOffLabel: "Mode daltonien désactivé", cvdTip: "Mode daltonien : rayures sombres = attendez, blanc vif = partez", cvdOnToast: "Mode daltonien activé", cvdOffToast: "Mode daltonien désactivé",
     sub: "Attends le vert. Tape plus vite que quiconque sur Terre.",
     start: "LANCER LE DUEL", startPrecision: "ARRÊT PRÉCIS", ready: "PRÊT ?",
     rounds: "5 MANCHES", avgWins: "LA MOYENNE GAGNE", globalRank: "CLASSEMENT MONDIAL",
@@ -165,6 +171,7 @@ window.RD_I18N = {
     taunts: "J'ai fait {ms}ms. À toi. Sans cligner.|Ici {tier}. Bats-moi ou tais-toi à jamais.|Trop lent. Je fêtais déjà à {ms}ms.|Battu de {d}ms. Mouchoir ou revanche ?|Du lag. Forcément du lag. On remet ça.|Tu gagnes de {d}ms. Profites-en. Ça ne durera pas.|Encore une. Ton pouce chauffait à peine.|Attends le vert. Tape plus vite que quiconque sur Terre."
   },
   de: {
+    cvdOnLabel: "Farbenblind-Modus an", cvdOffLabel: "Farbenblind-Modus aus", cvdTip: "Farbenblind-Modus: dunkle Streifen = warten, helles Weiß = los", cvdOnToast: "Farbenblind-Modus an", cvdOffToast: "Farbenblind-Modus aus",
     sub: "Warte auf Grün. Tippe schneller als jeder auf der Erde.",
     start: "DUELL STARTEN", startPrecision: "PRÄZISIONSSTOPP", ready: "BEREIT?",
     rounds: "5 RUNDEN", avgWins: "DURCHSCHNITT ZÄHLT", globalRank: "WELTRANG",
@@ -192,6 +199,7 @@ window.RD_I18N = {
     taunts: "{ms} ms gehauen. Du bist dran. Nicht blinzeln.|{tier} hier. Schlag mich oder schweig für immer.|Zu langsam. Bei {ms} ms habe ich schon gejubelt.|Um {d} ms geschlagen. Taschentuch oder Revanche?|Lag. Ganz sicher Lag. Lauf's nochmal.|Du hast um {d} ms gewonnen. Genieß es. Es hält nicht lange.|Noch eine Runde. Dein Daumen hat sich nur warmgelaufen.|Warte auf Grün. Tippe schneller als jeder auf der Erde."
   },
   pt: {
+    cvdOnLabel: "Modo daltonismo ligado", cvdOffLabel: "Modo daltonismo desligado", cvdTip: "Modo daltonismo: listras escuras = espere, branco = já", cvdOnToast: "Modo daltonismo ligado", cvdOffToast: "Modo daltonismo desligado",
     sub: "Espere o verde. Toque mais rápido que qualquer um na Terra.",
     start: "INICIAR DUELO", startPrecision: "PARADA PRECISA", ready: "PRONTO?",
     rounds: "5 RODADAS", avgWins: "MÉDIA VENCE", globalRank: "RANK MUNDIAL",

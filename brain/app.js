@@ -66,11 +66,33 @@
     });
   }
 
+  function syncFoldLabels() {
+    $$('.fold-toggle').forEach(function (b) {
+      var sec = b.closest('.panel');
+      var open = sec && !sec.classList.contains('is-collapsed');
+      b.setAttribute('aria-expanded', String(!!open));
+      b.textContent = t(open ? 'fold.less' : 'fold.more');
+    });
+  }
+  function initFolds() {
+    $$('.fold-toggle').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var sec = b.closest('.panel');
+        if (!sec) return;
+        var collapsed = sec.classList.toggle('is-collapsed');
+        b.setAttribute('aria-expanded', String(!collapsed));
+        syncFoldLabels();
+      });
+    });
+    syncFoldLabels();
+  }
+
   function setLang(next) {
     if (LANG_KEY_SET.indexOf(next) < 0 || next === lang) return;
     lang = next;
     try { localStorage.setItem(LANG_KEY, next); } catch (e) {}
     applyI18n();
+    syncFoldLabels();
     renderHome();
     if (lastResult && !els.result.hidden) renderResult(lastResult);
     renderPomo();
@@ -698,7 +720,18 @@
         myBand: band,
         max: maxSame
       });
-    }).catch(function () {});
+    }).catch(function () {
+      /* RPC 실패(오프라인·차단) → 표준 분포로 계산하고 화면에 오프라인이라고 알린다 */
+      cb({
+        pct: priorTop(rec.score, mode),
+        live: false,
+        offline: true,
+        people: 0,
+        buckets: priorHistogram(mode),
+        myBand: band,
+        max: 1
+      });
+    });
   }
 
   /* ============================================================
@@ -2015,13 +2048,15 @@
     if (pctEl) pctEl.innerHTML = t('result.rankPct', { p: pctText });
 
     var labelEl = $('#rankLabel');
-    if (labelEl) labelEl.textContent = info && info.live ? t('result.rankLabelLive') : t('result.rankLabelPrior');
+    if (labelEl) labelEl.textContent = info && info.offline ? t('result.rankLabelOffline') : (info && info.live ? t('result.rankLabelLive') : t('result.rankLabelPrior'));
+    var rankBlock = $('#rankBlock');
+    if (rankBlock) rankBlock.classList.toggle('is-offline', !!(info && info.offline));
 
     var people = $('#rankPeople');
     if (people) people.textContent = info && info.people >= 2 ? t('result.rankPeople', { n: info.people }) : '';
 
     var hint = $('#rankHint');
-    if (hint) hint.textContent = info && info.live ? t('result.rankHint') : t('result.rankHintSolo');
+    if (hint) hint.textContent = info && info.offline ? t('result.rankOffline') : (info && info.live ? t('result.rankHint') : t('result.rankHintSolo'));
 
     // distribution bars
     var dist = $('#rankDist');
@@ -2977,6 +3012,7 @@
 
   applyI18n();
   applyPrefs();
+  initFolds();
   renderExtras();
   renderHome();
   renderChallengeBanner();

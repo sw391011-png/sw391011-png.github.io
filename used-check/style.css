@@ -90,7 +90,7 @@ progress{width:100%;height:9px;accent-color:var(--cyan);display:block;margin:10p
 .opts button[aria-pressed=true][data-val=u]{background:var(--panel2);border-color:#c3cee9}
 
 .ad-slot{margin:26px 0 0;padding-top:10px;border-top:1px solid var(--stroke)}
-.ad-label{display:block;font-size:.74rem;letter-spacing:.08em;color:#7f8ba6;margin-bottom:4px}
+.ad-label{display:block;font-size:0.75rem;letter-spacing:.08em;color:#7f8ba6;margin-bottom:4px}
 
 footer{margin-top:28px;border-top:1px solid var(--stroke);padding:12px 0 24px;color:var(--muted)}
 footer p{margin:0}
@@ -142,3 +142,69 @@ footer a{min-height:44px;display:inline-flex;align-items:center;font-size:.87rem
   .stage{color:#111}
   footer a{color:#111}
 }
+
+/* ==== bench-ux 2026-12-21: 공통 접근성·터치 타깃·표 스크롤 힌트 ==== */
+.bench-scrollwrap{position:relative;max-width:100%}
+.bench-tbl-hint{display:none;margin:0 0 6px;font-size:12.5px;font-weight:700;line-height:1.4;text-align:right;opacity:.78}
+.bench-scrollwrap.is-overflow>.bench-tbl-hint{display:block}
+.bench-scrollwrap.is-overflow::after{content:"";position:absolute;top:0;right:0;bottom:0;width:28px;pointer-events:none;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.92));border-radius:0 12px 12px 0;z-index:1}
+@media (prefers-color-scheme:dark){.bench-scrollwrap.is-overflow::after{background:linear-gradient(90deg,rgba(24,24,28,0),rgba(24,24,28,.9))}}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+.foot-links{flex-wrap:wrap;gap:4px 10px}
+.foot-links a,.site-legal a{display:inline-flex;align-items:center;min-height:44px;padding-inline:4px}
+.chip-sm,.mode-tab,.tab,.cat-tab{min-height:44px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;scroll-behavior:auto !important}}
+
+
+/* ==== 2026-12-21 2단계: 실측 테스트(불량화소·키보드·스피커)·배터리 건강도·결과 4분류·일련번호/잠금 ==== */
+.stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:420px){ .stats{grid-template-columns:repeat(2,minmax(0,1fr))} }
+.tools{margin-top:16px;border:1px solid #627395;background:var(--panel);padding:15px;border-radius:12px}
+.tools .head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.tools h2{font-size:1.05rem;margin:0}
+.tools .head span{font-size:.78rem;color:var(--muted)}
+.tool-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:10px}
+@media(max-width:760px){ .tool-grid{grid-template-columns:1fr} }
+.tool{border:1px solid var(--stroke);border-radius:10px;padding:12px;background:var(--panel2);min-width:0}
+.tool h3{margin:0 0 4px;font-size:.95rem}
+.tool p{margin:0 0 8px;font-size:.82rem;line-height:1.5;color:var(--muted)}
+.tool-actions{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.tool-actions button,.tool button{min-height:44px;padding:6px 12px;border-radius:8px;border:1px solid #697896;background:var(--bg);color:var(--ink);font-weight:700;cursor:pointer;font-size:.84rem}
+.tool-actions button.primary,#pixelStart{background:var(--cyan);color:#0b1b22;border-color:var(--cyan)}
+.tool-actions button[aria-pressed="true"][data-status="p"]{background:#234358;color:var(--cyan);border-color:var(--cyan)}
+.tool-actions button[aria-pressed="true"][data-status="f"]{background:#473034;color:var(--neg);border-color:var(--neg)}
+.tool-state{margin:6px 0 0;font-size:.8rem;color:var(--muted);min-height:1.2em}
+.tool textarea{width:100%;min-height:44px;border:1px solid #697896;border-radius:8px;background:var(--bg);color:var(--ink);padding:8px 10px;font-size:.86rem}
+.kb-board{display:flex;flex-direction:column;gap:4px;margin:8px 0}
+.kb-row{display:flex;gap:4px;justify-content:center}
+.kb-key{flex:1 1 0;min-width:0;max-width:44px;height:32px;display:grid;place-items:center;border:1px solid #697896;border-radius:6px;font-size:.72rem;font-weight:700;background:var(--bg);color:var(--muted);user-select:none}
+.kb-key.wide{max-width:120px;flex:2 1 0}
+.kb-key.on{background:#1f4d3a;border-color:#34d399;color:#a7f3d0}
+.spk-freq{display:flex;flex-direction:column;gap:2px;font-size:.8rem;font-weight:700;color:var(--muted);margin:6px 0}
+.spk-freq input{width:100%;min-height:44px}
+.bat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+@media(max-width:420px){ .bat-grid{grid-template-columns:1fr 1fr} .bat-grid label:last-child{grid-column:1/-1} }
+.bat-grid label{display:flex;flex-direction:column;gap:3px;font-size:.76rem;font-weight:700;color:var(--muted);min-width:0}
+.bat-grid input,.bat-grid select{min-height:44px;border:1px solid #697896;border-radius:8px;background:var(--bg);color:var(--ink);padding:4px 8px;font-size:.9rem;width:100%;min-width:0}
+.bat-out{margin-top:8px;padding:10px;border-radius:8px;background:var(--bg);border:1px solid var(--stroke);font-size:.88rem;line-height:1.55}
+.bat-out:empty{display:none}
+.bat-out b.pct{font-size:1.4rem}
+.bat-out .g-good{color:#34d399}
+.bat-out .g-mid{color:#fbbf24}
+.bat-out .g-low{color:#f87171}
+.pixel-overlay{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#fff;color:#111;cursor:pointer}
+.pixel-overlay[hidden]{display:none}
+.pixel-overlay p{margin:0;font-weight:800;font-size:1rem;opacity:.75;text-align:center;padding:0 16px}
+#pixelName{font-size:1.6rem;opacity:.9}
+#pixelClose{min-height:48px;padding:10px 18px;border-radius:10px;border:2px solid currentColor;background:transparent;color:inherit;font-weight:800;font-size:.95rem}
+
+
+/* ==== 2026-12-21 2단계 마무리: 공통 터치 타깃 44px 보강 ==== */
+.site-foot a,.foot a,footer a,.foot-links a,.site-legal a,.rk-crosslink a,a[href*="rankingking"],a[href^="/"]:not(.brand):not(.logo){display:inline-flex;align-items:center;min-height:44px}
+.site-foot p a,.foot a{padding-inline:2px}
+header a,.brand,.logo,.mast a{min-height:44px;display:inline-flex;align-items:center}
+summary{min-height:44px}
+.action-tool label{min-height:44px;display:flex;align-items:center;gap:6px}
+.action-tool input[type=checkbox]{width:22px;height:22px}
+.vr-add{min-height:44px}
+.mode-tab,.tab,a[role="tab"],button[role="tab"]{min-width:44px}

@@ -11,6 +11,8 @@
 <meta name="theme-color" content="#f5efe3" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#151310" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
+<meta name="google-adsense-account" content="ca-pub-1228559005793652">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1228559005793652" crossorigin="anonymous"></script>
 <meta name="format-detection" content="telephone=no">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -167,6 +169,11 @@
         <b id="rcSaveNum">0원</b>
       </div>
       <p class="rc-msg" id="rcMsg"></p>
+      <div class="rc-tips" id="rcTips" hidden>
+        <p class="rc-tips-title"><span aria-hidden="true">💡</span> 줄일 수 있는 항목 — 이렇게 바꾸면</p>
+        <ul class="rc-tip-list" id="rcTipList"></ul>
+        <p class="rc-tips-total" id="rcTipsTotal"></p>
+      </div>
       <p class="rc-foot">입력값은 이 기기 안에서만 계산되었습니다 · 재미용</p>
     </div>
 
@@ -211,6 +218,12 @@
     </div>
     <p class="table-note">· 장례(부의금)는 마음과 예의로 드리는 돈이라 항목에서 뺐습니다.<br>· 등급은 연간 합계 기준 30만 / 80만 / 150만 / 300만 / 700만 원에서 나뉩니다.<br>· 예시값은 통계가 아니라 계산 방법을 보여주기 위한 값입니다.</p>
 
+    <div class="ad-slot" aria-label="광고">
+      <span class="ad-label">광고</span>
+      <ins class="adsbygoogle" style="display:block;width:100%;min-height:90px" data-ad-client="ca-pub-1228559005793652" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+    </div>
+
     <h2 class="sec-title">자주 묻는 질문</h2>
     <div class="faq">
       <details><summary>체면값이 뭐예요?</summary><p>남의 눈에 어떻게 보일지를 신경 써서 쓴 돈입니다. 회식에서 남보다 더 낸 돈, 경조사에서 단계를 올린 봉투, 만날 사람을 떠올리며 산 옷처럼 '안 보여줬으면 안 썼을 돈'을 모은 금액이에요. 이 계산기는 그 금액을 1년 단위로 합산합니다.</p></details>
@@ -249,9 +262,10 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="/visit.js" defer></script>
-<script src="./app.js?v=1.0.0" defer></script>
+<script src="./app.js?v=1.1.0" defer></script>
 <!-- site-legal:start -->
 <nav class="site-legal" aria-label="사이트 안내" style="display:block;clear:both;text-align:center;padding:14px 16px 28px;font-size:12.5px;line-height:1.8;opacity:.8"><a href="/" style="color:inherit;text-decoration:underline;margin:0 6px">생활 도구 모음</a>·<a href="/about.html" style="color:inherit;text-decoration:underline;margin:0 6px">소개</a>·<a href="/privacy.html" style="color:inherit;text-decoration:underline;margin:0 6px">개인정보처리방침</a>·<a href="/contact.html" style="color:inherit;text-decoration:underline;margin:0 6px">문의</a></nav>
 <!-- site-legal:end -->
+<script src="/bench-ux.js" defer></script>
 </body>
 </html>

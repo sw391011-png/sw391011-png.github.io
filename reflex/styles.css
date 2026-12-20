@@ -403,3 +403,14 @@ button{font-family:inherit}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
 }
+
+/* 색약 모드 — 빨강→초록 대신 어두운 줄무늬(대기) ↔ 밝은 흰색(출발) + 모양·테두리로 구분 (2026-12-21) */
+html[data-cvd="1"] .arena[data-state="wait"]{--flash:radial-gradient(circle at 50% 50%,rgba(59,130,246,.45),transparent 72%)}
+html[data-cvd="1"] .arena[data-state="wait"] .orb{--orb-bg:repeating-linear-gradient(135deg,#1e3a8a 0 14px,#0b1b45 14px 28px);--orb-ring:#93c5fd;--orb-text:#ffffff;--orb-glow:rgba(59,130,246,.55);border-style:dashed;border-width:5px;animation:pulse .9s ease-in-out infinite}
+html[data-cvd="1"] .arena[data-state="go"]{--flash:radial-gradient(circle at 50% 50%,rgba(255,255,255,.88),transparent 76%)}
+html[data-cvd="1"] .arena[data-state="go"] .orb{--orb-bg:#ffffff;--orb-ring:#111827;--orb-text:#07070F;--orb-glow:rgba(255,255,255,.85);border-style:solid;border-width:8px;animation:none;transform:scale(1.08)}
+html[data-cvd="1"] .arena[data-state="wait"] .orb__label::before{content:"✋ "}
+html[data-cvd="1"] .arena[data-state="go"] .orb__label::before{content:"▶ "}
+html[data-cvd="1"] .arena[data-state="wait"] .orb::before{border:2px dashed rgba(255,255,255,.45)}
+html[data-cvd="1"] .arena[data-state="go"] .orb::before{border:3px solid rgba(7,7,15,.35)}
+#cvdBtn[aria-pressed="true"]{border-color:var(--lime);color:var(--lime)}

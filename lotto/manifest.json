@@ -1,0 +1,29 @@
+{
+  "name": "로또 6/45 리얼 추첨기",
+  "short_name": "로또 추첨기",
+  "description": "45개 공이 실제로 굴러가며 한 개씩 뽑히는 로또 6/45 번호 추첨기. 통계·과거 회차 대조·손익 시뮬레이션.",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#05080f",
+  "theme_color": "#05080f",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

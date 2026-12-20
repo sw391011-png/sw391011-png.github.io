@@ -21,10 +21,6 @@
     <lastmod>2026-12-14</lastmod>
   </url>
   <url>
-    <loc>https://sw391011-png.github.io/ai-company/</loc>
-    <lastmod>2026-12-15</lastmod>
-  </url>
-  <url>
     <loc>https://sw391011-png.github.io/aichat/</loc>
     <lastmod>2026-12-08</lastmod>
   </url>
@@ -99,10 +95,6 @@
   <url>
     <loc>https://sw391011-png.github.io/friend-view/</loc>
     <lastmod>2026-12-18</lastmod>
-  </url>
-  <url>
-    <loc>https://sw391011-png.github.io/haru/</loc>
-    <lastmod>2026-12-08</lastmod>
   </url>
   <url>
     <loc>https://sw391011-png.github.io/heating-bill/</loc>
@@ -189,14 +181,6 @@
     <lastmod>2026-12-12</lastmod>
   </url>
   <url>
-    <loc>https://sw391011-png.github.io/memo/</loc>
-    <lastmod>2026-12-08</lastmod>
-  </url>
-  <url>
-    <loc>https://sw391011-png.github.io/menu-maker/</loc>
-    <lastmod>2026-12-08</lastmod>
-  </url>
-  <url>
     <loc>https://sw391011-png.github.io/money/</loc>
     <lastmod>2026-12-08</lastmod>
   </url>
@@ -271,6 +255,10 @@
   <url>
     <loc>https://sw391011-png.github.io/gift/</loc>
     <lastmod>2026-12-15</lastmod>
+  </url>
+  <url>
+    <loc>https://sw391011-png.github.io/grant-radar/</loc>
+    <lastmod>2026-12-20</lastmod>
   </url>
   <!-- GIFT-PAGES:START -->
   <url><loc>https://sw391011-png.github.io/gift/s/birthday/</loc><lastmod>2026-12-20</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>

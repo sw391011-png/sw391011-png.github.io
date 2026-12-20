@@ -256,13 +256,16 @@
         maint: num("wMaint")
       },
       saveRate: rate("saveRate"),
-      includeBrokerage: $("#includeBrokerage") ? $("#includeBrokerage").checked : true
+      includeBrokerage: $("#includeBrokerage") ? $("#includeBrokerage").checked : true,
+      wolseTaxCredit: $("#wolseTaxCredit") ? $("#wolseTaxCredit").checked : false,
+      taxCreditRate: $("#taxTier") ? Number($("#taxTier").value) || 0 : 0
     };
   }
 
   function renderCompare() {
     var input = compareInput();
     var r = C.compare(input);
+    var tf = $("#taxTierField"); if (tf) tf.hidden = !($("#wolseTaxCredit") && $("#wolseTaxCredit").checked);
 
     if ($("#jBadge")) $("#jBadge").textContent = "월 " + man(r.jeonse.monthly);
     if ($("#wBadge")) $("#wBadge").textContent = "월 " + man(r.wolse.monthly);
@@ -298,6 +301,7 @@
     var foot = [];
     foot.push("<span>전세 월 <b>" + C.wonShort(r.jeonse.monthly) + "</b></span>");
     foot.push("<span>월세 월 <b>" + C.wonShort(r.wolse.monthly) + "</b></span>");
+    if (r.wolse.taxCredit && r.wolse.taxCredit.monthly > 0) foot.push("<span>월세 세액공제 <b>월 " + C.wonShort(r.wolse.taxCredit.monthly) + "</b></span>");
     if (r.breakEven != null) foot.push("<span>손익분기 금리 <b>" + pct(r.breakEven) + "</b></span>");
     foot.push("<span>자기자금 <b>전세 " + C.wonShort(r.jeonse.capital) + " · 월세 " + C.wonShort(r.wolse.capital) + "</b></span>");
     $("#verdictFoot").innerHTML = foot.join("");
@@ -336,6 +340,7 @@
     tb.innerHTML = [
       row("월 현금 지출", r.jeonse.cash + r.jeonse.maint, r.wolse.cash + r.wolse.maint, true),
       row("월 기회비용", r.jeonse.opportunity, r.wolse.opportunity, true),
+      row("월세 세액공제(월 환산)", 0, r.wolse.taxCredit ? r.wolse.taxCredit.monthly : 0, true),
       row("월 실질 주거비", r.jeonse.monthly, r.wolse.monthly, true, true),
       row("중개보수(1회)", r.jeonse.brokerage.fee, r.wolse.brokerage.fee, true),
       row("2년 총비용", r.jeonse.twoYear, r.wolse.twoYear, true, true),
@@ -353,7 +358,54 @@
         '</tr>';
     }
 
+    renderFairRent(input, r);
+    renderHugPremium(r);
     renderSaved();
+  }
+
+  function renderFairRent(input, r) {
+    var t1 = $("#fairRentTable tbody");
+    var t2 = $("#breakEvenRentTable tbody");
+    if (!t1 || !t2) return;
+    var cap = C.LEGAL_CONFIG.conversionCapRate;
+    var market = 6.0;
+    t1.innerHTML = [100000000, 200000000, 300000000, 500000000].map(function (d) {
+      return '<tr><td>' + C.wonShort(d) + '</td><td>' + C.won(d * (cap / 100) / 12) + '/월</td><td>' + C.won(d * (market / 100) / 12) + '/월</td></tr>';
+    }).join("");
+
+    var wOpp = r.wolse.deposit * (r.saveRate / 100) / 12;
+    var baseRentEquiv = wOpp + r.wolse.maint;
+    var rows = [3.0, 3.5, 4.0, 4.5, 5.0, 5.5, 6.0, 7.0];
+    t2.innerHTML = rows.map(function (ratePct) {
+      var next = JSON.parse(JSON.stringify(input));
+      next.jeonse.loanRate = ratePct;
+      var jm = C.compare(next).jeonse.monthly;
+      var beRent = jm - baseRentEquiv;
+      var cls = Math.abs(ratePct - r.jeonse.loanRate) < 0.01 ? ' class="row-strong"' : '';
+      return '<tr' + cls + '><td>연 ' + ratePct.toFixed(1) + '%</td><td>' + C.wonShort(jm) + '</td><td>' + (beRent > 0 ? C.won(beRent) : "월세 없음") + '</td></tr>';
+    }).join("");
+  }
+
+  function renderHugPremium(r) {
+    var out = $("#hugPremOut");
+    if (!out) return;
+    var sel = $("#hugPremType");
+    var rateInput = $("#hugPremRate");
+    if (sel && rateInput && document.activeElement !== rateInput && !rateInput.dataset.touched) {
+      rateInput.value = sel.value;
+    }
+    if (sel && rateInput) {
+      var match = Array.prototype.some.call(sel.options, function (o) { return o.value === String(rateInput.value); });
+      if (match) sel.value = String(rateInput.value);
+    }
+    var rate = rateInput ? C.safeNumber(rateInput.value) : 0.122;
+    var h = C.hugPremium(r.jeonse.deposit, rate);
+    out.innerHTML =
+      '<div><dt>전세 보증금</dt><dd>' + C.won(h.deposit) + '</dd></div>' +
+      '<div><dt>연 보증료 (' + h.rate + '%)</dt><dd>' + C.won(h.annual) + '</dd></div>' +
+      '<div><dt>월 환산</dt><dd>' + C.won(h.monthly) + '</dd></div>' +
+      '<div><dt>2년 보증료 합계</dt><dd>' + C.won(h.twoYear) + '</dd></div>' +
+      '<div><dt>전세대출 한도 참고 (보증비율 80%)</dt><dd>' + C.won(h.loanLimit) + '</dd></div>';
   }
 
   function barChart(r) {
@@ -923,7 +975,16 @@
   }
 
   function refreshFor(id) {
-    if (/^(j|w|save)/.test(id) || id === "includeBrokerage") {
+    if (id === "wolseTaxCredit") {
+      var tf = document.getElementById("taxTierField");
+      var cb = document.getElementById("wolseTaxCredit");
+      if (tf) tf.hidden = !(cb && cb.checked);
+      renderCompare();
+    } else if (id === "taxTier" || /^hugPrem/.test(id)) {
+      if (id === "hugPremType") { var ri = document.getElementById("hugPremRate"); if (ri) { ri.value = document.getElementById("hugPremType").value; ri.dataset.touched = ""; } }
+      if (id === "hugPremRate") document.getElementById("hugPremRate").dataset.touched = "1";
+      renderCompare();
+    } else if (/^(j|w|save)/.test(id) || id === "includeBrokerage") {
       renderCompare();
     } else if (/^c[A-Z]/.test(id)) {
       renderConvert();

@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#15142b"><meta name="description" content="하루를 마무리하며 감정을 기록하고, 소리와 호흡으로 쉬어 가세요. 감정 리포트와 타임캡슐 편지, PIN 잠금까지."><link rel="manifest" href="./manifest.json"><link rel="apple-touch-icon" href="./icon-192.png"><link rel="stylesheet" href="./style.css"><title>하루의 끝</title><script>try{if(localStorage.getItem('haru-end-pin'))document.documentElement.classList.add('locked')}catch(e){}</script><script type="module" src="./app.js?v=6"></script><style>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex, follow"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#15142b"><meta name="description" content="하루를 마무리하며 감정을 기록하고, 소리와 호흡으로 쉬어 가세요. 감정 리포트와 타임캡슐 편지, PIN 잠금까지."><link rel="manifest" href="./manifest.json"><link rel="apple-touch-icon" href="./icon-192.png"><link rel="stylesheet" href="./style.css"><title>하루의 끝</title><script>try{if(localStorage.getItem('haru-end-pin'))document.documentElement.classList.add('locked')}catch(e){}</script><script type="module" src="./app.js?v=7"></script><style>
 .action-tool { box-sizing:border-box; max-inline-size:min(100% - 24px, 65rem); margin:1rem auto; padding:.7rem .9rem; border:1px solid currentColor; border-color:color-mix(in srgb, currentColor 25%, transparent); border-radius:12px; overflow-wrap:anywhere; grid-column:1/-1; }
 .action-tool summary { cursor:pointer; font-weight:700; padding:.25rem 0; }
 .action-tool .action-body { display:grid; gap:.65rem; padding:.55rem 0 .2rem; }
@@ -14,6 +14,19 @@
 .action-tool output { font-weight:600; }
 </style>
 <link rel="canonical" href="https://sw391011-png.github.io/haru/">
+<meta property="og:title" content="하루의 끝 — 감정 일기·마음 리포트·1분 호흡">
+<meta property="og:description" content="하루를 마무리하며 기분을 기록하고, 활동과 기분을 비교해 보세요. 감정 달력·이달 리포트·타임캡슐·1분 호흡까지.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sw391011-png.github.io/haru/">
+<meta property="og:site_name" content="하루의 끝">
+<meta property="og:image" content="https://sw391011-png.github.io/haru/twilight.webp">
+<meta property="og:image:width" content="1600">
+<meta property="og:image:height" content="533">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="하루의 끝 — 감정 일기·마음 리포트·1분 호흡">
+<meta name="twitter:description" content="하루를 마무리하며 기분을 기록하고 활동과 기분을 비교해 보세요.">
+<meta name="twitter:image" content="https://sw391011-png.github.io/haru/twilight.webp">
 </head>
 <body>
 <div id="lockScreen" class="lock" hidden role="dialog" aria-modal="true" aria-label="PIN 잠금">
@@ -44,9 +57,23 @@
 <div id="notice" role="status" aria-live="polite"></div>
 <dialog id="pinDialog" class="modal" aria-labelledby="pinDialogTitle"></dialog>
 <dialog id="importDialog" class="modal" aria-labelledby="importTitle"></dialog>
+<dialog id="onboardDialog" class="modal" aria-labelledby="onboardTitle">
+  <div class="modal-card">
+    <p class="eyebrow">처음 오셨나요?</p>
+    <h2 id="onboardTitle">3단계면 충분해요</h2>
+    <ol class="onboard-steps">
+      <li><b>오늘의 마음 고르기</b><span>⛈부터 ☀까지, 지금 마음 하나만 눌러요.</span></li>
+      <li><b>한 줄 일기</b><span>기억에 남은 장면을 한 줄로 남겨요.</span></li>
+      <li><b>이달 리포트</b><span>기분 흐름과 활동과 기분을 돌아봐요.</span></li>
+    </ol>
+    <p class="muted small">기록은 이 기기에만 저장돼요. PIN 잠금은 설정에서 켤 수 있어요.</p>
+    <div class="actions"><button type="button" id="onboardStart" class="primary">시작하기</button><button type="button" id="onboardClose" class="ghost">닫기</button></div>
+  </div>
+</dialog>
 <template id="home">
 <section class="hero"><p id="today" class="eyebrow"></p><h1>오늘도, 여기까지<br>오느라 수고했어요.</h1><p>마음에 남은 하루를 천천히 내려놓아요.</p><a class="button primary" href="#rest">잠깐 쉬어 가기 <span aria-hidden="true">↗</span></a></section>
 <section class="panel moods"><div class="split"><h2>오늘의 마음은 어때요?</h2><a href="#calendar">감정 달력 ↗</a></div><div id="moods" class="mood-list"></div></section>
+<section class="panel tags"><div class="split"><h2>오늘 한 일은?</h2><span class="muted small">한두 개만 눌러도 돼요</span></div><div id="tags" class="mood-list tag-list"></div><p class="muted small">어떤 활동을 한 날 기분이 좋았는지 리포트에서 비교해 드려요.</p></section>
 <section class="panel question"><div class="split"><p class="eyebrow">오늘의 질문</p><button type="button" id="homeAnother" class="ghost small-button">다른 질문 ↻</button></div><h2 id="homeQuestion"></h2><div class="actions"><a class="button primary" href="#journal">일기로 답하기</a></div></section>
 <section><h2 class="section-title">지금 내게 필요한 것</h2><div class="tiles"><a class="tile" href="#journal"><i>✎</i><strong>오늘의 일기</strong><small>글 또는 목소리로 남겨요</small></a><a class="tile" href="#breath"><i>🫁</i><strong>1분 호흡</strong><small>4-7-8 · 박스 호흡</small></a><a class="tile" href="#release"><i>♧</i><strong>마음 쓰레기통</strong><small>무거웠던 말을 흘려보내요</small></a><a class="tile" href="#memories"><i>✧</i><strong>행복 저금통</strong><small>좋았던 순간을 꺼내 봐요</small></a><a class="tile" href="#gratitude"><i aria-hidden="true">❋</i><strong>감사일기</strong><small>오늘 고마웠던 일을 한 줄로</small></a><a class="tile" href="#garden"><i>☼</i><strong>별빛 정원</strong><small>빈 하늘에 별을 심어요</small></a></div></section>
 <section class="panel month-card"><div class="split"><div><p class="eyebrow" id="homeMonthLabel"></p><h2 id="homeMonthLine"></h2></div><a href="#report" class="chip-link">리포트 ↗</a></div><div class="month-row"><div id="homeDonut" class="donut-mini" aria-hidden="true"></div><div class="month-facts"><div><strong id="homeDays">0</strong><span>일 기록</span></div><div><strong id="homeStreak">0</strong><span>일 연속</span></div><div><strong id="homeSealed">0</strong><span>봉인 편지</span></div></div></div></section>
@@ -82,6 +109,7 @@
 <h1>이달의 마음</h1><p class="muted">남겨 둔 감정과 글을 모아 조용히 돌아봐요. 진단이 아니라 돌아보기예요.</p>
 <section class="panel stack"><div class="split"><button type="button" id="reportPrev" aria-label="이전 달">‹</button><h2 id="reportMonth" aria-live="polite"></h2><button type="button" id="reportNext" aria-label="다음 달">›</button></div><div id="reportDonut" class="report-donut"></div><p id="reportSummary" class="result"></p></section>
 <section class="panel stack"><div class="split"><h2>요일별 기분</h2><span class="muted small">기록한 날만 셈해요</span></div><div id="reportWeek" class="week-bars"></div></section>
+<section class="panel stack"><div class="split"><h2>활동과 기분</h2><span class="muted small">전체 기록 기준</span></div><p class="muted small" id="reportTagsNote"></p><div id="reportTags" class="tag-report"></div></section>
 <section class="panel stack"><h2>자주 남긴 이야기</h2><div id="reportWords" class="word-list"></div><div id="reportEmotions" class="emotion-row"></div></section>
 <section class="panel stats-row"><div class="stat"><strong id="statDays">0</strong><span>기록한 날</span></div><div class="stat"><strong id="statStreak">0</strong><span>연속 기록</span></div><div class="stat"><strong id="statLetters">0</strong><span>이달 봉인한 편지</span></div></section>
 </template>

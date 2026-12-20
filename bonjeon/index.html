@@ -34,7 +34,7 @@
 <link rel="manifest" href="./manifest.webmanifest" />
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="./style.css?v=1.0.5" />
+<link rel="stylesheet" href="./style.css?v=1.0.6" />
 <style>
 .action-tool { box-sizing:border-box; max-inline-size:min(100% - 24px, 65rem); margin:1rem auto; padding:.7rem .9rem; border:1px solid currentColor; border-color:color-mix(in srgb, currentColor 25%, transparent); border-radius:12px; overflow-wrap:anywhere; grid-column:1/-1; }
 .action-tool summary { cursor:pointer; font-weight:700; padding:.25rem 0; }
@@ -133,7 +133,11 @@
 
   <!-- 필터·정렬·추가 -->
   <section class="toolbar" aria-label="목록 도구">
-    <div class="chips" id="categoryChips" role="tablist" aria-label="카테고리 필터"></div>
+    <div class="chips-wrap">
+      <div class="chips" id="categoryChips" role="tablist" aria-label="카테고리 필터"></div>
+      <span class="chips-fade" aria-hidden="true"></span>
+    </div>
+    <p class="chips-hint" id="chipsHint">← 칩을 옆으로 밀면 카테고리가 더 나와요 →</p>
     <div class="toolbar-row">
       <p class="result-meta" id="resultMeta" aria-live="polite">불러오는 중…</p>
       <div class="toolbar-actions">
@@ -144,6 +148,7 @@
             <option value="cost">1회당 비용 높은순</option>
             <option value="recent">최신순</option>
             <option value="done">달성 완료</option>
+            <option value="idle">오래 안 쓴 순</option>
           </select>
           <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
         </label>
@@ -335,8 +340,34 @@
         <input id="fTarget" name="target" type="number" inputmode="numeric" min="1" max="99999" step="1" placeholder="150" required />
         <span class="suffix" aria-hidden="true">회</span>
       </div>
-      <p class="field-hint" id="targetHint">목표는 “이만큼 쓰면 본전”이라고 생각하는 횟수예요.</p>
+      <p class="field-hint" id="targetHint">목표는 “이만큼 쓰면 본전”이라고 생각하는 횟수예요. 아래 회당 금액으로 잡아도 돼요.</p>
       <p class="field-error" id="errTarget" hidden></p>
+    </div>
+
+    <div class="field">
+      <label for="fTargetAmount">목표 회당 금액 <span class="opt">(선택)</span></label>
+      <div class="input-suffix">
+        <input id="fTargetAmount" name="targetAmount" type="text" inputmode="numeric" placeholder="1,000" autocomplete="off" />
+        <span class="suffix" aria-hidden="true">원 / 회</span>
+      </div>
+      <p class="field-hint" id="targetAmountHint">금액으로 목표를 잡으면 “1회당 이 금액 이하”가 되도록 목표 횟수를 자동으로 계산해요. 비우면 위 목표 횟수를 써요.</p>
+    </div>
+
+    <div class="field">
+      <label for="fResale">예상 중고 판매가 <span class="opt">(선택)</span></label>
+      <div class="input-suffix">
+        <input id="fResale" name="resale" type="text" inputmode="numeric" placeholder="80,000" autocomplete="off" />
+        <span class="suffix" aria-hidden="true">원</span>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="fCare">관리비·수리비 누적 <span class="opt">(선택)</span></label>
+      <div class="input-suffix">
+        <input id="fCare" name="care" type="text" inputmode="numeric" placeholder="20,000" autocomplete="off" />
+        <span class="suffix" aria-hidden="true">원</span>
+      </div>
+      <p class="field-hint" id="netCostHint">중고 판매가와 관리비를 넣으면 실질 비용(구매가 + 관리비 − 판매가)으로 1회당 비용을 계산해요.</p>
     </div>
 
     <div class="field">
@@ -423,7 +454,7 @@
 <div class="toast-stack" id="toasts" aria-live="polite" aria-atomic="false"></div>
 <canvas id="confetti" aria-hidden="true"></canvas>
 
-<script src="./app.js?v=1.0.5" defer></script>
+<script src="./app.js?v=1.0.6" defer></script>
 <script src="/visit.js" defer></script>
 <!-- site-legal:start -->
 <nav class="site-legal" aria-label="사이트 안내" style="display:block;clear:both;text-align:center;padding:14px 16px 28px;font-size:12.5px;line-height:1.8;opacity:.8"><a href="/" style="color:inherit;text-decoration:underline;margin:0 6px">생활 도구 모음</a>·<a href="/about.html" style="color:inherit;text-decoration:underline;margin:0 6px">소개</a>·<a href="/privacy.html" style="color:inherit;text-decoration:underline;margin:0 6px">개인정보처리방침</a>·<a href="/contact.html" style="color:inherit;text-decoration:underline;margin:0 6px">문의</a></nav>

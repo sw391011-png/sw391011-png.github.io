@@ -52,7 +52,7 @@ h2{font-size:clamp(1.32rem,4vw,1.76rem)}
 .result{padding:16px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
 .result.best{border-color:var(--accent);box-shadow:0 0 0 1px rgba(255,186,144,.35) inset}
 .result h3{font-size:1.1rem;margin:0 0 2px}
-.best-badge{display:inline-block;font-size:.72rem;font-weight:800;color:var(--on);background:var(--accent);border-radius:10px;padding:1px 7px;vertical-align:middle;letter-spacing:0}
+.best-badge{display:inline-block;font-size:0.75rem;font-weight:800;color:var(--on);background:var(--accent);border-radius:10px;padding:1px 7px;vertical-align:middle;letter-spacing:0}
 .result .money{display:block;font-size:clamp(1.2rem,4vw,1.72rem);font-weight:820;font-variant-numeric:tabular-nums;color:var(--accent);line-height:1.25;margin:2px 0 4px}
 .result .missing{font-size:.91rem;color:var(--muted);margin-bottom:0}
 .result dl{margin:5px 0}
@@ -81,7 +81,7 @@ footer{border-top:1px solid var(--line);padding:15px 0 24px}
 footer p{margin:4px 0}
 
 .ad-slot{margin:26px 0 0;padding-top:10px;border-top:1px solid var(--line)}
-.ad-label{display:block;font-size:.74rem;letter-spacing:.08em;color:#9c8479;margin-bottom:4px}
+.ad-label{display:block;font-size:0.75rem;letter-spacing:.08em;color:#9c8479;margin-bottom:4px}
 
 @media(max-width:860px){.cond-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:560px){.cond-grid{grid-template-columns:1fr 1fr}.cond-grid label:nth-child(2),.cond-grid label:nth-child(3){grid-column:1/-1}}
@@ -107,3 +107,55 @@ footer p{margin:4px 0}
   .result .money{color:#111}
   .result .best{border-color:#111}
 }
+
+/* ==== bench-ux 2026-12-21: 공통 접근성·터치 타깃·표 스크롤 힌트 ==== */
+.bench-scrollwrap{position:relative;max-width:100%}
+.bench-tbl-hint{display:none;margin:0 0 6px;font-size:12.5px;font-weight:700;line-height:1.4;text-align:right;opacity:.78}
+.bench-scrollwrap.is-overflow>.bench-tbl-hint{display:block}
+.bench-scrollwrap.is-overflow::after{content:"";position:absolute;top:0;right:0;bottom:0;width:28px;pointer-events:none;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.92));border-radius:0 12px 12px 0;z-index:1}
+@media (prefers-color-scheme:dark){.bench-scrollwrap.is-overflow::after{background:linear-gradient(90deg,rgba(24,24,28,0),rgba(24,24,28,.9))}}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+.foot-links{flex-wrap:wrap;gap:4px 10px}
+.foot-links a,.site-legal a{display:inline-flex;align-items:center;min-height:44px;padding-inline:4px}
+.chip-sm,.mode-tab,.tab,.cat-tab{min-height:44px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;scroll-behavior:auto !important}}
+
+
+/* ==== 2026-12-21 2단계: 표준 추가비 6항목·계약금/잔금 자동 계산·3곳 이상 표 비교·터치 44px ==== */
+.view-toggle{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 10px}
+.view-toggle button{min-height:44px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);font-weight:750;cursor:pointer}
+.view-toggle button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:#1b1207;font-weight:850}
+.cmp-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);position:relative}
+.cmp-table{border-collapse:collapse;min-width:100%;font-size:.86rem}
+.cmp-table th,.cmp-table td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cmp-table thead th{position:sticky;top:0;background:var(--lift);z-index:2;font-size:.86rem;font-weight:800;text-align:right}
+.cmp-table th:first-child,.cmp-table td:first-child{position:sticky;left:0;background:var(--lift);text-align:left;font-weight:750;z-index:1;min-width:104px;white-space:normal;border-right:1px solid var(--line)}
+.cmp-table thead th:first-child{z-index:3}
+.cmp-table td.best{color:var(--accent);font-weight:850}
+.cmp-table th.best{color:var(--accent)}
+.cmp-table .st-fixed{color:#fbbf24}.cmp-table .st-possible{color:#fb923c}.cmp-table .st-included,.cmp-table .st-na{color:var(--muted)}
+.cmp-table .row-big td{font-weight:850;font-size:.96rem}
+.cmp-table tbody th{white-space:nowrap}
+.base{grid-template-columns:1fr 1fr 1fr}
+@media(max-width:640px){ .base{grid-template-columns:1fr 1fr} .base label:nth-child(3){grid-column:1/-1} }
+.std-row{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.std-chip{display:inline-flex;align-items:center;gap:2px;padding:2px 7px;border-radius:999px;font-size:12px;font-weight:750;border:1px solid var(--line)}
+.std-chip.ok{background:var(--surface-2);color:var(--ink)}
+.std-chip.no{background:rgba(148,163,184,.18);color:var(--muted)}
+.std-chip.wait{background:rgba(251,191,36,.18);color:#fbbf24}
+button,input,select,summary{min-height:44px}
+.cond-line,.small{font-size:.9rem}
+
+
+/* ==== 2026-12-21 2단계 마무리: 공통 터치 타깃 44px 보강 ==== */
+.site-foot a,.foot a,footer a,.foot-links a,.site-legal a,.rk-crosslink a,a[href*="rankingking"],a[href^="/"]:not(.brand):not(.logo){display:inline-flex;align-items:center;min-height:44px}
+.site-foot p a,.foot a{padding-inline:2px}
+header a,.brand,.logo,.mast a{min-height:44px;display:inline-flex;align-items:center}
+summary{min-height:44px}
+.action-tool label{min-height:44px;display:flex;align-items:center;gap:6px}
+.action-tool input[type=checkbox]{width:22px;height:22px}
+.vr-add{min-height:44px}
+.mode-tab,.tab,a[role="tab"],button[role="tab"]{min-width:44px}
+
+.guide a{display:inline-flex;align-items:center;min-height:44px}
+.action-tool a,.note a{display:inline-flex;align-items:center;min-height:44px}

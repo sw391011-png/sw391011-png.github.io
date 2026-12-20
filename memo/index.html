@@ -2,6 +2,7 @@
 <html lang="ko" data-theme="dark">
 <head>
 <meta charset="utf-8">
+<meta name="robots" content="noindex, follow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="google-adsense-account" content="ca-pub-1228559005793652">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1228559005793652" crossorigin="anonymous"></script>
@@ -21,7 +22,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./icon-180.png">
-<link rel="stylesheet" href="./style.css?v=1.0.9">
+<link rel="stylesheet" href="./style.css?v=1.1.0">
 <style>
 .action-tool { box-sizing:border-box; max-inline-size:min(100% - 24px, 65rem); margin:1rem auto; padding:.7rem .9rem; border:1px solid currentColor; border-color:color-mix(in srgb, currentColor 25%, transparent); border-radius:12px; overflow-wrap:anywhere; grid-column:1/-1; }
 .action-tool summary { cursor:pointer; font-weight:700; padding:.25rem 0; }
@@ -153,7 +154,7 @@
         <div class="card-head">
           <h2><svg aria-hidden="true"><use href="#i-wave"></use></svg>받아쓰기</h2>
           <div style="display:flex;align-items:center;gap:6px">
-            <button class="tool-btn" id="btnToText" type="button" hidden title="받아쓴 내용을 직접 고칠 수 있도록 입력창으로 옮깁니다">텍스트로 옮겨 편집</button>
+            <button class="tool-btn" id="btnToText" type="button" title="받아쓴 내용을 직접 고칠 수 있도록 입력창으로 옮깁니다">텍스트로 옮겨 편집</button>
             <span class="badge" id="asrBadge">대기</span>
           </div>
         </div>
@@ -162,6 +163,7 @@
           <div id="transcriptLines"></div>
           <div class="interim" id="interimLine"></div>
         </div>
+        <audio id="reviewAudio" class="review-audio" controls preload="metadata" hidden aria-label="녹음 다시 듣기"></audio>
         <div class="text-entry">
           <label class="sr-only" for="manualText">메모 직접 입력</label>
           <textarea id="manualText" placeholder="회의 메모나 생각을 붙여넣거나 직접 입력하세요. 줄바꿈과 마침표로 문장이 나뉩니다."></textarea>
@@ -173,6 +175,7 @@
               <svg aria-hidden="true"><use href="#i-sparkle"></use></svg>정리하기
             </button>
           </div>
+          <p class="memo-note" id="extractNote">정리는 이 기기에서 <b>규칙으로 추린 결과</b>예요(AI·서버로 보내지 않아요). 받아쓰기는 녹음 중에만 되고, 녹음이 끝난 뒤에는 다시 받아쓰지 않아요 — 고칠 내용은 「텍스트로 옮겨 편집」으로 직접 적어요.</p>
         </div>
       </div>
     </section>
@@ -305,7 +308,7 @@
 
 <script src="./sum.js?v=1.0.9"></script>
 <script src="./db.js?v=1.0.9"></script>
-<script src="./app.js?v=1.0.9"></script>
+<script src="./app.js?v=1.1.0"></script>
 <script src="/visit.js" defer></script>
 <!-- site-legal:start -->
 <nav class="site-legal" aria-label="사이트 안내" style="display:block;clear:both;text-align:center;padding:14px 16px 28px;font-size:12.5px;line-height:1.8;opacity:.8"><a href="/" style="color:inherit;text-decoration:underline;margin:0 6px">생활 도구 모음</a>·<a href="/about.html" style="color:inherit;text-decoration:underline;margin:0 6px">소개</a>·<a href="/privacy.html" style="color:inherit;text-decoration:underline;margin:0 6px">개인정보처리방침</a>·<a href="/contact.html" style="color:inherit;text-decoration:underline;margin:0 6px">문의</a></nav>

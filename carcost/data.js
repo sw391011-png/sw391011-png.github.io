@@ -3,18 +3,18 @@
   "use strict";
 
   var FUELS = {
-    gasoline: { label: "가솔린", short: "가솔린", unit: "km/L", priceUnit: "원/L", price: 1853, eff: 13.0, cc: true },
+    gasoline: { label: "가솔린", short: "가솔린", unit: "km/L", priceUnit: "원/L", price: 1826, eff: 13.0, cc: true },
     diesel:   { label: "디젤",   short: "디젤",   unit: "km/L", priceUnit: "원/L", price: 1840, eff: 15.5, cc: true },
     lpg:      { label: "LPG",    short: "LPG",    unit: "km/L", priceUnit: "원/L", price: 1178, eff: 10.5, cc: true },
-    hybrid:   { label: "하이브리드", short: "HEV", unit: "km/L", priceUnit: "원/L", price: 1853, eff: 19.5, cc: true },
+    hybrid:   { label: "하이브리드", short: "HEV", unit: "km/L", priceUnit: "원/L", price: 1826, eff: 19.5, cc: true },
     ev:       { label: "전기",   short: "전기",   unit: "km/kWh", priceUnit: "원/kWh", price: 295, eff: 5.2, cc: false }
   };
 
   var FUEL_NOTE = {
-    gasoline: "오피넷 전국 평균 휘발유 1,852.80원/L (2026-12-05)",
-    diesel: "오피넷 전국 평균 경유 1,840.13원/L (2026-12-05)",
-    lpg: "오피넷 전국 평균 LPG 1,178.04원/L (2026-12-05)",
-    hybrid: "휘발유 기준 · 오피넷 1,852.80원/L (2026-12-05)",
+    gasoline: "오피넷 전국 평균 휘발유 1,826원/L (2026-12-17)",
+    diesel: "오피넷 전국 평균 경유 1,840.13원/L (2026-12-05 기준)",
+    lpg: "오피넷 전국 평균 LPG 1,178.04원/L (2026-12-05 기준)",
+    hybrid: "휘발유 기준 · 오피넷 1,826원/L (2026-12-17)",
     ev: "공공 완속(30kW 미만) 295.0원/kWh (2026-08-01 개편)"
   };
 
@@ -22,23 +22,23 @@
   function car(over) {
     var base = {
       type: "used", price: 1900, cls: "normal", fuel: "gasoline", cc: 1598, age: 4,
-      eff: 13.0, km: 15000, fp: 1853, ins: 80, maint: 60, park: 0,
+      eff: 13.0, km: 15000, fp: 1826, ins: 80, maint: 60, park: 0,
       loan: false, down: 380, months: 60, rate: 6.0, fee: 15,
-      resadj: 100, vat: false
+      resadj: 100, vat: false, regYear: 2026, sellPrice: 0
     };
     return Object.assign(base, over || {});
   }
 
   var DEFAULT_A = car({
     type: "new", price: 2000, cls: "normal", fuel: "gasoline", cc: 1598, age: 0,
-    eff: 13.2, km: 15000, fp: 1853, ins: 85, maint: 40, park: 0,
+    eff: 13.2, km: 15000, fp: 1826, ins: 85, maint: 40, park: 0,
     loan: false, down: 400, months: 60, rate: 5.5, fee: 10,
     resadj: 100, vat: true
   });
 
   var DEFAULT_B = car({
     type: "used", price: 1800, cls: "normal", fuel: "gasoline", cc: 1999, age: 5,
-    eff: 11.6, km: 15000, fp: 1853, ins: 80, maint: 65, park: 0,
+    eff: 11.6, km: 15000, fp: 1826, ins: 80, maint: 65, park: 0,
     loan: false, down: 360, months: 60, rate: 6.2, fee: 15,
     resadj: 100, vat: false
   });

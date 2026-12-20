@@ -5,6 +5,7 @@
    orchestrator; main title/sub follow the Muse AI design spec. */
 window.BC_I18N = {
   ko: {
+    crisisLead: "지금 많이 힘들다면", crisis109: "자살예방 상담", crisis1577: "정신건강 위기 상담", crisis1388: "청소년 상담", crisis129: "복지위기 알림", estNote: "예시 분포 추정",
     brandSub: "번아웃 · 수면 위험 20초", skipNav: "건너뛰기",
     metaTitle: "번아웃·수면 위험 20초 진단 & 1분 응급 회복 | BREATHE CHECK",
     metaDesc: "5문항 20초 자기점검으로 번아웃·수면 위험 점수와 위험군 위치를 확인하세요. 4-7-8 호흡·눈목 이완 1분 회복 루틴과 결과카드 공유·비교 링크.",
@@ -115,6 +116,7 @@ window.BC_I18N = {
   },
 
   en: {
+    crisisLead: "If things feel heavy right now", crisis109: "Suicide prevention", crisis1577: "Mental health crisis", crisis1388: "Youth helpline", crisis129: "Welfare crisis", estNote: "Estimated from a sample distribution",
     brandSub: "Burnout · sleep risk in 20s", skipNav: "Skip to content",
     metaTitle: "20s Burnout & Sleep Risk Check + 1-Min Reset | BREATHE CHECK",
     metaDesc: "Answer 5 quick questions to check burnout and sleep risk, your tier and reference percentile. Includes a 1-minute 4-7-8 breathing reset and shareable cards.",
@@ -225,6 +227,7 @@ window.BC_I18N = {
   },
 
   ja: {
+    crisisLead: "今とてもつらいとき", crisis109: "自殺予防相談", crisis1577: "こころの危機相談", crisis1388: "青少年相談", crisis129: "福祉危機相談", estNote: "例示分布による推定",
     brandSub: "バーンアウト・睡眠リスク 20秒", skipNav: "本文へスキップ",
     metaTitle: "バーンアウト・睡眠リスク20秒チェック＆1分応急リカバリー | BREATHE CHECK",
     metaDesc: "5問・20秒のセルフチェックで、バーンアウト・睡眠リスクのスコアとリスク層での位置を確認。4-7-8呼吸・目と首ほぐしの1分リカバリー、結果カードの共有・比較リンク付き。",
@@ -337,6 +340,7 @@ window.BC_I18N = {
   },
 
   zh: {
+    crisisLead: "现在很难受的话", crisis109: "自杀预防咨询", crisis1577: "精神健康危机咨询", crisis1388: "青少年咨询", crisis129: "福利危机咨询", estNote: "按示例分布估算",
     brandSub: "倦怠与睡眠风险 20秒", skipNav: "跳到正文",
     metaTitle: "倦怠与睡眠风险20秒自测 & 1分钟急救恢复 | BREATHE CHECK",
     metaDesc: "5道题、20秒自我检测，查看你的倦怠与睡眠风险分数以及在风险人群中的位置。附4-7-8呼吸、眼颈放松1分钟恢复练习，以及结果卡片分享与对比链接。",
@@ -449,6 +453,7 @@ window.BC_I18N = {
   },
 
   es: {
+    crisisLead: "Si ahora te sientes muy mal", crisis109: "Prevención del suicidio", crisis1577: "Crisis de salud mental", crisis1388: "Línea juvenil", crisis129: "Crisis de bienestar", estNote: "Estimación con distribución de ejemplo",
     brandSub: "Burnout y sueño en 20 s", skipNav: "Saltar al contenido",
     metaTitle: "Test de burnout y sueño en 20 s y recuperación de 1 minuto | BREATHE CHECK",
     metaDesc: "Autoevaluación de 5 preguntas en 20 segundos: conoce tu puntuación de riesgo de burnout y sueño y tu posición entre los grupos de riesgo. Incluye una rutina de 1 minuto con respiración 4-7-8 y relajación de ojos y cuello, y tarjeta de resultados con enlace para compartir y comparar.",
@@ -561,6 +566,7 @@ window.BC_I18N = {
   },
 
   fr: {
+    crisisLead: "Si tout est trop lourd maintenant", crisis109: "Prévention du suicide", crisis1577: "Crise en santé mentale", crisis1388: "Ligne jeunesse", crisis129: "Crise sociale", estNote: "Estimation d’après une distribution d’exemple",
     brandSub: "Burnout & sommeil en 20 s", skipNav: "Aller au contenu",
     metaTitle: "Burnout et sommeil : test en 20 s et récupération en 1 minute | BREATHE CHECK",
     metaDesc: "Auto-évaluation en 5 questions et 20 secondes : découvrez votre score de risque de burnout et de sommeil et votre position parmi les niveaux de risque. Routine d'1 minute avec respiration 4-7-8 et détente des yeux et de la nuque, carte de résultat et lien à partager pour comparer.",
@@ -673,6 +679,7 @@ window.BC_I18N = {
   },
 
   de: {
+    crisisLead: "Wenn gerade alles zu schwer ist", crisis109: "Suizidprävention", crisis1577: "Psychische Krise", crisis1388: "Jugendtelefon", crisis129: "Sozialkrise", estNote: "Schätzung anhand einer Beispieldistribution",
     brandSub: "Burnout & Schlaf in 20 s", skipNav: "Zum Inhalt springen",
     metaTitle: "Burnout- & Schlafrisiko: 20-Sekunden-Test und 1-Minuten-Erholung | BREATHE CHECK",
     metaDesc: "Selbsttest mit 5 Fragen in 20 Sekunden: Finde deinen Wert für Burnout- und Schlafrisiko heraus und sieh, wo du im Risikovergleich stehst. Mit 1-Minuten-Routine aus 4-7-8-Atmung und Augen-Nacken-Entspannung, Ergebniskarte und Link zum Teilen und Vergleichen.",
@@ -785,6 +792,7 @@ window.BC_I18N = {
   },
 
   pt: {
+    crisisLead: "Se agora está muito difícil", crisis109: "Prevenção do suicídio", crisis1577: "Crise de saúde mental", crisis1388: "Apoio a jovens", crisis129: "Crise social", estNote: "Estimativa por distribuição de exemplo",
     brandSub: "Burnout e sono em 20 s", skipNav: "Ir para o conteúdo",
     metaTitle: "Risco de burnout e sono: teste de 20 s e recuperação de 1 minuto | BREATHE CHECK",
     metaDesc: "Autoavaliação de 5 perguntas em 20 segundos: descubra sua pontuação de risco de burnout e sono e sua posição entre os níveis de risco. Inclui rotina de 1 minuto com respiração 4-7-8 e relaxamento de olhos e pescoço, além de card de resultado e link para compartilhar e comparar.",

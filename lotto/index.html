@@ -2,28 +2,33 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="google-adsense-account" content="ca-pub-1228559005793652">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1228559005793652" crossorigin="anonymous"></script>
 <title>로또 번호 추첨기 | 6/45 공이 굴러서 뽑는 리얼 추첨기</title>
-<meta name="description" content="45개 공이 실제로 굴러가며 한 개씩 뽑히는 로또 6/45 번호 추첨기. 동행복권 1~1255회 실제 당첨 데이터로 과거 회차 대조, 핫·콜드 통계, 가상 손익 계산까지 회원가입 없이 무료로.">
+<meta name="description" content="45개 공이 실제로 굴러가며 한 개씩 뽑히는 로또 6/45 번호 추첨기. 동행복권 1~1255회 실제 당첨 데이터로 과거 회차 대조, 최근 자주 나온 번호·오래 안 나온 번호 통계, 가상 손익 계산까지 회원가입 없이 무료로.">
 <meta name="theme-color" content="#05080f">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23f7c600'/%3E%3Ccircle cx='32' cy='32' r='23' fill='none' stroke='%23fff' stroke-width='3' opacity='.9'/%3E%3Ctext x='32' y='41' font-size='22' font-weight='bold' text-anchor='middle' fill='%23231a00' font-family='sans-serif'%3E6/45%3C/text%3E%3C/svg%3E">
 <link rel="canonical" href="https://sw391011-png.github.io/lotto/">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="로또 추첨기">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://sw391011-png.github.io/lotto/">
 <meta property="og:site_name" content="로또 6/45 리얼 추첨기">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:title" content="로또 6/45 리얼 추첨기 — 공이 굴러서 뽑는 로또 번호 추첨기">
-<meta property="og:description" content="유리 드럼 속 45개 공이 부딪히며 섞이고 한 개씩 뽑혀 나옵니다. 동행복권 실제 당첨 데이터 기반 통계·과거 회차 대조·손익 시뮬레이션까지 무료.">
+<meta property="og:description" content="유리 드럼 속 45개 공이 부딪히며 섞이고 한 개씩 뽑혀 나옵니다. 동행복권 실제 당첨 데이터 기반 통계·과거 회차 대조·손익 모의추첨까지 무료.">
 <meta property="og:image" content="https://sw391011-png.github.io/lotto/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="로또 6/45 리얼 추첨기 — 45개 공이 굴러가는 물리 엔진 로또 번호 추첨기">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="로또 번호 추첨기 | 6/45 공이 굴러서 뽑는 리얼 추첨기">
-<meta name="twitter:description" content="45개 공이 실제로 굴러가며 한 개씩 뽑히는 로또 6/45 번호 추첨기. 동행복권 1~1255회 당첨 데이터로 통계·과거 회차 대조·손익 시뮬레이션까지 무료.">
+<meta name="twitter:description" content="45개 공이 실제로 굴러가며 한 개씩 뽑히는 로또 6/45 번호 추첨기. 동행복권 1~1255회 당첨 데이터로 통계·과거 회차 대조·손익 모의추첨까지 무료.">
 <meta name="twitter:image" content="https://sw391011-png.github.io/lotto/og.png">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -217,7 +222,7 @@ summary .cnt{font-size:11.5px;color:#8492ae;font-weight:800}
 }
 
 /* =========================================================
-   v2 : 탭 · 카드 · 통계 · 대조기 · 시뮬레이터 · 모달
+   v2 : 탭 · 카드 · 통계 · 대조기 · 모의추첨기 · 모달
    ========================================================= */
 .topbtns{display:flex;align-items:center;gap:8px}
 .ibtn{width:42px;height:42px;border-radius:13px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);
@@ -277,8 +282,14 @@ details.optcard .optrow:last-of-type{margin-bottom:13px}
 .mhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}
 .mt{font-size:13px;font-weight:800;color:#cfdcf7;letter-spacing:-.2px}
 .mwin{font-size:10.5px;color:#7e93bb;font-weight:800}
-.seg.mode{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;width:100%}
-.seg.mode button{min-width:0;font-size:11.5px;padding:8px 2px;min-height:38px}
+.seg.mode{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;width:100%}
+.seg.mode button{min-width:0;font-size:11.5px;padding:8px 2px;min-height:38px;letter-spacing:-.04em}
+.quickmodes{display:grid;gap:7px;margin-top:10px}
+.btn.qm{display:grid;gap:2px;justify-items:center;width:100%;padding:10px 12px;border-radius:12px;line-height:1.35;text-align:center}
+.btn.qm .qm-t{font-size:13.5px;font-weight:800}
+.btn.qm small{font-size:11px;font-weight:600;opacity:.86}
+.btn.qm-unique{background:linear-gradient(180deg,#3a2b63,#1a1430);color:#ecdfff;border:1px solid rgba(170,130,255,.45)}
+.btn.qm-spread{background:linear-gradient(180deg,#1f3a2e,#10241b);color:#d9ffe9;border:1px solid rgba(80,220,150,.4)}
 .modeinfo{font-size:11.5px;color:#a9bad8;line-height:1.55;margin-top:8px}
 .modeinfo .mini{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;font-size:10px;
   font-weight:800;margin:0 2px;vertical-align:-5px;box-shadow:inset -1px -1px 3px rgba(0,0,0,.25),inset 1px 1px 2px rgba(255,255,255,.4)}
@@ -376,7 +387,7 @@ details.barcard>summary .cnt{font-size:10.5px;color:#8492ae;font-weight:800}
 .wmeta{flex:none;color:#8c9ab6;font-weight:700;font-size:10.5px;width:98px}
 .wballs{display:flex;gap:3px;align-items:center;flex-wrap:wrap}
 
-/* 시뮬레이터 */
+/* 모의추첨기 */
 .setrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
 .setrow .lbl{font-size:11.5px;color:#93a1bd;font-weight:800;flex:none}
 .setrow .seg{flex:1;max-width:320px}
@@ -469,6 +480,44 @@ details.barcard>summary .cnt{font-size:10.5px;color:#8492ae;font-weight:800}
 @media (prefers-reduced-motion: reduce){
   *{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
 }
+
+/* ── 벤치마크 업그레이드: 겹치기 위험 배지 · 세후/평균 예상 당첨금 · h1 · 44px ── */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.tray-risk{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;padding:0 0 10px;min-height:0}
+.tray-risk[hidden]{display:none}
+.tray-risk:empty{display:none}
+.risk-row{flex:1 0 100%;display:flex;flex-wrap:wrap;gap:4px;padding:4px 0 2px 23px}
+.risk-row[hidden]{display:none}
+.risk-badge{display:inline-flex;align-items:center;min-height:24px;padding:0 8px;border-radius:999px;font-size:10.5px;font-weight:800;white-space:nowrap;border:1px solid transparent}
+.risk-badge.safe{background:rgba(91,226,161,.12);color:#7fe8b4;border-color:rgba(91,226,161,.3)}
+.risk-badge.danger{background:rgba(255,90,90,.16);color:#ffb0b0;border-color:rgba(255,90,90,.4)}
+.risk-badge.soft{background:rgba(255,210,74,.14);color:#ffe08a;border-color:rgba(255,210,74,.35)}
+.risk-badge.warn{background:rgba(255,120,70,.15);color:#ffc09e;border-color:rgba(255,120,70,.35)}
+.sim-ev{font-size:11.5px;line-height:1.55}
+.sim-ev small{color:#8492ae;font-weight:600}
+.simrank th,.simrank td{font-size:11.5px;padding-left:4px;padding-right:4px}
+/* 44px 터치 타깃 */
+.sheet .x,.modal .x{min-width:44px;min-height:44px;width:44px;height:44px}
+.sect .x,.hitem .hdel,.hintbar .hx{min-width:44px;min-height:44px;display:inline-grid;place-items:center;padding:0}
+.hintbar button{min-height:44px}
+.seg button{min-height:44px;min-width:44px;padding:0 10px}
+.seg.wide button,.seg.sm button{min-height:44px}
+.seg.wide button{padding:0 4px}
+.tcopy{width:44px;height:44px;min-width:44px;min-height:44px;font-size:15px}
+.tbtn{min-height:48px}
+.qbtn{min-height:44px}
+@media(max-width:520px){.chips{grid-template-columns:repeat(6,1fr);gap:6px}}
+.chip{min-height:44px}
+.ibtn,.sound{width:44px;height:44px;min-width:44px;min-height:44px}
+.fquick button,.freset{min-height:44px;padding:0 12px}
+.fsel{min-height:44px}
+.tab{min-height:44px}
+details summary{min-height:44px}
+.card-actions .btn,.sim-actions .btn,.ghost.sm,.btn.sm{min-height:44px}
+.hold-more,.more-btn{min-height:44px}
+a.qbtn{display:inline-flex;align-items:center}
+.seo .links a{min-height:44px;display:inline-flex;align-items:center}
+
 </style>
 <script type="application/ld+json">
 {
@@ -480,7 +529,7 @@ details.barcard>summary .cnt{font-size:10.5px;color:#8492ae;font-weight:800}
       "name": "로또 6/45 리얼 추첨기",
       "alternateName": ["로또 번호 추첨기", "로또 리얼추첨기"],
       "url": "https://sw391011-png.github.io/lotto/",
-      "description": "공 45개가 실제로 굴러가며 한 개씩 뽑히는 로또 6/45 번호 추첨기. 동행복권 1~1255회 당첨 데이터 기반 번호 통계, 과거 회차 대조, 가상 손익 시뮬레이션, OMR 용지 이미지 저장까지 회원가입 없이 무료로 제공합니다.",
+      "description": "공 45개가 실제로 굴러가며 한 개씩 뽑히는 로또 6/45 번호 추첨기. 동행복권 1~1255회 당첨 데이터 기반 번호 통계, 과거 회차 대조, 가상 손익 모의추첨, OMR 용지 이미지 저장까지 회원가입 없이 무료로 제공합니다.",
       "image": "https://sw391011-png.github.io/lotto/og.png",
       "applicationCategory": "GameApplication",
       "applicationSubCategory": "로또 번호 추첨기",
@@ -497,10 +546,10 @@ details.barcard>summary .cnt{font-size:10.5px;color:#8492ae;font-weight:800}
         "45개 공 물리 엔진 추첨 (한 개씩 뽑기·전체 자동 추첨)",
         "1~5게임·보너스 번호·추첨 속도 설정",
         "고정수·제외수 반자동 설정",
-        "핫·콜드·밸런스 통계 기반 추첨 모드",
+        "최근 자주 나온 번호·오래 안 나온 번호·균형 통계 기반 추첨 모드",
         "동행복권 1~1255회 실제 당첨 데이터 기반 번호 출현 통계",
         "과거 회차 대조기 (1~5등 이력 확인)",
-        "52·100·500주 가상 손익 시뮬레이터",
+        "52·100·500주 가상 손익 모의추첨",
         "OMR 용지 이미지(1080×1920 PNG) 저장·공유",
         "최근 추첨 기록 40건 기기 저장",
         "생년월일 운세 번호 반영(오락용)"
@@ -517,7 +566,7 @@ details.barcard>summary .cnt{font-size:10.5px;color:#8492ae;font-weight:800}
           "name": "로또 번호 추첨기는 무료인가요?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "네, 완전히 무료입니다. 회원가입·로그인·결제 없이 추첨, 번호 통계, 과거 회차 대조, 가상 손익 시뮬레이션, OMR 용지 저장까지 모든 기능을 쓸 수 있습니다."
+            "text": "네, 완전히 무료입니다. 회원가입·로그인·결제 없이 추첨, 번호 통계, 과거 회차 대조, 가상 손익 모의추첨, OMR 용지 저장까지 모든 기능을 쓸 수 있습니다."
           }
         },
         {
@@ -546,10 +595,10 @@ details.barcard>summary .cnt{font-size:10.5px;color:#8492ae;font-weight:800}
         },
         {
           "@type": "Question",
-          "name": "핫·콜드 번호 통계는 어떻게 쓰나요?",
+          "name": "최근 자주 나온 번호·오래 안 나온 번호 통계는 어떻게 쓰나요?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "선택한 기간(최근 10·20·50주 또는 전체)에서 많이 나온 번호에 가중치를 주는 핫 모드, 오래 나오지 않은 번호에 가중치를 주는 콜드 모드, 홀짝·고저·합 구간을 맞추는 균형 모드가 있습니다. 과거 기록을 참고하는 기능일 뿐 다음 회차의 당첨 확률을 바꾸지는 않습니다."
+            "text": "선택한 기간(최근 10·20·50주 또는 전체)에서 많이 나온 번호에 가중치를 주는 최근 자주 나온 번호 모드, 오래 나오지 않은 번호에 가중치를 주는 오래 안 나온 번호 모드, 홀짝·고저·합 구간을 맞추는 균형 모드가 있습니다. 과거 기록을 참고하는 기능일 뿐 다음 회차의 당첨 확률을 바꾸지는 않습니다."
           }
         },
         {
@@ -584,6 +633,7 @@ details.barcard>summary .cnt{font-size:10.5px;color:#8492ae;font-weight:800}
 </head>
 <body>
 <div class="wrap" id="app">
+  <h1 class="sr-only">로또 6/45 리얼 추첨기 — 번호 추첨·번호 통계·과거 회차 대조·손익 모의추첨</h1>
 
   <div class="top">
     <div class="brand"><b>로또 6/45</b><span>리얼 추첨기</span></div>
@@ -602,7 +652,7 @@ details.barcard>summary .cnt{font-size:10.5px;color:#8492ae;font-weight:800}
   <nav class="tabbar" role="tablist" aria-label="화면 선택">
     <button class="tab on" data-tab="draw" role="tab" aria-selected="true"><span class="ico">🎱</span>추첨기</button>
     <button class="tab" data-tab="stats" role="tab" aria-selected="false"><span class="ico">📊</span>번호 분석</button>
-    <button class="tab" data-tab="sim" role="tab" aria-selected="false"><span class="ico">💸</span>시뮬레이션</button>
+    <button class="tab" data-tab="sim" role="tab" aria-selected="false"><span class="ico">💸</span>가상 모의추첨</button>
   </nav>
 
   <div class="warnbar" id="dataWarn">과거 당첨 데이터를 불러오지 못했어요. 인터넷 연결을 확인한 뒤 새로고침해 주세요. (추첨 기능은 정상 작동합니다)</div>
@@ -617,6 +667,7 @@ details.barcard>summary .cnt{font-size:10.5px;color:#8492ae;font-weight:800}
       <div class="status" id="status"><span class="dot"></span><span id="statusText">준비 완료 · 버튼을 눌러 시작하세요</span></div>
 
       <div class="tray" id="tray"></div>
+      <div class="tray-risk" id="trayRisk" role="status" aria-live="polite"></div>
 
       <div class="actions">
         <button class="btn btn-main" id="oneBtn">한 개씩 뽑기 (0/6)</button>
@@ -658,9 +709,11 @@ details.barcard>summary .cnt{font-size:10.5px;color:#8492ae;font-weight:800}
         </div>
         <div class="seg mode" id="modeSeg">
           <button data-m="random" class="on">일반</button>
-          <button data-m="hot">핫 가중</button>
-          <button data-m="cold">콜드 반등</button>
+          <button data-m="hot">최근 자주 나온 번호</button>
+          <button data-m="cold">오래 안 나온 번호</button>
           <button data-m="balance">균형</button>
+          <button data-m="unique">독식 최적화</button>
+          <button data-m="spread">분산 조합</button>
         </div>
         <div class="seg wide g4" id="modeWinSeg" style="margin-top:6px;display:none">
           <button data-w="10">10주</button>
@@ -669,7 +722,11 @@ details.barcard>summary .cnt{font-size:10.5px;color:#8492ae;font-weight:800}
           <button data-w="0">전체</button>
         </div>
         <div class="modeinfo" id="modeInfo">1~45번을 모두 같은 확률로 뽑습니다. 고정수는 항상 포함돼요.</div>
-        <div class="tip">핫·콜드·균형은 과거 기록을 반영할 뿐, <b>당첨 확률을 높여 주지 않습니다.</b> 통계 참고용이에요.</div>
+        <div class="tip">최근 자주 나온 번호·오래 안 나온 번호·균형은 과거 기록을 반영할 뿐, <b>1게임 1등 확률(1/8,145,060)을 높여 주지 않습니다.</b> 통계 참고용이에요.</div>
+        <div class="quickmodes">
+          <button type="button" class="btn qm qm-unique" id="uniqueBtn"><span class="qm-t">🎯 인기번호 피해 만들기</span><small>독식 최적화 · 생일 숫자·연속번호·직전 회차 겹침을 피해요</small></button>
+          <button type="button" class="btn qm qm-spread" id="spreadBtn"><span class="qm-t">🎯 여러 게임 골고루 뿌리기</span><small>분산 조합 · 게임 간 번호 겹침을 줄여 4·5등 기회를 넓혀요</small></button>
+        </div>
       </div>
 
       <details class="filters" id="filters">
@@ -774,8 +831,8 @@ details.barcard>summary .cnt{font-size:10.5px;color:#8492ae;font-weight:800}
       </div>
 
       <div class="hotcold">
-        <div class="hc"><span class="hcl">🔥 HOT · 최다 출현</span><div class="hcballs" id="hotBalls"></div></div>
-        <div class="hc"><span class="hcl cold">🧊 COLD · 최장 미출현</span><div class="hcballs" id="coldBalls"></div></div>
+        <div class="hc"><span class="hcl">🔥 최근 자주 나온 번호 · 최다 출현</span><div class="hcballs" id="hotBalls"></div></div>
+        <div class="hc"><span class="hcl cold">🧊 오래 안 나온 번호 · 최장 미출현</span><div class="hcballs" id="coldBalls"></div></div>
       </div>
 
       <div class="heat" id="heat"></div>
@@ -816,11 +873,11 @@ details.barcard>summary .cnt{font-size:10.5px;color:#8492ae;font-weight:800}
 
   </section>
 
-  <section class="pane pane-sim" id="pane-sim" role="tabpanel" aria-label="시뮬레이션">
+  <section class="pane pane-sim" id="pane-sim" role="tabpanel" aria-label="가상 모의추첨">
 
     <div class="card">
       <div class="chead">
-        <h2>💸 가상 손익 시뮬레이터</h2>
+        <h2>💸 가상 손익 모의추첨</h2>
         <span class="meta" id="simMeta">최근 100주</span>
       </div>
       <div class="tip">최근 회차의 <b>실제 당첨 결과</b>로 계산합니다. 실제 구매·당첨과 무관한 오락용이에요. (1게임 1,000원 · 세전)</div>
@@ -848,7 +905,7 @@ details.barcard>summary .cnt{font-size:10.5px;color:#8492ae;font-weight:800}
 
       <div class="tip" id="simTicketNote"></div>
 
-      <button class="btn primary" id="simRun" style="width:100%;margin-top:12px">시뮬레이션 실행</button>
+      <button class="btn primary" id="simRun" style="width:100%;margin-top:12px">가상 모의추첨 실행</button>
 
       <div class="simres" id="simRes"></div>
       <div class="tip">1등 당첨자가 0명인 회차는 1등 당첨금을 역대 중앙값으로 보정했습니다. 과거 결과는 미래를 보장하지 않습니다.</div>
@@ -877,17 +934,17 @@ details.barcard>summary .cnt{font-size:10.5px;color:#8492ae;font-weight:800}
   </ul>
 </section>
 <section class="seo" aria-labelledby="seoTitle">
-  <h1 id="seoTitle">로또 번호 추첨기 — 공 45개가 실제로 굴러가며 뽑히는 로또 6/45 리얼 추첨기</h1>
+  <h2 id="seoTitle">로또 번호 추첨기 — 공 45개가 실제로 굴러가며 뽑히는 로또 6/45 리얼 추첨기</h2>
   <p><strong>로또 리얼 추첨기</strong>는 화면 속 유리 드럼에 공 45개가 부딪히며 섞이고, 그중 한 개씩 공이 튀어 나와 6개 번호(보너스 포함 7개)를 완성하는 <strong>무료 로또 번호 추첨기</strong>입니다. 회원가입이나 앱 설치 없이 브라우저에서 바로 쓸 수 있고, 휴대폰·태블릿·PC에서 같은 화면으로 동작합니다. 뽑힌 번호는 실제 로또 6/45 용지 모양으로 정리되어 복사하거나 이미지로 저장할 수 있습니다.</p>
 
   <h2>이런 기능이 들어 있어요</h2>
   <ul class="features">
-    <li><strong>물리 엔진 추첨</strong> — 공 45개가 중력과 충돌을 계산하며 실제로 섞이는 2D 물리 시뮬레이션. 「한 개씩 뽑기」로 한 공씩, 「전체 자동 추첨」으로 1~5게임을 한 번에 뽑습니다.</li>
+    <li><strong>물리 엔진 추첨</strong> — 공 45개가 중력과 충돌을 계산하며 실제로 섞이는 2D 물리 연출. 「한 개씩 뽑기」로 한 공씩, 「전체 자동 추첨」으로 1~5게임을 한 번에 뽑습니다.</li>
     <li><strong>반자동 고정수·제외수</strong> — 최대 5개의 고정수는 모든 게임에 반드시 들어가고, 제외수는 나오지 않게 설정할 수 있어 반자동 로또 번호를 만들기 좋습니다.</li>
-    <li><strong>통계 기반 추첨 모드</strong> — 최근 10·20·50주 또는 전체 회차를 기준으로 <strong>핫 가중</strong>(많이 나온 번호), <strong>콜드 반등</strong>(오래 안 나온 번호), <strong>균형</strong>(홀짝·고저·합 구간) 모드를 고를 수 있습니다.</li>
+    <li><strong>통계 기반 추첨 모드</strong> — 최근 10·20·50주 또는 전체 회차를 기준으로 <strong>자주 나온 번호</strong>(많이 나온 번호), <strong>오래 안 나온 번호</strong>(오래 안 나온 번호), <strong>균형</strong>(홀짝·고저·합 구간) 모드를 고를 수 있습니다.</li>
     <li><strong>동행복권 실제 당첨 데이터</strong> — 1회(2002년)부터 최신 1255회(2026-12-19)까지 당첨 번호와 등수별 당첨금을 내장해, 번호 출현 히트맵과 과거 회차 대조기가 실제 기록으로 동작합니다.</li>
     <li><strong>과거 회차 대조기</strong> — 내 6개 번호를 역대 모든 회차와 대조해 1~5등 이력을 한 번에 확인합니다(2등은 보너스 번호까지 일치).</li>
-    <li><strong>가상 손익 시뮬레이터</strong> — 매주 같은 게임 수를 52·100·500주 샀다고 가정하고 실제 당첨금으로 총 투자·당첨금·수익률(ROI)을 계산합니다.</li>
+    <li><strong>가상 손익 모의추첨</strong> — 매주 같은 게임 수를 52·100·500주 샀다고 가정하고 실제 당첨금으로 총 투자·당첨금·실제 남는 비율을 계산합니다.</li>
     <li><strong>OMR 용지 이미지 저장</strong> — A~E 5게임을 실제 로또 용지 스타일(1080×1920) PNG로 만들어 저장·공유할 수 있습니다.</li>
     <li><strong>생년월일 운세 반영</strong> — 사주 오행 기반 행운 숫자·추천 끝수를 참고해 추첨에 반영할 수 있습니다(오락용).</li>
   </ul>
@@ -898,14 +955,14 @@ details.barcard>summary .cnt{font-size:10.5px;color:#8492ae;font-weight:800}
     <li>원하면 「🎯 고정수·제외수」와 「🧠 추첨 모드」, 「⚙️ 추첨 설정」을 먼저 맞춥니다.</li>
     <li>6개(보너스 ON이면 7개)가 모이면 한 게임 완성 — 용지에 자동으로 기록됩니다.</li>
     <li>「⧉ 전체 복사」로 번호를 복사하거나 「🖼 용지 이미지」로 OMR 용지 PNG를 저장합니다.</li>
-    <li>「📊 번호 분석」·「💸 시뮬레이션」 탭에서 내 번호의 과거 이력과 장기 손익을 확인합니다.</li>
+    <li>「📊 번호 분석」·「💸 가상 모의추첨」 탭에서 내 번호의 과거 이력과 장기 손익을 확인합니다.</li>
   </ol>
 
   <h2>자주 묻는 질문</h2>
   <div class="faq">
     <div class="qa">
       <p class="q">로또 번호 추첨기는 무료인가요?</p>
-      <p class="a">네, 완전히 무료입니다. 회원가입·로그인·결제 없이 추첨, 번호 통계, 과거 회차 대조, 가상 손익 시뮬레이션, OMR 용지 저장까지 모든 기능을 쓸 수 있습니다.</p>
+      <p class="a">네, 완전히 무료입니다. 회원가입·로그인·결제 없이 추첨, 번호 통계, 과거 회차 대조, 가상 손익 모의추첨, OMR 용지 저장까지 모든 기능을 쓸 수 있습니다.</p>
     </div>
     <div class="qa">
       <p class="q">뽑히는 번호는 정말 무작위인가요?</p>
@@ -920,8 +977,8 @@ details.barcard>summary .cnt{font-size:10.5px;color:#8492ae;font-weight:800}
       <p class="a">유리 드럼 안의 공 45개가 서로 부딪히고 튀며 섞이다가, 뽑기 버튼을 누를 때마다 배출구 쪽으로 공 하나가 나옵니다. 실제 추첨기와 같은 순서로 공이 나오도록 만들었지만 연출과 결과 모두 오락용입니다.</p>
     </div>
     <div class="qa">
-      <p class="q">핫·콜드 번호 통계는 어떻게 쓰나요?</p>
-      <p class="a">선택한 기간(최근 10·20·50주 또는 전체)에서 많이 나온 번호에 가중치를 주는 핫 모드, 오래 나오지 않은 번호에 가중치를 주는 콜드 모드, 홀짝·고저·합 구간을 맞추는 균형 모드가 있습니다. 과거 기록을 참고하는 기능일 뿐 다음 회차의 당첨 확률을 바꾸지는 않습니다.</p>
+      <p class="q">최근 자주 나온 번호·오래 안 나온 번호 통계는 어떻게 쓰나요?</p>
+      <p class="a">선택한 기간(최근 10·20·50주 또는 전체)에서 많이 나온 번호에 가중치를 주는 최근 자주 나온 번호 모드, 오래 나오지 않은 번호에 가중치를 주는 오래 안 나온 번호 모드, 홀짝·고저·합 구간을 맞추는 균형 모드가 있습니다. 과거 기록을 참고하는 기능일 뿐 다음 회차의 당첨 확률을 바꾸지는 않습니다.</p>
     </div>
     <div class="qa">
       <p class="q">내가 뽑은 번호가 과거에 당첨된 적 있는지 알 수 있나요?</p>
@@ -977,8 +1034,8 @@ details.barcard>summary .cnt{font-size:10.5px;color:#8492ae;font-weight:800}
     <div class="gstep">
       <span class="gnum">3</span>
       <div class="gtxt">
-        <b>과거 데이터 활용 추첨 (핫 / 콜드 / 균형)</b>
-        <span>「🧠 추첨 모드」에서 <b>핫 가중</b>(최근 많이 나온 번호에 가중), <b>콜드 반등</b>(오래 안 나온 번호에 가중), <b>균형</b>(홀짝 2~4·고저 2~4·합 100~175, 역대 1등 조합 회피)을 고르면 같은 드럼 연출로 그 방식대로 뽑힙니다. 기준 기간은 10주/20주/50주/전체에서 선택. <b>※ 어떤 모드도 당첨 확률을 보장하지 않는 통계 참고용입니다.</b></span>
+        <b>과거 데이터 활용 추첨 (자주 나온 번호 / 오래 안 나온 번호 / 균형)</b>
+        <span>「🧠 추첨 모드」에서 <b>자주 나온 번호</b>(최근 많이 나온 번호에 가중), <b>오래 안 나온 번호</b>(오랫동안 안 나온 번호에 가중), <b>균형</b>(홀짝 2~4·고저 2~4·합 100~175, 역대 1등 조합 회피)을 고르면 같은 드럼 연출로 그 방식대로 뽑힙니다. 기준 기간은 10주/20주/50주/전체에서 선택. <b>※ 어떤 모드도 당첨 확률을 보장하지 않는 통계 참고용입니다.</b></span>
       </div>
     </div>
 
@@ -986,7 +1043,7 @@ details.barcard>summary .cnt{font-size:10.5px;color:#8492ae;font-weight:800}
       <span class="gnum">4</span>
       <div class="gtxt">
         <b>과거 회차 대조기 · 100주 가상 손익</b>
-        <span>「📊 번호 분석」 탭에서 내 6개 번호를 1회~최신 회차 전체와 대조해 1~5등 이력을 확인합니다(용지에서 바로 가져오기 가능). 「💸 시뮬레이션」 탭에서는 매주 1~5게임을 52·100·500주 샀다고 가정해 실제 당첨금으로 총 투자·당첨금·수익률(ROI)을 계산합니다.</span>
+        <span>「📊 번호 분석」 탭에서 내 6개 번호를 1회~최신 회차 전체와 대조해 1~5등 이력을 확인합니다(용지에서 바로 가져오기 가능). 「💸 가상 모의추첨」 탭에서는 매주 1~5게임을 52·100·500주 샀다고 가정해 실제 당첨금으로 총 투자·당첨금·실제 남는 비율을 계산합니다.</span>
       </div>
     </div>
 
@@ -1020,19 +1077,19 @@ details.barcard>summary .cnt{font-size:10.5px;color:#8492ae;font-weight:800}
   </div>
 </div>
 
-<!-- 시뮬레이션 결과 카드 -->
+<!-- 가상 모의추첨 결과 카드 -->
 <div class="modal" id="cardModal" role="dialog" aria-modal="true" aria-labelledby="cardTitle">
   <div class="sheet">
     <div class="sheethead">
       <h2 id="cardTitle">결과 카드 (1080×1350)</h2>
       <button class="x" id="cardClose" aria-label="닫기">✕</button>
     </div>
-    <div class="pngwrap"><img class="pngprev" id="cardPrev" alt="가상 손익 시뮬레이션 결과 카드 미리보기"></div>
+    <div class="pngwrap"><img class="pngprev" id="cardPrev" alt="가상 손익 모의추첨 결과 카드 미리보기"></div>
     <div class="pngbtns" style="grid-template-columns:repeat(2,1fr)">
       <button class="btn primary sm" id="cardSave">PNG 저장</button>
       <button class="btn ghost sm" id="cardShare">공유</button>
     </div>
-    <div class="tip">가상 시뮬레이션 결과입니다. 실제 구매·당첨과 무관한 오락용 이미지예요.</div>
+    <div class="tip">가상 모의추첨 결과입니다. 실제 구매·당첨과 무관한 오락용 이미지예요.</div>
   </div>
 </div>
 
@@ -1096,7 +1153,8 @@ var S = {
   ticketNo: 1,
   useFortune: false,
   fortuneNums: [],
-  mode: 'random',       // random | hot | cold | balance
+  mode: 'random',       // random | hot | cold | balance | unique | spread
+  spreadPlan: null,
   win: 50               // 10 | 20 | 50 | 0(전체)
 };
 var tray = [];
@@ -1117,7 +1175,7 @@ function loadSettings() {
     if (typeof st.sound === 'boolean') S.sound = st.sound;
     if (typeof st.bonus === 'boolean') S.bonus = st.bonus;
     if (st.gameCount >= 1 && st.gameCount <= 5) S.gameCount = st.gameCount;
-    if (st.mode === 'hot' || st.mode === 'cold' || st.mode === 'balance' || st.mode === 'random') S.mode = st.mode;
+    if (['hot', 'cold', 'balance', 'random', 'unique', 'spread'].indexOf(st.mode) >= 0) S.mode = st.mode;
     if (st.win === 10 || st.win === 20 || st.win === 50 || st.win === 0) S.win = st.win;
     if (st.fixed && st.fixed.length) st.fixed.forEach(function (n) { if (n >= 1 && n <= 45) S.fixed[n] = true; });
     if (st.excluded && st.excluded.length) st.excluded.forEach(function (n) { if (n >= 1 && n <= 45) S.excluded[n] = true; });
@@ -1792,7 +1850,7 @@ function fixedNumbers() {
 
 function rndFloat() { return cryptoInt(1073741824) / 1073741824; }
 
-/* 가중치 비복원 추출 (핫·콜드 모드) */
+/* 가중치 비복원 추출 (최근 자주 나온 번호·오래 안 나온 번호 모드) */
 function sampleWeighted(pool, weight, k) {
   var arr = pool.slice(), out = [];
   while (out.length < k && arr.length) {
@@ -1819,6 +1877,86 @@ function balancedOk(nums) {
   return true;
 }
 
+/* 인기번호 피하기(독식 최적화): 사람들이 많이 찍는 패턴을 피해 당첨 시 나눠 갖는 인원을 줄인다.
+   생일 숫자(1~31) 4개 이상 몰림, 연속번호 3개 이상, 같은 끝자리 3개 이상, 같은 구간 4개 이상,
+   홀짝 한쪽 몰림, 직전 회차 번호 2개 이상 겹침을 모두 피한다. */
+function uniqueOk(nums, lastNums) {
+  if (nums.length !== 6) return true;
+  var s = nums.slice().sort(function (a, b) { return a - b; }), i;
+  var low31 = 0, odd = 0, run = 1, ld = {}, dec = {};
+  for (i = 0; i < 6; i++) {
+    var n = s[i];
+    if (n <= 31) low31++;
+    if (n % 2) odd++;
+    if (i > 0 && n === s[i - 1] + 1) { run++; if (run >= 3) return false; } else run = 1;
+    ld[n % 10] = (ld[n % 10] || 0) + 1; if (ld[n % 10] > 2) return false;
+    var dk = n <= 9 ? 0 : Math.floor(n / 10);
+    dec[dk] = (dec[dk] || 0) + 1; if (dec[dk] > 3) return false;
+  }
+  if (low31 > 3) return false;
+  if (odd === 0 || odd === 6) return false;
+  if (lastNums && lastNums.length) {
+    var hit = 0;
+    for (i = 0; i < 6; i++) if (lastNums.indexOf(s[i]) >= 0) hit++;
+    if (hit > 1) return false;
+  }
+  return true;
+}
+
+/* 분산 조합: 게임 수만큼 6×n칸에 1~45번을 고르게(각 번호 사용 횟수 최대-최소 1 이내) 배정하고
+   게임 간 겹침이 가장 적은 배치를 고른다(번호가 겹치지 않게 퍼지면 4·5등 3~4개 일치가 여러 게임에서 같이 터질 여지가 넓어진다).
+   다만 1게임 1등 확률은 어떤 방식이든 1/8,145,060으로 같다. */
+function spreadSig() {
+  var fx = [], ex = [], n;
+  for (n = 1; n <= 45; n++) { if (S.fixed[n]) fx.push(n); if (S.excluded[n]) ex.push(n); }
+  return [S.gameCount, S.ticketNo, fx.join(','), ex.join(','), S.bonus ? 1 : 0].join('|');
+}
+function spreadScore(games) {
+  var overlap = 0, penalty = 0, used = {}, i, j, k;
+  for (i = 0; i < games.length; i++) {
+    var g = games[i].slice().sort(function (a, b) { return a - b; });
+    var odd = 0, run = 1, ld = {};
+    for (k = 0; k < g.length; k++) {
+      used[g[k]] = (used[g[k]] || 0) + 1;
+      if (g[k] % 2) odd++;
+      if (k > 0 && g[k] === g[k - 1] + 1) run++; else run = 1;
+      if (run >= 3) penalty += 30;
+      var d = g[k] % 10; ld[d] = (ld[d] || 0) + 1; if (ld[d] > 2) penalty += 18;
+    }
+    if (odd < 2 || odd > 4) penalty += 15;
+    for (j = i + 1; j < games.length; j++) {
+      for (k = 0; k < g.length; k++) if (games[j].indexOf(g[k]) >= 0) overlap++;
+    }
+  }
+  var mn = Infinity, mx = 0;
+  for (var n = 1; n <= 45; n++) { var u = used[n] || 0; if (u < mn) mn = u; if (u > mx) mx = u; }
+  penalty += (mx - mn) * 40;
+  return overlap * 100 + penalty;
+}
+function buildSpreadGames() {
+  var nG = S.gameCount, fixed = fixedNumbers(), pool = [], m;
+  for (m = 1; m <= 45; m++) if (!S.excluded[m] && fixed.indexOf(m) < 0) pool.push(m);
+  var per = 6 - fixed.length;
+  if (per <= 0 || pool.length < per) return null;
+  var best = null, bestScore = Infinity, trials = nG >= 8 ? 260 : 180;
+  for (var t = 0; t < trials; t++) {
+    var slots = [], need = per * nG;
+    while (slots.length < need) {
+      var perm = shuffled(pool);
+      for (var i2 = 0; i2 < perm.length && slots.length < need; i2++) slots.push(perm[i2]);
+    }
+    slots = shuffled(slots);
+    var games = [];
+    for (var i = 0; i < nG; i++) {
+      games.push(fixed.concat(slots.slice(i * per, (i + 1) * per)).sort(function (a, b) { return a - b; }));
+    }
+    var sc = spreadScore(games);
+    if (sc < bestScore) { bestScore = sc; best = games; }
+    if (sc === 0) break;
+  }
+  return best;
+}
+
 function computeGame() {
   var fixed = fixedNumbers();
   var pool = [];
@@ -1839,6 +1977,22 @@ function computeGame() {
     for (var t = 0; t < 600; t++) {
       var cand = shuffled(pool).slice(0, need);
       if (balancedOk(fixed.concat(cand))) { picked = cand; break; }
+    }
+    if (!picked) picked = shuffled(pool).slice(0, need);
+  } else if (S.mode === 'unique') {
+    var lastNums = (HIST.ok && HIST.rounds.length) ? HIST.rounds[HIST.rounds.length - 1].n : [];
+    for (var u = 0; u < 4000; u++) {
+      var cu = shuffled(pool).slice(0, need);
+      if (uniqueOk(fixed.concat(cu), lastNums)) { picked = cu; break; }
+    }
+    if (!picked) picked = shuffled(pool).slice(0, need);
+  } else if (S.mode === 'spread') {
+    var sig = spreadSig();
+    if (!S.spreadPlan || S.spreadPlan.sig !== sig) S.spreadPlan = { sig: sig, games: buildSpreadGames() };
+    var pl = S.spreadPlan.games;
+    if (pl && pl[S.cursor]) {
+      var fromPlan = pl[S.cursor].filter(function (x) { return fixed.indexOf(x) < 0; });
+      if (fromPlan.length === need) picked = fromPlan;
     }
     if (!picked) picked = shuffled(pool).slice(0, need);
   } else {
@@ -2322,6 +2476,7 @@ function setStatus(txt, tone) {
 
 function renderTray(popIdx) {
   trayEl.innerHTML = '';
+  if (typeof updateTrayRisk === 'function') updateTrayRisk();
   var total = 6 + (S.bonus ? 1 : 0);
   for (var i = 0; i < total; i++) {
     if (i === 6) {
@@ -2355,6 +2510,9 @@ function buildTicket() {
   S.rows.forEach(function (row, i) {
     var el = document.createElement('div');
     el.className = 'trow';
+    var riskEl = document.createElement('div');
+    riskEl.className = 'risk-row';
+    riskEl.hidden = true;
     var lab = document.createElement('div');
     lab.className = 'tletter'; lab.textContent = row.letter;
 
@@ -2379,8 +2537,9 @@ function buildTicket() {
     cp.addEventListener('click', function () { copyRow(i); });
 
     el.appendChild(lab); el.appendChild(nums); el.appendChild(cp);
+    el.appendChild(riskEl);
     ticketRowsEl.appendChild(el);
-    rowEls.push({ el: el, cells: cells, cp: cp });
+    rowEls.push({ el: el, cells: cells, cp: cp, risk: riskEl });
   });
   refreshTicket();
 }
@@ -2400,7 +2559,55 @@ function refreshTicket() {
     if (b != null) { bc.className = 'rb ' + classFor(b); bc.textContent = b; }
     else { bc.className = 'rb empty'; bc.textContent = ''; }
     r.cp.style.visibility = row.done ? 'visible' : 'hidden';
+    if (r.risk) {
+      if (row.done && row.nums.length === 6) {
+        r.risk.hidden = false;
+        r.risk.innerHTML = riskBadgesHTML(riskInfo(row.nums));
+      } else {
+        r.risk.hidden = true;
+        r.risk.innerHTML = '';
+      }
+    }
   });
+}
+
+/* ---------------- 겹치기(많이 사는 번호) 위험 배지 ---------------- */
+function riskInfo(nums) {
+  var out = [];
+  if (!nums || nums.length < 6) return out;
+  var s = nums.slice().sort(function (a, b) { return a - b; });
+  var low = s.filter(function (n) { return n <= 31; }).length;
+  if (low === 6) out.push({ k: 'warn', t: '1~31 몰림 6개', d: '생일·기념일 번호만 골라 1등 시 함께 나눌 확률이 커져요' });
+  else if (low === 5) out.push({ k: 'soft', t: '1~31 5개', d: '1~31 번호가 많아 생일 조합과 겹치기 쉬워요' });
+  var best = 1, cur = 1;
+  for (var i = 1; i < 6; i++) {
+    if (s[i] === s[i - 1] + 1) { cur++; if (cur > best) best = cur; } else cur = 1;
+  }
+  if (best >= 3) out.push({ k: 'warn', t: '연속수 ' + best + '개', d: '연속된 번호 ' + best + '개는 사람들이 많이 고르는 패턴이에요' });
+  else if (best === 2) out.push({ k: 'soft', t: '연속수 2개', d: '이어진 번호가 1쌍 있어요' });
+  if (HIST.ok && HIST.rounds.length) {
+    var last = HIST.rounds[HIST.rounds.length - 1].n;
+    var m = s.filter(function (n) { return last.indexOf(n) >= 0; }).length;
+    if (m === 6) out.push({ k: 'warn', t: '직전 회차와 동일', d: HIST.max + '회 당첨번호와 6개 모두 같아요' });
+    else if (m === 5) out.push({ k: 'warn', t: '직전 회차와 5개 겹침', d: HIST.max + '회 당첨번호와 5개가 겹쳐요' });
+  }
+  return out;
+}
+function riskBadgesHTML(list) {
+  if (!list || !list.length) return '<span class="risk-badge safe">✓ 겹치기 위험 낮음</span>';
+  var hasWarn = list.some(function (x) { return x.k === 'warn'; });
+  var head = '<span class="risk-badge ' + (hasWarn ? 'danger' : 'soft') + '">' + (hasWarn ? '⚠ 겹치기 위험 높음' : '△ 겹치기 주의') + '</span>';
+  return head + list.map(function (x) {
+    return '<span class="risk-badge ' + x.k + '" title="' + x.d + '">' + x.t + '</span>';
+  }).join('');
+}
+function updateTrayRisk() {
+  var el = document.getElementById('trayRisk');
+  if (!el) return;
+  var drawn = tray.filter(function (v) { return v != null; });
+  if (drawn.length < 6) { el.innerHTML = ''; el.hidden = true; return; }
+  el.hidden = false;
+  el.innerHTML = riskBadgesHTML(riskInfo(drawn.slice(0, 6)));
 }
 
 function renderHistory() {
@@ -2604,6 +2811,7 @@ function bind() {
     [].forEach.call(this.children, function (c) { c.classList.toggle('on', c === b); });
     saveSettings();
     updateOptSummary();
+    renderTicketMeta();
   });
 
   $('#bonusSeg').addEventListener('click', function (e) {
@@ -2726,8 +2934,8 @@ function bind() {
 /* =========================================================
    v2 : 과거 데이터 · 통계 · 대조기 · 가중 추첨 · 시뮬 · OMR · 사용법
    ========================================================= */
-var MODE_NAME = { random: '일반 무작위', hot: '핫 넘버 가중', cold: '콜드 반등 가중', balance: '균형 필터' };
-var MODE_SHORT = { random: '일반', hot: '핫', cold: '콜드', balance: '균형' };
+var MODE_NAME = { random: '일반 무작위', hot: '최근 자주 나온 번호 가중', cold: '오래 안 나온 번호 반등 가중', balance: '균형 필터', unique: '인기번호 피하기(독식 최적화)', spread: '여러 게임 골고루 뿌리기(분산 조합)' };
+var MODE_SHORT = { random: '일반', hot: '자주 나온', cold: '오래 안 나온', balance: '균형', unique: '독식 최적화', spread: '분산 조합' };
 
 var HIST = { ok: false, loading: true, rounds: [], first: 0, max: 0, lastDate: '', set: {}, dateOf: {}, avg1: 0 };
 var STAT = { w: 50, data: null, num: 0 };
@@ -3057,6 +3265,14 @@ function updateModeInfo() {
     el.innerHTML = '1~45번을 모두 같은 확률로 뽑습니다. 고정수는 항상 포함돼요.';
     return;
   }
+  if (S.mode === 'unique') {
+    el.innerHTML = '생일 숫자(1~31) 4개 이상 몰림, 연속번호 3개, 같은 끝자리 3개, 직전 회차 번호 겹침을 피워요. 1등 확률은 1/8,145,060으로 같고, 당첨금이 클 때 나눠 갖는 인원을 줄이는 쪽이에요.';
+    return;
+  }
+  if (S.mode === 'spread') {
+    el.innerHTML = '게임 간 번호가 겹치지 않게 1~45번을 고르게 나눠 담아요. 1게임 1등 확률은 1/8,145,060으로 같고, 여러 게임에서 4·5등이 같이 맞을 여지를 넓혀요.';
+    return;
+  }
   if (!HIST.ok) { el.innerHTML = '과거 데이터를 불러오는 중이에요.'; return; }
   var st = computeStats(S.win);
   var nums = numList();
@@ -3087,9 +3303,31 @@ function setMode(m) {
   if (ws) ws.style.display = (m === 'hot' || m === 'cold') ? 'grid' : 'none';
   var wt = $('#modeWinTxt');
   if (wt) wt.textContent = S.win > 0 ? '최근 ' + S.win + '주' : '전체 회차';
+  syncModeUI();
+}
+
+function syncModeUI() {
+  var seg = $('#modeSeg');
+  if (seg) [].forEach.call(seg.children, function (c) { c.classList.toggle('on', c.dataset.m === S.mode); });
+  var gs = $('#gameSeg');
+  if (gs) [].forEach.call(gs.children, function (c) { c.classList.toggle('on', Number(c.dataset.g) === S.gameCount); });
+  var ws = $('#modeWinSeg');
+  if (ws) ws.style.display = (S.mode === 'hot' || S.mode === 'cold') ? 'grid' : 'none';
   updateModeInfo();
   updateOptSummary();
   renderTicketMeta();
+}
+
+/* 인기번호 피하기·분산 조합 버튼: 모드를 바꾸고 새 용지에 바로 자동 추첨한다 */
+function startQuickMode(mode) {
+  initAudio();
+  if (S.busy) { toast('추첨 중이에요. 끝나면 다시 눌러 주세요'); return; }
+  if (mode === 'spread' && S.gameCount < 2) { S.gameCount = 5; saveSettings(); }
+  setMode(mode);
+  S.rows = newRows(); S.cursor = 0; S.current = null; S.ticketNo++;
+  tray = []; renderTray(-1); refreshTicket(); renderTicketMeta(); returnBalls(); updateUI();
+  onAutoClick();
+  toast(mode === 'unique' ? '🎯 인기번호 피하는 조합으로 뽑아요' : '🎯 ' + S.gameCount + '게임 골고루 뿌려 뽑아요');
 }
 
 function setWin(w) {
@@ -3103,7 +3341,7 @@ function setWin(w) {
   updateOptSummary();
 }
 
-/* ---------------- 가상 손익 시뮬레이터 ---------------- */
+/* ---------------- 가상 손익 모의추첨 ---------------- */
 function currentTickets() {
   return (S.rows || []).filter(function (r) { return r.done && r.nums.length === 6; }).map(function (r) { return r.nums.slice(); });
 }
@@ -3134,8 +3372,8 @@ function runSim() {
   var tickets = currentTickets();
   var useTicket = SIM.mode === 'ticket' && tickets.length > 0;
   var spend = games * 1000 * rs.length;
-  var cnt = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }, byPrize = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
-  var prize = 0, cum = [], run = 0, best = null;
+  var cnt = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }, byPrize = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }, byNet = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+  var prize = 0, netPrize = 0, taxTotal = 0, cum = [], run = 0, best = null;
 
   rs.forEach(function (x) {
     var week = 0;
@@ -3145,7 +3383,11 @@ function runSim() {
       if (!rank) continue;
       cnt[rank]++;
       var pz = x.p[rank - 1] || 0;
+      var pzNet = pz - taxOfPrize(pz);
       byPrize[rank] += pz;
+      byNet[rank] += pzNet;
+      netPrize += pzNet;
+      taxTotal += pz - pzNet;
       week += pz;
       if (!best || pz > best.prize) best = { rank: rank, prize: pz, round: x.r, nums: nums };
     }
@@ -3157,9 +3399,20 @@ function runSim() {
   SIM.last = {
     games: games, size: rs.length, from: rs.length ? rs[0].r : 0, to: rs.length ? rs[rs.length - 1].r : 0,
     spend: spend, prize: prize, net: prize - spend, roi: spend ? (prize / spend * 100) : 0,
-    cnt: cnt, byPrize: byPrize, cum: cum, best: best, useTicket: useTicket, tickets: tickets.slice()
+    netPrize: netPrize, taxTotal: taxTotal, netAfterTax: netPrize - spend,
+    roiAfterTax: spend ? (netPrize / spend * 100) : 0,
+    evPerGame: (games * rs.length) ? (prize / (games * rs.length)) : 0,
+    evPerGameAfterTax: (games * rs.length) ? (netPrize / (games * rs.length)) : 0,
+    cnt: cnt, byPrize: byPrize, byNet: byNet, cum: cum, best: best, useTicket: useTicket, tickets: tickets.slice()
   };
   renderSimResult();
+}
+
+/* 로또 당첨금 세금: 200만원 이하 0%, 3억 이하 22%, 3억 초과분 33% (calculator/ 페이지와 동일) */
+function taxOfPrize(a) {
+  if (!(a > 0) || a <= 2000000) return 0;
+  if (a <= 300000000) return Math.floor(a * 0.22);
+  return Math.floor(300000000 * 0.22 + (a - 300000000) * 0.33);
 }
 
 function sparkSvg(cum) {
@@ -3190,16 +3443,22 @@ function renderSimResult() {
     + '<div class="simbox"><div class="lab">총 투자금</div><div class="val">' + wonText(s.spend) + '</div></div>'
     + '<div class="simbox"><div class="lab">총 당첨금</div><div class="val">' + wonText(s.prize) + '</div></div>'
     + '<div class="simbox ' + (pos ? 'pos' : 'neg') + '"><div class="lab">순손익</div><div class="val">' + (pos ? '+' : '') + wonText(s.net) + '</div></div>'
-    + '<div class="simbox ' + (pos ? 'pos' : 'neg') + '"><div class="lab">수익률 (ROI)</div><div class="val">' + (pos ? '+' : '') + s.roi.toFixed(1) + '%</div></div>'
+    + '<div class="simbox ' + (pos ? 'pos' : 'neg') + '"><div class="lab">실제 남는 비율</div><div class="val">' + (pos ? '+' : '') + s.roi.toFixed(1) + '%</div></div>'
+    + '<div class="simbox"><div class="lab">세금 (22%·33%)</div><div class="val neg">-' + wonText(s.taxTotal) + '</div></div>'
+    + '<div class="simbox"><div class="lab">세후 실수령 합계</div><div class="val">' + wonText(s.netPrize) + '</div></div>'
+    + '<div class="simbox ' + (s.netAfterTax >= 0 ? 'pos' : 'neg') + '"><div class="lab">세후 순손익</div><div class="val">' + (s.netAfterTax >= 0 ? '+' : '') + wonText(s.netAfterTax) + '</div></div>'
+    + '<div class="simbox ' + (s.netAfterTax >= 0 ? 'pos' : 'neg') + '"><div class="lab">세금 떼고 실제 남는 비율</div><div class="val">' + (s.netAfterTax >= 0 ? '+' : '') + s.roiAfterTax.toFixed(1) + '%</div></div>'
     + '</div>';
+  html += '<div class="tip sim-ev"><b>평균 예상 당첨금</b> · 1게임(1,000원)당 <b>' + wonText(s.evPerGame) + '</b> / 세후 <b>' + wonText(s.evPerGameAfterTax) + '</b> · 회수율 세전 ' + (s.evPerGame / 10).toFixed(1) + '% · 세후 ' + (s.evPerGameAfterTax / 10).toFixed(1) + '% <small>(이 기간 ' + s.size + '주 실제 당첨금 기준)</small></div>';
 
   var totalWin = s.cnt[1] + s.cnt[2] + s.cnt[3] + s.cnt[4] + s.cnt[5];
-  html += '<table class="simrank"><thead><tr><th>등수</th><th>횟수</th><th>당첨금 합계</th></tr></thead><tbody>';
+  html += '<table class="simrank"><thead><tr><th>등수</th><th>횟수</th><th>당첨금 합계 (세전)</th><th>세후 실수령</th></tr></thead><tbody>';
   for (var r = 1; r <= 5; r++) {
-    html += '<tr><td>' + r + '등</td><td>' + s.cnt[r] + '회</td><td class="pz">' + wonText(s.byPrize[r]) + '</td></tr>';
+    html += '<tr><td>' + r + '등</td><td>' + s.cnt[r] + '회</td><td class="pz">' + wonText(s.byPrize[r]) + '</td><td class="pz">' + wonText(s.byNet[r]) + '</td></tr>';
   }
-  html += '<tr><td><b>합계</b></td><td><b>' + totalWin + '회</b></td><td class="pz"><b>' + wonText(s.prize) + '</b></td></tr>';
+  html += '<tr><td><b>합계</b></td><td><b>' + totalWin + '회</b></td><td class="pz"><b>' + wonText(s.prize) + '</b></td><td class="pz"><b>' + wonText(s.netPrize) + '</b></td></tr>';
   html += '</tbody></table>';
+  html += '<div class="tip">세금은 200만원 이하 0%, 3억원 이하 22%, 3억원 초과분 33% 기준이에요. 1등·2등은 실제 지급 시 농협은행 안내가 기준입니다.</div>';
 
   html += '<div class="spark"><div class="sl">누적 순손익 추이 (마지막 ' + wonText(s.net) + ')</div>' + sparkSvg(s.cum) + '</div>';
 
@@ -3217,7 +3476,7 @@ function renderSimResult() {
   if (simCardBtn) simCardBtn.addEventListener('click', openSimCard);
 }
 
-/* ---------------- 시뮬레이션 결과 카드 (1080×1350 PNG) ---------------- */
+/* ---------------- 가상 모의추첨 결과 카드 (1080×1350 PNG) ---------------- */
 var SIMCARD = { canvas: null, blob: null };
 
 function wonShort(n) {
@@ -3271,7 +3530,7 @@ function drawSimCard() {
   g.fillStyle = '#ffd76a'; g.font = '900 30px ' + KR;
   g.fillText('로또 6/45 리얼 추첨기', 72, 104);
   g.fillStyle = '#93a0bd'; g.font = '700 25px ' + KR;
-  g.fillText('가상 손익 시뮬레이션 · 오락용', 72, 146);
+  g.fillText('가상 손익 모의추첨 · 오락용', 72, 146);
 
   g.fillStyle = '#eaf0fb'; g.font = '900 44px ' + KR;
   g.fillText(s.games + '게임 × ' + s.size + '주 샀다면', 72, 232);
@@ -3334,7 +3593,7 @@ function drawSimCard() {
 }
 
 function openSimCard() {
-  if (!SIM.last) { toast('시뮬레이션을 먼저 실행해 주세요'); return; }
+  if (!SIM.last) { toast('가상 모의추첨을 먼저 실행해 주세요'); return; }
   ensureSimFont().then(function () {
     var c = drawSimCard();
     if (!c) return;
@@ -3362,7 +3621,7 @@ function shareSimCard() {
     if (SIMCARD.blob) f = new File([SIMCARD.blob], 'lotto-sim-' + stampNow() + '.png', { type: 'image/png' });
   } catch (e) { f = null; }
   if (f && navigator.canShare && navigator.canShare({ files: [f] }) && navigator.share) {
-    navigator.share({ files: [f], title: '로또 가상 손익 결과', text: '가상 시뮬레이션 결과예요 (오락용)' }).catch(function () {});
+    navigator.share({ files: [f], title: '로또 가상 손익 결과', text: '가상 모의추첨 결과예요 (오락용)' }).catch(function () {});
   } else {
     saveSimCard();
   }
@@ -3601,6 +3860,8 @@ function initPro() {
   b = $('#modeWinSeg'); if (b) b.addEventListener('click', function (e) {
     var t = e.target.closest('button'); if (!t) return; setWin(Number(t.dataset.w));
   });
+  b = $('#uniqueBtn'); if (b) b.addEventListener('click', function () { startQuickMode('unique'); });
+  b = $('#spreadBtn'); if (b) b.addEventListener('click', function () { startQuickMode('spread'); });
 
   b = $('#statWinSeg'); if (b) b.addEventListener('click', function (e) {
     var t = e.target.closest('button'); if (!t) return;

@@ -9,6 +9,8 @@
     group: "chin",
     rel: null,
     target: "elem_high",
+    cap: 0,
+    budgetInput: "",
     close: 1,
     budget: 1,
     count: 1
@@ -272,6 +274,111 @@
     }
   }
 
+  /* ───── 호칭 한자 표기 ───── */
+  var HANJA = {
+    "아버지": "父", "아빠": "父", "아버님": "父", "어머니": "母", "엄마": "母", "어머님": "母",
+    "할아버지": "祖父", "할아버님": "祖父", "할머니": "祖母", "할머님": "祖母",
+    "증조할아버지": "曾祖父", "증조할머니": "曾祖母", "고조할아버지": "高祖",
+    "외할아버지": "外祖父", "외할머니": "外祖母", "외조부": "外祖父", "외조모": "外祖母",
+    "친조부": "親祖父", "친조모": "親祖母", "증조부": "曾祖父", "증조모": "曾祖母",
+    "큰아버지": "伯父", "큰아버님": "伯父", "백부": "伯父", "백모": "伯母",
+    "작은아버지": "叔父", "작은아버님": "叔父", "숙부": "叔父", "숙모": "叔母",
+    "큰어머니": "伯母", "큰어머님": "伯母", "작은어머니": "叔母", "작은어머님": "叔母",
+    "삼촌": "三寸", "외삼촌": "外三寸", "외숙": "外叔", "외숙모": "外叔母",
+    "고모": "姑母", "고모님": "姑母", "고모부": "姑母夫", "고모부님": "姑母夫",
+    "이모": "姨母", "이모님": "姨母", "이모부": "姨母夫", "이모부님": "姨母夫",
+    "형": "兄", "형님": "兄", "오빠": "兄", "오라버니": "兄", "자형": "姊兄",
+    "누나": "姉", "누님": "姉", "언니": "姉", "누이": "姉", "누이동생": "妹",
+    "동생": "弟", "아우": "弟", "남동생": "男弟", "여동생": "女弟",
+    "형수": "兄嫂", "형수님": "兄嫂", "제수": "弟嫂", "제수씨": "弟嫂", "계수씨": "弟嫂", "계수": "弟嫂",
+    "올케": "弟嫂", "새언니": "兄嫂", "매형": "姉夫", "매부": "姉夫", "형부": "姉夫",
+    "매제": "妹夫", "제부": "妹夫", "서방": "書房", "서방님": "書房",
+    "아주버님": "阿主", "도련님": "道令", "아가씨": "小姐", "아기씨": "小姐",
+    "시아버지": "媤父", "시아버님": "媤父", "시어머니": "媤母", "시어머님": "媤母",
+    "시동생": "媤弟", "시누이": "媤姉", "시아주버니": "媤阿主",
+    "시조부": "媤祖父", "시조모": "媤祖母", "시할아버지": "媤祖父", "시할머니": "媤祖母",
+    "아들": "子", "딸": "女", "아가": "兒", "며느리": "子婦", "자부": "子婦", "사위": "壻",
+    "손자": "孫子", "손녀": "孫女", "외손자": "外孫子", "외손녀": "外孫女",
+    "증손자": "曾孫子", "증손녀": "曾孫女", "조카": "姪", "조카딸": "姪女", "질녀": "姪女", "질부": "姪婦",
+    "조카사위": "姪壻", "조카며느리": "姪婦", "생질": "甥", "생질녀": "甥女",
+    "외조카": "外姪", "외조카딸": "外姪女",
+    "처남": "妻男", "처제": "妻弟", "처형": "妻兄", "처남댁": "妻男宅", "처남의 댁": "妻男宅",
+    "동서": "同壻", "큰동서": "長同壻", "작은동서": "季同壻",
+    "장인": "丈人", "장인어른": "丈人", "장모": "丈母", "장모님": "丈母",
+    "사돈": "査頓", "사돈어른": "査頓", "처삼촌": "妻三寸", "처숙": "妻叔",
+    "처조부": "妻祖父", "처조모": "妻祖母", "처할아버지": "妻祖父", "처할머니": "妻祖母",
+    "사촌": "四寸", "친사촌": "親四寸", "외사촌": "外四寸", "육촌": "六寸", "당숙": "堂叔", "당질": "堂姪",
+    "당고모": "堂姑母", "종숙": "從叔", "재종": "再從", "친정 동생": "親庭 弟", "시누이 남편": "媤姉夫"
+  };
+  function hanjaOf(text) {
+    if (!text || text === "—") return "";
+    var parts = String(text).split(/\s*·\s*/);
+    var out = [];
+    for (var i = 0; i < parts.length; i++) {
+      var raw = parts[i].replace(/\([^)]*\)/g, "").replace(/[○\s]+$/g, "").trim();
+      if (!raw || raw === "이름") { out.push(""); continue; }
+      if (HANJA[raw]) { out.push(HANJA[raw]); continue; }
+      var keys = Object.keys(HANJA).sort(function (a, b) { return b.length - a.length; });
+      var hit = "";
+      for (var k = 0; k < keys.length; k++) { if (raw.indexOf(keys[k]) === 0) { hit = HANJA[keys[k]] + raw.slice(keys[k].length).trim(); break; } }
+      out.push(hit);
+    }
+    var res = out.filter(function (x) { return x; }).join(" · ");
+    return res;
+  }
+
+  /* ───── 호칭 실시간 검색 ───── */
+  var searchHits = [];
+  function relSearchText(r) {
+    var g = byId(GROUPS, r.group);
+    return [r.label, r.call, r.ref, r.back, r.kid, r.sub, g ? g.name : ""].join(" ").replace(/\s+/g, " ").toLowerCase();
+  }
+  function runRelSearch() {
+    var inp = $("relSearch"), box = $("relSearchResults");
+    if (!inp || !box) return;
+    var q = (inp.value || "").trim().toLowerCase();
+    box.innerHTML = "";
+    searchHits = [];
+    if (!q) return;
+    var tokens = q.split(/\s+/).filter(Boolean);
+    var hits = RELS.filter(function (r) {
+      var hay = relSearchText(r);
+      return tokens.every(function (t) { return hay.indexOf(t) !== -1; });
+    });
+    hits.sort(function (a, b) {
+      function sc(r) { var s = (r.label + " " + r.call).toLowerCase(); var n = 0; tokens.forEach(function (t) { if (s.indexOf(t) !== -1) n++; }); return n; }
+      return sc(b) - sc(a);
+    });
+    if (!hits.length) {
+      var li0 = document.createElement("li");
+      li0.className = "search-empty";
+      li0.textContent = '"' + q + '" 검색 결과가 없어요. 다른 말로 찾아보세요. 예: 남편 동생, 아내 오빠, 외할머니, 사촌.';
+      box.appendChild(li0);
+      return;
+    }
+    searchHits = hits.slice(0, 12);
+    searchHits.forEach(function (r) {
+      var li = document.createElement("li");
+      var b = document.createElement("button");
+      b.type = "button"; b.setAttribute("role", "option"); b.setAttribute("data-id", r.id);
+      b.innerHTML = '<span>' + esc(r.label) + '</span><small>' + esc(r.call || "") + '</small>';
+      b.addEventListener("click", function () {
+        if (r.group === "sidae") { state.gender = "F"; state.married = true; }
+        else if (r.group === "cheoga") { state.gender = "M"; state.married = true; }
+        else if (r.who !== "B") state.gender = r.who;
+        selectRel(r.id, true);
+        inp.value = "";
+        box.innerHTML = "";
+      });
+      li.appendChild(b); box.appendChild(li);
+    });
+  }
+  function initSearch() {
+    var inp = $("relSearch");
+    if (!inp) return;
+    inp.addEventListener("input", runRelSearch);
+  }
+
   /* ───── 호칭 결과 ───── */
   function renderResult() {
     var box = $("hoResult");
@@ -289,13 +396,13 @@
       '<div class="result-top">' +
         '<p class="rt-eyebrow">이렇게 부르세요</p>' +
         '<p class="rt-question">' + esc(r.label) + "</p>" +
-        '<p class="rt-call">' + esc(main) + "</p>" +
+        '<p class="rt-call">' + esc(main) + (hanjaOf(main) ? '<span class="rt-hanja">' + esc(hanjaOf(main)) + "</span>" : "") + "</p>" +
         (r.aside ? '<p class="rt-alt">' + esc(r.aside) + "</p>" : "") +
         '<span class="rt-chon">촌수 · ' + esc(r.chon) + "</span>" +
       "</div>" +
       '<div class="result-body">' +
         '<dl class="kv"><dt>남에게 말할 때</dt><dd>' + esc(r.ref) + "</dd></dl>" +
-        '<dl class="kv"><dt>그 사람이 나를</dt><dd>' + esc(r.back) + "</dd></dl>" +
+        '<dl class="kv"><dt>그 사람이 나를</dt><dd>' + esc(r.back) + (hanjaOf(r.back) ? '<span class="hanja">(' + esc(hanjaOf(r.back)) + ")</span>" : "") + "</dd></dl>" +
         '<dl class="kv"><dt>우리 아이가</dt><dd>' + esc(kid) + "</dd></dl>" +
         '<div class="tipbox"><b>한 줄 팁</b> ' + esc(r.tip) + "</div>" +
       "</div>" +
@@ -373,8 +480,30 @@
     });
 
     var minus = $("countMinus"), plus = $("countPlus"), out = $("countOut");
-    if (minus) minus.addEventListener("click", function () { setCount(state.count - 1); });
-    if (plus) plus.addEventListener("click", function () { setCount(state.count + 1); });
+    if (minus) minus.addEventListener("click", function () { state.cap = 0; setCount(state.count - 1); });
+    if (plus) plus.addEventListener("click", function () { state.cap = 0; setCount(state.count + 1); });
+    var bIn = $("moneyBudget"), bBtn = $("budgetApply"), bMsg = $("budgetMsg");
+    if (bBtn) bBtn.addEventListener("click", function () {
+      var v = Number(bIn && bIn.value) || 0;
+      state.budgetInput = v ? String(v) : "";
+      if (v <= 0) { state.cap = 0; if (bMsg) bMsg.textContent = "총예산을 만 원 단위로 넣어 주세요. 예: 20"; renderMoney(); return; }
+      state.cap = Math.round(v);
+      var t = byId(TARGETS, state.target);
+      var per = Math.floor(state.cap / state.count);
+      var fit = 0;
+      for (var k = 0; k < LADDER.length; k++) { if (LADDER[k] <= per) fit = LADDER[k]; }
+      var t0 = byId(TARGETS, state.target);
+      var rawM = shiftMoney(t0, state.close, state.budget);
+      var rawTotal0 = rawM.rec * state.count;
+      if (bMsg) bMsg.textContent = rawTotal0 <= state.cap
+        ? "총예산 " + state.cap + "만 원 안에 들어와요. 추천대로 준비하면 총 " + rawTotal0 + "만 원이에요."
+        : (fit > 0
+          ? "총예산 " + state.cap + "만 원 → " + state.count + "명 기준 1인 " + fit + "만 원으로 자동 조정했어요. 실제 준비액 " + (fit * state.count) + "만 원."
+          : "총예산 " + state.cap + "만 원은 " + state.count + "명에게 나누면 1인 1만 원 미만이에요. 인원을 줄여 보세요.");
+      renderMoney();
+      reveal($("moneyResult"));
+      track("money_budget", { cap: state.cap });
+    });
     function setCount(n) {
       state.count = Math.max(1, Math.min(10, n));
       if (out) out.textContent = state.count + "명";
@@ -410,7 +539,28 @@
     var t = byId(TARGETS, state.target);
     if (!box || !t) return;
     var m = shiftMoney(t, state.close, state.budget);
+    var capNote = "";
+    if (state.cap > 0) {
+      var rawTotal = m.rec * state.count;
+      if (rawTotal <= state.cap) {
+        capNote = "총예산 " + state.cap + "만 원 안에 들어와요. 지금 추천대로 총 " + rawTotal + "만 원이면 돼요.";
+      } else {
+        var perCap = Math.floor(state.cap / state.count);
+        var fit = 0;
+        for (var li2 = 0; li2 < LADDER.length; li2++) { if (LADDER[li2] <= perCap) fit = LADDER[li2]; }
+        if (fit > 0) {
+          m.rec = fit;
+          if (m.max > fit) m.max = fit;
+          if (m.min > fit) m.min = fit;
+          if (m.min > m.max) m.min = m.max;
+          capNote = "총예산 " + state.cap + "만 원에 맞춰 1인 " + fit + "만 원으로 조정했어요. 실제 준비액 " + (fit * state.count) + "만 원.";
+        } else {
+          capNote = "총예산 " + state.cap + "만 원은 " + state.count + "명에게 나누면 1인 1만 원 미만이에요. 인원을 줄이거나 예산을 늘려 보세요.";
+        }
+      }
+    }
     var total = m.rec * state.count;
+    var bills = function (man) { var five = Math.floor(man / 5); var one = man % 5; return "5만 원권 " + five + "장 + 1만 원권 " + one + "장"; };
     var closeWord = state.close === 2 ? "자주 봄" : state.close === 1 ? "명절에만" : "거의 안 봄";
     var budgetWord = state.budget === 2 ? "넉넉" : state.budget === 1 ? "보통" : "빠듯";
     var isElder = t.id === "parents" || t.id === "inlaws" || t.id === "grandparents";
@@ -423,6 +573,8 @@
         '<div class="mh-rec"><b>' + (isElder ? "추천 용돈 " : "추천 봉투 ") + won(m.rec) + "원</b>" +
           "<span>" + (state.count > 1 ? state.count + "명에게 총 " + won(total) + "원" : "1명 기준") + "</span></div>" +
         (state.count > 1 ? '<p class="mh-total">같은 또래 ' + state.count + "명이면 " + won(total) + "원을 준비하세요</p>" : "") +
+        (capNote ? '<p class="mh-adjust">' + esc(capNote) + "</p>" : "") +
+        '<div class="bill-box' + (state.cap > 0 && total > state.cap ? " is-over" : "") + '"><b>💵 신권 준비 — 총 ' + won(total) + '원</b><span>' + bills(total) + (state.count > 1 ? " · 1인 " + won(m.rec) + "원은 " + bills(m.rec) : "") + "</span></div>" +
       "</div>" +
       '<div class="result-body">' +
         '<div class="block"><h3>이 금액이면 이 선물이 무난해요</h3><ul class="gift-list">' +
@@ -520,6 +672,7 @@
     renderGroups();
     renderChips();
     renderResult();
+    initSearch();
     initMoney();
     renderMoney();
     readHash();

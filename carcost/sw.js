@@ -1,6 +1,6 @@
 /* 카체크 서비스워커 — 계산기 껍데기를 캐시해 오프라인에서도 열립니다.
    입력값은 localStorage에 저장되며 이 캐시와는 별개입니다. */
-const CACHE = "carcost-v1.0.2";
+const CACHE = "carcost-v1.0.4";
 const ASSETS = [
   "./",
   "./index.html",

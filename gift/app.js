@@ -1297,19 +1297,22 @@
   }
   var mode = "give";
   function setMode(m) {
-    mode = m === "return" ? "return" : "give";
-    var give = $("givePanel"), ret = $("returnPanel"), mg = $("modeGive"), mr = $("modeReturn");
+    mode = m === "return" ? "return" : m === "funeral" ? "funeral" : "give";
+    var give = $("givePanel"), ret = $("returnPanel"), fnl = $("funeralPanel"), mg = $("modeGive"), mr = $("modeReturn"), mf = $("modeFuneral");
     if (give) give.hidden = mode !== "give";
     if (ret) ret.hidden = mode !== "return";
+    if (fnl) fnl.hidden = mode !== "funeral";
     if (mg) { mg.classList.toggle("is-on", mode === "give"); mg.setAttribute("aria-selected", mode === "give" ? "true" : "false"); }
     if (mr) { mr.classList.toggle("is-on", mode === "return"); mr.setAttribute("aria-selected", mode === "return" ? "true" : "false"); }
+    if (mf) { mf.classList.toggle("is-on", mode === "funeral"); mf.setAttribute("aria-selected", mode === "funeral" ? "true" : "false"); }
     var res = $("result");
-    if (res) res.hidden = mode === "return" ? true : !judged;
+    if (res) res.hidden = (mode === "return" || mode === "funeral") ? true : !judged;
   }
   function initMode() {
-    var mg = $("modeGive"), mr = $("modeReturn");
+    var mg = $("modeGive"), mr = $("modeReturn"), mf = $("modeFuneral");
     if (mg) mg.addEventListener("click", function () { setMode("give"); });
     if (mr) mr.addEventListener("click", function () { setMode("return"); });
+    if (mf) mf.addEventListener("click", function () { setMode("funeral"); });
   }
 
   /* ── 선물 메모장 (localStorage) ──────────────────────────── */
@@ -1405,6 +1408,169 @@
     });
   }
 
+  /* ── 부의금(장례) 모드 ─────────────────────────────────── */
+  var FUN_REL = {
+    family:   { label: "부모님·직계 가족·친척", min: 10, typ: 20, max: 30, why: "직계 가족은 30~100만 원, 친척·사촌은 10~20만 원대가 흔해요." },
+    friend:   { label: "친한 친구·동호회",      min: 10, typ: 10, max: 20, why: "친한 친구는 10만 원, 각별한 사이면 20만 원까지 내기도 해요." },
+    work:     { label: "직장 동료·상사",         min: 5,  typ: 10, max: 10, why: "직장 동료는 5~10만 원대가 흔해요. 팀 단위 모금이면 1인 5만 원이 부담이 적어요." },
+    neighbor: { label: "지인·이웃·모임",         min: 5,  typ: 5,  max: 10, why: "알고 지내는 정도라면 5만 원이 무난해요." },
+    brief:    { label: "얼굴만 아는 사이",       min: 3,  typ: 5,  max: 5,  why: "오래된 인연이 아니면 3~5만 원으로 충분해요." }
+  };
+  var FUN_CONV = [1, 2, 3, 5, 7, 10, 15, 20, 30, 50, 100];
+  function convRound(v) {
+    var best = FUN_CONV[0];
+    for (var i = 0; i < FUN_CONV.length; i++) {
+      if (Math.abs(Math.log(FUN_CONV[i] / v)) < Math.abs(Math.log(best / v))) best = FUN_CONV[i];
+    }
+    return best;
+  }
+  var fstate = { rel: "", attend: "", legal: false };
+  function computeFuneral(st) {
+    var b = FUN_REL[st.rel];
+    var mult = st.attend === "absent" ? 0.8 : 1;
+    var mn = convRound(b.min * mult), ty = convRound(b.typ * mult), mx = convRound(b.max * mult);
+    var capped = false;
+    if (st.legal) {
+      capped = true;
+      mn = Math.min(mn, 5); ty = Math.min(ty, 5); mx = 5;
+      if (ty < 5 && b.typ >= 5) ty = 5;
+      if (mn > ty) mn = ty;
+    }
+    return { rel: st.rel, attend: st.attend, legal: !!st.legal, min: mn, typ: ty, max: mx, capped: capped, base: b };
+  }
+  function renderFuneral(r) {
+    var b = r.base;
+    $("funResult").hidden = false;
+    $("funHeadline").textContent = r.capped ? "청탁금지법 한도 안에서 5만 원이 안전해요" :
+      r.attend === "absent" ? "직접 못 가도 조의금은 이 정도가 무난해요" : "부의금은 이 정도가 무난해요";
+    $("funBig").textContent = String(r.typ);
+    $("funRange").textContent = "최소 " + r.min + "만 · 적정 " + r.typ + "만 · 여유 " + r.max + "만 원" + (r.capped ? " (경조사비 한도 5만·화환 포함 10만)" : "");
+    $("funGrade").textContent = b.label;
+    $("funDesc").textContent = r.attend === "meal" ? "조문 + 식사" : r.attend === "visit" ? "조문만" : "직접 못 감";
+    $("funLine").textContent = r.capped ? "공직자·교직원·언론인이 직무 관련이면 경조사비는 5만 원까지(화환·조화 포함 10만 원)만 허용돼요." :
+      r.attend === "absent" ? "직접 못 가면 계좌로 조의금을 보내고, 조문·위로 문자를 꼭 남겨요." :
+      "흰 봉투 앞면에 '賻儀(부의)' 또는 '조의금', 뒷면에 보내는 사람 이름을 적어요.";
+    var bd = $("funBd"); bd.innerHTML = "";
+    function row(k, v, cls) { var li = document.createElement("li"); if (cls) li.className = cls; var s1 = document.createElement("span"); s1.className = "bd-k"; s1.textContent = k; var s2 = document.createElement("span"); s2.className = "bd-v"; s2.textContent = v; li.appendChild(s1); li.appendChild(s2); bd.appendChild(li); }
+    row("관계", b.label);
+    row("조문", r.attend === "meal" ? "조문 + 식사" : r.attend === "visit" ? "조문만" : "직접 못 감 → 0.8배 환산");
+    row("관행 기준", r.min + " / " + r.typ + " / " + r.max + "만 원");
+    if (r.capped) row("청탁금지법 경조사비 한도", "최대 5만 원 (화환 포함 10만 원)");
+    row("최종 추천", r.typ + "만 원", "total");
+    var msgs = [
+      { k: "봉투 겉면", v: "賻儀  —  " + "○○○ 드림" },
+      { k: r.attend === "absent" ? "위로 문자 (직접 못 갈 때)" : "위로 문자 (조문 전)", v: r.attend === "absent" ? "삼가 고인의 명복을 빕니다. 마음은 함께 있습니다. " + "○○○ 드림" : "삼가 고인의 명복을 빕니다. 조문 가서 인사드리겠습니다. " + "○○○ 드림" }
+    ];
+    var box = $("funMsgList"); box.innerHTML = "";
+    msgs.forEach(function (m) {
+      var wrap = document.createElement("div"); wrap.className = "msg";
+      var top = document.createElement("div"); top.className = "msg-top";
+      var k = document.createElement("span"); k.className = "msg-k"; k.textContent = m.k;
+      var btn = document.createElement("button"); btn.type = "button"; btn.className = "msg-copy"; btn.textContent = "복사";
+      btn.addEventListener("click", function () { copyText(m.v).then(function (ok) { toast(ok ? "문구를 복사했어요 💬" : "복사가 막혔어요."); }); });
+      top.appendChild(k); top.appendChild(btn);
+      var p = document.createElement("p"); p.className = "msg-v"; p.textContent = m.v;
+      wrap.appendChild(top); wrap.appendChild(p); box.appendChild(wrap);
+    });
+  }
+  function initFuneral() {
+    var relBox = $("funRelChips"), attBox = $("funAttendChips"), legal = $("funLegalSwitch"), btn = $("funBtn");
+    if (!relBox || !attBox || !btn) return;
+    function pick(box, key) {
+      box.addEventListener("click", function (e) {
+        var chip = e.target.closest(".chip"); if (!chip || !box.contains(chip)) return;
+        box.querySelectorAll(".chip").forEach(function (c) { c.setAttribute("aria-checked", "false"); });
+        chip.setAttribute("aria-checked", "true");
+        fstate[key] = chip.getAttribute("data-v");
+        if (key === "rel" && legal) legal.disabled = fstate.rel === "official";
+      });
+    }
+    pick(relBox, "rel"); pick(attBox, "attend");
+    if (legal) legal.addEventListener("change", function () { fstate.legal = legal.checked; });
+    btn.addEventListener("click", function () {
+      if (!fstate.rel || !fstate.attend) {
+        var n = $("funNote");
+        n.textContent = !fstate.rel ? "먼저 어떤 사이인지 골라 주세요." : "조문은 어떻게 하는지 골라 주세요.";
+        n.classList.add("is-warn");
+        return;
+      }
+      $("funNote").classList.remove("is-warn");
+      $("funNote").textContent = "부의금을 판정했어요.";
+      renderFuneral(computeFuneral(fstate));
+      $("funResult").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  }
+
+  /* ── 총예산 나누기 (인원 × 단가) ───────────────────────────── */
+  var BS_KEY = "gift-budget-split-v1";
+  var BS_SEED = [
+    { name: "김대리 생일", n: 1, p: 3 },
+    { name: "팀 공동 선물", n: 4, p: 2 },
+    { name: "어머니 어버이날", n: 1, p: 10 }
+  ];
+  function bsLoad() {
+    try { var a = JSON.parse(localStorage.getItem(BS_KEY) || "null"); if (a && Array.isArray(a.rows)) return a; } catch (e) {}
+    return { budget: 20, rows: BS_SEED.slice() };
+  }
+  function bsNewRow(name, n, p) {
+    var li = document.createElement("li"); li.className = "bs-row";
+    li.innerHTML = '<input class="bs-name" type="text" maxlength="24" placeholder="대상 (예: 김대리 생일)" aria-label="챙길 대상">' +
+      '<input class="bs-n" type="number" min="1" max="99" inputmode="numeric" value="1" aria-label="인원 (명)">' +
+      '<small>명 ×</small>' +
+      '<input class="bs-p" type="number" min="0" max="1000" inputmode="numeric" value="3" aria-label="1인 단가 (만 원)">' +
+      '<small>만 원</small><span class="bs-sub" aria-live="off"></span>' +
+      '<button class="bs-del" type="button" aria-label="이 줄 삭제">×</button>';
+    li.querySelector(".bs-name").value = name || "";
+    li.querySelector(".bs-n").value = n || 1;
+    li.querySelector(".bs-p").value = p == null ? 3 : p;
+    return li;
+  }
+  function bsCalc(save) {
+    var rows = $("bsRows"); if (!rows) return;
+    var total = 0, people = 0, valid = 0;
+    rows.querySelectorAll(".bs-row").forEach(function (li) {
+      var n = Math.max(0, Number(li.querySelector(".bs-n").value) || 0);
+      var p = Math.max(0, Number(li.querySelector(".bs-p").value) || 0);
+      var sub = n * p;
+      var s = li.querySelector(".bs-sub"); if (s) s.textContent = sub > 0 ? "= " + fmtM(sub) + "만" : "";
+      total += sub; people += n; if (n * p > 0) valid++;
+    });
+    var budget = Math.max(0, Number($("bsBudget").value) || 0);
+    var sum = $("bsSummary");
+    var diff = budget - total;
+    sum.classList.toggle("is-over", total > budget && budget >= 0 && total > 0);
+    if (total === 0) {
+      sum.innerHTML = "챙길 대상과 단가를 넣으면 합계와 남는 예산을 계산해 드려요.";
+    } else if (diff < 0) {
+      sum.innerHTML = "⚠️ 합계 <b>" + fmtM(total) + "만 원</b> (" + people + "명) · 예산 " + fmtM(budget) + "만 원 → <b>" + fmtM(-diff) + "만 원 초과!</b><br>단가를 낮추거나 인원을 줄여 보세요.";
+    } else {
+      sum.innerHTML = "합계 <b>" + fmtM(total) + "만 원</b> (" + people + "명) · 예산 " + fmtM(budget) + "만 원 → 남는 예산 <b>" + fmtM(diff) + "만 원</b>" + (budget > 0 ? " (총예산의 " + Math.round(total / budget * 100) + "% 사용)" : "");
+    }
+    if (save) {
+      var data = { budget: budget, rows: [] };
+      rows.querySelectorAll(".bs-row").forEach(function (li) {
+        data.rows.push({ name: li.querySelector(".bs-name").value.trim(), n: Number(li.querySelector(".bs-n").value) || 0, p: Number(li.querySelector(".bs-p").value) || 0 });
+      });
+      try { localStorage.setItem(BS_KEY, JSON.stringify(data)); } catch (e) {}
+    }
+  }
+  function initBudget() {
+    var rows = $("bsRows"); if (!rows) return;
+    var saved = bsLoad();
+    $("bsBudget").value = saved.budget == null ? 20 : saved.budget;
+    rows.innerHTML = "";
+    (saved.rows.length ? saved.rows : BS_SEED).forEach(function (r) { rows.appendChild(bsNewRow(r.name, r.n, r.p)); });
+    $("bsAdd").addEventListener("click", function () { var li = bsNewRow("", 1, 3); rows.appendChild(li); li.querySelector(".bs-name").focus(); bsCalc(true); });
+    $("bsReset").addEventListener("click", function () { rows.innerHTML = ""; BS_SEED.forEach(function (r) { rows.appendChild(bsNewRow(r.name, r.n, r.p)); }); bsCalc(true); });
+    rows.addEventListener("input", function () { bsCalc(true); });
+    rows.addEventListener("click", function (e) {
+      var b = e.target.closest(".bs-del"); if (!b) return;
+      b.closest(".bs-row").remove(); bsCalc(true);
+    });
+    $("bsBudget").addEventListener("input", function () { bsCalc(true); });
+    bsCalc(false);
+  }
+
   /* ── 시작 ─────────────────────────────────────────────── */
   /* 연도·개정법 안내를 오늘 날짜(한국 시간)에 맞춥니다 */
   function initDates() {
@@ -1424,6 +1590,8 @@
     initForm();
     initMode();
     initReturn();
+    initFuneral();
+    initBudget();
     initLedger();
     $("judgeBtn").addEventListener("click", judge);
     $("cardBtn").addEventListener("click", saveCard);

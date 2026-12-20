@@ -3,13 +3,16 @@
   const d = document, $ = s => d.querySelector(s);
   const KEY = 'family-home-manual-companion-v2', OLD = 'family-home-manual-v1';
   const types = {water:'수도', power:'전기', device:'가전', contact:'연락처', other:'기타'};
+  const ROOMS = ['현관','거실','주방','욕실','다용도실','베란다','방','벽장','기타'];
+  const CYCLES = [0,1,3,6,12,24];
+  const NOTIFY_KEY = 'home-manual-notify-v1';
   const sample = [
-    {id:'sample-water',type:'water',title:'세대 수도 밸브 위치',place:'현관 안쪽 벽장 하단 (예시)',memo:'벽장 안쪽의 표시를 먼저 확인하세요. 실제 조작은 관리실 안내를 따르세요.',checked:'',sample:true},
-    {id:'sample-power',type:'power',title:'차단기함 위치',place:'현관 신발장 상단 (예시)',memo:'차단기함 표기에 방 이름을 구분해 두었어요.',checked:'',sample:true},
-    {id:'sample-device',type:'device',title:'세탁기 모델 확인',place:'세탁기 문 안쪽 제품 라벨 (예시)',memo:'서비스 문의 전 라벨의 모델명을 확인하세요.',checked:'',sample:true},
-    {id:'sample-contact',type:'contact',title:'아파트 관리실',place:'공동현관 게시판 (예시)',memo:'연락처와 운영시간은 게시판의 최신 안내를 확인하세요.',checked:'',sample:true}
+    {id:'sample-water',type:'water',title:'세대 수도 밸브 위치',place:'현관 안쪽 벽장 하단 (예시)',memo:'벽장 안쪽의 표시를 먼저 확인하세요. 실제 조작은 관리실 안내를 따르세요.',checked:'',room:'벽장',phone:'',cycle:12,warranty:'',sample:true},
+    {id:'sample-power',type:'power',title:'차단기함 위치',place:'현관 신발장 상단 (예시)',memo:'차단기함 표기에 방 이름을 구분해 두었어요.',checked:'',room:'현관',phone:'',cycle:12,warranty:'',sample:true},
+    {id:'sample-device',type:'device',title:'세탁기 모델 확인',place:'세탁기 문 안쪽 제품 라벨 (예시)',memo:'서비스 문의 전 라벨의 모델명을 확인하세요.',checked:'',room:'다용도실',phone:'',cycle:6,warranty:'',sample:true},
+    {id:'sample-contact',type:'contact',title:'아파트 관리실',place:'공동현관 게시판 (예시)',memo:'연락처와 운영시간은 게시판의 최신 안내를 확인하세요.',checked:'',room:'현관',phone:'',cycle:0,warranty:'',sample:true}
   ];
-  let cards = [], homeName = '', filter = 'all', editedId = null, lastDeleted = null;
+  let cards = [], homeName = '', filter = 'all', space = 'all', editedId = null, lastDeleted = null;
   const selected = new Set();
   const status = (s, error = false) => {
     const n = $('#status');
@@ -22,6 +25,10 @@
     id: x.id, type: x.type, title: String(x.title).slice(0, 76),
     place: String(x.place || '').slice(0, 110), memo: String(x.memo || '').slice(0, 500),
     checked: /^\d{4}-\d{2}-\d{2}$/.test(x.checked || '') ? x.checked : '',
+    room: ROOMS.includes(x.room) ? x.room : '',
+    phone: String(x.phone || '').replace(/[^0-9+\-() ]/g, '').slice(0, 20),
+    cycle: CYCLES.includes(Number(x.cycle)) ? Number(x.cycle) : 0,
+    warranty: /^\d{4}-\d{2}-\d{2}$/.test(x.warranty || '') ? x.warranty : '',
     sample: !!x.sample
   });
   try {
@@ -57,7 +64,22 @@
     if (y < 1900 || y > 2100 || mo < 1 || mo > 12 || da < 1 || da > 31) return '';
     return y + '-' + String(mo).padStart(2, '0') + '-' + String(da).padStart(2, '0');
   };
-  const match = (c, term, type) => (type === 'all' || c.type === type) && norm(term).split(/\s+/).every(q => norm([c.title, c.place, c.memo, types[c.type]].join(' ')).includes(q));
+  const match = (c, term, type) => (type === 'all' || c.type === type) && (space === 'all' || c.room === space) && norm(term).split(/\s+/).every(q => norm([c.title, c.place, c.memo, c.room, c.phone, types[c.type]].join(' ')).includes(q));
+  const addMonths = (iso, m) => {
+    if (!iso) return '';
+    const p2 = iso.split('-').map(Number);
+    const dt = new Date(p2[0], p2[1] - 1 + m, p2[2]);
+    return dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0');
+  };
+  const daysUntil = iso => {
+    if (!iso) return null;
+    const t = new Date(); t.setHours(0, 0, 0, 0);
+    const d = new Date(iso + 'T00:00:00');
+    return Math.round((d - t) / 86400000);
+  };
+  const ddayLabel = n => n === null ? '' : n < 0 ? 'D+' + (-n) + ' 지남' : n === 0 ? 'D-day' : 'D-' + n;
+  const ddayCls = n => n === null ? '' : n < 0 ? 'over' : n === 0 ? 'today' : n <= 7 ? 'soon' : '';
+  const dueDate = x => (x.cycle && x.checked) ? addMonths(x.checked, x.cycle) : '';
   const selection = () => cards.filter(x => selected.has(x.id));
   const name = x => x.title + (x.sample ? ' (예시)' : '');
   const dateKo = iso => iso ? iso.slice(0, 4) + '.' + iso.slice(5, 7) + '.' + iso.slice(8, 10) : '';
@@ -67,7 +89,7 @@
     const q = $('#search').value, hits = cards.filter(c => match(c, q, filter));
     const list = $('#cards');
     list.replaceChildren();
-    $('#count').textContent = q || filter !== 'all' ? '검색 결과 ' + hits.length + '개 / 전체 ' + cards.length + '개' : '카드 ' + cards.length + '개';
+    $('#count').textContent = q || filter !== 'all' || space !== 'all' ? '검색 결과 ' + hits.length + '개 / 전체 ' + cards.length + '개' : '카드 ' + cards.length + '개';
     $('#empty').hidden = Boolean(hits.length);
     $('#empty-text').textContent = cards.length ? '해당하는 카드가 없어요. 다른 검색어를 입력해 보세요.' : '아직 카드가 없어요. 수도, 전기, 가전부터 하나씩 추가해 보세요.';
     $('#sample').hidden = Boolean(cards.length);
@@ -78,8 +100,19 @@
       const row = d.createElement('div');
       row.className = 'card-head';
       const badgeRow = d.createElement('div');
+      badgeRow.className = 'badge-row';
       badgeRow.append(txt('span', types[x.type] + (x.sample ? ' · 예시' : ''), 'category'));
+      if (x.room) badgeRow.append(txt('span', '📍 ' + x.room, 'category'));
       if (x.checked) badgeRow.append(txt('span', '확인 ' + dateKo(x.checked), 'checked-on'));
+      const dd = dueDate(x);
+      if (dd) {
+        const n = daysUntil(dd);
+        badgeRow.append(txt('span', '관리 ' + ddayLabel(n), 'badge-due ' + ddayCls(n)));
+      }
+      if (x.warranty) {
+        const wn = daysUntil(x.warranty);
+        badgeRow.append(txt('span', '보증 ' + ddayLabel(wn), 'badge-warranty ' + ddayCls(wn)));
+      }
       const edit = txt('button', '수정', 'tertiary edit');
       edit.type = 'button';
       edit.setAttribute('aria-label', x.title + ' 수정');
@@ -88,6 +121,28 @@
       li.append(row, txt('h3', x.title));
       if (x.place) li.append(txt('p', x.place));
       if (x.memo) li.append(txt('p', x.memo, 'muted'));
+      if (dd) li.append(txt('p', '다음 관리일 ' + dateKo(dd) + (x.cycle ? ' (' + (x.cycle === 1 ? '매월' : x.cycle + '개월마다') + ')' : ''), 'muted due-line'));
+      if (x.warranty) li.append(txt('p', '보증 만료 ' + dateKo(x.warranty), 'muted warranty-line'));
+      const acts = d.createElement('div');
+      acts.className = 'card-actions';
+      if (x.phone) {
+        const tel = txt('a', '📞 ' + x.phone + ' 전화', 'tel');
+        tel.href = 'tel:' + x.phone.replace(/[^0-9+]/g, '');
+        tel.setAttribute('aria-label', name(x) + ' 전화 걸기');
+        acts.append(tel);
+      }
+      if (x.cycle) {
+        const done = txt('button', '✓ 오늘 확인 완료', 'secondary done-btn');
+        done.type = 'button';
+        done.setAttribute('aria-label', name(x) + ' 오늘 확인 완료 표시');
+        done.addEventListener('click', () => {
+          x.checked = today();
+          if (save()) status(x.title + ' — 오늘(' + dateKo(today()) + ') 확인 완료로 표시했어요.');
+          render();
+        });
+        acts.append(done);
+      }
+      if (acts.children.length) li.append(acts);
       const label = txt('label', '', 'choose');
       const option = d.createElement('input');
       option.type = 'checkbox';
@@ -98,7 +153,76 @@
       li.append(label);
       list.append(li);
     }
+    renderDue();
     showShare();
+  }
+  function dueItems() {
+    const out = [];
+    for (const x of cards) {
+      const dd = dueDate(x);
+      if (dd) { const n = daysUntil(dd); if (n !== null && n <= 7) out.push({x, kind: '관리', date: dd, n}); }
+      if (x.warranty) { const wn = daysUntil(x.warranty); if (wn !== null && wn <= 30 && wn >= 0) out.push({x, kind: '보증 만료', date: x.warranty, n: wn}); }
+    }
+    return out.sort((a, b) => a.n - b.n);
+  }
+  let lastNotify = '';
+  function maybeNotify(items) {
+    try {
+      if (localStorage.getItem(NOTIFY_KEY) !== '1' || !('Notification' in window) || Notification.permission !== 'granted') return;
+      if (!items.length || lastNotify === today()) return;
+      lastNotify = today();
+      const body = items.slice(0, 4).map(i => i.x.title + ' (' + i.kind + ' ' + ddayLabel(i.n) + ')').join(' / ');
+      new Notification('우리집 관리 할 일이 있어요', {body, tag: 'home-manual-due'});
+    } catch {}
+  }
+  function renderDue() {
+    const box = $('#dueStrip'); if (!box) return;
+    const items = dueItems();
+    if (!items.length) {
+      box.hidden = true; box.replaceChildren();
+      return;
+    }
+    box.hidden = false;
+    box.replaceChildren();
+    const head = d.createElement('div');
+    const cnt = items.filter(i => i.n < 0 || i.kind === '보증 만료').length;
+    head.innerHTML = '<b>⏰ 챙길 일 ' + items.length + '건</b>' + (cnt ? ' <span class="warn">(기한 지남·보증 만료 포함)</span>' : '');
+    box.append(head);
+    const ul = d.createElement('ul');
+    for (const i of items) {
+      const li = d.createElement('li');
+      const c = i.n < 0 ? 'over' : 'warn';
+      li.innerHTML = '<span class="' + c + '">' + i.kind + ' ' + ddayLabel(i.n) + '</span> — ' + i.x.title.replace(/[<>&]/g, '') + ' (' + dateKo(i.date) + ')';
+      ul.append(li);
+    }
+    box.append(ul);
+    const btn = d.createElement('button');
+    btn.type = 'button'; btn.className = 'secondary';
+    let on = false; try { on = localStorage.getItem(NOTIFY_KEY) === '1'; } catch {}
+    if ('Notification' in window && Notification.permission === 'granted') {
+      btn.textContent = on ? '🔔 브라우저 알림 켜짐 (끄기)' : '🔔 브라우저 알림 켜기';
+      btn.addEventListener('click', () => {
+        try { localStorage.setItem(NOTIFY_KEY, on ? '0' : '1'); } catch {}
+        renderDue();
+      });
+      box.append(btn);
+    } else {
+      btn.textContent = '🔔 브라우저 알림 켜기';
+      btn.addEventListener('click', async () => {
+        if (!('Notification' in window)) { status('이 브라우저는 알림을 지원하지 않아요. 기한은 화면의 D-day로 확인하세요.'); return; }
+        try {
+          const res = await Notification.requestPermission();
+          if (res === 'granted') {
+            localStorage.setItem(NOTIFY_KEY, '1');
+            status('브라우저 알림을 켰어요. 앱을 열 때 챙길 일이 있으면 알려드려요.');
+            lastNotify = '';
+            render();
+          } else status('브라우저 알림 권한이 꺼져 있어요. 화면의 D-day 배지로 확인해 주세요.', true);
+        } catch { status('알림 권한을 요청하지 못했어요.'); }
+      });
+      box.append(btn);
+    }
+    maybeNotify(items);
   }
   function showShare() {
     const xs = selection();
@@ -111,8 +235,10 @@
     const x = cards.find(c => c.id === id);
     editedId = x ? x.id : null;
     $('#edit-title').textContent = x ? '카드 수정' : '새 카드';
-    for (const k of ['title', 'place', 'memo', 'checked']) $('#' + k).value = x?.[k] || '';
+    for (const k of ['title', 'place', 'memo', 'checked', 'phone', 'warranty']) $('#' + k).value = x?.[k] || '';
     $('#type').value = x?.type || 'water';
+    $('#room').value = x?.room || '';
+    $('#cycle').value = String(x?.cycle || 0);
     $('#remove').hidden = !x;
     labels();
     $('#editor').showModal();
@@ -124,13 +250,14 @@
     $('#place').placeholder = x === 'contact' ? '예: 관리실 게시판' : x === 'device' ? '예: 제품 뒷면 라벨' : '예: 현관 옆 벽장 위쪽';
   }
   function blankFilter() {
-    filter = 'all';
+    filter = 'all'; space = 'all';
     $('#search').value = '';
     d.querySelectorAll('[data-filter]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.filter === filter)));
+    d.querySelectorAll('[data-space]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.space === space)));
   }
   function shareText(xs) {
     const head = ['우리집 사용설명서' + (homeName ? ' · ' + homeName : ''), '작성 ' + dateKo(today())];
-    return head.join('\n') + '\n\n' + xs.map(x => ['[' + types[x.type] + '] ' + name(x), x.place, x.memo, x.checked ? '확인 ' + dateKo(x.checked) : ''].filter(Boolean).join('\n')).join('\n\n');
+    return head.join('\n') + '\n\n' + xs.map(x => ['[' + types[x.type] + (x.room ? ' · ' + x.room : '') + '] ' + name(x), x.place, x.memo, x.phone ? '전화 ' + x.phone : '', x.checked ? '확인 ' + dateKo(x.checked) : '', dueDate(x) ? '다음 관리 ' + dateKo(dueDate(x)) : '', x.warranty ? '보증 만료 ' + dateKo(x.warranty) : ''].filter(Boolean).join('\n')).join('\n\n');
   }
   function fallbackCopy(s) {
     const a = d.createElement('textarea');
@@ -160,11 +287,15 @@
     const checkedRaw = $('#checked').value.trim();
     const checked = isoDate(checkedRaw);
     if (checkedRaw && !checked) { $('#checked').setCustomValidity('날짜는 2026-12-06처럼 입력해 주세요. 비워 두어도 됩니다.'); $('#checked').reportValidity(); return; }
+    const warrantyRaw = $('#warranty').value.trim();
+    const warranty = isoDate(warrantyRaw);
+    if (warrantyRaw && !warranty) { $('#warranty').setCustomValidity('날짜는 2028-03-31처럼 입력해 주세요. 비워 두어도 됩니다.'); $('#warranty').reportValidity(); return; }
     const c = clean({
       id: editedId || (globalThis.crypto?.randomUUID?.() || 'card-' + Date.now() + Math.random().toString(36).slice(2, 7)),
       type: $('#type').value, title,
       place: $('#place').value.trim(), memo: $('#memo').value.trim(),
-      checked,
+      checked, room: $('#room').value, phone: $('#phone').value.trim(),
+      cycle: Number($('#cycle').value) || 0, warranty,
       sample: cards.find(x => x.id === editedId)?.sample ?? false
     });
     if (editedId) cards = cards.map(x => x.id === editedId ? c : x);
@@ -177,6 +308,8 @@
   $('#title').addEventListener('input', () => $('#title').setCustomValidity(''));
   $('#checked').addEventListener('input', () => $('#checked').setCustomValidity(''));
   $('#checked').addEventListener('blur', () => { const v = isoDate($('#checked').value); if (v) $('#checked').value = v; });
+  $('#warranty').addEventListener('input', () => $('#warranty').setCustomValidity(''));
+  $('#warranty').addEventListener('blur', () => { const v = isoDate($('#warranty').value); if (v) $('#warranty').value = v; });
   $('#remove').addEventListener('click', () => {
     if (!editedId) return;
     const ix = cards.findIndex(x => x.id === editedId);
@@ -224,6 +357,11 @@
     d.querySelectorAll('[data-filter]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
     render();
   }));
+  d.querySelectorAll('[data-space]').forEach(b => b.addEventListener('click', () => {
+    space = b.dataset.space;
+    d.querySelectorAll('[data-space]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    render();
+  }));
   $('#unselect').addEventListener('click', () => { selected.clear(); render(); $('#share-title').tabIndex = -1; $('#share-title').focus(); });
   const safeShare = () => confirm('선택한 카드만 복사하거나 인쇄합니다. 주소나 개인 연락처 등 숨길 정보가 없는지 확인했나요?');
   $('#copy').addEventListener('click', async () => {
@@ -246,9 +384,12 @@
     p.replaceChildren(head);
     for (const x of xs) {
       const a = txt('article', '', 'print-card');
-      a.append(txt('h2', name(x)), txt('p', types[x.type] + (x.checked ? ' · 확인 ' + dateKo(x.checked) : ''), 'print-type'));
+      a.append(txt('h2', name(x)), txt('p', types[x.type] + (x.room ? ' · ' + x.room : '') + (x.checked ? ' · 확인 ' + dateKo(x.checked) : ''), 'print-type'));
       if (x.place) a.append(txt('p', x.place));
+      if (x.phone) a.append(txt('p', '전화 ' + x.phone));
       if (x.memo) a.append(txt('p', x.memo));
+      if (dueDate(x)) a.append(txt('p', '다음 관리 ' + dateKo(dueDate(x))));
+      if (x.warranty) a.append(txt('p', '보증 만료 ' + dateKo(x.warranty)));
       p.append(a);
     }
     window.print();
