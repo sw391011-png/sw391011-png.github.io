@@ -903,7 +903,7 @@ def mall_pages(index):
             f'랭킹킹 앱에서 {escape(label)} 실시간 랭킹 보기 →</a> '
             f'{link("total.html", "19개 쇼핑몰 통합 랭킹 TOP 100")} '
             f'{link(ITEM_DIR + "/", "상품별 가격·순위 기록")} '
-            f'{link(COMPARE_DIR + "/", "몰별 최저가 비교")}</p></section>'
+            f'{link(COMPARE_DIR + "/", "몰별 최저가 비교")}{topic_links_html(key)}</p></section>'
             + (vehicle_compare_html(key) if key in ("kia", "hyundai") else "")
             + "\n    ".join(sections)
             + f'<section><h2>구매 전에 볼 항목</h2><p>{escape(cfg["tip"])}</p>'
@@ -2187,7 +2187,8 @@ def vs_pages():
          f"다이소·올리브영·무신사 등 {len(made)}개 쇼핑몰의 오늘 1위 상품과 같은 분류 맞수를 가격·평점·후기 수로 나란히 비교했습니다. 매일 아침 갱신됩니다.",
          f'<section class="ranking-hero"><h1>인기상품 A vs B 비교 — {len(made)}개 쇼핑몰</h1>'
          f'<p>몰마다 오늘 1위 상품과, 같은 분류에서 순위가 가장 높은 맞수를 골라 무엇이 더 싸고 후기가 많은지 나란히 놓았어요. 매일 아침 순위가 바뀌면 같이 바뀝니다.</p>'
-         f'<p class="ranking-links">{link("total.html", "통합 랭킹 TOP 100")} · {link(COMPARE_DIR + "/", "같은 상품 몰별 최저가 비교")}</p></section>'
+         f'<p class="ranking-links">{link("total.html", "통합 랭킹 TOP 100")} · {link(COMPARE_DIR + "/", "같은 상품 몰별 최저가 비교")} · '
+         f'{link(TOPIC_TORRIDEN_ANUA, "토리든 vs 아누아 세럼 비교")} · {link(TOPIC_HEATTECH, "히트텍 종류 비교")}</p></section>'
          f'<section><h2>몰별 1위와 맞수</h2><ul class="rk-cards" role="list">{cards}</ul></section>',
          ranking=True)
     LAST_MOD[f"{VS_DIR}/"] = str(data("index").get("updatedAt") or "")[:10] or kst_now().date().isoformat()
@@ -2931,7 +2932,8 @@ def newyear_row(x, item_index):
     """
     prod = x["p"]
     item_path = item_index.get((x["m"], x["id"]))
-    href = site_url(item_path) if item_path else app_url(x["m"], x["tabKey"], x["id"])
+    # app_url() 은 이미 escape 한 값을 돌려주므로 다시 escape 하지 않는다(&amp;amp; 로 깨지지 않게).
+    href = escape(site_url(item_path)) if item_path else app_url(x["m"], x["tabKey"], x["id"])
     official = source(prod["productUrl"], "공식 상품") if prod.get("productUrl") else ""
     foot_bits = [f'<span>{escape(x["ml"])} {escape(x["tabLabel"])} {x["rank"]}위</span>']
     if official:
@@ -2941,7 +2943,7 @@ def newyear_row(x, item_index):
     judge = verdict_html(verdict(price_obs(x["m"], x["id"]), num(prod.get("price"))), short=True)
     judge_html = f'<span class="rk-card-meta">{judge}</span>' if judge else ""
     return (
-        '<li class="rk-card"><a href="' + escape(href) + '">'
+        '<li class="rk-card"><a href="' + href + '">'
         + thumb_html(prod.get("image"), prod["name"], emoji=mall_badge(x["m"]),
                      kind="rk-thumb--card", rank=str(x["rank"]))
         + '<span class="rk-card-body">'
@@ -3251,6 +3253,420 @@ def rfc822(day, hour=8):
             f"{dt.hour:02d}:{dt.minute:02d}:00 +0900")
 
 
+# ── 🔎 주제별 랭킹 (topic/) ────────────────────────────────────────
+# 검색어 하나에 바로 답하는 페이지: 겨울 패딩 순위 · 히트텍 종류 비교 · 토리든 vs 아누아.
+# 몰별 공개 랭킹에 오늘 오른 상품만 상품명·브랜드로 골라 매일 다시 만든다(추정·보간 없음).
+# 고른 상품이 기준보다 적은 날은 페이지를 noindex 하고 사이트맵·RSS·홈에서 뺀다(얇은 페이지로 색인받지 않게).
+TOPIC_DIR = "topic"
+TOPIC_PADDING = f"{TOPIC_DIR}/padding.html"
+TOPIC_HEATTECH = f"{TOPIC_DIR}/heattech.html"
+TOPIC_TORRIDEN_ANUA = f"{TOPIC_DIR}/torriden-vs-anua.html"
+TOPIC_NAMES = {
+    TOPIC_PADDING: "🧥 겨울 패딩 순위",
+    TOPIC_HEATTECH: "🔥 히트텍 종류 비교",
+    TOPIC_TORRIDEN_ANUA: "💧 토리든 vs 아누아 세럼 비교",
+}
+# 몰 랭킹 페이지에서 이어 줄 주제 페이지(몰 페이지는 주제 페이지보다 먼저 만들어져 고정 표로 둔다).
+TOPIC_MALL_LINKS = {
+    "musinsa": (TOPIC_PADDING,), "topten": (TOPIC_PADDING,), "nike": (TOPIC_PADDING,),
+    "uniqlo": (TOPIC_HEATTECH, TOPIC_PADDING),
+    "oliveyoung": (TOPIC_TORRIDEN_ANUA,), "hwahae": (TOPIC_TORRIDEN_ANUA,),
+}
+TOPIC_DONE = {}     # 경로 → {"name", "count", "indexed", "desc"}
+
+PADDING_WORDS = ("패딩", "다운", "푸퍼", "PUFFTECH", "AIRTECH", "SUPER AIR", "슈퍼에어")
+# 낱말만 걸리고 패딩 옷이 아닌 것(이불·안대·부츠·플리스·스웨트)은 뺀다.
+PADDING_SKIP = ("이불", "마스크", "부츠", "신발", "슬리퍼", "플리스", "스웨트", "스웨터", "니트", "다운로드", "베개")
+KIDS_MARKS = ("유아)", "여아)", "남아)", "KIDS", "키즈", "BABY", "GIRLS", "BOYS", "아동", "주니어")
+PADDING_BANDS = (
+    ("under-100k", "10만 원 이하", lambda v: 0 < v <= 100000),
+    ("100k-300k", "10만~30만 원", lambda v: 100000 < v <= 300000),
+    ("over-300k", "30만 원 넘는", lambda v: v > 300000),
+)
+PADDING_MIN = 8          # 어른 패딩이 이보다 적으면 noindex
+
+HEATTECH_SOURCE = "https://www.uniqlo.com/feature/heattech/kr/men/"
+HEATTECH_ACC = ("스카프", "글러브", "장갑", "비니", "삭스", "양말", "넥워머", "워머")
+HEATTECH_LINES = (
+    ("basic", "기본 히트텍", "상품명에 엑스트라웜·울트라웜·코튼이 없는 히트텍입니다. 얇아서 셔츠·니트 안에 받쳐 입는 상품이 대부분입니다."),
+    ("extra", "엑스트라웜", "기본보다 두툼한 라인입니다. 유니클로는 히트텍 코튼을 '다시 태어난 엑스트라 웜'이라고 소개해서 함께 묶었습니다."),
+    ("ultra", "울트라웜", "유니클로가 '히트텍 라인업 중 가장 따뜻하다'고 안내하는 라인입니다."),
+    ("acc", "히트텍 소품", "장갑·목도리·비니·양말처럼 히트텍 소재를 쓴 소품입니다."),
+)
+
+TA_BRANDS = (
+    ("torriden", "토리든", ("토리든", "TORRIDEN", "Torriden")),
+    ("anua", "아누아", ("아누아", "ANUA", "Anua")),
+)
+
+
+def topic_scan(test, *, malls=None):
+    """몰별 랭킹에서 test(상품)가 참인 상품을 모은다. 같은 상품은 가장 높은 순위 하나만 남긴다.
+
+    x["tabs"] 에는 그 상품이 오른 탭 이름을 모두 담는다(아이 탭 여부를 보려고).
+    x["ratio"] 는 순위 ÷ 그 탭 목록 길이 — 몰마다 목록 길이가 달라 순위 숫자만으로는 견줄 수 없다.
+    """
+    out = []
+    for key in (malls or MALLS):
+        try:
+            mall = data(key)
+        except (OSError, ValueError):
+            continue
+        best = {}
+        for tab_key, tab in (mall.get("tabs") or {}).items():
+            items = tab.get("items") or []
+            for it in items:
+                pid = str(it.get("id"))
+                prod = (mall.get("products") or {}).get(pid)
+                if not prod or prod.get("type") == "vehicle" or num(prod.get("price")) <= 0 or not test(prod):
+                    continue
+                rank = num(it.get("rank")) or 99
+                cur = best.get(pid)
+                if cur:
+                    cur["tabs"].add(tab_key)
+                    if cur["rank"] <= rank:
+                        continue
+                best[pid] = {
+                    "m": key, "ml": mall["label"], "id": pid, "p": prod, "it": it,
+                    "tabKey": tab_key, "tabLabel": tab.get("label") or tab_key, "rank": rank,
+                    "ratio": rank / max(len(items), 1),
+                    "tabs": (cur["tabs"] if cur else set()) | {tab_key},
+                }
+        out.extend(best.values())
+    return out
+
+
+def topic_dedupe(picks):
+    """색상만 다른 같은 상품(이름·가격이 같은 것)은 순위가 가장 높은 하나만 남긴다."""
+    seen, out = set(), []
+    for x in sorted(picks, key=lambda x: (x["ratio"], x["rank"])):
+        sig = (x["m"], re.sub(r"\s+", "", str(x["p"].get("name") or "")), num(x["p"].get("price")))
+        if sig in seen:
+            continue
+        seen.add(sig)
+        out.append(x)
+    return out
+
+
+def topic_when():
+    try:
+        updated = data("index")["updatedAt"]
+    except (OSError, ValueError, KeyError):
+        return "", ""
+    return date_label(updated), title_date(updated)
+
+
+def topic_cards(picks, item_index):
+    return "".join(newyear_row(x, item_index) for x in picks)
+
+
+def topic_price_range(picks):
+    prices = sorted(num(x["p"].get("price")) for x in picks if num(x["p"].get("price")) > 0)
+    if not prices:
+        return "—"
+    return won(prices[0]) if prices[0] == prices[-1] else f"{won(prices[0])}~{won(prices[-1])}"
+
+
+def topic_finish(path, title, desc, content, picks, *, indexed, crumb, count):
+    """주제 페이지 공통 마무리: page() · JSON-LD · lastmod · TOPIC_DONE."""
+    canonical = BASE + path
+    page(path, title, desc, content, ranking=True, noindex=not indexed, jsonld=ld_json({
+        "@context": "https://schema.org",
+        "@graph": [
+            {"@type": "CollectionPage", "@id": canonical + "#page", "url": canonical,
+             "name": crumb, "description": desc, "inLanguage": "ko-KR", "isPartOf": website_ref()},
+            {"@type": "BreadcrumbList", "@id": canonical + "#breadcrumb", "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": SITE, "item": BASE},
+                {"@type": "ListItem", "position": 2, "name": crumb, "item": canonical}]},
+            {"@type": "ItemList", "@id": canonical + "#items", "name": crumb,
+             "numberOfItems": len(picks),
+             "itemListElement": [
+                 {"@type": "ListItem", "position": i, "item": product_node(x["p"], canonical)}
+                 for i, x in enumerate(picks[:30], 1)]},
+        ],
+    }))
+    LAST_MOD[path] = kst_now().date().isoformat()
+    TOPIC_DONE[path] = {"name": TOPIC_NAMES[path], "count": count, "indexed": indexed, "desc": desc}
+
+
+def topic_not_ready():
+    return ('<p class="stale-badge" role="status">오늘 랭킹에서는 비교할 만큼 상품이 모이지 않아 '
+            '이 페이지를 검색에 노출하지 않고 있습니다. 자료가 다시 쌓이면 자동으로 열립니다.</p>')
+
+
+# 🧥 겨울 패딩 순위
+def padding_test(prod):
+    name = str(prod.get("name") or "")
+    return any(w in name for w in PADDING_WORDS) and not any(w in name for w in PADDING_SKIP)
+
+
+def padding_is_kids(x):
+    name = str(x["p"].get("name") or "")
+    return any(m in name for m in KIDS_MARKS) or bool(x["tabs"] & {"kids", "baby"})
+
+
+def padding_page(item_index):
+    when, tdate = topic_when()
+    picks = topic_dedupe(topic_scan(padding_test))
+    adults = [x for x in picks if not padding_is_kids(x)]
+    kids = [x for x in picks if padding_is_kids(x)]
+    indexed = len(adults) >= PADDING_MIN
+    by_mall = {}
+    for x in adults:
+        by_mall.setdefault(x["m"], []).append(x)
+    mall_order = sorted(by_mall, key=lambda k: (-len(by_mall[k]), k))
+    names = "·".join(by_mall[k][0]["ml"] for k in mall_order[:3]) or "쇼핑몰"
+    title = f"겨울 패딩 순위 — {names} 인기 패딩 {len(adults)}개 가격 비교 ({tdate}) | 랭킹킹"
+    desc = (f"오늘 {names} 등 쇼핑몰 공개 랭킹에 오른 패딩·다운 재킷 {len(adults)}개를 10만 원 이하·10만~30만 원·"
+            "30만 원 넘는 가격대로 나누고 몰별 순위와 가격을 정리했습니다. 매일 아침 랭킹이 바뀌면 같이 바뀝니다.")
+    rows = []
+    for k in mall_order:
+        group = sorted(by_mall[k], key=lambda x: x["rank"])
+        top = group[0]
+        rows.append(f'<tr><th scope="row">{escape(top["ml"])}</th><td>{len(group)}개</td>'
+                    f'<td>{escape(topic_price_range(group))}</td>'
+                    f'<td>{top["rank"]}위 {escape(short(top["p"]["name"], 28))}</td></tr>')
+    table = ('<section class="ranking-section" id="by-mall"><h2>몰별로 보면</h2>'
+             '<div class="cmp-table"><table><thead><tr><th scope="col">몰</th><th scope="col">랭킹에 오른 패딩</th>'
+             '<th scope="col">가격대</th><th scope="col">가장 높은 순위</th></tr></thead>'
+             f'<tbody>{"".join(rows)}</tbody></table></div>'
+             '<p class="ranking-basis">순위는 몰마다 기준(실시간·일간·주간 판매, 리뷰 수 등)이 달라 몰끼리 숫자를 그대로 견주면 안 됩니다. '
+             '색상만 다른 같은 상품은 하나로 셌습니다.</p></section>') if rows else ""
+    sections, jump = [], []
+    for sid, label, test in PADDING_BANDS:
+        group = sorted((x for x in adults if test(num(x["p"].get("price")))), key=lambda x: (x["ratio"], x["rank"]))[:12]
+        if not group:
+            continue
+        jump.append(f'<a href="#{sid}">{escape(label)}</a>')
+        sections.append(
+            f'<section class="ranking-section" id="{sid}"><h2>{escape(label)} 패딩 {len(group)}개</h2>'
+            '<p class="ranking-basis">그 몰 랭킹에서 앞선 순서(순위 ÷ 목록 길이)로 놓았습니다. 앞의 숫자는 그 몰 랭킹 순위입니다.</p>'
+            f'<ul class="rk-cards" role="list">{topic_cards(group, item_index)}</ul></section>')
+    if len(kids) >= 3:
+        group = sorted(kids, key=lambda x: (x["ratio"], x["rank"]))[:12]
+        jump.append('<a href="#kids">아이·유아 패딩</a>')
+        sections.append(
+            f'<section class="ranking-section" id="kids"><h2>아이·유아 패딩 {len(group)}개</h2>'
+            '<p class="ranking-basis">상품명이나 몰의 아동·유아 탭으로 아이 옷임을 알 수 있는 상품만 따로 모았습니다.</p>'
+            f'<ul class="rk-cards" role="list">{topic_cards(group, item_index)}</ul></section>')
+    content = (
+        f'<section class="ranking-hero"><h1>🧥 겨울 패딩 순위 — 오늘 많이 사는 패딩 {len(adults)}개</h1>'
+        f'<p>{escape(desc)}</p>'
+        f'<p>관측 {escape(when)} 기준 · 상품명에 패딩·다운·푸퍼 같은 낱말이 있는 옷만 골랐고, 이불·안대·부츠·플리스는 뺐습니다. '
+        '가격 판정은 랭킹킹이 2026-12-05부터 기록한 가격과 비교한 결과라 "기록 중 최저"까지만 말합니다.</p>'
+        + ("" if indexed else topic_not_ready())
+        + f'<nav class="ranking-jump" aria-label="패딩 가격대 바로가기"><a href="#by-mall">몰별로 보면</a>{"".join(jump)}</nav>'
+        f'<p class="ranking-links">{link("malls/musinsa.html", "무신사 인기순위")} · {link("malls/topten.html", "탑텐 인기순위")} · '
+        f'{link("malls/uniqlo.html", "유니클로 인기순위")} · {link(TOPIC_HEATTECH, "히트텍 종류 비교")} · '
+        f'{link("total.html", "통합 랭킹 TOP 100")}</p></section>'
+        + table + "\n    ".join(sections)
+        + '<section><h2>패딩 고를 때 확인할 것</h2>'
+        '<p>충전재가 오리털·거위털(다운)인지 합성 충전재인지, 다운이라면 솜털과 깃털 비율과 필파워를 상세 페이지에서 확인하세요. '
+        '같은 이름이라도 기장(숏·미드·롱)과 후드 유무에 따라 값이 크게 달라집니다. RDS 표기는 털을 얻는 과정의 동물 복지 인증입니다.</p>'
+        f'<p>{link("guide.html", "랭킹킹 구매 가이드")} · {link("weekly/", "이번 주 가격 내린 상품")}</p></section>'
+    )
+    topic_finish(TOPIC_PADDING, title, desc, content, sorted(adults, key=lambda x: (x["ratio"], x["rank"])),
+                 indexed=indexed, crumb="겨울 패딩 순위", count=len(adults))
+
+
+# 🔥 히트텍 종류 비교
+def heattech_line(prod):
+    name = str(prod.get("name") or "")
+    if any(w in name for w in HEATTECH_ACC):
+        return "acc"
+    if "울트라웜" in name:
+        return "ultra"
+    if "엑스트라웜" in name or "코튼" in name:
+        return "extra"
+    return "basic"
+
+
+def heattech_is_kids(x):
+    name = str(x["p"].get("name") or "")
+    return name.startswith(("KIDS", "GIRLS", "BOYS", "BT", "BABY")) or bool(x["tabs"] & {"kids", "baby"})
+
+
+def heattech_page(item_index):
+    when, tdate = topic_when()
+    picks = topic_scan(lambda p: "히트텍" in str(p.get("name") or ""), malls=("uniqlo",))
+    lines = {lid: [] for lid, _, _ in HEATTECH_LINES}
+    for x in picks:
+        lines[heattech_line(x["p"])].append(x)
+    adult_lines = {lid: [x for x in group if not heattech_is_kids(x)] for lid, group in lines.items()}
+    # 기본·엑스트라웜·울트라웜 중 두 라인 이상에 어른 상품이 2개씩은 있어야 '비교'가 된다.
+    indexed = sum(1 for lid in ("basic", "extra", "ultra") if len(adult_lines[lid]) >= 2) >= 2
+    title = f"히트텍 종류 비교 — 기본·엑스트라웜·울트라웜 가격과 순위 ({tdate}) | 랭킹킹"
+    desc = (f"유니클로 공식 랭킹에 오늘 오른 히트텍 {len(picks)}개를 기본·엑스트라웜·울트라웜·소품으로 나눠 "
+            "라인별 가격대와 가장 높은 순위, 후기 수를 나란히 비교했습니다. 매일 아침 갱신됩니다.")
+    rows = []
+    for lid, label, _ in HEATTECH_LINES:
+        group = lines[lid]
+        if not group:
+            continue
+        adults = adult_lines[lid]
+        kids = [x for x in group if heattech_is_kids(x)]
+        top = min(group, key=lambda x: (x["ratio"], x["rank"]))
+        most = max(group, key=lambda x: num(x["p"].get("reviews")))
+        rows.append(
+            f'<tr><th scope="row"><a href="#{lid}">{escape(label)}</a></th><td>{len(group)}개</td>'
+            f'<td>{escape(topic_price_range(adults)) if adults else "—"}</td>'
+            f'<td>{escape(topic_price_range(kids)) if kids else "—"}</td>'
+            f'<td>{escape(top["tabLabel"])} {top["rank"]}위 {escape(short(top["p"]["name"], 24))}</td>'
+            f'<td>{escape(short(most["p"]["name"], 24))} ({num(most["p"].get("reviews")):,}개)</td></tr>')
+    table = ('<section class="ranking-section" id="compare"><h2>라인별 한눈에 비교</h2>'
+             '<div class="cmp-table"><table><thead><tr><th scope="col">라인</th><th scope="col">랭킹에 오른 상품</th>'
+             '<th scope="col">어른 가격</th><th scope="col">아이·유아 가격</th><th scope="col">가장 높은 순위</th>'
+             '<th scope="col">후기가 가장 많은 상품</th></tr></thead>'
+             f'<tbody>{"".join(rows)}</tbody></table></div>'
+             '<p class="ranking-basis">가격은 오늘 유니클로 온라인 스토어에 보인 표시가이고, 순위는 여성·남성·키즈·베이비 탭 순위입니다. '
+             '여러 탭에 오른 상품은 가장 높은 순위 하나로 셌습니다.</p></section>') if rows else ""
+    sections, jump = [], []
+    for lid, label, note in HEATTECH_LINES:
+        group = sorted(lines[lid], key=lambda x: (heattech_is_kids(x), x["ratio"], x["rank"]))
+        if not group:
+            continue
+        jump.append(f'<a href="#{lid}">{escape(label)}</a>')
+        sections.append(
+            f'<section class="ranking-section" id="{lid}"><h2>{escape(label)} {len(group)}개</h2>'
+            f'<p class="ranking-basis">{escape(note)} 어른 옷을 먼저, 아이·유아 옷을 뒤에 놓았습니다.</p>'
+            f'<ul class="rk-cards" role="list">{topic_cards(group, item_index)}</ul></section>')
+    content = (
+        f'<section class="ranking-hero"><h1>🔥 히트텍 종류 비교 — 기본·엑스트라웜·울트라웜</h1>'
+        f'<p>{escape(desc)}</p>'
+        f'<p>관측 {escape(when)} 기준 · 상품명에 "히트텍"이 들어간 유니클로 상품만 골랐고, 상품명에 적힌 라인 이름(엑스트라웜·울트라웜·코튼)으로 나눴습니다. '
+        f'라인 설명은 {source(HEATTECH_SOURCE, "유니클로 공식 히트텍 소개")}에 적힌 문장만 옮겼습니다.</p>'
+        + ("" if indexed else topic_not_ready())
+        + f'<nav class="ranking-jump" aria-label="히트텍 라인 바로가기"><a href="#compare">한눈에 비교</a>{"".join(jump)}</nav>'
+        f'<p class="ranking-links">{link("malls/uniqlo.html", "유니클로 인기순위 TOP 30")} · {link(TOPIC_PADDING, "겨울 패딩 순위")} · '
+        f'{link(ITEM_DIR + "/", "상품별 가격 기록")}</p></section>'
+        + table + "\n    ".join(sections)
+        + '<section><h2>히트텍 고를 때 확인할 것</h2>'
+        '<p>실내에서 오래 지내거나 니트 안에 받쳐 입는다면 얇은 기본 라인이, 바깥 활동이 길다면 두꺼운 라인이 덜 답답합니다. '
+        '같은 라인이라도 소재 혼용(캐시미어·코튼)과 목 모양에 따라 값이 다르니 상세 페이지에서 혼용률과 사이즈표를 확인하세요.</p>'
+        f'<p>{link("guide.html", "랭킹킹 구매 가이드")} · {link("weekly/", "이번 주 가격 내린 상품")}</p></section>'
+    )
+    topic_finish(TOPIC_HEATTECH, title, desc, content, sorted(picks, key=lambda x: (x["ratio"], x["rank"])),
+                 indexed=indexed, crumb="히트텍 종류 비교", count=len(picks))
+
+
+# 💧 토리든 vs 아누아
+def josa_ga(word):
+    """받침이 있으면 '이', 없으면 '가'(한글 끝 글자 기준)."""
+    ch = str(word or "")[-1:]
+    if "가" <= ch <= "힣":
+        return "이" if (ord(ch) - 0xAC00) % 28 else "가"
+    return "가"
+
+
+def ta_brand(prod):
+    text = f'{prod.get("brand") or ""} {prod.get("name") or ""}'
+    for bid, _, words in TA_BRANDS:
+        if any(w in text for w in words):
+            return bid
+    return ""
+
+
+def torriden_anua_page(item_index):
+    when, tdate = topic_when()
+    picks = topic_scan(lambda p: bool(ta_brand(p)))
+    by_brand = {bid: sorted((x for x in picks if ta_brand(x["p"]) == bid), key=lambda x: (x["ratio"], x["rank"]))
+                for bid, _, _ in TA_BRANDS}
+    labels = {bid: label for bid, label, _ in TA_BRANDS}
+    # 두 브랜드 모두 오늘 랭킹에 세럼이 하나 이상 있어야 '세럼 비교'가 된다.
+    indexed = len(picks) >= 4 and all(any("세럼" in str(x["p"].get("name") or "") for x in by_brand[bid])
+                                      for bid, _, _ in TA_BRANDS)
+    malls = []
+    for x in sorted(picks, key=lambda x: x["rank"]):
+        if x["m"] not in malls:
+            malls.append(x["m"])
+    mall_names = "·".join(data(k)["label"] for k in malls[:3]) or "쇼핑몰"
+    title = f"토리든 vs 아누아 세럼 비교 — {mall_names} 순위와 가격 ({tdate}) | 랭킹킹"
+    desc = (f"토리든과 아누아, 두 브랜드 세럼·기초 제품이 오늘 {mall_names} 공개 랭킹에서 몇 위인지, "
+            "어떤 기획 세트가 얼마에 팔리는지 나란히 비교했습니다. 매일 아침 순위가 바뀌면 같이 바뀝니다.")
+
+    def cell(bid, key, fn):
+        group = [x for x in by_brand[bid] if x["m"] == key]
+        return fn(group) if group else "랭킹에 없음"
+
+    def best(group):
+        x = min(group, key=lambda x: x["rank"])
+        return f'{x["rank"]}위 · {short(x["p"]["name"], 26)} · {won(num(x["p"].get("price")))}'
+
+    heads = "".join(f'<th scope="col">{escape(labels[bid])}</th>' for bid, _, _ in TA_BRANDS)
+    body = [f'<tr><th scope="row">오늘 랭킹에 오른 상품</th>'
+            + "".join(f'<td>{len(by_brand[bid])}개</td>' for bid, _, _ in TA_BRANDS) + '</tr>']
+    lines = []
+    for key in malls:
+        ml = data(key)["label"]
+        body.append(f'<tr><th scope="row">{escape(ml)} 가장 높은 순위</th>'
+                    + "".join(f'<td>{escape(cell(bid, key, best))}</td>' for bid, _, _ in TA_BRANDS) + '</tr>')
+        ranks = {bid: min((x["rank"] for x in by_brand[bid] if x["m"] == key), default=None) for bid, _, _ in TA_BRANDS}
+        if all(r is not None for r in ranks.values()):
+            a, b = sorted(ranks, key=lambda k: ranks[k])
+            if ranks[a] != ranks[b]:
+                lines.append(f'{ml} 랭킹에서는 {labels[a]}({ranks[a]}위){josa_ga(labels[a])} {labels[b]}({ranks[b]}위)보다 앞섭니다.')
+    reviewed = {bid: max((x for x in by_brand[bid] if num(x["p"].get("reviews")) > 0),
+                         key=lambda x: num(x["p"].get("reviews")), default=None) for bid, _, _ in TA_BRANDS}
+    if any(reviewed.values()):
+        def rv(x):
+            if not x:
+                return "후기 수 없음"
+            rating = f' · 평점 {x["p"]["rating"]}' if num(x["p"].get("rating")) else ""
+            return f'{x["ml"]} {short(x["p"]["name"], 22)} · 후기 {num(x["p"].get("reviews")):,}개{rating}'
+        body.append('<tr><th scope="row">후기가 가장 많은 상품</th>'
+                    + "".join(f'<td>{escape(rv(reviewed[bid]))}</td>' for bid, _, _ in TA_BRANDS) + '</tr>')
+    summary = ("<p>" + escape(" ".join(lines)) + "</p>") if lines else ""
+    table = (f'<section class="ranking-section" id="compare"><h2>한눈에 비교</h2>{summary}'
+             f'<div class="cmp-table vs-table"><table><thead><tr><th scope="col">항목</th>{heads}</tr></thead>'
+             f'<tbody>{"".join(body)}</tbody></table></div>'
+             '<p class="ranking-basis">올리브영은 판매 랭킹, 화해는 화해 랭킹 기준이라 두 몰 순위를 서로 견주면 안 됩니다. '
+             '기획 세트는 구성(리필·증정품)이 달라 표시가만으로 어느 쪽이 싸다고 말할 수 없습니다.</p></section>')
+    sections, jump = [], ['<a href="#compare">한눈에 비교</a>']
+    for bid, label, _ in TA_BRANDS:
+        group = by_brand[bid]
+        if not group:
+            continue
+        jump.append(f'<a href="#{bid}">{escape(label)}</a>')
+        sections.append(
+            f'<section class="ranking-section" id="{bid}"><h2>{escape(label)} 오늘 랭킹 상품 {len(group)}개</h2>'
+            '<p class="ranking-basis">앞의 숫자는 그 몰 랭킹 순위입니다. 가격 판정은 랭킹킹이 12월 5일부터 기록한 가격과 비교한 결과예요.</p>'
+            f'<ul class="rk-cards" role="list">{topic_cards(group, item_index)}</ul></section>')
+    content = (
+        f'<section class="ranking-hero"><h1>💧 토리든 vs 아누아 — 오늘 순위와 가격</h1>'
+        f'<p>{escape(desc)}</p>'
+        f'<p>관측 {escape(when)} 기준 · 브랜드 이름이 토리든·아누아인 상품만 골랐습니다. '
+        '랭킹은 많이 팔리거나 많이 본 순서라 피부에 맞는지와는 다릅니다.</p>'
+        + ("" if indexed else topic_not_ready())
+        + f'<nav class="ranking-jump" aria-label="브랜드 바로가기">{"".join(jump)}</nav>'
+        f'<p class="ranking-links">{link("malls/oliveyoung.html", "올리브영 인기순위")} · {link("malls/hwahae.html", "화해 인기순위")} · '
+        f'{link(VS_DIR + "/", "인기상품 A vs B")}</p></section>'
+        + table + "\n    ".join(sections)
+        + '<section><h2>세럼 고를 때 확인할 것</h2>'
+        '<p>기획 세트는 본품 용량과 리필·증정품 구성을 나눠 보고, 1mL당 값으로 견주면 덜 헷갈립니다. '
+        '처음 쓰는 제품은 귀 뒤나 팔 안쪽에 먼저 발라 보는 편이 안전합니다.</p>'
+        f'<p>{link("guide.html", "랭킹킹 구매 가이드")} · {link("weekly/", "이번 주 가격 내린 상품")}</p></section>'
+    )
+    all_picks = sorted(picks, key=lambda x: (x["ratio"], x["rank"]))
+    topic_finish(TOPIC_TORRIDEN_ANUA, title, desc, content, all_picks,
+                 indexed=indexed, crumb="토리든 vs 아누아 비교", count=len(picks))
+
+
+def topic_pages():
+    """주제별 랭킹 3개를 만든다. 기준을 못 채운 페이지는 noindex 로 남긴다."""
+    item_index = {(m["m"], m["id"]): m["path"] for m in ITEM_MADE}
+    TOPIC_DONE.clear()
+    padding_page(item_index)
+    heattech_page(item_index)
+    torriden_anua_page(item_index)
+    return dict(TOPIC_DONE)
+
+
+def topic_links_html(key):
+    """몰 랭킹 페이지에 붙일 주제 페이지 링크(고정 표)."""
+    paths = TOPIC_MALL_LINKS.get(key) or ()
+    return "".join(f' {link(p, TOPIC_NAMES[p])}' for p in paths)
+
+
 def rss_feed():
     """주간 아카이브·시즌·최신 랭킹·최저가 비교를 담은 RSS 2.0 피드."""
     now = kst_now()
@@ -3264,6 +3680,9 @@ def rss_feed():
         if s["active"]:
             add(s["path"], f'{s["cfg"]["emoji"]} {s["cfg"]["name"]} ({s["count"]}개)',
                 s["cfg"]["desc"][:200])
+    for tpath, t in TOPIC_DONE.items():
+        if t["indexed"]:
+            add(tpath, f'{t["name"]} ({t["count"]}개)', t["desc"][:200])
     weeks = sorted((p.stem for p in (ROOT / "weekly").glob("*-W*.html")), reverse=True)
     for week in weeks[:2]:
         try:
@@ -3627,6 +4046,9 @@ def home():
                             f"🌅 새해 리셋 랭킹 — {NEWYEAR_DONE['topic']}"))
     if YEAREND_DONE.get("path"):
         hub_rows.insert(3, (f"./{YEAREND_DONE['path']}", "📅 2026 연말 결산 — 12월 몰별 1위·많이 내린 상품"))
+    topic_rows = [(f"./{tpath}", f'{t["name"]} — 오늘 랭킹 {t["count"]}개')
+                  for tpath, t in TOPIC_DONE.items() if t["indexed"]]
+    hub_rows[3:3] = topic_rows
     hub_items = "".join(f'<li><a href="{href}">{escape(label)}</a></li>' for href, label in hub_rows)
 
     # 시즌 기획 페이지 노출(활성 시즌만) + 갱신 지연 공지
@@ -3710,6 +4132,7 @@ def home():
         paths.append(NEWYEAR_DONE["path"])
     if YEAREND_DONE.get("path"):
         paths.append(YEAREND_DONE["path"])
+    paths += [tpath for tpath, t in TOPIC_DONE.items() if t["indexed"]]
     paths.append("about.html")
     for url in paths:
         node = ET.SubElement(root, f"{{{ns}}}url")
@@ -3769,6 +4192,7 @@ if __name__ == "__main__":
     seasons = season_pages()    # 🎄 시즌 기획(크리스마스 활성·설 준비)
     newyear = newyear_page()    # 🌅 새해 리셋 랜딩(기록템·정리수납템)
     yearend = yearend_page()    # 📅 2026 연말 결산(12월 31일까지 갱신, 그 뒤 보관)
+    topics = topic_pages()      # 🔎 주제별 랭킹(겨울 패딩·히트텍·토리든 vs 아누아)
     rss_count = rss_feed()      # 📡 주간·시즌·최신 랭킹·비교 RSS
     if not args.check:
         days = f"최대 {PRICE_STATS['max_days']}일" if PRICE_STATS["max_days"] else "관측 자료 없음"
@@ -3776,6 +4200,7 @@ if __name__ == "__main__":
         print(f"[compare] 최저가 비교 {len(compared)}건 · [item] 가격·순위 기록 {len(items_made)}건 "
               f"· [season] " + ", ".join(f'{k}{"*" if v["active"] else ""}' for k, v in seasons.items())
               + f" · [newyear] {newyear.get('count', 0)}개 · [rss] {rss_count}개 항목"
+              + " · [topic] " + ", ".join(f'{p.split("/")[-1]}:{t["count"]}{"*" if t["indexed"] else ""}' for p, t in topics.items())
               + (f" · [yearend] 내림 {yearend['drops']}·오름 {yearend['rises']}" if yearend.get("drops") is not None else ""))
     home()
     stamp_month_titles(index)   # 홈·통합 랭킹 제목에 'YYYY년 M월'
