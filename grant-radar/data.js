@@ -37,7 +37,7 @@ window.GRANT_RADAR = {
     }
   },
   regions: [
-    { id: "all", label: "전국" },
+    { id: "all", label: "전체" },
     { id: "서울", label: "서울" },
     { id: "부산", label: "부산" },
     { id: "대구", label: "대구" },
@@ -1113,6 +1113,7 @@ window.GRANT_RADAR = {
     },
     {
       id: "yangcheon-gonggongo-2027",
+      paid: true,  /* 임대료가 있는 유료 공간 — 무상 지원 집계에서 제외 */
       title: "2027년 양천공공오(공공형 공유오피스) 입주기업 모집",
       badge: "변경공고 · 모집 3개 기업",
       org: "서울특별시 양천구",

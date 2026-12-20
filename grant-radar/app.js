@@ -207,7 +207,7 @@
   function renderHero() {
     var open = DATA.notices.filter(function (n) { var d = ddayInfo(n); return d.status === "open"; });
     var soon = open.filter(function (n) { var d = ddayInfo(n); return d.days != null && d.days <= 7; });
-    var free = open.filter(function (n) { return n.category !== "loan"; });
+    var free = open.filter(function (n) { return n.category !== "loan" && !n.paid; });  /* 유료 공고(paid)는 무상 지원에서 제외 */
     var loan = open.filter(function (n) { return n.category === "loan"; });
     $("#heroTotal").textContent = DATA.notices.length;
     $("#statOpen").textContent = open.length;
@@ -248,13 +248,15 @@
     var statuses = list.map(ddayInfo);
     function count(status) { return statuses.filter(function (d) { return d.status === status; }).length; }
     var soon = statuses.filter(function (d) { return d.status === "open" && d.days >= 0 && d.days <= 7; }).length;
-    var free = list.filter(function (n) { return n.category !== "loan"; }).length;
+    var free = list.filter(function (n) { return n.category !== "loan" && !n.paid; }).length;  /* 유료 공고(paid)는 무상 지원에서 제외 */
+    var loanCnt = list.filter(function (n) { return n.category === "loan"; }).length;
+    var paidCnt = list.filter(function (n) { return n.paid; }).length;
     $("#resultSummary").innerHTML = '<div class="summary-main">' +
       '<div class="sum-count"><strong>' + list.length + '</strong><span>건 탐색 결과 (' + matched + '건 중)</span></div>' +
       '<ul class="sum-facts"><li><span>공고상 접수 기간</span><b>' + count("open") + '건</b><em>7일 이내 마감 ' + soon + '건</em></li>' +
       '<li><span>접수 예정 / 상태 확인</span><b>' + count("upcoming") + ' / ' + count("check") + '건</b></li>' +
-      '<li class="free"><span>무상 지원 등</span><b>' + free + '건</b></li>' +
-      '<li class="loan"><span>융자·보증</span><b>' + (list.length-free) + '건</b><em>무상 지원금 아님</em></li></ul></div>' +
+      '<li class="free"><span>무상 지원 등</span><b>' + free + '건</b>' + (paidCnt ? '<em>유료 공고 ' + paidCnt + '건 제외</em>' : '') + '</li>' +
+      '<li class="loan"><span>융자·보증</span><b>' + loanCnt + '건</b><em>무상 지원금 아님</em></li></ul></div>' +
       '<p class="sum-note">탐색 결과는 신청 자격을 확정하지 않아요. 공고별 한도, 자부담, 중복 제한과 실제 접수 여부는 공식 원문에서 확인하세요.</p>';
   }
 
@@ -270,8 +272,8 @@
     var expired = d.status === "expired";
     var loan = n.category === "loan";
     var deadlineTxt = deadlineText(n);
-    return '<article class="card cat-' + n.category + (expired ? " is-expired" : "") + (n.featured ? " is-featured" : "") + (loan ? " has-flag" : "") + '" data-id="' + n.id + '" tabindex="0" aria-label="' + esc(n.title) + ' 상세 보기">' +
-      (loan ? '<span class="card-flag">융자·보증 · 무상 아님</span>' : '') +
+    return '<article class="card cat-' + n.category + (expired ? " is-expired" : "") + (n.featured ? " is-featured" : "") + ((loan || n.paid) ? " has-flag" : "") + '" data-id="' + n.id + '" tabindex="0" aria-label="' + esc(n.title) + ' 상세 보기">' +
+      (loan ? '<span class="card-flag">융자·보증 · 무상 아님</span>' : (n.paid ? '<span class="card-flag paid">유료 · 무상 지원 아님</span>' : '')) +
       '<div class="card-top">' +
         '<span class="badge cat">' + esc(cat.label) + '</span>' +
         '<span class="badge dday ' + d.cls + '">' + d.label + '</span>' +
