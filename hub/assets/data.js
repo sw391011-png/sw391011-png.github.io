@@ -4,7 +4,7 @@
    · visit  : 방문 집계 site 값이 id와 다를 때 지정 (같은 사이트의 하위 페이지)
    · gh     : GitHub 폴더 이름이 id와 다를 때 지정 */
 window.HUB_CATALOG = {
-  updated: "2026-12-14",
+  updated: "2026-12-20",
   base: "https://sw391011-png.github.io",
   repos: {
     root: "https://github.com/sw391011-png/sw391011-png.github.io",
@@ -28,6 +28,7 @@ window.HUB_CATALOG = {
     { id:"nbbang", name:"딱정산", desc:"1차·2차·중간합류 모임 N빵 정산기", cat:"fin", repo:"root", ads:true, auto:null, blog:null, added:"2026-12-06", updated:"2026-12-06" },
     { id:"cheongyak", name:"청약 계산기", desc:"가점 84점·특공 5종·정책대출 4종·예치금 한 번에 (무주택 기산일 자동)", cat:"fin", repo:"root", ads:true, auto:null, blog:null, added:"2026-12-09", updated:"2026-12-09" },
     { id:"percent", name:"상위 몇 %?", desc:"전국민 평균과 내 위치를 비교하는 판독기", cat:"fin", repo:"root", ads:true, auto:null, blog:null, added:"2026-12-06", updated:"2026-12-06" },
+    { id:"grant-radar", name:"지원금 레이더 PRO", desc:"소상공인·예비창업자 맞춤 정부·지자체 지원사업 24건 매칭 — 무상 지원금과 정책자금 융자 구분, 마감 D-Day·서류 체크리스트·알림 신청", cat:"fin", repo:"root", ads:true, auto:null, blog:null, added:"2026-12-20", updated:"2026-12-20" },
     { id:"bonjeon", name:"본전뽑기", desc:"산 물건의 1회당 비용과 본전 달성률 계산", cat:"fin", repo:"root", ads:true, auto:null, blog:{ kind:"nv", url:"https://blog.naver.com/orachacha_/" }, added:"2026-12-01", updated:"2026-12-03" },
 
     /* ── 쇼핑·혜택 ── */
