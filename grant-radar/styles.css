@@ -254,6 +254,7 @@ img,svg{display:block}
 .card.cat-loan{--c:#c02626; --c-soft:var(--red-soft); --c-line:var(--red-line)}
 .card.is-expired{opacity:.62}
 .card.is-featured{border-color:#9db9ff; background:linear-gradient(180deg,color-mix(in srgb, var(--brand-soft) 55%, var(--surface)), var(--surface) 55%)}
+.card.has-flag{padding-top:30px}
 .card-top{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px}
 .badge{display:inline-flex; align-items:center; gap:4px; font-size:11.5px; font-weight:800; letter-spacing:.01em; padding:4px 9px; border-radius:999px; border:1px solid transparent; white-space:nowrap}
 .badge.cat{background:var(--c-soft); color:var(--c); border-color:var(--c-line)}

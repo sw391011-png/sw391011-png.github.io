@@ -257,18 +257,22 @@
   function renderSummary(matched, list) {
     var open = list.filter(function (n) { return ddayInfo(n).status !== "expired"; });
     var soon = open.filter(function (n) { var d = ddayInfo(n); return d.days != null && d.days <= 7; });
-    var freeSum = 0, loanSum = 0, freeCnt = 0;
+    var freeSum = 0, loanSum = 0, freeCnt = 0, loanCnt = 0;
     open.forEach(function (n) {
-      if (n.category === "loan") { if (n.amount) loanSum += n.amount; }
-      else if (n.amount) { freeSum += n.amount; freeCnt++; }
+      if (n.category === "loan") { loanCnt++; if (n.amount) loanSum += n.amount; }
+      else { freeCnt++; if (n.amount) freeSum += n.amount; }
     });
+    var freeBig = freeCnt === 0 ? "해당 없음" : (freeSum ? "최대 " + wonShort(freeSum) : "금액 공고문 확인");
+    var loanBig = loanCnt === 0 ? "해당 없음" : (loanSum ? "최대 " + wonShort(loanSum) : "한도 공고문 확인");
+    var freeEm = freeCnt === 0 ? "이 조건의 공고는 모두 융자(대출)입니다" : ("바우처·현금·설비·교육 " + freeCnt + "건 · 갚지 않아도 되는 지원");
+    var loanEm = loanCnt === 0 ? "이 조건의 공고는 모두 무상 지원입니다" : "대출 · 상환 의무 있음 (무상 지원금 아님)";
     var html = '<div class="summary-main">' +
       '<div class="sum-count"><strong>' + list.length + '</strong><span>건 매칭 (조건 ' + matched + '건 중)</span></div>' +
       '<ul class="sum-facts">' +
         '<li><span>지금 신청 가능</span><b>' + open.length + '건</b><em>마감 전 공고 기준</em></li>' +
         '<li><span>7일 내 마감</span><b>' + soon.length + '건</b><em>D-7 이내 · 서둘러 확인</em></li>' +
-        '<li class="free"><span>무상 지원 상한 합계</span><b>' + (freeSum ? "최대 " + wonShort(freeSum) : "금액 공고문 확인") + '</b><em>바우처·현금·설비·교육 ' + freeCnt + '건 · 갚지 않아도 되는 지원</em></li>' +
-        '<li class="loan"><span>정책자금 융자 한도 합계</span><b>' + (loanSum ? "최대 " + wonShort(loanSum) : "한도 공고문 확인") + '</b><em>대출 · 상환 의무 있음 (무상 지원금 아님)</em></li>' +
+        '<li class="free"><span>무상 지원 상한 합계</span><b>' + freeBig + '</b><em>' + freeEm + '</em></li>' +
+        '<li class="loan"><span>정책자금 융자 한도 합계</span><b>' + loanBig + '</b><em>' + loanEm + '</em></li>' +
       '</ul></div>' +
       '<p class="sum-note">※ 금액은 각 공고문에 적힌 최대 한도를 단순 합산한 참고값입니다. 여러 공고를 동시에 받는 것을 보장하지 않으며, 공고별 중복 수혜 제한·자부담·심사 결과에 따라 달라집니다. 선정·수령 여부는 사업 수행기관이 판단합니다.</p>';
     $("#resultSummary").innerHTML = html;
@@ -285,7 +289,7 @@
     var expired = d.status === "expired";
     var loan = n.category === "loan";
     var deadlineTxt = n.deadline ? ("~ " + fmtDeadline(n.deadline)) : (n.deadlineNote || "상시");
-    return '<article class="card cat-' + n.category + (expired ? " is-expired" : "") + (n.featured ? " is-featured" : "") + '" data-id="' + n.id + '" tabindex="0" aria-label="' + esc(n.title) + ' 상세 보기">' +
+    return '<article class="card cat-' + n.category + (expired ? " is-expired" : "") + (n.featured ? " is-featured" : "") + (loan ? " has-flag" : "") + '" data-id="' + n.id + '" tabindex="0" aria-label="' + esc(n.title) + ' 상세 보기">' +
       (loan ? '<span class="card-flag">대출 · 상환 필요</span>' : '') +
       '<div class="card-top">' +
         '<span class="badge cat">' + esc(cat.label) + '</span>' +
@@ -321,7 +325,7 @@
     var v = computeView();
     renderChips();
     renderTabs(v.base);
-    renderSummary(v.condMatched.length, v.list);
+    renderSummary(v.base.length, v.list);
     renderHero();
     renderCondBox();
     $("#noticeList").innerHTML = v.list.map(cardHTML).join("");
