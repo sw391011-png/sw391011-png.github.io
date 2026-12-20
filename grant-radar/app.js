@@ -1,8 +1,4 @@
-/* 지원금 레이더 PRO — app.js (2026-12)
- * · 공식 공고 데이터(data.js)를 조건별로 필터·정렬하고, 상세 시트·서류 체크리스트·알림 신청을 처리합니다.
- * · 조건·체크리스트·알림 상태는 이 브라우저(localStorage)에만 저장됩니다.
- * · 웹 푸시를 켜면 조건이 랭킹킹·약체크와 같은 Supabase push_upsert에 __grantradar 키로 등록됩니다.
- */
+/* 지원금 레이더: 공식 공고 탐색, 기기 내 저장 및 마감 체크 */
 (function () {
   "use strict";
 
@@ -17,21 +13,17 @@
     theme: "grant_radar_theme_v1",
     docs: "grant_radar_docs_v1",
     alert: "grant_radar_alert_v1",
-    pro: "grant_radar_pro_v1"
+    pro: "grant_radar_pro_v1",
+    tracking: "grant_radar_tracking_v1"
   };
 
-  /* 랭킹킹·약체크와 같은 공용 Supabase 프로젝트와 VAPID 공개키 (개인키는 저장소에 없음) */
+  // Existing users may revoke a previous opt-in; no new subscriptions or contacts are sent.
   var PUSH = {
     SB_URL: "https://tzhbjhojehlomjwqyufi.supabase.co",
     SB_KEY: "sb_publishable_pirg3EnA1JhTNSN9CVRE7g_MhNz2Niu",
-    VAPID: "BIlMIsYhidvdvKsOifRRdZHU-nYyg6dhDDFypev13SxOeqogMPWwFvPXHvMTseKVaNpcb11pMnKB31k7fnafwI0",
-    SW_URL: "./sw.js",
-    SCOPE: "/grant-radar/",
-    sub: null,
-    reg: null,
-    timer: null,
-    busy: false
+    SCOPE: "/grant-radar/"
   };
+  var oldSubscription = null;
 
   var state = {
     region: "all",
@@ -39,13 +31,13 @@
     biz: "all",
     revenue: "all",
     age: "all",
+    city: "", opened: "", revenue2025: "", savedOnly: false,
     type: "all",
     sort: "urgent",
     showExpired: false,
     openId: null
   };
 
-  var alertState = { plan: "free", contact: "", ts: null };  /* 서버(푸시)에 등록된 알림 상태 */
 
   /* ── 저장소 helpers ─────────────────────────────── */
   function storeGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -72,22 +64,6 @@
     var t = kstShift(iso);
     return fmtDate(iso) + " " + pad(t.getUTCHours()) + ":" + pad(t.getUTCMinutes());
   }
-  /* 마감일이 날짜만 확정된 공고(23:59:59로 둔 값)는 시각을 보여주지 않고 날짜만 표시 */
-  function fmtDeadline(iso) {
-    if (!iso) return "";
-    var t = kstShift(iso);
-    if (t.getUTCHours() === 23 && t.getUTCMinutes() === 59) return fmtDate(iso);
-    return fmtDateTime(iso);
-  }
-  function wonShort(n) {
-    if (n == null) return "";
-    var man = Math.round(n / 10000);
-    if (man >= 10000) {
-      var eok = Math.floor(man / 10000), rem = man % 10000;
-      return eok + "억" + (rem ? " " + rem.toLocaleString("ko-KR") + "만" : "") + "원";
-    }
-    return man.toLocaleString("ko-KR") + "만원";
-  }
   function labelOf(list, id) {
     for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i].label;
     return id;
@@ -97,13 +73,27 @@
     return null;
   }
   function ddayInfo(n) {
-    if (!n.deadline) return { status: "open", label: "상시", cls: "d-open", days: null };
-    var now = new Date(), dl = new Date(n.deadline);
-    if (now.getTime() > dl.getTime()) return { status: "expired", label: "마감", cls: "d-over", days: null };
-    var days = dayNum(kstDateKey(dl)) - dayNum(kstDateKey(now));
-    if (days <= 0) return { status: "today", label: "D-DAY", cls: "d-hot", days: 0 };
-    var cls = days <= 3 ? "d-hot" : (days <= 7 ? "d-soon" : "d-normal");
-    return { status: "open", label: "D-" + days, cls: cls, days: days };
+    var now = new Date(), today = kstDateKey(now), dl = n.deadline ? new Date(n.deadline) : null;
+    var day = n.deadlineDate || (dl && kstDateKey(dl));
+    var days = day ? dayNum(day) - dayNum(today) : null;
+    if (n.closed || (dl && now.getTime() >= dl.getTime()) || (days != null && days < 0))
+      return { status: "expired", label: "마감", cls: "d-over", days: null };
+    if (n.start && now.getTime() < new Date(n.start).getTime())
+      return { status: "upcoming", label: "접수 예정", cls: "d-normal", days: null };
+    if (n.budgetLimited || /예산\s*소진|선착순/.test(n.deadlineNote || ""))
+      return { status: "check", label: "예산·접수 확인", cls: "d-soon", days: null };
+    var verified = n.verifiedAt || DATA.verifiedAt;
+    if (!verified || dayNum(today) - dayNum(verified) > 7)
+      return { status: "check", label: "최신 공고 확인", cls: "d-normal", days: null };
+    if (!n.start || !dl)
+      return { status: "check", label: "접수 상태 확인", cls: "d-normal", days: null };
+    if (days === 0) return { status: "open", label: "오늘 마감", cls: "d-hot", days: 0 };
+    return { status: "open", label: "D-" + days, cls: days <= 3 ? "d-hot" : (days <= 7 ? "d-soon" : "d-normal"), days: days };
+  }
+
+  function deadlineText(n) {
+    return n.deadline ? fmtDateTime(n.deadline) :
+      (n.deadlineDate ? n.deadlineDate + " (마감 시각 원문 확인)" : (n.deadlineNote || "공고문 확인"));
   }
 
   /* ── 조건 저장/불러오기 ─────────────────────────── */
@@ -115,22 +105,17 @@
     if (c.biz) state.biz = c.biz;
     if (c.revenue) state.revenue = c.revenue;
     if (c.age) state.age = c.age;
+    state.city = c.city || ""; state.opened = c.opened || "";
+    state.revenue2025 = /^\d{1,13}$/.test(c.revenue2025 || "") ? c.revenue2025 : "";
   }
   function saveCond() {
-    storeJSONSet(LS.cond, { region: state.region, industry: state.industry, biz: state.biz, revenue: state.revenue, age: state.age });
+    storeJSONSet(LS.cond, { region: state.region, industry: state.industry, biz: state.biz, revenue: state.revenue, age: state.age, city: state.city, opened: state.opened, revenue2025: state.revenue2025 });
   }
-  function savedAlert() {
-    var a = storeJSON(LS.alert, null);
-    if (a && typeof a === "object") {
-      alertState.plan = a.plan || "free";
-      alertState.contact = a.contact || "";
-      alertState.ts = a.ts || null;
-    }
-  }
-
   /* ── 매칭 로직 ───────────────────────────────────── */
   var DIMS = ["region", "industry", "biz", "revenue", "age"];
   function matchesDim(n, dim, val) {
+    if (dim === "revenue" && n.id === "voucher-2026" && state.revenue2025 !== "")
+      return +state.revenue2025 > 0 && +state.revenue2025 < 104000000;
     if (val === "all") return true;
     if (dim === "region") {
       /* '전국' 공고는 모든 지역에 노출, 시·도 공고는 선택 지역과 같을 때만 */
@@ -151,6 +136,7 @@
       return true;
     }
     if (dim === "age") {
+      if (n.openedBy) return true; // handled by the exact opening-date rule
       var ab = null; DATA.ageBands.forEach(function (b) { if (b.id === val) ab = b; });
       if (ab) {
         var amin = n.ageMin == null ? 0 : n.ageMin;
@@ -161,13 +147,20 @@
     }
     return true;
   }
+  function matchesSpecific(n, region) {
+    if (n.locality && state.city && region === state.region && state.city !== n.locality) return false;
+    if (n.openedBy && state.opened && state.opened > n.openedBy) return false;
+    return true;
+  }
+
   function matchesCond(n) {
+    if (!matchesSpecific(n, state.region)) return false;
     for (var i = 0; i < DIMS.length; i++) { if (!matchesDim(n, DIMS[i], state[DIMS[i]])) return false; }
     return true;
   }
   function countFor(dim, val) {
     return DATA.notices.filter(function (n) {
-      if (ddayInfo(n).status === "expired") return false;
+      if (ddayInfo(n).status === "expired" || !matchesSpecific(n, dim === "region" ? val : state.region)) return false;
       for (var i = 0; i < DIMS.length; i++) {
         var d = DIMS[i];
         if (!matchesDim(n, d, d === dim ? val : state[d])) return false;
@@ -178,9 +171,9 @@
 
   function urgencyKey(n) {
     var d = ddayInfo(n);
-    if (d.status === "expired") return 3e15 + new Date(n.deadline).getTime();
-    if (!n.deadline) return 2e15 + (n.amount ? -n.amount : 0);
-    return new Date(n.deadline).getTime();
+    var t = n.deadline ? Date.parse(n.deadline) : (n.deadlineDate ? Date.parse(n.deadlineDate + "T00:00:00+09:00") : 2e12);
+    var offset = {open: 0, upcoming: 1e13, check: 2e13, expired: 3e13};
+    return offset[d.status] + t;
   }
   function sortList(list) {
     return list.slice().sort(function (a, b) {
@@ -212,7 +205,7 @@
 
   /* ── 히어로/보드 ───────────────────────────────── */
   function renderHero() {
-    var open = DATA.notices.filter(function (n) { var d = ddayInfo(n); return d.status !== "expired"; });
+    var open = DATA.notices.filter(function (n) { var d = ddayInfo(n); return d.status === "open"; });
     var soon = open.filter(function (n) { var d = ddayInfo(n); return d.days != null && d.days <= 7; });
     var free = open.filter(function (n) { return n.category !== "loan"; });
     var loan = open.filter(function (n) { return n.category === "loan"; });
@@ -222,7 +215,7 @@
     $("#statFree").textContent = free.length;
     $("#statLoan").textContent = loan.length;
 
-    var urgent = sortList(open.filter(function (n) { return n.deadline; })).slice(0, 4);
+    var urgent = open.filter(function (n) { return n.deadline; }).sort(function (a,b) { return urgencyKey(a)-urgencyKey(b); }).slice(0, 4);
     $("#urgentCount").textContent = open.filter(function (n) { var d = ddayInfo(n); return d.days != null && d.days <= 7; }).length;
     $("#urgentList").innerHTML = urgent.map(function (n) {
       var d = ddayInfo(n);
@@ -235,10 +228,7 @@
       var fd = ddayInfo(f);
       var el = $("#featureDday");
       el.textContent = fd.label;
-      if (fd.status === "expired") {
-        $(".fc-tag").textContent = "접수 마감된 공고입니다";
-        el.style.opacity = ".7";
-      }
+      $(".fc-tag").textContent = fd.status === "expired" ? "접수 마감 공고" : (fd.status === "check" ? "예산·접수 상태 확인" : fd.status === "upcoming" ? "접수 예정" : "공고상 접수 기간");
     }
   }
 
@@ -255,31 +245,22 @@
 
   /* ── 요약 ──────────────────────────────────────── */
   function renderSummary(matched, list) {
-    var open = list.filter(function (n) { return ddayInfo(n).status !== "expired"; });
-    var soon = open.filter(function (n) { var d = ddayInfo(n); return d.days != null && d.days <= 7; });
-    var freeSum = 0, loanSum = 0, freeCnt = 0, loanCnt = 0;
-    open.forEach(function (n) {
-      if (n.category === "loan") { loanCnt++; if (n.amount) loanSum += n.amount; }
-      else { freeCnt++; if (n.amount) freeSum += n.amount; }
-    });
-    var freeBig = freeCnt === 0 ? "해당 없음" : (freeSum ? "최대 " + wonShort(freeSum) : "금액 공고문 확인");
-    var loanBig = loanCnt === 0 ? "해당 없음" : (loanSum ? "최대 " + wonShort(loanSum) : "한도 공고문 확인");
-    var freeEm = freeCnt === 0 ? "이 조건의 공고는 모두 융자(대출)입니다" : ("바우처·현금·설비·교육 " + freeCnt + "건 · 갚지 않아도 되는 지원");
-    var loanEm = loanCnt === 0 ? "이 조건의 공고는 모두 무상 지원입니다" : "대출 · 상환 의무 있음 (무상 지원금 아님)";
-    var html = '<div class="summary-main">' +
-      '<div class="sum-count"><strong>' + list.length + '</strong><span>건 매칭 (조건 ' + matched + '건 중)</span></div>' +
-      '<ul class="sum-facts">' +
-        '<li><span>지금 신청 가능</span><b>' + open.length + '건</b><em>마감 전 공고 기준</em></li>' +
-        '<li><span>7일 내 마감</span><b>' + soon.length + '건</b><em>D-7 이내 · 서둘러 확인</em></li>' +
-        '<li class="free"><span>무상 지원 상한 합계</span><b>' + freeBig + '</b><em>' + freeEm + '</em></li>' +
-        '<li class="loan"><span>정책자금 융자 한도 합계</span><b>' + loanBig + '</b><em>' + loanEm + '</em></li>' +
-      '</ul></div>' +
-      '<p class="sum-note">※ 금액은 각 공고문에 적힌 최대 한도를 단순 합산한 참고값입니다. 여러 공고를 동시에 받는 것을 보장하지 않으며, 공고별 중복 수혜 제한·자부담·심사 결과에 따라 달라집니다. 선정·수령 여부는 사업 수행기관이 판단합니다.</p>';
-    $("#resultSummary").innerHTML = html;
+    var statuses = list.map(ddayInfo);
+    function count(status) { return statuses.filter(function (d) { return d.status === status; }).length; }
+    var soon = statuses.filter(function (d) { return d.status === "open" && d.days >= 0 && d.days <= 7; }).length;
+    var free = list.filter(function (n) { return n.category !== "loan"; }).length;
+    $("#resultSummary").innerHTML = '<div class="summary-main">' +
+      '<div class="sum-count"><strong>' + list.length + '</strong><span>건 탐색 결과 (' + matched + '건 중)</span></div>' +
+      '<ul class="sum-facts"><li><span>공고상 접수 기간</span><b>' + count("open") + '건</b><em>7일 이내 마감 ' + soon + '건</em></li>' +
+      '<li><span>접수 예정 / 상태 확인</span><b>' + count("upcoming") + ' / ' + count("check") + '건</b></li>' +
+      '<li class="free"><span>무상 지원 등</span><b>' + free + '건</b></li>' +
+      '<li class="loan"><span>융자·보증</span><b>' + (list.length-free) + '건</b><em>무상 지원금 아님</em></li></ul></div>' +
+      '<p class="sum-note">탐색 결과는 신청 자격을 확정하지 않아요. 공고별 한도, 자부담, 중복 제한과 실제 접수 여부는 공식 원문에서 확인하세요.</p>';
   }
 
   /* ── 카드 ──────────────────────────────────────── */
   function regionText(n) {
+    if (n.locality) return n.locality;
     if (n.regions.indexOf("전국") !== -1) return "전국";
     return n.regions.map(function (r) { return labelOf(DATA.regions, r); }).join("·");
   }
@@ -288,34 +269,34 @@
     var d = ddayInfo(n);
     var expired = d.status === "expired";
     var loan = n.category === "loan";
-    var deadlineTxt = n.deadline ? ("~ " + fmtDeadline(n.deadline)) : (n.deadlineNote || "상시");
+    var deadlineTxt = deadlineText(n);
     return '<article class="card cat-' + n.category + (expired ? " is-expired" : "") + (n.featured ? " is-featured" : "") + (loan ? " has-flag" : "") + '" data-id="' + n.id + '" tabindex="0" aria-label="' + esc(n.title) + ' 상세 보기">' +
-      (loan ? '<span class="card-flag">대출 · 상환 필요</span>' : '') +
+      (loan ? '<span class="card-flag">융자·보증 · 무상 아님</span>' : '') +
       '<div class="card-top">' +
         '<span class="badge cat">' + esc(cat.label) + '</span>' +
         '<span class="badge dday ' + d.cls + '">' + d.label + '</span>' +
       '</div>' +
       '<h3 class="card-title">' + esc(n.title) + '</h3>' +
       '<p class="card-org">' + esc(n.org) + ' · ' + esc(n.operator) + '</p>' +
-      '<div class="card-amount"><strong>' + esc(n.amountLabel) + '</strong>' + (loan ? '<span>융자(대출) · 상환 의무 있음</span>' : (n.amountNote ? '<span>' + esc(n.amountNote) + '</span>' : '')) + '</div>' +
+      '<div class="card-amount"><strong>' + esc(n.amountLabel) + '</strong>' + (loan ? '<span>융자·보증 · 조건 원문 확인</span>' : (n.amountNote ? '<span>' + esc(n.amountNote) + '</span>' : '')) + '</div>' +
       '<p class="card-target">' + esc(n.target) + '</p>' +
       '<div class="card-meta">' +
         '<span class="meta-pill">📍 ' + esc(regionText(n)) + '</span>' +
         '<span class="meta-pill">🗓 ' + esc(deadlineTxt) + '</span>' +
+        '<span class="meta-pill">자격 확인 필요</span>' +
+        (tracking(n.id) === 'done' ? '<span class="meta-pill">신청 완료 체크됨</span>' : '') +
       '</div>' +
       '<div class="card-foot">' +
         '<button type="button" class="btn ghost sm detail-btn" data-open="' + n.id + '">자세히 보기</button>' +
-        (n.applyUrl
-          ? '<a class="card-link" href="' + esc(n.applyUrl) + '" target="_blank" rel="noopener noreferrer">공식 신청 →</a>'
-          : '<button type="button" class="card-link" data-open="' + n.id + '">신청 방법 →</button>') +
+        '<a class="card-link" href="' + esc(n.sourceUrl) + '" target="_blank" rel="noopener noreferrer">공고 원문 →</a>' +
       '</div>' +
     '</article>';
   }
 
   function computeView() {
-    var condMatched = DATA.notices.filter(matchesCond);
+    var condMatched = DATA.notices.filter(function (n) { return state.savedOnly ? !!tracking(n.id) : matchesCond(n); });
     /* 타입 탭 카운트: 조건 + 만료 토글 반영, 타입 필터만 빼고 */
-    var base = condMatched.filter(function (n) { return state.showExpired || ddayInfo(n).status !== "expired"; });
+    var base = condMatched.filter(function (n) { return state.savedOnly || state.showExpired || ddayInfo(n).status !== "expired"; });
     var list = base.filter(function (n) { return state.type === "all" || n.category === state.type; });
     list = sortList(list);
     return { condMatched: condMatched, base: base, list: list };
@@ -327,7 +308,7 @@
     renderTabs(v.base);
     renderSummary(v.base.length, v.list);
     renderHero();
-    renderCondBox();
+    renderSpecificFields();
     $("#noticeList").innerHTML = v.list.map(cardHTML).join("");
     $("#emptyState").hidden = v.list.length !== 0;
     $("#listNote").hidden = v.list.length === 0;
@@ -349,28 +330,28 @@
     var loan = n.category === "loan";
     var checkedArr = docsFor(n.id);
     var startTxt = n.start ? fmtDate(n.start) : null;
-    var endTxt = n.deadline ? fmtDeadline(n.deadline) : (n.deadlineNote || "상시");
+    var endTxt = deadlineText(n);
     var period = startTxt ? (startTxt + " ~ " + endTxt) : endTxt;
     var h = '';
     h += '<div class="m-badges">' +
       '<span class="badge cat-' + n.category + '">' + esc(cat.label) + '</span>' +
       '<span class="badge dday ' + d.cls + '">' + d.label + '</span>' +
       (n.badge ? '<span class="badge" style="background:var(--surface-3);color:var(--ink-2);border-color:var(--line)">' + esc(n.badge) + '</span>' : '') +
-      (loan ? '<span class="badge" style="background:var(--red);color:#fff;border-color:var(--red)">대출 · 상환 필요</span>' : '') +
+      (loan ? '<span class="badge" style="background:var(--red);color:#fff;border-color:var(--red)">융자·보증 · 무상 아님</span>' : '') +
       '</div>';
     h += '<h2 id="mTitle">' + esc(n.title) + '</h2>';
     h += '<p class="m-org">' + esc(n.org) + ' · ' + esc(n.operator) + '</p>';
     h += '<div class="m-amount' + (loan ? " loan" : "") + '">' +
-      (loan ? '<span class="m-loan-flag">정책자금 융자(대출) — 무상 지원금이 아닙니다</span>' : '') +
+      (loan ? '<span class="m-loan-flag">융자·보증·금융지원 — 무상 지원금이 아닙니다</span>' : '') +
       '<strong>' + esc(n.amountLabel) + '</strong>' +
       (n.amountNote ? '<p>' + esc(n.amountNote) + '</p>' : '') + '</div>';
     h += '<dl class="m-facts">' +
-      '<div><dt>지원 유형</dt><dd>' + esc(cat.label) + (loan ? ' · 대출' : '') + '</dd></div>' +
+      '<div><dt>지원 유형</dt><dd>' + esc(cat.label) + '</dd></div>' +
       '<div><dt>신청 기간</dt><dd>' + esc(period) + '</dd></div>' +
       '<div><dt>마감 안내</dt><dd>' + esc(n.deadlineNote || "공고문 확인") + '</dd></div>' +
       '<div><dt>지원 지역</dt><dd>' + esc(regionText(n)) + '</dd></div>' +
       '<div><dt>문의처</dt><dd>' + esc(n.contact) + '</dd></div>' +
-      '<div><dt>공고 확인일</dt><dd>' + esc(DATA.verifiedLabel) + '</dd></div>' +
+      '<div><dt>공고 확인일</dt><dd>' + esc(n.verifiedAt || DATA.verifiedLabel) + '</dd></div>' +
       '</dl>';
     h += '<section class="m-sec' + (loan ? " m-loan-sec" : "") + '"><h3>지원 대상</h3><p>' + esc(n.target) + '</p>';
     if (n.eligibility && n.eligibility.length) {
@@ -385,11 +366,19 @@
     h += '<section class="m-sec"><h3>신청 방법</h3><p class="m-contact">' + esc(n.applyNote || "공고문 원문을 확인하세요.") + '</p></section>';
     if (n.caution) h += '<div class="m-caution"><strong>꼭 확인하세요</strong>' + esc(n.caution) + '</div>';
     h += '<div class="m-actions">' +
-      (n.applyUrl ? '<a class="btn primary' + (loan ? " loan-cta" : "") + '" href="' + esc(n.applyUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(n.applyLabel || "공식 신청 페이지") + ' →</a>' : '') +
+      (n.applyUrl && d.status !== 'expired' && d.status !== 'upcoming' ? '<a class="btn primary' + (loan ? " loan-cta" : "") + '" href="' + esc(n.applyUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(n.applyLabel || "공식 신청 페이지") + ' →</a>' : '') +
       '<a class="btn ghost" href="' + esc(n.sourceUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(n.sourceLabel || "공고 원문 보기") + ' →</a>' +
       '</div>';
-    h += '<p class="m-legal">' + esc(DATA.legalLine) + '</p>';
-    h += '<p class="m-verified">공고 원문 확인일 ' + esc(DATA.verifiedLabel) + ' · 금액·마감일은 변경될 수 있으니 신청 전 원문을 다시 확인하세요.</p>';
+    var tr = tracking(n.id);
+    h += '<div class="m-actions"><button type="button" class="btn ghost" data-track="save">' +
+      (tr ? '저장 해제' : '관심 공고 저장') + '</button>' +
+      (tr ? '<button type="button" class="btn ghost" data-track="done">' +
+        (tr === "done" ? "신청 완료 체크 해제" : "신청 완료 체크") + '</button>' : '') +
+      ((n.deadline || n.deadlineDate) && d.status !== "expired" ?
+        '<button type="button" class="btn ghost" data-track="calendar">마감 달력 파일</button>' : '') +
+      '</div><p class="m-legal">저장·완료 체크는 이 브라우저에만 남아요. 달력에는 파일을 직접 추가해야 해요.</p>';
+    h += '<p class="m-legal">'  + esc(DATA.legalLine) + '</p>';
+    h += '<p class="m-verified">공고 원문 확인일 ' + esc(n.verifiedAt || DATA.verifiedLabel) + ' · 금액·마감일은 변경될 수 있으니 신청 전 원문을 다시 확인하세요.</p>';
     return h;
   }
 
@@ -403,7 +392,7 @@
 
   function openModal(id) {
     var n = noticeById(id); if (!n) return;
-    lastFocus = document.activeElement;
+    if (modal.hidden) lastFocus = document.activeElement;
     state.openId = id;
     $("#modalBody").innerHTML = modalHTML(n);
     modal.hidden = false;
@@ -424,7 +413,8 @@
     modal.hidden = true;
     document.body.style.overflow = "";
     state.openId = null;
-    if (lastFocus && lastFocus.focus) { try { lastFocus.focus(); } catch (e) {} }
+    if (lastFocus && lastFocus.isConnected) lastFocus.focus();
+    else $("#savedOnly").focus();
   }
 
   /* ── 토스트 ────────────────────────────────────── */
@@ -438,230 +428,95 @@
   }
 
   /* ── 알림(웹 푸시) ─────────────────────────────── */
-  function b64uToBytes(s) {
-    var b = atob(s.replace(/-/g, "+").replace(/_/g, "/")), arr = new Uint8Array(b.length);
-    for (var i = 0; i < b.length; i++) arr[i] = b.charCodeAt(i);
-    return arr;
-  }
-  function bytesToB64u(buf) {
-    var bytes = new Uint8Array(buf), s = "";
-    for (var i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
-    return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-  }
-  function pushSupported() {
-    return ("serviceWorker" in navigator) && ("PushManager" in window) && ("Notification" in window) && window.isSecureContext !== false;
-  }
-  function sbPost(fn, body) {
-    return fetch(PUSH.SB_URL + "/rest/v1/rpc/" + fn, {
-      method: "POST", cache: "no-store",
-      headers: { "apikey": PUSH.SB_KEY, "Authorization": "Bearer " + PUSH.SB_KEY, "Content-Type": "application/json", "Accept": "application/json" },
-      body: JSON.stringify(body)
-    });
-  }
-  function alertPayload() {
-    return {
-      v: 1,
-      site: "grant-radar",
-      plan: alertState.plan || "free",
-      cond: { region: state.region, industry: state.industry, biz: state.biz, revenue: state.revenue, age: state.age },
-      contact: alertState.contact || "",
-      ts: Date.now()
-    };
-  }
-  function pushKeywords() {
-    var out = [];
-    if (state.region !== "all") out.push("지역:" + labelOf(DATA.regions, state.region));
-    if (state.industry !== "all") out.push("업종:" + labelOf(DATA.industries, state.industry));
-    if (state.biz !== "all") out.push("형태:" + labelOf(DATA.bizforms, state.biz));
-    return out.slice(0, 8);
-  }
-  function pushSync() {
-    var sub = PUSH.sub;
-    if (!sub) return Promise.resolve(false);
-    var targets = {}; targets["__grantradar"] = alertPayload();
-    return sbPost("push_upsert", {
-      p_endpoint: sub.endpoint,
-      p_p256dh: bytesToB64u(sub.getKey("p256dh")),
-      p_auth: bytesToB64u(sub.getKey("auth")),
-      p_targets: targets,
-      p_keywords: pushKeywords(),
-      p_ua: String(navigator.userAgent || "").slice(0, 180)
-    }).then(function (r) { return r.ok; }).catch(function () { return false; });
-  }
-  function pushSyncSoon() {
-    if (!PUSH.sub) return;
-    clearTimeout(PUSH.timer);
-    PUSH.timer = setTimeout(function () { pushSync(); }, 1200);
-  }
-  function refreshPushSub() {
-    if (!pushSupported() || !navigator.serviceWorker.getRegistration) return Promise.resolve(null);
-    return navigator.serviceWorker.getRegistration(PUSH.SCOPE).then(function (reg) {
-      PUSH.reg = reg || null;
-      return reg ? reg.pushManager.getSubscription() : null;
+  function showLegacyOptOut() {
+    var remove = $("#removeLegacy");
+    var msg = $("#legacyStatus");
+    if (!navigator.serviceWorker || !window.PushManager) return;
+    navigator.serviceWorker.getRegistration(PUSH.SCOPE).then(function (reg) {
+      var expected = new URL(PUSH.SCOPE, location.origin).href;
+      return reg && reg.scope === expected && reg.pushManager ? reg.pushManager.getSubscription() : null;
     }).then(function (sub) {
-      PUSH.sub = sub || null;
-      updateAlertUI();
-      return PUSH.sub;
-    }).catch(function () { PUSH.sub = null; updateAlertUI(); return null; });
-  }
-  function enablePush() {
-    if (PUSH.busy) return Promise.resolve({ ok: false, reason: "busy" });
-    if (!pushSupported()) return Promise.resolve({ ok: false, reason: "unsupported" });
-    if (Notification.permission === "denied") return Promise.resolve({ ok: false, reason: "denied" });
-    PUSH.busy = true;
-    return navigator.serviceWorker.register(PUSH.SW_URL, { scope: PUSH.SCOPE })
-      .then(function (reg) {
-        PUSH.reg = reg;
-        return Notification.requestPermission().then(function (perm) {
-          if (perm !== "granted") return { ok: false, reason: "permission" };
-          return reg.pushManager.getSubscription().then(function (sub) {
-            if (sub) return sub;
-            return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64uToBytes(PUSH.VAPID) });
-          }).then(function (sub) {
-            PUSH.sub = sub;
-            return pushSync().then(function (ok) { return { ok: !!ok, reason: ok ? "" : "save" }; });
-          });
+      oldSubscription = sub;
+      remove.hidden = !sub;
+    }).catch(function () {});
+    remove.addEventListener("click", async function () {
+      if (!oldSubscription) return;
+      remove.disabled = true;
+      try {
+        var r = await fetch(PUSH.SB_URL + "/rest/v1/rpc/push_delete", {
+          method: "POST", cache: "no-store", headers: {
+            "apikey": PUSH.SB_KEY, "Authorization": "Bearer " + PUSH.SB_KEY, "Content-Type": "application/json"
+          }, body: JSON.stringify({ p_endpoint: oldSubscription.endpoint })
         });
-      })
-      .catch(function (e) { return { ok: false, reason: String((e && e.name) || e || "error") }; })
-      .then(function (res) { PUSH.busy = false; updateAlertUI(); return res; });
-  }
-  function disablePush() {
-    var sub = PUSH.sub;
-    if (!sub) return Promise.resolve(true);
-    PUSH.busy = true;
-    var del = sbPost("push_delete", { p_endpoint: sub.endpoint }).catch(function () {});
-    return del.then(function () { return sub.unsubscribe().catch(function () { return false; }); })
-      .then(function () {
-        PUSH.sub = null; PUSH.busy = false;
-        alertState.plan = "free"; alertState.ts = null;
-        storeJSONSet(LS.alert, { plan: "free", contact: alertState.contact, ts: null });
-        updateAlertUI();
-        return true;
-      }).catch(function () { PUSH.busy = false; updateAlertUI(); return false; });
-  }
-
-  function condTag(label, val) {
-    return '<span class="cond-tag' + (val !== "all" ? " on" : "") + '">' + esc(label) + '</span>';
-  }
-  function renderCondBox() {
-    var rb = null, ab = null;
-    DATA.revenueBands.forEach(function (b) { if (b.id === state.revenue) rb = b; });
-    DATA.ageBands.forEach(function (b) { if (b.id === state.age) ab = b; });
-    var html = '<p class="cb-title">현재 내 조건 (진단 결과 그대로 저장됩니다)</p><div class="cond-tags">' +
-      condTag("지역: " + labelOf(DATA.regions, state.region), state.region) +
-      condTag("업종: " + (state.industry === "all" ? "전체" : labelOf(DATA.industries, state.industry)), state.industry) +
-      condTag("형태: " + (state.biz === "all" ? "전체" : labelOf(DATA.bizforms, state.biz)), state.biz) +
-      condTag("매출: " + (rb ? rb.label : "전체"), state.revenue) +
-      condTag("연차: " + (ab ? ab.label : "전체"), state.age) +
-      '</div>';
-    $("#condBox").innerHTML = html;
-  }
-
-  function updateAlertUI() {
-    var on = !!PUSH.sub;
-    $("#pushBtnLabel").textContent = on ? "알림 끄기" : "무료 알림 받기 (원탭)";
-    var st = $("#pushState");
-    var fb = $("#pushFallback");
-    if (on) {
-      st.className = "ac-state ok";
-      st.textContent = "🔔 알림이 켜져 있습니다. 조건이 바뀌면 새 조건으로 자동 동기화됩니다.";
-      fb.hidden = true;
-    } else if (!pushSupported()) {
-      st.className = "ac-state";
-      st.textContent = "이 브라우저는 웹 푸시를 지원하지 않습니다.";
-      fb.hidden = false;
-      fb.textContent = "Chrome·Edge(PC/안드로이드) 등 웹 푸시를 지원하는 브라우저에서 다시 열면 원탭으로 켤 수 있어요. 지금 선택한 조건은 이 기기에 저장됩니다.";
-    } else if (window.Notification && Notification.permission === "denied") {
-      st.className = "ac-state err";
-      st.textContent = "이 브라우저에서 알림 권한이 차단되어 있습니다.";
-      fb.hidden = false;
-      fb.textContent = "주소창 왼쪽 사이트 설정 → 알림 → '허용'으로 바꾼 뒤 다시 눌러 주세요. 조건은 이 기기에 저장됩니다.";
-    } else {
-      st.className = "ac-state";
-      st.textContent = "아직 알림이 꺼져 있습니다. 버튼을 누르면 브라우저 알림 권한만 확인하고 바로 켜집니다.";
-      fb.hidden = true;
-    }
-  }
-
-  function handlePushBtn() {
-    if (PUSH.sub) {
-      disablePush().then(function () { toast("알림을 껐습니다."); });
-      return;
-    }
-    enablePush().then(function (res) {
-      if (res.ok) {
-        alertState.ts = Date.now();
-        storeJSONSet(LS.alert, { plan: alertState.plan || "free", contact: alertState.contact || "", ts: alertState.ts });
-        toast("알림을 켰습니다. 내 조건이 알림 서버에 등록됐어요.");
-      } else if (res.reason === "denied" || res.reason === "permission") {
-        toast("알림 권한이 허용되지 않았습니다. 브라우저 사이트 설정에서 알림을 허용해 주세요.");
-      } else if (res.reason === "unsupported") {
-        toast("이 브라우저에서는 웹 푸시를 켤 수 없어요. 조건은 이 기기에 저장됩니다.");
-      } else if (res.reason === "busy") {
-        return;
-      } else {
-        toast("알림 등록에 실패했습니다. 잠시 후 다시 시도해 주세요.");
-      }
-      updateAlertUI();
+        if (!r.ok) throw new Error("server");
+        if (!await oldSubscription.unsubscribe()) throw new Error("browser");
+        localStorage.removeItem(LS.alert); localStorage.removeItem(LS.pro);
+        remove.hidden = true; oldSubscription = null;
+        msg.textContent = "이 브라우저의 기존 알림 구독을 해제했어요.";
+      } catch (e) {
+        msg.textContent = "알림 해제를 완료하지 못했어요. 다시 시도하거나 사이트 문의처로 연락해 주세요.";
+      } finally { remove.disabled = false; }
     });
   }
 
-  /* ── PRO 사전 신청 ──────────────────────────────── */
-  function validContact(s) {
-    if (!s) return true;
-    if (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s)) return true;
-    if (/^0\d{1,2}-?\d{3,4}-?\d{4}$/.test(s.replace(/\s/g, ""))) return true;
-    return false;
-  }
-  function handleProSubmit(ev) {
-    ev.preventDefault();
-    var input = $("#proContact"), agree = $("#proAgree"), st = $("#proState");
-    var contact = (input.value || "").trim();
-    if (!agree.checked) {
-      st.className = "ac-state err";
-      st.textContent = "안내 연락 동의에 체크해 주세요.";
-      agree.focus();
-      return;
-    }
-    if (!validContact(contact)) {
-      st.className = "ac-state err";
-      st.textContent = "이메일 또는 휴대폰 번호 형식을 확인해 주세요.";
-      input.focus();
-      return;
-    }
-    alertState.plan = "pro";
-    alertState.contact = contact;
-    alertState.ts = Date.now();
-    storeJSONSet(LS.pro, { contact: contact, ts: alertState.ts, cond: { region: state.region, industry: state.industry, biz: state.biz, revenue: state.revenue, age: state.age } });
+  function tracking(id) { return storeJSON(LS.tracking, {})[id]; }
 
-    var finish = function (registered) {
-      if (registered) {
-        storeJSONSet(LS.alert, { plan: "pro", contact: contact, ts: alertState.ts });
-        st.className = "ac-state ok";
-        st.textContent = "PRO 사전 신청이 접수되었습니다. 결제는 아직 진행하지 않으며, 정식 오픈 시 등록한 연락처로 안내드립니다.";
-        toast("PRO 사전 신청이 접수되었습니다.");
-      } else {
-        st.className = "ac-state";
-        st.textContent = "PRO 사전 신청을 이 브라우저에 저장했습니다. 웹 알림 권한을 허용하면 조건과 신청 정보가 알림 서버에도 등록됩니다.";
-        toast("PRO 사전 신청이 이 기기에 저장되었습니다.");
+  function changeTracking(id, action) {
+    var m = storeJSON(LS.tracking, {});
+    if (action === "save") {
+      if (m[id]) delete m[id]; else m[id] = "saved";
+    } else if (m[id]) {
+      m[id] = m[id] === "done" ? "saved" : "done";
+    }
+    storeJSONSet(LS.tracking, m);
+    renderAll(); openModal(id);
+  }
+
+  function exportDeadline(n) {
+    if (!n || (!n.deadline && !n.deadlineDate)) return;
+    function clean(v) {
+      return String(v).replace(/\\/g, "\\\\").replace(/\r?\n/g,"\\n").replace(/[;,]/g,"\\$&");
+    }
+    function stamp(date) { return date.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, ""); }
+    var start = n.deadline ? "DTSTART:" + stamp(new Date(n.deadline)) : "DTSTART;VALUE=DATE:" + n.deadlineDate.replace(/-/g, "");
+    var lines = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Grant Radar//Deadline//KO","BEGIN:VEVENT",
+      "UID:" + n.id + "@sw391011-png.github.io", "DTSTAMP:" + stamp(new Date()), start,
+      "SUMMARY:" + clean("지원사업 마감 확인: " + n.title),
+      "DESCRIPTION:" + clean("접수 상태·시각은 원문 확인. " + (n.deadlineNote || "")),
+      "URL:" + n.sourceUrl, "END:VEVENT","END:VCALENDAR"];
+    // Fold at byte limits; a continuation starts with a single space.
+    var enc = new TextEncoder();
+    var folded = lines.map(function (line) {
+      var out = "", size = 0;
+      for (var ch of line) {
+        var bytes = enc.encode(ch).length;
+        if (size + bytes > 75) { out += "\r\n "; size = 1; }
+        out += ch; size += bytes;
       }
-      updateAlertUI();
-    };
-
-    if (PUSH.sub) {
-      pushSync().then(function (ok) { finish(!!ok); });
-    } else {
-      enablePush().then(function (res) {
-        if (res && res.ok) { finish(true); return; }
-        if (res && res.reason === "busy") return;
-        finish(false);
-        updateAlertUI();
-      });
-    }
+      return out;
+    }).join("\r\n") + "\r\n";
+    var url = URL.createObjectURL(new Blob([folded], {type: "text/calendar;charset=utf-8"}));
+    var link = document.createElement("a");
+    link.href = url; link.download = n.id + "-deadline.ics";
+    link.click(); setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
   }
 
-  /* ── 테마 ──────────────────────────────────────── */
+  function renderSpecificFields() {
+    var towns = Array.from(new Set(DATA.notices.filter(function (n) {
+      return n.locality && n.regions.indexOf(state.region) !== -1;
+    }).map(function (n) { return n.locality; }))).sort();
+    var el = $("#citySelect");
+    el.innerHTML = '<option value="">선택 안 함</option>' + towns.map(function (t) {
+      return '<option value="' + esc(t) + '">' + esc(t) + '</option>';
+    }).join("") + (towns.length ? '<option value="other">이 시·도 내 다른 지역</option>' : "");
+    if (!towns.length || (state.city !== "other" && towns.indexOf(state.city) === -1)) state.city = "";
+    el.value = state.city;
+    el.disabled = !towns.length;
+    $("#openedInput").value = state.opened;
+    $("#revenue2025Input").value = state.revenue2025;
+    $("#savedOnly").checked = state.savedOnly;
+  }
+
   function setupTheme() {
     var btn = $("#themeBtn");
     if (!btn) return;
@@ -691,10 +546,10 @@
     if (!btn) return;
     var dim = btn.getAttribute("data-dim"), val = btn.getAttribute("data-val");
     if (!dim) return;
+    if (dim === "region" && state.region !== val) state.city = "";
     state[dim] = val;
     saveCond();
     renderAll();
-    pushSyncSoon();
   }
 
   function selectType(cat) { state.type = cat; renderAll(); }
@@ -710,12 +565,12 @@
     $("#sortSel").addEventListener("change", function () { state.sort = this.value; renderAll(); });
     $("#showExpired").addEventListener("change", function () { state.showExpired = this.checked; renderAll(); });
     $("#resetBtn").addEventListener("click", function () {
-      state.region = "all"; state.industry = "all"; state.biz = "all"; state.revenue = "all"; state.age = "all"; state.type = "all";
-      saveCond(); renderAll(); pushSyncSoon(); toast("조건을 초기화했습니다.");
+      state.region = "all"; state.industry = "all"; state.biz = "all"; state.revenue = "all"; state.age = "all"; state.type = "all"; state.city = ""; state.opened = ""; state.revenue2025 = ""; state.savedOnly = false;
+      saveCond(); renderAll(); toast("조건을 초기화했습니다.");
     });
     $("#emptyReset").addEventListener("click", function () {
-      state.region = "all"; state.industry = "all"; state.biz = "all"; state.revenue = "all"; state.age = "all"; state.type = "all"; state.showExpired = true;
-      $("#showExpired").checked = true;
+      state.region = "all"; state.industry = "all"; state.biz = "all"; state.revenue = "all"; state.age = "all"; state.type = "all"; state.city = ""; state.opened = ""; state.revenue2025 = ""; state.savedOnly = false; state.showExpired = false;
+      $("#showExpired").checked = false;
       saveCond(); renderAll();
     });
     $("#featureOpen").addEventListener("click", function () { openModal("voucher-2026"); });
@@ -729,7 +584,7 @@
     document.addEventListener("keydown", function (ev) {
       if (ev.key === "Escape") { closeModal(); return; }
       var card = ev.target.closest && ev.target.closest(".card");
-      if (card && (ev.key === "Enter" || ev.key === " ")) { ev.preventDefault(); openModal(card.getAttribute("data-id")); return; }
+      if (card && ev.target === card && (ev.key === "Enter" || ev.key === " ")) { ev.preventDefault(); openModal(card.getAttribute("data-id")); return; }
       /* 모달 포커스 트랩 */
       if (!modal.hidden && ev.key === "Tab") {
         var f = $$('a[href], button:not([disabled]), input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])', modal).filter(function (el) { return el.offsetParent !== null; });
@@ -741,14 +596,25 @@
     });
     $("#modalClose").addEventListener("click", closeModal);
     $("#modalBackdrop").addEventListener("click", closeModal);
-    $("#pushBtn").addEventListener("click", handlePushBtn);
-    $("#proForm").addEventListener("submit", handleProSubmit);
+    $("#citySelect").addEventListener("change", function () { state.city = this.value; saveCond(); renderAll(); });
+    $("#openedInput").addEventListener("change", function () { state.opened = this.value; saveCond(); renderAll(); });
+    $("#revenue2025Input").addEventListener("change", function () {
+      state.revenue2025 = /^\d{1,13}$/.test(this.value) ? this.value : "";
+      saveCond(); renderAll();
+    });
+    $("#savedOnly").addEventListener("change", function () { state.savedOnly = this.checked; state.type = "all"; renderAll(); });
+    $("#modalBody").addEventListener("click", function (e) {
+      var btn = e.target.closest("[data-track]");
+      if (!btn || !state.openId) return;
+      var action = btn.getAttribute("data-track");
+      if (action === "calendar") exportDeadline(noticeById(state.openId));
+      else changeTracking(state.openId, action);
+    });
   }
 
   /* ── 시작 ──────────────────────────────────────── */
   function init() {
     loadCond();
-    savedAlert();
     /* 잘못된 저장값 방어 */
     var valid = function (list, id) { return list.some(function (x) { return x.id === id; }); };
     if (!valid(DATA.regions, state.region)) state.region = "all";
@@ -761,10 +627,7 @@
     setupTheme();
     bind();
     renderAll();
-    updateAlertUI();
-    refreshPushSub().then(function (sub) {
-      if (sub) pushSync();  /* 조건을 최신 상태로 한 번 동기화 */
-    });
+    showLegacyOptOut();
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);

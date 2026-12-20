@@ -176,7 +176,7 @@
     var acq = C.acquisition(car);
     var acqNote = $("[data-acq-note]", p);
     if (acqNote) {
-      var red = acq.reduction > 0 ? " · 감면 " + man(acq.reduction) : "";
+      var red = acq.reduction > 0 ? " · 감면 " + man(acq.reduction) : (car.fuel === "ev" && Number(car.regYear) === 2027 ? " · 2027년 등록 감면 종료" : "");
       acqNote.innerHTML = "취득세 <b>" + man(acq.payable) + "</b>" + red + " · 실구매가 <b>" + man(Number(car.price) * 10000 + acq.payable + Number(car.fee) * 10000) + "</b>";
     }
     var fuelNoteLine = $("[data-fuel-note-line]", p);
@@ -331,6 +331,8 @@
           car.eff = F[val].eff;
           if (val === "ev") car.cc = 0;
           else if (!car.cc) car.cc = 1598;
+        } else if (name === "regYear") {
+          car.regYear = Number(val) === 2027 ? 2027 : 2026;
         }
         car.model = "";
         syncPane(key); render(); save();
@@ -462,6 +464,8 @@
     var badge = "";
     if (r5.acq.reduction > 0) {
       badge = '<span class="rs-badge">' + r5.acq.reason + ' 적용 · ' + r5.acq.until + "까지</span>";
+    } else if (car.fuel === "ev" && Number(car.regYear) === 2027) {
+      badge = '<span class="rs-badge">2027년 등록 · 전기차 취득세 감면 종료 (감면 0원)</span>';
     }
     box.innerHTML =
       '<div class="res-summary">' +

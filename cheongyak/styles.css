@@ -168,7 +168,8 @@ em{font-style:normal}
 .tab.is-on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 @media (min-width:1000px){ .tabs{top:58px;padding-top:4px} }
 
-.copy-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 2px 2px}
+.copy-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 2px 2px;flex-wrap:wrap}
+.copy-bar p{flex:1 1 140px}
 .copy-bar p{font-size:.78rem;color:var(--ink-2);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .copy-bar .btn{flex:none}
 

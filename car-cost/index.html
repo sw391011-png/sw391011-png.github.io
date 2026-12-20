@@ -34,7 +34,7 @@
 <link rel="apple-touch-icon" href="./icon-180.png">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="./style.css?v=1.0.1">
+<link rel="stylesheet" href="./style.css?v=1.0.2">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebApplication","name":"중고차 월 실부담 계산기 (월부담)","url":"https://sw391011-png.github.io/car-cost/","applicationCategory":"FinanceApplication","operatingSystem":"Any","browserRequirements":"자바스크립트를 지원하는 브라우저","inLanguage":"ko","description":"중고차 가격, 차종, 연식, 구매 방식(현금·할부), 월 실수령액, 주행거리를 넣으면 취득세(경차·전기차 감면 반영), 자동차세(차령 경감 반영), 보험료, 유류비, 정비 적립, 할부금을 합친 월 실부담과 월급 대비 부담률을 계산합니다. 2026년 12월 세법 기준.","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"featureList":["2026년 지방세법 기준 취득세 7%, 경차 4%·75만원 감면","전기차 취득세 140만원 감면(2026년 12월 31일까지)","자동차세 cc당 세율·지방교육세 30%·차령 경감","원리금균등 할부 계산","월급 대비 부담률 판정과 게이지","1,000만·2,000만·3,000만원 가격대 비교"]}
 </script>
@@ -87,6 +87,15 @@
             <label class="chip"><input type="radio" name="carClass" value="hybrid"><span>하이브리드<small>1,600cc급</small></span></label>
             <label class="chip"><input type="radio" name="carClass" value="ev"><span>전기차<small>배기량 없음</small></span></label>
           </div>
+        </div>
+
+        <div class="field">
+          <span class="flabel">등록 연도 <em>전기차 취득세 감면</em></span>
+          <div class="seg" role="radiogroup" aria-label="등록 연도">
+            <label><input type="radio" name="regYear" value="2026" checked><span>2026년 등록</span></label>
+            <label><input type="radio" name="regYear" value="2027"><span>2027년 등록 · 감면 종료</span></label>
+          </div>
+          <p class="hint">전기차 취득세 140만원 감면은 2026년 12월 31일 취득분까지예요. 2027년을 고르면 감면 0원으로 계산합니다. (경차 4%·75만원 감면은 2027년까지 유지)</p>
         </div>
 
         <div class="two">
@@ -192,7 +201,7 @@
           <div class="two">
             <label class="field" id="fuelPriceField">
               <span class="flabel">기름값 <em>원/L</em></span>
-              <span class="input-wrap"><input id="fuelPrice" inputmode="numeric" value="1,830"><span class="unit">원</span></span>
+              <span class="input-wrap"><input id="fuelPrice" inputmode="numeric" value="1,826"><span class="unit">원</span></span>
             </label>
             <label class="field" id="kmLField">
               <span class="flabel">연비 <em>km/L</em></span>
@@ -221,6 +230,7 @@
     <aside class="panel result" id="resultPanel" aria-live="polite">
       <div class="result-inner">
         <p class="rlabel">매달 진짜 나가는 돈 <span class="live">LIVE</span></p>
+        <p id="regBadge" class="badge warn" hidden style="margin:6px 0 0"></p>
         <p class="rvalue"><span id="monthlyTotal">0</span><span class="won">원</span></p>
         <p class="rsub"><span class="pct" id="ratioText">0%</span> <span style="color:var(--muted);font-weight:500">월급 대비</span> <span class="badge ok" id="verdict">적정</span></p>
 
@@ -243,7 +253,7 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
             <span class="idle-txt">결과 복사</span><span class="ok-txt">복사했어요</span>
           </button>
-          <button type="button" class="btn" id="shareBtn" style="flex:0 0 auto;padding:12px 16px" aria-label="링크 복사">
+          <button type="button" class="btn" id="shareBtn" style="flex:0 0 auto;padding:12px 16px" title="내 조건 링크 복사" aria-label="내 조건 링크 복사">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.1 0l3-3a5 5 0 0 0-7.1-7.1l-1.7 1.7"></path><path d="M14 11a5 5 0 0 0-7.1 0l-3 3a5 5 0 0 0 7.1 7.1l1.7-1.7"></path></svg>
           </button>
         </div>
@@ -318,7 +328,7 @@
       </details>
       <details>
         <summary>전기차 취득세 감면은 얼마인가요?</summary>
-        <p>취득세액 <b>140만원까지</b> 감면됩니다. 다만 이 조항은 <b>2026년 12월 31일</b> 취득분까지라, 2027년 이후 등록에는 법 개정 여부를 확인해야 해요. 경형 전기차는 경차 감면(75만원)과 겹쳐 받지 못하고 큰 쪽 하나만 적용됩니다.</p>
+        <p>취득세액 <b>140만원까지</b> 감면됩니다. 다만 이 조항은 <b>2026년 12월 31일</b> 취득분까지라, 2027년 이후 등록에는 법 개정 여부를 확인해야 해요. 위 <b>등록 연도</b>에서 2027년을 고르면 감면 0원으로 계산합니다. 경형 전기차는 경차 감면(75만원)과 겹쳐 받지 못하고 큰 쪽 하나만 적용됩니다.</p>
       </details>
       <details>
         <summary>월급 대비 어느 정도가 적당한가요?</summary>
@@ -360,7 +370,8 @@
 <noscript>
   <div style="max-width:720px;margin:0 auto;padding:20px;font-size:14px">이 계산기는 자바스크립트가 필요합니다. 브라우저 설정에서 자바스크립트를 켜 주세요.</div>
 </noscript>
-<script src="./app.js?v=1.0.1" defer></script>
+<script src="./app.js?v=1.0.2" defer></script>
+<script src="/visit.js" defer></script>
 <!-- site-legal:start -->
 <nav class="site-legal" aria-label="사이트 안내" style="display:block;clear:both;text-align:center;padding:14px 16px 28px;font-size:12.5px;line-height:1.8;opacity:.8"><a href="/" style="color:inherit;text-decoration:underline;margin:0 6px">생활 도구 모음</a>·<a href="/about.html" style="color:inherit;text-decoration:underline;margin:0 6px">소개</a>·<a href="/privacy.html" style="color:inherit;text-decoration:underline;margin:0 6px">개인정보처리방침</a>·<a href="/contact.html" style="color:inherit;text-decoration:underline;margin:0 6px">문의</a></nav>
 <!-- site-legal:end -->

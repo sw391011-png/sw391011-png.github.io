@@ -581,10 +581,11 @@
       '<div class="result-card-head"><h3>정산 공유</h3><span class="muted">카톡에 붙여넣기</span></div>' +
       '<div class="share-actions">' +
         '<button type="button" class="btn btn-primary" data-act="copyText"' + (res.valid ? '' : ' disabled') + '>카톡용 텍스트 복사</button>' +
+        '<button type="button" class="btn btn-light" data-act="copyLink"' + (res.valid ? '' : ' disabled') + '>내 정산 링크 복사</button>' +
         '<button type="button" class="btn btn-light" data-act="saveImage"' + (res.valid ? '' : ' disabled') + '>영수증 이미지 저장</button>' +
         (canShare ? '<button type="button" class="btn btn-light" data-act="shareImage"' + (res.valid ? '' : ' disabled') + '>공유하기</button>' : '') +
       '</div>' +
-      '<p class="share-note">이미지는 영수증 스타일 PNG로 저장돼요. 저장하지 않고 바로 공유할 수도 있어요.</p>' +
+      '<p class="share-note">이미지는 영수증 스타일 PNG로 저장돼요. 내 정산 링크를 받은 사람은 같은 조건으로 결과를 보고 금액을 바꿔볼 수 있어요.</p>' +
     '</div>';
 
     root.innerHTML = html;
@@ -867,6 +868,17 @@
       case 'copyText':
         copyResultText(true);
         break;
+      case 'copyLink': {
+        var link = shareUrl();
+        function linkDone() { toast('내 정산 링크를 복사했어요. 받은 사람은 같은 조건으로 볼 수 있어요.'); }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(link).then(linkDone).catch(function () { fallbackCopy(link); linkDone(); });
+        } else {
+          fallbackCopy(link);
+          linkDone();
+        }
+        break;
+      }
       case 'saveImage':
         saveReceipt('download');
         break;
@@ -1355,6 +1367,112 @@
     input.click();
   }
 
+  /* ── 내 정산 링크 (URL 쿼리로 조건 직렬화·복원) ── */
+  function encodeMeeting(m) {
+    function pidx(id) {
+      for (var i = 0; i < m.people.length; i++) if (m.people[i].id === id) return i;
+      return -1;
+    }
+    var payload = {
+      n: m.name || '',
+      d: m.date || '',
+      p: m.people.map(function (x) { return x.name; }),
+      r: (m.rounds || []).map(function (r) {
+        var w = [];
+        Object.keys(r.weights || {}).forEach(function (k) {
+          var i = pidx(k);
+          if (i >= 0) w.push([i, r.weights[k]]);
+        });
+        return {
+          t: r.title || '', pl: r.place || '', a: r.amount || '', al: r.alcohol || '', ao: r.alcOn ? 1 : 0,
+          py: (r.payers || []).map(function (x) { return [pidx(x.personId), x.amount || '']; }),
+          at: (r.attendees || []).map(pidx).filter(function (i) { return i >= 0; }),
+          w: w,
+          na: (r.noAlc || []).map(pidx).filter(function (i) { return i >= 0; })
+        };
+      }),
+      u: m.settings.unit || 1,
+      b: m.settings.bearer === 'treasurer' ? 'treasurer' : pidx(m.settings.bearer),
+      tr: pidx(m.settings.treasurerId),
+      me: pidx(m.myId)
+    };
+    var json = JSON.stringify(payload);
+    var bytes = new TextEncoder().encode(json);
+    var bin = '';
+    bytes.forEach(function (b) { bin += String.fromCharCode(b); });
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  function decodeMeeting(code) {
+    try {
+      var b64 = String(code).replace(/-/g, '+').replace(/_/g, '/');
+      while (b64.length % 4) b64 += '=';
+      var bin = atob(b64);
+      var bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      var o = JSON.parse(new TextDecoder().decode(bytes));
+      if (!o || !Array.isArray(o.p) || !Array.isArray(o.r)) return null;
+      var m = blankMeeting();
+      m.name = String(o.n || '');
+      m.date = /^\d{4}-\d{2}-\d{2}$/.test(o.d || '') ? o.d : todayISO();
+      m.people = o.p.slice(0, MAX_PEOPLE).map(function (name) {
+        return { id: uid('p'), name: String(name || '이름') };
+      });
+      var ids = m.people.map(function (p) { return p.id; });
+      function pick(idx) {
+        idx = Number(idx);
+        return (idx >= 0 && idx < ids.length) ? ids[idx] : null;
+      }
+      m.rounds = o.r.slice(0, MAX_ROUNDS).map(function (r, idx) {
+        var payers = (r.py || []).map(function (x) {
+          return { id: uid('pay'), personId: pick(x[0]), amount: String(x[1] || '') };
+        }).filter(function (x) { return x.personId; });
+        var weights = {};
+        (r.w || []).forEach(function (x) {
+          var id = pick(x[0]);
+          var w = Number(x[1]);
+          if (id && isFinite(w)) weights[id] = w;
+        });
+        return {
+          id: uid('r'),
+          title: String(r.t || ((idx + 1) + '차')),
+          place: String(r.pl || ''),
+          amount: String(r.a || ''),
+          alcohol: String(r.al || ''),
+          alcOn: !!r.ao,
+          payers: payers.length ? payers : [{ id: uid('pay'), personId: ids[0] || null, amount: '' }],
+          attendees: (r.at || []).map(pick).filter(Boolean),
+          weights: weights,
+          noAlc: (r.na || []).map(pick).filter(Boolean)
+        };
+      });
+      var unit = Number(o.u);
+      m.settings = {
+        unit: [1, 10, 100, 1000].indexOf(unit) >= 0 ? unit : 1,
+        bearer: 'treasurer',
+        treasurerId: pick(o.tr) || ids[0] || null
+      };
+      if (typeof o.b === 'string' && o.b === 'treasurer') m.settings.bearer = 'treasurer';
+      else {
+        var bearerId = pick(o.b);
+        if (bearerId) m.settings.bearer = bearerId;
+      }
+      m.myId = pick(o.me) || ids[0] || null;
+      return m;
+    } catch (e) { return null; }
+  }
+
+  function shareUrl() {
+    return location.origin + location.pathname + '?s=' + encodeMeeting(state);
+  }
+
+  function loadSharedFromUrl() {
+    var code = null;
+    try { code = new URLSearchParams(location.search).get('s'); } catch (e) { return null; }
+    if (!code) return null;
+    return decodeMeeting(code);
+  }
+
   /* ── 공유 텍스트 ──────────────────────────────── */
   function payerNamesOf(r) {
     var names = (r.payers || []).map(function (p) {
@@ -1626,6 +1744,11 @@
   /* ── 시작 ─────────────────────────────────────── */
   function init() {
     store = readStore();
+    var shared = loadSharedFromUrl();
+    if (shared) {
+      state = shared;
+      step = 3;
+    }
     render();
     $('#splitExample')?.addEventListener('click', function () {
       if (hasContent(state)) {
