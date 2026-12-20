@@ -2958,9 +2958,8 @@ def newyear_context(groups, when, item_index):
     topic = "다이어리·가계부·정리수납" if gids == {"record", "storage"} else (
         "다이어리·가계부" if "record" in gids else "정리수납")
     total = sum(len(picks) for _, _, _, picks in groups)
-    title = f"새해 {topic} 인기상품 {total}개 · 몰별 가격·순위 ({when}) | 랭킹킹"
-    desc = (f"새해 준비를 위한 {topic} 상품 {total}개를 상품명 키워드와 "
-            "쇼핑몰 공개 랭킹으로 골랐습니다. 몰별 관측 가격·순위와 가격 기록을 확인하세요. "
+    title = f"새해 {topic} 랭킹 · 쇼핑몰별 가격과 순위 | 랭킹킹"
+    desc = (f"쇼핑몰 공개 랭킹에서 고른 {topic} 상품 {total}개의 표시 가격과 몰별 순위를 확인하세요. "
             "몰마다 순위 기준이 다르며 실제 결제가는 달라질 수 있습니다.")
     missing = ""
     if "record" not in gids:
@@ -2971,6 +2970,7 @@ def newyear_context(groups, when, item_index):
                  if x["m"] == "daiso" and 0 < num(x["p"].get("price")) <= 5000]
     budget = ""
     if shortlist:
+        desc = (f"다이소 5천 원 이하 정리수납템 {len(shortlist)}개도 따로 볼 수 있어요. " + desc)
         shortlist.sort(key=lambda x: (num(x["p"].get("price")), x["rank"]))
         links = []
         for x in shortlist:
@@ -3620,7 +3620,7 @@ def home():
         ("./about.html", "서비스 소개·데이터 출처"),
     ]
     for cfg in SEASONS:
-        if season_active(cfg):
+        if season_active(cfg) and not (cfg["key"] == "newyear" and NEWYEAR_DONE.get("path")):
             hub_rows.insert(3, (f"./{cfg['path']}", f"{cfg['emoji']} {cfg['name']}"))
     if NEWYEAR_DONE.get("path"):
         hub_rows.insert(3, (f"./{NEWYEAR_DONE['path']}",
@@ -3632,7 +3632,7 @@ def home():
     # 시즌 기획 페이지 노출(활성 시즌만) + 갱신 지연 공지
     season_links = []
     for cfg in SEASONS:
-        if not season_active(cfg):
+        if not season_active(cfg) or (cfg["key"] == "newyear" and NEWYEAR_DONE.get("path")):
             continue
         done = SEASON_DONE.get(cfg["key"]) or {}
         season_links.append(
