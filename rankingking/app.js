@@ -3399,6 +3399,177 @@
     el.feedMoreBtn.textContent = "더 보기 (" + num(Math.max(0, list.length - end)) + ")";
   }
 
+  /* ── 찜 목록 정리: 정렬 · 몰 필터 · 합계 · 구매 완료 · 여러 개 선택 ──────────
+     서버(user_favorites) 구조는 그대로 두고 화면에서만 정리한다.
+     구매 완료 표시는 이 기기에만 저장된다(rk.favBought). */
+  var LS_WISH_BOUGHT = "rk.favBought";   // { "mall:id": 구매 완료로 표시한 시각 }
+  var LS_WISH_SORT = "rk.wishSort";
+  var WISH_SORTS = [["added", "찜한 순"], ["drop", "찜할 때보다 많이 내린 순"], ["price", "낮은 가격순"], ["rank", "현재 순위순"]];
+  var wishView = { sort: "added", mall: "", picking: false, picked: {}, all: [] };
+  try {
+    var savedSort = localStorage.getItem(LS_WISH_SORT);
+    if (WISH_SORTS.some(function (s) { return s[0] === savedSort; })) wishView.sort = savedSort;
+  } catch (e) {}
+
+  function wishBoughtAll() {
+    try { return JSON.parse(localStorage.getItem(LS_WISH_BOUGHT) || "{}") || {}; } catch (e) { return {}; }
+  }
+  function wishBoughtSave(o) {
+    try { localStorage.setItem(LS_WISH_BOUGHT, JSON.stringify(o || {})); } catch (e) {}
+  }
+  function wishKey(m, i) { return m + ":" + i; }
+
+  function wishToolsEl() {
+    var t = document.getElementById("wishTools");
+    if (!t && el.wishList && el.wishList.parentNode) {
+      t = document.createElement("div");
+      t.id = "wishTools";
+      t.className = "wish-tools";
+      t.hidden = true;
+      el.wishList.parentNode.insertBefore(t, el.wishList);
+      /* 선택 중에는 카드를 누르면 상세 대신 선택한다(캡처 단계에서 가로챈다) */
+      el.wishList.addEventListener("click", wishPickClick, true);
+    }
+    return t;
+  }
+
+  function hideWishTools() {
+    wishView.picking = false;
+    wishView.picked = {};
+    if (el.wishList) el.wishList.classList.remove("picking");
+    var t = document.getElementById("wishTools");
+    if (t) { t.hidden = true; t.innerHTML = ""; }
+  }
+
+  function wishPickClick(e) {
+    if (!wishView.picking || state.mode !== "wish" || state.actTab === "recent") return;
+    var c = e.target && e.target.closest ? e.target.closest(".card") : null;
+    if (!c) return;
+    e.preventDefault();
+    e.stopPropagation();
+    var k = wishKey(c.getAttribute("data-mall"), c.getAttribute("data-id"));
+    if (wishView.picked[k]) delete wishView.picked[k]; else wishView.picked[k] = 1;
+    c.classList.toggle("picked", !!wishView.picked[k]);
+    c.setAttribute("aria-selected", wishView.picked[k] ? "true" : "false");
+    renderWishBar();
+  }
+
+  /* 구매 완료는 항상 맨 아래. 같은 값이면 최근에 찜한 것이 먼저 */
+  function wishArrange(list) {
+    var s = wishView.sort;
+    var big = Number.MAX_SAFE_INTEGER;
+    return list
+      .filter(function (x) { return !wishView.mall || x.mall === wishView.mall; })
+      .sort(function (a, b) {
+        if (a.w.bought !== b.w.bought) return a.w.bought ? 1 : -1;
+        var d = 0;
+        if (s === "drop") d = a.w.pct - b.w.pct;
+        else if (s === "price") d = (a.p.price || big) - (b.p.price || big);
+        else if (s === "rank") d = (a.it.rank || big) - (b.it.rank || big);
+        return d || (b.w.ts - a.w.ts);
+      });
+  }
+
+  function renderWishTools(list) {
+    var t = wishToolsEl();
+    if (!t) return;
+    wishView.all = list;
+    if (!list.length) { hideWishTools(); return; }
+    var malls = {};
+    list.forEach(function (x) { malls[x.mall] = (malls[x.mall] || 0) + 1; });
+    if (wishView.mall && !malls[wishView.mall]) wishView.mall = "";
+    Object.keys(wishView.picked).forEach(function (k) {
+      if (!list.some(function (x) { return wishKey(x.mall, x.p.id) === k; })) delete wishView.picked[k];
+    });
+    var open = list.filter(function (x) { return !x.w.bought; });
+    var total = open.reduce(function (s, x) { return s + (x.p.price || 0); }, 0);
+    var bought = list.length - open.length;
+    var opt = function (v, label, cur) {
+      return '<option value="' + esc(v) + '"' + (v === cur ? " selected" : "") + ">" + esc(label) + "</option>";
+    };
+    var mallKeys = Object.keys(malls).sort(function (a, b) { return (malls[b] - malls[a]) || mallLabel(a).localeCompare(mallLabel(b), "ko"); });
+    t.innerHTML =
+      '<p class="wt-sum"><b>찜 ' + num(list.length) + "개</b> · " + num(mallKeys.length) + "개 몰" +
+        (total ? " · 살 것 합계 " + won(total) : "") +
+        (bought ? " · 구매 완료 " + num(bought) + "개" : "") + "</p>" +
+      '<div class="wt-row">' +
+        '<label class="wt-sel"><span class="sr-only">정렬</span><select id="wtSort">' +
+          WISH_SORTS.map(function (s) { return opt(s[0], s[1], wishView.sort); }).join("") + "</select></label>" +
+        (mallKeys.length > 1
+          ? '<label class="wt-sel"><span class="sr-only">쇼핑몰</span><select id="wtMall">' + opt("", "전체 몰", wishView.mall) +
+              mallKeys.map(function (k) { return opt(k, mallLabel(k) + " " + malls[k], wishView.mall); }).join("") + "</select></label>"
+          : "") +
+        '<button class="btn ghost sm" type="button" id="wtPick" aria-pressed="' + wishView.picking + '">' +
+          (wishView.picking ? "선택 끝내기" : "선택") + "</button>" +
+      "</div>" +
+      '<div class="wt-bar" id="wtBar" hidden></div>';
+    t.hidden = false;
+    var so = t.querySelector("#wtSort");
+    if (so) so.addEventListener("change", function () {
+      wishView.sort = so.value;
+      try { localStorage.setItem(LS_WISH_SORT, so.value); } catch (e) {}
+      renderWishList(wishArrange(wishView.all));
+    });
+    var mo = t.querySelector("#wtMall");
+    if (mo) mo.addEventListener("change", function () {
+      wishView.mall = mo.value;
+      renderWishList(wishArrange(wishView.all));
+    });
+    t.querySelector("#wtPick").addEventListener("click", function () {
+      wishView.picking = !wishView.picking;
+      wishView.picked = {};
+      renderWishTools(wishView.all);
+      renderWishList(wishArrange(wishView.all));
+    });
+    renderWishBar();
+  }
+
+  function renderWishBar() {
+    var bar = document.getElementById("wtBar");
+    if (!bar) return;
+    if (!wishView.picking) { bar.hidden = true; bar.innerHTML = ""; return; }
+    var keys = Object.keys(wishView.picked);
+    var boughtMap = wishBoughtAll();
+    var allBought = keys.length > 0 && keys.every(function (k) { return !!boughtMap[k]; });
+    var off = keys.length ? "" : " disabled";
+    bar.innerHTML =
+      '<span class="wt-n" aria-live="polite">' + (keys.length ? num(keys.length) + "개 선택" : "정리할 상품을 눌러 고르세요") + "</span>" +
+      '<button class="btn ghost sm" type="button" id="wtBought"' + off + ">" + (allBought ? "구매 완료 해제" : "구매 완료로 표시") + "</button>" +
+      '<button class="btn ghost sm wt-del" type="button" id="wtDel"' + off + ">찜 해제</button>";
+    bar.hidden = false;
+    bar.querySelector("#wtBought").addEventListener("click", function () {
+      if (!keys.length) return;
+      var map = wishBoughtAll();
+      keys.forEach(function (k) { if (allBought) delete map[k]; else map[k] = Date.now(); });
+      wishBoughtSave(map);
+      wishView.all.forEach(function (x) { x.w.bought = !!map[wishKey(x.mall, x.p.id)]; });
+      wishView.picking = false;
+      wishView.picked = {};
+      renderWishTools(wishView.all);
+      renderWishList(wishArrange(wishView.all));
+    });
+    bar.querySelector("#wtDel").addEventListener("click", function () {
+      if (!keys.length || !window.RKFav || !window.RKFav.toggle) return;
+      if (!window.confirm("선택한 " + keys.length + "개 상품의 찜을 해제할까요?")) return;
+      var map = wishBoughtAll();
+      wishView.picking = false;
+      wishView.picked = {};
+      /* 계정 찜은 한 건씩 지운다(동시에 보내면 순서가 꼬일 수 있다) */
+      keys.reduce(function (chain, k) {
+        var at = k.indexOf(":");
+        var m = k.slice(0, at), i = k.slice(at + 1);
+        return chain.then(function () {
+          if (!window.RKFav.has(m, i)) return null;
+          delete map[k];
+          return window.RKFav.toggle(m, i, {}).catch(function () {});
+        });
+      }, Promise.resolve()).then(function () {
+        wishBoughtSave(map);
+        renderWish();
+      });
+    });
+  }
+
   function renderWish() {
     var favs = (window.RKFav && window.RKFav.list()) || [];
     updateWishCount(favs.length);
@@ -3419,10 +3590,12 @@
     if (el.wishChanged) { el.wishChanged.hidden = true; el.wishChanged.innerHTML = ""; }
     renderWishKeywords();
     if (!favs.length) {
+      hideWishTools();
       el.wishEmpty.hidden = false;
       return;
     }
     el.wishEmpty.hidden = true;
+    var boughtMap = wishBoughtAll();
     var malls = {};
     favs.forEach(function (f) { malls[f.m] = 1; });
     var preps = Object.keys(malls).map(function (k) { return loadMall(k).catch(function () {}); })
@@ -3451,6 +3624,12 @@
             }
           }
           if (wishRank && it && it.rank) bits.push("찜할 때 " + num(wishRank) + "위 → 지금 " + num(it.rank) + "위");
+          /* 정렬·합계·구매 완료에 쓰는 값 */
+          var w = {
+            ts: typeof f.ts === "number" ? f.ts : (Date.parse(f.ts || "") || 0),
+            pct: (wishPrice && p && p.price) ? ((p.price - wishPrice) / wishPrice) * 100 : 0,
+            bought: !!boughtMap[wishKey(f.m, f.i)]
+          };
 
           var ybadges = [];
           /* 📉 찜한 뒤 가격이 내렸으면 응답 카드와 '오늘 바뀐 상품'에 하락 표시 */
@@ -3479,10 +3658,12 @@
             flags: [], category: { large: "", middle: "", small: "" }, categoryText: mallLabel(f.m),
             summary: "", use: "", tips: [], specs: [], stats: {}, extra: {}, productUrl: "", reviewUrl: "" };
           list.push({ it: it || { rank: 0, delta: null, badges: [] }, p: p, mall: f.m, tab: it ? "" : "",
-                      tabKey: ctx ? ctx.tabKey : "", note: note, badges: ybadges });
+                      tabKey: ctx ? ctx.tabKey : "", note: note, badges: ybadges, w: w });
         });
+        if (state.mode !== "wish" || state.actTab === "recent") return;
         renderWishChanged(changed);
-        renderWishList(list);
+        renderWishTools(list);
+        renderWishList(wishArrange(list));
       });
   }
 
@@ -3534,11 +3715,34 @@
 
   function renderWishList(list) {
     el.wishList.innerHTML = "";
-    if (!list.length) { el.wishEmpty.hidden = false; return; }
+    el.wishList.classList.toggle("picking", !!wishView.picking);
+    if (!list.length) {
+      /* 찜은 있는데 몰 필터로 비었을 때는 '찜이 없어요' 대신 안내만 */
+      if (wishView.all.length && wishView.mall) {
+        el.wishList.innerHTML = '<li class="wish-filter-empty">이 몰에서 찜한 상품이 없어요.</li>';
+        return;
+      }
+      el.wishEmpty.hidden = false;
+      return;
+    }
     el.wishEmpty.hidden = true;
     var html = "";
-    list.forEach(function (x, i) { html += cardHTML(x, i); });
+    list.forEach(function (x, i) {
+      if (x.w && x.w.bought) x = Object.assign({}, x, { badges: [["bought", "구매 완료"]].concat(x.badges || []) });
+      html += cardHTML(x, i);
+    });
     el.wishList.innerHTML = html;
+    var cards = el.wishList.querySelectorAll(".card");
+    list.forEach(function (x, i) {
+      var c = cards[i];
+      if (!c || !x.w) return;
+      c.classList.toggle("is-bought", !!x.w.bought);
+      if (wishView.picking) {
+        var on = !!wishView.picked[wishKey(x.mall, x.p.id)];
+        c.classList.toggle("picked", on);
+        c.setAttribute("aria-selected", on ? "true" : "false");
+      }
+    });
     bindCardNodes(el.wishList);
   }
 
@@ -3561,6 +3765,7 @@
   }
 
   function renderRecent() {
+    hideWishTools();
     var list = recentList();
     el.actTitle.textContent = "내 활동";
     el.wishSub.textContent = "최근 본 상품 " + list.length + "개 · 이 기기에만 저장됩니다.";

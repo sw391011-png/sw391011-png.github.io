@@ -1249,3 +1249,26 @@ body.mode-event .test-cta,body.mode-event .home-rising,body.mode-event .season-l
 .home-faq .home-kw li::before{display:none}
 .home-faq .home-kw a{display:inline-block;padding:5px 10px;border:1px solid var(--line);border-radius:999px;font-size:12px;color:var(--text-2)}
 body.mode-rising .home-faq,body.mode-wish .home-faq,body.mode-coupon .home-faq,body.mode-event .home-faq{display:none!important}
+
+/* ── 찜 목록 정리: 정렬 · 몰 필터 · 합계 · 구매 완료 · 선택 ── */
+.wish-tools{margin:0 16px 12px;padding:12px;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface)}
+.wt-sum{font-size:12.5px;color:var(--text-2);letter-spacing:-.02em;line-height:1.5;word-break:keep-all}
+.wt-sum b{color:var(--text);font-weight:750}
+.wt-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}
+.wt-sel select{height:34px;max-width:100%;padding:0 28px 0 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font:inherit;font-size:12.5px;font-weight:650;color:var(--text)}
+.wt-row #wtPick{margin-left:auto}
+.wt-row #wtPick[aria-pressed="true"]{background:var(--text);color:#fff}
+.wt-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.wt-n{flex:1 1 auto;font-size:12.5px;font-weight:700;color:var(--text)}
+.wt-bar .btn[disabled]{opacity:.45;pointer-events:none}
+.wt-bar .wt-del{color:var(--sale)}
+#wishList.picking .card{cursor:pointer}
+#wishList.picking .card-fav{visibility:hidden}
+#wishList.picking .card-buy{pointer-events:none;opacity:.35}
+#wishList.picking .card::after{content:"";position:absolute;top:8px;right:8px;z-index:3;width:22px;height:22px;border-radius:50%;border:2px solid #fff;background:rgba(17,17,19,.35);box-shadow:0 1px 3px rgba(0,0,0,.25)}
+#wishList.picking .card.picked{outline:2px solid var(--accent);outline-offset:-2px}
+#wishList.picking .card.picked::after{background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat}
+.card.is-bought .thumb img{opacity:.55}
+.card.is-bought .name,.card.is-bought .price-row{opacity:.6}
+.bdg.bought{background:rgba(82,82,91,.9)}
+.wish-filter-empty{grid-column:1/-1;padding:28px 0;text-align:center;font-size:13px;color:var(--text-2);list-style:none}
