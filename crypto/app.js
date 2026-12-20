@@ -12,6 +12,7 @@ import {
   stochRsi, pivotLevels, rangePosition
 } from './js/indicators.js?v=1.0.40';
 import { TerminalChart } from './js/chart.js?v=1.0.40';
+import { ProTerminalChart } from './js/funnest-chart.js?v=1.0.41';
 import { BTC_HOLDERS, HOLDER_CATS, BTC_SUPPLY_CAP } from './js/holders.js?v=1.0.40';
 import { TradeDesk } from './js/trade.js?v=1.0.40';
 
@@ -200,7 +201,7 @@ let chart = null;
 let trade = null;
 
 function initChart() {
-  chart = new TerminalChart($('#chart'), { tooltip: $('#chartTip') });
+  chart = new ProTerminalChart($('#chart'), { tooltip: $('#chartTip'), onHover: renderLegend });
   chart.observeResize();
 }
 
@@ -235,11 +236,16 @@ function renderLegend() {
 }
 
 /* ---------- 차트 로드 ---------- */
+let chartLoadSequence = 0;
+let chartLoadKey = null;
 async function loadChart({ force = false, silent = false } = {}) {
   const sym = state.selected;
   const market = 'KRW-' + sym;
   const tf = state.tf;
-  if (state.chartBusy && !force) return;
+  const key = `${sym}|${tf}`;
+  if (state.chartBusy && chartLoadKey === key && !force) return;
+  const requestId = ++chartLoadSequence;
+  chartLoadKey = key;
   state.chartBusy = true;
   const stateEl = $('#chartState');
   if (!silent) {
@@ -249,7 +255,7 @@ async function loadChart({ force = false, silent = false } = {}) {
   }
   try {
     const res = await getCandles(market, tf, { force });
-    if (state.selected !== sym || state.tf !== tf) return;
+    if (requestId !== chartLoadSequence || state.selected !== sym || state.tf !== tf) return;
     state.chartBars = res.bars;
     state.chartSource = res.source;
     chart.setTimeframe(tf);
@@ -268,11 +274,12 @@ async function loadChart({ force = false, silent = false } = {}) {
     updateRefStrip(res.bars, tf);
     updateChartHeader();
   } catch (err) {
+    if (requestId !== chartLoadSequence) return;
     stateEl.hidden = false;
     stateEl.classList.add('error');
     stateEl.textContent = '차트 데이터를 불러오지 못했습니다. 잠시 후 새로고침을 눌러 주세요.';
   } finally {
-    state.chartBusy = false;
+    if (requestId === chartLoadSequence) { state.chartBusy = false; chartLoadKey = null; }
   }
 }
 
@@ -1439,7 +1446,10 @@ async function refreshTickers({ force = false } = {}) {
     // 캔들과 같은 거래소 시세일 때만 마지막 봉을 실시간으로 갱신(거래소 혼합 방지)
     if (chart && state.chartBars.length) {
       const t = tickerOf(state.selected);
-      if (t && t.source === state.chartSource) chart.updateLastPrice(t.price);
+      if (t && t.source === state.chartSource && chart.symbol === state.selected && chart.tf === state.tf) {
+        chart.updateLastPrice(t.price);
+        renderLegend();
+      }
     }
     if (state.chartBars.length) updateRefStrip(state.chartBars, state.tf);
     updateCompare();

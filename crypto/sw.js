@@ -2,15 +2,17 @@
    · 코드(HTML/JS/CSS)는 네트워크 우선(no-cache 재검증) → 오프라인일 때만 캐시
    · 이미지·아이콘은 캐시 우선(stale-while-revalidate)
    · 시세 API(다른 도메인)는 건드리지 않습니다. */
-const VERSION = 'v1.0.40';
+const VERSION = 'v1.0.41';
 const CACHE = `coin-terminal-${VERSION}`;
 const CORE = [
   './',
   './index.html',
-  './style.css?v=1.0.40',
-  './app.js?v=1.0.40',
+  './style.css?v=1.0.41',
+  './app.js?v=1.0.41',
   './js/api.js?v=1.0.40',
   './js/chart.js?v=1.0.40',
+  './js/funnest-chart.js?v=1.0.41',
+  './vendor/funnest-core-0.11.112.js',
   './js/indicators.js?v=1.0.40',
   './js/holders.js?v=1.0.40',
   './js/trade.js?v=1.0.40',
@@ -54,8 +56,10 @@ async function networkFirst(request, { revalidate = false } = {}) {
   } catch (err) {
     const cached = (await cache.match(request)) || (await cache.match(request, { ignoreSearch: true }));
     if (cached) return cached;
-    const shell = await cache.match(abs('./index.html'));
-    if (shell) return shell;
+    if (request.mode === 'navigate') {
+      const shell = await cache.match(abs('./index.html'));
+      if (shell) return shell;
+    }
     return new Response('오프라인 상태입니다. 연결 후 다시 열어 주세요.', {
       status: 503,
       headers: { 'Content-Type': 'text/plain; charset=utf-8' }
