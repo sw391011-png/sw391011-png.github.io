@@ -1272,3 +1272,40 @@ body.mode-rising .home-faq,body.mode-wish .home-faq,body.mode-coupon .home-faq,b
 .card.is-bought .name,.card.is-bought .price-row{opacity:.6}
 .bdg.bought{background:rgba(82,82,91,.9)}
 .wish-filter-empty{grid-column:1/-1;padding:28px 0;text-align:center;font-size:13px;color:var(--text-2);list-style:none}
+
+/* 홈 맨 위 '오늘 다이소 1등' 히어로 카드 (2026-12-21) */
+.home-hero{margin:12px 16px 4px}
+.home-hero .hh-kicker{margin:0 0 6px 2px;font-size:12.5px;font-weight:800;color:#c2410c;letter-spacing:-.02em}
+.home-hero .hh-card{border-radius:20px;background:linear-gradient(135deg,#fff7ed 0%,#ffffff 55%,#eef2ff 100%);border:2px solid #fdba74;box-shadow:0 8px 24px rgba(234,88,12,.14);overflow:hidden}
+.home-hero .hh-link{display:flex;align-items:center;gap:14px;padding:14px;color:inherit;text-decoration:none;position:relative;flex-wrap:wrap}
+.home-hero .hh-link:focus-visible{outline:3px solid #2563eb;outline-offset:-3px;border-radius:20px}
+.home-hero .hh-link .rk-thumb{width:104px;height:104px;flex:0 0 auto;border-radius:14px}
+.home-hero .hh-link .thumb{width:104px;height:104px;flex:0 0 auto;border-radius:14px;overflow:hidden;background:#fff;border:1px solid var(--line)}
+.home-hero .hh-link .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.home-hero .hh-rank{position:absolute;left:14px;top:14px;transform:translate(-4px,-4px);background:#ea580c;color:#fff;font-size:12px;font-weight:800;padding:3px 8px;border-radius:999px;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.home-hero .hh-body{flex:1 1 220px;min-width:0;display:flex;flex-direction:column;gap:4px}
+.home-hero .hh-body h2{margin:0;font-size:17px;line-height:1.35;font-weight:800;color:#111827;letter-spacing:-.03em;word-break:keep-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.home-hero .hh-price{font-size:22px;font-weight:900;color:#c2410c;letter-spacing:-.02em}
+.home-hero .hh-meta{font-size:12px;color:#6b7280}
+.home-hero .hh-judge{font-size:12px;color:#4b5563}
+.home-hero .hh-go{flex:0 0 auto;font-size:12.5px;font-weight:800;color:#1d4ed8;white-space:nowrap}
+.home-hero .hh-more{margin:8px 2px 0;font-size:12.5px;color:var(--text-2,#4b5563);display:flex;flex-wrap:wrap;gap:4px 10px}
+.home-hero .hh-more a{color:#1d4ed8;font-weight:650}
+body.mode-rising .home-hero,body.mode-wish .home-hero,body.mode-coupon .home-hero,body.mode-event .home-hero{display:none}
+@media (min-width:700px){.home-hero{margin-left:24px;margin-right:24px}.home-hero .hh-body h2{font-size:22px}.home-hero .hh-price{font-size:28px}.home-hero .hh-link{padding:18px;gap:18px}.home-hero .hh-link .rk-thumb,.home-hero .hh-link .thumb{width:136px;height:136px}}
+@media (max-width:420px){.home-hero{margin-left:14px;margin-right:14px}.home-hero .hh-go{display:none}}
+/* 날짜별 1등 페이지의 어제 대비 표시 */
+.cmp-table .move-up{color:#15803d;font-weight:800}
+.cmp-table .move-same{color:#6b7280;font-weight:700}
+.cmp-table .move-new{color:#9ca3af}
+.cmp-table .prev-top{color:#6b7280}
+
+/* 다른 몰 1등 보기 링크 3개 (2026-12-21) */
+.other-firsts{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:18px 16px 6px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.other-firsts .of-label{font-size:12.5px;font-weight:800;color:var(--text)}
+.other-firsts .of-link{min-height:40px;padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+.other-firsts .of-link:hover{border-color:var(--accent);color:var(--accent)}
+.other-firsts-sheet .other-firsts{margin:4px 0 0;padding:10px}
+body.mode-rising .other-firsts,body.mode-wish .other-firsts,body.mode-coupon .other-firsts,body.mode-event .other-firsts{display:none}
+@media (min-width:700px){.other-firsts{margin-left:24px;margin-right:24px}}
+@media (max-width:420px){.other-firsts{margin-left:14px;margin-right:14px}}

@@ -188,8 +188,10 @@
     var n = checkedCount();
     var answeredPages = Math.min((state.page + 1) * PER_PAGE, QUESTIONS.length);
     $("quizDone").textContent = answeredPages;
+    var answeredPct = Math.round(answeredPages / QUESTIONS.length * 100);
+    if ($("quizPct")) $("quizPct").textContent = answeredPct + "%";
     var fill = $("progressFill");
-    fill.style.width = (answeredPages / QUESTIONS.length * 100) + "%";
+    fill.style.width = answeredPct + "%";
     var bar = fill.parentElement;
     bar.setAttribute("aria-valuenow", String(answeredPages));
     var nextLabel = state.page >= QUESTIONS.length / PER_PAGE - 1 ? "결과 보기" : "다음 5문항";
@@ -509,28 +511,47 @@
     return "yangsim_" + state.result.score + "_" + t.name.replace(/\s+/g, "") + ".png";
   }
 
+  function cardFeedback(msg, isErr, ms) {
+    var el = $("copyFeedback");
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.toggle("is-err", !!isErr);
+    clearTimeout(cardFeedback._t);
+    cardFeedback._t = setTimeout(function () { el.textContent = ""; el.classList.remove("is-err"); }, ms || 3000);
+  }
   function saveCard() {
-    canvas.toBlob(function (blob) {
-      if (!blob) { $("copyFeedback").textContent = "카드 저장에 실패했어요. 화면을 캡처해 주세요."; return; }
-      var file = null;
-      try { file = new File([blob], fileName(), { type: "image/png" }); } catch (e) {}
-      if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
-        navigator.share({ files: [file], title: "양심 고백 테스트", text: "뭘 체크했는지는 비밀 🤫" }).catch(function () { download(blob); });
-      } else download(blob);
-    }, "image/png");
+    try {
+      if (!canvas || typeof canvas.toBlob !== "function") { cardFeedback("이 브라우저에서는 카드 저장이 안 돼요. 화면을 캡처해 주세요.", true, 4500); return; }
+      canvas.toBlob(function (blob) {
+        if (!blob) { cardFeedback("카드 저장에 실패했어요. 화면을 길게 눌러 저장하거나 캡처해 주세요.", true, 4500); return; }
+        var file = null;
+        try { file = new File([blob], fileName(), { type: "image/png" }); } catch (e) {}
+        if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+          navigator.share({ files: [file], title: "양심 고백 테스트", text: "뭘 체크했는지는 비밀 🤫" }).catch(function (err) {
+            if (err && err.name === "AbortError") cardFeedback("공유를 취소했어요. 저장하려면 '카드 저장 (PNG)'을 눌러 주세요.", false, 3200);
+            else download(blob);
+          });
+        } else download(blob);
+      }, "image/png");
+    } catch (e) {
+      cardFeedback("카드 저장에 실패했어요. 화면을 길게 눌러 저장하거나 캡처해 주세요.", true, 4500);
+    }
   }
 
   function download(blob) {
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement("a");
-    a.href = url;
-    a.download = fileName();
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
-    $("copyFeedback").textContent = "카드를 저장했어요 (1080×1350 PNG)";
-    setTimeout(function () { $("copyFeedback").textContent = ""; }, 3000);
+    try {
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = fileName();
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+      cardFeedback("카드를 저장했어요 (1080×1350 PNG)", false, 3000);
+    } catch (e) {
+      cardFeedback("카드 저장에 실패했어요. 화면을 길게 눌러 저장하거나 캡처해 주세요.", true, 4500);
+    }
   }
 
   $("retryBtn").addEventListener("click", function () {

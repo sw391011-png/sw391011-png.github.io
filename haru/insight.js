@@ -205,3 +205,34 @@ export function summaryOf(stats, year, month) {
   }
   return pieces.join(' ');
 }
+
+// 활동 태그 ↔ 기분 비교 — 활동을 고른 날과 안 고른 날의 평균 기분
+export const ACTIVITY_TAGS = [
+  { key: '운동', icon: '🏃' }, { key: '산책', icon: '🚶' }, { key: '햇빛', icon: '☀️' },
+  { key: '사람 만남', icon: '🤝' }, { key: '독서', icon: '📖' }, { key: '카페인', icon: '☕' },
+  { key: '술', icon: '🍺' }, { key: '야근', icon: '🌙' }, { key: '늦잠', icon: '😴' }, { key: '집콕', icon: '🏠' }
+];
+export function tagStats(records) {
+  const moods = new Map();
+  const tagsByDay = new Map();
+  const valid = new Set(ACTIVITY_TAGS.map(t => t.key));
+  for (const r of records || []) {
+    if (!r || typeof r !== 'object' || !validDate(r.date)) continue;
+    if (r.type === 'mood' && Number.isInteger(r.value) && r.value >= 0 && r.value < MOODS.length) moods.set(r.date, r.value);
+    else if (r.type === 'tag' && Array.isArray(r.value)) tagsByDay.set(r.date, r.value.filter(t => valid.has(t)));
+  }
+  const rows = [];
+  for (const t of ACTIVITY_TAGS) {
+    let withSum = 0, withN = 0, withoutSum = 0, withoutN = 0;
+    for (const [date, value] of moods) {
+      if ((tagsByDay.get(date) || []).includes(t.key)) { withSum += value; withN++; }
+      else { withoutSum += value; withoutN++; }
+    }
+    if (!withN) continue;
+    const withAvg = withSum / withN;
+    const withoutAvg = withoutN ? withoutSum / withoutN : null;
+    rows.push({ ...t, withN, withoutN, withAvg, withoutAvg, diff: withoutAvg === null ? null : withAvg - withoutAvg });
+  }
+  rows.sort((a, b) => (b.diff ?? 0) - (a.diff ?? 0) || b.withN - a.withN);
+  return { rows, moodDays: moods.size, taggedDays: tagsByDay.size };
+}
