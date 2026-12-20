@@ -103,7 +103,10 @@
   }
   if (disabled()) return;
 
-  loadGA();
+  /* 테스트 페이지에서는 GA가 결과 공유 URL이나 SPA 전환을 읽지 않도록
+     경로와 기존 익명 ID만 보내는 자체 집계만 사용합니다. */
+  var trackerScript = document.currentScript;
+  if (!trackerScript || !trackerScript.hasAttribute("data-rk-first-party-only")) loadGA();
   /* 화면 표시를 막지 않도록 load 이후에 한 번만 보냅니다. */
   if (document.readyState === "complete") setTimeout(send, 0);
   else window.addEventListener("load", function () { setTimeout(send, 0); });
