@@ -1,6 +1,6 @@
 """Regenerate published HTML snapshots after updating data/*.json.
 
-- malls/{key}.html : 17개 쇼핑몰 + 자동차 2개 브랜드 전체 정적 랭킹 페이지 (제목·설명·JSON-LD·내부 링크·몰별 OG 이미지)
+- malls/{key}.html : 19개 쇼핑몰 + 자동차 2개 브랜드 전체 정적 랭킹 페이지 (제목·설명·JSON-LD·내부 링크·몰별 OG 이미지)
 - total.html       : 통합 랭킹 페이지의 JSON-LD 블록(JSONLD 주석 사이)만 갱신
 - index.html       : 홈 급상승 목록(HOME-*), 몰별 링크(MALL-LINKS)
 - newyear/         : 새해 리셋 시즌 랜딩(기록템·정리수납템, 상품명 키워드로 모음)
@@ -29,7 +29,7 @@ BASE = "https://sw391011-png.github.io/rankingking/"
 SITE = "랭킹킹"
 TOP_N = 30
 OG_IMAGE = BASE + "og.png"
-OG_IMAGE_ALT = "랭킹킹 — 17개 쇼핑몰 + 자동차 2개 브랜드 인기순위, 쇼핑몰 통합 TOP 100, OTT 순위, 할인쿠폰"
+OG_IMAGE_ALT = "랭킹킹 — 19개 쇼핑몰 + 자동차 2개 브랜드 인기순위, 쇼핑몰 통합 TOP 100, OTT 순위, 할인쿠폰"
 OG_DIR = "og"                 # 몰별 공유 썸네일(og/{몰}.png, 1200×630)
 OG_SIZE = (1200, 630)
 PRICE_MIN_DAYS = 30          # 가격 변동 페이지는 30일 이상 관측된 상품만
@@ -48,7 +48,7 @@ RANK_HIST = "rank-history"   # 상품별 일별 순위 기록(이 빌드부터 �
 RANK_KEEP_DAYS = 120
 STALE_HOURS = 36             # 이 시간을 넘긴 몰은 '⏰ 어제 기준' 배지를 단다
 KST = timezone(timedelta(hours=9))
-MALL_COUNT_TEXT = "17개 쇼핑몰 + 자동차 2개 브랜드"
+MALL_COUNT_TEXT = "19개 쇼핑몰 + 자동차 2개 브랜드"
 # 몰별 OG 이미지를 만들었는지(키 -> 이미지 주소). page()가 og:image로 쓴다.
 OG_READY = {}
 # 가격 관측 일수(보고용)
@@ -116,6 +116,12 @@ MALLS = {
         tabs=("women", "men", "kids", "baby"),
         tip="유니클로 순위는 전일 온라인스토어와 매장 판매금액을 합산한 값입니다. 온라인 재고와 매장 재고가 다르니 사이즈는 상품 페이지에서 확인하세요.",
     ),
+    "topten": dict(
+        title="탑텐 인기순위 TOP 30 ({date}) · 전체·여성·남성·키즈·베이비 주간 랭킹 | 랭킹킹",
+        desc="탑텐 공식 온라인몰 주간 랭킹(판매금액·판매수량·찜 수 기준) 상위 상품을 전체·여성·남성·키즈·베이비·아울렛으로 나눠 정리했습니다. 지금 잘 팔리는 의류를 순위·가격·공식 상품 링크로 확인하세요.",
+        tabs=("all", "women", "men", "kids", "baby", "outlet"),
+        tip="탑텐 주간 랭킹은 판매금액·판매수량·찜 수를 기준으로 매일 12:00에 갱신됩니다. 기간한정·가격인하 표시와 사이즈별 재고는 상품 페이지에서 확인하세요.",
+    ),
     "samsung": dict(
         title="삼성닷컴 판매량순 인기순위 ({date}) · 스마트폰·TV·가전 | 랭킹킹",
         desc="삼성닷컴 제품 목록의 판매량순 정렬을 스마트폰·TV·냉장고·세탁기·에어컨·청소기·모니터로 나눠 정리했습니다. 모델명과 가격을 함께 보고 공식몰에서 사양을 확인하세요.",
@@ -151,6 +157,12 @@ MALLS = {
         desc="화해 '지금 인기있는' 랭킹(카테고리 전체, 매일 갱신) 상위 30개를 정리했습니다. 화장품 성분과 평점을 확인하기 전에 지금 인기 있는 제품 순위부터 보세요.",
         tabs=("popular",),
         tip="화해 순위는 사용자 리뷰·평점이 반영된 인기 지표입니다. 피부 타입과 전성분은 제품 페이지에서 확인하세요.",
+    ),
+    "muji": dict(
+        title="무인양품 인기순위 TOP 30 ({date}) · 리뷰 많은 순 | 랭킹킹",
+        desc="무인양품 공식 온라인스토어는 판매 순위를 공개하지 않아, 공식 상품 목록을 '리뷰 많은 순'으로 정렬한 리뷰 수 기준 TOP 100의 상위 30개를 순위·가격·공식 링크로 정리했습니다.",
+        tabs=("review",),
+        tip="무인양품 순위는 판매량이 아니라 공식몰 리뷰 수 기준 정렬입니다. 리뷰 수·별점과 옵션별 색상·사이즈 재고를 상품 페이지에서 확인하세요.",
     ),
     "hanssem": dict(
         title="한샘몰 인기랭킹 · 가구 추천 순위 TOP 30 ({date}) | 랭킹킹",
@@ -889,7 +901,7 @@ def mall_pages(index):
             f'{jump}'
             f'<p class="ranking-links"><a class="ranking-app" href="{escape(BASE + "#" + urlencode({"m": key}))}">'
             f'랭킹킹 앱에서 {escape(label)} 실시간 랭킹 보기 →</a> '
-            f'{link("total.html", "17개 쇼핑몰 통합 랭킹 TOP 100")} '
+            f'{link("total.html", "19개 쇼핑몰 통합 랭킹 TOP 100")} '
             f'{link(ITEM_DIR + "/", "상품별 가격·순위 기록")} '
             f'{link(COMPARE_DIR + "/", "몰별 최저가 비교")}</p></section>'
             + (vehicle_compare_html(key) if key in ("kia", "hyundai") else "")
@@ -938,7 +950,7 @@ def mall_pages(index):
             item += " (" + link("malls/" + key + ".html", "정적 랭킹 페이지") + ")"
         body.append(f'<li>{item} — {escape(mall["basis"])}</li>')
     page("about.html", "랭킹킹 소개와 데이터 출처 | 랭킹킹",
-         "랭킹킹이 17개 쇼핑몰 + 자동차 2개 브랜드의 공개 랭킹을 모으는 방식, 순위·가격을 집계하는 기준, 차량 판매 대수와 리뷰·평점 기준 목록의 차이, 오류 정정과 데이터 권리 문의 방법을 안내합니다.",
+         "랭킹킹이 19개 쇼핑몰 + 자동차 2개 브랜드의 공개 랭킹을 모으는 방식, 순위·가격을 집계하는 기준, 차량 판매 대수와 리뷰·평점 기준 목록의 차이, 오류 정정과 데이터 권리 문의 방법을 안내합니다.",
          """<p>랭킹킹은 여러 쇼핑몰에서 살 상품을 찾는 데 쓰는 독립 정보 서비스입니다. 주문, 결제, 배송과 반품은 상품을 판매하는 곳에서 처리합니다.</p>
     <section><h2>순위와 가격 읽는 법</h2>
       <p>몰별 화면에 표시된 순서는 각 목록의 기준을 따릅니다. 공식 판매 목록과 리뷰 수·평점 기준 목록, 차량의 월간 국내 도매 판매 대수를 각각 표시합니다. 리스트에 없던 상품과 직전 순위를 비교할 수 없는 상품은 순위 상승폭을 계산할 수 없습니다.</p>
@@ -1000,7 +1012,7 @@ def weekly_pages():
     basis = f"{since.month}월 {since.day}일 → {latest.month}월 {latest.day}일 관측가 비교"
     path = f"weekly/{wid}.html"
     title = f"이번 주 많이 내린 10개·새로 뜬 상품 ({span}) | 랭킹킹"
-    desc = (f"{span} 17개 쇼핑몰 랭킹에서 가격이 내린 상품 {w['drop_count']}개, 오른 상품 {w['rise_count']}개, "
+    desc = (f"{span} 19개 쇼핑몰 랭킹에서 가격이 내린 상품 {w['drop_count']}개, 오른 상품 {w['rise_count']}개, "
             f"새로 순위에 든 상품 {w['fresh_count']}개를 정리했습니다. 다이소·올리브영·무신사·코스트코·마켓컬리 등 "
             f"매일 관측한 판매가를 비교합니다.")
 
@@ -1034,7 +1046,7 @@ def weekly_pages():
         f'이번 주 동안 매일 갱신되고, 주가 끝나면 이 페이지는 그대로 보관됩니다.</p>'
         f'<nav class="ranking-jump" aria-label="이번 주 목록 바로가기"><a href="#top10">많이 내린 10개</a>'
         f'<a href="#fresh">새로 진입</a><a href="#climb">순위 급상승</a><a href="#rises">가격 오름</a></nav>'
-        f'<p class="ranking-links">{link("weekly/", "지난 주 기록 모아보기")} · {link("total.html", "17개 쇼핑몰 통합 랭킹 TOP 100")}</p></section>'
+        f'<p class="ranking-links">{link("weekly/", "지난 주 기록 모아보기")} · {link("total.html", "19개 쇼핑몰 통합 랭킹 TOP 100")}</p></section>'
         + (f'<section class="ranking-section" id="top10"><h2>이번 주 많이 내린 {len(top10)}개</h2>'
            f'<p class="ranking-basis">{escape(basis)}. 내린 비율이 큰 순서입니다. 3% 미만, 100원 미만, '
            '50% 넘는 변동(옵션·표시 방식 변경일 수 있음)은 뺐습니다.</p>'
@@ -1068,9 +1080,9 @@ def weekly_pages():
         items.append(f'<li>{link(f"weekly/{week}.html", label)}' + (" (이번 주)" if week == wid else "") + "</li>")
     teaser = "".join(drop_card(i, r, pages) for i, r in enumerate(w["drops"][:10], 1))
     page("weekly/", "주간 가격·순위 변동 모아보기 | 랭킹킹",
-         "랭킹킹이 매주 17개 쇼핑몰 랭킹에서 가격이 내린 상품, 새로 순위에 든 상품, 순위가 크게 오른 상품을 정리한 기록입니다.",
+         "랭킹킹이 매주 19개 쇼핑몰 랭킹에서 가격이 내린 상품, 새로 순위에 든 상품, 순위가 크게 오른 상품을 정리한 기록입니다.",
          f'<section class="ranking-hero"><h1>주간 가격·순위 변동 모아보기</h1>'
-         f'<p>매주 월요일부터 일요일까지 17개 쇼핑몰 랭킹의 가격과 순위 변화를 한 장으로 정리합니다.</p></section>'
+         f'<p>매주 월요일부터 일요일까지 19개 쇼핑몰 랭킹의 가격과 순위 변화를 한 장으로 정리합니다.</p></section>'
          f'<section class="ranking-section"><h2>이번 주 많이 내린 10개</h2>'
          f'<p class="ranking-basis">{escape(basis)}. 내린 비율이 큰 순서입니다.</p>'
          f'<ol class="rk-drops" role="list">{teaser}</ol>'
@@ -1101,7 +1113,7 @@ def share_texts(w, path, span):
     fresh = w["fresh"][:5]
     climb = w["climb"][:3]
     blog = [f"[랭킹킹 주간] {span} 쇼핑몰 랭킹, 이번 주 뜬 상품과 가격 내린 상품", ""]
-    blog.append(f"다이소·올리브영·무신사·코스트코·마켓컬리 등 17개 쇼핑몰 + 자동차 2개 브랜드 랭킹을 매일 아침 모아 비교해 봤어요. "
+    blog.append(f"다이소·올리브영·무신사·코스트코·마켓컬리 등 19개 쇼핑몰 + 자동차 2개 브랜드 랭킹을 매일 아침 모아 비교해 봤어요. "
                 f"이번 주에는 가격이 내린 상품이 {w['drop_count']}개, 새로 순위에 든 상품이 {w['fresh_count']}개 있었어요.")
     if drops:
         blog += ["", "■ 가격이 많이 내린 상품 TOP 5"]
@@ -1124,7 +1136,7 @@ def share_texts(w, path, span):
         sns.append(f"↓ {r['label']} {short(r['name'], 26)} {won(r['old'])}→{won(r['now'])}")
     for r in fresh[:2]:
         sns.append(f"🆕 {r['label']} {short(r['name'], 26)} (현재 {r['rank']}위)")
-    sns += ["", f"17개 쇼핑몰 가격 내린 상품 {w['drop_count']}개 전체 보기 👇", utm(url, "sns"),
+    sns += ["", f"19개 쇼핑몰 가격 내린 상품 {w['drop_count']}개 전체 보기 👇", utm(url, "sns"),
             "", "#다이소 #올리브영 #무신사 #쇼핑랭킹 #랭킹킹"]
     return "\n".join(blog), "\n".join(sns)
 
@@ -1188,7 +1200,7 @@ def market_notes_label():
 
 
 def total_jsonld(index):
-    """통합 랭킹 페이지의 JSON-LD: 몰별 1위 상품 목록(19개)을 구조화한다."""
+    """통합 랭킹 페이지의 JSON-LD: 몰별 1위 상품 목록(21개)을 구조화한다."""
     elements = []
     for position, mall_ref in enumerate(index["malls"], start=1):
         key = mall_ref.get("key")
@@ -1208,8 +1220,8 @@ def total_jsonld(index):
         "@context": "https://schema.org",
         "@graph": [
             {"@type": "CollectionPage", "@id": canonical + "#page", "url": canonical,
-             "name": "통합 랭킹 — 17개 쇼핑몰 인기 상품 TOP 100과 몰별 1위 비교 | 랭킹킹",
-             "description": "17개 쇼핑몰의 공개 랭킹을 하나의 점수로 모은 통합 랭킹 TOP 100과 몰별 1위 비교.",
+             "name": "통합 랭킹 — 19개 쇼핑몰 인기 상품 TOP 100과 몰별 1위 비교 | 랭킹킹",
+             "description": "19개 쇼핑몰의 공개 랭킹을 하나의 점수로 모은 통합 랭킹 TOP 100과 몰별 1위 비교.",
              "inLanguage": "ko-KR", "isPartOf": website_ref()},
             {"@type": "BreadcrumbList", "@id": canonical + "#breadcrumb",
              "itemListElement": [
@@ -1680,7 +1692,7 @@ def archive_pages(index):
             f'이번 주 동안 데이터가 바뀌면 이 페이지도 함께 갱신됩니다.</p>'
             f'<nav class="ranking-jump" aria-label="몰별 바로가기">{"".join(jump)}{car_jump_html}</nav>'
             f'<p class="ranking-links">{link("archive/", "지난 주 스냅샷 모아보기")} · '
-            f'{link("weekly/", "이번 주 가격 내린 상품")} · {link("total.html", "17개 쇼핑몰 통합 랭킹 TOP 100")}</p></section>')
+            f'{link("weekly/", "이번 주 가격 내린 상품")} · {link("total.html", "19개 쇼핑몰 통합 랭킹 TOP 100")}</p></section>')
     parts = [hero,
              f'<section><h2>이번 주 몰별 1위</h2><ul class="ranking-kings">{"".join(kings)}</ul></section>',
              "\n    ".join(sections)]
@@ -1916,7 +1928,7 @@ def compare_pages():
             f'<p>관측 {escape(when)} 기준 · 랭킹킹이 매일 각 몰 랭킹에서 본 표시가입니다. '
             f'쿠폰·회원 등급·배송비·옵션 구성은 빠져 있으니 결제 전에 각 몰에서 다시 확인하세요.</p>'
             f'<p class="ranking-links">{link(COMPARE_DIR + "/", "다른 최저가 비교 모두 보기")} · '
-            f'{link("total.html", "17개 쇼핑몰 통합 랭킹 TOP 100")}</p></div></div></section>'
+            f'{link("total.html", "19개 쇼핑몰 통합 랭킹 TOP 100")}</p></div></div></section>'
             f'<section class="ranking-section"><h2>몰별 가격</h2>'
             f'<p class="ranking-basis">이름이 비슷해 같은 상품으로 묶은 결과입니다. 판(권)수·옵션·구성이 다를 수 있으니 '
             f'같은 상품인지 상품 페이지에서 확인하세요. 가장 싼 곳을 맨 위에 두었습니다.</p>'
@@ -1976,7 +1988,7 @@ def compare_pages():
     total_gap = sum(m["gap"] for m in made)
     page(f"{COMPARE_DIR}/",
          f"몰별 최저가 비교 — 이름이 같은 상품 {len(made)}개 가격 나란히 | 랭킹킹",
-         (f"다이소·이마트·코스트코·예스24·알라딘 등 17개 쇼핑몰에서 이름이 같은 상품 {len(made)}개의 가격을 "
+         (f"다이소·이마트·코스트코·예스24·알라딘 등 19개 쇼핑몰에서 이름이 같은 상품 {len(made)}개의 가격을 "
           f"나란히 놓았습니다. 가장 싼 몰과 차액을 한 번에 보고 공식 상품 페이지로 이동하세요. 제휴·광고 링크 없이 "
           f"관측 표시가만 비교합니다."),
          f'<section class="ranking-hero"><h1>몰별 최저가 비교 — 같은 상품 {len(made)}개</h1>'
@@ -2438,7 +2450,7 @@ def item_pages():
         with_photo = sum(1 for m in ITEM_MADE if m["img"])
         page(f"{ITEM_DIR}/",
              f"상품별 가격·순위 기록 — 랭킹에 오른 {len(ITEM_MADE)}개 상품 | 랭킹킹",
-             (f"17개 쇼핑몰 랭킹에 자주 오른 상품과 몰별 상위 상품 {len(ITEM_MADE)}개의 날짜별 가격과 순위 기록입니다. "
+             (f"19개 쇼핑몰 랭킹에 자주 오른 상품과 몰별 상위 상품 {len(ITEM_MADE)}개의 날짜별 가격과 순위 기록입니다. "
               "최저·최고·평균과 추이 그래프, 전일 대비 변동을 함께 봅니다."),
              f'<section class="ranking-hero"><h1>상품별 가격·순위 기록</h1>'
              f'<p>랭킹킹이 매일 같은 상품 ID로 관측한 가격 기록 중, 랭킹에 자주 오른 상품과 몰별 상위 상품 {len(ITEM_MADE)}개를 골랐습니다. '
@@ -2513,7 +2525,7 @@ SEASONS = (
         path=f"{SEASON_DIR}/christmas.html",
         start=date(2026, 11, 15), end=date(2026, 12, 26),
         title="크리스마스 선물 랭킹 — 지금 많이 사는 선물 TOP {n} ({date}) | 랭킹킹",
-        desc=("크리스마스 선물을 고를 때 참고할 수 있게, 17개 쇼핑몰 랭킹에서 상품명·카테고리에 선물·겨울·파티 관련 "
+        desc=("크리스마스 선물을 고를 때 참고할 수 있게, 19개 쇼핑몰 랭킹에서 상품명·카테고리에 선물·겨울·파티 관련 "
               "낱말이 있는 상품을 모아 가격과 순위로 정리했습니다. 1만·3만·7만 원 예산별 오늘 1등도 함께 골라 "
               "두었으니 다이소 소품부터 올리브영·무신사·카카오 선물하기까지 한 번에 비교하세요."),
         keywords=("크리스마스", "산타", "루돌프", "트리", "오너먼트", "겨울", "선물세트", "선물", "파티", "케이크",
@@ -2527,7 +2539,7 @@ SEASONS = (
         path=f"{SEASON_DIR}/newyear.html",
         start=date(2026, 12, 19), end=date(2027, 1, 20),
         title="2027 새해 준비 랭킹 — 다이어리·플래너·달력 많이 사는 순위 TOP {n} ({date}) | 랭킹킹",
-        desc=("2027년 새해를 준비할 때 참고할 수 있게, 17개 쇼핑몰 랭킹에서 다이어리·플래너·달력·운동·정리 관련 "
+        desc=("2027년 새해를 준비할 때 참고할 수 있게, 19개 쇼핑몰 랭킹에서 다이어리·플래너·달력·운동·정리 관련 "
               "상품을 모아 가격과 순위로 정리했습니다. 신년 다이어리부터 홈트·정리수납·건강 관리 용품까지 "
               "다이소·무신사·예스24·올리브영 등에서 지금 많이 사는 상품을 한 번에 비교하세요."),
         keywords=("다이어리", "플래너", "달력", "캘린더", "2027", "신년", "새해", "스케줄러", "가계부",
@@ -2541,7 +2553,7 @@ SEASONS = (
         path=f"{SEASON_DIR}/seollal.html",
         start=date(2026, 12, 19), end=date(2027, 2, 15),
         title="설 선물세트 랭킹 — 명절 선물 많이 사는 순위 ({date}) | 랭킹킹",
-        desc=("설 명절 선물세트를 고를 때 참고할 수 있게, 17개 쇼핑몰 랭킹에서 명절·선물세트·한과·홍삼·정육 관련 "
+        desc=("설 명절 선물세트를 고를 때 참고할 수 있게, 19개 쇼핑몰 랭킹에서 명절·선물세트·한과·홍삼·정육 관련 "
               "상품을 모아 가격과 순위로 정리했습니다. 2027년 설(2월 7일)을 앞두고 매일 갱신합니다."),
         keywords=("설날", "명절", "세배", "한과", "약과", "홍삼", "건강즙", "정육", "갈비", "참기름", "들기름",
                   "김세트", "과일세트", "다과", "선물세트", "명절선물"),
@@ -3152,8 +3164,8 @@ def yearend_page():
     cheap = min(firsts, key=lambda x: num(x["p"]["price"]))
     dear = max(firsts, key=lambda x: num(x["p"]["price"]))
     pct = round(ch["changed"] / ch["tracked"] * 100) if ch["tracked"] else 0
-    title = f"2026 연말 결산 — 17개 쇼핑몰 1위·12월 가장 많이 내린 상품 ({latest.month}월 {latest.day}일 기준) | 랭킹킹"
-    desc = (f"랭킹킹이 2026년 12월 매일 아침 기록한 17개 쇼핑몰 랭킹으로 연말 결산을 정리했습니다. "
+    title = f"2026 연말 결산 — 19개 쇼핑몰 1위·12월 가장 많이 내린 상품 ({latest.month}월 {latest.day}일 기준) | 랭킹킹"
+    desc = (f"랭킹킹이 2026년 12월 매일 아침 기록한 19개 쇼핑몰 랭킹으로 연말 결산을 정리했습니다. "
             f"오늘 몰별 1위 {len(firsts)}개, {span} 가격이 가장 많이 내린 상품 {len(top_drops)}개와 오른 상품, "
             f"숫자로 본 12월을 한 장에 모았습니다.")
     facts = [
@@ -3172,7 +3184,7 @@ def yearend_page():
     rise_html = "".join(weekly_row(r, n=i) for i, r in enumerate(top_rises, 1))
     basis = f"{span} 관측가 비교 · 같은 몰·같은 상품 번호의 12월 첫 관측가와 마지막 관측가"
     content = (
-        f'<section class="ranking-hero"><h1>📅 2026 연말 결산 — 17개 쇼핑몰 1위와 12월 가격 변화</h1>'
+        f'<section class="ranking-hero"><h1>📅 2026 연말 결산 — 19개 쇼핑몰 1위와 12월 가격 변화</h1>'
         f'<p>{escape(desc)}</p>'
         f'<p>관측 기간 <time datetime="{start}">{start_d.month}월 {start_d.day}일</time>~'
         f'<time datetime="{latest.isoformat()}">{latest.month}월 {latest.day}일</time> · 랭킹킹의 가격 기록은 '
@@ -3264,7 +3276,7 @@ def rss_feed():
             continue
     for week in archived_weeks()[:1]:
         add(f"{ARCHIVE_DIR}/{week}.html", f"주간 인기상품 스냅샷 ({week_label(week)})",
-            "17개 쇼핑몰 + 자동차 2개 브랜드 몰별 TOP 5 주간 스냅샷")
+            "19개 쇼핑몰 + 자동차 2개 브랜드 몰별 TOP 5 주간 스냅샷")
     if COMPARE_MADE:
         add(f"{COMPARE_DIR}/", f"몰별 최저가 비교 ({len(COMPARE_MADE)}개 상품)",
             "이름이 같은 상품을 몰별로 나란히 놓고 가장 싼 곳과 차액을 정리했습니다.")
@@ -3277,7 +3289,7 @@ def rss_feed():
         for m in ITEM_MADE[:10]:
             add(m["path"], f"가격 기록 · {m['name']}",
                 f"{m['ml']} {m['n']}일 관측 · 현재 {won(m['now'])} (최저 {won(m['low'])})")
-    add("total.html", "17개 쇼핑몰 통합 랭킹 TOP 100", "몰별 랭킹을 백분위로 환산해 합친 통합 점수 TOP 100")
+    add("total.html", "19개 쇼핑몰 통합 랭킹 TOP 100", "몰별 랭킹을 백분위로 환산해 합친 통합 점수 TOP 100")
     add("", "오늘의 인기 랭킹 — 다이소·올리브영·무신사 등", "달라지는 오늘의 쇼핑몰 인기순위")
 
     seen, unique = set(), []
@@ -3298,10 +3310,10 @@ def rss_feed():
     OUTPUT[RSS_PATH] = (
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">\n<channel>\n'
-        "  <title>랭킹킹 — 17개 쇼핑몰 + 자동차 2개 브랜드 인기순위</title>\n"
+        "  <title>랭킹킹 — 19개 쇼핑몰 + 자동차 2개 브랜드 인기순위</title>\n"
         f"  <link>{BASE}</link>\n"
         f'  <atom:link href="{BASE}{RSS_PATH}" rel="self" type="application/rss+xml"/>\n'
-        "  <description>다이소·올리브영·무신사 등 17개 쇼핑몰과 자동차 2개 브랜드의 공개 랭킹, 가격 기록, "
+        "  <description>다이소·올리브영·무신사 등 19개 쇼핑몰과 자동차 2개 브랜드의 공개 랭킹, 가격 기록, "
         "주간 변동, 시즌 기획, 몰별 최저가 비교를 매일 아침 갱신합니다.</description>\n"
         "  <language>ko-KR</language>\n"
         f"  <lastBuildDate>{rfc822(now.date().isoformat())}</lastBuildDate>\n"
@@ -3576,7 +3588,7 @@ def home():
         "HOME-INTRO",
         f'<section class="intro" id="intro" aria-labelledby="introTitle">\n'
         f'  <h1 id="introTitle"><span class="intro-brand">랭킹킹 · 쇼핑몰 인기순위 모음</span>오늘 모두가 산 1등, 한 화면에</h1>\n'
-        f'  <p class="intro-promise">다이소·올리브영·무신사 등 {MALL_COUNT_TEXT}가 공개한 판매 1위를 매일 아침 모아 보여 드려요.</p>\n'
+        f'  <p class="intro-promise">다이소·올리브영·무신사 등 {MALL_COUNT_TEXT}가 공개한 랭킹 1위를 매일 아침 모아 보여 드려요.</p>\n'
         + today_line + vote_block +
         f'  <details class="intro-tops" open><summary>오늘 몰별 1위 ({len(tops)}개 쇼핑몰)</summary>'
         f'<ul>{"".join(tops)}</ul>{chicken_note}{car_block}</details>\n'
@@ -3590,7 +3602,7 @@ def home():
         + stale_badge_html(fres.get(key), short=True)
         for key in MALLS)
     hub_rows = [
-        ("./total.html", "17개 쇼핑몰 통합랭킹 TOP 100"),
+        ("./total.html", "19개 쇼핑몰 통합랭킹 TOP 100"),
         ("./compare/", "몰별 최저가 비교 — 같은 상품 가격 나란히"),
         ("./vs/", "인기상품 A vs B 비교 — 몰별 1위와 맞수 가격·후기 나란히"),
         ("./item/", "상품별 가격·순위 기록"),
@@ -3652,7 +3664,7 @@ def home():
     replace_block(
         "MALL-LINKS",
         f'<nav class="mall-dir" aria-labelledby="mallDirTitle">\n'
-        f'  <h2 id="mallDirTitle">몰 바로 가기 — 17개 쇼핑몰 + 자동차 2개 브랜드 인기순위 전체 보기</h2>\n'
+        f'  <h2 id="mallDirTitle">몰 바로 가기 — 19개 쇼핑몰 + 자동차 2개 브랜드 인기순위 전체 보기</h2>\n'
         f'  <p class="mall-dir-note">각 몰이 공개한 랭킹을 몰마다 TOP 30으로 정리한 정적 페이지입니다. 상품명·가격·공식몰 링크를 거품 없이 바로 볼 수 있어요.</p>\n'
         f'  <ul class="mall-dir-list">{mall_items}</ul>\n'
         f'  <ul class="mall-dir-list mall-dir-more">{hub_items}</ul>\n'

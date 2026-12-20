@@ -1,5 +1,5 @@
 /* 랭킹킹 — total.js
-   17개 쇼핑몰 공개 랭킹을 하나의 점수로 모은 통합 랭킹(total.html) 전용 스크립트.
+   19개 쇼핑몰 공개 랭킹을 하나의 점수로 모은 통합 랭킹(total.html) 전용 스크립트.
    · data/index.json + data/{몰}.json 을 읽어 통합 점수를 계산합니다 (data/*.json 은 읽기만).
    · 단위가격 계산은 app.js와 같은 규칙(100g·100ml·개당·매당)을 그대로 옮겼습니다.
    · 구매 타이밍 신호등은 data/price-history/{몰}.json 의 실제 기록으로 판정합니다. */

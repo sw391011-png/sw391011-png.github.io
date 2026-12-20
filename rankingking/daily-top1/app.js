@@ -1,7 +1,7 @@
 /* 랭킹킹 — 날짜별 1등 기록 (/rankingking/daily-top1/)
    data/ranking.json 의 몰 목록, data/index.json 의 이름·분류,
    data/rank-history/{몰}.json 의 날짜별 순위 기록, data/{몰}.json 의 상품 정보만 읽어
-   날짜마다 19곳의 1위 기록을 달력·타임라인으로 보여 줍니다.
+   날짜마다 21곳의 1위 기록을 달력·타임라인으로 보여 줍니다.
 
    ※ rank-history 의 ranks[상품][날짜] 는 그날 그 몰의 여러 탭(급상승·일간·주간,
      카테고리 등) 가운데 가장 높은 순위를 저장한 값입니다. 그래서 한 몰·하루에

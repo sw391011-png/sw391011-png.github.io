@@ -68,6 +68,14 @@
     hwahae: {
       label: "화해", text: "화해 관련 혜택",
       test: function (c) { return String(c.brand || "").trim() === "화해"; }
+    },
+    muji: {
+      label: "무인양품", text: "무인양품 관련 혜택",
+      test: function (c) { return /무인양품|MUJI/i.test([c.brand, c.title, c.benefit].join(" ")); }
+    },
+    topten: {
+      label: "탑텐", text: "탑텐 관련 혜택",
+      test: function (c) { return /탑텐|TOPTEN/i.test([c.brand, c.title, c.benefit].join(" ")); }
     }
   };
 
