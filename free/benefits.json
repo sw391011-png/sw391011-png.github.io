@@ -1,7 +1,7 @@
 {
-  "updated_at": "2026-12-01",
-  "version": 1,
-  "notice": "2026년 12월 1일 각 브랜드·기관 공식 안내를 확인해 정리했습니다. 혜택과 조건은 예고 없이 바뀔 수 있으니 사용 전 공식 페이지를 한 번 더 확인하세요.",
+  "updated_at": "2026-12-21",
+  "version": 2,
+  "notice": "2026년 12월 21일 기준 공공·문화 무료 혜택 9건(박물관 무료 관람·정부24 무료 발급·궁궐 무료 대상)을 공식 누리집에서 추가 확인해 보강했습니다. 기존 항목은 2026년 12월 1일 확인 기준을 유지합니다. 혜택과 조건은 예고 없이 바뀔 수 있으니 사용 전 공식 페이지를 한 번 더 확인하세요.",
   "carriers": [
     {
       "id": "skt",
@@ -675,6 +675,249 @@
       ],
       "official_url": "https://sema.seoul.go.kr/kr/visit/seosomun",
       "verified_at": "2026-12-01",
+      "requires": {
+        "carrier": null,
+        "min_rank": 0,
+        "membership": null,
+        "birth_month_only": false
+      }
+    },
+    {
+      "id": "much-museum",
+      "brand": "대한민국역사박물관",
+      "title": "상설·기획전 무료 관람",
+      "category": "public",
+      "summary": "개항기부터 현재까지 한국 근현대사를 보여주는 박물관이에요. 관람료가 무료이고 수·토요일은 밤 9시까지 열어요.",
+      "condition": "누구나 무료",
+      "value_won": 0,
+      "how_to": [
+        "대한민국역사박물관 누리집에서 운영 시간을 확인해요.",
+        "예약 없이 현장에서 자유롭게 관람해요.",
+        "수·토 야간개장(21시)을 활용하면 퇴근 후에도 볼 수 있어요."
+      ],
+      "cautions": [
+        "1월 1일, 설날·추석 당일은 휴관해요.",
+        "관람 종료 30분 전까지 입장해야 해요.",
+        "전시실 내 음식물 반입과 반려동물 동반은 안 돼요."
+      ],
+      "official_url": "https://www.much.go.kr/MUCH/contents/M01020100000.do",
+      "verified_at": "2026-12-21",
+      "requires": {
+        "carrier": null,
+        "min_rank": 0,
+        "membership": null,
+        "birth_month_only": false
+      }
+    },
+    {
+      "id": "warmemo-free",
+      "brand": "전쟁기념관",
+      "title": "전시실 무료 관람",
+      "category": "public",
+      "summary": "6·25 전쟁과 한국 전쟁사를 다루는 전쟁기념관 전시실은 무료로 볼 수 있어요.",
+      "condition": "누구나 무료 (대관전시 별도)",
+      "value_won": 0,
+      "how_to": [
+        "전쟁기념관 누리집에서 관람 시간을 확인해요.",
+        "서울 용산구 사옥으로 가서 현장에서 입장해요.",
+        "매주 월요일은 휴관이니 요일을 확인해요."
+      ],
+      "cautions": [
+        "매주 월요일과 신정·설날·추석 당일은 휴관해요.",
+        "입장 마감은 17시예요.",
+        "일부 대관전시는 별도 요금이 있을 수 있어요."
+      ],
+      "official_url": "https://www.warmemo.or.kr:8443/Home/H10000/H10100/html",
+      "verified_at": "2026-12-21",
+      "requires": {
+        "carrier": null,
+        "min_rank": 0,
+        "membership": null,
+        "birth_month_only": false
+      }
+    },
+    {
+      "id": "craftmuseum-free",
+      "brand": "서울공예박물관",
+      "title": "상설·기획전 무료 관람",
+      "category": "culture",
+      "summary": "안국동 서울공예박물관은 전시실을 무료로 볼 수 있어요. 어린이박물관만 사전 예약이 필요해요.",
+      "condition": "누구나 무료 (대관전시 유료 가능)",
+      "value_won": 0,
+      "how_to": [
+        "서울공예박물관 누리집에서 요일별 운영 시간을 확인해요.",
+        "개인은 예약 없이 자유 관람해요.",
+        "어린이박물관은 온라인 사전 예약 후 입장해요."
+      ],
+      "cautions": [
+        "매주 월요일과 1월 1일은 휴관해요(공휴일인 월요일은 운영).",
+        "입장 마감은 운영 종료 30분 전이에요.",
+        "대관전시는 유료일 수 있어요."
+      ],
+      "official_url": "https://craftmuseum.seoul.go.kr/preview/visit",
+      "verified_at": "2026-12-21",
+      "requires": {
+        "carrier": null,
+        "min_rank": 0,
+        "membership": null,
+        "birth_month_only": false
+      }
+    },
+    {
+      "id": "nfm-free",
+      "brand": "국립민속박물관",
+      "title": "본관·어린이박물관 무료 관람",
+      "category": "culture",
+      "summary": "본관 상설·기획전은 무료이고, 어린이박물관도 사전 예약 후 무료로 볼 수 있어요.",
+      "condition": "누구나 무료 (어린이박물관 사전 예약)",
+      "value_won": 0,
+      "how_to": [
+        "국립민속박물관 누리집에서 관람 시간을 확인해요.",
+        "본관은 예약 없이 관람하고, 어린이박물관은 누리집에서 미리 예약해요.",
+        "경복궁 안이 아니라 삼청로 본관 입구로 들어가요."
+      ],
+      "cautions": [
+        "1월 1일, 설날·추석 당일은 휴관해요.",
+        "경복궁 관람은 별도 요금이에요.",
+        "어린이박물관은 예약 인원이 차면 당일 현장 발권만 가능해요."
+      ],
+      "official_url": "https://www.nfm.go.kr/home/subIndex/1186.do?act=intro&schM=child",
+      "verified_at": "2026-12-21",
+      "requires": {
+        "carrier": null,
+        "min_rank": 0,
+        "membership": null,
+        "birth_month_only": false
+      }
+    },
+    {
+      "id": "seoul-museum-free",
+      "brand": "서울역사박물관",
+      "title": "상설전시 무료 관람",
+      "category": "culture",
+      "summary": "조선시대부터 현대까지 서울의 역사를 다루는 상설전시를 무료로 볼 수 있어요.",
+      "condition": "누구나 무료 (일부 기획전 유료)",
+      "value_won": 0,
+      "how_to": [
+        "서울역사박물관 누리집에서 관람 시간을 확인해요.",
+        "광화문역 8번 출구에서 걸어가 현장에서 관람해요.",
+        "상설전시장은 3층에 있어요."
+      ],
+      "cautions": [
+        "매주 월요일과 1월 1일은 휴관해요(월요일이 공휴일이면 운영).",
+        "입장 마감은 관람 종료 30분 전이에요.",
+        "일부 기획전과 대관전은 유료일 수 있어요."
+      ],
+      "official_url": "https://museum.seoul.go.kr/www/guide/vis/infomation.jsp?sso=ok",
+      "verified_at": "2026-12-21",
+      "requires": {
+        "carrier": null,
+        "min_rank": 0,
+        "membership": null,
+        "birth_month_only": false
+      }
+    },
+    {
+      "id": "mmk-free",
+      "brand": "국립해양박물관",
+      "title": "상설전시 무료 관람",
+      "category": "culture",
+      "summary": "부산 영도의 국립해양박물관은 상설전시를 무료로 볼 수 있어요. 4D영상관과 특별전은 유료예요.",
+      "condition": "누구나 무료 (4D·특별전 유료)",
+      "value_won": 0,
+      "how_to": [
+        "국립해양박물관 누리집에서 관람 시간과 휴관일을 확인해요.",
+        "현장에서 관람신청서를 작성해 입장해요.",
+        "어린이박물관은 현장 선착순으로 접수해요."
+      ],
+      "cautions": [
+        "매주 월요일은 휴관해요(월요일이 공휴일이면 다음 평일 휴관).",
+        "4D영상관은 5,000원, 특별전은 별도 요금이에요.",
+        "2026년 10월 26일~12월 28일 누리집 서비스가 잠정 중단돼 전화로 확인해야 해요."
+      ],
+      "official_url": "https://www.mmk.or.kr/",
+      "verified_at": "2026-12-21",
+      "requires": {
+        "carrier": null,
+        "min_rank": 0,
+        "membership": null,
+        "birth_month_only": false
+      }
+    },
+    {
+      "id": "nlk-free",
+      "brand": "국립중앙도서관",
+      "title": "자료 열람·이용증 무료",
+      "category": "public",
+      "summary": "국립중앙도서관 회원가입과 이용증 발급은 무료이고, 소장 자료를 무료로 열람할 수 있어요.",
+      "condition": "누구나 무료 (회원가입·이용증 발급)",
+      "value_won": 0,
+      "how_to": [
+        "국립중앙도서관 누리집에서 회원가입을 해요.",
+        "모바일 이용증을 발급받거나 본관 1층에서 실물 이용증을 받아요.",
+        "자료 검색 후 청구해서 열람해요."
+      ],
+      "cautions": [
+        "휴관일과 공휴일에는 운영하지 않아요.",
+        "일부 자료는 열람·복사 조건이 다를 수 있어요.",
+        "정기이용증 유효기간은 마지막 이용일부터 5년이에요."
+      ],
+      "official_url": "https://nl.go.kr/NL/contents/N41500000000.do",
+      "verified_at": "2026-12-21",
+      "requires": {
+        "carrier": null,
+        "min_rank": 0,
+        "membership": null,
+        "birth_month_only": false
+      }
+    },
+    {
+      "id": "gov24-jumin",
+      "brand": "정부24",
+      "title": "주민등록등본·초본 인터넷 무료 발급",
+      "category": "public",
+      "summary": "주민등록등본·초본은 주민센터 방문 시 400원이지만, 정부24에서 인터넷으로 발급하면 무료예요.",
+      "condition": "본인 또는 세대원 (온라인은 대리 신청 불가)",
+      "value_won": 400,
+      "how_to": [
+        "정부24에 공동·금융 인증서나 간편인증으로 로그인해요.",
+        "주민등록표 등본(초본) 발급을 선택해요.",
+        "발급받은 전자문서를 출력하거나 전자문서지갑으로 받아요."
+      ],
+      "cautions": [
+        "인터넷 발급은 본인·세대원만 가능해요(대리인은 방문).",
+        "무인민원발급기는 수수료의 1/2만 내요.",
+        "제출처 요구 양식에 맞게 주민등록번호 공개 여부를 선택하세요."
+      ],
+      "official_url": "https://www.gov.kr/main?CappBizCD=13100000015&HighCtgCD=A01010&a=AA020InfoCappViewApp",
+      "verified_at": "2026-12-21",
+      "requires": {
+        "carrier": null,
+        "min_rank": 0,
+        "membership": null,
+        "birth_month_only": false
+      }
+    },
+    {
+      "id": "royal-free-extra",
+      "brand": "국가유산청 궁능유적본부",
+      "title": "임산부·다자녀 부모·유공자 등 궁궐 무료",
+      "category": "public",
+      "summary": "궁궐 무료관람 대상은 만 24세 이하·65세 이상 외에도 임산부와 보호자 1인, 다자녀 부모, 장애인, 국가유공자 등이에요.",
+      "condition": "무료관람 대상자 (증빙 지참)",
+      "value_won": 3000,
+      "how_to": [
+        "궁능유적본부 누리집의 무료관람대상자 목록에서 내가 해당하는지 확인해요.",
+        "신분증·다자녀카드·가족관계증명서 등 증빙을 챙겨요.",
+        "매표소에서 증빙을 제시하고 무료 입장해요."
+      ],
+      "cautions": [
+        "무료관람 대상자는 증빙을 반드시 제시해야 해요.",
+        "창덕궁 후원은 무료 대상이 따로 정해져 있어요.",
+        "매주 수요일 문화가 있는 날은 경복궁과 창덕궁 후원을 제외하고 무료예요."
+      ],
+      "official_url": "https://royal.khs.go.kr/ROYAL/contents/R703000000.do?grpCode=gbg",
+      "verified_at": "2026-12-21",
       "requires": {
         "carrier": null,
         "min_rank": 0,

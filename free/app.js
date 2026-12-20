@@ -116,7 +116,9 @@
     checked: [],           // ['starbucks-birthday', ...]
     query: '',
     category: 'all',
-    nowOnly: false
+    nowOnly: false,
+    elig: 'all',
+    birthDay: null
   });
 
   let state = loadState();
@@ -136,6 +138,7 @@
       if (!Array.isArray(next.checked)) next.checked = [];
       if (typeof next.query !== 'string') next.query = '';
       if (!CATEGORY[next.category] && next.category !== 'all') next.category = 'all';
+      if (typeof next.elig !== 'string') next.elig = 'all';
       return next;
     } catch (err) {
       return base;
@@ -233,6 +236,8 @@
   function renderAll() {
     if (!data) return;
     renderTabs();
+    renderEligFilters();
+    renderBirthday();
     renderConditions();
     renderAvailableSummary();
     renderSavings();
@@ -263,6 +268,102 @@
     if (active && active.scrollIntoView && el.tabs.scrollWidth > el.tabs.clientWidth) {
       el.tabs.scrollTo({ left: Math.max(0, active.offsetLeft - 12), behavior: reduceMotion ? 'auto' : 'smooth' });
     }
+  }
+
+  /* ── 자격 필터 (조건 없이·생일·통신사·멤버십) ── */
+  const ELIG = [
+    { key: 'all', label: '전체', test: () => true },
+    { key: 'anyone', label: '조건 없이 누구나', test: (b) => { const r = b.requires || {}; return !r.carrier && !r.membership && !r.birth_month_only && !r.check; } },
+    { key: 'birthday', label: '생일 등록', test: (b) => !!(b.requires || {}).birth_month_only },
+    { key: 'carrier', label: '통신사', test: (b) => !!(b.requires || {}).carrier },
+    { key: 'membership', label: '멤버십', test: (b) => { const r = b.requires || {}; return !r.carrier && !!r.membership; } }
+  ];
+  function eligTest(key) {
+    const found = ELIG.find((e) => e.key === key) || ELIG[0];
+    return found.test;
+  }
+  function renderEligFilters() {
+    const host = $('#eligFilters');
+    if (!host) return;
+    host.innerHTML = ELIG.map((e) => {
+      const n = data.benefits.filter(e.test).length;
+      return `<button type="button" class="elig-chip" data-elig="${e.key}" aria-pressed="${state.elig === e.key}">${esc(e.label)} <small>${n}</small></button>`;
+    }).join('');
+  }
+  function bindElig() {
+    const host = $('#eligFilters');
+    if (!host) return;
+    host.addEventListener('click', (ev) => {
+      const btn = ev.target.closest('.elig-chip');
+      if (!btn) return;
+      state.elig = btn.getAttribute('data-elig') || 'all';
+      saveState();
+      renderEligFilters();
+      renderList();
+    });
+  }
+
+  /* ── 생일 D-day · 준비 타임라인 ── */
+  function nextBirthday() {
+    if (!state.birthMonth) return null;
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const m = state.birthMonth - 1;
+    function make(y) {
+      const maxD = new Date(y, m + 1, 0).getDate();
+      const d = Math.min(Math.max(1, Number(state.birthDay) || 1), maxD);
+      return new Date(y, m, d);
+    }
+    let t = make(today.getFullYear());
+    if (t < today) t = make(today.getFullYear() + 1);
+    const diff = Math.round((t - today) / 86400000);
+    return { date: t, dday: diff };
+  }
+  function addDays(date, n) { const d = new Date(date); d.setDate(d.getDate() + n); return d; }
+  function fmtMD(d) { return (d.getMonth() + 1) + '/' + d.getDate(); }
+  function renderBirthday() {
+    const body = $('#bdayBody'), mSel = $('#bdayMonthSel'), dIn = $('#bdayDayInput');
+    if (!body || !mSel) return;
+    if (!mSel.options.length) {
+      mSel.innerHTML = '<option value="">선택 안 함</option>' + Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}">${i + 1}월</option>`).join('');
+      mSel.addEventListener('change', () => {
+        state.birthMonth = mSel.value ? Number(mSel.value) : null;
+        saveState(); renderAll();
+      });
+      dIn.addEventListener('change', () => {
+        const v = Number(dIn.value);
+        state.birthDay = v >= 1 && v <= 31 ? v : null;
+        saveState(); renderAll();
+      });
+    }
+    mSel.value = state.birthMonth ? String(state.birthMonth) : '';
+    if (document.activeElement !== dIn) dIn.value = state.birthDay ? String(state.birthDay) : '';
+    const nb = nextBirthday();
+    if (!nb) {
+      body.innerHTML = '<p class="bday-empty">태어난 달을 고르면 생일까지 남은 날짜(D-day)와 D-30·D-15·D-7·D-day·D+14 준비 타임라인을 보여 드려요.</p>';
+      return;
+    }
+    const bday = nb.date;
+    const list = data.benefits.filter((b) => b.category === 'birthday');
+    const steps = [
+      { off: -30, when: 'D-30', task: `생일 달 혜택 ${list.length}개 목록 확인 · 멤버십 등급 점검` },
+      { off: -15, when: 'D-15', task: '생일 쿠폰 발급 확인 (스타벅스는 생일 14일 전 발급)' },
+      { off: -7, when: 'D-7', task: '신분증·앱 로그인 확인 · 사용할 매장 정하기' },
+      { off: 0, when: 'D-day', task: '생일 쿠폰·무료 입장 사용하기 🎉' },
+      { off: 14, when: 'D+14', task: '생일 쿠폰 유효기간 마감 (생일 후 14일)' }
+    ];
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const rowsHtml = steps.map((s) => {
+      const dt = addDays(bday, s.off);
+      const isDone = dt < today;
+      const isToday = Math.round((dt - today) / 86400000) === 0 || (s.off === 0 && nb.dday === 0);
+      return `<li class="${isDone ? 'is-done' : ''}${isToday ? ' is-today' : ''}">
+        <span class="bt-when">${s.when}</span><span class="bt-date">${fmtMD(dt)}</span><span class="bt-task">${esc(s.task)}</span>
+      </li>`;
+    }).join('');
+    const ddayTxt = nb.dday === 0 ? '오늘! 🎉' : 'D-' + nb.dday;
+    body.innerHTML = `<div class="bday-dday"><b>${ddayTxt}</b><span>${nb.date.getFullYear()}년 ${nb.date.getMonth() + 1}월 ${nb.date.getDate()}일 · 생일 달 혜택 ${list.length}개</span></div>
+      <ul class="bday-timeline">${rowsHtml}</ul>`;
   }
 
   function renderConditions() {
@@ -388,6 +489,7 @@
         <h3 class="card__title">${esc(b.title)}</h3>
         <p class="card__summary">${esc(b.summary)}</p>
         <p class="card__cond">${icon('info')}<span>${esc(b.condition)}</span></p>
+        ${b.how_to && b.how_to.length ? `<p class="card__how"><b>받는 법</b>${esc(b.how_to[0])}</p>` : ''}
       </div>
       <div class="card__foot">
         <span class="value">${valueHtml}</span>
@@ -444,6 +546,7 @@
     let list = data.benefits.map((b) => ({ b, status: statusFor(b) }));
 
     if (state.category !== 'all') list = list.filter((x) => x.b.category === state.category);
+    if (state.elig && state.elig !== 'all') list = list.filter((x) => eligTest(state.elig)(x.b));
     if (state.nowOnly) list = list.filter((x) => x.status.code === 'ok');
     if (query) {
       list = list.filter(({ b }) => {
@@ -1136,6 +1239,7 @@
 
     bindSearch();
     bindTabs();
+    bindElig();
     bindList();
     bindSettings();
 

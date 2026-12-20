@@ -1,12 +1,66 @@
 @font-face{font-family:Wanted;src:url(assets/WantedSansVariable.woff2) format('woff2');font-weight:400 900;font-display:swap}
-:root{--ink:#192c25;--muted:#4d6358;--accent:#125943;--strong:#083f2e;--line:#a3b9ad;--paper:#fff;--bg:#eff6f0}[hidden]{display:none!important}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.6 Wanted,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all}.frame{width:min(1100px,calc(100% - 40px));margin:auto}.brand{display:flex;align-items:center;gap:9px;min-height:66px;border-bottom:1px solid var(--line)}.symbol{background:#d5e9db;color:var(--strong);width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:22px}.private{margin-left:auto;font-size:.82rem;color:var(--accent);font-weight:750}.private span{font-size:.52rem}.hero{padding:clamp(40px,8vw,96px) 0 31px}.eyebrow{margin:0 0 8px;font-weight:790;color:var(--accent);font-size:.875rem;letter-spacing:.045em}h1{font-size:clamp(2.7rem,8vw,5.3rem);line-height:1.04;letter-spacing:-.075em;margin:0 0 20px;font-weight:840}.hero>p:not(.eyebrow){max-width:32rem;color:var(--muted);margin:0 0 19px}.hero button{margin-left:4px}.primary,.quiet{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:.5rem .85rem;border-radius:9px;border:1px solid var(--accent);font:inherit;font-weight:780;text-decoration:none;cursor:pointer}.primary{background:var(--accent);color:white}.primary:hover{background:var(--strong)}.quiet{background:transparent;color:var(--strong)}.quiet:hover{background:#e2eee4}button:disabled{opacity:.55;cursor:not-allowed}:focus-visible{outline:3px solid #966414;outline-offset:3px}.notice{margin:0 0 24px;border-left:3px solid var(--accent);padding:9px 14px;background:#e0eee3;color:var(--muted);font-size:.92rem}.notice strong{color:var(--ink)}
+:root{--ink:#192c25;--muted:#4d6358;--accent:#125943;--strong:#083f2e;--line:#a3b9ad;--paper:#fff;--bg:#eff6f0}[hidden]{display:none!important}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.6 Wanted,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all}.frame{width:min(1100px,calc(100% - 40px));margin:auto}.brand{display:flex;align-items:center;gap:9px;min-height:66px;border-bottom:1px solid var(--line)}.symbol{background:#d5e9db;color:var(--strong);width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:22px}.private{margin-left:auto;font-size:.82rem;color:var(--accent);font-weight:750}.private span{font-size:0.75rem}.hero{padding:clamp(40px,8vw,96px) 0 31px}.eyebrow{margin:0 0 8px;font-weight:790;color:var(--accent);font-size:.875rem;letter-spacing:.045em}h1{font-size:clamp(2.7rem,8vw,5.3rem);line-height:1.04;letter-spacing:-.075em;margin:0 0 20px;font-weight:840}.hero>p:not(.eyebrow){max-width:32rem;color:var(--muted);margin:0 0 19px}.hero button{margin-left:4px}.primary,.quiet{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:.5rem .85rem;border-radius:9px;border:1px solid var(--accent);font:inherit;font-weight:780;text-decoration:none;cursor:pointer}.primary{background:var(--accent);color:white}.primary:hover{background:var(--strong)}.quiet{background:transparent;color:var(--strong)}.quiet:hover{background:#e2eee4}button:disabled{opacity:.55;cursor:not-allowed}:focus-visible{outline:3px solid #966414;outline-offset:3px}.notice{margin:0 0 24px;border-left:3px solid var(--accent);padding:9px 14px;background:#e0eee3;color:var(--muted);font-size:.92rem}.notice strong{color:var(--ink)}
 .restore{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin:-8px 0 20px;padding:10px 14px;border:1px dashed var(--accent);border-radius:10px;background:#fff}.restore p{margin:0;font-size:.92rem;color:var(--muted);flex:1 1 260px}
 .workspace{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(19px,4vw,45px);align-items:start}form>*+*{margin-top:18px}fieldset{border:1px solid var(--line);border-radius:14px;margin:0;padding:15px;background:#fbfdfb;min-width:0}fieldset+fieldset{margin-top:14px}legend{padding:0 8px;font-size:1.16rem;font-weight:800;letter-spacing:-.03em}label{display:block;font-weight:680;font-size:.94rem;margin:9px 0 5px}.opt{font-weight:520;color:var(--muted);font-size:.86rem}input,textarea{width:100%;display:block;border:1px solid #789384;border-radius:8px;background:var(--paper);color:var(--ink);min-height:46px;padding:.55rem .66rem;font:inherit;resize:vertical}input::placeholder,textarea::placeholder{color:#596e62;opacity:1}.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.chips-label{display:block;width:100%;font-size:.85rem;font-weight:700;color:var(--muted)}.chips button{min-height:38px;padding:.28rem .62rem;border:1px solid var(--line);background:#fff;color:var(--strong);border-radius:20px;font:inherit;font-size:.87rem;font-weight:700;cursor:pointer}.chips button:hover{background:#e2eee4;border-color:var(--accent)}
 .preview{position:sticky;top:20px;min-width:0}.paper{padding:21px;border:1px solid var(--line);border-top:4px solid var(--accent);border-radius:14px;background:#fff;box-shadow:0 15px 29px #20412c10}.paper h2{margin:0 0 10px;letter-spacing:-.049em;font-size:1.65rem}.paper h3{font-size:1rem;margin:0;color:var(--accent)}.paper article{border-top:1px solid #d4e2d9;margin-top:13px;padding-top:9px;break-inside:avoid}.paper article p{white-space:pre-wrap;overflow-wrap:anywhere;margin:3px 0}.paper-meta{margin:0 0 6px;font-size:.86rem;color:var(--muted)}.sample-tag{color:#754608;font-weight:770}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}.actions .quiet,.actions .primary{flex:0 1 auto}.status{color:var(--strong);min-height:1.5em}.skip{position:absolute;left:1rem;top:-4rem}.skip:focus{top:1rem;background:#fff;padding:8px}.copy-fallback{min-height:150px;margin-top:8px}footer{border-top:1px solid var(--line);color:var(--muted);margin:29px 0 15px;padding:17px 0;font-size:.9rem}
-.ad{margin:18px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fff}.ad-label{display:block;font-size:.72rem;letter-spacing:.08em;color:var(--muted);margin-bottom:4px}
+.ad{margin:18px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fff}.ad-label{display:block;font-size:0.75rem;letter-spacing:.08em;color:var(--muted);margin-bottom:4px}
 dialog{box-sizing:border-box;max-width:calc(100% - 32px);width:410px;color:var(--ink);background:white;border:1px solid var(--line);border-radius:12px;padding:19px}dialog::backdrop{background:#192c2570}dialog h2{margin:0}
 @media(max-width:690px){.frame{width:calc(100% - 30px)}.workspace{grid-template-columns:1fr}.preview{position:static}.hero{padding:36px 0 25px}.hero h1{margin-bottom:12px}.private{font-size:.75rem}}
 @media(max-width:430px){.actions .primary,.actions .quiet{flex:1 1 44%}.hero button{margin:6px 6px 0 0}.chips button{font-size:.82rem}}
 @media(max-width:365px){.pair{grid-template-columns:1fr;gap:0}.private{display:none}}
 @media print{@page{margin:15mm}body,.frame{background:white;width:100%;color:#000}.brand,.hero,.notice,.restore,.chips,#form,.preview>.actions,.status,footer,.skip,.copy-fallback,.ad{display:none!important}.workspace{display:block}.preview{position:static}.paper{box-shadow:none;border:0;padding:0}.paper article{break-inside:avoid}.paper h2{font-size:18pt}}
+
+/* ==== bench-ux 2026-12-21: 공통 접근성·터치 타깃·표 스크롤 힌트 ==== */
+.bench-scrollwrap{position:relative;max-width:100%}
+.bench-tbl-hint{display:none;margin:0 0 6px;font-size:12.5px;font-weight:700;line-height:1.4;text-align:right;opacity:.78}
+.bench-scrollwrap.is-overflow>.bench-tbl-hint{display:block}
+.bench-scrollwrap.is-overflow::after{content:"";position:absolute;top:0;right:0;bottom:0;width:28px;pointer-events:none;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.92));border-radius:0 12px 12px 0;z-index:1}
+@media (prefers-color-scheme:dark){.bench-scrollwrap.is-overflow::after{background:linear-gradient(90deg,rgba(24,24,28,0),rgba(24,24,28,.9))}}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+.foot-links{flex-wrap:wrap;gap:4px 10px}
+.foot-links a,.site-legal a{display:inline-flex;align-items:center;min-height:44px;padding-inline:4px}
+.chip-sm,.mode-tab,.tab,.cat-tab{min-height:44px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;scroll-behavior:auto !important}}
+
+
+/* ==== 2026-12-21 2단계: 진료일 .ics·D-day·진료 후 메모·복약/질문 체크·단계 표시·터치 44px ==== */
+.stepper{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+.step{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-height:64px;padding:8px 12px;border:1.5px solid var(--line,var(--edge,#d7dbd4));border-radius:12px;background:var(--paper,var(--card,#fff));text-align:left;cursor:pointer;font-family:inherit;color:inherit}
+.step b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--line,var(--edge,#d7dbd4));font-size:.8rem;color:#fff}
+.step span{font-weight:800;font-size:.9rem}
+.step small{font-size:.74rem;color:var(--soft,#6b7280)}
+.step.is-on{border-color:var(--accent,#2563eb);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent,#2563eb) 18%,transparent)}
+.step.is-done b{background:#16a34a}
+.step.is-on b{background:var(--accent,#2563eb)}
+.visit-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.visit-row input{flex:1 1 140px;min-width:0}
+.dday{flex:none;display:inline-flex;align-items:center;min-height:32px;padding:2px 10px;border-radius:999px;font-size:.8rem;font-weight:900;background:#eef4ff;color:#1d4ed8}
+.dday.soon{background:#fef3c7;color:#92400e}
+.dday.today{background:#fee2e2;color:#b91c1c}
+.dday.over{background:#e5e7eb;color:#4b5563}
+.ics-btn{margin-top:6px;min-height:44px}
+.check-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}
+@media(max-width:640px){ .check-cols{grid-template-columns:1fr} .stepper{grid-template-columns:1fr} }
+.check-box{border:1px solid var(--line,var(--edge,#d7dbd4));border-radius:10px;padding:8px 10px;background:var(--paper,var(--card,#fff))}
+.check-box h3{margin:0 0 4px;font-size:.86rem}
+.check-box .cnt{font-weight:600;color:var(--soft,#6b7280);font-size:.78rem}
+.chk-list{display:flex;flex-direction:column;gap:2px}
+.chk-empty{margin:0;font-size:.8rem;color:var(--soft,#6b7280);line-height:1.45}
+.chk-item{display:flex;align-items:center;gap:8px;min-height:44px;font-size:.86rem;font-weight:600;line-height:1.4}
+.chk-item input{width:22px;height:22px;flex:none}
+.chk-item.done span{text-decoration:line-through;opacity:.65}
+.pv-checks{list-style:none;margin:6px 0 0;padding:0;font-size:.86rem;line-height:1.6}
+.pv-checks li.off{opacity:.8}
+button,.chips button,.quiet,.primary{min-height:44px}
+
+
+/* ==== 2026-12-21 2단계 마무리: 공통 터치 타깃 44px 보강 ==== */
+.site-foot a,.foot a,footer a,.foot-links a,.site-legal a,.rk-crosslink a,a[href*="rankingking"],a[href^="/"]:not(.brand):not(.logo){display:inline-flex;align-items:center;min-height:44px}
+.site-foot p a,.foot a{padding-inline:2px}
+header a,.brand,.logo,.mast a{min-height:44px;display:inline-flex;align-items:center}
+summary{min-height:44px}
+.action-tool label{min-height:44px;display:flex;align-items:center;gap:6px}
+.action-tool input[type=checkbox]{width:22px;height:22px}
+.vr-add{min-height:44px}
+.mode-tab,.tab,a[role="tab"],button[role="tab"]{min-width:44px}

@@ -414,6 +414,7 @@ function normalizeCase(c) {
     return {
       caseObj: c, type: t, events: c.events, total: totalAmount(), privacy: state.privacy,
       imageCount: c.events.reduce(function (n, e) { return n + (e.images || []).length; }, 0),
+      imgInfo: function (id) { var r = imgCache[id]; return r ? { name: r.name || "", size: r.size || 0, type: r.type || "" } : null; },
       eventLabel: function (id) { return TPL.eventTypeById(id).label; }
     };
   }
@@ -499,12 +500,146 @@ function normalizeCase(c) {
     stage.style.height = Math.ceil(h * s + padT + padB) + "px";
   }
 
+  /* ================= 기한 리마인더 ================= */
+  function isoToday(offsetDays) {
+    var d = new Date(); d.setHours(12, 0, 0, 0); if (offsetDays) d.setDate(d.getDate() + offsetDays);
+    return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
+  }
+  function dday(dateStr) {
+    var t = new Date(); t.setHours(0, 0, 0, 0);
+    var d = new Date(dateStr + "T00:00:00");
+    if (isNaN(d.getTime())) return { cls: "", txt: "—" };
+    var diff = Math.round((d - t) / 86400000);
+    if (diff < 0) return { cls: "over", txt: "D+" + (-diff) + " 지남" };
+    if (diff === 0) return { cls: "today", txt: "D-day 오늘" };
+    return { cls: diff <= 3 ? "soon" : "", txt: "D-" + diff };
+  }
+  function renderDeadlines() {
+    var c = currentCase(); var host = $("#dlList"); if (!c || !host) return;
+    var list = (c.deadlines || []).slice().sort(function (x, y) { return x.date < y.date ? -1 : 1; });
+    host.innerHTML = list.length ? list.map(function (dl) {
+      var dd = dday(dl.date);
+      return '<li data-dl="' + ESC(dl.id) + '"><span class="dl-badge ' + dd.cls + '">' + dd.txt + "</span>" +
+        '<span class="dl-t">' + ESC(dl.label) + '</span><span class="dl-d">' + ESC(dl.date) + "</span>" +
+        '<button type="button" data-dl-del="' + ESC(dl.id) + '" aria-label="' + ESC(dl.label) + ' 기한 삭제">✕</button></li>';
+    }).join("") : '<li style="list-style:none;padding:0;border:0;background:none;font-size:.85rem;color:var(--muted)">아직 등록한 기한이 없어요. 아래에서 추가해 보세요.</li>';
+    var dateEl = $("#dlDate");
+    if (dateEl && !dateEl.value) dateEl.value = isoToday(c.replyDays || 14);
+  }
+  function addDeadline() {
+    var c = currentCase(); if (!c) return;
+    var label = ($("#dlLabel").value || "").trim();
+    var date = $("#dlDate").value;
+    if (!date) { toast("날짜를 골라 주세요.", true); return; }
+    if (!label) label = "기한";
+    c.deadlines = c.deadlines || [];
+    c.deadlines.push({ id: uid(), label: label.slice(0, 40), date: date });
+    persist(c); renderDeadlines();
+    $("#dlLabel").value = "";
+    toast("기한을 추가했어요: " + label + " (" + date + ")");
+  }
+  function icsEscape(s) { return String(s || "").replace(/\\/g, "\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n"); }
+  function icsDate(dateStr) { return String(dateStr || "").replace(/-/g, ""); }
+  function icsNext(dateStr) { var d = new Date(dateStr + "T12:00:00"); d.setDate(d.getDate() + 1); return "" + d.getFullYear() + ("0" + (d.getMonth() + 1)).slice(-2) + ("0" + d.getDate()).slice(-2); }
+  function downloadDeadlineIcs() {
+    var c = currentCase(); if (!c) return;
+    var list = (c.deadlines || []).slice().sort(function (x, y) { return x.date < y.date ? -1 : 1; });
+    if (!list.length) { toast("먼저 기한을 추가해 주세요.", true); return; }
+    var stamp = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
+    var lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//evidence-box//deadline-reminder//KO", "CALSCALE:GREGORIAN"];
+    list.forEach(function (dl, i) {
+      lines.push("BEGIN:VEVENT");
+      lines.push("UID:" + dl.id + "@evidence-box");
+      lines.push("DTSTAMP:" + stamp);
+      lines.push("DTSTART;VALUE=DATE:" + icsDate(dl.date));
+      lines.push("DTEND;VALUE=DATE:" + icsNext(dl.date));
+      lines.push("SUMMARY:" + icsEscape("[증거함] " + dl.label));
+      lines.push("DESCRIPTION:" + icsEscape(c.title + " · 기한 " + dl.date));
+      lines.push("BEGIN:VALARM", "TRIGGER:-P1D", "ACTION:DISPLAY", "DESCRIPTION:" + icsEscape(dl.label + " 하루 전"), "END:VALARM");
+      lines.push("END:VEVENT");
+    });
+    lines.push("END:VCALENDAR");
+    var blob = new Blob([lines.join("\r\n")], { type: "text/calendar;charset=utf-8" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "evidence-deadlines.ics";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+    toast("기한 " + list.length + "건을 .ics 캘린더 파일로 내보냈어요.");
+  }
+
+  /* ================= 우체국 인터넷 내용증명 가이드 ================= */
+  var EPOST_FORMS = [
+    { id: "계약해제통보", use: "계약을 해제하겠다고 알릴 때 (예: 임대차 계약 중도 해지, 시공 계약 해제)" },
+    { id: "반품요청서", use: "불량품·하자 제품의 반품과 환불을 요구할 때" },
+    { id: "손해배상청구", use: "누수·소음·하자로 생긴 손해의 배상을 청구할 때" },
+    { id: "이행독촉통보_1", use: "약속한 이행(보수·환불·원상복구)을 최고하고 기한을 정할 때 (변형 1)" },
+    { id: "이행독촉통보_2", use: "약속한 이행(보수·환불·원상복구)을 최고하고 기한을 정할 때 (변형 2)" },
+    { id: "이행독촉통보_3", use: "약속한 이행(보수·환불·원상복구)을 최고하고 기한을 정할 때 (변형 3)" },
+    { id: "이행독촉통보_4", use: "약속한 이행(보수·환불·원상복구)을 최고하고 기한을 정할 때 (변형 4)" },
+    { id: "최고장", use: "이행하지 않으면 법적 절차로 간다는 최고를 보낼 때" },
+    { id: "기타", use: "위 8종에 딱 맞지 않는 일반 내용 통보" }
+  ];
+  var EPOST_FEES = {
+    1: { memo: 1300, post: 500, make: 90, reg: 2400 },
+    2: { memo: 1950, post: 500, make: 120, reg: 2400 },
+    3: { memo: 2600, post: 500, make: 150, reg: 2400 },
+    4: { memo: 3250, post: 520, make: 180, reg: 2400 },
+    5: { memo: 3900, post: 520, make: 210, reg: 2400 },
+    6: { memo: 4550, post: 520, make: 240, reg: 2400 }
+  };
+  var epostForm = "이행독촉통보_1";
+  function renderEpostCalc() {
+    var rows = $("#epostRows"); if (!rows) return;
+    var n = parseInt(($("#epostSheets") || {}).value || "1", 10) || 1;
+    var f = EPOST_FEES[n] || EPOST_FEES[1];
+    var items = [["내용증명수수료", f.memo], ["우편요금", f.post], ["제작수수료", f.make], ["등기수수료", f.reg]];
+    var cert = $("#epostCert") && $("#epostCert").checked;
+    var next = $("#epostNext") && $("#epostNext").checked;
+    var copy = $("#epostCopy") && $("#epostCopy").checked;
+    if (cert) { items.push(["배달증명 수수료", 1600]); items.push(["배달증명우편요금", 470]); }
+    if (next) items.push(["익일특급", 1000]);
+    if (copy) items.push(["등본파일", 30]);
+    var total = items.reduce(function (s, x) { return s + x[1]; }, 0);
+    rows.innerHTML = items.map(function (x) { return "<tr><td>" + ESC(x[0]) + "</td><td>" + x[1].toLocaleString("ko-KR") + "원</td></tr>"; }).join("");
+    $("#epostTotal").textContent = total.toLocaleString("ko-KR") + "원";
+  }
+  function renderEpost() {
+    var host = $("#epostForms"); if (!host) return;
+    host.innerHTML = EPOST_FORMS.map(function (f) {
+      return '<button type="button" class="epost-form" data-epost="' + ESC(f.id) + '" aria-pressed="' + (epostForm === f.id) + '">' + ESC(f.id.replace("_", " ")) + "</button>";
+    }).join("");
+    var pk = EPOST_FORMS.filter(function (f) { return f.id === epostForm; })[0];
+    if ($("#epostPicked")) $("#epostPicked").innerHTML = "<b>선택: " + ESC(pk.id.replace("_", " ")) + "</b> — " + ESC(pk.use);
+    renderEpostCalc();
+  }
+  document.addEventListener("click", function (e) {
+    var form = e.target.closest ? e.target.closest("[data-epost]") : null;
+    if (form) { epostForm = form.getAttribute("data-epost"); renderEpost(); return; }
+    var del = e.target.closest ? e.target.closest("[data-dl-del]") : null;
+    if (del) {
+      var c = currentCase(); if (!c) return;
+      c.deadlines = (c.deadlines || []).filter(function (x) { return x.id !== del.getAttribute("data-dl-del"); });
+      persist(c); renderDeadlines(); return;
+    }
+  });
+  document.addEventListener("input", function (e) {
+    if (e.target && e.target.closest && e.target.closest("#panel-epost")) renderEpostCalc();
+  });
+  document.addEventListener("change", function (e) {
+    if (e.target && e.target.closest && e.target.closest("#panel-epost")) renderEpostCalc();
+  });
+  document.addEventListener("click", function (e) {
+    if (e.target.closest && e.target.closest("#dlAdd")) addDeadline();
+    if (e.target.closest && e.target.closest("#dlIcs")) downloadDeadlineIcs();
+  });
+
   /* ================= 전체 렌더 ================= */
   function renderAll() {
     var c = currentCase();
     if (!c) { showEmpty(true); return; }
     showEmpty(false);
-    renderHeader(); renderSide(); renderTimeline(); renderChecklist(); renderStages(); renderDocs();
+    renderHeader(); renderSide(); renderTimeline(); renderDeadlines(); renderChecklist(); renderStages(); renderDocs(); renderEpost();
     document.body.dataset.state = "ready";
   }
   function showEmpty(on) {
@@ -1255,7 +1390,7 @@ function normalizeCase(c) {
     if (!state.cases.length) showEmpty(true);
     var savedTab = null;
     try { savedTab = localStorage.getItem("eb.tab"); } catch (e) {}
-    if (savedTab && ["record", "check", "stage", "docs"].indexOf(savedTab) >= 0) switchTab(savedTab);
+    if (savedTab && ["record", "check", "stage", "docs", "epost"].indexOf(savedTab) >= 0) switchTab(savedTab);
     registerSW();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitPaper);
     window.addEventListener("load", function () { setTimeout(fitPaper, 60); });

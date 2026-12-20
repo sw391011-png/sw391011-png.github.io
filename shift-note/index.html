@@ -30,7 +30,7 @@
 <meta name="twitter:image" content="https://sw391011-png.github.io/shift-note/og.png">
 <link rel="icon" href="assets/app-icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
-<script src="app.js" defer></script>
+<script src="app.js?v=2" defer></script>
 <style>
 .action-tool { box-sizing:border-box; max-inline-size:min(100% - 24px, 65rem); margin:1rem auto; padding:.7rem .9rem; border:1px solid currentColor; border-color:color-mix(in srgb, currentColor 25%, transparent); border-radius:12px; overflow-wrap:anywhere; grid-column:1/-1; }
 .action-tool summary { cursor:pointer; font-weight:700; padding:.25rem 0; }
@@ -87,6 +87,32 @@
       <div id="issues"></div>
       <p class="muted" id="empty" hidden>아직 항목이 없어요. 인계할 일이 없으면 빈 보고서로 남길 수 있어요.</p>
 
+      <div class="section-line">
+        <h3>설비 운전 상태 <span class="count" id="equip-count">0대</span></h3>
+        <div class="line-actions"><button class="quiet small" id="equip-add" type="button">+ 설비 추가</button></div>
+      </div>
+      <p class="muted">설비명을 누르면 자주 쓰는 이름이 보여요. 가동·정지·점검 상태와 계측값(온도·압력·전류·회전수 등)을 함께 남기세요.</p>
+      <div id="equipment" class="equip-list"></div>
+      <p class="muted" id="equip-empty">아직 설비가 없어요. 「+ 설비 추가」로 상태 표를 만들어 보세요.</p>
+      <datalist id="equip-names">
+        <option value="공조기 AHU-1"></option><option value="공조기 AHU-2"></option>
+        <option value="컴프레서 1호기"></option><option value="컴프레서 2호기"></option>
+        <option value="보일러"></option><option value="냉동기"></option><option value="펌프 1호기"></option>
+        <option value="컨베이어 라인 1"></option><option value="집진기"></option><option value="수처리 설비"></option>
+      </datalist>
+
+      <div class="section-line">
+        <h3>인수 품목 체크 <span class="count" id="handover-count">0/5</span></h3>
+      </div>
+      <div class="panel handover" id="handover" role="group" aria-label="인수 품목 체크">
+        <label class="check"><input type="checkbox" data-ho="keys"> 🔑 열쇠</label>
+        <label class="check"><input type="checkbox" data-ho="radio"> 📻 무전기</label>
+        <label class="check"><input type="checkbox" data-ho="tools"> 🔧 공구</label>
+        <label class="check"><input type="checkbox" data-ho="card"> 💳 출입카드</label>
+        <label class="check"><input type="checkbox" data-ho="log"> 📒 운전일지·인수표</label>
+        <label class="ho-other" for="ho-other">기타 인수 품목<input id="ho-other" maxlength="80" placeholder="예: 마스터키 2개, 충전기" autocomplete="off"></label>
+      </div>
+
       <aside class="panel privacy">
         <h2>기록 전 확인</h2>
         <p>기록은 이 브라우저에만 저장되며, 브라우저 데이터를 지우면 사라져요. 설비 기밀, 출입 정보, 계정이나 개인정보는 적지 마세요. 이 도구는 사내 공식 인계 및 안전 절차를 대체하지 않아요.</p>
@@ -114,6 +140,19 @@
       <p class="hint">복사한 내용은 사내에서 승인된 공유 수단으로 전달하세요. 이 링크를 보내는 것만으로는 작성 내용이 전달되지 않아요.</p>
     </section>
   </div>
+
+  <section class="panel history" id="history" aria-labelledby="history-title">
+    <div class="section-line">
+      <h2 id="history-title">이전 기록 목록 · JSON 백업</h2>
+      <div class="line-actions">
+        <button class="quiet" id="archive" type="button">💾 이번 기록 저장</button>
+        <button class="quiet" id="backup" type="button">⬇ JSON 백업</button>
+        <label class="quiet file-btn" for="restoreFile">⬆ JSON 복원<input id="restoreFile" type="file" accept="application/json,.json"></label>
+      </div>
+    </div>
+    <p class="muted" id="history-note">「이번 기록 저장」을 누르면 지금 보고서가 이전 기록 목록에 쌓여요. 최근 30건까지 이 기기에 보관돼요.</p>
+    <ol id="history-list" class="history-list"></ol>
+  </section>
 
   <p id="status" class="live" role="status" aria-live="polite"></p>
 
@@ -234,5 +273,6 @@
 <!-- site-legal:start -->
 <nav class="site-legal" aria-label="사이트 안내" style="display:block;clear:both;text-align:center;padding:14px 16px 28px;font-size:12.5px;line-height:1.8;opacity:.8"><a href="/" style="color:inherit;text-decoration:underline;margin:0 6px">생활 도구 모음</a>·<a href="/about.html" style="color:inherit;text-decoration:underline;margin:0 6px">소개</a>·<a href="/privacy.html" style="color:inherit;text-decoration:underline;margin:0 6px">개인정보처리방침</a>·<a href="/contact.html" style="color:inherit;text-decoration:underline;margin:0 6px">문의</a></nav>
 <!-- site-legal:end -->
+<script src="/bench-ux.js" defer></script>
 </body>
 </html>

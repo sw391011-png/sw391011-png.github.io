@@ -34,7 +34,7 @@
 <meta name="twitter:image" content="https://sw391011-png.github.io/lunch/og.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%23ff6b2c'/%3E%3Ccircle cx='32' cy='36' r='17' fill='none' stroke='%23fff' stroke-width='4'/%3E%3Cpath d='M32 19v9M32 44v9M15 36h9M40 36h9' stroke='%23fff' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="./styles.css?v=2.2.0">
+<link rel="stylesheet" href="./styles.css?v=2.2.1">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebApplication","name":"오늘 뭐 먹지? 점심·저녁·야식 메뉴 추천 룰렛 · 메뉴 이상형 월드컵","url":"https://sw391011-png.github.io/lunch/","applicationCategory":"LifestyleApplication","operatingSystem":"Any","browserRequirements":"JavaScript 지원 브라우저","inLanguage":"ko","isAccessibleForFree":true,"description":"상황·예산·종류를 고르면 한국인이 자주 먹는 메뉴 160종 중에서 룰렛(점심 메뉴 추천)이나 토너먼트(메뉴 이상형 월드컵)로 오늘의 한 끼를 골라주는 무료 웹 도구입니다.","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"featureList":["메뉴 160종 룰렛으로 점심·저녁·야식 메뉴 추천","메뉴 이상형 월드컵 16강·32강 토너먼트","상황 필터 8종 — 혼밥, 회식·모임, 비·국물, 해장, 다이어트, 고단백, 야식, 매운맛","다이어트 22종·고단백 12종 추천","못 먹는 음식 13종 제외(매운맛·해산물·면·돼지·소·닭·튀김·유제품·견과·갑각류·밀가루·오이·고수)","예산·종류 필터와 후보 12개 자동 구성","아침·점심·저녁·야식 시간대 자동 프리셋","단톡방 투표 모드(?v= 링크로 표를 모아 가중 룰렛)","감속 애니메이션 룰렛과 효과음(음소거 가능)","당첨 메뉴 가격대·칼로리·추천 이유 카드와 SVG 일러스트","네이버 지도 근처 맛집 검색과 배달 앱 연결","최근 뽑은 메뉴 기록과 식단 균형 안내(localStorage)"]}
 </script>
@@ -125,6 +125,11 @@
         <p class="avoid-note">재료 표기는 대표 재료만 정리한 것이라, 심한 알레르기는 주문 전 가게에 확인해 주세요.</p>
       </div>
 
+      <div class="fgroup" data-group="allergy">
+        <div class="flabel"><span>알레르기·재료 세부 제외</span><span class="fhint">메뉴 재료 태그 기준 · 우유·견과·갑각류 등</span></div>
+        <div class="chips" id="chips-allergy" role="group" aria-label="알레르기·재료 제외"></div>
+      </div>
+
       <div class="fgroup" data-group="preset">
         <div class="flabel"><span>시간대 프리셋</span><span class="fhint">지금 시간대는 자동으로 켜져요</span></div>
         <div class="chips" id="chips-preset" role="group" aria-label="시간대 프리셋"></div>
@@ -154,6 +159,7 @@
       <div class="mode-tabs" role="tablist" aria-label="뽑기 방식">
         <button type="button" class="mode-tab on" id="tabWheel" role="tab" aria-selected="true" aria-controls="panelWheel">🎡 룰렛</button>
         <button type="button" class="mode-tab" id="tabTour" role="tab" aria-selected="false" aria-controls="panelTour">⚔️ 토너먼트</button>
+        <button type="button" class="mode-tab" id="tabPick" role="tab" aria-selected="false" aria-controls="panelPick">🎯 3개 추천</button>
       </div>
 
       <div class="mode-panel" id="panelWheel" role="tabpanel" aria-labelledby="tabWheel">
@@ -170,6 +176,14 @@
           <button type="button" class="btn primary block" id="spinBtn2">🎡 룰렛 돌리기</button>
         </div>
         <p class="vote-hint" id="voteHint" hidden></p>
+      </div>
+
+      <div class="mode-panel" id="panelPick" role="tabpanel" aria-labelledby="tabPick" hidden>
+        <p class="tour-lead">조건에 맞는 후보 중에서 <b>1순위 + 대안 2개</b>를 골라 드려요. 마음에 드는 걸 누르면 바로 결정! 최근 먹은 메뉴는 자동으로 빠져요.</p>
+        <div class="pick3-actions">
+          <button type="button" class="btn primary block" id="pickThreeBtn">🎯 3개 추천 받기</button>
+        </div>
+        <ol class="pick3-list" id="pick3List" aria-live="polite"></ol>
       </div>
 
       <div class="mode-panel" id="panelTour" role="tabpanel" aria-labelledby="tabTour" hidden>
@@ -428,10 +442,11 @@
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 <script src="./menus.js?v=2.2.0"></script>
-<script src="./app.js?v=2.3.0"></script>
+<script src="./app.js?v=2.4.0"></script>
 <script src="/visit.js" defer></script>
 <!-- site-legal:start -->
 <nav class="site-legal" aria-label="사이트 안내" style="display:block;clear:both;text-align:center;padding:14px 16px 28px;font-size:12.5px;line-height:1.8;opacity:.8"><a href="/" style="color:inherit;text-decoration:underline;margin:0 6px">생활 도구 모음</a>·<a href="/about.html" style="color:inherit;text-decoration:underline;margin:0 6px">소개</a>·<a href="/privacy.html" style="color:inherit;text-decoration:underline;margin:0 6px">개인정보처리방침</a>·<a href="/contact.html" style="color:inherit;text-decoration:underline;margin:0 6px">문의</a></nav>
 <!-- site-legal:end -->
+<script src="/bench-ux.js" defer></script>
 </body>
 </html>
