@@ -98,7 +98,7 @@ textarea#text:focus{border-color:var(--primary);box-shadow:0 0 0 4px color-mix(i
 .steps li{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted);transition:color .2s}
 .steps li.on{color:var(--text);font-weight:700}
 .steps li.done{color:var(--safe)}
-.steps li .dot{width:18px;height:18px;border-radius:50%;border:2px solid var(--border);flex:0 0 auto;display:grid;place-items:center;font-size:10px}
+.steps li .dot{width:18px;height:18px;border-radius:50%;border:2px solid var(--border);flex:0 0 auto;display:grid;place-items:center;font-size:12px}
 .steps li.on .dot{border-color:var(--primary);background:var(--primary)}
 .steps li.done .dot{border-color:var(--safe);background:var(--safe);color:#fff}
 
@@ -133,7 +133,7 @@ textarea#text:focus{border-color:var(--primary);box-shadow:0 0 0 4px color-mix(i
 .sig.good .w{color:var(--safe)}
 .sig .t{font-weight:700;font-size:14.5px}
 .sig .d{font-size:12.5px;color:var(--muted);margin-top:2px}
-.sig .ev{font-size:11.5px;color:var(--muted);margin-top:4px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--surface);border:1px dashed var(--border);border-radius:8px;padding:3px 7px;display:inline-block;max-width:100%;overflow-wrap:anywhere}
+.sig .ev{font-size:12px;color:var(--muted);margin-top:4px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--surface);border:1px dashed var(--border);border-radius:8px;padding:3px 7px;display:inline-block;max-width:100%;overflow-wrap:anywhere}
 .empty{font-size:13.5px;color:var(--muted);margin-top:10px}
 
 /* actions */
@@ -171,7 +171,7 @@ textarea#text:focus{border-color:var(--primary);box-shadow:0 0 0 4px color-mix(i
 .sw[aria-checked="true"]::after{transform:translateX(20px)}
 .share .btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
 .share .btns .cta{margin:0;height:52px;font-size:15px}
-.share .note{font-size:11.5px;color:var(--muted);margin-top:10px}
+.share .note{font-size:12px;color:var(--muted);margin-top:10px}
 
 /* faq */
 .faq{margin-top:22px}
@@ -194,3 +194,57 @@ footer a{color:var(--muted);text-decoration:underline}
   .callrow{flex-wrap:wrap}
   .gauge-num b{font-size:40px}
 }
+
+/* ==== bench-ux 2026-12-21: 공통 접근성·터치 타깃·표 스크롤 힌트 ==== */
+.bench-scrollwrap{position:relative;max-width:100%}
+.bench-tbl-hint{display:none;margin:0 0 6px;font-size:12.5px;font-weight:700;line-height:1.4;text-align:right;opacity:.78}
+.bench-scrollwrap.is-overflow>.bench-tbl-hint{display:block}
+.bench-scrollwrap.is-overflow::after{content:"";position:absolute;top:0;right:0;bottom:0;width:28px;pointer-events:none;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.92));border-radius:0 12px 12px 0;z-index:1}
+@media (prefers-color-scheme:dark){.bench-scrollwrap.is-overflow::after{background:linear-gradient(90deg,rgba(24,24,28,0),rgba(24,24,28,.9))}}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+.foot-links{flex-wrap:wrap;gap:4px 10px}
+.foot-links a,.site-legal a{display:inline-flex;align-items:center;min-height:44px;padding-inline:4px}
+.chip-sm,.mode-tab,.tab,.cat-tab{min-height:44px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;scroll-behavior:auto !important}}
+
+
+/* ==== 2026-12-21 2단계: 입력값 복사→공식 조회 딥링크·패턴 버전·tel 링크·결과 URL 공유·터치 44px ==== */
+.iconbtn{min-width:44px;height:44px}
+.pastebtn{height:44px}
+.csel button{height:44px}
+.callrow a.call{height:44px;padding:0 14px}
+.weblist a{min-height:44px;padding:10px 13px}
+summary{min-height:44px}
+.cta{min-height:44px}
+#stNot,#stClicked{min-height:44px}
+.lookup{margin-top:16px;padding-top:14px;border-top:1px dashed var(--border)}
+.lookup h3{font-size:15px;font-weight:800;margin:0 0 4px}
+.lookup .sub{font-size:12.5px;color:var(--muted);line-height:1.5;margin:0 0 10px}
+.lookup-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.lookup-list li{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--border);border-radius:12px;background:var(--surface-2);font-size:13.5px}
+.lookup-list .lk-t{flex:none;font-size:12px;font-weight:800;padding:3px 8px;border-radius:999px;background:color-mix(in srgb,var(--primary) 14%,var(--surface));color:var(--primary)}
+.lookup-list b{flex:1 1 120px;min-width:0;overflow-wrap:anywhere;font-weight:800}
+.lookup-list button,.lookup-list a{min-height:44px;display:inline-flex;align-items:center;padding:0 12px;border-radius:999px;font-size:12.5px;font-weight:800;text-decoration:none}
+.lookup-list button{border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer}
+.lookup-list a{border:1px solid var(--primary);color:var(--primary);background:color-mix(in srgb,var(--primary) 8%,var(--surface))}
+.lookup.empty{display:none}
+.lookup-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.lookup-links a{display:inline-flex;align-items:center;min-height:44px;padding:0 13px;border-radius:999px;border:1px solid var(--border);background:var(--surface);font-size:12.5px;font-weight:700;color:var(--text);text-decoration:none}
+.telrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.telrow a.tel{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;background:color-mix(in srgb,var(--danger) 10%,var(--surface));border:1px solid color-mix(in srgb,var(--danger) 35%,transparent);color:var(--danger);font-size:13px;font-weight:800;text-decoration:none}
+.share .btns{flex-wrap:wrap}
+.share .btns .cta{min-width:0}
+@media (max-width:480px){ .share .btns .cta{flex:1 1 100%} }
+
+.iconbtn sup{font-size:12px}
+
+
+/* ==== 2026-12-21 2단계 마무리: 공통 터치 타깃 44px 보강 ==== */
+.site-foot a,.foot a,footer a,.foot-links a,.site-legal a,.rk-crosslink a,a[href*="rankingking"],a[href^="/"]:not(.brand):not(.logo){display:inline-flex;align-items:center;min-height:44px}
+.site-foot p a,.foot a{padding-inline:2px}
+header a,.brand,.logo,.mast a{min-height:44px;display:inline-flex;align-items:center}
+summary{min-height:44px}
+.action-tool label{min-height:44px;display:flex;align-items:center;gap:6px}
+.action-tool input[type=checkbox]{width:22px;height:22px}
+.vr-add{min-height:44px}
+.mode-tab,.tab,a[role="tab"],button[role="tab"]{min-width:44px}
