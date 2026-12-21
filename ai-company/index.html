@@ -46,13 +46,13 @@
 <meta name="apple-mobile-web-app-title" content="AI 회사">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="style.css?v=67">
+<link rel="stylesheet" href="style.css?v=68">
 </head>
 <body>
 <div class="app">
 
   <header class="app-head" id="appHead">
-    <div class="brand"><span class="logo" aria-hidden="true">🐢</span> AI 회사 <small>단톡방</small> <span class="ver-badge" id="verBadge" title="현재 버전 v67 (최신)" aria-label="현재 버전 v67">v67</span></div>
+    <div class="brand"><span class="logo" aria-hidden="true">🐢</span> AI 회사 <small>단톡방</small> <span class="ver-badge" id="verBadge" title="현재 버전 v68 (최신)" aria-label="현재 버전 v68">v68</span></div>
     <div class="head-spacer"></div>
     <button class="jarvis-btn" id="jarvisBtn" type="button" title="뮤즈 자비스 열기 (Ctrl+K)" aria-label="뮤즈 자비스 열기">✨ 뮤즈</button>
     <button class="icon-btn" id="themeBtn" title="화면 모드 바꾸기" aria-label="화면 모드">🌗</button>
@@ -189,6 +189,9 @@
         <div class="page-head"><div class="grow"><h2>설정</h2><p>연결, 보관함, 화면 모드, 고급 설정.</p></div></div>
 
         <div class="card" id="connCard"></div>
+
+        <!-- v67: 무료 Google Gemini AI 두뇌 연결 칸 (app.js renderGeminiCard) -->
+        <div class="card" id="geminiCard"></div>
 
         <div class="card">
           <h3>📖 보관함</h3>
@@ -328,6 +331,7 @@
       </div>
       <button type="button" class="icon-btn" id="jarvisClose" aria-label="닫기">✕</button>
     </div>
+    <button type="button" class="jv-gem-banner" id="jarvisGemBanner">🧠 무료 AI 두뇌 연결하면 어떤 말이든 바로 대답해요 → 설정하기</button>
     <div class="jv-quick" id="jarvisQuick" role="group" aria-label="빠른 버튼">
       <button type="button" class="jv-q" data-jv="today"><span class="jv-qi" aria-hidden="true">📅</span><b>오늘 일정</b></button>
       <button type="button" class="jv-q" data-jv="who"><span class="jv-qi" aria-hidden="true">🖥️</span><b>누가 일해?</b></button>
@@ -374,9 +378,9 @@
   </div>
 </div>
 
-<script src="story.js?v=67"></script>
-<script src="review-patch.js?v=67"></script>
-<script src="app.js?v=67"></script>
+<script src="story.js?v=68"></script>
+<script src="review-patch.js?v=68"></script>
+<script src="app.js?v=68"></script>
 <script src="/visit.js" defer></script>
 </body>
 </html>
