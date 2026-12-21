@@ -693,7 +693,9 @@ def page(path, title, description, content, *, ranking=False, jsonld="", image=N
     {content}
   </main>
   {SHARE_BAR}
-  <footer><nav aria-label="랭킹킹 안내">{nav}</nav></footer>
+  <footer><nav aria-label="랭킹킹 안내">{nav}</nav>
+    <nav aria-label="사이트 운영 정보" class="site-trust"><a href="/about.html">사이트 소개</a> · <a href="/privacy.html">개인정보처리방침</a> · <a href="/terms.html">이용약관</a> · <a href="/contact.html">문의</a></nav>
+  </footer>
   <script src="{BASE}visit.js?v=4" defer></script>
   <script src="{BASE}share.js?v=2" defer></script>{fresh_js}
 </body>
