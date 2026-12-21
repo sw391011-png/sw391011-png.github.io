@@ -18,6 +18,9 @@
      대기 → 진행 → 검수 → 막힘 → 사람대기 → 완료 상태별 세로 카드. 완료(done)는 사장님 승인으로만.
      기존 localStorage(aico40_todos)는 1회 무중복 마이그레이션, 공지의 「업무로 옮기기」는 대기 카드로 생성.
      쓰기: GET 최신 SHA → PUT, 409 Conflict면 재조회 후 최대 3회 재시도. 토큰이 없으면 안내만 하고 멈춘다.
+   · v61: 「업무 → 오늘 일정」 하위 탭. 05~23시 세로 타임라인·지금 선·회색 점선 자동 레이어(routines/*.md + auto 시드)·
+     색상 블록 수동 일정·[+ 일정] 시트(문장 파싱·RRULE 반복·겹침 경고)·블록 탭(편집·완료·복사·뮤즈에게 맡기기·삭제)·
+     2시간 집중 합계 배너. schedule.json은 앱이 쓰고, schedule-state.json은 읽기만 한다.
    ========================================================================= */
 (function () {
   'use strict';
@@ -91,6 +94,26 @@
     tasksErr: null,       // null | 'no-token' | 'missing' | 'error'
     _tasksLoading: null,
     _workSig: '',
+    workSub: 'board',     // 'board' | 'schedule' (업무 하위 탭)
+    schedDate: '',        // 타임라인이 보여 주는 날 (YYYY-MM-DD, KST)
+    scheduleDoc: null,    // aico-office/schedule.json {schemaVersion, revision, timezone, owner, events:[], overrides:{}}
+    scheduleSha: null,
+    scheduleAt: 0,
+    scheduleLoading: false,
+    scheduleSaving: false,
+    scheduleErr: null,    // null | 'no-token' | 'missing' | 'forbidden' | 'error'
+    _scheduleLoading: null,
+    _schedSig: '',
+    _schedScrolled: '',
+    schedState: null,     // aico-office/schedule-state.json (VM 작성, 읽기만)
+    schedStateAt: 0,
+    schedStateLoading: false,
+    _stateLoading: null,
+    routines: [],         // aico-office/routines/*.md 프론트메타 (자동 레이어)
+    routinesAt: 0,
+    routinesLoading: false,
+    _routinesLoading: null,
+    routinesErr: null,
     noticeDone: lsjson('aico44_notice_done', {}),
     usage: lsjson('aico44_usage', {}),
     gptVac: ls('aico40_gptvac', ''),   // '', 'on', 'off'
@@ -377,7 +400,10 @@
     Object.keys(views).forEach(function (k) { $(views[k]).classList.toggle('active', k === tab); });
     var btns = document.querySelectorAll('.tabbar button');
     for (var i = 0; i < btns.length; i++) btns[i].classList.toggle('active', btns[i].dataset.tab === tab);
-    if (tab === 'work') { renderWork(true); if (S.token) loadTasks(false); else S.tasksErr = 'no-token'; }
+    if (tab === 'work') {
+      if (S.workSub === 'schedule') setWorkSub('schedule');
+      else { renderWork(true); if (S.token) loadTasks(false); else S.tasksErr = 'no-token'; }
+    }
     if (tab === 'members') renderMembers();
     if (tab === 'settings') { renderSettings(); loadArchive(); }
     window.scrollTo(0, 0);
@@ -1632,6 +1658,1119 @@
     });
   }
 
+  /* ── 오늘 일정 · schedule.json (v61) ─────────────────────
+     비공개 저장소 aico-office 루트의 schedule.json을 읽고 쓴다(앱=사장님 작성).
+     schedule-state.json은 VM이 쓰는 자동 실행 기록이라 읽기만 한다.
+     자동 레이어: schedule.json의 trigger:"auto" 시드 + routines/*.md 프론트메타(읽기만).
+     쓰기: GET 최신 SHA → 수정 → PUT, 409 Conflict면 재조회 후 최대 3회 재시도.
+     완료 체크는 overrides["YYYY-MM-DD"][이벤트id]에 저장한다. */
+  var SCHED_PATH = 'schedule.json';
+  var SCHED_STATE_PATH = 'schedule-state.json';
+  var SCHED_CACHE_MS = 60000;
+  var SCHED_ROUTINES_CACHE_MS = 300000;
+  var SCHED_MAX_RETRY = 3;
+  var SCHED_TL_START = 5;        // 05:00
+  var SCHED_TL_END = 24;         // 24:00
+  var SCHED_HOUR_H = 88;         // 1시간 높이(px) — 30분 블록 = 44px 터치 타깃
+  var SCHED_BUDGET_MIN = 120;    // 하루 2시간 집중
+  var SCHED_COLORS = ['#4f7cff', '#12a67c', '#d97a4e', '#b08900', '#a855f7', '#e0567a', '#0ea5e9', '#6aa84f'];
+  var WEEKDAY_KO = ['일', '월', '화', '수', '목', '금', '토'];
+  var WEEKDAY_RRULE = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
+
+  /* KST(UTC+9) 벽시계 — 한국은 서머타임이 없어 +9시간 고정으로 계산한다. */
+  function kstNowParts(ms) {
+    var d = new Date((ms == null ? Date.now() : ms) + 9 * 3600 * 1000);
+    return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate(), hh: d.getUTCHours(), mm: d.getUTCMinutes(), dow: d.getUTCDay() };
+  }
+  function kstTodayKey() { var p = kstNowParts(); return p.y + '-' + pad(p.m) + '-' + pad(p.d); }
+  function dateKeyParts(key) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(key || ''));
+    if (!m) return null;
+    return { y: +m[1], m: +m[2], d: +m[3] };
+  }
+  function dateKeyDow(key) {
+    var p = dateKeyParts(key); if (!p) return 0;
+    return new Date(Date.UTC(p.y, p.m - 1, p.d)).getUTCDay();
+  }
+  function dateKeyAdd(key, n) {
+    var p = dateKeyParts(key); if (!p) return key;
+    var d = new Date(Date.UTC(p.y, p.m - 1, p.d + n));
+    return d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1) + '-' + pad(d.getUTCDate());
+  }
+  function dateKeyDiff(a, b) {
+    var pa = dateKeyParts(a), pb = dateKeyParts(b); if (!pa || !pb) return NaN;
+    return Math.round((Date.UTC(pa.y, pa.m - 1, pa.d) - Date.UTC(pb.y, pb.m - 1, pb.d)) / 86400000);
+  }
+  function hhmmToMin(hhmm) {
+    var m = /^(\d{1,2}):(\d{2})$/.exec(String(hhmm || ''));
+    if (!m) return null;
+    var h = +m[1], mi = +m[2];
+    if (h > 24 || mi > 59) return null;
+    return h * 60 + mi;
+  }
+  function minToHhmm(min) {
+    min = Math.max(0, Math.min(24 * 60, Math.round(min)));
+    if (min === 24 * 60) return '24:00';
+    return pad(Math.floor(min / 60)) + ':' + pad(min % 60);
+  }
+  function parseIsoWall(iso) {
+    var s = String(iso || '').trim();
+    var m = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::\d{2}(?:\.\d+)?)?\s*(Z|[+-]\d{2}:?\d{2})?$/i.exec(s);
+    if (m) {
+      var off = m[6] || '';
+      if (!off || off === '+09:00' || off === '+0900') {
+        return { dateKey: m[1] + '-' + m[2] + '-' + m[3], hh: +m[4], mm: +m[5] };
+      }
+      var t = Date.parse(s.replace(' ', 'T'));
+      if (!isNaN(t)) { var p = kstNowParts(t); return { dateKey: p.y + '-' + pad(p.m) + '-' + pad(p.d), hh: p.hh, mm: p.mm }; }
+    }
+    var ms = Date.parse(s);
+    if (isNaN(ms)) return null;
+    var q = kstNowParts(ms);
+    return { dateKey: q.y + '-' + pad(q.m) + '-' + pad(q.d), hh: q.hh, mm: q.mm };
+  }
+  function isoOfKst(dateKey, hhmm) { return dateKey + 'T' + hhmm + ':00+09:00'; }
+
+  /* ── RRULE (일간·주간·월간) ─────────────────────────── */
+  function parseRRule(str) {
+    var out = { freq: '', interval: 1, byday: [], until: '' };
+    String(str || '').split(';').forEach(function (part) {
+      var kv = /^\s*([A-Za-z]+)\s*=\s*(.*?)\s*$/.exec(part); if (!kv) return;
+      var k = kv[1].toUpperCase(), v = kv[2];
+      if (k === 'FREQ') out.freq = v.toUpperCase();
+      else if (k === 'INTERVAL') out.interval = Math.max(1, parseInt(v, 10) || 1);
+      else if (k === 'BYDAY') out.byday = v.split(',').map(function (x) { return x.trim().toUpperCase().slice(-2); }).filter(Boolean);
+      else if (k === 'UNTIL') {
+        var d = /^(\d{4})-?(\d{2})-?(\d{2})(?:T.*)?$/.exec(v.trim());
+        if (d) out.until = d[1] + '-' + d[2] + '-' + d[3];
+      }
+    });
+    return out;
+  }
+  function rruleToEdit(rrule) {
+    var r = parseRRule(rrule);
+    if (r.freq === 'DAILY') return { key: 'daily', byday: [] };
+    if (r.freq === 'WEEKLY') return { key: 'weekly', byday: r.byday.slice() };
+    if (r.freq === 'MONTHLY') return { key: 'monthly', byday: [] };
+    return { key: 'none', byday: [] };
+  }
+  function buildRRule(kind, byday) {
+    if (kind === 'daily') return 'FREQ=DAILY';
+    if (kind === 'monthly') return 'FREQ=MONTHLY';
+    if (kind === 'weekly') {
+      var order = ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'];
+      var sel = order.filter(function (d) { return (byday || []).indexOf(d) >= 0; });
+      return 'FREQ=WEEKLY;BYDAY=' + (sel.length ? sel.join(',') : 'MO');
+    }
+    return '';
+  }
+  function rruleText(rrule) {
+    var r = parseRRule(rrule);
+    if (!r.freq) return '반복 없음';
+    if (r.freq === 'DAILY') return '매일';
+    if (r.freq === 'WEEKLY') {
+      var order = ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'];
+      var ko = order.filter(function (d) { return r.byday.indexOf(d) >= 0; }).map(function (d) {
+        var i = WEEKDAY_RRULE.indexOf(d); return i >= 0 ? WEEKDAY_KO[i] : '';
+      }).join('·');
+      return '매주 ' + (ko || '');
+    }
+    if (r.freq === 'MONTHLY') return '매월';
+    return r.freq;
+  }
+  function schedOccursOn(ev, dateKey) {
+    if (!ev || ev.enabled === false) return false;
+    var st = parseIsoWall(ev.start);
+    if (!st || !st.dateKey) return false;
+    if (dateKey < st.dateKey) return false;
+    var rr = parseRRule(ev.rrule);
+    if (rr.until && dateKey > rr.until) return false;
+    if (!rr.freq) return dateKey === st.dateKey;
+    var diff = dateKeyDiff(dateKey, st.dateKey);
+    if (diff < 0) return false;
+    if (rr.freq === 'DAILY') return diff % rr.interval === 0;
+    if (rr.freq === 'WEEKLY') {
+      var dow = WEEKDAY_RRULE[dateKeyDow(dateKey)];
+      var days = rr.byday.length ? rr.byday : [WEEKDAY_RRULE[dateKeyDow(st.dateKey)]];
+      if (days.indexOf(dow) < 0) return false;
+      return Math.floor(diff / 7) % rr.interval === 0;
+    }
+    if (rr.freq === 'MONTHLY') {
+      var ps = dateKeyParts(st.dateKey), pd = dateKeyParts(dateKey);
+      var months = (pd.y - ps.y) * 12 + (pd.m - ps.m);
+      return pd.d === ps.d && months % rr.interval === 0;
+    }
+    return false;
+  }
+
+  /* ── schedule.json 정규화 ─────────────────────────────── */
+  function blankScheduleDoc() {
+    return { schemaVersion: 1, revision: 0, timezone: 'Asia/Seoul', owner: '사장님', updatedAt: '', events: [], overrides: {} };
+  }
+  function normalizeScheduleEvent(e) {
+    var o = copyObj(e);
+    o.id = String(o.id || '');
+    o.title = String(o.title == null ? '' : o.title);
+    o.start = String(o.start || '');
+    o.durationMin = Math.max(5, Number(o.durationMin) || 30);
+    o.rrule = String(o.rrule || '');
+    o.assignee = normAssignee(o.assignee);
+    o.room = o.room == null ? '' : String(o.room);
+    o.trigger = o.trigger === 'auto' ? 'auto' : 'manual';
+    o.taskId = o.taskId == null ? null : o.taskId;
+    o.routinePath = o.routinePath == null ? null : o.routinePath;
+    o.enabled = o.enabled === false ? false : true;
+    o.note = o.note == null ? '' : String(o.note);
+    return o;
+  }
+  function normalizeScheduleDoc(o) {
+    if (!o || typeof o !== 'object' || !Array.isArray(o.events)) return null;
+    var out = copyObj(o);
+    out.schemaVersion = Number(o.schemaVersion) || 1;
+    out.revision = Number(o.revision) || 0;
+    out.timezone = o.timezone || 'Asia/Seoul';
+    out.owner = o.owner || '사장님';
+    out.updatedAt = o.updatedAt || '';
+    out.events = o.events.filter(function (e) { return e && typeof e === 'object'; }).map(normalizeScheduleEvent);
+    out.overrides = (o.overrides && typeof o.overrides === 'object' && !Array.isArray(o.overrides)) ? o.overrides : {};
+    return out;
+  }
+  function parseScheduleDoc(text) { try { return normalizeScheduleDoc(JSON.parse(String(text || ''))); } catch (e) { return null; } }
+  function nextSchedId(events) {
+    var max = 0;
+    (events || []).forEach(function (e) { var m = /^S-(\d+)$/.exec(String((e && e.id) || '')); if (m) max = Math.max(max, Number(m[1])); });
+    var s = String(max + 1); while (s.length < 3) s = '0' + s;
+    return 'S-' + s;
+  }
+  function getOverride(doc, dateKey, evId) {
+    var o = doc && doc.overrides && doc.overrides[dateKey] ? doc.overrides[dateKey][evId] : null;
+    return o && typeof o === 'object' ? o : null;
+  }
+  function setOverride(doc, dateKey, evId, patch) {
+    if (!doc.overrides || typeof doc.overrides !== 'object') doc.overrides = {};
+    if (!doc.overrides[dateKey] || typeof doc.overrides[dateKey] !== 'object') doc.overrides[dateKey] = {};
+    if (patch === null) { delete doc.overrides[dateKey][evId]; }
+    else {
+      var cur = copyObj(doc.overrides[dateKey][evId]);
+      for (var k in patch) if (Object.prototype.hasOwnProperty.call(patch, k)) {
+        if (patch[k] === undefined || patch[k] === null || patch[k] === '') delete cur[k]; else cur[k] = patch[k];
+      }
+      if (Object.keys(cur).length) doc.overrides[dateKey][evId] = cur; else delete doc.overrides[dateKey][evId];
+    }
+    if (!Object.keys(doc.overrides[dateKey]).length) delete doc.overrides[dateKey];
+  }
+
+  /* ── GitHub 읽기/쓰기 ─────────────────────────────────── */
+  function getScheduleRaw() {
+    return gh('/repos/' + REPO + '/contents/' + SCHED_PATH + '?ref=main').then(function (j) {
+      if (!j || !j.content) return { doc: null, sha: (j && j.sha) || null };
+      var doc = null;
+      try { doc = JSON.parse(b64ToText(j.content)); } catch (e) { doc = null; }
+      return { doc: doc, sha: j.sha || null };
+    }).catch(function (e) {
+      if (e && e.status === 404) return { doc: null, sha: null };
+      throw e;
+    });
+  }
+  function commitSchedule(mutator, message) {
+    if (!S.token) { var ne = new Error('no-token'); ne.status = 0; return Promise.reject(ne); }
+    var retries = 0;
+    function attempt() {
+      S.scheduleSaving = true;
+      return getScheduleRaw().then(function (got) {
+        var doc = normalizeScheduleDoc(got.doc) || blankScheduleDoc();
+        var result = mutator(doc) || {};
+        if (result.changed === false) {
+          S.scheduleSaving = false;
+          return { doc: doc, sha: got.sha, result: result, saved: false };
+        }
+        doc.revision = (Number(doc.revision) || 0) + 1;
+        doc.timezone = doc.timezone || 'Asia/Seoul';
+        doc.owner = doc.owner || '사장님';
+        doc.updatedAt = nowIso();
+        var body = {
+          message: message || 'ai-company: 일정표 갱신',
+          branch: 'main',
+          content: textToB64(JSON.stringify(doc, null, 2) + '\n')
+        };
+        if (got.sha) body.sha = got.sha;
+        return gh('/repos/' + REPO + '/contents/' + SCHED_PATH, { method: 'PUT', body: body }).then(function (res) {
+          S.scheduleDoc = doc;
+          S.scheduleSha = (res && res.content && res.content.sha) || got.sha;
+          S.scheduleAt = Date.now();
+          S.scheduleErr = null;
+          S.scheduleSaving = false;
+          return { doc: doc, sha: S.scheduleSha, result: result, saved: true };
+        });
+      }).catch(function (e) {
+        if (e && e.status === 409 && retries < SCHED_MAX_RETRY) { retries++; return attempt(); }
+        S.scheduleSaving = false;
+        throw e;
+      });
+    }
+    return attempt();
+  }
+  function loadSchedule(force) {
+    if (!S.token) {
+      S.scheduleErr = 'no-token';
+      S.scheduleDoc = null;
+      if (S.tab === 'work' && S.workSub === 'schedule') renderSchedule(true);
+      return Promise.resolve(null);
+    }
+    if (S.scheduleLoading) return S._scheduleLoading || Promise.resolve(S.scheduleDoc);
+    if (!force && S.scheduleDoc && S.scheduleAt && Date.now() - S.scheduleAt < SCHED_CACHE_MS) return Promise.resolve(S.scheduleDoc);
+    S.scheduleLoading = true;
+    S._scheduleLoading = getScheduleRaw().then(function (got) {
+      S.scheduleDoc = normalizeScheduleDoc(got.doc) || blankScheduleDoc();
+      S.scheduleSha = got.sha;
+      S.scheduleAt = Date.now();
+      S.scheduleErr = got.sha ? null : 'missing';
+      return S.scheduleDoc;
+    }).catch(function (e) {
+      S.scheduleErr = (e && e.status === 404) ? 'missing' : (e && e.status === 403 ? 'forbidden' : 'error');
+    }).then(function (d) {
+      S.scheduleLoading = false;
+      if (S.tab === 'work' && S.workSub === 'schedule') renderSchedule(true);
+      return d || S.scheduleDoc;
+    });
+    return S._scheduleLoading;
+  }
+  function loadSchedState(force) {
+    if (!S.token) return Promise.resolve(null);
+    if (S.schedStateLoading) return S._stateLoading || Promise.resolve(S.schedState);
+    if (!force && S.schedStateAt && Date.now() - S.schedStateAt < SCHED_CACHE_MS) return Promise.resolve(S.schedState);
+    S.schedStateLoading = true;
+    S._stateLoading = gh('/repos/' + REPO + '/contents/' + SCHED_STATE_PATH + '?ref=main').then(function (j) {
+      if (!j || !j.content) { S.schedState = null; return; }
+      try { S.schedState = JSON.parse(b64ToText(j.content)); } catch (e) { S.schedState = null; }
+    }).catch(function (e) {
+      if (e && e.status === 404) S.schedState = null;
+    }).then(function () {
+      S.schedStateAt = Date.now();
+      S.schedStateLoading = false;
+      if (S.tab === 'work' && S.workSub === 'schedule') renderSchedule(true);
+      return S.schedState;
+    });
+    return S._stateLoading;
+  }
+  function parseRoutineMd(text, path) {
+    var m = /^---\s*\n([\s\S]*?)\n---\s*(?:\n|$)/.exec(String(text || ''));
+    if (!m) return null;
+    var meta = {};
+    m[1].split(/\r?\n/).forEach(function (line) {
+      if (!line || /^\s/.test(line) || line.trim().charAt(0) === '-') return;
+      var kv = /^([^:]+):\s*(.*)$/.exec(line); if (!kv) return;
+      var k = kv[1].trim(), v = kv[2].replace(/\s+#.*$/, '').trim().replace(/^["']|["']$/g, '');
+      if (k) meta[k] = v;
+    });
+    if (!meta['시간'] && !meta['이름'] && !meta['id']) return null;
+    var id = meta['id'] || String(path || '').split('/').pop().replace(/\.md$/i, '');
+    var wd = String(meta['요일'] || '매일').trim();
+    var rrule = '';
+    if (/매일/.test(wd)) rrule = 'FREQ=DAILY';
+    else if (/평일/.test(wd)) rrule = 'FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR';
+    else if (/주말/.test(wd)) rrule = 'FREQ=WEEKLY;BYDAY=SA,SU';
+    else {
+      var days = [];
+      for (var i = 0; i < wd.length; i++) {
+        var idx = WEEKDAY_KO.indexOf(wd.charAt(i));
+        if (idx >= 0 && days.indexOf(WEEKDAY_RRULE[idx]) < 0) days.push(WEEKDAY_RRULE[idx]);
+      }
+      if (days.length) rrule = 'FREQ=WEEKLY;BYDAY=' + days.join(',');
+    }
+    var time = /^\d{1,2}:\d{2}$/.test(meta['시간'] || '') ? meta['시간'] : '09:00';
+    if (time.length === 4) time = '0' + time;
+    var startDate = dateKeyParts(meta['시작']) ? meta['시작'] : kstTodayKey();
+    var endDate = dateKeyParts(meta['끝']) ? meta['끝'] : '';
+    if (endDate) rrule = (rrule || 'FREQ=DAILY') + ';UNTIL=' + endDate.replace(/-/g, '');
+    return {
+      id: id, name: meta['이름'] || id, time: time, rrule: rrule,
+      start: isoOfKst(startDate, time), startDate: startDate, endDate: endDate,
+      room: meta['방'] || '', assignee: meta['담당'] || '',
+      path: path || ('routines/' + id + '.md'),
+      enabled: String(meta['켜짐'] || '').toLowerCase() !== 'false',
+      durationMin: 15
+    };
+  }
+  function loadRoutines(force) {
+    if (!S.token) { S.routines = []; return Promise.resolve([]); }
+    if (S.routinesLoading) return S._routinesLoading || Promise.resolve(S.routines);
+    if (!force && S.routinesAt && Date.now() - S.routinesAt < SCHED_ROUTINES_CACHE_MS) return Promise.resolve(S.routines);
+    S.routinesLoading = true;
+    S._routinesLoading = gh('/repos/' + REPO + '/contents/routines?ref=main').then(function (list) {
+      if (!Array.isArray(list)) return [];
+      var files = list.filter(function (it) { return it && it.type === 'file' && /\.md$/i.test(it.name || '') && String(it.name).toLowerCase() !== 'readme.md'; });
+      return Promise.all(files.map(function (it) {
+        var p = it.path || ('routines/' + it.name);
+        return gh('/repos/' + REPO + '/contents/' + encodeURI(p) + '?ref=main').then(function (j) {
+          if (!j || !j.content) return null;
+          return parseRoutineMd(b64ToText(j.content), p);
+        }).catch(function () { return null; });
+      }));
+    }).then(function (arr) {
+      S.routines = (arr || []).filter(Boolean);
+      S.routinesAt = Date.now();
+    }).catch(function () {
+      S.routinesErr = 'error';
+    }).then(function () {
+      S.routinesLoading = false;
+      if (S.tab === 'work' && S.workSub === 'schedule') renderSchedule(true);
+      return S.routines;
+    });
+    return S._routinesLoading;
+  }
+  function routineToEvent(r) {
+    return {
+      id: 'R-' + r.id, routineId: r.id, title: r.name, start: r.start, durationMin: r.durationMin || 15,
+      rrule: r.rrule, assignee: r.assignee, room: r.room, trigger: 'auto', taskId: null,
+      routinePath: r.path, enabled: r.enabled !== false,
+      note: String(r.path || '').split('/').pop()
+    };
+  }
+  function autoEventsForDay(dateKey) {
+    var out = [];
+    var doc = S.scheduleDoc;
+    var live = {};
+    (S.routines || []).forEach(function (r) { live[r.path] = 1; });
+    ((doc && doc.events) || []).forEach(function (ev) {
+      if (ev.trigger !== 'auto') return;
+      if (ev.routinePath && live[ev.routinePath]) return;   // routines/*.md가 로드되면 그 파일의 최신 메타가 우선
+      if (!schedOccursOn(ev, dateKey)) return;
+      out.push(ev);
+    });
+    (S.routines || []).forEach(function (r) {
+      var ev = routineToEvent(r);
+      if (schedOccursOn(ev, dateKey)) out.push(ev);
+    });
+    return out;
+  }
+  function autoStateOf(ev, dateKey) {
+    var st = S.schedState || {};
+    var ex = st.executions && st.executions[dateKey + ':' + ev.id];
+    if (ex && typeof ex === 'object') {
+      var s = String(ex.status || '').toLowerCase();
+      var bad = /fail|error|실패/.test(s);
+      return { key: s || 'done', done: !bad, label: bad ? '실패' : '실행됨', at: ex.at || null, by: ex.by || '' };
+    }
+    var rid = ev.routineId || (String(ev.id).indexOf('R-') === 0 ? String(ev.id).slice(2) : '');
+    if (rid && st.routines && st.routines[rid] && st.routines[rid].lastRunDate === dateKey) {
+      var res = String(st.routines[rid].result || '').toLowerCase();
+      var bad2 = /fail|error|실패/.test(res);
+      return { key: res || 'ok', done: !bad2, label: bad2 ? '실패' : '실행됨', at: null, by: '' };
+    }
+    return null;
+  }
+  function collectDayOccurrences(dateKey) {
+    var manual = [], auto = [];
+    var doc = S.scheduleDoc || blankScheduleDoc();
+    (doc.events || []).forEach(function (ev) {
+      if (ev.trigger === 'auto') return;
+      if (!schedOccursOn(ev, dateKey)) return;
+      var ov = getOverride(doc, dateKey, ev.id);
+      if (ov && ov.cancelled) return;
+      var st = parseIsoWall(ev.start); if (!st) return;
+      var startMin = st.hh * 60 + st.mm;
+      if (ov && typeof ov.startMin === 'number') startMin = ov.startMin;
+      else if (ov && typeof ov.start === 'string' && hhmmToMin(ov.start) != null) startMin = hhmmToMin(ov.start);
+      var dur = ev.durationMin;
+      if (ov && typeof ov.durationMin === 'number') dur = ov.durationMin;
+      manual.push({ ev: ev, id: ev.id, dateKey: dateKey, startMin: startMin, durMin: dur, endMin: startMin + dur, done: !!(ov && ov.done), doneAt: (ov && ov.doneAt) || null, ov: ov || null });
+    });
+    autoEventsForDay(dateKey).forEach(function (ev) {
+      var st = parseIsoWall(ev.start); if (!st) return;
+      var startMin = st.hh * 60 + st.mm;
+      auto.push({ ev: ev, id: ev.id, dateKey: dateKey, startMin: startMin, durMin: ev.durationMin, endMin: startMin + ev.durationMin, state: autoStateOf(ev, dateKey) });
+    });
+    manual.sort(function (a, b) { return a.startMin - b.startMin || (a.id < b.id ? -1 : 1); });
+    auto.sort(function (a, b) { return a.startMin - b.startMin || (a.id < b.id ? -1 : 1); });
+    return { manual: manual, auto: auto };
+  }
+  function laneLayout(items) {
+    /* 겹치는 사슬(클러스터)별로 레인을 나눈다. 겹치지 않는 블록은 혼자 전체 너비를 쓴다. */
+    var placed = [], cluster = [], clusterEnd = -1;
+    function flush() {
+      if (!cluster.length) return;
+      var laneEnds = [], group = [];
+      cluster.forEach(function (it) {
+        var lane = -1;
+        for (var i = 0; i < laneEnds.length; i++) if (laneEnds[i] <= it.startMin) { lane = i; break; }
+        if (lane < 0) { lane = laneEnds.length; laneEnds.push(it.endMin); } else laneEnds[lane] = it.endMin;
+        group.push({ it: it, lane: lane, lanes: 1 });
+      });
+      var n = Math.max(1, laneEnds.length);
+      group.forEach(function (p) { p.lanes = n; placed.push(p); });
+      cluster = []; clusterEnd = -1;
+    }
+    items.forEach(function (it) {
+      if (cluster.length && it.startMin >= clusterEnd) flush();
+      cluster.push(it);
+      clusterEnd = Math.max(clusterEnd, it.endMin);
+    });
+    flush();
+    return placed;
+  }
+  function schedColorOf(id) {
+    var sum = 0, s = String(id || '');
+    for (var i = 0; i < s.length; i++) sum = (sum * 31 + s.charCodeAt(i)) % 9973;
+    return SCHED_COLORS[sum % SCHED_COLORS.length];
+  }
+  function findScheduleOverlaps(dateKey, startMin, durMin, excludeId) {
+    var endMin = startMin + durMin;
+    var occ = collectDayOccurrences(dateKey);
+    var out = [];
+    occ.manual.concat(occ.auto).forEach(function (o) {
+      if (excludeId && o.id === excludeId) return;
+      if (o.startMin < endMin && o.endMin > startMin) {
+        out.push({ id: o.id, title: o.ev.title, startMin: o.startMin, endMin: o.endMin, auto: o.ev.trigger === 'auto' });
+      }
+    });
+    return out;
+  }
+  function fmtDateLabel(dateKey) {
+    var p = dateKeyParts(dateKey);
+    if (!p) return { label: dateKey || '', rel: '' };
+    var dow = WEEKDAY_KO[dateKeyDow(dateKey)];
+    var today = kstTodayKey();
+    var rel = dateKey === today ? '오늘' : (dateKey === dateKeyAdd(today, -1) ? '어제' : (dateKey === dateKeyAdd(today, 1) ? '내일' : p.y + '년'));
+    return { label: p.m + '월 ' + p.d + '일 (' + dow + ')', rel: rel };
+  }
+
+  /* ── 쓰기 동작 ─────────────────────────────────────────── */
+  function toggleScheduleDone(evId, dateKey) {
+    if (!S.token) { toast('설정에서 연결을 마치면 완료를 저장할 수 있어요'); return Promise.reject(new Error('no-token')); }
+    return commitSchedule(function (doc) {
+      var found = false;
+      (doc.events || []).forEach(function (e) { if (e.id === evId) found = true; });
+      if (!found) return { changed: false };
+      var ov = getOverride(doc, dateKey, evId) || {};
+      var next = !ov.done;
+      if (next) setOverride(doc, dateKey, evId, { done: true, doneAt: nowIso() });
+      else setOverride(doc, dateKey, evId, { done: undefined, doneAt: undefined });
+      return { changed: true, done: next };
+    }, 'ai-company: 일정 완료 체크 ' + evId + ' ' + dateKey).then(function (res) {
+      toast(res && res.result && res.result.done ? '완료로 표시했어요' : '완료를 취소했어요');
+      if (S.tab === 'work' && S.workSub === 'schedule') renderSchedule(true);
+      return res;
+    }).catch(function (e) {
+      if (e && e.status === 409) { toast('다른 곳에서 먼저 바뀌었어요. 다시 불러올게요'); loadSchedule(true); }
+      else if (e && e.status !== 0) { toast('일정을 저장하지 못했어요. 잠시 뒤 다시 시도해 주세요'); renderSchedule(true); }
+      throw e;
+    });
+  }
+  function saveScheduleEvent(payload, editId) {
+    payload = payload || {};
+    var title = String(payload.title || '').trim();
+    if (!title) { toast('제목을 적어 주세요'); return Promise.resolve(null); }
+    if (!S.token) { toast('설정에서 연결을 마치면 일정을 저장할 수 있어요'); return Promise.resolve(null); }
+    var dur = Math.max(5, Math.min(720, parseInt(payload.durationMin, 10) || 30));
+    var startIso = isoOfKst(payload.dateKey, payload.start || '09:00');
+    return commitSchedule(function (doc) {
+      if (editId) {
+        var ev = null; (doc.events || []).forEach(function (e) { if (e.id === editId) ev = e; });
+        if (!ev) return { changed: false };
+        ev.title = title; ev.start = startIso; ev.durationMin = dur; ev.rrule = payload.rrule || '';
+        ev.assignee = normAssignee(payload.assignee || ''); ev.room = payload.room || ''; ev.note = payload.note || '';
+        return { changed: true, id: editId, edit: true };
+      }
+      var evNew = normalizeScheduleEvent({
+        id: nextSchedId(doc.events), title: title, start: startIso, durationMin: dur,
+        rrule: payload.rrule || '', assignee: normAssignee(payload.assignee || ''), room: payload.room || '',
+        trigger: 'manual', taskId: null, routinePath: null, enabled: true, note: payload.note || ''
+      });
+      doc.events.push(evNew);
+      return { changed: true, id: evNew.id, edit: false };
+    }, editId ? ('ai-company: 일정 수정 ' + editId) : 'ai-company: 일정 추가').then(function (res) {
+      toast(res && res.result && res.result.edit ? '일정을 고쳤어요' : '일정을 추가했어요');
+      if (S.tab === 'work' && S.workSub === 'schedule') renderSchedule(true);
+      return res;
+    }).catch(function (e) {
+      if (e && e.status === 409) { toast('다른 곳에서 먼저 바뀌었어요. 다시 불러올게요'); loadSchedule(true); }
+      else if (e && e.status !== 0) { toast('일정을 저장하지 못했어요. 잠시 뒤 다시 시도해 주세요'); }
+      throw e;
+    });
+  }
+  function copyScheduleEvent(evId, dateKey, scope) {
+    if (!S.token) { toast('설정에서 연결을 마치면 일정을 복사할 수 있어요'); return Promise.resolve(null); }
+    return commitSchedule(function (doc) {
+      var src = null; (doc.events || []).forEach(function (e) { if (e.id === evId) src = e; });
+      if (!src) return { changed: false };
+      var st = parseIsoWall(src.start); if (!st) return { changed: false };
+      var ov = getOverride(doc, dateKey, evId) || {};
+      var startMin = (typeof ov.startMin === 'number') ? ov.startMin : (st.hh * 60 + st.mm);
+      if (typeof ov.start === 'string' && hhmmToMin(ov.start) != null) startMin = hhmmToMin(ov.start);
+      var dur = (typeof ov.durationMin === 'number') ? ov.durationMin : src.durationMin;
+      var copy = normalizeScheduleEvent({
+        id: nextSchedId(doc.events), title: src.title, start: isoOfKst(dateKey, minToHhmm(startMin)), durationMin: dur,
+        rrule: scope === 'all' ? src.rrule : '', assignee: src.assignee, room: src.room, trigger: 'manual',
+        taskId: null, routinePath: null, enabled: true, note: src.note
+      });
+      doc.events.push(copy);
+      return { changed: true, id: copy.id, scope: scope };
+    }, 'ai-company: 일정 복사 ' + evId + ' → ' + (scope === 'all' ? '반복 전체' : '오늘만')).then(function (res) {
+      toast(scope === 'all' ? '반복 일정을 전체 복사했어요' : '이 날 일정으로 복사했어요');
+      if (S.tab === 'work' && S.workSub === 'schedule') renderSchedule(true);
+      return res;
+    }).catch(function (e) {
+      if (e && e.status === 409) { toast('다른 곳에서 먼저 바뀌었어요. 다시 불러올게요'); loadSchedule(true); }
+      else if (e && e.status !== 0) { toast('일정을 복사하지 못했어요'); }
+      throw e;
+    });
+  }
+  function deleteScheduleEvent(evId, dateKey, scope) {
+    if (!S.token) { toast('설정에서 연결을 마치면 일정을 지울 수 있어요'); return Promise.resolve(null); }
+    return commitSchedule(function (doc) {
+      var idx = -1; (doc.events || []).forEach(function (e, i) { if (e.id === evId) idx = i; });
+      if (idx < 0) return { changed: false };
+      var ev = doc.events[idx];
+      var rr = parseRRule(ev.rrule);
+      if (!rr.freq || scope === 'all') {
+        doc.events.splice(idx, 1);
+        Object.keys(doc.overrides || {}).forEach(function (dk) {
+          if (doc.overrides[dk]) { delete doc.overrides[dk][evId]; if (!Object.keys(doc.overrides[dk]).length) delete doc.overrides[dk]; }
+        });
+        return { changed: true, scope: 'all' };
+      }
+      if (scope === 'day') {
+        setOverride(doc, dateKey, evId, { cancelled: true, cancelledAt: nowIso() });
+        return { changed: true, scope: 'day' };
+      }
+      // 'after' — 이 날부터 반복을 끝낸다(이 날이 시작일이면 일정 자체를 지운다).
+      var st = parseIsoWall(ev.start);
+      var dayBefore = dateKeyAdd(dateKey, -1);
+      if (st && dayBefore < st.dateKey) {
+        doc.events.splice(idx, 1);
+        return { changed: true, scope: 'all' };
+      }
+      var kept = String(ev.rrule || '').split(';').filter(function (p) { return p && !/^UNTIL=/i.test(p.trim()); });
+      kept.push('UNTIL=' + dayBefore.replace(/-/g, ''));
+      ev.rrule = kept.join(';');
+      Object.keys(doc.overrides || {}).forEach(function (dk) {
+        if (dk >= dateKey && doc.overrides[dk]) { delete doc.overrides[dk][evId]; if (!Object.keys(doc.overrides[dk]).length) delete doc.overrides[dk]; }
+      });
+      return { changed: true, scope: 'after' };
+    }, 'ai-company: 일정 삭제 ' + evId + ' (' + scope + ')').then(function (res) {
+      toast(scope === 'day' ? '이 날 일정만 취소했어요' : (scope === 'after' ? '이 날 이후 반복을 멈췄어요' : '일정을 삭제했어요'));
+      if (S.tab === 'work' && S.workSub === 'schedule') renderSchedule(true);
+      return res;
+    }).catch(function (e) {
+      if (e && e.status === 409) { toast('다른 곳에서 먼저 바뀌었어요. 다시 불러올게요'); loadSchedule(true); }
+      else if (e && e.status !== 0) { toast('일정을 삭제하지 못했어요'); }
+      throw e;
+    });
+  }
+  function postScheduleToMuse(ev, dateKey) {
+    if (!ev) return Promise.resolve(false);
+    if (!S.token) { toast('설정에서 연결을 마치면 뮤즈에게 맡길 수 있어요'); return Promise.resolve(false); }
+    var issueNo = null;
+    if (ev.room) S.rooms.forEach(function (r) { if (!issueNo && r.title === ev.room) issueNo = r.number; });
+    if (!issueNo) { toast('일정의 방을 먼저 골라 주세요 (예: 랭킹킹방)'); return Promise.resolve(false); }
+    var st = parseIsoWall(ev.start);
+    var hhmm = st ? pad(st.hh) + ':' + pad(st.mm) : '09:00';
+    var body = '[CMD:schedule] ' + ev.id + ' ' + ev.title + ' ' + dateKey + ' ' + hhmm + ' ' + ev.durationMin + '분';
+    return gh('/repos/' + REPO + '/issues/' + issueNo + '/comments', { method: 'POST', body: { body: body } }).then(function () {
+      toast('🐢 「' + oneLine(ev.title, 18) + '」을 뮤즈에게 맡겼어요');
+      return true;
+    }).catch(function () {
+      toast('뮤즈에게 맡기지 못했어요. 잠시 뒤 다시 시도해 주세요');
+      return false;
+    });
+  }
+
+  /* ── 문장 파싱: "랭킹킹 점검 9시 30분 1시간" ────────────── */
+  function applyMeridiem(h, mer) {
+    if (!mer) return h;
+    if (/오후|저녁|밤/.test(mer)) { if (h < 12) h += 12; }
+    else if (/오전|아침|새벽/.test(mer)) { if (h === 12) h = 0; }
+    return h % 24;
+  }
+  function parseScheduleSentence(text, baseDateKey) {
+    var s = String(text == null ? '' : text).trim();
+    var out = { title: '', dateKey: baseDateKey || kstTodayKey(), start: '', durationMin: null, repeat: 'none', byday: [] };
+    if (!s) return out;
+    if (/모레/.test(s)) { out.dateKey = dateKeyAdd(out.dateKey, 2); s = s.replace(/모레/g, ' '); }
+    else if (/내일/.test(s)) { out.dateKey = dateKeyAdd(out.dateKey, 1); s = s.replace(/내일/g, ' '); }
+    else if (/오늘/.test(s)) { s = s.replace(/오늘/g, ' '); }
+    if (/매일/.test(s)) { out.repeat = 'daily'; s = s.replace(/매일/g, ' '); }
+    else if (/매주/.test(s)) { out.repeat = 'weekly'; s = s.replace(/매주/g, ' '); }
+    else if (/매월|매달/.test(s)) { out.repeat = 'monthly'; s = s.replace(/매월|매달/g, ' '); }
+    // 시각: "09:30" / "9시 30분" / "9시" / "오후 7시"
+    var tm = /(오전|오후|아침|새벽|저녁|밤)?\s*(\d{1,2}):(\d{2})/.exec(s);
+    if (tm) {
+      var h1 = +tm[2], m1 = +tm[3];
+      if (h1 < 24 && m1 < 60) { out.start = pad(applyMeridiem(h1, tm[1])) + ':' + pad(m1); s = s.replace(tm[0], ' '); }
+    }
+    if (!out.start) {
+      tm = /(오전|오후|아침|새벽|저녁|밤)?\s*(\d{1,2})\s*시\s*(?:(반|\d{1,2})\s*분?)?/.exec(s);
+      if (tm) {
+        var h2 = +tm[2];
+        var m2 = tm[3] === '반' ? 30 : (tm[3] ? +tm[3] : 0);
+        if (h2 < 24 && m2 < 60) { out.start = pad(applyMeridiem(h2, tm[1])) + ':' + pad(m2); s = s.replace(tm[0], ' '); }
+      }
+    }
+    // 길이: "1시간 30분" / "1시간" / "30분"
+    var dm = /(\d+(?:\.\d+)?)\s*시간(?:\s*(\d{1,2})\s*분)?/.exec(s);
+    if (dm) { out.durationMin = Math.round(parseFloat(dm[1]) * 60) + (dm[2] ? +dm[2] : 0); s = s.replace(dm[0], ' '); }
+    else {
+      var dm2 = /(\d{1,3})\s*분/.exec(s);
+      if (dm2) { out.durationMin = +dm2[1]; s = s.replace(dm2[0], ' '); }
+    }
+    // 요일: "월요일", "수요일"
+    var dms = /(월|화|수|목|금|토|일)요일/g, wm;
+    while ((wm = dms.exec(s))) {
+      var di = WEEKDAY_KO.indexOf(wm[1]);
+      var code = di >= 0 ? WEEKDAY_RRULE[di] : '';
+      if (code && out.byday.indexOf(code) < 0) out.byday.push(code);
+    }
+    if (out.byday.length) { if (out.repeat === 'none') out.repeat = 'weekly'; s = s.replace(/(월|화|수|목|금|토|일)요일/g, ' '); }
+    out.title = s.replace(/[,·\/|]+/g, ' ').replace(/\s+/g, ' ').replace(/^[\s\-–—]+|[\s\-–—]+$/g, '');
+    return out;
+  }
+
+  /* ── 오늘 일정 렌더 ───────────────────────────────────── */
+  function renderSchedule(force) {
+    var box = $('schedTimeline');
+    if (!box) return;
+    var dateKey = S.schedDate || kstTodayKey();
+    S.schedDate = dateKey;
+    var dl = fmtDateLabel(dateKey);
+    var lab = $('schedDateLabel'), sub = $('schedDateSub');
+    if (lab) lab.textContent = dl.label;
+    if (sub) sub.textContent = dl.rel;
+    var todayBtn = $('schedToday');
+    if (todayBtn) { todayBtn.classList.toggle('on', dateKey === kstTodayKey()); todayBtn.setAttribute('aria-pressed', dateKey === kstTodayKey() ? 'true' : 'false'); }
+    var msg = $('schedMsg'), budget = $('schedBudget'), legend = $('schedLegend');
+    if (!S.token) {
+      S._schedSig = '';
+      if (budget) { budget.innerHTML = ''; budget.hidden = true; }
+      if (legend) legend.innerHTML = '';
+      if (msg) msg.innerHTML = '<div class="card work-note"><h3>🔗 연결이 필요해요</h3>' +
+        '<p class="muted small" style="margin:0 0 10px">오늘 일정은 비공개 저장소 aico-office의 schedule.json에 저장돼요. 설정에서 연결을 마치면 폰과 PC가 같은 일정표를 봅니다.</p>' +
+        '<button class="btn sm primary work-tap" type="button" id="btnSchedConnect">설정에서 연결하기</button></div>';
+      box.innerHTML = '';
+      var c = $('btnSchedConnect'); if (c) c.onclick = function () { goTab('settings'); };
+      return;
+    }
+    var doc = S.scheduleDoc;
+    if (!doc) {
+      if (budget) { budget.innerHTML = ''; budget.hidden = true; }
+      if (legend) legend.innerHTML = '';
+      if (msg) msg.innerHTML = (S.scheduleErr === 'error' || S.scheduleErr === 'forbidden')
+        ? '<div class="card work-note"><p class="muted small" style="margin:0">일정표를 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.</p></div>'
+        : '<p class="muted small" style="margin:4px 0;text-align:center">일정표 불러오는 중…</p>';
+      box.innerHTML = '';
+      return;
+    }
+    if (msg) msg.innerHTML = (S.scheduleErr === 'missing')
+      ? '<div class="card work-note"><p class="muted small" style="margin:0">schedule.json이 아직 없어요. 일정을 저장하면 schedule.json이 만들어져요.</p></div>'
+      : '';
+    var occ = collectDayOccurrences(dateKey);
+    var np0 = kstNowParts();
+    var sig = [dateKey, doc.revision,
+      JSON.stringify(occ.manual.map(function (o) { return [o.id, o.startMin, o.durMin, o.done, o.ev.title, o.ev.assignee, o.ev.room, o.ev.rrule]; })),
+      JSON.stringify(occ.auto.map(function (o) { return [o.id, o.startMin, o.durMin, o.ev.title, o.state && o.state.label]; })),
+      Math.floor(np0.mm / 5), np0.hh, (S.scheduleErr || '')
+    ].join('|');
+    if (!force && sig === S._schedSig) return;
+    S._schedSig = sig;
+    // 2시간 집중 합계 배너
+    var total = 0;
+    occ.manual.forEach(function (o) { total += o.durMin; });
+    var doneCnt = occ.manual.filter(function (o) { return o.done; }).length;
+    var pct = Math.min(100, Math.round(total / SCHED_BUDGET_MIN * 100));
+    var over = total > SCHED_BUDGET_MIN;
+    if (budget) {
+      budget.hidden = false;
+      budget.className = 'sched-budget' + (over ? ' over' : (total >= SCHED_BUDGET_MIN ? ' full' : ''));
+      budget.innerHTML = '<div class="sb-head"><b>🗓 내 일정 ' + occ.manual.length + '개</b><span>' + esc(minText(total)) + ' <small>/ 하루 2시간(120분)</small></span></div>' +
+        '<div class="sb-bar" role="img" aria-label="하루 2시간 집중 합계 ' + total + '분"><span style="width:' + pct + '%"></span></div>' +
+        '<div class="sb-foot small">' + (over
+          ? '⚠ 하루 2시간을 ' + esc(minText(total - SCHED_BUDGET_MIN)) + ' 넘었어요'
+          : (doneCnt ? '✅ ' + doneCnt + '개 완료 · 남은 기분 ' + esc(minText(Math.max(0, SCHED_BUDGET_MIN - total))) : '2시간 중 남은 기분 ' + esc(minText(Math.max(0, SCHED_BUDGET_MIN - total))))) + '</div>';
+    }
+    if (legend) {
+      var stNote = (S.schedState && S.schedState.lastPollAt) ? ' · 자동 실행 확인 ' + esc(timeText(S.schedState.lastPollAt)) : '';
+      legend.innerHTML = '<span class="lg lg-man"><i></i>내 일정 ' + occ.manual.length + '</span>' +
+        '<span class="lg lg-auto"><i></i>자동 루틴 ' + occ.auto.length + '</span>' +
+        (stNote ? '<span class="lg-extra">' + stNote + '</span>' : '');
+    }
+    var HOUR_H = SCHED_HOUR_H, startH = SCHED_TL_START, endH = SCHED_TL_END;
+    var totalH = (endH - startH) * HOUR_H;
+    function topOf(min) { return (Math.max(startH * 60, Math.min(endH * 60, min)) - startH * 60) * HOUR_H / 60; }
+    function hOf(s, e) { return Math.max(20, topOf(e) - topOf(s)); }
+    var hasAuto = occ.auto.length > 0, hasMan = occ.manual.length > 0;
+    var manArea = hasAuto ? { l: 0, w: 46 } : { l: 0, w: 100 };
+    var autoArea = hasMan ? { l: 48, w: 52 } : { l: 0, w: 100 };
+    var manL = laneLayout(occ.manual);
+    var autoL = laneLayout(occ.auto);
+    var html = '';
+    html += '<div class="tl-lines" aria-hidden="true">';
+    for (var h = startH; h < endH; h++) html += '<div class="tl-hr"><span>' + pad(h) + ':00</span></div>';
+    html += '</div><div class="tl-canvas">';
+    // 자동 레이어 (회색 점선) — 읽기 전용 참고. 회색 점선 블록에는 시각·제목·실행 상태만 보인다.
+    autoL.forEach(function (p) {
+      var o = p.it, laneW = autoArea.w / p.lanes;
+      var top = topOf(o.startMin), hh = hOf(o.startMin, o.endMin);
+      var left = autoArea.l + p.lane * laneW, width = laneW - 1;
+      var stt = o.state;
+      var stHtml = stt ? ' <span class="tlb-state ' + (stt.done ? 'ok' : 'bad') + '">' + (stt.done ? '✓ ' : '! ') + esc(stt.label) + '</span>' : '';
+      var ak = normAssignee(o.ev.assignee || '');
+      var asgLabel = ak && TASK_ASSIGNEES[ak] ? TASK_ASSIGNEES[ak].label : (ak || '자동');
+      var tip = o.ev.title + ' · ' + minToHhmm(o.startMin) + '~' + minToHhmm(o.endMin) + ' · 자동 루틴 · ' + asgLabel + (o.ev.room ? ' · ' + o.ev.room : '') + (stt ? ' · ' + stt.label : '') + (o.ev.note ? ' · ' + o.ev.note : '');
+      html += '<div class="tl-block auto" data-ev="' + esc(o.id) + '" style="top:' + top.toFixed(1) + 'px;height:' + hh.toFixed(1) + 'px;left:' + left.toFixed(2) + '%;width:' + width.toFixed(2) + '%" role="note" aria-label="자동 루틴 ' + esc(minToHhmm(o.startMin)) + ' ' + esc(o.ev.title) + '" title="' + esc(tip) + '">' +
+        '<span class="tlb-time">' + minToHhmm(o.startMin) + '–' + minToHhmm(o.endMin) + stHtml + '</span>' +
+        '<span class="tlb-title">' + esc(o.ev.title) + '</span></div>';
+    });
+    // 내 일정 (색상 블록)
+    manL.forEach(function (p) {
+      var o = p.it, laneW = manArea.w / p.lanes;
+      var top = topOf(o.startMin), hh = hOf(o.startMin, o.endMin);
+      var left = manArea.l + p.lane * laneW, width = laneW - 1;
+      var col = schedColorOf(o.id);
+      var key = normAssignee(o.ev.assignee || '');
+      var asg = key && TASK_ASSIGNEES[key] ? TASK_ASSIGNEES[key].label : (key || '');
+      var range = minToHhmm(o.startMin) + '–' + minToHhmm(o.endMin);
+      var meta2 = asg + (o.ev.room ? (asg ? ' · ' : '') + o.ev.room : '');
+      html += '<button type="button" class="tl-block manual' + (o.done ? ' done' : '') + '" data-ev="' + esc(o.id) + '" style="top:' + top.toFixed(1) + 'px;height:' + hh.toFixed(1) + 'px;left:' + left.toFixed(2) + '%;width:' + width.toFixed(2) + '%;--ev-c:' + col + ';--ev-bg:' + col + '2e;--ev-bd:' + col + '99" aria-label="' + esc(range + ' ' + o.ev.title + (o.done ? ' 완료' : '')) + '">' +
+        '<span class="tlb-check" aria-hidden="true">' + (o.done ? '✓' : '') + '</span>' +
+        '<span class="tlb-time">' + range + (o.ev.rrule ? ' 🔁' : '') + '</span>' +
+        '<span class="tlb-title">' + esc(o.ev.title) + '</span>' +
+        (meta2 ? '<span class="tlb-meta">' + esc(meta2) + '</span>' : '') +
+        '</button>';
+    });
+    // 지금 선 (오늘 날짜일 때만)
+    if (dateKey === kstTodayKey()) {
+      var nowMin = np0.hh * 60 + np0.mm;
+      if (nowMin >= startH * 60 && nowMin <= endH * 60) {
+        html += '<div class="tl-now" style="top:' + topOf(nowMin).toFixed(1) + 'px"><span>지금 ' + pad(np0.hh) + ':' + pad(np0.mm) + '</span></div>';
+      }
+    }
+    html += '</div>';
+    box.innerHTML = '<div class="tl" style="--hh:' + HOUR_H + 'px;height:' + totalH + 'px">' + html + '</div>';
+    bindScheduleTimeline();
+    if (force && dateKey === kstTodayKey() && S._schedScrolled !== dateKey) {
+      S._schedScrolled = dateKey;
+      var nowEl = box.querySelector('.tl-now');
+      var page = document.querySelector('#view-work .page');
+      if (nowEl && page) {
+        var off = nowEl.getBoundingClientRect().top - page.getBoundingClientRect().top + page.scrollTop;
+        page.scrollTop = Math.max(0, off - 220);
+      }
+    }
+  }
+  function bindScheduleTimeline() {
+    var box = $('schedTimeline'); if (!box) return;
+    Array.prototype.forEach.call(box.querySelectorAll('.tl-block.manual'), function (b) {
+      b.onclick = function () { openBlockSheet(b.dataset.ev); };
+    });
+  }
+
+  /* ── 블록 탭 시트 (편집·완료·복사·뮤즈에게 맡기기·삭제) ── */
+  var _sbsEvId = null;
+  function closeModal(id) { var m = $(id); if (m) m.hidden = true; }
+  function openBlockSheet(evId) {
+    var doc = S.scheduleDoc; if (!doc) return;
+    var ev = null; (doc.events || []).forEach(function (e) { if (e.id === evId) ev = e; });
+    if (!ev) return;
+    var dateKey = S.schedDate;
+    var occ = collectDayOccurrences(dateKey);
+    var o = null; occ.manual.forEach(function (x) { if (x.id === evId) o = x; });
+    if (!o) return;
+    _sbsEvId = evId;
+    var titleEl = $('sbsTitle'), meta = $('sbsMeta'), acts = $('sbsActions'), del = $('sbsDelete');
+    if (titleEl) titleEl.textContent = ev.title;
+    var key = normAssignee(ev.assignee || '');
+    var asg = key && TASK_ASSIGNEES[key] ? TASK_ASSIGNEES[key].label : (key || '');
+    if (meta) meta.innerHTML = '<div class="sbs-time">🕘 ' + minToHhmm(o.startMin) + '–' + minToHhmm(o.endMin) + ' <small>(' + esc(minText(o.durMin)) + ')</small></div>' +
+      '<div class="sbs-chips">' +
+      '<span class="chip">' + (o.done ? '✅ 완료 ' + esc(o.doneAt ? timeText(o.doneAt) : '') : '⬜ 아직 안 함') + '</span>' +
+      (asg ? '<span class="chip">👤 ' + esc(asg) + '</span>' : '') +
+      (ev.room ? '<span class="chip">💬 ' + esc(ev.room) + '</span>' : '') +
+      '<span class="chip">🔁 ' + esc(rruleText(ev.rrule)) + '</span>' +
+      '</div>' +
+      (ev.note ? '<div class="sbs-note muted small">' + esc(ev.note) + '</div>' : '');
+    if (acts) acts.innerHTML =
+      '<button type="button" class="btn ' + (o.done ? 'ghost' : 'primary') + ' sbs-btn" data-sbs="done">' + (o.done ? '↩ 완료 취소' : '✓ 완료로 표시') + '</button>' +
+      '<button type="button" class="btn sbs-btn" data-sbs="edit">✎ 편집</button>' +
+      '<button type="button" class="btn ghost sbs-btn" data-sbs="copy-day">⧉ 오늘만 복사</button>' +
+      (parseRRule(ev.rrule).freq ? '<button type="button" class="btn ghost sbs-btn" data-sbs="copy-all">⧉ 반복 전체 복사</button>' : '') +
+      '<button type="button" class="btn ghost sbs-btn" data-sbs="muse">🐢 뮤즈에게 맡기기</button>' +
+      '<button type="button" class="btn ghost sbs-btn sbs-danger" data-sbs="delete">🗑 삭제</button>';
+    if (del) { del.hidden = true; del.innerHTML = ''; }
+    if (acts) Array.prototype.forEach.call(acts.querySelectorAll('button[data-sbs]'), function (b) {
+      b.onclick = function () {
+        var act = b.dataset.sbs;
+        if (act === 'done') {
+          b.disabled = true;
+          toggleScheduleDone(evId, dateKey).then(function () { closeModal('schedBlockSheet'); }).catch(function () { b.disabled = false; });
+        } else if (act === 'edit') {
+          closeModal('schedBlockSheet'); openEventSheet('edit', evId, dateKey);
+        } else if (act === 'copy-day') {
+          b.disabled = true;
+          copyScheduleEvent(evId, dateKey, 'day').then(function () { closeModal('schedBlockSheet'); }).catch(function () { b.disabled = false; });
+        } else if (act === 'copy-all') {
+          b.disabled = true;
+          copyScheduleEvent(evId, dateKey, 'all').then(function () { closeModal('schedBlockSheet'); }).catch(function () { b.disabled = false; });
+        } else if (act === 'muse') {
+          b.disabled = true;
+          postScheduleToMuse(ev, dateKey).then(function () { b.disabled = false; });
+        } else if (act === 'delete') {
+          showDeleteChoices(ev, dateKey);
+        }
+      };
+    });
+    $('schedBlockSheet').hidden = false;
+  }
+  function showDeleteChoices(ev, dateKey) {
+    var del = $('sbsDelete'); if (!del) return;
+    var hasRrule = !!parseRRule(ev.rrule).freq;
+    var html = '<div class="sbs-del-head small">' + (hasRrule ? '반복 일정이에요. 어떻게 지울까요?' : '이 일정을 지울까요?') + '</div><div class="sbs-del-row">';
+    if (hasRrule) {
+      html += '<button type="button" class="btn sm ghost sbs-del" data-del="day">오늘만</button>' +
+        '<button type="button" class="btn sm ghost sbs-del" data-del="after">오늘 이후 모두</button>' +
+        '<button type="button" class="btn sm ghost sbs-del" data-del="all">전체</button>';
+    } else {
+      html += '<button type="button" class="btn sm ghost sbs-del" data-del="all">삭제 확인</button>';
+    }
+    html += '<button type="button" class="btn sm sbs-del" data-del="cancel">취소</button></div>';
+    del.innerHTML = html; del.hidden = false;
+    Array.prototype.forEach.call(del.querySelectorAll('button[data-del]'), function (b) {
+      b.onclick = function () {
+        var scope = b.dataset.del;
+        if (scope === 'cancel') { del.hidden = true; del.innerHTML = ''; return; }
+        b.disabled = true;
+        deleteScheduleEvent(ev.id, dateKey, scope).then(function () { closeModal('schedBlockSheet'); }).catch(function () { b.disabled = false; });
+      };
+    });
+  }
+
+  /* ── [+ 일정] / 편집 시트 ─────────────────────────────── */
+  var _schedEditId = null;
+  var _sheetDate = '';
+  var _sheetWeekdays = [];
+  var _overlapArm = '';
+  function resetSheetArm() {
+    _overlapArm = '';
+    var b = $('schedSave'); if (b && !b.disabled) b.textContent = '저장';
+    var box = $('schedOverlap'); if (box) box.classList.remove('armed');
+  }
+  function openAddSheet() {
+    if (!S.token) { toast('설정에서 연결을 마치면 일정을 추가할 수 있어요'); return; }
+    openEventSheet('new', null, S.schedDate || kstTodayKey());
+  }
+  function openEventSheet(mode, evId, dateKey) {
+    _schedEditId = mode === 'edit' ? evId : null;
+    _sheetDate = dateKey || S.schedDate || kstTodayKey();
+    _overlapArm = '';
+    var ev = null;
+    if (_schedEditId && S.scheduleDoc) (S.scheduleDoc.events || []).forEach(function (e) { if (e.id === _schedEditId) ev = e; });
+    var titleEl = $('schedSheetTitle');
+    if (titleEl) titleEl.textContent = ev ? '일정 편집' : '일정 추가';
+    var asgSel = $('schedAssignee');
+    if (asgSel) {
+      var opts = '<option value="">담당 없음</option>';
+      Object.keys(TASK_ASSIGNEES).forEach(function (k) { opts += '<option value="' + k + '">' + TASK_ASSIGNEES[k].emoji + ' ' + TASK_ASSIGNEES[k].label + '</option>'; });
+      asgSel.innerHTML = opts;
+    }
+    var roomSel = $('schedRoom');
+    if (roomSel) {
+      var seen = {};
+      var ropts = '<option value="">방 없음</option>';
+      (S.rooms || []).forEach(function (r) {
+        if (r && r.title && !seen[r.title]) { seen[r.title] = 1; ropts += '<option value="' + esc(r.title) + '">' + esc(r.title) + '</option>'; }
+      });
+      ['랭킹킹방', '동화방', '잡담방', '블로그'].forEach(function (t) { if (!seen[t]) { seen[t] = 1; ropts += '<option value="' + esc(t) + '">' + esc(t) + '</option>'; } });
+      if (ev && ev.room && !seen[ev.room]) { seen[ev.room] = 1; ropts += '<option value="' + esc(ev.room) + '">' + esc(ev.room) + '</option>'; }
+      roomSel.innerHTML = ropts;
+    }
+    $('schedQuick').value = '';
+    $('schedQuickHint').textContent = '시각·길이·제목·반복을 문장에서 찾아 아래 칸에 채워요.';
+    $('schedOverlap').hidden = true; $('schedOverlap').innerHTML = ''; $('schedOverlap').classList.remove('armed');
+    _sheetWeekdays = [];
+    if (ev) {
+      var st = parseIsoWall(ev.start);
+      $('schedTitle').value = ev.title || '';
+      $('schedStartTime').value = st ? pad(st.hh) + ':' + pad(st.mm) : '09:00';
+      $('schedDur').value = ev.durationMin || 30;
+      $('schedAssignee').value = normAssignee(ev.assignee || '');
+      $('schedRoom').value = ev.room || '';
+      $('schedNote').value = ev.note || '';
+      var re = rruleToEdit(ev.rrule);
+      if (re.key === 'weekly') {
+        _sheetWeekdays = re.byday.slice();
+        if (!_sheetWeekdays.length && st) _sheetWeekdays = [WEEKDAY_RRULE[dateKeyDow(_sheetDate)]];
+      }
+      $('schedRepeat').value = re.key;
+    } else {
+      $('schedTitle').value = '';
+      $('schedStartTime').value = '09:00';
+      $('schedDur').value = 30;
+      $('schedAssignee').value = '';
+      $('schedRoom').value = '';
+      $('schedNote').value = '';
+      $('schedRepeat').value = 'none';
+    }
+    syncSheetRepeat(); syncSheetDate(); resetSheetArm();
+    $('schedSheet').hidden = false;
+    updateSheetOverlap();
+    setTimeout(function () { var q = $('schedQuick'); if (q && !ev) { try { q.focus(); } catch (e) {} } }, 30);
+  }
+  function syncSheetDate() {
+    var el = $('schedSheetDate'); if (!el) return;
+    var dow = WEEKDAY_KO[dateKeyDow(_sheetDate)];
+    el.textContent = '날짜: ' + _sheetDate + ' (' + dow + ')' + (S.schedDate && S.schedDate !== _sheetDate ? ' · 타임라인에 보이는 날과 달라요' : '');
+  }
+  function syncSheetRepeat() {
+    var sel = $('schedRepeat'); var box = $('schedWeekdays');
+    if (!sel || !box) return;
+    var w = sel.value === 'weekly';
+    box.hidden = !w;
+    if (w && !_sheetWeekdays.length) _sheetWeekdays = [WEEKDAY_RRULE[dateKeyDow(_sheetDate)]];
+    Array.prototype.forEach.call(box.querySelectorAll('button[data-wd]'), function (b) {
+      var idx = +b.dataset.wd;
+      var code = WEEKDAY_RRULE[idx];
+      var on = _sheetWeekdays.indexOf(code) >= 0;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.onclick = function () {
+        var i = _sheetWeekdays.indexOf(code);
+        if (i >= 0) _sheetWeekdays.splice(i, 1); else _sheetWeekdays.push(code);
+        if (!_sheetWeekdays.length) _sheetWeekdays.push(code);
+        syncSheetRepeat(); resetSheetArm(); updateSheetOverlap();
+      };
+    });
+  }
+  function sheetValues() {
+    var rep = $('schedRepeat').value || 'none';
+    var byday = rep === 'weekly' ? _sheetWeekdays.slice() : [];
+    return {
+      title: String($('schedTitle').value || '').trim(), dateKey: _sheetDate,
+      start: $('schedStartTime').value || '09:00', durationMin: parseInt($('schedDur').value, 10) || 30,
+      repeat: rep, byday: byday, rrule: buildRRule(rep, byday),
+      assignee: $('schedAssignee').value || '', room: $('schedRoom').value || '', note: String($('schedNote').value || '').trim()
+    };
+  }
+  function updateSheetOverlap() {
+    var box = $('schedOverlap');
+    if (!box || !$('schedSheet') || $('schedSheet').hidden) return;
+    var v = sheetValues();
+    var sm = hhmmToMin(v.start);
+    if (sm == null) { box.hidden = true; box.innerHTML = ''; return; }
+    var ov = findScheduleOverlaps(_sheetDate, sm, v.durationMin, _schedEditId);
+    if (!ov.length) { box.hidden = true; box.innerHTML = ''; box.classList.remove('armed'); return; }
+    box.hidden = false;
+    box.innerHTML = '⚠ 겹치는 일정이 있어요: ' + ov.map(function (o) {
+      return '<b>' + esc(o.title) + '</b> (' + minToHhmm(o.startMin) + '–' + minToHhmm(o.endMin) + (o.auto ? ' · 자동' : '') + ')';
+    }).join(', ');
+    box.dataset.sig = ov.map(function (o) { return o.id; }).join(',');
+  }
+  function applyQuickSentence() {
+    var q = $('schedQuick'); if (!q) return;
+    var p = parseScheduleSentence(q.value, _sheetDate);
+    var hint = $('schedQuickHint');
+    var any = false;
+    if (p.dateKey && p.dateKey !== _sheetDate) { _sheetDate = p.dateKey; syncSheetDate(); any = true; }
+    if (p.title) { $('schedTitle').value = p.title; any = true; }
+    if (p.start) { $('schedStartTime').value = p.start; any = true; }
+    if (p.durationMin) { $('schedDur').value = p.durationMin; any = true; }
+    if (p.repeat && p.repeat !== 'none') {
+      $('schedRepeat').value = p.repeat;
+      if (p.repeat === 'weekly') {
+        _sheetWeekdays = p.byday.length ? p.byday.slice() : [WEEKDAY_RRULE[dateKeyDow(_sheetDate)]];
+        syncSheetRepeat();
+      }
+      any = true;
+    }
+    resetSheetArm();
+    updateSheetOverlap();
+    if (hint) {
+      if (!any) hint.textContent = '문장에서 시각·길이·제목을 찾지 못했어요. 아래 칸에 직접 적어 주세요.';
+      else hint.textContent = '해석: ' + (p.title ? '제목 「' + p.title + '」' : '제목 없음') + ' · ' + ($('schedStartTime').value || '09:00') + ' · ' + minText($('schedDur').value || 30) + (p.repeat && p.repeat !== 'none' ? ' · ' + ({ daily: '매일', weekly: '요일별', monthly: '매월' }[p.repeat] || p.repeat) : '');
+    }
+    if (!any) toast('문장을 해석하지 못했어요. 예) 랭킹킹 점검 9시 30분 1시간');
+  }
+  function saveSheet() {
+    var quick = $('schedQuick');
+    if (quick && quick.value.trim() && !String($('schedTitle').value || '').trim()) applyQuickSentence();
+    var v = sheetValues();
+    if (!v.title) { toast('제목을 적어 주세요. 예) 랭킹킹 점검 9시 30분 1시간'); $('schedTitle').focus(); return; }
+    var sm = hhmmToMin(v.start);
+    if (sm == null) { toast('시작 시각을 골라 주세요'); return; }
+    var ov = findScheduleOverlaps(_sheetDate, sm, v.durationMin, _schedEditId);
+    var sig = ov.map(function (o) { return o.id; }).join(',');
+    var saveBtn = $('schedSave');
+    if (ov.length && _overlapArm !== sig) {
+      _overlapArm = sig;
+      if (saveBtn) saveBtn.textContent = '겹쳐도 저장';
+      var box = $('schedOverlap'); if (box) { box.hidden = false; box.classList.add('armed'); }
+      updateSheetOverlap();
+      return;
+    }
+    if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = '저장 중…'; }
+    saveScheduleEvent(v, _schedEditId).then(function (res) {
+      if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = '저장'; }
+      if (res) closeModal('schedSheet');
+    }).catch(function () {
+      if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = '저장'; }
+    });
+  }
+  function bindSchedule() {
+    Array.prototype.forEach.call(document.querySelectorAll('.subtabs .subtab'), function (b) {
+      b.onclick = function () { if (b.disabled) return; setWorkSub(b.dataset.sub); };
+    });
+    var prev = $('schedPrev'), next = $('schedNext'), todayBtn = $('schedToday'), add = $('btnSchedAdd');
+    if (prev) prev.onclick = function () { S.schedDate = dateKeyAdd(S.schedDate || kstTodayKey(), -1); renderSchedule(true); };
+    if (next) next.onclick = function () { S.schedDate = dateKeyAdd(S.schedDate || kstTodayKey(), 1); renderSchedule(true); };
+    if (todayBtn) todayBtn.onclick = function () { S.schedDate = kstTodayKey(); renderSchedule(true); };
+    if (add) add.onclick = openAddSheet;
+    var shClose = $('schedSheetClose'), shCancel = $('schedCancel');
+    if (shClose) shClose.onclick = function () { closeModal('schedSheet'); };
+    if (shCancel) shCancel.onclick = function () { closeModal('schedSheet'); };
+    var sh = $('schedSheet');
+    if (sh) sh.addEventListener('click', function (e) { if (e.target === sh) closeModal('schedSheet'); });
+    var sbs = $('schedBlockSheet');
+    if (sbs) sbs.addEventListener('click', function (e) { if (e.target === sbs) closeModal('schedBlockSheet'); });
+    var sbsClose = $('sbsClose');
+    if (sbsClose) sbsClose.onclick = function () { closeModal('schedBlockSheet'); };
+    var qa = $('schedQuickApply');
+    if (qa) qa.onclick = applyQuickSentence;
+    var q = $('schedQuick');
+    if (q) q.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); applyQuickSentence(); } });
+    var rep = $('schedRepeat');
+    if (rep) rep.addEventListener('change', function () { syncSheetRepeat(); resetSheetArm(); updateSheetOverlap(); });
+    ['schedTitle', 'schedStartTime', 'schedDur', 'schedAssignee', 'schedRoom', 'schedNote'].forEach(function (id) {
+      var el = $(id); if (!el) return;
+      el.addEventListener('input', function () { resetSheetArm(); updateSheetOverlap(); });
+      el.addEventListener('change', function () { resetSheetArm(); updateSheetOverlap(); });
+    });
+    var sv = $('schedSave'); if (sv) sv.onclick = saveSheet;
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      if (sh && !sh.hidden) closeModal('schedSheet');
+      if (sbs && !sbs.hidden) closeModal('schedBlockSheet');
+    });
+  }
+  function setWorkSub(sub) {
+    if (sub === 'artifacts' || !sub) return;
+    S.workSub = sub === 'schedule' ? 'schedule' : 'board';
+    Array.prototype.forEach.call(document.querySelectorAll('.subtabs .subtab'), function (b) {
+      var on = b.dataset.sub === S.workSub;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    var board = $('workPanel'), sched = $('workSchedule'), addBtn = $('btnWorkAdd');
+    if (board) board.hidden = S.workSub !== 'board';
+    if (sched) sched.hidden = S.workSub !== 'schedule';
+    if (addBtn) addBtn.hidden = S.workSub !== 'board';
+    if (S.workSub === 'schedule') {
+      S._schedScrolled = '';
+      renderSchedule(true);
+      if (S.token) { loadSchedule(false); loadSchedState(false); loadRoutines(false); } else { S.scheduleErr = 'no-token'; renderSchedule(true); }
+    } else {
+      renderWork(true);
+      if (S.token) loadTasks(false); else S.tasksErr = 'no-token';
+    }
+  }
+
   /* ── 멤버 ────────────────────────────────────────────── */
   function gptVacation() {
     if (S.gptVac === 'on') return true;
@@ -2112,6 +3251,12 @@
     if (S.tab === 'work') {
       /* 업무 탭을 보고 있을 때만 8초마다 tasks.json을 다시 읽는다(다른 기기 변경 반영). */
       if (S.token && !S.tasksLoading && !S.tasksSaving) loadTasks(true);
+      if (S.workSub === 'schedule') {
+        renderSchedule(false);   /* 지금 선·자동 상태를 주기적으로 다시 그린다(변경 없으면 건너뜀) */
+        if (S.token && !S.scheduleLoading && !S.scheduleSaving && Date.now() - (S.scheduleAt || 0) > SCHED_CACHE_MS) {
+          loadSchedule(true); loadSchedState(true); loadRoutines(true);
+        }
+      }
       return;
     }
     if (S.tab !== 'chat' && S.tab !== 'members') return;
@@ -2242,6 +3387,9 @@
   /* ── 시작 ─────────────────────────────────────────────── */
   function start() {
     bind();
+    bindSchedule();
+    if (!S.schedDate) S.schedDate = kstTodayKey();
+    if (!S.workSub) S.workSub = 'board';
     renderWork(true);
     renderMembers();
     renderSettings();
@@ -2278,10 +3426,23 @@
     nextTaskId: nextTaskId, taskFromNotice: taskFromNotice, taskFromLocal: taskFromLocal,
     migrateLocalTodos: migrateLocalTodos, commitTasks: commitTasks, loadTasks: loadTasks,
     setTaskStatus: setTaskStatus, addTasksFromNotice: addTasksFromNotice, addManualTask: addManualTask,
-    postRetry: postRetry, findTask: findTask, taskCardHtml: taskCardHtml, normAssignee: normAssignee, normStatus: normStatus
+    postRetry: postRetry, findTask: findTask, taskCardHtml: taskCardHtml, normAssignee: normAssignee, normStatus: normStatus,
+    /* v61 오늘 일정 */
+    kstTodayKey: kstTodayKey, kstNowParts: kstNowParts, dateKeyAdd: dateKeyAdd, dateKeyDow: dateKeyDow, dateKeyDiff: dateKeyDiff,
+    hhmmToMin: hhmmToMin, minToHhmm: minToHhmm, parseIsoWall: parseIsoWall, isoOfKst: isoOfKst,
+    parseRRule: parseRRule, buildRRule: buildRRule, rruleToEdit: rruleToEdit, rruleText: rruleText, schedOccursOn: schedOccursOn,
+    normalizeScheduleDoc: normalizeScheduleDoc, parseScheduleDoc: parseScheduleDoc, normalizeScheduleEvent: normalizeScheduleEvent,
+    nextSchedId: nextSchedId, getOverride: getOverride, setOverride: setOverride, blankScheduleDoc: blankScheduleDoc,
+    commitSchedule: commitSchedule, loadSchedule: loadSchedule, loadSchedState: loadSchedState, loadRoutines: loadRoutines,
+    parseRoutineMd: parseRoutineMd, routineToEvent: routineToEvent, autoEventsForDay: autoEventsForDay, autoStateOf: autoStateOf,
+    collectDayOccurrences: collectDayOccurrences, laneLayout: laneLayout, findScheduleOverlaps: findScheduleOverlaps,
+    renderSchedule: renderSchedule, toggleScheduleDone: toggleScheduleDone, saveScheduleEvent: saveScheduleEvent,
+    copyScheduleEvent: copyScheduleEvent, deleteScheduleEvent: deleteScheduleEvent, postScheduleToMuse: postScheduleToMuse,
+    parseScheduleSentence: parseScheduleSentence, applyQuickSentence: applyQuickSentence, openAddSheet: openAddSheet,
+    openBlockSheet: openBlockSheet, setWorkSub: setWorkSub, schedColorOf: schedColorOf, fmtDateLabel: fmtDateLabel
   };
 
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
-    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js?v=60').catch(function () {}); });
+    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js?v=61').catch(function () {}); });
   }
 })();
