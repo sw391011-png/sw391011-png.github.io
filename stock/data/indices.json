@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-22T00:05:34+09:00",
+ "updated": "2026-12-22T00:15:32+09:00",
  "items": [
   {
    "ticker": "KOSDAQ",
@@ -24,9 +24,9 @@
    "name": "원/달러",
    "market": "FX",
    "currency": "KRW",
-   "price": 1334.75,
-   "change": -9.269999999999982,
-   "changePct": -0.69,
+   "price": 1334.91,
+   "change": -9.1099999999999,
+   "changePct": -0.68,
    "prevClose": 1344.02
   },
   {
@@ -34,9 +34,9 @@
    "name": "S&P 500",
    "market": "US",
    "currency": "USD",
-   "price": 7326.5,
-   "change": 25.170000000000073,
-   "changePct": 0.34,
+   "price": 7334.78,
+   "change": 33.44999999999982,
+   "changePct": 0.46,
    "prevClose": 7301.33
   },
   {
@@ -44,9 +44,9 @@
    "name": "나스닥",
    "market": "US",
    "currency": "USD",
-   "price": 24928.69,
-   "change": 40.5099999999984,
-   "changePct": 0.16,
+   "price": 24962.234,
+   "change": 74.05400000000009,
+   "changePct": 0.3,
    "prevClose": 24888.18
   },
   {
@@ -54,9 +54,9 @@
    "name": "VIX",
    "market": "US",
    "currency": "USD",
-   "price": 17.57,
-   "change": 0.17999999999999972,
-   "changePct": 1.04,
+   "price": 17.62,
+   "change": 0.23000000000000043,
+   "changePct": 1.32,
    "prevClose": 17.39
   }
  ]
