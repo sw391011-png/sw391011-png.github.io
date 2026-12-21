@@ -39,6 +39,7 @@
    · v65: 🎙️ 녹음이 너무 빨리 꺼지던 문제 해결 — continuous=true·interimResults=true로 연속 듣기,
      final 확정 문장 + interim 진행 문장 분리 누적(finalText + interimText)으로 이어 말해도 앞 문장 유지.
      끊김(무음 타임아웃)으로 onend가 의도치 않게 오면 입력값을 보존하고 「입력이 일시 정지됐어요…」 안내.
+     「🎙️ 말 끝나면 바로 보내기」 토글(aico65_autosend, 기본 켜짐): ⏹️ 정지·정상 onend 때 내용이 있으면 자동 전송.
      우하단 플로팅 위젯 버튼(#jarvisFab, 48×48 ✨🎙️)을 모든 탭에 표시 — 방이 열리면 입력창·빠른 칩 위로 올림.
      PWA 앱 숏컷(manifest shortcuts) 대응 ?tab=results 등 주소 파라미터로 탭 바로 열기.
    ========================================================================= */
@@ -4087,11 +4088,13 @@
   var JARVIS_TTS_KEY = 'aico63_tts';
   var JARVIS_AUTO_KEY = 'aico63_autolisten';
   var JARVIS_TARGET_KEY = 'aico63_target';
+  var JARVIS_AUTOSEND_KEY = 'aico65_autosend';
   var BRIDGE_CACHE_MS = 60000;
   var BRIDGE_MAX_RETRY = 3;
 
   function jarvisTtsOn() { return ls(JARVIS_TTS_KEY, '1') !== '0'; }
   function jarvisAutoOn() { return ls(JARVIS_AUTO_KEY, '0') === '1'; }
+  function jarvisAutoSendOn() { return ls(JARVIS_AUTOSEND_KEY, '1') !== '0'; }
   function speechRecCtor() { return window.SpeechRecognition || window.webkitSpeechRecognition || null; }
   function voiceInputSupported() { return !!speechRecCtor(); }
   function ttsSupported() { return typeof window.speechSynthesis !== 'undefined' && typeof window.SpeechSynthesisUtterance !== 'undefined'; }
@@ -4397,15 +4400,26 @@
     var inp = $('jarvisInput');
     if (inp) inp.classList.toggle('listening', !!on);
   }
-  function stopJarvisListen() {
+  function stopJarvisListen(why) {
     jarvisStarting = false;
     var r = jarvisRecog;
     if (r) {
       try { r.__aicoManualStop = true; } catch (e) {}
+      /* 자비스 창을 닫아서 멈추는 경우엔 자동 전송하지 않는다. */
+      if (why === 'close') { try { r.__aicoClose = true; } catch (e) {} }
       try { r.stop(); } catch (e) {}
     }
     jarvisListening = false;
     setJarvisMicUi(false);
+  }
+  /* v65: 말이 끝나고 자동 전송 — 토글이 켜져 있고 입력창에 실제 내용이 있을 때만. */
+  function jarvisAutoSendTry() {
+    if (!jarvisAutoSendOn()) return false;
+    var input = $('jarvisInput');
+    var text = input ? String(input.value || '').trim() : '';
+    if (!text || S.jarvisBusy) return false;
+    jarvisSend();
+    return true;
   }
   function startJarvisListen() {
     var Ctor = speechRecCtor();
@@ -4413,7 +4427,13 @@
       jarvisMsg(JARVIS_MIC_BLOCKED_MSG);
       return;
     }
-    if (jarvisListening || jarvisStarting) { stopJarvisListen(); jarvisMsg(''); return; }
+    if (jarvisListening || jarvisStarting) {
+      stopJarvisListen('user');
+      jarvisMsg('');
+      /* ⏹️로 끝내면 말한 내용이 있을 때 바로 전송한다(onend가 안 와도 보냄·이미 보냈으면 입력이 비어 무시). */
+      jarvisAutoSendTry();
+      return;
+    }
     var input = $('jarvisInput');
     var baseText = input ? String(input.value || '').replace(/\s+$/, '') : '';
     function beginRecognition() {
@@ -4460,8 +4480,13 @@
         };
         r.onend = function () {
           var wasManual = !!r.__aicoManualStop;
+          var wasClose = !!r.__aicoClose;
           jarvisStarting = false; jarvisListening = false; setJarvisMicUi(false);
           if (jarvisRecog === r) jarvisRecog = null;
+          if (wasClose) return;
+          /* v65: ⏹️로 끝냈거나 정상 onend(오류 아님)이고 자동 전송이 켜져 있으면 내용이 있을 때 바로 보낸다.
+             오류 종료·빈 문자열은 보내지 않는다. */
+          if (!hadError && jarvisAutoSendTry()) return;
           /* ⏹️로 직접 멈췄거나 에러로 끝났으면 안내문을 덮지 않는다. */
           if (wasManual || hadError) return;
           /* v65: 모바일 크롬은 continuous 중에도 무음이 길면 스스로 끊긴다.
@@ -4915,7 +4940,7 @@
     var modal = $('jarvisModal'); if (modal) modal.hidden = true;
     S.jarvisOpen = false;
     if (document.body) document.body.classList.remove('jarvis-open');
-    stopJarvisListen();
+    stopJarvisListen('close');
     jarvisMsg('');
     hideJarvisSlash();
     try { if (ttsSupported() && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) window.speechSynthesis.cancel(); } catch (e) {}
@@ -4944,7 +4969,11 @@
     return '';
   }
   function initJarvisControls() {
-    var tts = $('jarvisTts'), auto = $('jarvisAuto');
+    var tts = $('jarvisTts'), auto = $('jarvisAuto'), autoSend = $('jarvisAutoSend');
+    if (autoSend) {
+      autoSend.checked = jarvisAutoSendOn();
+      autoSend.onchange = function () { lsset(JARVIS_AUTOSEND_KEY, autoSend.checked ? '1' : '0'); };
+    }
     if (tts) {
       tts.checked = jarvisTtsOn() && ttsSupported();
       if (!ttsSupported()) tts.disabled = true;
@@ -5241,6 +5270,7 @@
     stopJarvisListen: stopJarvisListen, isJarvisListening: function () { return jarvisListening; },
     isJarvisStarting: function () { return jarvisStarting; }, JARVIS_MIC_BLOCKED_MSG: JARVIS_MIC_BLOCKED_MSG,
     JARVIS_MIC_PAUSED_MSG: JARVIS_MIC_PAUSED_MSG, speechJoin: speechJoin, tabFromQuery: tabFromQuery, syncJarvisFab: syncJarvisFab,
+    JARVIS_AUTOSEND_KEY: JARVIS_AUTOSEND_KEY, jarvisAutoSendOn: jarvisAutoSendOn, jarvisAutoSendTry: jarvisAutoSendTry,
     APP_VERSION: 'v65'
   };
 
