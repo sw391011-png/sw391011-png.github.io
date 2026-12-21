@@ -1244,3 +1244,26 @@ b, strong { font-weight: 750; }
   body { background: #fff; }
   .panel, .guide-card { box-shadow: none; }
 }
+
+/* ── 벤치마크 업그레이드 (v1.0.4): 조건 URL 공유 · 결과 복사 · 판매가 직접 입력 · 44px ── */
+.result-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.res-btn{min-height:46px;border:1px solid var(--line-strong);border-radius:12px;background:var(--surface);color:var(--ink);font-weight:750;font-size:13px;cursor:pointer}
+.res-btn:hover{border-color:var(--blue-line);background:var(--blue-soft)}
+.preset-chip{min-height:44px}
+.mode-btn{min-height:44px}
+.car-tab{min-height:44px}
+.acc-btn{min-height:48px}
+.seg button{min-height:44px}
+.fuel-grid button{min-height:44px}
+.stepper button{min-height:44px;min-width:44px}
+.stepper{min-height:48px}
+.check-row{min-height:44px;display:flex;align-items:center}
+.check-row input[type=checkbox]{width:22px;height:22px}
+.advanced summary{min-height:44px;display:flex;align-items:center}
+.horizon-tabs button{min-height:40px;min-width:52px}
+.btn-ghost{min-height:44px}
+input.range{height:44px}
+details.action-tool summary{min-height:44px;display:flex;align-items:center}
+.chip{min-height:44px;display:inline-flex;align-items:center}
+.brand{min-height:44px}
+footer a{min-height:44px;display:inline-flex;align-items:center}

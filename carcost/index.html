@@ -32,7 +32,7 @@
 <link rel="apple-touch-icon" href="./icon-180.png">
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="stylesheet" href="./style.css?v=1.0.2">
+<link rel="stylesheet" href="./style.css?v=1.0.4">
 <script>
   window.__CC_ERRORS = [];
   function __ccIsExternal(msg) {
@@ -99,6 +99,7 @@
       <a href="#guide">세금 가이드</a>
       <a href="#faq">자주 묻는 질문</a>
       <a href="#method">계산 근거</a>
+      <a href="../car-cost/">월 실부담 계산기</a>
     </nav>
     <div class="top-actions">
       <span class="saved" id="savedFlag" title="입력값은 이 브라우저에 자동 저장됩니다"><i></i><span>자동 저장</span></span>
@@ -133,7 +134,7 @@
       <aside class="hero-receipt" id="heroReceipt" aria-label="내 차 비용 요약 영수증">
         <div class="receipt-top">
           <span class="receipt-brand">CAR CHECK · 견적서</span>
-          <span class="receipt-date">2026.12.06</span>
+          <span class="receipt-date" id="receiptDate">2026.12.21</span>
         </div>
         <div class="receipt-title">
           <strong id="hrName">아반떼 1.6 신차</strong>
@@ -237,6 +238,14 @@
                   </div>
                 </div>
 
+                <div class="seg-row">
+                  <span class="label">등록 연도 <em>전기차 감면</em></span>
+                  <div class="seg" role="group" aria-label="등록 연도">
+                    <button type="button" data-set="regYear" data-val="2026">2026년 등록</button>
+                    <button type="button" data-set="regYear" data-val="2027">2027년 등록 · 감면 종료</button>
+                  </div>
+                </div>
+
                 <div class="field-block">
                   <span class="label">연료</span>
                   <div class="fuel-grid" data-fuel-group role="group" aria-label="연료">
@@ -264,13 +273,14 @@
                 </div>
 
                 <p class="inline-calc" data-acq-note>취득세 <b>약 127만원</b> · 실구매가 <b>2,137만원</b></p>
+                <p class="mini-note" style="margin:6px 0 0">전기차 취득세 140만원 감면은 2026년 12월 31일 취득분까지예요. 등록 연도를 2027년으로 고르면 감면 0원으로 계산합니다.</p>
               </div>
             </section>
 
             <section class="acc">
               <button type="button" class="acc-btn" aria-expanded="false">
                 <span class="acc-no">02</span>
-                <span class="acc-title">주행 환경<small data-summary="drive">연 15,000km · 휘발유 1,853원/L</small></span>
+                <span class="acc-title">주행 환경<small data-summary="drive">연 15,000km · 휘발유 1,826원/L</small></span>
                 <span class="acc-chev" aria-hidden="true"></span>
               </button>
               <div class="acc-body">
@@ -282,8 +292,8 @@
                   </label>
                   <label class="field">
                     <span class="label">유가 <em data-price-unit>원/L</em></span>
-                    <span class="input-wrap"><input data-field="fp" type="number" min="0" max="5000" step="0.1" value="1853" inputmode="decimal" aria-label="연료 단가"><i data-price-suffix>원/L</i></span>
-                    <small class="hint" data-fuel-note>오피넷 전국 평균 2026-12-05</small>
+                    <span class="input-wrap"><input data-field="fp" type="number" min="0" max="5000" step="0.1" value="1826" inputmode="decimal" aria-label="연료 단가"><i data-price-suffix>원/L</i></span>
+                    <small class="hint" data-fuel-note>오피넷 전국 평균 2026-12-17</small>
                   </label>
                 </div>
 
@@ -373,6 +383,11 @@
                     <span class="input-wrap"><input data-field="resadj" type="number" min="30" max="150" step="5" value="100" inputmode="numeric" aria-label="잔존가치 보정 퍼센트"><i>%</i></span>
                   </label>
                 </div>
+                <label class="field">
+                  <span class="label">5년 뒤 예상 판매가 <em>선택 · 직접 입력</em></span>
+                  <span class="input-wrap"><input data-field="sellPrice" type="number" min="0" max="100000" step="10" value="0" inputmode="numeric" aria-label="5년 뒤 예상 판매가, 만원"><i>만원</i></span>
+                  <small class="hint" data-sell-hint>0이면 잔존가치 곡선으로 자동 계산합니다. 값을 넣으면 그 금액을 5년 뒤 시세로 씁니다.</small>
+                </label>
                 <label class="check-row">
                   <input type="checkbox" data-field="vat" checked>
                   <span>가격에 부가세 포함 (신차 기본, 취득세는 공급가액 기준)</span>
@@ -402,6 +417,10 @@
           <div id="resTco"></div>
           <div id="resInsight"></div>
           <div id="resCompare"></div>
+          <div class="result-actions" id="resultActions">
+            <button type="button" class="res-btn" id="shareCalc">조건 링크 복사</button>
+            <button type="button" class="res-btn" id="copyCalc">결과 복사</button>
+          </div>
         </aside>
       </div>
     </div>
@@ -461,7 +480,7 @@
 
         <article class="guide-card">
           <header><span class="gnum">C</span><h3>유지비 — 연료·보험·정비</h3></header>
-          <p><strong>연료비</strong>는 연비와 유가로 결정됩니다. 2026년 12월 5일 오피넷 전국 평균은 휘발유 1,852.80원/L, 경유 1,840.13원/L, LPG 1,178.04원/L입니다. 전기차 공공 완속 충전은 2026년 8월부터 295.0원/kWh(30kW 미만)입니다.</p>
+          <p><strong>연료비</strong>는 연비와 유가로 결정됩니다. 2026년 12월 17일 오피넷 전국 평균 휘발유는 1,826원/L이고, 경유 1,840.13원/L·LPG 1,178.04원/L는 2026년 12월 5일 기준입니다. 전기차 공공 완속 충전은 2026년 8월부터 295.0원/kWh(30kW 미만)입니다.</p>
           <p><strong>보험료</strong>는 나이와 가입경력이 가장 크게 갈립니다. 손해보험협회 공시(2026-10-05) 기준 31세 남성, 중형 2,000cc, 운전자 1인 한정, 자차 포함 온라인 가입은 가입경력 3년 이상 평균 <strong>713,021원</strong>, 첫 가입은 <strong>1,260,295원</strong>이었습니다.</p>
           <p><strong>정비·소모품</strong>은 타이어·엔진오일·브레이크·배터리 등으로 연 40만~80만원이 흔합니다. 중고차는 구입 직후 타이어·오일·브레이크를 한 번에 갈아야 하는 경우가 많아 첫해에 더 듭니다.</p>
         </article>
@@ -584,7 +603,7 @@
       <ul class="source-list">
         <li><b>취득세</b> 지방세법 제12조·시행령 제18조, 지방세특례제한법 제66조④·제67조 — <a href="https://www.law.go.kr/법령/지방세법" target="_blank" rel="noopener">국가법령정보센터</a></li>
         <li><b>자동차세</b> 지방세법 제127조·제151조, 시행령 제122조 (배기량·차령 경감·교육세, 전기차 정액) — <a href="https://www.law.go.kr/법령/지방세법" target="_blank" rel="noopener">국가법령정보센터</a></li>
-        <li><b>유가</b> 한국석유공사 오피넷 전국 주유소 평균, 2026-12-05 (휘발유 1,852.80원/L · 경유 1,840.13원/L · LPG 1,178.04원/L) — <a href="https://www.opinet.co.kr" target="_blank" rel="noopener">오피넷</a></li>
+        <li><b>유가</b> 한국석유공사 오피넷 전국 주유소 평균, 2026-12-17 (휘발유 1,826원/L) · 2026-12-05 (경유 1,840.13원/L · LPG 1,178.04원/L) — <a href="https://www.opinet.co.kr" target="_blank" rel="noopener">오피넷</a></li>
         <li><b>전기차 충전</b> 기후에너지환경부 공공 충전요금 5단계 개편, 2026-08-01 시행 (완속 295.0원/kWh · 50kW급 325.6원 · 100kW급 348.4원)</li>
         <li><b>보험료</b> 손해보험협회 자동차보험료 공시, 2026-10-05 조회 (31세 남성·중형 2,000cc·1인 한정·자차 포함·온라인) — <a href="https://kpub.knia.or.kr" target="_blank" rel="noopener">손해보험협회</a></li>
         <li><b>중고차 시세</b> 헤이딜러 아반떼 시세 2026-12, 2026-11-24 공개 시세 정리 (아반떼 CN7 1,640~2,202만 · K5 DL3 1,810~2,442만 · 쏘나타 DN8 1,410~2,000만 · 투싼 NX4 1,720~2,590만) — <a href="https://www.heydealer.com/blog/avante-used-car-buy-price" target="_blank" rel="noopener">헤이딜러</a></li>
@@ -621,6 +640,9 @@
   const address = button.parentElement.querySelector('textarea');
   const status = button.parentElement.querySelector('[data-share-status]');
   const url = new URL(location.pathname.replace(/index\.html$/, ''), location.origin);
+  // 메인 계산기 조건(URL에 실시간 동기화됨)을 함께 담습니다.
+  url.search = location.search;
+  url.searchParams.delete('tool');
   url.searchParams.set('tool', 'action');
   url.hash = 'action-tool';
   button.addEventListener('click', async () => {
@@ -681,6 +703,7 @@
       <a href="#calculator">계산기</a>
       <a href="#guide">세금 가이드</a>
       <a href="#method">계산 근거</a>
+      <a href="../car-cost/">월 실부담 계산기</a>
       <a href="../about.html">소개</a>
       <a href="../privacy.html">개인정보처리방침</a>
     </nav>
@@ -702,12 +725,14 @@
   <div class="noscript">이 계산기는 JavaScript를 켜야 동작합니다. 계산 근거와 세금 표는 위 내용에서 확인할 수 있습니다.</div>
 </noscript>
 
-<script src="./data.js?v=1.0.2"></script>
-<script src="./calc.js?v=1.0.2"></script>
-<script src="./app.js?v=1.0.2"></script>
+<script src="./data.js?v=1.0.4"></script>
+<script src="./calc.js?v=1.0.4"></script>
+<script src="./app.js?v=1.0.4"></script>
 <script src="/visit.js" defer></script>
 <!-- site-legal:start -->
 <nav class="site-legal" aria-label="사이트 안내" style="display:block;clear:both;text-align:center;padding:14px 16px 28px;font-size:12.5px;line-height:1.8;opacity:.8"><a href="/" style="color:inherit;text-decoration:underline;margin:0 6px">생활 도구 모음</a>·<a href="/about.html" style="color:inherit;text-decoration:underline;margin:0 6px">소개</a>·<a href="/privacy.html" style="color:inherit;text-decoration:underline;margin:0 6px">개인정보처리방침</a>·<a href="/contact.html" style="color:inherit;text-decoration:underline;margin:0 6px">문의</a></nav>
 <!-- site-legal:end -->
+
+<nav class="site-trust" aria-label="사이트 운영 정보" style="max-width:900px;margin:0 auto;padding:14px 18px 26px;font-size:13px;line-height:1.7;color:#6b7280;text-align:center"><a href="/" style="color:#1d4ed8;text-decoration:none;margin:0 6px">홈</a> · <a href="/about.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">사이트 소개</a> · <a href="/privacy.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">개인정보처리방침</a> · <a href="/terms.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">이용약관</a> · <a href="/contact.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">문의·오류 신고</a></nav>
 </body>
 </html>

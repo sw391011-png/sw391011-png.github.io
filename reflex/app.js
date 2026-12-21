@@ -6,7 +6,7 @@
   var D = window.RD_I18N || { en: {} };
   var SUPPORTED = ["en", "ko", "ja", "zh", "es", "fr", "de", "pt"];
   var LS = { name: "rfx_name", best: "rfx_best", streak: "rfx_streak", duels: "rfx_duels",
-             log: "rfx_log", theme: "rfx_theme", lang: "rfx_lang", sound: "rfx_sound" };
+             log: "rfx_log", theme: "rfx_theme", lang: "rfx_lang", sound: "rfx_sound", cvd: "rfx_cvd" };
 
   /* Muse AI tier table: id, name, maxMs (exclusive), icon, tagline index */
   var TIERS = [
@@ -116,6 +116,22 @@
   function buzz(ms) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} }
 
   /* ---------- theme ---------- */
+  /* ---------- color-blind mode (shape + brightness instead of red→green) ---------- */
+  var cvdOn = store.get(LS.cvd, "0") === "1";
+  function applyCvd(on, quiet) {
+    cvdOn = !!on;
+    document.documentElement.setAttribute("data-cvd", cvdOn ? "1" : "0");
+    var b = $("cvdBtn");
+    if (b) {
+      b.setAttribute("aria-pressed", cvdOn ? "true" : "false");
+      b.textContent = cvdOn ? "👁\uFE0F" : "👁";
+      b.setAttribute("aria-label", t(cvdOn ? "cvdOnLabel" : "cvdOffLabel"));
+      b.title = t(cvdOn ? "cvdOnLabel" : "cvdOffLabel");
+    }
+    store.set(LS.cvd, cvdOn ? "1" : "0");
+    if (!quiet) toast(t(cvdOn ? "cvdOnToast" : "cvdOffToast"));
+  }
+
   function applyTheme(mode) {
     document.documentElement.setAttribute("data-theme", mode);
     store.set(LS.theme, mode);
@@ -557,9 +573,11 @@
     applyTheme(theme); applySound();
     rival = readRival();
     $("nameInput").value = store.get(LS.name, "");
+    applyCvd(cvdOn, true);
     renderRivalBanner(); applyLang(lang); renderMini();
 
-    $("lang").addEventListener("change", function (e) { applyLang(e.target.value); renderRivalBanner(); });
+    $("lang").addEventListener("change", function (e) { applyLang(e.target.value); applyCvd(cvdOn, true); renderRivalBanner(); });
+    if ($("cvdBtn")) $("cvdBtn").addEventListener("click", function () { applyCvd(!cvdOn); });
     $("themeBtn").addEventListener("click", function () {
       applyTheme(document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light");
     });

@@ -52,6 +52,7 @@
 
   function reset(hint) {
     for (const id of ['total', 'daily', 'days', 'monthly']) $(id).textContent = '—';
+    $('stickyTotal').hidden = true;
     $('basis').textContent = hint;
     $('detailBlock').hidden = true;
     $('roundBody').textContent = '';
@@ -132,6 +133,10 @@
     $('daily').textContent = won(r.daily);
     $('days').textContent = r.days + '일';
     $('monthly').textContent = won(r.monthly);
+    $('stickyTotal').hidden = false;
+    $('stickyAmount').textContent = won(r.total);
+    $('stickyDaily').textContent = `1일 ${won(r.daily)} · ${r.days}일`;
+    syncEarly(r);
 
     const badge = $('scenarioBadge');
     if (r.capPending) {
@@ -202,6 +207,83 @@
       if (opts.focus && e.field && $(e.field)) $(e.field).focus();
       return false;
     }
+  }
+
+  /* ── 조기재취업수당 계산기 ─────────────────────────────── */
+  function syncEarly(r) {
+    if (!r) return;
+    if ($('earlyDaily') && !$('earlyDaily').dataset.touched) $('earlyDaily').value = r.daily;
+    if ($('earlyTotalDays') && !$('earlyTotalDays').dataset.touched) $('earlyTotalDays').value = r.days;
+    updateEarly();
+  }
+
+  function addMonthsIso(d, months) {
+    const x = new Date(d.getTime());
+    x.setMonth(x.getMonth() + months);
+    return `${x.getFullYear()}.${String(x.getMonth() + 1).padStart(2, '0')}.${String(x.getDate()).padStart(2, '0')}`;
+  }
+
+  function updateEarly() {
+    const out = $('earlyOut');
+    if (!out) return;
+    const daily = Number($('earlyDaily').value) || 0;
+    const total = Number($('earlyTotalDays').value) || 0;
+    const used = Math.max(0, Number($('earlyUsedDays').value) || 0);
+    if (!daily || !total) {
+      out.textContent = '1일 구직급여와 소정급여일수를 넣으면 예상 조기재취업수당을 계산해요.';
+      return;
+    }
+    const remaining = Math.max(0, total - used);
+    const halfOk = remaining >= total / 2;
+    const pay = Math.floor(remaining * daily * 0.5);
+    const keep = $('earlyKeep12').checked;
+    const retVal = $('earlyReturnDate').value;
+    let payDate = '';
+    if (retVal) {
+      const p = retVal.split('-').map(Number);
+      if (p.length === 3 && p[0]) payDate = addMonthsIso(new Date(p[0], p[1] - 1, p[2]), 12);
+    }
+    out.innerHTML = `<b class="big">${won(pay)}</b>` +
+      '<ul>' +
+      `<li class="${halfOk ? 'pass' : 'fail'}">${halfOk ? '✓' : '✕'} 남은 소정급여일수 ${fmt.format(remaining)}일 (소정급여일수의 1/2 이상 필요)</li>` +
+      `<li>계산: 남은 ${fmt.format(remaining)}일 × 1일 ${won(daily)} × 1/2</li>` +
+      `<li class="${keep ? 'pass' : 'fail'}">${keep ? '✓' : '✕'} 재취업 후 12개월 이상 계속 고용 유지</li>` +
+      (payDate ? `<li>재취업일 + 12개월 = <b>${payDate}</b> 이후에 신청할 수 있어요.</li>` : '<li>재취업일을 넣으면 지급 가능 시점을 계산해요.</li>') +
+      '</ul>';
+  }
+
+  /* ── 피보험단위기간 180일 계산기 ───────────────────────── */
+  function parseYmd(s) {
+    const p = String(s || '').split('-').map(Number);
+    return p.length === 3 && p[0] ? new Date(p[0], p[1] - 1, p[2]) : null;
+  }
+
+  function updateInsured() {
+    const out = $('insuredOut');
+    if (!out) return;
+    const s = parseYmd($('insStart').value);
+    const e = parseYmd($('insEnd').value);
+    if (!s || !e || e < s) {
+      out.textContent = '입사일과 퇴사일을 순서대로 넣어 주세요.';
+      return;
+    }
+    const calDays = Math.round((e - s) / 86400000) + 1;
+    const wd = Number($('insDays').value) || 5;
+    const holiday = Number($('insHoliday').value) === 1 && wd >= 3 ? 1 : 0;
+    const paidWeek = Math.min(7, wd + holiday);
+    const in18 = Math.min(calDays, 548);
+    const insured = Math.round(in18 * paidWeek / 7);
+    const ok = insured >= 180;
+    const needDays = 180 - insured;
+    const weeksNeeded = Math.ceil((180 * 7 / paidWeek) / 7);
+    const short = Math.abs(insured - 180);
+    out.innerHTML = `<b class="big">약 ${fmt.format(insured)}일 · ${ok ? '180일 충족' : '180일 부족'}</b>` +
+      '<ul>' +
+      `<li class="${ok ? 'pass' : 'fail'}">${ok ? '✓' : '✕'} ${ok ? '180일 이상이에요.' : `${fmt.format(needDays)}일 부족해요(약 ${Math.ceil(needDays / (paidWeek / 7) / 7 * 10) / 10}주 더 필요).`}</li>` +
+      `<li>기간 ${fmt.format(calDays)}일(18개월 상한 적용 ${fmt.format(in18)}일) × 주 유급 ${paidWeek}일 ÷ 7 = 약 ${fmt.format(insured)}일</li>` +
+      `<li>180일을 채우려면 주 유급 ${paidWeek}일 기준 약 ${weeksNeeded}주(${(weeksNeeded / 4.345).toFixed(1)}개월)이 필요해요.</li>` +
+      (calDays > 548 ? '<li class="fail">입사~퇴사가 18개월을 넘어 최근 18개월분만 반영했어요.</li>' : '') +
+      '</ul>';
   }
 
   /* ── 12월 vs 1월 비교 ─────────────────────────────────── */
@@ -540,7 +622,7 @@
       `· 조기재취업수당 참고(전액 남은 경우): ${won(r.early.amount)}`,
       '',
       '※ 실업인정 결과에 따라 실제 금액·입금일은 달라집니다. 정부 공식 서비스가 아닌 참고용 추정치입니다.',
-      '※ 계산: https://sw391011-png.github.io/job-benefit/'
+      '※ 계산: https://sw391011-png.github.io/job-benefit/' + shareQuery()
     ];
     return lines.filter((line) => line !== null).join('\n');
   }
@@ -571,6 +653,60 @@
     button.textContent = ok ? '복사했어요' : '복사하지 못했어요';
     button.classList.toggle('copied', ok);
     setTimeout(() => { button.textContent = '결과 복사하기'; button.classList.remove('copied'); }, 2200);
+  }
+
+  /* ── 내 조건 링크 공유 ─────────────────────────────────── */
+  function shareQuery() {
+    const p = new URLSearchParams();
+    const set = (key, id) => {
+      const el = $(id);
+      if (el && el.value !== '') p.set(key, el.value);
+    };
+    set('y', 'year');
+    set('age', 'age');
+    set('g', 'group');
+    set('b', 'band');
+    set('m', 'mode');
+    set('w', 'wage');
+    set('p', 'period');
+    set('ba', 'baseAmount');
+    set('kn', 'knownAmount');
+    set('h', 'hours');
+    set('d', 'lastDay');
+    const cap = form.querySelector('input[name="capScenario"]:checked');
+    p.set('cap', cap ? cap.value : 'current');
+    return '?' + p.toString();
+  }
+
+  function restoreFromUrl() {
+    let p;
+    try { p = new URLSearchParams(location.search); } catch (e) { return false; }
+    if (!p || !p.toString()) return false;
+    const map = { y: 'year', age: 'age', g: 'group', b: 'band', m: 'mode', w: 'wage', p: 'period', ba: 'baseAmount', kn: 'knownAmount', h: 'hours', d: 'lastDay' };
+    let any = false;
+    Object.keys(map).forEach((key) => {
+      if (!p.has(key)) return;
+      const el = $(map[key]);
+      if (el) { el.value = p.get(key); any = true; }
+    });
+    if (p.has('cap')) {
+      const r = form.querySelector(`input[name="capScenario"][value="${p.get('cap')}"]`);
+      if (r) r.checked = true;
+    }
+    return any;
+  }
+
+  async function copyShareLink() {
+    const button = $('shareLink');
+    const url = location.origin + location.pathname + shareQuery();
+    let ok = false;
+    if (navigator.clipboard && window.isSecureContext) {
+      try { await navigator.clipboard.writeText(url); ok = true; } catch (e) { ok = false; }
+    }
+    if (!ok) ok = copyFallback(url);
+    button.textContent = ok ? '링크 복사했어요' : '복사하지 못했어요';
+    button.classList.toggle('copied', ok);
+    setTimeout(() => { button.textContent = '내 조건 링크 복사'; button.classList.remove('copied'); }, 2200);
   }
 
   /* ── 예시 채우기 ──────────────────────────────────────── */
@@ -618,11 +754,30 @@
     render({ live: true });
   });
 
+  ['earlyDaily', 'earlyTotalDays', 'earlyUsedDays', 'earlyReturnDate'].forEach((id) => {
+    const el = $(id);
+    if (!el) return;
+    el.addEventListener('input', () => {
+      if (id !== 'earlyUsedDays' && id !== 'earlyReturnDate') el.dataset.touched = '1';
+      updateEarly();
+    });
+    el.addEventListener('change', () => {
+      if (id === 'earlyReturnDate') updateEarly();
+    });
+  });
+  $('earlyKeep12').addEventListener('change', updateEarly);
+  ['insStart', 'insEnd', 'insDays', 'insHoliday'].forEach((id) => {
+    const el = $(id);
+    if (!el) return;
+    el.addEventListener('input', updateInsured);
+    el.addEventListener('change', updateInsured);
+  });
   $('example').addEventListener('click', () => applyExample('sample'));
   document.querySelectorAll('[data-example]').forEach((button) => {
     button.addEventListener('click', () => applyExample(button.dataset.example));
   });
   $('copy').addEventListener('click', copyResult);
+  $('shareLink').addEventListener('click', copyShareLink);
   $('savePng').addEventListener('click', saveCard);
   $('sharePng').addEventListener('click', shareCard);
   $('cmpExample').addEventListener('click', () => applyExample('wage2027'));
@@ -634,10 +789,19 @@
   });
 
   /* ── 시작 ─────────────────────────────────────────────── */
+  const restoredFromUrl = restoreFromUrl();
   buildEligibility();
   syncMode();
   syncScope();
   reset(HINTS.fill);
   renderTimeline();
   renderCompare(null);
+  updateEarly();
+  updateInsured();
+  if (restoredFromUrl) {
+    syncMode();
+    syncScope();
+    renderTimeline();
+    render({ live: false });
+  }
 })();

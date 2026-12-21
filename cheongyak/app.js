@@ -9,7 +9,8 @@
   var STORE = "cheongyak_v1";
 
   /* ── 도시근로자 가구원수별 월평균소득 (2025년도 기준, 원 → 만원) ── */
-  var CITY_INCOME = { 1: 753.3763, 2: 753.3763, 3: 753.3763, 4: 880.2202, 5: 932.6985 };
+  var CITY_INCOME = { 1: 753.3763, 2: 753.3763, 3: 753.3763, 4: 880.2202, 5: 932.6985, 6: 990.6263, 7: 1048.5541, 8: 1106.4819 };
+  var CITY_INCOME_PER_EXTRA = 57.9278; /* 9인 이상은 8인 기준 + 1인당 57.9278만원 */
 
   /* ── 민영주택 예치금 (만원) ── */
   var DEP_ROWS = [
@@ -66,6 +67,10 @@
     if (!d) return "–";
     var m = String(d.getMonth() + 1), dd = String(d.getDate());
     return d.getFullYear() + "." + (m.length < 2 ? "0" + m : m) + "." + (dd.length < 2 ? "0" + dd : dd);
+  }
+  function isoDate(d) {
+    var m = String(d.getMonth() + 1), dd = String(d.getDate());
+    return d.getFullYear() + "-" + (m.length < 2 ? "0" + m : m) + "-" + (dd.length < 2 ? "0" + dd : dd);
   }
   function todayStr() {
     var d = new Date();
@@ -258,8 +263,8 @@
   function calcSpecial(v, score) {
     var base = parseDate(v.base);
     var monthly = v.income / 12;
-    var hh = Math.min(5, householdSize(v));
-    var cityBase = CITY_INCOME[hh] || CITY_INCOME[3];
+    var hh = householdSize(v);
+    var cityBase = CITY_INCOME[hh] || (hh > 8 ? CITY_INCOME[8] + (hh - 8) * CITY_INCOME_PER_EXTRA : CITY_INCOME[Math.max(1, Math.min(8, hh))] || CITY_INCOME[3]);
     var pct = v.income > 0 ? monthly / cityBase * 100 : null;
     var acctMonths = (function () {
       var a = parseDate(v.acctDate);
@@ -569,7 +574,8 @@
     var loans = calcLoans(v, s);
 
     /* 상단 pill */
-    $("topScore").innerHTML = "가점 <b>" + (s.ready ? s.total : "–") + "</b> / 84";
+    $("topScore").innerHTML = '<i class="live-dot" aria-hidden="true"></i><span class="live-word">실시간</span> 가점 <b>' + (s.ready ? s.total : "–") + "</b> / 84";
+    renderFuture(v, s);
 
     /* 가점 */
     if (s.ready) {
@@ -608,7 +614,7 @@
     /* 특공 */
     var okCount = sp.list.filter(function (x) { return x.status !== "no"; }).length;
     if (sp.incomeReady) {
-      $("spIncome").innerHTML = "부부합산 월 <b>" + Math.round(sp.monthly) + "만원</b> · 도시근로자 " + sp.hh + "인 이하 기준 <b>" + pct1(sp.pct) + "%</b> <span>(기준 100% = 월 " + Math.round(sp.cityBase) + "만원)</span>";
+      $("spIncome").innerHTML = "부부합산 월 <b>" + Math.round(sp.monthly).toLocaleString("ko-KR") + "만원</b> · 도시근로자 " + sp.hh + (sp.hh > 8 ? "인 이상" : "인 이하") + " 기준 <b>" + pct1(sp.pct) + "%</b> <span>(기준 100% = 월 " + Math.round(sp.cityBase).toLocaleString("ko-KR") + "만원)</span>";
     } else {
       $("spIncome").innerHTML = "부부합산 연소득을 넣으면 도시근로자 월평균소득 대비 구간을 계산해 드려요.";
     }
@@ -714,6 +720,48 @@
     window.__lastSummary = summary;
   }
 
+  /* ── 미래 점수 시뮬레이터 ── */
+  function renderFuture(v, s) {
+    var out = $("futureOut");
+    if (!out) return;
+    if (!s.ready) { out.innerHTML = '<p class="fut-note">생년월일과 기준일을 넣으면 1·3·5년 뒤 예상 가점을 계산해 드려요.</p>'; return; }
+    var base = parseDate(v.base) || new Date();
+    var plans = {
+      marry: $("planMarry") && $("planMarry").checked, marryDate: $("planMarryDate") ? $("planMarryDate").value : "",
+      birth: $("planBirth") && $("planBirth").checked, birthDate: $("planBirthDate") ? $("planBirthDate").value : "",
+      parents: $("planParents") && $("planParents").checked
+    };
+    var steps = [0, 1, 3, 5];
+    var prev = s.total;
+    var cells = [];
+    steps.forEach(function (yr) {
+      var t = addYears(base, yr);
+      var nv = JSON.parse(JSON.stringify(v));
+      nv.base = isoDate(t);
+      var notes = [];
+      if (yr > 0) {
+        if (plans.marry) {
+          var md = parseDate(plans.marryDate) || base;
+          if (md <= t) { nv.married = true; nv.marryDate = isoDate(md); notes.push("결혼"); }
+        }
+        if (plans.birth) {
+          var bd = parseDate(plans.birthDate) || base;
+          if (bd <= t) { nv.childMinor = (nv.childMinor || 0) + 1; nv.lastBirth = isoDate(bd); notes.push("출산"); }
+        }
+        if (plans.parents && addYears(base, 3) <= t) {
+          nv.elderSame = true; nv.elderOwn = Math.max(1, nv.elderOwn || 0); notes.push("부모 전입");
+        }
+      }
+      var sc = calcScore(nv);
+      var delta = yr === 0 ? 0 : sc.total - prev;
+      prev = sc.total;
+      cells.push('<div class="fut-cell' + (yr === 0 ? ' is-now' : '') + '" data-year="' + yr + '"><span>' + (yr === 0 ? "지금" : yr + "년 뒤") + '</span><b id="futScore' + yr + '">' + sc.total + '<small>/84</small></b>' +
+        '<i>' + (yr === 0 ? "현재 " + s.total + "점" : (delta >= 0 ? "+" + delta + "점" : delta + "점") + (notes.length ? " · " + notes.join("·") : "")) + '</i></div>');
+    });
+    var last = cells.length ? prev : s.total;
+    out.innerHTML = cells.join("") + '<p class="fut-note">점수는 무주택 기간의 자연 증가(매년 +2점, 32점 상한)와 위에서 고른 이벤트를 반영한 추정이에요. 실제 공고 기준일·부양가족 등본 요건에 따라 달라질 수 있어요. 84점까지 ' + Math.max(0, 84 - last) + '점 남았어요.</p>';
+  }
+
   function bdRow(name, score, max, sub) {
     return '<li class="bd"><span class="bd-name">' + name + '</span><span class="bd-score">' + score + ' <small>/ ' + max + "</small></span>" +
       '<span class="bd-bar"><i style="width:' + Math.max(1.5, score / max * 100) + '%"></i></span>' +
@@ -725,6 +773,50 @@
     "fElderOwn", "fElderSpouse", "fElderSame", "fChildMinor", "fChildYoung", "fChild30", "fChild30Same", "fLastBirth",
     "fAcctDate", "fPay", "fDeposit", "fSpouseAcct", "fIncome", "fDual", "fAsset", "fNetWorth",
     "fFirst", "fTax5", "fNoWin", "fElder65", "fHead", "fRegion", "fPrice", "fJeonse", "fArea", "fTerm"];
+  var QKEY = {
+    fBase: "base", fBirth: "birth", fMarried: "marr", fMarryDate: "mdate", fHouse: "house",
+    fDispose: "disp", fSpouseDispose: "sdisp", fHousehold: "hh", fElderOwn: "eo", fElderSpouse: "es",
+    fElderSame: "esame", fChildMinor: "cm", fChildYoung: "cy", fChild30: "c30", fChild30Same: "c30s",
+    fLastBirth: "lb", fAcctDate: "acct", fPay: "pay", fDeposit: "dep", fSpouseAcct: "sacct",
+    fIncome: "inc", fDual: "dual", fAsset: "asset", fNetWorth: "net", fFirst: "first", fTax5: "tax5",
+    fNoWin: "nowin", fElder65: "e65", fHead: "head", fRegion: "reg", fPrice: "price", fJeonse: "jeon",
+    fArea: "area", fTerm: "term"
+  };
+  var QKEY_REV = (function () {
+    var r = {};
+    Object.keys(QKEY).forEach(function (id) { r[QKEY[id]] = id; });
+    return r;
+  })();
+  function shareUrl() {
+    var p = new URLSearchParams();
+    FIELDS.forEach(function (id) {
+      var el = $(id);
+      if (!el) return;
+      if (el.type === "checkbox") {
+        if (el.checked) p.set(QKEY[id], "1");
+      } else if (el.value !== "") {
+        p.set(QKEY[id], el.value);
+      }
+    });
+    return location.origin + location.pathname + "?" + p.toString();
+  }
+  function restoreFromUrl() {
+    var p;
+    try { p = new URLSearchParams(location.search); } catch (e) { return false; }
+    if (!p || !p.toString()) return false;
+    var any = false;
+    Object.keys(QKEY_REV).forEach(function (key) {
+      if (!p.has(key)) return;
+      var id = QKEY_REV[key];
+      var el = $(id);
+      if (!el) return;
+      var val = p.get(key);
+      if (el.type === "checkbox") el.checked = val === "1";
+      else el.value = val;
+      any = true;
+    });
+    return any;
+  }
   function save(v) {
     try {
       var o = {};
@@ -795,8 +887,8 @@
     });
   }
 
-  function copyText(text) {
-    function done() { toast("결과 요약을 복사했어요. 카톡·메모에 붙여넣으세요."); }
+  function copyText(text, okMsg) {
+    function done() { toast(okMsg || "결과 요약을 복사했어요. 카톡·메모에 붙여넣으세요."); }
     function fallback() {
       var ta = document.createElement("textarea");
       ta.value = text;
@@ -896,7 +988,7 @@
   /* 부드러운 연동: 연소득 → 순자산 기본값 안내 없음. 기준일·혼인 상태만 동기화 */
   function init() {
     $("fBase").value = todayStr();
-    var had = restore();
+    var had = restoreFromUrl() || restore();
     if (!had) {
       $("fBase").value = todayStr();
     }
@@ -920,6 +1012,10 @@
       var t = document.querySelector(".tabs");
       if (t) window.scrollTo({ top: t.getBoundingClientRect().top + window.pageYOffset - 62, behavior: "smooth" });
     });
+    ["planMarry", "planMarryDate", "planBirth", "planBirthDate", "planParents"].forEach(function (id) {
+      var el = $(id);
+      if (el) el.addEventListener("change", render);
+    });
     $("demoBtn").addEventListener("click", demo);
     $("resetBtn").addEventListener("click", reset);
 
@@ -927,6 +1023,9 @@
     $("copyBtn").addEventListener("click", copyNow);
     $("copyBtn2").addEventListener("click", copyNow);
     $("copyTop").addEventListener("click", copyNow);
+    $("shareBtn").addEventListener("click", function () {
+      copyText(shareUrl(), "내 조건이 담긴 링크를 복사했어요. 받은 사람은 같은 조건으로 바로 결과를 봐요.");
+    });
     $("jumpBtn").addEventListener("click", function () {
       var t = document.querySelector(".tabs");
       if (t) window.scrollTo({ top: t.getBoundingClientRect().top + window.pageYOffset - 62, behavior: "smooth" });

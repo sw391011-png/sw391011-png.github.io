@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="google-adsense-account" content="ca-pub-1228559005793652">
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1228559005793652" crossorigin="anonymous"></script>
 <title>부모님 폰 설명서 — 카톡 사진 보내기·글씨 크게 하기 단계별 안내</title>
 <meta name="description" content="갤럭시와 카카오톡에서 자주 묻는 12가지 일을 큰 글씨와 단계별 그림으로 안내합니다. 글씨 크게 하기, 카톡 사진 보내기, 와이파이 연결을 한 단계씩 따라 하세요.">
 <meta name="keywords" content="부모님 폰 설명서, 카톡 사진 보내기, 갤럭시 글씨 크게, 와이파이 연결, 카카오톡 사용법, 어르신 스마트폰">
@@ -29,8 +28,8 @@
 <meta name="twitter:description" content="갤럭시·카톡에서 자주 묻는 12가지를 단계별 그림으로 안내.">
 <meta name="twitter:image" content="https://sw391011-png.github.io/phone-help/og.png">
 <link rel="icon" href="assets/app-icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css">
-<script defer src="guide.js"></script>
+<link rel="stylesheet" href="style.css?v=4">
+<script defer src="guide.js?v=4"></script>
 <style>
 .action-tool { box-sizing:border-box; max-inline-size:min(100% - 24px, 65rem); margin:1rem auto; padding:.7rem .9rem; border:1px solid currentColor; border-color:color-mix(in srgb, currentColor 25%, transparent); border-radius:12px; overflow-wrap:anywhere; grid-column:1/-1; }
 .action-tool summary { cursor:pointer; font-weight:700; padding:.25rem 0; }
@@ -94,12 +93,28 @@
       <div id="guides" class="grid"></div>
       <noscript>단계별 안내를 보려면 자바스크립트를 켜 주세요.</noscript>
     </section>
+
+    <section class="section" id="symptom" aria-labelledby="symptom-title">
+      <div class="head">
+        <h2 id="symptom-title">증상으로 찾기</h2>
+        <span id="symptom-count" role="status"></span>
+      </div>
+      <p class="search-label" id="symptom-help">겪고 있는 증상을 골라보거나 직접 적어 보세요. 비슷한 안내를 찾아드려요.</p>
+      <div class="searchbox">
+        <input type="search" id="symptom-search" aria-labelledby="symptom-help" placeholder="예: 소리가 안 들려요, 글씨가 작아요" autocomplete="off">
+        <button type="button" id="symptom-clear" hidden>지우기</button>
+      </div>
+      <div class="chips-sym" id="symptom-chips" role="group" aria-label="자주 있는 증상"></div>
+      <div id="symptom-results" class="grid" aria-live="polite"></div>
+    </section>
   </section>
 
   <section id="viewer" hidden aria-labelledby="guide-title">
     <div class="guide-top">
       <a class="back" href="#/">‹ 전체 설명서</a>
       <div class="guide-actions">
+        <button class="quiet" type="button" id="speak" aria-pressed="false">🔊 읽어주기</button>
+        <button class="quiet" type="button" id="practice" aria-pressed="false">🧪 연습 모드</button>
         <button class="quiet" type="button" id="share">설명 링크 복사</button>
         <button class="quiet" type="button" id="print">인쇄하기</button>
       </div>
@@ -117,7 +132,14 @@
         <progress id="progress" aria-label="따라하기 진행률"></progress>
         <h2 id="step-title"></h2>
         <p id="step-body"></p>
+        <p class="practice-banner" id="practice-banner" hidden>🧪 연습 모드 — 화면에서 <b>‘여기’</b> 표시가 있는 곳을 직접 눌러 보세요.</p>
+        <p class="practice-fb" id="practice-feedback" role="status" aria-live="polite"></p>
+        <button class="quiet speak-step" type="button" id="speak-step" aria-pressed="false">🔊 이 단계 읽어주기</button>
         <div class="screen">
+          <figure class="phone-example" id="phone-example" hidden>
+            <div class="example-screen" id="example-screen" aria-hidden="true"></div>
+            <figcaption id="example-caption"></figcaption>
+          </figure>
           <p class="diagram-label">설명용 그림 · 실제 화면과 다를 수 있어요</p>
           <p class="target"><span>지금 누를 곳</span><b id="screen-title"></b></p>
           <div id="screen-rows"></div>
@@ -144,10 +166,6 @@
 
   <p id="announce" class="sr" role="status"></p>
 
-  <aside class="ad-slot" aria-label="광고">
-    <span class="ad-label">광고</span>
-    <ins class="adsbygoogle" style="display:block;width:100%;min-height:90px" data-ad-client="ca-pub-1228559005793652" data-ad-format="auto" data-full-width-responsive="true"></ins>
-  </aside>
 
 <details class="action-tool" id="action-tool" data-app="phone-help" data-kind="copy">
   <summary>부모님께 보낼 짧은 안내</summary>
@@ -225,17 +243,35 @@
 </script>
 
 </main>
+<section class="site-guide" aria-label="도구 안내" style="max-width:760px;margin:18px auto 0;padding:20px 20px 8px;border:1px solid #e5e7eb;border-radius:14px;background:#fbfcfd;font-size:14.5px;line-height:1.75;color:#1f2937">
+<h2 style="font-size:17px;margin:0 0 8px">설명서를 펼치기 전에</h2>
+<p style="margin:8px 0">부모님 폰 설명서는 갤럭시 안드로이드 기종과 카카오톡을 기준으로, 글씨 크기·사진 보내기처럼 자주 묻는 12가지를 한 단계씩 보여 주는 안내예요.</p>
+<ul style="margin:8px 0;padding-left:20px">
+<li style="margin:5px 0">화면 이름은 One UI 버전과 카카오톡 버전에 따라 달라요. 버튼이 안 보이면 증상으로 찾기에 겪는 증상을 적어 보세요.</li>
+<li style="margin:5px 0">글씨 크기: 설정 > 디스플레이 > 글자 크기와 스타일에서 조절해요. 카톡 글씨는 카톡 앱 안의 글자 크기 설정이 따로 있어요.</li>
+<li style="margin:5px 0">카톡 사진 보내기: 채팅창 아래 + > 앨범을 누르고 보낼 사진을 고른 뒤 전송을 누르면 돼요.</li>
+<li style="margin:5px 0">연습 모드: 화면의 여기 표시를 누르며 순서를 익힐 수 있어요. 실제 폰을 원격으로 조작하지는 않아요.</li>
+<li style="margin:5px 0">부모님께 보낼 짧은 안내: 카톡으로 문장을 보내기 전에 부모님 폰의 설정 > 휴대전화 정보에서 기종과 One UI 버전을 확인해 두면 맞는 안내를 찾기 쉬워요.</li>
+</ul>
+<h3 style="font-size:15px;margin:14px 0 6px">자주 묻는 질문</h3>
+<details style="border:1px solid #e5e7eb;border-radius:10px;padding:9px 13px;margin:6px 0;background:#fff"><summary style="font-weight:700;cursor:pointer">인증번호나 비밀번호는 어떻게 전달하나요?</summary><p style="margin:6px 0 2px">화면에 보이는 문구를 그대로 읽어 주거나, 다른 폰으로 찍어 보낼 때 인증번호·비밀번호는 가리고 찍어 달라고 안내해 두세요.</p></details>
+<details style="border:1px solid #e5e7eb;border-radius:10px;padding:9px 13px;margin:6px 0;background:#fff"><summary style="font-weight:700;cursor:pointer">갤럭시가 아닌 폰도 되나요?</summary><p style="margin:6px 0 2px">이 설명서는 갤럭시 안드로이드 기준이에요. 기종과 One UI 버전이 다르면 메뉴 이름이나 버튼 위치가 달라질 수 있어요.</p></details>
+<details style="border:1px solid #e5e7eb;border-radius:10px;padding:9px 13px;margin:6px 0;background:#fff"><summary style="font-weight:700;cursor:pointer">화면이 설명서와 달라요.</summary><p style="margin:6px 0 2px">기종이나 One UI, 카카오톡 버전에 따라 메뉴 이름과 버튼 위치가 달라요. 비슷한 이름의 메뉴를 찾거나 증상으로 찾기를 써 보세요.</p></details>
+<p style="margin:10px 0 0;font-size:13px;color:#6b7280">기준: 갤럭시 One UI·카카오톡 안드로이드 버전 안내(2026-12 확인). 제조사·앱 업데이트로 메뉴 이름이 바뀔 수 있어요.</p>
+</section>
+
 <footer class="shell footer">
   <strong>부모님 폰 설명서</strong>
   <p>갤럭시 안드로이드 기준이에요. 기종, One UI, 카카오톡 버전에 따라 메뉴 이름이나 버튼 위치가 달라질 수 있어요.</p>
   <p>이 설명서는 휴대폰을 대신 조작하지 않아요. 화면을 보며 직접 눌러보세요.</p>
   <p class="rk-crosslink" style="margin:12px 0 0;font-size:13px;line-height:1.5"><a href="/rankingking/" style="color:inherit;text-decoration:underline">🏆 오늘 17개 쇼핑몰에서 제일 많이 팔린 상품 — 랭킹킹</a></p>
 </footer>
-<script>(adsbygoogle=window.adsbygoogle||[]).push({});</script>
-<script>(function(){var a=document.querySelector('.ad-slot'),i=a&&a.querySelector('ins.adsbygoogle');if(!i)return;var f=function(){a.hidden=i.getAttribute('data-ad-status')==='unfilled'};f();if(window.MutationObserver)new MutationObserver(f).observe(i,{attributes:true,attributeFilter:['data-ad-status']});})();</script>
 <script src="/visit.js" defer></script>
 <!-- site-legal:start -->
 <nav class="site-legal" aria-label="사이트 안내" style="display:block;clear:both;text-align:center;padding:14px 16px 28px;font-size:12.5px;line-height:1.8;opacity:.8"><a href="/" style="color:inherit;text-decoration:underline;margin:0 6px">생활 도구 모음</a>·<a href="/about.html" style="color:inherit;text-decoration:underline;margin:0 6px">소개</a>·<a href="/privacy.html" style="color:inherit;text-decoration:underline;margin:0 6px">개인정보처리방침</a>·<a href="/contact.html" style="color:inherit;text-decoration:underline;margin:0 6px">문의</a></nav>
 <!-- site-legal:end -->
+<script src="/bench-ux.js" defer></script>
+
+<nav class="site-trust" aria-label="사이트 운영 정보" style="max-width:900px;margin:0 auto;padding:14px 18px 26px;font-size:13px;line-height:1.7;color:#6b7280;text-align:center"><a href="/" style="color:#1d4ed8;text-decoration:none;margin:0 6px">홈</a> · <a href="/about.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">사이트 소개</a> · <a href="/privacy.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">개인정보처리방침</a> · <a href="/terms.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">이용약관</a> · <a href="/contact.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">문의·오류 신고</a></nav>
 </body>
 </html>

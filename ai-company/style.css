@@ -1,7 +1,7 @@
 /* =========================================================================
-   AI 회사 — 단톡방 (v40) style.css
+   AI 회사 — 단톡방 (v60) style.css
    사장님과 AI 직원이 카톡처럼 이야기하는 화면.
-   4탭: 단톡 · 할 일 · 멤버 · 설정
+   5탭: 단톡 · 동화 · 업무 · 멤버 · 설정
    ========================================================================= */
 
 :root {
@@ -389,6 +389,61 @@ input:focus, select:focus { outline: 2px solid rgba(255,212,59,.6); outline-offs
 .done-box { margin-top: 18px; }
 .done-box summary { cursor: pointer; font-weight: 800; font-size: 13.5px; color: var(--muted); list-style: none; display: flex; align-items: center; gap: 6px; }
 .done-box summary::-webkit-details-marker { display: none; }
+
+/* 업무 보드 (v60) */
+.subtabs { display: flex; gap: 6px; margin: 0 0 12px; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 2px; max-width: 100%; }
+.subtab { flex: none; min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); color: var(--muted); font-size: 13px; font-weight: 800; white-space: nowrap; }
+.subtab.on { background: var(--brand); color: var(--brand-ink); border-color: transparent; }
+.subtab:disabled { opacity: .55; cursor: default; }
+.work-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; }
+.ws-item { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 8px 6px; text-align: center; min-width: 0; }
+.ws-item b { display: block; font-size: 18px; line-height: 1.2; letter-spacing: -.4px; }
+.ws-item small { display: block; color: var(--muted); font-size: 10.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ws-item.zero { opacity: .55; }
+.ws-human { grid-column: span 2; }
+.ws-human.on { border-color: var(--warn); background: rgba(245,166,35,.14); }
+.ws-human.on b { color: #b0730f; }
+.work-toolbar { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+.work-note h3 { margin: 0 0 4px; }
+.work-tap { min-height: 44px; padding: 0 14px; display: inline-flex; align-items: center; }
+.tgroup { margin: 0 0 14px; }
+.tgroup-head { display: flex; align-items: center; gap: 7px; padding: 4px 2px 7px; }
+.tgroup-head b { font-size: 14px; letter-spacing: -.2px; }
+.tgroup-head .tgroup-n { margin-left: auto; color: var(--muted); font-size: 12px; font-weight: 800; }
+.tgroup-ic { font-size: 15px; }
+.task-card { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--line); border-radius: 14px; padding: 11px 12px; box-shadow: var(--shadow); min-width: 0; }
+.task-card + .task-card { margin-top: 8px; }
+.tg-planned .task-card { border-left-color: #8a94a6; }
+.tg-in_progress .task-card { border-left-color: #4f7cff; }
+.tg-in_review .task-card { border-left-color: #b08900; }
+.tg-blocked .task-card { border-left-color: var(--danger); }
+.tg-waiting_human .task-card { border-left-color: var(--warn); }
+.tg-done .task-card { border-left-color: var(--ok); opacity: .88; }
+.tc-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.tc-id { font-size: 11px; font-weight: 800; color: var(--muted); font-variant-numeric: tabular-nums; }
+.tc-room { border: 1px solid var(--line); background: var(--panel-2); color: var(--text); border-radius: 9px; padding: 0 10px; min-height: 44px; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; max-width: 100%; }
+.tc-at { margin-left: auto; color: var(--muted); font-size: 11px; font-weight: 600; }
+.tc-title { font-size: 14.5px; font-weight: 700; margin-top: 6px; word-break: break-word; overflow-wrap: anywhere; }
+.tg-done .tc-title { color: var(--muted); text-decoration: line-through; }
+.tc-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 7px; }
+.chip.t-asg { color: var(--who, var(--text)); background: var(--who-bg, var(--panel-2)); border-color: var(--who-bd, var(--line)); }
+.chip.urgent { background: rgba(239,77,77,.16); border-color: rgba(239,77,77,.45); color: var(--danger); }
+.tc-flag { margin-top: 7px; padding: 7px 9px; border-radius: 10px; font-size: 12.5px; line-height: 1.5; word-break: break-word; overflow-wrap: anywhere; }
+.tc-flag.blocked { background: rgba(239,77,77,.12); border: 1px solid rgba(239,77,77,.35); color: var(--danger); }
+.tc-flag.human { background: rgba(245,166,35,.14); border: 1px solid rgba(245,166,35,.4); color: #b0730f; }
+.tc-detail { margin-top: 7px; }
+.tc-detail > summary { cursor: pointer; font-size: 12px; color: var(--muted); font-weight: 700; min-height: 44px; display: flex; align-items: center; }
+.tc-detail > pre { margin: 0; padding: 9px 11px; border-radius: 10px; background: var(--bg-2); border: 1px solid var(--line); font-size: 12px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; overflow-wrap: anywhere; max-height: 220px; overflow-y: auto; }
+.tc-approval { margin-top: 7px; font-size: 12px; font-weight: 700; color: var(--ok); }
+.tc-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center; }
+.task-status { width: auto; max-width: 100%; min-height: 44px; padding: 8px 10px; border-radius: 11px; font-size: 12.5px; font-weight: 700; }
+.task-btn { min-height: 44px; padding: 8px 12px; display: inline-flex; align-items: center; justify-content: center; font-size: 12.5px; }
+.task-btn:disabled { opacity: .55; }
+#view-work .btn.sm { min-height: 44px; padding: 0 12px; display: inline-flex; align-items: center; justify-content: center; }
+@media (min-width: 720px) {
+  .work-summary { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .ws-human { grid-column: auto; }
+}
 
 /* 멤버 */
 .members { display: grid; gap: 10px; }

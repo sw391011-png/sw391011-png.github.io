@@ -97,6 +97,12 @@
 
     <!-- ───────── 1. 호칭 ───────── -->
     <section class="panel" id="panel-hoching" role="tabpanel" aria-labelledby="tab-hoching">
+      <div class="search-card">
+        <label class="search-label" for="relSearch"><span aria-hidden="true">🔍</span> 호칭 실시간 검색</label>
+        <input id="relSearch" type="search" inputmode="search" autocomplete="off" placeholder='예: "남편 동생", "아내 오빠", "외할머니"' aria-controls="relSearchResults" aria-describedby="relSearchHint">
+        <p class="search-hint" id="relSearchHint">찾는 사람이 안 보이면 관계를 말로 검색해 보세요. 누르면 바로 결과가 나와요.</p>
+        <ul class="search-results" id="relSearchResults" role="listbox" aria-label="호칭 검색 결과"></ul>
+      </div>
       <div class="card">
         <div class="card-head">
           <div class="step"><i>1</i>나는 누구인가요</div>
@@ -172,6 +178,15 @@
               <button type="button" id="countPlus" aria-label="인원 늘리기">+</button>
             </div>
             <p class="opt-note">부모님은 두 분이면 2명</p>
+          </div>
+          <div class="opt budget-opt">
+            <div class="card-head"><div class="step"><i>5</i>총예산에 맞추기</div></div>
+            <div class="budget-row">
+              <label for="moneyBudget">이번 설 세뱃돈 총예산 (만 원)</label>
+              <input type="number" id="moneyBudget" min="0" max="500" inputmode="numeric" placeholder="예: 20">
+              <button type="button" id="budgetApply">예산에 맞추기</button>
+            </div>
+            <p class="opt-note" id="budgetMsg" role="status" aria-live="polite">총예산을 넣으면 1인 금액을 자동으로 조정하고 신권 장수를 계산해요.</p>
           </div>
         </div>
       </div>
@@ -334,7 +349,7 @@
 
 <script src="/visit.js" defer></script>
 <script src="./data.js?v=1.0.1"></script>
-<script src="./app.js?v=1.0.1"></script>
+<script src="./app.js?v=1.1.1"></script>
 <script>
   (function () {
     document.querySelectorAll("[data-copy]").forEach(function (b) {
@@ -361,5 +376,8 @@
 <!-- site-legal:start -->
 <nav class="site-legal" aria-label="사이트 안내" style="display:block;clear:both;text-align:center;padding:14px 16px 28px;font-size:12.5px;line-height:1.8;opacity:.8"><a href="/" style="color:inherit;text-decoration:underline;margin:0 6px">생활 도구 모음</a>·<a href="/about.html" style="color:inherit;text-decoration:underline;margin:0 6px">소개</a>·<a href="/privacy.html" style="color:inherit;text-decoration:underline;margin:0 6px">개인정보처리방침</a>·<a href="/contact.html" style="color:inherit;text-decoration:underline;margin:0 6px">문의</a></nav>
 <!-- site-legal:end -->
+<script src="/bench-ux.js" defer></script>
+
+<nav class="site-trust" aria-label="사이트 운영 정보" style="max-width:900px;margin:0 auto;padding:14px 18px 26px;font-size:13px;line-height:1.7;color:#6b7280;text-align:center"><a href="/" style="color:#1d4ed8;text-decoration:none;margin:0 6px">홈</a> · <a href="/about.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">사이트 소개</a> · <a href="/privacy.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">개인정보처리방침</a> · <a href="/terms.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">이용약관</a> · <a href="/contact.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">문의·오류 신고</a></nav>
 </body>
 </html>

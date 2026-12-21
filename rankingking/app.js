@@ -470,12 +470,57 @@
     if (state.extra.freedelivery && flags.indexOf("무료배송") === -1) return false;
     if (state.extra.early && flags.indexOf("새벽배송") === -1) return false;
     if (state.q) {
-      var hay = norm([p.name, p.brand, p.categoryText, p.summary, p.use, (p.tips || []).join(" ")].join(" "));
+      var hay = norm([p.name, p.brand, p.categoryText].join(" "));
       var toks = norm(state.q).split(/[,]/).filter(Boolean);
       for (var i = 0; i < toks.length; i++) { if (hay.indexOf(toks[i]) === -1) return false; }
     }
     return true;
   }
+
+  /* 다른 몰 1등 보기 — 다음 클릭으로 이어지는 링크 3개 */
+  var OTHER_PRIORITY = ["daiso", "oliveyoung", "musinsa", "costco", "kurly", "naver", "kakao", "emart", "samsung"];
+  function otherMallsFor(mall) {
+    var out = [];
+    var seen = {};
+    seen[mall] = 1;
+    var pool = OTHER_PRIORITY.concat((state.index && state.index.malls ? state.index.malls : []).map(function (m) { return m.key; }));
+    for (var i = 0; i < pool.length && out.length < 3; i++) {
+      var k = pool[i];
+      if (seen[k]) continue;
+      var meta = mallMeta(k);
+      if (!meta || !meta.tabs || !meta.tabs.length) continue;
+      seen[k] = 1;
+      out.push({ key: k, label: meta.label || k, tab: meta.tabs[0].key });
+    }
+    return out;
+  }
+  function otherFirstsHTML(mall) {
+    var list = otherMallsFor(mall);
+    if (!list.length) return "";
+    return '<span class="of-label">🏆 다른 몰 1등 보기</span>' + list.map(function (m) {
+      return '<button type="button" class="of-link" data-goto-mall="' + esc(m.key) + '" data-goto-tab="' + esc(m.tab) + '">' + esc(m.label) + ' 1등 <span aria-hidden="true">→</span></button>';
+    }).join("");
+  }
+  function renderOtherFirsts() {
+    var box = document.getElementById("otherFirsts");
+    if (!box) return;
+    if (state.mode !== "rank" || state.allMode || !state.mall) { box.hidden = true; return; }
+    var html = otherFirstsHTML(state.mall);
+    box.innerHTML = html;
+    box.hidden = !html;
+  }
+  function goOtherMall(key, tab) {
+    if (!mallMeta(key)) return;
+    if (state.mode !== "rank") setMode("rank", { hash: false });
+    closeSheet(false);
+    selectMall(key, tab || null, { hash: true, scroll: true });
+  }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-goto-mall]");
+    if (!b) return;
+    e.preventDefault();
+    goOtherMall(b.getAttribute("data-goto-mall"), b.getAttribute("data-goto-tab"));
+  });
 
   function apply() {
     var all = currentItems();
@@ -501,6 +546,7 @@
       el.empty.hidden = true;
       appendChunk();
     }
+    renderOtherFirsts();
     setTimeout(mallFade, 0);
   }
 
@@ -899,7 +945,6 @@
       '<div class="info">' +
         mallTag +
         '<p class="name">' + markName(p.name) + "</p>" +
-        (p.type === "vehicle" ? "" : '<p class="summary">' + esc(p.summary) + "</p>") +
         priceRow +
         verdictHTML(verdictOf(x.mall, p)) +
         (sub.length ? '<div class="sub-row">' + sub.join("") + "</div>" : "") +
@@ -1338,7 +1383,7 @@
     return [code, sigLabel(s, true, code)];
   }
 
-  /* ── ⚖️ 19개 몰 같은 상품 교차 비교 ────────────────
+  /* ── ⚖️ 21개 몰 같은 상품 교차 비교 ────────────────
      tools/build_deal_signals.py 가 상품명·용량·묶음 수량을 정규화해 만든 그룹입니다. */
   var CROSS_URL = "/rankingking/data/cross-mall.json";
   function loadCross() {
@@ -1366,8 +1411,8 @@
       var gi = d && d.index ? d.index[mall + ":" + p.id] : undefined;
       var g = (gi === undefined || gi === null || !d.groups) ? null : d.groups[gi];
       if (!g) {
-        body.innerHTML = '<p class="cx-none">다른 19개 몰에서 <b>같은 상품을 찾지 못했어요</b>.<br>' +
-          "단독 판매이거나 이름이 달라 자동 비교가 어려운 상품입니다.</p>" +
+        body.innerHTML = '<p class="cx-none">수집한 다른 쇼핑몰에서 <b>같은 상품을 찾지 못했어요</b>.<br>' +
+          "비교 자료가 부족하거나 이름·옵션이 달라 자동 비교가 어려울 수 있어요. 단독 판매를 뜻하지는 않습니다.</p>" +
           '<p class="note">상품명·용량·묶음 수량을 기준으로 매일 자동 비교합니다. 같은 상품이 다른 몰에 들어오면 다음 갱신부터 표시됩니다.</p>';
         return;
       }
@@ -2681,6 +2726,8 @@
           : mall === "daiso" ? "다이소몰 상품 페이지의 ‘리뷰’ 탭에서 실제 구매 후기를 볼 수 있습니다."
           : mall === "musinsa" ? "무신사 상품 페이지의 ‘스냅·후기’ 영역에서 실제 구매 후기를 볼 수 있습니다."
           : mall === "uniqlo" ? "유니클로 상품 페이지의 리뷰 영역에서 실제 구매 후기를 볼 수 있습니다."
+          : mall === "topten" ? "탑텐 상품 페이지의 후기·리뷰 영역에서 실제 구매 후기를 볼 수 있습니다."
+          : mall === "muji" ? "무인양품 상품 페이지의 리뷰 영역에서 실제 구매 후기를 볼 수 있습니다."
           : mall === "naver" ? "스마트스토어 상품 페이지의 구매평에서 실제 후기를 볼 수 있습니다."
           : mall === "costco" ? "코스트코 상품 페이지의 후기(리뷰) 영역에서 실제 후기를 볼 수 있습니다."
           : mall === "kakao" ? "상품 후기는 카카오톡 선물하기에서 확인할 수 있어요."
@@ -2747,17 +2794,15 @@
       voteSectionHTML(mall, p) +
       summaryBlock + stats + targetHTML(mall, p) + unitPriceHTML(p) + chartSec +
       crossSectionHTML(mall, p) +
-      '<div class="sec"><h3><span class="ico">💡</span>' + (p.type === "vehicle" ? "이 차종은" : "한눈에 보는 상품 특징") + '</h3><p class="lead">' + esc(p.summary) + "</p></div>" +
-      (p.use ? '<div class="sec"><h3><span class="ico">🧭</span>어디에 쓰면 좋을까요?</h3><p class="body-text">' + esc(p.use) + "</p></div>" : "") +
-      ((p.tips || []).length ? '<div class="sec"><h3><span class="ico">✅</span>활용 팁</h3><ul class="tips">' +
-        p.tips.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul>" +
-        '<p class="note">활용 팁은 상품명·카테고리·공식 설명에서 확인되는 정보를 바탕으로 정리한 안내이며, 공식 설명과 다를 수 있습니다.</p>' +
-        "</div>" : "") +
+      // 자동 생성 설명·사용법은 검증된 제조사 지침이 아니므로 표시하지 않습니다.
+      '<div class="sec"><h3><span class="ico">💡</span>구매 전 확인</h3>' +
+      '<p class="note">수집된 상품명·분류·가격을 참고하시고, 용도·사용법·주의사항은 공식 상품 페이지와 제품 표시를 확인하세요.</p></div>' +
       mineHTML +
       officialReview +
       '<div class="sec"><h3><span class="ico">📦</span>상품 정보</h3><table class="spec"><tbody>' + specRows + "</tbody></table>" + officialBlock + storeNote + "</div>" +
       '<div class="sec" style="padding-bottom:8px"><p class="note">가격·순위·후기 수는 수집 시점(' +
-        esc((currentData() && currentData().meta.updatedLabel) || "") + ") 기준입니다. 구매 전 공식몰에서 다시 확인하세요.</p></div>";
+        esc((currentData() && currentData().meta.updatedLabel) || "") + ") 기준입니다. 구매 전 공식몰에서 다시 확인하세요.</p></div>" +
+      (otherFirstsHTML(mall) ? '<div class="sec other-firsts-sheet"><h3><span class="ico">🏆</span>다른 몰 1등 보기</h3><div class="other-firsts">' + otherFirstsHTML(mall) + "</div></div>" : "");
   }
 
   function bindSheet(mall, p) {
@@ -2863,7 +2908,7 @@
      전용 매장 재고 조회 페이지가 있는 몰은 그 주소를, 없는 몰은 상품 페이지(매장 재고·픽업 안내)를 엽니다. */
   var STORE_MALLS = {
     daiso: 1, oliveyoung: 1, emart: 1, nobrand: 1, costco: 1,
-    uniqlo: 1, nike: 1, hanssem: 1, aladin: 1, yes24: 1, samsung: 1
+    uniqlo: 1, topten: 1, nike: 1, muji: 1, hanssem: 1, aladin: 1, yes24: 1, samsung: 1
   };
   var STORE_CHECK_URL = {
     daiso: "https://www.daisomall.co.kr/ms/msg/SCR_MSG_0015"   /* 다이소몰 ‘매장 상품 찾기’ */
@@ -3403,6 +3448,177 @@
     el.feedMoreBtn.textContent = "더 보기 (" + num(Math.max(0, list.length - end)) + ")";
   }
 
+  /* ── 찜 목록 정리: 정렬 · 몰 필터 · 합계 · 구매 완료 · 여러 개 선택 ──────────
+     서버(user_favorites) 구조는 그대로 두고 화면에서만 정리한다.
+     구매 완료 표시는 이 기기에만 저장된다(rk.favBought). */
+  var LS_WISH_BOUGHT = "rk.favBought";   // { "mall:id": 구매 완료로 표시한 시각 }
+  var LS_WISH_SORT = "rk.wishSort";
+  var WISH_SORTS = [["added", "찜한 순"], ["drop", "찜할 때보다 많이 내린 순"], ["price", "낮은 가격순"], ["rank", "현재 순위순"]];
+  var wishView = { sort: "added", mall: "", picking: false, picked: {}, all: [] };
+  try {
+    var savedSort = localStorage.getItem(LS_WISH_SORT);
+    if (WISH_SORTS.some(function (s) { return s[0] === savedSort; })) wishView.sort = savedSort;
+  } catch (e) {}
+
+  function wishBoughtAll() {
+    try { return JSON.parse(localStorage.getItem(LS_WISH_BOUGHT) || "{}") || {}; } catch (e) { return {}; }
+  }
+  function wishBoughtSave(o) {
+    try { localStorage.setItem(LS_WISH_BOUGHT, JSON.stringify(o || {})); } catch (e) {}
+  }
+  function wishKey(m, i) { return m + ":" + i; }
+
+  function wishToolsEl() {
+    var t = document.getElementById("wishTools");
+    if (!t && el.wishList && el.wishList.parentNode) {
+      t = document.createElement("div");
+      t.id = "wishTools";
+      t.className = "wish-tools";
+      t.hidden = true;
+      el.wishList.parentNode.insertBefore(t, el.wishList);
+      /* 선택 중에는 카드를 누르면 상세 대신 선택한다(캡처 단계에서 가로챈다) */
+      el.wishList.addEventListener("click", wishPickClick, true);
+    }
+    return t;
+  }
+
+  function hideWishTools() {
+    wishView.picking = false;
+    wishView.picked = {};
+    if (el.wishList) el.wishList.classList.remove("picking");
+    var t = document.getElementById("wishTools");
+    if (t) { t.hidden = true; t.innerHTML = ""; }
+  }
+
+  function wishPickClick(e) {
+    if (!wishView.picking || state.mode !== "wish" || state.actTab === "recent") return;
+    var c = e.target && e.target.closest ? e.target.closest(".card") : null;
+    if (!c) return;
+    e.preventDefault();
+    e.stopPropagation();
+    var k = wishKey(c.getAttribute("data-mall"), c.getAttribute("data-id"));
+    if (wishView.picked[k]) delete wishView.picked[k]; else wishView.picked[k] = 1;
+    c.classList.toggle("picked", !!wishView.picked[k]);
+    c.setAttribute("aria-selected", wishView.picked[k] ? "true" : "false");
+    renderWishBar();
+  }
+
+  /* 구매 완료는 항상 맨 아래. 같은 값이면 최근에 찜한 것이 먼저 */
+  function wishArrange(list) {
+    var s = wishView.sort;
+    var big = Number.MAX_SAFE_INTEGER;
+    return list
+      .filter(function (x) { return !wishView.mall || x.mall === wishView.mall; })
+      .sort(function (a, b) {
+        if (a.w.bought !== b.w.bought) return a.w.bought ? 1 : -1;
+        var d = 0;
+        if (s === "drop") d = a.w.pct - b.w.pct;
+        else if (s === "price") d = (a.p.price || big) - (b.p.price || big);
+        else if (s === "rank") d = (a.it.rank || big) - (b.it.rank || big);
+        return d || (b.w.ts - a.w.ts);
+      });
+  }
+
+  function renderWishTools(list) {
+    var t = wishToolsEl();
+    if (!t) return;
+    wishView.all = list;
+    if (!list.length) { hideWishTools(); return; }
+    var malls = {};
+    list.forEach(function (x) { malls[x.mall] = (malls[x.mall] || 0) + 1; });
+    if (wishView.mall && !malls[wishView.mall]) wishView.mall = "";
+    Object.keys(wishView.picked).forEach(function (k) {
+      if (!list.some(function (x) { return wishKey(x.mall, x.p.id) === k; })) delete wishView.picked[k];
+    });
+    var open = list.filter(function (x) { return !x.w.bought; });
+    var total = open.reduce(function (s, x) { return s + (x.p.price || 0); }, 0);
+    var bought = list.length - open.length;
+    var opt = function (v, label, cur) {
+      return '<option value="' + esc(v) + '"' + (v === cur ? " selected" : "") + ">" + esc(label) + "</option>";
+    };
+    var mallKeys = Object.keys(malls).sort(function (a, b) { return (malls[b] - malls[a]) || mallLabel(a).localeCompare(mallLabel(b), "ko"); });
+    t.innerHTML =
+      '<p class="wt-sum"><b>찜 ' + num(list.length) + "개</b> · " + num(mallKeys.length) + "개 몰" +
+        (total ? " · 살 것 합계 " + won(total) : "") +
+        (bought ? " · 구매 완료 " + num(bought) + "개" : "") + "</p>" +
+      '<div class="wt-row">' +
+        '<label class="wt-sel"><span class="sr-only">정렬</span><select id="wtSort">' +
+          WISH_SORTS.map(function (s) { return opt(s[0], s[1], wishView.sort); }).join("") + "</select></label>" +
+        (mallKeys.length > 1
+          ? '<label class="wt-sel"><span class="sr-only">쇼핑몰</span><select id="wtMall">' + opt("", "전체 몰", wishView.mall) +
+              mallKeys.map(function (k) { return opt(k, mallLabel(k) + " " + malls[k], wishView.mall); }).join("") + "</select></label>"
+          : "") +
+        '<button class="btn ghost sm" type="button" id="wtPick" aria-pressed="' + wishView.picking + '">' +
+          (wishView.picking ? "선택 끝내기" : "선택") + "</button>" +
+      "</div>" +
+      '<div class="wt-bar" id="wtBar" hidden></div>';
+    t.hidden = false;
+    var so = t.querySelector("#wtSort");
+    if (so) so.addEventListener("change", function () {
+      wishView.sort = so.value;
+      try { localStorage.setItem(LS_WISH_SORT, so.value); } catch (e) {}
+      renderWishList(wishArrange(wishView.all));
+    });
+    var mo = t.querySelector("#wtMall");
+    if (mo) mo.addEventListener("change", function () {
+      wishView.mall = mo.value;
+      renderWishList(wishArrange(wishView.all));
+    });
+    t.querySelector("#wtPick").addEventListener("click", function () {
+      wishView.picking = !wishView.picking;
+      wishView.picked = {};
+      renderWishTools(wishView.all);
+      renderWishList(wishArrange(wishView.all));
+    });
+    renderWishBar();
+  }
+
+  function renderWishBar() {
+    var bar = document.getElementById("wtBar");
+    if (!bar) return;
+    if (!wishView.picking) { bar.hidden = true; bar.innerHTML = ""; return; }
+    var keys = Object.keys(wishView.picked);
+    var boughtMap = wishBoughtAll();
+    var allBought = keys.length > 0 && keys.every(function (k) { return !!boughtMap[k]; });
+    var off = keys.length ? "" : " disabled";
+    bar.innerHTML =
+      '<span class="wt-n" aria-live="polite">' + (keys.length ? num(keys.length) + "개 선택" : "정리할 상품을 눌러 고르세요") + "</span>" +
+      '<button class="btn ghost sm" type="button" id="wtBought"' + off + ">" + (allBought ? "구매 완료 해제" : "구매 완료로 표시") + "</button>" +
+      '<button class="btn ghost sm wt-del" type="button" id="wtDel"' + off + ">찜 해제</button>";
+    bar.hidden = false;
+    bar.querySelector("#wtBought").addEventListener("click", function () {
+      if (!keys.length) return;
+      var map = wishBoughtAll();
+      keys.forEach(function (k) { if (allBought) delete map[k]; else map[k] = Date.now(); });
+      wishBoughtSave(map);
+      wishView.all.forEach(function (x) { x.w.bought = !!map[wishKey(x.mall, x.p.id)]; });
+      wishView.picking = false;
+      wishView.picked = {};
+      renderWishTools(wishView.all);
+      renderWishList(wishArrange(wishView.all));
+    });
+    bar.querySelector("#wtDel").addEventListener("click", function () {
+      if (!keys.length || !window.RKFav || !window.RKFav.toggle) return;
+      if (!window.confirm("선택한 " + keys.length + "개 상품의 찜을 해제할까요?")) return;
+      var map = wishBoughtAll();
+      wishView.picking = false;
+      wishView.picked = {};
+      /* 계정 찜은 한 건씩 지운다(동시에 보내면 순서가 꼬일 수 있다) */
+      keys.reduce(function (chain, k) {
+        var at = k.indexOf(":");
+        var m = k.slice(0, at), i = k.slice(at + 1);
+        return chain.then(function () {
+          if (!window.RKFav.has(m, i)) return null;
+          delete map[k];
+          return window.RKFav.toggle(m, i, {}).catch(function () {});
+        });
+      }, Promise.resolve()).then(function () {
+        wishBoughtSave(map);
+        renderWish();
+      });
+    });
+  }
+
   function renderWish() {
     var favs = (window.RKFav && window.RKFav.list()) || [];
     updateWishCount(favs.length);
@@ -3423,10 +3639,12 @@
     if (el.wishChanged) { el.wishChanged.hidden = true; el.wishChanged.innerHTML = ""; }
     renderWishKeywords();
     if (!favs.length) {
+      hideWishTools();
       el.wishEmpty.hidden = false;
       return;
     }
     el.wishEmpty.hidden = true;
+    var boughtMap = wishBoughtAll();
     var malls = {};
     favs.forEach(function (f) { malls[f.m] = 1; });
     var preps = Object.keys(malls).map(function (k) { return loadMall(k).catch(function () {}); })
@@ -3455,6 +3673,12 @@
             }
           }
           if (wishRank && it && it.rank) bits.push("찜할 때 " + num(wishRank) + "위 → 지금 " + num(it.rank) + "위");
+          /* 정렬·합계·구매 완료에 쓰는 값 */
+          var w = {
+            ts: typeof f.ts === "number" ? f.ts : (Date.parse(f.ts || "") || 0),
+            pct: (wishPrice && p && p.price) ? ((p.price - wishPrice) / wishPrice) * 100 : 0,
+            bought: !!boughtMap[wishKey(f.m, f.i)]
+          };
 
           var ybadges = [];
           /* 📉 찜한 뒤 가격이 내렸으면 응답 카드와 '오늘 바뀐 상품'에 하락 표시 */
@@ -3483,10 +3707,12 @@
             flags: [], category: { large: "", middle: "", small: "" }, categoryText: mallLabel(f.m),
             summary: "", use: "", tips: [], specs: [], stats: {}, extra: {}, productUrl: "", reviewUrl: "" };
           list.push({ it: it || { rank: 0, delta: null, badges: [] }, p: p, mall: f.m, tab: it ? "" : "",
-                      tabKey: ctx ? ctx.tabKey : "", note: note, badges: ybadges });
+                      tabKey: ctx ? ctx.tabKey : "", note: note, badges: ybadges, w: w });
         });
+        if (state.mode !== "wish" || state.actTab === "recent") return;
         renderWishChanged(changed);
-        renderWishList(list);
+        renderWishTools(list);
+        renderWishList(wishArrange(list));
       });
   }
 
@@ -3538,11 +3764,34 @@
 
   function renderWishList(list) {
     el.wishList.innerHTML = "";
-    if (!list.length) { el.wishEmpty.hidden = false; return; }
+    el.wishList.classList.toggle("picking", !!wishView.picking);
+    if (!list.length) {
+      /* 찜은 있는데 몰 필터로 비었을 때는 '찜이 없어요' 대신 안내만 */
+      if (wishView.all.length && wishView.mall) {
+        el.wishList.innerHTML = '<li class="wish-filter-empty">이 몰에서 찜한 상품이 없어요.</li>';
+        return;
+      }
+      el.wishEmpty.hidden = false;
+      return;
+    }
     el.wishEmpty.hidden = true;
     var html = "";
-    list.forEach(function (x, i) { html += cardHTML(x, i); });
+    list.forEach(function (x, i) {
+      if (x.w && x.w.bought) x = Object.assign({}, x, { badges: [["bought", "구매 완료"]].concat(x.badges || []) });
+      html += cardHTML(x, i);
+    });
     el.wishList.innerHTML = html;
+    var cards = el.wishList.querySelectorAll(".card");
+    list.forEach(function (x, i) {
+      var c = cards[i];
+      if (!c || !x.w) return;
+      c.classList.toggle("is-bought", !!x.w.bought);
+      if (wishView.picking) {
+        var on = !!wishView.picked[wishKey(x.mall, x.p.id)];
+        c.classList.toggle("picked", on);
+        c.setAttribute("aria-selected", on ? "true" : "false");
+      }
+    });
     bindCardNodes(el.wishList);
   }
 
@@ -3565,6 +3814,7 @@
   }
 
   function renderRecent() {
+    hideWishTools();
     var list = recentList();
     el.actTitle.textContent = "내 활동";
     el.wishSub.textContent = "최근 본 상품 " + list.length + "개 · 이 기기에만 저장됩니다.";

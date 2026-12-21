@@ -96,6 +96,11 @@
   </section>
 
   <section class="wrap form" id="formArea" aria-label="축의금 조건 입력">
+    <div class="mode-tabs ev-tabs" role="tablist" aria-label="경조사 종류">
+      <button type="button" class="mode-tab is-on" id="evWedding" role="tab" aria-selected="true" aria-controls="weddingSteps">💍 결혼</button>
+      <button type="button" class="mode-tab" id="evFuneral" role="tab" aria-selected="false" aria-controls="evPanel">🕯️ 장례</button>
+      <button type="button" class="mode-tab" id="evDol" role="tab" aria-selected="false" aria-controls="evPanel">🎈 돌잔치</button>
+    </div>
     <div class="progress" aria-hidden="true">
       <div class="progress-bar"><span id="progressFill"></span></div>
       <p class="progress-txt"><span id="progressNum">0</span> / 5 단계 · <span id="progressMsg">관계부터 골라 주세요</span></p>
@@ -146,6 +151,20 @@
         <button type="button" class="chip" data-v="small" role="radio" aria-checked="false"><span class="c-emoji" aria-hidden="true">🌿</span><span class="c-label">스몰웨딩·야외<small>하우스·가든</small></span></button>
         <button type="button" class="chip" data-v="unknown" role="radio" aria-checked="false"><span class="c-emoji" aria-hidden="true">❓</span><span class="c-label">잘 모름<small>평균으로</small></span></button>
       </div>
+      <div class="addon meal-addon">
+        <p class="addon-title"><span aria-hidden="true">🍽️</span> 지역별 1인 식대 직접 입력 <span class="opt-tag">선택</span></p>
+        <div class="chips chips-sm" id="regionChips" role="radiogroup" aria-label="지역별 식대">
+          <button type="button" class="chip chip-sm" data-v="seoul" role="radio" aria-checked="false">서울 8만</button>
+          <button type="button" class="chip chip-sm" data-v="gyeongin" role="radio" aria-checked="false">경인 6.2만</button>
+          <button type="button" class="chip chip-sm" data-v="metro" role="radio" aria-checked="false">광역시 5.4만</button>
+          <button type="button" class="chip chip-sm" data-v="local" role="radio" aria-checked="false">그 외 지방 5만</button>
+        </div>
+        <label class="meal-custom" for="mealCustom">
+          <span>1인 식대 직접 입력 (만 원)</span>
+          <input type="number" id="mealCustom" min="1" max="100" inputmode="numeric" placeholder="예: 8">
+        </label>
+        <p class="addon-note">지역·식대를 고르면 식대 충당률 판정이 그 값으로 바뀌어요. (서울 8.0·경인 6.2·광역시 5.4·기타 5.0만 원 참고값)</p>
+      </div>
     </section>
 
     <section class="step" data-step="5">
@@ -189,6 +208,39 @@
       </button>
       <p class="submit-note" id="submitNote">관계와 참석 여부만 고르면 바로 판정돼요.</p>
     </div>
+
+    <div id="evPanel" hidden aria-live="polite">
+      <div class="ev-head">
+        <p class="eyebrow" id="evKicker"><span aria-hidden="true">🕯️</span> 장례 부의금</p>
+        <h2 class="step-title" id="evTitle">장례 부의금은 얼마가 무난할까요?</h2>
+        <p class="step-hint" id="evLead"></p>
+      </div>
+      <div class="step">
+        <h3 class="step-title"><span class="step-num">1</span> 어떤 사이인가요?</h3>
+        <div class="chips chips-2" id="evRelChips" role="radiogroup" aria-label="관계"></div>
+      </div>
+      <div class="step">
+        <h3 class="step-title"><span class="step-num">2</span> 참석은 어떻게 하나요?</h3>
+        <div class="chips chips-2" id="evAttChips" role="radiogroup" aria-label="참석 여부"></div>
+      </div>
+      <div class="submit-row">
+        <button type="button" class="btn btn-primary btn-lg" id="evBtn"><span aria-hidden="true">⚖️</span> 금액 판정 받기</button>
+        <p class="submit-note" id="evNote">관계와 참석 여부만 고르면 바로 나와요.</p>
+      </div>
+      <div class="ev-result" id="evResult" hidden aria-live="polite">
+        <div class="judge-card" id="evCard">
+          <p class="jc-headline" id="evHeadline"></p>
+          <p class="jc-amount"><span id="evBig"></span><span class="jc-unit">만 원</span></p>
+          <p class="jc-range" id="evRange"></p>
+          <p class="jc-grade"><span class="jc-grade-name" id="evGrade"></span><span class="jc-grade-desc" id="evDesc"></span></p>
+          <p class="jc-line" id="evLine"></p>
+        </div>
+        <div class="breakdown-card">
+          <h3><span aria-hidden="true">🧮</span> 이 금액이 나온 이유</h3>
+          <ul class="bd-list" id="evBd"></ul>
+        </div>
+      </div>
+    </div>
   </section>
 
   <section class="wrap result" id="result" hidden aria-live="polite">
@@ -219,6 +271,18 @@
       </div>
 
       <p class="jc-line" id="oneLine">이 금액이면 등 뒤에서 뒷말 안 나옴</p>
+    </div>
+
+    <div class="dist-card" id="distCard">
+      <h3><span aria-hidden="true">📊</span> 실제 송금 분포와 비교</h3>
+      <p class="dist-lead">NH농협 533만 건 축의금 송금 분석 기준 · 평균 <b>11.7만 원</b></p>
+      <div class="dist-bars">
+        <div class="dist-row"><span class="dist-k">5만 원</span><span class="dist-track"><span class="dist-fill" data-amt="5" style="width:42.3%"></span></span><span class="dist-v">42.3%</span></div>
+        <div class="dist-row"><span class="dist-k">10만 원</span><span class="dist-track"><span class="dist-fill" data-amt="10" style="width:39.7%"></span></span><span class="dist-v">39.7%</span></div>
+        <div class="dist-row"><span class="dist-k">그 외</span><span class="dist-track"><span class="dist-fill" data-amt="0" style="width:18%"></span></span><span class="dist-v">18.0%</span></div>
+      </div>
+      <p class="dist-mine" id="distMine"></p>
+      <p class="dist-src">출처: NH농협 2025년 축의금 송금 533만 건 분석 보도(평균 11.7만 원, 5만 원 42.3%·10만 원 39.7%).</p>
     </div>
 
     <div class="tips-card">
@@ -253,9 +317,30 @@
     </div>
   </section>
 
+  <section class="wrap ledger-sec" id="giftLedger" aria-labelledby="ledgerTitle">
+    <h2 class="sec-title" id="ledgerTitle"><span aria-hidden="true">📒</span> 받은 축의금 장부 · 답례 제안</h2>
+    <p class="sec-lead">내 경조사에 받은 금액을 적어 두면, 같은 사람 경조사 때 답례 금액을 제안해요. 이 브라우저에만 저장되고 전송되지 않아요.</p>
+    <div class="lg-form">
+      <label class="lg-field"><span>보낸 사람</span><input type="text" id="lgName" maxlength="24" placeholder="예: 김철수"></label>
+      <label class="lg-field"><span>경조사</span>
+        <select id="lgEvent"><option>결혼</option><option>돌잔치</option><option>장례</option><option>기타</option></select>
+      </label>
+      <label class="lg-field"><span>받은 금액 (만 원)</span><input type="number" id="lgAmt" min="1" max="1000" inputmode="numeric" placeholder="예: 10"></label>
+      <label class="lg-field"><span>날짜</span><input type="date" id="lgDate"></label>
+      <button type="button" class="btn btn-primary" id="lgAdd"><span aria-hidden="true">➕</span> 장부에 추가</button>
+    </div>
+    <ul class="lg-list" id="lgList"></ul>
+    <p class="lg-summary" id="lgSummary" role="status" aria-live="polite"></p>
+  </section>
+
   <section class="wrap info">
     <h2 class="sec-title">2026 결혼식 축의금 시세표</h2>
     <p class="sec-lead">참석해서 식사하는 경우, 가장 흔한 금액대예요. 예식장 급에 따라 같은 관계라도 금액이 달라집니다.</p>
+    <div class="dist-info">
+      <h3><span aria-hidden="true">📊</span> 실제로 얼마를 보낼까? — NH농협 533만 건 송금 분포</h3>
+      <p>2025년 NH농협이 축의금 송금 <b>533만 건</b>을 분석한 결과, <b>5만 원이 42.3%</b>, <b>10만 원이 39.7%</b>, 나머지(20만 원 이상 등)가 약 18%였어요. <b>평균은 11.7만 원</b>입니다.</p>
+      <p class="dist-info-src">출처: NH농협 533만 건 송금 분석 보도(2025) · 실제 송금액은 관계·식대·지역에 따라 달라요.</p>
+    </div>
     <div class="table-wrap">
       <table class="rates">
         <caption class="sr-only">관계·예식장별 축의금 시세</caption>
@@ -298,7 +383,7 @@
       <a class="link-card" href="/lunch/"><span class="lc-ico" aria-hidden="true">🍚</span><span class="lc-body"><b>점심 뭐 먹지</b><small>회사 근처 메뉴 추천</small></span><span class="lc-arrow" aria-hidden="true">→</span></a>
       <a class="link-card" href="/rankingking/"><span class="lc-ico" aria-hidden="true">🛒</span><span class="lc-body"><b>랭킹킹</b><small>쇼핑몰 인기 상품 랭킹</small></span><span class="lc-arrow" aria-hidden="true">→</span></a>
       <a class="link-card" href="/lotto/"><span class="lc-ico" aria-hidden="true">🎱</span><span class="lc-body"><b>로또 리얼 추첨기</b><small>고정수·제외수까지</small></span><span class="lc-arrow" aria-hidden="true">→</span></a>
-      <a class="link-card" href="/hub/"><span class="lc-ico" aria-hidden="true">🧰</span><span class="lc-body"><b>웹서비스 통합 관리</b><small>만든 도구 전체 보기</small></span><span class="lc-arrow" aria-hidden="true">→</span></a>
+      <a class="link-card" href="/start/"><span class="lc-ico" aria-hidden="true">🧰</span><span class="lc-body"><b>전체 도구 보기</b><small>만든 도구 전체 보기</small></span><span class="lc-arrow" aria-hidden="true">→</span></a>
     </div>
   </section>
 </main>
@@ -307,7 +392,7 @@
   <div class="wrap">
     <p class="foot-brand"><span aria-hidden="true">💍</span> 축의금 판정소</p>
     <p class="foot-note">2026년 공개된 시세·언론 보도를 참고한 재미·편의용 도구입니다. 실제 축의금은 관계와 상황에 따라 다르며, 이 판정은 정답이 아닙니다. 개인정보를 수집하지 않고 입력값은 브라우저 안에서만 계산됩니다.</p>
-    <p class="foot-links"><a href="/">홈</a><a href="/hub/">도구 모음</a><a href="/privacy.html">개인정보</a></p>
+    <p class="foot-links"><a href="/">홈</a><a href="/start/">도구 모음</a><a href="/privacy.html">개인정보</a></p>
     <p class="foot-copy">© 2026 축의금 판정소</p>
   </div>
 </footer>
@@ -315,9 +400,12 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="/visit.js" defer></script>
-<script src="./app.js?v=1.0.2" defer></script>
+<script src="./app.js?v=1.1.0" defer></script>
 <!-- site-legal:start -->
 <nav class="site-legal" aria-label="사이트 안내" style="display:block;clear:both;text-align:center;padding:14px 16px 28px;font-size:12.5px;line-height:1.8;opacity:.8"><a href="/" style="color:inherit;text-decoration:underline;margin:0 6px">생활 도구 모음</a>·<a href="/about.html" style="color:inherit;text-decoration:underline;margin:0 6px">소개</a>·<a href="/privacy.html" style="color:inherit;text-decoration:underline;margin:0 6px">개인정보처리방침</a>·<a href="/contact.html" style="color:inherit;text-decoration:underline;margin:0 6px">문의</a></nav>
 <!-- site-legal:end -->
+<script src="/bench-ux.js" defer></script>
+
+<nav class="site-trust" aria-label="사이트 운영 정보" style="max-width:900px;margin:0 auto;padding:14px 18px 26px;font-size:13px;line-height:1.7;color:#6b7280;text-align:center"><a href="/" style="color:#1d4ed8;text-decoration:none;margin:0 6px">홈</a> · <a href="/about.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">사이트 소개</a> · <a href="/privacy.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">개인정보처리방침</a> · <a href="/terms.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">이용약관</a> · <a href="/contact.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">문의·오류 신고</a></nav>
 </body>
 </html>

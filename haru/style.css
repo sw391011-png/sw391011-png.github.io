@@ -231,3 +231,19 @@ body.audio-on #notice{bottom:76px}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
 }
+
+/* 활동 태그 · 활동과 기분 리포트 · 온보딩 (2026-12-21) */
+.tag-list{grid-template-columns:repeat(5,minmax(0,1fr))}
+.tag-list button{font-size:.8rem}
+.tag-list button b{font-size:1.15rem}
+.tag-report{display:grid;gap:8px;margin-top:4px}
+.tag-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:9px 11px;border:1px solid var(--line);border-radius:12px;background:#292640}
+.tag-row b{font-size:.9rem;font-weight:700}
+.tag-row .tr-nums{font-size:.8rem;color:var(--muted);text-align:right;white-space:nowrap}
+.tag-row .tr-bar{grid-column:1/-1;height:8px;border-radius:999px;background:#37324f;overflow:hidden;display:flex}
+.tag-row .tr-bar i{display:block;height:100%;background:#f3cc97}
+.tag-report .empty{line-height:1.7;margin:0}
+.onboard-steps{display:grid;gap:9px;margin:0;padding-left:1.2rem;font-size:.92rem;line-height:1.55}
+.onboard-steps b{display:block}
+.onboard-steps span{color:var(--muted);font-size:.84rem}
+@media (max-width:520px){.tag-list{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.tag-list button{font-size:.68rem;padding:.4rem .02rem;letter-spacing:-.02em}.tag-list button b{font-size:1.05rem}}

@@ -149,4 +149,102 @@ progress{width:100%;height:10px;accent-color:var(--green)}
 }
 
 /* 광고가 채워지지 않으면 빈 영역을 남기지 않음 */
-.ad-slot:has(ins.adsbygoogle:empty){display:none}
+
+/* ==== bench-ux 2026-12-21: 공통 접근성·터치 타깃·표 스크롤 힌트 ==== */
+.bench-scrollwrap{position:relative;max-width:100%}
+.bench-tbl-hint{display:none;margin:0 0 6px;font-size:12.5px;font-weight:700;line-height:1.4;text-align:right;opacity:.78}
+.bench-scrollwrap.is-overflow>.bench-tbl-hint{display:block}
+.bench-scrollwrap.is-overflow::after{content:"";position:absolute;top:0;right:0;bottom:0;width:28px;pointer-events:none;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.92));border-radius:0 12px 12px 0;z-index:1}
+@media (prefers-color-scheme:dark){.bench-scrollwrap.is-overflow::after{background:linear-gradient(90deg,rgba(24,24,28,0),rgba(24,24,28,.9))}}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+.foot-links{flex-wrap:wrap;gap:4px 10px}
+.foot-links a,.site-legal a{display:inline-flex;align-items:center;min-height:44px;padding-inline:4px}
+.chip-sm,.mode-tab,.tab,.cat-tab{min-height:44px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;scroll-behavior:auto !important}}
+
+
+/* ==== 2026-12-21 2단계: 증상으로 찾기·연습 모드·읽어주기·가이드 확충·56px 터치·18px+ 글씨 ==== */
+html{font-size:18px}
+body{font-size:1rem}
+.quiet,.back,.pills button,.searchbox button,.searchbox input,.brand,.controls button,#toc button,.done-link,.card,.chips-sym button,.guide-actions button,.speak-step{min-height:56px}
+.quiet,.back,.pills button,.searchbox button,.card,.controls button,#toc button,.chips-sym button{font-size:1rem}
+.tag,.card span:last-child,.card b,.eyebrow,.search-label,.head>span,.diagram-label,.screen-row,.screen-row b,.step p,.step-no,.done-label,.side p,.side a,.side button,#toc button,.done-link span,.done-link b,.no-result,.print-desc,.print-note,.print-src,.print-target,.print-rows{font-size:1rem}
+.card b{font-size:1.15rem}
+.step h2,.side h2{font-size:clamp(1.25rem,3.8vw,1.7rem)}
+#toc button{width:100%;text-align:left;min-height:56px;border:1px solid var(--stroke);border-radius:10px;background:#fff;padding:8px 12px;margin-bottom:6px;font-weight:700;color:var(--deep)}
+#toc button[aria-current="step"]{border-color:var(--green);background:var(--mint)}
+#toc li{list-style:none}
+#toc{padding:0}
+.chips-sym{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chips-sym button{min-height:56px;padding:8px 14px;border-radius:999px;border:1.5px solid var(--stroke);background:#fff;font-weight:750;color:var(--deep)}
+.chips-sym button[aria-pressed="true"]{background:var(--green);color:#fff;border-color:var(--green)}
+#symptom{margin-top:8px;border-top:1px solid var(--stroke);padding-top:24px}
+#symptom-results{margin-top:12px}
+.practice-banner{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:#fff8d8;border:1.5px solid #d9b44a;font-weight:750}
+.practice-fb{margin:6px 0 0;min-height:1.4em;font-weight:800;color:var(--green)}
+.practice-fb.bad{color:#a33a1a}
+.screen-row[role="button"]{cursor:pointer;min-height:56px;align-items:center;font-size:1rem}
+.screen-row[role="button"]:hover{border-color:var(--green);background:#f4f9ef}
+.screen-row.wrong{animation:shake .3s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.speak-step{width:100%;justify-content:center;margin:8px 0 4px;font-weight:800}
+.guide-actions{flex-wrap:wrap}
+.step-no,.step .step-body,#step-body{font-size:1.08rem}
+@media print{.practice-banner,.practice-fb,.speak-step,#symptom,.chips-sym,#speak,#practice{display:none!important}}
+.head{flex-wrap:wrap}
+.head>span{white-space:normal}
+.mast{flex-wrap:wrap}
+.guide-top{flex-wrap:wrap}
+.searchbox{flex-wrap:wrap}
+.card,.pill,.chip{overflow-wrap:anywhere}
+
+
+/* ==== 2026-12-21 2단계 마무리: 공통 터치 타깃 44px 보강 ==== */
+.site-foot a,.foot a,footer a,.foot-links a,.site-legal a,.rk-crosslink a,a[href*="rankingking"],a[href^="/"]:not(.brand):not(.logo){display:inline-flex;align-items:center;min-height:44px}
+.site-foot p a,.foot a{padding-inline:2px}
+header a,.brand,.logo,.mast a{min-height:44px;display:inline-flex;align-items:center}
+summary{min-height:44px}
+.action-tool label{min-height:44px;display:flex;align-items:center;gap:6px}
+.action-tool input[type=checkbox]{width:22px;height:22px}
+.vr-add{min-height:44px}
+.mode-tab,.tab,a[role="tab"],button[role="tab"]{min-width:44px}
+
+/* Screenshot-style diagrams with original art and real-size labels. */
+.phone-example{margin:2px 0 16px}
+.example-screen{max-width:330px;margin:0 auto;padding:0 11px 8px;border:5px solid #26342d;border-radius:23px;background:#f1f4f6;color:#192329;box-shadow:0 4px 0 #dce4dc;line-height:1.28;font-size:.92rem;overflow-wrap:break-word}
+.phone-example figcaption{margin:9px auto 0;max-width:330px;text-align:center;color:var(--deep);font-size:.9rem;font-weight:780}
+.mock-status,.mock-head,.mock-line,.mock-compose,.mock-scale,.mock-grid{display:flex;align-items:center;gap:7px}
+.mock-status{font-size:.66rem;font-weight:780;justify-content:space-between;padding:8px 3px 2px}
+.mock-status span:last-child{display:flex;align-items:center;gap:3px}
+.mock-status svg{width:13px;height:13px}
+.mock-head{min-height:46px;padding:5px 2px;margin-bottom:5px;font-size:.98rem}
+.mock-head>span:first-child{font-size:1.27rem;font-weight:830}
+.mock-head>strong,.mock-line>strong{flex:1;min-width:0}
+.mock-line{min-height:42px;padding:5px 7px;margin-bottom:4px;background:#fff;border:2px solid transparent;border-radius:10px}
+.mock-line svg,.mock-tool svg,.mock-plus svg{width:20px;height:20px;flex:none;color:#315a55}
+.mock-target{border:2px solid #8b4c08!important;background:#ffedb1!important;color:#34200c!important}
+.mock-pin{flex:none;border-radius:12px;background:#71400a;color:#fff;font-size:.65rem;font-weight:850;font-style:normal;padding:3px 5px;white-space:nowrap}
+.mock-chevron{font-size:1.2rem}
+.mock-font-example,.mock-slider{padding:9px;background:#fff;border-radius:10px;margin-bottom:7px}
+.mock-font-example{font-size:1.15rem;font-weight:800}
+.mock-slider>.mock-pin{display:inline-block;margin-top:4px}
+.mock-track{position:relative;height:5px;border-radius:5px;background:linear-gradient(90deg,#235d8f 0 70%,#a9b3bd 70%);margin:13px 4px 7px}
+.mock-track i{position:absolute;width:15px;height:15px;border-radius:100%;background:#235d8f;left:70%;top:50%;transform:translate(-50%,-50%);outline:2px solid #fff}
+.mock-scale{justify-content:space-between;font-size:.74rem}
+.mock-switch{width:27px;height:16px;display:inline-flex;align-items:center;justify-content:flex-end;background:#1b6193;padding:2px;border-radius:14px;flex:none}
+.mock-switch span{width:12px;height:12px;background:#fff;border-radius:100%}
+.mock-subhead{font-size:.76rem;padding:6px 3px}
+.mock-home{width:34px;height:3px;margin:10px auto 0;border-radius:4px;background:#50615a}
+.mock-kakao{background:#d4e5ef}
+.mock-chat{display:grid;justify-items:start;gap:4px;padding:3px 4px 12px;font-size:.77rem}
+.mock-chat span,.mock-input{background:#fff;padding:5px 8px;border-radius:10px}
+.mock-compose{margin:2px 0 5px}
+.mock-plus{display:inline-flex;align-items:center;gap:4px;background:#fff;border:2px solid transparent;border-radius:10px;padding:4px}
+.mock-input{flex:1;min-width:0;color:#4b555b;font-size:.77rem}
+.mock-grid{align-items:stretch;padding:5px;background:#fff;border-radius:9px}
+.mock-tool{display:flex;flex:1;flex-wrap:wrap;align-items:center;justify-content:center;gap:3px;border:2px solid transparent;border-radius:7px;padding:4px 3px;font-size:.82rem;font-weight:750}
+.mock-send{display:inline-flex;align-items:center;gap:3px;border-radius:7px;padding:3px 4px;font-size:.76rem;font-weight:850}
+.mock-photo-grid{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+.mock-thumb{display:block;width:100%;height:auto;border-radius:5px}
+.mock-thumb:first-child{outline:2px solid #8b4c08;outline-offset:-2px}
+.mock-count{position:absolute;top:3px;left:3px;min-width:18px;padding:1px 4px;text-align:center;border-radius:9px;background:#ffdf72;color:#362108;font-weight:850;font-size:.7rem}

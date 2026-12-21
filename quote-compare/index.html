@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="google-adsense-account" content="ca-pub-1228559005793652">
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1228559005793652" crossorigin="anonymous"></script>
 <title>이사 견적 비교표 | 사다리차·추가비를 같은 조건으로 비교</title>
 <meta name="description" content="업체마다 다른 이사 견적을 같은 조건으로 맞춰 비교합니다. 기본가·확정 추가비·조건부 비용을 나눠 확정 금액과 최대 금액을 보여주고, 미확인 항목은 업체에 물어볼 질문으로 정리합니다.">
 <meta name="keywords" content="이사 견적 비교, 이사비 비교, 사다리차 비용, 이사 추가비, 포장이사 견적, 원룸 이사비, 이사 견적서 비교표, 이사비 계산">
@@ -27,8 +26,8 @@
 <meta name="twitter:title" content="이사 견적 비교 — 기본가 말고 내가 낼 금액">
 <meta name="twitter:description" content="업체별 이사 견적을 같은 조건으로 맞춰 비교하는 무료 도구.">
 <link rel="icon" href="./assets/app-icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="./quote.css?v=3">
-<script defer src="./quote.js?v=3"></script>
+<link rel="stylesheet" href="./quote.css?v=4">
+<script defer src="./quote.js?v=4"></script>
 <style>
 .action-tool { box-sizing:border-box; max-inline-size:min(100% - 24px, 65rem); margin:1rem auto; padding:.7rem .9rem; border:1px solid currentColor; border-color:color-mix(in srgb, currentColor 25%, transparent); border-radius:12px; overflow-wrap:anywhere; grid-column:1/-1; }
 .action-tool summary { cursor:pointer; font-weight:700; padding:.25rem 0; }
@@ -80,6 +79,7 @@
       <label>도착지<input type="text" id="c-to" maxlength="40" placeholder="예: 경기 성남시 분당구"></label>
       <label>짐 양<select id="c-size"><option value="">선택</option><option>원룸</option><option>투룸</option><option>쓰리룸</option><option>사무실</option><option>기타</option></select></label>
       <label>엘리베이터<select id="c-elev"><option value="">선택</option><option>양쪽 있음</option><option>한쪽만 있음</option><option>없음</option></select></label>
+      <label>계약금 비율<select id="c-deposit"><option value="">선택 안 함</option><option value="10">계약금 10%</option><option value="20">계약금 20%</option><option value="30">계약금 30%</option><option value="50">계약금 50%</option></select></label>
     </div>
     <div class="cond-copy">
       <p id="cond-line" class="cond-line">조건을 입력하면 업체에 보낼 문장이 만들어져요.</p>
@@ -93,7 +93,12 @@
       <span id="mode" class="badge">내 견적</span>
     </div>
     <p id="compare-note" class="prompt" role="status"></p>
+    <div class="view-toggle" role="group" aria-label="비교 보기 방식">
+      <button type="button" id="viewCards" class="plain" aria-pressed="true">카드로 보기</button>
+      <button type="button" id="viewTable" class="plain" aria-pressed="false">표로 비교 (3곳 이상 편함)</button>
+    </div>
     <div id="summary" class="summary"></div>
+    <div id="compareTable" class="cmp-wrap" hidden></div>
   </section>
 
   <section aria-labelledby="quotes-heading">
@@ -123,10 +128,6 @@
     <p>최종 결제액을 보장하지 않아요. 이사 날짜·출발지·도착지·작업 범위를 맞춰서 비교하세요. 입력값은 이 브라우저에만 저장돼요.</p>
   </section>
 
-  <aside class="ad-slot" aria-label="광고">
-    <span class="ad-label">광고</span>
-    <ins class="adsbygoogle" style="display:block;width:100%;min-height:90px" data-ad-client="ca-pub-1228559005793652" data-ad-format="auto" data-full-width-responsive="true"></ins>
-  </aside>
 
 <section class="action-tool" aria-labelledby="quote-example-title">
   <h2 id="quote-example-title">사다리차 추가비까지 포함한 이사 견적 비교</h2>
@@ -211,15 +212,32 @@
 
 </main>
 
+<section class="site-guide" aria-label="도구 안내" style="max-width:760px;margin:18px auto 0;padding:20px 20px 8px;border:1px solid #e5e7eb;border-radius:14px;background:#fbfcfd;font-size:14.5px;line-height:1.75;color:#1f2937">
+<h2 style="font-size:17px;margin:0 0 8px">견적을 비교할 때 조건을 맞추는 법</h2>
+<p style="margin:8px 0">이사 견적 비교표는 업체마다 다른 조건을 같은 기준으로 옮겨 적어 총액을 비교하는 도구예요. 견적이 싸 보여도 사다리차·계단 운반·포장·에어컨 탈부착이 빠져 있으면 나중에 더 내는 경우가 많아요.</p>
+<ul style="margin:8px 0;padding-left:20px">
+<li style="margin:5px 0">기본 조건: 평수, 짐 양, 출발지와 도착지, 이사 날짜, 층수와 엘리베이터 유무를 똑같이 맞춰요.</li>
+<li style="margin:5px 0">포함 항목: 포장·운반·사다리차·정리·가전 탈부착·보관 여부를 견적마다 체크하세요.</li>
+<li style="margin:5px 0">추가비: 거리, 계단, 대형 가구, 폐기물 처리비가 견적서에 있는지 확인하세요.</li>
+<li style="margin:5px 0">총액 비교: 부가세 포함 여부를 맞춘 뒤 총액으로 비교하고, 계약서와 견적서의 조건을 문자로 남기세요.</li>
+</ul>
+<h3 style="font-size:15px;margin:14px 0 6px">자주 묻는 질문</h3>
+<details style="border:1px solid #e5e7eb;border-radius:10px;padding:9px 13px;margin:6px 0;background:#fff"><summary style="font-weight:700;cursor:pointer">견적은 몇 곳쯤 받는 게 좋나요?</summary><p style="margin:6px 0 2px">2~3곳을 비교해 보는 게 일반적이에요. 지나치게 낮은 견적은 추가비로 돌아오는 경우가 있어 조건을 꼼꼼히 봐야 해요.</p></details>
+<details style="border:1px solid #e5e7eb;border-radius:10px;padding:9px 13px;margin:6px 0;background:#fff"><summary style="font-weight:700;cursor:pointer">추가비를 나중에 말하면 어떻게 하나요?</summary><p style="margin:6px 0 2px">견적서와 계약서에 적힌 항목만 내는 게 원칙이에요. 구두 약속은 문자로 남겨 두세요.</p></details>
+<p style="margin:10px 0 0;font-size:13px;color:#6b7280">비교 기준: 업체 견적서의 조건과 금액을 같은 항목으로 옮겨 총액을 비교. 실제 비용은 계약서 내용이 기준이에요.</p>
+</section>
+
 <footer class="wrap">
   <p>견적 한 장 비교 · 결제 전에 조건을 문서로 확인하세요.</p>
   <p><a href="https://solve-anything.tistory.com/entry/moving-quote-extra-fees-guide">이사 견적 비교하는 법 (유정 블로그)</a></p>
   <p class="rk-crosslink" style="margin:12px 0 0;font-size:13px;line-height:1.5"><a href="/rankingking/" style="color:inherit;text-decoration:underline">🏆 오늘 17개 쇼핑몰에서 제일 많이 팔린 상품 — 랭킹킹</a></p>
 </footer>
-<script>(function(){var s=document.querySelector('.ad-slot'),i=s&&s.querySelector('ins.adsbygoogle');if(!i)return;var f=function(){var st=i.getBoundingClientRect();if(i.getAttribute('data-ad-status')==='filled'||i.querySelector('iframe')){s.hidden=false;return;}if(i.getAttribute('data-ad-status')==='unfilled'||st.height<12){s.hidden=true;}};setTimeout(f,5000);if(window.MutationObserver)new MutationObserver(f).observe(i,{attributes:true,attributeFilter:['data-ad-status'],childList:true,subtree:true});})();</script>
 <script src="/visit.js" defer></script>
 <!-- site-legal:start -->
 <nav class="site-legal" aria-label="사이트 안내" style="display:block;clear:both;text-align:center;padding:14px 16px 28px;font-size:12.5px;line-height:1.8;opacity:.8"><a href="/" style="color:inherit;text-decoration:underline;margin:0 6px">생활 도구 모음</a>·<a href="/about.html" style="color:inherit;text-decoration:underline;margin:0 6px">소개</a>·<a href="/privacy.html" style="color:inherit;text-decoration:underline;margin:0 6px">개인정보처리방침</a>·<a href="/contact.html" style="color:inherit;text-decoration:underline;margin:0 6px">문의</a></nav>
 <!-- site-legal:end -->
+<script src="/bench-ux.js" defer></script>
+
+<nav class="site-trust" aria-label="사이트 운영 정보" style="max-width:900px;margin:0 auto;padding:14px 18px 26px;font-size:13px;line-height:1.7;color:#6b7280;text-align:center"><a href="/" style="color:#1d4ed8;text-decoration:none;margin:0 6px">홈</a> · <a href="/about.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">사이트 소개</a> · <a href="/privacy.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">개인정보처리방침</a> · <a href="/terms.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">이용약관</a> · <a href="/contact.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">문의·오류 신고</a></nav>
 </body>
 </html>

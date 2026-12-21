@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="google-adsense-account" content="ca-pub-1228559005793652">
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1228559005793652" crossorigin="anonymous"></script>
 <title>REACTION ARENA — Reaction Time Test &amp; 1v1 Speed Challenge</title>
 <meta name="description" content="Test your 5-round reaction speed in milliseconds. Unlock 9 global tiers from BRONZE to MYTHIC and challenge friends with a 1v1 rival link.">
 <meta name="keywords" content="reaction time test, reflex test, click speed test, human benchmark alternative, ms reaction test, 1v1 reflex game, gaming reflex test, reaction speed tier">
@@ -47,7 +46,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@500;700;800&display=swap">
-<link rel="stylesheet" href="./styles.css?v=2.1.0">
+<link rel="stylesheet" href="./styles.css?v=2.1.1">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebApplication","name":"REACTION ARENA","alternateName":"REFLEX DUEL","url":"https://sw391011-png.github.io/reflex/","applicationCategory":"GameApplication","operatingSystem":"Any","browserRequirements":"JavaScript","inLanguage":["en","ko","ja","zh","es","fr","de","pt"],"description":"Free browser reaction-speed test: five rounds, one millisecond average, a log-normal global percentile model, nine tiers from BRONZE to MYTHIC, a 1v1 rival challenge link, a 1080x1350 result card, and a 1.00-second precision mode in eight languages.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["5-round reaction duel with false-start detection","Global Top % from a log-normal distribution (median 273 ms)","9 tiers: MYTHIC, CHALLENGER, GRANDMASTER, MASTER, DIAMOND, PLATINUM, GOLD, SILVER, BRONZE","1v1 rival challenge link with win/lose verdict","1080x1350 PNG result card","Precision stop mode (1.00 second)","8 languages with automatic detection","Device-local records, streaks and match log"]}
 </script>
@@ -77,6 +76,7 @@
         <option value="de">DE Deutsch</option>
         <option value="pt">PT Português</option>
       </select>
+      <button type="button" class="theme-toggle" id="cvdBtn" aria-label="Color-blind mode" aria-pressed="false" title="Color-blind mode">👁</button>
       <button type="button" class="theme-toggle" id="soundBtn" aria-label="Sound on or off" aria-pressed="true">🔊</button>
       <button type="button" class="theme-toggle" id="themeBtn" aria-label="Toggle theme" aria-pressed="false">🌙</button>
     </div>
@@ -137,20 +137,17 @@
           <li data-i18n="how2">Tap the instant it turns green. An early tap is a false start and does not count.</li>
           <li data-i18n="how3">Five clean rounds are averaged, then mapped to a global top % and a tier.</li>
           <li data-i18n="how4">Send the challenge link and let a friend try to beat your milliseconds.</li>
+          <li>No account is needed: your best times stay in this browser, and the share card is drawn on your device.</li>
         </ul>
         <p class="fine" data-i18n="fine">Percentiles use a log-normal model (median 273 ms, sigma 0.23). Country rows are approximate community references, not visitors of this site. Device input and display latency are included in your time.</p>
       </section>
 
-      <section class="ad" aria-label="Advertisement">
-        <ins class="adsbygoogle" style="display:block;width:100%;min-height:90px" data-ad-client="ca-pub-1228559005793652" data-ad-format="auto" data-full-width-responsive="true"></ins>
-        <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-      </section>
 
       <nav class="links" aria-label="More tools">
         <a class="link-card" href="/brain/"><span class="lc-ico" aria-hidden="true">🧠</span><span class="lc-body"><b>Today's Brain</b><small>30-second condition test</small></span></a>
         <a class="link-card" href="/percent/"><span class="lc-ico" aria-hidden="true">📊</span><span class="lc-body"><b>Top X%?</b><small>Compare with the average</small></span></a>
         <a class="link-card" href="/yangsim/"><span class="lc-ico" aria-hidden="true">😇</span><span class="lc-body"><b>Conscience Test</b><small>20 questions, 6 types</small></span></a>
-        <a class="link-card" href="/hub/"><span class="lc-ico" aria-hidden="true">🧰</span><span class="lc-body"><b>All tools</b><small>Dashboard</small></span></a>
+        <a class="link-card" href="/start/"><span class="lc-ico" aria-hidden="true">🧰</span><span class="lc-body"><b>All tools</b><small>Dashboard</small></span></a>
       </nav>
     </section>
 
@@ -198,7 +195,7 @@
   <footer class="foot">
     <p class="foot-brand">⚡ REACTION ARENA</p>
     <p class="foot-note" data-i18n="footer">Free reaction test. Times depend on your device; ranked runs need 5 clean rounds.</p>
-    <p class="foot-links"><a href="/">Home</a><a href="/hub/">All tools</a><a href="/privacy.html">Privacy</a><a href="/reflex/?lang=en">EN</a></p>
+    <p class="foot-links"><a href="/">Home</a><a href="/start/">All tools</a><a href="/privacy.html">Privacy</a><a href="/reflex/?lang=en">EN</a></p>
     <p class="foot-copy">© 2026 REACTION ARENA · design by Muse AI</p>
     <p class="rk-crosslink" style="margin:12px 0 0;font-size:13px;line-height:1.5"><a href="/rankingking/" style="color:inherit;text-decoration:underline">🏆 오늘 17개 쇼핑몰에서 제일 많이 팔린 상품 — 랭킹킹</a></p>
   </footer>
@@ -219,11 +216,13 @@
 <canvas id="cardCanvas" width="1080" height="1350" hidden></canvas>
 
 <script src="/visit.js" defer></script>
-<script src="./i18n.js?v=2.1.0" defer></script>
+<script src="./i18n.js?v=2.1.1" defer></script>
 <script src="./engine.js?v=2.1.0" defer></script>
-<script src="./app.js?v=2.1.0" defer></script>
+<script src="./app.js?v=2.1.1" defer></script>
 <!-- site-legal:start -->
 <nav class="site-legal" aria-label="사이트 안내" style="display:block;clear:both;text-align:center;padding:14px 16px 28px;font-size:12.5px;line-height:1.8;opacity:.8"><a href="/" style="color:inherit;text-decoration:underline;margin:0 6px">생활 도구 모음</a>·<a href="/about.html" style="color:inherit;text-decoration:underline;margin:0 6px">소개</a>·<a href="/privacy.html" style="color:inherit;text-decoration:underline;margin:0 6px">개인정보처리방침</a>·<a href="/contact.html" style="color:inherit;text-decoration:underline;margin:0 6px">문의</a></nav>
 <!-- site-legal:end -->
+
+<nav class="site-trust" aria-label="사이트 운영 정보" style="max-width:900px;margin:0 auto;padding:14px 18px 26px;font-size:13px;line-height:1.7;color:#6b7280;text-align:center"><a href="/" style="color:#1d4ed8;text-decoration:none;margin:0 6px">홈</a> · <a href="/about.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">사이트 소개</a> · <a href="/privacy.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">개인정보처리방침</a> · <a href="/terms.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">이용약관</a> · <a href="/contact.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">문의·오류 신고</a></nav>
 </body>
 </html>

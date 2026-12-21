@@ -27,8 +27,8 @@
 <meta name="twitter:title" content="대출이자 계산기 — 월 납입금·총이자 비교">
 <meta name="twitter:description" content="원리금균등·원금균등·만기일시상환을 같은 조건으로 비교하는 대출이자 계산기.">
 <link rel="icon" href="./assets/app-icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="./style.css?v=3">
-<script defer src="./app.js?v=3"></script>
+<link rel="stylesheet" href="./style.css?v=4">
+<script defer src="./app.js?v=4"></script>
 <style>
 .action-tool { box-sizing:border-box; max-inline-size:min(100% - 24px, 65rem); margin:1rem auto; padding:.7rem .9rem; border:1px solid currentColor; border-color:color-mix(in srgb, currentColor 25%, transparent); border-radius:12px; overflow-wrap:anywhere; grid-column:1/-1; }
 .action-tool summary { cursor:pointer; font-weight:700; padding:.25rem 0; }
@@ -125,6 +125,7 @@
           <div><dt>총이자</dt><dd id="total-interest">–</dd></div>
           <div><dt>원금 포함 총상환액</dt><dd id="total-paid">–</dd></div>
         </dl>
+        <p class="tradeoff" id="tradeoff" hidden></p>
       </div>
       <div class="result-actions">
         <button type="button" id="copy">결과 복사</button>
@@ -141,12 +142,57 @@
     <p id="compare-note" class="small" aria-live="polite"></p>
   </section>
 
+  <section id="charts" aria-labelledby="charts-title" hidden>
+    <div class="heading"><div><p class="tag">상환 흐름 그래프</p><h2 id="charts-title" tabindex="-1">월별 잔액과 원금·이자 비중</h2></div><span id="chart-method" class="tag">원리금균등</span></div>
+    <div class="chart-panel panel">
+      <div class="chart-legend" aria-hidden="true"><span class="lg lg-bal"></span>남은 원금 <span class="lg lg-prin"></span>원금 <span class="lg lg-int"></span>이자</div>
+      <div id="loan-chart"></div>
+      <p class="small" id="chart-note">위: 회차별 남은 원금 · 아래: 회차별 납입액 중 원금(초록)과 이자(주황) 비중</p>
+    </div>
+  </section>
+
+  <section id="prepay" aria-labelledby="prepay-title" hidden>
+    <div class="heading"><div><p class="tag">중도상환 시뮬레이터</p><h2 id="prepay-title" tabindex="-1">중간에 갚으면 이자를 얼마나 아낄까?</h2></div></div>
+    <p class="support">위 대출 조건 그대로, N회차 후 일부를 미리 갚았을 때 기간 단축과 월 상환액 감소를 비교해요. 수수료는 상환금액 × 수수료율 × 남은 면제기간 비율로 추정해요.</p>
+    <div class="prepay-grid">
+      <div class="panel">
+        <div class="fields pp-fields">
+          <div class="field"><label for="pp-month">몇 회차 후 상환</label><div class="group suffix"><input id="pp-month" type="text" inputmode="numeric" value="12" autocomplete="off"><span aria-hidden="true">회</span></div></div>
+          <div class="field"><label for="pp-amount">상환 금액</label><div class="group suffix"><input id="pp-amount" type="text" inputmode="numeric" value="500" autocomplete="off"><span aria-hidden="true">만원</span></div></div>
+          <div class="field"><label for="pp-fee">중도상환수수료율</label><div class="group suffix"><input id="pp-fee" type="text" inputmode="decimal" value="1.2" autocomplete="off"><span aria-hidden="true">%</span></div></div>
+          <div class="field"><label for="pp-exempt">수수료 면제기간</label><div class="group suffix"><input id="pp-exempt" type="text" inputmode="numeric" value="3" autocomplete="off"><span aria-hidden="true">년</span></div></div>
+        </div>
+        <fieldset>
+          <legend>상환 후 어떻게 할까요?</legend>
+          <div class="methods pp-modes">
+            <label><input name="pp-mode" type="radio" value="term" checked><span>기간 단축</span></label>
+            <label><input name="pp-mode" type="radio" value="reduce"><span>월 상환액 감소</span></label>
+          </div>
+        </fieldset>
+        <p id="pp-error" class="error" role="status" hidden></p>
+      </div>
+      <div class="panel result" id="prepay-result">
+        <div id="prepay-live" role="status" aria-live="polite">
+          <p id="pp-caption">아끼는 이자</p>
+          <strong id="pp-saved">–</strong>
+          <dl>
+            <div><dt>중도상환수수료</dt><dd id="pp-fee-out">–</dd></div>
+            <div><dt>수수료 뺀 순 절약</dt><dd id="pp-net">–</dd></div>
+            <div><dt>바뀐 총이자</dt><dd id="pp-new-interest">–</dd></div>
+            <div><dt>남은 기간 · 월 납입</dt><dd id="pp-after">–</dd></div>
+          </dl>
+        </div>
+        <p id="pp-note" class="small"></p>
+      </div>
+    </div>
+  </section>
+
   <section id="schedule" aria-labelledby="schedule-title" hidden>
     <div class="heading schedule-head">
       <div><p class="tag">월별 내역 · 원 단위</p><h2 id="schedule-title" tabindex="-1">상환 스케줄</h2></div>
       <button type="button" id="csv">전체 CSV 내려받기</button>
     </div>
-    <div class="table-wrap" role="region" aria-label="월별 상환 스케줄. 모바일에서 가로 스크롤 가능" tabindex="0">
+    <div class="table-wrap" role="region" aria-label="월별 상환 스케줄" tabindex="0">
       <table>
         <caption id="table-caption">월별 상환 내역</caption>
         <thead><tr><th scope="col">회차</th><th scope="col">납입액</th><th scope="col">원금</th><th scope="col">이자</th><th scope="col">남은 원금</th></tr></thead>
@@ -283,7 +329,7 @@
 
 <footer class="shell">
   <p>갚는금액 · 금융상품 추천이 아닌 참고용 계산 도구 · 입력한 조건은 브라우저 밖으로 나가지 않아요.</p>
-  <p class="foot-links"><a href="https://solve-anything.tistory.com/">유정 블로그의 다른 계산 도구</a> · <a href="https://sw391011-png.github.io/hub/">전체 도구 모음</a></p>
+  <p class="foot-links"><a href="https://solve-anything.tistory.com/">유정 블로그의 다른 계산 도구</a> · <a href="https://sw391011-png.github.io/start/">전체 도구 모음</a></p>
   <p class="rk-crosslink" style="margin:12px 0 0;font-size:13px;line-height:1.5"><a href="/rankingking/" style="color:inherit;text-decoration:underline">🏆 오늘 17개 쇼핑몰에서 제일 많이 팔린 상품 — 랭킹킹</a></p>
 </footer>
 <script>(function(){var s=document.querySelector('.ad-slot'),i=s&&s.querySelector('ins.adsbygoogle');if(!i)return;var f=function(){var st=i.getBoundingClientRect();if(i.getAttribute('data-ad-status')==='filled'||i.querySelector('iframe')){s.hidden=false;return;}if(i.getAttribute('data-ad-status')==='unfilled'||st.height<12){s.hidden=true;}};setTimeout(f,5000);if(window.MutationObserver)new MutationObserver(f).observe(i,{attributes:true,attributeFilter:['data-ad-status'],childList:true,subtree:true});})();</script>
@@ -291,5 +337,7 @@
 <!-- site-legal:start -->
 <nav class="site-legal" aria-label="사이트 안내" style="display:block;clear:both;text-align:center;padding:14px 16px 28px;font-size:12.5px;line-height:1.8;opacity:.8"><a href="/" style="color:inherit;text-decoration:underline;margin:0 6px">생활 도구 모음</a>·<a href="/about.html" style="color:inherit;text-decoration:underline;margin:0 6px">소개</a>·<a href="/privacy.html" style="color:inherit;text-decoration:underline;margin:0 6px">개인정보처리방침</a>·<a href="/contact.html" style="color:inherit;text-decoration:underline;margin:0 6px">문의</a></nav>
 <!-- site-legal:end -->
+
+<nav class="site-trust" aria-label="사이트 운영 정보" style="max-width:900px;margin:0 auto;padding:14px 18px 26px;font-size:13px;line-height:1.7;color:#6b7280;text-align:center"><a href="/" style="color:#1d4ed8;text-decoration:none;margin:0 6px">홈</a> · <a href="/about.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">사이트 소개</a> · <a href="/privacy.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">개인정보처리방침</a> · <a href="/terms.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">이용약관</a> · <a href="/contact.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">문의·오류 신고</a></nav>
 </body>
 </html>

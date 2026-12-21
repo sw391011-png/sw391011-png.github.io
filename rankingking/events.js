@@ -15,7 +15,8 @@
     emart: "이마트", oliveyoung: "올리브영", naver: "네이버", musinsa: "무신사", kurly: "마켓컬리",
     kakao: "카카오", daiso: "다이소", uniqlo: "유니클로", nike: "나이키", samsung: "삼성",
     yes24: "예스24", aladin: "알라딘", hwahae: "화해", hanssem: "한샘", costco: "코스트코",
-    nobrand: "노브랜드", aliexpress: "알리익스프레스", kia: "기아", hyundai: "현대자동차"
+    nobrand: "노브랜드", aliexpress: "알리익스프레스", kia: "기아", hyundai: "현대자동차",
+    muji: "무인양품", topten: "탑텐"
   };
 
   var state = {

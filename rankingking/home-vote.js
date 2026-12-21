@@ -4,7 +4,8 @@
   function start() {
     const root = document.getElementById("homeVote");
     const auth = window.RKAuth;
-    if (!root || !auth) return;
+    // 기능 플래그가 켜진 빌드에서만 RPC를 호출한다(미설치 Supabase 함수 404 방지).
+    if (!root || root.dataset.enabled !== "1" || !auth) return;
     const date = new Intl.DateTimeFormat("sv-SE", {timeZone:"Asia/Seoul", year:"numeric", month:"2-digit", day:"2-digit"});
     const args = {p_day:root.dataset.day, p_product:root.dataset.product};
     if (date.format() !== args.p_day) return;

@@ -93,7 +93,7 @@ button{border:1px solid transparent;border-radius:8px;padding:7px 11px;font-weig
 .copy-fallback{width:100%;min-height:120px;margin:4px 0 10px}
 footer{padding:5px 0 24px;color:var(--muted);font-size:.88rem}
 .ad-slot{margin:6px 0 22px;padding:8px 0 0;border-top:1px solid var(--line)}
-.ad-label{display:block;font-size:.72rem;letter-spacing:.08em;color:#8fa3b2;margin-bottom:4px}
+.ad-label{display:block;font-size:0.75rem;letter-spacing:.08em;color:#8fa3b2;margin-bottom:4px}
 .mobilebar{display:none}
 @media(max-width:740px){
   .layout{display:block}
@@ -111,7 +111,7 @@ footer{padding:5px 0 24px;color:var(--muted);font-size:.88rem}
   h1{font-size:1.95rem}
   .top{min-height:56px}
   .brand{font-size:.96rem}
-  .save-state{font-size:.74rem;padding:2px 7px}
+  .save-state{font-size:0.75rem;padding:2px 7px}
   .section-line{align-items:flex-start}
   .line-actions{width:100%}
   .line-actions button{flex:1}
@@ -130,4 +130,63 @@ footer{padding:5px 0 24px;color:var(--muted);font-size:.88rem}
 }
 
 /* 광고가 채워지지 않으면 빈 영역을 남기지 않음 */
-.ad-slot:has(ins.adsbygoogle:empty){display:none}
+
+/* ==== bench-ux 2026-12-21: 공통 접근성·터치 타깃·표 스크롤 힌트 ==== */
+.bench-scrollwrap{position:relative;max-width:100%}
+.bench-tbl-hint{display:none;margin:0 0 6px;font-size:12.5px;font-weight:700;line-height:1.4;text-align:right;opacity:.78}
+.bench-scrollwrap.is-overflow>.bench-tbl-hint{display:block}
+.bench-scrollwrap.is-overflow::after{content:"";position:absolute;top:0;right:0;bottom:0;width:28px;pointer-events:none;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.92));border-radius:0 12px 12px 0;z-index:1}
+@media (prefers-color-scheme:dark){.bench-scrollwrap.is-overflow::after{background:linear-gradient(90deg,rgba(24,24,28,0),rgba(24,24,28,.9))}}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+.foot-links{flex-wrap:wrap;gap:4px 10px}
+.foot-links a,.site-legal a{display:inline-flex;align-items:center;min-height:44px;padding-inline:4px}
+.chip-sm,.mode-tab,.tab,.cat-tab{min-height:44px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;scroll-behavior:auto !important}}
+
+
+/* ==== 2026-12-21 2단계: 설비 운전 상태 표·인수 품목 체크·이전 기록/JSON 백업·터치 44px ==== */
+.equip-list{display:flex;flex-direction:column;gap:8px;margin:8px 0}
+.equip-row{display:grid;grid-template-columns:1.5fr .9fr .8fr .6fr 1.4fr auto;gap:6px;align-items:end;padding:8px;border:1px solid var(--edge,#d7dbd4);border-radius:10px;background:var(--paper,#fff)}
+.equip-row label{display:flex;flex-direction:column;gap:2px;font-size:.74rem;font-weight:700;color:var(--muted,#6b7280);min-width:0}
+.equip-row input,.equip-row select{width:100%;min-width:0;min-height:44px;border:1px solid var(--edge,#d7dbd4);border-radius:8px;padding:4px 8px;font-size:.86rem;background:var(--paper,#fff);color:inherit;font-family:inherit}
+.equip-row button{min-width:44px;min-height:44px;border:1px solid var(--edge,#d7dbd4);border-radius:8px;background:transparent;cursor:pointer}
+@media(max-width:760px){ .equip-row{grid-template-columns:1fr 1fr} .equip-row label:nth-child(1){grid-column:1 / -1} .equip-row label:nth-child(5){grid-column:1 / -1} .equip-row button{justify-self:end} }
+.handover{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}
+.handover .check{min-height:44px;display:inline-flex;align-items:center;gap:6px;font-weight:700}
+.handover .check input{width:22px;height:22px}
+.ho-other{display:flex;align-items:center;gap:6px;flex:1 1 220px;min-height:44px;font-size:.84rem;font-weight:700}
+.ho-other input{flex:1;min-width:0;min-height:44px;border:1px solid var(--edge,#d7dbd4);border-radius:8px;padding:4px 8px;font-size:.86rem;background:var(--paper,#fff);color:inherit}
+.rep-equip{margin:10px 0 0;padding:10px 12px;border:1px solid var(--edge,#d7dbd4);border-radius:10px}
+.rep-equip h3{margin:0 0 4px;font-size:.9rem}
+.rep-equip table{width:100%;border-collapse:collapse;font-size:.82rem}
+.rep-equip th,.rep-equip td{padding:4px 6px;border-bottom:1px solid var(--edge,#e5e7eb);text-align:left;vertical-align:top}
+.rep-equip .st{font-weight:800;white-space:nowrap}
+.rep-equip .st.run{color:#047857}
+.rep-equip .st.stop{color:#b91c1c}
+.rep-equip .st.chk{color:#b45309}
+.rep-handover{margin:10px 0 0;font-size:.84rem;line-height:1.6}
+.rep-handover b{font-size:.9rem}
+.rep-handover .off{opacity:.55}
+.history{margin:16px 0 0}
+.history .section-line{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.history-list{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.history-item{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--edge,#d7dbd4);border-radius:10px}
+.history-item .hi-main{flex:1 1 200px;min-width:0}
+.history-item .hi-main b{display:block;font-size:.9rem}
+.history-item .hi-main small{color:var(--muted,#6b7280);font-size:.78rem;display:block;overflow-wrap:anywhere}
+.history-item button,.file-btn{min-height:44px;display:inline-flex;align-items:center;padding:6px 12px;border-radius:8px;border:1px solid var(--edge,#d7dbd4);background:var(--paper,#fff);cursor:pointer;font-weight:700;font-size:.84rem}
+.file-btn{position:relative;overflow:hidden}
+.file-btn input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.history-empty{font-size:.86rem;color:var(--muted,#6b7280);margin:0}
+button,.quiet,.primary,.file-btn{min-height:44px}
+
+
+/* ==== 2026-12-21 2단계 마무리: 공통 터치 타깃 44px 보강 ==== */
+.site-foot a,.foot a,footer a,.foot-links a,.site-legal a,.rk-crosslink a,a[href*="rankingking"],a[href^="/"]:not(.brand):not(.logo){display:inline-flex;align-items:center;min-height:44px}
+.site-foot p a,.foot a{padding-inline:2px}
+header a,.brand,.logo,.mast a{min-height:44px;display:inline-flex;align-items:center}
+summary{min-height:44px}
+.action-tool label{min-height:44px;display:flex;align-items:center;gap:6px}
+.action-tool input[type=checkbox]{width:22px;height:22px}
+.vr-add{min-height:44px}
+.mode-tab,.tab,a[role="tab"],button[role="tab"]{min-width:44px}

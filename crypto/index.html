@@ -31,7 +31,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="style.css?v=1.0.40">
+<link rel="stylesheet" href="style.css?v=1.0.43">
 </head>
 <body>
 <a class="skip-link" href="#scannerTable">마켓 스캐너로 바로 가기</a>
@@ -52,6 +52,7 @@
 </svg>
 
 <div class="app">
+  <h1 class="sr-only">코인 터미널 — 비트코인·이더리움·리플 실시간 시세와 지표</h1>
   <header class="topbar">
     <div class="brand">
       <span class="brand-mark" aria-hidden="true">◈</span>
@@ -118,7 +119,7 @@
       <p class="wb-hint">종목을 누르면 차트가 바뀝니다 · ★는 스캐너 상단 고정</p>
       <div class="watch-search">
         <svg width="13" height="13" aria-hidden="true"><use href="#i-search"/></svg>
-        <input type="search" id="watchFilter" placeholder="종목 필터" autocomplete="off" spellcheck="false">
+        <input type="search" id="watchFilter" placeholder="종목 필터" autocomplete="off" spellcheck="false" aria-label="관심종목 검색·필터">
       </div>
       <button class="mini-btn" id="addCoinBtn" title="코인 검색해서 관심종목에 추가"><svg width="12" height="12"><use href="#i-search"/></svg> 추가</button>
     </div>
@@ -132,7 +133,7 @@
         <div class="coin-id">
           <span class="coin-badge" id="chartSymbol">BTC</span>
           <div class="coin-title">
-            <h1 id="chartName">비트코인</h1>
+            <h2 id="chartName">비트코인</h2>
             <span class="coin-meta" id="chartMeta">업비트 · 원화</span>
           </div>
         </div>
@@ -166,13 +167,31 @@
         </div>
         <button class="mini-btn reset" id="chartReset" title="화면 배율 초기화">리셋</button>
       </div>
+      <div class="chart-mode-row">
+        <div class="seg small" aria-label="차트 엔진 선택">
+          <button type="button" data-chart-mode="pro" aria-pressed="false">프로 차트</button>
+          <button type="button" class="active" data-chart-mode="classic" aria-pressed="true">기본 차트</button>
+        </div>
+        <div class="pro-chart-tools" id="proChartTools" hidden aria-label="프로 차트 도구">
+          <label for="proChartType" class="sr-only">차트 종류</label>
+          <select id="proChartType" aria-label="차트 종류"><option value="candles">캔들</option><option value="hollow">빈 캔들</option><option value="heikin">하이킨아시</option><option value="bars">OHLC</option><option value="line">라인</option><option value="area">영역</option></select>
+          <button type="button" data-draw="cursor" class="on" aria-pressed="true" title="그리기 취소 및 커서">커서</button>
+          <button type="button" data-draw="trendline" aria-pressed="false">추세선</button>
+          <button type="button" data-draw="horizontal" aria-pressed="false">수평선</button>
+          <button type="button" data-draw="fibonacci" aria-pressed="false">피보나치</button>
+          <button type="button" data-draw="clear" title="현재 종목·시간봉의 모든 그리기 삭제">선 지우기</button>
+        </div>
+        <span class="chart-mode-status" id="chartModeStatus" role="status" aria-live="polite"></span>
+      </div>
       <div class="chart-wrap" id="chartWrap">
-        <canvas id="chart" aria-label="가격 차트"></canvas>
+        <canvas id="chart" aria-label="기본 가격 차트"></canvas>
+        <div id="funnestChart" class="funnest-chart" role="region" aria-label="프로 가격 차트" hidden></div>
         <div class="chart-tip" id="chartTip" aria-hidden="true"></div>
         <div class="chart-state" id="chartState">차트를 불러오는 중입니다…</div>
         <div class="chart-src" id="chartSource" hidden></div>
       </div>
       <div class="chart-legend" id="chartLegend">
+        <a id="funnestCredit" class="funnest-credit" href="https://charts.funnest.xyz/" target="_blank" rel="noopener noreferrer" hidden>Charts by Funnest</a>
         <span class="lg ma5">MA5 <b>—</b></span>
         <span class="lg ma20">MA20 <b>—</b></span>
         <span class="lg ma60">MA60 <b>—</b></span>
@@ -409,14 +428,14 @@
               <div class="field-row">
                 <label for="alertTarget">목표가 <small>이상</small></label>
                 <div class="field-with-btn">
-                  <input id="alertTarget" type="number" inputmode="decimal" min="0" step="any" placeholder="예: 70000000" autocomplete="off">
+                  <input id="alertTarget" type="number" inputmode="decimal" min="0" step="any" placeholder="예: 70000000" autocomplete="off" aria-label="목표가 (이상 도달 시 알림)">
                   <button class="mini-btn" data-fill-price="alertTarget" type="button">현재가</button>
                 </div>
               </div>
               <div class="field-row">
                 <label for="alertStop">손절가 <small>이하</small></label>
                 <div class="field-with-btn">
-                  <input id="alertStop" type="number" inputmode="decimal" min="0" step="any" placeholder="예: 62000000" autocomplete="off">
+                  <input id="alertStop" type="number" inputmode="decimal" min="0" step="any" placeholder="예: 62000000" autocomplete="off" aria-label="손절가 (이하 도달 시 알림)">
                   <button class="mini-btn" data-fill-price="alertStop" type="button">현재가</button>
                 </div>
               </div>
@@ -427,6 +446,14 @@
                 <button class="mini-btn" id="alertTestBtn" type="button">테스트</button>
               </div>
               <p class="tr-hint">관심종목·보유·알림 종목의 시세를 10초마다 확인해 도달하면 화면 알림·소리·브라우저 알림으로 알려 드립니다. 차트에 점선으로 표시되고, 브라우저를 닫으면 알림이 오지 않습니다.</p>
+              <div class="alert-persist" id="alertPersistNote">
+                <span class="ap-badge">지속성</span>
+                <p>알림 조건은 <b>이 브라우저(localStorage)에만 저장</b>되고, 탭을 열어 둘 때만 감시해요. 다른 기기·닫은 탭에서도 쓰려면 <b>조건 링크</b>로 저장·공유하세요 — 링크를 열면 조건이 복원돼요.</p>
+              </div>
+              <div class="alert-share">
+                <button class="mini-btn" id="alertShareBtn" type="button" aria-label="현재 등록된 알림 조건을 담은 링크 복사">🔗 알림 조건 링크 복사</button>
+                <span class="alert-share-status" id="alertShareStatus" role="status" aria-live="polite"></span>
+              </div>
             </div>
             <div class="tr-card">
               <div class="tr-card-head">
@@ -594,10 +621,10 @@
                 <button data-side="buy" class="active" role="tab" aria-selected="true">매수</button>
                 <button data-side="sell" role="tab" aria-selected="false">매도</button>
               </div>
-              <input id="jrPrice" type="number" inputmode="decimal" min="0" step="any" placeholder="가격" autocomplete="off">
+              <input id="jrPrice" type="number" inputmode="decimal" min="0" step="any" placeholder="가격" autocomplete="off" aria-label="매매 일지 가격">
               <button class="mini-btn" data-fill-price="jrPrice" type="button">현재가</button>
-              <input id="jrQty" type="number" inputmode="decimal" min="0" step="any" placeholder="수량" autocomplete="off">
-              <input id="jrMemo" type="text" maxlength="60" placeholder="메모 (선택)" autocomplete="off">
+              <input id="jrQty" type="number" inputmode="decimal" min="0" step="any" placeholder="수량" autocomplete="off" aria-label="매매 일지 수량">
+              <input id="jrMemo" type="text" maxlength="60" placeholder="메모 (선택)" autocomplete="off" aria-label="매매 일지 메모 (선택)">
               <button class="mini-btn primary" id="jrAddBtn" type="button">기록</button>
             </div>
             <ol class="journal-list" id="journalList"></ol>
@@ -606,7 +633,72 @@
       </div>
     </section>
 
-    <!-- 선물·청산 현황 -->
+    <!-- 가상자산 세금 안내 -->
+    <section class="panel tax-panel" id="taxPanel" aria-label="가상자산 세금 안내">
+      <div class="panel-head">
+        <div>
+          <h2>가상자산 세금 안내 <span class="badge-soft">2029.1.1 시행</span></h2>
+          <p class="panel-sub">2026.12.2 소득세법 개정으로 과세가 2년 추가 유예됐어요 · <b>2029년 1월 1일</b> 이후 양도·교환 분부터 적용</p>
+        </div>
+      </div>
+      <div class="tax-grid">
+        <div class="tax-facts">
+          <div class="tax-fact"><span>시행일</span><b>2029.1.1</b><em>이후 양도·교환·대체 분</em></div>
+          <div class="tax-fact"><span>기본공제</span><b>연 250만원</b><em>개인별 · 이월 불가</em></div>
+          <div class="tax-fact"><span>세율</span><b>22%</b><em>소득세 20% + 지방세 2%</em></div>
+          <div class="tax-fact"><span>손실 이월</span><b>3년</b><em>다음 해부터 3년간 공제</em></div>
+          <div class="tax-fact"><span>신고·납부</span><b>다음 해 5월</b><em>5월 1~31일 홈택스</em></div>
+          <div class="tax-fact"><span>과세 대상</span><b>국내·해외 모두</b><em>가상자산 간 교환도 포함</em></div>
+        </div>
+        <div class="tax-calc tr-card">
+          <div class="tr-card-head"><h3>간이 세금 계산기</h3></div>
+          <div class="field-row">
+            <label for="taxProfit">연간 양도차익 <small>원</small></label>
+            <div class="field-with-btn">
+              <input id="taxProfit" type="number" inputmode="numeric" min="0" step="10000" placeholder="예: 10000000" autocomplete="off" aria-label="연간 가상자산 양도차익 (원)">
+              <button class="mini-btn" id="taxClearBtn" type="button" aria-label="세금 계산기 입력 지우기">지우기</button>
+            </div>
+          </div>
+          <div class="field-row">
+            <label for="taxLoss">이월 공제 손실 <small>선택 · 원</small></label>
+            <input id="taxLoss" type="number" inputmode="numeric" min="0" step="10000" placeholder="없으면 비워 두세요" autocomplete="off" aria-label="이월 공제할 손실 (원)">
+          </div>
+          <p class="tax-result" id="taxOut" role="status" aria-live="polite">양도차익을 넣으면 예상 세금을 계산해요.</p>
+          <p class="tr-hint">양도차익 = 팔 때 가격 − 살 때 가격 − 거래 수수료 등 필요경비. 250만원 공제 후 22%를 곱한 간이 추정이에요. 금융투자소득세 전환 등 입법이 바뀌면 달라질 수 있으니 신고 전 홈택스·세무사 안내를 확인하세요.</p>
+        </div>
+      </div>
+    </section>
+
+    <script>
+(function () {
+  var p = document.getElementById('taxProfit');
+  var l = document.getElementById('taxLoss');
+  var out = document.getElementById('taxOut');
+  var clr = document.getElementById('taxClearBtn');
+  if (!p || !out) return;
+  function fmt(n) { return Math.round(n).toLocaleString('ko-KR') + '원'; }
+  function calc() {
+    var profit = Math.max(0, Number(p.value) || 0);
+    var loss = Math.max(0, Number(l ? l.value : 0) || 0);
+    if (!profit && !loss) { out.textContent = '양도차익을 넣으면 예상 세금을 계산해요.'; out.className = 'tax-result'; return; }
+    var net = Math.max(0, profit - loss);
+    var base = Math.max(0, net - 2500000);
+    var tax = Math.round(base * 0.22);
+    var local = Math.round(base * 0.02);
+    if (base <= 0) {
+      out.innerHTML = '이월 손실 공제 후 양도차익 ' + fmt(net) + ' → 기본공제 250만원 이하라 <b>세금 0원</b>';
+      out.className = 'tax-result ok';
+      return;
+    }
+    out.innerHTML = '과세표준 <b>' + fmt(base) + '</b> × 22% = 예상 세금 <b>' + fmt(tax) + '</b> <small>(소득세 ' + fmt(tax - local) + ' + 지방세 ' + fmt(local) + ')</small> · 세후 실수령 <b>' + fmt(profit - tax) + '</b>';
+    out.className = 'tax-result';
+  }
+  p.addEventListener('input', calc);
+  if (l) l.addEventListener('input', calc);
+  if (clr) clr.addEventListener('click', function () { p.value = ''; if (l) l.value = ''; calc(); p.focus(); });
+})();
+</script>
+<!-- 선물·청산 현황 -->
     <section class="panel futures" id="futuresPanel" aria-label="선물·청산 현황">
       <div class="panel-head fut-head">
         <div>
@@ -765,7 +857,7 @@
     </div>
     <div class="modal-search">
       <svg width="16" height="16" aria-hidden="true"><use href="#i-search"/></svg>
-      <input type="search" id="searchInput" placeholder="코인 이름 또는 심볼 (예: 수이, SUI, 볼타)" autocomplete="off" spellcheck="false">
+      <input type="search" id="searchInput" placeholder="코인 이름 또는 심볼 (예: 수이, SUI, 볼타)" autocomplete="off" spellcheck="false" aria-label="코인 이름 또는 심볼 검색">
     </div>
     <ul class="search-results" id="searchResults"></ul>
     <p class="hint">업비트 원화(KRW) 마켓 기준입니다. 선택하면 관심종목에 추가되고 차트가 열립니다.</p>
@@ -849,10 +941,12 @@ window.addEventListener('unhandledrejection', function (e) {
   window.__bootError = msg;
 });
 </script>
-<script type="module" src="app.js?v=1.0.40"></script>
+<script type="module" src="app.js?v=1.0.42"></script>
 <script src="/visit.js" defer></script>
 <!-- site-legal:start -->
 <nav class="site-legal" aria-label="사이트 안내" style="display:block;clear:both;text-align:center;padding:14px 16px 28px;font-size:12.5px;line-height:1.8;opacity:.8"><a href="/" style="color:inherit;text-decoration:underline;margin:0 6px">생활 도구 모음</a>·<a href="/about.html" style="color:inherit;text-decoration:underline;margin:0 6px">소개</a>·<a href="/privacy.html" style="color:inherit;text-decoration:underline;margin:0 6px">개인정보처리방침</a>·<a href="/contact.html" style="color:inherit;text-decoration:underline;margin:0 6px">문의</a></nav>
 <!-- site-legal:end -->
+
+<nav class="site-trust" aria-label="사이트 운영 정보" style="max-width:900px;margin:0 auto;padding:14px 18px 26px;font-size:13px;line-height:1.7;color:#6b7280;text-align:center"><a href="/" style="color:#1d4ed8;text-decoration:none;margin:0 6px">홈</a> · <a href="/about.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">사이트 소개</a> · <a href="/privacy.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">개인정보처리방침</a> · <a href="/terms.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">이용약관</a> · <a href="/contact.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">문의·오류 신고</a></nav>
 </body>
 </html>

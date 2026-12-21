@@ -520,7 +520,17 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
   border:1px solid var(--line-soft);border-radius:var(--r);
   background:linear-gradient(172deg,var(--panel),#0c131f);
   box-shadow:0 1px 0 rgba(255,255,255,.02);
+  overflow-x:auto;-webkit-overflow-scrolling:touch;
 }
+/* 표 보기 첫 열(서비스 이름) 가로 스크롤에도 고정 */
+.tbl th.c-name,.tbl td.c-name{
+  position:sticky;left:76px;z-index:2;
+  background:#0d1523;
+  box-shadow:1px 0 0 var(--line-soft),-8px 0 12px -10px rgba(0,0,0,.75) inset;
+}
+.tbl thead th.c-name{z-index:4;top:var(--topbar-h,72px);background:#0f1826}
+.row:hover td.c-name{background:#101a29}
+.row.is-sel td.c-name{background:#12203a}
 .tbl{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;font-size:12.5px}
 .tbl thead th{
   position:sticky;top:var(--topbar-h,72px);z-index:3;
@@ -657,6 +667,7 @@ body.has-sel .shell{padding-bottom:104px}
   .c-ms,.c-cat,.c-total{display:none}
   .c-check{width:34px}
   .c-fav{width:32px}
+  .tbl th.c-name,.tbl td.c-name{left:66px}
   .c-status{width:86px}
   .c-num{width:60px;font-size:11.6px}
   .c-act{width:104px}

@@ -33,7 +33,7 @@
 <meta name="twitter:image" content="https://sw391011-png.github.io/yangsim/og.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23120e2e'/%3E%3Ccircle cx='32' cy='32' r='19' fill='none' stroke='%235ff2c2' stroke-width='4'/%3E%3Cpath d='M24 27c0 5 3.6 9 8 12 4.4-3 8-7 8-12' fill='none' stroke='%23ffd166' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="./styles.css?v=1.0.5">
+<link rel="stylesheet" href="./styles.css?v=1.0.6">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebApplication","name":"양심 고백 테스트","url":"https://sw391011-png.github.io/yangsim/","applicationCategory":"GameApplication","operatingSystem":"Any","browserRequirements":"JavaScript 지원 브라우저","inLanguage":"ko","description":"한국인 일상 속 은밀한 습관 20개 중 해봤던 것을 체크하면 양심 점수 0~100점과 6단계 유형을 알려주는 무료 웹 테스트입니다. 점수와 유형만 공개되고 어떤 항목을 체크했는지는 공유되지 않습니다.","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"featureList":["20문항·4영역(직장·사회생활, 단톡·인간관계, 소비·가성비, 디지털 생활) 체크","양심 점수 0~100점과 6단계 유형 산출","영역별 성향 요약(체크 항목은 비공개)","결과 PNG 카드 저장(1080×1350)","친구 점수 비교 링크(?vs=점수&g=등급)","단톡방·스레드 공유 문구 원클릭 복사"]}
 </script>
@@ -111,7 +111,7 @@
     <div class="quiz-head">
       <div class="quiz-meta">
         <span class="quiz-area" id="quizArea">🏢 직장·사회생활</span>
-        <span class="quiz-count"><b id="quizDone">0</b> / 20</span>
+        <span class="quiz-count"><b id="quizDone">0</b> / 20 <span class="quiz-pct" id="quizPct">0%</span></span>
       </div>
       <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="20" aria-valuenow="0" aria-label="진행률">
         <div class="progress-fill" id="progressFill"></div>
@@ -129,6 +129,7 @@
 
   <!-- ③ 결과 -->
   <section class="screen result" id="screenResult" hidden>
+    <p class="result-notice" role="note">🎈 재미로 보는 테스트예요. 실제 성격·심리 진단이 아니고, 점수는 가볍게 즐기는 놀이예요.</p>
     <div class="vs-compare" id="vsCompare" hidden>
       <p class="vs-compare-label">친구와 맞붙은 결과</p>
       <div class="vs-compare-row">
@@ -284,5 +285,7 @@
 <!-- site-legal:start -->
 <nav class="site-legal" aria-label="사이트 안내" style="display:block;clear:both;text-align:center;padding:14px 16px 28px;font-size:12.5px;line-height:1.8;opacity:.8"><a href="/" style="color:inherit;text-decoration:underline;margin:0 6px">생활 도구 모음</a>·<a href="/about.html" style="color:inherit;text-decoration:underline;margin:0 6px">소개</a>·<a href="/privacy.html" style="color:inherit;text-decoration:underline;margin:0 6px">개인정보처리방침</a>·<a href="/contact.html" style="color:inherit;text-decoration:underline;margin:0 6px">문의</a></nav>
 <!-- site-legal:end -->
+
+<nav class="site-trust" aria-label="사이트 운영 정보" style="max-width:900px;margin:0 auto;padding:14px 18px 26px;font-size:13px;line-height:1.7;color:#6b7280;text-align:center"><a href="/" style="color:#1d4ed8;text-decoration:none;margin:0 6px">홈</a> · <a href="/about.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">사이트 소개</a> · <a href="/privacy.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">개인정보처리방침</a> · <a href="/terms.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">이용약관</a> · <a href="/contact.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">문의·오류 신고</a></nav>
 </body>
 </html>

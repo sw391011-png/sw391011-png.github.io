@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>뭐가 바뀌었지? — 생활서비스 요금·혜택 변경 비교 (프로토타입)</title>
-<meta name="description" content="OTT·배달·멤버십의 요금과 혜택이 언제, 어떻게 바뀌었는지 변경 전후로 비교해 보여주는 무료 서비스 프로토타입">
+<title>뭐가 바뀌었지? — 생활서비스 요금·혜택 변경 비교</title>
+<meta name="description" content="OTT·배달·멤버십의 요금과 혜택이 언제, 어떻게 바뀌었는지 변경 전후로 비교해 보여주는 무료 서비스">
 <link rel="canonical" href="https://sw391011-png.github.io/changes/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="뭐가 바뀌었지?">
@@ -12,9 +12,14 @@
 <meta property="og:url" content="https://sw391011-png.github.io/changes/">
 <meta property="og:title" content="뭐가 바뀌었지? — 생활서비스 요금·혜택 변경 비교">
 <meta property="og:description" content="OTT·배달·멤버십의 요금과 혜택이 언제, 어떻게 바뀌었는지 변경 전후로 비교해 보여주는 무료 서비스">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://sw391011-png.github.io/changes/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="뭐가 바뀌었지? — OTT·배달·멤버십 요금·혜택 변경 비교">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="뭐가 바뀌었지? — 생활서비스 요금·혜택 변경 비교">
 <meta name="twitter:description" content="OTT·배달·멤버십의 요금과 혜택이 언제, 어떻게 바뀌었는지 변경 전후로 비교해 보여주는 무료 서비스">
+<meta name="twitter:image" content="https://sw391011-png.github.io/changes/og.png">
 <style>
   :root{
     --bg:#f6f7f9; --card:#ffffff; --ink:#16181d; --muted:#6b7280; --line:#e5e7eb;
@@ -47,7 +52,7 @@
   .proto-flag{
     display:inline-block; margin-top:14px; padding:4px 10px; border-radius:999px;
     background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.22);
-    font-size:11.5px; color:#e5e7eb;
+    font-size:12px; color:#e5e7eb;
   }
 
   /* controls */
@@ -76,7 +81,7 @@
   /* summary strip */
   .strip{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:18px}
   .strip .box{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px 14px}
-  .strip .k{font-size:11.5px; color:var(--muted)}
+  .strip .k{font-size:12px; color:var(--muted)}
   .strip .v{font-size:19px; font-weight:800; letter-spacing:-.02em; margin-top:2px}
 
   /* cards */
@@ -90,7 +95,7 @@
   .svc{font-size:17px; font-weight:800; letter-spacing:-.01em; margin:0}
   .svc small{display:block; font-size:12px; font-weight:600; color:var(--muted); margin-top:3px}
   .badge{
-    font-size:11.5px; font-weight:700; padding:4px 9px; border-radius:999px; white-space:nowrap;
+    font-size:12px; font-weight:700; padding:4px 9px; border-radius:999px; white-space:nowrap;
     border:1px solid transparent;
   }
   .b-plan{background:#eff8ff; color:var(--plan); border-color:#b2ddff}      /* 시행 예정 */
@@ -104,7 +109,7 @@
   .compare{display:grid; grid-template-columns:1fr 1fr; gap:10px}
   .side{border:1px solid var(--line); border-radius:12px; padding:10px 12px; background:#fcfcfd}
   .side.now{border-color:#fecdca; background:#fffbfa}
-  .side .lab{font-size:11px; font-weight:700; color:var(--muted); letter-spacing:.02em}
+  .side .lab{font-size:12px; font-weight:700; color:var(--muted); letter-spacing:.02em}
   .side .val{font-size:15.5px; font-weight:800; margin-top:4px; line-height:1.35}
   .side .sub{font-size:12px; color:var(--muted); margin-top:3px}
   .arrow{display:none}
@@ -116,7 +121,7 @@
   details{border-top:1px dashed var(--line); padding-top:10px; margin-top:auto}
   details summary{cursor:pointer; font-size:13px; font-weight:700; color:var(--grey); list-style:none}
   details summary::-webkit-details-marker{display:none}
-  details summary::after{content:" ▾"; font-size:11px}
+  details summary::after{content:" ▾"; font-size:12px}
   details[open] summary::after{content:" ▴"}
   .detail{font-size:12.5px; color:var(--muted); margin-top:8px; display:grid; gap:4px}
   .detail dt{display:inline; font-weight:700; color:var(--grey)}
@@ -149,20 +154,20 @@
     display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px;
   }
   .calc-total .t{border:1px solid var(--line); border-radius:12px; padding:14px; background:#111827; color:#fff}
-  .calc-total .t .k{font-size:11.5px; color:#c7d2fe}
+  .calc-total .t .k{font-size:12px; color:#c7d2fe}
   .calc-total .t .v{font-size:24px; font-weight:900; letter-spacing:-.02em; margin-top:2px}
-  .calc-note{font-size:11.5px; color:var(--muted); margin-top:10px}
+  .calc-note{font-size:12px; color:var(--muted); margin-top:10px}
 
   /* watch table */
   table{width:100%; border-collapse:collapse; font-size:13px}
   th,td{text-align:left; padding:10px 8px; border-bottom:1px solid var(--line); vertical-align:top}
-  th{font-size:11.5px; color:var(--muted); font-weight:700; letter-spacing:.02em; background:#fbfbfc}
-  td .mode{font-size:11px; font-weight:800; padding:3px 7px; border-radius:6px; white-space:nowrap}
+  th{font-size:12px; color:var(--muted); font-weight:700; letter-spacing:.02em; background:#fbfbfc}
+  td .mode{font-size:12px; font-weight:800; padding:3px 7px; border-radius:6px; white-space:nowrap}
   .m-auto{background:#ecfdf3; color:var(--down)}
   .m-cond{background:#fffaeb; color:var(--hold)}
   .m-manual{background:#f2f4f7; color:var(--grey)}
   .m-out{background:#fef3f2; color:var(--up)}
-  .urlcell{font-size:11.5px; color:var(--muted); word-break:break-all}
+  .urlcell{font-size:12px; color:var(--muted); word-break:break-all}
   .table-scroll{overflow-x:auto}
 
   /* footer */
@@ -187,7 +192,7 @@
     .card,.panel{break-inside:avoid; box-shadow:none}
   }
 </style>
-<meta name="google-adsense-account" content="ca-pub-1228559005793652"><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1228559005793652" crossorigin="anonymous"></script>
+
 <style>
 .action-tool { box-sizing:border-box; max-inline-size:min(100% - 24px, 65rem); margin:1rem auto; padding:.7rem .9rem; border:1px solid currentColor; border-color:color-mix(in srgb, currentColor 25%, transparent); border-radius:12px; overflow-wrap:anywhere; grid-column:1/-1; }
 .action-tool summary { cursor:pointer; font-weight:700; padding:.25rem 0; }
@@ -202,9 +207,59 @@
 .action-tool button { justify-self:start; padding:.5rem .75rem; min-height:2.75rem; font:inherit; color:inherit; background:transparent; border:1px solid currentColor; border-radius:8px; cursor:pointer; }
 .action-tool [hidden] { display:none; }
 .action-tool output { font-weight:600; }
+
+
+  /* ==== 2026-12-21 2단계: 요금 비교표·인상률 차트·조합 계산기·skip·터치 44px ==== */
+  .skip-link{position:absolute;left:-9999px;top:0;background:var(--accent);color:#fff;padding:10px 16px;z-index:99;border-radius:0 0 12px 0}
+  .skip-link:focus{left:0}
+  summary{min-height:44px}
+  .site-foot a,.foot a,footer a,.foot-links a,.site-legal a,.rk-crosslink a{display:inline-flex;align-items:center;min-height:44px}
+  header a,.brand,.logo{min-height:44px;display:inline-flex;align-items:center}
+  .chips{flex-wrap:wrap;overflow-x:visible}
+  .chip{min-height:44px;padding:8px 14px}
+  .btn{min-height:44px}
+  .calc-item{min-height:44px}
+  .calc-item input{width:22px;height:22px}
+  .searchrow input{min-height:44px}
+  .table-scroll a,.panel a{display:inline-flex;align-items:center;min-height:44px}
+  .price-table{width:100%;border-collapse:collapse;font-size:13px;min-width:640px;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .price-table th,.price-table td{padding:10px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;line-height:1.45}
+  .price-table thead th{background:#f1f3f7;font-size:12.5px;color:var(--muted);white-space:nowrap}
+  .price-table tbody th{font-weight:800;white-space:nowrap}
+  .price-table .num{font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .rate-bars{display:flex;flex-direction:column;gap:10px}
+  .rate-row{display:grid;grid-template-columns:minmax(140px,1.2fr) 2fr auto;gap:6px 10px;align-items:center;font-size:13px}
+  .rate-k{font-weight:700;line-height:1.35}
+  .rate-k small{display:block;font-weight:600;color:var(--muted);font-size:12.5px}
+  .rate-track{height:14px;border-radius:999px;background:#e9edf3;overflow:hidden}
+  .rate-fill{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#2563eb,#60a5fa)}
+  .rate-fill.past{background:#9aa5b5}
+  .rate-v{font-weight:900;color:var(--up);white-space:nowrap;font-variant-numeric:tabular-nums}
+  .rate-d{grid-column:2 / 4;font-size:12px;color:var(--muted);margin-top:-4px}
+  .subcalc-title{margin:22px 0 4px;font-size:16px;font-weight:800;letter-spacing:-.01em}
+  .combo-list{display:flex;flex-direction:column;gap:8px;margin:10px 0 12px}
+  .combo-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:13.5px;font-weight:700}
+  .combo-row.is-on{border-color:#2563eb;background:#eef4ff}
+  .combo-row .nm small{margin-left:6px;font-weight:600;color:var(--muted);font-size:12px}
+  .combo-row select{min-height:44px;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font-size:13.5px;font-weight:700}
+  @media (max-width:640px){ .rate-row{grid-template-columns:1fr auto} .rate-track{grid-column:1 / 3} .rate-d{grid-column:1 / 3} }
+
+/* ==== bench-ux 2026-12-21: 공통 접근성·터치 타깃·표 스크롤 힌트 ==== */
+.bench-scrollwrap{position:relative;max-width:100%}
+.bench-tbl-hint{display:none;margin:0 0 6px;font-size:12.5px;font-weight:700;line-height:1.4;text-align:right;opacity:.78}
+.bench-scrollwrap.is-overflow>.bench-tbl-hint{display:block}
+.bench-scrollwrap.is-overflow::after{content:"";position:absolute;top:0;right:0;bottom:0;width:28px;pointer-events:none;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.92));border-radius:0 12px 12px 0;z-index:1}
+@media (prefers-color-scheme:dark){.bench-scrollwrap.is-overflow::after{background:linear-gradient(90deg,rgba(24,24,28,0),rgba(24,24,28,.9))}}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+.foot-links{flex-wrap:wrap;gap:4px 10px}
+.foot-links a,.site-legal a{display:inline-flex;align-items:center;min-height:44px;padding-inline:4px}
+.chip-sm,.mode-tab,.tab,.cat-tab{min-height:44px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;scroll-behavior:auto !important}}
+
 </style>
 </head>
 <body>
+<a class="skip-link" href="#grid">본문으로 바로 가기</a>
 
 <header class="top">
   <div class="wrap">
@@ -213,8 +268,8 @@
       <span class="tag">생활서비스 요금·혜택 변경 비교</span>
     </div>
     <p class="lede">가격은 오르고, 혜택은 줄고. 모르고 손해 보지 않도록 — 내가 쓰는 구독·멤버십의 <b>가격, 혜택, 이용 조건</b> 변화를 공식 자료를 바탕으로 비교해 드립니다.</p>
-    <div class="meta-line">기준 확인일 2026-12-11 · 표시된 변경은 공식 공지 또는 언론 보도로 확인한 것만 수록</div>
-    <span class="proto-flag">1단계 검증용 프로토타입 · 실제 서비스 아님 · 결제·회원가입 없음</span>
+    <div class="meta-line">기준 확인일 2026-12-21 · 표시된 변경은 공식 공지 또는 언론 보도로 확인한 것만 수록</div>
+    <span class="proto-flag">무료 정보 비교 · 결제·회원가입 없음</span>
   </div>
 </header>
 
@@ -238,12 +293,63 @@
 
   <div class="strip">
     <div class="box"><div class="k">수록된 변경</div><div class="v" id="s1">-</div></div>
-    <div class="box"><div class="k">감시 대상</div><div class="v" id="s2">10개</div></div>
+    <div class="box"><div class="k">감시 대상 서비스</div><div class="v" id="s2">10개</div></div>
 
     <div class="box"><div class="k">시행 예정</div><div class="v" id="s3">-</div></div>
   </div>
 
   <main class="grid" id="grid" aria-live="polite"></main>
+
+  <!-- 현재 요금 비교표 -->
+  <section class="panel" id="priceTable" aria-labelledby="priceTitle">
+    <h2 id="priceTitle">서비스×요금제 현재 요금 비교표</h2>
+    <p class="sub">2026-12-21 기준 공식 안내·보도에서 확인한 월 요금입니다. '확인 필요'는 공식 요금표를 아직 확인하지 못한 항목이에요. 행마다 확인일과 공식 페이지를 함께 적었어요.</p>
+    <div class="table-scroll">
+      <table class="price-table">
+        <caption class="sr-only">서비스·요금제별 현재 월 요금</caption>
+        <thead><tr><th scope="col">서비스</th><th scope="col">요금제</th><th scope="col">월 요금</th><th scope="col">연 요금·메모</th><th scope="col">확인일</th><th scope="col">공식 안내</th></tr></thead>
+        <tbody>
+          <tr><th scope="row" rowspan="4">넷플릭스</th><td>광고형 스탠다드</td><td class="num">7,000원</td><td>2명 동시·1080p·광고 있음</td><td>2026-12-21</td><td rowspan="4"><a href="https://help.netflix.com/ko/node/24926" target="_blank" rel="noopener noreferrer">멤버십 및 요금 ↗</a></td></tr>
+          <tr><td>스탠다드</td><td class="num">13,500원</td><td>2명 동시·1080p·광고 없음</td><td>2026-12-21</td></tr>
+          <tr><td>프리미엄</td><td class="num">17,000원</td><td>4명 동시·4K UHD·HDR</td><td>2026-12-21</td></tr>
+          <tr><td>베이식</td><td class="num">12,000원</td><td>기존 이용자만 유지·신규 가입 불가</td><td>2026-12-21</td></tr>
+
+          <tr><th scope="row" rowspan="4">티빙</th><td>광고형 스탠다드</td><td class="num">5,500원</td><td>연간 없음·광고 있음</td><td>2026-12-21</td><td rowspan="4"><a href="https://www.tving.com/help/notice/142736" target="_blank" rel="noopener noreferrer">이용권 요금 안내 ↗</a></td></tr>
+          <tr><td>베이직</td><td class="num">9,500원</td><td>연 95,000원</td><td>2026-12-21</td></tr>
+          <tr><td>스탠다드</td><td class="num">13,500원</td><td>연 135,000원</td><td>2026-12-21</td></tr>
+          <tr><td>프리미엄</td><td class="num">17,000원</td><td>연 169,000원</td><td>2026-12-21</td></tr>
+
+          <tr><th scope="row" rowspan="3">디즈니+</th><td>광고형 스탠다드</td><td class="num">7,000원</td><td>2026-11-17 출시·2명 동시·저장 불가</td><td>2026-12-21</td><td rowspan="3"><a href="https://www.disney.co.kr/notice/update-20261030" target="_blank" rel="noopener noreferrer">멤버십 요금 변경 안내 ↗</a></td></tr>
+          <tr><td>스탠다드</td><td class="num">11,500원</td><td>연 115,000원 (2026-11-10 신규 구독부터)</td><td>2026-12-21</td></tr>
+          <tr><td>프리미엄</td><td class="num">16,500원</td><td>연 165,000원 (2026-11-10 신규 구독부터)</td><td>2026-12-21</td></tr>
+
+          <tr><th scope="row" rowspan="3">유튜브 프리미엄</th><td>프리미엄</td><td class="num">14,900원</td><td>웹·Android 기준 (iOS 별도)</td><td>2026-12-21</td><td rowspan="3"><a href="https://blog.youtube/intl/ko-kr/news-and-events/yt-premium-lite-kr/" target="_blank" rel="noopener noreferrer">프리미엄 라이트 안내 ↗</a></td></tr>
+          <tr><td>프리미엄 라이트</td><td class="num">8,500원</td><td>광고 없는 대부분의 동영상·백그라운드 재생</td><td>2026-12-21</td></tr>
+          <tr><td>뮤직 프리미엄</td><td class="num">11,990원</td><td>웹·Android 기준</td><td>2026-12-21</td></tr>
+
+          <tr><th scope="row" rowspan="2">네이버 멤버십</th><td>월간</td><td class="num">4,900원</td><td>2026-12-16 스튜던트 신규 가입 종료</td><td>2026-12-21</td><td rowspan="2"><a href="https://help.naver.com/service/23168/contents/23782" target="_blank" rel="noopener noreferrer">고객센터 안내 ↗</a></td></tr>
+          <tr><td>연간(월 환산)</td><td class="num">3,900원</td><td>연 46,800원</td><td>2026-12-21</td></tr>
+
+          <tr><th scope="row">웨이브</th><td>요금제</td><td class="num">확인 필요</td><td>공식 요금표를 확인한 뒤 표에 추가할 예정이에요.</td><td>—</td><td><a href="https://www.wavve.com/customer/agreement.html" target="_blank" rel="noopener noreferrer">공식 페이지 ↗</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="calc-note">※ 월 요금은 부가세 포함 공식 웹 결제가 기준이에요. 앱 인앱결제·제휴 결합은 더 비쌀 수 있어요. 요금은 바뀔 수 있으니 결제 전 공식 페이지를 확인하세요.</p>
+  </section>
+
+  <!-- 인상률 요약 차트 -->
+  <section class="panel" id="rateChart" aria-labelledby="rateTitle">
+    <h2 id="rateTitle">인상률 요약 차트</h2>
+    <p class="sub">공표된 요금의 변경 전후를 비교한 인상률이에요. 진한 막대는 2026년 변경, 옅은 막대는 과거 인상 참고입니다.</p>
+    <div class="rate-bars" role="list" aria-label="요금 인상률">
+      <div class="rate-row" role="listitem"><span class="rate-k">유튜브 프리미엄 <small>7년 누적 (2019→2026)</small></span><span class="rate-track"><span class="rate-fill past" style="width:100%"></span></span><span class="rate-v">+71.5%</span><span class="rate-d">8,690 → 14,900원</span></div>
+      <div class="rate-row" role="listitem"><span class="rate-k">유튜브 프리미엄 <small>2023.12 인상</small></span><span class="rate-track"><span class="rate-fill past" style="width:59.6%"></span></span><span class="rate-v">+42.6%</span><span class="rate-d">10,450 → 14,900원</span></div>
+      <div class="rate-row" role="listitem"><span class="rate-k">넷플릭스 광고형 스탠다드</span><span class="rate-track"><span class="rate-fill" style="width:38.2%"></span></span><span class="rate-v">+27.3%</span><span class="rate-d">5,500 → 7,000원</span></div>
+      <div class="rate-row" role="listitem"><span class="rate-k">넷플릭스 베이식</span><span class="rate-track"><span class="rate-fill" style="width:36.8%"></span></span><span class="rate-v">+26.3%</span><span class="rate-d">9,500 → 12,000원</span></div>
+      <div class="rate-row" role="listitem"><span class="rate-k">디즈니+ 스탠다드</span><span class="rate-track"><span class="rate-fill" style="width:22.7%"></span></span><span class="rate-v">+16.2%</span><span class="rate-d">9,900 → 11,500원</span></div>
+    </div>
+    <p class="calc-note">출처: 각 서비스 공식 공지·요금 안내(ZDN·국회 자료 인용 보도 포함). 인상률은 (변경 후 − 변경 전) ÷ 변경 전으로 계산했어요.</p>
+  </section>
 <details class="action-tool" id="action-tool" data-app="terms-watch" data-kind="date">
   <summary>변경 시행일 캘린더 저장</summary>
   <div class="action-body">
@@ -345,13 +451,21 @@
       <div class="t"><div class="k">월 추가 부담</div><div class="v" id="mTotal">0원</div></div>
       <div class="t"><div class="k">연 추가 부담</div><div class="v" id="yTotal">0원</div></div>
     </div>
+    <h3 class="subcalc-title" id="comboTitle">구독 조합 월 합계 계산기</h3>
+    <p class="sub">쓰고 있는 서비스의 요금제를 고르면 조합의 월·연 합계를 계산해요. (2026-12-21 확인 가격)</p>
+    <div class="combo-list" id="comboList"></div>
+    <div class="calc-total">
+      <div class="t"><div class="k">조합 월 합계</div><div class="v" id="comboMonth">0원</div></div>
+      <div class="t"><div class="k">연 합계</div><div class="v" id="comboYear">0원</div></div>
+    </div>
+    <p class="calc-note" id="comboNote">서비스를 고르면 월·연 합계와 가장 저렴한 조합과의 차이를 알려드려요.</p>
     <p class="calc-note">※ 공시된 인상액만 단순 합산한 값입니다. 실제 청구 금액은 요금제·할인·적용 시점에 따라 다릅니다. 프로모션 종료, 부가세, 가족 결합 등은 반영하지 않았습니다.</p>
   </section>
 
   <!-- 감시 대상 -->
   <section class="panel" id="targets">
-    <h2>감시 대상 10개 · 수집 상태</h2>
-    <p class="sub">2026-11-29 직접 확인한 결과입니다. <b>HTTP 200(페이지가 열림)은 자동수집 허용을 뜻하지 않습니다.</b> robots.txt와 이용약관을 함께 본 판정입니다.</p>
+    <h2 id="targetsTitle">감시 대상 서비스 10개 · 수집 상태</h2>
+    <p class="sub" id="targetsSub">2026-11-29 직접 확인한 결과입니다. <b>HTTP 200(페이지가 열림)은 자동수집 허용을 뜻하지 않습니다.</b> robots.txt와 이용약관을 함께 본 판정입니다. 감시 대상 서비스 수와 수록된 변경 건수는 서로 다른 숫자예요 — 서비스 10개에서 확인된 변경이 13건입니다.</p>
     <div class="table-scroll">
       <table>
         <thead>
@@ -380,7 +494,7 @@
       <li>오류를 발견하면 알려 주세요. 정정 시 정정 이력을 함께 남깁니다.</li>
     </ul>
     <p style="margin-top:12px"><a href="/about.html">사이트 소개</a> · <a href="/privacy.html">개인정보처리방침</a></p>
-    <p style="margin-top:12px">프로토타입 제작 2026-11-29 · 데이터 출처: 각 서비스 공식 고객센터·약관·공지 페이지 및 언론 보도</p>
+    <p style="margin-top:12px">제작 2026-11-29 · 데이터 출처: 각 서비스 공식 고객센터·약관·공지 페이지 및 언론 보도</p>
   </footer>
 </div>
 
@@ -724,6 +838,8 @@ function render(){
 }
 
 function renderTargets(){
+  const th = document.getElementById("targetsTitle");
+  if (th) th.textContent = "감시 대상 서비스 " + TARGETS.length + "개 · 수록 변경 " + CHANGES.length + "건 · 수집 상태";
   document.getElementById("targetRows").innerHTML = TARGETS.map(t=>{
     const [label, cls] = MODE_LABEL[t.mode];
     return `<tr>
@@ -772,13 +888,50 @@ document.getElementById("q").addEventListener("input", e=>{
   timer = setTimeout(()=>{ state.q = e.target.value; render(); }, 120);
 });
 
+/* ---------------- 구독 조합 월 합계 계산기 ---------------- */
+const COMBO = [
+  { id:"netflix", name:"넷플릭스", opts:[["안 씀",0],["광고형 스탠다드",7000],["스탠다드",13500],["프리미엄",17000]] },
+  { id:"tving", name:"티빙", opts:[["안 씀",0],["광고형 스탠다드",5500],["베이직",9500],["스탠다드",13500],["프리미엄",17000]] },
+  { id:"disney", name:"디즈니+", opts:[["안 씀",0],["광고형 스탠다드",7000],["스탠다드",11500],["프리미엄",16500]] },
+  { id:"youtube", name:"유튜브 프리미엄", opts:[["안 씀",0],["프리미엄 라이트",8500],["뮤직 프리미엄",11990],["프리미엄",14900]] },
+  { id:"naver", name:"네이버 멤버십", opts:[["안 씀",0],["연간(월 환산)",3900],["월간",4900]] }
+];
+function renderCombo(){
+  const host = document.getElementById("comboList");
+  if (!host) return;
+  host.innerHTML = COMBO.map(s=>{
+    const min = Math.min.apply(null, s.opts.filter(o=>o[1]>0).map(o=>o[1]));
+    return `<label class="combo-row"><span class="nm">${s.name}<small>최저 ${won(min)}</small></span><select data-combo="${s.id}" aria-label="${s.name} 요금제">` +
+      s.opts.map((o,i)=>`<option value="${o[1]}">${o[0]}${o[1]? " · "+won(o[1]) : ""}</option>`).join("") + `</select></label>`;
+  }).join("");
+  host.addEventListener("change", updateCombo);
+  updateCombo();
+}
+function updateCombo(){
+  let sum = 0, count = 0;
+  document.querySelectorAll("#comboList select").forEach(sel=>{
+    const v = Number(sel.value) || 0;
+    if (v > 0) { sum += v; count++; }
+    sel.closest(".combo-row").classList.toggle("is-on", v > 0);
+  });
+  document.getElementById("comboMonth").textContent = won(sum);
+  document.getElementById("comboYear").textContent = won(sum * 12);
+  document.getElementById("comboNote").textContent = count
+    ? count + "개 서비스 선택 · 월 " + won(sum) + " · 1년 " + won(sum * 12) + " (같은 서비스의 최저 요금제를 골랐을 때보다 " + won(sum - COMBO.reduce((a,s)=>{const sel=document.querySelector('#comboList select[data-combo="'+s.id+'"]'); const v=Number(sel&&sel.value)||0; return a + (v>0 ? Math.min.apply(null, s.opts.filter(o=>o[1]>0).map(o=>o[1])) : 0);},0)) + " 많음)"
+    : "서비스를 고르면 월·연 합계와 가장 저렴한 조합과의 차이를 알려드려요.";
+}
+
 render();
 renderTargets();
 renderCalc();
+renderCombo();
 </script>
 <script src="/visit.js" defer></script>
 <!-- site-legal:start -->
 <nav class="site-legal" aria-label="사이트 안내" style="display:block;clear:both;text-align:center;padding:14px 16px 28px;font-size:12.5px;line-height:1.8;opacity:.8"><a href="/" style="color:inherit;text-decoration:underline;margin:0 6px">생활 도구 모음</a>·<a href="/about.html" style="color:inherit;text-decoration:underline;margin:0 6px">소개</a>·<a href="/privacy.html" style="color:inherit;text-decoration:underline;margin:0 6px">개인정보처리방침</a>·<a href="/contact.html" style="color:inherit;text-decoration:underline;margin:0 6px">문의</a></nav>
 <!-- site-legal:end -->
+<script src="/bench-ux.js" defer></script>
+
+<nav class="site-trust" aria-label="사이트 운영 정보" style="max-width:900px;margin:0 auto;padding:14px 18px 26px;font-size:13px;line-height:1.7;color:#6b7280;text-align:center"><a href="/" style="color:#1d4ed8;text-decoration:none;margin:0 6px">홈</a> · <a href="/about.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">사이트 소개</a> · <a href="/privacy.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">개인정보처리방침</a> · <a href="/terms.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">이용약관</a> · <a href="/contact.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">문의·오류 신고</a></nav>
 </body>
 </html>

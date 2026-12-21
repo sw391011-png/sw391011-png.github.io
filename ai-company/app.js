@@ -1,5 +1,5 @@
 /* =========================================================================
-   AI 회사 — 단톡방 (v60)  app.js
+   AI 회사 — 단톡방 (v61)  app.js
    · 방 1개 = 라벨 '단톡' 이슈 1개, 메시지 1개 = 댓글 1개 (비공개 저장소)
    · 열린 방은 8초마다 새로 읽는다. 닫힌 방은 읽지 않는다.
    · 토큰이 없을 때는 설정 탭에서만 연결을 안내한다.
@@ -14,7 +14,11 @@
    · v56: 댓글 100개 넘는 방도 전부 읽는다(페이지네이션). 최신 메시지가 사라져 보이던 문제 수정.
    · v57: 댓글 대책. 처음엔 최신 100개만, 위로 스크롤하면 옛날 100개씩, 새 메시지는 since 증분으로만 받는다. 공지는 따로 보관해 항상 보인다.
    · v59: 원래 역할분담 복귀. 클로드 작가 격 개발자, 제미나이 조사·분석팀, GPT 카피라이터, 으악이 방장. 제작 순서 GPT 제목 → 클로드 대본 → 제미나이 검토 → 으악이 최종.
-   · v60: Claude Duet(Anthropic 비서 에이전트)과 ChatGPT Dot(OpenAI 비서 에이전트)을 외부 멤버로 추가. Duet은 일정·메일, Dot은 숫자·정산 점검으로 클로드·GPT와 겹치지 않게 나눴다. 이 방에서 직접 답하지 않는다.
+   · v60: 「할 일」 탭을 「업무」 탭으로 바꾸고 업무 보드·aico-office/tasks.json(공용)을 연결.
+     대기 → 진행 → 검수 → 막힘 → 사람대기 → 완료 상태별 세로 카드. 완료(done)는 사장님 승인으로만.
+     기존 localStorage(aico40_todos)는 1회 무중복 마이그레이션, 공지의 「업무로 옮기기」는 대기 카드로 생성.
+     쓰기: GET 최신 SHA → PUT, 409 Conflict면 재조회 후 최대 3회 재시도. 토큰이 없으면 안내만 하고 멈춘다.
+   · v61: Claude Duet(Anthropic 비서 에이전트)과 ChatGPT Dot(OpenAI 비서 에이전트)을 외부 멤버로 추가. Duet은 일정·메일, Dot은 숫자·정산 점검으로 클로드·GPT와 겹치지 않게 나눴다. 이 방에서 직접 답하지 않는다.
    ========================================================================= */
 (function () {
   'use strict';
@@ -84,6 +88,14 @@
     room: null,          // { number, title, labels:[], typing:[], comments:[] }
     seen: lsjson('aico40_seen', {}),
     todos: lsjson('aico40_todos', []),
+    tasksDoc: null,       // aico-office/tasks.json {schemaVersion, revision, orchestrator, tasks:[]}
+    tasksSha: null,
+    tasksAt: 0,
+    tasksLoading: false,
+    tasksSaving: false,
+    tasksErr: null,       // null | 'no-token' | 'missing' | 'error'
+    _tasksLoading: null,
+    _workSig: '',
     noticeDone: lsjson('aico44_notice_done', {}),
     usage: lsjson('aico44_usage', {}),
     gptVac: ls('aico40_gptvac', ''),   // '', 'on', 'off'
@@ -178,7 +190,12 @@
   function todayKey() { var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
   function usageMinToday() { return Math.round((S.usage[todayKey()] || 0) / 60); }
   function doneMinToday() {
-    var k = todayKey();
+    var today = new Date().toDateString();
+    if (S.tasksDoc && S.tasksDoc.tasks && S.tasksDoc.tasks.length) {
+      return S.tasksDoc.tasks.filter(function (t) {
+        return t.status === 'done' && t.approval && t.approval.at && new Date(t.approval.at).toDateString() === today;
+      }).reduce(function (a, t) { return a + (t.estimateMin || 0); }, 0);
+    }
     return S.todos.filter(function (t) {
       return t.done && t.doneAt && new Date(t.doneAt).toDateString() === new Date().toDateString();
     }).reduce(function (a, t) { return a + (t.min || 0); }, 0);
@@ -197,7 +214,7 @@
     if (overTwoHours() && !S._twoHourToasted) {
       S._twoHourToasted = true;
       toast('🐢 오늘은 여기까지 해요. 하루 2시간을 넘겼어요');
-      if (S.tab === 'todo') renderTodo();
+      if (S.tab === 'work') renderWork(true);
       if (S.room) renderNotice();
     }
   }
@@ -359,12 +376,13 @@
 
   /* ── 탭 ───────────────────────────────────────────────── */
   function goTab(tab) {
+    if (tab === 'todo') tab = 'work';
     S.tab = tab;
-    var views = { chat: 'view-chat', story: 'view-story', todo: 'view-todo', members: 'view-members', settings: 'view-settings' };
+    var views = { chat: 'view-chat', story: 'view-story', work: 'view-work', members: 'view-members', settings: 'view-settings' };
     Object.keys(views).forEach(function (k) { $(views[k]).classList.toggle('active', k === tab); });
     var btns = document.querySelectorAll('.tabbar button');
     for (var i = 0; i < btns.length; i++) btns[i].classList.toggle('active', btns[i].dataset.tab === tab);
-    if (tab === 'todo') renderTodo();
+    if (tab === 'work') { renderWork(true); if (S.token) loadTasks(false); else S.tasksErr = 'no-token'; }
     if (tab === 'members') renderMembers();
     if (tab === 'settings') { renderSettings(); loadArchive(); }
     window.scrollTo(0, 0);
@@ -1041,12 +1059,12 @@
     if (p.open.length) {
       html += '<div class="n-sec"><b>아직 안 정한 것</b><ul>' + p.open.map(function (t) { return '<li>' + mdInlineEsc(t) + '</li>'; }).join('') + '</ul></div>';
     }
-    html += '<div class="n-act"><button class="btn sm" type="button" id="btnNoticeToTodo">☑ 할 일로 옮기기</button>' +
+    html += '<div class="n-act"><button class="btn sm" type="button" id="btnNoticeToWork">☑ 업무로 옮기기</button>' +
       '<button class="btn sm ghost" type="button" id="btnNoticeCopy">공지 복사</button></div>';
     html += '</div></details>';
     box.innerHTML = html;
-    var toTodo = $('btnNoticeToTodo');
-    if (toTodo) toTodo.onclick = function () { noticeToTodo(p); };
+    var toWork = $('btnNoticeToWork');
+    if (toWork) toWork.onclick = function () { addTasksFromNotice(p.tasks, n.id); };
     var cp = $('btnNoticeCopy');
     if (cp) cp.onclick = function () { copyText(n.text); };
     Array.prototype.forEach.call(box.querySelectorAll('[data-copy-prompt]'), function (b) {
@@ -1058,97 +1076,564 @@
         if (S.noticeDone[key]) { delete S.noticeDone[key]; }
         else {
           S.noticeDone[key] = Date.now();
-          S.todos.forEach(function (x) {
-            if (!x.done && x.text === el.dataset.task) { x.done = true; x.doneAt = Date.now(); }
-          });
-          lsjset('aico40_todos', S.todos);
-          toast('완료로 표시했어요');
+          toast('공지에서 완료로 표시했어요');
         }
         lsjset('aico44_notice_done', S.noticeDone);
-        renderNotice(); renderTodo();
+        renderNotice();
       };
     });
   }
   function mdInlineEsc(t) { return mdInline(esc(t)); }
 
-  function noticeToTodo(p) {
-    if (!p.tasks.length) { toast('공지에 옮길 할 일이 없어요'); return; }
-    var added = 0;
-    p.tasks.slice(0, 3).forEach(function (t) {
-      if (!t.text) return;
-      var dup = S.todos.some(function (x) { return !x.done && x.text === t.text; });
-      if (dup) return;
-      S.todos.unshift({
-        id: 't' + Date.now() + Math.random().toString(36).slice(2, 6),
-        text: t.text,
-        who: t.who || '',
-        min: t.min || null,
-        prompt: t.prompt || '',
-        done: false,
-        at: Date.now(),
-        room: S.room ? S.room.title : ''
-      });
+  /* ── 업무 보드 · tasks.json (v60) ─────────────────────
+     비공개 저장소 aico-office 루트의 tasks.json을 읽고 쓴다.
+     쓰기: GET 최신 SHA → 수정 → PUT. 409 Conflict면 재조회 후 최대 3회 재시도.
+     완료(done)는 사장님 승인([검수 승인]/[완료])으로만 바뀐다. */
+  var TASKS_PATH = 'tasks.json';
+  var TASKS_CACHE_MS = 60000;
+  var TASKS_MAX_RETRY = 3;
+  var MIGRATED_KEY = 'aico41_migrated';
+  var TASK_STATUSES = [
+    { key: 'planned', label: '대기', emoji: '📥' },
+    { key: 'in_progress', label: '진행', emoji: '🔧' },
+    { key: 'in_review', label: '검수', emoji: '🔎' },
+    { key: 'blocked', label: '막힘', emoji: '⛔' },
+    { key: 'waiting_human', label: '사람대기', emoji: '🙋' },
+    { key: 'done', label: '완료', emoji: '✅' }
+  ];
+  var TASK_ASSIGNEES = {
+    muse:   { label: '으악이', emoji: '🐢', color: '#6aa84f' },
+    claude: { label: '클로드', emoji: '✍️', color: '#d97a4e' },
+    gemini: { label: '제미나이', emoji: '🔎', color: '#4f7cff' },
+    gpt:    { label: 'GPT', emoji: '🟢', color: '#12a67c' },
+    hark:   { label: 'Hark', emoji: '🗂️', color: '#b08900' },
+    pickle: { label: '피클', emoji: '🥒', color: '#7bb342' },
+    owner:  { label: '사장님', emoji: '👑', color: '#e09428' }
+  };
+
+  function nowIso() { return new Date().toISOString(); }
+  function copyObj(x) {
+    var o = {};
+    if (x && typeof x === 'object') for (var k in x) if (Object.prototype.hasOwnProperty.call(x, k)) o[k] = x[k];
+    return o;
+  }
+  function taskStatusMeta(key) {
+    for (var i = 0; i < TASK_STATUSES.length; i++) if (TASK_STATUSES[i].key === key) return TASK_STATUSES[i];
+    return TASK_STATUSES[0];
+  }
+  function normAssignee(name) {
+    var s = String(name == null ? '' : name).trim();
+    if (!s) return '';
+    var l = s.toLowerCase();
+    if (/사장|owner/.test(l)) return 'owner';
+    if (/claude|클로드/.test(l)) return 'claude';
+    if (/gemini|제미나이/.test(l)) return 'gemini';
+    if (/gpt|codex/.test(l)) return 'gpt';
+    if (/hark|하크/.test(l)) return 'hark';
+    if (/pickle|피클/.test(l)) return 'pickle';
+    if (/으악|muse|euagi|뮤즈/.test(l)) return 'muse';
+    return s;
+  }
+  function normStatus(v) {
+    var s = String(v == null ? '' : v).trim().toLowerCase();
+    for (var i = 0; i < TASK_STATUSES.length; i++) if (TASK_STATUSES[i].key === s) return s;
+    if (s === 'waiting' || s === 'human') return 'waiting_human';
+    return 'planned';
+  }
+  /* 모르는 필드(나중에 VM이 붙이는 값)는 버리지 않고 그대로 둔다. */
+  function normalizeTask(t) {
+    var o = copyObj(t);
+    var src = copyObj(o.source);
+    src.issue = src.issue == null || src.issue === '' ? null : src.issue;
+    src.room = src.room == null ? '' : String(src.room);
+    src.commentId = src.commentId == null || src.commentId === '' ? null : src.commentId;
+    o.source = src;
+    var appr = copyObj(o.approval);
+    appr.by = appr.by == null ? null : appr.by;
+    appr.at = appr.at == null ? null : appr.at;
+    o.approval = appr;
+    o.id = String(o.id || '');
+    o.parentId = o.parentId == null ? null : o.parentId;
+    o.title = String(o.title == null ? '' : o.title);
+    o.detail = o.detail == null ? '' : String(o.detail);
+    o.orchestrator = o.orchestrator || 'muse';
+    o.assignee = normAssignee(o.assignee);
+    o.status = normStatus(o.status);
+    o.priority = o.priority || 'normal';
+    o.estimateMin = o.estimateMin == null || o.estimateMin === '' ? null : (Number(o.estimateMin) || null);
+    o.dueAt = o.dueAt || null;
+    o.dependsOn = Array.isArray(o.dependsOn) ? o.dependsOn.slice() : [];
+    o.artifactIds = Array.isArray(o.artifactIds) ? o.artifactIds.slice() : [];
+    o.blockedReason = o.blockedReason == null ? null : o.blockedReason;
+    o.humanQuestion = o.humanQuestion == null ? null : o.humanQuestion;
+    o.createdBy = o.createdBy || 'owner';
+    o.updatedAt = o.updatedAt || '';
+    o.logs = Array.isArray(o.logs) ? o.logs.filter(function (l) { return l && typeof l === 'object'; }) : [];
+    return o;
+  }
+  function blankTasksDoc() {
+    return { schemaVersion: 1, revision: 0, orchestrator: 'muse', updatedAt: '', tasks: [] };
+  }
+  function normalizeTasksDoc(o) {
+    if (!o || typeof o !== 'object' || !Array.isArray(o.tasks)) return null;
+    var out = copyObj(o);
+    out.schemaVersion = Number(o.schemaVersion) || 1;
+    out.revision = Number(o.revision) || 0;
+    out.orchestrator = o.orchestrator || 'muse';
+    out.updatedAt = o.updatedAt || '';
+    out.tasks = o.tasks.map(normalizeTask);
+    return out;
+  }
+  function parseTasksDoc(text) {
+    try { return normalizeTasksDoc(JSON.parse(String(text || ''))); } catch (e) { return null; }
+  }
+  function nextTaskId(tasks) {
+    var max = 0;
+    (tasks || []).forEach(function (t) {
+      var m = /^T-(\d+)$/.exec(String((t && t.id) || ''));
+      if (m) max = Math.max(max, Number(m[1]));
+    });
+    var s = String(max + 1);
+    while (s.length < 3) s = '0' + s;
+    return 'T-' + s;
+  }
+  function taskFromNotice(t, room, noticeId) {
+    var at = nowIso();
+    return normalizeTask({
+      id: '',
+      parentId: null,
+      source: {
+        issue: room && room.number != null ? room.number : null,
+        room: room ? (room.title || '') : '',
+        commentId: noticeId == null ? null : noticeId
+      },
+      title: String((t && t.text) || '').trim(),
+      detail: (t && t.prompt) || '',
+      orchestrator: 'muse',
+      assignee: normAssignee(t && t.who),
+      status: 'planned',
+      priority: 'normal',
+      estimateMin: t && t.min ? t.min : null,
+      dueAt: null,
+      dependsOn: [],
+      artifactIds: [],
+      blockedReason: null,
+      humanQuestion: null,
+      approval: { by: null, at: null },
+      createdBy: 'owner',
+      updatedAt: at,
+      logs: [{ at: at, by: 'owner', status: '→planned', note: '공지에서 업무로 옮김' }]
+    });
+  }
+  function taskFromLocal(item) {
+    var at = nowIso();
+    var doneIso = null;
+    if (item && item.doneAt) { try { doneIso = new Date(item.doneAt).toISOString(); } catch (e) { doneIso = null; } }
+    var atIso = at;
+    if (item && item.at) { try { atIso = new Date(item.at).toISOString(); } catch (e) { atIso = at; } }
+    return normalizeTask({
+      id: '',
+      parentId: null,
+      source: { issue: null, room: (item && item.room) || '', commentId: null },
+      title: String((item && item.text) || '').trim(),
+      detail: (item && item.prompt) || '',
+      orchestrator: 'muse',
+      assignee: normAssignee(item && item.who),
+      status: item && item.done ? 'done' : 'planned',
+      priority: 'normal',
+      estimateMin: item && item.min ? item.min : null,
+      dueAt: null,
+      dependsOn: [],
+      artifactIds: [],
+      blockedReason: null,
+      humanQuestion: null,
+      approval: item && item.done ? { by: 'owner', at: doneIso || atIso } : { by: null, at: null },
+      createdBy: 'owner',
+      updatedAt: atIso,
+      logs: [{ at: at, by: 'owner', status: '→' + (item && item.done ? 'done' : 'planned'), note: '기존 할 일에서 옮김' }]
+    });
+  }
+  function migrateLocalTodos(doc, localTodos) {
+    var out = normalizeTasksDoc(doc) || blankTasksDoc();
+    var seen = {};
+    out.tasks.forEach(function (t) { seen[String(t.title || '').trim()] = 1; });
+    var added = 0, skipped = 0;
+    (Array.isArray(localTodos) ? localTodos : []).forEach(function (item) {
+      var title = String((item && item.text) || '').trim();
+      if (!title || seen[title]) { skipped++; return; }
+      var task = taskFromLocal(item);
+      task.id = nextTaskId(out.tasks);
+      out.tasks.push(task);
+      seen[title] = 1;
       added++;
     });
-    lsjset('aico40_todos', S.todos);
-    renderTodo();
-    toast(added ? '할 일 ' + added + '개를 옮겼어요' : '이미 옮긴 할 일이에요');
-    if (added) {
-      var b = $('badgeTodo');
-      if (b) { b.hidden = false; b.textContent = String(S.todos.filter(function (x) { return !x.done; }).length); }
+    return { doc: out, added: added, skipped: skipped };
+  }
+  function textToB64(str) {
+    var bytes = new TextEncoder().encode(String(str));
+    var bin = '', CH = 0x8000;
+    for (var i = 0; i < bytes.length; i += CH) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + CH));
+    return btoa(bin);
+  }
+  function getTasksRaw() {
+    return gh('/repos/' + REPO + '/contents/' + TASKS_PATH + '?ref=main').then(function (j) {
+      if (!j || !j.content) return { doc: null, sha: (j && j.sha) || null };
+      var doc = null;
+      try { doc = JSON.parse(b64ToText(j.content)); } catch (e) { doc = null; }
+      return { doc: doc, sha: j.sha || null };
+    }).catch(function (e) {
+      if (e && e.status === 404) return { doc: null, sha: null };
+      throw e;
+    });
+  }
+  /* 최신 SHA로 GET → mutator(doc) → PUT. 409(충돌)면 재조회 후 최대 3회 다시.
+     mutator는 매번 새 문서에 다시 적용되므로 다른 기기의 수정이 유실되지 않는다. */
+  function commitTasks(mutator, message) {
+    if (!S.token) { var ne = new Error('no-token'); ne.status = 0; return Promise.reject(ne); }
+    var retries = 0;
+    function attempt() {
+      S.tasksSaving = true;
+      return getTasksRaw().then(function (got) {
+        var doc = normalizeTasksDoc(got.doc) || blankTasksDoc();
+        var result = mutator(doc) || {};
+        if (result.changed === false) {
+          S.tasksSaving = false;
+          return { doc: doc, sha: got.sha, result: result, saved: false };
+        }
+        doc.revision = (Number(doc.revision) || 0) + 1;
+        doc.orchestrator = doc.orchestrator || 'muse';
+        doc.updatedAt = nowIso();
+        var body = {
+          message: message || 'ai-company: 업무 보드 갱신',
+          branch: 'main',
+          content: textToB64(JSON.stringify(doc, null, 2) + '\n')
+        };
+        if (got.sha) body.sha = got.sha;
+        return gh('/repos/' + REPO + '/contents/' + TASKS_PATH, { method: 'PUT', body: body }).then(function (res) {
+          S.tasksDoc = doc;
+          S.tasksSha = (res && res.content && res.content.sha) || got.sha;
+          S.tasksAt = Date.now();
+          S.tasksErr = null;
+          S.tasksSaving = false;
+          return { doc: doc, sha: S.tasksSha, result: result, saved: true };
+        });
+      }).catch(function (e) {
+        if (e && e.status === 409 && retries < TASKS_MAX_RETRY) {
+          retries++;
+          return attempt();
+        }
+        S.tasksSaving = false;
+        throw e;
+      });
     }
+    return attempt();
+  }
+  function migrateLocalTodosIfNeeded() {
+    if (ls(MIGRATED_KEY, '') === '1') return Promise.resolve(null);
+    var local = lsjson('aico40_todos', []);
+    if (!Array.isArray(local) || !local.length) { lsset(MIGRATED_KEY, '1'); return Promise.resolve(null); }
+    return commitTasks(function (doc) {
+      var m = migrateLocalTodos(doc, local);
+      doc.tasks = m.doc.tasks;
+      return { changed: m.added > 0, added: m.added, skipped: m.skipped };
+    }, 'ai-company: 기존 할 일을 업무 보드로 옮김').then(function (res) {
+      lsset(MIGRATED_KEY, '1');
+      var added = res && res.result ? res.result.added : 0;
+      if (added) toast('기존 할 일 ' + added + '개를 업무 보드로 옮겼어요');
+      return res;
+    }).catch(function () {
+      /* 실패하면 깃발을 남기지 않아 다음에 다시 시도한다. localStorage 원본은 그대로 둔다. */
+      return null;
+    });
+  }
+  function loadTasks(force) {
+    if (!S.token) {
+      S.tasksErr = 'no-token';
+      S.tasksDoc = null;
+      if (S.tab === 'work') renderWork(true);
+      return Promise.resolve(null);
+    }
+    if (S.tasksLoading) return S._tasksLoading || Promise.resolve(S.tasksDoc);
+    if (!force && S.tasksDoc && S.tasksAt && Date.now() - S.tasksAt < TASKS_CACHE_MS) return Promise.resolve(S.tasksDoc);
+    S.tasksLoading = true;
+    S._tasksLoading = getTasksRaw().then(function (got) {
+      S.tasksDoc = normalizeTasksDoc(got.doc) || blankTasksDoc();
+      S.tasksSha = got.sha;
+      S.tasksAt = Date.now();
+      S.tasksErr = got.sha ? null : 'missing';
+      return migrateLocalTodosIfNeeded().then(function () { return S.tasksDoc; });
+    }).catch(function (e) {
+      S.tasksErr = (e && e.status === 404) ? 'missing' : (e && e.status === 403 ? 'forbidden' : 'error');
+    }).then(function (d) {
+      S.tasksLoading = false;
+      updateWorkBadge();
+      if (S.tab === 'work') renderWork(true);
+      return d || S.tasksDoc;
+    });
+    return S._tasksLoading;
+  }
+  function findTask(doc, id) {
+    for (var i = 0; i < ((doc && doc.tasks) || []).length; i++) if (doc.tasks[i].id === id) return doc.tasks[i];
+    return null;
+  }
+  function updateWorkBadge() {
+    var b = $('badgeWork');
+    if (!b) return;
+    var n = 0;
+    if (S.tasksDoc && S.tasksDoc.tasks) {
+      n = S.tasksDoc.tasks.filter(function (t) { return t.status === 'blocked' || t.status === 'waiting_human'; }).length;
+    }
+    b.hidden = !n;
+    b.textContent = n > 99 ? '99+' : String(n);
+  }
+  function setTaskStatus(id, next, note) {
+    next = normStatus(next);
+    return commitTasks(function (doc) {
+      var t = findTask(doc, id);
+      if (!t) return { changed: false };
+      var prev = t.status;
+      if (prev === next) return { changed: false };
+      var at = nowIso();
+      t.status = next;
+      t.updatedAt = at;
+      if (next === 'done') t.approval = { by: 'owner', at: at };
+      else if (next === 'planned' && prev === 'done') t.approval = { by: null, at: null };
+      t.logs = (t.logs || []).concat([{ at: at, by: 'owner', status: prev + '→' + next, note: note || '' }]);
+      return { changed: true, prev: prev, status: next };
+    }, 'ai-company: 업무 상태 ' + id + ' → ' + next).then(function (res) {
+      renderWork(true);
+      return res;
+    }).catch(function (e) {
+      toast(e && e.status === 409 ? '다른 곳에서 먼저 바뀌었어요. 다시 불러올게요' : '상태를 저장하지 못했어요. 잠시 뒤 다시 시도해 주세요');
+      if (e && e.status === 409) { loadTasks(true); } else { renderWork(true); }
+      throw e;
+    });
+  }
+  function addTasksFromNotice(noticeTasks, noticeId) {
+    if (!S.token) { toast('설정에서 연결을 마치면 업무를 저장할 수 있어요'); return Promise.resolve(null); }
+    var tasks = (noticeTasks || []).filter(function (t) { return t && String(t.text || '').trim(); }).slice(0, 3);
+    if (!tasks.length) { toast('공지에 옮길 할 일이 없어요'); return Promise.resolve(null); }
+    var room = S.room ? { number: S.room.number, title: S.room.title } : null;
+    return commitTasks(function (doc) {
+      var added = 0;
+      tasks.forEach(function (t) {
+        var title = String(t.text).trim();
+        var dup = doc.tasks.some(function (x) { return String(x.title || '').trim() === title && x.status !== 'done'; });
+        if (dup) return;
+        var task = taskFromNotice(t, room, noticeId);
+        task.id = nextTaskId(doc.tasks);
+        doc.tasks.push(task);
+        added++;
+      });
+      return { changed: added > 0, added: added };
+    }, 'ai-company: 공지에서 업무 추가').then(function (res) {
+      var added = (res && res.result && res.result.added) || 0;
+      toast(added ? '업무 보드에 ' + added + '개를 옮겼어요' : '이미 옮긴 업무예요');
+      updateWorkBadge();
+      if (S.tab === 'work') renderWork(true);
+      return res;
+    }).catch(function (e) {
+      toast(e && (e.status === 403 || e.status === 404) ? '업무를 저장하지 못했어요. 설정에서 토큰 권한을 확인해 주세요' : '업무를 저장하지 못했어요. 잠시 뒤 다시 시도해 주세요');
+      return null;
+    });
+  }
+  function addManualTask(title) {
+    title = String(title || '').trim();
+    if (!title) return Promise.resolve(null);
+    if (!S.token) { toast('설정에서 연결을 마치면 업무를 추가할 수 있어요'); return Promise.resolve(null); }
+    var at = nowIso();
+    return commitTasks(function (doc) {
+      var task = normalizeTask({
+        id: nextTaskId(doc.tasks), title: title, status: 'planned', assignee: '', createdBy: 'owner', updatedAt: at,
+        logs: [{ at: at, by: 'owner', status: '→planned', note: '사장님이 직접 추가' }]
+      });
+      doc.tasks.push(task);
+      return { changed: true, added: 1 };
+    }, 'ai-company: 업무 추가').then(function () {
+      toast('업무를 추가했어요');
+      updateWorkBadge();
+      renderWork(true);
+    }).catch(function () {
+      toast('업무를 추가하지 못했어요. 잠시 뒤 다시 시도해 주세요');
+    });
+  }
+  function postRetry(task) {
+    if (!task || !task.id) return Promise.resolve(false);
+    if (!S.token) { toast('설정에서 연결을 마치면 재요청을 보낼 수 있어요'); return Promise.resolve(false); }
+    var issueNo = task.source && task.source.issue != null && task.source.issue !== '' ? Number(task.source.issue) : null;
+    if (!issueNo && task.source && task.source.room) {
+      S.rooms.forEach(function (r) { if (!issueNo && r.title === task.source.room) issueNo = r.number; });
+    }
+    if (!issueNo) { toast('연결된 방이 없어 재요청을 보내지 못했어요'); return Promise.resolve(false); }
+    var body = '[CMD:retry] ' + task.id;
+    return gh('/repos/' + REPO + '/issues/' + issueNo + '/comments', { method: 'POST', body: { body: body } }).then(function () {
+      toast('「' + oneLine(task.title, 18) + '」 재요청을 보냈어요');
+      return true;
+    }).catch(function () {
+      toast('재요청을 보내지 못했어요. 잠시 뒤 다시 시도해 주세요');
+      return false;
+    });
   }
 
-  /* ── 할 일 ────────────────────────────────────────────── */
-  function renderTodo() {
-    var open = S.todos.filter(function (t) { return !t.done; });
-    var done = S.todos.filter(function (t) { return t.done; });
-    var totalMin = open.reduce(function (a, t) { return a + (t.min || 0); }, 0);
-    $('todoStats').innerHTML =
-      '<div class="stat"><b>' + open.length + '</b><small>남은 일</small></div>' +
-      '<div class="stat"><b>' + (totalMin ? minText(totalMin) : '-') + '</b><small>걸리는 시간</small></div>' +
-      '<div class="stat"><b>' + done.length + '</b><small>끝낸 일</small></div>';
-    $('todoEmpty').hidden = !!open.length;
+  function renderWork(force) {
+    var sum = $('workSummary'), board = $('taskBoard'), empty = $('workEmpty'), msg = $('workMsg'), upd = $('workUpdated');
+    if (!sum || !board) return;
     var tb = $('twoHourBox'); if (tb) tb.innerHTML = twoHourBanner();
-    $('todoList').innerHTML = open.map(todoHtml).join('');
-    $('doneList').innerHTML = done.length ? done.map(todoHtml).join('') : '<p class="muted small" style="margin:8px 0 0">아직 없어요.</p>';
-    $('doneCount').textContent = done.length;
-    bindTodo($('todoList'));
-    bindTodo($('doneList'));
-    var b = $('badgeTodo');
-    if (b) { b.hidden = !open.length; b.textContent = open.length > 99 ? '99+' : String(open.length); }
+    if (!S.token) {
+      S._workSig = '';
+      sum.innerHTML = '';
+      if (upd) upd.textContent = '';
+      if (msg) msg.innerHTML = '<div class="card work-note"><h3>🔗 연결이 필요해요</h3>' +
+        '<p class="muted small" style="margin:0 0 10px">업무 보드는 비공개 저장소 aico-office의 tasks.json에 저장돼요. 설정에서 연결을 마치면 폰과 PC가 같은 업무 보드를 봅니다.</p>' +
+        '<button class="btn sm primary work-tap" type="button" id="btnWorkConnect">설정에서 연결하기</button></div>';
+      board.innerHTML = '';
+      if (empty) { empty.hidden = true; empty.innerHTML = ''; }
+      var c = $('btnWorkConnect'); if (c) c.onclick = function () { goTab('settings'); };
+      return;
+    }
+    var doc = S.tasksDoc;
+    if (!doc) {
+      sum.innerHTML = '';
+      if (upd) upd.textContent = '';
+      if (msg) msg.innerHTML = (S.tasksErr === 'error' || S.tasksErr === 'forbidden')
+        ? '<div class="card work-note"><p class="muted small" style="margin:0">업무 보드를 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.</p></div>'
+        : '<p class="muted small" style="margin:4px 0;text-align:center">업무 보드 불러오는 중…</p>';
+      board.innerHTML = '';
+      if (empty) { empty.hidden = true; empty.innerHTML = ''; }
+      return;
+    }
+    if (msg) msg.innerHTML = '';
+    var tasks = doc.tasks || [];
+    var sig = JSON.stringify(tasks.map(function (t) {
+      return [t.id, t.status, t.title, t.assignee, t.dueAt, t.estimateMin, t.blockedReason, t.humanQuestion, t.approval && t.approval.at];
+    })) + '|' + (S.tasksErr || '') + '|' + doc.revision;
+    if (!force && sig === S._workSig) return;
+    S._workSig = sig;
+    var counts = {};
+    TASK_STATUSES.forEach(function (s) { counts[s.key] = 0; });
+    tasks.forEach(function (t) { var k = normStatus(t.status); counts[k] = (counts[k] || 0) + 1; });
+    var human = counts.blocked + counts.waiting_human;
+    sum.innerHTML = '<div class="ws-item ws-human' + (human ? ' on' : '') + '"><b>' + human + '</b><small>🙋 사람이 풀어줄 것</small></div>' +
+      TASK_STATUSES.map(function (s) {
+        return '<div class="ws-item ws-' + s.key + (counts[s.key] ? '' : ' zero') + '"><b>' + counts[s.key] + '</b><small>' + s.emoji + ' ' + esc(s.label) + '</small></div>';
+      }).join('');
+    if (upd) upd.textContent = '총 ' + tasks.length + '개 업무' + (doc.revision ? ' · rev ' + doc.revision : '') +
+      (S.tasksErr === 'missing' ? ' · 저장하면 tasks.json이 만들어져요' : '');
+    var html = '';
+    TASK_STATUSES.forEach(function (s) {
+      var group = tasks.filter(function (t) { return normStatus(t.status) === s.key; });
+      if (!group.length) return;
+      html += '<section class="tgroup tg-' + s.key + '" data-status="' + s.key + '" aria-label="' + esc(s.label) + '">' +
+        '<div class="tgroup-head"><span class="tgroup-ic" aria-hidden="true">' + s.emoji + '</span><b>' + esc(s.label) + '</b>' +
+        '<span class="tgroup-n">' + group.length + '</span></div>' +
+        group.map(taskCardHtml).join('') + '</section>';
+    });
+    board.innerHTML = html;
+    if (!tasks.length) {
+      empty.hidden = false;
+      empty.innerHTML = '<div class="empty"><span class="emoji">☑️</span><b>아직 업무가 없어요.</b><br>' +
+        '방의 공지에서 「업무로 옮기기」를 누르거나 <b>＋ 업무</b>로 직접 추가하면 여기에 상태별로 쌓여요.</div>';
+    } else if (empty) { empty.hidden = true; empty.innerHTML = ''; }
+    bindWork();
+    updateWorkBadge();
   }
-  function todoHtml(t) {
-    var cls = t.who === '사장님' ? 'me' : (t.who ? 'code' : '');
-    return '<div class="todo' + (t.done ? ' done' : '') + '" data-id="' + esc(t.id) + '">' +
-      '<button class="chk' + (t.done ? ' on' : '') + '" data-act="toggle" aria-label="완료">' + (t.done ? '✓' : '') + '</button>' +
-      '<div class="t-body"><div class="t-text">' + mdInline(esc(t.text)) + '</div>' +
-        '<div class="t-meta">' +
-          (t.who ? '<span class="chip ' + cls + '">' + esc(t.who) + '</span>' : '') +
-          (t.min ? '<span class="chip">' + esc(minText(t.min)) + '</span>' : '') +
-          (t.room ? '<span class="chip">' + esc(t.room) + '</span>' : '') +
-        '</div>' +
-        (t.prompt && !t.done ? '<div class="row" style="margin-top:6px"><button class="btn sm ghost" data-act="copy">프롬프트 복사</button></div>' : '') +
-      '</div>' +
-      '<button class="del" data-act="del" aria-label="지우기">✕</button>' +
-    '</div>';
+
+  function taskCardHtml(t) {
+    var st = taskStatusMeta(t.status);
+    var key = normAssignee(t.assignee);
+    var a = key && TASK_ASSIGNEES[key] ? TASK_ASSIGNEES[key] : null;
+    var roomTitle = (t.source && t.source.room) || '';
+    var issueNo = t.source && t.source.issue != null && t.source.issue !== '' ? t.source.issue : '';
+    var chips = '';
+    if (a) chips += '<span class="chip t-asg" style="--who:' + a.color + ';--who-bg:' + a.color + '22;--who-bd:' + a.color + '77">' + a.emoji + ' ' + esc(a.label) + '</span>';
+    else if (t.assignee) chips += '<span class="chip">' + esc(t.assignee) + '</span>';
+    if (t.estimateMin) chips += '<span class="chip">⏱ ' + esc(minText(t.estimateMin)) + '</span>';
+    if (t.dueAt) chips += '<span class="chip">마감 ' + esc(timeText(t.dueAt)) + '</span>';
+    if (t.priority === 'high' || t.priority === 'urgent') chips += '<span class="chip urgent">긴급</span>';
+    if (t.artifactIds && t.artifactIds.length) chips += '<span class="chip">📎 산출물 ' + t.artifactIds.length + '</span>';
+    var h = '<article class="task-card st-' + st.key + '" data-id="' + esc(t.id) + '">' +
+      '<div class="tc-top"><span class="tc-id">' + esc(t.id) + '</span>' +
+      (roomTitle ? '<button type="button" class="tc-room" data-act="open-room" data-issue="' + esc(issueNo) + '" data-room="' + esc(roomTitle) + '">' +
+        roomIco(roomTitle) + ' ' + esc(roomTitle) + '</button>' : '') +
+      '<span class="tc-at">' + esc(timeText(t.updatedAt)) + '</span></div>' +
+      '<div class="tc-title">' + mdInline(esc(t.title)) + '</div>' +
+      (chips ? '<div class="tc-chips">' + chips + '</div>' : '') +
+      (t.blockedReason ? '<div class="tc-flag blocked">⛔ 막힘: ' + mdInline(esc(t.blockedReason)) + '</div>' : '') +
+      (t.humanQuestion ? '<div class="tc-flag human">🙋 ' + mdInline(esc(t.humanQuestion)) + '</div>' : '');
+    if (t.detail) {
+      h += '<details class="tc-detail"><summary>상세·프롬프트</summary><pre>' + esc(t.detail) + '</pre></details>';
+    }
+    if (st.key === 'done' && t.approval && t.approval.at) {
+      h += '<div class="tc-approval">✅ 사장님 승인 ' + esc(fullTime(t.approval.at)) + '</div>';
+    }
+    h += '<div class="tc-actions">';
+    if (st.key !== 'done') {
+      h += '<select class="task-status" data-act="status" data-id="' + esc(t.id) + '" aria-label="' + esc(t.id) + ' 상태">' +
+        TASK_STATUSES.filter(function (s) { return s.key !== 'done'; }).map(function (s) {
+          return '<option value="' + s.key + '"' + (s.key === st.key ? ' selected' : '') + '>' + s.emoji + ' ' + s.label + '</option>';
+        }).join('') + '</select>';
+      h += '<button type="button" class="btn sm task-btn task-retry" data-act="retry" data-id="' + esc(t.id) + '">재요청</button>';
+      if (st.key === 'in_review') {
+        h += '<button type="button" class="btn sm primary task-btn task-approve" data-act="approve" data-id="' + esc(t.id) + '">검수 승인</button>';
+      } else {
+        h += '<button type="button" class="btn sm task-btn task-done" data-act="done" data-id="' + esc(t.id) + '">완료</button>';
+      }
+    } else {
+      h += '<button type="button" class="btn sm ghost task-btn task-reopen" data-act="reopen" data-id="' + esc(t.id) + '">재개</button>';
+    }
+    h += '</div></article>';
+    return h;
   }
-  function bindTodo(root) {
-    if (!root) return;
-    Array.prototype.forEach.call(root.querySelectorAll('.todo'), function (el) {
-      var id = el.dataset.id;
-      var t = S.todos.filter(function (x) { return x.id === id; })[0];
-      if (!t) return;
-      el.querySelector('[data-act="toggle"]').onclick = function () {
-        t.done = !t.done; t.doneAt = t.done ? Date.now() : null;
-        lsjset('aico40_todos', S.todos); renderTodo();
+
+  function bindWork() {
+    var board = $('taskBoard');
+    if (!board) return;
+    Array.prototype.forEach.call(board.querySelectorAll('select[data-act="status"]'), function (sel) {
+      sel.onchange = function () {
+        var id = sel.dataset.id, next = sel.value;
+        sel.disabled = true;
+        setTaskStatus(id, next, '사장님이 상태 변경').catch(function () {});
       };
-      el.querySelector('[data-act="del"]').onclick = function () {
-        S.todos = S.todos.filter(function (x) { return x.id !== id; });
-        lsjset('aico40_todos', S.todos); renderTodo();
-      };
-      var cp = el.querySelector('[data-act="copy"]');
-      if (cp) cp.onclick = function () { copyText(t.prompt); };
+    });
+    Array.prototype.forEach.call(board.querySelectorAll('button[data-act]'), function (b) {
+      var act = b.dataset.act, id = b.dataset.id;
+      if (act === 'retry') {
+        b.onclick = function () {
+          if (b.disabled) return;
+          var t = S.tasksDoc && findTask(S.tasksDoc, id);
+          if (!t) return;
+          b.disabled = true;
+          postRetry(t).then(function () { b.disabled = false; });
+        };
+      } else if (act === 'approve') {
+        b.onclick = function () {
+          if (b.disabled || !confirm('검수 승인하고 완료로 옮길까요?')) return;
+          b.disabled = true;
+          setTaskStatus(id, 'done', '사장님 검수 승인').catch(function () {});
+        };
+      } else if (act === 'done') {
+        b.onclick = function () {
+          if (b.disabled || !confirm('사장님 확인으로 완료 처리할까요? 완료는 사장님 승인으로만 됩니다.')) return;
+          b.disabled = true;
+          setTaskStatus(id, 'done', '사장님 확인 완료').catch(function () {});
+        };
+      } else if (act === 'reopen') {
+        b.onclick = function () {
+          if (b.disabled || !confirm('이 업무를 다시 대기로 옮길까요?')) return;
+          b.disabled = true;
+          setTaskStatus(id, 'planned', '사장님이 재개').catch(function () {});
+        };
+      } else if (act === 'open-room') {
+        b.onclick = function () {
+          var n = b.dataset.issue ? Number(b.dataset.issue) : null;
+          var title = b.dataset.room || '';
+          var room = null;
+          S.rooms.forEach(function (r) { if (!room && ((n && r.number === n) || (title && r.title === title))) room = r; });
+          if (!room) { toast('방 목록에서 「' + title + '」 방을 찾지 못했어요'); return; }
+          goTab('chat');
+          openRoom(room.number);
+        };
+      }
     });
   }
 
@@ -1279,7 +1764,7 @@
       b.onclick = function () { setTheme(b.dataset.mode); };
     });
     $('themeNow').textContent = document.documentElement.getAttribute('data-theme') === 'light' ? '라이트' : '다크';
-    $('localInfo').textContent = '이 브라우저에 저장된 것: 연결 토큰, 할 일 ' + S.todos.length + '개, 안 읽음 표시, 화면 모드. 저장소에 있는 대화는 지워지지 않아요.';
+    $('localInfo').textContent = '이 브라우저에 저장된 것: 연결 토큰, 안 읽음 표시, 화면 모드. 업무 보드는 저장소의 tasks.json에 저장돼요. 저장소에 있는 대화는 지워지지 않아요.';
   }
 
   function saveToken() {
@@ -1629,6 +2114,11 @@
   var pollTimer = null, lastStatusAt = 0;
   function tick() {
     if (document.hidden) return;
+    if (S.tab === 'work') {
+      /* 업무 탭을 보고 있을 때만 8초마다 tasks.json을 다시 읽는다(다른 기기 변경 반영). */
+      if (S.token && !S.tasksLoading && !S.tasksSaving) loadTasks(true);
+      return;
+    }
     if (S.tab !== 'chat' && S.tab !== 'members') return;
     if (!S.token) return;
     if (S.tab === 'chat' && S.room) {
@@ -1729,13 +2219,13 @@
       if (!S.room) return;
       sendMessage('정리해줘');
     };
-    $('btnTodoAdd').onclick = function () {
-      var t = prompt('할 일을 적어 주세요');
+    $('btnWorkAdd').onclick = function () {
+      var t = prompt('업무 제목을 적어 주세요');
       if (!t || !t.trim()) return;
-      S.todos.unshift({ id: 't' + Date.now(), text: t.trim(), who: '', min: null, done: false, at: Date.now(), room: '' });
-      lsjset('aico40_todos', S.todos);
-      renderTodo();
+      addManualTask(t);
     };
+    var wr = $('btnWorkReload');
+    if (wr) wr.onclick = function () { loadTasks(true).then(function () { toast('업무 보드를 새로고침했어요'); }); };
     $('btnDefaultRooms').onclick = createDefaultRooms;
     $('btnClearRead').onclick = function () {
       S.rooms.forEach(function (r) { S.seen[r.number] = r.comments || 0; });
@@ -1757,12 +2247,13 @@
   /* ── 시작 ─────────────────────────────────────────────── */
   function start() {
     bind();
-    renderTodo();
+    renderWork(true);
     renderMembers();
     renderSettings();
     if (S.token) {
       loadStatus();
       refreshRooms();
+      loadTasks(false);
     } else {
       renderRooms();
     }
@@ -1786,11 +2277,16 @@
   window.__aico = {
     S: S, md: md, parseNotice: parseNotice, parseTask: parseTask,
     renderMessages: renderMessages, renderNotice: renderNotice, renderRooms: renderRooms,
-    renderTodo: renderTodo, renderMembers: renderMembers, renderSettings: renderSettings, goTab: goTab,
-    slashFor: slashFor, updateSlash: updateSlash, splitAttachments: splitAttachments, attHtml: attHtml, messageHtml: messageHtml
+    renderWork: renderWork, renderMembers: renderMembers, renderSettings: renderSettings, goTab: goTab,
+    slashFor: slashFor, updateSlash: updateSlash, splitAttachments: splitAttachments, attHtml: attHtml, messageHtml: messageHtml,
+    parseTasksDoc: parseTasksDoc, normalizeTasksDoc: normalizeTasksDoc, normalizeTask: normalizeTask,
+    nextTaskId: nextTaskId, taskFromNotice: taskFromNotice, taskFromLocal: taskFromLocal,
+    migrateLocalTodos: migrateLocalTodos, commitTasks: commitTasks, loadTasks: loadTasks,
+    setTaskStatus: setTaskStatus, addTasksFromNotice: addTasksFromNotice, addManualTask: addManualTask,
+    postRetry: postRetry, findTask: findTask, taskCardHtml: taskCardHtml, normAssignee: normAssignee, normStatus: normStatus
   };
 
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
-    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js?v=58').catch(function () {}); });
+    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js?v=60').catch(function () {}); });
   }
 })();

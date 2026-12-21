@@ -765,7 +765,8 @@
     { field: 'donation', keys: ['기부금'] },
     { field: 'insurance', keys: ['보장성'] },
     { field: 'housingSaving', keys: ['청약'] },
-    { field: 'growthFund', keys: ['국민성장', '성장펀드'] }
+    { field: 'growthFund', keys: ['국민성장', '성장펀드'] },
+    { field: 'hometaxExpected', keys: ['예상 환급액', '환급액', '돌려받을 세금'] }
   ];
 
   function parseHometax(text) {
@@ -804,7 +805,7 @@
       gross: '총급여', credit: '신용카드', debit: '체크카드', cash: '현금영수증', market: '전통시장',
       transit: '대중교통', culture: '문화·체육', savings: '연금저축', irp: 'IRP', rent: '월세',
       medical: '의료비', edu: '교육비', donation: '기부금', insurance: '보장성보험료',
-      housingSaving: '주택청약', growthFund: '국민성장펀드'
+      housingSaving: '주택청약', growthFund: '국민성장펀드', hometaxExpected: '홈택스 예상 환급액'
     };
     const state = YE().getState();
     preview.hidden = false;
