@@ -148,7 +148,7 @@ const status=document.querySelector('#share-status');
 const dialog=document.querySelector('#copy-dialog');
 const address=document.querySelector('#copy-value');
 function normalize(text) {
-  return text.toLocaleLowerCase('ko-KR').replace(/[^\p{L}\p{N}]/gu,'');
+  return text.normalize('NFKC').toLocaleLowerCase('ko-KR').replace(/[^\p{L}\p{N}]/gu,'');
 }
 const items=[...document.querySelectorAll('#tools section > ul > li')];
 items.forEach(item=>{
@@ -157,11 +157,12 @@ items.forEach(item=>{
 function sectionTitle(item){const h=item.closest('section').querySelector('h2');return h?h.textContent:'';}
 search.addEventListener('input',()=>{
   const query=normalize(search.value);
+  const words=search.value.trim().split(/\s+/u).map(normalize).filter(Boolean);
   let total=0;
   for(const section of sections) {
     let count=0;
     for(const item of section.querySelectorAll(':scope > ul > li')) {
-      item.hidden=query ? !item._hay.includes(query) : false;
+      item.hidden=!!query && !item._hay.includes(query) && !words.every(word=>item._hay.includes(word));
       if(!item.hidden) count++;
     }
     section.hidden=count===0;
