@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* 선물 금액 판정소 — 상황별 정적 페이지 + 기준표 생성기
    사용: node gift/tools/build-pages.js   (저장소 루트나 gift/ 어디서든)
-   · gift/s/<slug>/index.html 을 상황마다 하나씩 만듭니다.
+   · gift/guide/index.html 에 모든 상황을 한 페이지로 만들고, gift/s/<slug>/ 는 그쪽으로 넘깁니다.
    · gift/index.html 의 <!-- RATES:START --> ~ <!-- RATES:END --> 사이 기준표를 다시 씁니다.
    · sitemap.xml 의 <!-- GIFT-PAGES:START --> ~ END 사이를 다시 씁니다.
    data.js 를 고친 뒤나 해가 바뀐 뒤 한 번 돌리세요. */
@@ -29,7 +29,7 @@ function ratesTable(sits, linkRows) {
   var head = "<tr><th scope=\"col\">상황</th>" + REL_COLS.map(function (r) { return "<th scope=\"col\">" + esc(D.REL[r].label) + "</th>"; }).join("") + "</tr>";
   var body = sits.map(function (k) {
     var S = D.SIT[k];
-    var th = linkRows ? "<a href=\"/gift/s/" + S.slug + "/\">" + esc(S.label) + "</a>" : esc(S.label);
+    var th = linkRows ? "<a href=\"/gift/guide/#" + S.slug + "\">" + esc(S.label) + "</a>" : esc(S.label);
     return "<tr><th scope=\"row\">" + th + "</th>" + REL_COLS.map(function (r) { return "<td>" + cell(k, r) + "</td>"; }).join("") + "</tr>";
   }).join("\n          ");
   return "<table class=\"rates\">\n        <caption class=\"sr-only\">상황·관계별 선물 금액 기준</caption>\n        <thead>" + head + "</thead>\n        <tbody>\n          " + body + "\n        </tbody>\n      </table>";
@@ -87,60 +87,42 @@ var FAQ_CUSTOM = {
   ].concat(EXTRA_FAQ[k] || []); }
 };
 
-function page(k) {
-  var S = D.SIT[k], url = ORIGIN + "/gift/s/" + S.slug + "/";
-  var b = D.BASE[k];
-  var title = S.kw + " 얼마? 관계별 적정 금액 (" + YEAR + " 기준) — 선물 금액 판정소";
-  var desc = S.kw + " 얼마가 적당할까? 직장 동료 " + b.work[0] + "~" + b.work[2] + "만 원, 친한 친구 " + b.friend[0] + "~" + b.friend[2] + "만 원, 가족 " + b.family[0] + "~" + b.family[2] + "만 원. 실패 없는 선물, 지뢰 선물, 복사용 멘트와 청탁금지법 기준까지.";
-  var faq = FAQ_CUSTOM[k] ? FAQ_CUSTOM[k](S, k) : [
-    [S.kw + "은 얼마가 적당한가요?", INTRO[k]],
-    ["직장 상사에게 " + S.kw + "을 해도 되나요?", "직장에서는 개인보다 팀 단위로 1인 1~3만 원씩 모아 한 가지를 준비하는 편이 안전합니다. 상사가 공무원이고 직무 관련이 있다면 일반 선물은 5만 원까지예요."],
-    ["선생님께 " + S.kw + "을 해도 되나요?", "현재 담임·교과 선생님께는 청탁금지법상 가액과 상관없이 선물이 안 됩니다. 학생이 직접 쓴 손편지나 카드만 괜찮아요."]
-  ].concat(EXTRA_FAQ[k] || []);
-  var rkBudget = Math.round(b.friend[1] * 10000);
-  var rkBudgetLabel = b.friend[1] + "만 원";
-  var gifts = D.GIFT[k].map(function (band, i) {
-    var lbl = ["3만 원 이하", "3~7만 원", "7만 원 이상"][i];
-    return "<li><b>" + lbl + "</b> — " + band.slice(0, 3).map(function (g) { return esc(g.n); }).join(", ") + "</li>";
-  }).join("\n        ");
-  var mines = D.MINE[k].map(function (m) { return "<li><b>" + esc(m.n) + "</b> — " + esc(m.w) + "</li>"; }).join("\n        ");
-  var msgs = D.MSG[k].map(function (m) { return "<li><span class=\"msg-k\">" + esc(m.k) + "</span> " + esc(m.v) + "</li>"; }).join("\n        ");
-  var others = Object.keys(D.SIT).filter(function (x) { return x !== k; }).map(function (x) {
-    return "<a class=\"sit-link\" href=\"/gift/s/" + D.SIT[x].slug + "/\">" + D.SIT[x].emoji + " " + esc(D.SIT[x].kw) + " 얼마</a>";
-  }).join("\n      ");
-  var ld = {
-    "@context": "https://schema.org", "@type": "FAQPage",
-    mainEntity: faq.map(function (q) { return { "@type": "Question", name: q[0], acceptedAnswer: { "@type": "Answer", text: q[1] } }; })
-  };
-  var crumbs = { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
-    { "@type": "ListItem", position: 1, name: "선물 금액 판정소", item: ORIGIN + "/gift/" },
-    { "@type": "ListItem", position: 2, name: S.kw + " 얼마", item: url } ] };
+/* 상황 14개를 한 페이지(gift/guide/)로 모읍니다. 청탁금지법·기준표는 한 번만 적습니다. */
+var ORDER = ["xmas", "seollal", "birthday", "house", "reply", "thanks", "career", "hospital", "birth", "grad", "dol", "daycare", "parents", "opening"];
+function li(a) { return a.map(function (x) { return "<li>" + x + "</li>"; }).join("\n      "); }
+function section(k) {
+  var S = D.SIT[k];
+  var faq = k === "daycare" ? FAQ_CUSTOM.daycare(S, k).slice(1, 3) : (EXTRA_FAQ[k] || []);
+  return "  <section class=\"wrap info\" id=\"" + S.slug + "\">\n    <h2 class=\"sec-title\">" + S.emoji + " " + esc(S.kw) + "</h2>\n    <p>" + esc(INTRO[k]) + "</p>\n" +
+    "    <h3>무난한 선물</h3>\n    <ul class=\"plain-list\">\n      " + li(D.GIFT[k].map(function (band, i) {
+      return "<b>" + ["3만 원 이하", "3~7만 원", "7만 원 이상"][i] + "</b> — " + band.slice(0, 3).map(function (g) { return esc(g.n); }).join(", "); })) + "\n    </ul>\n" +
+    "    <h3>피하는 편이 나은 선물</h3>\n    <ul class=\"plain-list\">\n      " + li(D.MINE[k].map(function (m) { return "<b>" + esc(m.n) + "</b> — " + esc(m.w); })) + "\n    </ul>\n" +
+    "    <h3>함께 보낼 한 줄</h3>\n    <ul class=\"plain-list\">\n      " + li(D.MSG[k].slice(0, 2).map(function (m) { return "<span class=\"msg-k\">" + esc(m.k) + "</span> " + esc(m.v); })) + "\n    </ul>\n" +
+    (faq.length ? "    <div class=\"faq\">\n      " + faq.map(function (q) { return "<details><summary>" + esc(q[0]) + "</summary><p>" + esc(q[1]) + "</p></details>"; }).join("\n      ") + "\n    </div>\n" : "") +
+    "    <p><a href=\"/gift/?sit=" + k + "#formArea\">" + esc(S.short) + " 선물, 내 조건으로 판정 받기 →</a></p>\n  </section>\n";
+}
+function guide() {
+  var url = ORIGIN + "/gift/guide/", title = "상황별 선물 금액 가이드 " + YEAR + " — 생일·집들이·명절·출산 14가지", desc = "생일, 집들이, 설, 출산, 졸업, 개업 등 14가지 상황에서 선물은 얼마가 적당한지, 무난한 선물과 피할 선물, 청탁금지법 한도까지 한 페이지에 정리했습니다.";
+  var AD = "ca-pub-1228559005793652";
   return "<!DOCTYPE html>\n<html lang=\"ko\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover\">\n" +
-"<meta name=\"google-adsense-account\" content=\"ca-pub-1228559005793652\">\n<script async src=\"https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1228559005793652\" crossorigin=\"anonymous\"></script>\n" +
-"<title>" + esc(title) + "</title>\n<meta name=\"description\" content=\"" + esc(desc) + "\">\n<meta name=\"robots\" content=\"index, follow, max-image-preview:large\">\n" +
-"<meta name=\"color-scheme\" content=\"light dark\">\n<link rel=\"canonical\" href=\"" + url + "\">\n" +
-"<meta property=\"og:title\" content=\"" + esc(S.kw + " 얼마? 관계별 적정 금액") + "\">\n<meta property=\"og:description\" content=\"" + esc(desc) + "\">\n<meta property=\"og:type\" content=\"article\">\n<meta property=\"og:url\" content=\"" + url + "\">\n<meta property=\"og:image\" content=\"" + ORIGIN + "/gift/og.png\">\n<meta property=\"og:locale\" content=\"ko_KR\">\n<meta name=\"twitter:card\" content=\"summary_large_image\">\n" +
-"<link rel=\"stylesheet\" href=\"https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css\">\n<link rel=\"stylesheet\" href=\"../../styles.css?v=1.3.0\">\n" +
-"<script type=\"application/ld+json\">" + JSON.stringify(ld) + "</script>\n<script type=\"application/ld+json\">" + JSON.stringify(crumbs) + "</script>\n</head>\n<body>\n" +
-"<a class=\"skip\" href=\"#main\">본문으로 바로 가기</a>\n<header class=\"top\">\n  <div class=\"wrap top-inner\">\n    <a class=\"brand\" href=\"/gift/\"><span class=\"brand-mark\" aria-hidden=\"true\">🎁</span><span class=\"brand-text\"><b>선물 금액 판정소</b><small><span class=\"yr\">" + YEAR + "</span> 기준 · 1분 판정</small></span></a>\n  </div>\n</header>\n" +
-"<main id=\"main\">\n  <section class=\"hero wrap\">\n    <p class=\"eyebrow\"><a href=\"/gift/\">선물 금액 판정소</a> › " + esc(S.kw) + " 얼마</p>\n" +
-"    <h1>" + S.emoji + " " + esc(S.kw) + ",<br><em>얼마가 적당할까?</em></h1>\n    <p class=\"lead\">" + esc(INTRO[k]) + "</p>\n" +
-"    <p><a class=\"btn btn-primary btn-lg\" href=\"/gift/?sit=" + k + "#formArea\">🎁 내 조건으로 1분 판정 받기</a></p>\n  </section>\n" +
-"  <section class=\"wrap info\">\n    <h2 class=\"sec-title\">" + esc(S.kw) + " 관계별 금액 (<span class=\"yr\">" + YEAR + "</span> 기준)</h2>\n    <p class=\"sec-lead\">혼자서 직접 전하는 경우의 흔한 금액대예요. 공개 설문이 없는 항목이 많아 관행 기준입니다.</p>\n" +
-"    <div class=\"table-wrap\">\n      " + ratesTable([k], false) + "\n    </div>\n" +
-"    <p class=\"table-note\">· " + LEGAL_P + "<br>· 민간 거래처는 법정 한도가 없어요. 회사 윤리규정을 확인하세요.<br>· 출처: " + SRC + "</p>\n" +
-(EXTRA_NOTE[k] ? "    <p class=\"table-note extra-note\">· " + EXTRA_NOTE[k] + "</p>\n" : "") +
-"    <h2 class=\"sec-title\">실패 확률 낮은 " + esc(S.kw) + "</h2>\n    <ul class=\"plain-list\">\n        " + gifts + "\n    </ul>\n" +
-"    <h2 class=\"sec-title\">이건 피하세요 — 지뢰 선물</h2>\n    <ul class=\"plain-list\">\n        " + mines + "\n    </ul>\n" +
-"    <h2 class=\"sec-title\">그대로 쓰는 한 줄</h2>\n    <ul class=\"plain-list\">\n        " + msgs + "\n    </ul>\n" +
-"    <div class=\"rk-gift-card\" id=\"rkGiftCard\" data-sit=\"" + k + "\" data-budget=\"" + rkBudget + "\" data-budget-label=\"" + esc(rkBudgetLabel) + "\" hidden>\n      <h3><span aria-hidden=\"true\">🎁</span> 이 예산으로 지금 잘 팔리는 선물</h3>\n      <p class=\"card-lead\" id=\"rkGiftNote\">랭킹킹 인기 순위에서 골라요 · 친구 기준 적정 예산 " + esc(rkBudgetLabel) + " 이하</p>\n      <ul class=\"rk-gift-list\" id=\"rkGiftList\"></ul>\n      <div class=\"rk-gift-foot\"><a class=\"rk-gift-all\" id=\"rkGiftAll\" href=\"/rankingking/?utm_source=gift&amp;utm_medium=referral&amp;utm_content=static_" + k + "\">랭킹킹 전체 순위 보러가기 →</a></div>\n    </div>\n" +
-"    <div class=\"ad-slot\" aria-label=\"광고\">\n      <span class=\"ad-label\">광고</span>\n      <ins class=\"adsbygoogle\" style=\"display:block;width:100%;min-height:90px\" data-ad-client=\"ca-pub-1228559005793652\" data-ad-format=\"auto\" data-full-width-responsive=\"true\"></ins>\n      <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>\n    </div>\n" +
-"    <h2 class=\"sec-title\">자주 묻는 질문</h2>\n    <div class=\"faq\">\n      " + faq.map(function (q) { return "<details><summary>" + esc(q[0]) + "</summary><p>" + esc(q[1]) + "</p></details>"; }).join("\n      ") + "\n    </div>\n" +
-"    <p><a class=\"btn btn-primary\" href=\"/gift/?sit=" + k + "#formArea\">친밀도·예산까지 넣어서 판정 받기 →</a></p>\n" +
-"    <h2 class=\"sec-title\">다른 상황 선물 얼마</h2>\n    <div class=\"sit-links\">\n      " + others + "\n    </div>\n  </section>\n</main>\n" +
-"<footer class=\"foot\">\n  <div class=\"wrap\">\n    <p class=\"foot-brand\"><span aria-hidden=\"true\">🎁</span> 선물 금액 판정소</p>\n    <p class=\"foot-note\">금액은 공개 설문이 없는 항목이 많아 관행 기준으로 잡은 참고값입니다. 청탁금지법 내용은 " + TODAY.slice(0, 7).replace("-", "년 ") + "월 기준이며, 정확한 해석은 국민권익위원회와 소속 기관 안내를 확인하세요.</p>\n    <p class=\"foot-links\"><a href=\"/\">홈</a><a href=\"/gift/\">선물 금액 판정소</a><a href=\"/privacy.html\">개인정보</a></p>\n    <p class=\"foot-copy\">© <span class=\"yr\">" + YEAR + "</span> 선물 금액 판정소</p>\n  </div>\n</footer>\n" +
-"<script>(function(){var y=String(new Date(Date.now()+324e5).getUTCFullYear());document.querySelectorAll('.yr').forEach(function(e){e.textContent=y});document.title=document.title.replace(/20\\d\\d/,y);})();</script>\n" +
-"<script src=\"/visit.js\" defer></script>\n<script src=\"../../rk-static.js\" defer></script>\n</body>\n</html>\n";
+"<meta name=\"google-adsense-account\" content=\"" + AD + "\">\n<script async src=\"https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=" + AD + "\" crossorigin=\"anonymous\"></script>\n" +
+"<title>" + esc(title) + "</title>\n<meta name=\"description\" content=\"" + esc(desc) + "\">\n<meta name=\"robots\" content=\"index, follow, max-image-preview:large\">\n<meta name=\"color-scheme\" content=\"light dark\">\n<link rel=\"canonical\" href=\"" + url + "\">\n" +
+"<meta property=\"og:title\" content=\"" + esc(title) + "\">\n<meta property=\"og:description\" content=\"" + esc(desc) + "\">\n<meta property=\"og:type\" content=\"article\">\n<meta property=\"og:url\" content=\"" + url + "\">\n<meta property=\"og:image\" content=\"" + ORIGIN + "/gift/og.png\">\n<meta property=\"og:locale\" content=\"ko_KR\">\n<meta name=\"twitter:card\" content=\"summary_large_image\">\n" +
+"<link rel=\"stylesheet\" href=\"https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css\">\n<link rel=\"stylesheet\" href=\"../styles.css?v=1.3.0\">\n<style>.info.wrap{padding-left:16px;padding-right:16px}.info h3{margin:20px 0 8px;font-size:1.02rem}.info[id]{scroll-margin-top:72px}</style>\n</head>\n<body>\n" +
+"<a class=\"skip\" href=\"#main\">본문으로 바로 가기</a>\n<header class=\"top\">\n  <div class=\"wrap top-inner\">\n    <a class=\"brand\" href=\"/gift/\"><span class=\"brand-mark\" aria-hidden=\"true\">🎁</span><span class=\"brand-text\"><b>선물 금액 판정소</b><small>" + YEAR + " 기준</small></span></a>\n  </div>\n</header>\n" +
+"<main id=\"main\">\n  <section class=\"hero wrap\">\n    <p class=\"eyebrow\"><a href=\"/gift/\">선물 금액 판정소</a> › 상황별 가이드</p>\n    <h1>상황별 선물,<br><em>얼마가 적당할까?</em></h1>\n" +
+"    <p class=\"lead\">같은 친구라도 생일과 집들이, 출산은 적당한 금액이 다릅니다. 자주 찾는 14가지 상황을 한 페이지에 모아 금액대와 무난한 선물, 피할 선물을 정리했어요.</p>\n  </section>\n" +
+"  <section class=\"wrap info\">\n    <h2 class=\"sec-title\">상황 바로 가기</h2>\n    <div class=\"sit-links\">\n      " + ORDER.map(function (k) { return "<a class=\"sit-link\" href=\"#" + D.SIT[k].slug + "\">" + D.SIT[k].emoji + " " + esc(D.SIT[k].kw) + "</a>"; }).join("\n      ") + "\n    </div>\n" +
+"    <h2 class=\"sec-title\">관계별 금액 한눈에</h2>\n    <p class=\"sec-lead\">혼자서 직접 전하는 경우의 흔한 금액대예요. 공개 설문이 없는 항목이 많아 관행 기준입니다.</p>\n    <div class=\"table-wrap\">\n      " + ratesTable(ORDER, true) + "\n    </div>\n" +
+"    <h2 class=\"sec-title\">공직자·교직원에게 줄 때</h2>\n    <p class=\"table-note\">" + LEGAL_P + "<br>민간 거래처는 법정 한도가 없으니 회사 윤리규정을 확인하세요.<br>출처: " + SRC + "</p>\n  </section>\n" +
+ORDER.map(section).join("") +
+"  <section class=\"wrap info\">\n    <div class=\"ad-slot\" aria-label=\"광고\">\n      <span class=\"ad-label\">광고</span>\n      <ins class=\"adsbygoogle\" style=\"display:block;width:100%;min-height:90px\" data-ad-client=\"" + AD + "\" data-ad-format=\"auto\" data-full-width-responsive=\"true\"></ins>\n      <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>\n    </div>\n  </section>\n</main>\n" +
+"<footer class=\"foot\">\n  <div class=\"wrap\">\n    <p class=\"foot-note\">금액은 관행 기준의 참고값입니다. 청탁금지법 내용은 " + TODAY.slice(0, 7).replace("-", "년 ") + "월 기준이며, 정확한 해석은 국민권익위원회와 소속 기관 안내를 확인하세요.</p>\n    <p class=\"foot-links\"><a href=\"/\">홈</a><a href=\"/gift/\">선물 금액 판정소</a><a href=\"/about.html\">소개</a><a href=\"/privacy.html\">개인정보</a><a href=\"/contact.html\">문의</a></p>\n  </div>\n</footer>\n<script src=\"/visit.js\" defer></script>\n</body>\n</html>\n";
+}
+/* 예전 상황별 주소는 가이드의 해당 위치로 넘깁니다 */
+function redirect(k) {
+  var S = D.SIT[k], to = "/gift/guide/#" + S.slug;
+  return "<!doctype html>\n<html lang=\"ko\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta http-equiv=\"refresh\" content=\"0; url=" + to + "\">\n<title>" + esc(S.kw) + " — 주소가 바뀌었어요</title>\n<link rel=\"canonical\" href=\"" + ORIGIN + "/gift/guide/\">\n</head>\n<body>\n<p>이 내용은 <a href=\"" + to + "\">상황별 선물 금액 가이드</a>로 합쳐졌어요. 자동으로 이동하지 않으면 링크를 눌러 주세요.</p>\n</body>\n</html>\n";
 }
 
 function replaceBetween(file, start, end, content) {
@@ -155,11 +137,12 @@ var keys = Object.keys(D.SIT);
 keys.forEach(function (k) {
   var dir = path.join(GIFT_DIR, "s", D.SIT[k].slug);
   fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(path.join(dir, "index.html"), page(k));
+  fs.writeFileSync(path.join(dir, "index.html"), redirect(k));
 });
+fs.mkdirSync(path.join(GIFT_DIR, "guide"), { recursive: true });
+fs.writeFileSync(path.join(GIFT_DIR, "guide", "index.html"), guide());
 /* 메인 기준표: 시즌 상황을 위로 */
-var order = ["xmas", "seollal", "birthday", "house", "reply", "thanks", "career", "hospital", "birth", "grad", "dol", "daycare", "parents", "opening"];
-replaceBetween(path.join(GIFT_DIR, "index.html"), "<!-- RATES:START -->", "<!-- RATES:END -->", "      " + ratesTable(order, true) + "\n      ");
+replaceBetween(path.join(GIFT_DIR, "index.html"), "<!-- RATES:START -->", "<!-- RATES:END -->", "      " + ratesTable(ORDER, true) + "\n      ");
 replaceBetween(path.join(ROOT, "sitemap.xml"), "<!-- GIFT-PAGES:START -->", "<!-- GIFT-PAGES:END -->",
-  keys.map(function (k) { return "  <url><loc>" + ORIGIN + "/gift/s/" + D.SIT[k].slug + "/</loc><lastmod>" + TODAY + "</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>"; }).join("\n") + "\n  ");
-console.log("built " + keys.length + " pages + rates table + sitemap (" + TODAY + ")");
+  "  <url><loc>" + ORIGIN + "/gift/guide/</loc><lastmod>" + TODAY + "</lastmod></url>\n  ");
+console.log("built guide + " + keys.length + " redirects + rates table + sitemap (" + TODAY + ")");

@@ -27,7 +27,7 @@ BASE = "https://sw391011-png.github.io/lotto"
 SITE = "https://sw391011-png.github.io"
 BRAND = "로또 6/45 리얼 추첨기"
 HUB = "전환의 숫자"          # 사이트 하단에 쓰는 브랜드(허브 표기)
-HUB_URL = f"{SITE}/hub/"     # 내 웹서비스 모음
+HUB_URL = f"{SITE}/start/"     # 도구 모음
 
 NAV = [
     ("draw", "/", "추첨기"),
@@ -275,7 +275,7 @@ def footer(latest):
   <a href="{BASE}/round/">회차별 당첨번호</a> · <a href="{BASE}/calculator/">실수령액 계산기</a> ·
   <a href="{BASE}/check/">용지 QR 대조</a></p>
   <p><a href="{SITE}/privacy.html">개인정보 처리방침</a> ·
-  <a href="{SITE}/about.html">서비스 소개</a> · <a href="{HUB_URL}">내 웹서비스 모음</a></p>
+  <a href="{SITE}/about.html">서비스 소개</a> · <a href="{HUB_URL}">도구 모음</a></p>
 </footer>
 </body>
 </html>

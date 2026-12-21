@@ -42,7 +42,7 @@ for p in docs:
             continue
         if h.startswith('/'):
             target = os.path.join(SITE, h.lstrip('/'))
-            if h.startswith('/hub/') or h.startswith('/privacy') or h.startswith('/about') or h.startswith('/visit.js'):
+            if h.startswith('/start/') or h.startswith('/privacy') or h.startswith('/about') or h.startswith('/visit.js'):
                 continue
         else:
             target = os.path.normpath(os.path.join(base, h))

@@ -58,6 +58,7 @@
 {"@type":"Question","name":"계산 결과가 실제 고지서와 다른 이유는 뭔가요?","acceptedAnswer":{"@type":"Answer","text":"검침일이 계절 경계에 걸치면 요금을 날짜 비율로 나눠 계산하고, 복지할인이나 월 200kWh 이하 복지대상 가구의 추가감액제도, TV수신료(2,500원), 아파트 공용 전기료는 이 계산에 들어가지 않습니다. 연료비조정단가도 분기마다 바뀌므로(이 계산기는 2026년 4분기 +5.0원/kWh 기준) 정확한 금액은 한전ON이나 고지서로 확인하세요."}}
 ]}
 </script>
+<style>.why-text{max-width:760px;margin:0 0 28px}.why-text p{margin:0 0 12px;line-height:1.75}</style>
 </head>
 <body>
 <a class="skip-link" href="#calc">계산기로 바로가기</a>
@@ -284,6 +285,12 @@
 
   <!-- 가이드 -->
   <section class="wrap guide" aria-label="겨울 전기요금 안내">
+    <h2 class="sec-title">겨울 전기요금, 왜 이렇게 오를까요?</h2>
+    <div class="why-text">
+    <p>주택용 전기는 한 달 사용량을 세 구간으로 나눠 단가를 매기는 <b>누진제</b>를 써요. 200kWh까지는 kWh당 120원, 201~400kWh는 214.6원, 400kWh를 넘는 부분은 307.3원이에요. 많이 쓴 부분에만 높은 단가가 붙지만, <b>기본요금은 마지막 구간의 금액 하나</b>가 통째로 붙어요. 그래서 400kWh에서 401kWh로 1kWh만 넘어도 기본요금이 1,600원에서 7,300원으로 올라 청구액이 한 번에 뛰어요.</p>
+    <p>겨울에는 여기에 <b>난방가전</b>이 더해져요. 전기장판은 100~250W지만 온풍기·컨벡터는 1,000~2,000W라, 같은 시간을 켜도 사용량이 10배 가까이 차이 나요. 평소 350kWh를 쓰는 집에 1,500W 온풍기를 하루 3시간 더하면 한 달 135kWh가 늘어 485kWh가 되고, 3단계 단가와 기본요금 인상이 겹쳐 요금이 크게 올라요.</p>
+    <p>12~2월에는 한 달 1,000kWh를 넘는 사용분에 <b>슈퍼유저 요금</b>(저압 736.2원/kWh)이 붙어요. 전기로만 난방하는 집이라면 이 선을 넘지 않는 게 가장 중요해요. 위 계산기에서 기기와 시간을 조절하면 400kWh·1,000kWh 경계까지 얼마나 남았는지 바로 볼 수 있어요.</p>
+    </div>
     <h2 class="sec-title">겨울 전기요금, 이것만 알면</h2>
     <div class="guide-grid">
       <article class="guide-card">
@@ -371,7 +378,7 @@
     <div class="wrap">
       <p><b>겨울 전기요금·난방비 계산기</b> — 한국전력 주택용 요금표와 정부24 복지할인 안내, 전기사업법 시행령을 바탕으로 만든 참고용 계산기예요. 실제 청구액은 검침일·계약종별·할인 신청 여부에 따라 달라질 수 있으니 확정 금액은 한전ON(online.kepco.co.kr)이나 고지서로 확인하세요.</p>
       <p class="footer-meta">요금 기준: 2026년 4분기(10~12월) · 확인일 2026년 12월 21일 · 부가세 10% · 전력산업기반기금 2.7% · <a href="https://online.kepco.co.kr/PRM004D00" target="_blank" rel="noopener">한전 전기요금표</a></p>
-      <p class="footer-links"><a href="../kwh/">간단 계산: 겨울 전기요금 계산기</a> — 평소 사용량과 난방기 몇 개로 누진 단계·추가 요금만 빠르게 볼 때 · <a href="../">다른 도구 보기</a></p>
+      <p class="footer-links"><a href="../">다른 도구 보기</a></p>
     </div>
     <p class="rk-crosslink" style="margin:12px 0 0;font-size:13px;line-height:1.5"><a href="/rankingking/" style="color:inherit;text-decoration:underline">🏆 오늘 17개 쇼핑몰에서 제일 많이 팔린 상품 — 랭킹킹</a></p>
   </footer>
@@ -387,7 +394,7 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="./calc.js?v=3"></script>
-<script src="./app.js?v=3"></script>
+<script src="./app.js?v=20261221"></script>
 <script src="/visit.js" defer></script>
 <!-- site-legal:start -->
 <nav class="site-legal" aria-label="사이트 안내" style="display:block;clear:both;text-align:center;padding:14px 16px 28px;font-size:12.5px;line-height:1.8;opacity:.8"><a href="/" style="color:inherit;text-decoration:underline;margin:0 6px">생활 도구 모음</a>·<a href="/about.html" style="color:inherit;text-decoration:underline;margin:0 6px">소개</a>·<a href="/privacy.html" style="color:inherit;text-decoration:underline;margin:0 6px">개인정보처리방침</a>·<a href="/contact.html" style="color:inherit;text-decoration:underline;margin:0 6px">문의</a></nav>
