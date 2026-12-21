@@ -187,7 +187,7 @@ MALLS = {
 }
 
 NAV = {"": "인기 랭킹", "total.html": "통합 랭킹", "compare/": "몰별 최저가 비교",
-       "vs/": "인기상품 A vs B", "item/": "가격·순위 기록", "weekly/": "주간 가격·순위 변동", "guide.html": "구매 가이드",
+       "vs/": "인기상품 A vs B", "search.html": "상품 검색", "item/": "가격·순위 기록", "weekly/": "주간 가격·순위 변동", "guide.html": "구매 가이드",
        "market-notes.html": "가격·순위 분석", "about.html": "서비스·데이터 출처",
        "privacy.html": "개인정보처리방침"}
 OUTPUT = {}
@@ -698,6 +698,7 @@ def page(path, title, description, content, *, ranking=False, jsonld="", image=N
   </footer>
   <script src="{BASE}visit.js?v=4" defer></script>
   <script src="{BASE}share.js?v=2" defer></script>{fresh_js}
+  <script src="{BASE}boost.js?v=1" defer></script>
 </body>
 </html>
 """

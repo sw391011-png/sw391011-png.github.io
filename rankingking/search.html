@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>상품 검색 | 랭킹킹</title>
+  <meta name="description" content="랭킹킹의 상품별 가격·순위 기록, 몰별 랭킹, A vs B 비교, 주간 변동 페이지를 한 번에 찾아보세요. 초성(ㄷㅇㅅ)과 한영 오타(ekdlth)도 찾아요.">
+  <meta name="robots" content="noindex, follow">
+  <link rel="canonical" href="https://sw391011-png.github.io/rankingking/search.html">
+  <link rel="stylesheet" href="./editorial.css?v=2">
+  <style>
+    .rk-search-form { display: flex; gap: .5rem; margin: 1rem 0 .5rem; }
+    .rk-search-form input { flex: 1; min-width: 0; font: inherit; padding: .7rem .9rem; border: 1px solid #ccc; border-radius: 10px; }
+    .rk-search-form button { font: inherit; padding: .7rem 1rem; border: 0; border-radius: 10px; background: #111; color: #fff; cursor: pointer; }
+    .rk-search-note { color: #666; font-size: .9rem; margin: .25rem 0 1rem; }
+    .rk-search-list { list-style: none; padding: 0; margin: 0; }
+    .rk-search-list li { padding: .8rem 0; border-bottom: 1px solid #eee; }
+    .rk-search-list a { font-weight: 600; }
+    .rk-search-list p { margin: .25rem 0 0; color: #555; font-size: .92rem; }
+    .rk-search-list mark { background: #fff1a8; color: inherit; }
+    .rk-search-more { margin: 1rem 0; font: inherit; padding: .6rem 1rem; border: 1px solid #ccc; border-radius: 10px; background: #fff; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <header><a href="./">← 랭킹킹 홈</a></header>
+  <main>
+    <h1>상품 검색</h1>
+    <p>상품별 가격·순위 기록, 몰별 랭킹, A vs B 비교, 주간 변동 페이지를 한 번에 찾아요. 초성(예: ㄷㅇㅅ)이나 한글 자판으로 친 영어(예: ekdlth)도 알아들어요.</p>
+    <form class="rk-search-form" role="search" action="search.html">
+      <input id="rkq" name="q" type="search" inputmode="search" autocomplete="off" placeholder="상품명·브랜드·몰 이름" aria-label="검색어">
+      <button type="submit">검색</button>
+    </form>
+    <p class="rk-search-note" id="rknote" role="status" aria-live="polite"></p>
+    <ol class="rk-search-list" id="rklist"></ol>
+    <button type="button" class="rk-search-more" id="rkmore" hidden>더 보기</button>
+  </main>
+  <footer>
+    <nav aria-label="사이트 운영 정보" class="site-trust"><a href="/about.html">사이트 소개</a> · <a href="/privacy.html">개인정보처리방침</a> · <a href="/terms.html">이용약관</a> · <a href="/contact.html">문의</a></nav>
+    <p class="rk-search-note">검색은 <a href="https://github.com/CloudCannon/pagefind" rel="noreferrer">Pagefind</a>(MIT), 초성·한영 변환은 <a href="https://github.com/toss/es-hangul" rel="noreferrer">es-hangul</a>(MIT)을 써요. 검색어는 이 기기 밖으로 보내지 않아요.</p>
+  </footer>
+  <script type="module">
+    import { getChoseong, convertQwertyToHangul } from "./vendor/es-hangul-2.4.0.mjs";
+
+    const PAGE = 10;
+    const $q = document.getElementById("rkq");
+    const $note = document.getElementById("rknote");
+    const $list = document.getElementById("rklist");
+    const $more = document.getElementById("rkmore");
+    let pagefind = null;
+    let titles = null;
+    let pending = [];
+    let token = 0;
+
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const isChoseong = (s) => /^[ㄱ-ㅎ\s]+$/.test(s);
+    const isLatin = (s) => /^[a-zA-Z\s]+$/.test(s);
+
+    async function loadPagefind() {
+      if (pagefind) return pagefind;
+      pagefind = await import("./pagefind/pagefind.js");
+      await pagefind.options({ excerptLength: 24 });
+      pagefind.init();
+      return pagefind;
+    }
+    async function loadTitles() {
+      if (titles) return titles;
+      const res = await fetch("./pagefind/titles.json", { cache: "force-cache" });
+      const rows = await res.json();
+      titles = rows.map(([t, u]) => ({ t, u, c: getChoseong(t).replace(/\s/g, "") }));
+      return titles;
+    }
+
+    function row(url, title, excerpt) {
+      const li = document.createElement("li");
+      li.innerHTML = `<a href="${esc(url)}">${esc(title)}</a>` + (excerpt ? `<p>${excerpt}</p>` : "");
+      return li;
+    }
+    async function showMore(my) {
+      const batch = pending.splice(0, PAGE);
+      for (const r of batch) {
+        if (my !== token) return;
+        if (r.data) {
+          const d = await r.data();
+          if (my !== token) return;
+          $list.appendChild(row(d.url, (d.meta && d.meta.title || "").split(" | ")[0], d.excerpt));
+        } else {
+          $list.appendChild(row(r.u, r.t, ""));
+        }
+      }
+      $more.hidden = pending.length === 0;
+    }
+
+    async function run(raw) {
+      const q = raw.trim();
+      const my = ++token;
+      $list.innerHTML = "";
+      $more.hidden = true;
+      pending = [];
+      if (!q) { $note.textContent = ""; return; }
+      $note.textContent = "찾는 중…";
+      try {
+        if (isChoseong(q)) {
+          const key = q.replace(/\s/g, "");
+          const all = await loadTitles();
+          if (my !== token) return;
+          pending = all.filter((x) => x.c.includes(key));
+          $note.textContent = pending.length ? `초성 '${q}'으로 ${pending.length}개 찾았어요.` : `초성 '${q}'에 맞는 페이지가 없어요.`;
+          return showMore(my);
+        }
+        const pf = await loadPagefind();
+        let used = q;
+        let found = await pf.search(q);
+        if (my !== token) return;
+        if (found.results.length === 0 && isLatin(q)) {
+          const ko = convertQwertyToHangul(q.replace(/\s/g, ""));
+          if (ko && ko !== q) {
+            const alt = await pf.search(ko);
+            if (my !== token) return;
+            if (alt.results.length) { found = alt; used = ko; }
+          }
+        }
+        pending = found.results.slice();
+        const fixed = used !== q ? `'${q}'을(를) '${used}'(으)로 바꿔 ` : "";
+        $note.textContent = pending.length ? `${fixed}${pending.length}개 찾았어요.` : `'${q}'에 맞는 페이지가 없어요. 다른 낱말이나 초성으로 찾아보세요.`;
+        return showMore(my);
+      } catch (e) {
+        $note.textContent = "검색 목록을 아직 준비하고 있어요. 잠시 뒤에 다시 찾아 주세요.";
+      }
+    }
+
+    $more.addEventListener("click", () => showMore(token));
+    document.querySelector(".rk-search-form").addEventListener("submit", (ev) => {
+      ev.preventDefault();
+      const q = $q.value;
+      const u = new URL(location.href);
+      if (q.trim()) u.searchParams.set("q", q.trim()); else u.searchParams.delete("q");
+      history.replaceState(null, "", u);
+      run(q);
+    });
+    const start = new URLSearchParams(location.search).get("q") || "";
+    if (start) { $q.value = start; run(start); } else { $q.focus(); }
+  </script>
+  <script src="./visit.js?v=4" defer></script>
+  <script src="./boost.js?v=1" defer></script>
+</body>
+</html>
