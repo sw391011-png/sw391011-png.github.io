@@ -19,6 +19,7 @@ from xml.etree import ElementTree as ET
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_deal_signals  # noqa: E402  가격 신호·교차 비교 자료 생성
+import build_gift  # noqa: E402  예산별 선물 추천(gift/)
 import build_weekly  # noqa: E402  주간 가격·순위 변동
 import price_sanity  # noqa: E402  원 단위가 아닌 가격(한샘 맞춤설계 '9만원대/자') 정리
 
@@ -2067,6 +2068,7 @@ def normalize_stale_compare():
 
 # ── 🧾 상품별 가격·순위 기록 (item/) ────────────────────────────────
 ITEM_MADE = []
+GIFT_PATHS = []   # build_gift.build() 가 채운다(사이트맵용)
 # 관측 기간 내 가격이 한 번도 안 바뀐 상품 페이지. 같은 값만 늘어놓은 페이지라
 # 색인시켜 봐야 검색에 보탬이 되지 않고 얇은 페이지로 잡히므로 noindex 하고
 # sitemap.xml 에서도 뺀다(링크는 남겨 방문자·크롤러가 이어 볼 수 있게 둔다).
@@ -3138,6 +3140,10 @@ def season_pages():
             + ((" · " + " · ".join(others)) if others else "") + '</p>'
             + (f'<p class="ranking-links"><strong>{link("gift/", "🎁 예산·받는 사람으로 선물 6개 골라 보기")}</strong></p>'
                if cfg["key"] == "christmas" else "")
+            + (f'<p class="ranking-links">예산별 선물: {link("gift/10000-30000.html", "3만원 선물")} · '
+               f'{link("gift/30000-50000.html", "5만원 선물")} · {link("gift/50000-100000.html", "10만원 선물")} · '
+               f'{link("gift/", "예산·받는 사람으로 골라 보기")}</p>'
+               if cfg["key"] == "seollal" else "")
             + '</section>'
             + budget_block
             + "\n    ".join(sections)
@@ -4203,6 +4209,7 @@ def home():
     if new_pages_day:
         for _np in ("en/", "ja/", "daiso-code/", "daiso-category/", "car-rank/", "daily-top1/", "daiso-checklist/", "test/", "gift/"):
             LAST_MOD.setdefault(_np, new_pages_day)
+    paths += GIFT_PATHS   # 🎁 예산별 선물 추천 5장(상품이 충분해 색인하는 페이지만)
     paths += [p for p in OUTPUT if p.startswith("malls/")]
     paths.append("weekly/")
     paths += sorted((f"weekly/{p.name}" for p in (ROOT / "weekly").glob("*-W*.html")
@@ -4306,6 +4313,7 @@ if __name__ == "__main__":
     yearend = yearend_page()    # 📅 2026 연말 결산(12월 31일까지 갱신, 그 뒤 보관)
     rss_count = rss_feed()      # 📡 주간·시즌·최신 랭킹·비교 RSS
     hist_made = history_pages(index)   # 📅 날짜별 몰별 1등 기록(history/YYYY-MM-DD/)
+    GIFT_PATHS[:] = build_gift.build(sys.modules[__name__])   # 🎁 예산별 선물 추천(gift/*.html, gift/ 정적 목록)
     if not args.check:
         days = f"최대 {PRICE_STATS['max_days']}일" if PRICE_STATS["max_days"] else "관측 자료 없음"
         print(f"[price] {PRICE_MIN_DAYS}일 이상 관측 상품 {len(made)}건 생성 · {days}")
