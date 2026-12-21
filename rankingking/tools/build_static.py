@@ -3854,6 +3854,7 @@ def home():
         ("./history/", "날짜별 몰별 1등 기록 — 어제와 비교"),
         ("./daiso-checklist/", "다이소 매장용 체크리스트 (인쇄·PDF)"),
         ("./ott.html", "OTT 순위"),
+        ("./coffee.html", "☕ 커피 존 — 스타벅스·메가·컴포즈 등 아메리카노 가격·가성비 순위"),
         ("./seller.html", "셀러용 소싱 보드"),
         ("./guide.html", "랭킹킹 구매 가이드"),
         ("./market-notes.html", "가격·순위 분석"),
@@ -3914,7 +3915,7 @@ def home():
     ns = "http://www.sitemaps.org/schemas/sitemap/0.9"
     ET.register_namespace("", ns)
     root = ET.Element(f"{{{ns}}}urlset")
-    paths = ["", "en/", "ja/", "total.html", "ott.html", "guide.html", "privacy.html", "seller.html",
+    paths = ["", "en/", "ja/", "total.html", "ott.html", "coffee.html", "guide.html", "privacy.html", "seller.html",
              "daiso-storage.html", "market-notes.html",
              "daiso-code/", "daiso-category/", "car-rank/", "daily-top1/", "daiso-checklist/", "test/", "gift/"]
     # 품번 검색·카테고리 1등·국산차 순위·날짜별 1등·매장 체크리스트는 data/*.json 을 브라우저에서 읽는

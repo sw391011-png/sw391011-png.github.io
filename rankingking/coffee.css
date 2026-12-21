@@ -1,0 +1,35 @@
+/* 랭킹킹 커피 존 — coffee.css (ott.css 위에 얹는다) */
+:root{--accent:#8B5A2B;--accent-soft:#F6EEE6}
+.cz-tools{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;margin:10px 0 14px}
+.cz-chips{display:flex;gap:6px;flex-wrap:wrap}
+.cz-chips button{height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:12px;font-weight:600;color:var(--text-2)}
+.cz-chips button[aria-pressed="true"]{background:var(--text);border-color:var(--text);color:#fff}
+.cz-list{display:grid;gap:8px}
+.cz-row{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);padding:12px 14px}
+.cz-rank{width:22px;text-align:center;font-size:15px;font-weight:800;color:var(--muted)}
+.cz-row.top1 .cz-rank{color:#D4A017}.cz-row.top2 .cz-rank{color:#8E9AA6}.cz-row.top3 .cz-rank{color:#B87333}
+.cz-logo{flex:0 0 40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:20px;background:color-mix(in srgb,var(--c) 14%,#fff);border:1px solid color-mix(in srgb,var(--c) 30%,#fff)}
+.cz-body{flex:1;min-width:0}
+.cz-name{display:flex;align-items:center;gap:6px;font-size:14px}
+.cz-tier{font-size:10px;font-weight:700;border-radius:6px;padding:1px 6px;background:var(--soft);color:var(--muted)}
+.cz-tier.low{background:#ECFDF3;color:#067647}.cz-tier.mid{background:#EFF8FF;color:#175CD3}.cz-tier.premium{background:#FDF2FA;color:#C11574}
+.cz-bar{height:6px;border-radius:999px;background:var(--soft);margin:6px 0 4px;overflow:hidden}
+.cz-bar i{display:block;height:100%;border-radius:999px;opacity:.85}
+.cz-small{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cz-big{font-size:16px;font-weight:800;white-space:nowrap;letter-spacing:-.03em}
+.cz-card{margin-top:22px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);padding:16px}
+.cz-card h2{font-size:16px;font-weight:800;margin-bottom:10px}
+.cz-range{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--text-2)}
+.cz-range output{font-weight:800;color:var(--accent)}
+.cz-range input{width:100%;accent-color:var(--accent)}
+.cz-gap{margin:10px 0;font-size:13px;color:var(--text-2)}
+.cz-gap b{color:var(--text)}
+.cz-calc{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px}
+.cz-calc li{display:grid;grid-template-columns:1fr auto;gap:0 8px;background:var(--soft);border-radius:10px;padding:8px 10px;font-size:13px}
+.cz-calc b{text-align:right}
+.cz-calc em{grid-column:2;font-style:normal;font-size:11px;color:var(--muted);text-align:right}
+.cz-pick{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cz-pick select,.cz-pick button{height:36px;border-radius:10px;border:1px solid var(--line-strong);background:var(--surface);padding:0 10px;font:inherit}
+.cz-pick button{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.cz-pick-out{margin-top:10px;font-size:14px}
+@media (min-width:760px){.cz-list{grid-template-columns:1fr 1fr}}
