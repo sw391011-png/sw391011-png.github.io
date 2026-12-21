@@ -46,13 +46,13 @@
 <meta name="apple-mobile-web-app-title" content="AI 회사">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="style.css?v=63">
+<link rel="stylesheet" href="style.css?v=64">
 </head>
 <body>
 <div class="app">
 
-  <header class="app-head">
-    <div class="brand"><span class="logo" aria-hidden="true">🐢</span> AI 회사 <small>단톡방</small></div>
+  <header class="app-head" id="appHead">
+    <div class="brand"><span class="logo" aria-hidden="true">🐢</span> AI 회사 <small>단톡방</small> <span class="ver-badge" id="verBadge" title="현재 버전 v64 (최신)" aria-label="현재 버전 v64">v64</span></div>
     <div class="head-spacer"></div>
     <button class="jarvis-btn" id="jarvisBtn" type="button" title="뮤즈 자비스 열기 (Ctrl+K)" aria-label="뮤즈 자비스 열기">✨ 뮤즈</button>
     <button class="icon-btn" id="themeBtn" title="화면 모드 바꾸기" aria-label="화면 모드">🌗</button>
@@ -68,6 +68,9 @@
           <span style="flex:1"></span>
           <button class="btn sm" id="btnNewRoom">＋ 새 방</button>
         </div>
+        <button type="button" class="jarvis-cta" id="roomJarvisBtn" aria-label="뮤즈에게 시키기 — 뮤즈 자비스 열기">
+          <b>✨ 뮤즈에게 시키기</b><small>말로 시키면 9명에게 바로 전달돼요</small><span class="jarvis-cta-go" aria-hidden="true">›</span>
+        </button>
         <div id="roomItems"></div>
         <div id="roomEmpty" hidden></div>
       </div>

@@ -1,7 +1,7 @@
 /* AI 회사 단톡방 서비스 워커 (v64): 앱 화면 파일만 캐시해 오프라인에서도 열리게 한다.
    GitHub API 호출은 다른 주소라 건드리지 않는다. 새 버전은 네트워크 우선으로 받는다. */
 const CACHE = 'ai-company-v64';
-const SHELL = ['./', 'index.html', 'style.css?v=63', 'story.js?v=57', 'review-patch.js?v=58', 'app.js?v=64', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'euagi.jpg'];
+const SHELL = ['./', 'index.html', 'style.css?v=64', 'story.js?v=57', 'review-patch.js?v=58', 'app.js?v=64', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'euagi.jpg'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()).catch(() => self.skipWaiting()));
@@ -9,6 +9,10 @@ self.addEventListener('install', e => {
 
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith('ai-company-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+});
+
+self.addEventListener('message', e => {
+  if (e.data && e.data.type === 'SKIP_WAITING') self.skipWaiting();
 });
 
 self.addEventListener('fetch', e => {

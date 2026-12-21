@@ -18,6 +18,8 @@
     .rk-search-list a { font-weight: 600; }
     .rk-search-list p { margin: .25rem 0 0; color: #555; font-size: .92rem; }
     .rk-search-list mark { background: #fff1a8; color: inherit; }
+    .rk-search-alt { margin: -.5rem 0 1rem; font-size: .9rem; color: #666; }
+    .rk-search-alt button { font: inherit; margin: .2rem .25rem 0 0; padding: .25rem .7rem; border: 1px solid #ccc; border-radius: 999px; background: #fff; cursor: pointer; }
     .rk-search-more { margin: 1rem 0; font: inherit; padding: .6rem 1rem; border: 1px solid #ccc; border-radius: 10px; background: #fff; cursor: pointer; }
   </style>
 </head>
@@ -31,6 +33,7 @@
       <button type="submit">검색</button>
     </form>
     <p class="rk-search-note" id="rknote" role="status" aria-live="polite"></p>
+    <p class="rk-search-alt" id="rkalt" hidden></p>
     <ol class="rk-search-list" id="rklist"></ol>
     <button type="button" class="rk-search-more" id="rkmore" hidden>더 보기</button>
   </main>
@@ -46,8 +49,14 @@
     const $note = document.getElementById("rknote");
     const $list = document.getElementById("rklist");
     const $more = document.getElementById("rkmore");
+    const $alt = document.getElementById("rkalt");
     let pagefind = null;
     let titles = null;
+    let words = null;
+    /* 초성이 맞아도 '두었습니다'·'다이소에서'·'수는' 같은 활용형·조사 붙은 꼴과 흔한 기능어는 후보에서 뺀다 */
+    const ENDING = /(습니다|니다|에서|에게|으로|이나|까지|부터|처럼|보다|하고|이에요|예요|해요|어요|아요|[은는을를의에와과도])$/;
+    const STOP = new Set(["않아", "않은", "없음", "없어", "없는", "있음", "있어", "있는", "같은", "같이", "위해", "대한", "통해", "때문", "이번", "오늘", "매일", "기준", "보기"]);
+    const usable = (x) => !ENDING.test(x.w) && !STOP.has(x.w);
     let pending = [];
     let token = 0;
 
@@ -66,8 +75,39 @@
       if (titles) return titles;
       const res = await fetch("./pagefind/titles.json", { cache: "force-cache" });
       const rows = await res.json();
-      titles = rows.map(([t, u]) => ({ t, u, c: getChoseong(t).replace(/\s/g, "") }));
+      titles = rows.map(([t, u]) => {
+        const head = t.split(" 가격·순위 기록")[0];
+        const ws = head.split(/[^가-힣A-Za-z0-9]+/).filter(Boolean).map((w) => getChoseong(w));
+        return { t, u, ws };
+      });
       return titles;
+    }
+    async function loadWords() {
+      if (words) return words;
+      const res = await fetch("./pagefind/words.json", { cache: "force-cache" });
+      const rows = await res.json();
+      words = rows.map(([w, n]) => ({ w, n, c: getChoseong(w) }));
+      return words;
+    }
+    /* 초성 한 덩어리(예: ㄷㅇㅅ)에 맞는 낱말 후보: 초성이 똑같은 낱말을 페이지에 많이 나오는 순으로,
+       없으면 그 초성으로 시작하는 낱말을. words.json 이 이미 많이 나오는 순으로 정렬되어 있다. */
+    function candidates(all, key) {
+      const exact = all.filter((x) => x.c === key && usable(x));
+      if (exact.length) return exact.slice(0, 6).map((x) => x.w);
+      return all.filter((x) => x.c.startsWith(key) && usable(x)).slice(0, 6).map((x) => x.w);
+    }
+    function showAlt(label, list) {
+      $alt.innerHTML = "";
+      if (!list.length) { $alt.hidden = true; return; }
+      $alt.append(label + " ");
+      for (const w of list) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.textContent = w;
+        b.addEventListener("click", () => { $q.value = w; go(w); });
+        $alt.appendChild(b);
+      }
+      $alt.hidden = false;
     }
 
     function row(url, title, excerpt) {
@@ -95,16 +135,34 @@
       const my = ++token;
       $list.innerHTML = "";
       $more.hidden = true;
+      $alt.hidden = true;
       pending = [];
       if (!q) { $note.textContent = ""; return; }
       $note.textContent = "찾는 중…";
       try {
         if (isChoseong(q)) {
-          const key = q.replace(/\s/g, "");
-          const all = await loadTitles();
+          const keys = q.split(/\s+/).filter(Boolean);
+          const all = await loadWords();
           if (my !== token) return;
-          pending = all.filter((x) => x.c.includes(key));
-          $note.textContent = pending.length ? `초성 '${q}'으로 ${pending.length}개 찾았어요.` : `초성 '${q}'에 맞는 페이지가 없어요.`;
+          const lists = keys.map((k) => candidates(all, k));
+          if (lists.every((l) => l.length)) {
+            const phrase = lists.map((l) => l[0]).join(" ");
+            const pf = await loadPagefind();
+            const found = await pf.search(phrase);
+            if (my !== token) return;
+            if (found.results.length) {
+              pending = found.results.slice();
+              $note.textContent = `초성 '${q}'을(를) '${phrase}'(으)로 읽어 ${pending.length}개 찾았어요.`;
+              if (keys.length === 1) showAlt("다른 낱말:", lists[0].slice(1));
+              return showMore(my);
+            }
+          }
+          /* 맞는 낱말이 없으면 상품 이름의 낱말 첫머리 초성으로 찾는다(낱말 가운데는 보지 않음) */
+          const key = keys.join("");
+          const tl = await loadTitles();
+          if (my !== token) return;
+          pending = tl.filter((x) => x.ws.some((c) => c.startsWith(key)));
+          $note.textContent = pending.length ? `초성 '${q}'으로 시작하는 낱말이 든 페이지 ${pending.length}개를 찾았어요.` : `초성 '${q}'에 맞는 페이지가 없어요.`;
           return showMore(my);
         }
         const pf = await loadPagefind();
@@ -129,13 +187,15 @@
     }
 
     $more.addEventListener("click", () => showMore(token));
-    document.querySelector(".rk-search-form").addEventListener("submit", (ev) => {
-      ev.preventDefault();
-      const q = $q.value;
+    function go(q) {
       const u = new URL(location.href);
       if (q.trim()) u.searchParams.set("q", q.trim()); else u.searchParams.delete("q");
       history.replaceState(null, "", u);
       run(q);
+    }
+    document.querySelector(".rk-search-form").addEventListener("submit", (ev) => {
+      ev.preventDefault();
+      go($q.value);
     });
     const start = new URLSearchParams(location.search).get("q") || "";
     if (start) { $q.value = start; run(start); } else { $q.focus(); }
