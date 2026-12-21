@@ -59,18 +59,22 @@
     return rest.toLowerCase().slice(0, 120);
   }
 
-  function send() {
-    var body;
+  /* 유입 경로: document.referrer 의 호스트명만(경로·쿼리 제외, 자기 도메인 제외) */
+  function referrerHost() {
     try {
-      body = JSON.stringify({
-        p_site: "daiso",
-        p_page: pageKey(),
-        p_visitor_id: visitorId()
-      });
-    } catch (e) { return; }
+      var ref = document.referrer || "";
+      if (!ref) return "";
+      var u = new URL(ref);
+      if (!/^https?:$/.test(u.protocol)) return "";
+      var host = (u.hostname || "").toLowerCase();
+      if (!host || host === (location.hostname || "").toLowerCase()) return "";
+      return host.slice(0, 80);
+    } catch (e) { return ""; }
+  }
 
+  function postVisit(payload) {
     try {
-      var p = fetch(ENDPOINT, {
+      var req = fetch(ENDPOINT, {
         method: "POST",
         mode: "cors",
         keepalive: true,
@@ -80,10 +84,30 @@
           "Authorization": "Bearer " + KEY,
           "Content-Type": "application/json"
         },
-        body: body
+        body: JSON.stringify(payload)
       });
-      if (p && typeof p.catch === "function") p.catch(function () {});
-    } catch (e) { /* 집계 실패는 조용히 무시 */ }
+      if (req && typeof req.catch === "function") req.catch(function () {});
+      return req;
+    } catch (e) { return null; }
+  }
+
+  function send() {
+    var payload = {
+      p_site: "daiso",
+      p_page: pageKey(),
+      p_visitor_id: visitorId()
+    };
+    var ref = referrerHost();
+    if (!ref) { postVisit(payload); return; }
+    payload.p_referrer = ref;
+    var req = postVisit(payload);
+    if (!req || typeof req.then !== "function") return;
+    /* p_referrer 인자를 아직 만들지 않았으면(RPC 실패) referrer 없이 다시 보내 기존 방문 집계가 끊기지 않게 한다 */
+    req.then(function (res) {
+      if (!res || !res.ok) postVisit({ p_site: payload.p_site, p_page: payload.p_page, p_visitor_id: payload.p_visitor_id });
+    }).catch(function () {
+      postVisit({ p_site: payload.p_site, p_page: payload.p_page, p_visitor_id: payload.p_visitor_id });
+    });
   }
 
   /* 자동화 브라우저(navigator.webdriver: 아침 점검·검수 봇 등)와 ?notrack=1 은 집계하지 않습니다.

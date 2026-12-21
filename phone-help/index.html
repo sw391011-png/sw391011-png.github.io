@@ -29,8 +29,8 @@
 <meta name="twitter:description" content="갤럭시·카톡에서 자주 묻는 12가지를 단계별 그림으로 안내.">
 <meta name="twitter:image" content="https://sw391011-png.github.io/phone-help/og.png">
 <link rel="icon" href="assets/app-icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=3">
-<script defer src="guide.js?v=3"></script>
+<link rel="stylesheet" href="style.css?v=4">
+<script defer src="guide.js?v=4"></script>
 <style>
 .action-tool { box-sizing:border-box; max-inline-size:min(100% - 24px, 65rem); margin:1rem auto; padding:.7rem .9rem; border:1px solid currentColor; border-color:color-mix(in srgb, currentColor 25%, transparent); border-radius:12px; overflow-wrap:anywhere; grid-column:1/-1; }
 .action-tool summary { cursor:pointer; font-weight:700; padding:.25rem 0; }
@@ -137,6 +137,10 @@
         <p class="practice-fb" id="practice-feedback" role="status" aria-live="polite"></p>
         <button class="quiet speak-step" type="button" id="speak-step" aria-pressed="false">🔊 이 단계 읽어주기</button>
         <div class="screen">
+          <figure class="phone-example" id="phone-example" hidden>
+            <div class="example-screen" id="example-screen" aria-hidden="true"></div>
+            <figcaption id="example-caption"></figcaption>
+          </figure>
           <p class="diagram-label">설명용 그림 · 실제 화면과 다를 수 있어요</p>
           <p class="target"><span>지금 누를 곳</span><b id="screen-title"></b></p>
           <div id="screen-rows"></div>

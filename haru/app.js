@@ -6,6 +6,7 @@ import { aiEnabled } from './config.js';
 
 const $ = id => document.getElementById(id);
 const mood = insight.MOODS.map(item => [item.icon, item.label]);
+const activityTags = insight.ACTIVITY_TAGS;
 const ideas = ['출근길에 하늘을 한 번 올려다보기','좋아하는 노래를 한 곡 끝까지 듣기','물 한 잔을 앉아서 천천히 마시기','점심 후 바깥 공기를 2분만 느껴 보기','평소보다 편한 옷을 골라 두기','좋아하는 컵에 따뜻한 차 따르기','창문가에서 잠깐 햇빛 쬐기','퇴근길에 오늘 괜찮았던 장면 하나 떠올리기','냉장고에 좋아하는 간식 하나 챙겨 두기','엘리베이터를 기다리는 동안 어깨 힘 풀기','불을 조금 낮추고 좋아하는 책 한 쪽 읽기','아침에 커튼을 열고 바깥 소리 들어 보기'];
 const soundList = [
   { type: 'rain', icon: '🌧', name: '빗소리', level: 45 },
@@ -73,6 +74,30 @@ function moods(container, date, refresh) {
   }));
 }
 
+function activityTagButtons(container, date, refresh) {
+  if (!container) return;
+  const stored = records.get('tag:' + date)?.value || [];
+  container.replaceChildren(...activityTags.map(({ key, icon }) => {
+    const item = button('', async () => {
+      const now = new Set(records.get('tag:' + date)?.value || []);
+      if (now.has(key)) now.delete(key); else now.add(key);
+      const picked = activityTags.map(t => t.key).filter(k => now.has(k));
+      if (picked.length) await save({ type: 'tag', id: 'tag:' + date, date, value: picked });
+      else await remove('tag:' + date);
+      if (container.isConnected) refresh();
+      notice(picked.length ? '오늘 한 일을 기록했어요.' : '활동 기록을 지웠어요.');
+    });
+    const glyph = document.createElement('b');
+    glyph.textContent = icon;
+    glyph.setAttribute('aria-hidden', 'true');
+    const label = document.createElement('span');
+    label.textContent = key;
+    item.replaceChildren(glyph, label);
+    item.setAttribute('aria-pressed', String(stored.includes(key)));
+    return item;
+  }));
+}
+
 // --- 오늘의 질문 -------------------------------------------------------
 const questionFor = key => questions[(Number(key.replaceAll('-','')) + questionOffset) % questions.length];
 function questionCard(textId, anotherId, onPick) {
@@ -125,8 +150,8 @@ const sealedLetters = () => byType('capsule').filter(item => insight.unlockState
 
 function home() {
   $('today').textContent = new Intl.DateTimeFormat('ko-KR',{month:'long',day:'numeric',weekday:'long'}).format(new Date());
-  const refresh = () => { moods($('moods'), today(), refresh); monthCard(); };
-  refresh();
+  const refreshAll = () => { moods($('moods'), today(), refreshAll); activityTagButtons($('tags'), today(), refreshAll); monthCard(); };
+  refreshAll();
   questionCard('homeQuestion', 'homeAnother');
   let index = (Number(today().replaceAll('-','')) + initialIdea) % ideas.length;
   const idea = () => { $('idea').textContent = ideas[index]; };
@@ -809,6 +834,7 @@ function report() {
     donut.append(legend);
     $('reportSummary').textContent = insight.summaryOf(stats, year, m);
     weekChart($('reportWeek'), stats.weekday);
+    renderTagReport(list);
     const words = insight.keywords(list, year, m, 8);
     const wordBox = $('reportWords');
     if (!words.length) {
@@ -838,6 +864,43 @@ function report() {
   action($('reportPrev'), () => { month = new Date(month.getFullYear(), month.getMonth() - 1, 1); draw(); });
   action($('reportNext'), () => { month = new Date(month.getFullYear(), month.getMonth() + 1, 1); draw(); });
   draw();
+}
+
+function renderTagReport(list) {
+  const box = $('reportTags');
+  const note = $('reportTagsNote');
+  if (!box) return;
+  const ts = insight.tagStats(list);
+  if (note) note.textContent = ts.moodDays
+    ? '마음을 기록한 ' + ts.moodDays + '일 중 활동을 고른 날은 ' + ts.taggedDays + '일이에요. 활동한 날과 안 한 날의 평균 기분을 비교해요.'
+    : '마음을 기록하면 활동한 날과 안 한 날의 기분을 비교해 드려요.';
+  box.replaceChildren();
+  if (!ts.rows.length) {
+    const p = document.createElement('p');
+    p.className = 'muted small empty';
+    p.textContent = '아직 고른 활동이 없어요. 「오늘」 화면에서 오늘 한 일을 눌러 두면 여기에 비교가 쌓여요.';
+    box.append(p);
+    return;
+  }
+  ts.rows.forEach(row => {
+    const wrap = document.createElement('div');
+    wrap.className = 'tag-row';
+    const name = document.createElement('b');
+    name.textContent = row.icon + ' ' + row.key + '한 날';
+    const nums = document.createElement('span');
+    nums.className = 'tr-nums';
+    const m = insight.MOODS[Math.round(row.withAvg)];
+    nums.textContent = '평균 ' + m.icon + ' ' + (row.withAvg + 1).toFixed(1) + ' · ' + row.withN + '일'
+      + (row.withoutAvg === null ? '' : ' / 안 한 날 ' + (row.withoutAvg + 1).toFixed(1));
+    const bar = document.createElement('div');
+    bar.className = 'tr-bar';
+    bar.setAttribute('aria-hidden', 'true');
+    const fill = document.createElement('i');
+    fill.style.width = Math.round((row.withAvg + 1) / 5 * 100) + '%';
+    bar.append(fill);
+    wrap.append(name, nums, bar);
+    box.append(wrap);
+  });
 }
 
 // --- 타임캡슐 ---------------------------------------------------------
@@ -1250,6 +1313,7 @@ function validated(data) {
     const {type,id,date,value,created} = item;
     const goodCreated = Number.isFinite(created) && created >= 0 && created <= 8640000000000000;
     if (type==='mood' && validDate(date) && id==='mood:'+date && Number.isInteger(value) && value>=0 && value<5) return {type,id,date,value};
+    if (type==='tag' && validDate(date) && id==='tag:'+date && Array.isArray(value) && value.length<=10 && value.every(t=>typeof t==='string' && insight.ACTIVITY_TAGS.some(a=>a.key===t))) return {type,id,date,value:[...new Set(value)]};
     if (type==='gratitude' && validDate(date) && id==='gratitude:'+date && typeof value==='string' && value.trim() && value.length<=1000) return {type,id,date,value};
     if (type==='text' && validDate(date) && id==='text:'+date && typeof value==='string' && value.length<=8000) return {type,id,date,value};
     if (type==='memory' && /^memory:[a-f\d-]{36}$/i.test(id) && goodCreated && typeof value==='string' && value.length<=1000) return {type,id,value,created};
@@ -1470,6 +1534,17 @@ if (pinRecord) lockApp();
 else document.documentElement.classList.remove('locked');
 render();
 window.addEventListener('hashchange',() => render(true));
+function maybeOnboard() {
+  if (pinRecord) return;
+  try { if (localStorage.getItem('haru-end-onboard') === '1') return; } catch { return; }
+  const dlg = $('onboardDialog');
+  if (!dlg || dlg.open) return;
+  const done = () => { try { localStorage.setItem('haru-end-onboard', '1'); } catch {} if (dlg.open) dlg.close(); };
+  $('onboardStart')?.addEventListener('click', done);
+  $('onboardClose')?.addEventListener('click', done);
+  if (typeof dlg.showModal === 'function') { dlg.showModal(); try { $('onboardStart')?.focus(); } catch {} }
+}
+maybeOnboard();
 
 // 새 버전 안내 — 저장 중인 글이 있을 수 있으니 사용자가 누를 때 새로고침해요.
 const updateBar = $('updateBar');
