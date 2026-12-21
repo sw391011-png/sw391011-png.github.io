@@ -1,5 +1,5 @@
 /* =========================================================================
-   AI 회사 — 단톡방 (v65) style.css
+   AI 회사 — 단톡방 (v66) style.css
    사장님과 AI 직원이 카톡처럼 이야기하는 화면.
    5탭: 단톡 · 결과물 · 업무 · 멤버 · 설정
    ========================================================================= */
@@ -984,3 +984,19 @@ body.room-open .jarvis-fab {
 }
 /* 자비스 창이 열려 있으면 뒤에 있는 위젯은 숨긴다 */
 body.jarvis-open .jarvis-fab { visibility: hidden; }
+
+/* ══ v66: 자비스 자연어 즉답 · 멤버 자동 라우팅 · 음성 자동 전송 카운트다운 ══ */
+.jv-route {
+  margin: 8px 0 0; padding: 6px 9px; border-radius: 10px;
+  background: rgba(255,212,59,.16); border: 1px solid rgba(255,183,3,.45);
+  color: #7a5c00; font-weight: 800; font-size: 12.5px; line-height: 1.45;
+}
+.jv-msg .jv-cancel-send {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; min-width: 44px; padding: 0 12px; margin: 2px 0 2px 4px;
+  border-radius: 99px; border: 1px solid var(--danger);
+  background: rgba(239,77,77,.12); color: var(--danger);
+  font-size: 12.5px; font-weight: 800; vertical-align: middle; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+}
+.jv-msg .jv-cancel-send:active { transform: scale(.96); }
