@@ -464,7 +464,7 @@ def write_menus_js():
 
 def write_sitemap(menu_pages, sit_pages):
     urls = [f'{BASE}/', f'{BASE}/worldcup.html']
-    urls += [f'{BASE}/m/{s}.html' for s in menu_pages]
+    # 메뉴별 페이지(m/)는 noindex 라 사이트맵에 넣지 않는다(2026-12-21, 애드센스 품질 정리)
     urls += [f'{BASE}/s/{s}.html' for s in sit_pages]
     out = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for u in urls:
@@ -481,6 +481,13 @@ def write_robots():
     open(p, 'w', encoding='utf-8').write(txt)
 
 
+def no_index_no_ads(page):
+    """메뉴별 자동 생성 페이지: 색인 제외 + 광고 코드 제거."""
+    page = re.sub(r'<script[^>]*(?:pagead2|/ads\.js)[^>]*></script>\n?', '', page)
+    page = re.sub(r'[ \t]*<div class="ad-slot".*?</div>\n?', '', page, flags=re.S)
+    return page.replace('content="index,follow,max-image-preview:large,max-snippet:-1"', 'content="noindex,follow"', 1)
+
+
 def main():
     os.makedirs(os.path.join(ROOT, 'm'), exist_ok=True)
     os.makedirs(os.path.join(ROOT, 's'), exist_ok=True)
@@ -488,6 +495,7 @@ def main():
     mslugs = []
     for m in MENUS:
         slug, page = menu_page(m)
+        page = no_index_no_ads(page)
         open(os.path.join(ROOT, 'm', slug + '.html'), 'w', encoding='utf-8').write(page)
         mslugs.append(slug)
     sslugs = []

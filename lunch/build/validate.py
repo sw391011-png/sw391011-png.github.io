@@ -66,7 +66,7 @@ for p in ['worldcup.html'] + glob.glob(os.path.join(ROOT, 'm', '*.html'))[:5]:
 # 4) sitemap
 tree = ET.parse(os.path.join(ROOT, 'sitemap.xml'))
 urls = [e.text for e in tree.iter('{http://www.sitemaps.org/schemas/sitemap/0.9}loc')]
-check(len(urls) == 180, f'sitemap URL {len(urls)}개 (180 기대)')
+check(len(urls) == 20, f'sitemap URL {len(urls)}개 (20 기대)')
 check(all('lastmod' in open(os.path.join(ROOT, 'sitemap.xml'), encoding='utf-8').read() for _ in [0]), 'sitemap lastmod 없음')
 
 # 5) OG 파일 존재

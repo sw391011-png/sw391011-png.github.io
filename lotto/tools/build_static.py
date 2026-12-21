@@ -216,7 +216,8 @@ table.num th:first-child,table.num td:first-child{white-space:nowrap}
 """
 
 
-def head(title, desc, path, jsonld=None, extra=""):
+def head(title, desc, path, jsonld=None, extra="",
+         robots="index,follow,max-image-preview:large"):
     url = BASE + path
     ld = f'<script type="application/ld+json">{json.dumps(jsonld, ensure_ascii=False)}</script>' if jsonld else ""
     return f"""<!DOCTYPE html>
@@ -229,7 +230,7 @@ def head(title, desc, path, jsonld=None, extra=""):
 <meta name="description" content="{desc}">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23f7c600'/%3E%3Ccircle cx='32' cy='32' r='23' fill='none' stroke='%23fff' stroke-width='3' opacity='.9'/%3E%3Ctext x='32' y='41' font-size='22' font-weight='bold' text-anchor='middle' fill='%23231a00' font-family='sans-serif'%3E6/45%3C/text%3E%3C/svg%3E">
 <link rel="canonical" href="{url}">
-<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="robots" content="{robots}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="{BRAND}">
 <meta property="og:locale" content="ko_KR">
@@ -432,7 +433,8 @@ def round_page(row, rounds, stats, latest, idx):
 <p class="dis">※ 지난 회차의 기록입니다. 어떤 번호도 다음 회차의 당첨 확률을 바꾸지 않으며,
 이 페이지의 모든 내용은 오락용입니다. 당첨금·인원은 동행복권 공식 발표값입니다.</p>
 """
-    return head(title, desc, path, ld) + body + footer(latest)
+    # 회차별 페이지는 숫자만 다른 자동 생성 페이지라 색인하지 않는다(2026-12-21, 애드센스 품질 정리)
+    return head(title, desc, path, ld, robots="noindex,follow") + body + footer(latest)
 
 
 # ---------------------------------------------------------------- 회차 목록
@@ -1324,7 +1326,7 @@ def main():
         d.mkdir(parents=True, exist_ok=True)
         (d / "index.html").write_text(
             round_page(row, rounds, stats, latest, i), encoding="utf-8")
-        urls.append((f"{BASE}/round/{row[0]}/", row[1]))
+        # 회차별 페이지는 noindex 라 사이트맵에 넣지 않는다
 
     # 회차 목록
     (lotto / "round" / "index.html").write_text(
