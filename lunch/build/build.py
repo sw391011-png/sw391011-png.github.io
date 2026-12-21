@@ -108,14 +108,14 @@ def shell(title, desc, canonical, og_image, body, jsonld, keywords='', extra_hea
 <body>
 <header class="seo-top"><div class="seo-wrap">
   <a class="seo-brand" href="../"><span class="mark" aria-hidden="true">🍱</span>오늘 뭐 먹지?</a>
-  <nav class="seo-nav"><a href="../worldcup.html">메뉴 월드컵</a><a href="../#guide">사용법</a><a href="/hub/">내 도구</a></nav>
+  <nav class="seo-nav"><a href="../worldcup.html">메뉴 월드컵</a><a href="../#guide">사용법</a><a href="/start/">내 도구</a></nav>
 </div></header>
 <main class="seo-wrap">
 {body}
 </main>
 <footer class="foot"><div class="seo-wrap">
   <p><b>오늘 뭐 먹지?</b> — 점심·저녁·야식 메뉴 추천 룰렛 · 회원가입·설치 없이 무료</p>
-  <p class="foot-nav"><a href="../">룰렛 돌리기</a><a href="../worldcup.html">메뉴 이상형 월드컵</a><a href="/privacy.html">개인정보 처리방침</a><a href="/about.html">서비스 소개</a><a href="/hub/">내 웹서비스 모음</a></p>
+  <p class="foot-nav"><a href="../">룰렛 돌리기</a><a href="../worldcup.html">메뉴 이상형 월드컵</a><a href="/privacy.html">개인정보 처리방침</a><a href="/about.html">서비스 소개</a><a href="/start/">도구 모음</a></p>
   <p class="note">가격·칼로리는 1인분 기준 참고용 어림값이며 실제 식당·브랜드와 다를 수 있습니다. 이 사이트는 식당·배달 플랫폼과 무관한 개인 제작 무료 도구이고 광고 수익으로 운영됩니다.</p>
 </div></footer>
 <script src="../ads.js?v=1" defer></script>
@@ -464,7 +464,7 @@ def write_menus_js():
 
 def write_sitemap(menu_pages, sit_pages):
     urls = [f'{BASE}/', f'{BASE}/worldcup.html']
-    urls += [f'{BASE}/m/{s}.html' for s in menu_pages]
+    # 메뉴별 페이지(m/)는 noindex 라 사이트맵에 넣지 않는다(2026-12-21, 애드센스 품질 정리)
     urls += [f'{BASE}/s/{s}.html' for s in sit_pages]
     out = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for u in urls:
@@ -481,6 +481,13 @@ def write_robots():
     open(p, 'w', encoding='utf-8').write(txt)
 
 
+def no_index_no_ads(page):
+    """메뉴별 자동 생성 페이지: 색인 제외 + 광고 코드 제거."""
+    page = re.sub(r'<script[^>]*(?:pagead2|/ads\.js)[^>]*></script>\n?', '', page)
+    page = re.sub(r'[ \t]*<div class="ad-slot".*?</div>\n?', '', page, flags=re.S)
+    return page.replace('content="index,follow,max-image-preview:large,max-snippet:-1"', 'content="noindex,follow"', 1)
+
+
 def main():
     os.makedirs(os.path.join(ROOT, 'm'), exist_ok=True)
     os.makedirs(os.path.join(ROOT, 's'), exist_ok=True)
@@ -488,6 +495,7 @@ def main():
     mslugs = []
     for m in MENUS:
         slug, page = menu_page(m)
+        page = no_index_no_ads(page)
         open(os.path.join(ROOT, 'm', slug + '.html'), 'w', encoding='utf-8').write(page)
         mslugs.append(slug)
     sslugs = []

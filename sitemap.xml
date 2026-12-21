@@ -129,36 +129,12 @@
     <lastmod>2026-12-15</lastmod>
   </url>
   <url>
-    <loc>https://sw391011-png.github.io/job-benefit/wage-200.html</loc>
-    <lastmod>2026-12-15</lastmod>
-  </url>
-  <url>
-    <loc>https://sw391011-png.github.io/job-benefit/wage-250.html</loc>
-    <lastmod>2026-12-15</lastmod>
-  </url>
-  <url>
-    <loc>https://sw391011-png.github.io/job-benefit/wage-300.html</loc>
-    <lastmod>2026-12-15</lastmod>
-  </url>
-  <url>
-    <loc>https://sw391011-png.github.io/job-benefit/wage-350.html</loc>
-    <lastmod>2026-12-15</lastmod>
-  </url>
-  <url>
-    <loc>https://sw391011-png.github.io/job-benefit/wage-400.html</loc>
-    <lastmod>2026-12-15</lastmod>
-  </url>
-  <url>
     <loc>https://sw391011-png.github.io/job-benefit/parttime-4h.html</loc>
     <lastmod>2026-12-15</lastmod>
   </url>
   <url>
     <loc>https://sw391011-png.github.io/job-benefit/parttime-6h.html</loc>
     <lastmod>2026-12-15</lastmod>
-  </url>
-  <url>
-    <loc>https://sw391011-png.github.io/kwh/</loc>
-    <lastmod>2026-12-08</lastmod>
   </url>
   <url>
     <loc>https://sw391011-png.github.io/loan-interest/</loc>
@@ -261,20 +237,7 @@
     <lastmod>2026-12-20</lastmod>
   </url>
   <!-- GIFT-PAGES:START -->
-  <url><loc>https://sw391011-png.github.io/gift/s/birthday/</loc><lastmod>2026-12-20</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://sw391011-png.github.io/gift/s/housewarming/</loc><lastmod>2026-12-20</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://sw391011-png.github.io/gift/s/return-gift/</loc><lastmod>2026-12-20</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://sw391011-png.github.io/gift/s/thanks/</loc><lastmod>2026-12-20</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://sw391011-png.github.io/gift/s/promotion-farewell/</loc><lastmod>2026-12-20</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://sw391011-png.github.io/gift/s/hospital-visit/</loc><lastmod>2026-12-20</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://sw391011-png.github.io/gift/s/christmas/</loc><lastmod>2026-12-20</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://sw391011-png.github.io/gift/s/seollal/</loc><lastmod>2026-12-20</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://sw391011-png.github.io/gift/s/baby-birth/</loc><lastmod>2026-12-20</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://sw391011-png.github.io/gift/s/graduation/</loc><lastmod>2026-12-20</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://sw391011-png.github.io/gift/s/first-birthday/</loc><lastmod>2026-12-20</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://sw391011-png.github.io/gift/s/daycare-teacher/</loc><lastmod>2026-12-20</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://sw391011-png.github.io/gift/s/parents-day/</loc><lastmod>2026-12-20</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://sw391011-png.github.io/gift/s/opening-career/</loc><lastmod>2026-12-20</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://sw391011-png.github.io/gift/guide/</loc><lastmod>2026-12-21</lastmod></url>
   
 <!-- GIFT-PAGES:END -->
   <url>
@@ -329,4 +292,5 @@
     <loc>https://sw391011-png.github.io/yearend/salary/3000.html</loc>
     <lastmod>2026-12-15</lastmod>
   </url>
+  <url><loc>https://sw391011-png.github.io/job-benefit/wage-guide.html</loc><lastmod>2026-12-21</lastmod></url>
 </urlset>
