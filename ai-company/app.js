@@ -42,7 +42,15 @@
      「🎙️ 말 끝나면 바로 보내기」 토글(aico65_autosend, 기본 켜짐): ⏹️ 정지·정상 onend 때 내용이 있으면 자동 전송.
      우하단 플로팅 위젯 버튼(#jarvisFab, 48×48 ✨🎙️)을 모든 탭에 표시 — 방이 열리면 입력창·빠른 칩 위로 올림.
      PWA 앱 숏컷(manifest shortcuts) 대응 ?tab=results 등 주소 파라미터로 탭 바로 열기.
-   · v66: 단톡 동화방 입력창 옆 「📖 동화」 버튼으로 연다.
+   · v66: ✨ 자비스 자연어 이해 — 입력/음성 전송 전에 의도를 먼저 분류한다.
+     · 조회 질문(오늘 일정·누가 일해?·막힌 일·최근 결과물)은 외부 전송 없이 즉답 카드 + 🔊 읽기.
+     · 화면/방 이동 명령(열어·보여줘·가자 + 업무/일정/결과물/멤버/설정/단톡 또는 방 이름)은 바로 이동.
+     · 대상이 「뮤즈 총괄(자동 추천)」이면 문장 속 멤버 이름(피클·하크·버드·그록·Dot·클로드·듀트·제미나이·뮤즈)을
+       알아보고 그 멤버에게 보낸다 — 「✨ 말에서 「피클」을 알아보고 바로 연결했어요!」 표시.
+     · 방 이슈에 [CMD:jarvis]를 남기면 5초 간격 최대 6회 확인해 새 [from:…] AI 답글을 자비스 창에 띄우고 읽어 준다.
+     · 🎙️ 음성 인식 한국어 보정(랭킹 킹→랭킹킹, 비클/피크→피클, 지피티→GPT, 안티 그래비티→안티그래비티,
+       유즈/뮤주→뮤즈, 하쿠→하크) + 「말 끝나면 바로 보내기」 1.5초 카운트다운·[지금 취소] 버튼.
+   · v67: 단톡 동화방 입력창 옆 「📖 동화」 버튼으로 연다.
    ========================================================================= */
 (function () {
   'use strict';
@@ -4092,6 +4100,9 @@
   var JARVIS_AUTO_KEY = 'aico63_autolisten';
   var JARVIS_TARGET_KEY = 'aico63_target';
   var JARVIS_AUTOSEND_KEY = 'aico65_autosend';
+  var JARVIS_SEND_DELAY_MS = 1500;   /* v66: 음성 자동 전송 전 1.5초 카운트다운 */
+  var JARVIS_POLL_MS = 5000;         /* v66: 방 새 답글 확인 간격 */
+  var JARVIS_POLL_MAX = 6;           /* v66: 최대 6회(30초) */
   var BRIDGE_CACHE_MS = 60000;
   var BRIDGE_MAX_RETRY = 3;
 
@@ -4392,6 +4403,22 @@
     if (/\s$/.test(a) || /^\s/.test(b)) return a + b;
     return a + ' ' + b;
   }
+  /* v66: 🎙️ 한국어 음성 인식 후처리 — 자주 틀리는 이름·용어 보정.
+     · 랭킹 킹→랭킹킹, 안티 그래비티→안티그래비티
+     · 지피티·쥐피티→GPT, 비클·피크→피클(호칭/단독 문맥), 피클이→피클
+     · 유즈·뮤주→뮤즈, 하쿠→하크 */
+  function speechFix(text) {
+    var s = String(text == null ? '' : text);
+    if (!s) return '';
+    s = s.replace(/랭킹\s*킹/g, '랭킹킹');
+    s = s.replace(/안티\s*그래비티/g, '안티그래비티');
+    s = s.replace(/(^|\s)(?:지피티|쥐피티)(?=이|한테|에게|가|는|도|랑|와|하고|만|에|$|\s*$)/g, '$1GPT');
+    s = s.replace(/(^|\s)(?:비클|피크)(?=이|한테|에게|가|는|도|랑|와|하고|만|에|$|\s*$)/g, '$1피클');
+    s = s.replace(/피클이(?=\s|$|한테|에게|가|는|도|랑|와|하고|만|에)/g, '피클');
+    s = s.replace(/(^|\s)(?:유즈|뮤주)(?=이|한테|에게|가|는|도|랑|와|하고|만|에|$|\s*$)/g, '$1뮤즈');
+    s = s.replace(/(^|\s)하쿠(?=이|한테|에게|가|는|도|랑|와|하고|만|에|$|\s*$)/g, '$1하크');
+    return s;
+  }
   function setJarvisMicUi(on) {
     var b = $('jarvisMic'); if (!b) return;
     b.classList.toggle('on', !!on);
@@ -4415,13 +4442,41 @@
     jarvisListening = false;
     setJarvisMicUi(false);
   }
-  /* v65: 말이 끝나고 자동 전송 — 토글이 켜져 있고 입력창에 실제 내용이 있을 때만. */
+  /* v66: 말이 끝나고 자동 전송 — 바로 보내지 않고 1.5초 카운트다운 + [지금 취소]를 띄운다.
+     카운트다운 중 취소를 누르면 전송하지 않고 입력창에 남겨 수정할 수 있게 둔다. */
+  var jarvisSendTimer = null;
+  function jarvisCountdownClear() {
+    if (jarvisSendTimer) { clearTimeout(jarvisSendTimer); jarvisSendTimer = null; }
+  }
+  function jarvisCountdownShow() {
+    var m = $('jarvisMsg'); if (!m) return;
+    m.innerHTML = '⏳ 1.5초 뒤 보내요… <button type="button" class="jv-cancel-send" id="jarvisCancelSend" aria-label="자동 전송 취소">지금 취소</button>';
+    var b = $('jarvisCancelSend');
+    if (b) b.onclick = function (e) { if (e && e.preventDefault) e.preventDefault(); jarvisCancelCountdown(); };
+  }
+  function jarvisCancelCountdown() {
+    jarvisCountdownClear();
+    var m = $('jarvisMsg');
+    if (m) m.textContent = '✏️ 전송을 취소했어요. 입력창에서 고쳐서 다시 보내세요.';
+    var input = $('jarvisInput');
+    if (input) { try { input.focus(); } catch (e) {} }
+  }
+  function jarvisCountdownActive() { return !!jarvisSendTimer; }
   function jarvisAutoSendTry() {
     if (!jarvisAutoSendOn()) return false;
+    if (jarvisSendTimer) return true;   /* 이미 카운트다운 중이면 두 번 예약하지 않는다 */
     var input = $('jarvisInput');
     var text = input ? String(input.value || '').trim() : '';
     if (!text || S.jarvisBusy) return false;
-    jarvisSend();
+    jarvisCountdownShow();
+    jarvisSendTimer = setTimeout(function () {
+      jarvisSendTimer = null;
+      if (!S.jarvisOpen) { jarvisMsg(''); return; }
+      var cur = $('jarvisInput');
+      if (!cur || !String(cur.value || '').trim()) { jarvisMsg(''); return; }
+      jarvisMsg('');
+      jarvisSend();
+    }, JARVIS_SEND_DELAY_MS);
     return true;
   }
   function startJarvisListen() {
@@ -4431,12 +4486,14 @@
       return;
     }
     if (jarvisListening || jarvisStarting) {
-      stopJarvisListen('user');
       jarvisMsg('');
+      stopJarvisListen('user');
       /* ⏹️로 끝내면 말한 내용이 있을 때 바로 전송한다(onend가 안 와도 보냄·이미 보냈으면 입력이 비어 무시). */
       jarvisAutoSendTry();
       return;
     }
+    /* v66: 새로 듣기 시작하면 예약된 자동 전송은 조용히 취소한다 */
+    if (jarvisSendTimer) { jarvisCountdownClear(); jarvisMsg(''); }
     var input = $('jarvisInput');
     var baseText = input ? String(input.value || '').replace(/\s+$/, '') : '';
     function beginRecognition() {
@@ -4468,7 +4525,7 @@
             else interimText = speechJoin(interimText, tx);
           }
           var spoken = speechJoin(finalText, interimText);
-          if (input) { input.value = speechJoin(baseText, spoken); jarvisAutoGrow(); }
+          if (input) { input.value = speechFix(speechJoin(baseText, spoken)); jarvisAutoGrow(); }
         };
         r.onerror = function (ev) {
           jarvisStarting = false; jarvisListening = false; setJarvisMicUi(false);
@@ -4824,19 +4881,230 @@
       }).catch(function () { if (btn) btn.disabled = false; });
     }
   }
+  function jarvisDoQuick(kind) {
+    if (kind === 'today') jarvisToday(true);
+    else if (kind === 'who') jarvisWho();
+    else if (kind === 'blocked' || kind === 'help') jarvisHelp();
+    else if (kind === 'recent') jarvisRecent();
+    else if (kind === 'brief') jarvisBriefing();
+    else if (kind === 'workroom' || kind === 'members') { closeJarvis(); goTab('members'); }
+  }
   function runJarvisQuick(jv) {
-    if (jv === 'today') jarvisToday(true);
-    else if (jv === 'who') jarvisWho();
-    else if (jv === 'help') jarvisHelp();
-    else if (jv === 'recent') jarvisRecent();
-    else if (jv === 'brief') jarvisBriefing();
-    else if (jv === 'workroom') { closeJarvis(); goTab('members'); }
+    if (jv === 'workroom') { closeJarvis(); goTab('members'); return; }
+    jarvisDoQuick(jv);
+  }
+
+  /* ══ v66: ✨ 자비스 자연어 의도 파악 → 즉답·화면 이동·멤버 자동 라우팅 ═════════ */
+  var JARVIS_ROOM_WORDS = ['동화방', '랭킹킹방', '개발방', '총괄방', '잡담방'];
+  var JARVIS_MEMBER_RULES = [
+    { re: /피클/, target: 'pickle' },
+    { re: /하크|하쿠/, target: 'hark' },
+    { re: /(^|[^a-z])gpt([^a-z]|$)|버드|지피티|쥐피티/i, target: 'bird' },
+    { re: /(^|[^a-z])grok([^a-z]|$)|그록/i, target: 'grok' },
+    { re: /(^|[^a-z])dot([^a-z]|$)|닷|도트/i, target: 'dot' },
+    { re: /(^|[^a-z])claude([^a-z]|$)|클로드/i, target: 'claude' },
+    { re: /(^|[^a-z])duet([^a-z]|$)|듀트|듀엣/i, target: 'duet' },
+    { re: /(^|[^a-z])agy([^a-z]|$)|제미나이|안티그래비티|그래비티/i, target: 'antigravity' },
+    { re: /뮤즈|으악이/, target: 'muse' }
+  ];
+  var JARVIS_ADDR_RE = /(피클|하크|하쿠|버드|gpt|지피티|쥐피티|그록|grok|닷|도트|dot|클로드|claude|듀트|듀엣|duet|제미나이|안티그래비티|그래비티|agy|뮤즈|으악이)\s*(?:이|가|는|은|도)?\s*(?:한테|에게|한테는|에게는|한테도|에게도|한테만|에게만|보고)/i;
+  var JARVIS_MOVE_VERB = /열어|열자|가자|가줘|이동|들어가|켜줘|띄워|보여줘|보여|열기|열게|틀어/;
+  var JARVIS_STRONG_MOVE = /열어|열자|가자|가줘|이동|들어가|켜줘|띄워|열기|열게|틀어|탭|화면/;
+  var JARVIS_TAB_RULES = [
+    { tab: 'work', sub: 'schedule', label: '오늘 일정', re: /일정|스케줄|시간표/ },
+    { tab: 'work', sub: 'board', label: '업무 보드', re: /업무|할일|보드|태스크/ },
+    { tab: 'artifacts', label: '결과물', re: /결과물|산출물|아티팩트/ },
+    { tab: 'members', label: '멤버', re: /멤버|팀원|작업실|직원/ },
+    { tab: 'settings', label: '설정', re: /설정|세팅/ },
+    { tab: 'chat', label: '단톡', re: /단톡|채팅|대화방|톡방/ }
+  ];
+  function jarvisCompact(text) { return String(text || '').replace(/\s+/g, '').toLowerCase(); }
+  function jarvisMemberOf(text) {
+    for (var i = 0; i < JARVIS_MEMBER_RULES.length; i++) {
+      if (JARVIS_MEMBER_RULES[i].re.test(text)) {
+        var id = JARVIS_MEMBER_RULES[i].target;
+        var meta = BRIDGE_META[id];
+        return { target: id, word: (meta && (meta.short || meta.label)) || id };
+      }
+    }
+    return null;
+  }
+  function jarvisRoomTitleIn(compact) {
+    var names = JARVIS_ROOM_WORDS.slice();
+    (S.rooms || []).forEach(function (r) {
+      var t = String((r && r.title) || '');
+      if (t && names.indexOf(t) < 0) names.push(t);
+    });
+    names.sort(function (a, b) { return b.length - a.length; });
+    for (var i = 0; i < names.length; i++) {
+      var nm = jarvisCompact(names[i]);
+      if (nm && compact.indexOf(nm) >= 0) return names[i];
+    }
+    return '';
+  }
+  function jarvisTabOf(compact, lower) {
+    for (var i = 0; i < JARVIS_TAB_RULES.length; i++) {
+      var r = JARVIS_TAB_RULES[i];
+      if (r.re.test(lower) || r.re.test(compact)) return r;
+    }
+    return null;
+  }
+  /* 문장 하나를 의도로 분류한다.
+     { kind:'quick', quick:'today'|'who'|'blocked'|'recent' }  — 외부 전송 없이 즉답
+     { kind:'move', room:'랭킹킹방' } / { kind:'move', tab:'work', sub:'schedule', label:'오늘 일정' } — 화면 이동
+     { kind:'route', target:'pickle', word:'피클' }            — 말에서 멤버를 알아보고 그 멤버에게
+     { kind:'send' }                                          — 기본 대상(뮤즈 총괄)에게 전송 */
+  function jarvisClassify(text, allowRoute) {
+    var raw = String(text || '').trim();
+    var lower = raw.toLowerCase();
+    var compact = jarvisCompact(raw);
+    /* 1) 「피클한테 …」처럼 멤버를 직접 부르면 그 멤버로 (질문·이동보다 우선, 대상이 자동 추천일 때만) */
+    if (allowRoute) {
+      var mAddr = JARVIS_ADDR_RE.exec(raw);
+      if (mAddr) {
+        var m1 = jarvisMemberOf(mAddr[1]);
+        if (m1) return { kind: 'route', target: m1.target, word: m1.word };
+      }
+    }
+    /* 2) 방 이름 + 이동(열어·가자·보여줘 …) 또는 방 이름만 */
+    var roomTitle = jarvisRoomTitleIn(compact);
+    if (roomTitle) {
+      var nmc = jarvisCompact(roomTitle);
+      if (JARVIS_MOVE_VERB.test(raw) || compact === nmc || compact === nmc + '으로' || compact === nmc + '로' ||
+          compact === nmc + '에' || compact === nmc + '좀' || compact === nmc + '가자' || compact === nmc + '열어') {
+        return { kind: 'move', room: roomTitle };
+      }
+    }
+    /* 3) 탭/화면을 분명히 여는 명령(열어·가자·이동·탭·화면 …) */
+    var tab = jarvisTabOf(compact, lower);
+    if (tab && JARVIS_STRONG_MOVE.test(raw)) return { kind: 'move', tab: tab.tab, sub: tab.sub || '', label: tab.label };
+    /* 4) 조회/질문 의도 → 즉답 */
+    if (/오늘일정|스케줄|일정뭐|일정알려|일정있어|일정어때|몇시|루틴|오늘뭐해|오늘뭐하지/.test(compact)) {
+      return { kind: 'quick', quick: 'today', label: '오늘 일정' };
+    }
+    if (/풀어줄|막힌|막혔|사람대기|검수|할일|업무뭐|업무알려|업무있어/.test(compact)) {
+      return { kind: 'quick', quick: 'blocked', label: '막힌 일·할 일' };
+    }
+    if (/결과물|산출물|파일보여|뭐만들|만든거|최근거|최근것/.test(compact)) {
+      return { kind: 'quick', quick: 'recent', label: '최근 결과물' };
+    }
+    if (/누가일|진행|뭐하|상태|작업실|열심히|일하고있/.test(compact)) {
+      return { kind: 'quick', quick: 'who', label: '현황' };
+    }
+    /* 5) 「멤버 보여줘」처럼 보여줘·보여 + 탭 키워드 */
+    if (tab && JARVIS_MOVE_VERB.test(raw)) return { kind: 'move', tab: tab.tab, sub: tab.sub || '', label: tab.label };
+    /* 6) 문장 속 멤버 이름을 알아보고 자동 라우팅(대상이 자동 추천일 때만) */
+    if (allowRoute) {
+      var m2 = jarvisMemberOf(raw);
+      if (m2) return { kind: 'route', target: m2.target, word: m2.word };
+    }
+    return { kind: 'send' };
+  }
+  function jarvisJosaEul(word) {
+    var w = String(word || '').trim();
+    if (!w) return '을';
+    var ch = w.charAt(w.length - 1);
+    var code = ch.charCodeAt(0);
+    if (code >= 0xAC00 && code <= 0xD7A3) return ((code - 0xAC00) % 28) ? '을' : '를';
+    return /[b-df-hj-np-tv-z]/i.test(ch) ? '을' : '를';
+  }
+  function jarvisMoveTab(intent) {
+    var tab = intent.tab || 'chat';
+    var label = intent.label || tab;
+    closeJarvis();
+    if (tab === 'work' && intent.sub === 'schedule') { goTab('work'); setWorkSub('schedule'); }
+    else if (tab === 'work') { goTab('work'); setWorkSub('board'); }
+    else goTab(tab);
+    toast('✨ ' + label + ' 화면으로 이동했어요');
+    jarvisSpeak(label + ' 화면 열었어요.');
+  }
+  function jarvisMoveRoom(title) {
+    var want = jarvisCompact(title);
+    function findIt() {
+      var list = S.rooms || [];
+      for (var i = 0; i < list.length; i++) if (jarvisCompact(list[i].title) === want) return list[i];
+      return null;
+    }
+    function openIt(r) {
+      closeJarvis();
+      goTab('chat');
+      openRoom(r.number);
+      toast('💬 「' + r.title + '」 방으로 이동했어요');
+      jarvisSpeak(r.title + ' 열었어요.');
+    }
+    var hit = findIt();
+    if (hit) { openIt(hit); return; }
+    if (!S.token) {
+      jarvisPrint('<b>🔗 연결이 필요해요</b><p class="jv-p">방 목록을 불러오려면 설정에서 연결해 주세요.</p>', { say: '먼저 설정에서 연결해 주세요.' });
+      return;
+    }
+    jarvisMsg('방을 찾는 중…');
+    refreshRooms().then(function () {
+      jarvisMsg('');
+      var r2 = findIt();
+      if (r2) { openIt(r2); return; }
+      var names = (S.rooms || []).map(function (x) { return '「' + x.title + '」'; }).join(' ');
+      jarvisPrint('<b>💬 「' + esc(title) + '」 방을 찾지 못했어요.</b><p class="jv-p">지금 있는 방: ' + esc(names || '없음') + '</p>', { say: '그 이름의 방은 없어요.' });
+    }).catch(function () {
+      jarvisMsg('');
+      jarvisPrint('<b>⚠️ 방 목록을 불러오지 못했어요.</b><p class="jv-p">잠시 뒤 다시 시도해 주세요.</p>');
+    });
+  }
+  function jarvisMove(intent) {
+    if (intent.room) jarvisMoveRoom(intent.room);
+    else jarvisMoveTab(intent);
+  }
+
+  /* ── v66: 방 응답 실시간 연동 — [CMD:jarvis] 뒤 새 AI 답글([from:…])을 5초 간격 최대 6회 확인 ── */
+  var jarvisPollState = null;
+  function jarvisPollStop() {
+    if (jarvisPollState && jarvisPollState.timer) clearInterval(jarvisPollState.timer);
+    jarvisPollState = null;
+  }
+  function jarvisPollStart(room, afterId) {
+    jarvisPollStop();
+    if (!S.token || !room || room.number == null) return;
+    var st = { timer: null, roomNumber: room.number, roomTitle: room.title || ('방 ' + room.number),
+      afterId: afterId == null ? 0 : Number(afterId), tries: 0, seen: {} };
+    st.timer = setInterval(function () {
+      if (!S.jarvisOpen || jarvisPollState !== st) { jarvisPollStop(); return; }
+      if (st.tries >= JARVIS_POLL_MAX) { jarvisPollStop(); return; }
+      st.tries++;
+      gh('/repos/' + REPO + '/issues/' + st.roomNumber + '/comments?per_page=100').then(function (raw) {
+        if (!S.jarvisOpen || jarvisPollState !== st) return;
+        var list = Array.isArray(raw) ? raw : [];
+        if (!st.afterId) {
+          /* 게시 응답에 id가 없던 경우: 첫 확인 때 지금 있는 댓글은 기준으로만 삼킨다 */
+          var maxId = 0;
+          list.forEach(function (c) { if (Number((c && c.id) || 0) > maxId) maxId = Number(c.id); });
+          st.afterId = maxId || 1;
+          return;
+        }
+        var fresh = list.filter(function (c) {
+          if (!c || st.seen[c.id]) return false;
+          if (!/^\s*\[from:[^\]]{1,20}\]/.test(String(c.body || ''))) return false;
+          var idn = Number(c.id || 0);
+          if (idn && idn <= st.afterId) return false;
+          return true;
+        });
+        if (!fresh.length) return;
+        fresh.forEach(function (c) {
+          st.seen[c.id] = 1;
+          var pc = parseComment(c);
+          var html = '<div class="jv-h">💬 ' + esc(st.roomTitle) + ' 새 답글 <small>' + esc(pc.name) + '</small></div>' +
+            '<p class="jv-p">' + esc(oneLine(pc.text, 300)) + '</p>';
+          jarvisPrint(html, { say: '방에 새 답글이 왔어요. ' + pc.name + '의 답장이에요. ' + oneLine(pc.text, 240) });
+        });
+      }).catch(function () {});
+    }, JARVIS_POLL_MS);
+    jarvisPollState = st;
   }
 
   function jarvisSend(rawText) {
     var input = $('jarvisInput');
     var text = String(rawText != null ? rawText : (input && input.value) || '').trim();
     if (!text || S.jarvisBusy) return;
+    jarvisCountdownClear();
     if (input) { input.value = ''; jarvisAutoGrow(); }
     hideJarvisSlash();
     jarvisMsg('');
@@ -4851,14 +5119,28 @@
       }
       if (!p.args) { jarvisMsg('💡 ' + p.name + ' 뒤에 내용을 적어 주세요. 예) ' + p.name + ' T-001'); return; }
     }
+    /* v66: 슬래시 명령이 아니면 문장 의도를 먼저 본다 — 조회 질문·화면 이동·멤버 자동 라우팅 */
+    if (p) { jarvisRun(text, p); return; }
+    var targetSel = $('jarvisTarget');
+    var tval = targetSel ? targetSel.value : 'auto';
+    var allowRoute = (tval === 'auto' || BRIDGE_IDS.indexOf(tval) < 0);
+    var it = jarvisClassify(text, allowRoute);
+    if (it.kind === 'quick') { jarvisDoQuick(it.quick); return; }
+    if (it.kind === 'move') { jarvisMove(it); return; }
+    if (it.kind === 'route') { jarvisRun(text, p, { target: it.target, routeWord: it.word }); return; }
     jarvisRun(text, p);
   }
 
-  function jarvisRun(text, p) {
+  function jarvisRun(text, p, opts) {
+    opts = opts || {};
     if (!S.token) { jarvisPrint(jarvisConnectCard(), { say: '먼저 설정에서 연결해 주세요.' }); return; }
+    jarvisPollStop();
     var targetSel = $('jarvisTarget');
     var tval = targetSel ? targetSel.value : 'auto';
     var target = (tval === 'auto' || BRIDGE_IDS.indexOf(tval) < 0) ? 'muse' : tval;
+    /* v66: 말에서 알아본 멤버가 있으면 그 멤버로 보낸다(선택값은 자동 추천 그대로 둔다) */
+    if (opts.target && BRIDGE_IDS.indexOf(opts.target) >= 0) target = opts.target;
+    var routeWord = String(opts.routeWord || '');
     var meta = BRIDGE_META[target];
     var code = p && p.code ? p.code : '';
     var priority = code === 'urgent' ? 'urgent' : 'normal';
@@ -4885,11 +5167,12 @@
       if (out.task) lines.push('· 업무 카드: ' + out.task);
       if (p && p.name) lines.push('· 명령: ' + p.name);
       return gh('/repos/' + REPO + '/issues/' + room.number + '/comments', { method: 'POST', body: { body: lines.join('\n') } })
-        .then(function () { out.comment = true; })
+        .then(function (res) { out.comment = true; out.commentId = res && res.id != null ? res.id : null; })
         .catch(function (e) { out.errs.push('방 기록: ' + jarvisErrText(e)); });
     }).then(function () {
       S.jarvisBusy = false; if (sendBtn) sendBtn.disabled = false;
       jarvisMsg('');
+      var routeHtml = routeWord ? '<p class="jv-p jv-route">✨ 말에서 「' + esc(routeWord) + '」' + jarvisJosaEul(routeWord) + ' 알아보고 바로 연결했어요!</p>' : '';
       var html = '<div class="jv-h">✅ ' + esc(meta.label) + '에게 보냈어요</div>' +
         '<ul class="jv-list">' +
         '<li>🌉 다리 요청 <b>' + esc(out.bridge.id) + '</b> → <code>bridge/to-' + esc(target) + '.json</code> <small>' + esc(out.bridge.type) + ' · ' + esc(out.bridge.from) + '→' + esc(out.bridge.to) + '</small></li>' +
@@ -4898,8 +5181,13 @@
         '</ul>' +
         (out.errs.length ? '<p class="jv-warn">' + esc(out.errs.join(' / ')) + '</p>' : '') +
         '<div class="jv-actions"><button type="button" class="btn sm ghost" data-jv="who">🖥️ 누가 일해?</button>' +
-        '<button type="button" class="btn sm ghost" data-jv-go="board">☑️ 업무 보드</button></div>';
-      jarvisPrint(html, { say: (meta.short || meta.label) + '에게 보냈어요. 요청 번호 ' + out.bridge.id.replace(/-/g, ' ') + '.' });
+        '<button type="button" class="btn sm ghost" data-jv-go="board">☑️ 업무 보드</button></div>' +
+        routeHtml;
+      var sayText = (routeWord ? ('말에서 ' + routeWord + jarvisJosaEul(routeWord) + ' 알아보고 바로 연결했어요. ') : '') +
+        (meta.short || meta.label) + '에게 보냈어요. 요청 번호 ' + out.bridge.id.replace(/-/g, ' ') + '.';
+      jarvisPrint(html, { say: sayText });
+      /* v66: 방에 [CMD:jarvis]를 남겼으면 그 방의 새 AI 답글([from:…])을 잠깐 확인한다 */
+      if (out.comment && room) jarvisPollStart(room, out.commentId);
       if (S.tab === 'members') renderMembers(false);
       if (S.room && room && S.room.number === room.number) refreshRoom();
       if (S.room) renderQuickChips();
@@ -4943,6 +5231,8 @@
     var modal = $('jarvisModal'); if (modal) modal.hidden = true;
     S.jarvisOpen = false;
     if (document.body) document.body.classList.remove('jarvis-open');
+    jarvisCountdownClear();
+    jarvisPollStop();
     stopJarvisListen('close');
     jarvisMsg('');
     hideJarvisSlash();
@@ -5275,7 +5565,13 @@
     isJarvisStarting: function () { return jarvisStarting; }, JARVIS_MIC_BLOCKED_MSG: JARVIS_MIC_BLOCKED_MSG,
     JARVIS_MIC_PAUSED_MSG: JARVIS_MIC_PAUSED_MSG, speechJoin: speechJoin, tabFromQuery: tabFromQuery, syncJarvisFab: syncJarvisFab,
     JARVIS_AUTOSEND_KEY: JARVIS_AUTOSEND_KEY, jarvisAutoSendOn: jarvisAutoSendOn, jarvisAutoSendTry: jarvisAutoSendTry,
-    APP_VERSION: 'v66'
+    /* v66: 자연어 의도 파악·즉답·자동 라우팅·음성 보정·자동 전송 카운트다운·방 응답 폴링 */
+    speechFix: speechFix, jarvisSpeechFix: speechFix, jarvisClassify: jarvisClassify, jarvisDoQuick: jarvisDoQuick,
+    jarvisMove: jarvisMove, jarvisMoveRoom: jarvisMoveRoom, jarvisMoveTab: jarvisMoveTab,
+    jarvisPollStart: jarvisPollStart, jarvisPollStop: jarvisPollStop, jarvisPollInfo: function () { return jarvisPollState; },
+    JARVIS_POLL_MS: JARVIS_POLL_MS, JARVIS_POLL_MAX: JARVIS_POLL_MAX,
+    JARVIS_SEND_DELAY_MS: JARVIS_SEND_DELAY_MS, jarvisCountdownActive: jarvisCountdownActive, jarvisCancelCountdown: jarvisCancelCountdown,
+    APP_VERSION: 'v67'
   };
 
   /* v64: 서비스 워커 자동 최신화 — 새 워커가 활성화(controllerchange)되면 한 번만 안전하게 새로고침.
@@ -5299,7 +5595,7 @@
           location.reload();
         });
       }
-      navigator.serviceWorker.register('sw.js?v=65', { updateViaCache: 'none' }).then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=66', { updateViaCache: 'none' }).then(function (reg) {
         try { if (reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' }); } catch (e) {}
         try { reg.update(); } catch (e) {}
         if (reg.addEventListener) {
