@@ -1000,3 +1000,38 @@ body.jarvis-open .jarvis-fab { visibility: hidden; }
   -webkit-tap-highlight-color: transparent; touch-action: manipulation;
 }
 .jv-msg .jv-cancel-send:active { transform: scale(.96); }
+
+/* ══ v67: 무료 Google Gemini AI 두뇌 (설정 카드 · 자비스 배너 · 답변 카드) ══ */
+.jv-gem-banner {
+  flex: none; width: 100%; display: flex; align-items: center;
+  min-height: 44px; padding: 8px 11px; text-align: left;
+  border-radius: 12px; border: 1px dashed rgba(255,183,3,.7);
+  background: rgba(255,212,59,.13); color: var(--text);
+  font-size: 12.5px; font-weight: 800; line-height: 1.4; cursor: pointer;
+  overflow-wrap: anywhere; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+}
+.jv-gem-banner:active { transform: scale(.99); }
+html[data-theme="light"] .jv-gem-banner { color: #6b4e00; }
+.gem-state { display: flex; gap: 10px; align-items: center; margin-top: 10px; }
+.gem-state b { font-size: 14px; }
+.gem-state small { display: block; color: var(--muted); font-size: 11.5px; }
+.gem-input-row { display: flex; gap: 6px; }
+.gem-input-row input { flex: 1; min-width: 0; min-height: 44px; }
+#geminiCard .gem-btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+#geminiCard .gem-btns .btn.sm {
+  min-height: 44px; padding: 0 12px; display: inline-flex; align-items: center; justify-content: center;
+  text-decoration: none; box-sizing: border-box;
+}
+#geminiCard .gem-btns .btn.sm[disabled] { opacity: .5; }
+#geminiCard .gem-msg { margin: 9px 0 0; font-size: 12.5px; line-height: 1.5; overflow-wrap: anywhere; }
+#geminiCard .gem-msg.ok { color: #1a9e56; font-weight: 800; }
+#geminiCard .gem-msg.err { color: var(--danger); font-weight: 800; }
+#geminiCard .gem-msg.info { color: var(--muted); }
+.jv-gem-card { border-color: rgba(255,183,3,.5); }
+.jv-card .jv-gem-reply { font-size: 13.5px; line-height: 1.6; }
+.jv-exec {
+  margin: 7px 0 0; padding: 7px 9px; border-radius: 10px;
+  background: var(--panel-2); border: 1px solid var(--line);
+  font-size: 12.5px; line-height: 1.55; overflow-wrap: anywhere;
+}
+.jv-exec div + div { margin-top: 2px; }
