@@ -18,13 +18,18 @@
     presets: "grant_radar_presets_v1"
   };
 
-  // Existing users may revoke a previous opt-in; no new subscriptions or contacts are sent.
+  /* 마감 알림(웹 푸시): 약체크와 같은 Supabase push_upsert 에 targets.__grantradar 로 등록하고,
+   * .github/workflows/grantradar-push.yml 이 매일 09:05 KST 에 보냅니다. 연락처는 받지 않습니다. */
   var PUSH = {
     SB_URL: "https://tzhbjhojehlomjwqyufi.supabase.co",
     SB_KEY: "sb_publishable_pirg3EnA1JhTNSN9CVRE7g_MhNz2Niu",
-    SCOPE: "/grant-radar/"
+    VAPID: "BIlMIsYhidvdvKsOifRRdZHU-nYyg6dhDDFypev13SxOeqogMPWwFvPXHvMTseKVaNpcb11pMnKB31k7fnafwI0",
+    SW_URL: "./sw.js",
+    SCOPE: "/grant-radar/",
+    sub: null,
+    busy: false,
+    timer: null
   };
-  var oldSubscription = null;
 
   var state = {
     region: "all",
@@ -112,6 +117,7 @@
   }
   function saveCond() {
     storeJSONSet(LS.cond, { region: state.region, industry: state.industry, biz: state.biz, revenue: state.revenue, age: state.age, city: state.city, opened: state.opened, revenue2025: state.revenue2025 });
+    alertSyncSoon();
   }
   /* ── 매칭 로직 ───────────────────────────────────── */
   var DIMS = ["region", "industry", "biz", "revenue", "age"];
@@ -513,35 +519,126 @@
   }
 
   /* ── 알림(웹 푸시) ─────────────────────────────── */
-  function showLegacyOptOut() {
-    var remove = $("#removeLegacy");
-    var msg = $("#legacyStatus");
-    if (!navigator.serviceWorker || !window.PushManager) return;
+  function b64uToBytes(v) {
+    var b = atob(v.replace(/-/g, "+").replace(/_/g, "/")), arr = new Uint8Array(b.length);
+    for (var i = 0; i < b.length; i++) arr[i] = b.charCodeAt(i);
+    return arr;
+  }
+  function bytesToB64u(buf) {
+    var bytes = new Uint8Array(buf), out = "";
+    for (var i = 0; i < bytes.length; i++) out += String.fromCharCode(bytes[i]);
+    return btoa(out).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+  function pushSupported() {
+    return ("serviceWorker" in navigator) && ("PushManager" in window) && ("Notification" in window) && window.isSecureContext !== false;
+  }
+  function sbRpc(fn, body) {
+    return fetch(PUSH.SB_URL + "/rest/v1/rpc/" + fn, {
+      method: "POST", cache: "no-store",
+      headers: { "apikey": PUSH.SB_KEY, "Authorization": "Bearer " + PUSH.SB_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    });
+  }
+  /* 서버로 보내는 것: 고른 조건(구간·지역·개업일)과 관심/신청 완료 공고 id 뿐. 매출 금액·연락처는 보내지 않습니다. */
+  function alertPayload() {
+    var tr = storeJSON(LS.tracking, {}), saved = [], done = [];
+    Object.keys(tr).forEach(function (id) { if (tr[id] === "done") done.push(id); else if (tr[id]) saved.push(id); });
+    return {
+      v: 2, site: "grant-radar",
+      cond: { region: state.region, industry: state.industry, biz: state.biz, revenue: state.revenue, age: state.age, city: state.city, opened: state.opened },
+      saved: saved.slice(0, 50), done: done.slice(0, 50), ts: Date.now()
+    };
+  }
+  function alertSync() {
+    var sub = PUSH.sub;
+    if (!sub) return Promise.resolve(false);
+    var targets = {}; targets.__grantradar = alertPayload();
+    return sbRpc("push_upsert", {
+      p_endpoint: sub.endpoint,
+      p_p256dh: bytesToB64u(sub.getKey("p256dh")),
+      p_auth: bytesToB64u(sub.getKey("auth")),
+      p_targets: targets,
+      p_keywords: [],
+      p_ua: String(navigator.userAgent || "").slice(0, 180)
+    }).then(function (r) { return r.ok; }).catch(function () { return false; });
+  }
+  function alertSyncSoon() {
+    if (!PUSH.sub) return;
+    clearTimeout(PUSH.timer);
+    PUSH.timer = setTimeout(alertSync, 1200);
+  }
+  function updateAlertUI(msg) {
+    var btn = $("#alertBtn"), st = $("#alertStatus");
+    if (!btn) return;
+    var on = !!PUSH.sub;
+    btn.textContent = on ? "🔕 마감 알림 끄기" : "🔔 마감 알림 켜기 (무료)";
+    btn.disabled = PUSH.busy || (!on && !pushSupported());
+    if (msg) { st.textContent = msg; return; }
+    if (on) st.textContent = "알림이 켜져 있어요. 조건이나 관심 공고를 바꾸면 알림 대상도 함께 바뀌어요.";
+    else if (!pushSupported()) st.textContent = "이 브라우저는 웹 알림을 지원하지 않아요. Chrome·Edge·삼성 인터넷, 또는 홈 화면에 추가한 iPhone 사파리(iOS 16.4 이상)에서 켤 수 있어요.";
+    else if (Notification.permission === "denied") st.textContent = "브라우저에서 이 사이트 알림이 차단돼 있어요. 주소창의 사이트 설정에서 알림을 '허용'으로 바꾼 뒤 다시 눌러 주세요.";
+    else st.textContent = "알림이 꺼져 있어요. 누르면 브라우저 알림 권한을 묻고 바로 켜져요.";
+  }
+  function enableAlerts() {
+    if (Notification.permission === "denied") return Promise.resolve("denied");
+    return navigator.serviceWorker.register(PUSH.SW_URL, { scope: PUSH.SCOPE }).then(function (reg) {
+      return Notification.requestPermission().then(function (perm) {
+        if (perm !== "granted") return "denied";
+        return reg.pushManager.getSubscription().then(function (sub) {
+          return sub || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64uToBytes(PUSH.VAPID) });
+        }).then(function (sub) {
+          PUSH.sub = sub;
+          return alertSync().then(function (ok) {
+            if (ok) return "on";
+            /* 서버 등록에 실패하면 켜진 것처럼 두지 않는다 */
+            PUSH.sub = null;
+            return sub.unsubscribe().catch(function () {}).then(function () { return "save"; });
+          });
+        });
+      });
+    }).catch(function () { return "error"; });
+  }
+  function disableAlerts() {
+    var sub = PUSH.sub;
+    return sbRpc("push_delete", { p_endpoint: sub.endpoint }).then(function (r) {
+      if (!r.ok) throw new Error("server");
+      return sub.unsubscribe();
+    }).then(function () {
+      PUSH.sub = null;
+      try { localStorage.removeItem(LS.alert); localStorage.removeItem(LS.pro); } catch (e) {}
+      return "off";
+    }).catch(function () { return "offfail"; });
+  }
+  function setupAlerts() {
+    var btn = $("#alertBtn");
+    if (!btn) return;
+    btn.addEventListener("click", function () {
+      if (PUSH.busy) return;
+      PUSH.busy = true; updateAlertUI("처리 중이에요…");
+      (PUSH.sub ? disableAlerts() : enableAlerts()).then(function (r) {
+        PUSH.busy = false;
+        var m = {
+          on: "알림을 켰어요. 매일 오전 9시에 마감이 7일·3일·1일 남았거나 오늘 마감인 공고를 알려 드려요.",
+          off: "알림을 껐어요. 서버에 저장된 구독 정보와 조건도 삭제했어요.",
+          offfail: "알림을 끄지 못했어요. 잠시 후 다시 시도하거나 사이트 문의처로 연락해 주세요.",
+          denied: "알림 권한이 허용되지 않았어요. 주소창의 사이트 설정에서 알림을 허용한 뒤 다시 눌러 주세요.",
+          save: "알림 서버 등록에 실패해 켜지 않았어요. 잠시 후 다시 시도해 주세요.",
+          error: "알림을 켜지 못했어요. 잠시 후 다시 시도해 주세요."
+        }[r];
+        updateAlertUI(m);
+        toast(m);
+      });
+    });
+    updateAlertUI();
+    if (!pushSupported()) return;
     navigator.serviceWorker.getRegistration(PUSH.SCOPE).then(function (reg) {
       var expected = new URL(PUSH.SCOPE, location.origin).href;
       return reg && reg.scope === expected && reg.pushManager ? reg.pushManager.getSubscription() : null;
     }).then(function (sub) {
-      oldSubscription = sub;
-      remove.hidden = !sub;
+      PUSH.sub = sub || null;
+      updateAlertUI();
+      if (sub) alertSync();  /* 예전 구독도 지금 조건으로 한 번 맞춘다 */
     }).catch(function () {});
-    remove.addEventListener("click", async function () {
-      if (!oldSubscription) return;
-      remove.disabled = true;
-      try {
-        var r = await fetch(PUSH.SB_URL + "/rest/v1/rpc/push_delete", {
-          method: "POST", cache: "no-store", headers: {
-            "apikey": PUSH.SB_KEY, "Authorization": "Bearer " + PUSH.SB_KEY, "Content-Type": "application/json"
-          }, body: JSON.stringify({ p_endpoint: oldSubscription.endpoint })
-        });
-        if (!r.ok) throw new Error("server");
-        if (!await oldSubscription.unsubscribe()) throw new Error("browser");
-        localStorage.removeItem(LS.alert); localStorage.removeItem(LS.pro);
-        remove.hidden = true; oldSubscription = null;
-        msg.textContent = "이 브라우저의 기존 알림 구독을 해제했어요.";
-      } catch (e) {
-        msg.textContent = "알림 해제를 완료하지 못했어요. 다시 시도하거나 사이트 문의처로 연락해 주세요.";
-      } finally { remove.disabled = false; }
-    });
   }
 
   function tracking(id) { return storeJSON(LS.tracking, {})[id]; }
@@ -554,6 +651,7 @@
       m[id] = m[id] === "done" ? "saved" : "done";
     }
     storeJSONSet(LS.tracking, m);
+    alertSyncSoon();
     renderAll(); openModal(id);
   }
 
@@ -753,7 +851,7 @@
     setupTheme();
     bind();
     renderAll();
-    showLegacyOptOut();
+    setupAlerts();
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
