@@ -1,5 +1,5 @@
 /* =========================================================================
-   AI 회사 — 단톡방 (v62) style.css
+   AI 회사 — 단톡방 (v63) style.css
    사장님과 AI 직원이 카톡처럼 이야기하는 화면.
    5탭: 단톡 · 결과물 · 업무 · 멤버 · 설정
    ========================================================================= */
@@ -780,3 +780,144 @@ button.chip.art-chip { min-height: 44px; padding: 0 10px; display: inline-flex; 
 .code-view .cv-nums { flex: none; padding: 10px 8px 10px 10px; text-align: right; color: var(--muted); border-right: 1px solid var(--line); user-select: none; }
 .code-view .cv-code { padding: 10px 12px; }
 .code-view code { background: transparent; padding: 0; }
+
+/* ══ v63: ✨ 뮤즈 자비스 · 음성 · 실시간 작업실 · 전역 명령 ══════════ */
+.jarvis-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  min-height: 44px; padding: 0 12px; border-radius: 12px;
+  border: 1px solid transparent; background: linear-gradient(135deg, #ffe066, #ffd43b); color: #2a2100;
+  font-weight: 800; font-size: 13.5px; white-space: nowrap; flex: none;
+}
+.jarvis-btn:active { transform: scale(.97); }
+.app-head .icon-btn { width: 44px; height: 44px; }
+.jarvis-card .icon-btn { width: 44px; height: 44px; }
+
+/* 자비스 창 */
+.jarvis-modal { padding: 10px; align-items: stretch; }
+.jarvis-card {
+  max-width: 620px; width: 100%; margin: 0 auto; padding: 14px;
+  display: flex; flex-direction: column; gap: 10px;
+  max-height: calc(100dvh - 20px); height: 100%;
+  overflow: hidden;
+}
+.jv-head { display: flex; align-items: flex-start; gap: 8px; flex: none; }
+.jv-title-wrap { flex: 1; min-width: 0; }
+.jv-head h3 { margin: 0; font-size: 18px; }
+.jv-sub { color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+.jv-quick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; flex: none; }
+.jv-q {
+  min-height: 48px; display: flex; align-items: center; gap: 8px; padding: 8px 10px;
+  border-radius: 12px; border: 1px solid var(--line); background: var(--bg-2);
+  text-align: left; font-size: 13px; font-weight: 800; color: var(--text); min-width: 0;
+}
+.jv-q .jv-qi { font-size: 17px; flex: none; }
+.jv-q b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jv-q-wide { grid-column: 1 / -1; }
+.jv-q:active { transform: scale(.985); }
+.jv-toggles { display: flex; flex-wrap: wrap; gap: 0 12px; flex: none; }
+.jv-tg { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 12.5px; font-weight: 700; color: var(--text); cursor: pointer; }
+.jv-tg input { width: 18px; height: 18px; flex: none; accent-color: #ffd43b; }
+.jv-voice-note { font-size: 11.5px; color: var(--muted); flex: none; margin-top: -6px; overflow-wrap: anywhere; }
+.jv-out {
+  flex: 1; min-height: 110px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;
+  padding: 6px 2px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+}
+.jv-card { background: var(--bg-2); border: 1px solid var(--line); border-radius: 14px; padding: 11px 12px; font-size: 13px; overflow-wrap: anywhere; }
+.jv-h { font-weight: 800; font-size: 14px; margin-bottom: 6px; }
+.jv-h small { color: var(--muted); font-weight: 700; font-size: 11.5px; margin-left: 4px; }
+.jv-card .jv-p { margin: 4px 0; color: var(--text); font-size: 12.5px; line-height: 1.55; }
+.jv-card .jv-p small { color: var(--muted); font-size: 11.5px; }
+.jv-sub2 { font-size: 11.5px; font-weight: 800; color: var(--muted); margin: 8px 0 4px; }
+.jv-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.jv-list li { font-size: 12.5px; line-height: 1.5; overflow-wrap: anywhere; }
+.jv-list small { color: var(--muted); font-size: 11.5px; }
+.jv-tag { display: inline-block; font-size: 10.5px; font-weight: 800; padding: 1px 6px; border-radius: 99px; border: 1px solid var(--line); background: var(--panel-2); color: var(--muted); }
+.jv-tag.done { background: rgba(34,197,94,.18); border-color: rgba(34,197,94,.45); color: #1a9e56; }
+.jv-tag.fail { background: rgba(239,77,77,.18); border-color: rgba(239,77,77,.45); color: #c33; }
+.jv-tag.soon { background: rgba(255,212,59,.22); border-color: rgba(255,212,59,.55); color: #7a5c00; }
+.jv-tag.past { opacity: .7; }
+.jv-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.jv-card .btn.sm, .jv-actions .btn.sm { min-height: 44px; padding: 0 12px; display: inline-flex; align-items: center; justify-content: center; }
+.jv-art-list { display: grid; gap: 6px; }
+.jv-art-list .art-card { padding: 8px 10px; }
+.jv-warn { color: var(--danger); font-size: 12px; margin: 6px 0 0; }
+.jv-need { border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; margin-top: 6px; background: var(--panel); }
+.jv-need-top { font-size: 13px; font-weight: 700; overflow-wrap: anywhere; }
+.jv-need-r, .jv-need-q { font-size: 12px; margin-top: 4px; overflow-wrap: anywhere; }
+.jv-need-r { color: var(--danger); }
+.jv-need-q { color: #b0730f; }
+.jv-team-mini { display: flex; flex-wrap: wrap; gap: 4px 6px; }
+.jv-mm { font-size: 11.5px; border: 1px solid var(--line); border-radius: 99px; padding: 3px 8px; background: var(--panel-2); white-space: nowrap; cursor: pointer; }
+.jv-mm i { font-style: normal; color: #b0730f; font-weight: 800; }
+.jv-form { flex: none; display: flex; flex-direction: column; gap: 6px; position: relative; }
+.jv-slash { left: 0; right: 0; bottom: calc(100% + 4px); }
+.jv-input-row { display: flex; gap: 6px; align-items: flex-end; }
+.jv-mic, .jv-send { flex: none; width: 44px; height: 44px; border-radius: 13px; border: 1px solid var(--line); background: var(--panel); display: grid; place-items: center; font-size: 18px; }
+.jv-mic.on { background: rgba(239,77,77,.18); border-color: var(--danger); animation: jvpulse 1.1s infinite; }
+@keyframes jvpulse { 0%,100% { box-shadow: 0 0 0 0 rgba(239,77,77,.45); } 50% { box-shadow: 0 0 0 6px rgba(239,77,77,0); } }
+.jv-send { border: 0; background: linear-gradient(135deg, #ffe066, #ffd43b); color: #2a2100; font-weight: 900; font-size: 18px; }
+.jv-send:disabled { opacity: .45; }
+#jarvisInput { flex: 1; min-width: 0; min-height: 44px; max-height: 96px; resize: none; padding: 11px 12px; border-radius: 13px; border: 1px solid var(--line); background: var(--panel); color: var(--text); line-height: 1.45; }
+#jarvisInput:focus { outline: 2px solid rgba(255,212,59,.65); outline-offset: 1px; }
+.jv-target-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.jv-sel { display: flex; flex-direction: column; gap: 2px; font-size: 11px; font-weight: 800; color: var(--muted); min-width: 0; }
+.jv-sel select { min-height: 44px; border-radius: 11px; border: 1px solid var(--line); background: var(--panel); color: var(--text); padding: 0 8px; font-size: 12.5px; font-weight: 700; min-width: 0; width: 100%; }
+.jv-opts { display: flex; flex-wrap: wrap; gap: 0 12px; }
+.jv-msg { min-height: 16px; font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+.jv-msg:empty { display: none; }
+@media (min-width: 720px) {
+  .jarvis-modal { align-items: center; padding: 18px; }
+  .jarvis-card { height: auto; max-height: min(760px, calc(100dvh - 36px)); }
+}
+
+/* 실시간 작업실 (👥 멤버 탭) */
+.jt-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: space-between; }
+.jt-head-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+.jt-head-btns .btn.sm { min-height: 44px; padding: 0 12px; display: inline-flex; align-items: center; }
+.jt-grid { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 720px) { .jt-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1200px) {
+  .app.wide { max-width: 1180px; }
+  .app.wide .jt-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.jt-card {
+  display: flex; flex-direction: column; gap: 8px; min-width: 0;
+  background: var(--panel); border: 1px solid var(--line); border-top: 3px solid var(--who, var(--line));
+  border-radius: 16px; padding: 12px; box-shadow: var(--shadow);
+}
+.jt-top { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.jt-av { width: 44px; height: 44px; flex: none; border-radius: 14px; display: grid; place-items: center; font-size: 22px; background: var(--who-bg, var(--panel-2)); border: 1px solid var(--who-bd, var(--line)); }
+.jt-id { flex: 1; min-width: 0; }
+.jt-name { display: block; font-size: 14.5px; font-weight: 800; overflow-wrap: anywhere; }
+.jt-id small { display: block; color: var(--muted); font-size: 11.5px; overflow-wrap: anywhere; }
+.jt-state { flex: none; }
+.jt-rows { display: grid; gap: 3px; }
+.jt-row { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; }
+.jt-row span { color: var(--muted); flex: none; }
+.jt-row b { font-weight: 700; text-align: right; overflow-wrap: anywhere; min-width: 0; }
+.jt-log { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; }
+.jt-log li { font-size: 12px; line-height: 1.45; overflow-wrap: anywhere; }
+.jt-log small { color: var(--muted); }
+.jt-none { color: var(--muted); font-size: 12px; margin: 0; }
+.jt-arts { display: flex; flex-wrap: wrap; gap: 6px; }
+.jt-art {
+  min-height: 44px; max-width: 100%; display: inline-flex; align-items: center; gap: 5px;
+  padding: 0 10px; border-radius: 11px; border: 1px solid var(--line); background: var(--bg-2);
+  font-size: 12px; font-weight: 700; color: var(--text); min-width: 0;
+}
+.jt-art span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 200px; }
+.jt-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; }
+.jt-actions .btn.sm { min-height: 44px; padding: 0 12px; display: inline-flex; align-items: center; justify-content: center; }
+
+/* 단톡 입력창 위 빠른 명령 칩 */
+.quick-chips {
+  flex: none; display: flex; gap: 6px; overflow-x: auto; -webkit-overflow-scrolling: touch;
+  padding: 6px 10px; background: var(--bg-2); border-top: 1px solid var(--line); max-width: 100%;
+}
+.quick-chips:empty { display: none; }
+.quick-chip {
+  flex: none; min-height: 44px; padding: 0 12px; border-radius: 99px; border: 1px solid var(--line);
+  background: var(--panel); font-size: 12.5px; font-weight: 800; color: var(--text); white-space: nowrap;
+}
+.quick-chip:disabled { opacity: .45; }
+.quick-chip:active { transform: scale(.97); }
