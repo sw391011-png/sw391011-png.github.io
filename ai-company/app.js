@@ -36,7 +36,12 @@
      「✨ 뮤즈에게 시키기」 버튼. 서비스워커 register('sw.js?v=64') 후 controllerchange 때 한 번만 안전하게
      새로고침(무한 루프 방지). 🎙️ 마이크: getUserMedia로 권한 먼저 확인(트랙 즉시 stop) 뒤 SpeechRecognition 시작,
      듣는 동안 입력창·마이크 버튼 .listening 강조, 인앱 웹뷰/미지원/권한 거부 시 Chrome 열기·키보드 마이크 안내.
-   · v65: 단톡 동화방 입력창 옆 「📖 동화」 버튼으로 연다.
+   · v65: 🎙️ 녹음이 너무 빨리 꺼지던 문제 해결 — continuous=true·interimResults=true로 연속 듣기,
+     final 확정 문장 + interim 진행 문장 분리 누적(finalText + interimText)으로 이어 말해도 앞 문장 유지.
+     끊김(무음 타임아웃)으로 onend가 의도치 않게 오면 입력값을 보존하고 「입력이 일시 정지됐어요…」 안내.
+     우하단 플로팅 위젯 버튼(#jarvisFab, 48×48 ✨🎙️)을 모든 탭에 표시 — 방이 열리면 입력창·빠른 칩 위로 올림.
+     PWA 앱 숏컷(manifest shortcuts) 대응 ?tab=results 등 주소 파라미터로 탭 바로 열기.
+   · v66: 단톡 동화방 입력창 옆 「📖 동화」 버튼으로 연다.
    ========================================================================= */
 (function () {
   'use strict';
@@ -503,7 +508,20 @@
       }
     }
     if (tab === 'settings') { renderSettings(); loadArchive(); }
+    syncJarvisFab();
     window.scrollTo(0, 0);
+  }
+
+  /* v65: 우하단 플로팅 뮤즈 자비스 위젯 위치·표시 상태 */
+  function syncJarvisFab() {
+    var rv = $('roomView');
+    var inRoom = !!(S.room && S.tab === 'chat' && rv && !rv.hidden);
+    if (document.body) {
+      document.body.dataset.tab = S.tab || 'chat';
+      document.body.classList.toggle('room-open', inRoom);
+    }
+    var fab = $('jarvisFab');
+    if (fab) fab.classList.toggle('in-room', inRoom);
   }
 
   /* ── 방 목록 ──────────────────────────────────────────── */
@@ -638,6 +656,7 @@
     hideSlash();
     $('roomListPane').hidden = true;
     $('roomView').hidden = false;
+    syncJarvisFab();
     S._msgSig = '';
     S._quickSig = '';
     $('msgs').innerHTML = '<p class="muted small" style="text-align:center;margin:20px 0">불러오는 중…</p>';
@@ -651,6 +670,7 @@
     hideSlash();
     $('roomView').hidden = true;
     $('roomListPane').hidden = false;
+    syncJarvisFab();
     renderRooms();
     refreshRooms();
   }
@@ -4356,10 +4376,19 @@
       '<div class="jv-actions"><button type="button" class="btn sm primary" data-jv-go="settings">설정에서 연결하기</button></div>';
   }
 
-  /* 🎙️ 음성 입력 (v64: 권한 선확인 · 실시간 interimResults · .listening 강조 · 인앱 웹뷰 안내) */
+  /* 🎙️ 음성 입력 (v65: 권한 선확인 · continuous=true 연속 듣기 · final/interim 분리 누적 · 끊기면 안내) */
   var jarvisRecog = null, jarvisListening = false, jarvisStarting = false;
   var JARVIS_MIC_BLOCKED_MSG = "🎙️ 앱 안 창에선 마이크가 막혀 있어요. 우측 상단 메뉴 → 'Chrome으로 열기'로 열거나, 아래 입력창을 눌러 휴대폰 키보드 마이크(🎙️)로 말씀해 주세요!";
   var JARVIS_MIC_NOMIC_MSG = '🎙️ 마이크 장치를 찾지 못했어요. 아래 입력창을 눌러 휴대폰 키보드 마이크(🎙️)로 말씀해 주세요!';
+  var JARVIS_MIC_PAUSED_MSG = '입력이 일시 정지됐어요. 이어 말하려면 🎙️ 한 번 더 눌러 주세요';
+  /* 두 음성 조각을 자연스럽게 이어 붙인다 (이미 공백이 있으면 그대로). */
+  function speechJoin(a, b) {
+    a = String(a == null ? '' : a); b = String(b == null ? '' : b);
+    if (!a) return b.replace(/^\s+/, '');
+    if (!b) return a;
+    if (/\s$/.test(a) || /^\s/.test(b)) return a + b;
+    return a + ' ' + b;
+  }
   function setJarvisMicUi(on) {
     var b = $('jarvisMic'); if (!b) return;
     b.classList.toggle('on', !!on);
@@ -4373,7 +4402,11 @@
   }
   function stopJarvisListen() {
     jarvisStarting = false;
-    if (jarvisRecog) { try { jarvisRecog.stop(); } catch (e) {} }
+    var r = jarvisRecog;
+    if (r) {
+      try { r.__aicoManualStop = true; } catch (e) {}
+      try { r.stop(); } catch (e) {}
+    }
     jarvisListening = false;
     setJarvisMicUi(false);
   }
@@ -4391,21 +4424,36 @@
         var r = new Ctor();
         r.lang = 'ko-KR';
         r.interimResults = true;
-        r.continuous = false;
+        r.continuous = true;
         r.maxAlternatives = 1;
-        r.onstart = function () { jarvisStarting = false; jarvisListening = true; setJarvisMicUi(true); jarvisMsg('🎙️ 듣고 있어요. 말씀하세요…'); };
+        var finalText = '';
+        var hadError = false;
+        r.__aicoManualStop = false;
+        r.onstart = function () {
+          jarvisStarting = false; jarvisListening = true; setJarvisMicUi(true);
+          jarvisMsg('🎙️ 듣고 있어요. 말씀하세요… (멈추려면 ⏹️)');
+        };
+        /* v65: 확정(final) 문장과 진행(interim) 문장을 따로 누적해,
+           continuous=true로 이어 말해도 앞 문장이 날아가지 않게 한다. */
         r.onresult = function (ev) {
-          var t = '';
-          var start = (ev && ev.resultIndex) || 0;
           var results = (ev && ev.results) || [];
+          var start = (ev && typeof ev.resultIndex === 'number') ? ev.resultIndex : 0;
+          var interimText = '';
           for (var i = start; i < results.length; i++) {
-            var alt = results[i] && results[i][0];
-            if (alt && alt.transcript != null) t += alt.transcript;
+            var res = results[i];
+            var alt = res && res[0];
+            var tx = (alt && alt.transcript != null) ? String(alt.transcript) : '';
+            if (!tx) continue;
+            if (res.isFinal) finalText = speechJoin(finalText, tx);
+            else interimText = speechJoin(interimText, tx);
           }
-          if (input) { input.value = (baseText ? baseText + ' ' : '') + t; jarvisAutoGrow(); }
+          var spoken = speechJoin(finalText, interimText);
+          if (input) { input.value = speechJoin(baseText, spoken); jarvisAutoGrow(); }
         };
         r.onerror = function (ev) {
           jarvisStarting = false; jarvisListening = false; setJarvisMicUi(false);
+          if (r.__aicoManualStop) { jarvisMsg(''); return; }
+          hadError = true;
           var code = (ev && ev.error) || '';
           if (code === 'not-allowed' || code === 'service-not-allowed') jarvisMsg(JARVIS_MIC_BLOCKED_MSG);
           else if (code === 'no-speech') jarvisMsg('🎙️ 소리가 안 들렸어요. 마이크를 한 번 더 눌러 주세요.');
@@ -4413,7 +4461,16 @@
           else if (code === 'audio-capture') jarvisMsg(JARVIS_MIC_NOMIC_MSG);
           else jarvisMsg('🎙️ 음성을 듣지 못했어요. 아래 입력창에 글로 적어 주세요.');
         };
-        r.onend = function () { jarvisStarting = false; jarvisListening = false; setJarvisMicUi(false); };
+        r.onend = function () {
+          var wasManual = !!r.__aicoManualStop;
+          jarvisStarting = false; jarvisListening = false; setJarvisMicUi(false);
+          if (jarvisRecog === r) jarvisRecog = null;
+          /* ⏹️로 직접 멈췄거나 에러로 끝났으면 안내문을 덮지 않는다. */
+          if (wasManual || hadError) return;
+          /* v65: 모바일 크롬은 continuous 중에도 무음이 길면 스스로 끊긴다.
+             적어 둔 입력값은 그대로 두고, 이어 말하라고 알려 준다. */
+          jarvisMsg(JARVIS_MIC_PAUSED_MSG);
+        };
         jarvisRecog = r;
         r.start();
       } catch (e) {
@@ -4835,6 +4892,7 @@
     var modal = $('jarvisModal'); if (!modal) return;
     S.jarvisOpen = true;
     modal.hidden = false;
+    if (document.body) document.body.classList.add('jarvis-open');
     if (opts.target) {
       var sel = $('jarvisTarget');
       if (sel) sel.value = (opts.target === 'auto' || BRIDGE_IDS.indexOf(opts.target) >= 0) ? opts.target : 'auto';
@@ -4859,7 +4917,9 @@
   function closeJarvis() {
     var modal = $('jarvisModal'); if (modal) modal.hidden = true;
     S.jarvisOpen = false;
+    if (document.body) document.body.classList.remove('jarvis-open');
     stopJarvisListen();
+    jarvisMsg('');
     hideJarvisSlash();
     try { if (ttsSupported() && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) window.speechSynthesis.cancel(); } catch (e) {}
   }
@@ -4870,6 +4930,21 @@
       if (/(?:^|[#&])jarvis=1(?:&|$)/.test(String(location.hash || ''))) return true;
     } catch (e) {}
     return false;
+  }
+  /* v65: PWA 앱 숏컷용 ?tab=results 같은 주소 파라미터 → 탭 이름 */
+  function tabFromQuery() {
+    try {
+      var s = new URLSearchParams(location.search);
+      var t = String(s.get('tab') || '').trim().toLowerCase();
+      if (!t) return '';
+      if (t === 'results' || t === 'result' || t === 'artifacts' || t === 'artifact' || t === 'art') return 'artifacts';
+      if (t === 'chat' || t === 'rooms' || t === 'room') return 'chat';
+      if (t === 'work' || t === 'todo' || t === 'tasks' || t === 'schedule' || t === 'board') return 'work';
+      if (t === 'members' || t === 'team' || t === 'workroom') return 'members';
+      if (t === 'settings' || t === 'setting' || t === 'config') return 'settings';
+      if (t === 'story') return 'chat';
+    } catch (e) {}
+    return '';
   }
   function initJarvisControls() {
     var tts = $('jarvisTts'), auto = $('jarvisAuto');
@@ -4905,6 +4980,8 @@
     modal.addEventListener('click', function (e) { if (e.target === modal) closeJarvis(); });
     var hb = $('jarvisBtn');
     if (hb) hb.onclick = function () { if (S.jarvisOpen) closeJarvis(); else openJarvis(); };
+    var fab = $('jarvisFab');
+    if (fab) fab.onclick = function () { if (S.jarvisOpen) closeJarvis(); else openJarvis(); };
     var quick = $('jarvisQuick');
     if (quick) quick.addEventListener('click', function (e) {
       var b = e.target.closest ? e.target.closest('[data-jv]') : null;
@@ -5105,6 +5182,10 @@
     }
     startPolling();
     setInterval(tickUsage, 30000);
+    syncJarvisFab();
+    // v65: ?tab=results 같은 주소 파라미터로 그 탭을 바로 연다 (PWA 앱 숏컷)
+    var qtab = tabFromQuery();
+    if (qtab) goTab(qtab);
     // 주소에 방 번호가 있으면 바로 열기 (#room=12)
     var m = (location.hash || '').match(/room=(\d+)/);
     if (m) {
@@ -5163,7 +5244,8 @@
     voiceInputSupported: voiceInputSupported, ttsSupported: ttsSupported, jarvisSpeak: jarvisSpeak, startJarvisListen: startJarvisListen,
     stopJarvisListen: stopJarvisListen, isJarvisListening: function () { return jarvisListening; },
     isJarvisStarting: function () { return jarvisStarting; }, JARVIS_MIC_BLOCKED_MSG: JARVIS_MIC_BLOCKED_MSG,
-    APP_VERSION: 'v65'
+    JARVIS_MIC_PAUSED_MSG: JARVIS_MIC_PAUSED_MSG, speechJoin: speechJoin, tabFromQuery: tabFromQuery, syncJarvisFab: syncJarvisFab,
+    APP_VERSION: 'v66'
   };
 
   /* v64: 서비스 워커 자동 최신화 — 새 워커가 활성화(controllerchange)되면 한 번만 안전하게 새로고침.
@@ -5187,7 +5269,7 @@
           location.reload();
         });
       }
-      navigator.serviceWorker.register('sw.js?v=64', { updateViaCache: 'none' }).then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=65', { updateViaCache: 'none' }).then(function (reg) {
         try { if (reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' }); } catch (e) {}
         try { reg.update(); } catch (e) {}
         if (reg.addEventListener) {

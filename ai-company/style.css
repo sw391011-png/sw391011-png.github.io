@@ -1,5 +1,5 @@
 /* =========================================================================
-   AI 회사 — 단톡방 (v64) style.css
+   AI 회사 — 단톡방 (v65) style.css
    사장님과 AI 직원이 카톡처럼 이야기하는 화면.
    5탭: 단톡 · 결과물 · 업무 · 멤버 · 설정
    ========================================================================= */
@@ -967,3 +967,27 @@ html[data-theme="light"] .jarvis-cta .jarvis-cta-go { color: #7a5c00; }
 }
 .quick-chip:disabled { opacity: .45; }
 .quick-chip:active { transform: scale(.97); }
+
+/* ══ v65: 우하단 플로팅 뮤즈 자비스 위젯 (#jarvisFab) ═══════════════════ */
+.jarvis-fab {
+  position: fixed; z-index: 45;
+  right: max(12px, calc((100vw - 860px) / 2 + 12px));
+  bottom: calc(var(--tab-h) + 12px + env(safe-area-inset-bottom, 0px));
+  width: 48px; height: 48px; min-width: 48px; min-height: 48px; padding: 0; margin: 0;
+  border-radius: 50%; border: 1.5px solid #ffb703;
+  background: linear-gradient(135deg, #fff176, #ffd43b 55%, #ffb703); color: #2a2100;
+  display: grid; place-items: center; line-height: 1;
+  font-size: 16px; letter-spacing: -1px;
+  box-shadow: 0 4px 14px rgba(255,196,0,.42), inset 0 1px 0 rgba(255,255,255,.55);
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+}
+.jarvis-fab span { display: block; white-space: nowrap; transform: translateY(-1px); }
+.jarvis-fab:active { transform: scale(.94); }
+/* 멤버 탭은 넓은 레이아웃(1180px)이라 앱 오른쪽 끝에 맞춘다 */
+body[data-tab="members"] .jarvis-fab { right: max(12px, calc((100vw - 1180px) / 2 + 12px)); }
+/* 단톡방이 열렸을 땐 입력창·빠른 명령 칩을 가리지 않게 그 위로 올린다 */
+body.room-open .jarvis-fab {
+  bottom: calc(var(--tab-h) + 122px + env(safe-area-inset-bottom, 0px));
+}
+/* 자비스 창이 열려 있으면 뒤에 있는 위젯은 숨긴다 */
+body.jarvis-open .jarvis-fab { visibility: hidden; }
