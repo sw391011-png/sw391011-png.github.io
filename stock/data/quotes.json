@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-21T23:36:21+09:00",
+ "updated": "2026-12-21T23:46:12+09:00",
  "items": [
   {
    "ticker": "000660",
@@ -186,13 +186,13 @@
    "name": "Apple",
    "market": "US",
    "currency": "USD",
-   "price": 339.7,
-   "change": 1.9399999999999977,
-   "changePct": 0.57,
-   "volume": 3041196.0,
+   "price": 340.14,
+   "change": 2.3799999999999955,
+   "changePct": 0.7,
+   "volume": 4467226.0,
    "prevClose": 337.76,
    "open": 336.2099914550781,
-   "dayHigh": 340.70001220703125,
+   "dayHigh": 341.44000244140625,
    "dayLow": 336.1099853515625
   },
   {
@@ -200,55 +200,55 @@
    "name": "Amazon",
    "market": "US",
    "currency": "USD",
-   "price": 269.45,
-   "change": 5.069999999999993,
-   "changePct": 1.92,
-   "volume": 3409309.0,
+   "price": 267.94,
+   "change": 3.5600000000000023,
+   "changePct": 1.35,
+   "volume": 4681742.0,
    "prevClose": 264.38,
    "open": 268.05999755859375,
    "dayHigh": 269.5356140136719,
-   "dayLow": 267.70001220703125
+   "dayLow": 267.3699951171875
   },
   {
    "ticker": "MSFT",
    "name": "Microsoft",
    "market": "US",
    "currency": "USD",
-   "price": 461.54,
-   "change": 9.390000000000043,
-   "changePct": 2.08,
-   "volume": 2762164.0,
+   "price": 459.77,
+   "change": 7.6200000000000045,
+   "changePct": 1.69,
+   "volume": 3608475.0,
    "prevClose": 452.15,
    "open": 460.44000244140625,
    "dayHigh": 464.6600036621094,
-   "dayLow": 460.0
+   "dayLow": 459.7445983886719
   },
   {
    "ticker": "NVDA",
    "name": "NVIDIA",
    "market": "US",
    "currency": "USD",
-   "price": 143.45,
-   "change": 2.2299999999999898,
-   "changePct": 1.58,
-   "volume": 40302462.0,
+   "price": 142.29,
+   "change": 1.0699999999999932,
+   "changePct": 0.76,
+   "volume": 52949206.0,
    "prevClose": 141.22,
    "open": 145.00999450683594,
    "dayHigh": 145.92999267578125,
-   "dayLow": 143.36000061035156
+   "dayLow": 141.14999389648438
   },
   {
    "ticker": "PLTR",
    "name": "Palantir",
    "market": "US",
    "currency": "USD",
-   "price": 209.41,
-   "change": 5.150000000000006,
-   "changePct": 2.52,
-   "volume": 2165268.0,
+   "price": 209.88,
+   "change": 5.6200000000000045,
+   "changePct": 2.75,
+   "volume": 3807581.0,
    "prevClose": 204.26,
    "open": 206.41900634765625,
-   "dayHigh": 209.60000610351562,
+   "dayHigh": 210.97000122070312,
    "dayLow": 205.5500030517578
   },
   {
@@ -256,14 +256,14 @@
    "name": "Tesla",
    "market": "US",
    "currency": "USD",
-   "price": 401.32,
-   "change": 7.990000000000009,
-   "changePct": 2.03,
-   "volume": 4303403.0,
+   "price": 399.105,
+   "change": 5.775000000000034,
+   "changePct": 1.47,
+   "volume": 5598150.0,
    "prevClose": 393.33,
    "open": 401.5199890136719,
    "dayHigh": 406.20001220703125,
-   "dayLow": 399.3299865722656
+   "dayLow": 398.6000061035156
   }
  ]
 }
