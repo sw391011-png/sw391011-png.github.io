@@ -32,6 +32,10 @@
      + 방 이슈 [CMD:jarvis] 댓글. 👥 멤버 탭은 9명 실시간 작업실(상태·다리 요청·진행 업무·최근 결과물·바로 시키기).
      단톡 입력창과 자비스 창에 전역 / 명령어(/업무·/일정·/브리핑·/결과물·/다이어그램 등) 자동완성·[CMD:…] 변환,
      입력창 위 빠른 명령 칩 줄.
+   · v64: 핫픽스 — 헤더 버전 뱃지(v64)·✨ 뮤즈 버튼 항상 보이는 골드 pill(360~390px)·단톡방 목록 상단에
+     「✨ 뮤즈에게 시키기」 버튼. 서비스워커 register('sw.js?v=64') 후 controllerchange 때 한 번만 안전하게
+     새로고침(무한 루프 방지). 🎙️ 마이크: getUserMedia로 권한 먼저 확인(트랙 즉시 stop) 뒤 SpeechRecognition 시작,
+     듣는 동안 입력창·마이크 버튼 .listening 강조, 인앱 웹뷰/미지원/권한 거부 시 Chrome 열기·키보드 마이크 안내.
    ========================================================================= */
 (function () {
   'use strict';
@@ -4349,16 +4353,23 @@
       '<div class="jv-actions"><button type="button" class="btn sm primary" data-jv-go="settings">설정에서 연결하기</button></div>';
   }
 
-  /* 🎙️ 음성 입력 */
-  var jarvisRecog = null, jarvisListening = false;
+  /* 🎙️ 음성 입력 (v64: 권한 선확인 · 실시간 interimResults · .listening 강조 · 인앱 웹뷰 안내) */
+  var jarvisRecog = null, jarvisListening = false, jarvisStarting = false;
+  var JARVIS_MIC_BLOCKED_MSG = "🎙️ 앱 안 창에선 마이크가 막혀 있어요. 우측 상단 메뉴 → 'Chrome으로 열기'로 열거나, 아래 입력창을 눌러 휴대폰 키보드 마이크(🎙️)로 말씀해 주세요!";
+  var JARVIS_MIC_NOMIC_MSG = '🎙️ 마이크 장치를 찾지 못했어요. 아래 입력창을 눌러 휴대폰 키보드 마이크(🎙️)로 말씀해 주세요!';
   function setJarvisMicUi(on) {
     var b = $('jarvisMic'); if (!b) return;
     b.classList.toggle('on', !!on);
+    b.classList.toggle('listening', !!on);
     b.setAttribute('aria-pressed', on ? 'true' : 'false');
     b.textContent = on ? '⏹️' : '🎙️';
     b.setAttribute('aria-label', on ? '듣기 멈추기' : '말해서 입력');
+    b.setAttribute('title', on ? '눌러서 멈추기' : '눌러서 말하기');
+    var inp = $('jarvisInput');
+    if (inp) inp.classList.toggle('listening', !!on);
   }
   function stopJarvisListen() {
+    jarvisStarting = false;
     if (jarvisRecog) { try { jarvisRecog.stop(); } catch (e) {} }
     jarvisListening = false;
     setJarvisMicUi(false);
@@ -4366,38 +4377,70 @@
   function startJarvisListen() {
     var Ctor = speechRecCtor();
     if (!Ctor) {
-      jarvisMsg('🎙️ 이 브라우저는 음성 인식을 지원하지 않아요. 아래 입력창에 글로 적어 주세요.');
+      jarvisMsg(JARVIS_MIC_BLOCKED_MSG);
       return;
     }
-    if (jarvisListening) { stopJarvisListen(); jarvisMsg(''); return; }
-    try {
-      var r = new Ctor();
-      r.lang = 'ko-KR';
-      r.interimResults = true;
-      r.continuous = false;
-      r.maxAlternatives = 1;
-      var input = $('jarvisInput');
-      var baseText = input ? String(input.value || '').replace(/\s+$/, '') : '';
-      r.onstart = function () { jarvisListening = true; setJarvisMicUi(true); jarvisMsg('🎙️ 듣고 있어요. 말씀하세요…'); };
-      r.onresult = function (ev) {
-        var t = '';
-        var start = ev.resultIndex || 0;
-        for (var i = start; i < ev.results.length; i++) t += ev.results[i][0].transcript;
-        if (input) { input.value = (baseText ? baseText + ' ' : '') + t; jarvisAutoGrow(); }
-      };
-      r.onerror = function (ev) {
-        jarvisListening = false; setJarvisMicUi(false);
-        var code = (ev && ev.error) || '';
-        if (code === 'not-allowed' || code === 'service-not-allowed') jarvisMsg('🎙️ 마이크 권한이 막혀 있어요. 브라우저 주소창에서 마이크를 허용해 주세요.');
-        else if (code === 'no-speech') jarvisMsg('🎙️ 소리가 안 들렸어요. 마이크를 한 번 더 눌러 주세요.');
-        else jarvisMsg('🎙️ 음성을 듣지 못했어요. 아래 입력창에 글로 적어 주세요.');
-      };
-      r.onend = function () { jarvisListening = false; setJarvisMicUi(false); };
-      jarvisRecog = r;
-      r.start();
-    } catch (e) {
-      jarvisListening = false; setJarvisMicUi(false);
-      jarvisMsg('🎙️ 음성 입력을 시작하지 못했어요. 아래 입력창에 글로 적어 주세요.');
+    if (jarvisListening || jarvisStarting) { stopJarvisListen(); jarvisMsg(''); return; }
+    var input = $('jarvisInput');
+    var baseText = input ? String(input.value || '').replace(/\s+$/, '') : '';
+    function beginRecognition() {
+      try {
+        var r = new Ctor();
+        r.lang = 'ko-KR';
+        r.interimResults = true;
+        r.continuous = false;
+        r.maxAlternatives = 1;
+        r.onstart = function () { jarvisStarting = false; jarvisListening = true; setJarvisMicUi(true); jarvisMsg('🎙️ 듣고 있어요. 말씀하세요…'); };
+        r.onresult = function (ev) {
+          var t = '';
+          var start = (ev && ev.resultIndex) || 0;
+          var results = (ev && ev.results) || [];
+          for (var i = start; i < results.length; i++) {
+            var alt = results[i] && results[i][0];
+            if (alt && alt.transcript != null) t += alt.transcript;
+          }
+          if (input) { input.value = (baseText ? baseText + ' ' : '') + t; jarvisAutoGrow(); }
+        };
+        r.onerror = function (ev) {
+          jarvisStarting = false; jarvisListening = false; setJarvisMicUi(false);
+          var code = (ev && ev.error) || '';
+          if (code === 'not-allowed' || code === 'service-not-allowed') jarvisMsg(JARVIS_MIC_BLOCKED_MSG);
+          else if (code === 'no-speech') jarvisMsg('🎙️ 소리가 안 들렸어요. 마이크를 한 번 더 눌러 주세요.');
+          else if (code === 'aborted') jarvisMsg('');
+          else if (code === 'audio-capture') jarvisMsg(JARVIS_MIC_NOMIC_MSG);
+          else jarvisMsg('🎙️ 음성을 듣지 못했어요. 아래 입력창에 글로 적어 주세요.');
+        };
+        r.onend = function () { jarvisStarting = false; jarvisListening = false; setJarvisMicUi(false); };
+        jarvisRecog = r;
+        r.start();
+      } catch (e) {
+        jarvisStarting = false; jarvisListening = false; setJarvisMicUi(false);
+        jarvisMsg(JARVIS_MIC_BLOCKED_MSG);
+      }
+    }
+    jarvisStarting = true;
+    setJarvisMicUi(true);
+    /* 안드로이드 크롬/PWA 첫 클릭 때 권한이 씹히지 않게 getUserMedia로 먼저 허용을 받고 트랙은 바로 끈다 */
+    var md = navigator.mediaDevices;
+    if (md && typeof md.getUserMedia === 'function') {
+      jarvisMsg('🎙️ 마이크 권한을 확인하는 중…');
+      var mp;
+      try { mp = md.getUserMedia({ audio: true }); }
+      catch (e) { jarvisStarting = false; setJarvisMicUi(false); jarvisMsg(JARVIS_MIC_BLOCKED_MSG); return; }
+      Promise.resolve(mp).then(function (stream) {
+        try {
+          if (stream && stream.getTracks) stream.getTracks().forEach(function (t) { try { t.stop(); } catch (e) {} });
+        } catch (e) {}
+        if (!jarvisStarting) return;
+        beginRecognition();
+      }).catch(function (err) {
+        jarvisStarting = false; jarvisListening = false; setJarvisMicUi(false);
+        var nm = (err && err.name) || '';
+        if (nm === 'NotFoundError' || nm === 'DevicesNotFoundError') jarvisMsg(JARVIS_MIC_NOMIC_MSG);
+        else jarvisMsg(JARVIS_MIC_BLOCKED_MSG);
+      });
+    } else {
+      beginRecognition();
     }
   }
 
@@ -4842,7 +4885,7 @@
     }
     var note = $('jarvisVoiceNote');
     if (note) {
-      if (!voiceInputSupported()) note.textContent = '🎙️ 이 브라우저는 음성 인식을 지원하지 않아요. 아래 입력창에 글로 적어 주세요.';
+      if (!voiceInputSupported()) note.textContent = JARVIS_MIC_BLOCKED_MSG;
       else note.textContent = '🎙️ 마이크 버튼을 누르고 말하면 글로 받아 적어요. (한국어)' + (ttsSupported() ? '' : ' · 🔊 이 브라우저는 소리 읽기도 지원하지 않아요.');
     }
     var mic = $('jarvisMic');
@@ -4940,6 +4983,8 @@
     });
     $('btnRoomReload').onclick = function () { refreshRoom(); toast('새로고침했어요'); };
     $('btnNewRoom').onclick = openNewRoom;
+    var rjb = $('roomJarvisBtn');
+    if (rjb) rjb.onclick = function () { openJarvis(); };
     $('newRoomOk').onclick = function () {
       createRoom($('newRoomName').value).then(function () { $('newRoomModal').hidden = true; }).catch(function () {});
     };
@@ -5111,10 +5156,48 @@
     bridgeSend: bridgeSend, loadBridge: loadBridge, bridgeItems: bridgeItems, nextBridgeId: nextBridgeId, bridgeTypeFor: bridgeTypeFor,
     parseSlashCommand: parseSlashCommand, expandChatCommand: expandChatCommand, renderQuickChips: renderQuickChips,
     memberWorkState: memberWorkState, workroomCardHtml: workroomCardHtml, memberArtifactsOf: memberArtifactsOf,
-    voiceInputSupported: voiceInputSupported, ttsSupported: ttsSupported, jarvisSpeak: jarvisSpeak, startJarvisListen: startJarvisListen
+    voiceInputSupported: voiceInputSupported, ttsSupported: ttsSupported, jarvisSpeak: jarvisSpeak, startJarvisListen: startJarvisListen,
+    stopJarvisListen: stopJarvisListen, isJarvisListening: function () { return jarvisListening; },
+    isJarvisStarting: function () { return jarvisStarting; }, JARVIS_MIC_BLOCKED_MSG: JARVIS_MIC_BLOCKED_MSG,
+    APP_VERSION: 'v64'
   };
 
-  if ('serviceWorker' in navigator && location.protocol === 'https:') {
-    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js?v=63').catch(function () {}); });
+  /* v64: 서비스 워커 자동 최신화 — 새 워커가 활성화(controllerchange)되면 한 번만 안전하게 새로고침.
+     · 첫 방문(컨트롤러 없음 → 새 워커 claim)은 이미 최신 화면이라 새로고침하지 않는다.
+     · 무한 루프 방지: 창 플래그 + 최근 10초 sessionStorage 기록으로 한 번만 실행. */
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+    window.addEventListener('load', function () {
+      var hadController = !!navigator.serviceWorker.controller;
+      var lastReload = 0;
+      try { lastReload = Number(sessionStorage.getItem('aico64_sw_reload_at') || '0') || 0; } catch (e) {}
+      if (!window.__aicoSwGuard) {
+        window.__aicoSwGuard = true;
+        navigator.serviceWorker.addEventListener('controllerchange', function () {
+          if (window.__aicoSwReloading) return;
+          // 첫 방문: 새 워커가 claim만 한 것이라 화면은 이미 최신 → 새로고침하지 않음
+          if (!hadController) { hadController = true; return; }
+          window.__aicoSwReloading = true;
+          var now = Date.now();
+          if (now - lastReload < 10000) return; // 방금 새로고침했으면 반복하지 않는다
+          try { sessionStorage.setItem('aico64_sw_reload_at', String(now)); } catch (e) {}
+          location.reload();
+        });
+      }
+      navigator.serviceWorker.register('sw.js?v=64', { updateViaCache: 'none' }).then(function (reg) {
+        try { if (reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' }); } catch (e) {}
+        try { reg.update(); } catch (e) {}
+        if (reg.addEventListener) {
+          reg.addEventListener('updatefound', function () {
+            var nw = reg.installing;
+            if (!nw) return;
+            nw.addEventListener('statechange', function () {
+              if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+                try { nw.postMessage({ type: 'SKIP_WAITING' }); } catch (e) {}
+              }
+            });
+          });
+        }
+      }).catch(function () {});
+    });
   }
 })();
