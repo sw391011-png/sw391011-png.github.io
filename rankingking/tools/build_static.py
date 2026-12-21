@@ -59,7 +59,7 @@ PRICE_STATS = {"max_days": 0, "malls": {}}
 # key -> (제목, 설명, 탭 목록(None이면 데이터의 모든 탭), 구매 전 확인 팁)
 MALLS = {
     "daiso": dict(
-        title="다이소 인기상품 1위 (매일 갱신) | 랭킹킹",
+        title="다이소 인기상품 순위: 급상승·일간·주간 | 랭킹킹",
         desc="다이소몰 공식 판매 랭킹을 급상승·일간·주간으로 나눠 상위 30개 상품의 이름과 가격, 공식 상품 링크를 한 번에 정리했습니다. 1,000원 주방·수납·문구용품부터 시즌 상품까지 매일 갱신됩니다.",
         tabs=None,
         tip="일간은 당일 후보를, 주간은 며칠에 걸쳐 많이 고른 상품을 살피는 데 쓰세요. 같은 가격이라면 티슈는 매수, 물티슈는 매수와 크기를 함께 보세요. 매장에서 살 때는 상품 번호와 방문할 매장의 재고를 확인하세요.",
@@ -89,7 +89,7 @@ MALLS = {
         tip="무신사 랭킹은 매출·조회수·후기 수를 함께 반영합니다. 실제 결제 금액은 쿠폰과 회원 등급에 따라 달라지니 상품 상세에서 사이즈와 배송비를 확인하세요.",
     ),
     "kurly": dict(
-        title="마켓컬리 인기상품 1위 (매일 갱신) | 랭킹킹",
+        title="마켓컬리 인기상품 순위: 컬리 추천순 30개 | 랭킹킹",
         desc="마켓컬리 '실시간 인기랭킹' 컬리 추천순 상위 30개를 순위·가격·공식 링크로 정리했습니다. 샛별배송 식품과 간편식 중 지금 많이 담기는 상품을 장보기 전에 확인하세요.",
         tabs=("ranking",),
         tip="컬리 인기랭킹은 추천순이라 판매량 순서와 다를 수 있습니다. 샛별배송 마감 시각과 냉장·냉동 배송비를 상품 페이지에서 확인하세요.",
@@ -907,7 +907,9 @@ def mall_pages(index):
             f'랭킹킹 앱에서 {escape(label)} 실시간 랭킹 보기 →</a> '
             f'{link("total.html", "19개 쇼핑몰 통합 랭킹 TOP 100")} '
             f'{link(ITEM_DIR + "/", "상품별 가격·순위 기록")} '
-            f'{link(COMPARE_DIR + "/", "몰별 최저가 비교")}</p></section>'
+            f'{link(COMPARE_DIR + "/", "몰별 최저가 비교")}</p>'
+            + (f'<p>{link("daiso-storage.html", "다이소 수납함 사이즈 확인: 선반 안쪽 재는 법")}</p>' if key == "daiso" else "")
+            + '</section>'
             + (vehicle_compare_html(key) if key in ("kia", "hyundai") else "")
             + "\n    ".join(sections)
             + f'<section><h2>구매 전에 볼 항목</h2><p>{escape(cfg["tip"])}</p>'
@@ -2004,15 +2006,13 @@ def compare_pages():
         + '</span></span></a></li>'
         for m in made)
     with_photo = sum(1 for m in made if m["img"])
-    total_gap = sum(m["gap"] for m in made)
     page(f"{COMPARE_DIR}/",
-         f"몰별 최저가 비교 — 이름이 같은 상품 {len(made)}개 가격 나란히 | 랭킹킹",
-         (f"다이소·이마트·코스트코·예스24·알라딘 등 19개 쇼핑몰에서 이름이 같은 상품 {len(made)}개의 가격을 "
-          f"나란히 놓았습니다. 가장 싼 몰과 차액을 한 번에 보고 공식 상품 페이지로 이동하세요. 제휴·광고 링크 없이 "
-          f"관측 표시가만 비교합니다."),
-         f'<section class="ranking-hero"><h1>몰별 최저가 비교 — 같은 상품 {len(made)}개</h1>'
-         f'<p>여러 몰 랭킹에 이름이 비슷하게 오른 상품을 묶어 가격을 나란히 놓았습니다. '
-         f'{escape(when)} 관측 기준이며, 지금은 가장 싼 곳과 가장 비싼 곳의 차이를 합쳐 {won(total_gap)}입니다.</p>'
+         "쇼핑몰별 가격 비교: 이름이 비슷한 상품 가격·옵션 확인 | 랭킹킹",
+         (f"여러 쇼핑몰에서 이름이 비슷하게 올라온 상품 {len(made)}개 그룹의 관측 가격을 비교합니다. "
+          "옵션·용량·구성, 쿠폰·배송비는 결제 전에 각 공식몰에서 확인하세요."),
+         f'<section class="ranking-hero"><h1>쇼핑몰별 가격 비교: {len(made)}개 후보 그룹</h1>'
+         f'<p>여러 몰 랭킹에서 이름이 비슷한 상품의 표시가를 나란히 놓았습니다. '
+         f'{escape(when)} 관측 가격이며 쿠폰·배송비·회원가는 포함하지 않습니다.</p>'
          f'<p>같은 상품으로 묶였지만 판수·옵션·구성이 달라 가격 차이가 상품 차이인 경우도 있습니다. '
          f'도서는 판형·부록, 마트 상품은 중량과 구성까지 확인하세요.</p>'
          f'<p class="ranking-links">{link("total.html", "통합 랭킹 TOP 100")} · '
@@ -4103,7 +4103,7 @@ def home():
     replace_block(
         "HOME-INTRO",
         f'<section class="intro" id="intro" aria-labelledby="introTitle">\n'
-        f'  <h1 id="introTitle"><span class="intro-brand">랭킹킹 · 쇼핑몰 인기순위 모음</span>오늘 모두가 산 1등, 한 화면에</h1>\n'
+        f'  <h1 id="introTitle"><span class="intro-brand">랭킹킹 · 쇼핑몰 인기순위 모음</span>쇼핑몰별 인기상품, 한 화면에</h1>\n'
         f'  <p class="intro-promise">다이소·올리브영·무신사 등 {MALL_COUNT_TEXT}가 공개한 랭킹 1위를 매일 아침 모아 보여 드려요.</p>\n'
         + today_line + vote_block +
         f'  <details class="intro-tops" open><summary>오늘 몰별 1위 ({len(tops)}개 쇼핑몰)</summary>'
