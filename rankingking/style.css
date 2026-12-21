@@ -175,10 +175,10 @@ a.mode-link:hover{color:var(--text)}
 .filter-btn.is-on{border-color:var(--text);background:var(--text);color:#fff}
 .filter-btn .dot{position:absolute;top:-2px;right:-2px;width:7px;height:7px;border-radius:50%;background:var(--accent);border:2px solid var(--surface)}
 
-.chips{display:flex;gap:4px;height:36px;align-items:center;padding:0 16px 2px;overflow-x:auto;scrollbar-width:none}
+.chips{display:flex;gap:4px;min-height:44px;align-items:center;padding:0 16px 2px;overflow-x:auto;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
 .chip{
-  flex:0 0 auto;height:28px;padding:0 10px;border:0;border-radius:6px;background:transparent;
+  flex:0 0 auto;min-height:44px;height:44px;padding:0 12px;border:0;border-radius:6px;background:transparent;
   font-size:12px;font-weight:600;letter-spacing:-.02em;color:var(--muted);white-space:nowrap;
   transition:background .15s ease,color .15s ease;
 }
