@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#0f1116">
 <meta name="color-scheme" content="dark light">
 <title>AI 회사 — AI 직원과 단톡하기</title>
-<meta name="description" content="사장님과 AI 직원 6명이 한 단톡방에서 이야기하고, 업무 보드와 오늘 일정, 결과물 창으로 일을 마무리합니다. 대화·업무·결과물은 GitHub 비공개 저장소에 쌓여 폰과 PC가 같이 봅니다.">
+<meta name="description" content="사장님과 AI 직원 9명이 한 단톡방에서 이야기하고, ✨ 뮤즈 자비스(음성 입력·읽기)로 시키면 업무·일정·결과물로 바로 이어집니다. 실시간 작업실에서 9명이 지금 하는 일을 한눈에 봅니다.">
 <link rel="canonical" href="https://sw391011-png.github.io/ai-company/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ko_KR">
@@ -35,7 +35,9 @@
 {"@type":"Question","name":"대화는 어디에 저장되나요?","acceptedAnswer":{"@type":"Answer","text":"비공개 저장소의 방 하나가 이슈 하나, 메시지 하나가 댓글 하나로 쌓입니다. 그래서 폰과 PC에서 같은 대화를 보고, 앱을 다시 열어도 지난 대화가 그대로 있어요."}},
 {"@type":"Question","name":"토큰은 안전한가요?","acceptedAnswer":{"@type":"Answer","text":"토큰은 이 브라우저 저장소에만 보관되고, 대화를 읽고 쓰는 데만 쓰입니다. 저장소 하나, 이슈 읽기·쓰기와 내용 읽기 권한만 주는 좁은 토큰을 권합니다."}},
 {"@type":"Question","name":"AI가 답하지 못하면 어떻게 되나요?","acceptedAnswer":{"@type":"Answer","text":"방장 으악이가 그 자리에 짧게 알려 줍니다. 잠시 뒤 다시 보내면 됩니다."}},
-{"@type":"Question","name":"슬래시(/) 명령어는 어떻게 쓰나요?","acceptedAnswer":{"@type":"Answer","text":"입력창에 /를 치면 그 방에서 쓸 수 있는 명령어가 떠요. 동화방에서는 /제목(다음 동화 제목 후보 3개 + 썸네일 문구 2개 + 제미나이 원작·저작권 확인), 랭킹킹방에서는 /블로그(이번 주 가격 내린 상품 TOP 10 네이버 블로그 초안, item/ 링크 포함)를 씁니다."}}
+{"@type":"Question","name":"슬래시(/) 명령어는 어떻게 쓰나요?","acceptedAnswer":{"@type":"Answer","text":"입력창에 /를 치면 어디서나 쓰는 명령어가 떠요. /업무(일 시키기), /일정(일정 추가), /브리핑(오늘 종합 보고), /결과물(결과물 목록), /다이어그램(그림으로 설명), /검수, /긴급, /열기, /지시가 있고, 동화방에서는 /제목, 랭킹킹방에서는 /블로그를 씁니다. 고르면 [CMD:…] 형식으로 바뀌어 그 방에 전달돼요."}},
+{"@type":"Question","name":"✨ 뮤즈 자비스는 어떻게 쓰나요?","acceptedAnswer":{"@type":"Answer","text":"오른쪽 위 ✨ 뮤즈 버튼이나 Ctrl+K(맥은 Cmd+K)로 언제든 열려요. 주소 끝에 ?jarvis=1을 붙여 열면 페이지가 뜨자마자 자비스 창이 열려요. 빠른 버튼(오늘 일정·누가 일해?·풀어줄 것·최근 결과물·실시간 작업실)을 누르거나, 🎙️ 마이크로 말해서 지시하면 9명 멤버의 직통 다리(bridge/to-<멤버>.json)로 요청 번호(BR-YYYYMMDD-NNN)와 함께 바로 전달돼요."}},
+{"@type":"Question","name":"실시간 작업실은 무엇인가요?","acceptedAnswer":{"@type":"Answer","text":"👥 멤버 탭에서 뮤즈(으악이)·피클·클로드·제미나이(안티그래비티)·GPT(버드)·하크·그록·Dot·듀트 9명의 지금 상태, 다리에 쌓인 요청 수, 진행 중 업무, 최근 결과물을 카드로 봅니다. 카드의 '이 멤버에게 바로 시키기'를 누르면 그 멤버가 선택된 채로 자비스 창이 열려요."}}
 ]}
 </script>
 <link rel="icon" href="icon-192.png" type="image/png">
@@ -44,7 +46,7 @@
 <meta name="apple-mobile-web-app-title" content="AI 회사">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="style.css?v=63">
+<link rel="stylesheet" href="style.css?v=64">
 </head>
 <body>
 <div class="app">
@@ -52,6 +54,7 @@
   <header class="app-head">
     <div class="brand"><span class="logo" aria-hidden="true">🐢</span> AI 회사 <small>단톡방</small></div>
     <div class="head-spacer"></div>
+    <button class="jarvis-btn" id="jarvisBtn" type="button" title="뮤즈 자비스 열기 (Ctrl+K)" aria-label="뮤즈 자비스 열기">✨ 뮤즈</button>
     <button class="icon-btn" id="themeBtn" title="화면 모드 바꾸기" aria-label="화면 모드">🌗</button>
   </header>
 
@@ -78,6 +81,7 @@
         <div id="noticeBox"></div>
         <div class="msgs" id="msgs" aria-live="polite"></div>
         <div id="attachPreview" hidden></div>
+        <div class="quick-chips" id="quickChips" role="group" aria-label="빠른 명령"></div>
         <form class="composer" id="composer" autocomplete="off">
           <div class="mention-pop" id="mentionPop" hidden></div>
           <div class="slash-pop" id="slashPop" hidden></div>
@@ -171,7 +175,7 @@
     <!-- ── 멤버 ─────────────────────────────────────────── -->
     <section class="view" id="view-members" aria-label="멤버">
       <div class="page">
-        <div class="page-head"><div class="grow"><h2>멤버</h2><p>방에서 말하는 사람들입니다. 지금 입력 중인 사람은 표시가 붙어요.</p></div></div>
+        <div class="page-head"><div class="grow"><h2>👥 실시간 작업실</h2><p>9명 멤버가 지금 무엇을 하는지, 최근 결과물은 무엇인지 한눈에 봐요.</p></div></div>
         <div class="members" id="memberList"></div>
       </div>
     </section>
@@ -309,6 +313,48 @@
   </div>
 </div>
 
+<div class="modal jarvis-modal" id="jarvisModal" hidden role="dialog" aria-modal="true" aria-labelledby="jarvisTitle">
+  <div class="modal-card jarvis-card">
+    <div class="jv-head">
+      <div class="jv-title-wrap">
+        <h3 id="jarvisTitle">✨ 뮤즈 자비스</h3>
+        <div class="jv-sub" id="jarvisSub">사장님, 말로 하거나 눌러서 시키세요. 9명 멤버에게 바로 전달해요.</div>
+      </div>
+      <button type="button" class="icon-btn" id="jarvisClose" aria-label="닫기">✕</button>
+    </div>
+    <div class="jv-quick" id="jarvisQuick" role="group" aria-label="빠른 버튼">
+      <button type="button" class="jv-q" data-jv="today"><span class="jv-qi" aria-hidden="true">📅</span><b>오늘 일정</b></button>
+      <button type="button" class="jv-q" data-jv="who"><span class="jv-qi" aria-hidden="true">🖥️</span><b>누가 일해?</b></button>
+      <button type="button" class="jv-q" data-jv="help"><span class="jv-qi" aria-hidden="true">🙋</span><b>풀어줄 것</b></button>
+      <button type="button" class="jv-q" data-jv="recent"><span class="jv-qi" aria-hidden="true">📁</span><b>최근 결과물</b></button>
+      <button type="button" class="jv-q jv-q-wide" data-jv="workroom"><span class="jv-qi" aria-hidden="true">🖥️</span><b>실시간 작업실</b></button>
+    </div>
+    <div class="jv-toggles">
+      <label class="jv-tg"><input type="checkbox" id="jarvisTts"> <span>🔊 소리 읽기</span></label>
+      <label class="jv-tg"><input type="checkbox" id="jarvisAuto"> <span>🎙️ 창 열면 바로 마이크 듣기</span></label>
+    </div>
+    <div class="jv-voice-note" id="jarvisVoiceNote">🎙️ 마이크 버튼을 누르고 말하면 글로 받아 적어요. (한국어)</div>
+    <div class="jv-out" id="jarvisOut" aria-live="polite"></div>
+    <form class="jv-form" id="jarvisForm" autocomplete="off">
+      <div class="slash-pop jv-slash" id="jarvisSlash" hidden></div>
+      <div class="jv-input-row">
+        <button type="button" class="jv-mic" id="jarvisMic" aria-label="말해서 입력" title="눌러서 말하기">🎙️</button>
+        <textarea id="jarvisInput" rows="1" placeholder="무엇을 할까요? 예) 랭킹킹 점검해줘 (/ 로 명령어)" aria-label="자비스에게 지시"></textarea>
+        <button type="submit" class="jv-send" id="jarvisSend" aria-label="지시 보내기">↑</button>
+      </div>
+      <div class="jv-target-row">
+        <label class="jv-sel"><span>누구에게</span><select id="jarvisTarget" aria-label="대상 선택"></select></label>
+        <label class="jv-sel"><span>방에 기록</span><select id="jarvisRoom" aria-label="방 선택"></select></label>
+      </div>
+      <div class="jv-opts">
+        <label class="jv-tg"><input type="checkbox" id="jarvisMakeTask" checked> <span>📋 업무 카드도 만들기</span></label>
+        <label class="jv-tg"><input type="checkbox" id="jarvisPostRoom" checked> <span>💬 방에 [CMD:jarvis] 기록</span></label>
+      </div>
+      <div class="jv-msg" id="jarvisMsg" aria-live="polite"></div>
+    </form>
+  </div>
+</div>
+
 <div class="modal" id="artModal" hidden role="dialog" aria-modal="true" aria-labelledby="amTitle">
   <div class="modal-card art-modal-card">
     <div class="am-head">
@@ -321,9 +367,9 @@
   </div>
 </div>
 
-<script src="story.js?v=63"></script>
-<script src="review-patch.js?v=63"></script>
-<script src="app.js?v=63"></script>
+<script src="story.js?v=64"></script>
+<script src="review-patch.js?v=64"></script>
+<script src="app.js?v=64"></script>
 <script src="/visit.js" defer></script>
 </body>
 </html>
