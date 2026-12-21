@@ -9,7 +9,7 @@ a:hover{text-decoration:underline}
 .bar-in{max-width:820px;margin:0 auto;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .brand{font-weight:800;font-size:1.05rem;color:var(--ink);display:flex;align-items:center;gap:8px}
 .brand .pill{background:var(--primary);border-radius:9px;padding:2px 6px}
-.brand small{color:var(--muted);font-weight:700;font-size:.7rem;letter-spacing:.06em}
+.brand small{color:var(--muted);font-weight:700;font-size:0.75rem;letter-spacing:.06em}
 .nav{display:flex;gap:14px;font-weight:700;font-size:.9rem}
 .page{max-width:820px;margin:0 auto;padding:22px 18px 60px}
 .crumb{font-size:.82rem;color:var(--muted);margin-bottom:10px}
@@ -58,3 +58,5 @@ p{margin:10px 0}
 .foot .crumb{margin-top:10px}
 @media (max-width:560px){h1{font-size:1.42rem}.page{padding:16px 14px 40px}}
 @media print{.bar,.nav,.cta,.foot{display:none}}
+
+.site-foot a,.foot a,footer a,.foot-links a,.site-legal a{display:inline-flex;align-items:center;min-height:44px;padding-inline:4px}

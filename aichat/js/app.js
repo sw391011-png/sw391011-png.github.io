@@ -1,9 +1,9 @@
 /* AI 단체톡 — 앱 UI */
-import { APP, PERSONAS, MODES, PROVIDERS, MODEL_PRESETS, SPEEDS } from './data.js?v=120';
-import { listRooms, putRoom, deleteRoom, clearRooms } from './db.js?v=120';
-import { DebateEngine, uid, buildMidSummary, detectTopic } from './engine.js?v=120';
-import { buildSummary, topicSuggestions } from './demo.js?v=120';
-import { providerReady, testProvider } from './providers.js?v=120';
+import { APP, PERSONAS, MODES, PROVIDERS, MODEL_PRESETS, SPEEDS } from './data.js?v=121';
+import { listRooms, putRoom, deleteRoom, clearRooms } from './db.js?v=121';
+import { DebateEngine, uid, buildMidSummary, detectTopic } from './engine.js?v=121';
+import { buildSummary, topicSuggestions } from './demo.js?v=121';
+import { providerReady, testProvider } from './providers.js?v=121';
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -319,6 +319,7 @@ function summaryCardHtml(s) {
       ${s.recommendation ? `<div class="sc-block"><h4>권고</h4><div class="sc-summary" style="font-size:13px">${fmt(s.recommendation)}</div></div>` : ''}
     </div>
     <div class="sc-foot">
+      <button data-card="1">🖼️ 결론 카드 저장</button>
       <button data-copy-md="1">📄 마크다운 복사</button>
       <button data-download-md="1">⬇️ .md 저장</button>
       <button data-scroll-top="1">↑ 처음으로</button>
@@ -352,6 +353,7 @@ function bindMessageActions(box) {
     engine.run();
     renderControl();
   });
+  $$('[data-card]', box).forEach(b => b.onclick = () => downloadSummaryCard());
   $$('[data-copy-md]', box).forEach(b => b.onclick = () => copyMarkdown());
   $$('[data-download-md]', box).forEach(b => b.onclick = () => downloadMarkdown());
   $$('[data-scroll-top]', box).forEach(b => b.onclick = () => $('#chatScroll').scrollTo({ top: 0, behavior: 'smooth' }));
@@ -520,6 +522,112 @@ function downloadMarkdown() {
   toast('.md 파일로 저장했습니다', 'ok');
 }
 
+/* ── 결론 카드 이미지 (1080×1350 PNG) ───────── */
+function drawSummaryCard() {
+  const room = state.room, s = room && room.summary;
+  if (!room || !s) return null;
+  const W = 1080, H = 1350, M = 72;
+  const cv = document.createElement('canvas');
+  cv.width = W; cv.height = H;
+  const x = cv.getContext('2d');
+  const g = x.createLinearGradient(0, 0, W, H);
+  g.addColorStop(0, '#0a0f1e'); g.addColorStop(.55, '#131b36'); g.addColorStop(1, '#0b1224');
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+  const glow = x.createRadialGradient(W * .85, 120, 30, W * .85, 120, 560);
+  glow.addColorStop(0, 'rgba(99,102,241,.32)'); glow.addColorStop(1, 'rgba(99,102,241,0)');
+  x.fillStyle = glow; x.fillRect(0, 0, W, 640);
+  const wrap = (text, maxW, maxLines, lh, y0) => {
+    const words = String(text || '').replace(/\s+/g, ' ').trim().split(' ');
+    let line = '', lines = [];
+    for (const w of words) {
+      const test = line ? line + ' ' + w : w;
+      if (x.measureText(test).width > maxW && line) { lines.push(line); line = w; }
+      else line = test;
+    }
+    if (line) lines.push(line);
+    lines = lines.slice(0, maxLines);
+    if (lines.length === maxLines && words.length) lines[maxLines - 1] = lines[maxLines - 1].slice(0, -1) + '…';
+    lines.forEach((l, i) => x.fillText(l, M, y0 + i * lh));
+    return y0 + lines.length * lh;
+  };
+  x.fillStyle = '#eef2ff';
+  x.font = '800 32px Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+  x.fillText('AI 단체톡', M, M + 24);
+  x.fillStyle = '#93a3c4';
+  x.font = '600 22px Pretendard, "Apple SD Gothic Neo", sans-serif';
+  x.textAlign = 'right';
+  x.fillText(new Date(room.createdAt || Date.now()).toLocaleDateString('ko-KR'), W - M, M + 22);
+  x.textAlign = 'left';
+  x.fillStyle = 'rgba(129,140,248,.2)';
+  x.beginPath(); x.roundRect(M, 150, 210, 50, 25); x.fill();
+  x.fillStyle = '#a5b4fc';
+  x.font = '800 22px Pretendard, sans-serif';
+  x.fillText(s.demo ? '체험 모드 요약' : 'AI 회의 결론', M + 22, 184);
+  x.fillStyle = '#ffffff';
+  x.font = '900 56px Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+  let y = wrap(room.title || room.topic || '회의 정리', W - M * 2, 2, 68, 290);
+  x.fillStyle = '#93a3c4';
+  x.font = '600 24px Pretendard, sans-serif';
+  y += 8;
+  const members = (room.members || []).filter(m => m.active !== false).length;
+  x.fillText(`${modeOf(room.mode).name} · ${room.rounds}라운드 · ${members}명 참여`, M, y);
+  y += 44;
+  x.strokeStyle = 'rgba(255,255,255,.12)';
+  x.beginPath(); x.moveTo(M, y); x.lineTo(W - M, y); x.stroke();
+  y += 34;
+  x.fillStyle = '#c7d2fe';
+  x.font = '800 26px Pretendard, sans-serif';
+  x.fillText('한 줄 결론', M, y);
+  y += 46;
+  x.fillStyle = '#f4f7ff';
+  x.font = '600 32px Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+  y = wrap(s.summary || '', W - M * 2, 5, 46, y) + 34;
+  const block = (label, items, numbered) => {
+    if (!items || !items.length) return;
+    if (y > H - 330) return;
+    x.fillStyle = '#c7d2fe';
+    x.font = '800 26px Pretendard, sans-serif';
+    x.fillText(label, M, y); y += 42;
+    x.fillStyle = '#e8edf9';
+    x.font = '600 26px Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+    items.slice(0, 4).forEach((it, i) => {
+      if (y > H - 170) return;
+      const txt = (numbered ? (i + 1) + '. ' : '• ') + (typeof it === 'string' ? it : it.task) + (typeof it === 'object' && it.priority === 'high' ? ' (우선)' : '');
+      const parts = (() => { const ws = txt.split(' '); let ln = '', out = []; for (const w of ws) { const t = ln ? ln + ' ' + w : w; if (x.measureText(t).width > W - M * 2 && ln) { out.push(ln); ln = w; } else ln = t; } if (ln) out.push(ln); return out.slice(0, 2); })();
+      parts.forEach((ln, k) => x.fillText(ln, M, y + k * 34));
+      y += parts.length * 34 + 8;
+    });
+    y += 22;
+  };
+  block('합의된 것', s.agreements, false);
+  block('액션아이템', s.actionItems, true);
+  x.strokeStyle = 'rgba(255,255,255,.10)';
+  x.beginPath(); x.moveTo(M, H - 110); x.lineTo(W - M, H - 110); x.stroke();
+  x.fillStyle = '#8b97b2';
+  x.font = '500 21px Pretendard, sans-serif';
+  x.fillText('여러 AI가 토론한 결과를 정리한 참고용 카드예요 · 실제 AI 응답 여부는 앱에서 확인', M, H - 66);
+  x.textAlign = 'right';
+  x.fillText('sw391011-png.github.io/aichat', W - M, H - 30);
+  x.textAlign = 'left';
+  return cv;
+}
+function downloadSummaryCard() {
+  const cv = drawSummaryCard();
+  if (!cv) { toast('먼저 회의를 마치고 결론을 정리해 주세요', 'err'); return; }
+  try {
+    const name = ((state.room.title || 'ai-회의').replace(/[\\/:*?"<>|]/g, ' ').slice(0, 30).trim() || 'ai-회의') + '-결론카드.png';
+    cv.toBlob(function (blob) {
+      if (!blob) { toast('카드 저장에 실패했어요', 'err'); return; }
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      toast('결론 카드(1080×1350 PNG)를 저장했습니다', 'ok');
+    }, 'image/png');
+  } catch (e) { toast('카드 저장에 실패했어요', 'err'); }
+}
+
 /* ── 새 회의 모달 ─────────────────────────── */
 function openNewModal() {
   state.newMode = 'roundtable';
@@ -558,9 +666,12 @@ function renderNewMembers() {
 
 function updateNewNote() {
   const hasKey = Object.keys(state.settings.keys).some(k => providerReady(k, state.settings.keys));
-  $('#newModeNote').textContent = hasKey
+  const rSel = $('#newRounds');
+  const rN = rSel ? Number(rSel.value) || 3 : 3;
+  $('#newModeNote').textContent = (hasKey
     ? '설정에 저장된 API 키로 실제 AI가 발언합니다. 멤버별로 다른 모델을 지정할 수 있습니다.'
-    : '체험 모드로 시작합니다. 설정에서 Gemini·OpenAI·OpenRouter·Groq 키를 넣으면 실제 AI가 발언합니다.';
+    : '체험 모드로 시작합니다. 설정에서 Gemini·OpenAI·OpenRouter·Groq 키를 넣으면 실제 AI가 발언합니다.')
+    + ' 선택한 ' + rN + '라운드로 토론합니다.';
 }
 
 async function createFromModal() {
@@ -790,6 +901,7 @@ async function sendMessage() {
 
 /* ── 이벤트 바인딩 ─────────────────────────── */
 function bindEvents() {
+  $('#newRounds') && $('#newRounds').addEventListener('change', updateNewNote);
   $('#btnNew').onclick = openNewModal;
   $('#btnHeroNew').onclick = openNewModal;
   $('#btnCreateRoom').onclick = createFromModal;

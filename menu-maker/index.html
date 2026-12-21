@@ -2,6 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<meta name="robots" content="noindex, follow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f5f2e9">
 <meta name="description" content="음식 사진과 가격을 넣어 카페·식당 메뉴판을 만드세요. 세 가지 디자인을 고르고 A4로 인쇄하거나 PDF로 저장할 수 있습니다.">
@@ -10,7 +11,6 @@
 <meta property="og:description" content="사진·가격을 넣고 세 가지 디자인으로 미리보기. A4 인쇄와 PDF 저장.">
 <meta property="og:url" content="https://sw391011-png.github.io/menu-maker/">
 <meta name="google-adsense-account" content="ca-pub-1228559005793652">
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1228559005793652" crossorigin="anonymous"></script>
 <title>메뉴판 만들기 | 사진과 가격으로 A4 메뉴판 제작</title>
 <style>
 *{box-sizing:border-box}
@@ -55,7 +55,7 @@ legend{font-weight:800;padding:0;margin-bottom:8px}
 .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 .actions{display:flex;flex-wrap:wrap;gap:6px}
 .photo-label{display:grid;gap:6px;font-size:.84rem;font-weight:650}
-input[type=file]{width:100%;font-size:.82rem;min-height:33px}
+input[type=file]{width:100%;font-size:.82rem;min-height:44px}
 .thumb{width:68px;height:52px;object-fit:cover;border-radius:5px}
 .preview{min-width:0}
 .preview-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}
@@ -65,14 +65,14 @@ input[type=file]{width:100%;font-size:.82rem;min-height:33px}
 .menu-page{display:flex;flex-direction:column;position:relative;width:100%;aspect-ratio:210/297;padding:6% 6.5%;background:var(--paper);box-shadow:0 8px 20px #35483c21;color:#27362a;overflow-wrap:anywhere}
 .menu-page header{border-bottom:1px solid #a7aa91;padding-bottom:3%;margin-bottom:4%}
 .menu-page h3{font-family:Georgia,'Batang',serif;font-size:clamp(1rem,7.6cqw,3.4rem);letter-spacing:-.05em;line-height:1.07;margin:0}
-.menu-page .subtitle{font-size:clamp(.65rem,2.65cqw,1.1rem);margin:.5em 0 0;color:#455341;line-height:1.25}
+.menu-page .subtitle{font-size:clamp(.75rem,2.65cqw,1.1rem);margin:.5em 0 0;color:#455341;line-height:1.25}
 .menu-items{display:grid;align-content:start;gap:2.4cqw}
 .menu-item{min-width:0;break-inside:avoid}
 .item-head{display:flex;justify-content:space-between;gap:2cqw;align-items:baseline}
-.menu-item h4{font-size:clamp(.64rem,3cqw,1.28rem);line-height:1.2;margin:0;min-width:0}
+.menu-item h4{font-size:clamp(.75rem,3cqw,1.28rem);line-height:1.2;margin:0;min-width:0}
 .price{font-size:clamp(.62rem,2.7cqw,1.13rem);font-weight:750;white-space:nowrap}
-.category{font-size:clamp(.58rem,2cqw,.87rem);font-weight:800;color:#536d4c;margin:0 0 .2em}
-.description{font-size:clamp(.58rem,2.25cqw,.94rem);line-height:1.3;margin:.3em 0 0;color:#3f4e40}
+.category{font-size:clamp(.75rem,2cqw,.87rem);font-weight:800;color:#536d4c;margin:0 0 .2em}
+.description{font-size:clamp(.75rem,2.25cqw,.94rem);line-height:1.3;margin:.3em 0 0;color:#3f4e40}
 .photo .menu-items{grid-template-columns:repeat(2,minmax(0,1fr));gap:4cqw}
 .photo .menu-item{display:flex;flex-direction:column}
 .photo .item-head{flex-wrap:wrap;gap:.2em .6em}
@@ -83,7 +83,7 @@ input[type=file]{width:100%;font-size:.82rem;min-height:33px}
 .restaurant .item-info,.compact .item-info{grid-column:1;grid-row:1}
 .compact .menu-items{gap:1.55cqw}
 .compact .menu-page{background:#fcfbf3}
-.menu-foot{margin-top:auto;padding-top:3%;color:#475848;font-size:clamp(.56rem,2.05cqw,.88rem);border-top:1px solid #a7aa91;display:flex;justify-content:space-between;gap:1em}
+.menu-foot{margin-top:auto;padding-top:3%;color:#475848;font-size:clamp(.75rem,2.05cqw,.88rem);border-top:1px solid #a7aa91;display:flex;justify-content:space-between;gap:1em}
 .status{color:#495748;font-size:.83rem;min-height:1.4em;margin:0}
 .mobile-preview{display:none}
 @media(max-width:740px){.shell{grid-template-columns:1fr;gap:22px}.mobile-preview{display:inline-flex;min-height:44px;align-items:center}.meta-actions{display:flex;align-items:center;gap:9px}.bar-content{position:static}.stage{padding:7px}}
@@ -96,14 +96,73 @@ html,body{margin:0!important;background:white!important}
 .menu-page{width:210mm;height:296.7mm;aspect-ratio:auto;margin:0;box-shadow:none;break-after:page;print-color-adjust:exact;-webkit-print-color-adjust:exact}
 .menu-page:last-child{break-after:auto}
 }
+
+
+  /* ==== 2026-12-21 2단계: 테마 3종·카테고리 구분·원산지·확대/축소·PNG/QR·skip ==== */
+  .skip-link{position:fixed;left:-9999px;top:0;z-index:99;background:#35483c;color:#fff;padding:12px 16px;border-radius:0 0 10px 0;font-weight:700}
+  .skip-link:focus{left:0}
+  .site-foot a,.site-legal a,footer a,.rk-crosslink a{display:inline-flex;align-items:center;min-height:44px}
+  header a,.brand{min-height:44px;display:inline-flex;align-items:center}
+  .preview-head{flex-wrap:wrap;gap:8px 12px}
+  .zoom-bar{display:inline-flex;align-items:center;gap:4px}
+  .zoom-bar button{min-width:44px;min-height:44px;padding:0 10px;font-size:1rem}
+  .zoom-bar span{min-width:48px;text-align:center;font-weight:750;font-variant-numeric:tabular-nums}
+  .stage{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .pages{width:calc(100% * var(--zz, 1));max-width:none;margin:0 auto}
+  .export-bar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 6px}
+  .export-bar button{min-height:44px;flex:1 1 160px}
+  .qr-box{margin:10px 0;padding:14px;border:1px solid var(--line);border-radius:12px;background:#fffdf6;display:flex;flex-direction:column;align-items:center;gap:8px}
+  .qr-box canvas{width:min(100%, 320px);height:auto;image-rendering:pixelated;border:1px solid var(--line);border-radius:8px;background:#fff}
+  .qr-box button{min-height:44px}
+  .cat-head{grid-column:1 / -1;font-size:clamp(.75rem,2.3cqw,.98rem);font-weight:900;letter-spacing:.02em;color:var(--accent,#536d4c);margin:.55em 0 .05em;padding-bottom:.12em;border-bottom:1.5px solid var(--rule,#a7aa91)}
+  .cat-head:first-child{margin-top:0}
+  .item-origin{font-size:clamp(.75rem,1.8cqw,.78rem);font-weight:650;color:#5a6656;margin:.22em 0 0;line-height:1.3}
+  .menu-page.theme-paper{--paper:#fffdf6;--ink:#27362a;--accent:#536d4c;--rule:#a7aa91;--muted:#455341}
+  .menu-page.theme-modern{--paper:#ffffff;--ink:#111827;--accent:#1d4ed8;--rule:#cbd5e1;--muted:#4b5563;font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;color:#111827;background:#ffffff}
+  .menu-page.theme-modern h3{font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;letter-spacing:-.04em;color:#111827}
+  .menu-page.theme-modern header{border-bottom-color:#cbd5e1}
+  .menu-page.theme-modern .subtitle{color:#4b5563}
+  .menu-page.theme-modern .category{color:#1d4ed8}
+  .menu-page.theme-modern .description{color:#374151}
+  .menu-page.theme-modern .item-origin{color:#6b7280}
+  .menu-page.theme-modern .menu-foot{color:#4b5563;border-top-color:#cbd5e1}
+  .menu-page.theme-warm{--paper:#fff8ee;--ink:#3b2416;--accent:#c2410c;--rule:#e2c9ad;--muted:#6b4b33;color:#3b2416;background:#fff8ee}
+  .menu-page.theme-warm h3{color:#9a3412}
+  .menu-page.theme-warm header{border-bottom-color:#e2c9ad}
+  .menu-page.theme-warm .subtitle{color:#6b4b33}
+  .menu-page.theme-warm .category{color:#c2410c}
+  .menu-page.theme-warm .description{color:#5b4636}
+  .menu-page.theme-warm .item-origin{color:#7c5a3c}
+  .menu-page.theme-warm .menu-foot{color:#6b4b33;border-top-color:#e2c9ad}
+  .menu-page.theme-warm .restaurant .menu-item,.menu-page.theme-warm .compact .menu-item{border-bottom-color:#ecd5bd}
+  .theme-swatch{display:inline-grid;place-items:center;width:31px;height:25px;margin:0 auto 4px;border:1px solid #829181;border-radius:4px;font-family:Georgia,serif;font-weight:800;font-size:15px;line-height:1}
+  .theme-swatch.paper{background:#fffdf6;color:#27362a}
+  .theme-swatch.modern{background:#ffffff;color:#1d4ed8;border-color:#1d4ed8;font-family:system-ui,sans-serif}
+  .theme-swatch.warm{background:#fff8ee;color:#c2410c;border-color:#e2c9ad}
+  .theme-btn[aria-pressed=true]{background:#dce5d7;border:2px solid #405646}
+  @media(max-width:740px){ .shell{grid-template-columns:1fr} .mobile-preview{display:inline-flex} .meta-actions{display:flex} .zoom-bar{order:3} }
+
+/* ==== bench-ux 2026-12-21: 공통 접근성·터치 타깃·표 스크롤 힌트 ==== */
+.bench-scrollwrap{position:relative;max-width:100%}
+.bench-tbl-hint{display:none;margin:0 0 6px;font-size:12.5px;font-weight:700;line-height:1.4;text-align:right;opacity:.78}
+.bench-scrollwrap.is-overflow>.bench-tbl-hint{display:block}
+.bench-scrollwrap.is-overflow::after{content:"";position:absolute;top:0;right:0;bottom:0;width:28px;pointer-events:none;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.92));border-radius:0 12px 12px 0;z-index:1}
+@media (prefers-color-scheme:dark){.bench-scrollwrap.is-overflow::after{background:linear-gradient(90deg,rgba(24,24,28,0),rgba(24,24,28,.9))}}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+.foot-links{flex-wrap:wrap;gap:4px 10px}
+.foot-links a,.site-legal a{display:inline-flex;align-items:center;min-height:44px;padding-inline:4px}
+.chip-sm,.mode-tab,.tab,.cat-tab{min-height:44px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;scroll-behavior:auto !important}}
+
 </style>
 </head>
 <body>
+<a class="skip-link" href="#main">본문으로 바로 가기</a>
 <header class="bar"><div class="bar-content">
   <div class="brand"><span class="brand-mark" aria-hidden="true">m</span>메뉴판 만들기</div>
   <div class="meta-actions"><a class="mobile-preview" href="#preview">미리보기</a> <button type="button" class="primary" id="print" disabled>A4 인쇄 · PDF</button></div>
 </div></header>
-<main class="shell">
+<main class="shell" id="main">
 <section class="editor" aria-label="메뉴판 편집">
   <div class="intro"><h1>우리 가게 메뉴판</h1><p>메뉴와 가격을 적고 사진을 골라 A4 메뉴판을 만들어 보세요.</p></div>
   <div class="editor-header">
@@ -119,6 +178,14 @@ html,body{margin:0!important;background:white!important}
       <button class="layout" data-layout="compact" type="button" aria-pressed="false"><span class="layout-icon" aria-hidden="true"></span>간단형</button>
     </div>
   </fieldset>
+  <fieldset>
+    <legend>색·글꼴 테마</legend>
+    <div class="layouts themes" id="themeRow">
+      <button class="layout theme-btn" data-theme="paper" type="button" aria-pressed="true"><span class="theme-swatch paper" aria-hidden="true">가</span>기본 종이</button>
+      <button class="layout theme-btn" data-theme="modern" type="button" aria-pressed="false"><span class="theme-swatch modern" aria-hidden="true">가</span>모던 화이트</button>
+      <button class="layout theme-btn" data-theme="warm" type="button" aria-pressed="false"><span class="theme-swatch warm" aria-hidden="true">가</span>따뜻한 크림</button>
+    </div>
+  </fieldset>
   <section aria-labelledby="entries-title">
     <div class="entry-head"><h2 id="entries-title">메뉴 항목</h2><button id="add" type="button">메뉴 추가</button></div>
     <div id="entries"></div>
@@ -126,19 +193,37 @@ html,body{margin:0!important;background:white!important}
   <p class="status" id="status" role="status">편집 내용과 사진은 이 브라우저에 자동 저장돼요.</p>
 </section>
 <section class="preview" id="preview" aria-labelledby="preview-title">
-  <div class="preview-head"><h2 id="preview-title">A4 미리보기</h2><p id="page-count" aria-live="polite"></p></div>
+  <div class="preview-head"><h2 id="preview-title">A4 미리보기</h2>
+    <div class="zoom-bar" role="group" aria-label="미리보기 확대·축소">
+      <button type="button" id="zoomOut" aria-label="미리보기 축소">−</button>
+      <span id="zoomPct" aria-live="polite">100%</span>
+      <button type="button" id="zoomIn" aria-label="미리보기 확대">+</button>
+      <button type="button" id="zoomFit">맞춤</button>
+    </div>
+    <p id="page-count" aria-live="polite"></p></div>
   <div class="stage"><div class="pages" id="pages"></div></div>
+  <div class="export-bar" role="group" aria-label="저장">
+    <button type="button" id="pngBtn">🖼️ PNG 저장</button>
+    <button type="button" id="qrBtn">🔳 QR 저장</button>
+  </div>
+  <div class="qr-box" id="qrBox" hidden>
+    <canvas id="qrCanvas" width="512" height="600" role="img" aria-label="메뉴판 QR 코드"></canvas>
+    <p class="hint">QR에는 가게 이름과 메뉴·가격 텍스트가 담겨요. 스캔하면 텍스트로 열려요.</p>
+    <button type="button" id="qrDownload">QR 이미지 저장</button>
+  </div>
   <p class="hint">PDF가 필요하면 인쇄 창에서 ‘PDF로 저장’을 선택하세요.</p>
 </section>
 </main>
+<script src="./qr.js"></script>
 <script>
 (() => {
   const $ = id => document.getElementById(id);
   const fields = ['shop', 'subtitle', 'footer'];
   const limits = {photo: 4, restaurant: 7, compact: 10};
   const maxMenus = 40;
-  const freshItem = () => ({id: crypto.randomUUID(), name: '', price: '', category: '', description: '', photo: ''});
-  let state = {shop: '', subtitle: '', footer: '', layout: 'photo', items: [freshItem()]};
+  const freshItem = () => ({id: crypto.randomUUID(), name: '', price: '', category: '', origin: '', description: '', photo: ''});
+  let state = {shop: '', subtitle: '', footer: '', layout: 'photo', theme: 'paper', items: [freshItem()]};
+  let zoom = 1;
   let database;
   let version = 0;
   let saveTimer;
@@ -225,6 +310,8 @@ html,body{margin:0!important;background:white!important}
   function editorField(parent, item, key, title, max, summary, multiline = false) {
     const label = add(parent, 'label', 'field', title);
     const input = add(label, multiline ? 'textarea' : 'input');
+    if (key === 'category') { input.setAttribute('list', 'catList'); input.placeholder = '예: 메인, 식사, 음료'; }
+    if (key === 'origin') input.placeholder = '예: 국내산 / 미국산 / 칠레산';
     input.maxLength = max;
     input.value = item[key];
     if (key === 'price') { input.inputMode = 'numeric'; input.placeholder = '예: 6500'; }
@@ -257,6 +344,7 @@ html,body{margin:0!important;background:white!important}
       editorField(row, item, 'price', '가격 (원)', 8, summary);
       editorField(row, item, 'category', '분류', 15, summary);
       editorField(body, item, 'description', '설명', 64, summary, true);
+      editorField(body, item, 'origin', '원산지 (선택)', 40, summary);
       const photoLabel = add(body, 'label', 'photo-label', '메뉴 사진 (선택)');
       const file = add(photoLabel, 'input');
       file.type = 'file';
@@ -312,7 +400,7 @@ html,body{margin:0!important;background:white!important}
     [...$('entries').querySelectorAll('details')].find(details => details.dataset.id === item.id).querySelector('summary').focus();
   }
 
-  function renderItem(parent, item) {
+  function renderItem(parent, item, hideCat = false) {
     const article = add(parent, 'article', 'menu-item');
     if (item.photo) {
       const food = add(article, 'img', 'food');
@@ -320,11 +408,12 @@ html,body{margin:0!important;background:white!important}
       food.alt = item.name.trim() + ' 사진';
     }
     const info = add(article, 'div', 'item-info');
-    if (item.category.trim()) add(info, 'p', 'category', item.category.trim());
+    if (!hideCat && item.category.trim()) add(info, 'p', 'category', item.category.trim());
     const heading = add(info, 'div', 'item-head');
     add(heading, 'h4', '', item.name.trim());
     if (item.price !== '') add(heading, 'span', 'price', money.format(Number(item.price)) + '원');
     if (item.description.trim()) add(info, 'p', 'description', item.description.trim());
+    if ((item.origin || '').trim()) add(info, 'p', 'item-origin', '원산지: ' + item.origin.trim());
   }
 
   function renderPreview() {
@@ -333,16 +422,27 @@ html,body{margin:0!important;background:white!important}
     const total = Math.max(1, Math.ceil(source.length / capacity));
     $('pages').replaceChildren();
     $('pages').className = 'pages ' + state.layout;
+    // 데이터 목록(카테고리 자동완성)
+    let dl = $('catList');
+    if (!dl) { dl = document.createElement('datalist'); dl.id = 'catList'; document.body.appendChild(dl); }
+    const cats = [...new Set(state.items.map(item => item.category.trim()).filter(Boolean))];
+    dl.replaceChildren(...cats.map(cat => { const o = document.createElement('option'); o.value = cat; return o; }));
     $('page-count').textContent = total + '장 · 메뉴 ' + source.length + '개';
     $('print').disabled = !source.length || activePhotos > 0;
     for (let index = 0; index < total; index++) {
-      const page = add($('pages'), 'article', 'menu-page');
+      const page = add($('pages'), 'article', 'menu-page theme-' + (state.theme || 'paper'));
       page.setAttribute('aria-label', '메뉴판 ' + (index + 1) + '페이지');
       const header = add(page, 'header');
       add(header, 'h3', '', state.shop.trim() || '메뉴판');
       if (state.subtitle.trim()) add(header, 'p', 'subtitle', state.subtitle.trim());
       const items = add(page, 'div', 'menu-items');
-      source.slice(index * capacity, (index + 1) * capacity).forEach(item => renderItem(items, item));
+      let lastCat = null;
+      source.slice(index * capacity, (index + 1) * capacity).forEach(item => {
+        const cat = item.category.trim();
+        if (cat && cat !== lastCat) add(items, 'p', 'cat-head', cat);
+        lastCat = cat || null;
+        renderItem(items, item, !!cat);
+      });
       if (!source.length) add(items, 'p', 'description', '메뉴 이름을 입력하면 여기에 표시돼요.');
       if (state.footer.trim() || total > 1) {
         const footer = add(page, 'footer', 'menu-foot');
@@ -353,10 +453,104 @@ html,body{margin:0!important;background:white!important}
   }
 
   function setLayout() {
-    document.querySelectorAll('.layout').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.layout === state.layout)));
+    document.querySelectorAll('.layout[data-layout]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.layout === state.layout)));
+  }
+  function setTheme() {
+    document.querySelectorAll('.theme-btn').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.theme === (state.theme || 'paper'))));
+  }
+  function setZoom(next) {
+    zoom = Math.max(0.6, Math.min(2, Math.round(next * 10) / 10));
+    $('pages').style.setProperty('--zz', zoom);
+    $('zoomPct').textContent = Math.round(zoom * 100) + '%';
+  }
+
+  /* ── PNG 저장 ── */
+  function collectCss() {
+    let css = '';
+    document.querySelectorAll('style').forEach(s => { css += s.textContent + '\n'; });
+    return css;
+  }
+  async function pageToCanvas(page) {
+    const W = 794, H = 1123, scale = 2;
+    const css = collectCss() + '\n.pages{display:block;width:' + W + 'px;max-width:none;margin:0;padding:0;background:transparent;container-type:inline-size}\n.menu-page{width:' + W + 'px;height:' + H + 'px;aspect-ratio:auto;box-shadow:none;margin:0;padding:6% 6.5%}\n.export-hide{display:none}\n';
+    const serialized = new XMLSerializer().serializeToString(page);
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '"><foreignObject x="0" y="0" width="' + W + '" height="' + H + '"><div xmlns="http://www.w3.org/1999/xhtml" style="width:' + W + 'px;height:' + H + 'px;"><style>' + css.replace(/]]>/g, ']]&gt;') + '</style><div class="pages ' + state.layout + '">' + serialized + '</div></div></foreignObject></svg>';
+    const img = new Image();
+    // data URL을 써야 foreignObject SVG를 캔버스로 내보낼 때 taint되지 않아요.
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    await new Promise((resolve, reject) => { img.onload = resolve; img.onerror = () => reject(new Error('이미지 변환 실패')); });
+    const canvas = document.createElement('canvas');
+    canvas.width = W * scale; canvas.height = H * scale;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    return canvas;
+  }
+  function downloadCanvas(canvas, filename) {
+    return new Promise(resolve => {
+      canvas.toBlob(blob => {
+        if (!blob) { resolve(false); return; }
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob); a.download = filename;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+        resolve(true);
+      }, 'image/png');
+    });
+  }
+  async function exportPng() {
+    const pages = [...$('pages').querySelectorAll('.menu-page')];
+    if (!pages.length || !state.items.some(item => item.name.trim())) { setStatus('메뉴 이름을 먼저 입력하세요.'); return; }
+    setStatus('PNG로 저장하는 중이에요…');
+    let saved = 0;
+    try {
+      for (let i = 0; i < pages.length; i++) {
+        const canvas = await pageToCanvas(pages[i]);
+        const ok = await downloadCanvas(canvas, 'menu-' + (i + 1) + (pages.length > 1 ? '-' + pages.length : '') + '.png');
+        if (ok) saved++;
+        await new Promise(r => setTimeout(r, 350));
+      }
+      setStatus(saved ? 'PNG ' + saved + '장을 저장했어요.' : 'PNG 저장에 실패했어요. 인쇄 → PDF로 저장을 이용하세요.');
+    } catch (e) {
+      setStatus('PNG 변환에 실패했어요. 인쇄 → PDF로 저장을 이용하세요.');
+    }
+  }
+
+  /* ── QR 저장 ── */
+  function qrText() {
+    const lines = [state.shop.trim() || '메뉴판'];
+    if (state.subtitle.trim()) lines.push(state.subtitle.trim());
+    state.items.filter(i => i.name.trim()).forEach(i => {
+      lines.push(i.name.trim() + (i.price !== '' ? ' ' + money.format(Number(i.price)) + '원' : '') +
+        (i.category.trim() ? ' [' + i.category.trim() + ']' : '') + ((i.origin || '').trim() ? ' (' + i.origin.trim() + ')' : ''));
+    });
+    if (state.footer.trim()) lines.push(state.footer.trim());
+    return lines.join('\n').slice(0, 900);
+  }
+  function drawQr() {
+    if (typeof qrcode !== 'function') { setStatus('QR 모듈을 불러오지 못했어요.'); return false; }
+    qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8'];
+    const qr = qrcode(0, 'M');
+    qr.addData(qrText(), 'Byte');
+    qr.make();
+    const n = qr.getModuleCount();
+    const quiet = 4;
+    const cell = Math.max(2, Math.floor(512 / (n + quiet * 2)));
+    const size = cell * (n + quiet * 2);
+    const cv = $('qrCanvas');
+    cv.width = size; cv.height = size + 56;
+    const ctx = cv.getContext('2d');
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.fillStyle = '#111827';
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) ctx.fillRect((c + quiet) * cell, (r + quiet) * cell, cell, cell);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#111827';
+    ctx.font = 'bold 20px system-ui, sans-serif';
+    ctx.fillText((state.shop.trim() || '메뉴판').slice(0, 22), cv.width / 2, size + 32);
+    return true;
   }
   fields.forEach(field => $(field).addEventListener('input', () => { state[field] = $(field).value; changed(); }));
-  document.querySelectorAll('.layout').forEach(button => button.addEventListener('click', () => {
+  document.querySelectorAll('.layout[data-layout]').forEach(button => button.addEventListener('click', () => {
     state.layout = button.dataset.layout;
     setLayout();
     changed();
@@ -368,12 +562,32 @@ html,body{margin:0!important;background:white!important}
     renderEntries(item.id, true);
     changed();
   });
+  document.querySelectorAll('.theme-btn').forEach(button => button.addEventListener('click', () => {
+    state.theme = button.dataset.theme;
+    setTheme();
+    changed();
+  }));
+  $('zoomIn').addEventListener('click', () => setZoom(zoom + 0.2));
+  $('zoomOut').addEventListener('click', () => setZoom(zoom - 0.2));
+  $('zoomFit').addEventListener('click', () => setZoom(1));
+  $('pngBtn').addEventListener('click', exportPng);
+  $('qrBtn').addEventListener('click', () => {
+    if (!state.items.some(item => item.name.trim())) { setStatus('메뉴 이름을 먼저 입력하세요.'); return; }
+    if (drawQr()) { $('qrBox').hidden = false; setStatus('QR 코드를 만들었어요. 「QR 이미지 저장」을 누르세요.'); }
+  });
+  $('qrDownload').addEventListener('click', async () => {
+    if (!drawQr()) return;
+    const ok = await downloadCanvas($('qrCanvas'), 'menu-qr.png');
+    setStatus(ok ? 'QR 이미지를 저장했어요.' : 'QR 저장에 실패했어요.');
+  });
   $('print').addEventListener('click', async () => {
     const photos = [...$('pages').querySelectorAll('img')];
     await Promise.allSettled(photos.map(photo => photo.decode()));
     if (activePhotos === 0 && state.items.some(item => item.name.trim())) window.print();
   });
 
+  setTheme();
+  setZoom(1);
   renderEntries();
   renderPreview();
   (async () => {
@@ -382,8 +596,11 @@ html,body{margin:0!important;background:white!important}
       const draft = await loadDraft(database);
       if (version === 0 && draft && Array.isArray(draft.items) && limits[draft.layout]) {
         state = draft;
+        if (!state.theme) state.theme = 'paper';
+        state.items.forEach(item => { if (typeof item.origin !== 'string') item.origin = ''; });
         fields.forEach(field => { $(field).value = state[field]; });
         setLayout();
+        setTheme();
         renderEntries();
         renderPreview();
       }
@@ -395,5 +612,9 @@ html,body{margin:0!important;background:white!important}
 })();
 </script>
 <script src="/visit.js" defer></script>
+<!-- site-legal:start -->
+<nav class="site-legal" aria-label="사이트 안내" style="display:block;clear:both;text-align:center;padding:14px 16px 28px;font-size:12.5px;line-height:1.8;opacity:.8"><a href="/" style="color:inherit;text-decoration:underline;margin:0 6px">생활 도구 모음</a>·<a href="/about.html" style="color:inherit;text-decoration:underline;margin:0 6px">소개</a>·<a href="/privacy.html" style="color:inherit;text-decoration:underline;margin:0 6px">개인정보처리방침</a>·<a href="/contact.html" style="color:inherit;text-decoration:underline;margin:0 6px">문의</a></nav>
+<!-- site-legal:end -->
+<script src="/bench-ux.js" defer></script>
 </body>
 </html>

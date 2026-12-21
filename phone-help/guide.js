@@ -2,6 +2,36 @@
 const samsung = 'https://www.samsungsvc.co.kr/solution/';
 const g = (id, cat, title, desc, keywords, src, note, steps) => ({ id, cat, title, desc, keywords, src, note, steps });
 const guides = [
+  g('alarm', 'galaxy', '알람 시계 맞추기', '아침에 일어날 알람을 새로 맞추고 싶을 때', '알람 시계 알림 소리 진동 시간', 'https://www.samsungsvc.co.kr/', '알람은 ‘시계’ 앱에서 만들어요. 소리가 안 들리면 알람 음량도 따로 확인하세요.', [
+    ['시계 앱을 열어요', '홈 화면이나 앱 목록에서 초록색 시계 모양의 ‘시계’ 앱을 눌러요.', '시계', '알람|세계 시간|스톱워치|타이머'],
+    ['알람 탭에서 + 버튼을 눌러요', '화면 아래쪽 알람 탭에서 + 버튼을 눌러 새 알람을 만들어요.', '알람', '＋ 버튼|알람 목록|알람 추가'],
+    ['시간을 정하고 저장해요', '시와 분을 고른 뒤 ‘저장’을 눌러요. 알람 소리·진동·다시 울림도 이 화면에서 정할 수 있어요.', '알람 시간 설정', '오전/오후|시·분 고르기|저장']
+  ]),
+  g('sms', 'galaxy', '문자 보내기', '가족이나 지인에게 문자를 새로 보내고 싶을 때', '문자 메시지 문자보내기 메세지 보내기', 'https://www.samsungsvc.co.kr/', '받는 사람 번호를 누르기 전에 이름과 번호가 맞는지 한 번 확인하세요.', [
+    ['메시지 앱을 열어요', '파란색 말풍선 모양의 메시지 앱을 눌러요.', '메시지', '대화 목록|＋ 새 메시지|검색'],
+    ['새 메시지에서 받는 사람을 골라요', '＋ 버튼을 누르고 연락처에서 받는 사람을 고르거나 번호를 직접 입력해요.', '받는 사람', '받는 사람 추가|연락처에서 고르기|번호 입력'],
+    ['내용을 쓰고 보내요', '보낼 내용을 쓰고 종이비행기 모양의 보내기 버튼을 눌러요.', '메시지 입력창', '메시지 입력|＋ 첨부|보내기']
+  ]),
+  g('sound', 'galaxy', '소리 크기 조절하기', '벨소리나 알림 소리가 너무 작거나 클 때', '소리 볼륨 음량 벨소리 알림소리 무음', 'https://www.samsungsvc.co.kr/', '전화가 와도 소리가 안 나면 ‘방해 금지’나 무음 모드가 켜져 있는지도 확인하세요.', [
+    ['볼륨 버튼을 눌러요', '폰 옆면의 볼륨 버튼을 누르면 화면에 소리 크기 막대가 나타나요.', '볼륨 막대', '벨소리 막대|미디어 막대|더보기'],
+    ['설정에서 소리를 열어요', '톱니바퀴 설정 앱을 열고 ‘소리 및 진동’을 눌러요.', '설정', '소리 및 진동|알림|방해 금지'],
+    ['벨소리와 알림 소리를 맞춰요', '벨소리 볼륨과 알림 볼륨 막대를 손가락으로 끌어 알맞게 맞춰요.', '소리 및 진동', '벨소리 볼륨|알림 볼륨|진동 세기']
+  ]),
+  g('app', 'galaxy', '앱 삭제하기', '더 이상 쓰지 않는 앱을 지우고 싶을 때', '앱 삭제 제거 지우기 정리', 'https://www.samsungsvc.co.kr/', '기본 앱은 삭제가 안 될 수 있어요. 이때는 ‘사용 중지’를 선택할 수 있어요.', [
+    ['앱 목록을 열어요', '홈 화면에서 위로 밀어 앱 목록을 열어요.', '앱 목록', '앱 아이콘들|검색|편집'],
+    ['지울 앱을 길게 눌러요', '지우고 싶은 앱 아이콘을 1~2초 길게 눌러요.', '앱 아이콘', '앱 열기|앱 정보|삭제'],
+    ['삭제를 누르고 확인해요', '메뉴에서 ‘삭제’를 누르고, 다시 한 번 ‘삭제’를 눌러 확인해요.', '앱 메뉴', '삭제|사용 중지|앱 정보']
+  ]),
+  g('kakao-text', 'kakao', '카톡 글씨 크게 하기', '카카오톡 글씨만 따로 크게 보고 싶을 때', '카톡 글씨 글자 크기 폰트 카카오톡', 'https://www.samsungsvc.co.kr/', '카카오톡은 폰 설정과 따로 자체 글씨 크기를 조절할 수 있어요.', [
+    ['카톡 설정을 열어요', '카카오톡 오른쪽 위 톱니바퀴 모양 설정을 눌러요.', '카카오톡', '친구|채팅|설정'],
+    ['화면 설정을 찾아요', '설정 목록에서 ‘화면’ 또는 ‘채팅방 설정’을 눌러요.', '설정', '프로필|화면|채팅방'],
+    ['글씨 크기를 키워요', '‘글자 크기’에서 ‘크게’ 또는 ‘아주 크게’를 골라요. 채팅방에 바로 적용돼요.', '화면', '글자 크기|보통|크게|아주 크게']
+  ]),
+  g('kakao-save', 'kakao', '카톡 사진 저장하기', '카톡으로 받은 사진을 폰 갤러리에 남기고 싶을 때', '카톡 사진 저장 다운로드 갤러리 받은사진', 'https://www.samsungsvc.co.kr/', '저장한 사진은 갤러리의 ‘다운로드’나 ‘카카오톡’ 폴더에서 볼 수 있어요.', [
+    ['채팅방에서 사진을 열어요', '받은 사진을 가볍게 한 번 눌러 크게 열어요.', '채팅방', '사진|메시지|입력창'],
+    ['저장 버튼을 눌러요', '화면 아래쪽의 ‘저장’ 버튼을 눌러요. 사진이 폰 갤러리에 저장돼요.', '사진 보기', '저장|공유|삭제'],
+    ['갤러리에서 확인해요', '갤러리 앱을 열어 ‘다운로드’ 또는 ‘카카오톡’ 폴더에서 사진을 확인해요.', '갤러리', '사진|앨범|다운로드']
+  ]),
   g('call', 'galaxy', '전화 걸기', '가족이나 지인에게 전화를 걸고 싶을 때', '전화걸기 통화 전화번호 연락처 키패드', 'https://www.samsungsvc.co.kr/', '전화번호를 누르기 전에 받는 사람이 맞는지 화면 위 이름을 확인하세요.', [
     ['전화 앱을 열어요', '초록색 전화기 모양의 전화 앱을 눌러요.', '전화', '키패드|최근 기록|연락처'],
     ['번호를 누르거나 연락처를 골라요', '키패드에서 번호를 직접 누르거나, 연락처에서 걸고 싶은 사람을 찾아요.', '키패드 · 연락처', '번호 입력|찾는 사람|자주 연락하는 사람'],
@@ -99,6 +129,71 @@ function updateList() {
   }
 }
 
+
+/* Original example screens, not screenshots. Practice uses the controls below. */
+const mockIcons = {
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10l2 2m0-14-2 2M7 17l-2 2"/><circle cx="12" cy="12" r="7"/>',
+  wifi: '<path d="M2 9a16 16 0 0 1 20 0M5 13a11 11 0 0 1 14 0m-11 4a6 6 0 0 1 8 0"/><circle cx="12" cy="21" r="1"/>',
+  display: '<rect x="4" y="4" width="16" height="12" rx="2"/><path d="M12 16v4m-4 0h8"/>',
+  type: '<path d="M3 19 9 5l6 14M5 15h8m3 4 3-7 3 7m-5-2h4"/>',
+  bell: '<path d="M6 10a6 6 0 0 1 12 0v5l2 2H4l2-2Zm4 10h4"/>',
+  photo: '<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="15" cy="9" r="2"/><path d="m4 17 5-5 4 4 2-2 5 4"/>',
+  camera: '<path d="M3 7h4l2-3h6l2 3h4v13H3Z"/><circle cx="12" cy="13" r="4"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  network: '<rect x="6" y="11" width="12" height="9" rx="2"/><path d="M9 11V8a3 3 0 1 1 6 0v3"/>'
+};
+function mockIcon(name) {
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + mockIcons[name] + '</svg>';
+}
+const mockPin = '<i class="mock-pin">여기</i>';
+function mockLine(icon, title, active = false, extra = '<span class="mock-chevron">›</span>') {
+  return '<div class="mock-line' + (active ? ' mock-target' : '') + '">' + mockIcon(icon) + '<strong>' + title + '</strong>' + extra + (active ? mockPin : '') + '</div>';
+}
+function mockHead(title, right = '') {
+  return '<div class="mock-head"><span>‹</span><strong>' + title + '</strong>' + right + '</div>';
+}
+function mockChatComposer(target) {
+  return '<div class="mock-compose"><span class="mock-plus' + (target ? ' mock-target' : '') + '">' + mockIcon('plus') + (target ? mockPin : '') + '</span><span class="mock-input">메시지 입력</span></div>';
+}
+const mockChat = '<div class="mock-chat"><b>가족 채팅방</b><span>사진 보내줄래요?</span></div>';
+const mockToggle = '<span class="mock-switch"><span></span></span>';
+const mockShots = [
+  '<svg class="mock-thumb" viewBox="0 0 72 58"><rect width="72" height="58" fill="#97c6e2"/><circle cx="52" cy="15" r="6" fill="#ffe28e"/><path d="M0 48 24 21 53 48 65 31 72 40v18H0z" fill="#547b63"/><path d="M0 49 24 38 49 57H0z" fill="#8ca76a"/></svg>',
+  '<svg class="mock-thumb" viewBox="0 0 72 58"><rect width="72" height="58" fill="#f6d8c9"/><path d="M31 44V25m11 21V22m-11 20-7-7" stroke="#457953" stroke-width="3"/><circle cx="31" cy="22" r="10" fill="#f0938c"/><circle cx="45" cy="20" r="9" fill="#bd7084"/><path d="M22 43h30l-4 14H26z" fill="#a96d51"/></svg>',
+  '<svg class="mock-thumb" viewBox="0 0 72 58"><rect width="72" height="58" fill="#d9e5dc"/><path d="M0 44h72v14H0z" fill="#abc197"/><path d="M19 41V26l17-13 17 13v15z" fill="#eead77"/><path d="m14 27 22-18 22 18" fill="none" stroke="#764b42" stroke-width="4"/><rect x="31" y="28" width="10" height="13" rx="1" fill="#825950"/></svg>'
+].join('');
+const phoneExamples = {
+  text: [
+    ['설정에서 디스플레이를 누르는 자리', mockHead('설정') + mockLine('wifi', '연결') + mockLine('bell', '알림') + mockLine('display', '디스플레이', true)],
+    ['디스플레이 설정에서 글자 크기와 스타일을 누르는 자리', mockHead('디스플레이') + mockLine('display', '밝기') + mockLine('type', '글자 크기와 스타일', true) + mockLine('display', '화면 크게/작게')],
+    ['글자 크기 막대의 동그라미를 오른쪽으로 움직이는 자리', mockHead('글자 크기와 스타일') + '<div class="mock-font-example">이렇게 보여요</div><div class="mock-slider mock-target"><strong>글자 크기</strong><div class="mock-track"><i></i></div><div class="mock-scale"><span>작게</span><span>크게 →</span></div>' + mockPin + '</div>']
+  ],
+  wifi: [
+    ['설정에서 연결을 누르는 자리', mockHead('설정') + mockLine('wifi', '연결', true) + mockLine('bell', '알림') + mockLine('display', '디스플레이')],
+    ['연결에서 Wi-Fi 메뉴와 스위치가 있는 자리', mockHead('연결') + mockLine('wifi', 'Wi-Fi', true, mockToggle) + mockLine('network', '블루투스') + mockLine('gear', '비행기 탑승 모드')],
+    ['Wi-Fi 목록에서 연결하려는 이름을 누르는 자리', mockHead('Wi-Fi', mockToggle) + '<div class="mock-subhead">사용 가능한 네트워크</div>' + mockLine('network', '우리집 Wi-Fi (예시)', true) + mockLine('network', '다른 Wi-Fi')]
+  ],
+  'send-photo': [
+    ['카카오톡 채팅방 입력창 왼쪽 더하기 버튼 자리', mockHead('가족 채팅방') + mockChat + mockChatComposer(true)],
+    ['더하기 메뉴가 열렸을 때 앨범 버튼 자리', mockHead('가족 채팅방') + mockChat + mockChatComposer(false) + '<div class="mock-grid"><div class="mock-tool mock-target">' + mockIcon('photo') + '앨범' + mockPin + '</div><div class="mock-tool">' + mockIcon('camera') + '카메라</div></div>'],
+    ['고른 사진을 확인한 뒤 보내기 버튼을 누르는 자리', mockHead('사진 선택', '<span class="mock-send mock-target">보내기' + mockPin + '</span>') + '<div class="mock-photo-grid">' + mockShots + '<span class="mock-count">1</span></div><div class="mock-subhead">사진 1장 선택됨</div>']
+  ]
+};
+function renderPhoneExample() {
+  const box = $('#phone-example');
+  const scene = !completed && !practice && phoneExamples[guide.id]?.[step];
+  box.hidden = !scene;
+  if (!scene) {
+    $('#example-screen').replaceChildren();
+    $('#example-caption').textContent = '';
+    return;
+  }
+  $('#example-caption').textContent = '예시 화면 · ' + scene[0];
+  $('#example-screen').classList.toggle('mock-kakao', guide.cat === 'kakao');
+  // All markup is locally authored and selected from the fixed table above.
+  $('#example-screen').innerHTML = '<div class="mock-status"><span>9:41</span><span>' + mockIcon('wifi') + ' ▰</span></div>' + scene[1] + '<div class="mock-home"></div>';
+}
+
 function renderStep() {
   const total = guide.steps.length;
   const [t, b, target, rows] = guide.steps[step];
@@ -108,13 +203,37 @@ function renderStep() {
   $('#step-title').textContent = completed ? '잘 따라오셨어요!' : t;
   $('#step-body').textContent = completed ? '진행한 내용을 다시 보거나, 다른 안내를 골라보세요.' : b;
   $('.screen').hidden = completed;
+  renderPhoneExample();
   $('#done-box').hidden = !completed;
   $('#screen-title').textContent = target;
-  $('#screen-rows').replaceChildren(...rows.split('|').map((label, i) => {
+  const rowEls = rows.split('|').map((label, i) => {
     const n = el('div', label, i === 1 ? 'screen-row target' : 'screen-row');
     if (i === 1) n.append(el('b', '여기'));
     return n;
-  }));
+  });
+  if (practice && !completed) {
+    rowEls.forEach((n, i) => {
+      n.setAttribute('role', 'button'); n.tabIndex = 0;
+      n.setAttribute('aria-label', '연습: ' + n.textContent + ' 누르기');
+      const hit = () => {
+        const fb = $('#practice-feedback');
+        if (i === 1) {
+          if (fb) { fb.className = 'practice-fb'; fb.textContent = '👍 맞아요! 다음 단계로 넘어가요.'; }
+          mark('정답이에요. 다음 단계로 넘어가요.');
+          setTimeout(() => { if (practice) advanceStep(); }, 650);
+        } else {
+          n.classList.add('wrong'); setTimeout(() => n.classList.remove('wrong'), 400);
+          if (fb) { fb.className = 'practice-fb bad'; fb.textContent = '여기가 아니에요. 노란색으로 표시된 ‘여기’ 칸을 눌러 보세요.'; }
+          mark('여기가 아니에요. 여기 표시가 있는 곳을 눌러 보세요.');
+        }
+      };
+      n.addEventListener('click', hit);
+      n.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); hit(); } });
+    });
+  }
+  $('#screen-rows').replaceChildren(...rowEls);
+  if ($('#practice-feedback')) { if ($('#practice-feedback').textContent && practice) { /* keep message until next step */ } else $('#practice-feedback').textContent = ''; }
+  if ($('#practice-banner')) $('#practice-banner').hidden = !(practice && !completed);
   $('#prev').disabled = step === 0 && !completed;
   $('#next').textContent = completed ? '전체 설명서 보기' : step === total - 1 ? '완료' : '다음 단계';
 
@@ -153,6 +272,8 @@ function fillPrint() {
 
 function show() {
   const was = guide;
+  try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch {}
+  if (typeof updateSpeakBtns === 'function') updateSpeakBtns(false);
   const hash = decodeURIComponent(location.hash.replace(/^#/, ''));
   guide = guides.find((x) => x.id === hash) || null;
   $('#start').hidden = Boolean(guide);
@@ -194,12 +315,7 @@ $('#prev').addEventListener('click', () => {
   else if (step > 0) step--;
   renderStep();
 });
-$('#next').addEventListener('click', () => {
-  if (completed) { location.hash = '#/'; return; }
-  if (step < guide.steps.length - 1) step++;
-  else completed = true;
-  renderStep();
-});
+$('#next').addEventListener('click', advanceStep);
 
 $('#share').addEventListener('click', async () => {
   const url = location.href;
@@ -247,6 +363,119 @@ $('#zoom').addEventListener('click', () => {
   mark(on ? '글씨를 크게 했어요.' : '글씨를 기본 크기로 돌렸어요.');
 });
 
+
+
+/* ================= 증상으로 찾기 · 연습 모드 · 읽어주기 ================= */
+const SYMPTOMS = [
+  { q: '소리가 안 들려요', ids: ['sound', 'alarm', 'voice'] },
+  { q: '글씨가 작아요', ids: ['text', 'kakao-text'] },
+  { q: '와이파이가 안 돼요', ids: ['wifi'] },
+  { q: '사진을 지웠어요', ids: ['restore'] },
+  { q: '전화가 안 돼요', ids: ['call', 'block'] },
+  { q: '배터리가 빨리 줄어요', ids: ['battery'] },
+  { q: '화면 캡처가 안 돼요', ids: ['capture'] },
+  { q: '원하지 않는 번호를 막고 싶어요', ids: ['block'] },
+  { q: '카톡 사진이 안 보내져요', ids: ['send-photo', 'kakao-save'] },
+  { q: '문자를 보내고 싶어요', ids: ['sms'] }
+];
+const SYM_STOP = ['안', '돼요', '해요', '하고', '싶어요', '어떻게', '어떡해요', '때', '진짜', '이', '가', '을', '를', '은', '는', '요', '좀', '너무', '자꾸'];
+guides.forEach((gx) => {
+  gx._sym = SYMPTOMS.filter((s) => s.ids.includes(gx.id)).map((s) => s.q).join(' ');
+});
+const symText = (gx) => norm([gx.title, gx.desc, gx.keywords, catName(gx.cat), gx._sym].join(' '));
+let symActive = '';
+function updateSymptoms() {
+  const input = $('#symptom-search');
+  const q = input ? input.value.trim() : '';
+  if ($('#symptom-clear')) $('#symptom-clear').hidden = !q;
+  $$('#symptom-chips button').forEach((b) => b.setAttribute('aria-pressed', String(norm(b.dataset.sym) === norm(q) && !!q)));
+  const box = $('#symptom-results');
+  if (!box) return;
+  box.replaceChildren();
+  if (!q) { if ($('#symptom-count')) $('#symptom-count').textContent = '증상 1개를 고르거나 직접 적어 보세요'; return; }
+  const nq = norm(q);
+  const tokens = q.split(/\s+/).map((t) => norm(t)).filter((t) => t && t.length >= 2 && !SYM_STOP.includes(t));
+  const scored = guides.map((gx) => {
+    const hay = symText(gx);
+    let sc = 0;
+    if (nq && hay.includes(nq)) sc += 20;
+    if (gx._sym && nq && norm(gx._sym).includes(nq)) sc += 15;
+    tokens.forEach((t) => { if (hay.includes(t)) sc += 4; });
+    return { gx, sc };
+  }).filter((x) => x.sc > 0).sort((a, b) => b.sc - a.sc).slice(0, 6);
+  if ($('#symptom-count')) $('#symptom-count').textContent = scored.length ? scored.length + '가지 안내를 찾았어요' : '찾은 안내가 없어요';
+  if (!scored.length) {
+    box.append(el('p', '비슷한 안내를 찾지 못했어요. “소리”, “사진”, “글씨”, “와이파이”처럼 짧게 적어 보세요.', 'no-result'));
+    return;
+  }
+  for (const { gx } of scored) {
+    const a = el('a', null, 'card');
+    a.href = '#' + gx.id;
+    a.append(el('span', catName(gx.cat), 'tag'), el('b', gx.title), el('span', gx.desc));
+    box.append(a);
+  }
+}
+
+let practice = false;
+function setPractice(on) {
+  practice = on;
+  if ($('#practice')) { $('#practice').setAttribute('aria-pressed', String(on)); $('#practice').textContent = on ? '🧪 연습 모드 끄기' : '🧪 연습 모드'; }
+  if ($('#practice-banner')) $('#practice-banner').hidden = !on;
+  if (guide) renderStep();
+  mark(on ? '연습 모드를 켰어요. 화면에 표시된 곳을 직접 눌러 보세요.' : '연습 모드를 껐어요.');
+}
+function advanceStep() {
+  if (!guide) return;
+  if (completed) { location.hash = '#/'; return; }
+  if (step < guide.steps.length - 1) step++;
+  else completed = true;
+  renderStep();
+}
+function updateSpeakBtns(on) {
+  [['#speak', on ? '⏹ 읽기 멈춤' : '🔊 읽어주기'], ['#speak-step', on ? '⏹ 읽기 멈춤' : '🔊 이 단계 읽어주기']].forEach(([sel, label]) => {
+    const b = $(sel); if (b) { b.textContent = on ? '⏹ 읽기 멈춤' : (sel === '#speak' ? '🔊 읽어주기' : '🔊 이 단계 읽어주기'); b.setAttribute('aria-pressed', String(on)); }
+  });
+}
+function speakStep() {
+  if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
+    mark('이 브라우저는 읽어주기 기능을 지원하지 않아요.');
+    if ($('#practice-feedback')) $('#practice-feedback').textContent = '이 브라우저는 읽어주기를 지원하지 않아요.';
+    return;
+  }
+  if (speechSynthesis.speaking) { speechSynthesis.cancel(); updateSpeakBtns(false); mark('읽어주기를 멈췄어요.'); return; }
+  if (!guide) return;
+  const text = completed ? '잘 따라오셨어요. 다음에 해볼 안내를 골라보세요.' : ($('#step-title').textContent + '. ' + $('#step-body').textContent + '. 지금 누를 곳은 ' + $('#screen-title').textContent + ' 입니다.');
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'ko-KR'; u.rate = 0.9; u.pitch = 1;
+  u.onend = () => updateSpeakBtns(false);
+  u.onerror = () => updateSpeakBtns(false);
+  speechSynthesis.cancel();
+  speechSynthesis.speak(u);
+  updateSpeakBtns(true);
+  mark('현재 단계를 읽어드려요.');
+}
+function initAssistUi() {
+  const chips = $('#symptom-chips');
+  if (chips) {
+    chips.innerHTML = SYMPTOMS.map((s) => '<button type="button" data-sym="' + s.q.replace(/"/g, '&quot;') + '" aria-pressed="false">' + s.q + '</button>').join('');
+    chips.addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-sym]'); if (!b) return;
+      const inp = $('#symptom-search');
+      inp.value = inp.value.trim() === b.dataset.sym ? '' : b.dataset.sym;
+      updateSymptoms();
+    });
+  }
+  if ($('#symptom-search')) {
+    $('#symptom-search').addEventListener('input', updateSymptoms);
+    $('#symptom-clear').addEventListener('click', () => { $('#symptom-search').value = ''; updateSymptoms(); $('#symptom-search').focus(); });
+  }
+  if ($('#practice')) $('#practice').addEventListener('click', () => setPractice(!practice));
+  if ($('#speak')) $('#speak').addEventListener('click', speakStep);
+  if ($('#speak-step')) $('#speak-step').addEventListener('click', speakStep);
+  updateSymptoms();
+}
+
 window.addEventListener('hashchange', show);
 updateList();
 show();
+initAssistUi();

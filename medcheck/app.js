@@ -193,6 +193,7 @@
     history: {},             // "YYYY-M-D" -> {total:n, done:m}
     profiles: null,          // 가족 프로필
     famId: "me", famName: "나",
+    who: { age: "adult", sex: "m", preg: false, lact: false },
     push: { sub: null, reg: null, syncTimer: null, busy: false }
   };
 
@@ -203,8 +204,18 @@
   function storeJSON(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem("medcheck_" + k) || "null"); localStorage.setItem("medcheck_" + k, JSON.stringify(v)); } catch (e) { return null; } }
 
   /* ══ 가족 프로필 (기기 안에만 저장) ══════════════════════════ */
+  function blankWho() { return { age: "adult", sex: "m", preg: false, lact: false }; }
+  function normWho(w) {
+    var o = blankWho();
+    if (w && typeof w === "object") {
+      if (["child", "teen", "adult", "senior"].indexOf(w.age) !== -1) o.age = w.age;
+      if (w.sex === "f" || w.sex === "m") o.sex = w.sex;
+      o.preg = !!w.preg; o.lact = !!w.lact;
+    }
+    return o;
+  }
   function blankProfile(name) {
-    return { name: name, sel: {}, custom: [], times: Object.assign({}, DEFAULT_TIMES), done: {}, fired: {}, refill: {}, history: {} };
+    return { name: name, who: blankWho(), sel: {}, custom: [], times: Object.assign({}, DEFAULT_TIMES), done: {}, fired: {}, refill: {}, history: {} };
   }
   function applyProfile(id) {
     var p = state.profiles;
@@ -212,6 +223,7 @@
     p.active = id;
     var pr = p.list[id];
     state.famId = id; state.famName = pr.name;
+    state.who = normWho(pr.who);
     state.sel = pr.sel || (pr.sel = {});
     state.custom = pr.custom || (pr.custom = []);
     state.times = Object.assign({}, DEFAULT_TIMES, pr.times || {});
@@ -246,6 +258,7 @@
     pr.sel = state.sel; pr.custom = state.custom; pr.times = state.times;
     pr.done = state.done; pr.refill = state.refill; pr.history = state.history;
     pr.fired = state.fired; pr.name = state.famName;
+    pr.who = normWho(state.who);
     storeJSON("profiles", state.profiles);
   }
   function renderFam() {
@@ -260,6 +273,81 @@
     host.appendChild(add);
     host.value = state.famId;
     host.setAttribute("aria-label", t("fam.label"));
+    renderWho();
+  }
+
+  /* ══ 나이·성별·임신·수유 기준 ══════════════════════════════ */
+  var AGE_LABEL = { child: "어린이(만 1~8세)", teen: "청소년(만 9~18세)", adult: "성인(만 19~64세)", senior: "어르신(만 65세 이상)" };
+  function whoLines() {
+    var w = normWho(state.who);
+    var en = state.lang !== "ko";
+    var out = [];
+    if (en) {
+      out.push("Reference: " + w.age + " / " + (w.sex === "f" ? "female" : "male") + (w.preg ? " / pregnant" : "") + (w.lact ? " / breastfeeding" : ""));
+      out.push("Upper limits (UL) in the table are adult reference values. For children, pregnant or breastfeeding people, ask a pharmacist or doctor before supplementing.");
+      return out;
+    }
+    if (w.age === "child") out.push("어린이(만 1~8세): 표의 상한(UL)은 성인 기준 참고값이라 그대로 적용되지 않아요. 제품 허가사항·체중 기준 용량을 약사·의사와 확인하세요.");
+    else if (w.age === "teen") out.push("청소년(만 9~18세): 비타민A·아연·셀레늄 등 일부 영양소 상한이 성인보다 낮아요. 표의 성인 상한을 그대로 보지 말고 약사와 확인하세요.");
+    else if (w.age === "senior") out.push("어르신(만 65세 이상): 비타민D(하루 800IU 목표)·칼슘·비타민B12를 챙기기 쉽고, 여러 약을 드신다면 중복·상호작용을 꼭 확인하세요.");
+    else out.push("성인(만 19~64세): 표의 상한은 성인 1일 상한 참고값이에요.");
+    if (w.sex === "f") out.push("여성: 철분 권장량(성인 여성 14mg)이 남성(10mg)보다 높아요. 철분 보충은 결핍이 있을 때 상담 후 드세요.");
+    if (w.preg) out.push("⚠️ 임신 중: 고용량 비타민A(레티놀) 보충은 기형 위험으로 피하고(성인 상한 3,000µg RAE 이하), 엽산 400~800µg을 챙기세요. 모든 보충제는 산부인과·약사와 확인하세요.");
+    if (w.lact) out.push("수유 중: 철분·칼슘·비타민D·요오드 요구량이 늘어요. 카페인은 하루 300mg 이하로 줄이고, 약은 수유부 안전성을 약사와 확인하세요.");
+    return out;
+  }
+  function renderWho() {
+    var w = normWho(state.who);
+    var nm = $("#whoName"); if (nm && document.activeElement !== nm) nm.value = state.famName === "나" ? "" : state.famName;
+    var ag = $("#whoAge"); if (ag) ag.value = w.age;
+    var sx = $("#whoSex"); if (sx) sx.value = w.sex;
+    var pg = $("#whoPreg"); if (pg) pg.setAttribute("aria-pressed", w.preg ? "true" : "false");
+    var lc = $("#whoLact"); if (lc) lc.setAttribute("aria-pressed", w.lact ? "true" : "false");
+    var nt = $("#whoNote"); if (nt) nt.innerHTML = whoLines().map(function (s) { return "· " + esc(s); }).join("<br>");
+    renderWhoResult(state.plan);
+  }
+  function whoWarnItems(plan) {
+    var w = normWho(state.who);
+    var out = [];
+    if (state.lang !== "ko") return out;
+    var totals = (plan && plan.totals) || [];
+    function tot(id) { var r = totals.filter(function (x) { return x.id === id; })[0]; return r ? r.sum : 0; }
+    if (w.preg && tot("va") >= 3000) out.push({ crit: true, text: "임신 중 비타민A가 성인 상한(3,000µg RAE) 이상이에요. 레티놀 보충제는 피하고 산부인과·약사와 상담하세요." });
+    else if (w.preg && tot("va") > 0) out.push({ crit: false, text: "임신 중에는 비타민A(레티놀)를 고용량으로 먹지 말고, 엽산 400~800µg·철분을 챙기세요." });
+    if (w.age === "child") out.push({ crit: true, text: "어린이에게는 표의 성인 상한을 적용할 수 없어요. 제품 허가사항·체중 기준 용량을 약사·의사와 확인하세요." });
+    else if (w.age === "teen") out.push({ crit: false, text: "청소년은 성인보다 낮은 영양소 상한이 있어요. 제품 허가사항의 연령별 용량을 확인하세요." });
+    if (w.sex === "f" && tot("iron") > 0) out.push({ crit: false, text: "여성 철분 보충: 결핍 진단 없이 오래 먹지 말고, 위장 불편·변비가 있으면 약사와 상담하세요." });
+    if (w.age === "senior" && tot("vd") > 0 && tot("vd") < 800) out.push({ crit: false, text: "어르신 비타민D: 목표 800IU에 비해 현재 합계가 적어요. 의료진과 상의해 보충량을 정하세요." });
+    if (w.lact && tot("caffeine") > 0) out.push({ crit: false, text: "수유 중에는 카페인을 하루 300mg 이하로 줄이세요." });
+    return out;
+  }
+  function renderWhoResult(plan) {
+    var box = $("#whoResult");
+    if (!box) return;
+    var w = normWho(state.who);
+    var title = $("#whoResultTitle"), body = $("#whoResultBody"), wl = $("#whoWarnList");
+    if (title) title.textContent = "👤 " + state.famName + " 기준 — " + AGE_LABEL[w.age] + " · " + (w.sex === "f" ? "여성" : "남성") + (w.preg ? " · 임신 중" : "") + (w.lact ? " · 수유 중" : "");
+    if (body) body.innerHTML = whoLines().map(function (s) { return "<p>· " + esc(s) + "</p>"; }).join("");
+    if (wl) wl.innerHTML = whoWarnItems(plan).map(function (x) { return '<li class="' + (x.crit ? "crit" : "") + '">⚠️ ' + esc(x.text) + "</li>"; }).join("");
+  }
+  function bindWho() {
+    var nm = $("#whoName"), ag = $("#whoAge"), sx = $("#whoSex"), pg = $("#whoPreg"), lc = $("#whoLact");
+    function refresh() {
+      saveProfiles();
+      renderFam();
+      if (state.plan) compute(true);
+    }
+    if (nm) nm.addEventListener("input", function () {
+      var v = (nm.value || "").trim().slice(0, 12);
+      state.famName = v || "나";
+      saveProfiles();
+      renderFam();
+      renderWhoResult(state.plan);
+    });
+    if (ag) ag.addEventListener("change", function () { state.who = Object.assign(normWho(state.who), { age: ag.value }); refresh(); });
+    if (sx) sx.addEventListener("change", function () { state.who = Object.assign(normWho(state.who), { sex: sx.value }); refresh(); });
+    if (pg) pg.addEventListener("click", function () { state.who = Object.assign(normWho(state.who), { preg: !normWho(state.who).preg }); refresh(); });
+    if (lc) lc.addEventListener("click", function () { state.who = Object.assign(normWho(state.who), { lact: !normWho(state.who).lact }); refresh(); });
   }
 
   /* ── i18n ── */
@@ -435,6 +523,7 @@
     $("#results").classList.remove("hidden");
     renderCounts(plan);
     renderWarnings(plan);
+    renderWhoResult(plan);
     renderTotals(plan);
     renderRx(plan);
     renderSchedule(plan);
@@ -1583,6 +1672,7 @@
 
   /* ── 추가 이벤트(가족·요약·공유·붙여넣기) ── */
   function bindExtras() {
+    bindWho();
     var fam = $("#famSelect");
     if (fam) {
       fam.addEventListener("change", function (e) {

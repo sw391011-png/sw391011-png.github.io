@@ -1,5 +1,5 @@
 /* 랭킹킹 — total.js
-   17개 쇼핑몰 공개 랭킹을 하나의 점수로 모은 통합 랭킹(total.html) 전용 스크립트.
+   19개 쇼핑몰 공개 랭킹을 하나의 점수로 모은 통합 랭킹(total.html) 전용 스크립트.
    · data/index.json + data/{몰}.json 을 읽어 통합 점수를 계산합니다 (data/*.json 은 읽기만).
    · 단위가격 계산은 app.js와 같은 규칙(100g·100ml·개당·매당)을 그대로 옮겼습니다.
    · 구매 타이밍 신호등은 data/price-history/{몰}.json 의 실제 기록으로 판정합니다. */
@@ -618,8 +618,7 @@
     /* 자동차 2개 브랜드는 TOP 100에서 빠지므로 '쇼핑몰' 수는 차량 상품이 있는 몰을 뺀다 */
     var cats = {};
     state.items.forEach(function (it) { if (!it.vehicle) cats[it.m] = 1; });
-    if (!Object.keys(cats).length) (idx.malls || []).forEach(function (m) { cats[m.key] = 1; });
-    var total = state.items.length;
+    var total = state.items.filter(function (it) { return !it.vehicle; }).length;
     box.innerHTML =
       '<div class="tot-stat"><b>' + Object.keys(cats).length + "개</b><span>쇼핑몰</span></div>" +
       '<div class="tot-stat"><b>' + fmt(total) + "개</b><span>랭킹 상품</span></div>" +
@@ -773,7 +772,7 @@
       var p = PRESETS.filter(function (x) { return x.key === state.preset; })[0];
       if (p) desc.push(p.label);
     }
-    if (state.sort === "score") desc.push(capped ? "몰당 최대 " + CAP_TOP100 + "개" : "몰 상한 없이 순수 점수순");
+    if (state.sort === "score") desc.push(capped ? "몰 균형 추천순 · 몰당 최대 " + CAP_TOP100 + "개" : "몰 상한 없이 순수 점수순");
     desc.push(filtered.length > TOP_N
       ? "조건에 맞는 " + fmt(filtered.length) + "개 중 상위 " + fmt(rows.length) + "개"
       : "조건에 맞는 " + fmt(filtered.length) + "개");
@@ -782,11 +781,15 @@
 
     if (el.sortNote) {
       var extra = "";
-      if (state.sort !== "score") extra = " (총 " + fmt(filtered.length) + "개 중 정렬 가능한 " + fmt(sorted.length) + "개)";
+      if (state.sort !== "score") extra = " (총 " + fmt(filtered.length) + "개 중 정렬 가능한 " + fmt(sortItems(filtered).length) + "개)";
       el.sortNote.hidden = false;
-      el.sortNote.textContent = (SORT_NOTE[state.sort] || "") + extra;
+      el.sortNote.textContent = (state.sort === "score" ? (capped ? "몰 균형 추천순입니다. 점수와 노출 순서가 다를 수 있어요. 몰 상한 끄기를 켜면 순수 점수순으로 볼 수 있습니다." : "순수 통합 점수순입니다. 점수 숫자를 누르면 계산 근거를 볼 수 있어요.") : (SORT_NOTE[state.sort] || "")) + extra;
     }
-    if (el.sortSel) el.sortSel.value = state.sort;
+    if (el.sortSel) {
+      el.sortSel.value = state.sort;
+      var scoreOption = el.sortSel.querySelector('option[value="score"]');
+      if (scoreOption) scoreOption.textContent = capped ? "몰 균형 추천순" : "통합점수순";
+    }
 
     if (!rows.length) {
       el.lbList.innerHTML = "";

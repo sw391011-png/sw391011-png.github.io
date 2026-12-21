@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>개인정보처리방침 — 뭐가 바뀌었지?</title>
-<meta name="description" content="뭐가 바뀌었지? 의 개인정보처리방침입니다. 방문 집계에 사용하는 브라우저 식별자, Google AdSense의 데이터 처리 및 맞춤 광고 설정 방법을 안내합니다.">
+<title>개인정보처리방침 — 생활 도구 모음</title>
+<meta name="description" content="생활 도구 모음의 개인정보처리방침입니다. 도구 입력값의 처리, 방문 집계에 쓰는 브라우저 식별자, 일부 도구의 서버 처리, Google AdSense의 데이터 처리와 맞춤 광고 설정 방법을 안내합니다.">
 <style>
   :root{--bg:#f6f7f9;--card:#fff;--ink:#16181d;--muted:#6b7280;--line:#e5e7eb}
   *{box-sizing:border-box}
@@ -33,33 +33,57 @@
   footer a{margin-right:14px}
 </style>
 <link rel="canonical" href="https://sw391011-png.github.io/privacy.html">
+<meta property="og:title" content="개인정보처리방침 — 생활 도구 모음">
+<meta property="og:description" content="도구 입력값의 처리, 방문 집계에 쓰는 브라우저 식별자, 서버 처리 기능, Google AdSense 데이터 처리와 맞춤 광고 설정 방법을 안내합니다.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sw391011-png.github.io/privacy.html">
+<meta property="og:site_name" content="생활 도구 모음">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:image" content="https://sw391011-png.github.io/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="개인정보처리방침 — 생활 도구 모음">
+<meta name="twitter:description" content="도구 입력값의 처리, 방문 집계와 Google AdSense의 데이터 처리, 맞춤 광고 설정 방법을 안내합니다.">
+<meta name="twitter:image" content="https://sw391011-png.github.io/og.png">
 </head>
 <body>
 <header class="top">
   <div class="wrap">
     <div class="brand">
       <h1>개인정보처리방침</h1>
-      <div class="tag">뭐가 바뀌었지? · 최종 개정일 2026년 12월 9일</div>
+      <div class="tag">생활 도구 모음 · 최종 개정일 2026년 12월 18일</div>
     </div>
-    <a class="back" href="./">← 사이트로 돌아가기</a>
+    <a class="back" href="./">← 홈으로 돌아가기</a>
   </div>
 </header>
 
 <div class="wrap">
 <main>
-  <p>「뭐가 바뀌었지?」(이하 “사이트”)는 생활서비스의 요금·혜택 변경 정보를 제공하는 무료 정보 페이지입니다. 방문 수를 어떻게 집계하는지, 호스팅과 광고에 어떤 정보가 사용될 수 있는지 안내합니다.</p>
+  <p>「생활 도구 모음」(이하 “사이트”)은 sw391011-png.github.io 아래의 무료 생활 도구(계산기, 쇼핑 랭킹, 기록·점검표, AI 도구 등)를 모아 둔 사이트입니다. 도구에 입력한 정보가 어떻게 처리되는지, 방문 수를 어떻게 집계하는지, 호스팅과 광고에 어떤 정보가 사용될 수 있는지 안내합니다. 이 방침은 사이트의 모든 도구에 적용되며, <a href="rankingking/privacy.html">랭킹킹</a>처럼 별도 방침을 둔 도구는 그 방침이 함께 적용됩니다.</p>
 
-  <h2>1. 사이트에서 직접 입력받는 정보</h2>
-  <p>사이트에는 회원가입, 로그인, 댓글, 문의 폼, 뉴스레터가 없으며 이름·전화번호·이메일·주소를 입력받는 칸이 없습니다. 결제 수단이나 계좌를 연동하지도 않습니다.</p>
+  <h2>1. 도구에 입력하는 정보</h2>
+  <p>사이트에는 회원가입이 없고, 결제 수단이나 계좌를 연동하지 않습니다. 대부분의 계산기는 입력값을 브라우저 안에서만 계산하고 서버로 보내지 않습니다. 기록형 도구(메모, 점검표, 기록 보관 등)는 입력한 내용을 이 기기의 브라우저 저장소(localStorage)에만 보관하며, 브라우저 데이터를 지우면 함께 사라집니다. 서버를 쓰는 일부 기능은 아래 3항에 따로 적었습니다.</p>
 
   <h2>2. 방문 수 집계와 브라우저 저장소</h2>
   <p>방문 수 집계에서 같은 브라우저의 방문을 구분하기 위해 무작위 방문 식별자를 브라우저 저장소(localStorage)에 저장합니다. 방문 식별자, 서비스 구분값과 페이지 경로를 Supabase 집계 서버로 전송합니다. 이 집계 요청 데이터에는 이름·연락처·IP 주소나 계산기 입력값을 넣지 않습니다. 접속 과정에서 제공자가 처리할 수 있는 정보는 아래 각 항목을 참고하세요.</p>
   <p>이 탭에서 집계를 끄려면 <a href="./?notrack=1">방문 집계 없이 사이트 열기</a>를 누르세요. 이는 맞춤 광고 설정과 별개이며, 기존 기록을 삭제하지는 않습니다. 브라우저 설정에서 사이트 데이터를 삭제할 수 있습니다.</p>
 
-  <h2>3. 호스팅에서 자동으로 남는 기록</h2>
+  <h2>3. 일부 도구의 추가 처리</h2>
+  <p>아래 기능은 동작을 위해 정보를 서버나 외부 서비스로 보냅니다. 해당 기능을 쓰지 않으면 보내지 않습니다.</p>
+  <ul>
+    <li><b>오늘 내 뇌 상태:</b> 실시간 상위 %를 계산하기 위해 점수 구간과 방문 식별자를 집계 서버(Supabase)로 보냅니다.</li>
+    <li><b>약체크:</b> 복용 알림을 켜면 알림을 보내기 위해 브라우저의 알림 구독 정보, 알림 시간, 알림에 표시할 이름을 서버에 저장합니다. 알림을 끄면 더 이상 보내지 않습니다.</li>
+    <li><b>친구가 보는 나:</b> 자동 집계 모드를 쓰면 무작위 보드 ID와 친구들의 선택형 응답이 서버에 저장됩니다.</li>
+    <li><b>하루의 끝:</b> AI 요약을 쓰면, 외부 전송에 동의한 뒤 입력한 글이나 녹음을 요약 서버로 보냅니다.</li>
+    <li><b>AI 회사·AI 단체톡:</b> 이용자가 입력한 GitHub 토큰과 AI 서비스 키는 이 브라우저에만 저장됩니다. 대화 내용은 이용자가 지정한 GitHub 저장소와 이용자가 고른 AI 서비스(예: Google Gemini, OpenAI)로 직접 전송되며, 각 서비스의 개인정보 정책이 적용됩니다.</li>
+    <li><b>랭킹킹:</b> 댓글 등 랭킹킹의 기능은 <a href="rankingking/privacy.html">랭킹킹 개인정보처리방침</a>을 따릅니다.</li>
+  </ul>
+
+  <h2>4. 호스팅에서 자동으로 남는 기록</h2>
   <p>사이트는 GitHub Pages로 제공됩니다. 페이지를 요청할 때 접속 IP, 브라우저 정보, 요청 시각 같은 접속 기록이 호스팅 제공자(GitHub)에 의해 처리될 수 있습니다. 이는 페이지를 전달하고 보안을 유지하기 위한 기술적 기록이며, 사이트 운영자가 이를 별도로 내려받아 보관하지는 않습니다. GitHub의 처리 방침은 <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">GitHub 개인정보 보호 정책</a>에서 확인할 수 있습니다.</p>
 
-  <h2>4. 제3자 광고와 쿠키 (Google AdSense)</h2>
+  <h2>5. 제3자 광고와 쿠키 (Google AdSense)</h2>
   <p>사이트의 일부 페이지에서 <b>Google AdSense</b> 광고 코드를 불러옵니다. 실제 광고 표시 여부와 별개로, 광고 서비스를 불러오거나 광고를 제공하는 과정에서 Google과 제3자 광고 사업자가 쿠키, 웹 비콘, IP 주소 또는 기타 식별자를 사용해 정보를 수집할 수 있습니다.</p>
   <ul>
     <li>Google을 포함한 제3자 광고 사업자는 <b>쿠키</b>를 사용해 방문자가 이 사이트나 다른 사이트를 방문한 기록을 바탕으로 광고를 게재할 수 있습니다.</li>
@@ -70,31 +94,33 @@
   </ul>
   <p class="muted">광고 영역에 표시되는 광고의 내용과 상품은 광고주가 결정하며, 방문 집계와 Google의 광고 데이터 처리는 별개입니다. 광고를 통해 외부 사이트로 이동한 뒤의 개인정보 처리에는 그 사이트의 방침이 적용됩니다.</p>
 
-  <h2>5. 만 14세 미만 아동</h2>
+  <h2>6. 만 14세 미만 아동</h2>
   <p>사이트는 아동을 대상으로 설계되지 않았으며, 가입이나 연락처 입력을 요구하지 않습니다. 방문 집계와 호스팅·광고 관련 정보 처리는 위 항목을 참고하세요.</p>
 
-  <h2>6. 외부 서비스의 데이터 처리</h2>
-  <p>사이트 제공에는 GitHub Pages, 방문 집계에는 Supabase, 광고에는 Google AdSense를 사용합니다. <a href="https://supabase.com/privacy" target="_blank" rel="noopener">Supabase 개인정보처리방침</a>과 위 GitHub 및 Google 안내에서 제공자별 정책을 확인할 수 있습니다.</p>
+  <h2>7. 외부 서비스의 데이터 처리</h2>
+  <p>사이트 제공에는 GitHub Pages, 방문 집계와 일부 도구의 서버 기능에는 Supabase, 광고에는 Google AdSense를 사용합니다. <a href="https://supabase.com/privacy" target="_blank" rel="noopener">Supabase 개인정보처리방침</a>과 위 GitHub 및 Google 안내에서 제공자별 정책을 확인할 수 있습니다.</p>
 
-  <h2>7. 정보주체의 권리</h2>
-  <p>방문 집계 기록의 열람·정정·삭제 등 관련 문의는 아래 문의처로 보내 주세요. 맞춤 광고 설정은 위 4항의 링크에서 변경할 수 있습니다.</p>
+  <h2>8. 정보주체의 권리</h2>
+  <p>방문 집계 기록의 열람·정정·삭제 등 관련 문의는 아래 문의처로 보내 주세요. 맞춤 광고 설정은 위 5항의 링크에서 변경할 수 있습니다.</p>
 
-  <h2>8. 보관 기간</h2>
+  <h2>9. 보관 기간</h2>
   <p>브라우저에 저장된 방문 식별자는 사이트 데이터를 삭제할 때 지울 수 있습니다. 방문 집계 서버의 기록 보관 기간은 문의처에서 문의할 수 있습니다. 호스팅과 광고 제공자가 처리하는 정보는 각 제공자의 정책을 참고하세요.</p>
 
-  <h2>9. 문의처</h2>
-  <p>개인정보 처리와 관련한 문의는 <a href="https://github.com/sw391011-png/terms-watch/issues" target="_blank" rel="noopener">GitHub 저장소 이슈</a>로 남겨 주세요. 공개 이슈에 방문 식별자, 연락처 등 개인정보를 적지 마세요.</p>
+  <h2>10. 문의처</h2>
+  <p>개인정보 처리와 관련한 문의는 <a href="contact.html">문의 페이지</a>의 안내에 따라 <a href="https://github.com/sw391011-png/sw391011-png.github.io/issues" target="_blank" rel="noopener">GitHub 저장소 이슈</a>로 남겨 주세요. 공개 이슈에 방문 식별자, 연락처 등 개인정보를 적지 마세요.</p>
 
-  <h2>10. 방침의 변경</h2>
-  <p>내용이 바뀌면 이 페이지에 변경 사항과 시행일을 함께 게시합니다. 중요한 변경이 있으면 사이트 첫 화면에서도 안내합니다.</p>
+  <h2>11. 방침의 변경</h2>
+  <p>내용이 바뀌면 이 페이지에 변경 사항과 시행일을 함께 게시합니다. 중요한 변경이 있으면 사이트 첫 화면에서도 안내합니다. 서비스 이용 조건과 정보의 한계는 <a href="terms.html">이용약관</a>에서 확인할 수 있습니다.</p>
 
-  <p class="muted">최초 시행일 2026-11-30 · 최종 개정일 2026-12-09</p>
+  <p class="muted">최초 시행일 2026-11-30 · 최종 개정일 2026-12-21 (이용약관 연결)</p>
 </main>
 
 <footer>
-  <a href="./">홈</a><a href="about.html">소개</a><a href="privacy.html">개인정보처리방침</a>
-  <div style="margin-top:8px">© 2026 뭐가 바뀌었지? · 각 서비스의 공식 페이지가 아닙니다.</div>
+  <a href="./">홈</a><a href="about.html">소개</a><a href="privacy.html">개인정보처리방침</a><a href="terms.html">이용약관</a><a href="contact.html">문의</a>
+  <div style="margin-top:8px">© 2026 생활 도구 모음 · 소개하는 서비스·기관의 공식 페이지가 아닙니다.</div>
 </footer>
 </div>
+
+<nav class="site-trust" aria-label="사이트 운영 정보" style="max-width:900px;margin:0 auto;padding:14px 18px 26px;font-size:13px;line-height:1.7;color:#6b7280;text-align:center"><a href="/" style="color:#1d4ed8;text-decoration:none;margin:0 6px">홈</a> · <a href="/about.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">사이트 소개</a> · <a href="/privacy.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">개인정보처리방침</a> · <a href="/terms.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">이용약관</a> · <a href="/contact.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">문의·오류 신고</a></nav>
 </body>
 </html>

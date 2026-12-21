@@ -125,7 +125,7 @@
     var txt = document.createElement("span");
     txt.innerHTML = t("rivalBanner", {
       score: state.rival.score, tier: t(state.rival.tier.key + "Name"), pct: fmtPct(pct)
-    });
+    }) + ' <small class="est-inline">(' + t("estNote") + ")</small>";
     var btn = document.createElement("button");
     btn.type = "button";
     btn.className = "prev-btn";
@@ -277,8 +277,8 @@
 
     $("scoreNum").textContent = String(r.total);
     $("scoreMax").textContent = String(r.totalMax);
-    $("burnVal").textContent = String(r.burnout);
-    $("sleepVal").textContent = String(r.sleep);
+    $("burnVal").textContent = r.burnoutRaw + " / " + r.burnoutMax;
+    $("sleepVal").textContent = r.sleepRaw + " / " + r.sleepMax;
     $("tierLine").textContent = t(tier.key + "Line");
     $("tierWhy").textContent = t(tier.key + "Why");
     $("tierDo").textContent = t(tier.key + "Do");
@@ -374,7 +374,7 @@
     x.fillText(pctTxt, M, 420);
     x.fillStyle = "#9AA6C0";
     x.font = "700 30px Inter, Pretendard, sans-serif";
-    x.fillText(t("cardSub"), M, 470);
+    x.fillText(t("cardSub") + " · " + t("estNote"), M, 470);
 
     x.fillStyle = "#F2F5FF";
     x.font = "700 34px Inter, Pretendard, sans-serif";
@@ -385,8 +385,8 @@
 
     // bars
     var by = 720;
-    drawBar(x, M, by, W - M * 2, t("resBurnout"), r.burnout, ["#6366F1", "#C084FC"]);
-    drawBar(x, M, by + 130, W - M * 2, t("resSleep"), r.sleep, ["#2DD4BF", "#38BDF8"]);
+    drawBar(x, M, by, W - M * 2, t("resBurnout"), r.burnoutRaw, r.burnoutMax, ["#6366F1", "#C084FC"]);
+    drawBar(x, M, by + 130, W - M * 2, t("resSleep"), r.sleepRaw, r.sleepMax, ["#2DD4BF", "#38BDF8"]);
 
     if (state.recovered) {
       x.fillStyle = "rgba(45,212,191,.14)";
@@ -411,21 +411,21 @@
     var p = function (n) { return (n < 10 ? "0" : "") + n; };
     return d.getFullYear() + "." + p(d.getMonth() + 1) + "." + p(d.getDate());
   }
-  function drawBar(ctx, x0, y0, w, label, val, colors) {
+  function drawBar(ctx, x0, y0, w, label, raw, max, colors) {
     ctx.fillStyle = "#DCE3F5";
     ctx.font = "700 26px Pretendard, Inter, sans-serif";
     ctx.fillText(label, x0, y0);
     ctx.textAlign = "right";
     ctx.fillStyle = "#F2F5FF";
     ctx.font = "800 28px Inter, Pretendard, sans-serif";
-    ctx.fillText(String(val), x0 + w, y0);
+    ctx.fillText(raw + " / " + max, x0 + w, y0);
     ctx.textAlign = "left";
     ctx.fillStyle = "rgba(255,255,255,.10)";
     roundRect(ctx, x0, y0 + 22, w, 26, 13); ctx.fill();
     var gg = ctx.createLinearGradient(x0, 0, x0 + w, 0);
     gg.addColorStop(0, colors[0]); gg.addColorStop(1, colors[1]);
     ctx.fillStyle = gg;
-    roundRect(ctx, x0, y0 + 22, Math.max(26, w * val / 100), 26, 13); ctx.fill();
+    roundRect(ctx, x0, y0 + 22, Math.max(26, w * (max ? raw / max : 0)), 26, 13); ctx.fill();
   }
   function wrapText(ctx, text, x0, y0, maxW, lh, maxLines) {
     var words = String(text).split(" ");
@@ -467,7 +467,7 @@
     if (!state.result) return;
     var text = t("share" + state.result.tier.level, {
       score: state.result.total, pct: fmtPct(state.result.percentileKR)
-    });
+    }) + " (" + t("estNote") + ")";
     var url = shareUrl();
     if (navigator.share) {
       navigator.share({ title: document.title, text: text, url: url }).catch(function () {});

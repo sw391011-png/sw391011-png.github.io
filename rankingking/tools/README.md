@@ -10,10 +10,10 @@ python3 rankingking/tools/build_deal_signals.py   # 가격 신호·교차 비교
 
 갱신되는 파일:
 
-- `malls/{몰}.html` — 19개 몰 전체 정적 랭킹 페이지. 몰별 `<title>`·`<meta description>`·`og:*`·`canonical`,
+- `malls/{몰}.html` — 21개 몰 전체 정적 랭킹 페이지. 몰별 `<title>`·`<meta description>`·`og:*`·`canonical`,
   상위 상품 목록(순위·상품명·가격·공식몰 링크), 메인 앱(`/#m={몰}`)·통합랭킹(`total.html`)·다른 몰 페이지로 가는 내부 링크,
   `WebPage`+`BreadcrumbList`+`ItemList` JSON-LD를 포함합니다.
-- `total.html` — `<!-- JSONLD:start -->`·`<!-- JSONLD:end -->` 사이의 구조화 데이터(몰별 1위 19개 `ItemList`)만 다시 씁니다.
+- `total.html` — `<!-- JSONLD:start -->`·`<!-- JSONLD:end -->` 사이의 구조화 데이터(몰별 1위 21개 `ItemList`)만 다시 씁니다.
 - `about.html` — 몰별 원자료와 순위 기준 안내.
 - `index.html` — 홈 급상승 목록(`HOME-ITEMS`·`HOME-BASIS`)과 몰별 링크(`MALL-LINKS`).
 - `sitemap.xml` — 위에서 만든 정적 페이지 전체(`lastmod` 포함). 주간·아카이브·가격 페이지도 들어갑니다.
@@ -40,7 +40,7 @@ python3 rankingking/tools/build_deal_signals.py   # 가격 신호·교차 비교
     `flat` 관측 기간 내 가격 변동 없음.
   - 관측 2일 미만은 값을 판정하지 않고 `day1`만 남깁니다. 목록 카드는 `lowest`·`cheap`·`warn`·`disc`·`gouge`만 달고,
     `day1`·`flat`은 상세 시트에서 관측 일수와 함께 보여 줍니다.
-- `data/cross-mall.json` — 19개 몰 상품명을 정규화(괄호 옵션·프로모션 문구 제거, 용량·묶음 수량 분리)해 묶은
+- `data/cross-mall.json` — 21개 몰 상품명을 정규화(괄호 옵션·프로모션 문구 제거, 용량·묶음 수량 분리)해 묶은
   '같은/비슷한 상품' 그룹. `index`(상품키 → 그룹)와 `groups`(그룹별 몰·상품·가격·링크)로 이루어집니다.
   - 용량이 다르거나 묶음 수량(1+1, 2개입)이 다르면 다른 상품으로 봅니다. 식품은 용량이 같아야 비교합니다.
   - 도서는 제목 토큰이 사실상 같고(한쪽이 다른 쪽을 포함) 상·하·중권 표시가 같을 때만 묶습니다.
@@ -72,7 +72,7 @@ python3 rankingking/tools/build_deal_signals.py   # 가격 신호·교차 비교
 
 - 주 구분은 달력 기준 `(일-1)//7 + 1` 주차라 `2026-12-w3`가 12월 15일~21일이 됩니다.
 - 이번 주 페이지는 빌드마다 최신 관측값으로 다시 쓰고, 지난 주 HTML은 건드리지 않아 주마다 한 장씩 쌓입니다.
-- 내용: 몰별 인기 상품 TOP 5(쇼핑몰 17개) + 자동차 2개 브랜드 판매순위, 이번 주 몰별 1위, 지난 주 링크.
+- 내용: 몰별 인기 상품 TOP 5(쇼핑몰 19개) + 자동차 2개 브랜드 판매순위, 이번 주 몰별 1위, 지난 주 링크.
 
 ## 상품별 가격 변동 페이지 (`price/`, 2026-12-15 추가)
 
@@ -137,3 +137,17 @@ Pillow로 1200×630 PNG를 굽습니다(몰 이름·오늘 1위 상품명·가�
 | 한글 주소 | `item/{몰}-{ID}-{상품명 낱말}.html` | 낱말은 처음 정한 값을 `data/item-slugs.json`에 두고 계속 씀. 예전 `item/{몰}-{ID}.html`은 새 주소로 넘기는 안내 페이지(canonical + meta refresh)로 남기고 사이트맵에서는 뺌 |
 
 `data/deal-signals.json`은 배지가 없는 '보통' 상품도 남깁니다(앱 카드의 보통 판정용).
+
+## 단위 가격 정리 (`price_sanity.py`, 2026-12-19 추가)
+
+한샘몰 맞춤설계 붙박이장은 가격을 '9만원대/자(30cm)'처럼 1자당 가격대로만 보여 줍니다. 수집기가 숫자만 읽어
+`price: 9`로 저장하면 상품 기록·주간 변동 페이지에 '최저 9원'이 나오므로, `build_static.py`가 맨 먼저
+`price_sanity.fix_files()`로 원자료를 정리합니다.
+
+- `data/hanssem.json`: 1,000 미만 가격은 `price: 0`, `basePrice: null`로 비우고 표기를 `metricText`('9만원대/자')·
+  `metricLabel`('1자(30cm)당 가격대')로 옮깁니다. 앱과 정적 페이지는 가격 칸에 이 표기를 씁니다.
+- `data/price-history/hanssem.json`: 같은 값을 `null`로 바꿔 최저가·가격 신호·주간 변동에서 뺍니다.
+- 예전에 만들어진 `item/hanssem-{ID}…html`은 한샘 랭킹 페이지로 넘기는 안내 페이지가 되고 사이트맵에서 빠집니다.
+
+몰을 더하려면 `UNIT_PRICE_RULES`에 규칙을 넣으세요. 수집기(`work/daiso-ranking/build_site_data.py`, 이 저장소 밖)에서
+같은 처리를 하면 더 좋지만, 하지 않아도 빌드가 매번 같은 결과를 냅니다.

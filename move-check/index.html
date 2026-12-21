@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="google-adsense-account" content="ca-pub-1228559005793652">
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1228559005793652" crossorigin="anonymous"></script>
 <title>입주 첫날 점검표 — 방별 하자·계량기·열쇠 한 번에 기록</title>
 <meta name="description" content="입주 첫날 짐을 풀기 전에 공간별 상태와 계량기·열쇠를 기록하는 무료 점검표. 5개 공간 13개 항목, 사진 첨부, 전달 문구 만들기까지 회원가입 없이 이 기기에만 저장됩니다.">
 <meta name="keywords" content="입주 첫날 점검표, 입주 하자 점검, 전세 입주 체크리스트, 계량기 기록, 집 상태 점검, 하자 사진, 이사 점검">
@@ -29,8 +28,8 @@
 <meta name="twitter:description" content="5개 공간 13개 항목을 확인하고 전달 문구를 만드세요.">
 <meta name="twitter:image" content="https://sw391011-png.github.io/move-check/og.png">
 <link rel="icon" href="assets/app-icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css">
-<script defer src="app.js"></script>
+<link rel="stylesheet" href="style.css?v=2">
+<script defer src="app.js?v=2"></script>
 <style>
 .action-tool { box-sizing:border-box; max-inline-size:min(100% - 24px, 65rem); margin:1rem auto; padding:.7rem .9rem; border:1px solid currentColor; border-color:color-mix(in srgb, currentColor 25%, transparent); border-radius:12px; overflow-wrap:anywhere; grid-column:1/-1; }
 .action-tool summary { cursor:pointer; font-weight:700; padding:.25rem 0; }
@@ -78,7 +77,7 @@
     <div class="markers">
       <button type="button" class="marker" id="defects" data-jump="issue">이상 있음 0개</button>
       <button type="button" class="marker" id="photos">사진 0장</button>
-      <button type="button" class="marker" id="unknown" data-jump="unknown">미확인 13개</button>
+      <button type="button" class="marker" id="unknown" data-jump="unknown">미확인 30개</button>
     </div>
     <div class="filters" role="group" aria-label="점검 항목 필터">
       <button type="button" data-filter="all" aria-pressed="true">전체</button>
@@ -86,6 +85,11 @@
       <button type="button" data-filter="issue" aria-pressed="false">이상 있음</button>
     </div>
   </section>
+
+  <aside class="stop-note" id="stop-note" role="note">
+    <b>⚠️ 위험하면 점검을 멈추세요</b>
+    <p>가스 냄새가 나거나, 차단기·콘센트에서 타는 냄새·스파크가 나거나, 천장·배관·벽에서 물이 새는 경우 — <b>점검을 즉시 멈추고</b> 가스 밸브와 전기 차단기를 내린 뒤 관리사무소에 알리세요. 가스 누출 의심 시 가스공사(1544-4500), 정전·전기 화재 위험 시 한국전력(123), 누수는 관리사무소·수도사업소로 연락하고 <b>직접 뜯거나 만지지 마세요</b>.</p>
+  </aside>
 
   <section id="rooms" aria-labelledby="rooms-title">
     <div class="section-title">
@@ -114,6 +118,19 @@
     </div>
   </section>
 
+  <section class="utility" id="after-move" aria-labelledby="after-title">
+    <div class="util-head">
+      <h2 id="after-title">입주 후 할 일 체크 · 캘린더 저장</h2>
+      <p class="muted" id="after-sum">입주일을 정하면 기한(D-day)을 계산해 드려요.</p>
+    </div>
+    <div class="after-top">
+      <label for="move-date">입주일 (전입일)</label>
+      <div class="date-row"><input id="move-date" type="date"><button type="button" class="outline small" id="after-ics">📅 입주 후 할 일 .ics 저장</button></div>
+    </div>
+    <ul class="after-list" id="after-list"></ul>
+    <p class="muted" id="after-status" role="status"></p>
+  </section>
+
   <section class="utility" id="report" aria-labelledby="report-title">
     <p class="eyebrow">직접 확인하고 보내기</p>
     <h2 id="report-title">전달 문구</h2>
@@ -128,14 +145,26 @@
     <p class="status" id="report-status" role="status"></p>
   </section>
 
-  <aside class="ad-slot" aria-label="광고">
-    <span class="ad-label">광고</span>
-    <ins class="adsbygoogle" style="display:block;width:100%;min-height:90px" data-ad-client="ca-pub-1228559005793652" data-ad-format="auto" data-full-width-responsive="true"></ins>
-  </aside>
 
-  <footer>
+  <section class="site-guide" aria-label="도구 안내" style="max-width:760px;margin:18px auto 0;padding:20px 20px 8px;border:1px solid #e5e7eb;border-radius:14px;background:#fbfcfd;font-size:14.5px;line-height:1.75;color:#1f2937">
+<h2 style="font-size:17px;margin:0 0 8px">입주 당일, 30분 안에 끝내는 점검 순서</h2>
+<p style="margin:8px 0">입주 첫날 점검표는 방별 하자·계량기 지침·열쇠 인수 내역을 사진과 함께 남기는 도구예요. 하자는 발견한 날짜가 중요하고, 입주 직후에 찍어 둔 사진이 가장 좋은 증거가 돼요.</p>
+<ul style="margin:8px 0;padding-left:20px">
+<li style="margin:5px 0">계량기: 전기·수도·가스 지침을 사진으로 찍어 두세요. 이사 전후 요금 정산에 쓰여요.</li>
+<li style="margin:5px 0">물: 욕실·주방·세탁기 연결부·베란다 배수를 틀어 보고 누수가 있는지 확인하세요.</li>
+<li style="margin:5px 0">창호·문·벽: 곰팡이, 찍힘, 틈새, 문짝 여닫힘을 방마다 확인하고 사진을 남기세요.</li>
+<li style="margin:5px 0">전기와 열쇠: 콘센트·차단기 작동, 열쇠 개수와 공과금 감사, 하자 보수 접수 기한을 확인하세요.</li>
+</ul>
+<h3 style="font-size:15px;margin:14px 0 6px">자주 묻는 질문</h3>
+<details style="border:1px solid #e5e7eb;border-radius:10px;padding:9px 13px;margin:6px 0;background:#fff"><summary style="font-weight:700;cursor:pointer">하자 보수는 언제까지 신청하나요?</summary><p style="margin:6px 0 2px">계약서에 적힌 하자 보수 기한이 기준이에요. 계약서 내용을 확인하고 기한 안에 관리사무소나 집주인에게 접수하세요.</p></details>
+<details style="border:1px solid #e5e7eb;border-radius:10px;padding:9px 13px;margin:6px 0;background:#fff"><summary style="font-weight:700;cursor:pointer">기록과 사진은 어디에 있나요?</summary><p style="margin:6px 0 2px">기록은 이 브라우저에만 저장돼요. 사진은 기기에 따로 보관하고, 필요하면 백업·인쇄로 남겨 두세요.</p></details>
+<p style="margin:10px 0 0;font-size:13px;color:#6b7280">점검 기준: 입주 당일 하자 확인 항목. 계약서와 관리규약에 적힌 기한·절차를 우선하세요.</p>
+</section>
+
+<footer>
     <p><strong>이 브라우저에만 저장돼요.</strong> 주소, 비밀번호, 주민번호는 입력하지 마세요. 사진에서 우편물이나 개인 정보가 보이지 않는지 확인하세요. 브라우저 데이터를 지우면 기록도 없어질 수 있어요. 전달은 직접 해주세요.</p>
     <button id="clear" type="button" class="outline">이 기기의 기록 지우기</button>
+    <p class="rk-crosslink" style="margin:12px 0 0;font-size:13px;line-height:1.5"><a href="/rankingking/malls/hanssem.html" style="color:inherit;text-decoration:underline">🏆 이사 준비 인기템 — 한샘·다이소 많이 사는 상품 (랭킹킹)</a></p>
   </footer>
 
 <details class="action-tool" id="action-tool" data-app="move-check" data-kind="copy">
@@ -239,14 +268,19 @@
     <div class="item-detail" hidden>
       <label>확인 내용 <input class="item-notes" maxlength="240" placeholder="어디에 어떤 문제가 있는지" autocomplete="off"></label>
       <label class="photo-pick">사진 추가<input type="file" class="photo-input" accept="image/*"></label>
+      <p class="photo-guide">사진은 넣을 때 긴 변 1280px 이하·JPEG 품질 0.78로 자동 압축해 이 기기에 저장해요(원본 20MB 이하, 최대 25장). 제출용 원본은 따로 보관하세요.</p>
       <p class="photo-status" aria-live="polite"></p>
       <div class="photo-list"></div>
     </div>
     <button type="button" class="detail-toggle outline" aria-expanded="false">메모·사진</button>
   </article>
 </template>
-<script>(adsbygoogle=window.adsbygoogle||[]).push({});</script>
-<script>(function(){var a=document.querySelector('.ad-slot'),i=a&&a.querySelector('ins.adsbygoogle');if(!i)return;var f=function(){a.hidden=i.getAttribute('data-ad-status')==='unfilled'};f();if(window.MutationObserver)new MutationObserver(f).observe(i,{attributes:true,attributeFilter:['data-ad-status']});})();</script>
 <script src="/visit.js" defer></script>
+<!-- site-legal:start -->
+<nav class="site-legal" aria-label="사이트 안내" style="display:block;clear:both;text-align:center;padding:14px 16px 28px;font-size:12.5px;line-height:1.8;opacity:.8"><a href="/" style="color:inherit;text-decoration:underline;margin:0 6px">생활 도구 모음</a>·<a href="/about.html" style="color:inherit;text-decoration:underline;margin:0 6px">소개</a>·<a href="/privacy.html" style="color:inherit;text-decoration:underline;margin:0 6px">개인정보처리방침</a>·<a href="/contact.html" style="color:inherit;text-decoration:underline;margin:0 6px">문의</a></nav>
+<!-- site-legal:end -->
+<script src="/bench-ux.js" defer></script>
+
+<nav class="site-trust" aria-label="사이트 운영 정보" style="max-width:900px;margin:0 auto;padding:14px 18px 26px;font-size:13px;line-height:1.7;color:#6b7280;text-align:center"><a href="/" style="color:#1d4ed8;text-decoration:none;margin:0 6px">홈</a> · <a href="/about.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">사이트 소개</a> · <a href="/privacy.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">개인정보처리방침</a> · <a href="/terms.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">이용약관</a> · <a href="/contact.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">문의·오류 신고</a></nav>
 </body>
 </html>

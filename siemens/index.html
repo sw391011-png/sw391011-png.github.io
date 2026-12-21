@@ -15,7 +15,7 @@
     window.__PD_ERRORS.push({ type: 'rejection', msg: String((e.reason && e.reason.message) || e.reason || '') });
   });
 </script>
-<meta name="description" content="지멘스 알람 한글 해석 — SINAMICS G120·S120·V20·S210·V90 드라이브 F/A 코드 270여 개를 한글 원인·조치와 공식 매뉴얼 쪽수로 찾는 현장용 코드 사전. 모델 필터(G120C 분리), 주문번호(MLFB) 자동 인식, STW1 조립기, 4-20mA·0-10V·PT100·rpm↔Hz 환산, 서보 이동거리·기어비 보정, 전자캠(Cam) 데이터 계산기, WinCC Unified(JavaScript 치트시트·인증서·연결)와 KTP Mobile 패널(접속함 Box ID·F주소·안전 회로) 가이드, 하드웨어 가이드(ET 200SP BaseUnit 전위 그룹·서버 모듈, 디지털 입력 Sink/Source, 아날로그 2선/4선, G120C/V90/S210 STO·제동저항·Brake Relay, PROFINET 100m·8선·MRP·EMC 실드), 파라미터 30선, 고장 일지 CSV, S7-1200/1500 LED 진단, 인쇄 지원.">
+<meta name="description" content="지멘스 알람 한글 해석 — SINAMICS G120·S120·V20·S210·V90 드라이브의 F30001·F07011·F07901·F30027 코드를 한글 원인·조치로 찾는 PLC 닥터. 모델 필터, MLFB 자동 인식, 전자캠·서보 보정, WinCC·KTP 가이드 포함.">
 <meta name="keywords" content="ET 200SP BaseUnit, 서버 모듈, STO 결선, 제동저항 접지, PROFINET 100m, EMC 실드, 지멘스 알람 한글 해석, SINAMICS F30001, F07011, F07802, F07901, F30027, G120 알람, S120 고장코드, V20 Fault, V90 알람, S210, PROFINET BF, MC_Power ErrorID, S7-1200 LED">
 <meta name="author" content="PLC 닥터">
 <meta name="theme-color" content="#0b0f14">
@@ -31,14 +31,19 @@
 <meta property="og:url" content="https://sw391011-png.github.io/siemens/">
 <meta property="og:site_name" content="PLC 닥터">
 <meta property="og:locale" content="ko_KR">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://sw391011-png.github.io/siemens/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="지멘스 알람 한글 해석 — PLC 닥터">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://sw391011-png.github.io/siemens/og.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230b0f14'/%3E%3Cpath d='M22 34h56M22 50h56M22 66h56' stroke='%23f5a524' stroke-width='7' stroke-linecap='round'/%3E%3Ccircle cx='36' cy='34' r='9' fill='%230b0f14' stroke='%2300c2a8' stroke-width='5'/%3E%3Ccircle cx='64' cy='50' r='9' fill='%230b0f14' stroke='%2300c2a8' stroke-width='5'/%3E%3Ccircle cx='44' cy='66' r='9' fill='%230b0f14' stroke='%2300c2a8' stroke-width='5'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="./icon-180.png">
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="stylesheet" href="./assets/style.css?v=3.2.0">
-<link rel="stylesheet" href="./assets/cam.css?v=3.2.0">
-<link rel="stylesheet" href="./assets/hmi.css?v=3.2.0">
-<link rel="stylesheet" href="./assets/hw.css?v=3.2.0">
+<link rel="stylesheet" href="./assets/style.css?v=3.3.1">
+<link rel="stylesheet" href="./assets/cam.css?v=3.3.0">
+<link rel="stylesheet" href="./assets/hmi.css?v=3.3.1">
+<link rel="stylesheet" href="./assets/hw.css?v=3.3.0">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebApplication","name":"PLC 닥터","url":"https://sw391011-png.github.io/siemens/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","browserRequirements":"JavaScript 지원 브라우저","inLanguage":"ko","description":"지멘스 SINAMICS G120·S120·V20·S210·V90 드라이브 알람·고장 코드를 한글 원인·조치와 공식 매뉴얼 쪽수로 검색하는 현장용 코드 사전입니다.","alternateName":"지멘스 알람 한글 해석","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"featureList":["지멘스 알람 한글 해석","모델 필터(V20·G120·S120·S210·V90)","주문번호(MLFB) 자동 인식","코드별 정적 페이지","S7-1200/S7-1500 LED 진단","4-20mA·아날로그 환산 계산기","모터 정격전류 계산기","인쇄용 목록·PDF","전자캠(Cam) 데이터 계산기","WinCC Unified 스크립트·인증서 가이드","KTP Mobile 접속함·안전 회로 가이드","하드웨어 가이드(ET 200SP BaseUnit·서버 모듈)","디지털 입력 Sink/Source 결선","STO·제동저항·Brake Relay 결선","PROFINET 케이블·EMC 실드 접지"]}
 </script>
@@ -56,6 +61,19 @@
 .action-tool button { justify-self:start; padding:.5rem .75rem; min-height:2.75rem; font:inherit; color:inherit; background:transparent; border:1px solid currentColor; border-radius:8px; cursor:pointer; }
 .action-tool [hidden] { display:none; }
 .action-tool output { font-weight:600; }
+
+/* ==== bench-ux 2026-12-21: 공통 접근성·터치 타깃·표 스크롤 힌트 ==== */
+.bench-scrollwrap{position:relative;max-width:100%}
+.bench-tbl-hint{display:none;margin:0 0 6px;font-size:12.5px;font-weight:700;line-height:1.4;text-align:right;opacity:.78}
+.bench-scrollwrap.is-overflow>.bench-tbl-hint{display:block}
+.bench-scrollwrap.is-overflow::after{content:"";position:absolute;top:0;right:0;bottom:0;width:28px;pointer-events:none;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.92));border-radius:0 12px 12px 0;z-index:1}
+@media (prefers-color-scheme:dark){.bench-scrollwrap.is-overflow::after{background:linear-gradient(90deg,rgba(24,24,28,0),rgba(24,24,28,.9))}}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+.foot-links{flex-wrap:wrap;gap:4px 10px}
+.foot-links a,.site-legal a{display:inline-flex;align-items:center;min-height:44px;padding-inline:4px}
+.chip-sm,.mode-tab,.tab,.cat-tab{min-height:44px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;scroll-behavior:auto !important}}
+
 </style>
 </head>
 <body>
@@ -82,6 +100,7 @@
     <button class="navbtn" data-view="triage" type="button">증상 진단</button>
     <button class="navbtn" data-view="zsw" type="button">상태워드</button>
     <button class="navbtn" data-view="calc" type="button">계산기</button>
+    <button class="navbtn" data-view="drive" type="button">드라이브 표</button>
     <button class="navbtn" data-view="hmi" type="button">HMI</button>
     <button class="navbtn" data-view="hw" type="button">하드웨어</button>
     <button class="navbtn" data-view="dict" type="button">사전</button>
@@ -800,6 +819,37 @@ let s = Number(Tags("Tag_Temp").Read()).toFixed(1) + " ℃";</code></pre>
   </section>
 
   <!-- ================= 사전(파라미터·용어) ================= -->
+  <!-- ================= 드라이브 패밀리·r0949 비트 ================= -->
+  <section class="view" id="view-drive" aria-label="드라이브 패밀리 표와 r0949 비트 해석기" hidden>
+    <div class="pagehead">
+      <p class="eyebrow">DRIVE FAMILY · r0949</p>
+      <h2>패밀리별 <em>반응·확인 표</em>와 r0949 비트 해석</h2>
+      <p>공식 매뉴얼(G120C·S120·S210·V90·V20)에서 확인한 정지 반응(rx)·확인(ack)과 고장값(r0949) 비트를 표로 모았습니다. 실제 조치는 해당 장비의 매뉴얼 판본과 현장 안전 규정을 따르세요.</p>
+    </div>
+    <div class="card-panel">
+      <h3>패밀리별 반응·확인 요약</h3>
+      <div class="tbl-wrap" id="familyTable"></div>
+      <p class="mini">반응·확인 열은 각 패밀리 매뉴얼 항목에서 가장 많이 나온 값을 순서대로 보여줍니다. 코드마다 다를 수 있으니 코드 상세의 "패밀리별 반응·확인 표"에서 확인하세요.</p>
+    </div>
+    <div class="card-panel" id="bitTool">
+      <h3>r0949 fault value 비트 해석기</h3>
+      <p class="mini">고장 코드(F…) 매뉴얼의 "Fault value (r0949, interpret binary)" 를 풀어줍니다. 10진수·16진수(0x…)·2진수(0b…)를 넣어 보세요.</p>
+      <div class="bit-grid">
+        <label for="bitCode">고장 코드<select id="bitCode" aria-label="r0949 비트 정의가 있는 고장 코드"></select></label>
+        <label for="bitVal">r0949 값<input id="bitVal" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="예: 256 · 0x0101 · 0b100000000" aria-describedby="bitHint"></label>
+      </div>
+      <div class="seg" id="bitBase" role="group" aria-label="입력 진법">
+        <button type="button" data-base="auto" class="is-on">자동</button>
+        <button type="button" data-base="10">10진</button>
+        <button type="button" data-base="16">16진</button>
+        <button type="button" data-base="2">2진</button>
+      </div>
+      <div class="calc-out" id="bitOut" aria-live="polite"></div>
+      <div id="bitBits" class="bit-bits"></div>
+      <p class="mini" id="bitHint"></p>
+    </div>
+  </section>
+
   <section class="view" id="view-dict" aria-label="파라미터·용어 사전" hidden>
     <div class="pagehead">
       <p class="eyebrow">QUICK REFERENCE</p>
@@ -893,6 +943,7 @@ let s = Number(Tags("Tag_Temp").Read()).toFixed(1) + " ℃";</code></pre>
       <a href="https://sw391011-png.github.io/" target="_blank" rel="noopener">다른 도구</a>
       <span>검증일 2026-12-16</span>
     </div>
+    <p class="rk-crosslink" style="margin:12px 0 0;font-size:13px;line-height:1.5"><a href="/rankingking/" style="color:inherit;text-decoration:underline">🏆 오늘 17개 쇼핑몰에서 제일 많이 팔린 상품 — 랭킹킹</a></p>
   </footer>
 
 <details class="action-tool" id="action-tool" data-app="siemens" data-kind="copy">
@@ -983,14 +1034,21 @@ let s = Number(Tags("Tag_Temp").Read()).toFixed(1) + " ℃";</code></pre>
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="./assets/data.js?v=3.2.0"></script>
-<script src="./assets/drivecodes.js?v=3.2.0"></script>
-<script src="./assets/v3data.js?v=3.2.0"></script>
-<script src="./assets/app.js?v=3.2.0"></script>
-<script src="./assets/v3.js?v=3.2.0"></script>
-<script src="./assets/cam.js?v=3.2.0"></script>
-<script src="./assets/hmi.js?v=3.2.0"></script>
-<script src="./assets/hw.js?v=3.2.0"></script>
+<script src="./assets/data.js?v=3.3.0"></script>
+<script src="./assets/drivecodes.js?v=3.3.0"></script>
+<script src="./assets/v3data.js?v=3.3.0"></script>
+<script src="./assets/app.js?v=3.3.0"></script>
+<script src="./assets/v3.js?v=3.3.0"></script>
+<script src="./assets/cam.js?v=3.3.0"></script>
+<script src="./assets/hmi.js?v=3.3.0"></script>
+<script src="./assets/hw.js?v=3.3.0"></script>
+<script src="./assets/drive-tools.js?v=3.3.0"></script>
 <script src="/visit.js" defer></script>
+<!-- site-legal:start -->
+<nav class="site-legal" aria-label="사이트 안내" style="display:block;clear:both;text-align:center;padding:14px 16px 28px;font-size:12.5px;line-height:1.8;opacity:.8"><a href="/" style="color:inherit;text-decoration:underline;margin:0 6px">생활 도구 모음</a>·<a href="/about.html" style="color:inherit;text-decoration:underline;margin:0 6px">소개</a>·<a href="/privacy.html" style="color:inherit;text-decoration:underline;margin:0 6px">개인정보처리방침</a>·<a href="/contact.html" style="color:inherit;text-decoration:underline;margin:0 6px">문의</a></nav>
+<!-- site-legal:end -->
+<script src="/bench-ux.js" defer></script>
+
+<nav class="site-trust" aria-label="사이트 운영 정보" style="max-width:900px;margin:0 auto;padding:14px 18px 26px;font-size:13px;line-height:1.7;color:#6b7280;text-align:center"><a href="/" style="color:#1d4ed8;text-decoration:none;margin:0 6px">홈</a> · <a href="/about.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">사이트 소개</a> · <a href="/privacy.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">개인정보처리방침</a> · <a href="/terms.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">이용약관</a> · <a href="/contact.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">문의·오류 신고</a></nav>
 </body>
 </html>

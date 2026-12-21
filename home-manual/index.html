@@ -6,7 +6,6 @@
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#502bb5">
 <meta name="google-adsense-account" content="ca-pub-1228559005793652">
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1228559005793652" crossorigin="anonymous"></script>
 <title>우리집 사용설명서 — 수도 밸브·차단기·가전 모델·관리실 연락처 카드</title>
 <meta name="description" content="수도 밸브 위치, 차단기함, 가전 모델, 관리사무소 연락처를 카드로 정리하고 필요한 카드만 골라 가족에게 복사·인쇄하세요. 백업 파일로 다른 기기에도 옮길 수 있습니다.">
 <meta name="keywords" content="우리집 사용설명서, 수도 밸브 위치, 차단기함 위치, 가전 모델 확인, 관리사무소 연락처, 집 정보 정리, 가족 공유">
@@ -27,7 +26,7 @@
 <meta name="twitter:description" content="수도 밸브·차단기·가전 모델·연락처 카드를 만들고 필요한 카드만 가족에게 전달하세요.">
 <meta name="twitter:image" content="https://sw391011-png.github.io/home-manual/og.png">
 <link rel="stylesheet" href="style.css?v=2">
-<script src="app.js?v=2" defer></script>
+<script src="app.js?v=3" defer></script>
 <link rel="icon" href="assets/app-icon.svg" type="image/svg+xml">
 <style>
 .action-tool { box-sizing:border-box; max-inline-size:min(100% - 24px, 65rem); margin:1rem auto; padding:.7rem .9rem; border:1px solid currentColor; border-color:color-mix(in srgb, currentColor 25%, transparent); border-radius:12px; overflow-wrap:anywhere; grid-column:1/-1; }
@@ -88,6 +87,19 @@
         <button type="button" data-filter="contact" aria-pressed="false">연락처</button>
         <button type="button" data-filter="other" aria-pressed="false">기타</button>
       </div>
+      <div class="filter space-filter" role="group" aria-label="공간 분류">
+        <button type="button" data-space="all" aria-pressed="true">공간 전체</button>
+        <button type="button" data-space="현관" aria-pressed="false">현관</button>
+        <button type="button" data-space="거실" aria-pressed="false">거실</button>
+        <button type="button" data-space="주방" aria-pressed="false">주방</button>
+        <button type="button" data-space="욕실" aria-pressed="false">욕실</button>
+        <button type="button" data-space="다용도실" aria-pressed="false">다용도실</button>
+        <button type="button" data-space="베란다" aria-pressed="false">베란다</button>
+        <button type="button" data-space="방" aria-pressed="false">방</button>
+        <button type="button" data-space="벽장" aria-pressed="false">벽장</button>
+        <button type="button" data-space="기타" aria-pressed="false">기타</button>
+      </div>
+      <div class="due-strip" id="dueStrip" hidden></div>
       <p id="count" class="muted" role="status"></p>
       <ul id="cards"></ul>
       <div class="empty" id="empty" hidden>
@@ -125,10 +137,6 @@
 
   <p id="status" class="status" role="status"></p>
 
-  <aside class="ad" aria-label="광고">
-    <span class="ad-label">광고</span>
-    <ins class="adsbygoogle" style="display:block;width:100%;min-height:90px" data-ad-client="ca-pub-1228559005793652" data-ad-format="auto" data-full-width-responsive="true"></ins>
-  </aside>
 
   <section id="print-zone" aria-label="인쇄 미리보기"></section>
 
@@ -211,7 +219,23 @@
 
 </main>
 
-<footer class="wrap">우리집 안내서 · 위치와 연락처는 바뀔 수 있어요. 확인한 날짜를 함께 남겨 두세요.</footer>
+<section class="site-guide" aria-label="도구 안내" style="max-width:760px;margin:18px auto 0;padding:20px 20px 8px;border:1px solid #e5e7eb;border-radius:14px;background:#fbfcfd;font-size:14.5px;line-height:1.75;color:#1f2937">
+<h2 style="font-size:17px;margin:0 0 8px">이사한 집, 위치를 적어 두면 좋은 것</h2>
+<p style="margin:8px 0">우리집 사용설명서는 수도 밸브·분전함 차단기·관리실 연락처처럼 집마다 다른 위치와 번호를 기록해 두는 카드예요. 정전·누수 때 찾느라 헤매지 않도록 확인한 날짜와 사진을 함께 남겨요.</p>
+<ul style="margin:8px 0;padding-left:20px">
+<li style="margin:5px 0">수도 메인 밸브: 베란다·욕실·싱크대 아래 중 어디에 있는지 적고, 잠그는 방향을 메모해 두세요.</li>
+<li style="margin:5px 0">분전함: 누전 차단기가 방마다 어느 것인지 표시하고, 차단기 올림·내림 방향을 확인하세요.</li>
+<li style="margin:5px 0">가스 중간 밸브와 보일러: 모델 이름과 에러 코드를 적어 두면 서비스 센터에 문의할 때 도움이 돼요.</li>
+<li style="margin:5px 0">관리사무소·경비실·인터넷·정수기 기사님 번호를 함께 적어 두세요.</li>
+</ul>
+<h3 style="font-size:15px;margin:14px 0 6px">자주 묻는 질문</h3>
+<details style="border:1px solid #e5e7eb;border-radius:10px;padding:9px 13px;margin:6px 0;background:#fff"><summary style="font-weight:700;cursor:pointer">기록한 정보는 어디에 저장되나요?</summary><p style="margin:6px 0 2px">이 브라우저 저장소에만 저장돼요. 서버로 보내지 않으므로 다른 기기와 자동으로 맞춰지지는 않아요.</p></details>
+<details style="border:1px solid #e5e7eb;border-radius:10px;padding:9px 13px;margin:6px 0;background:#fff"><summary style="font-weight:700;cursor:pointer">이사하면 어떻게 옮기나요?</summary><p style="margin:6px 0 2px">백업 버튼으로 파일을 받아 두거나 화면을 인쇄·캡처해 두세요. 브라우저 데이터를 지우면 기록도 함께 사라져요.</p></details>
+<p style="margin:10px 0 0;font-size:13px;color:#6b7280">기록 기준: 직접 확인한 위치와 번호. 건물마다 설비 위치가 다르니 계약·입주 안내와 함께 확인하세요.</p>
+</section>
+
+<footer class="wrap">우리집 안내서 · 위치와 연락처는 바뀔 수 있어요. 확인한 날짜를 함께 남겨 두세요.  <p class="rk-crosslink" style="margin:12px 0 0;font-size:13px;line-height:1.5"><a href="/rankingking/malls/daiso.html" style="color:inherit;text-decoration:underline">🏆 살림템 인기순위 — 다이소·한샘 많이 사는 상품 (랭킹킹)</a></p>
+</footer>
 
 <dialog id="editor" aria-labelledby="edit-title">
   <form id="edit-form">
@@ -229,8 +253,34 @@
     </select>
     <label for="place" id="place-label">위치</label>
     <input id="place" maxlength="110" placeholder="예: 현관 옆 벽장 위쪽">
+    <label for="room">공간 분류 <span class="muted">(선택)</span></label>
+    <select id="room">
+      <option value="">공간 선택 없음</option>
+      <option value="현관">현관</option>
+      <option value="거실">거실</option>
+      <option value="주방">주방</option>
+      <option value="욕실">욕실</option>
+      <option value="다용도실">다용도실</option>
+      <option value="베란다">베란다</option>
+      <option value="방">방</option>
+      <option value="벽장">벽장</option>
+      <option value="기타">기타</option>
+    </select>
+    <label for="phone">전화번호 <span class="muted">(연락처 카드에서 바로 걸기, 선택)</span></label>
+    <input id="phone" type="tel" inputmode="tel" maxlength="20" placeholder="예: 02-1234-5678" autocomplete="off">
     <label for="checked">확인한 날짜 <span class="muted">(선택)</span></label>
     <input id="checked" type="text" inputmode="numeric" maxlength="14" placeholder="예: 2026-12-06" autocomplete="off">
+    <label for="cycle">관리 주기 <span class="muted">(확인한 날짜 기준으로 다음 할 일 D-day 계산)</span></label>
+    <select id="cycle">
+      <option value="0">주기 없음</option>
+      <option value="1">매월 (1개월)</option>
+      <option value="3">3개월마다</option>
+      <option value="6">6개월마다</option>
+      <option value="12">1년마다</option>
+      <option value="24">2년마다</option>
+    </select>
+    <label for="warranty">보증 만료일 <span class="muted">(가전 등, 선택)</span></label>
+    <input id="warranty" type="text" inputmode="numeric" maxlength="14" placeholder="예: 2028-03-31" autocomplete="off">
     <label for="memo">상세 메모</label>
     <textarea id="memo" rows="3" maxlength="500" placeholder="찾는 방법이나 참고 정보를 쓰세요. 비밀번호·출입코드는 쓰지 마세요."></textarea>
     <div class="dialog-actions">
@@ -240,8 +290,12 @@
   </form>
 </dialog>
 
-<script>(adsbygoogle=window.adsbygoogle||[]).push({});</script>
-<script>(function(){var a=document.querySelector('.ad'),i=a&&a.querySelector('ins.adsbygoogle');if(!i)return;var f=function(){a.hidden=i.getAttribute('data-ad-status')==='unfilled';};f();if(window.MutationObserver)new MutationObserver(f).observe(i,{attributes:true,attributeFilter:['data-ad-status']});})();</script>
 <script src="/visit.js" defer></script>
+<!-- site-legal:start -->
+<nav class="site-legal" aria-label="사이트 안내" style="display:block;clear:both;text-align:center;padding:14px 16px 28px;font-size:12.5px;line-height:1.8;opacity:.8"><a href="/" style="color:inherit;text-decoration:underline;margin:0 6px">생활 도구 모음</a>·<a href="/about.html" style="color:inherit;text-decoration:underline;margin:0 6px">소개</a>·<a href="/privacy.html" style="color:inherit;text-decoration:underline;margin:0 6px">개인정보처리방침</a>·<a href="/contact.html" style="color:inherit;text-decoration:underline;margin:0 6px">문의</a></nav>
+<!-- site-legal:end -->
+<script src="/bench-ux.js" defer></script>
+
+<nav class="site-trust" aria-label="사이트 운영 정보" style="max-width:900px;margin:0 auto;padding:14px 18px 26px;font-size:13px;line-height:1.7;color:#6b7280;text-align:center"><a href="/" style="color:#1d4ed8;text-decoration:none;margin:0 6px">홈</a> · <a href="/about.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">사이트 소개</a> · <a href="/privacy.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">개인정보처리방침</a> · <a href="/terms.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">이용약관</a> · <a href="/contact.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">문의·오류 신고</a></nav>
 </body>
 </html>

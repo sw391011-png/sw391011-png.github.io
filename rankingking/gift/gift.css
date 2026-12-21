@@ -1,0 +1,6 @@
+.g-step{border:0;margin:1.1rem 0 0;padding:0}.g-step legend{font-weight:800;margin-bottom:.5rem;padding:0}
+.g-chips{display:flex;flex-wrap:wrap;gap:.45rem}
+.g-chips button{min-height:44px;padding:.5rem .9rem;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink);font-weight:700}
+.g-chips button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+#gGo{margin-top:1.4rem}#gGo:disabled{opacity:.45;cursor:not-allowed}
+#gMore{margin-top:.2rem}

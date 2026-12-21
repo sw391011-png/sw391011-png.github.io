@@ -190,6 +190,7 @@
     renderSteps();
     // 신고
     renderReport(res);
+    renderLookup();
     $("disc").textContent = T("res.disclaim");
   }
 
@@ -242,6 +243,85 @@
       a.textContent = "↗ " + u.label;
       web.appendChild(a);
     });
+  }
+
+  /* ---------- 입력값 추출 → 공식 조회 딥링크 ---------- */
+  function extractIOCs(text) {
+    const src0 = String(text || "");
+    const out = [];
+    const seen = {};
+    function overlaps(v) {
+      return out.some(o => o.value === v || o.value.indexOf(v) !== -1 || v.indexOf(o.value) !== -1);
+    }
+    function add(type, value, href, label) {
+      const key = type + ":" + value;
+      if (!value || seen[key] || overlaps(value)) return;
+      seen[key] = 1;
+      out.push({ type: type, value: value, href: href, label: label });
+    }
+    const policeU = "https://cyberbureau.police.go.kr/mobile/tm/sub/sub_02.jsp";
+    const cheatU = "https://thecheat.co.kr/";
+    // 이메일
+    (src0.match(/[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}/g) || []).forEach(v => add("이메일", v, cheatU, "더치트"));
+    // 링크
+    (src0.match(/(?:https?:\/\/|www\.)[^\s<>"']+/gi) || []).forEach(v => {
+      const clean = v.replace(/[),.\]]+$/, "");
+      let host = clean; try { host = new URL(/^www\./i.test(clean) ? "http://" + clean : clean).hostname; } catch (e) {}
+      add("링크", host.replace(/^www\./, ""), policeU, "사이버안전지킴이");
+    });
+    // 전화번호 (URL·이메일 제거한 본문에서)
+    const src = src0.replace(/(?:https?:\/\/|www\.)[^\s<>"']+/gi, " ").replace(/[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}/g, " ");
+    // 휴대폰 먼저
+    (src.match(/(?:\+?82[-\s.]?)?0?1[016789][-\s.]?\d{3,4}[-\s.]?\d{4}/g) || []).forEach(v => {
+      const d = v.replace(/\D/g, "");
+      if (d.length >= 10 && d.length <= 12) add("전화", v.trim(), cheatU, "더치트");
+    });
+    // 유선·대표번호
+    (src.match(/\b(?:0[2-6][0-9]?|070|1[5-9]\d{2})[-\s.]?\d{3,4}[-\s.]?\d{4}\b/g) || []).forEach(v => {
+      const d = v.replace(/\D/g, "");
+      if (d.length >= 9 && d.length <= 11) add("전화", v.trim(), cheatU, "더치트");
+    });
+    // 계좌번호 (하이픈 포함, 10~16자리, 휴대폰 번호 제외)
+    (src.match(/\b\d{2,6}[-–]\d{2,6}[-–]\d{2,8}(?:[-–]\d{1,4})?\b/g) || []).forEach(v => {
+      const d = v.replace(/\D/g, "");
+      if (d.length < 10 || d.length > 16) return;
+      if (/^01[016789]/.test(d)) return;
+      add("계좌", v, policeU, "사이버안전지킴이");
+    });
+    return out.slice(0, 8);
+  }
+  function renderLookup() {
+    const box = $("lookupBox"); if (!box) return;
+    const list = $("lookupList");
+    const items = extractIOCs($("text").value);
+    if (!items.length) { box.hidden = true; list.innerHTML = ""; return; }
+    box.hidden = false;
+    list.innerHTML = "";
+    items.forEach(it => {
+      const li = document.createElement("li");
+      const t = document.createElement("span"); t.className = "lk-t"; t.textContent = it.type;
+      const v = document.createElement("b"); v.textContent = it.value;
+      const cp = document.createElement("button"); cp.type = "button"; cp.textContent = "📋 복사";
+      cp.setAttribute("aria-label", it.value + " 복사");
+      cp.addEventListener("click", async () => {
+        try { await navigator.clipboard.writeText(it.value); toast(T("sh.done") || "복사했어요"); } catch (e) { toast("복사가 안 되면 길게 눌러 복사하세요"); }
+      });
+      const a = document.createElement("a"); a.href = it.href; a.target = "_blank"; a.rel = "noopener nofollow";
+      a.textContent = "복사하고 " + it.label + " 열기 ↗";
+      a.addEventListener("click", () => {
+        try { navigator.clipboard.writeText(it.value); } catch (e) {}
+      });
+      li.append(t, v, cp, a);
+      list.appendChild(li);
+    });
+  }
+  function shareResultUrl() {
+    const text = $("text").value.trim();
+    let url = location.origin + location.pathname + "?lang=" + lang;
+    if (text) {
+      try { url += "&s=" + encodeURIComponent(btoa(unescape(encodeURIComponent(text)))); } catch (e) {}
+    }
+    return url;
   }
 
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -345,6 +425,13 @@
       try { await navigator.clipboard.writeText(url); } catch (e) { }
       toast(T("sh.done"));
     });
+    if ($("shareResult")) $("shareResult").addEventListener("click", async () => {
+      const url = shareResultUrl();
+      let ok = false;
+      try { await navigator.clipboard.writeText(url); ok = true; } catch (e) { }
+      if (!ok) { try { window.prompt("결과 링크를 복사하세요", url); } catch (e) {} }
+      toast(ok ? "결과 링크를 복사했어요" : "결과 링크를 열었어요");
+    });
   }
 
   /* ---------- 시작 ---------- */
@@ -364,6 +451,10 @@
     setTimeout(hideAdIfUnfilled, 2500);
     setTimeout(hideAdIfUnfilled, 6000);
     const hc = $("heroCount"); if (hc) hc.textContent = String(D.types.length);
+    const bl = document.querySelector(".brandline");
+    if (bl && D.meta) bl.innerHTML = "SCAMCHECK · " + D.types.length + " types · <span title=\"패턴 버전\">v" + esc(D.meta.version || "1.0.0") + "</span>";
+    const fu = $("footUpdated");
+    if (fu && D.meta) fu.textContent = "패턴 데이터 v" + (D.meta.version || "1.0.0") + " · 갱신 " + (D.meta.updated || "2026-12");
     // 폰트 준비(카드 렌더 대비)
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => {});
   }

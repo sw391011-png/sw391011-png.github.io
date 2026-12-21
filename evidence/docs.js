@@ -240,16 +240,31 @@ window.EBD = (function () {
   }
 
   /* ---------- 4. 증거 자료 목록 ---------- */
+  function kbText(n) {
+    if (!n) return "";
+    if (n >= 1024 * 1024) return (n / 1024 / 1024).toFixed(1) + "MB";
+    return Math.max(1, Math.round(n / 1024)) + "KB";
+  }
   function evidence(ctx, T) {
     var rows = ctx.events.slice().sort(function (a, b) { return a.at < b.at ? -1 : 1; });
+    var fileCount = 0, totalBytes = 0;
     var table = rows.length
-      ? '<table class="d-table d-table-ev"><thead><tr><th class="c-no">연번</th><th>자료명</th><th class="c-date">취득 일시</th><th class="c-type">형태</th><th class="c-attach">첨부</th></tr></thead><tbody>' +
+      ? '<table class="d-table d-table-ev"><thead><tr><th class="c-no">파일번호</th><th>자료명</th><th class="c-date">취득 일시</th><th class="c-type">형태</th><th class="c-attach">첨부 파일</th></tr></thead><tbody>' +
         rows.map(function (e, i) {
-          var imgs = (e.images || []).length;
-          return "<tr><td class=\"c-no\">" + (i + 1) + "</td><td><b>" + T(e.title) + "</b>" +
+          var imgs = e.images || [];
+          var no = "E-" + ("0" + (i + 1)).slice(-2);
+          var detail = imgs.map(function (id, k) {
+            var info = ctx.imgInfo ? ctx.imgInfo(id) : null;
+            if (info && info.size) totalBytes += info.size;
+            fileCount++;
+            var nm = info && info.name ? clip(info.name, 20) + " " : "";
+            var sz = info && info.size ? kbText(info.size) : "";
+            return no + "-" + (k + 1) + " " + esc(nm) + (sz ? "(" + sz + ")" : "");
+          }).join("<br>");
+          return "<tr><td class=\"c-no\">" + no + "</td><td><b>" + T(e.title) + "</b>" +
             (e.detail ? '<div class="d-sub">' + T(clip(e.detail, 44)) + "</div>" : "") +
             "</td><td>" + dateTime(e.at) + "</td><td class=\"c-type\">" + T(ctx.eventLabel(e.type)) + "</td><td class=\"c-attach\">" +
-            (imgs ? "파일 " + imgs : "원본 보관") + "</td></tr>";
+            (imgs.length ? "파일 " + imgs.length + "개<br>" + detail : "원본 보관") + "</td></tr>";
         }).join("") + "</tbody></table>"
       : '<p class="d-p d-empty">아직 기록이 없습니다.</p>';
 
@@ -267,6 +282,7 @@ window.EBD = (function () {
       '<section class="d-sec"><p class="d-p">아래 자료는 위 사건과 관련하여 본인이 수집·보관한 기록입니다. 총 <b>' + rows.length + "건</b>" +
       (summary ? " (" + summary + ")" : "") + "이며, ‘첨부’ 표시가 있는 자료는 이미지 파일로 함께 보관하고 있습니다.</p></section>" +
       '<section class="d-sec">' + table + "</section>" +
+      (fileCount ? '<p class="d-note">※ 첨부 파일 ' + fileCount + '개 · 합계 약 ' + kbText(totalBytes) + '. 증거함은 사진을 넣을 때 긴 변 1800px 이하·JPEG 품질 0.86으로 자동 압축합니다(1.2MB 미만 원본은 그대로 두고, 1장당 20MB까지만 첨부). 제출용은 파일번호(E-01-1 등)를 원본 파일 이름 앞에 붙여 두면 찾기 쉬워요.</p>' : '') +
       '<p class="d-note">※ 제출 시 사진 파일 이름과 촬영 일시가 함께 남도록 원본을 첨부하세요. 상대방의 개인정보가 포함된 자료는 제출 범위를 확인한 뒤 첨부하세요.</p>' +
       signBlock(T, ctx.caseObj.my.name) +
       docFooter("");

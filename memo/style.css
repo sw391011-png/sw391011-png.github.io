@@ -601,3 +601,18 @@ html[data-theme="dark"] .toast { background: #f0f2f8; color: #12151d; }
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 6px; border: 3px solid transparent; background-clip: content-box; }
 ::-webkit-scrollbar-track { background: transparent; }
+
+/* 요약 항목 → 원문 줄·오디오 위치 이동, 규칙 기반 안내 (2026-12-21) */
+.memo-note { margin: 10px 0 0; font-size: 11.8px; line-height: 1.6; color: var(--muted); }
+.memo-note b { color: var(--ink-2); }
+.review-audio { width: 100%; margin-top: 8px; }
+.opt .jump { flex: none; border: 1px solid var(--line); background: var(--surface-2); color: var(--accent); font-size: 10.5px; font-weight: 700; font-variant-numeric: tabular-nums; padding: 2px 6px; border-radius: 7px; cursor: pointer; min-height: 24px; }
+.opt .jump:hover { border-color: var(--accent); }
+.line-item.jump-hit { background: color-mix(in srgb, var(--accent) 14%, transparent); border-radius: 8px; box-shadow: 0 0 0 2px var(--accent); }
+.detail-item[data-at] { cursor: pointer; }
+.detail-item[data-at]:hover { color: var(--accent); }
+.detail-item .at { font-size: 10.5px; color: var(--faint); font-variant-numeric: tabular-nums; margin-left: 6px; }
+.tr-lines { display: grid; gap: 3px; }
+.tr-line { display: block; padding: 3px 6px; border-radius: 6px; }
+.tr-line em { font-style: normal; font-size: 10.5px; color: var(--faint); font-variant-numeric: tabular-nums; margin-right: 7px; }
+.tr-line.jump-hit { background: color-mix(in srgb, var(--accent) 16%, transparent); box-shadow: 0 0 0 1.5px var(--accent); }

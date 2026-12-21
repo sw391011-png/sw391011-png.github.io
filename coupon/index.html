@@ -4,13 +4,23 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="google-adsense-account" content="ca-pub-1228559005793652">
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1228559005793652" crossorigin="anonymous"></script>
 <meta name="theme-color" content="#ffffff" />
 <title>쿠폰픽 — 오늘 바로 쓸 수 있는 할인 모음</title>
 <meta name="description" content="편의점·카페·배달·쇼핑·페이 혜택까지, 오늘 실제로 진행 중인 할인만 직접 확인해 모았습니다. 마감 임박순으로 보고 공식 페이지로 바로 이동하세요." />
 <meta property="og:title" content="쿠폰픽 — 오늘 바로 쓸 수 있는 할인 모음" />
 <meta property="og:description" content="오늘 실제로 진행 중인 국내 할인·프로모션을 매일 확인해 정리합니다." />
 <meta property="og:type" content="website" />
+<meta property="og:url" content="https://sw391011-png.github.io/coupon/" />
+<meta property="og:site_name" content="쿠폰픽" />
+<meta property="og:locale" content="ko_KR" />
+<meta property="og:image" content="https://sw391011-png.github.io/coupon/og.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="쿠폰픽 — 오늘 바로 쓸 수 있는 할인 모음" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="쿠폰픽 — 오늘 바로 쓸 수 있는 할인 모음" />
+<meta name="twitter:description" content="오늘 실제로 진행 중인 국내 할인·프로모션을 매일 확인해 정리합니다." />
+<meta name="twitter:image" content="https://sw391011-png.github.io/coupon/og.png" />
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏷️</text></svg>" />
 <link rel="stylesheet" href="./style.css" />
 <style>
@@ -68,6 +78,17 @@
   <section class="filters" aria-label="필터">
     <div class="chips" id="categoryChips" role="tablist" aria-label="카테고리"></div>
 
+    <div class="kw-bar" aria-label="관심 키워드 알림">
+      <div class="kw-row">
+        <label class="sr-only" for="keywordInput">관심 키워드</label>
+        <input id="keywordInput" type="text" maxlength="20" placeholder="관심 키워드 (예: 커피, 1+1, 배달)">
+        <button type="button" id="keywordAdd" class="ghost-btn">🔔 키워드 추가</button>
+        <button type="button" id="kwOnlyBtn" class="ghost-btn" aria-pressed="false">관심 키워드만</button>
+      </div>
+      <div class="kw-chips" id="keywordChips"></div>
+      <p class="kw-alert" id="kwAlert" role="status" aria-live="polite" hidden></p>
+    </div>
+
     <div class="toolbar">
       <p class="result-meta" id="resultMeta" aria-live="polite">불러오는 중…</p>
       <div class="toolbar-right">
@@ -85,6 +106,14 @@
         </label>
       </div>
     </div>
+  </section>
+
+  <section class="mybox" id="myBox" aria-labelledby="myBoxTitle">
+    <div class="mybox-head">
+      <h2 id="myBoxTitle"><span aria-hidden="true">📥</span> 내 쿠폰함</h2>
+      <p class="mybox-count" id="myBoxCount">찜 0 · 사용완료 0</p>
+    </div>
+    <div class="mybox-list" id="myBoxList"></div>
   </section>
 
   <section id="couponList" class="grid" aria-label="쿠폰 목록"></section>
@@ -177,6 +206,21 @@
 
 </main>
 
+<section class="site-guide" aria-label="도구 안내" style="max-width:760px;margin:18px auto 0;padding:20px 20px 8px;border:1px solid #e5e7eb;border-radius:14px;background:#fbfcfd;font-size:14.5px;line-height:1.75;color:#1f2937">
+<h2 style="font-size:17px;margin:0 0 8px">쿠폰, 쓰기 전에 확인할 세 가지</h2>
+<p style="margin:8px 0">쿠폰픽은 편의점·카페·배달·쇼핑·페이 할인 중 오늘 실제로 쓸 수 있는 것만 골라 정리해요. 목록의 마감일과 최종 확인일은 운영자가 각 브랜드 공식 페이지를 직접 확인한 날짜예요.</p>
+<ul style="margin:8px 0;padding-left:20px">
+<li style="margin:5px 0">조건 먼저: 최소 결제 금액, 결제 수단, 제외 매장이 쿠폰마다 달라요. 배달 할인은 배달비를 뺀 메뉴 금액에 적용되는 경우가 많아요.</li>
+<li style="margin:5px 0">중복 적용: 같은 브랜드 쿠폰이라도 한 건에 한 장만 쓸 수 있는 경우가 있어요. 다른 할인과 겹쳐 쓸 수 있는지 공식 페이지에서 확인하세요.</li>
+<li style="margin:5px 0">실결제로 비교: 쿠폰을 받아도 배송비·포장비가 붙으면 다른 판매처가 더 쌀 수 있어요. 아래 배송비 포함 실결제 비교에 쿠폰 전 상품가·할인액·배송비를 넣어 보세요.</li>
+</ul>
+<h3 style="font-size:15px;margin:14px 0 6px">자주 묻는 질문</h3>
+<details style="border:1px solid #e5e7eb;border-radius:10px;padding:9px 13px;margin:6px 0;background:#fff"><summary style="font-weight:700;cursor:pointer">할인 정보는 언제 바뀌나요?</summary><p style="margin:6px 0 2px">편의점·카페·배달 프로모션은 예고 없이 조기 종료되거나 조건이 바뀔 수 있어요. 사이트는 매일 공식 페이지를 확인해 목록을 고치고 최종 확인일을 함께 보여 줘요. 결제 전에 브랜드 공식 안내를 한 번 더 확인하세요.</p></details>
+<details style="border:1px solid #e5e7eb;border-radius:10px;padding:9px 13px;margin:6px 0;background:#fff"><summary style="font-weight:700;cursor:pointer">쿠폰 링크로 사면 수수료를 받나요?</summary><p style="margin:6px 0 2px">지금은 수수료를 받는 제휴 링크가 없어요. 대가를 받는 링크를 넣게 되면 해당 위치에 따로 표시합니다.</p></details>
+<details style="border:1px solid #e5e7eb;border-radius:10px;padding:9px 13px;margin:6px 0;background:#fff"><summary style="font-weight:700;cursor:pointer">잘못된 쿠폰을 봤어요.</summary><p style="margin:6px 0 2px">목록 아래 쿠폰 제보하기에 브랜드·할인 내용·마감일·출처 링크를 적어 주세요. 확인한 뒤 목록에 반영합니다.</p></details>
+<p style="margin:10px 0 0;font-size:13px;color:#6b7280">자료 기준: 각 브랜드 공식 이벤트·앱 공지(매일 확인). 정리한 표시가와 조건은 결제 전에 공식 페이지와 한 번 더 대조해 주세요.</p>
+</section>
+
 <footer class="site-footer">
   <div class="wrap">
     <p class="foot-brand"><span aria-hidden="true">🏷️</span> 쿠폰픽</p>
@@ -184,6 +228,7 @@
     <p class="foot-note">표시된 혜택 중 일부는 제휴·광고 링크를 통해 안내될 수 있으며, 이 경우 사이트 운영자가 일정한 대가를 받을 수 있습니다. (현재 제휴 링크 없음)</p>
     <p class="foot-note muted">최종 확인일 <span id="footUpdated">–</span> · 쿠폰 정보는 매일 갱신됩니다. 잘못된 정보는 <button class="link-btn" id="openReportFoot" type="button">제보</button>해 주세요.</p>
   </div>
+  <p class="rk-crosslink" style="margin:12px 0 0;font-size:13px;line-height:1.5"><a href="/rankingking/" style="color:inherit;text-decoration:underline">🏆 오늘 할인쿠폰 쓸 만한 인기상품 — 17개 쇼핑몰 판매 1위 랭킹킹</a></p>
 </footer>
 
 <!-- 제보 모달 -->
@@ -231,5 +276,11 @@
 
 <script src="./app.js" defer></script>
 <script src="/visit.js" defer></script>
+<!-- site-legal:start -->
+<nav class="site-legal" aria-label="사이트 안내" style="display:block;clear:both;text-align:center;padding:14px 16px 28px;font-size:12.5px;line-height:1.8;opacity:.8"><a href="/" style="color:inherit;text-decoration:underline;margin:0 6px">생활 도구 모음</a>·<a href="/about.html" style="color:inherit;text-decoration:underline;margin:0 6px">소개</a>·<a href="/privacy.html" style="color:inherit;text-decoration:underline;margin:0 6px">개인정보처리방침</a>·<a href="/contact.html" style="color:inherit;text-decoration:underline;margin:0 6px">문의</a></nav>
+<!-- site-legal:end -->
+<script src="/bench-ux.js" defer></script>
+
+<nav class="site-trust" aria-label="사이트 운영 정보" style="max-width:900px;margin:0 auto;padding:14px 18px 26px;font-size:13px;line-height:1.7;color:#6b7280;text-align:center"><a href="/" style="color:#1d4ed8;text-decoration:none;margin:0 6px">홈</a> · <a href="/about.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">사이트 소개</a> · <a href="/privacy.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">개인정보처리방침</a> · <a href="/terms.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">이용약관</a> · <a href="/contact.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">문의·오류 신고</a></nav>
 </body>
 </html>

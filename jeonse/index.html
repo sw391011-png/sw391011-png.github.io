@@ -256,6 +256,21 @@
               </div>
               <div class="field-foot"><span class="reading" id="wMaintRead">12만 원</span></div>
             </div>
+            <div class="tax-credit-box">
+              <label class="checkline" for="wolseTaxCredit">
+                <input type="checkbox" id="wolseTaxCredit">
+                <span>월세 세액공제 반영 <i>(총급여 8,000만 이하)</i></span>
+              </label>
+              <div id="taxTierField" class="tax-tier" hidden>
+                <label class="field-label" for="taxTier">총급여 구간</label>
+                <select id="taxTier" class="select">
+                  <option value="0.17">5,500만원 이하 · 17%</option>
+                  <option value="0.15">5,500~8,000만원 · 15%</option>
+                  <option value="0">8,000만원 초과 · 대상 아님</option>
+                </select>
+                <p class="hint">연 월세 1,000만원까지 공제(월세만, 관리비 제외). 월 환산해 월세 비용에서 빼요.</p>
+              </div>
+            </div>
           </article>
         </div>
 
@@ -301,6 +316,47 @@
               <button class="btn tiny ghost" id="copySummary" type="button">결과 문장 복사</button>
               <span class="hint">전월세 신고·상담에 붙여 넣을 수 있는 요약입니다.</span>
             </div>
+          </div>
+
+          <div class="card" id="fairRentCard">
+            <div class="card-head"><div><h3>적정 월세·손익분기 표</h3><p>보증금 차액별 전환 월세 · 대출금리별 손익분기 월세</p></div></div>
+            <h4 class="sub-h">보증금 차액별 적정 월세</h4>
+            <div class="table-scroll">
+              <table class="compare-table" id="fairRentTable">
+                <thead><tr><th scope="col">보증금 차액</th><th scope="col">법정 상한</th><th scope="col">시장 6.0%</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <h4 class="sub-h">대출금리별 손익분기 월세</h4>
+            <p class="hint">현재 월세 보증금·관리비·예금금리 그대로일 때, 전세와 월 비용이 같아지는 월세예요.</p>
+            <div class="table-scroll">
+              <table class="compare-table" id="breakEvenRentTable">
+                <thead><tr><th scope="col">전세대출 금리</th><th scope="col">전세 월비용</th><th scope="col">손익분기 월세</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card" id="hugPremiumCard">
+            <div class="card-head"><div><h3>전세보증보험료(HUG) 추정</h3><p>보증금 × 연 요율 · 아파트 0.097~0.164%</p></div></div>
+            <div class="premium-controls">
+              <div class="field">
+                <label class="field-label" for="hugPremType">주택 유형</label>
+                <select id="hugPremType" class="select">
+                  <option value="0.097">아파트 · 0.097%</option>
+                  <option value="0.122" selected>아파트(지방 등) · 0.122%</option>
+                  <option value="0.164">아파트 최고 · 0.164%</option>
+                  <option value="0.143">주거용 오피스텔 · 0.143%</option>
+                  <option value="0.154">단독·다가구 · 0.154%</option>
+                </select>
+              </div>
+              <div class="field">
+                <label class="field-label" for="hugPremRate">연 보증료율 직접 입력</label>
+                <span class="pct-input"><input id="hugPremRate" class="rate" type="text" inputmode="decimal" value="0.122" autocomplete="off"><span>%</span></span>
+              </div>
+            </div>
+            <dl class="kv" id="hugPremOut"></dl>
+            <p class="hint" id="hugPremNote">보증료는 전세 보증금 × 연 요율이고, 월 환산은 보증 기간 2년을 24로 나눈 참고값이에요. HUG·HF·SGI는 보증료와 심사 기준이 달라요. 전세대출 보증비율 80% 기준 한도는 보증금의 80% 수준(상품별 상이)이에요.</p>
           </div>
 
           <div class="card saved-card">
@@ -706,6 +762,7 @@
       <p>이 서비스는 참고용 시뮬레이션이며 법률·세무·투자 자문이 아닙니다. 실제 계약 조건과 기관 심사 결과가 우선합니다.</p>
     </div>
   </div>
+  <p class="rk-crosslink" style="margin:12px 0 0;font-size:13px;line-height:1.5"><a href="/rankingking/" style="color:inherit;text-decoration:underline">🏆 오늘 17개 쇼핑몰에서 제일 많이 팔린 상품 — 랭킹킹</a></p>
 </footer>
 
 <!-- 출처 모달 -->
@@ -725,9 +782,14 @@
 
 <noscript><div class="noscript">이 계산기는 JavaScript가 필요합니다. 브라우저 설정에서 JavaScript를 켜 주세요.</div></noscript>
 
-<script src="./data.js?v=1.0.5"></script>
-<script src="./calc.js?v=1.0.5"></script>
-<script src="./app.js?v=1.0.5"></script>
+<script src="./data.js?v=1.0.6"></script>
+<script src="./calc.js?v=1.0.6"></script>
+<script src="./app.js?v=1.0.6"></script>
 <script src="/visit.js" defer></script>
+<!-- site-legal:start -->
+<nav class="site-legal" aria-label="사이트 안내" style="display:block;clear:both;text-align:center;padding:14px 16px 28px;font-size:12.5px;line-height:1.8;opacity:.8"><a href="/" style="color:inherit;text-decoration:underline;margin:0 6px">생활 도구 모음</a>·<a href="/about.html" style="color:inherit;text-decoration:underline;margin:0 6px">소개</a>·<a href="/privacy.html" style="color:inherit;text-decoration:underline;margin:0 6px">개인정보처리방침</a>·<a href="/contact.html" style="color:inherit;text-decoration:underline;margin:0 6px">문의</a></nav>
+<!-- site-legal:end -->
+
+<nav class="site-trust" aria-label="사이트 운영 정보" style="max-width:900px;margin:0 auto;padding:14px 18px 26px;font-size:13px;line-height:1.7;color:#6b7280;text-align:center"><a href="/" style="color:#1d4ed8;text-decoration:none;margin:0 6px">홈</a> · <a href="/about.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">사이트 소개</a> · <a href="/privacy.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">개인정보처리방침</a> · <a href="/terms.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">이용약관</a> · <a href="/contact.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">문의·오류 신고</a></nav>
 </body>
 </html>

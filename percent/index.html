@@ -237,6 +237,39 @@ details.method .body ul{margin:6px 0;padding-left:16px}
 /* ad slot */
 .adslot{margin:22px 0 0;min-height:0;text-align:center}
 .adnote{font-size:10px;color:#4a5468;letter-spacing:.4px;margin-top:6px}
+
+/* ── 벤치마크 업그레이드: 목표 역산 · 10분위 표 · 전년 비교 · 44px ── */
+.chip{min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:10px 12px}
+.quick button{min-height:44px;min-width:44px}
+.btn-main{min-height:48px}
+.share .btns button{min-height:44px}
+details.action-tool summary{min-height:44px;display:flex;align-items:center}
+details summary{min-height:44px;display:flex;align-items:center;justify-content:space-between}
+.goal-card,.decile-card,.prev-card{margin-top:10px;padding:14px}
+.goal-card .sec-title,.decile-card .sec-title,.prev-card .sec-title{margin:0 0 6px}
+.table-scroll{overflow-x:auto;border-radius:10px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.stat-table{width:100%;min-width:430px;border-collapse:collapse;font-size:12.5px;margin-top:4px}
+.stat-table th,.stat-table td{padding:9px 6px;border-bottom:1px solid rgba(255,255,255,.07);text-align:right;white-space:nowrap}
+.stat-table th:first-child,.stat-table td:first-child{text-align:left}
+.stat-table thead th{font-size:11px;color:#7d8aa5;font-weight:800;border-bottom:1px solid rgba(255,255,255,.14)}
+.stat-table tbody th{font-weight:800;color:#dfe7f7}
+.stat-table td b{font-weight:900;color:#e9eefb}
+.stat-table td small,.stat-table th small{display:block;font-size:10.5px;color:#7d8aa5;font-weight:600}
+.stat-table td small.reached{color:#5eead4}
+.stat-table tr.is-median{background:rgba(94,234,212,.07)}
+.scroll-hint{display:none}
+@media(max-width:640px){.scroll-hint{display:block;margin:6px 0 0;text-align:center;font-size:11px;font-weight:700;color:#7d8aa5}}
+.table-note{margin:8px 0 0;font-size:11px;line-height:1.55;color:#7d8aa5}
+.prev-out{display:grid;gap:6px;margin-top:4px}
+.prev-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 10px;border:1px solid rgba(255,255,255,.08);border-radius:10px;background:rgba(255,255,255,.025);font-size:12px}
+.prev-row .pn{font-weight:900;color:#e9eefb;min-width:56px}
+.prev-row .pv{color:#9fb0c9}
+.prev-row .pv b{color:#e9eefb;font-weight:800}
+.prev-row .arrow{color:#5eead4;font-weight:900}
+.prev-row .pd{margin-left:auto;font-weight:900;padding:3px 8px;border-radius:999px;font-size:11px;background:rgba(255,255,255,.07);color:#c3cee0}
+.prev-row .pd.up{background:rgba(94,234,212,.14);color:#a7f3d0}
+.prev-row .pd.down{background:rgba(255,138,96,.14);color:#ffb59c}
+
 </style>
 <style>
 .action-tool { box-sizing:border-box; max-inline-size:min(100% - 24px, 65rem); margin:1rem auto; padding:.7rem .9rem; border:1px solid currentColor; border-color:color-mix(in srgb, currentColor 25%, transparent); border-radius:12px; overflow-wrap:anywhere; grid-column:1/-1; }
@@ -379,6 +412,37 @@ details.method .body ul{margin:6px 0;padding-left:16px}
           <div class="mini"><i id="salaryBar" style="width:0%"></i></div>
           <span class="tag est">임금근로자 기준</span>
         </div>
+      </div>
+
+      <div class="card goal-card" id="goalCard">
+        <div class="sec-title"><h3>목표 역산 — 상위 10%·1%가 되려면</h3><span id="goalAgeNote">30대 기준</span></div>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="목표 역산 표. 모바일에서는 가로로 밀어 볼 수 있어요.">
+          <table class="stat-table" id="goalTable">
+            <caption class="sr-only">상위 10%와 1%가 되기 위해 필요한 가구소득·순자산·연봉</caption>
+            <thead><tr><th scope="col">지표 · 지금</th><th scope="col">상위 10%</th><th scope="col">상위 1%</th></tr></thead>
+            <tbody id="goalBody"></tbody>
+          </table>
+        </div>
+        <p class="scroll-hint">← 옆으로 밀어서 상위 1%까지 보기 →</p>
+        <p class="table-note">연령대 중앙값·평균에 맞춘 분포에서 역산한 추정치예요. 상위 1%는 공표 경계가 아니라 로그 보간·파레토 꼬리 추정이에요.</p>
+      </div>
+
+      <div class="card decile-card" id="decileCard">
+        <div class="sec-title"><h3>전국 10분위 경계값</h3><span>가계금융복지조사 2026 · 국세청 2024</span></div>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="10분위 경계값 표. 모바일에서는 가로로 밀어 볼 수 있어요.">
+          <table class="stat-table" id="decileTable">
+            <caption class="sr-only">가구소득·순자산·연봉 10분위 경계값</caption>
+            <thead><tr><th scope="col">분위</th><th scope="col">가구소득</th><th scope="col">순자산</th><th scope="col">연봉</th></tr></thead>
+            <tbody id="decileBody"></tbody>
+          </table>
+        </div>
+        <p class="scroll-hint">← 옆으로 밀어서 순자산·연봉 경계 보기 →</p>
+        <p class="table-note">P50이 중앙값이에요. 내 값이 어느 경계 사이에 있는지 보고, 위 ‘목표 역산’으로 다음 문턱까지 얼마나 필요한지 확인하세요.</p>
+      </div>
+
+      <div class="card prev-card" id="prevCard">
+        <div class="sec-title"><h3>전년(2025) 대비 내 위치 변화</h3><span id="prevNote">2025년 → 2026년 조사</span></div>
+        <div id="prevOut" class="prev-out"></div>
       </div>
 
       <div class="sec-title"><h3>생활 습관</h3><span>분포가 공표되지 않아 순위 대신 평균과 비교합니다</span></div>
@@ -580,6 +644,7 @@ details.method .body ul{margin:6px 0;padding-left:16px}
   <footer class="foot">
     <div>© 2026 상위 몇 %? · 공표통계 기반 참고용 추정</div>
     <div><a href="../">다른 도구</a> · <a href="../privacy.html">개인정보</a> · <a href="../about.html">소개</a></div>
+    <p class="rk-crosslink" style="margin:12px 0 0;font-size:13px;line-height:1.5"><a href="/rankingking/" style="color:inherit;text-decoration:underline">🏆 오늘 17개 쇼핑몰에서 제일 많이 팔린 상품 — 랭킹킹</a></p>
   </footer>
 </div>
 
@@ -703,6 +768,45 @@ function topPct(key, age, value){
   const qNat = f.medNat * Math.pow(value / f.medAge, 1/f.s);
   return (1 - cdf(curves[key], qNat)) * 100;
 }
+/* ============================================================
+   2-b. 전년(2025) 분포 · 목표 역산
+   ============================================================ */
+const PREV = {
+  income: { deciles:[1536,2550,3590,4630,5800,7093,8808,10918,14798], mean:7427.3, median:5800 },
+  asset:  { deciles:[1210,5108,10296,16472,23860,33050,46180,69380,110020], mean:47143.7, median:23860 },
+  salary: { deciles:[694,1464,2231,2684,3218,3858,4755,6121,8496], mean:4251, median:3218 }
+};
+const prevCurves = {};
+const prevAgeFit = {};
+Object.keys(PREV).forEach(function(k){
+  prevCurves[k] = buildCurve(PREV[k].deciles);
+  prevAgeFit[k] = {};
+  AGES.forEach(function(a){
+    const medAge = M[k].ages[a][0] * (PREV[k].median / M[k].median);
+    const meanAge = M[k].ages[a][1] * (PREV[k].mean / M[k].mean);
+    const medNat = PREV[k].deciles[4], c = prevCurves[k], N = 240;
+    function meanFor(s){
+      let sum = 0;
+      for(let i=0;i<N;i++){ const p=(i+0.5)/N; sum += medAge * Math.pow(quantile(c,p)/medNat, s); }
+      return sum/N;
+    }
+    let lo=0.25, hi=3.0;
+    for(let k2=0;k2<70;k2++){ const mid=(lo+hi)/2; if(meanFor(mid) < meanAge) lo=mid; else hi=mid; }
+    prevAgeFit[k][a] = {s:(lo+hi)/2, medAge:medAge, meanAge:meanAge, medNat:medNat};
+  });
+});
+function topPctPrev(key, age, value){
+  const f = prevAgeFit[key][age];
+  if(!(value > 0)) return 100;
+  const qNat = f.medNat * Math.pow(value / f.medAge, 1/f.s);
+  return (1 - cdf(prevCurves[key], qNat)) * 100;
+}
+function valueForTop(key, age, pct){
+  const f = ageFit[key][age];
+  const qNat = quantile(curves[key], 1 - pct/100);
+  return f.medAge * Math.pow(qNat / f.medNat, f.s);
+}
+
 function topBand(key, age, value){
   const f = ageFit[key][age];
   const hiMed = f.medAge * 1.03, loMed = f.medAge * 0.97;  // 중앙값 ±3%
@@ -912,6 +1016,51 @@ function render(){
     return '<div class="tip"><div class="e">'+t.e+'</div><div><b>'+t.t+'</b><p>'+t.p+'</p></div></div>';
   }).join('');
 
+  /* --- 목표 역산 --- */
+  const goalRows = [
+    { key:'income', label:'가구소득(연)', cur:annualIncome },
+    { key:'asset', label:'가구 순자산', cur:state.asset },
+    { key:'salary', label:'내 연봉', cur:state.salary }
+  ];
+  if($('goalAgeNote')){
+    $('goalAgeNote').textContent = ageLabel + ' 기준';
+    $('goalBody').innerHTML = goalRows.map(function(r){
+      const v10 = valueForTop(r.key, age, 10), v1 = valueForTop(r.key, age, 1);
+      const need10 = Math.max(0, v10 - r.cur), need1 = Math.max(0, v1 - r.cur);
+      return '<tr><th scope="row">'+r.label+'<small>지금 ' + won(r.cur) + '</small></th>' +
+        '<td data-label="상위 10%"><b>'+won(v10)+'</b>'+(need10>0?'<small>+'+won(need10)+' 더 필요</small>':'<small class="reached">이미 도달</small>')+'</td>' +
+        '<td data-label="상위 1%"><b>'+won(v1)+'</b>'+(need1>0?'<small>+'+won(need1)+' 더 필요</small>':'<small class="reached">이미 도달</small>')+'</td></tr>';
+    }).join('');
+
+    /* --- 10분위 경계값 --- */
+    const DEC = [['P10',0],['P20',1],['P30',2],['P40',3],['P50',4],['P60',5],['P70',6],['P80',7],['P90',8]];
+    $('decileBody').innerHTML = DEC.map(function(row){
+      const i = row[1];
+      return '<tr'+(row[0]==='P50'?' class="is-median"':'')+'><th scope="row">'+row[0]+(row[0]==='P50'?' <small>중앙값</small>':'')+'</th>' +
+        '<td data-label="가구소득">'+won(M.income.deciles[i])+'</td>' +
+        '<td data-label="순자산">'+won(M.asset.deciles[i])+'</td>' +
+        '<td data-label="연봉">'+won(M.salary.deciles[i])+'</td></tr>';
+    }).join('');
+
+    /* --- 전년 대비 위치 변화 --- */
+    const prevItems = [
+      { key:'income', label:'가구소득', cur:annualIncome, now:incTop },
+      { key:'asset', label:'순자산', cur:state.asset, now:aTop },
+      { key:'salary', label:'연봉', cur:state.salary, now:sTop }
+    ];
+    $('prevOut').innerHTML = prevItems.map(function(it){
+      const prev = topPctPrev(it.key, age, it.cur);
+      const delta = prev - it.now;
+      const dir = Math.abs(delta) < 0.5 ? 'same' : (delta > 0 ? 'up' : 'down');
+      const txt = Math.abs(delta) < 0.5 ? '거의 그대로' : (delta > 0 ? delta.toFixed(1)+'%p 상승' : Math.abs(delta).toFixed(1)+'%p 하락');
+      return '<div class="prev-row"><span class="pn">'+it.label+'</span>' +
+        '<span class="pv">작년 분포 <b>상위 '+pctText(prev)+'</b></span>' +
+        '<span class="arrow" aria-hidden="true">→</span>' +
+        '<span class="pv">올해 분포 <b>상위 '+pctText(it.now)+'</b></span>' +
+        '<span class="pd '+dir+'">'+txt+'</span></div>';
+    }).join('') + '<p class="table-note">같은 내 값을 2025년 조사 분포와 2026년 조사 분포에 각각 넣어 비교했어요. 내 소득·자산이 그대로여도 분포가 올라가면 상위 %가 내려갈 수 있어요. 2025년 가구소득·순자산은 국가데이터처 「2025년 가계금융복지조사」 공표 경계값, 연봉은 2023년 귀속 추정치예요.</p>';
+  }
+
   // 공유용 캐시
   lastRender = {age:age, incTop:incTop, incBand:incBand, aTop:aTop, aBand:aBand, sTop:sTop, sBand:sBand,
     income:annualIncome, salary:state.salary, asset:state.asset, sleep:state.sleep, ex:state.ex, ott:state.ott,
@@ -1114,5 +1263,10 @@ window.addEventListener('resize', function(){ /* layout only */ });
 })();
 </script>
 <script src="/visit.js" defer></script>
+<!-- site-legal:start -->
+<nav class="site-legal" aria-label="사이트 안내" style="display:block;clear:both;text-align:center;padding:14px 16px 28px;font-size:12.5px;line-height:1.8;opacity:.8"><a href="/" style="color:inherit;text-decoration:underline;margin:0 6px">생활 도구 모음</a>·<a href="/about.html" style="color:inherit;text-decoration:underline;margin:0 6px">소개</a>·<a href="/privacy.html" style="color:inherit;text-decoration:underline;margin:0 6px">개인정보처리방침</a>·<a href="/contact.html" style="color:inherit;text-decoration:underline;margin:0 6px">문의</a></nav>
+<!-- site-legal:end -->
+
+<nav class="site-trust" aria-label="사이트 운영 정보" style="max-width:900px;margin:0 auto;padding:14px 18px 26px;font-size:13px;line-height:1.7;color:#6b7280;text-align:center"><a href="/" style="color:#1d4ed8;text-decoration:none;margin:0 6px">홈</a> · <a href="/about.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">사이트 소개</a> · <a href="/privacy.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">개인정보처리방침</a> · <a href="/terms.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">이용약관</a> · <a href="/contact.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">문의·오류 신고</a></nav>
 </body>
 </html>

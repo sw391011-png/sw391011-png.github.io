@@ -259,7 +259,7 @@ b, strong { font-weight: 700; }
 .watch-chip {
   display: flex; flex-direction: column; gap: 3px;
   width: 100%;
-  padding: 6px 24px 6px 9px;
+  padding: 6px 42px 6px 9px;
   border: 1px solid var(--border-soft);
   border-radius: 8px;
   background: var(--panel-2);
@@ -283,9 +283,9 @@ b, strong { font-weight: 700; }
 .watch-price { font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .watch-change { font-size: 10.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .chip-star {
-  position: absolute; top: 4px; right: 4px;
-  width: 17px; height: 17px; display: grid; place-items: center;
-  border-radius: 4px; color: var(--text-3); opacity: 0.5;
+  position: absolute; top: 0; right: 0;
+  width: 44px; height: 44px; display: grid; place-items: center;
+  border-radius: 8px; color: var(--text-3); opacity: 0.5;
 }
 .chip-star:hover { background: var(--panel-3); color: var(--warn); opacity: 1; }
 .chip-star.on { color: var(--warn); opacity: 1; }
@@ -610,7 +610,7 @@ b, strong { font-weight: 700; }
 }
 @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 
-.star-btn { color: var(--text-3); width: 20px; height: 20px; display: grid; place-items: center; }
+.star-btn { color: var(--text-3); width: 44px; height: 44px; display: grid; place-items: center; border-radius: 8px; }
 .star-btn.on { color: var(--warn); }
 .star-btn svg { fill: currentColor; stroke: currentColor; }
 .star-btn:not(.on) svg { fill: none; }
@@ -1081,7 +1081,7 @@ b, strong { font-weight: 700; }
   }
   .watch-list::-webkit-scrollbar { display: none; }
   .watch-row { flex: 0 0 auto; width: 168px; scroll-snap-align: start; }
-  .watch-chip { padding: 6px 20px 6px 9px; }
+  .watch-chip { padding: 6px 38px 6px 9px; }
   .watch-sym { min-width: 28px; font-size: 9px; }
   .watch-price { font-size: 11.5px; }
   .chip-star { opacity: 0.7; }
@@ -1496,3 +1496,66 @@ body.alert-flash-down::before { box-shadow: inset 0 0 0 3px var(--down); }
   display: block; grid-template-columns: none; text-align: center;
   padding: 14px 8px; line-height: 1.6; word-break: keep-all;
 }
+
+/* Funnest pro chart: keep its local canvas inside the existing responsive chart panel. */
+.chart-mode-row { display:flex; align-items:center; flex-wrap:wrap; gap:6px 9px; padding:7px 12px; border-bottom:1px solid var(--border-soft); }
+.chart-mode-row .seg { flex:0 0 auto; }
+.pro-chart-tools { display:flex; flex:1 1 auto; gap:4px; align-items:center; flex-wrap:wrap; min-width:0; }
+.pro-chart-tools[hidden], .funnest-chart[hidden], .funnest-credit[hidden] { display:none !important; }
+.pro-chart-tools button, .pro-chart-tools select { min-height:30px; font:600 11px var(--font); color:var(--text-2); border:1px solid var(--border); border-radius:6px; background:var(--panel-2); padding:3px 7px; white-space:nowrap; }
+.pro-chart-tools button:hover, .pro-chart-tools button.on { color:var(--text); background:var(--panel-3); border-color:var(--accent); }
+.pro-chart-tools select { max-width:114px; }
+.chart-mode-status { color:var(--text-2); font-size:10.5px; }
+.funnest-chart { position:absolute; inset:6px 4px 0; overflow:hidden; min-width:0; touch-action:none; }
+.funnest-active #chart { visibility:hidden; pointer-events:none; }
+.funnest-active .chart-state { z-index:5; }
+.funnest-active .chart-src { z-index:3; }
+.chart-legend .funnest-credit { color:var(--text-2); text-decoration:underline; text-underline-offset:2px; }
+@media(max-width:600px) {
+  .chart-mode-row { padding:6px 8px; gap:5px; }
+  .chart-mode-row .pro-chart-tools { flex:1 1 100%; flex-wrap:nowrap; overflow-x:auto; scrollbar-width:thin; padding-bottom:2px; }
+  .pro-chart-tools button, .pro-chart-tools select { flex:0 0 auto; min-height:36px; font-size:11.5px; }
+  .chart-mode-row .seg button { min-height:30px; }
+}
+.pro-chart-tools .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+
+/* ── 벤치마크 업그레이드: 가상자산 세금 카드 · 알림 지속성/URL · aria · h1 · 44px ── */
+.tax-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:12px}
+@media(max-width:899px){.tax-grid{grid-template-columns:minmax(0,1fr)}}
+.tax-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media(max-width:520px){.tax-facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tax-fact{display:flex;flex-direction:column;gap:2px;padding:10px;border:1px solid var(--border-soft);border-radius:10px;background:var(--panel-2)}
+.tax-fact span{font-size:10.5px;font-weight:700;color:var(--text-3)}
+.tax-fact b{font-size:15px;font-weight:800;color:var(--text)}
+.tax-fact em{font-style:normal;font-size:10.5px;color:var(--text-3);line-height:1.4}
+.tax-calc{display:flex;flex-direction:column;gap:8px}
+.tax-result{margin:2px 0 0;padding:10px 11px;border-radius:10px;border:1px solid var(--border-soft);background:var(--panel);font-size:12px;line-height:1.6;color:var(--text-2)}
+.tax-result b{color:var(--text);font-weight:800}
+.tax-result small{color:var(--text-3)}
+.tax-result.ok{border-color:color-mix(in srgb, var(--up) 45%, transparent);color:var(--up)}
+.alert-persist{display:flex;gap:8px;align-items:flex-start;margin-top:10px;padding:9px 10px;border:1px solid var(--border-soft);border-radius:10px;background:var(--panel-2)}
+.alert-persist p{margin:0;font-size:11px;line-height:1.55;color:var(--text-3)}
+.alert-persist b{color:var(--text-2)}
+.ap-badge{flex:0 0 auto;padding:2px 6px;border-radius:6px;background:var(--accent-soft);color:var(--accent);font-size:10px;font-weight:800}
+.alert-share{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}
+.alert-share-status{font-size:11px;color:var(--text-3);line-height:1.45;word-break:break-all}
+.icon-btn{width:44px;height:44px;min-width:44px;min-height:44px}
+.mini-btn{min-height:40px}
+.seg button{min-height:40px}
+.seg.small button{height:40px;min-height:40px}
+.chips button{height:40px;min-height:40px}
+.watch-chip{min-height:44px}
+.watch-search{height:44px;min-height:44px}
+.toggles button{min-height:40px}
+.mkt-chip{min-height:44px}
+.icon-mini{min-width:40px;min-height:40px}
+.hold-more{min-height:44px}
+.alert-persist + .alert-share .mini-btn{min-height:44px}
+@media(max-width:899px){
+  .mini-btn{min-height:44px}
+  .seg.small button{height:44px;min-height:44px}
+  .chips button{height:44px;min-height:44px}
+}
+
+.chip-star{width:44px;height:44px;min-width:44px;min-height:44px;top:0;right:0;display:grid;place-items:center;font-size:15px;opacity:.8}
+.watch-chip{padding-right:42px}

@@ -6,12 +6,19 @@
 (function (root) {
   "use strict";
 
+  // 기준금리·법정 상한은 이 두 상수에서만 파생합니다 (2026.11.26 기준금리 3.25%)
+  var BASELINE_RATE = 3.25;      // 한국은행 기준금리
+  var CONVERSION_CAP_LEGAL_MAX = 10; // 시행령상 절대 상한 (연 10%)
+  var CONVERSION_CAP_RATE = Math.min(CONVERSION_CAP_LEGAL_MAX, BASELINE_RATE + 2);
+
   var LEGAL_CONFIG = {
     asOf: "2026-12-05",
-    baseRate: 3.25,            // 한국은행 기준금리 (2026.11.26 인상)
+    baseRate: BASELINE_RATE,
     baseRateChangedAt: "2026-11-26",
-    conversionCapRate: 5.25,   // min(연 10%, 기준금리 3.25% + 2%p)
-    conversionCapLegalMax: 10, // 시행령상 절대 상한
+    conversionCapRate: CONVERSION_CAP_RATE, // min(연 10%, 기준금리 + 2%p) = 5.25%
+    conversionCapLegalMax: CONVERSION_CAP_LEGAL_MAX,
+    rentTaxCredit: { limit: 10000000, lowRate: 0.17, midRate: 0.15, lowSalary: 55000000, midSalary: 80000000 },
+    hugPremiumRates: { aptMin: 0.097, aptMax: 0.164, officetel: 0.143, house: 0.154, loanCoverRatio: 0.8 },
     vatRate: 0.1,
     brokerage: {
       // 공인중개사법 시행규칙 별표1 (2021.10.19 시행) — 주택
@@ -158,7 +165,12 @@
 
     var wCash = wRent + wMaint;
     var wOpp = wDeposit * (saveRate / 100) / 12;
-    var wMonthly = wCash + wOpp;
+
+    /* 월세 세액공제: 총급여 5,500만 이하 17% / 8,000만 이하 15%, 연 월세 1,000만원 한도 */
+    var taxRate = i.wolseTaxCredit ? clamp(safeNumber(i.taxCreditRate), 0, LEGAL_CONFIG.rentTaxCredit.lowRate) : 0;
+    var taxAnnual = taxRate > 0 ? Math.min(wRent * 12, LEGAL_CONFIG.rentTaxCredit.limit) * taxRate : 0;
+    var taxMonthly = taxAnnual / 12;
+    var wMonthly = wCash + wOpp - taxMonthly;
 
     var jBroker = brokerage({ kind: "lease", property: "house", deposit: jDeposit, monthly: 0 });
     var wBroker = brokerage({ kind: "lease", property: "house", deposit: wDeposit, monthly: wRent });
@@ -191,7 +203,8 @@
       wolse: {
         deposit: wDeposit, rent: wRent, maint: wMaint,
         cash: wCash, opportunity: wOpp, monthly: wMonthly,
-        brokerage: wBroker, twoYear: wTwoYear, capital: wCapital
+        brokerage: wBroker, twoYear: wTwoYear, capital: wCapital,
+        taxCredit: { rate: taxRate, annual: taxAnnual, monthly: taxMonthly, base: Math.min(wRent * 12, LEGAL_CONFIG.rentTaxCredit.limit) }
       },
       saveRate: saveRate,
       includeBrokerage: includeBrokerage,
@@ -469,8 +482,22 @@
     return Math.round(n).toLocaleString("ko-KR") + "원";
   }
 
+  /* ---------- HUG 전세보증보험료 추정 ---------- */
+  function hugPremium(deposit, annualRatePct) {
+    var d = Math.max(0, safeNumber(deposit));
+    var rate = clamp(safeNumber(annualRatePct), 0, 5);
+    var annual = d * rate / 100;
+    return {
+      deposit: d, rate: rate, annual: annual, monthly: annual / 12,
+      twoYear: annual * 2,
+      loanLimit: d * LEGAL_CONFIG.hugPremiumRates.loanCoverRatio,
+      rates: LEGAL_CONFIG.hugPremiumRates
+    };
+  }
+
   var api = {
     LEGAL_CONFIG: LEGAL_CONFIG,
+    hugPremium: hugPremium,
     convertedDeposit: convertedDeposit,
     brokerage: brokerage,
     compare: compare,
