@@ -38,7 +38,8 @@ PRICE_DIR = "price"          # 상품별 가격 변동 페이지(price/{슬러�
 PRICE_PAGE_CAP = 300         # 한 번에 만드는 가격 변동 페이지 수 상한
 COMPARE_DIR = "compare"      # 몰 간 최저가 비교(compare/index.html, compare/{슬러그}.html)
 ITEM_DIR = "item"            # 상품별 가격·순위 기록(item/{슬러그}.html, 랭킹 등장 상위 300개)
-ITEM_INDEX_MIN_DAYS = 7      # 상품 페이지는 가격 기록이 이만큼(7일) 쌓이고 가격이 실제로 움직인 때만 색인 허용
+ITEM_INDEX_ALLOWED = False   # 상품별 기록은 자동으로 만든 숫자 위주 페이지라 전부 noindex·사이트맵 제외(2026-12-21, 애드센스 품질 정리)
+ITEM_INDEX_MIN_DAYS = 7      # ITEM_INDEX_ALLOWED 를 켰을 때: 가격 기록 7일 이상 + 가격이 움직인 때만 색인 허용
 ITEM_PAGE_CAP = 300
 ITEM_MALL_MIN = 10           # 몰 랭킹 페이지에 보이는 상품 중 기록 페이지가 있는 상품 수의 하한(300개에 더해 채운다)
 ITEM_PER_MALL_CAP = 40
@@ -692,7 +693,9 @@ def page(path, title, description, content, *, ranking=False, jsonld="", image=N
     {content}
   </main>
   {SHARE_BAR}
-  <footer><nav aria-label="랭킹킹 안내">{nav}</nav></footer>
+  <footer><nav aria-label="랭킹킹 안내">{nav}</nav>
+    <nav aria-label="사이트 운영 정보" class="site-trust"><a href="/about.html">사이트 소개</a> · <a href="/privacy.html">개인정보처리방침</a> · <a href="/terms.html">이용약관</a> · <a href="/contact.html">문의</a></nav>
+  </footer>
   <script src="{BASE}visit.js?v=4" defer></script>
   <script src="{BASE}share.js?v=2" defer></script>{fresh_js}
 </body>
@@ -2084,7 +2087,7 @@ def normalize_stale_items():
         low = re.search(r"최저 ([\d,]+)원", head)
         high = re.search(r"최고 ([\d,]+)원", head)
         varied = bool(low and high and low.group(1) != high.group(1))
-        if days >= ITEM_INDEX_MIN_DAYS and varied:
+        if ITEM_INDEX_ALLOWED and days >= ITEM_INDEX_MIN_DAYS and varied:
             continue                      # 7일 이상 + 가격 변동 → 색인 유지
         ITEM_NOINDEX.add(rel)
         if 'name="robots"' in head:
@@ -2390,7 +2393,7 @@ def item_pages():
         prices = [v for _, v in obs]
         low, high = min(prices), max(prices)
         flat = low == high          # 관측 기간 내 가격 변동 0원 → 얇은 페이지라 noindex·사이트맵 제외
-        indexable = (c["n"] >= ITEM_INDEX_MIN_DAYS) and not flat   # 가격 기록 7일 이상만 색인 허용
+        indexable = ITEM_INDEX_ALLOWED and (c["n"] >= ITEM_INDEX_MIN_DAYS) and not flat   # 가격 기록 7일 이상만 색인 허용
         avg = round(sum(prices) / len(prices))
         now = num(p.get("price")) or prices[-1]
         low_day = next(d for d, v in obs if v == low)

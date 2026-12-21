@@ -19,7 +19,6 @@ window.HUB_CATALOG = {
   services: [
     /* ── 금융·계산 ── */
     { id:"money", name:"돈샘체크", desc:"통신비·구독·배달·카드 연회비 절약액과 36개월 본전 그래프", cat:"fin", repo:"root", ads:true, auto:null, blog:null, added:"2026-11-30", updated:"2026-11-30" },
-    { id:"kwh", name:"겨울 전기요금 계산기", desc:"한전 주택용 누진제로 난방 시 전기요금이 얼마나 오르는지 계산", cat:"fin", repo:"root", ads:true, auto:null, blog:null, added:"2026-12-06", updated:"2026-12-06" },
     { id:"heating-bill", name:"겨울 전기요금·난방비 계산기", desc:"온풍기·전기장판·라디에이터 사용 시간으로 예상 전기요금과 기기별 절약액 계산 (2026 누진제)", cat:"fin", repo:"root", ads:true, auto:null, blog:null, added:"2026-12-17", updated:"2026-12-17" },
     { id:"carcost", name:"카체크", desc:"내 차 실구매가·월 유지비 계산기 (2026 세법 기준)", cat:"fin", repo:"root", ads:true, auto:null, blog:null, added:"2026-12-06", updated:"2026-12-06" },
     { id:"car-cost", name:"중고차 월 실부담 계산기", desc:"취득세 7%·자동차세·보험·기름값·할부를 합쳐 월 실부담과 월급 대비 부담률 계산", cat:"fin", repo:"root", ads:true, auto:null, blog:null, added:"2026-12-17", updated:"2026-12-17" },
@@ -36,8 +35,7 @@ window.HUB_CATALOG = {
     /* ── 쇼핑·혜택 ── */
     { id:"changes", name:"뭐가 바뀌었지?", desc:"OTT·배달·멤버십 요금·혜택 변경을 전후로 비교 (수록 13건·시행 예정 4건)", cat:"shop", repo:"root", gh:"changes", url:"https://sw391011-png.github.io/changes/", ads:false, auto:"매일 약관·혜택 변경 감시", blog:null, added:"2026-11-29", updated:"2026-12-21" },
     { id:"coupon", name:"쿠폰픽", desc:"오늘 바로 쓸 수 있는 할인쿠폰 모음 — 매일 06:30 자동 갱신", cat:"shop", repo:"root", ads:true, auto:"매일 아침 쿠폰픽 자동 업데이트", blog:null, added:"2026-11-30", updated:"2026-12-06" },
-    { id:"free", name:"오늘 뭐 받지?", desc:"생일·멤버십·공공 무료 혜택 모아 필터링", cat:"shop", repo:"root", ads:true, auto:null, blog:{ kind:"nv", url:"https://blog.naver.com/orachacha_/" }, added:"2026-12-01", updated:"2026-12-03",
-      memo:"[확인 필요] 설정 모달 '초기화' 버튼이 데스크톱에서 잘리는 문제 — 수정 여부 확인 중" },
+    { id:"free", name:"오늘 뭐 받지?", desc:"생일·멤버십·공공 무료 혜택 모아 필터링", cat:"shop", repo:"root", ads:true, auto:null, blog:{ kind:"nv", url:"https://blog.naver.com/orachacha_/" }, added:"2026-12-01", updated:"2026-12-03" },
     { id:"daiso", name:"랭킹킹", desc:"19개 몰·브랜드 인기 랭킹·오늘 급상승·할인쿠폰 통합 (매일 08:00 갱신)", cat:"shop", repo:"root", gh:"rankingking", visit:"daiso", url:"https://sw391011-png.github.io/rankingking/", ads:true, auto:"매일 랭킹킹 인기순위 갱신", blog:null, added:"2026-12-04", updated:"2026-12-14" },
     { id:"daiso-total", name:"랭킹킹 통합랭킹", desc:"17개 쇼핑몰을 한 표에서 비교하는 통합 랭킹 — 몰 안 백분위 점수·상승·평점·가격 한눈에", cat:"shop", repo:"root", gh:"rankingking", visit:"daiso", url:"https://sw391011-png.github.io/rankingking/total.html", ads:true, auto:"매일 랭킹킹 인기순위 갱신", blog:null, added:"2026-12-07", updated:"2026-12-14" },
 
@@ -71,15 +69,12 @@ window.HUB_CATALOG = {
 
     /* ── 투자·시세 ── */
     { id:"crypto", name:"코인 터미널", desc:"12종+업비트 303종, 4단 차트·김치프리미엄·공포탐욕·선물청산 (v1.0.33)", cat:"invest", repo:"root", ads:false, auto:null, blog:null, added:"2026-12-03", updated:"2026-12-05" },
-    { id:"stock", name:"주식 터미널", desc:"국장·미장 전환 4단 차트·5축 진단, 장중 10분마다 시세 갱신", cat:"invest", repo:"root", ads:false, auto:"주식 터미널 시세 자동 갱신", blog:null, added:"2026-12-04", updated:"2026-12-05",
-      memo:"[확인 필요] SK하이닉스 종가가 quotes.json 1,268,000원 vs 보도 1,253,000원 — 수정 여부 확인 중" },
+    { id:"stock", name:"주식 터미널", desc:"국장·미장 전환 4단 차트·5축 진단, 장중 10분마다 시세 갱신", cat:"invest", repo:"root", ads:false, auto:"주식 터미널 시세 자동 갱신", blog:null, added:"2026-12-04", updated:"2026-12-05" },
 
     /* ── AI·메모·업무 ── */
-    { id:"aichat", name:"AI 단체톡", desc:"전략가·비평가·실행가·기획자 4인 토론, 체험 모드 + BYOK", cat:"ai", repo:"root", ads:false, auto:null, blog:null, added:"2026-12-04", updated:"2026-12-04",
-      memo:"[확인 필요] 실제 API 키로 호출되는지 사용자 기기에서 확인 필요" },
+    { id:"aichat", name:"AI 단체톡", desc:"전략가·비평가·실행가·기획자 4인 토론, 체험 모드 + BYOK", cat:"ai", repo:"root", ads:false, auto:null, blog:null, added:"2026-12-04", updated:"2026-12-04" },
     { id:"ai-company", name:"AI 회사", desc:"내가 CEO, ChatGPT·Gemini·Claude가 직원 — 역할 회의·결론 카드, API 키 없이 채팅창으로 (PWA)", cat:"ai", repo:"root", ads:false, auto:null, blog:null, added:"2026-12-14", updated:"2026-12-15" },
-    { id:"memo", name:"보이스노트", desc:"녹음·받아쓰기·핵심 요약·선택 저장 웹앱 (PWA)", cat:"ai", repo:"root", ads:true, auto:null, blog:null, added:"2026-12-03", updated:"2026-12-03",
-      memo:"[확인 필요] 실기기 마이크 녹음 확인 필요 — 원격 브라우저에서는 합성 오디오로만 검증" },
+    { id:"memo", name:"보이스노트", desc:"녹음·받아쓰기·핵심 요약·선택 저장 웹앱 (PWA)", cat:"ai", repo:"root", ads:true, auto:null, blog:null, added:"2026-12-03", updated:"2026-12-03" },
     { id:"haru", name:"하루의 끝", desc:"감정 달력·일기·빗소리 힐링 앱 (PWA)", cat:"ai", repo:"root", ads:false, auto:null, blog:null, added:"2026-11-30", updated:"2026-12-05" },
     { id:"siemens", name:"PLC 닥터", desc:"지멘스 서보·통신·ET200·CPU 현장 진단 카드 117장 (PWA)", cat:"ai", repo:"root", ads:true, auto:null, blog:{ kind:"elec", url:"https://eeelect.tistory.com/" }, added:"2026-12-05", updated:"2026-12-05" },
 

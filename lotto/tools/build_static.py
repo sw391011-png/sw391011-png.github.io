@@ -27,7 +27,7 @@ BASE = "https://sw391011-png.github.io/lotto"
 SITE = "https://sw391011-png.github.io"
 BRAND = "로또 6/45 리얼 추첨기"
 HUB = "전환의 숫자"          # 사이트 하단에 쓰는 브랜드(허브 표기)
-HUB_URL = f"{SITE}/hub/"     # 내 웹서비스 모음
+HUB_URL = f"{SITE}/start/"     # 도구 모음
 
 NAV = [
     ("draw", "/", "추첨기"),
@@ -216,7 +216,8 @@ table.num th:first-child,table.num td:first-child{white-space:nowrap}
 """
 
 
-def head(title, desc, path, jsonld=None, extra=""):
+def head(title, desc, path, jsonld=None, extra="",
+         robots="index,follow,max-image-preview:large"):
     url = BASE + path
     ld = f'<script type="application/ld+json">{json.dumps(jsonld, ensure_ascii=False)}</script>' if jsonld else ""
     return f"""<!DOCTYPE html>
@@ -229,7 +230,7 @@ def head(title, desc, path, jsonld=None, extra=""):
 <meta name="description" content="{desc}">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23f7c600'/%3E%3Ccircle cx='32' cy='32' r='23' fill='none' stroke='%23fff' stroke-width='3' opacity='.9'/%3E%3Ctext x='32' y='41' font-size='22' font-weight='bold' text-anchor='middle' fill='%23231a00' font-family='sans-serif'%3E6/45%3C/text%3E%3C/svg%3E">
 <link rel="canonical" href="{url}">
-<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="robots" content="{robots}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="{BRAND}">
 <meta property="og:locale" content="ko_KR">
@@ -275,11 +276,73 @@ def footer(latest):
   <a href="{BASE}/round/">회차별 당첨번호</a> · <a href="{BASE}/calculator/">실수령액 계산기</a> ·
   <a href="{BASE}/check/">용지 QR 대조</a></p>
   <p><a href="{SITE}/privacy.html">개인정보 처리방침</a> ·
-  <a href="{SITE}/about.html">서비스 소개</a> · <a href="{HUB_URL}">내 웹서비스 모음</a></p>
+  <a href="{SITE}/about.html">서비스 소개</a> · <a href="{SITE}/terms.html">이용약관</a> ·
+  <a href="{SITE}/contact.html">문의</a> · <a href="{HUB_URL}">도구 모음</a></p>
 </footer>
 </body>
 </html>
 """
+
+
+GUIDE_STYLE = ("max-width:760px;margin:18px auto 0;padding:20px 20px 8px;border:1px solid #e5e7eb;border-radius:14px;"
+              "background:#fbfcfd;font-size:14.5px;line-height:1.75;color:#1f2937")
+
+
+def guide_block(title, lead, points, faqs, source):
+    items = "".join(f'<li style="margin:5px 0">{p}</li>\n' for p in points)
+    det = "".join(
+        f'<details style="border:1px solid #e5e7eb;border-radius:10px;padding:9px 13px;margin:6px 0;background:#fff">'
+        f'<summary style="font-weight:700;cursor:pointer">{q}</summary><p style="margin:6px 0 2px">{a}</p></details>\n'
+        for q, a in faqs)
+    return (f'<section class="site-guide" aria-label="도구 안내" style="{GUIDE_STYLE}">\n'
+            f'<h2 style="font-size:17px;margin:0 0 8px">{title}</h2>\n'
+            f'<p style="margin:8px 0">{lead}</p>\n'
+            f'<ul style="margin:8px 0;padding-left:20px">\n{items}</ul>\n'
+            f'<h3 style="font-size:15px;margin:14px 0 6px">자주 묻는 질문</h3>\n{det}'
+            f'<p style="margin:10px 0 0;font-size:13px;color:#6b7280">{source}</p>\n</section>\n\n')
+
+
+GUIDE_RECOMMEND = guide_block(
+    "이번 주 추천번호, 이렇게 봐요",
+    "이 페이지는 1회부터 최신 회차까지 동행복권 공식 당첨번호를 모아 만든 오락용 번호 추천이에요. 로또는 매 회차 독립 시행이라 어떤 번호를 골라도 1등 확률은 약 814만 분의 1로 같아요.",
+    ["핫 번호: 최근 50회에서 자주 나온 번호에 가중치를 줬어요.",
+     "콜드 번호: 오래 나오지 않은 번호에 가중치를 줬어요. 오래 안 나왔다고 다음에 더 잘 나오지는 않아요.",
+     "균형: 홀짝 3:3, 합계 100~175 조건을 맞춘 조합이에요.",
+     "같은 조건이라도 다시 뽑기를 누르면 결과가 달라져요. 구매는 복권 판매점에서, 당첨 확인은 동행복권 공식 결과로 해 주세요."],
+    [("자주 나온 번호가 다음에 또 나올까요?",
+      "아니요. 추첨은 매번 새로 하기 때문에 과거 빈도는 다음 회차 확률에 영향을 주지 않아요. 통계는 오락용으로만 봐 주세요."),
+     ("추천번호가 당첨될 확률은?",
+      "어떤 조합이든 1등 확률은 같아요. 이 페이지는 번호를 고르는 참고용이지 당첨을 보장하지 않아요.")],
+    "데이터: 동행복권 공식 당첨 결과(1~최신 회차). 모든 내용은 오락용입니다.")
+
+GUIDE_CALCULATOR = guide_block(
+    "실수령액, 이렇게 계산해요",
+    "로또 당첨금 세금은 200만 원 이하, 3억 원 이하, 3억 원 초과 구간으로 나눠 붙어요. 금액을 넣으면 세금과 실수령액을 바로 계산해요.",
+    ["200만 원 이하: 세금 0원.",
+     "200만 원 초과 ~ 3억 원: 22%(소득세 20% + 지방소득세 2%).",
+     "3억 원 초과: 3억 원까지는 22%, 넘는 부분은 33%(소득세 30% + 지방소득세 3%).",
+     "예: 10억 원 → 세금 2억 9,700만 원, 실수령 7억 300만 원. 전액에 33%가 붙는 게 아니라 구간별로 나눠 계산해요."],
+    [("3억 원을 넘으면 전액 33%인가요?",
+      "아니요. 3억 원까지는 22%, 3억 원을 넘는 금액에만 33%를 적용해요."),
+     ("세금은 언제 떼나요?",
+      "당첨금을 받을 때 지급 기관이 원천징수한 뒤 지급해요. 실제 지급액은 지급 기관 안내가 기준이에요.")],
+    "계산 기준: 소득세법상 기타소득 원천징수 세율(22%·33%). 참고용이며 실제 지급액은 지급 기관 안내를 따릅니다.")
+
+GUIDE_CHECK = guide_block(
+    "용지 QR 대조, 이렇게 써요",
+    "용지 오른쪽 위 QR을 찍으면 회차와 번호를 읽어 당첨 번호와 바로 맞춰 봐요. QR 인식이 안 되면 번호를 직접 입력해도 돼요.",
+    ["진행 순서: 1) QR 찍기 또는 번호 입력, 2) 회차와 번호 확인, 3) 대조하기 → 결과 카드 만들기.",
+     "등수 기준: 6개 1등, 5개+보너스 2등, 5개 3등, 4개 4등, 3개 5등.",
+     "카메라와 사진은 기기 안에서만 처리하고 서버로 보내지 않아요.",
+     "번호 입력 칸에는 한 줄에 한 게임씩 6개 번호를 적으면 여러 게임을 한 번에 대조해요.",
+     "이 대조기는 참고용 오락 도구예요. 실제 당첨 여부와 지급액은 복권 판매점과 동행복권 공식 확인이 기준이에요."],
+    [("QR이 인식되지 않아요.",
+      "QR 값 직접 붙여넣기에 QR을 읽은 값을 넣거나, 회차와 번호를 직접 입력해 대조해 보세요."),
+     ("여러 게임을 한 번에 대조할 수 있나요?",
+      "네. 번호 입력 칸에 한 줄에 한 게임씩 적으면 여러 게임을 한 번에 대조해요."),
+     ("결과 카드는 실제 증빙인가요?",
+      "아니요. 결과 카드는 오락용 이미지이고 실제 당첨 증빙으로 쓸 수 없어요.")],
+    "대조 기준: 동행복권 6/45 당첨 번호와 등수 기준. 참고용입니다.")
 
 
 def crumb(items):
@@ -432,7 +495,8 @@ def round_page(row, rounds, stats, latest, idx):
 <p class="dis">※ 지난 회차의 기록입니다. 어떤 번호도 다음 회차의 당첨 확률을 바꾸지 않으며,
 이 페이지의 모든 내용은 오락용입니다. 당첨금·인원은 동행복권 공식 발표값입니다.</p>
 """
-    return head(title, desc, path, ld) + body + footer(latest)
+    # 회차별 페이지는 숫자만 다른 자동 생성 페이지라 색인하지 않는다(2026-12-21, 애드센스 품질 정리)
+    return head(title, desc, path, ld, robots="noindex,follow") + body + footer(latest)
 
 
 # ---------------------------------------------------------------- 회차 목록
@@ -551,7 +615,8 @@ def number_page(num, rounds, stats, latest):
 </div>
 <p class="dis">※ 과거 출현 기록일 뿐, 다음 회차의 당첨 확률을 바꾸지 않습니다. 모든 통계는 오락용입니다.</p>
 """
-    return head(title, desc, path, ld) + body + footer(latest)
+    # 번호별 통계도 숫자만 다른 자동 생성 페이지라 색인·사이트맵에서 뺀다(2026-12-21).
+    return head(title, desc, path, ld, robots="noindex,follow") + body + footer(latest)
 
 
 # ---------------------------------------------------------------- 추천번호
@@ -700,7 +765,7 @@ padding:2px 8px;border-radius:999px}
 <script>window.__HOT={json.dumps(hot)};window.__COLD={json.dumps(cold)};</script>
 <script>{RECOMMEND_JS}</script>
 """
-    return head(title, desc, path, ld, extra_css) + body + footer(latest)
+    return head(title, desc, path, ld, extra_css) + body + GUIDE_RECOMMEND + footer(latest)
 
 
 # ---------------------------------------------------------------- 실수령액
@@ -810,7 +875,7 @@ def calculator_page(rounds, latest):
 이 사이트의 모든 내용은 오락용입니다.</p>
 <script>{TAX_JS}</script>
 """
-    return head(title, desc, path, ld) + body + footer(latest)
+    return head(title, desc, path, ld) + body + GUIDE_CALCULATOR + footer(latest)
 
 
 # ---------------------------------------------------------------- QR 대조
@@ -1256,7 +1321,7 @@ color:#dfe7f7;width:32px;height:32px;border-radius:10px;font-size:15px;cursor:po
 </div>
 <script>{CHECK_JS}</script>
 """
-    return head(title, desc, path, ld, extra) + body + footer(latest)
+    return head(title, desc, path, ld, extra) + body + GUIDE_CHECK + footer(latest)
 
 
 # ---------------------------------------------------------------- index 패치
@@ -1324,7 +1389,7 @@ def main():
         d.mkdir(parents=True, exist_ok=True)
         (d / "index.html").write_text(
             round_page(row, rounds, stats, latest, i), encoding="utf-8")
-        urls.append((f"{BASE}/round/{row[0]}/", row[1]))
+        # 회차별 페이지는 noindex 라 사이트맵에 넣지 않는다
 
     # 회차 목록
     (lotto / "round" / "index.html").write_text(
@@ -1336,7 +1401,7 @@ def main():
         d.mkdir(parents=True, exist_ok=True)
         (d / "index.html").write_text(
             number_page(n, rounds, stats, latest), encoding="utf-8")
-        urls.append((f"{BASE}/number/{n}/", latest))
+        # 번호별 통계 페이지는 noindex 라 사이트맵에 넣지 않는다(2026-12-21).
 
     for name, html in [("recommend", recommend_page(rounds, stats, latest)),
                        ("calculator", calculator_page(rounds, latest)),
