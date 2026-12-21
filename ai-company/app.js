@@ -50,6 +50,13 @@
      · 방 이슈에 [CMD:jarvis]를 남기면 5초 간격 최대 6회 확인해 새 [from:…] AI 답글을 자비스 창에 띄우고 읽어 준다.
      · 🎙️ 음성 인식 한국어 보정(랭킹 킹→랭킹킹, 비클/피크→피클, 지피티→GPT, 안티 그래비티→안티그래비티,
        유즈/뮤주→뮤즈, 하쿠→하크) + 「말 끝나면 바로 보내기」 1.5초 카운트다운·[지금 취소] 버튼.
+   · v67: 🧠 무료 Google Gemini AI 두뇌 — 설정 탭에서 무료 Gemini API 키(aico67_gemini_key, localStorage 전용)를
+     넣으면 자비스가 어떤 말이든 1~2초 안에 대답한다. 회사 실시간 컨텍스트(날짜·일정·업무·결과물 5건·방·멤버 9명)와
+     최근 자비스 대화(최대 6턴)를 함께 보내 JSON(reply·action·target·taskTitle·instructions·priority·navTarget)으로 받아
+     실제 bridge/to-<멤버>.json 전송 · tasks.json 업무 카드 · 화면/방 이동을 실행하고, 답변 카드 + 실행 결과 +
+     🔊 다시 듣기 버튼 + TTS 읽기를 보여 준다. 모바일 크롬 TTS 차단을 줄이려고 전송 시 무음 warm-up을 하고,
+     Gemini 오류(키 오류·한도 초과·네트워크)는 원인을 안내하고 v66 규칙 엔진으로 안전하게 폴백한다.
+     키가 없으면 v66 규칙 엔진 그대로, 자비스 창에는 연결 배너가 뜬다.
    ========================================================================= */
 (function () {
   'use strict';
@@ -220,6 +227,7 @@
     jarvisGreeted: false,
     jarvisRoom: null,
     jarvisLog: [],
+    jarvisHistory: [],       // v67: 최근 자비스 대화 [{role:'user'|'model', text}] (최대 6턴=12개)
     _memberSig: '',
     _quickSig: ''
   };
@@ -3654,7 +3662,9 @@
       b.onclick = function () { setTheme(b.dataset.mode); };
     });
     $('themeNow').textContent = document.documentElement.getAttribute('data-theme') === 'light' ? '라이트' : '다크';
-    $('localInfo').textContent = '이 브라우저에 저장된 것: 연결 토큰, 안 읽음 표시, 화면 모드. 업무 보드는 저장소의 tasks.json에 저장돼요. 저장소에 있는 대화는 지워지지 않아요.';
+    renderGeminiCard();
+    syncJarvisGeminiBanner();
+    $('localInfo').textContent = '이 브라우저에 저장된 것: 연결 토큰, Gemini API 키(선택), 안 읽음 표시, 화면 모드. 업무 보드는 저장소의 tasks.json에 저장돼요. 저장소에 있는 대화는 지워지지 않아요.';
   }
 
   function saveToken() {
@@ -4356,13 +4366,30 @@
   }
   function jarvisSpeak(text) {
     if (!jarvisTtsOn() || !ttsSupported()) return;
+    jarvisSpeakForce(text);
+  }
+  /* v67: 사용자가 🔊 다시 듣기를 누른 경우처럼 토글과 상관없이 바로 읽어 준다 */
+  function jarvisSpeakForce(text) {
+    if (!ttsSupported()) return;
     var t = String(text || '').replace(/[\uD800-\uDFFF]+/g, '').replace(/\s+/g, ' ').trim();
     if (!t) return;
     try {
       if (window.speechSynthesis.speaking || window.speechSynthesis.pending) window.speechSynthesis.cancel();
-      var u = new window.SpeechSynthesisUtterance(t.slice(0, 300));
+      var u = new window.SpeechSynthesisUtterance(t.slice(0, 400));
       u.lang = 'ko-KR'; u.rate = 1.02; u.pitch = 1;
       window.speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+  /* v67: 모바일 크롬은 비동기 응답 뒤의 speechSynthesis.speak를 막을 때가 있어,
+     보내기 클릭(사용자 손짓) 직후에 무음(volume 0) 한 마디로 엔진을 깨워 둔다. */
+  function jarvisTtsWarmup() {
+    if (!jarvisTtsOn() || !ttsSupported()) return;
+    try {
+      var ss = window.speechSynthesis;
+      if (ss.speaking || ss.pending) return;
+      var u = new window.SpeechSynthesisUtterance('.');
+      u.lang = 'ko-KR'; u.rate = 10; u.pitch = 1; u.volume = 0;
+      ss.speak(u);
     } catch (e) {}
   }
   function jarvisPrint(html, opts) {
@@ -4655,10 +4682,509 @@
     if (e.status === 404) return '파일을 찾지 못했어요(404)';
     return (e.status ? 'HTTP ' + e.status + ' · ' : '') + (e.message || '오류');
   }
-  function jarvisAddTask(text, target, room, priority) {
+  /* ══ v67: 🧠 무료 Google Gemini AI 두뇌 ═══════════════════════════════════════════
+     · 키는 localStorage(aico67_gemini_key)에만 둔다 — 저장소·로그·화면에 절대 노출하지 않는다.
+     · 무료 티어 Flash 모델: 2026-12 기준 공식 문서(ai.google.dev/gemini-api/docs/models·pricing)
+       gemini-3.8-flash(기본, 무료), 폴백 gemini-3.6-flash → gemini-3.5-flash-lite → gemini-3.1-flash-lite.
+       (gemini-2.5-flash는 deprecated되어 gemini-3.5-flash-lite로 자동 라우팅됨)
+     · 엔드포인트: POST https://generativelanguage.googleapis.com/v1beta/models/<model>:generateContent
+       헤더 x-goog-api-key, responseMimeType=application/json + responseSchema, thinkingLevel=LOW. */
+  var GEMINI_KEY_LS = 'aico67_gemini_key';
+  var GEMINI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models/';
+  var GEMINI_MODELS = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
+  var GEMINI_PAGE = 'https://aistudio.google.com/apikey';
+  var JARVIS_HISTORY_TURNS = 6;   /* 최근 자비스 대화 최대 6턴(질문 6 + 답 6=12개) */
+  var geminiMsgState = null;      /* {cls, text} — 설정 카드 상태 메시지 유지용 */
+
+  function geminiKey() { return String(ls(GEMINI_KEY_LS, '') || '').trim(); }
+  function geminiKeyTail(k) { k = String(k || ''); return k.length >= 4 ? k.slice(-4) : ''; }
+  function geminiModelLabel(model) {
+    return String(model || '').replace(/^gemini-/, 'Gemini ').replace(/-/g, ' ')
+      .replace(/\bflash\b/i, 'Flash').replace(/\blite\b/i, 'Lite');
+  }
+  var GEMINI_REPLY_SCHEMA = {
+    type: 'OBJECT',
+    properties: {
+      reply: { type: 'STRING', description: '사장님께 건넬 친근하고 똑똑한 한국어 대답. 핵심만 2~4문장.' },
+      action: { type: 'STRING', enum: ['none', 'bridge', 'task', 'navigate'], description: 'none=대화·질문 답변, bridge=멤버에게 일 전달, task=업무 카드 추가, navigate=화면·방 이동' },
+      target: { type: 'STRING', description: 'bridge일 때: muse|pickle|hark|bird|grok|dot|claude|duet|antigravity' },
+      taskTitle: { type: 'STRING', description: '업무 카드 제목(40자 이내)' },
+      instructions: { type: 'STRING', description: 'bridge일 때 그 멤버에게 전달할 구체적인 지시' },
+      priority: { type: 'STRING', enum: ['normal', 'urgent'], description: '급하면 urgent' },
+      navTarget: { type: 'STRING', description: 'navigate일 때: chat|artifacts|work|board|schedule|members|settings 또는 방 이름' }
+    },
+    required: ['reply', 'action', 'target', 'taskTitle', 'instructions', 'priority', 'navTarget'],
+    propertyOrdering: ['reply', 'action', 'target', 'taskTitle', 'instructions', 'priority', 'navTarget']
+  };
+
+  /* ── 설정 탭 카드: 키 입력·저장·연결 테스트·지우기 ── */
+  function setGeminiMsg(cls, text) {
+    geminiMsgState = { cls: cls || 'info', text: String(text || '') };
+    var m = $('geminiMsg');
+    if (m) { m.className = 'gem-msg ' + geminiMsgState.cls; m.textContent = geminiMsgState.text; }
+  }
+  function renderGeminiCard() {
+    var card = $('geminiCard'); if (!card) return;
+    var key = geminiKey();
+    var state = key
+      ? '<div class="gem-state"><span class="dot on"></span><div><b>두뇌 연결됨</b><small>저장된 키 끝 ' + esc(geminiKeyTail(key)) + ' · 이 브라우저에만 저장</small></div></div>'
+      : '<div class="gem-state"><span class="dot"></span><div><b>아직 연결 안 됨</b><small>키가 없으면 자비스는 기본 규칙 모드로만 대답해요</small></div></div>';
+    var msg = geminiMsgState || (key
+      ? { cls: 'ok', text: '연결됐어요. 자비스 창에서 말해 보세요.' }
+      : { cls: 'info', text: '키는 이 브라우저(localStorage)에만 저장되고 저장소·다른 곳으로 보내지 않아요.' });
+    card.innerHTML = '<h3>🧠 무료 AI 두뇌 (Google Gemini)</h3>' +
+      '<p class="muted small" style="margin-top:0">구글 로그인만으로 무료 발급되는 Gemini API 키를 넣으면 자비스가 어떤 말이든 1~2초 안에 대답해요.</p>' +
+      state +
+      '<label class="field" for="geminiKeyInput" style="margin-top:12px">Gemini API 키</label>' +
+      '<div class="gem-input-row"><input id="geminiKeyInput" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="' + (key ? '새 키로 바꾸려면 여기에 붙여넣기' : 'AIza… 키를 붙여넣기') + '" aria-label="Gemini API 키"></div>' +
+      '<div class="gem-btns">' +
+        '<button type="button" class="btn sm primary" id="btnGemSave">저장</button>' +
+        '<button type="button" class="btn sm" id="btnGemTest">연결 테스트</button>' +
+        '<button type="button" class="btn sm ghost" id="btnGemClear"' + (key ? '' : ' disabled') + '>지우기</button>' +
+        '<a class="btn sm ghost" href="' + GEMINI_PAGE + '" target="_blank" rel="noopener">Gemini API 키 무료 발급 ↗</a>' +
+      '</div>' +
+      '<p class="gem-msg ' + esc(msg.cls) + '" id="geminiMsg" aria-live="polite">' + esc(msg.text) + '</p>' +
+      '<p class="muted small" style="margin:8px 0 0">발급 페이지 주소: <code>aistudio.google.com/apikey</code> — 구글 로그인만 하면 무료 키를 만들 수 있어요.</p>';
+    var inp = $('geminiKeyInput');
+    if (inp) inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); geminiSaveKey(); } });
+    var sv = $('btnGemSave'); if (sv) sv.onclick = geminiSaveKey;
+    var ts = $('btnGemTest'); if (ts) ts.onclick = geminiTestKey;
+    var cl = $('btnGemClear'); if (cl) cl.onclick = geminiClearKey;
+  }
+  /* 자비스 창의 「무료 AI 두뇌 연결」 배너는 Gemini 키가 없을 때만 보인다 */
+  function syncJarvisGeminiBanner() {
+    var b = $('jarvisGemBanner');
+    if (b) b.hidden = !!geminiKey();
+  }
+  function geminiSaveKey() {
+    var inp = $('geminiKeyInput'); if (!inp) return;
+    var v = String(inp.value || '').trim();
+    if (!v) { setGeminiMsg('err', 'Gemini API 키를 입력칸에 붙여넣고 저장을 눌러 주세요.'); return; }
+    if (v.length < 16 || /\s/.test(v)) { setGeminiMsg('err', '키 모양이 아니에요. aistudio.google.com/apikey 에서 받은 Gemini API 키를 그대로 붙여넣어 주세요.'); return; }
+    lsset(GEMINI_KEY_LS, v);
+    inp.value = '';
+    setGeminiMsg('ok', '저장했어요. [연결 테스트]를 눌러 확인해 보세요.');
+    renderGeminiCard();
+    syncJarvisGeminiBanner();
+    toast('🧠 Gemini 키를 저장했어요');
+  }
+  function geminiClearKey() {
+    var had = !!geminiKey();
+    lsset(GEMINI_KEY_LS, '');
+    setGeminiMsg('info', had ? '지웠어요. 이제 자비스는 기본 규칙 모드로 대답해요.' : '저장된 Gemini 키가 없어요.');
+    renderGeminiCard();
+    syncJarvisGeminiBanner();
+    if (had) toast('🧠 Gemini 키를 지웠어요');
+  }
+  function geminiTestKey() {
+    var inp = $('geminiKeyInput');
+    var typed = inp ? String(inp.value || '').trim() : '';
+    var fromInput = !!typed;
+    var key = typed || geminiKey();
+    if (!key) { setGeminiMsg('err', '먼저 Gemini API 키를 넣고 [저장]을 눌러 주세요.'); return; }
+    if (key.length < 16 || /\s/.test(key)) { setGeminiMsg('err', '키 모양이 아니에요. aistudio.google.com/apikey 에서 받은 키를 그대로 붙여넣어 주세요.'); return; }
+    var btn = $('btnGemTest');
+    if (btn) { btn.disabled = true; btn.textContent = '확인 중…'; }
+    setGeminiMsg('info', 'Gemini에 연결해 보는 중…');
+    geminiPing(key).then(function (r) {
+      setGeminiMsg('ok', '✅ 연결됐어요! ' + geminiModelLabel(r.model) + ' 모델이 ' + r.ms + 'ms 만에 대답했어요.' + (fromInput ? ' (키를 저장하려면 [저장]을 누르세요)' : ''));
+    }).catch(function (e) {
+      setGeminiMsg('err', '연결하지 못했어요. ' + geminiErrText(e));
+    }).then(function () {
+      var b2 = $('btnGemTest'); if (b2) { b2.disabled = false; b2.textContent = '연결 테스트'; }
+    });
+  }
+
+  /* ── Gemini REST 호출·오류 안내 ── */
+  function geminiHttpError(status, data) {
+    var msg = (data && data.error && data.error.message) || ('HTTP ' + status);
+    var reason = '';
+    try {
+      ((data && data.error && data.error.details) || []).forEach(function (d) {
+        if (d && d.reason) reason += ' ' + d.reason;
+        if (d && d.errorInfo && d.errorInfo.reason) reason += ' ' + d.errorInfo.reason;
+      });
+    } catch (e) {}
+    var err = new Error(msg);
+    err.status = status; err.geminiMsg = msg; err.geminiReason = reason;
+    return err;
+  }
+  function geminiPost(model, key, body) {
+    return fetch(GEMINI_API_BASE + encodeURIComponent(model) + ':generateContent', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+      body: JSON.stringify(body),
+      cache: 'no-store'
+    }).then(function (res) {
+      return res.text().then(function (txt) {
+        var data = null;
+        try { data = txt ? JSON.parse(txt) : null; } catch (e) {}
+        if (!res.ok) throw geminiHttpError(res.status, data);
+        return data;
+      });
+    });
+  }
+  /* 모델 폴백(404/모델 없음) + thinkingLevel 미지원(400) 시 thinkingConfig만 빼고 1회 재시도 */
+  function geminiCall(key, body) {
+    key = String(key || '').trim();
+    if (!key) { var e0 = new Error('no-key'); e0.status = 0; e0.code = 'no_key'; return Promise.reject(e0); }
+    var idx = 0;
+    function tryModel() {
+      var model = GEMINI_MODELS[idx];
+      return geminiPost(model, key, body).then(function (data) {
+        return { data: data, model: model };
+      }).catch(function (e) {
+        var m1 = String((e && (e.geminiMsg || e.message)) || '') + ' ' + String((e && e.geminiReason) || '');
+        if (e && e.status === 400 && body && body.generationConfig && body.generationConfig.thinkingConfig && /thinking/i.test(m1)) {
+          var b2 = copyObj(body);
+          b2.generationConfig = copyObj(body.generationConfig);
+          delete b2.generationConfig.thinkingConfig;
+          return geminiPost(model, key, b2).then(function (data) { return { data: data, model: model }; });
+        }
+        throw e;
+      }).catch(function (e) {
+        var m2 = String((e && (e.geminiMsg || e.message)) || '');
+        var modelMissing = e && (e.status === 404 || (e.status === 400 && /not found|not supported|unknown model|invalid model|models\//i.test(m2) && !/api[_ ]?key/i.test(m2)));
+        if (modelMissing && idx < GEMINI_MODELS.length - 1) { idx++; return tryModel(); }
+        throw e;
+      });
+    }
+    return tryModel();
+  }
+  function geminiTextOf(data) {
+    if (!data) return '';
+    var cand = (data.candidates && data.candidates[0]) || null;
+    var parts = (cand && cand.content && cand.content.parts) || [];
+    var txt = '';
+    for (var i = 0; i < parts.length; i++) {
+      var p = parts[i];
+      if (p && typeof p.text === 'string' && !p.thought) txt += p.text;
+    }
+    return txt.trim();
+  }
+  function geminiPing(key) {
+    var t0 = Date.now();
+    return geminiCall(key, {
+      contents: [{ role: 'user', parts: [{ text: '연결 테스트입니다. "연결됨"이라고만 한 단어로 답하세요.' }] }],
+      generationConfig: { maxOutputTokens: 512, thinkingConfig: { thinkingLevel: 'LOW' } }
+    }).then(function (res) { return { model: res.model, ms: Date.now() - t0, text: geminiTextOf(res.data) }; });
+  }
+  function geminiErrText(e) {
+    if (!e) return '알 수 없는 오류예요.';
+    if (e.code === 'no_key') return 'Gemini API 키가 없어요. 설정에서 키를 넣어 주세요.';
+    if (e.code === 'empty_reply') return 'Gemini가 빈 답을 보내 왔어요.';
+    var st = Number(e.status || 0);
+    var msg = String(e.geminiMsg || e.message || '');
+    var all = msg + ' ' + String(e.geminiReason || '');
+    if (st === 400 && /api[_ ]?key|API_KEY_INVALID|invalid/i.test(all)) return 'Gemini API 키가 올바르지 않아요. 설정에서 키를 다시 확인해 주세요.';
+    if (st === 401 || st === 403) return 'Gemini API 키에 권한이 없어요(HTTP ' + st + '). 설정에서 키를 다시 확인해 주세요.';
+    if (st === 429) return 'Gemini 무료 한도를 잠시 넘었어요(HTTP 429 · 분당/일일 요청 한도). 잠시 뒤 다시 시도해 주세요.';
+    if (st === 404) return '지금 이 키로 쓸 수 있는 Gemini 모델을 찾지 못했어요(404).';
+    if (st >= 500) return 'Gemini 서버가 잠시 바빠요(HTTP ' + st + '). 잠시 뒤 다시 시도해 주세요.';
+    if (!st) return '인터넷 연결이 끊겼거나 Gemini에 닿지 못했어요(' + (msg || '네트워크 오류') + ').';
+    return 'Gemini 오류(HTTP ' + st + '): ' + msg;
+  }
+  function geminiParseReply(txt) {
+    var raw = String(txt || '').trim();
+    if (!raw) return null;
+    if (/^```/.test(raw)) raw = raw.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '').trim();
+    var obj = null;
+    try { obj = JSON.parse(raw); } catch (e) {
+      var a = raw.indexOf('{'), b = raw.lastIndexOf('}');
+      if (a >= 0 && b > a) { try { obj = JSON.parse(raw.slice(a, b + 1)); } catch (e2) { obj = null; } }
+    }
+    if (!obj || typeof obj !== 'object') return { reply: oneLine(raw, 600), action: 'none', target: '', taskTitle: '', instructions: '', priority: 'normal', navTarget: '' };
+    var action = String(obj.action || 'none').toLowerCase();
+    if (['none', 'bridge', 'task', 'navigate'].indexOf(action) < 0) action = 'none';
+    return {
+      reply: String(obj.reply || '').trim(),
+      action: action,
+      target: String(obj.target || '').trim().toLowerCase(),
+      taskTitle: oneLine(String(obj.taskTitle || ''), 60),
+      instructions: String(obj.instructions || '').trim(),
+      priority: String(obj.priority || '').toLowerCase() === 'urgent' ? 'urgent' : 'normal',
+      navTarget: String(obj.navTarget || '').trim()
+    };
+  }
+
+  /* ── 회사 실시간 컨텍스트 요약 ── */
+  function jarvisGeminiContextText() {
+    var p = kstNowParts();
+    var today = kstTodayKey();
+    var nowMin = p.hh * 60 + p.mm;
+    var lines = [];
+    lines.push('지금: ' + today + ' (' + WEEKDAY_KO[dateKeyDow(today)] + '요일) ' + pad(p.hh) + ':' + pad(p.mm) + ' KST');
+    var occ = { manual: [], auto: [] };
+    try { occ = collectDayOccurrences(today) || occ; } catch (e) {}
+    var manual = occ.manual || [], auto = occ.auto || [];
+    lines.push('오늘 내 일정(' + manual.length + '개): ' + (manual.length ? manual.map(function (o) {
+      return minToHhmm(o.startMin) + ' ' + o.ev.title + (o.ev.assignee ? ' · ' + assigneeLabel(o.ev.assignee) : '') + ' · ' + minText(o.durMin) +
+        (o.done ? ' · 완료' : (o.endMin < nowMin ? ' · 지남' : ' · 남음'));
+    }).join(' / ') : '없음'));
+    lines.push('오늘 자동 루틴(' + auto.length + '개): ' + (auto.length ? auto.map(function (o) {
+      return minToHhmm(o.startMin) + ' ' + o.ev.title + (o.state ? ' · ' + o.state.label : ' · 예정');
+    }).join(' / ') : '없음'));
+    var tasks = (S.tasksDoc && S.tasksDoc.tasks) || [];
+    function tl(list, n) {
+      return list.slice(0, n).map(function (t) { return t.id + ' ' + oneLine(t.title, 40) + ' · ' + assigneeLabel(t.assignee); }).join(' / ');
+    }
+    var prog = tasks.filter(function (t) { return normStatus(t.status) === 'in_progress'; });
+    var rev = tasks.filter(function (t) { return normStatus(t.status) === 'in_review'; });
+    var blk = tasks.filter(function (t) { var s = normStatus(t.status); return s === 'blocked' || s === 'waiting_human'; });
+    var planned = tasks.filter(function (t) { return normStatus(t.status) === 'planned'; });
+    var done = tasks.filter(function (t) { return normStatus(t.status) === 'done'; });
+    lines.push('업무(전체 ' + tasks.length + '개): 진행 ' + prog.length + ' · 검수 ' + rev.length + ' · 막힘/사람대기 ' + blk.length + ' · 대기 ' + planned.length + ' · 완료 ' + done.length);
+    if (prog.length) lines.push('  진행: ' + tl(prog, 8));
+    if (rev.length) lines.push('  검수: ' + tl(rev, 8));
+    if (blk.length) lines.push('  막힘/사람대기: ' + blk.slice(0, 8).map(function (t) {
+      return t.id + ' ' + oneLine(t.title, 40) + (t.blockedReason ? ' (' + oneLine(t.blockedReason, 30) + ')' : '') + (t.humanQuestion ? ' (질문: ' + oneLine(t.humanQuestion, 30) + ')' : '');
+    }).join(' / '));
+    if (planned.length) lines.push('  대기: ' + tl(planned, 8));
+    var arts = (S.artItems || []).slice().sort(function (a, b) {
+      return new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime();
+    }).slice(0, 5);
+    lines.push('최근 결과물 5건: ' + (arts.length ? arts.map(function (a) {
+      return oneLine(a.title, 40) + ' (' + (a.by || '?') + ', ' + String(a.createdAt || '').slice(0, 10) + ')';
+    }).join(' / ') : '없음'));
+    lines.push('방 목록: ' + ((S.rooms || []).length ? S.rooms.map(function (r) { return '「' + r.title + '」'; }).join(' ') : '없음'));
+    lines.push('멤버 9명 상태: ' + JARVIS_TEAM.map(function (m) {
+      var st = memberWorkState(m);
+      return m.short + ' ' + st.label + (st.pending ? '(요청 ' + st.pending + ')' : '');
+    }).join(' / '));
+    lines.push('연결: ' + (S.token ? 'GitHub 저장소 연결됨' : 'GitHub 저장소 미연결(업무 카드·전달 실행 불가)'));
+    return lines.join('\n');
+  }
+  function jarvisGatherContext() {
+    if (!S.token) return Promise.resolve(jarvisGeminiContextText());
+    var jobs = [
+      Promise.resolve(loadTasks(false)), Promise.resolve(loadStatus()), Promise.resolve(loadBridge(false)),
+      Promise.resolve(loadArtifacts(false)), Promise.resolve(loadSchedule(false)), Promise.resolve(loadSchedState(false)),
+      Promise.resolve(loadRoutines(false))
+    ];
+    if (!(S.rooms && S.rooms.length)) jobs.push(Promise.resolve(refreshRooms()));
+    return Promise.all(jobs.map(function (x) { return x && x.catch ? x.catch(function () {}) : x; })).then(function () {
+      return jarvisGeminiContextText();
+    });
+  }
+  function geminiBrainSystem(ctx) {
+    return [
+      "당신은 'AI 회사' 앱의 ✨ 뮤즈 자비스입니다. 사장님(하상욱)의 친근하고 똑똑한 비서로, 아래 [회사 실시간 컨텍스트]를 근거로 한국어로 대답하세요.",
+      '반드시 JSON 객체 하나만 출력하세요. 필드: reply, action, target, taskTitle, instructions, priority, navTarget.',
+      '- reply: 사장님께 건넬 친근하고 똑똑한 한국어 대답. 핵심만 2~4문장. 이모지는 0~2개까지.',
+      '- action: "none"(단순 대화·질문·조언) | "bridge"(특정 멤버에게 일 전달) | "task"(업무 카드만 추가) | "navigate"(탭·방 이동).',
+      '- target: action이 "bridge" 또는 "task"일 때. "muse"(뮤즈·으악이 총괄) | "pickle"(피클) | "hark"(하크) | "bird"(GPT·버드) | "grok"(그록) | "dot"(Dot) | "claude"(클로드) | "duet"(듀트) | "antigravity"(제미나이·안티그래비티).',
+      '- instructions: bridge일 때 그 멤버에게 전달할 구체적인 지시(사장님 뜻을 풀어서).',
+      '- taskTitle: task/bridge일 때 업무 카드에 쓸 짧은 제목(40자 이내).',
+      '- priority: "normal" 또는 "urgent".',
+      '- navTarget: navigate일 때 "chat"|"artifacts"|"work"|"board"|"schedule"|"members"|"settings" 또는 방 이름(예: "랭킹킹방").',
+      '판단 규칙:',
+      '- 사장님이 묻거나 이야기만 하면 action은 "none". 확실하지 않으면 "none".',
+      '- 멤버 이름이 분명하고 뭔가 해달라는 요청이면 "bridge". 멤버 이름이 없어도 일을 시키면 총괄 "muse"로 "bridge".',
+      '- reply에 "전달했어요"처럼 실행한 척하지 마세요. 실행은 앱이 하고 결과를 따로 보여 줍니다.',
+      '',
+      '[회사 실시간 컨텍스트]',
+      ctx
+    ].join('\n');
+  }
+  function geminiBrainBody(ctx, history, userText) {
+    var contents = [];
+    (history || []).forEach(function (h) {
+      contents.push({ role: h.role === 'model' ? 'model' : 'user', parts: [{ text: String(h.text || '').slice(0, 1500) }] });
+    });
+    contents.push({ role: 'user', parts: [{ text: String(userText || '').slice(0, 2000) }] });
+    return {
+      systemInstruction: { parts: [{ text: geminiBrainSystem(ctx) }] },
+      contents: contents,
+      generationConfig: {
+        responseMimeType: 'application/json',
+        responseSchema: GEMINI_REPLY_SCHEMA,
+        maxOutputTokens: 4096,
+        thinkingConfig: { thinkingLevel: 'LOW' }
+      }
+    };
+  }
+
+  /* ── 대화 히스토리(최대 6턴) ── */
+  function jarvisPushHistory(role, text) {
+    var t = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!t) return;
+    S.jarvisHistory = S.jarvisHistory || [];
+    S.jarvisHistory.push({ role: role === 'model' ? 'model' : 'user', text: t.slice(0, 600) });
+    var max = JARVIS_HISTORY_TURNS * 2;
+    if (S.jarvisHistory.length > max) S.jarvisHistory = S.jarvisHistory.slice(S.jarvisHistory.length - max);
+  }
+  function jarvisHistoryForGemini() {
+    var h = (S.jarvisHistory || []).slice(-JARVIS_HISTORY_TURNS * 2);
+    while (h.length && h[0].role !== 'user') h.shift();
+    return h;
+  }
+
+  /* ── Gemini 답변 → 실제 실행(bridge·task·navigate) ── */
+  function jarvisSelectedRoom() {
+    var room = null;
+    var roomSel = $('jarvisRoom');
+    if (roomSel && roomSel.value) {
+      var rn = Number(roomSel.value);
+      (S.rooms || []).forEach(function (r) { if (r.number === rn) room = r; });
+    }
+    return room;
+  }
+  function jarvisGeminiNavigate(nav) {
+    var raw = String(nav || '').trim();
+    if (!raw) return { err: '어디로 갈지 찾지 못했어요.' };
+    var c = jarvisCompact(raw);
+    if (/^(schedule|일정|오늘일정|스케줄)$/.test(c)) { goTab('work'); setWorkSub('schedule'); return { label: '오늘 일정' }; }
+    if (/^(board|업무보드|업무|할일|보드)$/.test(c)) { goTab('work'); setWorkSub('board'); return { label: '업무 보드' }; }
+    if (/^(artifacts|결과물|산출물|아티팩트)$/.test(c)) { goTab('artifacts'); return { label: '결과물' }; }
+    if (/^(members|멤버|팀원|작업실|실시간작업실)$/.test(c)) { goTab('members'); return { label: '멤버' }; }
+    if (/^(settings|설정|세팅)$/.test(c)) { goTab('settings'); return { label: '설정' }; }
+    if (/^(chat|단톡|채팅|대화방|톡방)$/.test(c)) { goTab('chat'); return { label: '단톡' }; }
+    var list = S.rooms || [];
+    var hit = null;
+    for (var i = 0; i < list.length; i++) {
+      var t = jarvisCompact(list[i].title);
+      if (t === c || t + '방' === c || t === c + '방') { hit = list[i]; break; }
+    }
+    if (!hit) {
+      for (var j = 0; j < list.length; j++) {
+        var t2 = jarvisCompact(list[j].title);
+        if (t2 && (c.indexOf(t2) >= 0 || t2.indexOf(c) >= 0)) { hit = list[j]; break; }
+      }
+    }
+    if (hit) { goTab('chat'); openRoom(hit.number); return { label: hit.title }; }
+    for (var k = 0; k < JARVIS_TAB_RULES.length; k++) {
+      var r = JARVIS_TAB_RULES[k];
+      if (r.re.test(raw) || r.re.test(c)) {
+        goTab(r.tab);
+        if (r.tab === 'work') setWorkSub(r.sub || 'board');
+        return { label: r.label };
+      }
+    }
+    return { err: '「' + raw + '」 화면을 찾지 못했어요. (가능: 단톡·결과물·업무·일정·멤버·설정 또는 방 이름)' };
+  }
+  function jarvisGeminiAct(parsed, userText) {
+    var action = String(parsed.action || 'none').toLowerCase();
+    var out = { action: action, lines: [], say: '', errs: [] };
+    var priority = parsed.priority === 'urgent' ? 'urgent' : 'normal';
+    if (action === 'bridge') {
+      var target = String(parsed.target || '').toLowerCase();
+      if (BRIDGE_IDS.indexOf(target) < 0) { var g = jarvisMemberOf(userText); target = g ? g.target : 'muse'; }
+      if (!S.token) { out.errs.push('GitHub 저장소가 연결되지 않아 전달하지 못했어요. 설정에서 연결해 주세요.'); return Promise.resolve(out); }
+      var instructions = String(parsed.instructions || '').trim() || userText;
+      var taskTitle = String(parsed.taskTitle || '').trim() || '';
+      return jarvisDeliver(target, instructions, { priority: priority, taskTitle: taskTitle }).then(function (d) {
+        out.deliver = d;
+        var meta = BRIDGE_META[target];
+        out.lines.push('🌉 ' + meta.label + '에게 전달했어요 · 요청 ' + d.bridge.id + ' → bridge/to-' + target + '.json');
+        if (d.task) out.lines.push('📋 업무 카드 ' + d.task + ' 추가');
+        if (d.comment) out.lines.push('💬 방 기록: ' + (d.room ? d.room.title : ''));
+        if (d.errs && d.errs.length) out.errs = out.errs.concat(d.errs);
+        out.say = (meta.short || meta.label) + '에게 전달했어요. 요청 번호 ' + String(d.bridge.id).replace(/-/g, ' ') + '.';
+        if (d.comment && d.room) jarvisPollStart(d.room, d.commentId);
+        if (S.tab === 'members') renderMembers(false);
+        if (S.room && d.room && S.room.number === d.room.number) refreshRoom();
+        if (S.room) renderQuickChips();
+        return out;
+      }).catch(function (e) {
+        out.errs.push('전달하지 못했어요: ' + jarvisErrText(e));
+        return out;
+      });
+    }
+    if (action === 'task') {
+      if (!S.token) { out.errs.push('GitHub 저장소가 연결되지 않아 업무 카드를 만들지 못했어요. 설정에서 연결해 주세요.'); return Promise.resolve(out); }
+      var tgt = String(parsed.target || '').toLowerCase();
+      if (BRIDGE_IDS.indexOf(tgt) < 0) { var g2 = jarvisMemberOf(userText); tgt = g2 ? g2.target : 'muse'; }
+      var room = jarvisSelectedRoom();
+      var title = String(parsed.taskTitle || '').trim() || oneLine(userText, 40);
+      var detail = String(parsed.instructions || '').trim() || userText;
+      return jarvisAddTask(detail, tgt, room, priority, title).then(function (tid) {
+        out.task = tid;
+        out.lines.push('📋 업무 카드 ' + tid + ' 추가 · 「' + oneLine(title, 40) + '」 · 대기(planned) · ' + assigneeLabel(TARGET_TO_ASSIGNEE[tgt] || tgt));
+        out.say = '업무 카드 ' + tid + '로 추가했어요.';
+        return out;
+      }).catch(function (e) {
+        out.errs.push('업무 카드를 만들지 못했어요: ' + jarvisErrText(e));
+        return out;
+      });
+    }
+    if (action === 'navigate') {
+      var nav = jarvisGeminiNavigate(parsed.navTarget);
+      if (nav && nav.label) {
+        out.lines.push('🧭 「' + nav.label + '」 화면으로 옮겨 뒀어요 — 이 창을 닫으면 보여요.');
+        out.say = nav.label + ' 화면으로 옮겼어요.';
+      } else if (nav && nav.err) {
+        out.errs.push(nav.err);
+      }
+      return Promise.resolve(out);
+    }
+    return Promise.resolve(out);
+  }
+  function jarvisGeminiPrintAnswer(parsed, out, model) {
+    var reply = String(parsed.reply || '').trim();
+    var replyHtml = esc(reply).replace(/\n/g, '<br>');
+    var execHtml = '';
+    if (out && out.lines && out.lines.length) {
+      execHtml = '<div class="jv-exec">' + out.lines.map(function (l) { return '<div>✅ ' + esc(l) + '</div>'; }).join('') + '</div>';
+    }
+    if (out && out.errs && out.errs.length) execHtml += '<p class="jv-warn">' + esc(out.errs.join(' / ')) + '</p>';
+    var sayText = reply + (out && out.say ? ' ' + out.say : '');
+    var html = '<div class="jv-h">🧠 자비스 <small>' + esc(geminiModelLabel(model)) + '</small></div>' +
+      '<p class="jv-p jv-gem-reply">' + replyHtml + '</p>' +
+      execHtml +
+      '<div class="jv-actions">' +
+        '<button type="button" class="btn sm jv-replay" data-jv-replay="' + esc(sayText.slice(0, 400)) + '">🔊 다시 듣기</button>' +
+        ((out && (out.action === 'task' || out.action === 'bridge')) ? '<button type="button" class="btn sm ghost" data-jv-go="board">☑️ 업무 보드</button>' : '') +
+      '</div>';
+    jarvisPrint(html, { say: sayText, cls: 'jv-gem-card' });
+  }
+  function jarvisGeminiSend(text) {
+    var sendBtn = $('jarvisSend'); if (sendBtn) sendBtn.disabled = true;
+    S.jarvisBusy = true;
+    jarvisPollStop();
+    jarvisMsg('🧠 생각하는 중…');
+    var hist = jarvisHistoryForGemini();
+    var pending = null;
+    jarvisGatherContext().then(function (ctx) {
+      return geminiCall(geminiKey(), geminiBrainBody(ctx, hist, text));
+    }).then(function (res) {
+      var parsed = geminiParseReply(geminiTextOf(res.data));
+      if (!parsed || !String(parsed.reply || '').trim()) {
+        var e = new Error('Gemini가 빈 답을 보내 왔어요.'); e.status = 0; e.code = 'empty_reply'; throw e;
+      }
+      jarvisPushHistory('user', text);
+      jarvisPushHistory('model', parsed.reply);
+      pending = { parsed: parsed, res: res };
+      jarvisMsg('⚡ 실행하는 중…');
+      return jarvisGeminiAct(parsed, text);
+    }).then(function (out) {
+      if (!pending) return;
+      S.jarvisBusy = false; if (sendBtn) sendBtn.disabled = false;
+      jarvisMsg('');
+      jarvisGeminiPrintAnswer(pending.parsed, out, pending.res.model);
+    }).catch(function (e) {
+      S.jarvisBusy = false; if (sendBtn) sendBtn.disabled = false;
+      jarvisMsg('');
+      var em = geminiErrText(e);
+      jarvisPrint('<b>🧠 Gemini 두뇌를 쓰지 못했어요</b><p class="jv-p">' + esc(em) + '</p>' +
+        '<p class="jv-p"><small>대신 기본 규칙 모드로 처리할게요.</small></p>', { say: 'Gemini를 쓰지 못해서 기본 규칙으로 처리할게요.' });
+      jarvisRouteV66(text);
+    });
+  }
+  function jarvisRouteV66(text) {
+    var targetSel = $('jarvisTarget');
+    var tval = targetSel ? targetSel.value : 'auto';
+    var allowRoute = (tval === 'auto' || BRIDGE_IDS.indexOf(tval) < 0);
+    var it = jarvisClassify(text, allowRoute);
+    if (it.kind === 'quick') { jarvisDoQuick(it.quick); return; }
+    if (it.kind === 'move') { jarvisMove(it); return; }
+    if (it.kind === 'route') { jarvisRun(text, null, { target: it.target, routeWord: it.word }); return; }
+    jarvisRun(text, null);
+  }
+
+  function jarvisAddTask(text, target, room, priority, titleOverride) {
     if (!S.token) { var e0 = new Error('no-token'); e0.status = 0; return Promise.reject(e0); }
     var at = nowIso();
-    var title = oneLine(text, 60) || '자비스 지시';
+    var title = oneLine(titleOverride || text, 60) || '자비스 지시';
     var asg = TARGET_TO_ASSIGNEE[target] || normAssignee(target);
     var targetLabel = BRIDGE_META[target] ? BRIDGE_META[target].label : target;
     return commitTasks(function (doc) {
@@ -5102,6 +5628,8 @@
     var text = String(rawText != null ? rawText : (input && input.value) || '').trim();
     if (!text || S.jarvisBusy) return;
     jarvisCountdownClear();
+    /* v67: 모바일 크롬 TTS 차단을 줄이려고 전송 손짓 직후 무음 warm-up */
+    jarvisTtsWarmup();
     if (input) { input.value = ''; jarvisAutoGrow(); }
     hideJarvisSlash();
     jarvisMsg('');
@@ -5116,16 +5644,37 @@
       }
       if (!p.args) { jarvisMsg('💡 ' + p.name + ' 뒤에 내용을 적어 주세요. 예) ' + p.name + ' T-001'); return; }
     }
-    /* v66: 슬래시 명령이 아니면 문장 의도를 먼저 본다 — 조회 질문·화면 이동·멤버 자동 라우팅 */
     if (p) { jarvisRun(text, p); return; }
-    var targetSel = $('jarvisTarget');
-    var tval = targetSel ? targetSel.value : 'auto';
-    var allowRoute = (tval === 'auto' || BRIDGE_IDS.indexOf(tval) < 0);
-    var it = jarvisClassify(text, allowRoute);
-    if (it.kind === 'quick') { jarvisDoQuick(it.quick); return; }
-    if (it.kind === 'move') { jarvisMove(it); return; }
-    if (it.kind === 'route') { jarvisRun(text, p, { target: it.target, routeWord: it.word }); return; }
-    jarvisRun(text, p);
+    /* v67: 🧠 Gemini 무료 두뇌가 연결돼 있으면 자유 대화·실행 판단을 Gemini에게 맡긴다(실패하면 v66 규칙 폴백).
+       키가 없으면 기존 v66 규칙 엔진 그대로 — 의도 분류(즉답·이동·멤버 자동 라우팅). */
+    if (geminiKey()) { jarvisGeminiSend(text); return; }
+    jarvisRouteV66(text);
+  }
+
+  /* v67: 지시 1건을 실제로 전달한다 — bridge/to-<대상>.json + (체크 시) 업무 카드 + 방 [CMD:jarvis] 기록 */
+  function jarvisDeliver(target, text, opts) {
+    opts = opts || {};
+    var meta = BRIDGE_META[target];
+    var priority = opts.priority === 'urgent' ? 'urgent' : 'normal';
+    var makeTask = $('jarvisMakeTask') ? $('jarvisMakeTask').checked : true;
+    var postRoom = $('jarvisPostRoom') ? $('jarvisPostRoom').checked : true;
+    var room = jarvisSelectedRoom();
+    var out = { bridge: null, task: '', comment: false, commentId: null, errs: [], room: room, target: target };
+    return bridgeSend(target, text, { code: opts.code || '', priority: priority }).then(function (res) {
+      out.bridge = res.item;
+      if (!makeTask) return null;
+      return jarvisAddTask(text, target, room, priority, opts.taskTitle || '').then(function (tid) { out.task = tid || ''; })
+        .catch(function (e) { out.errs.push('업무 카드: ' + jarvisErrText(e)); });
+    }).then(function () {
+      if (!postRoom || !room) return null;
+      var lines = ['[CMD:jarvis] → ' + meta.label + ' ' + oneLine(text, 200)];
+      if (out.bridge) lines.push('· 다리 요청: ' + out.bridge.id + ' (bridge/to-' + target + '.json)');
+      if (out.task) lines.push('· 업무 카드: ' + out.task);
+      if (opts.cmdName) lines.push('· 명령: ' + opts.cmdName);
+      return gh('/repos/' + REPO + '/issues/' + room.number + '/comments', { method: 'POST', body: { body: lines.join('\n') } })
+        .then(function (res) { out.comment = true; out.commentId = res && res.id != null ? res.id : null; })
+        .catch(function (e) { out.errs.push('방 기록: ' + jarvisErrText(e)); });
+    }).then(function () { return out; });
   }
 
   function jarvisRun(text, p, opts) {
@@ -5140,33 +5689,10 @@
     var routeWord = String(opts.routeWord || '');
     var meta = BRIDGE_META[target];
     var code = p && p.code ? p.code : '';
-    var priority = code === 'urgent' ? 'urgent' : 'normal';
-    var makeTask = $('jarvisMakeTask') ? $('jarvisMakeTask').checked : true;
-    var postRoom = $('jarvisPostRoom') ? $('jarvisPostRoom').checked : true;
-    var room = null;
-    var roomSel = $('jarvisRoom');
-    if (roomSel && roomSel.value) {
-      var rn = Number(roomSel.value);
-      S.rooms.forEach(function (r) { if (r.number === rn) room = r; });
-    }
     S.jarvisBusy = true;
     var sendBtn = $('jarvisSend'); if (sendBtn) sendBtn.disabled = true;
     jarvisMsg('⏳ ' + meta.label + '에게 보내는 중…');
-    var out = { bridge: null, task: '', comment: false, errs: [] };
-    bridgeSend(target, text, { code: code, priority: priority }).then(function (res) {
-      out.bridge = res.item;
-      if (!makeTask) return null;
-      return jarvisAddTask(text, target, room, priority).then(function (tid) { out.task = tid || ''; }).catch(function (e) { out.errs.push('업무 카드: ' + jarvisErrText(e)); });
-    }).then(function () {
-      if (!postRoom || !room) return null;
-      var lines = ['[CMD:jarvis] → ' + meta.label + ' ' + oneLine(text, 200)];
-      if (out.bridge) lines.push('· 다리 요청: ' + out.bridge.id + ' (bridge/to-' + target + '.json)');
-      if (out.task) lines.push('· 업무 카드: ' + out.task);
-      if (p && p.name) lines.push('· 명령: ' + p.name);
-      return gh('/repos/' + REPO + '/issues/' + room.number + '/comments', { method: 'POST', body: { body: lines.join('\n') } })
-        .then(function (res) { out.comment = true; out.commentId = res && res.id != null ? res.id : null; })
-        .catch(function (e) { out.errs.push('방 기록: ' + jarvisErrText(e)); });
-    }).then(function () {
+    jarvisDeliver(target, text, { code: code, priority: code === 'urgent' ? 'urgent' : 'normal', cmdName: p && p.name ? p.name : '' }).then(function (out) {
       S.jarvisBusy = false; if (sendBtn) sendBtn.disabled = false;
       jarvisMsg('');
       var routeHtml = routeWord ? '<p class="jv-p jv-route">✨ 말에서 「' + esc(routeWord) + '」' + jarvisJosaEul(routeWord) + ' 알아보고 바로 연결했어요!</p>' : '';
@@ -5174,7 +5700,7 @@
         '<ul class="jv-list">' +
         '<li>🌉 다리 요청 <b>' + esc(out.bridge.id) + '</b> → <code>bridge/to-' + esc(target) + '.json</code> <small>' + esc(out.bridge.type) + ' · ' + esc(out.bridge.from) + '→' + esc(out.bridge.to) + '</small></li>' +
         (out.task ? '<li>📋 업무 카드 <b>' + esc(out.task) + '</b> <small>대기(planned)</small></li>' : '') +
-        (out.comment ? '<li>💬 방 기록 <b>' + esc(room.title) + '</b> <small>[CMD:jarvis]</small></li>' : '') +
+        (out.comment ? '<li>💬 방 기록 <b>' + esc(out.room.title) + '</b> <small>[CMD:jarvis]</small></li>' : '') +
         '</ul>' +
         (out.errs.length ? '<p class="jv-warn">' + esc(out.errs.join(' / ')) + '</p>' : '') +
         '<div class="jv-actions"><button type="button" class="btn sm ghost" data-jv="who">🖥️ 누가 일해?</button>' +
@@ -5184,9 +5710,9 @@
         (meta.short || meta.label) + '에게 보냈어요. 요청 번호 ' + out.bridge.id.replace(/-/g, ' ') + '.';
       jarvisPrint(html, { say: sayText });
       /* v66: 방에 [CMD:jarvis]를 남겼으면 그 방의 새 AI 답글([from:…])을 잠깐 확인한다 */
-      if (out.comment && room) jarvisPollStart(room, out.commentId);
+      if (out.comment && out.room) jarvisPollStart(out.room, out.commentId);
       if (S.tab === 'members') renderMembers(false);
-      if (S.room && room && S.room.number === room.number) refreshRoom();
+      if (S.room && out.room && S.room.number === out.room.number) refreshRoom();
       if (S.room) renderQuickChips();
     }).catch(function (e) {
       S.jarvisBusy = false; if (sendBtn) sendBtn.disabled = false;
@@ -5203,6 +5729,7 @@
     S.jarvisOpen = true;
     modal.hidden = false;
     if (document.body) document.body.classList.add('jarvis-open');
+    syncJarvisGeminiBanner();
     if (opts.target) {
       var sel = $('jarvisTarget');
       if (sel) sel.value = (opts.target === 'auto' || BRIDGE_IDS.indexOf(opts.target) >= 0) ? opts.target : 'auto';
@@ -5306,6 +5833,8 @@
     var out = $('jarvisOut');
     if (out) out.addEventListener('click', function (e) {
       if (!e.target.closest) return;
+      var rp = e.target.closest('[data-jv-replay]');
+      if (rp) { jarvisSpeakForce(rp.getAttribute('data-jv-replay')); return; }
       var go = e.target.closest('[data-jv-go]');
       if (go) { jarvisGo(go.dataset.jvGo); return; }
       var q = e.target.closest('[data-jv]');
@@ -5319,6 +5848,16 @@
     });
     var form = $('jarvisForm');
     if (form) form.addEventListener('submit', function (e) { e.preventDefault(); jarvisSend(); });
+    /* v67: 자비스 창의 「🧠 무료 AI 두뇌 연결… → 설정하기」 배너 → 설정 탭 Gemini 키 카드로 */
+    var gb = $('jarvisGemBanner');
+    if (gb) gb.onclick = function () {
+      closeJarvis();
+      goTab('settings');
+      setTimeout(function () {
+        var c = $('geminiCard'); if (c && c.scrollIntoView) c.scrollIntoView({ block: 'start' });
+        var i = $('geminiKeyInput'); if (i) { try { i.focus(); } catch (e) {} }
+      }, 80);
+    };
     var input = $('jarvisInput');
     if (input) {
       input.addEventListener('input', function () { jarvisAutoGrow(); jarvisUpdateSlash(); });
@@ -5567,7 +6106,15 @@
     jarvisPollStart: jarvisPollStart, jarvisPollStop: jarvisPollStop, jarvisPollInfo: function () { return jarvisPollState; },
     JARVIS_POLL_MS: JARVIS_POLL_MS, JARVIS_POLL_MAX: JARVIS_POLL_MAX,
     JARVIS_SEND_DELAY_MS: JARVIS_SEND_DELAY_MS, jarvisCountdownActive: jarvisCountdownActive, jarvisCancelCountdown: jarvisCancelCountdown,
-    APP_VERSION: 'v66'
+    /* v67: 무료 Gemini AI 두뇌 */
+    GEMINI_KEY_LS: GEMINI_KEY_LS, GEMINI_MODELS: GEMINI_MODELS, JARVIS_HISTORY_TURNS: JARVIS_HISTORY_TURNS,
+    geminiKey: geminiKey, geminiCall: geminiCall, geminiPing: geminiPing, geminiParseReply: geminiParseReply,
+    geminiBrainBody: geminiBrainBody, geminiTextOf: geminiTextOf, geminiErrText: geminiErrText,
+    jarvisGeminiContextText: jarvisGeminiContextText, jarvisGatherContext: jarvisGatherContext,
+    jarvisGeminiSend: jarvisGeminiSend, jarvisGeminiAct: jarvisGeminiAct, jarvisGeminiNavigate: jarvisGeminiNavigate,
+    jarvisDeliver: jarvisDeliver, jarvisRouteV66: jarvisRouteV66, jarvisTtsWarmup: jarvisTtsWarmup,
+    jarvisSpeakForce: jarvisSpeakForce, renderGeminiCard: renderGeminiCard, syncJarvisGeminiBanner: syncJarvisGeminiBanner,
+    APP_VERSION: 'v67'
   };
 
   /* v64: 서비스 워커 자동 최신화 — 새 워커가 활성화(controllerchange)되면 한 번만 안전하게 새로고침.
@@ -5591,7 +6138,7 @@
           location.reload();
         });
       }
-      navigator.serviceWorker.register('sw.js?v=66', { updateViaCache: 'none' }).then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=67', { updateViaCache: 'none' }).then(function (reg) {
         try { if (reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' }); } catch (e) {}
         try { reg.update(); } catch (e) {}
         if (reg.addEventListener) {
