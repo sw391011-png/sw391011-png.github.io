@@ -1,6 +1,6 @@
 /* PLC 닥터 — HMI 가이드 (WinCC Unified · KTP Mobile) */
 .hmi-tabs { margin: 0 0 14px; flex-wrap: wrap; }
-.hmi-tabs button { font-family: var(--sans); font-size: 12.5px; padding: 6px 12px; }
+.hmi-tabs button { font-family: var(--sans); font-size: 12.5px; padding: 6px 12px; min-height: 44px; min-width: 44px; }
 .hmi-h4 { margin: 16px 0 6px; font-size: 13px; color: var(--txt2); }
 .hmi-list { margin: 6px 0 0; padding-left: 18px; font-size: 12.5px; line-height: 1.75; color: var(--muted); }
 .hmi-list li { margin-bottom: 4px; }
