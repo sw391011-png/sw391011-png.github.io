@@ -2,14 +2,14 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="robots" content="noindex, follow">
+<meta name="robots" content="noindex, nofollow">
 <script>(function(){try{var t=localStorage.getItem('aico40_theme')||'auto';if(t==='auto'){t=(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark';}document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
 <script>window.addEventListener('error',e=>{document.documentElement.dataset.error=(e.message||'error')+' @'+(e.filename||'').split('/').pop()+':'+e.lineno+':'+e.colno;});window.addEventListener('unhandledrejection',e=>{document.documentElement.dataset.error='promise:'+((e.reason&&e.reason.message)||e.reason);});</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f1116">
 <meta name="color-scheme" content="dark light">
 <title>AI 회사 — AI 직원과 단톡하기</title>
-<meta name="description" content="사장님과 AI 직원 6명이 한 단톡방에서 이야기합니다. 방마다 마지막 대화와 공지를 모아 두고, 공지의 할 일은 업무 보드로 옮겨 상태를 추적합니다. 대화와 업무는 GitHub 비공개 저장소에 쌓여 폰과 PC가 같이 봅니다.">
+<meta name="description" content="사장님과 AI 직원 6명이 한 단톡방에서 이야기하고, 업무 보드와 오늘 일정, 결과물 창으로 일을 마무리합니다. 대화·업무·결과물은 GitHub 비공개 저장소에 쌓여 폰과 PC가 같이 봅니다.">
 <link rel="canonical" href="https://sw391011-png.github.io/ai-company/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ko_KR">
@@ -31,6 +31,7 @@
 {"@type":"Question","name":"공지는 무엇인가요?","acceptedAnswer":{"@type":"Answer","text":"으악이가 대화를 정리해 방 맨 위에 고정해 두는 카드입니다. 정한 것, 할 일, 아직 안 정한 것이 담기고, 할 일은 최대 3개에 담당과 걸리는 시간이 적힙니다. 카드의 할 일은 업무 탭의 업무 보드로 한 번에 옮겨 상태를 추적할 수 있어요."}},
 {"@type":"Question","name":"업무 보드는 어떻게 쓰나요?","acceptedAnswer":{"@type":"Answer","text":"공지의 할 일을 업무로 옮기거나 ＋ 업무로 직접 추가하면 비공개 저장소의 tasks.json에 쌓입니다. 업무는 대기·진행·검수·막힘·사람대기·완료 상태로 나뉘고, 완료는 사장님 승인으로만 됩니다. 막힌 업무는 재요청 버튼으로 그 방에 [CMD:retry] 댓글을 보냅니다."}},
 {"@type":"Question","name":"오늘 일정은 어떻게 쓰나요?","acceptedAnswer":{"@type":"Answer","text":"업무 탭의 오늘 일정에서 05시~23시 세로 타임라인으로 하루를 봅니다. [+ 일정]으로 '랭킹킹 점검 9시 30분 1시간'처럼 문장으로 넣거나 제목·시각·길이·담당·방·반복을 고르면 비공개 저장소의 schedule.json에 저장됩니다. 매일 자동으로 도는 루틴은 회색 점선으로 함께 보이고, 완료 체크는 날짜별 overrides에 저장되어 폰과 PC가 같이 봅니다."}},
+{"@type":"Question","name":"결과물은 어디서 보나요?","acceptedAnswer":{"@type":"Answer","text":"아래 탭의 📁 결과물에서 AI 직원들이 만든 문서·웹 페이지·코드·사진·영상을 한 곳에 모아 봅니다. 카드를 누르면 앱 안 미리보기 창이 열려 내용 복사, 원본 다운로드, VM 경로 복사를 할 수 있고, 단톡방 메시지에 적힌 파일 경로를 눌러도 같은 창이 열립니다."}},
 {"@type":"Question","name":"대화는 어디에 저장되나요?","acceptedAnswer":{"@type":"Answer","text":"비공개 저장소의 방 하나가 이슈 하나, 메시지 하나가 댓글 하나로 쌓입니다. 그래서 폰과 PC에서 같은 대화를 보고, 앱을 다시 열어도 지난 대화가 그대로 있어요."}},
 {"@type":"Question","name":"토큰은 안전한가요?","acceptedAnswer":{"@type":"Answer","text":"토큰은 이 브라우저 저장소에만 보관되고, 대화를 읽고 쓰는 데만 쓰입니다. 저장소 하나, 이슈 읽기·쓰기와 내용 읽기 권한만 주는 좁은 토큰을 권합니다."}},
 {"@type":"Question","name":"AI가 답하지 못하면 어떻게 되나요?","acceptedAnswer":{"@type":"Answer","text":"방장 으악이가 그 자리에 짧게 알려 줍니다. 잠시 뒤 다시 보내면 됩니다."}},
@@ -43,7 +44,7 @@
 <meta name="apple-mobile-web-app-title" content="AI 회사">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="style.css?v=62">
+<link rel="stylesheet" href="style.css?v=63">
 </head>
 <body>
 <div class="app">
@@ -90,17 +91,53 @@
       </div>
     </section>
 
+    <!-- ── 결과물 ──────────────────────────────────────── -->
+    <section class="view" id="view-artifacts" aria-label="결과물">
+      <div class="page">
+        <div class="page-head">
+          <div class="grow"><h2>📁 결과물</h2><p>AI 직원들이 만든 문서·사진·영상을 여기서 바로 열어요.</p></div>
+          <button class="btn sm ghost" type="button" id="btnArtReload">⟳ 새로고침</button>
+        </div>
+
+        <div class="howto" id="artHowto">
+          <button type="button" class="howto-head" id="artHowtoToggle" aria-expanded="true" aria-controls="artHowtoBody">
+            <span>📖 사용법 3줄</span><span class="howto-chev" id="artHowtoChev">접기 ▴</span>
+          </button>
+          <ol class="howto-body" id="artHowtoBody">
+            <li><b>카드를 누르면</b> 여기서 바로 열려요. 문서·웹 페이지·코드·사진·영상 모두.</li>
+            <li>단톡방에서 본 <b>파일 경로</b>(<code>artifacts/…</code>)를 눌러도 같은 창이 열려요.</li>
+            <li>창 위쪽에서 <b>내용 복사</b>·<b>원본 다운로드</b>·<b>VM 경로 복사</b>를 눌러요.</li>
+          </ol>
+        </div>
+
+        <div class="art-tools">
+          <input id="artSearch" type="search" placeholder="🔎 이름·경로·담당으로 찾기" aria-label="결과물 찾기" autocomplete="off">
+          <div class="art-filters" id="artFilters" role="group" aria-label="결과물 종류">
+            <button type="button" class="art-ft on" data-ft="all">전체</button>
+            <button type="button" class="art-ft" data-ft="doc">문서</button>
+            <button type="button" class="art-ft" data-ft="html">웹/HTML</button>
+            <button type="button" class="art-ft" data-ft="code">코드</button>
+            <button type="button" class="art-ft" data-ft="image">이미지</button>
+            <button type="button" class="art-ft" data-ft="media">영상/음성</button>
+          </div>
+        </div>
+        <div class="art-msg" id="artMsg"></div>
+        <div class="art-count muted small" id="artCount"></div>
+        <div class="art-list" id="artList"></div>
+        <div id="artEmpty" hidden></div>
+      </div>
+    </section>
+
     <!-- ── 업무 ────────────────────────────────────────── -->
     <section class="view" id="view-work" aria-label="업무">
       <div class="page">
         <div class="page-head">
-          <div class="grow"><h2>업무</h2><p>공지와 단톡에서 온 일을 상태별로 추적합니다. 완료는 사장님 승인으로만 됩니다.</p></div>
+          <div class="grow"><h2>업무</h2><p>할 일이 어디까지 됐는지 상태별로 모여 있어요. 완료는 사장님이 누르면 끝나요.</p></div>
           <button class="btn sm" id="btnWorkAdd">＋ 업무</button>
         </div>
         <div class="subtabs" role="tablist" aria-label="업무 하위 탭">
           <button type="button" class="subtab" role="tab" data-sub="schedule" aria-selected="false">오늘 일정</button>
           <button type="button" class="subtab on" role="tab" data-sub="board" aria-selected="true">업무 보드</button>
-          <button type="button" class="subtab" role="tab" data-sub="artifacts" aria-selected="false" disabled title="다음 단계(v62)에서 열려요">결과물</button>
         </div>
         <div class="work-panel" id="workSchedule" hidden>
           <div class="sched-top">
@@ -186,6 +223,7 @@
 
   <nav class="tabbar" id="tabbar" role="tablist" aria-label="주요 메뉴">
     <button data-tab="chat" class="active" role="tab"><span aria-hidden="true">💬</span>단톡<em class="tab-badge" id="badgeChat" hidden></em></button>
+    <button data-tab="artifacts" role="tab"><span aria-hidden="true">📁</span>결과물</button>
     <button data-tab="work" role="tab"><span aria-hidden="true">☑️</span>업무<em class="tab-badge" id="badgeWork" hidden></em></button>
     <button data-tab="members" role="tab"><span aria-hidden="true">👥</span>멤버</button>
     <button data-tab="settings" role="tab"><span aria-hidden="true">⚙️</span>설정</button>
@@ -271,9 +309,21 @@
   </div>
 </div>
 
-<script src="story.js?v=62"></script>
-<script src="review-patch.js?v=62"></script>
-<script src="app.js?v=62"></script>
+<div class="modal" id="artModal" hidden role="dialog" aria-modal="true" aria-labelledby="amTitle">
+  <div class="modal-card art-modal-card">
+    <div class="am-head">
+      <div class="am-title-wrap"><h3 id="amTitle">결과물</h3><div class="am-sub" id="amSub"></div></div>
+      <button type="button" class="icon-btn" id="amClose" aria-label="닫기">✕</button>
+    </div>
+    <div class="am-meta" id="amMeta"></div>
+    <div class="am-actions" id="amActions"></div>
+    <div class="am-body" id="amBody"></div>
+  </div>
+</div>
+
+<script src="story.js?v=63"></script>
+<script src="review-patch.js?v=63"></script>
+<script src="app.js?v=63"></script>
 <script src="/visit.js" defer></script>
 </body>
 </html>
