@@ -165,6 +165,7 @@
     token: ls('aico40_token', ''),
     tab: 'chat',
     rooms: [],
+    roomsErr: null,
     room: null,          // { number, title, labels:[], typing:[], comments:[] }
     seen: lsjson('aico40_seen', {}),
     todos: lsjson('aico40_todos', []),
@@ -561,10 +562,16 @@
   function renderRooms() {
     var box = $('roomItems');
     var empty = $('roomEmpty');
+    if (!S.token) {
+      box.innerHTML=''; empty.hidden=false; $('roomCount').textContent='';
+      empty.innerHTML='<div class="empty"><b>AI 회사 연결을 먼저 해 주세요.</b><br>연결하면 기존 대화방과 업무·일정을 불러올 수 있어요.<div class="hint-row"><button type="button" class="btn primary sm" id="btnRoomConnect">설정에서 연결하기</button></div></div>';
+      $('btnRoomConnect').onclick=function(){goTab('settings');};updateChatBadge();return;
+    }
     var list = S.rooms.slice().sort(function (a, b) {
       return new Date(b.updated_at || 0) - new Date(a.updated_at || 0);
     });
-    $('roomCount').textContent = list.length ? list.length + '개' : '';
+    $('roomCount').textContent = (list.length ? list.length + '개' : '') + (S.roomsErr?' · 연결 확인 필요':'');
+    if(S.roomsErr && !list.length){box.innerHTML='';empty.hidden=false;empty.innerHTML='<div class="empty"><b>대화방을 확인하지 못했어요.</b><br>연결 상태를 확인해 주세요.<div class="hint-row"><button type="button" class="btn sm" id="btnRoomRetry">다시 확인</button><button type="button" class="btn sm ghost" id="btnRoomSettings">설정</button></div></div>';$('btnRoomRetry').onclick=refreshRooms;$('btnRoomSettings').onclick=function(){goTab('settings');};return;}
     if (!list.length) {
       box.innerHTML = '';
       empty.hidden = false;
@@ -633,13 +640,12 @@
             lastFetchedAt: old.updated_at === it.updated_at ? old.lastFetchedAt : null
           };
         });
-        S.rooms = rooms;
+        S.rooms = rooms; S.roomsErr = null;
         renderRooms();
         return hydratePreviews();
       })
       .catch(function (e) {
-        if (e && e.status === 404) { S.rooms = []; renderRooms(); }
-        // 그 밖의 오류는 조용히 넘긴다(화면에 연결 안내를 띄우지 않는다)
+        S.roomsErr = officeReadErr(e); renderRooms();
       })
       .then(function () { S.loadingRooms = false; });
   }
@@ -1445,12 +1451,41 @@
     for (var i = 0; i < bytes.length; i += CH) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + CH));
     return btoa(bin);
   }
+  // Existing malformed documents must never be treated as new empty files.
+  function officeDocError(path) {
+    var e = new Error(path + ' 형식 오류: 원본 보호를 위해 저장을 중단했어요.');
+    e.code = 'invalid-office-document'; return e;
+  }
+  function officeReadDoc(j, path, listKey) {
+    if (!j || typeof j.sha !== 'string' || !j.sha || typeof j.content !== 'string' || !j.content) throw officeDocError(path);
+    var doc;
+    try { doc = JSON.parse(b64ToText(j.content)); } catch (e) { throw officeDocError(path); }
+    if (!doc || typeof doc !== 'object' || Array.isArray(doc) || !Array.isArray(doc[listKey])) throw officeDocError(path);
+    var seen = new Set();
+    doc[listKey].forEach(function (row) {
+      if (!row || typeof row !== 'object' || Array.isArray(row) || typeof row.id !== 'string' || !row.id.trim() || seen.has(row.id)) throw officeDocError(path);
+      seen.add(row.id);
+    });
+    if (listKey === 'events' && doc.overrides != null && (typeof doc.overrides !== 'object' || Array.isArray(doc.overrides))) throw officeDocError(path);
+    return { doc: doc, sha: j.sha };
+  }
+  function officeReadErr(e) {
+    if (e && e.code === 'invalid-office-document') return 'invalid';
+    if (e && e.status === 404) return 'missing';
+    if (e && (e.status === 401 || e.status === 403)) return 'forbidden';
+    return 'error';
+  }
+  function officeWriteErr(e, fallback) {
+    return e && (e.code === 'invalid-office-document' || e.code === 'connection-changed' || e.code === 'not-found') ? e.message : fallback;
+  }
+  function assertWriteToken(token) {
+    if (!token || S.token !== token) {
+      var e = new Error('연결이 바뀌었어요. 다시 확인해 주세요.'); e.code = 'connection-changed'; throw e;
+    }
+  }
   function getTasksRaw() {
     return gh('/repos/' + REPO + '/contents/' + TASKS_PATH + '?ref=main').then(function (j) {
-      if (!j || !j.content) return { doc: null, sha: (j && j.sha) || null };
-      var doc = null;
-      try { doc = JSON.parse(b64ToText(j.content)); } catch (e) { doc = null; }
-      return { doc: doc, sha: j.sha || null };
+      return officeReadDoc(j, TASKS_PATH, 'tasks');
     }).catch(function (e) {
       if (e && e.status === 404) return { doc: null, sha: null };
       throw e;
@@ -1460,11 +1495,14 @@
      mutator는 매번 새 문서에 다시 적용되므로 다른 기기의 수정이 유실되지 않는다. */
   function commitTasks(mutator, message) {
     if (!S.token) { var ne = new Error('no-token'); ne.status = 0; return Promise.reject(ne); }
-    var retries = 0;
+    var retries = 0, writeToken = S.token;
     function attempt() {
+      if (S.token !== writeToken) return Promise.reject(Object.assign(new Error('연결이 바뀌었어요. 다시 확인해 주세요.'), {code:'connection-changed'}));
       S.tasksSaving = true;
       return getTasksRaw().then(function (got) {
-        var doc = normalizeTasksDoc(got.doc) || blankTasksDoc();
+        assertWriteToken(writeToken);
+        var doc = got.sha ? normalizeTasksDoc(got.doc) : blankTasksDoc();
+        if (!doc) throw officeDocError(TASKS_PATH);
         var result = mutator(doc) || {};
         if (result.changed === false) {
           S.tasksSaving = false;
@@ -1479,7 +1517,10 @@
           content: textToB64(JSON.stringify(doc, null, 2) + '\n')
         };
         if (got.sha) body.sha = got.sha;
+        assertWriteToken(writeToken);
         return gh('/repos/' + REPO + '/contents/' + TASKS_PATH, { method: 'PUT', body: body }).then(function (res) {
+          if (!res || !res.content || !res.content.sha) throw new Error('저장 결과를 확인하지 못했어요. 다시 저장하기 전에 새로고침해 주세요.');
+          assertWriteToken(writeToken);
           S.tasksDoc = doc;
           S.tasksSha = (res && res.content && res.content.sha) || got.sha;
           S.tasksAt = Date.now();
@@ -1527,13 +1568,13 @@
     if (!force && S.tasksDoc && S.tasksAt && Date.now() - S.tasksAt < TASKS_CACHE_MS) return Promise.resolve(S.tasksDoc);
     S.tasksLoading = true;
     S._tasksLoading = getTasksRaw().then(function (got) {
-      S.tasksDoc = normalizeTasksDoc(got.doc) || blankTasksDoc();
+      S.tasksDoc = got.sha ? normalizeTasksDoc(got.doc) : blankTasksDoc();
       S.tasksSha = got.sha;
       S.tasksAt = Date.now();
       S.tasksErr = got.sha ? null : 'missing';
       return migrateLocalTodosIfNeeded().then(function () { return S.tasksDoc; });
     }).catch(function (e) {
-      S.tasksErr = (e && e.status === 404) ? 'missing' : (e && e.status === 403 ? 'forbidden' : 'error');
+      S.tasksErr = officeReadErr(e);
     }).then(function (d) {
       S.tasksLoading = false;
       updateWorkBadge();
@@ -1561,7 +1602,7 @@
     next = normStatus(next);
     return commitTasks(function (doc) {
       var t = findTask(doc, id);
-      if (!t) return { changed: false };
+      if (!t) throw Object.assign(new Error('업무가 삭제되었어요. 다시 확인해 주세요.'),{code:'not-found'});
       var prev = t.status;
       if (prev === next) return { changed: false };
       var at = nowIso();
@@ -1575,7 +1616,7 @@
       renderWork(true);
       return res;
     }).catch(function (e) {
-      toast(e && e.status === 409 ? '다른 곳에서 먼저 바뀌었어요. 다시 불러올게요' : '상태를 저장하지 못했어요. 잠시 뒤 다시 시도해 주세요');
+      toast(e && e.status === 409 ? '다른 곳에서 먼저 바뀌었어요. 다시 불러올게요' : officeWriteErr(e,'상태를 저장하지 못했어요. 잠시 뒤 다시 시도해 주세요'));
       if (e && e.status === 409) { loadTasks(true); } else { renderWork(true); }
       throw e;
     });
@@ -1624,8 +1665,10 @@
       toast('업무를 추가했어요');
       updateWorkBadge();
       renderWork(true);
-    }).catch(function () {
-      toast('업무를 추가하지 못했어요. 잠시 뒤 다시 시도해 주세요');
+      return true;
+    }).catch(function (e) {
+      toast(officeWriteErr(e, '업무를 추가하지 못했어요. 잠시 뒤 다시 시도해 주세요'));
+      throw e;
     });
   }
   function postRetry(task) {
@@ -1666,14 +1709,14 @@
     if (!doc) {
       sum.innerHTML = '';
       if (upd) upd.textContent = '';
-      if (msg) msg.innerHTML = (S.tasksErr === 'error' || S.tasksErr === 'forbidden')
+      if (msg) msg.innerHTML = S.tasksErr === 'invalid' ? '<div class="card work-note"><p>업무 원본 형식 오류 · 저장 차단. 원본을 확인해 주세요.</p></div>' : (S.tasksErr === 'error' || S.tasksErr === 'forbidden')
         ? '<div class="card work-note"><p class="muted small" style="margin:0">업무 보드를 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.</p></div>'
         : '<p class="muted small" style="margin:4px 0;text-align:center">업무 보드 불러오는 중…</p>';
       board.innerHTML = '';
       if (empty) { empty.hidden = true; empty.innerHTML = ''; }
       return;
     }
-    if (msg) msg.innerHTML = '';
+    if (msg) msg.innerHTML = S.tasksErr && S.tasksErr !== 'missing' ? '<div class="card work-note"><p class="muted small">'+(S.tasksErr==='invalid'?'업무 원본 형식 오류 · 저장 차단.':'업무 연결 확인 실패.')+' 마지막 기록일 수 있어요.</p></div>' : '';
     var tasks = doc.tasks || [];
     var f=S.taskViewFilter||'active',q=String(S.taskViewQuery||'').trim().toLowerCase().split(/\s+/).filter(Boolean);
     var attention=['blocked','waiting_human','in_review'];
@@ -2020,10 +2063,7 @@
   /* ── GitHub 읽기/쓰기 ─────────────────────────────────── */
   function getScheduleRaw() {
     return gh('/repos/' + REPO + '/contents/' + SCHED_PATH + '?ref=main').then(function (j) {
-      if (!j || !j.content) return { doc: null, sha: (j && j.sha) || null };
-      var doc = null;
-      try { doc = JSON.parse(b64ToText(j.content)); } catch (e) { doc = null; }
-      return { doc: doc, sha: j.sha || null };
+      return officeReadDoc(j, SCHED_PATH, 'events');
     }).catch(function (e) {
       if (e && e.status === 404) return { doc: null, sha: null };
       throw e;
@@ -2031,11 +2071,14 @@
   }
   function commitSchedule(mutator, message) {
     if (!S.token) { var ne = new Error('no-token'); ne.status = 0; return Promise.reject(ne); }
-    var retries = 0;
+    var retries = 0, writeToken = S.token;
     function attempt() {
+      if (S.token !== writeToken) return Promise.reject(Object.assign(new Error('연결이 바뀌었어요. 다시 확인해 주세요.'), {code:'connection-changed'}));
       S.scheduleSaving = true;
       return getScheduleRaw().then(function (got) {
-        var doc = normalizeScheduleDoc(got.doc) || blankScheduleDoc();
+        assertWriteToken(writeToken);
+        var doc = got.sha ? normalizeScheduleDoc(got.doc) : blankScheduleDoc();
+        if (!doc) throw officeDocError(SCHED_PATH);
         var result = mutator(doc) || {};
         if (result.changed === false) {
           S.scheduleSaving = false;
@@ -2051,7 +2094,10 @@
           content: textToB64(JSON.stringify(doc, null, 2) + '\n')
         };
         if (got.sha) body.sha = got.sha;
+        assertWriteToken(writeToken);
         return gh('/repos/' + REPO + '/contents/' + SCHED_PATH, { method: 'PUT', body: body }).then(function (res) {
+          if (!res || !res.content || !res.content.sha) throw new Error('저장 결과를 확인하지 못했어요. 다시 저장하기 전에 새로고침해 주세요.');
+          assertWriteToken(writeToken);
           S.scheduleDoc = doc;
           S.scheduleSha = (res && res.content && res.content.sha) || got.sha;
           S.scheduleAt = Date.now();
@@ -2078,13 +2124,13 @@
     if (!force && S.scheduleDoc && S.scheduleAt && Date.now() - S.scheduleAt < SCHED_CACHE_MS) return Promise.resolve(S.scheduleDoc);
     S.scheduleLoading = true;
     S._scheduleLoading = getScheduleRaw().then(function (got) {
-      S.scheduleDoc = normalizeScheduleDoc(got.doc) || blankScheduleDoc();
+      S.scheduleDoc = got.sha ? normalizeScheduleDoc(got.doc) : blankScheduleDoc();
       S.scheduleSha = got.sha;
       S.scheduleAt = Date.now();
       S.scheduleErr = got.sha ? null : 'missing';
       return S.scheduleDoc;
     }).catch(function (e) {
-      S.scheduleErr = (e && e.status === 404) ? 'missing' : (e && e.status === 403 ? 'forbidden' : 'error');
+      S.scheduleErr = officeReadErr(e);
     }).then(function (d) {
       S.scheduleLoading = false;
       if (S.tab === 'work' && S.workSub === 'schedule') renderSchedule(true);
@@ -2293,24 +2339,27 @@
   }
 
   /* ── 쓰기 동작 ─────────────────────────────────────────── */
-  function toggleScheduleDone(evId, dateKey) {
+  function toggleScheduleDone(evId, dateKey, desiredDone) {
     if (!S.token) { toast('설정에서 연결을 마치면 완료를 저장할 수 있어요'); return Promise.reject(new Error('no-token')); }
+    // Capture the user's intended state once, not a toggle on every retry.
+    var wanted = typeof desiredDone === 'boolean' ? desiredDone : !((getOverride(S.scheduleDoc, dateKey, evId) || {}).done);
+    var doneAt = nowIso();
     return commitSchedule(function (doc) {
-      var found = false;
-      (doc.events || []).forEach(function (e) { if (e.id === evId) found = true; });
-      if (!found) return { changed: false };
+      var found = (doc.events || []).some(function(e){return e.id===evId;});
       var ov = getOverride(doc, dateKey, evId) || {};
-      var next = !ov.done;
-      if (next) setOverride(doc, dateKey, evId, { done: true, doneAt: nowIso() });
-      else setOverride(doc, dateKey, evId, { done: undefined, doneAt: undefined });
-      return { changed: true, done: next };
+      if (!found || ov.cancelled) throw Object.assign(new Error('일정이 바뀌거나 삭제되었어요. 다시 확인해 주세요.'), {code:'not-found'});
+      if (!!ov.done === wanted) return {changed:false, done:wanted};
+      if (wanted) setOverride(doc, dateKey, evId, {done:true,doneAt:doneAt});
+      else setOverride(doc, dateKey, evId, {done:undefined,doneAt:undefined});
+      return {changed:true,done:wanted};
     }, 'ai-company: 일정 완료 체크 ' + evId + ' ' + dateKey).then(function (res) {
-      toast(res && res.result && res.result.done ? '완료로 표시했어요' : '완료를 취소했어요');
+      toast(wanted ? '완료로 표시했어요' : '완료를 취소했어요');
+      if (!res.saved) loadSchedule(true);
       if (S.tab === 'work' && S.workSub === 'schedule') renderSchedule(true);
       return res;
     }).catch(function (e) {
       if (e && e.status === 409) { toast('다른 곳에서 먼저 바뀌었어요. 다시 불러올게요'); loadSchedule(true); }
-      else if (e && e.status !== 0) { toast('일정을 저장하지 못했어요. 잠시 뒤 다시 시도해 주세요'); renderSchedule(true); }
+      else if (e && e.status !== 0) { toast(officeWriteErr(e, '일정을 저장하지 못했어요. 잠시 뒤 다시 시도해 주세요')); renderSchedule(true); }
       throw e;
     });
   }
@@ -2324,7 +2373,7 @@
     return commitSchedule(function (doc) {
       if (editId) {
         var ev = null; (doc.events || []).forEach(function (e) { if (e.id === editId) ev = e; });
-        if (!ev) return { changed: false };
+        if (!ev) throw Object.assign(new Error('일정이 삭제되었어요. 다시 확인해 주세요.'),{code:'not-found'});
         ev.title = title; ev.start = startIso; ev.durationMin = dur; ev.rrule = payload.rrule || '';
         ev.assignee = normAssignee(payload.assignee || ''); ev.room = payload.room || ''; ev.note = payload.note || '';
         return { changed: true, id: editId, edit: true };
@@ -2511,7 +2560,7 @@
     if (!doc) {
       if (budget) { budget.innerHTML = ''; budget.hidden = true; }
       if (legend) legend.innerHTML = '';
-      if (msg) msg.innerHTML = (S.scheduleErr === 'error' || S.scheduleErr === 'forbidden')
+      if (msg) msg.innerHTML = S.scheduleErr === 'invalid' ? '<div class="card work-note"><p>일정 원본 형식 오류 · 저장 차단. 원본을 확인해 주세요.</p></div>' : (S.scheduleErr === 'error' || S.scheduleErr === 'forbidden')
         ? '<div class="card work-note"><p class="muted small" style="margin:0">일정표를 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.</p></div>'
         : '<p class="muted small" style="margin:4px 0;text-align:center">일정표 불러오는 중…</p>';
       box.innerHTML = '';
@@ -2519,7 +2568,7 @@
     }
     if (msg) msg.innerHTML = (S.scheduleErr === 'missing')
       ? '<div class="card work-note"><p class="muted small" style="margin:0">schedule.json이 아직 없어요. 일정을 저장하면 schedule.json이 만들어져요.</p></div>'
-      : '';
+      : S.scheduleErr ? '<div class="card work-note"><p class="muted small">'+(S.scheduleErr==='invalid'?'일정 원본 형식 오류 · 저장 차단.':'일정 연결 확인 실패.')+' 마지막 기록일 수 있어요.</p></div>' : '';
     var occ = collectDayOccurrences(dateKey);
     var np0 = kstNowParts();
     var sig = [dateKey, doc.revision,
@@ -2658,7 +2707,7 @@
         var act = b.dataset.sbs;
         if (act === 'done') {
           b.disabled = true;
-          toggleScheduleDone(evId, dateKey).then(function () { closeModal('schedBlockSheet'); }).catch(function () { b.disabled = false; });
+          toggleScheduleDone(evId, dateKey, !o.done).then(function () { closeModal('schedBlockSheet'); }).catch(function () { b.disabled = false; });
         } else if (act === 'edit') {
           closeModal('schedBlockSheet'); openEventSheet('edit', evId, dateKey);
         } else if (act === 'copy-day') {
@@ -2711,7 +2760,7 @@
     var box = $('schedOverlap'); if (box) box.classList.remove('armed');
   }
   function openAddSheet() {
-    if (!S.token) { toast('설정에서 연결을 마치면 일정을 추가할 수 있어요'); return; }
+    if (!S.token) { goTab('settings'); toast('저장소 연결을 먼저 해 주세요'); return; }
     openEventSheet('new', null, S.schedDate || kstTodayKey());
   }
   function openEventSheet(mode, evId, dateKey) {
@@ -3636,10 +3685,13 @@
       card.innerHTML = '<h3>🔗 연결</h3>' +
         '<div class="conn"><span class="dot on"></span><div><b>연결됨</b><small>' + esc(REPO) + ' · GitHub 비공개 저장소</small></div>' +
         '<span style="flex:1"></span><button class="btn sm ghost" id="btnTokenClear">연결 해제</button></div>' +
-        '<p class="muted small" style="margin:10px 0 0">토큰은 이 브라우저에만 저장돼요. 폰과 PC에서 쓰려면 각 기기에서 한 번씩 넣어 주세요. 첨부(파일·사진·동영상)는 aico-office attachments/ 폴더에 올라가니 토큰에 Contents: Read and write 권한이 필요해요. 파일당 25MB까지, 한 번에 5개까지예요.</p>' +
+        '<p class="muted small" style="margin:10px 0 0">'+(ls('aico40_token','')?'이 기기에 토큰이 저장되어 있어요.':'토큰을 현재 화면 메모리에만 유지해요. 새로 열면 다시 연결해야 해요.')+' GitHub 저장소 권한은 최소 범위로 설정하세요.</p>' +
+        (ls('aico40_token','')?'<button type="button" class="btn sm ghost" id="btnTokenMemory">기기 저장 해제 · 현재 연결 유지</button>':'') +
+        '<p class="muted small">첨부파일은 aico-office attachments/에 저장돼요. 파일당 25MB, 한 번에 5개까지예요.</p>' +
         '<div class="row" style="margin-top:10px;flex-wrap:wrap">' +
         '<a class="btn sm ghost" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub 토큰 만들기 ↗</a>' +
         '<a class="btn sm ghost" href="https://github.com/apps/pickle/installations/new" target="_blank" rel="noopener">피클 앱 설치 ↗</a></div>';
+      var mem=$('btnTokenMemory');if(mem)mem.onclick=function(){lsset('aico40_token','');renderSettings();toast('기기 저장을 해제했어요. 현재 연결은 유지돼요');};
       var cl = $('btnTokenClear');
       if (cl) cl.onclick = function () {
         if (!confirm('저장된 연결을 지울까요? 대화는 저장소에 그대로 남아 있어요.')) return;
@@ -3648,9 +3700,11 @@
       };
     } else {
       card.innerHTML = '<h3>🔗 연결</h3>' +
-        '<p class="muted small" style="margin-top:0">한 번만 넣으면 됩니다. 넣은 뒤에는 이 화면 말고 다른 곳에서 연결을 묻지 않아요.</p>' +
+        '<p class="muted small" style="margin-top:0">GitHub의 비공개 업무 저장소에 연결합니다. 기본값은 현재 화면에서만 토큰을 사용하며 새로 열면 다시 연결해야 해요.</p>' +
         '<label class="field" for="tokenInput">저장소 토큰</label>' +
         '<input id="tokenInput" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…">' +
+        '<label class="field"><input type="checkbox" id="tokenRemember"> 이 기기에 토큰 저장 (개인 기기만 권장)</label>' +
+        '<p class="muted small">기기 저장을 켜면 같은 사이트 주소의 스크립트가 접근할 수 있는 브라우저 저장소에 토큰이 남아요.</p>' +
         '<div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="btn primary sm" id="btnTokenSave">연결하기</button>' +
         '<a class="btn sm ghost" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub 토큰 만들기 ↗</a>' +
         '<a class="btn sm ghost" href="https://github.com/apps/pickle/installations/new" target="_blank" rel="noopener">피클 앱 설치 ↗</a></div>' +
@@ -3675,7 +3729,7 @@
     $('themeNow').textContent = document.documentElement.getAttribute('data-theme') === 'light' ? '라이트' : '다크';
     renderGeminiCard();
     syncJarvisGeminiBanner();
-    $('localInfo').textContent = '이 브라우저에 저장된 것: 연결 토큰, Gemini API 키(선택), 안 읽음 표시, 화면 모드. 업무 보드는 저장소의 tasks.json에 저장돼요. 저장소에 있는 대화는 지워지지 않아요.';
+    $('localInfo').textContent = '기기 저장을 선택한 연결 정보, 안 읽음 표시, 화면 모드 등이 브라우저에 남을 수 있어요. 업무 보드는 저장소의 tasks.json에 저장돼요. 저장소에 있는 대화는 지워지지 않아요.';
   }
 
   function saveToken() {
@@ -3692,7 +3746,7 @@
     if (btn) { btn.disabled = true; btn.textContent = '확인 중…'; }
     S.token = v;
     gh('/repos/' + REPO).then(function (repo) {
-      lsset('aico40_token', v);
+      lsset('aico40_token', $('tokenRemember') && $('tokenRemember').checked ? v : '');
       toast('연결했어요');
       renderSettings();
       refreshRooms().then(function () { goTab('chat'); });
@@ -3804,6 +3858,7 @@
 
   /* ── 새 방 ────────────────────────────────────────────── */
   function openNewRoom() {
+    if(!S.token){goTab('settings');toast('저장소 연결을 먼저 해 주세요');return;}
     $('newRoomModal').hidden = false;
     setTimeout(function () { var i = $('newRoomName'); if (i) { i.value = ''; i.focus(); } }, 30);
   }
@@ -4194,30 +4249,31 @@
     });
     return S._bridgeLoading;
   }
-  /* 보내기용: 다리 파일 10개를 엄격하게 새로 읽는다(404는 빈 문서로). 오류는 위로 던진다. */
-  function bridgeFetchAllStrict() {
-    return Promise.all(BRIDGE_FILES.map(function (id) {
-      return gh('/repos/' + REPO + '/contents/' + bridgePath(id) + '?ref=main').then(function (j) {
-        S.bridge[id] = parseBridgeDoc(j, true); S.bridgeSha[id] = j.sha;
-        jarvisFresh[id] = {ok:true,at:Date.now()}; return id;
-      }).catch(function (e) { jarvisFresh[id] = {ok:false,at:Date.now()}; throw e; });
-    }));
-  }
-  function nextBridgeId() {
-    var prefix = 'BR-' + kstYmd() + '-';
-    var max = 0;
-    BRIDGE_FILES.forEach(function (id) {
-      bridgeItems(id).forEach(function (it) {
-        var s = String((it && it.id) || '');
-        if (s.indexOf(prefix) === 0) {
-          var n = parseInt(s.slice(prefix.length), 10);
-          if (n > max) max = n;
-        }
-      });
+  /* 보내기용: 선택한 직원의 원본만 검증한다. 파일이 없거나 깨지면 해당 직원 전송만 중단한다. */
+  function bridgeFetchTargetStrict(target, token) {
+    assertWriteToken(token);
+    return gh('/repos/' + REPO + '/contents/' + bridgePath(target) + '?ref=main').then(function (j) {
+      assertWriteToken(token);
+      var doc = parseBridgeDoc(j,true);
+      S.bridge[target] = doc; S.bridgeSha[target] = j.sha;
+      jarvisFresh[target] = {ok:true,at:Date.now()};
+      return {doc:doc, sha:j.sha};
+    }).catch(function(e) {
+      if (S.token===token) jarvisFresh[target]={ok:false,at:Date.now()};
+      throw e;
     });
-    var s = String(max + 1);
-    while (s.length < 3) s = '0' + s;
-    return prefix + s;
+  }
+  function nextBridgeId(target) {
+    // The established BR-YYYYMMDD-numeric format permits >=3 digits.
+    // Use a per-target time/random namespace, not a global max scan.
+    var ix=BRIDGE_IDS.indexOf(target);
+    if(ix<0) throw new Error('unknown-target');
+    if (!window.crypto || !window.crypto.getRandomValues) throw new Error('안전한 요청 번호를 생성할 수 없어요.');
+    var prefix='BR-'+kstYmd()+'-';
+    var now=Date.now(), ms=((now+9*3600000)%86400000+86400000)%86400000;
+    var random=window.crypto.getRandomValues(new Uint32Array(1))[0]%100000;
+    var id=prefix+'8'+String(ms).padStart(8,'0')+String(random).padStart(5,'0')+String(ix);
+    return id;
   }
   function bridgeTypeFor(target, code) {
     if (target === 'muse') return 'jarvis';
@@ -4228,49 +4284,42 @@
     return 'other';
   }
   /* bridge/to-<target>.json 에 요청 1개 추가. GET 최신 sha → PUT, 409면 다시 읽어 최대 3회 재시도. */
-  function bridgeSend(target, text, opts) {
-    opts = opts || {};
-    if (!S.token) { var e0 = new Error('no-token'); e0.status = 0; return Promise.reject(e0); }
-    if (BRIDGE_IDS.indexOf(target) < 0) { var e1 = new Error('unknown-target'); e1.status = 400; return Promise.reject(e1); }
-    var retries = 0, sendingToken=S.token;
-    function attempt() {
-      if(S.token!==sendingToken)return Promise.reject(new Error('연결이 바뀌었어요. 다시 확인해 주세요.'));
-      return bridgeFetchAllStrict().then(function () {
-        if(S.token!==sendingToken)throw new Error('연결이 바뀌었어요. 다시 확인해 주세요.');
-        var doc = S.bridge[target];
-        if (!doc) { doc = { schemaVersion: 1, updatedAt: null, items: [] }; S.bridge[target] = doc; }
-        if (!Array.isArray(doc.items)) doc.items = [];
-        var now = kstNowIso();
-        var id = nextBridgeId();
-        var item = {
-          id: id, from: bridgeFromOf(target), to: target, type: bridgeTypeFor(target, opts.code),
-          title: oneLine(text, 48) || (BRIDGE_META[target].label + ' 요청'), instructions: String(text || ''),
-          files: Array.isArray(opts.files) ? opts.files : [],
-          priority: opts.priority === 'urgent' ? 'urgent' : 'normal',
-          status: 'pending', createdAt: now, approvedScope: null, updatedAt: now
-        };
-        var outDoc = copyObj(doc);
-        outDoc.items = doc.items.concat([item]);
-        outDoc.updatedAt = now;
-        var body = {
-          message: 'bridge: ' + id + ' 요청 추가 (' + item.from + '→' + target + ')',
-          branch: 'main',
-          content: textToB64(JSON.stringify(outDoc, null, 2) + '\n')
-        };
-        if (S.bridgeSha[target]) body.sha = S.bridgeSha[target];
-        return gh('/repos/' + REPO + '/contents/' + bridgePath(target), { method: 'PUT', body: body }).then(function (res) {
-          if (!res || !res.content || !res.content.sha) throw new Error('전송 응답이 불확실해요. 다시 보내기 전에 명령 추적에서 확인해 주세요.');
-          S.bridge[target] = outDoc;
-          if (res && res.content && res.content.sha) S.bridgeSha[target] = res.content.sha;
-          S.bridgeAt = Date.now(); jarvisFresh[target] = {ok:true,at:Date.now()};
-          return { item: item, doc: outDoc };
-        }).catch(function (e) {
-          if (e && e.status === 409 && retries < BRIDGE_MAX_RETRY) { retries++; return attempt(); }
-          throw e;
+  function bridgeSend(target,text,opts) {
+    opts=opts||{};
+    if(!S.token) return Promise.reject(Object.assign(new Error('no-token'),{status:0}));
+    if(BRIDGE_IDS.indexOf(target)<0) return Promise.reject(Object.assign(new Error('unknown-target'),{status:400}));
+    var token=S.token,retries=0,id=nextBridgeId(target),now=kstNowIso();
+    var item={id:id,from:bridgeFromOf(target),to:target,type:bridgeTypeFor(target,opts.code),
+      title:oneLine(text,48)||(BRIDGE_META[target].label+' 요청'),instructions:String(text||''),
+      files:Array.isArray(opts.files)?opts.files:[],priority:opts.priority==='urgent'?'urgent':'normal',
+      status:'pending',createdAt:now,approvedScope:null,updatedAt:now};
+    function attempt(){
+      if(S.token!==token)return Promise.reject(Object.assign(new Error('연결이 바뀌었어요. 다시 확인해 주세요.'),{code:'connection-changed'}));
+      return bridgeFetchTargetStrict(target,token).then(function(got){
+        assertWriteToken(token);
+        if(got.doc.items.some(function(x){return x&&x.id===item.id;})){
+          // Do not overwrite or silently merge an existing request identifier.
+          item.id=nextBridgeId(target);
+          if(got.doc.items.some(function(x){return x&&x.id===item.id;}))throw new Error('요청 번호가 겹쳤어요. 다시 시도해 주세요.');
+        }
+        var outDoc=copyObj(got.doc);
+        outDoc.items=got.doc.items.concat([item]);outDoc.updatedAt=now;
+        var body={message:'bridge: '+item.id+' 요청 추가 ('+item.from+'→'+target+')',branch:'main',
+          content:textToB64(JSON.stringify(outDoc,null,2)+'\n'),sha:got.sha};
+        assertWriteToken(token);
+        return gh('/repos/'+REPO+'/contents/'+bridgePath(target),{method:'PUT',body:body}).then(function(res){
+          if(!res||!res.content||!res.content.sha)throw new Error('전송 응답이 불확실해요. 다시 보내기 전에 명령 추적에서 확인해 주세요.');
+          assertWriteToken(token);
+          S.bridge[target]=outDoc;S.bridgeSha[target]=res.content.sha;
+          jarvisFresh[target]={ok:true,at:Date.now()};
+          return {item:item,doc:outDoc};
         });
+      }).catch(function(e){
+        if(e&&e.status===409&&retries<BRIDGE_MAX_RETRY){retries++;return attempt();}
+        throw e;
       });
     }
-    return navigator.locks&&navigator.locks.request?navigator.locks.request('aico-bridge-send',attempt):attempt();
+    return navigator.locks&&navigator.locks.request?navigator.locks.request('aico-bridge-send-'+target,attempt):attempt();
   }
 
   /* ── 멤버 상태(실시간 작업실) ── */
@@ -4298,9 +4347,10 @@
     var label, cls;
     if (login || status === 'login_needed') { label = '🔴 로그인 필요'; cls = 'vacation'; }
     else if (vac || status === 'vacation') { label = '🟠 휴가 중'; cls = 'vacation'; }
-    else if (inprog>0 && jarvisFresh[m.id]&&jarvisFresh[m.id].ok) { label = '🟢 처리 중'; cls = 'typing'; }
+    else if (inprog>0 && jarvisFresh[m.id]&&jarvisFresh[m.id].ok&&Date.now()-jarvisFresh[m.id].at<120000 && e.last_activity_at && Date.now()-Date.parse(e.last_activity_at)<300000) { label = '🟢 처리 중 · 최근 활동 확인'; cls = 'typing'; }
+    else if (inprog>0 && jarvisFresh[m.id]&&jarvisFresh[m.id].ok&&Date.now()-jarvisFresh[m.id].at<120000) { label = '🟠 처리 기록 · 활동 미확인'; cls = ''; }
     else if (typing || (status==='working' && e.last_activity_at && Date.now()-Date.parse(e.last_activity_at)<300000)) { label = '🟢 최근 작업 기록'; cls = 'typing'; }
-    else if(!S.token||!jarvisFresh[m.id]||!jarvisFresh[m.id].ok){label='⚪ 상태 미확인';cls='';}
+    else if(!S.token||!jarvisFresh[m.id]||!jarvisFresh[m.id].ok||Date.now()-jarvisFresh[m.id].at>=120000){label='⚪ 상태 미확인';cls='';}
     else if (status === 'external' || m.id === 'hark' || m.id === 'pickle') { label = '⚪ 외부 대기'; cls = ''; }
     else { label = '⚪ 대기 중'; cls = ''; }
     return { label: label, cls: cls, pending: pending, inprog: inprog, entry: e };
@@ -4963,7 +5013,8 @@
   var JARVIS_HISTORY_TURNS = 6;   /* 최근 자비스 대화 최대 6턴(질문 6 + 답 6=12개) */
   var geminiMsgState = null;      /* {cls, text} — 설정 카드 상태 메시지 유지용 */
 
-  function geminiKey() { return String(ls(GEMINI_KEY_LS, '') || '').trim(); }
+  var geminiRuntimeKey=String(ls(GEMINI_KEY_LS,'')||'').trim();
+  function geminiKey() { return geminiRuntimeKey; }
   function geminiKeyTail(k) { k = String(k || ''); return k.length >= 4 ? k.slice(-4) : ''; }
   function geminiModelLabel(model) {
     return String(model || '').replace(/^gemini-/, 'Gemini ').replace(/-/g, ' ')
@@ -4994,16 +5045,19 @@
     var card = $('geminiCard'); if (!card) return;
     var key = geminiKey();
     var state = key
-      ? '<div class="gem-state"><span class="dot on"></span><div><b>두뇌 연결됨</b><small>저장된 키 끝 ' + esc(geminiKeyTail(key)) + ' · 이 브라우저에만 저장</small></div></div>'
+      ? '<div class="gem-state"><span class="dot on"></span><div><b>두뇌 연결됨</b><small>저장된 키 끝 ' + esc(geminiKeyTail(key)) + ' · '+(ls(GEMINI_KEY_LS,'')?'이 기기에 저장됨':'현재 화면에서만 유지')+'</small></div></div>'
       : '<div class="gem-state"><span class="dot"></span><div><b>아직 연결 안 됨</b><small>키가 없으면 자비스는 기본 규칙 모드로만 대답해요</small></div></div>';
     var msg = geminiMsgState || (key
-      ? { cls: 'ok', text: '연결됐어요. 자비스 창에서 말해 보세요.' }
-      : { cls: 'info', text: '키는 이 브라우저(localStorage)에만 저장되고 저장소·다른 곳으로 보내지 않아요.' });
+      ? { cls: 'ok', text: '키가 설정되었어요. 연결 테스트로 확인해 주세요.' }
+      : { cls: 'info', text: '키는 기본적으로 화면 메모리에 두며 Gemini API 호출에 사용합니다. 기기에 저장할지는 직접 선택할 수 있어요.' });
     card.innerHTML = '<h3>🧠 무료 AI 두뇌 (Google Gemini)</h3>' +
-      '<p class="muted small" style="margin-top:0">구글 로그인만으로 무료 발급되는 Gemini API 키를 넣으면 자비스가 어떤 말이든 1~2초 안에 대답해요.</p>' +
+      '<p class="muted small" style="margin-top:0">Gemini API를 연결하면 일반 대화와 명령 해석을 사용할 수 있어요. 응답 시간과 무료 사용량은 모델 및 연결 상태에 따라 달라요.</p>' +
       state +
       '<label class="field" for="geminiKeyInput" style="margin-top:12px">Gemini API 키</label>' +
       '<div class="gem-input-row"><input id="geminiKeyInput" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="' + (key ? '새 키로 바꾸려면 여기에 붙여넣기' : 'AIza… 키를 붙여넣기') + '" aria-label="Gemini API 키"></div>' +
+      '<label class="field"><input type="checkbox" id="geminiRemember"> 이 기기에 키 저장 (선택)</label>' +
+      '<p class="muted small">기기 저장은 브라우저 저장소를 사용해요. 개인 기기에서만 선택하세요.</p>' +
+      (ls(GEMINI_KEY_LS,'')?'<button type="button" class="btn sm ghost" id="btnGemMemory">기기 저장 해제 · 현재 연결 유지</button>':'') +
       '<div class="gem-btns">' +
         '<button type="button" class="btn sm primary" id="btnGemSave">저장</button>' +
         '<button type="button" class="btn sm" id="btnGemTest">연결 테스트</button>' +
@@ -5017,6 +5071,7 @@
     var sv = $('btnGemSave'); if (sv) sv.onclick = geminiSaveKey;
     var ts = $('btnGemTest'); if (ts) ts.onclick = geminiTestKey;
     var cl = $('btnGemClear'); if (cl) cl.onclick = geminiClearKey;
+    var mem=$('btnGemMemory');if(mem)mem.onclick=function(){lsset(GEMINI_KEY_LS,'');renderGeminiCard();toast('기기 저장을 해제했어요. 현재 키는 유지돼요');};
   }
   /* 자비스 창의 「무료 AI 두뇌 연결」 배너는 Gemini 키가 없을 때만 보인다 */
   function syncJarvisGeminiBanner() {
@@ -5028,7 +5083,8 @@
     var v = String(inp.value || '').trim();
     if (!v) { setGeminiMsg('err', 'Gemini API 키를 입력칸에 붙여넣고 저장을 눌러 주세요.'); return; }
     if (v.length < 16 || /\s/.test(v)) { setGeminiMsg('err', '키 모양이 아니에요. aistudio.google.com/apikey 에서 받은 Gemini API 키를 그대로 붙여넣어 주세요.'); return; }
-    lsset(GEMINI_KEY_LS, v);
+    geminiRuntimeKey=v;
+    lsset(GEMINI_KEY_LS, $('geminiRemember') && $('geminiRemember').checked ? v : '');
     inp.value = '';
     setGeminiMsg('ok', '저장했어요. [연결 테스트]를 눌러 확인해 보세요.');
     renderGeminiCard();
@@ -5037,7 +5093,7 @@
   }
   function geminiClearKey() {
     var had = !!geminiKey();
-    lsset(GEMINI_KEY_LS, '');
+    geminiRuntimeKey='';lsset(GEMINI_KEY_LS, '');
     setGeminiMsg('info', had ? '지웠어요. 이제 자비스는 기본 규칙 모드로 대답해요.' : '저장된 Gemini 키가 없어요.');
     renderGeminiCard();
     syncJarvisGeminiBanner();
@@ -5504,6 +5560,7 @@
       var manual = occ.manual || [], auto = occ.auto || [];
       var remain = manual.filter(function (o) { return !o.done && o.endMin >= nowMin; });
       var html = '<div class="jv-h">📅 오늘 일정 <small>' + esc(today + ' ' + WEEKDAY_KO[dateKeyDow(today)] + '요일 · 지금 ' + minToHhmm(nowMin)) + '</small></div>';
+      if (S.scheduleErr && S.scheduleErr !== 'missing' || S.routinesErr) {jarvisPrint('<b>⚠️ 일정 확인이 완전히 끝나지 않았어요.</b><p>일정 또는 자동 루틴을 불러오지 못했어요. 연결을 확인해 주세요.</p>');return;}
       if (!manual.length && !auto.length) html += '<p class="jv-p">오늘 잡힌 일정이 없어요.</p>';
       if (manual.length) {
         html += '<div class="jv-sub2">내 일정 — 남음 ' + remain.length + '개 / 전체 ' + manual.length + '개</div>';
@@ -5538,6 +5595,7 @@
       jarvisMsg('');
       var tasks = (S.tasksDoc && S.tasksDoc.tasks) || [];
       var active = tasks.filter(function (t) { var s = normStatus(t.status); return s === 'in_progress' || s === 'in_review'; });
+      if (!S.tasksDoc || (S.tasksErr && S.tasksErr!=='missing')) {jarvisPrint('<b>⚠️ 업무 현황 확인 실패</b><p>연결을 확인해 주세요. 현재 진행 업무 수를 확정할 수 없어요.</p>');return;}
       var blocked = tasks.filter(function (t) { var s = normStatus(t.status); return s === 'blocked' || s === 'waiting_human'; });
       var html = '<div class="jv-h">🖥️ 누가 일하고 있나요? <small>업무 ' + tasks.length + '개</small></div>';
       if (S.tasksErr || !S.tasksDoc) html+='<p class="jv-warn">업무 목록 연결을 확인해 주세요. 이 정보는 최종 상태가 아닐 수 있어요.</p>';
@@ -5573,6 +5631,7 @@
       jarvisMsg('');
       var tasks = (S.tasksDoc && S.tasksDoc.tasks) || [];
       var need = tasks.filter(function (t) { var s = normStatus(t.status); return s === 'blocked' || s === 'waiting_human'; });
+      if (!S.tasksDoc || (S.tasksErr && S.tasksErr!=='missing')) {jarvisPrint('<b>⚠️ 확인이 필요한 업무를 조회하지 못했어요.</b>');return;}
       var review = tasks.filter(function (t) { return normStatus(t.status) === 'in_review'; });
       var html = '<div class="jv-h">🙋 사장님이 풀어줄 것 <small>' + need.length + '개</small></div>';
       if(!S.tasksDoc||S.tasksErr)html+='<p class="jv-warn">현재 업무 목록을 완전히 확인하지 못했어요.</p>';
@@ -5619,6 +5678,7 @@
         return new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime();
       }).slice(0, 3);
       var html = '<div class="jv-h">📁 최근 결과물 <small>' + (list.length ? '최신 ' + list.length + '건 · 누르면 바로 열려요' : '') + '</small></div>';
+      if(S.artErr && S.artErr!=='missing'){jarvisPrint('<b>⚠️ 결과물 확인 실패</b><p>연결 상태를 확인하고 다시 조회해 주세요.</p>');return;}
       if (!list.length) html += '<p class="jv-p">아직 결과물이 없어요.</p>';
       else html += '<div class="jv-art-list">' + list.map(function (a) { return artCardHtml(a); }).join('') + '</div>';
       html += '<div class="jv-actions"><button type="button" class="btn sm ghost" data-jv-go="artifacts">📁 결과물 전체 보기</button>' +
@@ -5646,17 +5706,21 @@
       var active = tasks.filter(function (t) { var s = normStatus(t.status); return s === 'in_progress' || s === 'in_review'; });
       var need = tasks.filter(function (t) { var s = normStatus(t.status); return s === 'blocked' || s === 'waiting_human'; });
       var arts = (S.artItems || []).length;
+      var scheduleOk=!!S.scheduleDoc&&(!S.scheduleErr||S.scheduleErr==='missing')&&!S.routinesErr;
+      var tasksOk=!!S.tasksDoc&&(!S.tasksErr||S.tasksErr==='missing');
+      var artOk=S.artLoaded&&(!S.artErr||S.artErr==='missing');
+      var allOk=scheduleOk&&tasksOk&&artOk;
       var html = '<div class="jv-h">📊 오늘 브리핑 <small>' + esc(today + ' ' + minToHhmm(nowMin)) + '</small></div>' +
         '<ul class="jv-list">' +
-        '<li>📅 남은 내 일정 <b>' + remain.length + '</b>개' + (nextAuto.length ? ' · 다음 자동 ' + nextAuto.map(function (o) { return minToHhmm(o.startMin) + ' ' + esc(o.ev.title); }).join(', ') : '') + '</li>' +
-        '<li>🖥️ 진행·검수 업무 <b>' + active.length + '</b>개</li>' +
-        '<li>🙋 풀어줄 것 <b>' + need.length + '</b>개</li>' +
-        '<li>📁 결과물 <b>' + arts + '</b>개</li>' +
+        '<li>📅 남은 내 일정 <b>' + (scheduleOk?remain.length+'개':'확인 불가') + '</b>' + (scheduleOk&&nextAuto.length ? ' · 다음 자동 ' + nextAuto.map(function (o) { return minToHhmm(o.startMin) + ' ' + esc(o.ev.title); }).join(', ') : '') + '</li>' +
+        '<li>🖥️ 진행·검수 업무 <b>' + (tasksOk?active.length+'개':'확인 불가') + '</b></li>' +
+        '<li>🙋 풀어줄 것 <b>' + (tasksOk?need.length+'개':'확인 불가') + '</b></li>' +
+        '<li>📁 결과물 <b>' + (artOk?arts+'개':'확인 불가') + '</b></li>' +
         '</ul>' +
         '<div class="jv-actions"><button type="button" class="btn sm" data-jv="today">📅 오늘 일정</button>' +
         '<button type="button" class="btn sm" data-jv="who">🖥️ 누가 일해?</button>' +
         '<button type="button" class="btn sm" data-jv="help">🙋 풀어줄 것</button></div>';
-      jarvisPrint(html, { say: '오늘 남은 일정 ' + remain.length + '개, 진행 중인 업무 ' + active.length + '개, 풀어줄 것 ' + need.length + '개예요.' });
+      jarvisPrint(html, { say: allOk?'오늘 남은 일정 ' + remain.length + '개, 진행 중인 업무 ' + active.length + '개, 풀어줄 것 ' + need.length + '개예요.':'일부 업무 데이터를 확인하지 못했어요. 화면에서 확인 상태를 확인해 주세요.' });
     }).catch(function () {
       jarvisMsg('');
       jarvisPrint('<b>⚠️ 브리핑을 불러오지 못했어요.</b><p class="jv-p">잠시 뒤 다시 시도해 주세요.</p>');
@@ -5973,7 +6037,7 @@
         '<button type="button" class="btn sm ghost" data-jv-go="board">☑️ 업무 보드</button></div>' +
         routeHtml;
       var sayText = (routeWord ? ('말에서 ' + routeWord + jarvisJosaEul(routeWord) + ' 알아보고 바로 연결했어요. ') : '') +
-        (meta.short || meta.label) + ' 요청 대기열에 등록했어요. 요청 번호 ' + out.bridge.id.replace(/-/g, ' ') + '.';
+        (meta.short || meta.label) + ' 요청 대기열에 등록했어요. 요청 번호는 화면에서 확인해 주세요.';
       jarvisPrint(html, { say: sayText });
       /* v66: 방에 [CMD:jarvis]를 남겼으면 그 방의 새 AI 답글([from:…])을 잠깐 확인한다 */
       jarvisTrack('',true);
@@ -6209,6 +6273,7 @@
     $('btnNewRoom').onclick = openNewRoom;
     var rjb = $('roomJarvisBtn');
     if (rjb) rjb.onclick = function () { openJarvis(); };
+    var briefBtn=$('roomBriefBtn');if(briefBtn)briefBtn.onclick=function(){openJarvis({noVoice:true});jarvisBriefing();};
     $('newRoomOk').onclick = function () {
       createRoom($('newRoomName').value).then(function () { $('newRoomModal').hidden = true; }).catch(function () {});
     };
@@ -6275,11 +6340,21 @@
       if (!S.room) return;
       sendMessage('정리해줘');
     };
-    $('btnWorkAdd').onclick = function () {
-      var t = prompt('업무 제목을 적어 주세요');
-      if (!t || !t.trim()) return;
-      addManualTask(t);
+    var taskModal=$('taskAddModal'), taskForm=$('taskAddForm'), taskTitle=$('taskAddTitleInput');
+    $('btnWorkAdd').onclick=function(){
+      if(!S.token){goTab('settings');toast('저장소 연결을 먼저 해 주세요');return;}
+      taskTitle.value='';$('taskAddError').textContent='';taskModal.hidden=false;taskTitle.focus();
     };
+    taskForm.onsubmit=function(e){
+      e.preventDefault();var title=taskTitle.value.trim(),button=$('taskAddSave');
+      if(!title){$('taskAddError').textContent='업무 제목을 입력해 주세요.';taskTitle.focus();return;}
+      if(button.disabled)return;
+      button.disabled=true;button.textContent='저장 중…';$('taskAddError').textContent='';
+      addManualTask(title).then(function(ok){if(ok){taskModal.hidden=true;$('btnWorkAdd').focus();}else $('taskAddError').textContent='저장소 연결을 확인해 주세요.';})
+        .catch(function(e){$('taskAddError').textContent=officeWriteErr(e,'저장을 확인하지 못했어요. 업무 보드를 새로고침한 후 다시 시도하세요.');})
+        .finally(function(){button.disabled=false;button.textContent='업무 추가';});
+    };
+    taskModal.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('taskAddSave').disabled){taskModal.hidden=true;$('btnWorkAdd').focus();}});
     var taskSearch=$('taskSearch');if(taskSearch)taskSearch.addEventListener('input',function(){S.taskViewQuery=taskSearch.value;renderWork(false);});
     document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-task-filter]');if(b){S.taskViewFilter=b.dataset.taskFilter;renderWork(false);}});
     var wr = $('btnWorkReload');
@@ -6350,7 +6425,7 @@
   else start();
 
   /* 화면 점검용 작은 창구 (앱 동작에는 영향 없음) */
-  window.__aico = {
+  if (location.hostname==='localhost'||location.hostname==='127.0.0.1') window.__aico = {
     S: S, md: md, parseNotice: parseNotice, parseTask: parseTask,
     renderMessages: renderMessages, renderNotice: renderNotice, renderRooms: renderRooms,
     renderWork: renderWork, renderMembers: renderMembers, renderSettings: renderSettings, goTab: goTab,
@@ -6409,7 +6484,7 @@
     jarvisDeliver: jarvisDeliver, jarvisRouteV66: jarvisRouteV66, jarvisTtsWarmup: jarvisTtsWarmup,
     jarvisSpeakForce: jarvisSpeakForce, renderGeminiCard: renderGeminiCard, syncJarvisGeminiBanner: syncJarvisGeminiBanner,
     jarvisTrack:jarvisTrack,jarvisOfferAction:jarvisOfferAction,jarvisConfirmAction:jarvisConfirmAction,jarvisContextOn:jarvisContextOn,jarvisParseBridgeDoc:parseBridgeDoc,
-    APP_VERSION: 'v69'
+    APP_VERSION: 'v70'
   };
 
   /* v64: 서비스 워커 자동 최신화 — 새 워커가 활성화(controllerchange)되면 한 번만 안전하게 새로고침.
@@ -6426,7 +6501,7 @@
           if (window.__aicoSwReloading) return;
           // 첫 방문: 새 워커가 claim만 한 것이라 화면은 이미 최신 → 새로고침하지 않음
           if (!hadController) { hadController = true; return; }
-          if(S.jarvisBusy||S.jarvisOpen||jarvisListening||jarvisStarting) {toast('업데이트가 준비됐어요. 사용을 마친 뒤 새로 열어 주세요.');return;}
+          if(S.tasksSaving||S.scheduleSaving||S.sending||S.jarvisBusy||S.jarvisOpen||jarvisListening||jarvisStarting||($('taskAddModal')&&!$('taskAddModal').hidden)||($('schedSheet')&&!$('schedSheet').hidden)) {toast('업데이트가 준비됐어요. 사용을 마친 뒤 새로 열어 주세요.');return;}
           window.__aicoSwReloading = true;
           var now = Date.now();
           if (now - lastReload < 10000) return; // 방금 새로고침했으면 반복하지 않는다
@@ -6434,7 +6509,7 @@
           location.reload();
         });
       }
-      navigator.serviceWorker.register('sw.js?v=69', { updateViaCache: 'none' }).then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=70', { updateViaCache: 'none' }).then(function (reg) {
         try { if (reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' }); } catch (e) {}
         try { reg.update(); } catch (e) {}
         if (reg.addEventListener) {
