@@ -1,22 +1,22 @@
 {
- "updated": "2026-12-22T09:45:32+09:00",
+ "updated": "2026-12-22T09:55:59+09:00",
  "items": [
   {
    "ticker": "KOSDAQ",
    "name": "코스닥",
    "market": "KR",
    "currency": "PT",
-   "price": 750.5,
-   "change": -8.690000000000055,
-   "changePct": -1.14
+   "price": 749.64,
+   "change": -9.550000000000068,
+   "changePct": -1.26
   },
   {
    "ticker": "KOSPI",
    "name": "코스피",
    "market": "KR",
    "currency": "PT",
-   "price": 5235.68,
-   "change": -54.659999999999854,
+   "price": 5235.93,
+   "change": -54.409999999999854,
    "changePct": -1.03
   },
   {
@@ -24,9 +24,9 @@
    "name": "원/달러",
    "market": "FX",
    "currency": "KRW",
-   "price": 1333.58,
-   "change": 1.2899999999999636,
-   "changePct": 0.1,
+   "price": 1334.3,
+   "change": 2.009999999999991,
+   "changePct": 0.15,
    "prevClose": 1332.29
   },
   {
