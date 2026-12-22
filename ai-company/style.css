@@ -1096,3 +1096,15 @@ html[data-theme="light"] .jv-gem-banner { color: #6b4e00; }
 
 .app-head .jarvis-btn,.jarvis-fab{background:linear-gradient(145deg,#52d8f6,#1580b0);color:#071823;border-color:#4fd2f1;box-shadow:0 0 12px #45c9e84d;}
 .jarvis-fab span{font-size:21px;}
+
+/* ══ v69: 마이크 상태(권한확인/듣는 중/권한거부/응답 읽는 중) + 자동 전송 유예 버튼 + 플로팅 위젯 동기화 ══ */
+.jv-mic.starting { background: rgba(255,212,59,.22); border-color: #ffd43b; color: #ffd43b; animation: jvpulse 1.1s infinite; }
+.jv-mic.blocked { background: rgba(239,77,77,.18); border-color: var(--danger); color: var(--danger); }
+.jv-mic.speaking { opacity: .5; }
+.jarvis-fab.mic-listening { background: linear-gradient(135deg,#ff7b7b,#d93636) !important; border-color: #ffb1b1; color: #fff; animation: jvpulse 1.1s infinite; }
+.jarvis-fab.mic-starting { background: linear-gradient(135deg,#ffe066,#ffb703) !important; border-color:#ffd43b; color:#2a2100; animation: jvpulse 1.1s infinite; }
+.jarvis-fab.mic-blocked { background: linear-gradient(135deg,#5a6b76,#394752) !important; border-color: var(--danger); color:#fff; }
+.jarvis-fab.mic-speaking { background: linear-gradient(135deg,#8fd8e8,#4a9db3) !important; color:#071823; }
+.jv-msg .jv-cancel-send#jarvisKeepTalking { border-color: #48d8f4; background: rgba(72,216,244,.14); color: #0d6c84; }
+.jv-orb[data-state="starting"]:before { animation: jv-spin 4s linear infinite; }
+.jv-orb[data-state="blocked"] { filter: grayscale(1); opacity: .7; border-color: var(--danger); box-shadow: inset 0 0 13px #ef4d4d55; }

@@ -57,7 +57,11 @@
      🔊 다시 듣기 버튼 + TTS 읽기를 보여 준다. 모바일 크롬 TTS 차단을 줄이려고 전송 시 무음 warm-up을 하고,
      Gemini 오류(키 오류·한도 초과·네트워크)는 원인을 안내하고 v66 규칙 엔진으로 안전하게 폴백한다.
      키가 없으면 v66 규칙 엔진 그대로, 자비스 창에는 연결 배너가 뜬다.
-   · v68: 단톡 동화방 입력창 옆 「📖 동화」 버튼으로 연다.
+   · v69: Gemini 503·429·500·504·400(모델 미지원/thinking)도 다음 모델로 자동 폴백 +
+     직전 성공 모델(aico69_gemini_last_model) 기억 + thinkingLevel='low'. 자비스 마이크 전수 보정:
+     resultIndex+finalText 누적·중복 접두사 제거, 무음 onend는 3초 유예 카운트다운+[계속 말하기]/[지금 취소],
+     TTS↔마이크 에코 차단, 마이크 상태(유휴/권한확인/듣는 중/권한거부/읽는 중)를 마이크·#jarvisFab에 동일 표시.
+   · v70: 단톡 동화방 입력창 옆 「📖 동화」 버튼으로 연다.
    ========================================================================= */
 (function () {
   'use strict';
@@ -4120,13 +4124,15 @@
   var JARVIS_CONTEXT_KEY = 'aico68_context_optin';
   var JARVIS_HANDSFREE_KEY = 'aico68_handsfree';
   var jarvisHandsFreeArmed=false, jarvisResumeTimer=null, jarvisTalkEpoch=0;
+  var jarvisSpeaking=false, jarvisMicBlocked=false;
   var JARVIS_TRACK_MS = 20000;
   var jarvisInstallPrompt=null;
   if(window.addEventListener)window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();jarvisInstallPrompt=e;});
   var JCORE = window.AicoJarvis;
   var jarvisFresh = Object.create(null), jarvisTrackerTimer = null, jarvisTrackerBusy = false, jarvisTrackPromise = null;
   var jarvisPending = null, jarvisPendingSeq = 0, jarvisLastFocus = null;
-  var JARVIS_SEND_DELAY_MS = 1500;   /* v66: 음성 자동 전송 전 1.5초 카운트다운 */
+  var JARVIS_SEND_DELAY_MS = 1500;     /* v66: 직접 멈췄을 때 자동 전송 전 1.5초 카운트다운 */
+  var JARVIS_SILENCE_GRACE_MS = 3000;  /* v69: 무음·숨 고르기로 끊겼을 때 미완성 문장을 바로 보내지 않는 유예 */
   var JARVIS_POLL_MS = 5000;         /* v66: 방 새 답글 확인 간격 */
   var JARVIS_POLL_MAX = 6;           /* v66: 최대 6회(30초) */
   var BRIDGE_CACHE_MS = 60000;
@@ -4137,9 +4143,9 @@
   function jarvisAutoSendOn() { return ls(JARVIS_AUTOSEND_KEY, '0') === '1'; }
   function jarvisContextOn() { return ls(JARVIS_CONTEXT_KEY, '0') === '1'; }
   function jarvisHandsFreeOn(){return ls(JARVIS_HANDSFREE_KEY,'0')==='1';}
-  function jarvisVoiceButton(){var b=$('jarvisVoiceStart');if(b){b.textContent=jarvisHandsFreeArmed?'⏹ 대화 종료':'🎙 대화 시작';b.setAttribute('aria-pressed',jarvisHandsFreeArmed?'true':'false');}}
-  function jarvisDisarmVoice(){jarvisHandsFreeArmed=false;jarvisTalkEpoch++;if(jarvisResumeTimer)clearTimeout(jarvisResumeTimer);jarvisResumeTimer=null;jarvisVoiceButton();}
-  function jarvisStartConversation(){if(jarvisHandsFreeArmed){jarvisDisarmVoice();stopJarvisListen('close');jarvisCountdownClear();try{if(ttsSupported())window.speechSynthesis.cancel();}catch(e){}jarvisMsg('대화를 종료했어요.');return;}if(!voiceInputSupported()||!ttsSupported()){jarvisMsg(JARVIS_MIC_BLOCKED_MSG);return;}lsset(JARVIS_HANDSFREE_KEY,'1');lsset(JARVIS_TTS_KEY,'1');if($('jarvisHandsFree'))$('jarvisHandsFree').checked=true;if($('jarvisTts'))$('jarvisTts').checked=true;startJarvisListen(false);jarvisVoiceButton();}
+  function jarvisVoiceButton(){var b=$('jarvisVoiceStart');if(b){b.textContent=jarvisHandsFreeArmed?'⏹ 대화 종료':'🎙 대화 시작';b.setAttribute('aria-pressed',jarvisHandsFreeArmed?'true':'false');b.setAttribute('aria-label',jarvisHandsFreeArmed?'대화 이어 듣기 종료':'마이크로 대화 시작');}}
+  function jarvisDisarmVoice(){jarvisHandsFreeArmed=false;jarvisTalkEpoch++;if(jarvisResumeTimer)clearTimeout(jarvisResumeTimer);jarvisResumeTimer=null;if(jarvisSendTimer)jarvisCountdownClear();jarvisVoiceButton();}
+  function jarvisStartConversation(){if(jarvisHandsFreeArmed){jarvisDisarmVoice();stopJarvisListen('close');jarvisCountdownClear();jarvisTtsStop();jarvisMsg('대화를 종료했어요.');return;}if(!voiceInputSupported()||!ttsSupported()){jarvisMsg(JARVIS_MIC_BLOCKED_MSG);return;}lsset(JARVIS_HANDSFREE_KEY,'1');lsset(JARVIS_TTS_KEY,'1');if($('jarvisHandsFree'))$('jarvisHandsFree').checked=true;if($('jarvisTts'))$('jarvisTts').checked=true;jarvisHandsFreeArmed=true;jarvisVoiceButton();startJarvisListen(false);}
   function jarvisResumeVoice(epoch){if(!jarvisHandsFreeArmed||!jarvisHandsFreeOn()||!S.jarvisOpen||S.jarvisBusy||jarvisPending||!voiceInputSupported()||document.hidden||epoch!==jarvisTalkEpoch)return; if(jarvisResumeTimer)clearTimeout(jarvisResumeTimer);jarvisResumeTimer=setTimeout(function(){jarvisResumeTimer=null;if(epoch===jarvisTalkEpoch&&jarvisHandsFreeArmed&&S.jarvisOpen&&!S.jarvisBusy&&!jarvisPending&&!jarvisListening&&!jarvisStarting&&!document.hidden)startJarvisListen(true);},350);}
   function speechRecCtor() { return window.SpeechRecognition || window.webkitSpeechRecognition || null; }
   function voiceInputSupported() { return !!speechRecCtor(); }
@@ -4391,13 +4397,19 @@
     if(orb) orb.dataset.state=mode;
     if(el) el.textContent=label;
   }
-  function jarvisMsg(text) {
-    var m=$('jarvisMsg'); if(m) m.textContent=text || '';
-    if (jarvisListening || jarvisStarting) jarvisMode('listening','듣는 중');
+  function jarvisModeRefresh() {
+    if (jarvisSpeaking) jarvisMode('speaking','응답 읽는 중');
+    else if (jarvisStarting) jarvisMode('starting','마이크 권한 확인 중');
+    else if (jarvisListening) jarvisMode('listening','듣는 중');
     else if (S.jarvisBusy) jarvisMode('thinking','처리 중');
     else if (jarvisPending) jarvisMode('idle','확인 기다리는 중');
+    else if (jarvisMicBlocked) jarvisMode('blocked','마이크 권한 필요');
     else if (!S.token) jarvisMode('offline','연결 대기');
     else jarvisMode('idle','대기 중');
+  }
+  function jarvisMsg(text) {
+    var m=$('jarvisMsg'); if(m) m.textContent=text || '';
+    jarvisModeRefresh();
   }
   function jarvisUpdateConsole() {
     var link=$('jarvisLinkState'), stats=$('jarvisLiveStats');
@@ -4481,24 +4493,48 @@
     if (!jarvisTtsOn() || !ttsSupported()) return;
     jarvisSpeakForce(text);
   }
-  /* v67: 사용자가 🔊 다시 듣기를 누른 경우처럼 토글과 상관없이 바로 읽어 준다 */
+  /* v67: 사용자가 🔊 다시 듣기를 누른 경우처럼 토글과 상관없이 바로 읽어 준다
+     v69: cancel()로 끊긴 이전 발화의 onerror('interrupted'/'canceled')가 자동 대화를 끊지 않게
+     epoch를 먼저 올리고 취소한다. 읽는 동안에는 jarvisSpeaking으로 마이크 입력을 막는다. */
+  function jarvisTtsStop() {
+    jarvisTalkEpoch++;
+    jarvisSpeaking = false;
+    try { if (ttsSupported() && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) window.speechSynthesis.cancel(); } catch (e) {}
+    setJarvisMicUi();
+  }
   function jarvisSpeakForce(text) {
     if (!ttsSupported()) return;
     var t = String(text || '').replace(/[\uD800-\uDFFF]+/g, '').replace(/\s+/g, ' ').trim();
     if (!t) return;
     try {
+      /* 이전 발화의 cancel 콜백을 먼저 무효화한 뒤 취소한다 */
+      jarvisTalkEpoch++;
+      var epoch = jarvisTalkEpoch;
       if (window.speechSynthesis.speaking || window.speechSynthesis.pending) window.speechSynthesis.cancel();
-      var epoch=++jarvisTalkEpoch;
+      /* 답변을 읽기 시작할 때 마이크가 켜져 있으면 끄고, 읽는 동안 입력(에코)을 막는다 */
+      if (jarvisListening || jarvisStarting) stopJarvisListen('close');
+      jarvisSpeaking = true;
+      setJarvisMicUi();
       var u = new window.SpeechSynthesisUtterance(t.slice(0, 400));
       u.lang = 'ko-KR'; u.rate = .96; u.pitch = 1;
       var voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
       var korean = voices.find(function(v){return /^ko[-_]/i.test(v.lang);}); if(korean) u.voice=korean;
-      u.onstart=function(){if(S.jarvisOpen)jarvisMode('speaking','응답 읽는 중');};
-      u.onend=function(){if(S.jarvisOpen&&epoch===jarvisTalkEpoch){jarvisMsg('');jarvisResumeVoice(epoch);}};
-      u.onerror=function(){if(epoch===jarvisTalkEpoch){jarvisDisarmVoice();if(S.jarvisOpen)jarvisMsg('자동 대화를 멈췄어요. 마이크 버튼으로 다시 시작할 수 있어요.');}};
-      if(jarvisListening||jarvisStarting)stopJarvisListen('close');
+      u.onstart = function () { if (epoch !== jarvisTalkEpoch) return; jarvisSpeaking = true; setJarvisMicUi(); };
+      u.onend = function () {
+        if (epoch !== jarvisTalkEpoch) return;
+        jarvisSpeaking = false; setJarvisMicUi();
+        if (S.jarvisOpen) { jarvisMsg(''); jarvisResumeVoice(epoch); }
+      };
+      u.onerror = function (ev) {
+        if (epoch !== jarvisTalkEpoch) return;
+        jarvisSpeaking = false; setJarvisMicUi();
+        var code = (ev && ev.error) || '';
+        if (code === 'interrupted' || code === 'canceled') return;   /* 우리가 cancel()한 발화는 오류가 아니다 */
+        jarvisDisarmVoice();
+        if (S.jarvisOpen) jarvisMsg('자동 대화를 멈췄어요. 마이크 버튼으로 다시 시작할 수 있어요.');
+      };
       window.speechSynthesis.speak(u);
-    } catch (e) {}
+    } catch (e) { jarvisSpeaking = false; setJarvisMicUi(); }
   }
   /* v67: 모바일 크롬은 비동기 응답 뒤의 speechSynthesis.speak를 막을 때가 있어,
      보내기 클릭(사용자 손짓) 직후에 무음(volume 0) 한 마디로 엔진을 깨워 둔다. */
@@ -4540,6 +4576,7 @@
   var JARVIS_MIC_BLOCKED_MSG = "🎙️ 앱 안 창에선 마이크가 막혀 있어요. 우측 상단 메뉴 → 'Chrome으로 열기'로 열거나, 아래 입력창을 눌러 휴대폰 키보드 마이크(🎙️)로 말씀해 주세요!";
   var JARVIS_MIC_NOMIC_MSG = '🎙️ 마이크 장치를 찾지 못했어요. 아래 입력창을 눌러 휴대폰 키보드 마이크(🎙️)로 말씀해 주세요!';
   var JARVIS_MIC_PAUSED_MSG = '입력이 일시 정지됐어요. 이어 말하려면 🎙️ 한 번 더 눌러 주세요';
+  var JARVIS_MIC_DENIED_MSG = '🚫 마이크 권한이 거부됐어요. 주소창의 자물쇠(사이트 설정)에서 마이크를 허용한 뒤 다시 눌러 주세요. 아래 입력창의 휴대폰 키보드 마이크(🎙️)로도 말할 수 있어요.';
   /* 두 음성 조각을 자연스럽게 이어 붙인다 (이미 공백이 있으면 그대로). */
   function speechJoin(a, b) {
     a = String(a == null ? '' : a); b = String(b == null ? '' : b);
@@ -4564,65 +4601,133 @@
     s = s.replace(/(^|\s)하쿠(?=이|한테|에게|가|는|도|랑|와|하고|만|에|$|\s*$)/g, '$1하크');
     return s;
   }
-  function setJarvisMicUi(on) {
-    var b = $('jarvisMic'); if (!b) return;
-    b.classList.toggle('on', !!on);
-    b.classList.toggle('listening', !!on);
-    b.setAttribute('aria-pressed', on ? 'true' : 'false');
-    b.textContent = on ? '⏹️' : '🎙️';
-    b.setAttribute('aria-label', on ? '듣기 멈추기' : '말해서 입력');
-    b.setAttribute('title', on ? '눌러서 멈추기' : '눌러서 말하기');
+  /* v69: 마이크 상태(유휴·권한확인·듣는 중·권한거부·읽는 중)를 자비스 창 마이크 버튼·입력칸·플로팅 #jarvisFab에
+     항상 같은 색·아이콘·한글 라벨로 표시한다. */
+  function jarvisMicState() {
+    if (jarvisListening) return 'listening';
+    if (jarvisStarting) return 'starting';
+    if (jarvisSpeaking) return 'speaking';
+    if (jarvisMicBlocked) return 'blocked';
+    return 'idle';
+  }
+  function jarvisMicLabel(st) {
+    if (st === 'listening') return '듣기 멈추기';
+    if (st === 'starting') return '마이크 권한 확인 중';
+    if (st === 'speaking') return '응답 읽는 중';
+    if (st === 'blocked') return '마이크 권한 필요 — 눌러서 다시 시도';
+    return '말해서 입력';
+  }
+  function setJarvisMicUi() {
+    var st = jarvisMicState();
+    var mic = $('jarvisMic');
+    if (mic) {
+      mic.classList.toggle('on', st === 'listening');
+      mic.classList.toggle('listening', st === 'listening');
+      mic.classList.toggle('starting', st === 'starting');
+      mic.classList.toggle('blocked', st === 'blocked');
+      mic.classList.toggle('speaking', st === 'speaking');
+      mic.setAttribute('aria-pressed', (st === 'listening' || st === 'starting') ? 'true' : 'false');
+      mic.textContent = st === 'listening' ? '⏹️' : (st === 'starting' ? '⏳' : (st === 'blocked' ? '🚫' : (st === 'speaking' ? '🔇' : '🎙️')));
+      mic.setAttribute('aria-label', jarvisMicLabel(st));
+      mic.setAttribute('title', st === 'listening' ? '눌러서 멈추기' : jarvisMicLabel(st));
+      mic.dataset.state = st;
+    }
+    var fab = $('jarvisFab');
+    if (fab) {
+      fab.classList.toggle('mic-listening', st === 'listening');
+      fab.classList.toggle('mic-starting', st === 'starting');
+      fab.classList.toggle('mic-blocked', st === 'blocked');
+      fab.classList.toggle('mic-speaking', st === 'speaking');
+      fab.dataset.mic = st;
+      var icon = fab.querySelector ? fab.querySelector('span') : null;
+      if (icon) icon.textContent = st === 'listening' ? '⏹' : (st === 'starting' ? '⏳' : (st === 'blocked' ? '🚫' : (st === 'speaking' ? '🔇' : '🎙')));
+      var fabLabel = st === 'listening' ? '듣는 중 — 눌러서 멈추기' : (st === 'starting' ? '마이크 권한 확인 중' : (st === 'blocked' ? '마이크 권한 필요 — 눌러서 다시 시도' : '✨ 뮤즈 자비스 열기'));
+      fab.setAttribute('aria-label', fabLabel);
+      fab.setAttribute('title', st === 'idle' ? '뮤즈 자비스 열기 (Ctrl+K)' : fabLabel);
+    }
     var inp = $('jarvisInput');
-    if (inp) inp.classList.toggle('listening', !!on);
+    if (inp) inp.classList.toggle('listening', st === 'listening');
+    jarvisVoiceButton();
+    jarvisModeRefresh();
   }
   function stopJarvisListen(why) {
     jarvisStarting = false;
     var r = jarvisRecog;
     if (r) {
-      try { r.__aicoManualStop = true; } catch (e) {}
-      /* 자비스 창을 닫아서 멈추는 경우엔 자동 전송하지 않는다. */
-      if (why === 'close' || why === 'send') { try { r.__aicoClose = true; } catch (e) {} }
+      try { r.__aicoManualStop = (why === 'stop' || why === 'user'); } catch (e) {}
+      /* 자비스 창을 닫거나 전송·편집으로 멈출 땐 자동 전송하지 않는다. */
+      if (why === 'close' || why === 'send' || why === 'edit') { try { r.__aicoClose = true; } catch (e) {} }
       try { r.stop(); } catch (e) {}
     }
     jarvisListening = false;
-    setJarvisMicUi(false);
+    setJarvisMicUi();
   }
-  /* v66: 말이 끝나고 자동 전송 — 바로 보내지 않고 1.5초 카운트다운 + [지금 취소]를 띄운다.
-     카운트다운 중 취소를 누르면 전송하지 않고 입력창에 남겨 수정할 수 있게 둔다. */
-  var jarvisSendTimer = null;
+  /* v66: 말이 끝나고 자동 전송 — 바로 보내지 않고 카운트다운 + [🎙️ 계속 말하기]/[지금 취소]를 띄운다.
+     v69: 무음·숨 고르기로 인식이 끊겼을 땐 3초 유예로 늘리고, 두 버튼으로 미완성 문장 전송을 막는다. */
+  var jarvisSendTimer = null, jarvisSendTick = null, jarvisSendDeadline = 0;
   function jarvisCountdownClear() {
     if (jarvisSendTimer) { clearTimeout(jarvisSendTimer); jarvisSendTimer = null; }
+    if (jarvisSendTick) { clearInterval(jarvisSendTick); jarvisSendTick = null; }
   }
-  function jarvisCountdownShow() {
+  function jarvisCountdownShow(delay) {
+    var ms = Math.max(500, Number(delay) || JARVIS_SEND_DELAY_MS);
+    jarvisSendDeadline = Date.now() + ms;
+    function secs() { return Math.max(1, Math.ceil(Math.max(0, jarvisSendDeadline - Date.now()) / 1000)); }
     var m = $('jarvisMsg'); if (!m) return;
-    m.innerHTML = '⏳ 1.5초 뒤 보내요… <button type="button" class="jv-cancel-send" id="jarvisCancelSend" aria-label="자동 전송 취소">지금 취소</button>';
-    var b = $('jarvisCancelSend');
-    if (b) b.onclick = function (e) { if (e && e.preventDefault) e.preventDefault(); jarvisCancelCountdown(); };
+    m.innerHTML = '⏳ <span id="jarvisCountLeft">' + secs() + '</span>초 뒤 보내요… ' +
+      '<button type="button" class="jv-cancel-send" id="jarvisKeepTalking" aria-label="계속 말하기">🎙️ 계속 말하기</button>' +
+      '<button type="button" class="jv-cancel-send" id="jarvisCancelSend" aria-label="자동 전송 취소">지금 취소</button>';
+    var kt = $('jarvisKeepTalking');
+    if (kt) kt.onclick = function (e) { if (e && e.preventDefault) e.preventDefault(); jarvisCountdownClear(); jarvisMsg(''); startJarvisListen(true); };
+    var cs = $('jarvisCancelSend');
+    if (cs) cs.onclick = function (e) { if (e && e.preventDefault) e.preventDefault(); jarvisCancelCountdown(); };
+    if (jarvisSendTick) { clearInterval(jarvisSendTick); jarvisSendTick = null; }
+    jarvisSendTick = setInterval(function () {
+      if (!jarvisSendTimer) { clearInterval(jarvisSendTick); jarvisSendTick = null; return; }
+      var el = $('jarvisCountLeft');
+      if (el) el.textContent = String(secs());
+    }, 250);
   }
   function jarvisCancelCountdown() {
     jarvisCountdownClear();
+    if (jarvisHandsFreeArmed) jarvisDisarmVoice();
     var m = $('jarvisMsg');
     if (m) m.textContent = '✏️ 전송을 취소했어요. 입력창에서 고쳐서 다시 보내세요.';
     var input = $('jarvisInput');
     if (input) { try { input.focus(); } catch (e) {} }
   }
   function jarvisCountdownActive() { return !!jarvisSendTimer; }
-  function jarvisAutoSendTry() {
-    if (!jarvisAutoSendOn() && !(jarvisHandsFreeOn()&&jarvisHandsFreeArmed)) return false;
+  function jarvisAutoSendTry(opts) {
+    opts = opts || {};
+    if (!jarvisAutoSendOn() && !(jarvisHandsFreeOn() && jarvisHandsFreeArmed)) return false;
     if (jarvisSendTimer) return true;   /* 이미 카운트다운 중이면 두 번 예약하지 않는다 */
     var input = $('jarvisInput');
     var text = input ? String(input.value || '').trim() : '';
     if (!text || S.jarvisBusy) return false;
-    jarvisCountdownShow();
+    var delay = Math.max(500, Number(opts.delayMs) || JARVIS_SEND_DELAY_MS);
+    jarvisCountdownShow(delay);
     jarvisSendTimer = setTimeout(function () {
       jarvisSendTimer = null;
-      if (!S.jarvisOpen || document.hidden || (!jarvisAutoSendOn()&&!(jarvisHandsFreeOn()&&jarvisHandsFreeArmed))) { jarvisMsg(''); return; }
+      jarvisCountdownClear();
+      if (!S.jarvisOpen || document.hidden || (!jarvisAutoSendOn() && !(jarvisHandsFreeOn() && jarvisHandsFreeArmed))) { jarvisMsg(''); return; }
       var cur = $('jarvisInput');
       if (!cur || !String(cur.value || '').trim()) { jarvisMsg(''); return; }
       jarvisMsg('');
       jarvisSend();
-    }, JARVIS_SEND_DELAY_MS);
+    }, delay);
     return true;
+  }
+  /* v69: 겹쳐 다시 오는 앞부분을 떼어 낸다.
+     예) prev='오늘 날씨', next='오늘 날씨 어때' → '어때' / prev='오늘 날씨', next='오늘 날씨' → '' */
+  function speechStripDup(prev, next) {
+    prev = String(prev == null ? '' : prev).replace(/\s+/g, ' ').trim();
+    next = String(next == null ? '' : next).replace(/\s+/g, ' ').trim();
+    if (!next) return '';
+    if (!prev) return next;
+    if (next === prev) return '';
+    if (next.length > prev.length && next.indexOf(prev) === 0) return next.slice(prev.length).replace(/^\s+/, '');
+    if (next.length <= prev.length && prev.lastIndexOf(next) === prev.length - next.length) return '';
+    return next;
   }
   function startJarvisListen(resuming) {
     var Ctor = speechRecCtor();
@@ -4631,14 +4736,20 @@
       return;
     }
     if (jarvisListening || jarvisStarting) {
-      jarvisDisarmVoice();jarvisCountdownClear();
+      /* 듣는 중 ⏹️를 누르면 직접 멈춘 것 → onend에서 확정 음성을 한 번만 전송(대화 모드 유지) */
+      jarvisCountdownClear();
       jarvisMsg('');
-      stopJarvisListen('close');
-      /* 확정 음성은 onend에서 한 번만 전송. 임시 인식값은 화면에 남겨 검토한다. */
+      stopJarvisListen('stop');
       return;
     }
-    if(resuming!==true){jarvisTalkEpoch++;jarvisHandsFreeArmed=jarvisHandsFreeOn()&&voiceInputSupported()&&ttsSupported()&&jarvisTtsOn();jarvisVoiceButton();}
-    try { if(ttsSupported())window.speechSynthesis.cancel(); } catch(e){}
+    if (resuming !== true) {
+      jarvisTalkEpoch++;
+      jarvisHandsFreeArmed = jarvisHandsFreeArmed || (jarvisHandsFreeOn() && voiceInputSupported() && ttsSupported() && jarvisTtsOn());
+      jarvisVoiceButton();
+    }
+    /* 마이크를 켜는 순간 읽고 있던 답변이 있으면 즉시 cancel() — 겹침(에코) 방지 */
+    jarvisTtsStop();
+    jarvisMicBlocked = false;
     /* v66: 새로 듣기 시작하면 예약된 자동 전송은 조용히 취소한다 */
     if (jarvisSendTimer) { jarvisCountdownClear(); jarvisMsg(''); }
     var input = $('jarvisInput');
@@ -4650,74 +4761,99 @@
         r.interimResults = true;
         r.continuous = !(jarvisHandsFreeOn()&&jarvisHandsFreeArmed);
         r.maxAlternatives = 1;
-        var finalText = '';
+        var finalText = '';                    /* 확정된 문장 누적 */
+        var usedFinal = Object.create(null);   /* 결과 인덱스별 확정 조각 — 같은 결과가 다시 와도 중복으로 붙이지 않는다 */
         var hadError = false;
         r.__aicoManualStop = false;
         r.onstart = function () {
-          if(jarvisRecog!==r)return;
-          jarvisStarting = false; jarvisListening = true; setJarvisMicUi(true);
+          if (jarvisRecog !== r) return;
+          jarvisStarting = false; jarvisListening = true; setJarvisMicUi();
           jarvisMsg('🎙️ 듣고 있어요. 말씀하세요… (멈추려면 ⏹️)');
         };
-        /* v65: 확정(final) 문장과 진행(interim) 문장을 따로 누적해,
-           continuous=true로 이어 말해도 앞 문장이 날아가지 않게 한다. */
+        /* v69: resultIndex부터 읽어 finalText에 누적하고, 겹쳐 오는 접두사는 speechStripDup으로 떼어 낸다.
+           v68처럼 매 이벤트 results[0]부터 다시 만들면 안드로이드 크롬이 앞 조각만 보낼 때 앞 문장이 날아가고,
+           v67처럼 무조건 이어 붙이면 같은 final이 매 이벤트마다 중복으로 붙었다. */
         r.onresult = function (ev) {
-          if(jarvisRecog!==r||r.__aicoClose)return;
+          if (jarvisRecog !== r || r.__aicoClose || jarvisSpeaking) return;
           var results = (ev && ev.results) || [];
-          var interimText = ''; finalText = '';
-          for (var i = 0; i < results.length; i++) {
+          var start = (ev && typeof ev.resultIndex === 'number' && ev.resultIndex >= 0) ? ev.resultIndex : 0;
+          if (start > results.length) start = 0;
+          var interimText = '';
+          var changed = false;
+          for (var i = start; i < results.length; i++) {
             var res = results[i];
             var alt = res && res[0];
-            var tx = (alt && alt.transcript != null) ? String(alt.transcript) : '';
+            var tx = (alt && alt.transcript != null) ? String(alt.transcript).replace(/\s+/g, ' ').trim() : '';
             if (!tx) continue;
-            if (res.isFinal) finalText = speechJoin(finalText, tx);
-            else interimText = speechJoin(interimText, tx);
+            changed = true;
+            if (res.isFinal) {
+              if (usedFinal[i] === tx) continue;
+              usedFinal[i] = tx;
+              var add = speechStripDup(finalText, tx);
+              if (add) finalText = speechJoin(finalText, add);
+            } else {
+              interimText = speechJoin(interimText, tx);
+            }
           }
-          var spoken = speechJoin(finalText, interimText);
+          if (!changed) return;
+          var interimFixed = speechStripDup(finalText, interimText);
+          var spoken = speechJoin(finalText, interimFixed);
           if (input) { input.value = speechFix(speechJoin(baseText, spoken)); jarvisAutoGrow(); }
         };
         r.onerror = function (ev) {
-          jarvisStarting = false; jarvisListening = false; setJarvisMicUi(false);
-          if (r.__aicoManualStop) { jarvisMsg(''); return; }
-          hadError = true;jarvisDisarmVoice();
+          if (jarvisRecog !== r) return;
+          jarvisStarting = false; jarvisListening = false;
+          if (r.__aicoManualStop || r.__aicoClose) { setJarvisMicUi(); if (r.__aicoManualStop && !r.__aicoClose) jarvisMsg(''); return; }
+          hadError = true; jarvisDisarmVoice();
           var code = (ev && ev.error) || '';
-          if (code === 'not-allowed' || code === 'service-not-allowed') jarvisMsg(JARVIS_MIC_BLOCKED_MSG);
+          if (code === 'not-allowed' || code === 'service-not-allowed') { jarvisMicBlocked = true; jarvisMsg(JARVIS_MIC_DENIED_MSG); }
           else if (code === 'no-speech') jarvisMsg('🎙️ 소리가 안 들렸어요. 마이크를 한 번 더 눌러 주세요.');
-          else if (code === 'aborted') jarvisMsg('');
-          else if (code === 'audio-capture') jarvisMsg(JARVIS_MIC_NOMIC_MSG);
+          else if (code === 'aborted') { jarvisMicBlocked = false; jarvisMsg(''); }
+          else if (code === 'audio-capture') { jarvisMicBlocked = true; jarvisMsg(JARVIS_MIC_NOMIC_MSG); }
           else jarvisMsg('🎙️ 음성을 듣지 못했어요. 아래 입력창에 글로 적어 주세요.');
+          setJarvisMicUi();
         };
         r.onend = function () {
-          if(jarvisRecog!==r)return;
+          if (jarvisRecog !== r) return;
           var wasManual = !!r.__aicoManualStop;
           var wasClose = !!r.__aicoClose;
-          jarvisStarting = false; jarvisListening = false; setJarvisMicUi(false);
+          jarvisStarting = false; jarvisListening = false;
           if (jarvisRecog === r) jarvisRecog = null;
+          setJarvisMicUi();
           if (wasClose) return;
-          /* v65: ⏹️로 끝냈거나 정상 onend(오류 아님)이고 자동 전송이 켜져 있으면 내용이 있을 때 바로 보낸다.
-             오류 종료·빈 문자열은 보내지 않는다. */
-          if (!hadError && finalText.trim() && jarvisAutoSendTry()) return;
-          /* ⏹️로 직접 멈췄거나 에러로 끝났으면 안내문을 덮지 않는다. */
-          if (wasManual || hadError) return;
-          /* v65: 모바일 크롬은 continuous 중에도 무음이 길면 스스로 끊긴다.
-             적어 둔 입력값은 그대로 두고, 이어 말하라고 알려 준다. */
+          if (hadError) return;   /* 오류 안내문은 onerror가 이미 띄웠다 */
+          var hasFinal = !!finalText.trim();
+          if (!hasFinal) {
+            if (!wasManual) jarvisMsg(JARVIS_MIC_PAUSED_MSG);
+            return;
+          }
+          if (wasManual) {
+            /* ⏹️로 직접 멈췄다 — 사용자가 말을 끝낸 것. 자동 전송이 켜져 있으면 1.5초 카운트다운 뒤 전송 */
+            if (jarvisAutoSendTry({ delayMs: JARVIS_SEND_DELAY_MS })) return;
+            jarvisMsg('✏️ 입력을 멈췄어요. 고쳐서 보내거나 🎙️를 눌러 이어 말하세요.');
+            return;
+          }
+          /* 브라우저가 무음·숨 고르기로 끊었다 — 미완성 문장을 바로 보내지 않는다.
+             자동 전송이 켜져 있어도 3초 유예 카운트다운과 [🎙️ 계속 말하기]/[지금 취소]를 보여 준다. */
+          if (jarvisAutoSendTry({ delayMs: JARVIS_SILENCE_GRACE_MS })) return;
           jarvisMsg(JARVIS_MIC_PAUSED_MSG);
         };
         jarvisRecog = r;
         r.start();
       } catch (e) {
-        jarvisStarting = false; jarvisListening = false; jarvisDisarmVoice();setJarvisMicUi(false);
+        jarvisStarting = false; jarvisListening = false; jarvisMicBlocked = true; jarvisDisarmVoice(); setJarvisMicUi();
         jarvisMsg(JARVIS_MIC_BLOCKED_MSG);
       }
     }
     jarvisStarting = true;
-    setJarvisMicUi(true);
+    setJarvisMicUi();
     /* 안드로이드 크롬/PWA 첫 클릭 때 권한이 씹히지 않게 getUserMedia로 먼저 허용을 받고 트랙은 바로 끈다 */
     var md = navigator.mediaDevices;
     if (md && typeof md.getUserMedia === 'function') {
       jarvisMsg('🎙️ 마이크 권한을 확인하는 중…');
       var mp;
       try { mp = md.getUserMedia({ audio: true }); }
-      catch (e) { jarvisStarting = false; setJarvisMicUi(false); jarvisMsg(JARVIS_MIC_BLOCKED_MSG); return; }
+      catch (e) { jarvisStarting = false; jarvisMicBlocked = true; setJarvisMicUi(); jarvisMsg(JARVIS_MIC_BLOCKED_MSG); return; }
       Promise.resolve(mp).then(function (stream) {
         try {
           if (stream && stream.getTracks) stream.getTracks().forEach(function (t) { try { t.stop(); } catch (e) {} });
@@ -4725,10 +4861,12 @@
         if (!jarvisStarting) return;
         beginRecognition();
       }).catch(function (err) {
-        jarvisStarting = false; jarvisListening = false; jarvisDisarmVoice();setJarvisMicUi(false);
+        jarvisStarting = false; jarvisListening = false; jarvisMicBlocked = true; jarvisDisarmVoice();
         var nm = (err && err.name) || '';
         if (nm === 'NotFoundError' || nm === 'DevicesNotFoundError') jarvisMsg(JARVIS_MIC_NOMIC_MSG);
+        else if (nm === 'NotAllowedError' || nm === 'PermissionDeniedError' || nm === 'SecurityError') jarvisMsg(JARVIS_MIC_DENIED_MSG);
         else jarvisMsg(JARVIS_MIC_BLOCKED_MSG);
+        setJarvisMicUi();
       });
     } else {
       beginRecognition();
@@ -4816,10 +4954,14 @@
        gemini-3.8-flash(기본, 무료), 폴백 gemini-3.6-flash → gemini-3.5-flash-lite → gemini-3.1-flash-lite.
        (gemini-2.5-flash는 deprecated되어 gemini-3.5-flash-lite로 자동 라우팅됨)
      · 엔드포인트: POST https://generativelanguage.googleapis.com/v1beta/models/<model>:generateContent
-       헤더 x-goog-api-key, responseMimeType=application/json + responseSchema, thinkingLevel=LOW. */
+       헤더 x-goog-api-key, responseMimeType=application/json + responseSchema, thinkingLevel='low'.
+     · v69: 404뿐 아니라 429·500·503·504(일시 장애·한도)와 400(모델 미지원/thinking)에서도 다음 모델로 자동 폴백.
+       직전에 성공한 모델은 localStorage(aico69_gemini_last_model)에 기억해 먼저 시도한다. */
   var GEMINI_KEY_LS = 'aico67_gemini_key';
+  var GEMINI_LAST_MODEL_LS = 'aico69_gemini_last_model';
   var GEMINI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models/';
   var GEMINI_MODELS = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
+  var GEMINI_FALLBACK_STATUSES = [404, 429, 500, 503, 504];
   var GEMINI_PAGE = 'https://aistudio.google.com/apikey';
   var JARVIS_HISTORY_TURNS = 6;   /* 최근 자비스 대화 최대 6턴(질문 6 + 답 6=12개) */
   var geminiMsgState = null;      /* {cls, text} — 설정 카드 상태 메시지 유지용 */
@@ -4915,7 +5057,9 @@
     if (btn) { btn.disabled = true; btn.textContent = '확인 중…'; }
     setGeminiMsg('info', 'Gemini에 연결해 보는 중…');
     geminiPing(key).then(function (r) {
-      setGeminiMsg('ok', '✅ 연결됐어요! ' + geminiModelLabel(r.model) + ' 모델이 ' + r.ms + 'ms 만에 대답했어요.' + (fromInput ? ' (키를 저장하려면 [저장]을 누르세요)' : ''));
+      var tried = (r.attempts && r.attempts.length) ? r.attempts.length : 0;
+      var via = tried ? ' (앞 모델 ' + tried + '개가 잠시 막혀 자동으로 다음 모델로 연결했어요)' : '';
+      setGeminiMsg('ok', '✅ 연결됐어요! ' + geminiModelLabel(r.model) + ' 모델이 ' + r.ms + 'ms 만에 대답했어요.' + via + (fromInput ? ' (키를 저장하려면 [저장]을 누르세요)' : ''));
     }).catch(function (e) {
       setGeminiMsg('err', '연결하지 못했어요. ' + geminiErrText(e));
     }).then(function () {
@@ -4953,28 +5097,58 @@
       });
     }).finally(function(){if(timer)clearTimeout(timer);});
   }
-  /* 모델 폴백(404/모델 없음) + thinkingLevel 미지원(400) 시 thinkingConfig만 빼고 1회 재시도 */
+  /* v69: 직전에 성공한 모델을 먼저, 나머지는 기본 순서대로 시도할 목록 */
+  function geminiModelOrder() {
+    var last = String(ls(GEMINI_LAST_MODEL_LS, '') || '').trim();
+    var order = GEMINI_MODELS.slice();
+    if (last && order.indexOf(last) >= 0) {
+      order = [last].concat(order.filter(function (m) { return m !== last; }));
+    }
+    return order;
+  }
+  /* 모델 폴백: 404(모델 없음)·429(무료 한도)·500/503/504(일시 장애) + 400(모델 미지원·thinking)이면
+     다음 모델로 넘어가고, thinkingLevel 미지원 400은 thinkingConfig만 빼서 같은 모델로 1회 재시도.
+     성공한 모델은 aico69_gemini_last_model에 기억하고, 전부 실패했을 때만 마지막 오류를 던진다. */
   function geminiCall(key, body) {
     key = String(key || '').trim();
     if (!key) { var e0 = new Error('no-key'); e0.status = 0; e0.code = 'no_key'; return Promise.reject(e0); }
+    var order = geminiModelOrder();
     var idx = 0;
+    var attempts = [];
+    function errText(e) { return String((e && (e.geminiMsg || e.message)) || '') + ' ' + String((e && e.geminiReason) || ''); }
+    function shouldFallback(e) {
+      var st = Number((e && e.status) || 0);
+      if (GEMINI_FALLBACK_STATUSES.indexOf(st) >= 0) return true;
+      if (st === 400) {
+        var m = errText(e);
+        if (/api[_ ]?key|API_KEY_INVALID|invalid api key/i.test(m)) return false;   /* 키 오류는 모델을 바꿔도 같다 */
+        return /thinking|not found|not supported|unknown model|invalid model|models\//i.test(m);
+      }
+      return false;
+    }
+    function remember(model) { try { lsset(GEMINI_LAST_MODEL_LS, model); } catch (e) {} }
     function tryModel() {
-      var model = GEMINI_MODELS[idx];
+      var model = order[idx];
       return geminiPost(model, key, body).then(function (data) {
-        return { data: data, model: model };
+        remember(model);
+        return { data: data, model: model, attempts: attempts.slice() };
       }).catch(function (e) {
-        var m1 = String((e && (e.geminiMsg || e.message)) || '') + ' ' + String((e && e.geminiReason) || '');
+        var m1 = errText(e);
         if (e && e.status === 400 && body && body.generationConfig && body.generationConfig.thinkingConfig && /thinking/i.test(m1)) {
           var b2 = copyObj(body);
           b2.generationConfig = copyObj(body.generationConfig);
           delete b2.generationConfig.thinkingConfig;
-          return geminiPost(model, key, b2).then(function (data) { return { data: data, model: model }; });
+          return geminiPost(model, key, b2).then(function (data) {
+            remember(model);
+            return { data: data, model: model, attempts: attempts.slice() };
+          });
         }
         throw e;
       }).catch(function (e) {
-        var m2 = String((e && (e.geminiMsg || e.message)) || '');
-        var modelMissing = e && (e.status === 404 || (e.status === 400 && /not found|not supported|unknown model|invalid model|models\//i.test(m2) && !/api[_ ]?key/i.test(m2)));
-        if (modelMissing && idx < GEMINI_MODELS.length - 1) { idx++; return tryModel(); }
+        attempts.push({ model: model, status: Number((e && e.status) || 0) });
+        if (idx < order.length - 1 && shouldFallback(e)) { idx++; return tryModel(); }
+        e.geminiAttempts = attempts.slice();
+        e.geminiAllTried = (attempts.length >= order.length);
         throw e;
       });
     }
@@ -4995,8 +5169,8 @@
     var t0 = Date.now();
     return geminiCall(key, {
       contents: [{ role: 'user', parts: [{ text: '연결 테스트입니다. "연결됨"이라고만 한 단어로 답하세요.' }] }],
-      generationConfig: { maxOutputTokens: 512, thinkingConfig: { thinkingLevel: 'LOW' } }
-    }).then(function (res) { return { model: res.model, ms: Date.now() - t0, text: geminiTextOf(res.data) }; });
+      generationConfig: { maxOutputTokens: 512, thinkingConfig: { thinkingLevel: 'low' } }
+    }).then(function (res) { return { model: res.model, ms: Date.now() - t0, text: geminiTextOf(res.data), attempts: res.attempts || [] }; });
   }
   function geminiErrText(e) {
     if (!e) return '알 수 없는 오류예요.';
@@ -5006,6 +5180,16 @@
     var msg = String(e.geminiMsg || e.message || '');
     var all = msg + ' ' + String(e.geminiReason || '');
     if (st === 400 && /api[_ ]?key|API_KEY_INVALID|invalid/i.test(all)) return 'Gemini API 키가 올바르지 않아요. 설정에서 키를 다시 확인해 주세요.';
+    var atts = (e.geminiAttempts && e.geminiAttempts.length) ? e.geminiAttempts : null;
+    if (e.geminiAllTried && atts && atts.length > 1) {
+      var codes = [];
+      atts.forEach(function (a) { var c = Number(a.status || 0); if (codes.indexOf(c) < 0) codes.push(c); });
+      var codeText = codes.map(function (c) { return c ? String(c) : '연결 실패'; }).join('·');
+      var n = atts.length;
+      if (codes.length === 1 && codes[0] === 429) return n + '개 모델을 모두 시도했지만 Gemini 무료 한도를 잠시 넘었어요(HTTP 429). 잠시 뒤 다시 시도해 주세요.';
+      if (codes.every(function (c) { return c >= 500; })) return n + '개 모델을 모두 시도했지만 Gemini 서버가 잠시 바빠요(HTTP ' + codeText + '). 잠시 뒤 다시 시도해 주세요.';
+      return n + '개 모델을 모두 시도했지만 연결하지 못했어요(HTTP ' + codeText + '). 잠시 뒤 다시 시도해 주세요.';
+    }
     if (st === 401 || st === 403) return 'Gemini API 키에 권한이 없어요(HTTP ' + st + '). 설정에서 키를 다시 확인해 주세요.';
     if (st === 429) return 'Gemini 무료 한도를 잠시 넘었어요(HTTP 429 · 분당/일일 요청 한도). 잠시 뒤 다시 시도해 주세요.';
     if (st === 404) return '지금 이 키로 쓸 수 있는 Gemini 모델을 찾지 못했어요(404).';
@@ -5129,7 +5313,7 @@
         responseMimeType: 'application/json',
         responseSchema: GEMINI_REPLY_SCHEMA,
         maxOutputTokens: 4096,
-        thinkingConfig: { thinkingLevel: 'LOW' }
+        thinkingConfig: { thinkingLevel: 'low' }
       }
     };
   }
@@ -5702,6 +5886,8 @@
     jarvisClearPending();
     if(jarvisListening||jarvisStarting)stopJarvisListen('send');
     jarvisCountdownClear();
+    /* v69: 새 메시지를 보내면 읽고 있던 이전 답변은 바로 멈춘다 */
+    if (jarvisSpeaking) jarvisTtsStop();
     /* v67: 모바일 크롬 TTS 차단을 줄이려고 전송 손짓 직후 무음 warm-up */
     jarvisTtsWarmup();
     if (input) { input.value = ''; jarvisAutoGrow(); }
@@ -5815,6 +6001,7 @@
     jarvisTrackerStart();jarvisMsg('');
     if (document.body) document.body.classList.add('jarvis-open');
     syncJarvisGeminiBanner();
+    setJarvisMicUi();
     if (opts.target) {
       var sel = $('jarvisTarget');
       if (sel) sel.value = (opts.target === 'auto' || BRIDGE_IDS.indexOf(opts.target) >= 0) ? opts.target : 'auto';jarvisTargetSummary();
@@ -5847,7 +6034,9 @@
     stopJarvisListen('close');
     jarvisMsg('');
     hideJarvisSlash();
-    try { if (ttsSupported() && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) window.speechSynthesis.cancel(); } catch (e) {}
+    jarvisTtsStop();
+    jarvisMicBlocked = false;
+    setJarvisMicUi();
   }
   function jarvisDeepLink() {
     try {
@@ -5913,7 +6102,11 @@
     var hb = $('jarvisBtn');
     if (hb) hb.onclick = function () { if (S.jarvisOpen) closeJarvis(); else openJarvis(); };
     var fab = $('jarvisFab');
-    if (fab) fab.onclick = function () { if (S.jarvisOpen) closeJarvis(); else openJarvis(); };
+    if (fab) fab.onclick = function () {
+      /* 마이크 듣는 중에는 플로팅 위젯도 같은 ⏹ 상태 — 누르면 듣기를 멈춘다 */
+      if (jarvisListening || jarvisStarting) { startJarvisListen(false); return; }
+      if (S.jarvisOpen) closeJarvis(); else openJarvis();
+    };
     var track=$('jarvisTrackBtn');if(track)track.onclick=function(){jarvisTrack('');};
     var vstart=$('jarvisVoiceStart');if(vstart)vstart.onclick=jarvisStartConversation;
     var install=$('jarvisInstall');if(install)install.onclick=function(){var info=$('jarvisInstallInfo');if(info){info.hidden=false;info.textContent='Android Chrome 메뉴 → 홈 화면에 추가. 자비스는 앱이 열려 있을 때만 마이크를 사용해요.';}if(new URLSearchParams(location.search).get('jarvis')!=='1'){var u=new URL(location.href);u.searchParams.set('jarvis','1');window.open(u.toString(),'_blank','noopener');return;}if(jarvisInstallPrompt){var ep=jarvisInstallPrompt;jarvisInstallPrompt=null;ep.prompt().catch(function(){});}else if(info)info.textContent='Chrome 메뉴의 홈 화면에 추가 또는 앱 설치를 사용하세요. 설치 메뉴는 브라우저와 기존 설치 상태에 따라 달라져요.';};
@@ -5955,7 +6148,11 @@
     };
     var input = $('jarvisInput');
     if (input) {
-      input.addEventListener('input', function () { if(jarvisCountdownActive())jarvisCancelCountdown();jarvisDisarmVoice();jarvisAutoGrow();jarvisUpdateSlash(); });
+      input.addEventListener('input', function () {
+        /* v69: 사용자가 직접 입력창을 고치면 듣기를 조용히 멈춰 덮어쓰지 않는다(적은 내용은 그대로 유지) */
+        if (jarvisListening || jarvisStarting) stopJarvisListen('edit');
+        if(jarvisCountdownActive())jarvisCancelCountdown();jarvisDisarmVoice();jarvisAutoGrow();jarvisUpdateSlash();
+      });
       input.addEventListener('keydown', function (e) {
         if (e.key === 'Escape') {
           if ($('jarvisSlash') && !$('jarvisSlash').hidden) hideJarvisSlash();
@@ -6196,6 +6393,9 @@
     voiceInputSupported: voiceInputSupported, ttsSupported: ttsSupported, jarvisSpeak: jarvisSpeak, startJarvisListen: startJarvisListen,
     stopJarvisListen: stopJarvisListen, isJarvisListening: function () { return jarvisListening; },
     isJarvisStarting: function () { return jarvisStarting; }, JARVIS_MIC_BLOCKED_MSG: JARVIS_MIC_BLOCKED_MSG,
+    JARVIS_MIC_DENIED_MSG: JARVIS_MIC_DENIED_MSG, JARVIS_MIC_NOMIC_MSG: JARVIS_MIC_NOMIC_MSG, jarvisMicState: jarvisMicState, setJarvisMicUi: setJarvisMicUi,
+    isJarvisSpeaking: function () { return jarvisSpeaking; }, isJarvisMicBlocked: function () { return jarvisMicBlocked; },
+    speechStripDup: speechStripDup, jarvisTtsStop: jarvisTtsStop, JARVIS_SILENCE_GRACE_MS: JARVIS_SILENCE_GRACE_MS,
     JARVIS_MIC_PAUSED_MSG: JARVIS_MIC_PAUSED_MSG, speechJoin: speechJoin, tabFromQuery: tabFromQuery, syncJarvisFab: syncJarvisFab,
     JARVIS_AUTOSEND_KEY: JARVIS_AUTOSEND_KEY, jarvisAutoSendOn: jarvisAutoSendOn, jarvisAutoSendTry: jarvisAutoSendTry,
     /* v66: 자연어 의도 파악·즉답·자동 라우팅·음성 보정·자동 전송 카운트다운·방 응답 폴링 */
@@ -6205,15 +6405,15 @@
     JARVIS_POLL_MS: JARVIS_POLL_MS, JARVIS_POLL_MAX: JARVIS_POLL_MAX,
     JARVIS_SEND_DELAY_MS: JARVIS_SEND_DELAY_MS, jarvisCountdownActive: jarvisCountdownActive, jarvisCancelCountdown: jarvisCancelCountdown,
     /* v67: 무료 Gemini AI 두뇌 */
-    GEMINI_KEY_LS: GEMINI_KEY_LS, GEMINI_MODELS: GEMINI_MODELS, JARVIS_HISTORY_TURNS: JARVIS_HISTORY_TURNS,
-    geminiKey: geminiKey, geminiCall: geminiCall, geminiPing: geminiPing, geminiParseReply: geminiParseReply,
+    GEMINI_KEY_LS: GEMINI_KEY_LS, GEMINI_LAST_MODEL_LS: GEMINI_LAST_MODEL_LS, GEMINI_MODELS: GEMINI_MODELS, GEMINI_FALLBACK_STATUSES: GEMINI_FALLBACK_STATUSES, JARVIS_HISTORY_TURNS: JARVIS_HISTORY_TURNS,
+    geminiModelOrder: geminiModelOrder, geminiKey: geminiKey, geminiCall: geminiCall, geminiPing: geminiPing, geminiParseReply: geminiParseReply,
     geminiBrainBody: geminiBrainBody, geminiTextOf: geminiTextOf, geminiErrText: geminiErrText,
     jarvisGeminiContextText: jarvisGeminiContextText, jarvisGatherContext: jarvisGatherContext,
     jarvisGeminiSend: jarvisGeminiSend, jarvisGeminiAct: jarvisGeminiAct, jarvisGeminiNavigate: jarvisGeminiNavigate,
     jarvisDeliver: jarvisDeliver, jarvisRouteV66: jarvisRouteV66, jarvisTtsWarmup: jarvisTtsWarmup,
     jarvisSpeakForce: jarvisSpeakForce, renderGeminiCard: renderGeminiCard, syncJarvisGeminiBanner: syncJarvisGeminiBanner,
     jarvisTrack:jarvisTrack,jarvisOfferAction:jarvisOfferAction,jarvisConfirmAction:jarvisConfirmAction,jarvisContextOn:jarvisContextOn,jarvisParseBridgeDoc:parseBridgeDoc,
-    APP_VERSION: 'v69'
+    APP_VERSION: 'v70'
   };
 
   /* v64: 서비스 워커 자동 최신화 — 새 워커가 활성화(controllerchange)되면 한 번만 안전하게 새로고침.
@@ -6238,7 +6438,7 @@
           location.reload();
         });
       }
-      navigator.serviceWorker.register('sw.js?v=68', { updateViaCache: 'none' }).then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=69', { updateViaCache: 'none' }).then(function (reg) {
         try { if (reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' }); } catch (e) {}
         try { reg.update(); } catch (e) {}
         if (reg.addEventListener) {
