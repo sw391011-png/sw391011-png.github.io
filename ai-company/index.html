@@ -53,7 +53,7 @@
 <div class="app">
 
   <header class="app-head" id="appHead">
-    <div class="brand"><span class="logo" aria-hidden="true">🐢</span> AI 회사 <small>단톡방</small> <span class="ver-badge" id="verBadge" title="현재 버전 v69 (최신)" aria-label="현재 버전 v69">v69</span></div>
+    <div class="brand"><span class="logo" aria-hidden="true">🐢</span> AI 회사 <small>단톡방</small> <span class="ver-badge" id="verBadge" title="현재 버전 v70 (최신)" aria-label="현재 버전 v70">v70</span></div>
     <div class="head-spacer"></div>
     <button class="jarvis-btn" id="jarvisBtn" type="button" title="뮤즈 자비스 열기 (Ctrl+K)" aria-label="뮤즈 자비스 열기">자비스</button>
     <button class="icon-btn" id="themeBtn" title="화면 모드 바꾸기" aria-label="화면 모드">🌗</button>
@@ -70,8 +70,9 @@
           <button class="btn sm" id="btnNewRoom">＋ 새 방</button>
         </div>
         <button type="button" class="jarvis-cta" id="roomJarvisBtn" aria-label="뮤즈에게 시키기 — 뮤즈 자비스 열기">
-          <b>✨ 뮤즈에게 시키기</b><small>말로 시키면 9명에게 바로 전달돼요</small><span class="jarvis-cta-go" aria-hidden="true">›</span>
+          <b>✨ 뮤즈에게 시키기</b><small>말로 지시하고 확인 후 직원에게 전달해요</small><span class="jarvis-cta-go" aria-hidden="true">›</span>
         </button>
+        <button type="button" class="btn ghost" id="roomBriefBtn" style="width:100%;margin:4px 0 12px">📊 오늘 회사 브리핑</button>
         <div id="roomItems"></div>
         <div id="roomEmpty" hidden></div>
       </div>
@@ -263,6 +264,21 @@
   </div>
 </div>
 
+<div class="modal" id="taskAddModal" hidden role="dialog" aria-modal="true" aria-labelledby="taskAddHeading">
+  <div class="modal-card">
+    <h3 id="taskAddHeading">업무 추가</h3>
+    <form id="taskAddForm">
+      <label class="field" for="taskAddTitleInput">업무 제목</label>
+      <input id="taskAddTitleInput" type="text" required maxlength="180" placeholder="예) 지원금 레이더 오류 점검">
+      <p id="taskAddError" class="muted small" role="status" aria-live="polite"></p>
+      <div class="modal-foot">
+        <button class="btn ghost" type="button" data-close-modal="taskAddModal">취소</button>
+        <button class="btn primary" type="submit" id="taskAddSave">업무 추가</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <div class="modal" id="schedBlockSheet" hidden role="dialog" aria-modal="true" aria-labelledby="sbsTitle">
   <div class="modal-card sched-sheet">
     <div class="sheet-head">
@@ -387,7 +403,7 @@
 <script src="story.js?v=57"></script>
 <script src="review-patch.js?v=58"></script>
 <script src="jarvis-core.js?v=68"></script>
-<script src="app.js?v=69"></script>
+<script src="app.js?v=70"></script>
 <script src="/visit.js" defer></script>
 </body>
 </html>
