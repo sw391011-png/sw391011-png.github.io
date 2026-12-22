@@ -348,8 +348,9 @@
   /* ── GitHub ───────────────────────────────────────────── */
   function gh(path, opts) {
     opts = opts || {};
+    var requestToken=S.token, requestEpoch=S.authEpoch||0;
     var headers = { 'Accept': 'application/vnd.github+json' };
-    if (S.token) headers['Authorization'] = 'Bearer ' + S.token;
+    if (requestToken) headers['Authorization'] = 'Bearer ' + requestToken;
     if (opts.body) headers['Content-Type'] = 'application/json';
     return fetch(API + path, {
       method: opts.method || 'GET',
@@ -357,8 +358,10 @@
       body: opts.body ? JSON.stringify(opts.body) : undefined,
       cache: 'no-store'
     }).then(function (res) {
+      if(S.token!==requestToken||(S.authEpoch||0)!==requestEpoch)throw Object.assign(new Error('연결이 바뀌었어요.'),{code:'connection-changed'});
       if (res.status === 204) return null;
       return res.text().then(function (txt) {
+        if(S.token!==requestToken||(S.authEpoch||0)!==requestEpoch)throw Object.assign(new Error('연결이 바뀌었어요.'),{code:'connection-changed'});
         var data = null;
         try { data = txt ? JSON.parse(txt) : null; } catch (e) {}
         if (!res.ok) {
@@ -1566,16 +1569,19 @@
     }
     if (S.tasksLoading) return S._tasksLoading || Promise.resolve(S.tasksDoc);
     if (!force && S.tasksDoc && S.tasksAt && Date.now() - S.tasksAt < TASKS_CACHE_MS) return Promise.resolve(S.tasksDoc);
+    var readToken=S.token, readEpoch=S.authEpoch||0;
     S.tasksLoading = true;
     S._tasksLoading = getTasksRaw().then(function (got) {
+      if(S.token!==readToken||(S.authEpoch||0)!==readEpoch)return null;
       S.tasksDoc = got.sha ? normalizeTasksDoc(got.doc) : blankTasksDoc();
       S.tasksSha = got.sha;
       S.tasksAt = Date.now();
       S.tasksErr = got.sha ? null : 'missing';
       return migrateLocalTodosIfNeeded().then(function () { return S.tasksDoc; });
     }).catch(function (e) {
-      S.tasksErr = officeReadErr(e);
+      if(S.token===readToken&&(S.authEpoch||0)===readEpoch)S.tasksErr = officeReadErr(e);
     }).then(function (d) {
+      if(S.token!==readToken||(S.authEpoch||0)!==readEpoch){S.tasksLoading=false;S._tasksLoading=null;S.tasksDoc=null;S.tasksSha=null;S.tasksAt=0;return null;}
       S.tasksLoading = false;
       updateWorkBadge();
       if (S.tab === 'work') renderWork(true);
@@ -1886,7 +1892,9 @@
   function dateKeyParts(key) {
     var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(key || ''));
     if (!m) return null;
-    return { y: +m[1], m: +m[2], d: +m[3] };
+    var y=+m[1], mo=+m[2], d=+m[3];
+    if(y<100||mo<1||mo>12||d<1||d>new Date(Date.UTC(y,mo,0)).getUTCDate())return null;
+    return { y:y,m:mo,d:d };
   }
   function dateKeyDow(key) {
     var p = dateKeyParts(key); if (!p) return 0;
@@ -1905,7 +1913,7 @@
     var m = /^(\d{1,2}):(\d{2})$/.exec(String(hhmm || ''));
     if (!m) return null;
     var h = +m[1], mi = +m[2];
-    if (h > 24 || mi > 59) return null;
+    if (h > 24 || mi > 59 || (h===24 && mi!==0)) return null;
     return h * 60 + mi;
   }
   function minToHhmm(min) {
@@ -1915,15 +1923,17 @@
   }
   function parseIsoWall(iso) {
     var s = String(iso || '').trim();
-    var m = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::\d{2}(?:\.\d+)?)?\s*(Z|[+-]\d{2}:?\d{2})?$/i.exec(s);
+    var m = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?\s*(Z|[+-]\d{2}:?\d{2})?$/i.exec(s);
     if (m) {
-      var off = m[6] || '';
+      if(!dateKeyParts(m[1]+'-'+m[2]+'-'+m[3])||+m[4]>23||+m[5]>59||(m[6]&&+m[6]>59))return null;
+      var off = m[7] || '';
       if (!off || off === '+09:00' || off === '+0900') {
         return { dateKey: m[1] + '-' + m[2] + '-' + m[3], hh: +m[4], mm: +m[5] };
       }
       var t = Date.parse(s.replace(' ', 'T'));
       if (!isNaN(t)) { var p = kstNowParts(t); return { dateKey: p.y + '-' + pad(p.m) + '-' + pad(p.d), hh: p.hh, mm: p.mm }; }
     }
+    if(/^\d{4}-\d{2}-\d{2}[T ]/.test(s))return null;
     var ms = Date.parse(s);
     if (isNaN(ms)) return null;
     var q = kstNowParts(ms);
@@ -1979,7 +1989,7 @@
     return r.freq;
   }
   function schedOccursOn(ev, dateKey) {
-    if (!ev || ev.enabled === false) return false;
+    if (!ev || ev.enabled === false || !dateKeyParts(dateKey)) return false;
     var st = parseIsoWall(ev.start);
     if (!st || !st.dateKey) return false;
     if (dateKey < st.dateKey) return false;
@@ -1993,7 +2003,9 @@
       var dow = WEEKDAY_RRULE[dateKeyDow(dateKey)];
       var days = rr.byday.length ? rr.byday : [WEEKDAY_RRULE[dateKeyDow(st.dateKey)]];
       if (days.indexOf(dow) < 0) return false;
-      return Math.floor(diff / 7) % rr.interval === 0;
+      // RRULE defaults to Monday week start, not rolling seven days since DTSTART.
+      var startOfWeek=(dateKeyDow(st.dateKey)+6)%7;
+      return Math.floor((diff+startOfWeek)/7)%rr.interval===0;
     }
     if (rr.freq === 'MONTHLY') {
       var ps = dateKeyParts(st.dateKey), pd = dateKeyParts(dateKey);
@@ -2122,16 +2134,19 @@
     }
     if (S.scheduleLoading) return S._scheduleLoading || Promise.resolve(S.scheduleDoc);
     if (!force && S.scheduleDoc && S.scheduleAt && Date.now() - S.scheduleAt < SCHED_CACHE_MS) return Promise.resolve(S.scheduleDoc);
+    var readToken=S.token, readEpoch=S.authEpoch||0;
     S.scheduleLoading = true;
     S._scheduleLoading = getScheduleRaw().then(function (got) {
+      if(S.token!==readToken||(S.authEpoch||0)!==readEpoch)return null;
       S.scheduleDoc = got.sha ? normalizeScheduleDoc(got.doc) : blankScheduleDoc();
       S.scheduleSha = got.sha;
       S.scheduleAt = Date.now();
       S.scheduleErr = got.sha ? null : 'missing';
       return S.scheduleDoc;
     }).catch(function (e) {
-      S.scheduleErr = officeReadErr(e);
+      if(S.token===readToken&&(S.authEpoch||0)===readEpoch)S.scheduleErr = officeReadErr(e);
     }).then(function (d) {
+      if(S.token!==readToken||(S.authEpoch||0)!==readEpoch){S.scheduleLoading=false;S._scheduleLoading=null;S.scheduleDoc=null;S.scheduleSha=null;S.scheduleAt=0;return null;}
       S.scheduleLoading = false;
       if (S.tab === 'work' && S.workSub === 'schedule') renderSchedule(true);
       return d || S.scheduleDoc;
@@ -2345,7 +2360,7 @@
     var wanted = typeof desiredDone === 'boolean' ? desiredDone : !((getOverride(S.scheduleDoc, dateKey, evId) || {}).done);
     var doneAt = nowIso();
     return commitSchedule(function (doc) {
-      var found = (doc.events || []).some(function(e){return e.id===evId;});
+      var found = (doc.events || []).some(function(e){return e.id===evId && schedOccursOn(e,dateKey);});
       var ov = getOverride(doc, dateKey, evId) || {};
       if (!found || ov.cancelled) throw Object.assign(new Error('일정이 바뀌거나 삭제되었어요. 다시 확인해 주세요.'), {code:'not-found'});
       if (!!ov.done === wanted) return {changed:false, done:wanted};
@@ -2369,7 +2384,9 @@
     if (!title) { toast('제목을 적어 주세요'); return Promise.resolve(null); }
     if (!S.token) { toast('설정에서 연결을 마치면 일정을 저장할 수 있어요'); return Promise.resolve(null); }
     var dur = Math.max(5, Math.min(720, parseInt(payload.durationMin, 10) || 30));
-    var startIso = isoOfKst(payload.dateKey, payload.start || '09:00');
+    var startMin=hhmmToMin(payload.start||'09:00');
+    if(!dateKeyParts(payload.dateKey)||startMin==null||startMin>=1440){toast('유효한 날짜와 시작 시각을 입력해 주세요');return Promise.reject(Object.assign(new Error('날짜 또는 시작 시각이 올바르지 않아요.'),{code:'invalid-date-time'}));}
+    var startIso = isoOfKst(payload.dateKey, minToHhmm(startMin));
     return commitSchedule(function (doc) {
       if (editId) {
         var ev = null; (doc.events || []).forEach(function (e) { if (e.id === editId) ev = e; });
@@ -2493,6 +2510,12 @@
     var s = String(text == null ? '' : text).trim();
     var out = { title: '', dateKey: baseDateKey || kstTodayKey(), start: '', durationMin: null, repeat: 'none', byday: [] };
     if (!s) return out;
+    var dated=/(\d{4})\s*년\s*(\d{1,2})\s*월\s*(\d{1,2})\s*일|\b(\d{4})-(\d{2})-(\d{2})\b/.exec(s);
+    if(dated){
+      var dk=(dated[1]||dated[4])+'-'+pad(+(dated[2]||dated[5]))+'-'+pad(+(dated[3]||dated[6]));
+      if(!dateKeyParts(dk)||/오늘|내일|모레/.test(s)){out.error='날짜가 올바르지 않거나 두 날짜가 함께 있어요. 직접 확인해 주세요.';return out;}
+      out.dateKey=dk;s=s.replace(dated[0],' ');
+    }
     if (/모레/.test(s)) { out.dateKey = dateKeyAdd(out.dateKey, 2); s = s.replace(/모레/g, ' '); }
     else if (/내일/.test(s)) { out.dateKey = dateKeyAdd(out.dateKey, 1); s = s.replace(/내일/g, ' '); }
     else if (/오늘/.test(s)) { s = s.replace(/오늘/g, ' '); }
@@ -2503,14 +2526,14 @@
     var tm = /(오전|오후|아침|새벽|저녁|밤)?\s*(\d{1,2}):(\d{2})/.exec(s);
     if (tm) {
       var h1 = +tm[2], m1 = +tm[3];
-      if (h1 < 24 && m1 < 60) { out.start = pad(applyMeridiem(h1, tm[1])) + ':' + pad(m1); s = s.replace(tm[0], ' '); }
+      if (h1 < 24 && m1 < 60 && (!tm[1] || (h1>=1&&h1<=12))) { out.start = pad(applyMeridiem(h1, tm[1])) + ':' + pad(m1); s = s.replace(tm[0], ' '); } else {out.error='시각이 올바르지 않아요. 직접 확인해 주세요.';return out;}
     }
     if (!out.start) {
-      tm = /(오전|오후|아침|새벽|저녁|밤)?\s*(\d{1,2})\s*시\s*(?:(반|\d{1,2})\s*분?)?/.exec(s);
+      tm = /(오전|오후|아침|새벽|저녁|밤)?\s*(\d{1,2})\s*시\s*(?:(반)|(\d{1,2})\s*분)?/.exec(s);
       if (tm) {
         var h2 = +tm[2];
-        var m2 = tm[3] === '반' ? 30 : (tm[3] ? +tm[3] : 0);
-        if (h2 < 24 && m2 < 60) { out.start = pad(applyMeridiem(h2, tm[1])) + ':' + pad(m2); s = s.replace(tm[0], ' '); }
+        var m2 = tm[3] === '반' ? 30 : (tm[4] ? +tm[4] : 0);
+        if (h2 < 24 && m2 < 60 && (!tm[1] || (h2>=1&&h2<=12))) { out.start = pad(applyMeridiem(h2, tm[1])) + ':' + pad(m2); s = s.replace(tm[0], ' '); } else {out.error='시각이 올바르지 않아요. 직접 확인해 주세요.';return out;}
       }
     }
     // 길이: "1시간 30분" / "1시간" / "30분"
@@ -2873,6 +2896,7 @@
     var q = $('schedQuick'); if (!q) return;
     var p = parseScheduleSentence(q.value, _sheetDate);
     var hint = $('schedQuickHint');
+    if(p.error){if(hint)hint.textContent=p.error;toast(p.error);return false;}
     var any = false;
     if (p.dateKey && p.dateKey !== _sheetDate) { _sheetDate = p.dateKey; syncSheetDate(); any = true; }
     if (p.title) { $('schedTitle').value = p.title; any = true; }
@@ -2896,7 +2920,7 @@
   }
   function saveSheet() {
     var quick = $('schedQuick');
-    if (quick && quick.value.trim() && !String($('schedTitle').value || '').trim()) applyQuickSentence();
+    if (quick && quick.value.trim() && !String($('schedTitle').value || '').trim() && applyQuickSentence()===false)return;
     var v = sheetValues();
     if (!v.title) { toast('제목을 적어 주세요. 예) 랭킹킹 점검 9시 30분 1시간'); $('schedTitle').focus(); return; }
     var sm = hhmmToMin(v.start);
@@ -3007,7 +3031,8 @@
   function artNormPath(p) {
     var s = String(p == null ? '' : p).trim();
     s = s.replace(/^~\/aico-office\//, '').replace(/^\.?\//, '');
-    if (!s || s.indexOf('..') >= 0 || s.charAt(0) === '/' || s.indexOf('\\') >= 0) return '';
+    if(JCORE&&JCORE.safePath)return JCORE.safePath(s);
+    if (!s || s.indexOf('..') >= 0 || s.charAt(0) === '/' || /[\\?#%]/.test(s)) return '';
     if (s === 'company.md') return s;
     if (!ART_SAFE_PREFIX.test(s)) return '';
     if (ART_SENSITIVE.test(s)) return '';
@@ -3091,9 +3116,10 @@
     return null;
   }
   function loadArtifacts(force) {
+    if (!S.token) { S.artErr = 'no-token'; renderArtifacts(true); return Promise.resolve(); }
     if (S.artLoading && S._artLoading) return S._artLoading;
     if (!force && S.artLoaded && Date.now() - (S.artAt || 0) < ART_CACHE_MS) { renderArtifacts(true); return Promise.resolve(); }
-    if (!S.token) { S.artErr = 'no-token'; renderArtifacts(true); return Promise.resolve(); }
+    var artToken=S.token, artEpoch=S.authEpoch||0;
     S.artLoading = true; S.artErr = null;
     S._artLoading = gh('/repos/' + REPO + '/contents/' + ART_INDEX_PATH + '?ref=main').then(function (j) {
       if (!j || !j.content) { var e = new Error('empty'); e.status = 404; throw e; }
@@ -3103,6 +3129,7 @@
       S.artLoaded = true;
       S.artAt = Date.now();
     }).catch(function (e) {
+      if(S.token!==artToken||(S.authEpoch||0)!==artEpoch)return;
       if (e && e.status === 404) { S.artErr = 'missing'; if (!S.artItems) S.artItems = []; S.artLoaded = true; }
       else if (e && (e.status === 401 || e.status === 403)) S.artErr = 'forbidden';
       else S.artErr = 'error';
@@ -3679,6 +3706,25 @@
   }
 
   /* ── 설정 ────────────────────────────────────────────── */
+  function clearOfficeConnection() {
+    S.authEpoch=(S.authEpoch||0)+1;
+    S.tasksDoc=S.scheduleDoc=S.schedState=S.status=S.archive=S.archiveOpen=S.artItems=null;
+    S.tasksSha=S.scheduleSha=null;
+    S.tasksAt=S.scheduleAt=S.schedStateAt=S.routinesAt=S.artAt=0;
+    S.tasksErr=S.scheduleErr=S.artErr=null;
+    S.artLoaded=false;S.routines=[];S.rooms=[];S.roomsErr=null;S.room=null;
+    S._workSig=S._schedSig=S._artSig=S._msgSig=S._memberSig=S._quickSig='';
+    S.jarvisRoom=null;S.jarvisHistory=[];S.jarvisLog=[];
+    S.bridge={};S.bridgeSha={};S.bridgeAt=0;jarvisFresh=Object.create(null);
+    jarvisClearPending();jarvisRecoveries.clear();
+    if(S.artOpen)artCloseModal();
+    if($('jarvisOut'))$('jarvisOut').textContent='';
+    if($('msgs'))$('msgs').textContent='';
+    if($('roomView'))$('roomView').hidden=true;
+    if($('roomListPane'))$('roomListPane').hidden=false;
+    if($('msgInput'))$('msgInput').value='';
+    S.pendingAtts=[];S._attCache={};
+  }
   function renderSettings() {
     var card = $('connCard');
     if (S.token) {
@@ -3695,7 +3741,7 @@
       var cl = $('btnTokenClear');
       if (cl) cl.onclick = function () {
         if (!confirm('저장된 연결을 지울까요? 대화는 저장소에 그대로 남아 있어요.')) return;
-        S.token = ''; lsset('aico40_token', ''); jarvisFresh=Object.create(null); S.bridge={}; S.bridgeSha={}; S.bridgeAt=0; jarvisClearPending(); S.jarvisHistory=[]; S.jarvisLog=[]; if($('jarvisOut'))$('jarvisOut').textContent=''; S.rooms = []; renderRooms(); renderSettings();
+        S.token = ''; lsset('aico40_token', ''); clearOfficeConnection(); renderRooms(); renderSettings();
         toast('연결을 해제했어요');
       };
     } else {
@@ -3744,14 +3790,14 @@
     }
     var btn = $('btnTokenSave');
     if (btn) { btn.disabled = true; btn.textContent = '확인 중…'; }
-    S.token = v;
+    clearOfficeConnection(); S.token = v;
     gh('/repos/' + REPO).then(function (repo) {
       lsset('aico40_token', $('tokenRemember') && $('tokenRemember').checked ? v : '');
       toast('연결했어요');
       renderSettings();
       refreshRooms().then(function () { goTab('chat'); });
     }).catch(function (e) {
-      S.token = '';
+      S.token = '';clearOfficeConnection();
       if (btn) { btn.disabled = false; btn.textContent = '연결하기'; }
       if (err) {
         err.hidden = false;
@@ -4216,10 +4262,13 @@
   /* ── 직통 다리 데이터 ── */
   function bridgeFileName(id) { return id === 'results' ? 'results.json' : ('to-' + id + '.json'); }
   function bridgePath(id) { return 'bridge/' + bridgeFileName(id); }
-  function parseBridgeDoc(j, strict) {
+  function parseBridgeDoc(j, strict, isResults) {
     var doc = null;
     try { doc = JSON.parse(b64ToText((j && j.content) || '')); } catch (e) { doc = null; }
     if (strict && (!doc || typeof doc !== 'object' || Array.isArray(doc) || !Array.isArray(doc.items) || !j || !j.sha)) throw new Error('요청 목록 형식 오류: 원본을 보호하기 위해 쓰기를 멈췄어요.');
+    if(strict&&!isResults){
+      var seen=new Set();doc.items.forEach(function(row){if(!row||typeof row!=='object'||Array.isArray(row)||!JCORE||!JCORE.requestId(row.id)||seen.has(row.id))throw officeDocError('bridge 요청 목록');seen.add(row.id);});
+    }
     if (!doc || typeof doc !== 'object') doc = { schemaVersion: 1, updatedAt: null, items: [] };
     if (!Array.isArray(doc.items)) doc.items = [];
     doc.schemaVersion = doc.schemaVersion || 1;
@@ -4238,7 +4287,7 @@
     S._bridgeLoading = Promise.all(BRIDGE_FILES.map(function (id) {
       return gh('/repos/' + REPO + '/contents/' + bridgePath(id) + '?ref=main').then(function (j) {
         if(S.token!==fetchToken)return false;
-        S.bridge[id] = parseBridgeDoc(j, true);
+        S.bridge[id] = parseBridgeDoc(j, true,id==='results');
         S.bridgeSha[id] = j.sha; jarvisFresh[id] = {ok:true,at:Date.now()};
         return true;
       }).catch(function () { if(S.token===fetchToken)jarvisFresh[id] = {ok:false,at:Date.now()}; return false; });
@@ -4288,7 +4337,8 @@
     opts=opts||{};
     if(!S.token) return Promise.reject(Object.assign(new Error('no-token'),{status:0}));
     if(BRIDGE_IDS.indexOf(target)<0) return Promise.reject(Object.assign(new Error('unknown-target'),{status:400}));
-    var token=S.token,retries=0,id=nextBridgeId(target),now=kstNowIso();
+    var token=S.token,retries=0,id=opts.requestId||nextBridgeId(target),now=kstNowIso();
+    if(!JCORE||!JCORE.requestId(id))return Promise.reject(new Error('요청 번호 형식 오류'));
     var item={id:id,from:bridgeFromOf(target),to:target,type:bridgeTypeFor(target,opts.code),
       title:oneLine(text,48)||(BRIDGE_META[target].label+' 요청'),instructions:String(text||''),
       files:Array.isArray(opts.files)?opts.files:[],priority:opts.priority==='urgent'?'urgent':'normal',
@@ -4297,8 +4347,13 @@
       if(S.token!==token)return Promise.reject(Object.assign(new Error('연결이 바뀌었어요. 다시 확인해 주세요.'),{code:'connection-changed'}));
       return bridgeFetchTargetStrict(target,token).then(function(got){
         assertWriteToken(token);
-        if(got.doc.items.some(function(x){return x&&x.id===item.id;})){
-          // Do not overwrite or silently merge an existing request identifier.
+        var existing=got.doc.items.find(function(x){return x&&x.id===item.id;});
+        if(existing&&opts.requestId){
+          if(existing.to!==target||existing.instructions!==item.instructions||existing.type!==item.type||existing.priority!==item.priority)throw new Error('요청 번호가 다른 명령과 겹쳤어요. 전송하지 않았어요.');
+          return {item:existing,doc:got.doc,recovered:true};
+        }
+        if(opts.recoverOnly){var missing=Object.assign(new Error('요청 '+item.id+'의 등록 여부가 불확실해요. 자동 재전송하지 않았어요. 명령 추적과 담당자에게 확인해 주세요.'),{bridgeUncertain:true});throw missing;}
+        if(existing){
           item.id=nextBridgeId(target);
           if(got.doc.items.some(function(x){return x&&x.id===item.id;}))throw new Error('요청 번호가 겹쳤어요. 다시 시도해 주세요.');
         }
@@ -4313,6 +4368,9 @@
           S.bridge[target]=outDoc;S.bridgeSha[target]=res.content.sha;
           jarvisFresh[target]={ok:true,at:Date.now()};
           return {item:item,doc:outDoc};
+        }).catch(function(e){
+          if(!e||e.status!==409){e=e||new Error('전송 응답 불확실');e.bridgeUncertain=true;e.requestId=item.id;}
+          throw e;
         });
       }).catch(function(e){
         if(e&&e.status===409&&retries<BRIDGE_MAX_RETRY){retries++;return attempt();}
@@ -4463,7 +4521,7 @@
     if(link) link.textContent=(S.token?'저장소 토큰 설정됨':'저장소 미연결')+' · '+(geminiKey()?'AI 키 설정됨':'기본 모드');
     if(!stats) return;
     if(!S.token||!JCORE){stats.textContent='업무 연결을 먼저 설정해 주세요.';return;}
-    var verified=BRIDGE_FILES.filter(function(id){return jarvisFresh[id]&&jarvisFresh[id].ok;}).length;
+    var verified=BRIDGE_FILES.filter(function(id){return JCORE.freshEnough(jarvisFresh[id]);}).length;
     if (!verified) {stats.textContent='아직 대기열을 확인하지 못했어요.';return;}
     var c=JCORE.counts(JCORE.mergeRows(S.bridge,jarvisFresh));
     var latest=Math.max.apply(Math,BRIDGE_FILES.map(function(id){return jarvisFresh[id]&&jarvisFresh[id].at||0;}));
@@ -4473,7 +4531,7 @@
     var rows=JCORE.mergeRows(S.bridge,jarvisFresh);
     if(id) rows=rows.filter(function(r){return r.id===id;});
     else rows=rows.slice(0,12);
-    var ok=BRIDGE_FILES.filter(function(k){return jarvisFresh[k]&&jarvisFresh[k].ok;}).length;
+    var ok=BRIDGE_FILES.filter(function(k){return JCORE.freshEnough(jarvisFresh[k]);}).length;
     var html='<div class="jv-h">명령 추적 <small>'+esc(id||'최근 12건')+'</small></div>'+
       '<p class="jv-p"><small>실제 요청 파일 기준 · '+ok+'/'+BRIDGE_FILES.length+'개 읽음. 처리 결과 도착은 공개 게시나 최종 검수 승인을 뜻하지 않아요.</small></p>';
     if(!rows.length) html+='<p class="jv-p">'+(ok===BRIDGE_FILES.length?'해당 요청이 없어요.':'일부 연결이 실패해 요청 존재 여부를 확정할 수 없어요.')+'</p>';
@@ -4510,7 +4568,7 @@
     if(!JCORE)return false;
     jarvisClearPending();
     var id=String(++jarvisPendingSeq), room=jarvisSelectedRoom();
-    var p={id:id,token:S.token,at:Date.now(),target:data.target,text:JCORE.reviewInstruction(data.text),title:data.title||'',priority:data.priority||'normal',type:data.type||'bridge',code:data.code||'',cmdName:data.cmdName||'',room:room,makeTask:!!($('jarvisMakeTask')&&$('jarvisMakeTask').checked),postRoom:!!($('jarvisPostRoom')&&$('jarvisPostRoom').checked)};
+    var p={id:id,token:S.token,at:Date.now(),target:data.target,text:JCORE.reviewInstruction(data.text),title:data.title||oneLine(data.text,60),priority:data.priority||'normal',type:data.type||'bridge',code:data.code||'',cmdName:data.cmdName||'',room:room,makeTask:!!($('jarvisMakeTask')&&$('jarvisMakeTask').checked),postRoom:!!($('jarvisPostRoom')&&$('jarvisPostRoom').checked)};
     jarvisPending=p;
     var meta=BRIDGE_META[p.target];
     var html='<div class="jv-h">명령 확인 · '+esc(meta&&meta.label||p.target)+'</div>'+
@@ -5514,23 +5572,24 @@
     var allowRoute = (tval === 'auto' || BRIDGE_IDS.indexOf(tval) < 0);
     var it = jarvisClassify(text, allowRoute);
     if (it.kind === 'quick' && (!JCORE||!JCORE.explicitWork(text)||JCORE.readQuery(text))) { jarvisDoQuick(it.quick); return; }
-    if (it.kind === 'move') { jarvisMove(it); return; }
+    if (it.kind === 'move' && (!JCORE||!JCORE.requiresReview(text))) { jarvisMove(it); return; }
     if(!JCORE||!JCORE.explicitWork(text)){jarvisPrint('<b>대화 모드</b><p class="jv-p">AI 두뇌 연결 없이도 일정·업무·결과물은 확인할 수 있어요. 실제 지시는 ‘랭킹킹 점검해줘’처럼 요청해 주세요.</p>',{say:'일정과 업무는 바로 볼 수 있어요. 일반 대화는 AI 두뇌를 연결해 주세요.'});return;}
     if (it.kind === 'route') { jarvisRun(text, null, { target: it.target, routeWord: it.word }); return; }
     var m=allowRoute?jarvisMemberOf(text):null;
     jarvisRun(text, null,m?{target:m.target,routeWord:m.word}:{});
   }
 
-  function jarvisAddTask(text, target, room, priority, titleOverride) {
+  function jarvisAddTask(text, target, room, priority, titleOverride, bridgeId) {
     if (!S.token) { var e0 = new Error('no-token'); e0.status = 0; return Promise.reject(e0); }
     var at = nowIso();
     var title = oneLine(titleOverride || text, 60) || '자비스 지시';
     var asg = TARGET_TO_ASSIGNEE[target] || normAssignee(target);
     var targetLabel = BRIDGE_META[target] ? BRIDGE_META[target].label : target;
     return commitTasks(function (doc) {
+      if(bridgeId){var found=doc.tasks.find(function(t){return t.source&&t.source.bridgeId===bridgeId;});if(found)return {changed:false,added:found.id};}
       var t = normalizeTask({
         id: nextTaskId(doc.tasks), parentId: null,
-        source: { issue: room && room.number != null ? room.number : null, room: room ? (room.title || '') : '', commentId: null },
+        source: { issue: room && room.number != null ? room.number : null, room: room ? (room.title || '') : '', commentId: null, bridgeId:bridgeId||null },
         title: title, detail: String(text || ''), orchestrator: 'muse', assignee: asg, status: 'planned',
         priority: priority === 'urgent' ? 'high' : 'normal', estimateMin: null, dueAt: null,
         dependsOn: [], artifactIds: [], blockedReason: null, humanQuestion: null,
@@ -5832,6 +5891,7 @@
     var raw = String(text || '').trim();
     var lower = raw.toLowerCase();
     var compact = jarvisCompact(raw);
+    var mutation=JCORE&&JCORE.mutatingWork(raw);
     /* 1) 「피클한테 …」처럼 멤버를 직접 부르면 그 멤버로 (질문·이동보다 우선, 대상이 자동 추천일 때만) */
     if (allowRoute) {
       var mAddr = JARVIS_ADDR_RE.exec(raw);
@@ -5840,6 +5900,7 @@
         if (m1) return { kind: 'route', target: m1.target, word: m1.word };
       }
     }
+    if(mutation){var member=allowRoute?jarvisMemberOf(raw):null;return member?{kind:'route',target:member.target,word:member.word}:{kind:'send'};}
     /* 2) 방 이름 + 이동(열어·가자·보여줘 …) 또는 방 이름만 */
     var roomTitle = jarvisRoomTitleIn(compact);
     if (roomTitle) {
@@ -5981,29 +6042,61 @@
   }
 
   /* v67: 지시 1건을 실제로 전달한다 — bridge/to-<대상>.json + (체크 시) 업무 카드 + 방 [CMD:jarvis] 기록 */
+  // Keep only incomplete delivery receipts in memory. A second confirmed identical request
+  // repairs missing records instead of re-enqueuing. Do not store instruction text on disk.
+  var jarvisRecoveries=new Map();
   function jarvisDeliver(target, text, opts) {
-    opts = opts || {};
-    var meta = BRIDGE_META[target];
-    var priority = opts.priority === 'urgent' ? 'urgent' : 'normal';
-    var makeTask = typeof opts.makeTask==='boolean'?opts.makeTask:($('jarvisMakeTask') ? $('jarvisMakeTask').checked : true);
-    var postRoom = typeof opts.postRoom==='boolean'?opts.postRoom:($('jarvisPostRoom') ? $('jarvisPostRoom').checked : true);
-    var room = Object.prototype.hasOwnProperty.call(opts,'room')?opts.room:jarvisSelectedRoom();
-    var out = { bridge: null, task: '', comment: false, commentId: null, errs: [], room: room, target: target };
-    return bridgeSend(target, text, { code: opts.code || '', priority: priority }).then(function (res) {
-      out.bridge = res.item;
-      if (!makeTask) return null;
-      return jarvisAddTask(text, target, room, priority, opts.taskTitle || '').then(function (tid) { out.task = tid || ''; })
-        .catch(function (e) { out.errs.push('업무 카드: ' + jarvisErrText(e)); });
-    }).then(function () {
-      if (!postRoom || !room) return null;
-      var lines = ['[CMD:jarvis] → ' + meta.label + ' ' + oneLine(text, 200)];
-      if (out.bridge) lines.push('· 다리 요청: ' + out.bridge.id + ' (bridge/to-' + target + '.json)');
-      if (out.task) lines.push('· 업무 카드: ' + out.task);
-      if (opts.cmdName) lines.push('· 명령: ' + opts.cmdName);
-      return gh('/repos/' + REPO + '/issues/' + room.number + '/comments', { method: 'POST', body: { body: lines.join('\n') } })
-        .then(function (res) { out.comment = true; out.commentId = res && res.id != null ? res.id : null; })
-        .catch(function (e) { out.errs.push('방 기록: ' + jarvisErrText(e)); });
-    }).then(function () { return out; });
+    opts=opts||{};
+    var token=S.token,epoch=S.authEpoch||0,meta=BRIDGE_META[target];
+    var priority=opts.priority==='urgent'?'urgent':'normal';
+    var makeTask=typeof opts.makeTask==='boolean'?opts.makeTask:($('jarvisMakeTask')?$('jarvisMakeTask').checked:true);
+    var postRoom=typeof opts.postRoom==='boolean'?opts.postRoom:($('jarvisPostRoom')?$('jarvisPostRoom').checked:true);
+    var room=Object.prototype.hasOwnProperty.call(opts,'room')?opts.room:jarvisSelectedRoom();
+    var key=JSON.stringify([target,text,priority,makeTask,postRoom,room&&room.number,opts.code||'',opts.taskTitle||'']);
+    function stillConnected(){assertWriteToken(token);if((S.authEpoch||0)!==epoch)throw Object.assign(new Error('연결이 바뀌었어요.'),{code:'connection-changed'});}
+    if(!token||!meta)return Promise.reject(new Error('연결 또는 담당자를 확인해 주세요.'));
+    var rec=jarvisRecoveries.get(key);
+    if(rec&&rec.token!==token){jarvisRecoveries.delete(key);rec=null;}
+    if(rec&&rec.promise)return rec.promise;
+    if(!rec){rec={token:token,requestId:nextBridgeId(target),uncertain:false,out:{bridge:null,task:'',comment:false,commentId:null,errs:[],room:room,target:target}};jarvisRecoveries.set(key,rec);}
+    var out=rec.out;out.errs=[];
+    rec.promise=Promise.resolve().then(function(){
+      stillConnected();if(out.bridge)return;
+      return bridgeSend(target,text,{code:opts.code||'',priority:priority,requestId:rec.requestId,recoverOnly:rec.uncertain}).then(function(res){out.bridge=res.item;rec.uncertain=false;}).catch(function(e){if(e&&e.bridgeUncertain){rec.uncertain=true;e.message='요청 '+rec.requestId+' 등록 여부가 불확실해요. 같은 지시를 확인하면 기존 번호로 조회하며, 확인되지 않으면 자동 재전송하지 않아요.';}throw e;});
+    }).then(function(){
+      stillConnected();if(!makeTask||out.task)return;
+      return jarvisAddTask(text,target,room,priority,opts.taskTitle||'',out.bridge.id).then(function(tid){if(!tid)throw new Error('업무 번호를 확인할 수 없어요');out.task=tid;})
+        .catch(function(e){out.errs.push('업무 카드: '+jarvisErrText(e));});
+    }).then(function(){
+      stillConnected();if(!postRoom||!room||out.comment)return;
+      // On an ambiguous POST response don't blindly post another comment: first reconcile by request ID.
+      var base='/repos/'+REPO+'/issues/'+room.number+'/comments';
+      var marker='다리 요청: '+out.bridge.id+' ';
+      function post(){
+        stillConnected();
+        var lines=['[CMD:jarvis] → '+meta.label+' '+oneLine(text,200),'· '+marker+'(bridge/to-'+target+'.json)'];
+        if(out.task)lines.push('· 업무 카드: '+out.task);if(opts.cmdName)lines.push('· 명령: '+opts.cmdName);
+        rec.commentAttempted=true;
+        return gh(base,{method:'POST',body:{body:lines.join('\n')}}).then(function(res){
+          if(!res||res.id==null)throw new Error('방 기록 응답 불확실');out.comment=true;out.commentId=res.id;
+        });
+      }
+      var p=rec.commentAttempted?gh(base+'?per_page=100&sort=created&direction=desc').then(function(rows){
+        if(!Array.isArray(rows))throw new Error('방 기록을 확인할 수 없어요');
+        var existing=rows.find(function(r){return typeof r.body==='string'&&r.body.indexOf(marker)>=0;});
+        if(existing){out.comment=true;out.commentId=existing.id;return;}
+        // GitHub lists comments in chronological order; a full page cannot prove absence.
+        if(rows.length>=100)throw new Error('기존 기록이 있는지 방에서 요청 번호를 확인해 주세요.');
+        return post();
+      }):post();
+      return p.catch(function(e){out.errs.push('방 기록: '+jarvisErrText(e));});
+    }).then(function(){
+      stillConnected();
+      if(!out.errs.length)jarvisRecoveries.delete(key);
+      rec.promise=null;
+      return Object.assign({},out,{errs:out.errs.slice()});
+    }).catch(function(e){rec.promise=null;if(!out.bridge&&!rec.uncertain)jarvisRecoveries.delete(key);throw e;});
+    return rec.promise;
   }
 
   function jarvisRun(text, p, opts) {
@@ -6016,6 +6109,7 @@
     /* v66: 말에서 알아본 멤버가 있으면 그 멤버로 보낸다(선택값은 자동 추천 그대로 둔다) */
     if (opts.target && BRIDGE_IDS.indexOf(opts.target) >= 0) target = opts.target;
     var routeWord = String(opts.routeWord || '');
+    var runToken=S.token,runEpoch=S.authEpoch||0;
     var meta = BRIDGE_META[target];
     var code = p && p.code ? p.code : '';
     if(!opts.confirmed){jarvisOfferAction({target:target,text:text,priority:code==='urgent'?'urgent':'normal',code:code,cmdName:p&&p.name});return;}
@@ -6032,7 +6126,7 @@
         (out.task ? '<li>📋 업무 카드 <b>' + esc(out.task) + '</b> <small>대기(planned)</small></li>' : '') +
         (out.comment ? '<li>💬 방 기록 <b>' + esc(out.room.title) + '</b> <small>[CMD:jarvis]</small></li>' : '') +
         '</ul>' +
-        (out.errs.length ? '<p class="jv-warn">' + esc(out.errs.join(' / ')) + '</p>' : '') +
+        (out.errs.length ? '<p class="jv-warn">' + esc(out.errs.join(' / ')) + ' · 요청은 이미 등록됐어요. 이 화면을 유지하고 같은 지시·기록 옵션으로 다시 확인하면 누락된 기록만 복구해요.</p>' : '') +
         '<div class="jv-actions"><button type="button" class="btn sm" data-jv-track="'+esc(out.bridge.id)+'">이 요청 추적</button><button type="button" class="btn sm ghost" data-jv="who">🖥️ 누가 일해?</button>' +
         '<button type="button" class="btn sm ghost" data-jv-go="board">☑️ 업무 보드</button></div>' +
         routeHtml;
@@ -6046,6 +6140,7 @@
       if (S.room) renderQuickChips();
     }).catch(function (e) {
       S.jarvisBusy = false; if (sendBtn) sendBtn.disabled = false;
+      if(S.token!==runToken||(S.authEpoch||0)!==runEpoch)return;
       jarvisMsg('');
       jarvisPrint('<b>⚠️ 등록 확인 실패</b><p class="jv-p">중복 방지를 위해 다시 보내기 전에 명령 추적에서 상태를 확인하세요. '+ esc(jarvisErrText(e)) + '</p>' +
         '<div class="jv-actions"><button type="button" class="btn sm ghost" data-jv-go="settings">설정 확인</button></div>');
@@ -6484,7 +6579,7 @@
     jarvisDeliver: jarvisDeliver, jarvisRouteV66: jarvisRouteV66, jarvisTtsWarmup: jarvisTtsWarmup,
     jarvisSpeakForce: jarvisSpeakForce, renderGeminiCard: renderGeminiCard, syncJarvisGeminiBanner: syncJarvisGeminiBanner,
     jarvisTrack:jarvisTrack,jarvisOfferAction:jarvisOfferAction,jarvisConfirmAction:jarvisConfirmAction,jarvisContextOn:jarvisContextOn,jarvisParseBridgeDoc:parseBridgeDoc,
-    APP_VERSION: 'v70'
+    APP_VERSION: 'v71'
   };
 
   /* v64: 서비스 워커 자동 최신화 — 새 워커가 활성화(controllerchange)되면 한 번만 안전하게 새로고침.
@@ -6509,7 +6604,7 @@
           location.reload();
         });
       }
-      navigator.serviceWorker.register('sw.js?v=70', { updateViaCache: 'none' }).then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=71', { updateViaCache: 'none' }).then(function (reg) {
         try { if (reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' }); } catch (e) {}
         try { reg.update(); } catch (e) {}
         if (reg.addEventListener) {
