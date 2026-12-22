@@ -63,6 +63,12 @@ def josa(word, with_batchim, without):
     return with_batchim if (ord(ch) - 0xAC00) % 28 else without
 
 
+def no_index_no_ads(head):
+    """조합별 자동 생성 페이지: 색인 제외 + 광고 코드 제거."""
+    head = re.sub(r'<script async src="https://pagead2[^>]*></script>\n?', "", head)
+    return head.replace('content="index, follow, max-image-preview:large"', 'content="noindex, follow"', 1)
+
+
 def load_json(path):
     with open(path, encoding="utf-8") as f:
         return json.load(f)
@@ -390,7 +396,7 @@ class Site:
 <footer class="foot">
   <p class="disclaim"><b>참고용 정보입니다.</b> 약체크는 진단·처방·복약 지시를 대신하지 않습니다. 복용 중인 처방약은 임의로 중단하거나 용량을 바꾸지 말고 약사·의사와 상담하세요. 공개 자료에서 상호작용이 확인되지 않았다는 것은 안전을 보장한다는 뜻이 아닙니다.</p>
   <p class="src">근거 자료: <a href="https://nedrug.mfds.go.kr/" target="_blank" rel="noopener">식약처 의약품안전나라</a> · <a href="https://www.foodsafetykorea.go.kr/" target="_blank" rel="noopener">식약처 식품안전나라</a> · <a href="https://ods.od.nih.gov/factsheets/list-all/" target="_blank" rel="noopener">NIH ODS</a> · 최종 검토일 {REVIEWED}</p>
-  <p class="src">만든 사람: 하상욱(@sw391011-png) · 개인이 무료로 운영합니다 · <a href="{up}privacy.html">개인정보 처리방침</a></p>
+  <p class="src">만든 사람: 하상욱(@sw391011-png) · 개인이 무료로 운영합니다 · <a href="{up}privacy.html">개인정보 처리방침</a> · <a href="{up}about.html">사이트 소개</a> · <a href="{up}terms.html">이용약관</a> · <a href="{up}contact.html">문의</a></p>
   <p class="crumb">{trail}</p>
 </footer>
 </body>
@@ -514,7 +520,7 @@ class Site:
         path = os.path.join(BASE, "combo", c["slug"] + ".html")
         os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, "w", encoding="utf-8") as f:
-            f.write(self.head(title, desc, c["url"], 2, ld) + body +
+            f.write(no_index_no_ads(self.head(title, desc, c["url"], 2, ld)) + body +
                     self.foot(up, ['<span>%s·%s</span>' % (esc(c["nameA"]), esc(c["nameB"]))]))
 
     # ── 성분(제품) 페이지 ──────────────────────────────────────
@@ -615,7 +621,8 @@ class Site:
         path = os.path.join(BASE, "ingredient", iid + ".html")
         os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, "w", encoding="utf-8") as f:
-            f.write(self.head(title, desc, url, 2, ld) + body + self.foot(up, [f"<span>{esc(name)}</span>"]))
+            # 성분 페이지도 검증 전까지 검색 색인·광고에서 뺀다(2026-12-21).
+            f.write(no_index_no_ads(self.head(title, desc, url, 2, ld)) + body + self.foot(up, [f"<span>{esc(name)}</span>"]))
 
     # ── 상황 페이지 ────────────────────────────────────────────
     def write_situation(self, s):
@@ -763,8 +770,8 @@ class Site:
     # ── 사이트맵 ──────────────────────────────────────────────
     def write_sitemap(self):
         urls = [ROOT, ROOT + "guide.html"]
-        urls += [c["url"] for c in self.combos]
-        urls += [ROOT + "ingredient/%s.html" % i["id"] for i in self.db["items"]]
+        # 조합 페이지(combo/)는 noindex 라 사이트맵에 넣지 않는다(2026-12-21, 애드센스 품질 정리)
+        # 성분 페이지(ingredient/)도 noindex 라 사이트맵에서 뺀다(2026-12-21).
         urls += [ROOT + "situation/%s.html" % s["slug"] for s in self.situations]
         body = ['<?xml version="1.0" encoding="UTF-8"?>',
                 '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']

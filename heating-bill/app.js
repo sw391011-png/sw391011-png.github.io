@@ -589,7 +589,7 @@
       g('guideSuperTag').textContent = bill.superSeason ? bill.seasonLabel + ' 슈퍼유저' : '슈퍼유저 안내';
       g('guideSuperTitle').textContent = '1,000kWh 넘으면 kWh당 ' + fmtRate(c.superRate);
       var superEx = C.calcBill(1200, opts);
-      g('guideSuperBody').innerHTML = '12~2월과 7~8월에는 월 1,000kWh를 넘는 부분에 슈퍼유저 단가가 붙어요. ' + c.label + ' ' + fmtRate(c.superRate) + '원(3단계 ' + fmtRate(c.rates[2]) + '원의 약 ' + (c.superRate / c.rates[2]).toFixed(1) + '배)이에요. ' + c.label + '으로 1,200kWh를 쓰는 ' + (bill.superSeason ? bill.month + '월' : '동계·하계') + '이면 청구액이 약 ' + fmt(superEx.total) + '원까지 올라가요.';
+      g('guideSuperBody').innerHTML = '12~2월과 7~8월에는 월 1,000kWh를 넘는 부분에 슈퍼유저 단가가 붙어요. ' + c.label + ' ' + fmtRate(c.superRate) + '(3단계 ' + fmtRate(c.rates[2]) + '의 약 ' + (c.superRate / c.rates[2]).toFixed(1) + '배)이에요. ' + c.label + '으로 1,200kWh를 쓰는 ' + (bill.superSeason ? bill.month + '월' : '동계·하계') + '이면 청구액이 약 ' + fmt(superEx.total) + '원까지 올라가요.';
     }
     if (g('guideHeaterTitle')) {
       var kwh3 = C.applianceKwh(2000, 3), kwh1 = C.applianceKwh(2000, 1);

@@ -129,6 +129,71 @@ function updateList() {
   }
 }
 
+
+/* Original example screens, not screenshots. Practice uses the controls below. */
+const mockIcons = {
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10l2 2m0-14-2 2M7 17l-2 2"/><circle cx="12" cy="12" r="7"/>',
+  wifi: '<path d="M2 9a16 16 0 0 1 20 0M5 13a11 11 0 0 1 14 0m-11 4a6 6 0 0 1 8 0"/><circle cx="12" cy="21" r="1"/>',
+  display: '<rect x="4" y="4" width="16" height="12" rx="2"/><path d="M12 16v4m-4 0h8"/>',
+  type: '<path d="M3 19 9 5l6 14M5 15h8m3 4 3-7 3 7m-5-2h4"/>',
+  bell: '<path d="M6 10a6 6 0 0 1 12 0v5l2 2H4l2-2Zm4 10h4"/>',
+  photo: '<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="15" cy="9" r="2"/><path d="m4 17 5-5 4 4 2-2 5 4"/>',
+  camera: '<path d="M3 7h4l2-3h6l2 3h4v13H3Z"/><circle cx="12" cy="13" r="4"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  network: '<rect x="6" y="11" width="12" height="9" rx="2"/><path d="M9 11V8a3 3 0 1 1 6 0v3"/>'
+};
+function mockIcon(name) {
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + mockIcons[name] + '</svg>';
+}
+const mockPin = '<i class="mock-pin">여기</i>';
+function mockLine(icon, title, active = false, extra = '<span class="mock-chevron">›</span>') {
+  return '<div class="mock-line' + (active ? ' mock-target' : '') + '">' + mockIcon(icon) + '<strong>' + title + '</strong>' + extra + (active ? mockPin : '') + '</div>';
+}
+function mockHead(title, right = '') {
+  return '<div class="mock-head"><span>‹</span><strong>' + title + '</strong>' + right + '</div>';
+}
+function mockChatComposer(target) {
+  return '<div class="mock-compose"><span class="mock-plus' + (target ? ' mock-target' : '') + '">' + mockIcon('plus') + (target ? mockPin : '') + '</span><span class="mock-input">메시지 입력</span></div>';
+}
+const mockChat = '<div class="mock-chat"><b>가족 채팅방</b><span>사진 보내줄래요?</span></div>';
+const mockToggle = '<span class="mock-switch"><span></span></span>';
+const mockShots = [
+  '<svg class="mock-thumb" viewBox="0 0 72 58"><rect width="72" height="58" fill="#97c6e2"/><circle cx="52" cy="15" r="6" fill="#ffe28e"/><path d="M0 48 24 21 53 48 65 31 72 40v18H0z" fill="#547b63"/><path d="M0 49 24 38 49 57H0z" fill="#8ca76a"/></svg>',
+  '<svg class="mock-thumb" viewBox="0 0 72 58"><rect width="72" height="58" fill="#f6d8c9"/><path d="M31 44V25m11 21V22m-11 20-7-7" stroke="#457953" stroke-width="3"/><circle cx="31" cy="22" r="10" fill="#f0938c"/><circle cx="45" cy="20" r="9" fill="#bd7084"/><path d="M22 43h30l-4 14H26z" fill="#a96d51"/></svg>',
+  '<svg class="mock-thumb" viewBox="0 0 72 58"><rect width="72" height="58" fill="#d9e5dc"/><path d="M0 44h72v14H0z" fill="#abc197"/><path d="M19 41V26l17-13 17 13v15z" fill="#eead77"/><path d="m14 27 22-18 22 18" fill="none" stroke="#764b42" stroke-width="4"/><rect x="31" y="28" width="10" height="13" rx="1" fill="#825950"/></svg>'
+].join('');
+const phoneExamples = {
+  text: [
+    ['설정에서 디스플레이를 누르는 자리', mockHead('설정') + mockLine('wifi', '연결') + mockLine('bell', '알림') + mockLine('display', '디스플레이', true)],
+    ['디스플레이 설정에서 글자 크기와 스타일을 누르는 자리', mockHead('디스플레이') + mockLine('display', '밝기') + mockLine('type', '글자 크기와 스타일', true) + mockLine('display', '화면 크게/작게')],
+    ['글자 크기 막대의 동그라미를 오른쪽으로 움직이는 자리', mockHead('글자 크기와 스타일') + '<div class="mock-font-example">이렇게 보여요</div><div class="mock-slider mock-target"><strong>글자 크기</strong><div class="mock-track"><i></i></div><div class="mock-scale"><span>작게</span><span>크게 →</span></div>' + mockPin + '</div>']
+  ],
+  wifi: [
+    ['설정에서 연결을 누르는 자리', mockHead('설정') + mockLine('wifi', '연결', true) + mockLine('bell', '알림') + mockLine('display', '디스플레이')],
+    ['연결에서 Wi-Fi 메뉴와 스위치가 있는 자리', mockHead('연결') + mockLine('wifi', 'Wi-Fi', true, mockToggle) + mockLine('network', '블루투스') + mockLine('gear', '비행기 탑승 모드')],
+    ['Wi-Fi 목록에서 연결하려는 이름을 누르는 자리', mockHead('Wi-Fi', mockToggle) + '<div class="mock-subhead">사용 가능한 네트워크</div>' + mockLine('network', '우리집 Wi-Fi (예시)', true) + mockLine('network', '다른 Wi-Fi')]
+  ],
+  'send-photo': [
+    ['카카오톡 채팅방 입력창 왼쪽 더하기 버튼 자리', mockHead('가족 채팅방') + mockChat + mockChatComposer(true)],
+    ['더하기 메뉴가 열렸을 때 앨범 버튼 자리', mockHead('가족 채팅방') + mockChat + mockChatComposer(false) + '<div class="mock-grid"><div class="mock-tool mock-target">' + mockIcon('photo') + '앨범' + mockPin + '</div><div class="mock-tool">' + mockIcon('camera') + '카메라</div></div>'],
+    ['고른 사진을 확인한 뒤 보내기 버튼을 누르는 자리', mockHead('사진 선택', '<span class="mock-send mock-target">보내기' + mockPin + '</span>') + '<div class="mock-photo-grid">' + mockShots + '<span class="mock-count">1</span></div><div class="mock-subhead">사진 1장 선택됨</div>']
+  ]
+};
+function renderPhoneExample() {
+  const box = $('#phone-example');
+  const scene = !completed && !practice && phoneExamples[guide.id]?.[step];
+  box.hidden = !scene;
+  if (!scene) {
+    $('#example-screen').replaceChildren();
+    $('#example-caption').textContent = '';
+    return;
+  }
+  $('#example-caption').textContent = '예시 화면 · ' + scene[0];
+  $('#example-screen').classList.toggle('mock-kakao', guide.cat === 'kakao');
+  // All markup is locally authored and selected from the fixed table above.
+  $('#example-screen').innerHTML = '<div class="mock-status"><span>9:41</span><span>' + mockIcon('wifi') + ' ▰</span></div>' + scene[1] + '<div class="mock-home"></div>';
+}
+
 function renderStep() {
   const total = guide.steps.length;
   const [t, b, target, rows] = guide.steps[step];
@@ -138,6 +203,7 @@ function renderStep() {
   $('#step-title').textContent = completed ? '잘 따라오셨어요!' : t;
   $('#step-body').textContent = completed ? '진행한 내용을 다시 보거나, 다른 안내를 골라보세요.' : b;
   $('.screen').hidden = completed;
+  renderPhoneExample();
   $('#done-box').hidden = !completed;
   $('#screen-title').textContent = target;
   const rowEls = rows.split('|').map((label, i) => {

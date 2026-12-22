@@ -892,6 +892,12 @@
       "</b>" + (p.reviews ? "(" + num(p.reviews) + ")" : "") + "</span>";
   }
 
+  // 몰이 품절로 표시하고 가격 칸을 비운 상품(예: 삼성닷컴 파워모션)은 수집 실패가 아니라 몰에 가격이 없는 것.
+  function noPriceText(p) {
+    var sold = (p && p.flags || []).some(function (f) { return String(f).indexOf("품절") >= 0; });
+    return sold ? "품절 · 판매처에 가격 없음" : "가격 정보 없음";
+  }
+
   function cardHTML(x, idx) {
     var it = x.it, p = x.p;
     var mLabel = mallMeta(x.mall) ? mallMeta(x.mall).label : x.mall;
@@ -914,7 +920,7 @@
         ((p.basePrice && p.discountRate) ? '<span class="was">' + num(p.basePrice) + "원</span>" : "") +
         "</div>";
     } else {
-      priceRow = '<div class="price-row"><span class="price-none">가격 정보 없음</span></div>';
+      priceRow = '<div class="price-row"><span class="price-none">' + noPriceText(p) + "</span></div>";
     }
     var sub = [];
     var ratingBit = ratingHTML(p);
@@ -2785,7 +2791,7 @@
             : (p.price
               ? '<p class="price">' + num(p.price) + "<span>원</span>" +
                 (p.basePrice && p.discountRate ? '<span class="was">' + num(p.basePrice) + "원</span>" : "") + "</p>"
-              : '<p class="price-none">가격 정보 없음</p>')) +
+              : '<p class="price-none">' + noPriceText(p) + "</p>")) +
           chickenLineHTML(p) +
           '<p class="cat">' + esc(p.categoryText) + (p.brand ? " · " + esc(p.brand) : "") + "</p>" +
         "</div>" +

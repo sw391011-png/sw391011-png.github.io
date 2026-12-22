@@ -118,7 +118,7 @@ button { font-family: inherit; color: inherit; }
 .topnav { display: flex; gap: 2px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 3px; }
 .navbtn {
   border: 0; background: transparent; color: var(--muted);
-  padding: 7px 12px; border-radius: 9px; cursor: pointer;
+  padding: 7px 12px; border-radius: 9px; cursor: pointer; min-width: 44px; min-height: 44px;
   font-size: 13px; font-weight: 600; white-space: nowrap; position: relative;
 }
 .navbtn:hover { color: var(--txt); background: var(--panel2); }
