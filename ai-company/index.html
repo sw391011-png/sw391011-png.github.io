@@ -53,7 +53,7 @@
 <div class="app">
 
   <header class="app-head" id="appHead">
-    <div class="brand"><span class="logo" aria-hidden="true">🐢</span> AI 회사 <small>단톡방</small> <span class="ver-badge" id="verBadge" title="현재 버전 v69 (최신)" aria-label="현재 버전 v69">v69</span></div>
+    <div class="brand"><span class="logo" aria-hidden="true">🐢</span> AI 회사 <small>단톡방</small> <span class="ver-badge" id="verBadge" title="현재 버전 v73 (최신)" aria-label="현재 버전 v73">v73</span></div>
     <div class="head-spacer"></div>
     <button class="jarvis-btn" id="jarvisBtn" type="button" title="뮤즈 자비스 열기 (Ctrl+K)" aria-label="뮤즈 자비스 열기">자비스</button>
     <button class="icon-btn" id="themeBtn" title="화면 모드 바꾸기" aria-label="화면 모드">🌗</button>
@@ -70,8 +70,9 @@
           <button class="btn sm" id="btnNewRoom">＋ 새 방</button>
         </div>
         <button type="button" class="jarvis-cta" id="roomJarvisBtn" aria-label="뮤즈에게 시키기 — 뮤즈 자비스 열기">
-          <b>✨ 뮤즈에게 시키기</b><small>말로 시키면 9명에게 바로 전달돼요</small><span class="jarvis-cta-go" aria-hidden="true">›</span>
+          <b>✨ 뮤즈에게 시키기</b><small>말로 지시하고 확인 후 직원에게 전달해요</small><span class="jarvis-cta-go" aria-hidden="true">›</span>
         </button>
+        <button type="button" class="btn ghost" id="roomBriefBtn" style="width:100%;margin:4px 0 12px">📊 오늘 회사 브리핑</button>
         <div id="roomItems"></div>
         <div id="roomEmpty" hidden></div>
       </div>
@@ -263,6 +264,21 @@
   </div>
 </div>
 
+<div class="modal" id="taskAddModal" hidden role="dialog" aria-modal="true" aria-labelledby="taskAddHeading">
+  <div class="modal-card">
+    <h3 id="taskAddHeading">업무 추가</h3>
+    <form id="taskAddForm">
+      <label class="field" for="taskAddTitleInput">업무 제목</label>
+      <input id="taskAddTitleInput" type="text" required maxlength="180" placeholder="예) 지원금 레이더 오류 점검">
+      <p id="taskAddError" class="muted small" role="status" aria-live="polite"></p>
+      <div class="modal-foot">
+        <button class="btn ghost" type="button" data-close-modal="taskAddModal">취소</button>
+        <button class="btn primary" type="submit" id="taskAddSave">업무 추가</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <div class="modal" id="schedBlockSheet" hidden role="dialog" aria-modal="true" aria-labelledby="sbsTitle">
   <div class="modal-card sched-sheet">
     <div class="sheet-head">
@@ -334,6 +350,7 @@
       <button type="button" class="icon-btn" id="jarvisClose" aria-label="닫기">✕</button>
     </div>
     <section class="jv-console" aria-label="자비스 연결 상태"><div class="jv-orb" id="jarvisOrb" data-state="idle" aria-hidden="true"><span></span></div><div class="jv-console-text"><b id="jarvisMode">대기 중</b><small id="jarvisLinkState">연결 확인 중</small><small id="jarvisLiveStats">업무 상태를 확인하면 여기에 표시돼요.</small></div><div class="jv-console-actions"><button type="button" class="jv-status-btn" id="jarvisVoiceStart" aria-pressed="false">🎙 대화 시작</button><button type="button" class="jv-status-btn" data-jv="track" id="jarvisTrackBtn">명령 추적</button></div></section>
+    <button type="button" class="jv-gem-banner" id="jarvisDotMode" aria-pressed="false">🔘 Dot 두뇌 요청 모드 · 꺼짐</button><label id="jarvisDotWakeLabel" class="muted small" hidden><input type="checkbox" id="jarvisDotWake" hidden> 하상슈 자동 호출 (구독 활성화 필요)</label><p id="jarvisDotNote" class="muted small" hidden></p>
     <button type="button" class="jv-gem-banner" id="jarvisGemBanner">🧠 Gemini 두뇌 연결 (선택) → 설정하기</button>
     <div class="jv-quick" id="jarvisQuick" role="group" aria-label="빠른 버튼">
       <button type="button" class="jv-q" data-jv="today"><span class="jv-qi" aria-hidden="true">📅</span><b>오늘 일정</b></button>
@@ -386,8 +403,8 @@
 
 <script src="story.js?v=57"></script>
 <script src="review-patch.js?v=58"></script>
-<script src="jarvis-core.js?v=68"></script>
-<script src="app.js?v=69"></script>
+<script src="jarvis-core.js?v=71"></script>
+<script src="app.js?v=73"></script>
 <script src="/visit.js" defer></script>
 </body>
 </html>
