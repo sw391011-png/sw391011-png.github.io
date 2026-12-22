@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="dark">
 <meta name="google-adsense-account" content="ca-pub-1228559005793652">
 <title>이사 견적 비교표 | 사다리차·추가비를 같은 조건으로 비교</title>
-<meta name="description" content="업체마다 다른 이사 견적을 같은 조건으로 맞춰 비교합니다. 기본가·확정 추가비·조건부 비용을 나눠 확정 금액과 최대 금액을 보여주고, 미확인 항목은 업체에 물어볼 질문으로 정리합니다.">
+<meta name="description" content="업체마다 다른 이사 견적을 같은 조건으로 맞춰 비교합니다. 기본가·확정 추가비·조건부 비용을 나눠 확인된 금액과 입력한 조건부 비용을 보여주고, 미확인 항목은 업체에 물어볼 질문으로 정리합니다.">
 <meta name="keywords" content="이사 견적 비교, 이사비 비교, 사다리차 비용, 이사 추가비, 포장이사 견적, 원룸 이사비, 이사 견적서 비교표, 이사비 계산">
 <meta name="author" content="견적 한 장 비교">
 <meta name="theme-color" content="#171515">
@@ -27,7 +27,7 @@
 <meta name="twitter:description" content="업체별 이사 견적을 같은 조건으로 맞춰 비교하는 무료 도구.">
 <link rel="icon" href="./assets/app-icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="./quote.css?v=4">
-<script defer src="./quote.js?v=4"></script>
+<script defer src="./quote.js?v=5"></script>
 <style>
 .action-tool { box-sizing:border-box; max-inline-size:min(100% - 24px, 65rem); margin:1rem auto; padding:.7rem .9rem; border:1px solid currentColor; border-color:color-mix(in srgb, currentColor 25%, transparent); border-radius:12px; overflow-wrap:anywhere; grid-column:1/-1; }
 .action-tool summary { cursor:pointer; font-weight:700; padding:.25rem 0; }
@@ -123,7 +123,7 @@
     <dl>
       <dt>확정 기준</dt><dd>기본가와 확정 추가비를 더한 금액. 모르는 값이 있으면 확정 총액으로 보지 않아요.</dd>
       <dt>발생 시</dt><dd>입력된 조건부 추가비가 전부 붙을 때의 참고 금액. 모르는 비용은 포함되지 않아요.</dd>
-      <dt>최저 표시</dt><dd>기본가를 입력한 업체 가운데 확정 금액이 가장 낮은 곳에 표시해요. 미확인 항목이 남아 있으면 그만큼 실제 금액은 올라갈 수 있어요.</dd>
+      <dt>최저 표시</dt><dd>모든 업체의 비용 항목을 확인했고 한 업체의 조건부 비용을 모두 더해도 다른 업체의 확인된 금액보다 낮을 때만 표시해요. 미확인 비용이나 조건부 금액의 겹침이 있으면 판단을 보류해요.</dd>
     </dl>
     <p>최종 결제액을 보장하지 않아요. 이사 날짜·출발지·도착지·작업 범위를 맞춰서 비교하세요. 입력값은 이 브라우저에만 저장돼요.</p>
   </section>
@@ -132,7 +132,7 @@
 <section class="action-tool" aria-labelledby="quote-example-title">
   <h2 id="quote-example-title">사다리차 추가비까지 포함한 이사 견적 비교</h2>
   <p>가상 견적 A의 기본가는 42만 원이고 사다리차가 6만 5천 원 추가돼 확정 금액은 48만 5천 원이에요. 가상 견적 B는 기본가 47만 5천 원에 사다리차가 포함돼 확정 금액에서 1만 원 저렴해요.</p>
-  <p>가전 설치처럼 아직 확정되지 않은 항목은 최대 예상 금액에 따로 더해 비교하세요. <a href="#sample">계산기에서 예시 보기</a></p>
+  <p>가전 설치처럼 아직 확정되지 않은 항목은 입력된 조건부 비용에 따로 더해 비교하세요. <a href="#sample">계산기에서 예시 보기</a></p>
 </section>
 
 <details class="action-tool" id="action-tool" data-app="quote-compare" data-kind="copy">
