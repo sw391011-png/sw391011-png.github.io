@@ -1,7 +1,9 @@
 {
- "generatedAt": "2026-12-22T11:35:39+09:00",
- "errors": [],
+ "generatedAt": "2026-12-22T11:45:21+09:00",
+ "errors": [
+  "MSFT:yahoo-fundamentals: curl failed rc=28: "
+ ],
  "sources": {},
  "candleMode": "auto (skipped, KST 11:00 outside 04-09 window)",
- "elapsedSec": 28.4
+ "elapsedSec": 53.1
 }
