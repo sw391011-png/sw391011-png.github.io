@@ -127,7 +127,9 @@
   }
   if (disabled()) return;
 
-  loadGA();
+  /* 공유 테스트 주소의 결과 쿼리를 GA에 보내지 않습니다. */
+  var trackerScript = document.currentScript;
+  if (!trackerScript || !trackerScript.hasAttribute("data-rk-first-party-only")) loadGA();
   /* 화면 표시를 막지 않도록 load 이후에 한 번만 보냅니다. */
   if (document.readyState === "complete") setTimeout(send, 0);
   else window.addEventListener("load", function () { setTimeout(send, 0); });
