@@ -220,7 +220,21 @@ def money(p):
     if price > 0:
         return f"{price:,}원"
     # 한샘 맞춤설계처럼 몰이 '9만원대/자'로만 보여 주는 상품은 그 표기를 그대로 쓴다.
-    return str(p.get("metricText") or "가격 정보 없음")
+    if p.get("metricText"):
+        return str(p["metricText"])
+    # 삼성닷컴 파워모션처럼 몰이 품절로 표시하고 가격 칸을 비워 둔 상품(2026-12-22 확인:
+    # "현재 삼성닷컴에서 상품 정보 확인만 가능합니다")은 수집 실패가 아니라 몰에 가격이 없는 것이다.
+    if is_sold_out(p):
+        return SOLD_OUT_LABEL
+    return "가격 정보 없음"
+
+
+SOLD_OUT_LABEL = "품절 · 판매처에 가격 없음"
+
+
+def is_sold_out(p):
+    flags = (p.get("flags") or []) if isinstance(p, dict) else []
+    return any("품절" in str(x) for x in flags)
 
 
 def chicken_label(p):
