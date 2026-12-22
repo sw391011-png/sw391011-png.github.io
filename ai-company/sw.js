@@ -1,10 +1,10 @@
-/* AI 회사 단톡방 서비스 워커 (v70): 앱 화면 파일만 캐시해 오프라인에서도 열리게 한다.
+/* AI 회사 단톡방 서비스 워커 (v74): 앱 화면 파일만 캐시해 오프라인에서도 열리게 한다.
    GitHub API 호출은 다른 주소라 건드리지 않는다. 새 버전은 네트워크 우선으로 받는다. */
-const CACHE = 'ai-company-v70';
-const SHELL = ['./', 'index.html', 'style.css?v=70', 'story.js?v=70', 'review-patch.js?v=70', 'jarvis-core.js?v=70', 'app.js?v=70', 'manifest.webmanifest', 'jarvis.webmanifest', 'icon-192.png', 'icon-512.png', 'euagi.jpg'];
+const CACHE = 'ai-company-v74';
+const SHELL = ['./', 'index.html', 'style.css?v=74', 'story.js?v=74', 'review-patch.js?v=74', 'jarvis-core.js?v=74', 'app.js?v=74', 'manifest.webmanifest', 'jarvis.webmanifest', 'icon-192.png', 'icon-512.png', 'euagi.jpg'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()).catch(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
@@ -24,6 +24,6 @@ self.addEventListener('fetch', e => {
     fetch(req).then(res => {
       if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
       return res;
-    }).catch(() => caches.match(req).then(r => r || caches.match('index.html')))
+    }).catch(() => caches.match(req).then(r => r || (req.mode === 'navigate' ? caches.match('index.html') : new Response('Offline: resource not cached', {status:503,headers:{'Content-Type':'text/plain'}}))))
   );
 });
