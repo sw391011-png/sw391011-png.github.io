@@ -20,6 +20,7 @@ from xml.etree import ElementTree as ET
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_deal_signals  # noqa: E402  가격 신호·교차 비교 자료 생성
 import build_gift  # noqa: E402  예산별 선물 추천(gift/)
+import build_seollal  # noqa: E402  설 선물 페이지 보강(받는 사람별·예산별·선물 한도)
 import build_weekly  # noqa: E402  주간 가격·순위 변동
 import price_sanity  # noqa: E402  원 단위가 아닌 가격(한샘 맞춤설계 '9만원대/자') 정리
 
@@ -2836,7 +2837,8 @@ SEASON_GROUPS = (
     ("🎁 뷰티·향기", ("향수", "디퓨저", "캔들", "핸드크림", "립", "크림", "세럼", "마스크팩", "미스트",
                     "바디", "섀도", "네일", "향")),
     ("🍫 식품·다과", ("초콜릿", "케이크", "쿠키", "과자", "커피", "차", "와인", "홍삼", "한과", "약과",
-                    "견과", "젤리", "캔디", "과일")),
+                    "견과", "젤리", "캔디", "과일", "한우", "정육", "갈비", "굴비", "곶감", "참기름", "들기름",
+                    "사과", "정과", "강정", "꿀")),
     ("🕯 리빙·홈", ("텀블러", "머그", "담요", "쿠션", "조명", "무드등", "트리", "오너먼트", "그릇",
                    "접시", "수납", "방향제")),
     ("🧣 패션·잡화", ("머플러", "목도리", "장갑", "양말", "니트", "가디건", "가방", "지갑", "스카프",
@@ -2878,11 +2880,13 @@ SEASONS = (
         key="seollal", name="설 선물세트 랭킹", emoji="🧧",
         path=f"{SEASON_DIR}/seollal.html",
         start=date(2026, 12, 19), end=date(2027, 2, 15),
-        title="설 선물세트 랭킹 — 명절 선물 많이 사는 순위 ({date}) | 랭킹킹",
-        desc=("설 명절 선물세트를 고를 때 참고할 수 있게, 19개 쇼핑몰 랭킹에서 명절·선물세트·한과·홍삼·정육 관련 "
-              "상품을 모아 가격과 순위로 정리했습니다. 2027년 설(2월 7일)을 앞두고 매일 갱신합니다."),
-        keywords=("설날", "명절", "세배", "한과", "약과", "홍삼", "건강즙", "정육", "갈비", "참기름", "들기름",
-                  "김세트", "과일세트", "다과", "선물세트", "명절선물"),
+        title="설 선물 추천 2027 — 예산·받는 사람별 랭킹 ({date}) | 랭킹킹",
+        desc=("2027년 설(2월 7일) 선물을 부모님·시댁·처가·직장 상사·동료·거래처별로, 1만·3만·5만·10만 원 예산별로 "
+              "19개 쇼핑몰 랭킹에서 골라 매일 갱신합니다. 공무원 등에게 보내는 선물 한도(청탁금지법)와 택배 마감 안내도 함께 정리했습니다."),
+        keywords=("설날", "설 선물", "명절", "세배", "한과", "약과", "홍삼", "건강즙", "한우", "정육세트", "갈비세트",
+                  "굴비", "곶감", "참기름", "들기름", "김세트", "과일세트", "다과", "선물세트", "명절선물"),
+        # 낱말은 걸리지만 설 선물이 아닌 것(결혼 답례품, 닭갈비·닭다리살 같은 반찬거리)
+        skip=("답례품", "닭갈비", "닭다리", "떡볶이", "갈비탕", "청첩장"),
         tip=("선물세트는 구성품 수량과 원산지, 유통기한까지 확인하세요. 명절 직전에는 택배 마감이 빨라지니 "
              "배송 예정일을 주문 전에 확인하는 것이 좋습니다."),
     ),
@@ -2899,6 +2903,7 @@ def season_active(cfg, day=None):
 def season_picks(cfg, limit=48, per_mall=4):
     """상품명·브랜드·카테고리에 시즌 낱말이 있는 상품을 몰별 랭킹에서 고른다(추정 없음)."""
     words = cfg["keywords"]
+    skip = cfg.get("skip") or ()
     picks = []
     for key in MALLS:
         try:
@@ -2915,7 +2920,7 @@ def season_picks(cfg, limit=48, per_mall=4):
                 text = " ".join([str(p.get("name") or ""), str(p.get("brand") or ""),
                                  str(p.get("categoryText") or "")])
                 hits = [w for w in words if w in text]
-                if not hits:
+                if not hits or any(w in text for w in skip):
                     continue
                 seen.add(pid)
                 rank = num(it.get("rank")) or 99
@@ -3107,6 +3112,9 @@ def season_pages():
                              x["p"].get("categoryText") or ""])
             label = "✨ 그 밖의 선물 후보"
             for gtitle, gwords in SEASON_GROUPS:
+                # '책'은 서점(예스24·알라딘) 상품만 — '투뿔 베스트' 같은 상품명이 책으로 가지 않게
+                if gtitle == "📚 책" and x["m"] not in ("yes24", "aladin"):
+                    continue
                 if any(w in text for w in gwords):
                     label = gtitle
                     break
@@ -3139,6 +3147,12 @@ def season_pages():
         budget = budget_picks() if cfg["key"] == "christmas" else []
         budget_block = (budget_section(budget, item_index) + "\n    ") if budget else ""
         budget_jump = '<a href="#budget-top1">🎅 예산별 1등</a>' if budget else ""
+        # 🧧 설 페이지 보강: 받는 사람별·예산별 칸, 선물 한도 안내, FAQ(build_seollal.py)
+        seollal = (build_seollal.build(sys.modules[__name__], item_index, BASE + cfg["path"])
+                   if cfg["key"] == "seollal" else None)
+        if seollal:
+            budget_block = seollal["top"] + budget_block
+            budget_jump = seollal["jump"] + budget_jump
         budget_note = ("<p>예산부터 정했다면 아래 <strong>예산별 오늘 1등</strong>에서 1만·3만·7만 원짜리 하나씩 보거나, "
                        "<strong>가격대 묶음</strong>에서 5천 원 이하·1만 원 이하 선물만 모아 볼 수 있습니다.</p>")
         content = (
@@ -3161,6 +3175,7 @@ def season_pages():
             + '</section>'
             + budget_block
             + "\n    ".join(sections)
+            + (seollal["bottom"] if seollal else "")
             + f'<section><h2>선물 고를 때 확인할 것</h2><p>{escape(cfg["tip"])}</p>'
             f'<p>{link("guide.html", "랭킹킹 구매 가이드")} · {link("weekly/", "이번 주 가격 내린 상품")}</p></section>'
         )
@@ -3187,7 +3202,7 @@ def season_pages():
                                           "availability": stock_url(x["p"]),
                                           "url": x["p"].get("productUrl") or canonical}}}
                      for i, x in enumerate(picks, 1)]},
-            ] + budget_jsonld(budget, canonical),
+            ] + budget_jsonld(budget, canonical) + (seollal["jsonld"] if seollal else []),
         }))
         LAST_MOD[path] = kst_now().date().isoformat()
         made[cfg["key"]] = {"cfg": cfg, "active": active, "count": len(picks), "path": path,
