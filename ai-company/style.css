@@ -1035,3 +1035,57 @@ html[data-theme="light"] .jv-gem-banner { color: #6b4e00; }
   font-size: 12.5px; line-height: 1.55; overflow-wrap: anywhere;
 }
 .jv-exec div + div { margin-top: 2px; }
+
+/* v68: original command-center visual system; no third-party character artwork */
+.jarvis-card {max-width: 760px;--jv-cyan:#48d8f4;--jv-border:#227c94;gap:8px;}
+.jv-ver {font-size:10px;letter-spacing:.12em;color:var(--muted);display:block;margin-top:3px;}
+.jv-console {display:flex;gap:12px;align-items:center;min-height:82px;padding:9px 10px;flex:none;border-radius:15px;border:1px solid #2d7789;background:radial-gradient(ellipse at 35px 50%,#12627866,transparent 74%),var(--panel);color:var(--text);}
+.jv-orb{flex:none;width:55px;height:55px;position:relative;display:grid;place-items:center;border:2px solid #48d8f4;border-radius:50%;box-shadow:inset 0 0 13px #46d8f455,0 0 17px #46d8f43b;}
+.jv-orb:before,.jv-orb:after{content:"";position:absolute;border-radius:50%;inset:5px;border:2px dashed #6cddf4;opacity:.8;pointer-events:none;}
+.jv-orb:after{inset:13px;border:1px solid #8ce8ff;}
+.jv-orb span{width:15px;height:15px;border-radius:50%;background:#99ecff;box-shadow:0 0 14px #48d8f4;}
+.jv-orb[data-state="listening"]:before,.jv-orb[data-state="thinking"]:before,.jv-orb[data-state="speaking"]:before{animation:jv-spin 4s linear infinite;}
+.jv-orb[data-state="offline"]{filter:grayscale(1);opacity:.65;}
+@keyframes jv-spin {to{transform:rotate(360deg)}}
+.jv-console-text {min-width:0;flex:1;display:grid;gap:3px;}
+.jv-console-text b{font-size:15px;}.jv-console-text small{font-size:11.5px;color:var(--muted);overflow-wrap:anywhere;}
+.jv-status-btn{border:1px solid #3e9fb3;background:var(--bg-2);color:var(--text);border-radius:11px;font-weight:800;min-height:44px;padding:0 9px;flex:none;font-size:12px;}
+.jv-settings{flex:none;border-radius:10px;padding:3px 8px;background:var(--panel);}
+.jv-settings summary{font-size:12px;min-height:28px;line-height:28px;color:var(--muted);cursor:pointer;}
+.jv-voice-note{margin-top:0;}.jv-q{min-height:44px;padding:6px 9px;}
+.jv-receipt{border-radius:11px;border:1px solid var(--line);padding:9px;margin:6px 0;background:var(--panel);}
+.jv-receipt strong,.jv-receipt small{display:block;overflow-wrap:anywhere;}
+.jv-receipt small{font-size:12px;color:var(--muted);margin-top:3px;}
+.jv-receipt .jv-pill{display:inline-block;padding:3px 7px;border-radius:6px;font-size:12px;border:1px solid var(--line);}
+.jv-review{border-color:#b88d20;}.jv-review .jv-instruction{white-space:pre-wrap;max-height:150px;overflow:auto;padding:8px;background:var(--panel);border-radius:8px;overflow-wrap:anywhere;font-size:13px;}
+.jv-user-entry{border-color:#277c91;align-self:flex-end;max-width:94%;background:var(--panel);}
+.jv-user-entry p{white-space:pre-wrap;}
+@media(max-width:480px){.jarvis-modal{padding:4px;}.jarvis-card{padding:8px;max-height:calc(100dvh - 8px);gap:5px;}.jv-console{padding:6px;min-height:67px;gap:8px;}.jv-orb{width:43px;height:43px;}.jv-orb:after{inset:10px;}.jv-orb span{width:11px;height:11px;}.jv-quick{gap:4px;grid-template-columns:repeat(3,minmax(0,1fr));}.jv-q{font-size:11px;gap:3px;padding:4px;white-space:normal;}.jv-q b{white-space:normal;line-height:1.2;}.jv-q .jv-qi{font-size:15px;}.jv-form{gap:3px;}.jv-opts .jv-tg{min-height:34px;font-size:11px;}.jv-out{min-height:90px;}.jv-console-text small{font-size:11px;}}
+@media(max-height:550px){.jv-quick,.jv-voice-note,.jv-gem-banner{display:none!important;}.jv-out{min-height:64px;}.jv-console{min-height:48px;}.jv-orb{height:34px;width:34px;}.jv-orb:after{inset:8px;}}
+@media(prefers-reduced-motion:reduce){.jv-orb:before,.jv-mic{animation:none!important;}}
+
+.jv-console-actions{display:grid;gap:4px;flex:none;}
+.jv-console-actions .jv-status-btn{min-height:36px;font-size:11.5px;}
+.jv-console-actions #jarvisVoiceStart{border-color:#4dcfe8;color:var(--text);background:#18758c30;}
+.jv-console-actions #jarvisVoiceStart[aria-pressed="true"]{background:#a92a47;color:#fff;border-color:#a92a47;}
+.jv-delivery-settings{padding:0 6px;}
+.jv-delivery-settings[open]{padding-bottom:6px;}
+@media(max-width:480px) and (max-height:740px){.jv-voice-note{display:none;}.jv-console{min-height:70px;}.jv-console-actions .jv-status-btn{min-height:34px;}.jv-out{min-height:70px;}}
+
+/* v68 organization: concise display controls and grouped receipts */
+.ops-search{margin:8px 0;}.ops-search input,.ops-select select{width:100%;min-height:44px;border-radius:10px;}
+.ops-filter{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:8px 0 10px;}
+.ops-filter button,.work-summary button{cursor:pointer;color:var(--text);min-height:44px;}
+.ops-filter button{background:var(--panel);border:1px solid var(--line);padding:6px 4px;border-radius:10px;font-size:12px;font-weight:800;}
+.ops-filter button[aria-pressed="true"],.work-summary button[aria-pressed="true"]{border-color:#46bed8;box-shadow:inset 0 0 0 1px #46bed8;background:#18758c24;}
+.work-summary{grid-template-columns:repeat(4,minmax(0,1fr));}.work-summary .ws-item small{white-space:normal;font-size:12px;}
+.ws-attention.b,.ws-attention.on{border-color:#e7af49;}.tgroup-head{font-size:15px;}
+.tc-title{font-size:16px;font-weight:850;line-height:1.4;}.tc-detail summary{min-height:36px;display:flex;align-items:center;}
+.ops-select{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;font-size:12px;color:var(--muted);}
+.art-bucket{display:grid;gap:7px;margin-bottom:16px;}.art-bucket h3{margin:4px 0 0;font-size:15px;color:var(--text);}.art-bucket h3 small{font-size:12px;margin-left:5px;color:var(--muted);}
+.art-title{font-size:15px;}.art-path{font-size:11px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}.art-sum{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+#jarvisInstall{min-height:44px;}.jv-console-actions .jv-status-btn{min-height:44px;}
+@media(max-width:375px){.work-summary .ws-item small{font-size:11px;}.ops-filter button{font-size:11px;}.art-card{padding:10px;}}
+
+.app-head .jarvis-btn,.jarvis-fab{background:linear-gradient(145deg,#52d8f6,#1580b0);color:#071823;border-color:#4fd2f1;box-shadow:0 0 12px #45c9e84d;}
+.jarvis-fab span{font-size:21px;}
