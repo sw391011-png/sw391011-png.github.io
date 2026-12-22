@@ -4,3 +4,6 @@
 .g-chips button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
 #gGo{margin-top:1.4rem}#gGo:disabled{opacity:.45;cursor:not-allowed}
 #gMore{margin-top:.2rem}
+.g-updated{font-size:.85rem;color:var(--muted);margin:.2rem 0 0}
+.g-static h2{font-size:1.2rem;margin:0 0 .4rem}.g-static h3{font-size:1.02rem;margin:1.3rem 0 .55rem}
+.g-band-more,.g-band-links{font-size:.92rem;line-height:1.7}.g-band-more a,.g-band-links a{color:var(--blue);font-weight:700}

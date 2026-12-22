@@ -21,6 +21,42 @@
    · v61: 「업무 → 오늘 일정」 하위 탭. 05~23시 세로 타임라인·지금 선·회색 점선 자동 레이어(routines/*.md + auto 시드)·
      색상 블록 수동 일정·[+ 일정] 시트(문장 파싱·RRULE 반복·겹침 경고)·블록 탭(편집·완료·복사·뮤즈에게 맡기기·삭제)·
      2시간 집중 합계 배너. schedule.json은 앱이 쓰고, schedule-state.json은 읽기만 한다.
+   · v62: 하단 「📖 동화」 탭을 없애고 「📁 결과물」 탭을 둘째 자리에 둔다(단톡 동화방은 그대로).
+     artifacts/index.json 목록·종류 필터·검색·날짜/담당 배지, 어디서나 열리는 미리보기 창(마크다운·HTML sandbox·
+     코드 줄번호·이미지·소리·영상), 내용 복사·원본 다운로드·VM 경로 복사(~/.aico-office 없이 ~/aico-office/…).
+     메시지 속 파일 경로·업무 보드 산출물 배지·첨부 파일을 눌러도 같은 창이 열린다.
+     3줄 사용법 배너 접기/펼치기 상태를 저장한다. 업무 하위 탭은 [오늘 일정 | 업무 보드] 두 개만 남긴다.
+   · v63: ✨ 뮤즈 자비스(우상단 버튼 · Ctrl/Cmd+K · ?jarvis=1 · Escape). 빠른 버튼 4종(오늘 일정·누가 일해?·
+     풀어줄 것·최근 결과물)과 🎙️ 음성 입력(SpeechRecognition ko-KR)·🔊 소리 읽기(speechSynthesis, 기본 켜짐).
+     지시하면 9인 직통 다리 bridge/to-<멤버>.json에 BR-YYYYMMDD-NNN 요청 추가(409 재시도) + tasks.json 업무 카드
+     + 방 이슈 [CMD:jarvis] 댓글. 👥 멤버 탭은 9명 실시간 작업실(상태·다리 요청·진행 업무·최근 결과물·바로 시키기).
+     단톡 입력창과 자비스 창에 전역 / 명령어(/업무·/일정·/브리핑·/결과물·/다이어그램 등) 자동완성·[CMD:…] 변환,
+     입력창 위 빠른 명령 칩 줄.
+   · v64: 핫픽스 — 헤더 버전 뱃지(v64)·✨ 뮤즈 버튼 항상 보이는 골드 pill(360~390px)·단톡방 목록 상단에
+     「✨ 뮤즈에게 시키기」 버튼. 서비스워커 register('sw.js?v=64') 후 controllerchange 때 한 번만 안전하게
+     새로고침(무한 루프 방지). 🎙️ 마이크: getUserMedia로 권한 먼저 확인(트랙 즉시 stop) 뒤 SpeechRecognition 시작,
+     듣는 동안 입력창·마이크 버튼 .listening 강조, 인앱 웹뷰/미지원/권한 거부 시 Chrome 열기·키보드 마이크 안내.
+   · v65: 🎙️ 녹음이 너무 빨리 꺼지던 문제 해결 — continuous=true·interimResults=true로 연속 듣기,
+     final 확정 문장 + interim 진행 문장 분리 누적(finalText + interimText)으로 이어 말해도 앞 문장 유지.
+     끊김(무음 타임아웃)으로 onend가 의도치 않게 오면 입력값을 보존하고 「입력이 일시 정지됐어요…」 안내.
+     「🎙️ 말 끝나면 바로 보내기」 토글(aico65_autosend, 기본 켜짐): ⏹️ 정지·정상 onend 때 내용이 있으면 자동 전송.
+     우하단 플로팅 위젯 버튼(#jarvisFab, 48×48 ✨🎙️)을 모든 탭에 표시 — 방이 열리면 입력창·빠른 칩 위로 올림.
+     PWA 앱 숏컷(manifest shortcuts) 대응 ?tab=results 등 주소 파라미터로 탭 바로 열기.
+   · v66: ✨ 자비스 자연어 이해 — 입력/음성 전송 전에 의도를 먼저 분류한다.
+     · 조회 질문(오늘 일정·누가 일해?·막힌 일·최근 결과물)은 외부 전송 없이 즉답 카드 + 🔊 읽기.
+     · 화면/방 이동 명령(열어·보여줘·가자 + 업무/일정/결과물/멤버/설정/단톡 또는 방 이름)은 바로 이동.
+     · 대상이 「뮤즈 총괄(자동 추천)」이면 문장 속 멤버 이름(피클·하크·버드·그록·Dot·클로드·듀트·제미나이·뮤즈)을
+       알아보고 그 멤버에게 보낸다 — 「✨ 말에서 「피클」을 알아보고 바로 연결했어요!」 표시.
+     · 방 이슈에 [CMD:jarvis]를 남기면 5초 간격 최대 6회 확인해 새 [from:…] AI 답글을 자비스 창에 띄우고 읽어 준다.
+     · 🎙️ 음성 인식 한국어 보정(랭킹 킹→랭킹킹, 비클/피크→피클, 지피티→GPT, 안티 그래비티→안티그래비티,
+       유즈/뮤주→뮤즈, 하쿠→하크) + 「말 끝나면 바로 보내기」 1.5초 카운트다운·[지금 취소] 버튼.
+   · v67: 🧠 무료 Google Gemini AI 두뇌 — 설정 탭에서 무료 Gemini API 키(aico67_gemini_key, localStorage 전용)를
+     넣으면 자비스가 어떤 말이든 1~2초 안에 대답한다. 회사 실시간 컨텍스트(날짜·일정·업무·결과물 5건·방·멤버 9명)와
+     최근 자비스 대화(최대 6턴)를 함께 보내 JSON(reply·action·target·taskTitle·instructions·priority·navTarget)으로 받아
+     실제 bridge/to-<멤버>.json 전송 · tasks.json 업무 카드 · 화면/방 이동을 실행하고, 답변 카드 + 실행 결과 +
+     🔊 다시 듣기 버튼 + TTS 읽기를 보여 준다. 모바일 크롬 TTS 차단을 줄이려고 전송 시 무음 warm-up을 하고,
+     Gemini 오류(키 오류·한도 초과·네트워크)는 원인을 안내하고 v66 규칙 엔진으로 안전하게 폴백한다.
+     키가 없으면 v66 규칙 엔진 그대로, 자비스 창에는 연결 배너가 뜬다.
    ========================================================================= */
 (function () {
   'use strict';
@@ -45,6 +81,48 @@
     { key: '피클', name: '피클', emoji: '🥒', role: '검토 · 의견', cli: '외부 AI (토마토)', color: '#7bb342',
       note: '토마토 쪽 AI예요. 이 방에서 직접 답하지 않고 aico-office pickle/ 폴더로 의견·검토를 주고받아요. @피클로 부르면 으악이가 전달 파일을 남기고 안내해요.' }
   ];
+
+  /* ── v63: 자비스 9인 팀 · 직통 다리(bridge/) ──────────────────────
+     bridge/to-<id>.json 파일명과 멤버 정보. 뮤즈(으악이)가 총괄이고 나머지 8명은 직접 지정한다. */
+  var BRIDGE_IDS = ['pickle', 'muse', 'hark', 'bird', 'grok', 'dot', 'claude', 'duet', 'antigravity'];
+  var BRIDGE_FILES = BRIDGE_IDS.concat(['results']);
+  var BRIDGE_META = {
+    pickle:      { label: '피클', emoji: '🥒', color: '#7bb342' },
+    muse:        { label: '뮤즈(으악이)', short: '뮤즈', emoji: '🐢', color: '#6aa84f' },
+    hark:        { label: '하크', emoji: '🗂️', color: '#b08900' },
+    bird:        { label: '버드(GPT)', short: '버드', emoji: '🟢', color: '#12a67c' },
+    grok:        { label: '그록', emoji: '🎯', color: '#8b5cf6' },
+    dot:         { label: 'Dot', emoji: '🔘', color: '#0ea5e9' },
+    claude:      { label: '클로드', emoji: '✍️', color: '#d97a4e' },
+    duet:        { label: '듀트', emoji: '🎼', color: '#e0567a' },
+    antigravity: { label: '안티그래비티(제미나이)', short: '제미나이', emoji: '🔎', color: '#4f7cff' }
+  };
+  var JARVIS_TEAM = [
+    { id: 'muse', name: '뮤즈(으악이)', short: '뮤즈', emoji: '🐢', color: '#6aa84f', role: '👑 총괄 비서 · 자비스', cli: '으악이 VM', statusKeys: ['으악이', '뮤즈'], taskAssignee: ['muse'], artBy: ['뮤즈', '으악이', 'muse'] },
+    { id: 'pickle', name: '피클', short: '피클', emoji: '🥒', color: '#7bb342', role: '검토 · 의견', cli: '토마토 쪽 외부 AI', statusKeys: ['피클', 'pickle'], taskAssignee: ['pickle'], artBy: ['피클', 'pickle'] },
+    { id: 'claude', name: '클로드', short: '클로드', emoji: '✍️', color: '#d97a4e', role: '작가 격 개발자', cli: 'Claude Code CLI', statusKeys: ['클로드', 'claude'], taskAssignee: ['claude'], artBy: ['클로드', 'claude'] },
+    { id: 'antigravity', name: '제미나이(안티그래비티)', short: '제미나이', emoji: '🔎', color: '#4f7cff', role: '조사·분석팀', cli: 'Antigravity CLI (agy)', statusKeys: ['제미나이', '안티그래비티', 'antigravity'], taskAssignee: ['gemini', 'antigravity'], artBy: ['제미나이', '안티그래비티', 'gemini', 'antigravity'] },
+    { id: 'bird', name: 'GPT(버드)', short: '버드', emoji: '🟢', color: '#12a67c', role: '카피라이터', cli: 'Codex CLI · 버드', statusKeys: ['GPT', '버드', 'bird'], taskAssignee: ['gpt', 'bird'], artBy: ['GPT', '버드', 'gpt', 'bird'] },
+    { id: 'hark', name: '하크', short: '하크', emoji: '🗂️', color: '#b08900', role: '비서 · 상황 확인', cli: 'Hark (VM 로컬)', statusKeys: ['Hark', '하크', 'hark'], taskAssignee: ['hark'], artBy: ['Hark', '하크', 'hark'] },
+    { id: 'grok', name: '그록', short: '그록', emoji: '🎯', color: '#8b5cf6', role: '조사·아이디어·검토', cli: 'Grok', statusKeys: ['그록', 'Grok', 'grok'], taskAssignee: ['grok'], artBy: ['그록', 'Grok', 'grok'] },
+    { id: 'dot', name: 'Dot', short: 'Dot', emoji: '🔘', color: '#0ea5e9', role: '상시 모니터링·정리', cli: 'OpenAI dots', statusKeys: ['Dot', 'dot'], taskAssignee: ['dot'], artBy: ['Dot', 'dot'] },
+    { id: 'duet', name: '듀트', short: '듀트', emoji: '🎼', color: '#e0567a', role: '브리핑·일정 정리·조사', cli: 'Claude Duet', statusKeys: ['듀트', 'Duet', 'duet'], taskAssignee: ['duet'], artBy: ['듀트', 'Duet', 'duet'] }
+  ];
+  var BRIDGE_TYPES = {
+    pickle: ['youtube-upload', 'youtube-edit', 'blog-draft', 'blog-publish', 'google-index', 'web-login', 'booking', 'purchase', 'call', 'alarm', 'schedule', 'other'],
+    muse: ['render', 'design', 'vm-file', 'jarvis', 'other'],
+    hark: ['coding', 'build', 'video', 'render', 'vm-file', 'other'],
+    bird: ['copy', 'title', 'hook', 'coding', 'other'],
+    grok: ['copy', 'research', 'other'],
+    dot: ['monitor', 'research', 'organize', 'draft', 'other'],
+    claude: ['script', 'coding', 'review', 'copy', 'other'],
+    duet: ['brief', 'research', 'draft', 'schedule', 'other'],
+    antigravity: ['research', 'analysis', 'coding', 'build', 'other']
+  };
+  var BRIDGE_CMD_TYPE = { task: 'other', schedule: 'schedule', report: 'brief', review: 'review', urgent: 'other', artifacts: 'other', open: 'other', muse: 'jarvis', diagram: 'other', retry: 'other' };
+  var TARGET_TO_ASSIGNEE = { muse: 'muse', pickle: 'pickle', claude: 'claude', antigravity: 'gemini', bird: 'gpt', hark: 'hark', grok: 'grok', dot: 'dot', duet: 'duet' };
+  /* 앱(피클)이 요청을 넣는다. 대상이 피클이면 뮤즈가 맡아 부탁하는 것으로 적는다. */
+  function bridgeFromOf(target) { return target === 'pickle' ? 'muse' : 'pickle'; }
 
   /* 폰에 저장된 옛 직원 명단(aico_conf_v1)에도 Hark를 한 번만 넣어 둔다.
      이미 있으면 건드리지 않고, 지운 뒤에는 다시 넣지 않는다. */
@@ -126,7 +204,32 @@
     pendingAtts: [],   // 보내기 전 첨부 {file, url}
     _attCache: {},     // path -> Promise<{url, blob}>
     _msgSig: '',
-    lastListAt: 0
+    lastListAt: 0,
+    /* v62 결과물 */
+    artItems: null,       // artifacts/index.json items (정리된 것만)
+    artLoaded: false,
+    artAt: 0,
+    artLoading: false,
+    artErr: null,         // null | 'no-token' | 'missing' | 'forbidden' | 'error'
+    artFilter: 'all',     // all | doc | html | code | image | media
+    artQuery: '',
+    _artSig: '',
+    _artLoading: null,
+    artOpen: null,        // 열린 미리보기 { path, item, kind, text, bytes, objUrl }
+    /* v63 자비스 · 9인 다리 · 실시간 작업실 */
+    bridge: {},           // id -> {schemaVersion, updatedAt, items:[]}  ('results' 포함)
+    bridgeSha: {},
+    bridgeAt: 0,
+    bridgeLoading: false,
+    _bridgeLoading: null,
+    jarvisOpen: false,
+    jarvisBusy: false,
+    jarvisGreeted: false,
+    jarvisRoom: null,
+    jarvisLog: [],
+    jarvisHistory: [],       // v67: 최근 자비스 대화 [{role:'user'|'model', text}] (최대 6턴=12개)
+    _memberSig: '',
+    _quickSig: ''
   };
 
   /* ── 작은 도우미 ───────────────────────────────────────── */
@@ -270,6 +373,7 @@
       .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
       .replace(/(^|[\s(])\*([^*\n]+)\*/g, '$1<em>$2</em>')
       .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>')
+      .replace(/&lt;(https?:\/\/[^\s&]+)&gt;/g, '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>')
       .replace(/(^|[\s>])(https?:\/\/[^\s<]+)/g, '$1<a href="$2" target="_blank" rel="noopener noreferrer">$2</a>');
   }
   function mdBlocks(text) {
@@ -396,17 +500,44 @@
   function goTab(tab) {
     if (tab === 'todo') tab = 'work';
     S.tab = tab;
-    var views = { chat: 'view-chat', story: 'view-story', work: 'view-work', members: 'view-members', settings: 'view-settings' };
+    var appEl = document.querySelector('.app');
+    if (appEl) appEl.classList.toggle('wide', tab === 'members');
+    var views = { chat: 'view-chat', artifacts: 'view-artifacts', story: 'view-story', work: 'view-work', members: 'view-members', settings: 'view-settings' };
     Object.keys(views).forEach(function (k) { $(views[k]).classList.toggle('active', k === tab); });
     var btns = document.querySelectorAll('.tabbar button');
     for (var i = 0; i < btns.length; i++) btns[i].classList.toggle('active', btns[i].dataset.tab === tab);
+    if (tab === 'artifacts') {
+      renderArtifacts(true);
+      if (S.token) loadArtifacts(false); else S.artErr = 'no-token';
+    }
     if (tab === 'work') {
       if (S.workSub === 'schedule') setWorkSub('schedule');
       else { renderWork(true); if (S.token) loadTasks(false); else S.tasksErr = 'no-token'; }
     }
-    if (tab === 'members') renderMembers();
+    if (tab === 'members') {
+      renderMembers(true);
+      if (S.token) {
+        loadStatus().then(function () { if (S.tab === 'members') renderMembers(false); });
+        loadTasks(false);
+        loadBridge(false);
+        loadArtifacts(false);
+      }
+    }
     if (tab === 'settings') { renderSettings(); loadArchive(); }
+    syncJarvisFab();
     window.scrollTo(0, 0);
+  }
+
+  /* v65: 우하단 플로팅 뮤즈 자비스 위젯 위치·표시 상태 */
+  function syncJarvisFab() {
+    var rv = $('roomView');
+    var inRoom = !!(S.room && S.tab === 'chat' && rv && !rv.hidden);
+    if (document.body) {
+      document.body.dataset.tab = S.tab || 'chat';
+      document.body.classList.toggle('room-open', inRoom);
+    }
+    var fab = $('jarvisFab');
+    if (fab) fab.classList.toggle('in-room', inRoom);
   }
 
   /* ── 방 목록 ──────────────────────────────────────────── */
@@ -541,10 +672,13 @@
     hideSlash();
     $('roomListPane').hidden = true;
     $('roomView').hidden = false;
+    syncJarvisFab();
     S._msgSig = '';
+    S._quickSig = '';
     $('msgs').innerHTML = '<p class="muted small" style="text-align:center;margin:20px 0">불러오는 중…</p>';
     $('noticeBox').innerHTML = '';
     renderRoomHead();
+    if (S.token) loadTasks(false).then(function () { renderQuickChips(); });
     refreshRoom(true);
   }
   function closeRoom() {
@@ -552,6 +686,7 @@
     hideSlash();
     $('roomView').hidden = true;
     $('roomListPane').hidden = false;
+    syncJarvisFab();
     renderRooms();
     refreshRooms();
   }
@@ -570,6 +705,7 @@
       st.textContent = working.length ? (working.join(', ') + '가 일하는 중…')
         : ((S.room.labels && S.room.labels.indexOf('vacation') >= 0) ? '휴가 중인 멤버가 있어요' : '멤버 ' + MEMBERS.length + '명 · 사장님 · 대기 중');
     }
+    renderQuickChips();
   }
 
   /* ── 댓글 대책 (v57) ─────────────────────────────────────
@@ -770,7 +906,7 @@
     hydrateAttachments(box);
     Array.prototype.forEach.call(box.querySelectorAll('.bubble'), function (b) {
       b.addEventListener('pointerdown', function (e) {
-        if (e.target && e.target.closest && e.target.closest('video, .att-play, .review-patch-button')) return;
+        if (e.target && e.target.closest && e.target.closest('video, .att-play, .review-patch-button, .file-chip, .art-chip')) return;
         b._lp = setTimeout(function () { copyText(b.dataset.raw || ''); }, 550);
       });
       ['pointerup', 'pointerleave', 'pointermove', 'pointercancel'].forEach(function (ev) {
@@ -1003,7 +1139,9 @@
   function messageHtml(m) {
     var mem = m.ai ? memberOf(m.name) : null;
     var split = splitAttachments(m.text);
-    var bodyHtml = (split.text ? md(split.text) : '') + attHtml(split.atts);
+    var artTokens = [];
+    var bodyHtml = (split.text ? md(artLinkifyText(split.text, artTokens)) : '') + attHtml(split.atts);
+    if (artTokens.length) bodyHtml = artApplyTokens(bodyHtml, artTokens);
     if (window.RankingKingReviewPatch && window.RankingKingReviewPatch.supports(S.room, m)) {
       bodyHtml += '<div class="review-patch"><button type="button" class="review-patch-button">검토용 수정안 받기</button>' +
         '<span>위젯 유입 추적·크리스마스 예산 단위만 수정해요. 저장소에는 반영하지 않아요.</span>' +
@@ -1129,6 +1267,9 @@
     gpt:    { label: 'GPT', emoji: '🟢', color: '#12a67c' },
     hark:   { label: 'Hark', emoji: '🗂️', color: '#b08900' },
     pickle: { label: '피클', emoji: '🥒', color: '#7bb342' },
+    grok:   { label: '그록', emoji: '🎯', color: '#8b5cf6' },
+    dot:    { label: 'Dot', emoji: '🔘', color: '#0ea5e9' },
+    duet:   { label: '듀트', emoji: '🎼', color: '#e0567a' },
     owner:  { label: '사장님', emoji: '👑', color: '#e09428' }
   };
 
@@ -1149,9 +1290,13 @@
     if (/사장|owner/.test(l)) return 'owner';
     if (/claude|클로드/.test(l)) return 'claude';
     if (/gemini|제미나이/.test(l)) return 'gemini';
-    if (/gpt|codex/.test(l)) return 'gpt';
+    if (/gpt|codex|버드|bird/.test(l)) return 'gpt';
     if (/hark|하크/.test(l)) return 'hark';
     if (/pickle|피클/.test(l)) return 'pickle';
+    if (/그록|grok/.test(l)) return 'grok';
+    if (/듀트|duet/.test(l)) return 'duet';
+    if (/^dot$|dots?\b|닷/.test(l)) return 'dot';
+    if (/안티그래비티|antigravity/.test(l)) return 'gemini';
     if (/으악|muse|euagi|뮤즈/.test(l)) return 'muse';
     return s;
   }
@@ -1389,6 +1534,7 @@
       S.tasksLoading = false;
       updateWorkBadge();
       if (S.tab === 'work') renderWork(true);
+      if (S.room) renderQuickChips();
       return d || S.tasksDoc;
     });
     return S._tasksLoading;
@@ -1571,7 +1717,7 @@
     if (t.estimateMin) chips += '<span class="chip">⏱ ' + esc(minText(t.estimateMin)) + '</span>';
     if (t.dueAt) chips += '<span class="chip">마감 ' + esc(timeText(t.dueAt)) + '</span>';
     if (t.priority === 'high' || t.priority === 'urgent') chips += '<span class="chip urgent">긴급</span>';
-    if (t.artifactIds && t.artifactIds.length) chips += '<span class="chip">📎 산출물 ' + t.artifactIds.length + '</span>';
+    if (t.artifactIds && t.artifactIds.length) chips += '<button type="button" class="chip art-chip" data-act="artifacts" data-id="' + esc(t.id) + '" data-art-ids="' + esc(t.artifactIds.join(',')) + '" title="눌러서 결과물 열기">📎 산출물 ' + t.artifactIds.length + '</button>';
     var h = '<article class="task-card st-' + st.key + '" data-id="' + esc(t.id) + '">' +
       '<div class="tc-top"><span class="tc-id">' + esc(t.id) + '</span>' +
       (roomTitle ? '<button type="button" class="tc-room" data-act="open-room" data-issue="' + esc(issueNo) + '" data-room="' + esc(roomTitle) + '">' +
@@ -1643,6 +1789,11 @@
           if (b.disabled || !confirm('이 업무를 다시 대기로 옮길까요?')) return;
           b.disabled = true;
           setTaskStatus(id, 'planned', '사장님이 재개').catch(function () {});
+        };
+      } else if (act === 'artifacts') {
+        b.onclick = function () {
+          var ids = String(b.dataset.artIds || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+          if (ids.length) artOpenByIds(ids);
         };
       } else if (act === 'open-room') {
         b.onclick = function () {
@@ -2750,7 +2901,7 @@
     });
   }
   function setWorkSub(sub) {
-    if (sub === 'artifacts' || !sub) return;
+    if (!sub) return;
     S.workSub = sub === 'schedule' ? 'schedule' : 'board';
     Array.prototype.forEach.call(document.querySelectorAll('.subtabs .subtab'), function (b) {
       var on = b.dataset.sub === S.workSub;
@@ -2769,6 +2920,625 @@
       renderWork(true);
       if (S.token) loadTasks(false); else S.tasksErr = 'no-token';
     }
+  }
+
+  /* ── 📁 결과물 · 미리보기 창 (v62) ───────────────────────
+     비공개 저장소 aico-office의 artifacts/index.json을 읽어 결과물 카드를 그리고,
+     카드·메시지의 파일 칩·업무 보드의 산출물 배지를 누르면 같은 미리보기 창을 연다.
+     파일은 GitHub Contents API(≤1MB base64, 1~25MB raw)로 읽고,
+     HTML은 sandbox="allow-scripts" iframe(same-origin 없음)으로만 보여 준다. */
+  var ART_INDEX_PATH = 'artifacts/index.json';
+  var ART_CACHE_MS = 60000;
+  var ART_MAX_RAW = 25 * 1024 * 1024;     // 첨부와 같은 25MB 상한
+  var ART_SAFE_PREFIX = /^(artifacts|attachments|muse|hark|pickle|routines)\//;
+  var ART_SENSITIVE = /(^|\/)(\.env(\..*)?|.*\.(pem|key|p12|pfx)|id_rsa.*|.*credential.*|.*secret.*|.*token.*|.*password.*)$/i;
+  var ART_HOWTO_KEY = 'aico62_howto';
+  var ART_CODE_EXT = ['json', 'js', 'mjs', 'cjs', 'css', 'py', 'sql', 'patch', 'diff', 'sh', 'yml', 'yaml', 'ts', 'tsx', 'jsx', 'xml', 'ini', 'toml', 'csv', 'log', 'c', 'java', 'rb', 'php', 'go'];
+  var ART_IMAGE_EXT = ['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg', 'bmp', 'avif'];
+  var ART_VIDEO_EXT = ['mp4', 'webm', 'mov', 'm4v', 'ogv'];
+  var ART_AUDIO_EXT = ['mp3', 'wav', 'm4a', 'ogg', 'oga', 'aac', 'flac'];
+  var ART_TYPE_META = {
+    markdown: { label: '문서', icon: '📄', filter: 'doc' },
+    text:     { label: '문서', icon: '📝', filter: 'doc' },
+    pdf:      { label: 'PDF', icon: '📕', filter: 'doc' },
+    html:     { label: '웹/HTML', icon: '🌐', filter: 'html' },
+    code:     { label: '코드', icon: '💻', filter: 'code' },
+    image:    { label: '이미지', icon: '🖼️', filter: 'image' },
+    video:    { label: '영상/음성', icon: '🎬', filter: 'media' },
+    audio:    { label: '영상/음성', icon: '🎵', filter: 'media' },
+    file:     { label: '파일', icon: '📎', filter: 'doc' }
+  };
+
+  function artNormPath(p) {
+    var s = String(p == null ? '' : p).trim();
+    s = s.replace(/^~\/aico-office\//, '').replace(/^\.?\//, '');
+    if (!s || s.indexOf('..') >= 0 || s.charAt(0) === '/' || s.indexOf('\\') >= 0) return '';
+    if (s === 'company.md') return s;
+    if (!ART_SAFE_PREFIX.test(s)) return '';
+    if (ART_SENSITIVE.test(s)) return '';
+    return s;
+  }
+  function artBaseName(path) { var a = String(path || '').split('/'); return a[a.length - 1] || 'file'; }
+  function artExt(path) {
+    var m = /\.([A-Za-z0-9]{1,8})$/.exec(String(path || ''));
+    return m ? m[1].toLowerCase() : '';
+  }
+  function artKindOf(item) {
+    var t = String((item && item.type) || '').toLowerCase();
+    var ext = artExt(item && item.path);
+    /* 확장자가 분명하면 확장자를 먼저 믿는다(첨부 파일처럼 type이 없는 경우까지) */
+    if (ext === 'md' || ext === 'markdown') return 'markdown';
+    if (ext === 'html' || ext === 'htm') return 'html';
+    if (ext === 'pdf') return 'pdf';
+    if (ART_IMAGE_EXT.indexOf(ext) >= 0) return 'image';
+    if (ART_VIDEO_EXT.indexOf(ext) >= 0) return 'video';
+    if (ART_AUDIO_EXT.indexOf(ext) >= 0) return 'audio';
+    if (ART_CODE_EXT.indexOf(ext) >= 0) return 'code';
+    if (ext === 'txt') return 'text';
+    if (t === 'markdown' || t === 'html' || t === 'code' || t === 'text' || t === 'pdf' || t === 'image' || t === 'video' || t === 'audio') return t;
+    if (t === 'json') return 'code';
+    var mime = String((item && item.mime) || '');
+    if (/^image\//.test(mime)) return 'image';
+    if (/^video\//.test(mime)) return 'video';
+    if (/^audio\//.test(mime)) return 'audio';
+    if (/json|javascript|html|xml/.test(mime)) return 'code';
+    return 'file';
+  }
+  function artTypeMeta(kind) { return ART_TYPE_META[kind] || ART_TYPE_META.file; }
+  function artIsText(kind) { return kind === 'markdown' || kind === 'html' || kind === 'code' || kind === 'text'; }
+  function artMimeOf(path, kind) {
+    var ext = artExt(path);
+    if (ext === 'svg') return 'image/svg+xml';
+    if (ext === 'png') return 'image/png';
+    if (ext === 'jpg' || ext === 'jpeg') return 'image/jpeg';
+    if (ext === 'gif') return 'image/gif';
+    if (ext === 'webp') return 'image/webp';
+    if (ext === 'mp4') return 'video/mp4';
+    if (ext === 'webm') return 'video/webm';
+    if (ext === 'mov') return 'video/quicktime';
+    if (ext === 'mp3') return 'audio/mpeg';
+    if (ext === 'wav') return 'audio/wav';
+    if (ext === 'm4a') return 'audio/mp4';
+    if (ext === 'ogg' || ext === 'oga') return 'audio/ogg';
+    if (ext === 'pdf') return 'application/pdf';
+    if (ext === 'json') return 'application/json';
+    if (ext === 'html' || ext === 'htm') return 'text/html;charset=utf-8';
+    if (ext === 'md' || ext === 'markdown') return 'text/markdown;charset=utf-8';
+    return kind === 'image' ? 'application/octet-stream' : 'text/plain;charset=utf-8';
+  }
+  function artDateText(iso) {
+    if (!iso) return '';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return String(iso).slice(0, 10);
+    var p = kstNowParts(d.getTime());
+    return p.y + '-' + pad(p.m) + '-' + pad(p.d);
+  }
+  function normalizeArtifactItem(it) {
+    if (!it || typeof it !== 'object') return null;
+    var path = artNormPath(it.path);
+    if (!path) return null;
+    return {
+      id: String(it.id || ''), taskId: it.taskId || null, room: it.room || '', by: it.by || '',
+      createdAt: it.createdAt || '', type: it.type || '', title: it.title || artBaseName(path),
+      path: path, size: Number(it.size) || 0, summary: it.summary || '',
+      driveUrl: /^https:\/\//.test(String(it.driveUrl || '')) ? it.driveUrl : null,
+      openUrl: /^https:\/\//.test(String(it.openUrl || '')) ? it.openUrl : null
+    };
+  }
+  function findArtByPath(path) {
+    var list = S.artItems || [];
+    for (var i = 0; i < list.length; i++) if (list[i].path === path) return list[i];
+    return null;
+  }
+  function findArtById(id) {
+    var list = S.artItems || [];
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return null;
+  }
+  function loadArtifacts(force) {
+    if (S.artLoading && S._artLoading) return S._artLoading;
+    if (!force && S.artLoaded && Date.now() - (S.artAt || 0) < ART_CACHE_MS) { renderArtifacts(true); return Promise.resolve(); }
+    if (!S.token) { S.artErr = 'no-token'; renderArtifacts(true); return Promise.resolve(); }
+    S.artLoading = true; S.artErr = null;
+    S._artLoading = gh('/repos/' + REPO + '/contents/' + ART_INDEX_PATH + '?ref=main').then(function (j) {
+      if (!j || !j.content) { var e = new Error('empty'); e.status = 404; throw e; }
+      var idx = JSON.parse(b64ToText(j.content));
+      var items = (idx && idx.items) || [];
+      S.artItems = items.map(normalizeArtifactItem).filter(Boolean);
+      S.artLoaded = true;
+      S.artAt = Date.now();
+    }).catch(function (e) {
+      if (e && e.status === 404) { S.artErr = 'missing'; if (!S.artItems) S.artItems = []; S.artLoaded = true; }
+      else if (e && (e.status === 401 || e.status === 403)) S.artErr = 'forbidden';
+      else S.artErr = 'error';
+    }).then(function () { S.artLoading = false; S._artLoading = null; renderArtifacts(true); });
+    return S._artLoading;
+  }
+  function artFiltered() {
+    var q = String(S.artQuery || '').trim().toLowerCase();
+    var ft = S.artFilter || 'all';
+    return (S.artItems || []).filter(function (a) {
+      var kind = artKindOf(a);
+      var fm = artTypeMeta(kind).filter;
+      if (ft !== 'all' && fm !== ft) return false;
+      if (!q) return true;
+      var hay = [a.title, a.path, a.summary, a.by, a.room, a.id, artTypeMeta(kind).label].join(' ').toLowerCase();
+      return hay.indexOf(q) >= 0;
+    }).slice().sort(function (a, b) {
+      return new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime();
+    });
+  }
+  function renderArtifacts(force) {
+    var listBox = $('artList'), msg = $('artMsg'), empty = $('artEmpty'), cnt = $('artCount');
+    if (!listBox) return;
+    if (!S.token) {
+      S._artSig = '';
+      if (cnt) cnt.textContent = '';
+      if (msg) msg.innerHTML = '<div class="card work-note"><h3>🔗 연결이 필요해요</h3>' +
+        '<p class="muted small" style="margin:0 0 10px">결과물 창은 비공개 저장소 aico-office의 artifacts 폴더를 읽어요. 설정에서 연결을 마치면 폰과 PC가 같은 결과물을 봅니다.</p>' +
+        '<button class="btn sm primary work-tap" type="button" id="btnArtConnect">설정에서 연결하기</button></div>';
+      listBox.innerHTML = '';
+      if (empty) { empty.hidden = true; empty.innerHTML = ''; }
+      var c = $('btnArtConnect'); if (c) c.onclick = function () { goTab('settings'); };
+      return;
+    }
+    if (msg) {
+      var note = '';
+      if (S.artErr === 'missing') note = '아직 artifacts/index.json이 없어요. 저장소에 결과물 목록을 만들면 여기에 보여요.';
+      else if (S.artErr === 'forbidden') note = '결과물 목록을 볼 권한이 없어요. 설정의 연결을 확인해 주세요.';
+      else if (S.artErr === 'error') note = '결과물 목록을 불러오지 못했어요. 잠시 뒤 ⟳ 새로고침을 눌러 주세요.';
+      msg.innerHTML = note ? '<div class="card work-note"><p class="muted small" style="margin:0">' + esc(note) + '</p></div>' : '';
+    }
+    if (!S.artLoaded && S.artLoading) {
+      listBox.innerHTML = '<p class="muted small" style="margin:8px 0;text-align:center">결과물 불러오는 중…</p>';
+      if (empty) { empty.hidden = true; empty.innerHTML = ''; }
+      if (cnt) cnt.textContent = '';
+      return;
+    }
+    var all = S.artItems || [];
+    var shown = artFiltered();
+    var sig = [S.artFilter, S.artQuery, all.length, shown.map(function (a) { return a.id + ':' + a.path; }).join('|')].join('#');
+    if (cnt) cnt.textContent = all.length ? ('결과물 ' + shown.length + '개' + (shown.length !== all.length ? ' · 전체 ' + all.length + '개' : '')) : '';
+    if (!force && sig === S._artSig) return;
+    S._artSig = sig;
+    if (empty) {
+      if (!shown.length) {
+        empty.hidden = false;
+        empty.innerHTML = all.length
+          ? '<div class="empty"><span class="emoji">🔎</span><b>찾는 결과물이 없어요.</b><br>검색어를 지우거나 다른 종류를 눌러 보세요.</div>'
+          : '<div class="empty"><span class="emoji">📁</span><b>아직 결과물이 없어요.</b><br>AI 직원이 결과물을 artifacts 폴더에 올리면 여기에 보여요.</div>';
+      } else { empty.hidden = true; empty.innerHTML = ''; }
+    }
+    listBox.innerHTML = shown.map(artCardHtml).join('');
+  }
+  function artCardHtml(a) {
+    var kind = artKindOf(a), tm = artTypeMeta(kind);
+    var date = artDateText(a.createdAt);
+    var badges = '';
+    if (date) badges += '<span class="badge">📅 ' + esc(date) + '</span>';
+    if (a.by) badges += '<span class="badge">' + esc(a.by) + '</span>';
+    if (a.room) badges += '<span class="badge">' + esc(a.room) + '</span>';
+    badges += '<span class="badge art-b-kind">' + tm.icon + ' ' + esc(tm.label) + '</span>';
+    if (a.size) badges += '<span class="badge">' + esc(fmtSize(a.size)) + '</span>';
+    return '<button type="button" class="art-card" data-art-path="' + esc(a.path) + '" data-art-id="' + esc(a.id) + '">' +
+      '<span class="art-ic" aria-hidden="true">' + tm.icon + '</span>' +
+      '<span class="art-main">' +
+        '<b class="art-title">' + esc(a.title) + '</b>' +
+        (a.summary ? '<span class="art-sum">' + esc(a.summary) + '</span>' : '') +
+        '<span class="art-badges">' + badges + '</span>' +
+        '<span class="art-path">' + esc(a.path) + '</span>' +
+      '</span>' +
+      '<span class="art-go" aria-hidden="true">›</span></button>';
+  }
+
+  /* 마크다운 미리보기: 제목·표·코드·목록·링크·인용. 모든 글자는 먼저 escape 한 뒤에만 꾸민다. */
+  function mdRich(text) {
+    var lines = String(text == null ? '' : text).replace(/\r\n?/g, '\n').split('\n');
+    var out = [], i = 0, para = [];
+    function flushPara() {
+      if (!para.length) return;
+      out.push('<p>' + para.map(function (l) { return mdInlineEsc(l); }).join('<br>') + '</p>');
+      para = [];
+    }
+    function splitRow(line) {
+      var s = line.trim();
+      if (s.charAt(0) === '|') s = s.slice(1);
+      if (s.slice(-1) === '|') s = s.slice(0, -1);
+      return s.split('|').map(function (c) { return c.trim(); });
+    }
+    while (i < lines.length) {
+      var line = lines[i];
+      var fence = /^\s*```\s*([A-Za-z0-9_+-]*)/.exec(line);
+      if (fence) {
+        flushPara();
+        var lang = fence[1] || '', buf = [];
+        i++;
+        while (i < lines.length && !/^\s*```/.test(lines[i])) { buf.push(lines[i]); i++; }
+        i++;
+        var code = buf.join('\n');
+        out.push('<div class="codeblock">' + (lang ? '<span class="cb-lang">' + esc(lang) + '</span>' : '') +
+          '<button class="code-copy" type="button" data-copy-block="' + esc(code) + '">복사</button>' +
+          '<pre><code>' + esc(code) + '</code></pre></div>');
+        continue;
+      }
+      var hm = /^(#{1,6})\s+(.*)$/.exec(line);
+      if (hm) {
+        flushPara();
+        var lv = Math.min(hm[1].length, 4);
+        out.push('<h' + (lv + 1) + ' class="md-h md-h' + lv + '">' + mdInlineEsc(hm[2].replace(/\s+#+\s*$/, '')) + '</h' + (lv + 1) + '>');
+        i++; continue;
+      }
+      if (/^\s*(-{3,}|\*{3,}|_{3,})\s*$/.test(line)) { flushPara(); out.push('<hr>'); i++; continue; }
+      if (line.indexOf('|') >= 0 && i + 1 < lines.length && /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/.test(lines[i + 1])) {
+        flushPara();
+        var head = splitRow(line);
+        i += 2;
+        var rows = [];
+        while (i < lines.length && lines[i].indexOf('|') >= 0 && lines[i].trim()) { rows.push(splitRow(lines[i])); i++; }
+        out.push('<div class="md-table-wrap"><table class="md-table"><thead><tr>' +
+          head.map(function (c) { return '<th>' + mdInlineEsc(c) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+          rows.map(function (r) {
+            var cells = [];
+            for (var k = 0; k < head.length; k++) cells.push('<td>' + mdInlineEsc(r[k] || '') + '</td>');
+            return '<tr>' + cells.join('') + '</tr>';
+          }).join('') + '</tbody></table></div>');
+        continue;
+      }
+      if (/^\s*>\s?/.test(line)) {
+        flushPara();
+        var qbuf = [];
+        while (i < lines.length && /^\s*>\s?/.test(lines[i])) { qbuf.push(lines[i].replace(/^\s*>\s?/, '')); i++; }
+        out.push('<blockquote>' + qbuf.map(function (l) { return mdInlineEsc(l); }).join('<br>') + '</blockquote>');
+        continue;
+      }
+      var lm = /^\s*([-*•]|\d+[.)])\s+/.exec(line);
+      if (lm) {
+        flushPara();
+        var ordered = /\d/.test(lm[1]), lis = [];
+        while (i < lines.length) {
+          var m2 = /^\s*([-*•]|\d+[.)])\s+(.*)$/.exec(lines[i]);
+          if (!m2) break;
+          lis.push('<li>' + mdInlineEsc(m2[2]) + '</li>');
+          i++;
+        }
+        out.push((ordered ? '<ol>' : '<ul>') + lis.join('') + (ordered ? '</ol>' : '</ul>'));
+        continue;
+      }
+      if (!line.trim()) { flushPara(); i++; continue; }
+      para.push(line.trim()); i++;
+    }
+    flushPara();
+    return '<div class="md md-rich">' + out.join('') + '</div>';
+  }
+  function codeLinesHtml(text) {
+    var lines = String(text == null ? '' : text).replace(/\r\n?/g, '\n').split('\n');
+    var nums = lines.map(function (_, k) { return k + 1; }).join('\n');
+    return '<div class="code-view"><pre class="cv-nums" aria-hidden="true">' + nums + '</pre>' +
+      '<pre class="cv-code"><code>' + esc(lines.join('\n')) + '</code></pre></div>';
+  }
+  function b64ToBytes(b64) {
+    var bin = atob(String(b64 || '').replace(/\s/g, ''));
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return bytes;
+  }
+  function artRawFetch(path) {
+    var enc = path.split('/').map(encodeURIComponent).join('/');
+    var headers = { 'Accept': 'application/vnd.github.raw' };
+    if (S.token) headers['Authorization'] = 'Bearer ' + S.token;
+    return fetch(API + '/repos/' + REPO + '/contents/' + enc + '?ref=main', { headers: headers, cache: 'no-store' }).then(function (res) {
+      if (!res.ok) { var e = new Error('HTTP ' + res.status); e.status = res.status; throw e; }
+      return res.arrayBuffer();
+    });
+  }
+  function artLoadFile(path) {
+    var enc = path.split('/').map(encodeURIComponent).join('/');
+    return gh('/repos/' + REPO + '/contents/' + enc + '?ref=main').then(function (j) {
+      if (!j) { var e0 = new Error('not found'); e0.status = 404; throw e0; }
+      var size = Number(j.size) || 0;
+      if (size > ART_MAX_RAW) { var e1 = new Error('too-big'); e1.status = 413; e1.size = size; throw e1; }
+      if (j.encoding === 'base64' || (j.content && !j.encoding)) {
+        return { size: size || Math.floor(String(j.content).replace(/\s/g, '').length * 3 / 4), bytes: b64ToBytes(j.content), sha: j.sha || '' };
+      }
+      /* 1MB가 넘으면 Contents API가 content를 비워 준다 → raw로 받는다. */
+      return artRawFetch(path).then(function (buf) {
+        return { size: buf.byteLength, bytes: new Uint8Array(buf), sha: j.sha || '' };
+      });
+    });
+  }
+
+  function artChipHtml(path) {
+    var name = artBaseName(path);
+    return '<button type="button" class="file-chip" data-art-path="' + esc(path) + '" title="눌러서 열기"><span aria-hidden="true">📄</span><span>' + esc(name) + '</span></button>';
+  }
+  var ART_PATH_RE = /((?:artifacts|attachments|muse|hark|pickle|routines)\/[A-Za-z0-9_.\/가-힣-]*\.[A-Za-z0-9]{1,6}|company\.md)/g;
+  function artLinkifyText(text, tokens) {
+    return String(text == null ? '' : text).replace(ART_PATH_RE, function (m, p) {
+      var norm = artNormPath(p);
+      if (!norm) return m;
+      var tok = '⟦ART' + tokens.length + '⟧';
+      tokens.push(norm);
+      return tok;
+    });
+  }
+  function artApplyTokens(html, tokens) {
+    for (var i = 0; i < tokens.length; i++) html = html.split('⟦ART' + i + '⟧').join(artChipHtml(tokens[i]));
+    return html;
+  }
+
+  /* ── 미리보기 창 ───────────────────────────────────────── */
+  function artCloseModal() {
+    var modal = $('artModal');
+    if (modal) modal.hidden = true;
+    var o = S.artOpen;
+    if (o && o.objUrl) { try { URL.revokeObjectURL(o.objUrl); } catch (e) {} }
+    S.artOpen = null;
+    var body = $('amBody'); if (body) body.innerHTML = '';
+  }
+  function artOpenModalShell(title, sub) {
+    var modal = $('artModal');
+    if (!modal) return;
+    if (S.artOpen && S.artOpen.objUrl) { try { URL.revokeObjectURL(S.artOpen.objUrl); } catch (e) {} }
+    $('amTitle').textContent = title || '결과물';
+    $('amSub').textContent = sub || '';
+    $('amMeta').innerHTML = '';
+    $('amActions').innerHTML = '';
+    $('amBody').innerHTML = '';
+    modal.hidden = false;
+    var body = $('amBody'); if (body) body.scrollTop = 0;
+  }
+  function artSetActions(o) {
+    var box = $('amActions');
+    if (!box) return;
+    var html = '';
+    html += '<button type="button" class="btn sm am-btn" data-am-act="copy">📋 내용 복사</button>';
+    html += '<button type="button" class="btn sm am-btn" data-am-act="download">⬇️ 원본 다운로드</button>';
+    html += '<button type="button" class="btn sm am-btn" data-am-act="vm">🖥️ VM 경로 복사</button>';
+    if (o && o.driveUrl) html += '<a class="btn sm am-btn" href="' + esc(o.driveUrl) + '" target="_blank" rel="noopener noreferrer">📂 Drive에서 열기 ↗</a>';
+    if (o && o.openUrl) html += '<a class="btn sm am-btn" href="' + esc(o.openUrl) + '" target="_blank" rel="noopener noreferrer">↗ 새 탭에서 열기</a>';
+    box.innerHTML = html;
+  }
+  function artSetMeta(item, kind, size) {
+    var tm = artTypeMeta(kind);
+    var bits = [];
+    bits.push('<span class="badge">' + tm.icon + ' ' + esc(tm.label) + '</span>');
+    if (item.by) bits.push('<span class="badge">' + esc(item.by) + '</span>');
+    if (item.room) bits.push('<span class="badge">' + esc(item.room) + '</span>');
+    if (item.createdAt) bits.push('<span class="badge">📅 ' + esc(artDateText(item.createdAt)) + '</span>');
+    if (size) bits.push('<span class="badge">' + esc(fmtSize(size)) + '</span>');
+    if (item.id) bits.push('<span class="badge">' + esc(item.id) + '</span>');
+    var box = $('amMeta');
+    if (!box) return;
+    box.innerHTML = '<div class="am-badges">' + bits.join('') + '</div>' +
+      (item.summary ? '<p class="am-sum">' + esc(item.summary) + '</p>' : '');
+  }
+  function artOpen(path, meta) {
+    meta = meta || {};
+    var norm = artNormPath(path);
+    if (!norm) { toast('이 경로는 열 수 없어요'); return; }
+    if (!S.token) { toast('먼저 설정에서 연결해 주세요'); goTab('settings'); return; }
+    var item = findArtByPath(norm) || meta;
+    var drive = meta.driveUrl || item.driveUrl || '';
+    var openU = meta.openUrl || item.openUrl || '';
+    var merged = {
+      id: item.id || meta.id || '', title: meta.title || item.title || artBaseName(norm), path: norm,
+      by: meta.by || item.by || '', room: meta.room || item.room || '', createdAt: meta.createdAt || item.createdAt || '',
+      summary: meta.summary || item.summary || '',
+      driveUrl: /^https:\/\//.test(String(drive)) ? drive : null,
+      openUrl: /^https:\/\//.test(String(openU)) ? openU : null,
+      size: meta.size || item.size || 0, mime: meta.mime || item.mime || '', type: meta.type || item.type || '',
+      name: meta.name || item.name || ''
+    };
+    var kind = artKindOf(merged);
+    S.artOpen = { path: norm, item: merged, kind: kind, text: null, bytes: null, objUrl: null };
+    artOpenModalShell(merged.title, norm);
+    artSetMeta(merged, kind, merged.size);
+    artSetActions(merged);
+    $('amBody').innerHTML = '<p class="muted small am-loading">불러오는 중…</p>';
+    artLoadFile(norm).then(function (r) {
+      if (!S.artOpen || S.artOpen.path !== norm) return;
+      var o = S.artOpen;
+      o.size = r.size; o.bytes = r.bytes;
+      if (r.size) artSetMeta(merged, kind, r.size);
+      artRenderFile(o);
+    }).catch(function (e) {
+      if (!S.artOpen || S.artOpen.path !== norm) return;
+      artRenderError(e, merged, kind);
+    });
+  }
+  function artRenderError(e, item, kind) {
+    var body = $('amBody'); if (!body) return;
+    var st = e && e.status;
+    var msg, icon = '⚠️';
+    if (st === 404) { msg = '파일을 찾지 못했어요. 경로를 확인해 주세요.'; }
+    else if (st === 401 || st === 403) { msg = '이 결과물을 열 권한이 없어요. 설정의 연결을 확인해 주세요.'; }
+    else if (st === 413) {
+      msg = '파일이 ' + fmtSize(e.size) + '로 커서 여기서는 열지 않아요. ' + (item.driveUrl ? 'Drive에서 열기 버튼을 눌러 주세요.' : '큰 파일은 Drive에 올리고 목록에 driveUrl을 적어 주세요.');
+      icon = '📦';
+    }
+    else { msg = '결과물을 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.'; }
+    body.innerHTML = '<div class="am-msg"><span class="emoji" aria-hidden="true">' + icon + '</span><b>' + esc(msg) + '</b>' +
+      '<div class="muted small">' + esc(item.path) + '</div></div>';
+  }
+  function artRenderFile(o) {
+    var body = $('amBody'); if (!body) return;
+    var kind = o.kind, bytes = o.bytes;
+    if (artIsText(kind)) {
+      o.text = new TextDecoder('utf-8').decode(bytes);
+      if (kind === 'markdown') {
+        body.innerHTML = '<div class="am-tool-row"><button type="button" class="btn sm ghost am-toggle" data-am-act="toggle-src" aria-pressed="false">원문 보기</button></div>' +
+          '<div class="am-text" id="amRich">' + mdRich(o.text) + '</div>';
+      } else if (kind === 'code' || kind === 'text') {
+        body.innerHTML = '<div class="am-tool-row"><button type="button" class="btn sm ghost am-toggle" data-am-act="toggle-src" aria-pressed="false">원문 그대로</button></div>' +
+          '<div class="am-text" id="amRich">' + codeLinesHtml(o.text) + '</div>';
+      } else if (kind === 'html') {
+        body.innerHTML = '<div class="am-tool-row"><span class="muted small">안전한 상자(sandbox) 안에서 보여 줘요. 스크립트는 이 안에서만 돌아요.</span>' +
+          '<button type="button" class="btn sm ghost am-toggle" data-am-act="toggle-src" aria-pressed="false">HTML 원문</button></div>' +
+          '<div class="am-html-wrap" id="amHtmlWrap"></div>' +
+          '<div class="am-text" id="amRich" hidden></div>';
+        var wrap = $('amHtmlWrap');
+        var fr = document.createElement('iframe');
+        fr.className = 'am-frame';
+        fr.setAttribute('sandbox', 'allow-scripts');
+        fr.setAttribute('title', '결과물 HTML 미리보기');
+        fr.setAttribute('referrerpolicy', 'no-referrer');
+        fr.srcdoc = o.text;
+        wrap.appendChild(fr);
+      }
+      return;
+    }
+    if (kind === 'image' || kind === 'video' || kind === 'audio' || kind === 'pdf') {
+      var mime = artMimeOf(o.path, kind);
+      var blob = new Blob([new Uint8Array(bytes).buffer], { type: mime });
+      var url = URL.createObjectURL(blob);
+      o.objUrl = url;
+      if (kind === 'image') {
+        body.innerHTML = '<div class="am-tool-row"><button type="button" class="btn sm ghost am-toggle" data-am-act="toggle-fit" aria-pressed="false">100% 크기로 보기</button></div>' +
+          '<div class="am-img-wrap"><img class="am-img fit" id="amImg" alt="' + esc(o.item.title || artBaseName(o.path)) + '" src="' + url + '"></div>';
+      } else if (kind === 'video') {
+        body.innerHTML = '<video class="am-video" controls playsinline preload="metadata" src="' + url + '"></video>';
+      } else if (kind === 'audio') {
+        body.innerHTML = '<div class="am-audio-wrap"><span class="emoji" aria-hidden="true">🎵</span><audio class="am-audio" controls preload="metadata" src="' + url + '"></audio></div>';
+      } else {
+        body.innerHTML = '<iframe class="am-frame am-pdf" title="PDF 미리보기" src="' + url + '"></iframe>' +
+          '<p class="muted small" style="margin:8px 0 0">폰에서 PDF가 안 보이면 원본 다운로드를 눌러 주세요.</p>';
+      }
+      return;
+    }
+    body.innerHTML = '<div class="am-msg"><span class="emoji" aria-hidden="true">📎</span><b>여기서는 미리볼 수 없는 종류예요.</b>' +
+      '<div class="muted small">원본 다운로드를 눌러 받아서 열어 주세요.</div></div>';
+  }
+  function artHandleAction(act, btn) {
+    var o = S.artOpen;
+    if (!o) return;
+    if (act === 'copy') {
+      if (o.text == null) { toast('이 결과물은 내용 복사가 안 돼요. 원본 다운로드를 눌러 주세요'); return; }
+      copyText(o.text);
+      return;
+    }
+    if (act === 'vm') {
+      copyText('~/aico-office/' + o.path);
+      if (btn) { var t0 = btn.textContent; btn.textContent = '✓ 복사됨'; setTimeout(function () { if (btn) btn.textContent = t0; }, 1400); }
+      return;
+    }
+    if (act === 'download') {
+      toast('원본 받는 중…');
+      var p = (o.bytes ? Promise.resolve({ bytes: o.bytes }) : artLoadFile(o.path));
+      p.then(function (r) {
+        var mime = artMimeOf(o.path, o.kind);
+        var blob = new Blob([new Uint8Array(r.bytes).buffer], { type: mime });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url; a.download = (o.item && o.item.name) || artBaseName(o.path) || 'result';
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+      }).catch(function () { toast('원본을 받지 못했어요'); });
+      return;
+    }
+    if (act === 'toggle-src') {
+      var rich = $('amRich'); if (!rich) return;
+      var on = rich.dataset.src !== '1';
+      if (o.kind === 'html') {
+        var wrap = $('amHtmlWrap');
+        if (on) {
+          rich.innerHTML = '<pre class="am-raw"><code>' + esc(o.text || '') + '</code></pre>';
+          rich.hidden = false;
+          if (wrap) wrap.hidden = true;
+          if (btn) { btn.textContent = '미리보기로'; btn.setAttribute('aria-pressed', 'true'); }
+        } else {
+          rich.innerHTML = '';
+          rich.hidden = true;
+          if (wrap) wrap.hidden = false;
+          if (btn) { btn.textContent = 'HTML 원문'; btn.setAttribute('aria-pressed', 'false'); }
+        }
+        rich.dataset.src = on ? '1' : '0';
+        return;
+      }
+      if (on) {
+        rich.innerHTML = '<pre class="am-raw"><code>' + esc(o.text || '') + '</code></pre>';
+        if (btn) { btn.textContent = '보기로 돌아가기'; btn.setAttribute('aria-pressed', 'true'); }
+      } else {
+        rich.innerHTML = o.kind === 'markdown' ? mdRich(o.text) : codeLinesHtml(o.text);
+        if (btn) { btn.textContent = o.kind === 'markdown' ? '원문 보기' : '원문 그대로'; btn.setAttribute('aria-pressed', 'false'); }
+      }
+      rich.dataset.src = on ? '1' : '0';
+      return;
+    }
+    if (act === 'toggle-fit') {
+      var img = $('amImg'); if (!img) return;
+      var fit = img.classList.toggle('fit');
+      if (btn) { btn.textContent = fit ? '100% 크기로 보기' : '화면에 맞추기'; btn.setAttribute('aria-pressed', fit ? 'false' : 'true'); }
+    }
+  }
+  function artOpenPicker(items, missingIds) {
+    S.artOpen = null;
+    artOpenModalShell('📎 산출물 ' + items.length + '개', '열어 볼 결과물을 눌러 주세요');
+    var body = $('amBody');
+    body.innerHTML = items.map(function (a) {
+      var tm = artTypeMeta(artKindOf(a));
+      return '<button type="button" class="art-pick" data-art-path="' + esc(a.path) + '"><span aria-hidden="true">' + tm.icon + '</span><b>' + esc(a.title) + '</b><small>' + esc(a.path) + '</small></button>';
+    }).join('') + (missingIds && missingIds.length ? '<p class="muted small" style="margin:8px 0 0">아직 목록에 없는 산출물 번호: ' + esc(missingIds.join(', ')) + '</p>' : '');
+  }
+  function artOpenByIds(ids) {
+    var have = (S.artItems || []).filter(function (a) { return ids.indexOf(a.id) >= 0; });
+    var after = function () {
+      var list = (S.artItems || []).filter(function (a) { return ids.indexOf(a.id) >= 0; });
+      var missing = ids.filter(function (id) { return !list.some(function (a) { return a.id === id; }); });
+      if (list.length === 1 && !missing.length) { artOpen(list[0].path, list[0]); return; }
+      if (list.length) { artOpenPicker(list, missing); return; }
+      toast('등록된 결과물을 찾지 못했어요. 결과물 탭에서 확인해 주세요');
+      goTab('artifacts');
+    };
+    if (have.length) { after(); return; }
+    loadArtifacts(true).then(after);
+  }
+  function bindArtifacts() {
+    var howto = $('artHowto'), toggle = $('artHowtoToggle'), hbody = $('artHowtoBody'), chev = $('artHowtoChev');
+    function applyHowto(open) {
+      if (!hbody || !toggle) return;
+      hbody.hidden = !open;
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (chev) chev.textContent = open ? '접기 ▴' : '펼치기 ▾';
+    }
+    applyHowto(ls(ART_HOWTO_KEY, '1') !== '0');
+    if (toggle) toggle.onclick = function () {
+      var open = hbody.hidden;
+      applyHowto(open);
+      lsset(ART_HOWTO_KEY, open ? '1' : '0');
+    };
+    var search = $('artSearch');
+    if (search) search.addEventListener('input', function () { S.artQuery = search.value; renderArtifacts(true); });
+    Array.prototype.forEach.call(document.querySelectorAll('#artFilters .art-ft'), function (b) {
+      b.onclick = function () {
+        S.artFilter = b.dataset.ft || 'all';
+        Array.prototype.forEach.call(document.querySelectorAll('#artFilters .art-ft'), function (x) { x.classList.toggle('on', x === b); });
+        renderArtifacts(true);
+      };
+    });
+    var reload = $('btnArtReload');
+    if (reload) reload.onclick = function () {
+      if (!S.token) { S.artErr = 'no-token'; renderArtifacts(true); toast('먼저 설정에서 연결해 주세요'); return; }
+      S.artErr = null;
+      loadArtifacts(true).then(function () { toast('결과물을 새로고침했어요'); });
+    };
+    var modal = $('artModal');
+    if (modal) modal.addEventListener('click', function (e) { if (e.target === modal) artCloseModal(); });
+    var closer = $('amClose');
+    if (closer) closer.onclick = artCloseModal;
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && modal && !modal.hidden) { e.stopImmediatePropagation(); artCloseModal(); } });
+    document.addEventListener('click', function (e) {
+      if (!e.target || !e.target.closest) return;
+      var amBtn = e.target.closest('#artModal [data-am-act]');
+      if (amBtn) { e.preventDefault(); artHandleAction(amBtn.dataset.amAct, amBtn); return; }
+      var pick = e.target.closest('#artModal [data-art-path]');
+      if (pick) { e.preventDefault(); artOpen(pick.dataset.artPath, findArtByPath(pick.dataset.artPath)); return; }
+      var card = e.target.closest('.art-card[data-art-path], .file-chip[data-art-path], .art-pick[data-art-path], .jt-art[data-art-path]');
+      if (card) {
+        e.preventDefault();
+        var p = card.dataset.artPath;
+        artOpen(p, findArtByPath(p) || (card.dataset.artId ? findArtById(card.dataset.artId) : null));
+      }
+    });
   }
 
   /* ── 멤버 ────────────────────────────────────────────── */
@@ -2808,49 +3578,43 @@
     if (diff < 86400) return Math.floor(diff / 3600) + '시간 전 (' + when + ')';
     return Math.floor(diff / 86400) + '일 전 (' + when + ')';
   }
-  function renderMembers() {
+  /* v63: 👥 멤버 탭 = 9명 실시간 작업실(상태·다리 요청·진행 업무·최근 결과물·바로 시키기) */
+  function renderMembers(force) {
+    var box = $('memberList');
+    if (!box) return;
     var typingNames = [];
-    S.rooms.forEach(function (r) { (r.typing || []).forEach(function (n) { typingNames.push(n); }); });
+    S.rooms.forEach(function (r) { (r.typing || []).forEach(function (n) { if (typingNames.indexOf(n) < 0) typingNames.push(n); }); });
     if (S.room) (S.room.typing || []).forEach(function (n) { if (typingNames.indexOf(n) < 0) typingNames.push(n); });
     var worker = (S.status && S.status.worker) || null;
-    var head = worker && worker.last_seen_at
-      ? '<div class="member-head">직원 ' + MEMBERS.length + '명 · 워커 살아 있음 · 마지막 확인 ' + esc(relTime(worker.last_seen_at)) + '</div>'
-      : '<div class="member-head">직원 ' + MEMBERS.length + '명 · 상태를 불러오는 중이에요</div>';
-    $('memberList').innerHTML = head + MEMBERS.map(function (m) {
-      var entry = memberStatus(m);
-      var vac = m.key === 'GPT' && gptVacation();
-      var loginNeeded = m.key === '제미나이' && geminiLoginNeeded();
-      var typing = typingNames.indexOf(m.key) >= 0;
-      var working = typing || entry.status === 'working';
-      var stateLabel, stateClass;
-      if (loginNeeded || entry.status === 'login_needed') { stateLabel = '🔴 로그인 필요'; stateClass = 'vacation'; }
-      else if (vac || entry.status === 'vacation') { stateLabel = '🟠 휴가 중'; stateClass = 'vacation'; }
-      else if (working) { stateLabel = '🟢 일하는 중'; stateClass = 'typing'; }
-      else if (entry.status === 'external' || m.key === 'Hark' || m.key === '피클') { stateLabel = '⚪ 외부 대기'; stateClass = ''; }
-      else { stateLabel = '⚪ 대기 중'; stateClass = ''; }
-      var badges = '<span class="badge ' + stateClass + '">' + stateLabel + '</span>';
-      if (typing) badges += '<span class="badge typing">입력 중</span>';
-      if (m.key === '으악이') badges += '<span class="badge">방장</span>';
-      var activity = '마지막 활동: ' + relTime(entry.last_activity_at);
-      if (working && (entry.room || entry.task)) {
-        activity += ' · ' + [entry.room, entry.task].filter(Boolean).join(' — ');
-      } else if (entry.room) {
-        activity += ' · ' + entry.room;
-      }
-      return '<div class="member" style="' + whoVars(m) + '">' +
-        '<span class="m-av" aria-hidden="true">' + m.emoji + '</span>' +
-        '<div class="m-body">' +
-          '<div class="m-name">' + esc(m.name) + badges + '</div>' +
-          '<div class="m-role">' + esc(m.role) + ' · ' + esc(m.cli) + '</div>' +
-          '<div class="m-line m-status">' + esc(activity) + '</div>' +
-          '<div class="m-line">' + esc(m.note) + '</div>' +
-          (m.key === 'GPT' ? '<div class="m-tools"><button class="btn sm ghost" data-vac="' + (gptVacation() ? 'off' : 'on') + '">' +
-            (gptVacation() ? '근무 중으로 표시' : '휴가 중으로 표시') + '</button>' +
-            '<span class="muted small">이 브라우저에만 저장돼요</span></div>' : '') +
-        '</div></div>';
-    }).join('');
-    Array.prototype.forEach.call($('memberList').querySelectorAll('[data-vac]'), function (b) {
-      b.onclick = function () { S.gptVac = b.dataset.vac; lsset('aico40_gptvac', S.gptVac); renderMembers(); };
+    var tasks = (S.tasksDoc && S.tasksDoc.tasks) || [];
+    var sig = JSON.stringify([
+      worker && worker.last_seen_at, S.status && S.status.updated_at, typingNames.join(','), S.gptVac, S.token ? 1 : 0,
+      tasks.map(function (t) { return [t.id, t.status, t.title, t.assignee, t.updatedAt]; }),
+      BRIDGE_IDS.map(function (id) { return bridgeItems(id).map(function (x) { return [x.id, x.status]; }).join(','); }),
+      (S.artItems || []).map(function (a) { return a.id + ':' + a.by; }).join('|')
+    ]);
+    if (!force && sig === S._memberSig) return;
+    S._memberSig = sig;
+    var head = (worker && worker.last_seen_at
+      ? '직원 9명 · 워커 살아 있음 · 마지막 확인 ' + relTime(worker.last_seen_at)
+      : '직원 9명 · 상태를 불러오는 중이에요') + (S.token ? '' : ' · 설정에서 연결하면 실시간으로 보여요');
+    box.innerHTML = '<div class="member-head jt-head"><span>' + esc(head) + '</span>' +
+      '<span class="jt-head-btns">' +
+        '<button type="button" class="btn sm ghost" id="btnMembersReload">⟳ 새로고침</button>' +
+        '<button type="button" class="btn sm" id="btnMembersJarvis">✨ 뮤즈 열기</button>' +
+      '</span></div>' +
+      '<div class="jt-grid">' + JARVIS_TEAM.map(function (m) { return workroomCardHtml(m, tasks); }).join('') + '</div>';
+    var rl = $('btnMembersReload');
+    if (rl) rl.onclick = function () {
+      if (!S.token) { toast('먼저 설정에서 연결해 주세요'); return; }
+      Promise.all([loadStatus(), loadTasks(true), loadBridge(true), loadArtifacts(true)]).then(function () {
+        renderMembers(true); toast('작업실을 새로고침했어요');
+      });
+    };
+    var jb = $('btnMembersJarvis');
+    if (jb) jb.onclick = function () { openJarvis(); };
+    Array.prototype.forEach.call(box.querySelectorAll('[data-vac]'), function (b) {
+      b.onclick = function () { S.gptVac = b.dataset.vac; lsset('aico40_gptvac', S.gptVac); renderMembers(true); };
     });
   }
 
@@ -2898,7 +3662,9 @@
       b.onclick = function () { setTheme(b.dataset.mode); };
     });
     $('themeNow').textContent = document.documentElement.getAttribute('data-theme') === 'light' ? '라이트' : '다크';
-    $('localInfo').textContent = '이 브라우저에 저장된 것: 연결 토큰, 안 읽음 표시, 화면 모드. 업무 보드는 저장소의 tasks.json에 저장돼요. 저장소에 있는 대화는 지워지지 않아요.';
+    renderGeminiCard();
+    syncJarvisGeminiBanner();
+    $('localInfo').textContent = '이 브라우저에 저장된 것: 연결 토큰, Gemini API 키(선택), 안 읽음 표시, 화면 모드. 업무 보드는 저장소의 tasks.json에 저장돼요. 저장소에 있는 대화는 지워지지 않아요.';
   }
 
   function saveToken() {
@@ -3068,6 +3834,7 @@
     var atts = S.pendingAtts.slice();
     if ((!t && !atts.length) || !S.room || S.sending) return;
     if (!S.token) { toast('지금은 보낼 수 없어요'); return; }
+    if (t) t = expandChatCommand(t);
     S.sending = true;
     $('btnSend').disabled = true;
     var input = $('msgInput');
@@ -3169,16 +3936,69 @@
     t.style.height = Math.min(132, t.scrollHeight) + 'px';
   }
 
-  /* ── / 명령어 (방별 슬래시 명령) ──────────────────────── */
+  /* ── / 명령어 (v63: 전역 명령 + 방별 명령) ─────────────────
+     전역 명령은 어느 방에서나 뜨고, 보낼 때 [CMD:코드] 내용 으로 바뀌어 그 방에 댓글로 올라간다.
+     /제목·/블로그(code 없음)는 기존처럼 그 방 전용으로 그대로 보낸다. */
   var SLASH = [
+    { cmd: '/업무', scope: 'global', code: 'task', icon: '📋',
+      desc: '일 시키기 — 뮤즈에게 접수해요 (예: /업무 랭킹킹 글 5개 검수)' },
+    { cmd: '/일정', scope: 'global', code: 'schedule', icon: '📅',
+      desc: '일정 추가·변경 — (예: /일정 내일 08:00 랭킹킹 점검 30분)' },
+    { cmd: '/브리핑', scope: 'global', code: 'report', icon: '📊',
+      desc: '오늘 종합 보고 — 오늘 일정·업무·결과물을 한번에' },
+    { cmd: '/결과물', scope: 'global', code: 'artifacts', icon: '📁',
+      desc: '결과물 목록 — (예: /결과물 T-001)' },
+    { cmd: '/다이어그램', scope: 'global', code: 'diagram', icon: '📐',
+      desc: '그림·도식으로 설명해 달라고 하기 — (예: /다이어그램 랭킹킹 구조)' },
+    { cmd: '/검수', scope: 'global', code: 'review', icon: '🔎',
+      desc: '검수 요청 — (예: /검수 T-001 또는 /검수 PR #74)' },
+    { cmd: '/긴급', scope: 'global', code: 'urgent', icon: '🚨',
+      desc: '급한 일 — 뮤즈가 가장 먼저 처리한다고 표시해요' },
+    { cmd: '/열기', scope: 'global', code: 'open', icon: '📂',
+      desc: '결과물 경로를 열어 보기 — (예: /열기 artifacts/2026-12-21/welcome-guide.md)' },
+    { cmd: '/지시', scope: 'global', code: 'muse', icon: '✨',
+      desc: '뮤즈 총괄에게 바로 지시하기' },
+    { cmd: '/할일', scope: 'global', code: 'task', alias: true, icon: '📋', desc: '/업무 와 같아요' },
+    { cmd: '/스케줄', scope: 'global', code: 'schedule', alias: true, icon: '📅', desc: '/일정 과 같아요' },
+    { cmd: '/보고', scope: 'global', code: 'report', alias: true, icon: '📊', desc: '/브리핑 과 같아요' },
+    { cmd: '/산출물', scope: 'global', code: 'artifacts', alias: true, icon: '📁', desc: '/결과물 과 같아요' },
     { cmd: '/제목', room: '동화', icon: '📖',
       desc: '다음 동화 제목 후보 3개 + 썸네일 문구 2개(8자 이내) + 제미나이 원작·저작권 확인' },
     { cmd: '/블로그', room: '랭킹킹', icon: '🛒',
       desc: '이번 주 가격 내린 상품 TOP 10 네이버 블로그 초안 (item/ 링크 포함)' }
   ];
+  function slashGlobal() { return SLASH.filter(function (c) { return !c.room; }); }
   function slashFor(title) {
     var t = String(title || '');
-    return SLASH.filter(function (c) { return t.indexOf(c.room) >= 0; });
+    return slashGlobal().concat(SLASH.filter(function (c) { return c.room && t.indexOf(c.room) >= 0; }));
+  }
+  function slashButtonsHtml(list) {
+    return list.map(function (c, i) {
+      return '<button type="button" data-cmd="' + esc(c.cmd) + '" class="' + (i === 0 ? 'on' : '') + '">' +
+        '<span class="sp-ic">' + c.icon + '</span>' +
+        '<span class="sp-tx"><b>' + esc(c.cmd) + '</b><small>' + esc(c.desc) + '</small></span></button>';
+    }).join('');
+  }
+  function parseSlashCommand(text) {
+    var t = String(text || '').trim();
+    var m = /^\/([^\s]+)(?:\s+([\s\S]*))?$/.exec(t);
+    if (!m) return null;
+    var name = '/' + m[1];
+    var args = String(m[2] || '').trim();
+    var hit = null;
+    for (var i = 0; i < SLASH.length; i++) if (SLASH[i].cmd === name) { hit = SLASH[i]; break; }
+    if (!hit) return null;
+    return { cmd: hit, name: name, args: args, code: hit.code || '', room: hit.room || '' };
+  }
+  /* 단톡 입력창에서 보낼 때 전역 / 명령을 [CMD:코드] 내용 으로 바꾼다. */
+  function expandChatCommand(text) {
+    var t = String(text || '').trim();
+    var p = parseSlashCommand(t);
+    if (!p || !p.code) return t;
+    var args = p.args;
+    if (p.code === 'report' && !args) args = '오늘';
+    if (!args) return t;
+    return '[CMD:' + p.code + '] ' + args;
   }
   var slashIdx = 0;
   function updateSlash() {
@@ -3192,24 +4012,12 @@
     var list = slashFor(S.room && S.room.title);
     slashIdx = 0;
     hideMention();
-    if (!list.length) {
-      /* 이 방에 쓸 수 있는 명령어가 없을 때의 안내 */
-      pop.innerHTML = '<div class="sp-head">이 방에는 전용 명령어가 없어요</div>' +
-        '<div class="sp-empty">' + SLASH.map(function (c) {
-          return '<b>' + esc(c.cmd) + '</b> — ' + esc(c.room) + '방';
-        }).join('<br>') + '</div>';
-      pop.dataset.n = '0';
-      pop.hidden = false;
-      return;
-    }
-    var shown = q ? list.filter(function (c) { return c.cmd.slice(1).toLowerCase().indexOf(q) === 0; }) : list.slice();
-    var head = '이 방에서 쓸 수 있는 명령어';
-    if (!shown.length) { shown = list.slice(); head = '“/' + esc(q) + '” 대신 이 명령어를 써요'; }
-    pop.innerHTML = '<div class="sp-head">' + head + '</div>' + shown.map(function (c, i) {
-      return '<button type="button" data-cmd="' + esc(c.cmd) + '" class="' + (i === 0 ? 'on' : '') + '">' +
-        '<span class="sp-ic">' + c.icon + '</span>' +
-        '<span class="sp-tx"><b>' + esc(c.cmd) + '</b><small>' + esc(c.desc) + '</small></span></button>';
-    }).join('');
+    var shown = q ? list.filter(function (c) { return c.cmd.slice(1).toLowerCase().indexOf(q) === 0; }) : list;
+    var head = q
+      ? (shown.length ? '“/' + m[2] + '” 명령어' : '“/' + m[2] + '” 대신 이 명령어를 써요')
+      : '어디서나 쓰는 명령어 (/업무 · /일정 · /브리핑 …)';
+    if (!shown.length) shown = list.slice();
+    pop.innerHTML = '<div class="sp-head">' + esc(head) + '</div>' + slashButtonsHtml(shown);
     pop.dataset.n = String(shown.length);
     pop.hidden = false;
     Array.prototype.forEach.call(pop.querySelectorAll('button'), function (b) {
@@ -3259,23 +4067,1840 @@
       }
       return;
     }
+    if (S.tab === 'artifacts') {
+      renderArtifacts(false);
+      if (S.token && !S.artLoading && Date.now() - (S.artAt || 0) > ART_CACHE_MS) loadArtifacts(true);
+      return;
+    }
     if (S.tab !== 'chat' && S.tab !== 'members') return;
     if (!S.token) return;
     if (S.tab === 'chat' && S.room) {
       refreshRoom();
       if (Date.now() - S.lastListAt > 24000) { S.lastListAt = Date.now(); refreshRooms(); }
+      loadTasks(false);   /* 빠른 명령 칩(막힘·검수 대기) 갱신용 — 60초 캐시 */
     } else {
       S.lastListAt = Date.now();
       refreshRooms();
     }
     if (Date.now() - lastStatusAt > 15000) {
       lastStatusAt = Date.now();
-      loadStatus().then(function () { if (S.tab === 'members') renderMembers(); if (S.room) renderRoomHead(); });
+      loadStatus().then(function () {
+        if (S.tab === 'members') { loadBridge(false); loadTasks(false); loadArtifacts(false); renderMembers(false); }
+        if (S.room) renderRoomHead();
+      });
     }
   }
   function startPolling() {
     if (pollTimer) clearInterval(pollTimer);
     pollTimer = setInterval(tick, POLL_MS);
+  }
+
+  /* ══ v63: ✨ 뮤즈 자비스 · 음성 · 9인 다리 · 실시간 작업실 ══════════════════
+     · 우상단 ✨ 뮤즈 버튼 / Ctrl+K·Cmd+K / ?jarvis=1 / Escape
+     · 빠른 버튼: 오늘 일정 · 누가 일해? · 풀어줄 것 · 최근 결과물 · 실시간 작업실
+     · 🎙️ SpeechRecognition(ko-KR) 음성 입력(지원 브라우저만, 설정 저장)
+     · 🔊 speechSynthesis 읽기(기본 켜짐, 설정 저장)
+     · 지시 → bridge/to-<대상>.json 에 BR-YYYYMMDD-NNN 추가(409 재시도)
+              + tasks.json 업무 카드 + 방 이슈 [CMD:jarvis] 댓글
+     · 전역 / 명령 자동완성(단톡 입력창·자비스 창), 입력창 위 빠른 명령 칩 */
+  var JARVIS_TTS_KEY = 'aico63_tts';
+  var JARVIS_AUTO_KEY = 'aico63_autolisten';
+  var JARVIS_TARGET_KEY = 'aico63_target';
+  var JARVIS_AUTOSEND_KEY = 'aico65_autosend';
+  var JARVIS_SEND_DELAY_MS = 1500;   /* v66: 음성 자동 전송 전 1.5초 카운트다운 */
+  var JARVIS_POLL_MS = 5000;         /* v66: 방 새 답글 확인 간격 */
+  var JARVIS_POLL_MAX = 6;           /* v66: 최대 6회(30초) */
+  var BRIDGE_CACHE_MS = 60000;
+  var BRIDGE_MAX_RETRY = 3;
+
+  function jarvisTtsOn() { return ls(JARVIS_TTS_KEY, '1') !== '0'; }
+  function jarvisAutoOn() { return ls(JARVIS_AUTO_KEY, '0') === '1'; }
+  function jarvisAutoSendOn() { return ls(JARVIS_AUTOSEND_KEY, '1') !== '0'; }
+  function speechRecCtor() { return window.SpeechRecognition || window.webkitSpeechRecognition || null; }
+  function voiceInputSupported() { return !!speechRecCtor(); }
+  function ttsSupported() { return typeof window.speechSynthesis !== 'undefined' && typeof window.SpeechSynthesisUtterance !== 'undefined'; }
+  function kstNowIso() {
+    var d = new Date(Date.now() + 9 * 3600 * 1000);
+    return d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1) + '-' + pad(d.getUTCDate()) + 'T' +
+      pad(d.getUTCHours()) + ':' + pad(d.getUTCMinutes()) + ':' + pad(d.getUTCSeconds()) + '+09:00';
+  }
+  function kstYmd() { var p = kstNowParts(); return '' + p.y + pad(p.m) + pad(p.d); }
+  function assigneeLabel(key) {
+    var a = TASK_ASSIGNEES[normAssignee(key)];
+    return a ? (a.emoji + ' ' + a.label) : (key || '담당 미정');
+  }
+
+  /* ── 직통 다리 데이터 ── */
+  function bridgeFileName(id) { return id === 'results' ? 'results.json' : ('to-' + id + '.json'); }
+  function bridgePath(id) { return 'bridge/' + bridgeFileName(id); }
+  function parseBridgeDoc(j) {
+    var doc = null;
+    try { doc = JSON.parse(b64ToText((j && j.content) || '')); } catch (e) { doc = null; }
+    if (!doc || typeof doc !== 'object') doc = { schemaVersion: 1, updatedAt: null, items: [] };
+    if (!Array.isArray(doc.items)) doc.items = [];
+    doc.schemaVersion = doc.schemaVersion || 1;
+    return doc;
+  }
+  function bridgeItems(id) {
+    var b = S.bridge && S.bridge[id];
+    return (b && Array.isArray(b.items)) ? b.items : [];
+  }
+  function loadBridge(force) {
+    if (!S.token) return Promise.resolve(null);
+    if (S.bridgeLoading && S._bridgeLoading) return S._bridgeLoading;
+    if (!force && S.bridgeAt && Date.now() - S.bridgeAt < BRIDGE_CACHE_MS) return Promise.resolve(S.bridge);
+    S.bridgeLoading = true;
+    S._bridgeLoading = Promise.all(BRIDGE_FILES.map(function (id) {
+      return gh('/repos/' + REPO + '/contents/' + bridgePath(id) + '?ref=main').then(function (j) {
+        S.bridge[id] = parseBridgeDoc(j);
+        S.bridgeSha[id] = (j && j.sha) || null;
+        return true;
+      }).catch(function () { return false; });
+    })).then(function () {
+      S.bridgeLoading = false; S._bridgeLoading = null; S.bridgeAt = Date.now();
+      if (S.tab === 'members') renderMembers(false);
+      return S.bridge;
+    });
+    return S._bridgeLoading;
+  }
+  /* 보내기용: 다리 파일 10개를 엄격하게 새로 읽는다(404는 빈 문서로). 오류는 위로 던진다. */
+  function bridgeFetchAllStrict() {
+    return Promise.all(BRIDGE_FILES.map(function (id) {
+      return gh('/repos/' + REPO + '/contents/' + bridgePath(id) + '?ref=main').then(function (j) {
+        S.bridge[id] = parseBridgeDoc(j); S.bridgeSha[id] = (j && j.sha) || null;
+        return id;
+      }).catch(function (e) {
+        if (e && e.status === 404) {
+          S.bridge[id] = { schemaVersion: 1, updatedAt: null, items: [] }; S.bridgeSha[id] = null; return id;
+        }
+        throw e;
+      });
+    }));
+  }
+  function nextBridgeId() {
+    var prefix = 'BR-' + kstYmd() + '-';
+    var max = 0;
+    BRIDGE_FILES.forEach(function (id) {
+      bridgeItems(id).forEach(function (it) {
+        var s = String((it && it.id) || '');
+        if (s.indexOf(prefix) === 0) {
+          var n = parseInt(s.slice(prefix.length), 10);
+          if (n > max) max = n;
+        }
+      });
+    });
+    var s = String(max + 1);
+    while (s.length < 3) s = '0' + s;
+    return prefix + s;
+  }
+  function bridgeTypeFor(target, code) {
+    if (target === 'muse') return 'jarvis';
+    var allowed = BRIDGE_TYPES[target] || ['other'];
+    var want = code && BRIDGE_CMD_TYPE[code];
+    if (want && allowed.indexOf(want) >= 0) return want;
+    if (code && allowed.indexOf(code) >= 0) return code;
+    return 'other';
+  }
+  /* bridge/to-<target>.json 에 요청 1개 추가. GET 최신 sha → PUT, 409면 다시 읽어 최대 3회 재시도. */
+  function bridgeSend(target, text, opts) {
+    opts = opts || {};
+    if (!S.token) { var e0 = new Error('no-token'); e0.status = 0; return Promise.reject(e0); }
+    if (BRIDGE_IDS.indexOf(target) < 0) { var e1 = new Error('unknown-target'); e1.status = 400; return Promise.reject(e1); }
+    var retries = 0;
+    function attempt() {
+      return bridgeFetchAllStrict().then(function () {
+        var doc = S.bridge[target];
+        if (!doc) { doc = { schemaVersion: 1, updatedAt: null, items: [] }; S.bridge[target] = doc; }
+        if (!Array.isArray(doc.items)) doc.items = [];
+        var now = kstNowIso();
+        var id = nextBridgeId();
+        var item = {
+          id: id, from: bridgeFromOf(target), to: target, type: bridgeTypeFor(target, opts.code),
+          title: oneLine(text, 48) || (BRIDGE_META[target].label + ' 요청'), instructions: String(text || ''),
+          files: Array.isArray(opts.files) ? opts.files : [],
+          priority: opts.priority === 'urgent' ? 'urgent' : 'normal',
+          status: 'pending', createdAt: now, approvedScope: null, updatedAt: now
+        };
+        var outDoc = copyObj(doc);
+        outDoc.items = doc.items.concat([item]);
+        outDoc.updatedAt = now;
+        var body = {
+          message: 'bridge: ' + id + ' 요청 추가 (' + item.from + '→' + target + ')',
+          branch: 'main',
+          content: textToB64(JSON.stringify(outDoc, null, 2) + '\n')
+        };
+        if (S.bridgeSha[target]) body.sha = S.bridgeSha[target];
+        return gh('/repos/' + REPO + '/contents/' + bridgePath(target), { method: 'PUT', body: body }).then(function (res) {
+          S.bridge[target] = outDoc;
+          if (res && res.content && res.content.sha) S.bridgeSha[target] = res.content.sha;
+          S.bridgeAt = Date.now();
+          return { item: item, doc: outDoc };
+        }).catch(function (e) {
+          if (e && e.status === 409 && retries < BRIDGE_MAX_RETRY) { retries++; return attempt(); }
+          throw e;
+        });
+      });
+    }
+    return attempt();
+  }
+
+  /* ── 멤버 상태(실시간 작업실) ── */
+  function memberStatusEntry(m) {
+    var st = S.status || {};
+    var members = st.members || {};
+    for (var i = 0; i < (m.statusKeys || []).length; i++) {
+      var k = m.statusKeys[i];
+      if (members[k]) return members[k];
+    }
+    return {};
+  }
+  function memberWorkState(m) {
+    var e = memberStatusEntry(m);
+    var items = bridgeItems(m.id);
+    var pending = items.filter(function (x) { return x && x.status === 'pending'; }).length;
+    var inprog = items.filter(function (x) { return x && x.status === 'in_progress'; }).length;
+    var status = String(e.status || '').toLowerCase();
+    var typing = false;
+    var keys = m.statusKeys || [m.id];
+    S.rooms.forEach(function (r) { (r.typing || []).forEach(function (n) { if (keys.indexOf(n) >= 0) typing = true; }); });
+    if (S.room) (S.room.typing || []).forEach(function (n) { if (keys.indexOf(n) >= 0) typing = true; });
+    var vac = m.id === 'bird' && gptVacation();
+    var login = m.id === 'antigravity' && geminiLoginNeeded();
+    var label, cls;
+    if (login || status === 'login_needed') { label = '🔴 로그인 필요'; cls = 'vacation'; }
+    else if (vac || status === 'vacation') { label = '🟠 휴가 중'; cls = 'vacation'; }
+    else if (status === 'working' || typing || inprog > 0) { label = '🟢 일하는 중'; cls = 'typing'; }
+    else if (status === 'external' || m.id === 'hark' || m.id === 'pickle') { label = '⚪ 외부 대기'; cls = ''; }
+    else { label = '⚪ 대기 중'; cls = ''; }
+    return { label: label, cls: cls, pending: pending, inprog: inprog, entry: e };
+  }
+  function memberTasksOf(m, tasks) {
+    var asg = m.taskAssignee || [m.id];
+    return (tasks || []).filter(function (t) { return asg.indexOf(normAssignee(t.assignee)) >= 0; });
+  }
+  function memberArtifactsOf(m) {
+    var names = (m.artBy || [m.id]).map(function (x) { return String(x).toLowerCase(); });
+    return (S.artItems || []).filter(function (a) {
+      var by = String((a && a.by) || '').trim().toLowerCase();
+      return by && names.indexOf(by) >= 0;
+    }).slice().sort(function (a, b) {
+      return new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime();
+    }).slice(0, 2);
+  }
+  function workroomCardHtml(m, tasks) {
+    var st = memberWorkState(m);
+    var mine = memberTasksOf(m, tasks);
+    var rank = { in_progress: 0, in_review: 1, blocked: 2, waiting_human: 3, planned: 4 };
+    var active = mine.filter(function (t) { return Object.prototype.hasOwnProperty.call(rank, normStatus(t.status)); })
+      .slice().sort(function (a, b) { return rank[normStatus(a.status)] - rank[normStatus(b.status)]; });
+    var pendingItems = bridgeItems(m.id).filter(function (x) { return x && x.status === 'pending'; });
+    var arts = memberArtifactsOf(m);
+    var e = st.entry || {};
+    var rows = '<div class="jt-row"><span>🌉 다리 요청</span><b>' + (st.pending ? '대기 ' + st.pending + '개' : (st.inprog ? '진행 ' + st.inprog + '개' : '없음')) + '</b></div>' +
+      '<div class="jt-row"><span>🕒 최근 활동</span><b>' + esc(relTime(e.last_activity_at)) + '</b></div>' +
+      (e.room ? '<div class="jt-row"><span>📍 요즘 방</span><b>' + esc(e.room) + '</b></div>' : '');
+    var logHtml = '';
+    active.slice(0, 3).forEach(function (t) {
+      var sm = taskStatusMeta(t.status);
+      logHtml += '<li>' + sm.emoji + ' <b>' + esc(t.id) + '</b> ' + esc(oneLine(t.title, 36)) + ' <small>' + esc(sm.label) + '</small></li>';
+    });
+    pendingItems.slice(0, 2).forEach(function (x) {
+      logHtml += '<li>🌉 <b>' + esc(x.id || '') + '</b> ' + esc(oneLine(x.title || x.instructions || '', 36)) + ' <small>대기</small></li>';
+    });
+    var artHtml = arts.length ? arts.map(function (a) {
+      var tm = artTypeMeta(artKindOf(a));
+      return '<button type="button" class="jt-art" data-art-path="' + esc(a.path) + '" data-art-id="' + esc(a.id) + '" title="눌러서 결과물 열기">' +
+        '<span aria-hidden="true">' + tm.icon + '</span><span>' + esc(oneLine(a.title, 30)) + '</span></button>';
+    }).join('') : '<span class="jt-none">최근 결과물 없음</span>';
+    return '<article class="jt-card" data-member="' + m.id + '" style="--who:' + m.color + ';--who-bg:' + m.color + '22;--who-bd:' + m.color + '77">' +
+      '<div class="jt-top">' +
+        '<span class="jt-av" aria-hidden="true">' + m.emoji + '</span>' +
+        '<div class="jt-id"><b class="jt-name">' + esc(m.name) + '</b><small>' + esc(m.role) + ' · ' + esc(m.cli) + '</small></div>' +
+        '<span class="badge jt-state ' + st.cls + '">' + esc(st.label) + '</span>' +
+      '</div>' +
+      '<div class="jt-rows">' + rows + '</div>' +
+      (logHtml ? '<ul class="jt-log">' + logHtml + '</ul>' : '<p class="jt-none">지금 맡은 일이 없어요.</p>') +
+      '<div class="jt-arts">' + artHtml + '</div>' +
+      '<div class="jt-actions">' +
+        '<button type="button" class="btn sm primary jt-ask" data-jv-ask="' + m.id + '">💬 이 멤버에게 바로 시키기</button>' +
+        (m.id === 'bird' ? '<button type="button" class="btn sm ghost jt-vac" data-vac="' + (gptVacation() ? 'off' : 'on') + '">' + (gptVacation() ? '근무 중으로' : '휴가 중으로') + '</button>' : '') +
+      '</div>' +
+    '</article>';
+  }
+
+  /* ── 단톡 입력창 위 빠른 명령 칩 ── */
+  function renderQuickChips() {
+    var box = $('quickChips');
+    if (!box || !S.room) return;
+    var tasks = (S.tasksDoc && S.tasksDoc.tasks) || [];
+    var blocked = tasks.filter(function (t) { return normStatus(t.status) === 'blocked'; });
+    var review = tasks.filter(function (t) { return normStatus(t.status) === 'in_review'; });
+    var sig = [S.room.number, blocked.map(function (t) { return t.id; }).join(','), review.map(function (t) { return t.id; }).join(','), S.token ? 1 : 0].join('|');
+    if (sig === S._quickSig) return;
+    S._quickSig = sig;
+    var html = '<button type="button" class="quick-chip" data-qc="report">📊 오늘 브리핑</button>' +
+      '<button type="button" class="quick-chip" data-qc="retry"' + (blocked.length ? '' : ' disabled') + '>⛔ 막힌 작업 재요청' + (blocked.length ? ' ' + blocked.length : '') + '</button>' +
+      '<button type="button" class="quick-chip" data-qc="task">🛒 랭킹킹 점검</button>' +
+      (review.length ? '<button type="button" class="quick-chip" data-qc="review">🔎 검수 대기 ' + review.length + '</button>' : '') +
+      '<button type="button" class="quick-chip" data-qc="schedule">📅 오늘 일정</button>';
+    box.innerHTML = html;
+    Array.prototype.forEach.call(box.querySelectorAll('[data-qc]'), function (b) {
+      b.onclick = function () {
+        if (b.disabled) return;
+        var k = b.dataset.qc;
+        if (k === 'report') sendMessage('[CMD:report] 오늘');
+        else if (k === 'retry') { if (blocked.length) sendMessage('[CMD:retry] ' + blocked[0].id); }
+        else if (k === 'task') sendMessage('[CMD:task] 랭킹킹 점검');
+        else if (k === 'review') { if (review.length) sendMessage('[CMD:review] ' + review[0].id); }
+        else if (k === 'schedule') { goTab('work'); setWorkSub('schedule'); }
+      };
+    });
+  }
+
+  /* ── 자비스 창 ── */
+  function jarvisMsg(text) { var m = $('jarvisMsg'); if (m) m.textContent = text || ''; }
+  function jarvisAutoGrow() {
+    var t = $('jarvisInput'); if (!t) return;
+    t.style.height = 'auto';
+    t.style.height = Math.min(96, t.scrollHeight) + 'px';
+  }
+  function jarvisSpeak(text) {
+    if (!jarvisTtsOn() || !ttsSupported()) return;
+    jarvisSpeakForce(text);
+  }
+  /* v67: 사용자가 🔊 다시 듣기를 누른 경우처럼 토글과 상관없이 바로 읽어 준다 */
+  function jarvisSpeakForce(text) {
+    if (!ttsSupported()) return;
+    var t = String(text || '').replace(/[\uD800-\uDFFF]+/g, '').replace(/\s+/g, ' ').trim();
+    if (!t) return;
+    try {
+      if (window.speechSynthesis.speaking || window.speechSynthesis.pending) window.speechSynthesis.cancel();
+      var u = new window.SpeechSynthesisUtterance(t.slice(0, 400));
+      u.lang = 'ko-KR'; u.rate = 1.02; u.pitch = 1;
+      window.speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+  /* v67: 모바일 크롬은 비동기 응답 뒤의 speechSynthesis.speak를 막을 때가 있어,
+     보내기 클릭(사용자 손짓) 직후에 무음(volume 0) 한 마디로 엔진을 깨워 둔다. */
+  function jarvisTtsWarmup() {
+    if (!jarvisTtsOn() || !ttsSupported()) return;
+    try {
+      var ss = window.speechSynthesis;
+      if (ss.speaking || ss.pending) return;
+      var u = new window.SpeechSynthesisUtterance('.');
+      u.lang = 'ko-KR'; u.rate = 10; u.pitch = 1; u.volume = 0;
+      ss.speak(u);
+    } catch (e) {}
+  }
+  function jarvisPrint(html, opts) {
+    opts = opts || {};
+    var box = $('jarvisOut'); if (!box) return;
+    var el = document.createElement('div');
+    el.className = 'jv-card' + (opts.cls ? ' ' + opts.cls : '');
+    el.innerHTML = html;
+    box.appendChild(el);
+    box.scrollTop = box.scrollHeight;
+    S.jarvisLog.push(el);
+    if (S.jarvisLog.length > 30) { var old = S.jarvisLog.shift(); if (old && old.remove) old.remove(); }
+    if (opts.say != null) jarvisSpeak(opts.say);
+    else if (opts.speak) {
+      var tmp = document.createElement('div'); tmp.innerHTML = html;
+      jarvisSpeak(tmp.textContent || '');
+    }
+  }
+  function jarvisConnectCard() {
+    return '<b>🔗 연결이 필요해요</b>' +
+      '<p class="jv-p">비공개 저장소 aico-office와 연결하면 뮤즈 자비스가 일정·업무·결과물을 읽고 9명에게 지시를 보낼 수 있어요.</p>' +
+      '<div class="jv-actions"><button type="button" class="btn sm primary" data-jv-go="settings">설정에서 연결하기</button></div>';
+  }
+
+  /* 🎙️ 음성 입력 (v65: 권한 선확인 · continuous=true 연속 듣기 · final/interim 분리 누적 · 끊기면 안내) */
+  var jarvisRecog = null, jarvisListening = false, jarvisStarting = false;
+  var JARVIS_MIC_BLOCKED_MSG = "🎙️ 앱 안 창에선 마이크가 막혀 있어요. 우측 상단 메뉴 → 'Chrome으로 열기'로 열거나, 아래 입력창을 눌러 휴대폰 키보드 마이크(🎙️)로 말씀해 주세요!";
+  var JARVIS_MIC_NOMIC_MSG = '🎙️ 마이크 장치를 찾지 못했어요. 아래 입력창을 눌러 휴대폰 키보드 마이크(🎙️)로 말씀해 주세요!';
+  var JARVIS_MIC_PAUSED_MSG = '입력이 일시 정지됐어요. 이어 말하려면 🎙️ 한 번 더 눌러 주세요';
+  /* 두 음성 조각을 자연스럽게 이어 붙인다 (이미 공백이 있으면 그대로). */
+  function speechJoin(a, b) {
+    a = String(a == null ? '' : a); b = String(b == null ? '' : b);
+    if (!a) return b.replace(/^\s+/, '');
+    if (!b) return a;
+    if (/\s$/.test(a) || /^\s/.test(b)) return a + b;
+    return a + ' ' + b;
+  }
+  /* v66: 🎙️ 한국어 음성 인식 후처리 — 자주 틀리는 이름·용어 보정.
+     · 랭킹 킹→랭킹킹, 안티 그래비티→안티그래비티
+     · 지피티·쥐피티→GPT, 비클·피크→피클(호칭/단독 문맥), 피클이→피클
+     · 유즈·뮤주→뮤즈, 하쿠→하크 */
+  function speechFix(text) {
+    var s = String(text == null ? '' : text);
+    if (!s) return '';
+    s = s.replace(/랭킹\s*킹/g, '랭킹킹');
+    s = s.replace(/안티\s*그래비티/g, '안티그래비티');
+    s = s.replace(/(^|\s)(?:지피티|쥐피티)(?=이|한테|에게|가|는|도|랑|와|하고|만|에|$|\s*$)/g, '$1GPT');
+    s = s.replace(/(^|\s)(?:비클|피크)(?=이|한테|에게|가|는|도|랑|와|하고|만|에|$|\s*$)/g, '$1피클');
+    s = s.replace(/피클이(?=\s|$|한테|에게|가|는|도|랑|와|하고|만|에)/g, '피클');
+    s = s.replace(/(^|\s)(?:유즈|뮤주)(?=이|한테|에게|가|는|도|랑|와|하고|만|에|$|\s*$)/g, '$1뮤즈');
+    s = s.replace(/(^|\s)하쿠(?=이|한테|에게|가|는|도|랑|와|하고|만|에|$|\s*$)/g, '$1하크');
+    return s;
+  }
+  function setJarvisMicUi(on) {
+    var b = $('jarvisMic'); if (!b) return;
+    b.classList.toggle('on', !!on);
+    b.classList.toggle('listening', !!on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    b.textContent = on ? '⏹️' : '🎙️';
+    b.setAttribute('aria-label', on ? '듣기 멈추기' : '말해서 입력');
+    b.setAttribute('title', on ? '눌러서 멈추기' : '눌러서 말하기');
+    var inp = $('jarvisInput');
+    if (inp) inp.classList.toggle('listening', !!on);
+  }
+  function stopJarvisListen(why) {
+    jarvisStarting = false;
+    var r = jarvisRecog;
+    if (r) {
+      try { r.__aicoManualStop = true; } catch (e) {}
+      /* 자비스 창을 닫아서 멈추는 경우엔 자동 전송하지 않는다. */
+      if (why === 'close') { try { r.__aicoClose = true; } catch (e) {} }
+      try { r.stop(); } catch (e) {}
+    }
+    jarvisListening = false;
+    setJarvisMicUi(false);
+  }
+  /* v66: 말이 끝나고 자동 전송 — 바로 보내지 않고 1.5초 카운트다운 + [지금 취소]를 띄운다.
+     카운트다운 중 취소를 누르면 전송하지 않고 입력창에 남겨 수정할 수 있게 둔다. */
+  var jarvisSendTimer = null;
+  function jarvisCountdownClear() {
+    if (jarvisSendTimer) { clearTimeout(jarvisSendTimer); jarvisSendTimer = null; }
+  }
+  function jarvisCountdownShow() {
+    var m = $('jarvisMsg'); if (!m) return;
+    m.innerHTML = '⏳ 1.5초 뒤 보내요… <button type="button" class="jv-cancel-send" id="jarvisCancelSend" aria-label="자동 전송 취소">지금 취소</button>';
+    var b = $('jarvisCancelSend');
+    if (b) b.onclick = function (e) { if (e && e.preventDefault) e.preventDefault(); jarvisCancelCountdown(); };
+  }
+  function jarvisCancelCountdown() {
+    jarvisCountdownClear();
+    var m = $('jarvisMsg');
+    if (m) m.textContent = '✏️ 전송을 취소했어요. 입력창에서 고쳐서 다시 보내세요.';
+    var input = $('jarvisInput');
+    if (input) { try { input.focus(); } catch (e) {} }
+  }
+  function jarvisCountdownActive() { return !!jarvisSendTimer; }
+  function jarvisAutoSendTry() {
+    if (!jarvisAutoSendOn()) return false;
+    if (jarvisSendTimer) return true;   /* 이미 카운트다운 중이면 두 번 예약하지 않는다 */
+    var input = $('jarvisInput');
+    var text = input ? String(input.value || '').trim() : '';
+    if (!text || S.jarvisBusy) return false;
+    jarvisCountdownShow();
+    jarvisSendTimer = setTimeout(function () {
+      jarvisSendTimer = null;
+      if (!S.jarvisOpen) { jarvisMsg(''); return; }
+      var cur = $('jarvisInput');
+      if (!cur || !String(cur.value || '').trim()) { jarvisMsg(''); return; }
+      jarvisMsg('');
+      jarvisSend();
+    }, JARVIS_SEND_DELAY_MS);
+    return true;
+  }
+  function startJarvisListen() {
+    var Ctor = speechRecCtor();
+    if (!Ctor) {
+      jarvisMsg(JARVIS_MIC_BLOCKED_MSG);
+      return;
+    }
+    if (jarvisListening || jarvisStarting) {
+      jarvisMsg('');
+      stopJarvisListen('user');
+      /* ⏹️로 끝내면 말한 내용이 있을 때 바로 전송한다(onend가 안 와도 보냄·이미 보냈으면 입력이 비어 무시). */
+      jarvisAutoSendTry();
+      return;
+    }
+    /* v66: 새로 듣기 시작하면 예약된 자동 전송은 조용히 취소한다 */
+    if (jarvisSendTimer) { jarvisCountdownClear(); jarvisMsg(''); }
+    var input = $('jarvisInput');
+    var baseText = input ? String(input.value || '').replace(/\s+$/, '') : '';
+    function beginRecognition() {
+      try {
+        var r = new Ctor();
+        r.lang = 'ko-KR';
+        r.interimResults = true;
+        r.continuous = true;
+        r.maxAlternatives = 1;
+        var finalText = '';
+        var hadError = false;
+        r.__aicoManualStop = false;
+        r.onstart = function () {
+          jarvisStarting = false; jarvisListening = true; setJarvisMicUi(true);
+          jarvisMsg('🎙️ 듣고 있어요. 말씀하세요… (멈추려면 ⏹️)');
+        };
+        /* v65: 확정(final) 문장과 진행(interim) 문장을 따로 누적해,
+           continuous=true로 이어 말해도 앞 문장이 날아가지 않게 한다. */
+        r.onresult = function (ev) {
+          var results = (ev && ev.results) || [];
+          var start = (ev && typeof ev.resultIndex === 'number') ? ev.resultIndex : 0;
+          var interimText = '';
+          for (var i = start; i < results.length; i++) {
+            var res = results[i];
+            var alt = res && res[0];
+            var tx = (alt && alt.transcript != null) ? String(alt.transcript) : '';
+            if (!tx) continue;
+            if (res.isFinal) finalText = speechJoin(finalText, tx);
+            else interimText = speechJoin(interimText, tx);
+          }
+          var spoken = speechJoin(finalText, interimText);
+          if (input) { input.value = speechFix(speechJoin(baseText, spoken)); jarvisAutoGrow(); }
+        };
+        r.onerror = function (ev) {
+          jarvisStarting = false; jarvisListening = false; setJarvisMicUi(false);
+          if (r.__aicoManualStop) { jarvisMsg(''); return; }
+          hadError = true;
+          var code = (ev && ev.error) || '';
+          if (code === 'not-allowed' || code === 'service-not-allowed') jarvisMsg(JARVIS_MIC_BLOCKED_MSG);
+          else if (code === 'no-speech') jarvisMsg('🎙️ 소리가 안 들렸어요. 마이크를 한 번 더 눌러 주세요.');
+          else if (code === 'aborted') jarvisMsg('');
+          else if (code === 'audio-capture') jarvisMsg(JARVIS_MIC_NOMIC_MSG);
+          else jarvisMsg('🎙️ 음성을 듣지 못했어요. 아래 입력창에 글로 적어 주세요.');
+        };
+        r.onend = function () {
+          var wasManual = !!r.__aicoManualStop;
+          var wasClose = !!r.__aicoClose;
+          jarvisStarting = false; jarvisListening = false; setJarvisMicUi(false);
+          if (jarvisRecog === r) jarvisRecog = null;
+          if (wasClose) return;
+          /* v65: ⏹️로 끝냈거나 정상 onend(오류 아님)이고 자동 전송이 켜져 있으면 내용이 있을 때 바로 보낸다.
+             오류 종료·빈 문자열은 보내지 않는다. */
+          if (!hadError && jarvisAutoSendTry()) return;
+          /* ⏹️로 직접 멈췄거나 에러로 끝났으면 안내문을 덮지 않는다. */
+          if (wasManual || hadError) return;
+          /* v65: 모바일 크롬은 continuous 중에도 무음이 길면 스스로 끊긴다.
+             적어 둔 입력값은 그대로 두고, 이어 말하라고 알려 준다. */
+          jarvisMsg(JARVIS_MIC_PAUSED_MSG);
+        };
+        jarvisRecog = r;
+        r.start();
+      } catch (e) {
+        jarvisStarting = false; jarvisListening = false; setJarvisMicUi(false);
+        jarvisMsg(JARVIS_MIC_BLOCKED_MSG);
+      }
+    }
+    jarvisStarting = true;
+    setJarvisMicUi(true);
+    /* 안드로이드 크롬/PWA 첫 클릭 때 권한이 씹히지 않게 getUserMedia로 먼저 허용을 받고 트랙은 바로 끈다 */
+    var md = navigator.mediaDevices;
+    if (md && typeof md.getUserMedia === 'function') {
+      jarvisMsg('🎙️ 마이크 권한을 확인하는 중…');
+      var mp;
+      try { mp = md.getUserMedia({ audio: true }); }
+      catch (e) { jarvisStarting = false; setJarvisMicUi(false); jarvisMsg(JARVIS_MIC_BLOCKED_MSG); return; }
+      Promise.resolve(mp).then(function (stream) {
+        try {
+          if (stream && stream.getTracks) stream.getTracks().forEach(function (t) { try { t.stop(); } catch (e) {} });
+        } catch (e) {}
+        if (!jarvisStarting) return;
+        beginRecognition();
+      }).catch(function (err) {
+        jarvisStarting = false; jarvisListening = false; setJarvisMicUi(false);
+        var nm = (err && err.name) || '';
+        if (nm === 'NotFoundError' || nm === 'DevicesNotFoundError') jarvisMsg(JARVIS_MIC_NOMIC_MSG);
+        else jarvisMsg(JARVIS_MIC_BLOCKED_MSG);
+      });
+    } else {
+      beginRecognition();
+    }
+  }
+
+  /* 자비스 창 안의 / 명령 자동완성 */
+  function hideJarvisSlash() { var p = $('jarvisSlash'); if (p) p.hidden = true; }
+  var jarvisSlashIdx = 0;
+  function jarvisUpdateSlash() {
+    var pop = $('jarvisSlash'), input = $('jarvisInput');
+    if (!pop || !input) return;
+    var pos = input.selectionStart; if (pos == null) pos = input.value.length;
+    var m = input.value.slice(0, pos).match(/(^|\s)\/([^\s\/]{0,12})$/);
+    if (!m) { pop.hidden = true; return; }
+    var q = String(m[2] || '').toLowerCase();
+    var list = slashGlobal();
+    if (S.room && S.room.title) list = list.concat(slashFor(S.room.title).filter(function (c) { return c.room; }));
+    var shown = q ? list.filter(function (c) { return c.cmd.slice(1).toLowerCase().indexOf(q) === 0; }) : list;
+    if (!shown.length) { pop.hidden = true; return; }
+    jarvisSlashIdx = 0;
+    pop.innerHTML = '<div class="sp-head">' + esc(q ? '“/' + m[2] + '” 명령어' : '어디서나 쓰는 / 명령어 — 고르면 아래에 채워져요') + '</div>' + slashButtonsHtml(shown);
+    pop.dataset.n = String(shown.length);
+    pop.hidden = false;
+    Array.prototype.forEach.call(pop.querySelectorAll('button'), function (b) {
+      b.onmousedown = function (e) { e.preventDefault(); jarvisInsertSlash(b.dataset.cmd); };
+      b.onclick = function (e) { e.preventDefault(); jarvisInsertSlash(b.dataset.cmd); };
+    });
+  }
+  function jarvisInsertSlash(cmd) {
+    var input = $('jarvisInput'); if (!input) return;
+    var pos = input.selectionStart; if (pos == null) pos = input.value.length;
+    var before = input.value.slice(0, pos).replace(/(^|\s)\/[^\s\/]{0,12}$/, function (all, sp) { return sp + cmd + ' '; });
+    input.value = before + input.value.slice(pos);
+    input.selectionStart = input.selectionEnd = before.length;
+    input.focus();
+    hideJarvisSlash();
+    jarvisAutoGrow();
+  }
+
+  function jarvisFillTargets() {
+    var sel = $('jarvisTarget'); if (!sel) return;
+    var html = '<option value="auto">✨ 뮤즈 총괄 (자동 추천)</option>' + BRIDGE_IDS.map(function (id) {
+      var m = BRIDGE_META[id];
+      return '<option value="' + id + '">' + m.emoji + ' ' + esc(m.label) + '</option>';
+    }).join('');
+    sel.innerHTML = html;
+    var saved = ls(JARVIS_TARGET_KEY, 'auto');
+    sel.value = (saved === 'auto' || BRIDGE_IDS.indexOf(saved) >= 0) ? saved : 'auto';
+    sel.onchange = function () { lsset(JARVIS_TARGET_KEY, sel.value); };
+  }
+  function jarvisFillRooms() {
+    var sel = $('jarvisRoom'); if (!sel) return;
+    var rooms = S.rooms || [];
+    var cur = sel.value;
+    var html = '<option value="">기록 안 함</option>' + rooms.map(function (r) {
+      return '<option value="' + r.number + '">' + esc(r.title) + '</option>';
+    }).join('');
+    sel.innerHTML = html;
+    var wanted = S.jarvisRoom != null ? S.jarvisRoom : (S.room ? S.room.number : null);
+    var has = function (n) { return rooms.some(function (r) { return String(r.number) === String(n); }); };
+    if (wanted != null && has(wanted)) sel.value = String(wanted);
+    else if (cur && has(cur)) sel.value = cur;
+    else if (rooms.length) {
+      var def = rooms.filter(function (r) { return r.title === '잡담방'; })[0] || rooms[0];
+      sel.value = String(def.number);
+      S.jarvisRoom = def.number;
+    }
+    sel.onchange = function () { S.jarvisRoom = sel.value ? Number(sel.value) : null; };
+  }
+  function jarvisErrText(e) {
+    if (!e) return '알 수 없는 오류';
+    if (e.status === 0 || e.message === 'no-token') return '연결이 필요해요';
+    if (e.status === 409) return '다른 곳에서 먼저 바꿨어요(409 · 3번 다시 시도했어요)';
+    if (e.status === 401 || e.status === 403) return '권한이 없어요(설정의 토큰 권한을 확인해 주세요)';
+    if (e.status === 404) return '파일을 찾지 못했어요(404)';
+    return (e.status ? 'HTTP ' + e.status + ' · ' : '') + (e.message || '오류');
+  }
+  /* ══ v67: 🧠 무료 Google Gemini AI 두뇌 ═══════════════════════════════════════════
+     · 키는 localStorage(aico67_gemini_key)에만 둔다 — 저장소·로그·화면에 절대 노출하지 않는다.
+     · 무료 티어 Flash 모델: 2026-12 기준 공식 문서(ai.google.dev/gemini-api/docs/models·pricing)
+       gemini-3.8-flash(기본, 무료), 폴백 gemini-3.6-flash → gemini-3.5-flash-lite → gemini-3.1-flash-lite.
+       (gemini-2.5-flash는 deprecated되어 gemini-3.5-flash-lite로 자동 라우팅됨)
+     · 엔드포인트: POST https://generativelanguage.googleapis.com/v1beta/models/<model>:generateContent
+       헤더 x-goog-api-key, responseMimeType=application/json + responseSchema, thinkingLevel=LOW. */
+  var GEMINI_KEY_LS = 'aico67_gemini_key';
+  var GEMINI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models/';
+  var GEMINI_MODELS = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
+  var GEMINI_PAGE = 'https://aistudio.google.com/apikey';
+  var JARVIS_HISTORY_TURNS = 6;   /* 최근 자비스 대화 최대 6턴(질문 6 + 답 6=12개) */
+  var geminiMsgState = null;      /* {cls, text} — 설정 카드 상태 메시지 유지용 */
+
+  function geminiKey() { return String(ls(GEMINI_KEY_LS, '') || '').trim(); }
+  function geminiKeyTail(k) { k = String(k || ''); return k.length >= 4 ? k.slice(-4) : ''; }
+  function geminiModelLabel(model) {
+    return String(model || '').replace(/^gemini-/, 'Gemini ').replace(/-/g, ' ')
+      .replace(/\bflash\b/i, 'Flash').replace(/\blite\b/i, 'Lite');
+  }
+  var GEMINI_REPLY_SCHEMA = {
+    type: 'OBJECT',
+    properties: {
+      reply: { type: 'STRING', description: '사장님께 건넬 친근하고 똑똑한 한국어 대답. 핵심만 2~4문장.' },
+      action: { type: 'STRING', enum: ['none', 'bridge', 'task', 'navigate'], description: 'none=대화·질문 답변, bridge=멤버에게 일 전달, task=업무 카드 추가, navigate=화면·방 이동' },
+      target: { type: 'STRING', description: 'bridge일 때: muse|pickle|hark|bird|grok|dot|claude|duet|antigravity' },
+      taskTitle: { type: 'STRING', description: '업무 카드 제목(40자 이내)' },
+      instructions: { type: 'STRING', description: 'bridge일 때 그 멤버에게 전달할 구체적인 지시' },
+      priority: { type: 'STRING', enum: ['normal', 'urgent'], description: '급하면 urgent' },
+      navTarget: { type: 'STRING', description: 'navigate일 때: chat|artifacts|work|board|schedule|members|settings 또는 방 이름' }
+    },
+    required: ['reply', 'action', 'target', 'taskTitle', 'instructions', 'priority', 'navTarget'],
+    propertyOrdering: ['reply', 'action', 'target', 'taskTitle', 'instructions', 'priority', 'navTarget']
+  };
+
+  /* ── 설정 탭 카드: 키 입력·저장·연결 테스트·지우기 ── */
+  function setGeminiMsg(cls, text) {
+    geminiMsgState = { cls: cls || 'info', text: String(text || '') };
+    var m = $('geminiMsg');
+    if (m) { m.className = 'gem-msg ' + geminiMsgState.cls; m.textContent = geminiMsgState.text; }
+  }
+  function renderGeminiCard() {
+    var card = $('geminiCard'); if (!card) return;
+    var key = geminiKey();
+    var state = key
+      ? '<div class="gem-state"><span class="dot on"></span><div><b>두뇌 연결됨</b><small>저장된 키 끝 ' + esc(geminiKeyTail(key)) + ' · 이 브라우저에만 저장</small></div></div>'
+      : '<div class="gem-state"><span class="dot"></span><div><b>아직 연결 안 됨</b><small>키가 없으면 자비스는 기본 규칙 모드로만 대답해요</small></div></div>';
+    var msg = geminiMsgState || (key
+      ? { cls: 'ok', text: '연결됐어요. 자비스 창에서 말해 보세요.' }
+      : { cls: 'info', text: '키는 이 브라우저(localStorage)에만 저장되고 저장소·다른 곳으로 보내지 않아요.' });
+    card.innerHTML = '<h3>🧠 무료 AI 두뇌 (Google Gemini)</h3>' +
+      '<p class="muted small" style="margin-top:0">구글 로그인만으로 무료 발급되는 Gemini API 키를 넣으면 자비스가 어떤 말이든 1~2초 안에 대답해요.</p>' +
+      state +
+      '<label class="field" for="geminiKeyInput" style="margin-top:12px">Gemini API 키</label>' +
+      '<div class="gem-input-row"><input id="geminiKeyInput" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="' + (key ? '새 키로 바꾸려면 여기에 붙여넣기' : 'AIza… 키를 붙여넣기') + '" aria-label="Gemini API 키"></div>' +
+      '<div class="gem-btns">' +
+        '<button type="button" class="btn sm primary" id="btnGemSave">저장</button>' +
+        '<button type="button" class="btn sm" id="btnGemTest">연결 테스트</button>' +
+        '<button type="button" class="btn sm ghost" id="btnGemClear"' + (key ? '' : ' disabled') + '>지우기</button>' +
+        '<a class="btn sm ghost" href="' + GEMINI_PAGE + '" target="_blank" rel="noopener">Gemini API 키 무료 발급 ↗</a>' +
+      '</div>' +
+      '<p class="gem-msg ' + esc(msg.cls) + '" id="geminiMsg" aria-live="polite">' + esc(msg.text) + '</p>' +
+      '<p class="muted small" style="margin:8px 0 0">발급 페이지 주소: <code>aistudio.google.com/apikey</code> — 구글 로그인만 하면 무료 키를 만들 수 있어요.</p>';
+    var inp = $('geminiKeyInput');
+    if (inp) inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); geminiSaveKey(); } });
+    var sv = $('btnGemSave'); if (sv) sv.onclick = geminiSaveKey;
+    var ts = $('btnGemTest'); if (ts) ts.onclick = geminiTestKey;
+    var cl = $('btnGemClear'); if (cl) cl.onclick = geminiClearKey;
+  }
+  /* 자비스 창의 「무료 AI 두뇌 연결」 배너는 Gemini 키가 없을 때만 보인다 */
+  function syncJarvisGeminiBanner() {
+    var b = $('jarvisGemBanner');
+    if (b) b.hidden = !!geminiKey();
+  }
+  function geminiSaveKey() {
+    var inp = $('geminiKeyInput'); if (!inp) return;
+    var v = String(inp.value || '').trim();
+    if (!v) { setGeminiMsg('err', 'Gemini API 키를 입력칸에 붙여넣고 저장을 눌러 주세요.'); return; }
+    if (v.length < 16 || /\s/.test(v)) { setGeminiMsg('err', '키 모양이 아니에요. aistudio.google.com/apikey 에서 받은 Gemini API 키를 그대로 붙여넣어 주세요.'); return; }
+    lsset(GEMINI_KEY_LS, v);
+    inp.value = '';
+    setGeminiMsg('ok', '저장했어요. [연결 테스트]를 눌러 확인해 보세요.');
+    renderGeminiCard();
+    syncJarvisGeminiBanner();
+    toast('🧠 Gemini 키를 저장했어요');
+  }
+  function geminiClearKey() {
+    var had = !!geminiKey();
+    lsset(GEMINI_KEY_LS, '');
+    setGeminiMsg('info', had ? '지웠어요. 이제 자비스는 기본 규칙 모드로 대답해요.' : '저장된 Gemini 키가 없어요.');
+    renderGeminiCard();
+    syncJarvisGeminiBanner();
+    if (had) toast('🧠 Gemini 키를 지웠어요');
+  }
+  function geminiTestKey() {
+    var inp = $('geminiKeyInput');
+    var typed = inp ? String(inp.value || '').trim() : '';
+    var fromInput = !!typed;
+    var key = typed || geminiKey();
+    if (!key) { setGeminiMsg('err', '먼저 Gemini API 키를 넣고 [저장]을 눌러 주세요.'); return; }
+    if (key.length < 16 || /\s/.test(key)) { setGeminiMsg('err', '키 모양이 아니에요. aistudio.google.com/apikey 에서 받은 키를 그대로 붙여넣어 주세요.'); return; }
+    var btn = $('btnGemTest');
+    if (btn) { btn.disabled = true; btn.textContent = '확인 중…'; }
+    setGeminiMsg('info', 'Gemini에 연결해 보는 중…');
+    geminiPing(key).then(function (r) {
+      setGeminiMsg('ok', '✅ 연결됐어요! ' + geminiModelLabel(r.model) + ' 모델이 ' + r.ms + 'ms 만에 대답했어요.' + (fromInput ? ' (키를 저장하려면 [저장]을 누르세요)' : ''));
+    }).catch(function (e) {
+      setGeminiMsg('err', '연결하지 못했어요. ' + geminiErrText(e));
+    }).then(function () {
+      var b2 = $('btnGemTest'); if (b2) { b2.disabled = false; b2.textContent = '연결 테스트'; }
+    });
+  }
+
+  /* ── Gemini REST 호출·오류 안내 ── */
+  function geminiHttpError(status, data) {
+    var msg = (data && data.error && data.error.message) || ('HTTP ' + status);
+    var reason = '';
+    try {
+      ((data && data.error && data.error.details) || []).forEach(function (d) {
+        if (d && d.reason) reason += ' ' + d.reason;
+        if (d && d.errorInfo && d.errorInfo.reason) reason += ' ' + d.errorInfo.reason;
+      });
+    } catch (e) {}
+    var err = new Error(msg);
+    err.status = status; err.geminiMsg = msg; err.geminiReason = reason;
+    return err;
+  }
+  function geminiPost(model, key, body) {
+    return fetch(GEMINI_API_BASE + encodeURIComponent(model) + ':generateContent', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+      body: JSON.stringify(body),
+      cache: 'no-store'
+    }).then(function (res) {
+      return res.text().then(function (txt) {
+        var data = null;
+        try { data = txt ? JSON.parse(txt) : null; } catch (e) {}
+        if (!res.ok) throw geminiHttpError(res.status, data);
+        return data;
+      });
+    });
+  }
+  /* 모델 폴백(404/모델 없음) + thinkingLevel 미지원(400) 시 thinkingConfig만 빼고 1회 재시도 */
+  function geminiCall(key, body) {
+    key = String(key || '').trim();
+    if (!key) { var e0 = new Error('no-key'); e0.status = 0; e0.code = 'no_key'; return Promise.reject(e0); }
+    var idx = 0;
+    function tryModel() {
+      var model = GEMINI_MODELS[idx];
+      return geminiPost(model, key, body).then(function (data) {
+        return { data: data, model: model };
+      }).catch(function (e) {
+        var m1 = String((e && (e.geminiMsg || e.message)) || '') + ' ' + String((e && e.geminiReason) || '');
+        if (e && e.status === 400 && body && body.generationConfig && body.generationConfig.thinkingConfig && /thinking/i.test(m1)) {
+          var b2 = copyObj(body);
+          b2.generationConfig = copyObj(body.generationConfig);
+          delete b2.generationConfig.thinkingConfig;
+          return geminiPost(model, key, b2).then(function (data) { return { data: data, model: model }; });
+        }
+        throw e;
+      }).catch(function (e) {
+        var m2 = String((e && (e.geminiMsg || e.message)) || '');
+        var modelMissing = e && (e.status === 404 || (e.status === 400 && /not found|not supported|unknown model|invalid model|models\//i.test(m2) && !/api[_ ]?key/i.test(m2)));
+        if (modelMissing && idx < GEMINI_MODELS.length - 1) { idx++; return tryModel(); }
+        throw e;
+      });
+    }
+    return tryModel();
+  }
+  function geminiTextOf(data) {
+    if (!data) return '';
+    var cand = (data.candidates && data.candidates[0]) || null;
+    var parts = (cand && cand.content && cand.content.parts) || [];
+    var txt = '';
+    for (var i = 0; i < parts.length; i++) {
+      var p = parts[i];
+      if (p && typeof p.text === 'string' && !p.thought) txt += p.text;
+    }
+    return txt.trim();
+  }
+  function geminiPing(key) {
+    var t0 = Date.now();
+    return geminiCall(key, {
+      contents: [{ role: 'user', parts: [{ text: '연결 테스트입니다. "연결됨"이라고만 한 단어로 답하세요.' }] }],
+      generationConfig: { maxOutputTokens: 512, thinkingConfig: { thinkingLevel: 'LOW' } }
+    }).then(function (res) { return { model: res.model, ms: Date.now() - t0, text: geminiTextOf(res.data) }; });
+  }
+  function geminiErrText(e) {
+    if (!e) return '알 수 없는 오류예요.';
+    if (e.code === 'no_key') return 'Gemini API 키가 없어요. 설정에서 키를 넣어 주세요.';
+    if (e.code === 'empty_reply') return 'Gemini가 빈 답을 보내 왔어요.';
+    var st = Number(e.status || 0);
+    var msg = String(e.geminiMsg || e.message || '');
+    var all = msg + ' ' + String(e.geminiReason || '');
+    if (st === 400 && /api[_ ]?key|API_KEY_INVALID|invalid/i.test(all)) return 'Gemini API 키가 올바르지 않아요. 설정에서 키를 다시 확인해 주세요.';
+    if (st === 401 || st === 403) return 'Gemini API 키에 권한이 없어요(HTTP ' + st + '). 설정에서 키를 다시 확인해 주세요.';
+    if (st === 429) return 'Gemini 무료 한도를 잠시 넘었어요(HTTP 429 · 분당/일일 요청 한도). 잠시 뒤 다시 시도해 주세요.';
+    if (st === 404) return '지금 이 키로 쓸 수 있는 Gemini 모델을 찾지 못했어요(404).';
+    if (st >= 500) return 'Gemini 서버가 잠시 바빠요(HTTP ' + st + '). 잠시 뒤 다시 시도해 주세요.';
+    if (!st) return '인터넷 연결이 끊겼거나 Gemini에 닿지 못했어요(' + (msg || '네트워크 오류') + ').';
+    return 'Gemini 오류(HTTP ' + st + '): ' + msg;
+  }
+  function geminiParseReply(txt) {
+    var raw = String(txt || '').trim();
+    if (!raw) return null;
+    if (/^```/.test(raw)) raw = raw.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '').trim();
+    var obj = null;
+    try { obj = JSON.parse(raw); } catch (e) {
+      var a = raw.indexOf('{'), b = raw.lastIndexOf('}');
+      if (a >= 0 && b > a) { try { obj = JSON.parse(raw.slice(a, b + 1)); } catch (e2) { obj = null; } }
+    }
+    if (!obj || typeof obj !== 'object') return { reply: oneLine(raw, 600), action: 'none', target: '', taskTitle: '', instructions: '', priority: 'normal', navTarget: '' };
+    var action = String(obj.action || 'none').toLowerCase();
+    if (['none', 'bridge', 'task', 'navigate'].indexOf(action) < 0) action = 'none';
+    return {
+      reply: String(obj.reply || '').trim(),
+      action: action,
+      target: String(obj.target || '').trim().toLowerCase(),
+      taskTitle: oneLine(String(obj.taskTitle || ''), 60),
+      instructions: String(obj.instructions || '').trim(),
+      priority: String(obj.priority || '').toLowerCase() === 'urgent' ? 'urgent' : 'normal',
+      navTarget: String(obj.navTarget || '').trim()
+    };
+  }
+
+  /* ── 회사 실시간 컨텍스트 요약 ── */
+  function jarvisGeminiContextText() {
+    var p = kstNowParts();
+    var today = kstTodayKey();
+    var nowMin = p.hh * 60 + p.mm;
+    var lines = [];
+    lines.push('지금: ' + today + ' (' + WEEKDAY_KO[dateKeyDow(today)] + '요일) ' + pad(p.hh) + ':' + pad(p.mm) + ' KST');
+    var occ = { manual: [], auto: [] };
+    try { occ = collectDayOccurrences(today) || occ; } catch (e) {}
+    var manual = occ.manual || [], auto = occ.auto || [];
+    lines.push('오늘 내 일정(' + manual.length + '개): ' + (manual.length ? manual.map(function (o) {
+      return minToHhmm(o.startMin) + ' ' + o.ev.title + (o.ev.assignee ? ' · ' + assigneeLabel(o.ev.assignee) : '') + ' · ' + minText(o.durMin) +
+        (o.done ? ' · 완료' : (o.endMin < nowMin ? ' · 지남' : ' · 남음'));
+    }).join(' / ') : '없음'));
+    lines.push('오늘 자동 루틴(' + auto.length + '개): ' + (auto.length ? auto.map(function (o) {
+      return minToHhmm(o.startMin) + ' ' + o.ev.title + (o.state ? ' · ' + o.state.label : ' · 예정');
+    }).join(' / ') : '없음'));
+    var tasks = (S.tasksDoc && S.tasksDoc.tasks) || [];
+    function tl(list, n) {
+      return list.slice(0, n).map(function (t) { return t.id + ' ' + oneLine(t.title, 40) + ' · ' + assigneeLabel(t.assignee); }).join(' / ');
+    }
+    var prog = tasks.filter(function (t) { return normStatus(t.status) === 'in_progress'; });
+    var rev = tasks.filter(function (t) { return normStatus(t.status) === 'in_review'; });
+    var blk = tasks.filter(function (t) { var s = normStatus(t.status); return s === 'blocked' || s === 'waiting_human'; });
+    var planned = tasks.filter(function (t) { return normStatus(t.status) === 'planned'; });
+    var done = tasks.filter(function (t) { return normStatus(t.status) === 'done'; });
+    lines.push('업무(전체 ' + tasks.length + '개): 진행 ' + prog.length + ' · 검수 ' + rev.length + ' · 막힘/사람대기 ' + blk.length + ' · 대기 ' + planned.length + ' · 완료 ' + done.length);
+    if (prog.length) lines.push('  진행: ' + tl(prog, 8));
+    if (rev.length) lines.push('  검수: ' + tl(rev, 8));
+    if (blk.length) lines.push('  막힘/사람대기: ' + blk.slice(0, 8).map(function (t) {
+      return t.id + ' ' + oneLine(t.title, 40) + (t.blockedReason ? ' (' + oneLine(t.blockedReason, 30) + ')' : '') + (t.humanQuestion ? ' (질문: ' + oneLine(t.humanQuestion, 30) + ')' : '');
+    }).join(' / '));
+    if (planned.length) lines.push('  대기: ' + tl(planned, 8));
+    var arts = (S.artItems || []).slice().sort(function (a, b) {
+      return new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime();
+    }).slice(0, 5);
+    lines.push('최근 결과물 5건: ' + (arts.length ? arts.map(function (a) {
+      return oneLine(a.title, 40) + ' (' + (a.by || '?') + ', ' + String(a.createdAt || '').slice(0, 10) + ')';
+    }).join(' / ') : '없음'));
+    lines.push('방 목록: ' + ((S.rooms || []).length ? S.rooms.map(function (r) { return '「' + r.title + '」'; }).join(' ') : '없음'));
+    lines.push('멤버 9명 상태: ' + JARVIS_TEAM.map(function (m) {
+      var st = memberWorkState(m);
+      return m.short + ' ' + st.label + (st.pending ? '(요청 ' + st.pending + ')' : '');
+    }).join(' / '));
+    lines.push('연결: ' + (S.token ? 'GitHub 저장소 연결됨' : 'GitHub 저장소 미연결(업무 카드·전달 실행 불가)'));
+    return lines.join('\n');
+  }
+  function jarvisGatherContext() {
+    if (!S.token) return Promise.resolve(jarvisGeminiContextText());
+    var jobs = [
+      Promise.resolve(loadTasks(false)), Promise.resolve(loadStatus()), Promise.resolve(loadBridge(false)),
+      Promise.resolve(loadArtifacts(false)), Promise.resolve(loadSchedule(false)), Promise.resolve(loadSchedState(false)),
+      Promise.resolve(loadRoutines(false))
+    ];
+    if (!(S.rooms && S.rooms.length)) jobs.push(Promise.resolve(refreshRooms()));
+    return Promise.all(jobs.map(function (x) { return x && x.catch ? x.catch(function () {}) : x; })).then(function () {
+      return jarvisGeminiContextText();
+    });
+  }
+  function geminiBrainSystem(ctx) {
+    return [
+      "당신은 'AI 회사' 앱의 ✨ 뮤즈 자비스입니다. 사장님(하상욱)의 친근하고 똑똑한 비서로, 아래 [회사 실시간 컨텍스트]를 근거로 한국어로 대답하세요.",
+      '반드시 JSON 객체 하나만 출력하세요. 필드: reply, action, target, taskTitle, instructions, priority, navTarget.',
+      '- reply: 사장님께 건넬 친근하고 똑똑한 한국어 대답. 핵심만 2~4문장. 이모지는 0~2개까지.',
+      '- action: "none"(단순 대화·질문·조언) | "bridge"(특정 멤버에게 일 전달) | "task"(업무 카드만 추가) | "navigate"(탭·방 이동).',
+      '- target: action이 "bridge" 또는 "task"일 때. "muse"(뮤즈·으악이 총괄) | "pickle"(피클) | "hark"(하크) | "bird"(GPT·버드) | "grok"(그록) | "dot"(Dot) | "claude"(클로드) | "duet"(듀트) | "antigravity"(제미나이·안티그래비티).',
+      '- instructions: bridge일 때 그 멤버에게 전달할 구체적인 지시(사장님 뜻을 풀어서).',
+      '- taskTitle: task/bridge일 때 업무 카드에 쓸 짧은 제목(40자 이내).',
+      '- priority: "normal" 또는 "urgent".',
+      '- navTarget: navigate일 때 "chat"|"artifacts"|"work"|"board"|"schedule"|"members"|"settings" 또는 방 이름(예: "랭킹킹방").',
+      '판단 규칙:',
+      '- 사장님이 묻거나 이야기만 하면 action은 "none". 확실하지 않으면 "none".',
+      '- 멤버 이름이 분명하고 뭔가 해달라는 요청이면 "bridge". 멤버 이름이 없어도 일을 시키면 총괄 "muse"로 "bridge".',
+      '- reply에 "전달했어요"처럼 실행한 척하지 마세요. 실행은 앱이 하고 결과를 따로 보여 줍니다.',
+      '',
+      '[회사 실시간 컨텍스트]',
+      ctx
+    ].join('\n');
+  }
+  function geminiBrainBody(ctx, history, userText) {
+    var contents = [];
+    (history || []).forEach(function (h) {
+      contents.push({ role: h.role === 'model' ? 'model' : 'user', parts: [{ text: String(h.text || '').slice(0, 1500) }] });
+    });
+    contents.push({ role: 'user', parts: [{ text: String(userText || '').slice(0, 2000) }] });
+    return {
+      systemInstruction: { parts: [{ text: geminiBrainSystem(ctx) }] },
+      contents: contents,
+      generationConfig: {
+        responseMimeType: 'application/json',
+        responseSchema: GEMINI_REPLY_SCHEMA,
+        maxOutputTokens: 4096,
+        thinkingConfig: { thinkingLevel: 'LOW' }
+      }
+    };
+  }
+
+  /* ── 대화 히스토리(최대 6턴) ── */
+  function jarvisPushHistory(role, text) {
+    var t = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!t) return;
+    S.jarvisHistory = S.jarvisHistory || [];
+    S.jarvisHistory.push({ role: role === 'model' ? 'model' : 'user', text: t.slice(0, 600) });
+    var max = JARVIS_HISTORY_TURNS * 2;
+    if (S.jarvisHistory.length > max) S.jarvisHistory = S.jarvisHistory.slice(S.jarvisHistory.length - max);
+  }
+  function jarvisHistoryForGemini() {
+    var h = (S.jarvisHistory || []).slice(-JARVIS_HISTORY_TURNS * 2);
+    while (h.length && h[0].role !== 'user') h.shift();
+    return h;
+  }
+
+  /* ── Gemini 답변 → 실제 실행(bridge·task·navigate) ── */
+  function jarvisSelectedRoom() {
+    var room = null;
+    var roomSel = $('jarvisRoom');
+    if (roomSel && roomSel.value) {
+      var rn = Number(roomSel.value);
+      (S.rooms || []).forEach(function (r) { if (r.number === rn) room = r; });
+    }
+    return room;
+  }
+  function jarvisGeminiNavigate(nav) {
+    var raw = String(nav || '').trim();
+    if (!raw) return { err: '어디로 갈지 찾지 못했어요.' };
+    var c = jarvisCompact(raw);
+    if (/^(schedule|일정|오늘일정|스케줄)$/.test(c)) { goTab('work'); setWorkSub('schedule'); return { label: '오늘 일정' }; }
+    if (/^(board|업무보드|업무|할일|보드)$/.test(c)) { goTab('work'); setWorkSub('board'); return { label: '업무 보드' }; }
+    if (/^(artifacts|결과물|산출물|아티팩트)$/.test(c)) { goTab('artifacts'); return { label: '결과물' }; }
+    if (/^(members|멤버|팀원|작업실|실시간작업실)$/.test(c)) { goTab('members'); return { label: '멤버' }; }
+    if (/^(settings|설정|세팅)$/.test(c)) { goTab('settings'); return { label: '설정' }; }
+    if (/^(chat|단톡|채팅|대화방|톡방)$/.test(c)) { goTab('chat'); return { label: '단톡' }; }
+    var list = S.rooms || [];
+    var hit = null;
+    for (var i = 0; i < list.length; i++) {
+      var t = jarvisCompact(list[i].title);
+      if (t === c || t + '방' === c || t === c + '방') { hit = list[i]; break; }
+    }
+    if (!hit) {
+      for (var j = 0; j < list.length; j++) {
+        var t2 = jarvisCompact(list[j].title);
+        if (t2 && (c.indexOf(t2) >= 0 || t2.indexOf(c) >= 0)) { hit = list[j]; break; }
+      }
+    }
+    if (hit) { goTab('chat'); openRoom(hit.number); return { label: hit.title }; }
+    for (var k = 0; k < JARVIS_TAB_RULES.length; k++) {
+      var r = JARVIS_TAB_RULES[k];
+      if (r.re.test(raw) || r.re.test(c)) {
+        goTab(r.tab);
+        if (r.tab === 'work') setWorkSub(r.sub || 'board');
+        return { label: r.label };
+      }
+    }
+    return { err: '「' + raw + '」 화면을 찾지 못했어요. (가능: 단톡·결과물·업무·일정·멤버·설정 또는 방 이름)' };
+  }
+  function jarvisGeminiAct(parsed, userText) {
+    var action = String(parsed.action || 'none').toLowerCase();
+    var out = { action: action, lines: [], say: '', errs: [] };
+    var priority = parsed.priority === 'urgent' ? 'urgent' : 'normal';
+    if (action === 'bridge') {
+      var target = String(parsed.target || '').toLowerCase();
+      if (BRIDGE_IDS.indexOf(target) < 0) { var g = jarvisMemberOf(userText); target = g ? g.target : 'muse'; }
+      if (!S.token) { out.errs.push('GitHub 저장소가 연결되지 않아 전달하지 못했어요. 설정에서 연결해 주세요.'); return Promise.resolve(out); }
+      var instructions = String(parsed.instructions || '').trim() || userText;
+      var taskTitle = String(parsed.taskTitle || '').trim() || '';
+      return jarvisDeliver(target, instructions, { priority: priority, taskTitle: taskTitle }).then(function (d) {
+        out.deliver = d;
+        var meta = BRIDGE_META[target];
+        out.lines.push('🌉 ' + meta.label + '에게 전달했어요 · 요청 ' + d.bridge.id + ' → bridge/to-' + target + '.json');
+        if (d.task) out.lines.push('📋 업무 카드 ' + d.task + ' 추가');
+        if (d.comment) out.lines.push('💬 방 기록: ' + (d.room ? d.room.title : ''));
+        if (d.errs && d.errs.length) out.errs = out.errs.concat(d.errs);
+        out.say = (meta.short || meta.label) + '에게 전달했어요. 요청 번호 ' + String(d.bridge.id).replace(/-/g, ' ') + '.';
+        if (d.comment && d.room) jarvisPollStart(d.room, d.commentId);
+        if (S.tab === 'members') renderMembers(false);
+        if (S.room && d.room && S.room.number === d.room.number) refreshRoom();
+        if (S.room) renderQuickChips();
+        return out;
+      }).catch(function (e) {
+        out.errs.push('전달하지 못했어요: ' + jarvisErrText(e));
+        return out;
+      });
+    }
+    if (action === 'task') {
+      if (!S.token) { out.errs.push('GitHub 저장소가 연결되지 않아 업무 카드를 만들지 못했어요. 설정에서 연결해 주세요.'); return Promise.resolve(out); }
+      var tgt = String(parsed.target || '').toLowerCase();
+      if (BRIDGE_IDS.indexOf(tgt) < 0) { var g2 = jarvisMemberOf(userText); tgt = g2 ? g2.target : 'muse'; }
+      var room = jarvisSelectedRoom();
+      var title = String(parsed.taskTitle || '').trim() || oneLine(userText, 40);
+      var detail = String(parsed.instructions || '').trim() || userText;
+      return jarvisAddTask(detail, tgt, room, priority, title).then(function (tid) {
+        out.task = tid;
+        out.lines.push('📋 업무 카드 ' + tid + ' 추가 · 「' + oneLine(title, 40) + '」 · 대기(planned) · ' + assigneeLabel(TARGET_TO_ASSIGNEE[tgt] || tgt));
+        out.say = '업무 카드 ' + tid + '로 추가했어요.';
+        return out;
+      }).catch(function (e) {
+        out.errs.push('업무 카드를 만들지 못했어요: ' + jarvisErrText(e));
+        return out;
+      });
+    }
+    if (action === 'navigate') {
+      var nav = jarvisGeminiNavigate(parsed.navTarget);
+      if (nav && nav.label) {
+        out.lines.push('🧭 「' + nav.label + '」 화면으로 옮겨 뒀어요 — 이 창을 닫으면 보여요.');
+        out.say = nav.label + ' 화면으로 옮겼어요.';
+      } else if (nav && nav.err) {
+        out.errs.push(nav.err);
+      }
+      return Promise.resolve(out);
+    }
+    return Promise.resolve(out);
+  }
+  function jarvisGeminiPrintAnswer(parsed, out, model) {
+    var reply = String(parsed.reply || '').trim();
+    var replyHtml = esc(reply).replace(/\n/g, '<br>');
+    var execHtml = '';
+    if (out && out.lines && out.lines.length) {
+      execHtml = '<div class="jv-exec">' + out.lines.map(function (l) { return '<div>✅ ' + esc(l) + '</div>'; }).join('') + '</div>';
+    }
+    if (out && out.errs && out.errs.length) execHtml += '<p class="jv-warn">' + esc(out.errs.join(' / ')) + '</p>';
+    var sayText = reply + (out && out.say ? ' ' + out.say : '');
+    var html = '<div class="jv-h">🧠 자비스 <small>' + esc(geminiModelLabel(model)) + '</small></div>' +
+      '<p class="jv-p jv-gem-reply">' + replyHtml + '</p>' +
+      execHtml +
+      '<div class="jv-actions">' +
+        '<button type="button" class="btn sm jv-replay" data-jv-replay="' + esc(sayText.slice(0, 400)) + '">🔊 다시 듣기</button>' +
+        ((out && (out.action === 'task' || out.action === 'bridge')) ? '<button type="button" class="btn sm ghost" data-jv-go="board">☑️ 업무 보드</button>' : '') +
+      '</div>';
+    jarvisPrint(html, { say: sayText, cls: 'jv-gem-card' });
+  }
+  function jarvisGeminiSend(text) {
+    var sendBtn = $('jarvisSend'); if (sendBtn) sendBtn.disabled = true;
+    S.jarvisBusy = true;
+    jarvisPollStop();
+    jarvisMsg('🧠 생각하는 중…');
+    var hist = jarvisHistoryForGemini();
+    var pending = null;
+    jarvisGatherContext().then(function (ctx) {
+      return geminiCall(geminiKey(), geminiBrainBody(ctx, hist, text));
+    }).then(function (res) {
+      var parsed = geminiParseReply(geminiTextOf(res.data));
+      if (!parsed || !String(parsed.reply || '').trim()) {
+        var e = new Error('Gemini가 빈 답을 보내 왔어요.'); e.status = 0; e.code = 'empty_reply'; throw e;
+      }
+      jarvisPushHistory('user', text);
+      jarvisPushHistory('model', parsed.reply);
+      pending = { parsed: parsed, res: res };
+      jarvisMsg('⚡ 실행하는 중…');
+      return jarvisGeminiAct(parsed, text);
+    }).then(function (out) {
+      if (!pending) return;
+      S.jarvisBusy = false; if (sendBtn) sendBtn.disabled = false;
+      jarvisMsg('');
+      jarvisGeminiPrintAnswer(pending.parsed, out, pending.res.model);
+    }).catch(function (e) {
+      S.jarvisBusy = false; if (sendBtn) sendBtn.disabled = false;
+      jarvisMsg('');
+      var em = geminiErrText(e);
+      jarvisPrint('<b>🧠 Gemini 두뇌를 쓰지 못했어요</b><p class="jv-p">' + esc(em) + '</p>' +
+        '<p class="jv-p"><small>대신 기본 규칙 모드로 처리할게요.</small></p>', { say: 'Gemini를 쓰지 못해서 기본 규칙으로 처리할게요.' });
+      jarvisRouteV66(text);
+    });
+  }
+  function jarvisRouteV66(text) {
+    var targetSel = $('jarvisTarget');
+    var tval = targetSel ? targetSel.value : 'auto';
+    var allowRoute = (tval === 'auto' || BRIDGE_IDS.indexOf(tval) < 0);
+    var it = jarvisClassify(text, allowRoute);
+    if (it.kind === 'quick') { jarvisDoQuick(it.quick); return; }
+    if (it.kind === 'move') { jarvisMove(it); return; }
+    if (it.kind === 'route') { jarvisRun(text, null, { target: it.target, routeWord: it.word }); return; }
+    jarvisRun(text, null);
+  }
+
+  function jarvisAddTask(text, target, room, priority, titleOverride) {
+    if (!S.token) { var e0 = new Error('no-token'); e0.status = 0; return Promise.reject(e0); }
+    var at = nowIso();
+    var title = oneLine(titleOverride || text, 60) || '자비스 지시';
+    var asg = TARGET_TO_ASSIGNEE[target] || normAssignee(target);
+    var targetLabel = BRIDGE_META[target] ? BRIDGE_META[target].label : target;
+    return commitTasks(function (doc) {
+      var t = normalizeTask({
+        id: nextTaskId(doc.tasks), parentId: null,
+        source: { issue: room && room.number != null ? room.number : null, room: room ? (room.title || '') : '', commentId: null },
+        title: title, detail: String(text || ''), orchestrator: 'muse', assignee: asg, status: 'planned',
+        priority: priority === 'urgent' ? 'high' : 'normal', estimateMin: null, dueAt: null,
+        dependsOn: [], artifactIds: [], blockedReason: null, humanQuestion: null,
+        approval: { by: null, at: null }, createdBy: 'owner', updatedAt: at,
+        logs: [{ at: at, by: 'owner', status: '→planned', note: '자비스 지시 → ' + targetLabel }]
+      });
+      doc.tasks.push(t);
+      return { changed: true, added: t.id };
+    }, 'ai-company: 자비스 지시 업무 추가').then(function (res) {
+      updateWorkBadge();
+      if (S.tab === 'work') renderWork(true);
+      if (S.room) renderQuickChips();
+      return (res && res.result && res.result.added) || '';
+    });
+  }
+
+  /* 📅 오늘 일정 요약 */
+  function jarvisToday(forceReload) {
+    if (!S.token) { jarvisPrint(jarvisConnectCard(), { say: '먼저 설정에서 연결해 주세요.' }); return; }
+    jarvisMsg('오늘 일정 불러오는 중…');
+    Promise.all([loadSchedule(!!forceReload), loadSchedState(false), loadRoutines(false)]).then(function () {
+      jarvisMsg('');
+      var today = kstTodayKey();
+      var occ = collectDayOccurrences(today);
+      var np = kstNowParts();
+      var nowMin = np.hh * 60 + np.mm;
+      var manual = occ.manual || [], auto = occ.auto || [];
+      var remain = manual.filter(function (o) { return !o.done && o.endMin >= nowMin; });
+      var html = '<div class="jv-h">📅 오늘 일정 <small>' + esc(today + ' ' + WEEKDAY_KO[dateKeyDow(today)] + '요일 · 지금 ' + minToHhmm(nowMin)) + '</small></div>';
+      if (!manual.length && !auto.length) html += '<p class="jv-p">오늘 잡힌 일정이 없어요.</p>';
+      if (manual.length) {
+        html += '<div class="jv-sub2">내 일정 — 남음 ' + remain.length + '개 / 전체 ' + manual.length + '개</div>';
+        html += '<ul class="jv-list">' + manual.map(function (o) {
+          var tag = o.done ? '<span class="jv-tag done">✅ 완료</span>' : (o.endMin < nowMin ? '<span class="jv-tag past">지남</span>' : '<span class="jv-tag soon">남음</span>');
+          return '<li>' + tag + ' <b>' + minToHhmm(o.startMin) + '</b> ' + esc(o.ev.title) +
+            ' <small>' + esc(minText(o.durMin)) + (o.ev.assignee ? ' · ' + esc(assigneeLabel(o.ev.assignee)) : '') + '</small></li>';
+        }).join('') + '</ul>';
+      }
+      if (auto.length) {
+        var doneAuto = auto.filter(function (o) { return o.state && o.state.done; }).length;
+        html += '<div class="jv-sub2">자동 루틴 ' + auto.length + '개 · 실행됨 ' + doneAuto + '개</div>';
+        html += '<ul class="jv-list">' + auto.map(function (o) {
+          var st = o.state ? '<span class="jv-tag ' + (o.state.done ? 'done' : 'fail') + '">' + esc(o.state.label) + '</span>' : '<span class="jv-tag past">예정</span>';
+          return '<li>' + st + ' <b>' + minToHhmm(o.startMin) + '</b> ' + esc(o.ev.title) + '</li>';
+        }).join('') + '</ul>';
+      }
+      html += '<div class="jv-actions"><button type="button" class="btn sm" data-jv-go="schedule">📅 오늘 일정 전체 보기</button>' +
+        '<button type="button" class="btn sm ghost" data-jv="today">⟳ 새로고침</button></div>';
+      jarvisPrint(html, { say: '오늘 일정은 내 일정 남은 것 ' + remain.length + '개, 자동 루틴 ' + auto.length + '개예요.' });
+    }).catch(function () {
+      jarvisMsg('');
+      jarvisPrint('<b>⚠️ 오늘 일정을 불러오지 못했어요.</b><p class="jv-p">잠시 뒤 다시 시도해 주세요.</p>');
+    });
+  }
+
+  /* 🖥️ 누가 일해? — 진행 중·막힌 업무 + 멤버 9명 상태 */
+  function jarvisWho() {
+    if (!S.token) { jarvisPrint(jarvisConnectCard(), { say: '먼저 설정에서 연결해 주세요.' }); return; }
+    jarvisMsg('누가 일하는지 보는 중…');
+    Promise.all([loadTasks(false), loadStatus(), loadBridge(false)]).then(function () {
+      jarvisMsg('');
+      var tasks = (S.tasksDoc && S.tasksDoc.tasks) || [];
+      var active = tasks.filter(function (t) { var s = normStatus(t.status); return s === 'in_progress' || s === 'in_review'; });
+      var blocked = tasks.filter(function (t) { var s = normStatus(t.status); return s === 'blocked' || s === 'waiting_human'; });
+      var html = '<div class="jv-h">🖥️ 누가 일하고 있나요? <small>업무 ' + tasks.length + '개</small></div>';
+      if (active.length) {
+        html += '<ul class="jv-list">' + active.map(function (t) {
+          var st = taskStatusMeta(t.status);
+          return '<li>' + st.emoji + ' <b>' + esc(t.id) + '</b> ' + esc(t.title) + ' <small>' + esc(assigneeLabel(t.assignee)) + ' · ' + esc(st.label) + '</small></li>';
+        }).join('') + '</ul>';
+      } else {
+        html += '<p class="jv-p">지금 진행 중인 업무는 없어요.</p>';
+      }
+      if (blocked.length) html += '<p class="jv-p">⛔ 막힘·사람대기 ' + blocked.length + '개 → 🙋 풀어줄 것 버튼에서 바로 풀 수 있어요.</p>';
+      html += '<div class="jv-sub2">멤버 9명</div><div class="jv-team-mini">' + JARVIS_TEAM.map(function (m) {
+        var st = memberWorkState(m);
+        return '<span class="jv-mm" data-jv-ask="' + m.id + '">' + m.emoji + ' <b>' + esc(m.short || m.name) + '</b> ' + esc(st.label) +
+          (st.pending ? ' · <i>요청 ' + st.pending + '</i>' : '') + '</span>';
+      }).join('') + '</div>';
+      html += '<div class="jv-actions"><button type="button" class="btn sm" data-jv="workroom">🖥️ 실시간 작업실 열기</button>' +
+        '<button type="button" class="btn sm ghost" data-jv="help">🙋 풀어줄 것</button>' +
+        '<button type="button" class="btn sm ghost" data-jv="who">⟳ 새로고침</button></div>';
+      jarvisPrint(html, { say: '지금 진행 중인 업무 ' + active.length + '개, 막힌 것 ' + blocked.length + '개예요.' });
+    }).catch(function () {
+      jarvisMsg('');
+      jarvisPrint('<b>⚠️ 상태를 불러오지 못했어요.</b><p class="jv-p">잠시 뒤 다시 시도해 주세요.</p>');
+    });
+  }
+
+  /* 🙋 풀어줄 것 — 막힘·사람대기(재요청) + 검수 대기(승인) */
+  function jarvisHelp() {
+    if (!S.token) { jarvisPrint(jarvisConnectCard(), { say: '먼저 설정에서 연결해 주세요.' }); return; }
+    jarvisMsg('막힌 일 찾는 중…');
+    loadTasks(false).then(function () {
+      jarvisMsg('');
+      var tasks = (S.tasksDoc && S.tasksDoc.tasks) || [];
+      var need = tasks.filter(function (t) { var s = normStatus(t.status); return s === 'blocked' || s === 'waiting_human'; });
+      var review = tasks.filter(function (t) { return normStatus(t.status) === 'in_review'; });
+      var html = '<div class="jv-h">🙋 사장님이 풀어줄 것 <small>' + need.length + '개</small></div>';
+      if (!need.length) html += '<p class="jv-p">지금 멈춰 있는 일이 없어요.</p>';
+      else {
+        html += need.map(function (t) {
+          var st = taskStatusMeta(t.status);
+          return '<div class="jv-need">' +
+            '<div class="jv-need-top">' + st.emoji + ' <b>' + esc(t.id) + '</b> ' + esc(t.title) + '</div>' +
+            (t.blockedReason ? '<div class="jv-need-r">⛔ ' + esc(t.blockedReason) + '</div>' : '') +
+            (t.humanQuestion ? '<div class="jv-need-q">🙋 ' + esc(t.humanQuestion) + '</div>' : '') +
+            '<div class="jv-actions">' +
+              '<button type="button" class="btn sm" data-jv-act="retry" data-id="' + esc(t.id) + '">🔁 재요청</button>' +
+              '<button type="button" class="btn sm ghost" data-jv-act="board" data-id="' + esc(t.id) + '">☑️ 보드에서 보기</button>' +
+            '</div></div>';
+        }).join('');
+      }
+      if (review.length) {
+        html += '<div class="jv-sub2">🔎 검수 대기 ' + review.length + '개</div>' + review.map(function (t) {
+          return '<div class="jv-need">' +
+            '<div class="jv-need-top">🔎 <b>' + esc(t.id) + '</b> ' + esc(t.title) + '</div>' +
+            '<div class="jv-actions">' +
+              '<button type="button" class="btn sm primary" data-jv-act="approve" data-id="' + esc(t.id) + '">✅ 검수 승인</button>' +
+              '<button type="button" class="btn sm ghost" data-jv-act="board" data-id="' + esc(t.id) + '">☑️ 보드에서 보기</button>' +
+            '</div></div>';
+        }).join('');
+      }
+      html += '<div class="jv-actions"><button type="button" class="btn sm ghost" data-jv-go="board">☑️ 업무 보드 전체 보기</button>' +
+        '<button type="button" class="btn sm ghost" data-jv="help">⟳ 새로고침</button></div>';
+      jarvisPrint(html, { say: need.length ? ('사장님이 풀어줄 일이 ' + need.length + '개 있어요.') : '지금 멈춰 있는 일은 없어요.' });
+    }).catch(function () {
+      jarvisMsg('');
+      jarvisPrint('<b>⚠️ 업무를 불러오지 못했어요.</b><p class="jv-p">잠시 뒤 다시 시도해 주세요.</p>');
+    });
+  }
+
+  /* 📁 최근 결과물 3건 — 누르면 v62 미리보기 창 */
+  function jarvisRecent() {
+    if (!S.token) { jarvisPrint(jarvisConnectCard(), { say: '먼저 설정에서 연결해 주세요.' }); return; }
+    jarvisMsg('최근 결과물 불러오는 중…');
+    loadArtifacts(true).then(function () {
+      jarvisMsg('');
+      var list = (S.artItems || []).slice().sort(function (a, b) {
+        return new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime();
+      }).slice(0, 3);
+      var html = '<div class="jv-h">📁 최근 결과물 <small>' + (list.length ? '최신 ' + list.length + '건 · 누르면 바로 열려요' : '') + '</small></div>';
+      if (!list.length) html += '<p class="jv-p">아직 결과물이 없어요.</p>';
+      else html += '<div class="jv-art-list">' + list.map(function (a) { return artCardHtml(a); }).join('') + '</div>';
+      html += '<div class="jv-actions"><button type="button" class="btn sm ghost" data-jv-go="artifacts">📁 결과물 전체 보기</button>' +
+        '<button type="button" class="btn sm ghost" data-jv="recent">⟳ 새로고침</button></div>';
+      jarvisPrint(html, { say: '최근 결과물 ' + list.length + '건이에요. 눌러서 바로 열 수 있어요.' });
+    }).catch(function () {
+      jarvisMsg('');
+      jarvisPrint('<b>⚠️ 결과물을 불러오지 못했어요.</b><p class="jv-p">잠시 뒤 다시 시도해 주세요.</p>');
+    });
+  }
+
+  /* 📊 오늘 브리핑 — 일정·업무·풀어줄 것·결과물 한 장 */
+  function jarvisBriefing() {
+    if (!S.token) { jarvisPrint(jarvisConnectCard(), { say: '먼저 설정에서 연결해 주세요.' }); return; }
+    jarvisMsg('오늘 브리핑 준비 중…');
+    Promise.all([loadSchedule(false), loadSchedState(false), loadRoutines(false), loadTasks(false), loadStatus(), loadBridge(false), loadArtifacts(false)]).then(function () {
+      jarvisMsg('');
+      var today = kstTodayKey();
+      var occ = collectDayOccurrences(today);
+      var np = kstNowParts();
+      var nowMin = np.hh * 60 + np.mm;
+      var remain = (occ.manual || []).filter(function (o) { return !o.done && o.endMin >= nowMin; });
+      var nextAuto = (occ.auto || []).filter(function (o) { return o.startMin >= nowMin && !(o.state && o.state.done); }).slice(0, 2);
+      var tasks = (S.tasksDoc && S.tasksDoc.tasks) || [];
+      var active = tasks.filter(function (t) { var s = normStatus(t.status); return s === 'in_progress' || s === 'in_review'; });
+      var need = tasks.filter(function (t) { var s = normStatus(t.status); return s === 'blocked' || s === 'waiting_human'; });
+      var arts = (S.artItems || []).length;
+      var html = '<div class="jv-h">📊 오늘 브리핑 <small>' + esc(today + ' ' + minToHhmm(nowMin)) + '</small></div>' +
+        '<ul class="jv-list">' +
+        '<li>📅 남은 내 일정 <b>' + remain.length + '</b>개' + (nextAuto.length ? ' · 다음 자동 ' + nextAuto.map(function (o) { return minToHhmm(o.startMin) + ' ' + esc(o.ev.title); }).join(', ') : '') + '</li>' +
+        '<li>🖥️ 진행·검수 업무 <b>' + active.length + '</b>개</li>' +
+        '<li>🙋 풀어줄 것 <b>' + need.length + '</b>개</li>' +
+        '<li>📁 결과물 <b>' + arts + '</b>개</li>' +
+        '</ul>' +
+        '<div class="jv-actions"><button type="button" class="btn sm" data-jv="today">📅 오늘 일정</button>' +
+        '<button type="button" class="btn sm" data-jv="who">🖥️ 누가 일해?</button>' +
+        '<button type="button" class="btn sm" data-jv="help">🙋 풀어줄 것</button></div>';
+      jarvisPrint(html, { say: '오늘 남은 일정 ' + remain.length + '개, 진행 중인 업무 ' + active.length + '개, 풀어줄 것 ' + need.length + '개예요.' });
+    }).catch(function () {
+      jarvisMsg('');
+      jarvisPrint('<b>⚠️ 브리핑을 불러오지 못했어요.</b><p class="jv-p">잠시 뒤 다시 시도해 주세요.</p>');
+    });
+  }
+
+  function jarvisGo(where) {
+    closeJarvis();
+    if (where === 'settings') goTab('settings');
+    else if (where === 'artifacts') goTab('artifacts');
+    else if (where === 'schedule') { goTab('work'); setWorkSub('schedule'); }
+    else if (where === 'board') { goTab('work'); setWorkSub('board'); }
+  }
+  function jarvisAct(act, id, btn) {
+    if (act === 'board') { jarvisGo('board'); return; }
+    var t = S.tasksDoc && findTask(S.tasksDoc, id);
+    if (!t) { toast('업무를 찾지 못했어요. 새로고침을 눌러 주세요'); return; }
+    if (act === 'retry') {
+      if (btn && btn.disabled) return;
+      if (btn) btn.disabled = true;
+      postRetry(t).then(function (ok) {
+        if (btn) { btn.disabled = false; if (ok) btn.textContent = '✓ 보냈어요'; }
+      });
+    } else if (act === 'approve') {
+      if (btn && btn.disabled) return;
+      if (!confirm('검수 승인하고 완료로 옮길까요?')) return;
+      if (btn) btn.disabled = true;
+      setTaskStatus(id, 'done', '사장님 검수 승인').then(function () {
+        jarvisPrint('<div class="jv-h">✅ ' + esc(id) + ' 완료 승인</div><p class="jv-p">「' + esc(oneLine(t.title, 40)) + '」을(를) 완료로 옮겼어요.</p>', { say: id + ' 완료 승인했어요.' });
+        jarvisHelp();
+      }).catch(function () { if (btn) btn.disabled = false; });
+    }
+  }
+  function jarvisDoQuick(kind) {
+    if (kind === 'today') jarvisToday(true);
+    else if (kind === 'who') jarvisWho();
+    else if (kind === 'blocked' || kind === 'help') jarvisHelp();
+    else if (kind === 'recent') jarvisRecent();
+    else if (kind === 'brief') jarvisBriefing();
+    else if (kind === 'workroom' || kind === 'members') { closeJarvis(); goTab('members'); }
+  }
+  function runJarvisQuick(jv) {
+    if (jv === 'workroom') { closeJarvis(); goTab('members'); return; }
+    jarvisDoQuick(jv);
+  }
+
+  /* ══ v66: ✨ 자비스 자연어 의도 파악 → 즉답·화면 이동·멤버 자동 라우팅 ═════════ */
+  var JARVIS_ROOM_WORDS = ['동화방', '랭킹킹방', '개발방', '총괄방', '잡담방'];
+  var JARVIS_MEMBER_RULES = [
+    { re: /피클/, target: 'pickle' },
+    { re: /하크|하쿠/, target: 'hark' },
+    { re: /(^|[^a-z])gpt([^a-z]|$)|버드|지피티|쥐피티/i, target: 'bird' },
+    { re: /(^|[^a-z])grok([^a-z]|$)|그록/i, target: 'grok' },
+    { re: /(^|[^a-z])dot([^a-z]|$)|닷|도트/i, target: 'dot' },
+    { re: /(^|[^a-z])claude([^a-z]|$)|클로드/i, target: 'claude' },
+    { re: /(^|[^a-z])duet([^a-z]|$)|듀트|듀엣/i, target: 'duet' },
+    { re: /(^|[^a-z])agy([^a-z]|$)|제미나이|안티그래비티|그래비티/i, target: 'antigravity' },
+    { re: /뮤즈|으악이/, target: 'muse' }
+  ];
+  var JARVIS_ADDR_RE = /(피클|하크|하쿠|버드|gpt|지피티|쥐피티|그록|grok|닷|도트|dot|클로드|claude|듀트|듀엣|duet|제미나이|안티그래비티|그래비티|agy|뮤즈|으악이)\s*(?:이|가|는|은|도)?\s*(?:한테|에게|한테는|에게는|한테도|에게도|한테만|에게만|보고)/i;
+  var JARVIS_MOVE_VERB = /열어|열자|가자|가줘|이동|들어가|켜줘|띄워|보여줘|보여|열기|열게|틀어/;
+  var JARVIS_STRONG_MOVE = /열어|열자|가자|가줘|이동|들어가|켜줘|띄워|열기|열게|틀어|탭|화면/;
+  var JARVIS_TAB_RULES = [
+    { tab: 'work', sub: 'schedule', label: '오늘 일정', re: /일정|스케줄|시간표/ },
+    { tab: 'work', sub: 'board', label: '업무 보드', re: /업무|할일|보드|태스크/ },
+    { tab: 'artifacts', label: '결과물', re: /결과물|산출물|아티팩트/ },
+    { tab: 'members', label: '멤버', re: /멤버|팀원|작업실|직원/ },
+    { tab: 'settings', label: '설정', re: /설정|세팅/ },
+    { tab: 'chat', label: '단톡', re: /단톡|채팅|대화방|톡방/ }
+  ];
+  function jarvisCompact(text) { return String(text || '').replace(/\s+/g, '').toLowerCase(); }
+  function jarvisMemberOf(text) {
+    for (var i = 0; i < JARVIS_MEMBER_RULES.length; i++) {
+      if (JARVIS_MEMBER_RULES[i].re.test(text)) {
+        var id = JARVIS_MEMBER_RULES[i].target;
+        var meta = BRIDGE_META[id];
+        return { target: id, word: (meta && (meta.short || meta.label)) || id };
+      }
+    }
+    return null;
+  }
+  function jarvisRoomTitleIn(compact) {
+    var names = JARVIS_ROOM_WORDS.slice();
+    (S.rooms || []).forEach(function (r) {
+      var t = String((r && r.title) || '');
+      if (t && names.indexOf(t) < 0) names.push(t);
+    });
+    names.sort(function (a, b) { return b.length - a.length; });
+    for (var i = 0; i < names.length; i++) {
+      var nm = jarvisCompact(names[i]);
+      if (nm && compact.indexOf(nm) >= 0) return names[i];
+    }
+    return '';
+  }
+  function jarvisTabOf(compact, lower) {
+    for (var i = 0; i < JARVIS_TAB_RULES.length; i++) {
+      var r = JARVIS_TAB_RULES[i];
+      if (r.re.test(lower) || r.re.test(compact)) return r;
+    }
+    return null;
+  }
+  /* 문장 하나를 의도로 분류한다.
+     { kind:'quick', quick:'today'|'who'|'blocked'|'recent' }  — 외부 전송 없이 즉답
+     { kind:'move', room:'랭킹킹방' } / { kind:'move', tab:'work', sub:'schedule', label:'오늘 일정' } — 화면 이동
+     { kind:'route', target:'pickle', word:'피클' }            — 말에서 멤버를 알아보고 그 멤버에게
+     { kind:'send' }                                          — 기본 대상(뮤즈 총괄)에게 전송 */
+  function jarvisClassify(text, allowRoute) {
+    var raw = String(text || '').trim();
+    var lower = raw.toLowerCase();
+    var compact = jarvisCompact(raw);
+    /* 1) 「피클한테 …」처럼 멤버를 직접 부르면 그 멤버로 (질문·이동보다 우선, 대상이 자동 추천일 때만) */
+    if (allowRoute) {
+      var mAddr = JARVIS_ADDR_RE.exec(raw);
+      if (mAddr) {
+        var m1 = jarvisMemberOf(mAddr[1]);
+        if (m1) return { kind: 'route', target: m1.target, word: m1.word };
+      }
+    }
+    /* 2) 방 이름 + 이동(열어·가자·보여줘 …) 또는 방 이름만 */
+    var roomTitle = jarvisRoomTitleIn(compact);
+    if (roomTitle) {
+      var nmc = jarvisCompact(roomTitle);
+      if (JARVIS_MOVE_VERB.test(raw) || compact === nmc || compact === nmc + '으로' || compact === nmc + '로' ||
+          compact === nmc + '에' || compact === nmc + '좀' || compact === nmc + '가자' || compact === nmc + '열어') {
+        return { kind: 'move', room: roomTitle };
+      }
+    }
+    /* 3) 탭/화면을 분명히 여는 명령(열어·가자·이동·탭·화면 …) */
+    var tab = jarvisTabOf(compact, lower);
+    if (tab && JARVIS_STRONG_MOVE.test(raw)) return { kind: 'move', tab: tab.tab, sub: tab.sub || '', label: tab.label };
+    /* 4) 조회/질문 의도 → 즉답 */
+    if (/오늘일정|스케줄|일정뭐|일정알려|일정있어|일정어때|몇시|루틴|오늘뭐해|오늘뭐하지/.test(compact)) {
+      return { kind: 'quick', quick: 'today', label: '오늘 일정' };
+    }
+    if (/풀어줄|막힌|막혔|사람대기|검수|할일|업무뭐|업무알려|업무있어/.test(compact)) {
+      return { kind: 'quick', quick: 'blocked', label: '막힌 일·할 일' };
+    }
+    if (/결과물|산출물|파일보여|뭐만들|만든거|최근거|최근것/.test(compact)) {
+      return { kind: 'quick', quick: 'recent', label: '최근 결과물' };
+    }
+    if (/누가일|진행|뭐하|상태|작업실|열심히|일하고있/.test(compact)) {
+      return { kind: 'quick', quick: 'who', label: '현황' };
+    }
+    /* 5) 「멤버 보여줘」처럼 보여줘·보여 + 탭 키워드 */
+    if (tab && JARVIS_MOVE_VERB.test(raw)) return { kind: 'move', tab: tab.tab, sub: tab.sub || '', label: tab.label };
+    /* 6) 문장 속 멤버 이름을 알아보고 자동 라우팅(대상이 자동 추천일 때만) */
+    if (allowRoute) {
+      var m2 = jarvisMemberOf(raw);
+      if (m2) return { kind: 'route', target: m2.target, word: m2.word };
+    }
+    return { kind: 'send' };
+  }
+  function jarvisJosaEul(word) {
+    var w = String(word || '').trim();
+    if (!w) return '을';
+    var ch = w.charAt(w.length - 1);
+    var code = ch.charCodeAt(0);
+    if (code >= 0xAC00 && code <= 0xD7A3) return ((code - 0xAC00) % 28) ? '을' : '를';
+    return /[b-df-hj-np-tv-z]/i.test(ch) ? '을' : '를';
+  }
+  function jarvisMoveTab(intent) {
+    var tab = intent.tab || 'chat';
+    var label = intent.label || tab;
+    closeJarvis();
+    if (tab === 'work' && intent.sub === 'schedule') { goTab('work'); setWorkSub('schedule'); }
+    else if (tab === 'work') { goTab('work'); setWorkSub('board'); }
+    else goTab(tab);
+    toast('✨ ' + label + ' 화면으로 이동했어요');
+    jarvisSpeak(label + ' 화면 열었어요.');
+  }
+  function jarvisMoveRoom(title) {
+    var want = jarvisCompact(title);
+    function findIt() {
+      var list = S.rooms || [];
+      for (var i = 0; i < list.length; i++) if (jarvisCompact(list[i].title) === want) return list[i];
+      return null;
+    }
+    function openIt(r) {
+      closeJarvis();
+      goTab('chat');
+      openRoom(r.number);
+      toast('💬 「' + r.title + '」 방으로 이동했어요');
+      jarvisSpeak(r.title + ' 열었어요.');
+    }
+    var hit = findIt();
+    if (hit) { openIt(hit); return; }
+    if (!S.token) {
+      jarvisPrint('<b>🔗 연결이 필요해요</b><p class="jv-p">방 목록을 불러오려면 설정에서 연결해 주세요.</p>', { say: '먼저 설정에서 연결해 주세요.' });
+      return;
+    }
+    jarvisMsg('방을 찾는 중…');
+    refreshRooms().then(function () {
+      jarvisMsg('');
+      var r2 = findIt();
+      if (r2) { openIt(r2); return; }
+      var names = (S.rooms || []).map(function (x) { return '「' + x.title + '」'; }).join(' ');
+      jarvisPrint('<b>💬 「' + esc(title) + '」 방을 찾지 못했어요.</b><p class="jv-p">지금 있는 방: ' + esc(names || '없음') + '</p>', { say: '그 이름의 방은 없어요.' });
+    }).catch(function () {
+      jarvisMsg('');
+      jarvisPrint('<b>⚠️ 방 목록을 불러오지 못했어요.</b><p class="jv-p">잠시 뒤 다시 시도해 주세요.</p>');
+    });
+  }
+  function jarvisMove(intent) {
+    if (intent.room) jarvisMoveRoom(intent.room);
+    else jarvisMoveTab(intent);
+  }
+
+  /* ── v66: 방 응답 실시간 연동 — [CMD:jarvis] 뒤 새 AI 답글([from:…])을 5초 간격 최대 6회 확인 ── */
+  var jarvisPollState = null;
+  function jarvisPollStop() {
+    if (jarvisPollState && jarvisPollState.timer) clearInterval(jarvisPollState.timer);
+    jarvisPollState = null;
+  }
+  function jarvisPollStart(room, afterId) {
+    jarvisPollStop();
+    if (!S.token || !room || room.number == null) return;
+    var st = { timer: null, roomNumber: room.number, roomTitle: room.title || ('방 ' + room.number),
+      afterId: afterId == null ? 0 : Number(afterId), tries: 0, seen: {} };
+    st.timer = setInterval(function () {
+      if (!S.jarvisOpen || jarvisPollState !== st) { jarvisPollStop(); return; }
+      if (st.tries >= JARVIS_POLL_MAX) { jarvisPollStop(); return; }
+      st.tries++;
+      gh('/repos/' + REPO + '/issues/' + st.roomNumber + '/comments?per_page=100').then(function (raw) {
+        if (!S.jarvisOpen || jarvisPollState !== st) return;
+        var list = Array.isArray(raw) ? raw : [];
+        if (!st.afterId) {
+          /* 게시 응답에 id가 없던 경우: 첫 확인 때 지금 있는 댓글은 기준으로만 삼킨다 */
+          var maxId = 0;
+          list.forEach(function (c) { if (Number((c && c.id) || 0) > maxId) maxId = Number(c.id); });
+          st.afterId = maxId || 1;
+          return;
+        }
+        var fresh = list.filter(function (c) {
+          if (!c || st.seen[c.id]) return false;
+          if (!/^\s*\[from:[^\]]{1,20}\]/.test(String(c.body || ''))) return false;
+          var idn = Number(c.id || 0);
+          if (idn && idn <= st.afterId) return false;
+          return true;
+        });
+        if (!fresh.length) return;
+        fresh.forEach(function (c) {
+          st.seen[c.id] = 1;
+          var pc = parseComment(c);
+          var html = '<div class="jv-h">💬 ' + esc(st.roomTitle) + ' 새 답글 <small>' + esc(pc.name) + '</small></div>' +
+            '<p class="jv-p">' + esc(oneLine(pc.text, 300)) + '</p>';
+          jarvisPrint(html, { say: '방에 새 답글이 왔어요. ' + pc.name + '의 답장이에요. ' + oneLine(pc.text, 240) });
+        });
+      }).catch(function () {});
+    }, JARVIS_POLL_MS);
+    jarvisPollState = st;
+  }
+
+  function jarvisSend(rawText) {
+    var input = $('jarvisInput');
+    var text = String(rawText != null ? rawText : (input && input.value) || '').trim();
+    if (!text || S.jarvisBusy) return;
+    jarvisCountdownClear();
+    /* v67: 모바일 크롬 TTS 차단을 줄이려고 전송 손짓 직후 무음 warm-up */
+    jarvisTtsWarmup();
+    if (input) { input.value = ''; jarvisAutoGrow(); }
+    hideJarvisSlash();
+    jarvisMsg('');
+    var p = parseSlashCommand(text);
+    if (p) {
+      if (p.code === 'report') { jarvisBriefing(); return; }
+      if (p.code === 'schedule' && !p.args) { jarvisToday(true); return; }
+      if (p.code === 'artifacts' && !p.args) { jarvisRecent(); return; }
+      if (!p.code) {
+        jarvisPrint('<b>💡 ' + esc(p.name) + ' 은(는) 단톡방에서 보내는 명령이에요.</b><p class="jv-p">해당 방을 열고 입력창에 ' + esc(p.name) + ' … 를 적어 주세요.</p>');
+        return;
+      }
+      if (!p.args) { jarvisMsg('💡 ' + p.name + ' 뒤에 내용을 적어 주세요. 예) ' + p.name + ' T-001'); return; }
+    }
+    if (p) { jarvisRun(text, p); return; }
+    /* v67: 🧠 Gemini 무료 두뇌가 연결돼 있으면 자유 대화·실행 판단을 Gemini에게 맡긴다(실패하면 v66 규칙 폴백).
+       키가 없으면 기존 v66 규칙 엔진 그대로 — 의도 분류(즉답·이동·멤버 자동 라우팅). */
+    if (geminiKey()) { jarvisGeminiSend(text); return; }
+    jarvisRouteV66(text);
+  }
+
+  /* v67: 지시 1건을 실제로 전달한다 — bridge/to-<대상>.json + (체크 시) 업무 카드 + 방 [CMD:jarvis] 기록 */
+  function jarvisDeliver(target, text, opts) {
+    opts = opts || {};
+    var meta = BRIDGE_META[target];
+    var priority = opts.priority === 'urgent' ? 'urgent' : 'normal';
+    var makeTask = $('jarvisMakeTask') ? $('jarvisMakeTask').checked : true;
+    var postRoom = $('jarvisPostRoom') ? $('jarvisPostRoom').checked : true;
+    var room = jarvisSelectedRoom();
+    var out = { bridge: null, task: '', comment: false, commentId: null, errs: [], room: room, target: target };
+    return bridgeSend(target, text, { code: opts.code || '', priority: priority }).then(function (res) {
+      out.bridge = res.item;
+      if (!makeTask) return null;
+      return jarvisAddTask(text, target, room, priority, opts.taskTitle || '').then(function (tid) { out.task = tid || ''; })
+        .catch(function (e) { out.errs.push('업무 카드: ' + jarvisErrText(e)); });
+    }).then(function () {
+      if (!postRoom || !room) return null;
+      var lines = ['[CMD:jarvis] → ' + meta.label + ' ' + oneLine(text, 200)];
+      if (out.bridge) lines.push('· 다리 요청: ' + out.bridge.id + ' (bridge/to-' + target + '.json)');
+      if (out.task) lines.push('· 업무 카드: ' + out.task);
+      if (opts.cmdName) lines.push('· 명령: ' + opts.cmdName);
+      return gh('/repos/' + REPO + '/issues/' + room.number + '/comments', { method: 'POST', body: { body: lines.join('\n') } })
+        .then(function (res) { out.comment = true; out.commentId = res && res.id != null ? res.id : null; })
+        .catch(function (e) { out.errs.push('방 기록: ' + jarvisErrText(e)); });
+    }).then(function () { return out; });
+  }
+
+  function jarvisRun(text, p, opts) {
+    opts = opts || {};
+    if (!S.token) { jarvisPrint(jarvisConnectCard(), { say: '먼저 설정에서 연결해 주세요.' }); return; }
+    jarvisPollStop();
+    var targetSel = $('jarvisTarget');
+    var tval = targetSel ? targetSel.value : 'auto';
+    var target = (tval === 'auto' || BRIDGE_IDS.indexOf(tval) < 0) ? 'muse' : tval;
+    /* v66: 말에서 알아본 멤버가 있으면 그 멤버로 보낸다(선택값은 자동 추천 그대로 둔다) */
+    if (opts.target && BRIDGE_IDS.indexOf(opts.target) >= 0) target = opts.target;
+    var routeWord = String(opts.routeWord || '');
+    var meta = BRIDGE_META[target];
+    var code = p && p.code ? p.code : '';
+    S.jarvisBusy = true;
+    var sendBtn = $('jarvisSend'); if (sendBtn) sendBtn.disabled = true;
+    jarvisMsg('⏳ ' + meta.label + '에게 보내는 중…');
+    jarvisDeliver(target, text, { code: code, priority: code === 'urgent' ? 'urgent' : 'normal', cmdName: p && p.name ? p.name : '' }).then(function (out) {
+      S.jarvisBusy = false; if (sendBtn) sendBtn.disabled = false;
+      jarvisMsg('');
+      var routeHtml = routeWord ? '<p class="jv-p jv-route">✨ 말에서 「' + esc(routeWord) + '」' + jarvisJosaEul(routeWord) + ' 알아보고 바로 연결했어요!</p>' : '';
+      var html = '<div class="jv-h">✅ ' + esc(meta.label) + '에게 보냈어요</div>' +
+        '<ul class="jv-list">' +
+        '<li>🌉 다리 요청 <b>' + esc(out.bridge.id) + '</b> → <code>bridge/to-' + esc(target) + '.json</code> <small>' + esc(out.bridge.type) + ' · ' + esc(out.bridge.from) + '→' + esc(out.bridge.to) + '</small></li>' +
+        (out.task ? '<li>📋 업무 카드 <b>' + esc(out.task) + '</b> <small>대기(planned)</small></li>' : '') +
+        (out.comment ? '<li>💬 방 기록 <b>' + esc(out.room.title) + '</b> <small>[CMD:jarvis]</small></li>' : '') +
+        '</ul>' +
+        (out.errs.length ? '<p class="jv-warn">' + esc(out.errs.join(' / ')) + '</p>' : '') +
+        '<div class="jv-actions"><button type="button" class="btn sm ghost" data-jv="who">🖥️ 누가 일해?</button>' +
+        '<button type="button" class="btn sm ghost" data-jv-go="board">☑️ 업무 보드</button></div>' +
+        routeHtml;
+      var sayText = (routeWord ? ('말에서 ' + routeWord + jarvisJosaEul(routeWord) + ' 알아보고 바로 연결했어요. ') : '') +
+        (meta.short || meta.label) + '에게 보냈어요. 요청 번호 ' + out.bridge.id.replace(/-/g, ' ') + '.';
+      jarvisPrint(html, { say: sayText });
+      /* v66: 방에 [CMD:jarvis]를 남겼으면 그 방의 새 AI 답글([from:…])을 잠깐 확인한다 */
+      if (out.comment && out.room) jarvisPollStart(out.room, out.commentId);
+      if (S.tab === 'members') renderMembers(false);
+      if (S.room && out.room && S.room.number === out.room.number) refreshRoom();
+      if (S.room) renderQuickChips();
+    }).catch(function (e) {
+      S.jarvisBusy = false; if (sendBtn) sendBtn.disabled = false;
+      jarvisMsg('');
+      jarvisPrint('<b>⚠️ 보내지 못했어요</b><p class="jv-p">' + esc(jarvisErrText(e)) + '</p>' +
+        '<div class="jv-actions"><button type="button" class="btn sm ghost" data-jv-go="settings">설정 확인</button></div>');
+      jarvisSpeak('보내지 못했어요.');
+    });
+  }
+
+  function openJarvis(opts) {
+    opts = opts || {};
+    var modal = $('jarvisModal'); if (!modal) return;
+    S.jarvisOpen = true;
+    modal.hidden = false;
+    if (document.body) document.body.classList.add('jarvis-open');
+    syncJarvisGeminiBanner();
+    if (opts.target) {
+      var sel = $('jarvisTarget');
+      if (sel) sel.value = (opts.target === 'auto' || BRIDGE_IDS.indexOf(opts.target) >= 0) ? opts.target : 'auto';
+    }
+    jarvisFillRooms();
+    if (!S.jarvisGreeted) {
+      S.jarvisGreeted = true;
+      jarvisPrint('<div class="jv-h">👋 사장님, 뭐 하실까요?</div>' +
+        '<p class="jv-p">말로 시키거나(🎙️) 아래 버튼을 누르면 바로 보여 드려요. 어느 멤버에게든 지시를 보낼 수 있어요.<br>' +
+        '<small>Ctrl+K / Cmd+K 로 언제든 열고 닫아요. 주소 끝에 ?jarvis=1 을 붙이면 바로 열려요.</small></p>');
+    }
+    if (S.token) {
+      loadStatus(); loadTasks(false); loadBridge(false); loadArtifacts(false);
+      loadSchedule(false); loadSchedState(false); loadRoutines(false);
+      if (!S.rooms.length) refreshRooms().then(function () { if (S.jarvisOpen) jarvisFillRooms(); });
+    }
+    setTimeout(function () { var i = $('jarvisInput'); if (i) { try { i.focus(); } catch (e) {} } }, 40);
+    if (jarvisAutoOn() && voiceInputSupported() && opts.noVoice !== true) {
+      setTimeout(function () { if (S.jarvisOpen && !jarvisListening) startJarvisListen(); }, 350);
+    }
+  }
+  function closeJarvis() {
+    var modal = $('jarvisModal'); if (modal) modal.hidden = true;
+    S.jarvisOpen = false;
+    if (document.body) document.body.classList.remove('jarvis-open');
+    jarvisCountdownClear();
+    jarvisPollStop();
+    stopJarvisListen('close');
+    jarvisMsg('');
+    hideJarvisSlash();
+    try { if (ttsSupported() && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) window.speechSynthesis.cancel(); } catch (e) {}
+  }
+  function jarvisDeepLink() {
+    try {
+      var s = new URLSearchParams(location.search);
+      if (s.get('jarvis') === '1') return true;
+      if (/(?:^|[#&])jarvis=1(?:&|$)/.test(String(location.hash || ''))) return true;
+    } catch (e) {}
+    return false;
+  }
+  /* v65: PWA 앱 숏컷용 ?tab=results 같은 주소 파라미터 → 탭 이름 */
+  function tabFromQuery() {
+    try {
+      var s = new URLSearchParams(location.search);
+      var t = String(s.get('tab') || '').trim().toLowerCase();
+      if (!t) return '';
+      if (t === 'results' || t === 'result' || t === 'artifacts' || t === 'artifact' || t === 'art') return 'artifacts';
+      if (t === 'chat' || t === 'rooms' || t === 'room') return 'chat';
+      if (t === 'work' || t === 'todo' || t === 'tasks' || t === 'schedule' || t === 'board') return 'work';
+      if (t === 'members' || t === 'team' || t === 'workroom') return 'members';
+      if (t === 'settings' || t === 'setting' || t === 'config') return 'settings';
+      if (t === 'story') return 'chat';
+    } catch (e) {}
+    return '';
+  }
+  function initJarvisControls() {
+    var tts = $('jarvisTts'), auto = $('jarvisAuto'), autoSend = $('jarvisAutoSend');
+    if (autoSend) {
+      autoSend.checked = jarvisAutoSendOn();
+      autoSend.onchange = function () { lsset(JARVIS_AUTOSEND_KEY, autoSend.checked ? '1' : '0'); };
+    }
+    if (tts) {
+      tts.checked = jarvisTtsOn() && ttsSupported();
+      if (!ttsSupported()) tts.disabled = true;
+      tts.onchange = function () {
+        lsset(JARVIS_TTS_KEY, tts.checked ? '1' : '0');
+        if (!tts.checked) { try { if (ttsSupported()) window.speechSynthesis.cancel(); } catch (e) {} }
+      };
+    }
+    if (auto) {
+      auto.checked = jarvisAutoOn() && voiceInputSupported();
+      if (!voiceInputSupported()) auto.disabled = true;
+      auto.onchange = function () { lsset(JARVIS_AUTO_KEY, auto.checked ? '1' : '0'); };
+    }
+    var note = $('jarvisVoiceNote');
+    if (note) {
+      if (!voiceInputSupported()) note.textContent = JARVIS_MIC_BLOCKED_MSG;
+      else note.textContent = '🎙️ 마이크 버튼을 누르고 말하면 글로 받아 적어요. (한국어)' + (ttsSupported() ? '' : ' · 🔊 이 브라우저는 소리 읽기도 지원하지 않아요.');
+    }
+    var mic = $('jarvisMic');
+    if (mic) {
+      if (!voiceInputSupported()) mic.classList.add('jv-mic-off');
+      mic.onclick = startJarvisListen;
+    }
+  }
+  function bindJarvis() {
+    jarvisFillTargets();
+    initJarvisControls();
+    var modal = $('jarvisModal'); if (!modal) return;
+    var closer = $('jarvisClose'); if (closer) closer.onclick = closeJarvis;
+    modal.addEventListener('click', function (e) { if (e.target === modal) closeJarvis(); });
+    var hb = $('jarvisBtn');
+    if (hb) hb.onclick = function () { if (S.jarvisOpen) closeJarvis(); else openJarvis(); };
+    var fab = $('jarvisFab');
+    if (fab) fab.onclick = function () { if (S.jarvisOpen) closeJarvis(); else openJarvis(); };
+    var quick = $('jarvisQuick');
+    if (quick) quick.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('[data-jv]') : null;
+      if (b) runJarvisQuick(b.dataset.jv);
+    });
+    var out = $('jarvisOut');
+    if (out) out.addEventListener('click', function (e) {
+      if (!e.target.closest) return;
+      var rp = e.target.closest('[data-jv-replay]');
+      if (rp) { jarvisSpeakForce(rp.getAttribute('data-jv-replay')); return; }
+      var go = e.target.closest('[data-jv-go]');
+      if (go) { jarvisGo(go.dataset.jvGo); return; }
+      var q = e.target.closest('[data-jv]');
+      if (q) { runJarvisQuick(q.dataset.jv); return; }
+      var act = e.target.closest('[data-jv-act]');
+      if (act) { jarvisAct(act.dataset.jvAct, act.dataset.id, act); return; }
+    });
+    document.addEventListener('click', function (e) {
+      var ask = e.target.closest ? e.target.closest('[data-jv-ask]') : null;
+      if (ask) { e.preventDefault(); openJarvis({ target: ask.dataset.jvAsk }); }
+    });
+    var form = $('jarvisForm');
+    if (form) form.addEventListener('submit', function (e) { e.preventDefault(); jarvisSend(); });
+    /* v67: 자비스 창의 「🧠 무료 AI 두뇌 연결… → 설정하기」 배너 → 설정 탭 Gemini 키 카드로 */
+    var gb = $('jarvisGemBanner');
+    if (gb) gb.onclick = function () {
+      closeJarvis();
+      goTab('settings');
+      setTimeout(function () {
+        var c = $('geminiCard'); if (c && c.scrollIntoView) c.scrollIntoView({ block: 'start' });
+        var i = $('geminiKeyInput'); if (i) { try { i.focus(); } catch (e) {} }
+      }, 80);
+    };
+    var input = $('jarvisInput');
+    if (input) {
+      input.addEventListener('input', function () { jarvisAutoGrow(); jarvisUpdateSlash(); });
+      input.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          if ($('jarvisSlash') && !$('jarvisSlash').hidden) hideJarvisSlash();
+          else closeJarvis();
+          e.stopPropagation();
+          return;
+        }
+        if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+          e.preventDefault();
+          var sp = $('jarvisSlash');
+          if (sp && !sp.hidden) {
+            var on = sp.querySelector('button.on') || sp.querySelector('button');
+            if (on) { jarvisInsertSlash(on.dataset.cmd); return; }
+          }
+          jarvisSend();
+          return;
+        }
+        if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && $('jarvisSlash') && !$('jarvisSlash').hidden) {
+          var bs = $('jarvisSlash').querySelectorAll('button');
+          if (bs.length) {
+            e.preventDefault();
+            jarvisSlashIdx = (jarvisSlashIdx + (e.key === 'ArrowDown' ? 1 : bs.length - 1)) % bs.length;
+            Array.prototype.forEach.call(bs, function (x, i) { x.classList.toggle('on', i === jarvisSlashIdx); });
+          }
+        }
+      });
+    }
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        if (!S.jarvisOpen) return;
+        var art = $('artModal'), nm = $('newRoomModal'), sh = $('schedSheet'), sb = $('schedBlockSheet');
+        if ((art && !art.hidden) || (nm && !nm.hidden) || (sh && !sh.hidden) || (sb && !sb.hidden)) return;
+        closeJarvis();
+        return;
+      }
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && (e.key === 'k' || e.key === 'K')) {
+        e.preventDefault();
+        if (S.jarvisOpen) closeJarvis(); else openJarvis();
+      }
+    });
   }
 
   /* ── 이벤트 ───────────────────────────────────────────── */
@@ -3293,6 +5918,8 @@
     });
     $('btnRoomReload').onclick = function () { refreshRoom(); toast('새로고침했어요'); };
     $('btnNewRoom').onclick = openNewRoom;
+    var rjb = $('roomJarvisBtn');
+    if (rjb) rjb.onclick = function () { openJarvis(); };
     $('newRoomOk').onclick = function () {
       createRoom($('newRoomName').value).then(function () { $('newRoomModal').hidden = true; }).catch(function () {});
     };
@@ -3376,7 +6003,11 @@
     };
     document.addEventListener('click', function (e) {
       var af = e.target.closest ? e.target.closest('.att-file[data-att-path]') : null;
-      if (af) { downloadAttachment(af.dataset.attPath, af.dataset.attMime, af.dataset.attName); return; }
+      if (af) {
+        /* v62: 첨부 파일도 다운로드 대신 같은 결과물 미리보기 창에서 먼저 보여 준다 */
+        artOpen(af.dataset.attPath, { name: af.dataset.attName, mime: af.dataset.attMime, title: af.dataset.attName });
+        return;
+      }
       var b = e.target.closest ? e.target.closest('[data-copy-block]') : null;
       if (b) { e.stopPropagation(); copyText(b.dataset.copyBlock); }
     });
@@ -3388,20 +6019,27 @@
   function start() {
     bind();
     bindSchedule();
+    bindArtifacts();
+    bindJarvis();
     if (!S.schedDate) S.schedDate = kstTodayKey();
     if (!S.workSub) S.workSub = 'board';
     renderWork(true);
-    renderMembers();
+    renderMembers(true);
     renderSettings();
     if (S.token) {
       loadStatus();
       refreshRooms();
       loadTasks(false);
+      loadArtifacts(false);
     } else {
       renderRooms();
     }
     startPolling();
     setInterval(tickUsage, 30000);
+    syncJarvisFab();
+    // v65: ?tab=results 같은 주소 파라미터로 그 탭을 바로 연다 (PWA 앱 숏컷)
+    var qtab = tabFromQuery();
+    if (qtab) goTab(qtab);
     // 주소에 방 번호가 있으면 바로 열기 (#room=12)
     var m = (location.hash || '').match(/room=(\d+)/);
     if (m) {
@@ -3410,6 +6048,10 @@
         if (S.rooms.length) { clearInterval(wait); openRoom(n); }
       }, 300);
       setTimeout(function () { clearInterval(wait); }, 8000);
+    }
+    // v63: ?jarvis=1 로 열면 자비스 창을 바로 연다 (폰 바탕화면 바로가기 1탭 진입)
+    if (jarvisDeepLink()) {
+      setTimeout(function () { openJarvis(); }, 80);
     }
   }
 
@@ -3439,10 +6081,78 @@
     renderSchedule: renderSchedule, toggleScheduleDone: toggleScheduleDone, saveScheduleEvent: saveScheduleEvent,
     copyScheduleEvent: copyScheduleEvent, deleteScheduleEvent: deleteScheduleEvent, postScheduleToMuse: postScheduleToMuse,
     parseScheduleSentence: parseScheduleSentence, applyQuickSentence: applyQuickSentence, openAddSheet: openAddSheet,
-    openBlockSheet: openBlockSheet, setWorkSub: setWorkSub, schedColorOf: schedColorOf, fmtDateLabel: fmtDateLabel
+    openBlockSheet: openBlockSheet, setWorkSub: setWorkSub, schedColorOf: schedColorOf, fmtDateLabel: fmtDateLabel,
+    /* v62 결과물 */
+    artNormPath: artNormPath, artKindOf: artKindOf, artCardHtml: artCardHtml, renderArtifacts: renderArtifacts,
+    loadArtifacts: loadArtifacts, artOpen: artOpen, artCloseModal: artCloseModal, artOpenByIds: artOpenByIds,
+    mdRich: mdRich, artLinkifyText: artLinkifyText, artApplyTokens: artApplyTokens, artChipHtml: artChipHtml,
+    artLoadFile: artLoadFile, artHandleAction: artHandleAction, codeLinesHtml: codeLinesHtml,
+    /* v63 자비스·음성·9인 다리·실시간 작업실·전역 명령 */
+    JARVIS_TEAM: JARVIS_TEAM, BRIDGE_META: BRIDGE_META, BRIDGE_IDS: BRIDGE_IDS,
+    openJarvis: openJarvis, closeJarvis: closeJarvis, jarvisToday: jarvisToday, jarvisWho: jarvisWho,
+    jarvisHelp: jarvisHelp, jarvisRecent: jarvisRecent, jarvisBriefing: jarvisBriefing,
+    jarvisSend: jarvisSend, jarvisRun: jarvisRun, runJarvisQuick: runJarvisQuick, jarvisAct: jarvisAct, jarvisGo: jarvisGo,
+    bridgeSend: bridgeSend, loadBridge: loadBridge, bridgeItems: bridgeItems, nextBridgeId: nextBridgeId, bridgeTypeFor: bridgeTypeFor,
+    parseSlashCommand: parseSlashCommand, expandChatCommand: expandChatCommand, renderQuickChips: renderQuickChips,
+    memberWorkState: memberWorkState, workroomCardHtml: workroomCardHtml, memberArtifactsOf: memberArtifactsOf,
+    voiceInputSupported: voiceInputSupported, ttsSupported: ttsSupported, jarvisSpeak: jarvisSpeak, startJarvisListen: startJarvisListen,
+    stopJarvisListen: stopJarvisListen, isJarvisListening: function () { return jarvisListening; },
+    isJarvisStarting: function () { return jarvisStarting; }, JARVIS_MIC_BLOCKED_MSG: JARVIS_MIC_BLOCKED_MSG,
+    JARVIS_MIC_PAUSED_MSG: JARVIS_MIC_PAUSED_MSG, speechJoin: speechJoin, tabFromQuery: tabFromQuery, syncJarvisFab: syncJarvisFab,
+    JARVIS_AUTOSEND_KEY: JARVIS_AUTOSEND_KEY, jarvisAutoSendOn: jarvisAutoSendOn, jarvisAutoSendTry: jarvisAutoSendTry,
+    /* v66: 자연어 의도 파악·즉답·자동 라우팅·음성 보정·자동 전송 카운트다운·방 응답 폴링 */
+    speechFix: speechFix, jarvisSpeechFix: speechFix, jarvisClassify: jarvisClassify, jarvisDoQuick: jarvisDoQuick,
+    jarvisMove: jarvisMove, jarvisMoveRoom: jarvisMoveRoom, jarvisMoveTab: jarvisMoveTab,
+    jarvisPollStart: jarvisPollStart, jarvisPollStop: jarvisPollStop, jarvisPollInfo: function () { return jarvisPollState; },
+    JARVIS_POLL_MS: JARVIS_POLL_MS, JARVIS_POLL_MAX: JARVIS_POLL_MAX,
+    JARVIS_SEND_DELAY_MS: JARVIS_SEND_DELAY_MS, jarvisCountdownActive: jarvisCountdownActive, jarvisCancelCountdown: jarvisCancelCountdown,
+    /* v67: 무료 Gemini AI 두뇌 */
+    GEMINI_KEY_LS: GEMINI_KEY_LS, GEMINI_MODELS: GEMINI_MODELS, JARVIS_HISTORY_TURNS: JARVIS_HISTORY_TURNS,
+    geminiKey: geminiKey, geminiCall: geminiCall, geminiPing: geminiPing, geminiParseReply: geminiParseReply,
+    geminiBrainBody: geminiBrainBody, geminiTextOf: geminiTextOf, geminiErrText: geminiErrText,
+    jarvisGeminiContextText: jarvisGeminiContextText, jarvisGatherContext: jarvisGatherContext,
+    jarvisGeminiSend: jarvisGeminiSend, jarvisGeminiAct: jarvisGeminiAct, jarvisGeminiNavigate: jarvisGeminiNavigate,
+    jarvisDeliver: jarvisDeliver, jarvisRouteV66: jarvisRouteV66, jarvisTtsWarmup: jarvisTtsWarmup,
+    jarvisSpeakForce: jarvisSpeakForce, renderGeminiCard: renderGeminiCard, syncJarvisGeminiBanner: syncJarvisGeminiBanner,
+    APP_VERSION: 'v67'
   };
 
-  if ('serviceWorker' in navigator && location.protocol === 'https:') {
-    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js?v=61').catch(function () {}); });
+  /* v64: 서비스 워커 자동 최신화 — 새 워커가 활성화(controllerchange)되면 한 번만 안전하게 새로고침.
+     · 첫 방문(컨트롤러 없음 → 새 워커 claim)은 이미 최신 화면이라 새로고침하지 않는다.
+     · 무한 루프 방지: 창 플래그 + 최근 10초 sessionStorage 기록으로 한 번만 실행. */
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+    window.addEventListener('load', function () {
+      var hadController = !!navigator.serviceWorker.controller;
+      var lastReload = 0;
+      try { lastReload = Number(sessionStorage.getItem('aico64_sw_reload_at') || '0') || 0; } catch (e) {}
+      if (!window.__aicoSwGuard) {
+        window.__aicoSwGuard = true;
+        navigator.serviceWorker.addEventListener('controllerchange', function () {
+          if (window.__aicoSwReloading) return;
+          // 첫 방문: 새 워커가 claim만 한 것이라 화면은 이미 최신 → 새로고침하지 않음
+          if (!hadController) { hadController = true; return; }
+          window.__aicoSwReloading = true;
+          var now = Date.now();
+          if (now - lastReload < 10000) return; // 방금 새로고침했으면 반복하지 않는다
+          try { sessionStorage.setItem('aico64_sw_reload_at', String(now)); } catch (e) {}
+          location.reload();
+        });
+      }
+      navigator.serviceWorker.register('sw.js?v=67', { updateViaCache: 'none' }).then(function (reg) {
+        try { if (reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' }); } catch (e) {}
+        try { reg.update(); } catch (e) {}
+        if (reg.addEventListener) {
+          reg.addEventListener('updatefound', function () {
+            var nw = reg.installing;
+            if (!nw) return;
+            nw.addEventListener('statechange', function () {
+              if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+                try { nw.postMessage({ type: 'SKIP_WAITING' }); } catch (e) {}
+              }
+            });
+          });
+        }
+      }).catch(function () {});
+    });
   }
 })();

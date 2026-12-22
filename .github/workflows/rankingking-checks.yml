@@ -1,0 +1,99 @@
+# 랭킹킹 주간 점검 (월요일 10:00 KST, 또는 Actions > rankingking-checks > Run workflow)
+# 결과는 각 작업의 Summary 에 표로 남고, 자세한 보고서는 Artifacts 로 받을 수 있습니다.
+#  - links: lychee(Apache-2.0/MIT) — 랭킹킹 페이지끼리 잇는 링크 중 깨진 것. 깨진 링크가 생기면 이 작업이 실패해 메일로 알려 줍니다.
+#  - lighthouse: Lighthouse CI(Apache-2.0) + treosh/lighthouse-ci-action(MIT) — 주요 페이지의 속도·SEO·접근성 점수.
+#  - html: Nu Html Checker(vnu, MIT) — 표본 페이지의 HTML 문법 오류 개수(실패로 처리하지 않고 기록만).
+# 쇼핑몰 같은 바깥 링크는 몰이 봇을 막는 경우가 많아 점검하지 않습니다.
+name: rankingking-checks
+
+on:
+  schedule:
+    - cron: "0 1 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check internal links (lychee)
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: >-
+            --offline --no-progress
+            --root-dir ${{ github.workspace }}
+            --remap "https://sw391011-png.github.io/ file://${{ github.workspace }}/"
+            --index-files index.html
+            --exclude-path rankingking/pagefind
+            'rankingking/**/*.html'
+          output: lychee/out.md
+          jobSummary: true
+          fail: true
+
+  lighthouse:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Lighthouse (live pages)
+        id: lh
+        uses: treosh/lighthouse-ci-action@v13
+        with:
+          # ?notrack=1: 방문자 집계(visit.js)와 GA4에 이 점검 방문이 섞이지 않게 합니다.
+          urls: |
+            https://sw391011-png.github.io/rankingking/?notrack=1
+            https://sw391011-png.github.io/rankingking/malls/daiso.html?notrack=1
+            https://sw391011-png.github.io/rankingking/vs/daiso.html?notrack=1
+            https://sw391011-png.github.io/rankingking/weekly/?notrack=1
+            https://sw391011-png.github.io/rankingking/search.html?notrack=1
+          runs: 1
+          uploadArtifacts: true
+          temporaryPublicStorage: false
+      - name: Write score table
+        if: always()
+        env:
+          MANIFEST: ${{ steps.lh.outputs.manifest }}
+        run: |
+          {
+            echo "### Lighthouse 점수 (100점 만점)"
+            echo
+            echo "| 페이지 | 성능 | 접근성 | 권장사항 | SEO |"
+            echo "|---|---|---|---|---|"
+            echo "${MANIFEST:-[]}" | jq -r '.[] | "| \(.url | sub("https://sw391011-png.github.io";"") | sub("\\?notrack=1";"")) | \((.summary.performance // 0) * 100 | round) | \((.summary.accessibility // 0) * 100 | round) | \((.summary["best-practices"] // 0) * 100 | round) | \((.summary.seo // 0) * 100 | round) |"'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  html:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Validate sample pages (Nu Html Checker)
+        run: |
+          npm install --no-save --silent vnu-jar@26.12.17
+          cd rankingking
+          files="index.html total.html search.html guide.html malls/daiso.html vs/daiso.html weekly/index.html"
+          files="$files $(ls item/*.html | head -3 | tr '\n' ' ')"
+          java -jar ../node_modules/vnu-jar/build/dist/vnu.jar --errors-only --format gnu $files > ../vnu.txt 2>&1 || true
+          cd ..
+          {
+            echo "### HTML 문법 오류 (오류만, 경고 제외)"
+            echo
+            echo "| 파일 | 오류 수 |"
+            echo "|---|---|"
+            for f in $files; do
+              n=$(grep -cF "/rankingking/${f}\"" vnu.txt || true)
+              echo "| $f | $n |"
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vnu-report
+          path: vnu.txt
