@@ -209,15 +209,21 @@
     return { kind: 'top', nextTier: null, at: null, remain: null };
   }
 
-  function applianceKwh(watts, hoursPerDay) {
+  function normalizeUsageDays(value) {
+    if (value === undefined || value === null || value === '' || !isFinite(Number(value))) return TARIFF.days;
+    return Math.max(1, Math.min(31, Math.round(Number(value))));
+  }
+
+  function applianceKwh(watts, hoursPerDay, usageDays) {
     var w = Math.max(0, Number(watts) || 0);
     var h = Math.max(0, Number(hoursPerDay) || 0);
-    return (w / 1000) * h * TARIFF.days;
+    var days = normalizeUsageDays(usageDays);
+    return (w / 1000) * h * days;
   }
 
   /**
    * 기본 사용량 + 추가 기기 목록 분석
-   * @param {object} input {baseUsage, contract, month, discount, appliances:[{id,watts,hours,on}]}
+   * @param {object} input {baseUsage, contract, month, discount, appliances:[{id,watts,hours,days,on}]}
    */
   function analyze(input) {
     input = input || {};
@@ -227,7 +233,8 @@
       var on = !!a.on;
       var hours = on ? Math.max(0, Number(a.hours) || 0) : 0;
       var watts = Math.max(0, Number(a.watts) || 0);
-      return { id: a.id, watts: watts, hours: hours, on: on, kwh: on ? applianceKwh(watts, hours) : 0 };
+      var days = normalizeUsageDays(a.days);
+      return { id: a.id, watts: watts, hours: hours, days: days, on: on, kwh: on ? applianceKwh(watts, hours, days) : 0 };
     });
     var extraKwh = list.reduce(function (s, a) { return s + a.kwh; }, 0);
     var usage = baseUsage + extraKwh;
@@ -238,18 +245,18 @@
     var maxContribution = 0;
     var items = list.map(function (a) {
       if (!a.on || a.kwh <= 0) {
-        return { id: a.id, on: a.on, kwh: a.kwh, watts: a.watts, hours: a.hours, contribution: 0, save1h: 0, save3h: 0, share: 0 };
+        return { id: a.id, on: a.on, kwh: a.kwh, watts: a.watts, hours: a.hours, days: a.days, contribution: 0, save1h: 0, save3h: 0, share: 0 };
       }
       var without = calcBill(Math.max(0, usage - a.kwh), opts);
       var contribution = full.total - without.total;
-      var hourKwh = (a.watts / 1000) * TARIFF.days;
+      var hourKwh = (a.watts / 1000) * a.days;
       var minus1 = Math.min(a.hours, 1) * hourKwh;
       var minus3 = Math.min(a.hours, 3) * hourKwh;
       var save1h = full.total - calcBill(Math.max(0, usage - minus1), opts).total;
       var save3h = full.total - calcBill(Math.max(0, usage - minus3), opts).total;
       if (contribution > maxContribution) maxContribution = contribution;
       return {
-        id: a.id, on: a.on, kwh: a.kwh, watts: a.watts, hours: a.hours,
+        id: a.id, on: a.on, kwh: a.kwh, watts: a.watts, hours: a.hours, days: a.days,
         contribution: contribution, save1h: save1h, save3h: save3h
       };
     });

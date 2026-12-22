@@ -27,14 +27,14 @@
   };
 
   var MONTH_HINT = {
-    winter: '12월은 동계예요. 구간은 200·400kWh이고 1,000kWh를 넘으면 슈퍼유저 요금이 붙어요.',
+    winter: '12~2월은 동계예요. 구간은 200·400kWh이고 1,000kWh를 넘으면 슈퍼유저 요금이 붙어요.',
     summer: '7~8월 하계는 구간이 300·450kWh로 넓어져요. 1,000kWh를 넘으면 슈퍼유저 요금이 붙어요.',
     other: '3~6월·9~11월은 기타계절이에요. 구간은 200·400kWh이고 1,000kWh를 넘어도 슈퍼유저 요금은 없어요.'
   };
 
   var QUARTERS = {
     '2026Q4': { label: '2026년 4분기 (10~12월)', fuel: 5.0, note: '한전 2026-09-21 공지 기준 +5.0원/kWh' },
-    '2027Q1': { label: '2027년 1분기 (1~3월)', fuel: 5.0, note: '2026-12-21 02시 확인 기준 2027년 1분기 연료비조정단가는 아직 한전 공식 공지 전이에요(12-21 공지 예정). 12-14 보도 기준 +5.0원 19분기 연속 유지 전망을 적용했으니, 한전 공지 확인 후 직접 입력으로 바꿔 주세요.' },
+    '2027Q1': { label: '2027년 1분기 (1~3월)', fuel: 5.0, note: '한전의 2026-12-21 발표를 인용한 보도 기준 +5.0원/kWh 유지. 2027년 1~3월 적용값이에요.' },
     custom: { label: '직접 입력', fuel: null, note: '한전 공지·고지서의 연료비조정단가를 직접 넣어 주세요. 범위는 ±5원입니다.' }
   };
   var STORE_KEY = 'heating-bill.v1';
@@ -66,7 +66,7 @@
     fuel: DEFAULTS.fuel,
     target: DEFAULTS.target,
     appliances: APPLIANCES.map(function (a) {
-      return { id: a.id, watts: a.watts, hours: a.hours, on: a.on };
+      return { id: a.id, watts: a.watts, hours: a.hours, days: C.TARIFF.days, on: a.on };
     })
   };
 
@@ -141,6 +141,7 @@
   function fmtRate(v) {
     return (Math.round(v * 10) / 10).toFixed(1) + '원';
   }
+  function fmtSignedRate(v) { return (v > 0 ? '+' : '') + fmtRate(v); }
   function fmtHours(h) {
     var r = Math.round(h * 2) / 2;
     return Math.abs(r - Math.round(r)) < 0.01 ? String(Math.round(r)) : r.toFixed(1);
@@ -180,7 +181,8 @@
           var t = state.appliances.filter(function (x) { return x.id === a.id; })[0];
           if (!t) return;
           if (isFinite(a.watts)) t.watts = clamp(Number(a.watts), 10, 10000);
-          if (isFinite(a.hours)) t.hours = clamp(Number(a.hours), 0, 24);
+          if (isFinite(a.hours)) t.hours = clamp(Number(a.hours), 0, APPLIANCES.filter(function (m) { return m.id === a.id; })[0].maxHours);
+          if (a.days != null && isFinite(Number(a.days))) t.days = clamp(Math.round(Number(a.days)), 1, 31);
           t.on = !!a.on;
         });
       }
@@ -286,17 +288,31 @@
 
       hrow.appendChild(hlab); hrow.appendChild(range);
 
+      var drow = document.createElement('label');
+      drow.className = 'app-days-row app-watt';
+      drow.appendChild(document.createTextNode('이번 달 사용 일수 '));
+      var di = document.createElement('input');
+      di.type = 'number';
+      di.className = 'app-days app-w';
+      di.inputMode = 'numeric';
+      di.min = '1'; di.max = '31'; di.step = '1';
+      di.value = String(st.days);
+      di.setAttribute('aria-label', meta.name + ' 이번 달 사용 일수');
+      drow.appendChild(di);
+      drow.appendChild(document.createTextNode(' 일'));
+
       var est = document.createElement('p');
       est.className = 'app-est';
 
-      body.appendChild(hrow); body.appendChild(est);
+      body.appendChild(hrow); body.appendChild(drow); body.appendChild(est);
       card.appendChild(head); card.appendChild(body);
       frag.appendChild(card);
 
-      appNodes[meta.id] = { meta: meta, card: card, cb: cb, wi: wi, range: range, hout: hout, est: est };
+      appNodes[meta.id] = { meta: meta, card: card, cb: cb, wi: wi, di: di, range: range, hout: hout, est: est };
 
       cb.addEventListener('change', function () {
         st.on = cb.checked;
+        syncControls();
         update();
       });
       wi.addEventListener('input', function () {
@@ -310,6 +326,12 @@
         wi.value = String(st.watts);
         update();
       });
+      di.addEventListener('input', function () {
+        if (di.value === '' || !isFinite(Number(di.value))) return;
+        st.days = clamp(Math.round(Number(di.value)), 1, 31);
+        update();
+      });
+      di.addEventListener('blur', function () { di.value = String(st.days); update(); });
       range.addEventListener('input', function () {
         st.hours = clamp(Number(range.value) || 0, 0, meta.maxHours);
         update();
@@ -380,6 +402,8 @@
       n.range.value = String(st.hours);
       n.hout.textContent = fmtHours(st.hours);
       n.range.disabled = !st.on;
+      n.di.value = String(st.days);
+      n.di.disabled = !st.on;
       n.card.classList.toggle('is-on', !!st.on);
       n.card.classList.toggle('is-off', !st.on);
     });
@@ -502,7 +526,7 @@
     if (bill.segments.t3.kwh > 0) row('3단계 ' + fmt(bill.segments.t3.kwh) + 'kWh', fmt(bill.segments.t3.amount) + '원', '', '× ' + fmtRate(bill.segments.t3.rate));
     if (bill.segments.super.kwh > 0) row('슈퍼유저 ' + fmt(bill.segments.super.kwh) + 'kWh', fmt(bill.segments.super.amount) + '원', '', '× ' + fmtRate(bill.segments.super.rate));
     row('기후환경요금', fmt(bill.climate) + '원', '', fmtRate(bill.climateRate) + ' × ' + fmt(bill.usage) + 'kWh');
-    row('연료비조정요금', fmt(bill.fuel) + '원', '', '+' + fmtRate(bill.fuelRate) + ' × ' + fmt(bill.usage) + 'kWh');
+    row('연료비조정요금', fmt(bill.fuel) + '원', '', fmtSignedRate(bill.fuelRate) + ' × ' + fmt(bill.usage) + 'kWh');
     if (bill.discount > 0) row(bill.discountLabel, '−' + fmt(bill.discount) + '원', 'discount');
     row('전기요금계', fmt(bill.subtotal) + '원', 'subtotal');
     row('부가가치세', fmt(bill.vat) + '원', '', '10%');
@@ -517,12 +541,12 @@
       var n = appNodes[st.id];
       if (!n) return;
       var it = itemById[st.id];
+      n.hout.textContent = fmtHours(st.hours);
       if (st.on) {
         n.est.innerHTML = '월 <b>' + fmtKwh(it.kwh) + '</b>kWh · 월 약 <b>' + fmt(it.contribution) + '</b>원';
       } else {
-        var possible = C.applianceKwh(st.watts, st.hours);
+        var possible = C.applianceKwh(st.watts, st.hours, st.days);
         n.est.innerHTML = '체크하면 월 <b>' + fmtKwh(possible) + '</b>kWh가 더해져요';
-        if (n.hout) n.hout.textContent = fmtHours(st.hours);
       }
     });
 
@@ -534,11 +558,13 @@
       el.contribNote.hidden = true;
       el.contribList.innerHTML = '<li class="contrib-empty">위 계산기 <b>3번</b>에서 난방기기를 체크하면 기기별 한 달 기여도와 절약액이 여기에 나타나요.</li>';
     } else {
-      var top = active.reduce(function (a, b3) { return b3.save1h > a.save1h ? b3 : a; }, active[0]);
+      var top = active[0];
       var topMeta = APPLIANCES.filter(function (m) { return m.id === top.id; })[0];
       var sumHtml = '<b>' + topMeta.icon + ' ' + topMeta.name + '</b>' + josa(topMeta.name, '이', '가') + ' 이번 달 요금을 가장 많이 올렸어요 — ';
       if (top.hours >= 3) {
         sumHtml += '하루 3시간 줄이면 <span class="sum-amount">월 ' + fmt(top.save3h) + '원</span> 절약';
+      } else if (top.hours <= 1) {
+        sumHtml += '끄면 <span class="sum-amount">월 ' + fmt(top.contribution) + '원</span> 절약';
       } else {
         sumHtml += '하루 1시간 줄이면 <span class="sum-amount">월 ' + fmt(top.save1h) + '원</span> 절약';
       }
@@ -559,7 +585,7 @@
         var pct = Math.round(it.billShare * 1000) / 10;
         return '<li class="citem">' +
           '<div class="citem-top">' +
-            '<span class="citem-name">' + meta.icon + ' ' + meta.name + '<small>하루 ' + fmtHours(it.hours) + '시간 · ' + fmtKwh(it.kwh) + 'kWh · ' + fmt(it.watts) + 'W</small></span>' +
+            '<span class="citem-name">' + meta.icon + ' ' + meta.name + '<small>하루 ' + fmtHours(it.hours) + '시간 · ' + it.days + '일 · ' + fmtKwh(it.kwh) + 'kWh · ' + fmt(it.watts) + 'W</small></span>' +
             '<span class="citem-cost">' + fmt(it.contribution) + '원<small>전체의 ' + pct + '%</small></span>' +
           '</div>' +
           '<div class="cbar"><i style="width:' + Math.max(4, Math.round(it.share * 100)) + '%"></i></div>' +
@@ -588,8 +614,8 @@
     if (g('guideSuperTitle')) {
       g('guideSuperTag').textContent = bill.superSeason ? bill.seasonLabel + ' 슈퍼유저' : '슈퍼유저 안내';
       g('guideSuperTitle').textContent = '1,000kWh 넘으면 kWh당 ' + fmtRate(c.superRate);
-      var superEx = C.calcBill(1200, opts);
-      g('guideSuperBody').innerHTML = '12~2월과 7~8월에는 월 1,000kWh를 넘는 부분에 슈퍼유저 단가가 붙어요. ' + c.label + ' ' + fmtRate(c.superRate) + '(3단계 ' + fmtRate(c.rates[2]) + '의 약 ' + (c.superRate / c.rates[2]).toFixed(1) + '배)이에요. ' + c.label + '으로 1,200kWh를 쓰는 ' + (bill.superSeason ? bill.month + '월' : '동계·하계') + '이면 청구액이 약 ' + fmt(superEx.total) + '원까지 올라가요.';
+      var superEx = C.calcBill(1200, { contract: opts.contract, month: bill.superSeason ? bill.month : 12, discount: opts.discount, fuelAdjust: opts.fuelAdjust });
+      g('guideSuperBody').innerHTML = '12~2월과 7~8월에는 월 1,000kWh를 넘는 부분에 슈퍼유저 단가가 붙어요. ' + c.label + ' ' + fmtRate(c.superRate) + '(3단계 ' + fmtRate(c.rates[2]) + '의 약 ' + (c.superRate / c.rates[2]).toFixed(1) + '배)이에요. ' + c.label + '으로 1,200kWh를 쓰는 ' + (bill.superSeason ? bill.month + '월' : '12월') + '이면 청구액이 약 ' + fmt(superEx.total) + '원까지 올라가요.';
     }
     if (g('guideHeaterTitle')) {
       var kwh3 = C.applianceKwh(2000, 3), kwh1 = C.applianceKwh(2000, 1);
@@ -608,7 +634,7 @@
     lines.push('· 주거 형태: ' + (RESIDENCES[state.residence] ? RESIDENCES[state.residence].label : '') + ' (' + c.label + ')');
     lines.push('· 사용량: ' + fmt(bill.usage) + 'kWh' + (res.extraKwh > 0 ? ' (평소 ' + fmt(res.baseUsage) + ' + 난방기기 ' + fmtKwh(res.extraKwh) + ')' : ''));
     lines.push('· 이번 달 예상 전기요금: ' + fmt(bill.total) + '원 (부가세·전력기금 포함)');
-    lines.push('· 연료비조정단가: +' + fmtRate(bill.fuelRate) + '/kWh' + (state.quarter === '2027Q1' ? ' (2027년 1분기 · 공식 발표 전 전망)' : state.quarter === '2026Q4' ? ' (2026년 4분기)' : ' (직접 입력)'));
+    lines.push('· 연료비조정단가: ' + fmtSignedRate(bill.fuelRate) + '/kWh' + (state.quarter === '2027Q1' ? ' (2027년 1분기 · +5원 유지)' : state.quarter === '2026Q4' ? ' (2026년 4분기)' : ' (직접 입력)'));
     lines.push('· 누진 단계: ' + (bill.superKwh > 0 ? '3단계 + 슈퍼유저' : bill.tier + '단계') + ' · 기본요금 ' + fmt(bill.basic) + '원 · kWh당 평균 ' + (bill.usage > 0 ? bill.perKwh.toFixed(1) : '0.0') + '원');
     if (bill.discount > 0) lines.push('· 할인: ' + bill.discountLabel + ' −' + fmt(bill.discount) + '원');
     if (res.extraKwh > 0) {
@@ -618,7 +644,7 @@
       active.forEach(function (it) {
         var meta = APPLIANCES.filter(function (m) { return m.id === it.id; })[0];
         var tip = it.hours > 1 ? ' · 하루 1시간 줄이면 월 ' + fmt(it.save1h) + '원 절약' : '';
-        lines.push('  - ' + meta.name + ' 하루 ' + fmtHours(it.hours) + '시간(' + fmtKwh(it.kwh) + 'kWh): 월 ' + fmt(it.contribution) + '원' + tip);
+        lines.push('  - ' + meta.name + ' 하루 ' + fmtHours(it.hours) + '시간 × ' + it.days + '일(' + fmtKwh(it.kwh) + 'kWh): 월 ' + fmt(it.contribution) + '원' + tip);
       });
     }
     lines.push('→ 내 값으로 다시 계산: https://sw391011-png.github.io/heating-bill/' + shareQuery());
@@ -637,7 +663,7 @@
     p.set('q', state.quarter);
     p.set('f', String(state.fuel));
     var acts = state.appliances.filter(function (a) { return a.on; }).map(function (a) {
-      return a.id + ':' + a.watts + ':' + a.hours;
+      return a.id + ':' + a.watts + ':' + a.hours + ':' + a.days;
     });
     if (acts.length) p.set('a', acts.join(','));
     return '?' + p.toString();
@@ -678,7 +704,8 @@
         var w = Number(bits[1]);
         var h = Number(bits[2]);
         if (isFinite(w)) target.watts = clamp(w, 10, 10000);
-        if (isFinite(h)) target.hours = clamp(h, 0, 24);
+        if (isFinite(h)) target.hours = clamp(h, 0, APPLIANCES.filter(function (m) { return m.id === target.id; })[0].maxHours);
+        target.days = bits.length >= 4 && bits[3] !== '' && isFinite(Number(bits[3])) ? clamp(Math.round(Number(bits[3])), 1, 31) : C.TARIFF.days;
         target.on = true;
       });
     }
@@ -833,8 +860,9 @@
       state.month = new Date().getMonth() + 1;
       state.quarter = DEFAULTS.quarter;
       state.fuel = DEFAULTS.fuel;
-      state.appliances = APPLIANCES.map(function (a) {
-        return { id: a.id, watts: a.watts, hours: a.hours, on: a.on };
+      state.appliances.forEach(function (st) {
+        var meta = APPLIANCES.filter(function (m) { return m.id === st.id; })[0];
+        st.watts = meta.watts; st.hours = meta.hours; st.days = C.TARIFF.days; st.on = meta.on;
       });
       syncControls();
       update();
