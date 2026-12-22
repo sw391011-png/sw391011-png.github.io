@@ -19,6 +19,7 @@ from xml.etree import ElementTree as ET
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_deal_signals  # noqa: E402  가격 신호·교차 비교 자료 생성
+import build_gift  # noqa: E402  예산별 선물 추천(gift/)
 import build_weekly  # noqa: E402  주간 가격·순위 변동
 import price_sanity  # noqa: E402  원 단위가 아닌 가격(한샘 맞춤설계 '9만원대/자') 정리
 
@@ -38,7 +39,7 @@ PRICE_DIR = "price"          # 상품별 가격 변동 페이지(price/{슬러�
 PRICE_PAGE_CAP = 300         # 한 번에 만드는 가격 변동 페이지 수 상한
 COMPARE_DIR = "compare"      # 몰 간 최저가 비교(compare/index.html, compare/{슬러그}.html)
 ITEM_DIR = "item"            # 상품별 가격·순위 기록(item/{슬러그}.html, 랭킹 등장 상위 300개)
-ITEM_INDEX_ALLOWED = False   # 상품별 기록은 자동으로 만든 숫자 위주 페이지라 전부 noindex·사이트맵 제외(2026-12-21, 애드센스 품질 정리)
+ITEM_INDEX_ALLOWED = True    # 2026-12-21 애드센스 정리 때 False로 껐다가 2026-12-22 사용자 요청으로 다시 켬(7일 이상 + 가격 변동 상품만 색인·사이트맵)
 ITEM_INDEX_MIN_DAYS = 7      # ITEM_INDEX_ALLOWED 를 켰을 때: 가격 기록 7일 이상 + 가격이 움직인 때만 색인 허용
 ITEM_PAGE_CAP = 300
 ITEM_MALL_MIN = 10           # 몰 랭킹 페이지에 보이는 상품 중 기록 페이지가 있는 상품 수의 하한(300개에 더해 채운다)
@@ -219,7 +220,21 @@ def money(p):
     if price > 0:
         return f"{price:,}원"
     # 한샘 맞춤설계처럼 몰이 '9만원대/자'로만 보여 주는 상품은 그 표기를 그대로 쓴다.
-    return str(p.get("metricText") or "가격 정보 없음")
+    if p.get("metricText"):
+        return str(p["metricText"])
+    # 삼성닷컴 파워모션처럼 몰이 품절로 표시하고 가격 칸을 비워 둔 상품(2026-12-22 확인:
+    # "현재 삼성닷컴에서 상품 정보 확인만 가능합니다")은 수집 실패가 아니라 몰에 가격이 없는 것이다.
+    if is_sold_out(p):
+        return SOLD_OUT_LABEL
+    return "가격 정보 없음"
+
+
+SOLD_OUT_LABEL = "품절 · 판매처에 가격 없음"
+
+
+def is_sold_out(p):
+    flags = (p.get("flags") or []) if isinstance(p, dict) else []
+    return any("품절" in str(x) for x in flags)
 
 
 def chicken_label(p):
@@ -2067,6 +2082,7 @@ def normalize_stale_compare():
 
 # ── 🧾 상품별 가격·순위 기록 (item/) ────────────────────────────────
 ITEM_MADE = []
+GIFT_PATHS = []   # build_gift.build() 가 채운다(사이트맵용)
 # 관측 기간 내 가격이 한 번도 안 바뀐 상품 페이지. 같은 값만 늘어놓은 페이지라
 # 색인시켜 봐야 검색에 보탬이 되지 않고 얇은 페이지로 잡히므로 noindex 하고
 # sitemap.xml 에서도 뺀다(링크는 남겨 방문자·크롤러가 이어 볼 수 있게 둔다).
@@ -3138,6 +3154,10 @@ def season_pages():
             + ((" · " + " · ".join(others)) if others else "") + '</p>'
             + (f'<p class="ranking-links"><strong>{link("gift/", "🎁 예산·받는 사람으로 선물 6개 골라 보기")}</strong></p>'
                if cfg["key"] == "christmas" else "")
+            + (f'<p class="ranking-links">예산별 선물: {link("gift/10000-30000.html", "3만원 선물")} · '
+               f'{link("gift/30000-50000.html", "5만원 선물")} · {link("gift/50000-100000.html", "10만원 선물")} · '
+               f'{link("gift/", "예산·받는 사람으로 골라 보기")}</p>'
+               if cfg["key"] == "seollal" else "")
             + '</section>'
             + budget_block
             + "\n    ".join(sections)
@@ -4203,6 +4223,7 @@ def home():
     if new_pages_day:
         for _np in ("en/", "ja/", "daiso-code/", "daiso-category/", "car-rank/", "daily-top1/", "daiso-checklist/", "test/", "gift/"):
             LAST_MOD.setdefault(_np, new_pages_day)
+    paths += GIFT_PATHS   # 🎁 예산별 선물 추천 5장(상품이 충분해 색인하는 페이지만)
     paths += [p for p in OUTPUT if p.startswith("malls/")]
     paths.append("weekly/")
     paths += sorted((f"weekly/{p.name}" for p in (ROOT / "weekly").glob("*-W*.html")
@@ -4306,6 +4327,7 @@ if __name__ == "__main__":
     yearend = yearend_page()    # 📅 2026 연말 결산(12월 31일까지 갱신, 그 뒤 보관)
     rss_count = rss_feed()      # 📡 주간·시즌·최신 랭킹·비교 RSS
     hist_made = history_pages(index)   # 📅 날짜별 몰별 1등 기록(history/YYYY-MM-DD/)
+    GIFT_PATHS[:] = build_gift.build(sys.modules[__name__])   # 🎁 예산별 선물 추천(gift/*.html, gift/ 정적 목록)
     if not args.check:
         days = f"최대 {PRICE_STATS['max_days']}일" if PRICE_STATS["max_days"] else "관측 자료 없음"
         print(f"[price] {PRICE_MIN_DAYS}일 이상 관측 상품 {len(made)}건 생성 · {days}")
