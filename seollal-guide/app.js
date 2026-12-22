@@ -10,7 +10,6 @@
     rel: null,
     target: "elem_high",
     cap: 0,
-    budgetInput: "",
     close: 1,
     budget: 1,
     count: 1
@@ -480,26 +479,12 @@
     });
 
     var minus = $("countMinus"), plus = $("countPlus"), out = $("countOut");
-    if (minus) minus.addEventListener("click", function () { state.cap = 0; setCount(state.count - 1); });
-    if (plus) plus.addEventListener("click", function () { state.cap = 0; setCount(state.count + 1); });
-    var bIn = $("moneyBudget"), bBtn = $("budgetApply"), bMsg = $("budgetMsg");
+    if (minus) minus.addEventListener("click", function () { setCount(state.count - 1); });
+    if (plus) plus.addEventListener("click", function () { setCount(state.count + 1); });
+    var bIn = $("moneyBudget"), bBtn = $("budgetApply");
     if (bBtn) bBtn.addEventListener("click", function () {
-      var v = Number(bIn && bIn.value) || 0;
-      state.budgetInput = v ? String(v) : "";
-      if (v <= 0) { state.cap = 0; if (bMsg) bMsg.textContent = "총예산을 만 원 단위로 넣어 주세요. 예: 20"; renderMoney(); return; }
-      state.cap = Math.round(v);
-      var t = byId(TARGETS, state.target);
-      var per = Math.floor(state.cap / state.count);
-      var fit = 0;
-      for (var k = 0; k < LADDER.length; k++) { if (LADDER[k] <= per) fit = LADDER[k]; }
-      var t0 = byId(TARGETS, state.target);
-      var rawM = shiftMoney(t0, state.close, state.budget);
-      var rawTotal0 = rawM.rec * state.count;
-      if (bMsg) bMsg.textContent = rawTotal0 <= state.cap
-        ? "총예산 " + state.cap + "만 원 안에 들어와요. 추천대로 준비하면 총 " + rawTotal0 + "만 원이에요."
-        : (fit > 0
-          ? "총예산 " + state.cap + "만 원 → " + state.count + "명 기준 1인 " + fit + "만 원으로 자동 조정했어요. 실제 준비액 " + (fit * state.count) + "만 원."
-          : "총예산 " + state.cap + "만 원은 " + state.count + "명에게 나누면 1인 1만 원 미만이에요. 인원을 줄여 보세요.");
+      state.cap = normalizeCap(bIn && bIn.value);
+      if (bIn) bIn.value = state.cap ? String(state.cap) : "";
       renderMoney();
       reveal($("moneyResult"));
       track("money_budget", { cap: state.cap });
@@ -528,6 +513,15 @@
     return { min: LADDER[nMin], max: LADDER[nMax], rec: LADDER[nRec] };
   }
 
+  function normalizeCap(value) {
+    var v = Number(value);
+    return isFinite(v) && v > 0 ? Math.max(1, Math.min(500, Math.round(v))) : 0;
+  }
+  function envelopeBills(man, count) {
+    var five = Math.floor(man / 5) * count;
+    var one = (man % 5) * count;
+    return "5만 원권 " + five + "장 + 1만 원권 " + one + "장";
+  }
   function won(n) { return n + "만"; }
   function rangeText(a, b) {
     if (a === b) return won(a) + "원";
@@ -539,7 +533,7 @@
     var t = byId(TARGETS, state.target);
     if (!box || !t) return;
     var m = shiftMoney(t, state.close, state.budget);
-    var capNote = "";
+    var capNote = "", insufficient = false;
     if (state.cap > 0) {
       var rawTotal = m.rec * state.count;
       if (rawTotal <= state.cap) {
@@ -555,12 +549,14 @@
           if (m.min > m.max) m.min = m.max;
           capNote = "총예산 " + state.cap + "만 원에 맞춰 1인 " + fit + "만 원으로 조정했어요. 실제 준비액 " + (fit * state.count) + "만 원.";
         } else {
-          capNote = "총예산 " + state.cap + "만 원은 " + state.count + "명에게 나누면 1인 1만 원 미만이에요. 인원을 줄이거나 예산을 늘려 보세요.";
+          insufficient = true;
+          capNote = "총예산 " + state.cap + "만 원으로는 " + state.count + "명 모두에게 최소 1만 원씩 담을 수 없어요. 아래 금액은 예산 초과 참고값이며, 봉투 계획은 인원과 예산을 다시 정한 뒤 확인하세요.";
         }
       }
     }
     var total = m.rec * state.count;
-    var bills = function (man) { var five = Math.floor(man / 5); var one = man % 5; return "5만 원권 " + five + "장 + 1만 원권 " + one + "장"; };
+    var bMsg = $("budgetMsg");
+    if (bMsg) bMsg.textContent = capNote || "총예산을 넣으면 1인 금액을 조정하고 봉투별 신권 장수를 계산해요.";
     var closeWord = state.close === 2 ? "자주 봄" : state.close === 1 ? "명절에만" : "거의 안 봄";
     var budgetWord = state.budget === 2 ? "넉넉" : state.budget === 1 ? "보통" : "빠듯";
     var isElder = t.id === "parents" || t.id === "inlaws" || t.id === "grandparents";
@@ -570,11 +566,11 @@
         '<p class="mh-label">' + esc(t.name) + (isElder ? " · 용돈 기준" : " · 세뱃돈 기준") + "</p>" +
         '<p class="mh-range">' + esc(rangeText(m.min, m.max)) + "</p>" +
         '<p class="mh-sub">' + closeWord + " · 형편 " + budgetWord + " 기준</p>" +
-        '<div class="mh-rec"><b>' + (isElder ? "추천 용돈 " : "추천 봉투 ") + won(m.rec) + "원</b>" +
+        '<div class="mh-rec"><b>' + (insufficient ? "예산 초과 참고액 " : isElder ? "추천 용돈 " : "추천 봉투 ") + won(m.rec) + "원</b>" +
           "<span>" + (state.count > 1 ? state.count + "명에게 총 " + won(total) + "원" : "1명 기준") + "</span></div>" +
-        (state.count > 1 ? '<p class="mh-total">같은 또래 ' + state.count + "명이면 " + won(total) + "원을 준비하세요</p>" : "") +
+        (state.count > 1 && !insufficient ? '<p class="mh-total">' + state.count + "명이면 " + won(total) + "원을 준비하세요</p>" : "") +
         (capNote ? '<p class="mh-adjust">' + esc(capNote) + "</p>" : "") +
-        '<div class="bill-box' + (state.cap > 0 && total > state.cap ? " is-over" : "") + '"><b>💵 신권 준비 — 총 ' + won(total) + '원</b><span>' + bills(total) + (state.count > 1 ? " · 1인 " + won(m.rec) + "원은 " + bills(m.rec) : "") + "</span></div>" +
+        (insufficient ? "" : '<div class="bill-box"><b>💵 신권 준비 — 총 ' + won(total) + '원</b><span>' + envelopeBills(m.rec, state.count) + (state.count > 1 ? " · 1인 봉투는 " + envelopeBills(m.rec, 1) : "") + "</span></div>") +
       "</div>" +
       '<div class="result-body">' +
         '<div class="block"><h3>이 금액이면 이 선물이 무난해요</h3><ul class="gift-list">' +
@@ -593,7 +589,7 @@
     void box.offsetWidth;
     box.classList.add("animate");
 
-    var text = moneyText(t, m, total, isElder, closeWord, budgetWord);
+    var text = moneyText(t, m, total, isElder, closeWord, budgetWord, insufficient);
     var cp = $("copyMoney"), sh = $("shareMoney");
     if (cp) cp.addEventListener("click", function () {
       copyText(text, "복사했어요. 가족 단톡방에 붙여넣으세요!");
@@ -602,15 +598,17 @@
     if (sh) sh.addEventListener("click", function () { shareText(text, "세뱃돈 판정"); });
   }
 
-  function moneyText(t, m, total, isElder, closeWord, budgetWord) {
+  function moneyText(t, m, total, isElder, closeWord, budgetWord, insufficient) {
     var lines = [
       "🧧 설날 " + (isElder ? "용돈" : "세뱃돈") + " 판정",
       t.name + " · " + closeWord + " · 형편 " + budgetWord,
-      "적정 " + rangeText(m.min, m.max) + " / 추천 " + won(m.rec) + "원",
+      "참고 " + rangeText(m.min, m.max) + " / " + (insufficient ? "예산 초과 참고액 " : "추천 ") + won(m.rec) + "원",
       state.count > 1 ? state.count + "명이면 총 " + won(total) + "원" : "",
+      state.cap ? "총예산 " + won(state.cap) + "원" + (insufficient ? " · 예산 내 동일 봉투 조정 불가" : "") : "",
+      insufficient ? "" : "봉투별 신권 합계: " + envelopeBills(m.rec, state.count),
       "추천: " + t.gifts[0],
       "2026 설 시세·설문 기준",
-      SITE + "#m=" + t.id + "&c=" + state.close + "&b=" + state.budget + "&n=" + state.count
+      SITE + "#m=" + t.id + "&c=" + state.close + "&b=" + state.budget + "&n=" + state.count + (state.cap > 0 ? "&cap=" + state.cap : "")
     ];
     return lines.filter(Boolean).join("\n");
   }
@@ -641,6 +639,9 @@
         if (c >= 0 && c <= 2) state.close = c;
         if (b >= 0 && b <= 2) state.budget = b;
         if (n >= 1 && n <= 10) state.count = n;
+        state.cap = normalizeCap(p.get("cap"));
+        var capInput = $("moneyBudget");
+        if (capInput) capInput.value = state.cap ? String(state.cap) : "";
         [].slice.call(document.querySelectorAll("#closeSeg button")).forEach(function (x) {
           x.setAttribute("aria-pressed", parseInt(x.getAttribute("data-v"), 10) === state.close ? "true" : "false");
         });
