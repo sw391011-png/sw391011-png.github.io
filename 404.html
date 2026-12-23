@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>페이지를 찾을 수 없어요 | 생활 도구 모음</title>
+<meta name="robots" content="noindex, follow">
+<meta name="description" content="주소가 바뀌었거나 없어진 페이지입니다. 랭킹킹 쇼핑 순위와 생활 도구 모음에서 찾던 내용을 다시 찾아보세요.">
+<style>
+  :root{--bg:#f6f7f9;--card:#fff;--ink:#16181d;--muted:#5f6672;--line:#e5e7eb;--link:#1d4ed8}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;line-height:1.6}
+  main{max-width:640px;margin:0 auto;padding:40px 20px 60px}
+  h1{font-size:1.5rem;margin:0 0 8px}
+  h2{font-size:1.05rem;margin:28px 0 10px}
+  p{margin:0 0 12px;color:var(--muted)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-top:20px}
+  ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+  @media(min-width:520px){ul{grid-template-columns:1fr 1fr}}
+  a{color:var(--link);text-decoration:none}
+  a:hover{text-decoration:underline}
+  li a{display:block;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;min-height:44px}
+  .search{display:block;margin-top:14px;padding:12px 14px;border-radius:10px;background:#111827;color:#fff;text-align:center;font-weight:600}
+  .search:hover{text-decoration:none;opacity:.92}
+  code{background:#eef0f3;border-radius:6px;padding:1px 6px;font-size:.9em;word-break:break-all}
+</style>
+</head>
+<body>
+<main>
+  <h1>페이지를 찾을 수 없어요</h1>
+  <p>주소가 바뀌었거나, 기간이 끝나 정리된 페이지예요. 아래에서 찾던 내용을 다시 찾아보세요.</p>
+  <p id="missing" hidden>찾은 주소: <code id="missing-path"></code></p>
+
+  <div class="card">
+    <h2 style="margin-top:0">🛍️ 랭킹킹 쇼핑 순위</h2>
+    <a class="search" id="search-link" href="https://sw391011-png.github.io/rankingking/search.html">랭킹킹 상품 검색</a>
+    <ul style="margin-top:14px">
+      <li><a href="https://sw391011-png.github.io/rankingking/">랭킹킹 홈: 오늘 몰별 1위</a></li>
+      <li><a href="https://sw391011-png.github.io/rankingking/total.html">통합 랭킹 TOP 100</a></li>
+      <li><a href="https://sw391011-png.github.io/rankingking/malls/daiso.html">다이소 인기상품 순위</a></li>
+      <li><a href="https://sw391011-png.github.io/rankingking/malls/oliveyoung.html">올리브영 랭킹</a></li>
+      <li><a href="https://sw391011-png.github.io/rankingking/gift/">예산별 선물 추천</a></li>
+      <li><a href="https://sw391011-png.github.io/rankingking/item/">상품별 가격·순위 기록</a></li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0">🧰 생활 도구 모음</h2>
+    <p>연말정산·실업급여·대출이자 계산기 같은 무료 도구를 한곳에 모아 두었어요.</p>
+    <ul>
+      <li><a href="https://sw391011-png.github.io/">생활 도구 모음 홈</a></li>
+      <li><a href="https://sw391011-png.github.io/contact.html">문의·오류 신고</a></li>
+    </ul>
+  </div>
+</main>
+<script>
+  // 상품 기록(item/) 주소로 왔다면 주소에 든 상품 이름으로 검색 링크를 채운다.
+  (function () {
+    var path = location.pathname;
+    try { path = decodeURIComponent(path); } catch (e) {}
+    var shown = document.getElementById("missing-path");
+    if (shown && path && path !== "/404.html") {
+      shown.textContent = path;
+      document.getElementById("missing").hidden = false;
+    }
+    var m = path.match(/\/rankingking\/item\/[a-z0-9]+-[0-9A-Za-z]+-(.+)\.html$/);
+    if (!m) return;
+    var words = m[1].replace(/-/g, " ").trim();
+    if (!words) return;
+    var a = document.getElementById("search-link");
+    a.href = "https://sw391011-png.github.io/rankingking/search.html?q=" + encodeURIComponent(words);
+    a.textContent = "‘" + words + "’ 랭킹킹에서 찾기";
+  })();
+</script>
+</body>
+</html>
