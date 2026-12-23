@@ -1,5 +1,5 @@
 /* 딱정산 서비스워커 — 앱 껍데기를 캐시해 오프라인에서도 정산됩니다 */
-const CACHE = 'nbbang-v1.0.11';
+const CACHE = 'nbbang-v1.0.12';
 const ASSETS = [
   './',
   './index.html',
@@ -24,7 +24,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith("nbbang-") && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });

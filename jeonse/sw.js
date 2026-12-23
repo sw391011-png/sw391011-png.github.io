@@ -1,6 +1,6 @@
 /* 집체크 서비스워커 — 계산기 껍데기를 캐시해 오프라인에서도 열립니다.
    입력값과 체크 상태는 localStorage에 저장되며 이 캐시와는 별개입니다. */
-const CACHE = "jipcheck-v1.0.6";
+const CACHE = "jipcheck-v1.0.7";
 const ASSETS = [
   "./",
   "./index.html",
@@ -27,7 +27,7 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith("jipcheck-") && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
