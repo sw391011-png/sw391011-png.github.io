@@ -636,3 +636,12 @@ body.mall-ranking {
   .cvs-thumb .rk-thumb { width: 48px; height: 48px; }
   .cvs-tab { padding: .48rem .8rem; font-size: .9rem; }
 }
+
+/* 지금 사도 될까? — 상품 기록 페이지의 살까/기다릴까 판단 (build_static.buy_advice_html) */
+.rk-buy { margin: .9rem 0; padding: .85rem 1rem; border: 1px solid #e3e7ef; border-radius: .9rem; background: #fafbfe; }
+.rk-buy p { margin: 0; }
+.rk-buy-q { font-weight: 700; font-size: .95rem; margin-bottom: .4rem !important; }
+.rk-buy .rk-verdict { display: flex; align-items: center; gap: .45rem; font-size: 1rem; margin-bottom: .4rem; }
+.rk-buy-why { font-size: .93rem; line-height: 1.55; }
+.rk-buy-facts { margin-top: .4rem !important; font-size: .84rem; color: #5a6275; }
+.rk-buy-note { margin-top: .35rem !important; font-size: .78rem; color: #7a8193; }
