@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23T05:55:24+09:00",
+ "updated": "2026-12-23T09:06:42+09:00",
  "items": [
   {
    "ticker": "000660",
@@ -17,7 +17,7 @@
    "foreign": -148568.0,
    "organ": 149708.0,
    "individual": 5333.0,
-   "foreignHoldRatio": 23.76
+   "foreignHoldRatio": 23.71
   },
   {
    "ticker": "005930",
@@ -26,7 +26,7 @@
    "foreign": -2427443.0,
    "organ": 277367.0,
    "individual": 1892235.0,
-   "foreignHoldRatio": 45.55
+   "foreignHoldRatio": 45.53
   },
   {
    "ticker": "010120",
@@ -35,7 +35,7 @@
    "foreign": 23160.0,
    "organ": -18361.0,
    "individual": -5240.0,
-   "foreignHoldRatio": 18.52
+   "foreignHoldRatio": 18.54
   },
   {
    "ticker": "012450",
@@ -53,7 +53,7 @@
    "foreign": 22942.0,
    "organ": 13655.0,
    "individual": -35519.0,
-   "foreignHoldRatio": 34.82
+   "foreignHoldRatio": 34.83
   },
   {
    "ticker": "047810",
@@ -62,7 +62,7 @@
    "foreign": -40858.0,
    "organ": 132968.0,
    "individual": -93931.0,
-   "foreignHoldRatio": 23.35
+   "foreignHoldRatio": 23.36
   },
   {
    "ticker": "064350",
@@ -80,7 +80,7 @@
    "foreign": -3210.0,
    "organ": 301.0,
    "individual": 2435.0,
-   "foreignHoldRatio": 32.91
+   "foreignHoldRatio": 32.9
   },
   {
    "ticker": "298040",
@@ -89,7 +89,7 @@
    "foreign": 1874.0,
    "organ": -1846.0,
    "individual": 35.0,
-   "foreignHoldRatio": 25.94
+   "foreignHoldRatio": 25.96
   }
  ]
 }
