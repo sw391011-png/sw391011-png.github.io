@@ -4,7 +4,7 @@
   "description": "생일 쿠폰부터 통신사 멤버십, 궁궐·미술관 무료 입장까지. 조건만 맞으면 공짜인 혜택만 모아 내 조건에 맞춰 골라드려요.",
   "lang": "ko",
   "dir": "ltr",
-  "id": "/free/",
+  "id": "/coupon/free/",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
