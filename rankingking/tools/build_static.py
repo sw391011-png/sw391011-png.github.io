@@ -503,7 +503,8 @@ def md_day(iso):
         return str(iso)
 
 
-BUY_MIN_DAYS = 7   # 이보다 기록이 짧으면 '살까 기다릴까'는 판단을 미룬다(가격 패턴을 말하기엔 짧음)
+BUY_MIN_DAYS = 7
+BUY_FEW_CHEAPER = 0.2   # 지금보다 쌌던 날이 기록의 이 비율 미만이면 '기다려 볼 만'이라고 하지 않는다   # 이보다 기록이 짧으면 '살까 기다릴까'는 판단을 미룬다(가격 패턴을 말하기엔 짧음)
 
 
 def buy_advice(obs, judge):
@@ -519,6 +520,11 @@ def buy_advice(obs, judge):
     cur, lo, hi = vals[-1], min(vals), max(vals)
     lo_day = md_day(next(d for d, v in obs if v == lo))
     cheaper_days = sum(1 for v in vals[:-1] if v < cur)
+    streak = 1   # 지금 가격이 끝에서부터 며칠째 이어지는지
+    while streak < n and vals[-1 - streak] == cur:
+        streak += 1
+    streak_note = (f" 다만 지금 가격이 {streak}일째 이어지고 있어서, 다시 내려갈지는 알 수 없어요."
+                   if streak >= BUY_MIN_DAYS else "")
     changes = [obs[i][0] for i in range(1, n) if vals[i] != vals[i - 1]]
     facts = [f"기록 {n}일"]
     if changes:
@@ -551,19 +557,26 @@ def buy_advice(obs, judge):
     elif judge["level"] == "pricey":
         out.update(action="wait", head="급하지 않으면 기다려 보세요",
                    text=f"{judge['text']}. 기록한 {n}일 중 {cheaper_days}일은 지금보다 쌌고, "
-                        f"가장 쌀 때는 {lo_day}의 {won(lo)}이었어요.")
+                        f"가장 쌀 때는 {lo_day}의 {won(lo)}이었어요.{streak_note}")
+    elif cheaper_days == 0:
+        out.update(action="ok", head="지금 사도 무난해요",
+                   text=f"{judge['text']}. 기록 중 지금보다 싼 날은 없었어요.")
+    elif cheaper_days < (n - 1) * BUY_FEW_CHEAPER:
+        # 더 쌌던 날이 드물면(기록의 20% 미만) 기다리라고 하지 않는다.
+        out.update(action="ok", head="지금 사도 무난해요",
+                   text=f"{judge['text']}. 기록한 {n}일 중 지금보다 쌌던 날은 {cheaper_days}일뿐이에요"
+                        f"(가장 쌀 때 {lo_day} {won(lo)}).")
     else:
-        out.update(action="lean" if cheaper_days else "any",
-                   head="급하지 않으면 기다려 볼 만해요" if cheaper_days else "지금 사도 무난해요",
-                   text=(f"{judge['text']}. 기록한 {n}일 중 {cheaper_days}일은 지금보다 쌌고, "
-                         f"가장 쌀 때는 {lo_day}의 {won(lo)}이었어요.") if cheaper_days else
-                        f"{judge['text']}. 기록 중 지금보다 싼 날은 없었어요.")
+        out.update(action="lean", head="급하지 않으면 기다려 볼 만해요",
+                   text=f"{judge['text']}. 기록한 {n}일 중 {cheaper_days}일은 지금보다 쌌고, "
+                        f"가장 쌀 때는 {lo_day}의 {won(lo)}이었어요.{streak_note}")
     return out
 
 
-BUY_CLASS = {"buy": "is-cheap", "wait": "is-pricey", "lean": "is-normal", "any": "is-normal", "hold": "is-normal"}
-BUY_WORD = {"buy": "사도 좋아요", "wait": "기다려 보기", "lean": "서두를 필요 없음", "any": "언제 사도 비슷",
-            "hold": "판단 보류"}
+BUY_CLASS = {"buy": "is-cheap", "ok": "is-cheap", "wait": "is-pricey", "lean": "is-normal", "any": "is-normal",
+             "hold": "is-normal"}
+BUY_WORD = {"buy": "사도 좋아요", "ok": "사도 무난", "wait": "기다려 보기", "lean": "기다려 볼 만",
+            "any": "언제 사도 비슷", "hold": "판단 보류"}
 
 
 def buy_advice_html(a):
