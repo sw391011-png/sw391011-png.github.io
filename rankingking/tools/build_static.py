@@ -4,6 +4,7 @@
 - total.html       : 통합 랭킹 페이지의 JSON-LD 블록(JSONLD 주석 사이)만 갱신
 - index.html       : 홈 급상승 목록(HOME-*), 몰별 링크(MALL-LINKS)
 - newyear/         : 새해 리셋 시즌 랜딩(기록템·정리수납템, 상품명 키워드로 모음)
+- samsung-sale/    : 삼성 세일 '진짜 싸졌나'(12월 기록 기준가 vs 현재가)
 - sitemap.xml      : 위에서 만든 모든 정적 페이지
 """
 import argparse
@@ -20,6 +21,7 @@ from xml.etree import ElementTree as ET
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_deal_signals  # noqa: E402  가격 신호·교차 비교 자료 생성
 import build_gift  # noqa: E402  예산별 선물 추천(gift/)
+import build_seollal  # noqa: E402  설 선물 페이지 보강(받는 사람별·예산별·선물 한도)
 import build_weekly  # noqa: E402  주간 가격·순위 변동
 import price_sanity  # noqa: E402  원 단위가 아닌 가격(한샘 맞춤설계 '9만원대/자') 정리
 
@@ -2716,6 +2718,8 @@ def item_pages():
         code = str((p.get("extra") or {}).get("품번") or "").strip()
         code_line = (f'<p>품번 <strong>{escape(code)}</strong> — {escape(c["ml"])} 상품번호(품번)입니다. '
                      '매장에서 같은 상품을 찾을 때 상품명과 함께 이 번호를 쓰면 편합니다.</p>' if code else "")
+        sale_link = (f' · {link(SAMSUNG_SALE_PATH, "삼성 세일 기준가")}'
+                     if key == "samsung" and pid in samsung_sale_ids() else "")
         chicken = chicken_label(p)
         chicken_line = (f'<p class="chicken-line">{escape(chicken)}'
                         '<span>· 치킨 한 마리 2만 원 기준</span></p>') if chicken else ""
@@ -2732,7 +2736,7 @@ def item_pages():
             f'<p class="ranking-links"><a class="ranking-app" href="{app_url(key, None, pid)}">랭킹킹 앱에서 상품 보기 →</a> '
             f'{link("malls/" + key + ".html", c["ml"] + " 전체 순위")} '
             + (f'· {source(p["productUrl"], "판매처 보기")} ' if p.get("productUrl") else "")
-            + f'· {link(COMPARE_DIR + "/", "몰별 최저가 비교")}</p></div></div></section>'
+            + f'· {link(COMPARE_DIR + "/", "몰별 최저가 비교")}{sale_link}</p></div></div></section>'
             f'<section class="ranking-section"><h2>가격 추이</h2>'
             f'<p class="ranking-basis">관측한 날만 선으로 잇습니다. 값이 없는 날은 건너뜁니다.</p>'
             f'{spark_svg(obs, name)}</section>'
@@ -2837,7 +2841,8 @@ SEASON_GROUPS = (
     ("🎁 뷰티·향기", ("향수", "디퓨저", "캔들", "핸드크림", "립", "크림", "세럼", "마스크팩", "미스트",
                     "바디", "섀도", "네일", "향")),
     ("🍫 식품·다과", ("초콜릿", "케이크", "쿠키", "과자", "커피", "차", "와인", "홍삼", "한과", "약과",
-                    "견과", "젤리", "캔디", "과일")),
+                    "견과", "젤리", "캔디", "과일", "한우", "정육", "갈비", "굴비", "곶감", "참기름", "들기름",
+                    "사과", "정과", "강정", "꿀")),
     ("🕯 리빙·홈", ("텀블러", "머그", "담요", "쿠션", "조명", "무드등", "트리", "오너먼트", "그릇",
                    "접시", "수납", "방향제")),
     ("🧣 패션·잡화", ("머플러", "목도리", "장갑", "양말", "니트", "가디건", "가방", "지갑", "스카프",
@@ -2879,11 +2884,13 @@ SEASONS = (
         key="seollal", name="설 선물세트 랭킹", emoji="🧧",
         path=f"{SEASON_DIR}/seollal.html",
         start=date(2026, 12, 19), end=date(2027, 2, 15),
-        title="설 선물세트 랭킹 — 명절 선물 많이 사는 순위 ({date}) | 랭킹킹",
-        desc=("설 명절 선물세트를 고를 때 참고할 수 있게, 19개 쇼핑몰 랭킹에서 명절·선물세트·한과·홍삼·정육 관련 "
-              "상품을 모아 가격과 순위로 정리했습니다. 2027년 설(2월 7일)을 앞두고 매일 갱신합니다."),
-        keywords=("설날", "명절", "세배", "한과", "약과", "홍삼", "건강즙", "정육", "갈비", "참기름", "들기름",
-                  "김세트", "과일세트", "다과", "선물세트", "명절선물"),
+        title="설 선물 추천 2027 — 예산·받는 사람별 랭킹 ({date}) | 랭킹킹",
+        desc=("2027년 설(2월 7일) 선물을 부모님·시댁·처가·직장 상사·동료·거래처별로, 1만·3만·5만·10만 원 예산별로 "
+              "19개 쇼핑몰 랭킹에서 골라 매일 갱신합니다. 공무원 등에게 보내는 선물 한도(청탁금지법)와 택배 마감 안내도 함께 정리했습니다."),
+        keywords=("설날", "설 선물", "명절", "세배", "한과", "약과", "홍삼", "건강즙", "한우", "정육세트", "갈비세트",
+                  "굴비", "곶감", "참기름", "들기름", "김세트", "과일세트", "다과", "선물세트", "명절선물"),
+        # 낱말은 걸리지만 설 선물이 아닌 것(결혼 답례품, 닭갈비·닭다리살 같은 반찬거리)
+        skip=("답례품", "닭갈비", "닭다리", "떡볶이", "갈비탕", "청첩장"),
         tip=("선물세트는 구성품 수량과 원산지, 유통기한까지 확인하세요. 명절 직전에는 택배 마감이 빨라지니 "
              "배송 예정일을 주문 전에 확인하는 것이 좋습니다."),
     ),
@@ -2900,6 +2907,7 @@ def season_active(cfg, day=None):
 def season_picks(cfg, limit=48, per_mall=4):
     """상품명·브랜드·카테고리에 시즌 낱말이 있는 상품을 몰별 랭킹에서 고른다(추정 없음)."""
     words = cfg["keywords"]
+    skip = cfg.get("skip") or ()
     picks = []
     for key in MALLS:
         try:
@@ -2916,7 +2924,7 @@ def season_picks(cfg, limit=48, per_mall=4):
                 text = " ".join([str(p.get("name") or ""), str(p.get("brand") or ""),
                                  str(p.get("categoryText") or "")])
                 hits = [w for w in words if w in text]
-                if not hits:
+                if not hits or any(w in text for w in skip):
                     continue
                 seen.add(pid)
                 rank = num(it.get("rank")) or 99
@@ -3108,6 +3116,9 @@ def season_pages():
                              x["p"].get("categoryText") or ""])
             label = "✨ 그 밖의 선물 후보"
             for gtitle, gwords in SEASON_GROUPS:
+                # '책'은 서점(예스24·알라딘) 상품만 — '투뿔 베스트' 같은 상품명이 책으로 가지 않게
+                if gtitle == "📚 책" and x["m"] not in ("yes24", "aladin"):
+                    continue
                 if any(w in text for w in gwords):
                     label = gtitle
                     break
@@ -3140,6 +3151,12 @@ def season_pages():
         budget = budget_picks() if cfg["key"] == "christmas" else []
         budget_block = (budget_section(budget, item_index) + "\n    ") if budget else ""
         budget_jump = '<a href="#budget-top1">🎅 예산별 1등</a>' if budget else ""
+        # 🧧 설 페이지 보강: 받는 사람별·예산별 칸, 선물 한도 안내, FAQ(build_seollal.py)
+        seollal = (build_seollal.build(sys.modules[__name__], item_index, BASE + cfg["path"])
+                   if cfg["key"] == "seollal" else None)
+        if seollal:
+            budget_block = seollal["top"] + budget_block
+            budget_jump = seollal["jump"] + budget_jump
         budget_note = ("<p>예산부터 정했다면 아래 <strong>예산별 오늘 1등</strong>에서 1만·3만·7만 원짜리 하나씩 보거나, "
                        "<strong>가격대 묶음</strong>에서 5천 원 이하·1만 원 이하 선물만 모아 볼 수 있습니다.</p>")
         content = (
@@ -3162,6 +3179,7 @@ def season_pages():
             + '</section>'
             + budget_block
             + "\n    ".join(sections)
+            + (seollal["bottom"] if seollal else "")
             + f'<section><h2>선물 고를 때 확인할 것</h2><p>{escape(cfg["tip"])}</p>'
             f'<p>{link("guide.html", "랭킹킹 구매 가이드")} · {link("weekly/", "이번 주 가격 내린 상품")}</p></section>'
         )
@@ -3188,7 +3206,7 @@ def season_pages():
                                           "availability": stock_url(x["p"]),
                                           "url": x["p"].get("productUrl") or canonical}}}
                      for i, x in enumerate(picks, 1)]},
-            ] + budget_jsonld(budget, canonical),
+            ] + budget_jsonld(budget, canonical) + (seollal["jsonld"] if seollal else []),
         }))
         LAST_MOD[path] = kst_now().date().isoformat()
         made[cfg["key"]] = {"cfg": cfg, "active": active, "count": len(picks), "path": path,
@@ -3385,6 +3403,169 @@ def newyear_page():
     NEWYEAR_DONE.update({"path": NEWYEAR_PATH, "count": total, "topic": topic,
                          "groups": [(label, len(picks)) for _, label, _, picks in groups]})
     return dict(NEWYEAR_DONE)
+
+
+# ── 📱 삼성 세일 '진짜 싸졌나' (samsung-sale/) ─────────────────────
+# 1월 삼성 세일 전에 12월 기록으로 기준가를 먼저 공개하고, 세일이 시작되면
+# 현재가와 비교해 '세일 전 기록 중 최저'보다 싼 상품이 위로 오게 한다.
+# 기준가는 2026-12-05~12-31 관측값만 쓴다(기록이 12-05부터라 '기록 중 최저'까지만 말한다).
+# 현재가는 data/samsung.json 표시가, 기준가는 data/price-history/samsung.json 에서만 계산한다.
+SAMSUNG_SALE_PATH = "samsung-sale/"
+SAMSUNG_SALE_START = date(2027, 1, 1)
+SAMSUNG_BASE_FIRST = "2026-12-05"
+SAMSUNG_BASE_LAST = "2026-12-31"
+SAMSUNG_SALE_DONE = {}
+
+
+def samsung_sale_rows():
+    """삼성 상품별 세일 전 기준가(기록 중 최저/최고/12월 평균)와 현재가.
+
+    12월 기록이 없거나 현재 가격이 없는 상품은 뺀다. 정렬은 기록 중 최저보다
+    싼 순(차이% 오름차순), 같으면 카테고리 탭 순서·순위 순이다.
+    """
+    try:
+        mall = data("samsung")
+    except (OSError, ValueError):
+        return []
+    tab_order, best_rank = {}, {}
+    for n, (tab_key, tab) in enumerate((mall.get("tabs") or {}).items()):
+        for it in tab.get("items") or []:
+            pid = str(it.get("id"))
+            rank = num(it.get("rank")) or 99
+            if pid not in best_rank or rank < best_rank[pid]:
+                best_rank[pid] = rank
+                tab_order[pid] = n
+    rows = []
+    for pid, prod in (mall.get("products") or {}).items():
+        pid = str(pid)
+        cur = num(prod.get("price"))
+        if cur <= 0 or prod.get("type") == "vehicle":
+            continue
+        obs = [(d, v) for d, v in price_obs("samsung", pid)
+               if SAMSUNG_BASE_FIRST <= d <= SAMSUNG_BASE_LAST]
+        if not obs:
+            continue
+        vals = [v for _, v in obs]
+        lo, hi = min(vals), max(vals)
+        rows.append({
+            "id": pid, "p": prod, "cur": cur, "lo": lo, "hi": hi,
+            "avg": round(sum(vals) / len(vals)), "n": len(vals),
+            "first": obs[0][0], "last": obs[-1][0],
+            "diff": (cur - lo) / lo * 100 if lo else 0.0,
+            "tab": tab_order.get(pid, 99), "rank": best_rank.get(pid, 99),
+        })
+    rows.sort(key=lambda r: (r["diff"], r["tab"], r["rank"], r["p"].get("name") or ""))
+    return rows
+
+
+def samsung_sale_ids():
+    return {r["id"] for r in samsung_sale_rows()}
+
+
+def samsung_sale_page():
+    """삼성 세일 기준가 페이지(samsung-sale/). 기준가 상품이 없으면 만들지 않는다."""
+    rows = samsung_sale_rows()
+    if not rows:
+        SAMSUNG_SALE_DONE.clear()
+        return {}
+    mall = data("samsung")
+    updated = (mall.get("meta") or {}).get("updatedAt") or ""
+    when = date_label(updated)
+    first = min(r["first"] for r in rows)
+    last = max(r["last"] for r in rows)
+    cheaper = [r for r in rows if r["cur"] < r["lo"]]
+    today = kst_now().date()
+    if today < SAMSUNG_SALE_START:
+        notice = (f'<p class="stale-badge" role="status">🗓️ 1월 1일 세일 시작 후 업데이트 — '
+                  f'지금은 세일 전이라 {first}~{last} 기록으로 만든 12월 기준가만 보여드려요. '
+                  '세일이 시작되면 현재가와 비교해, 세일 전 기록 중 최저보다 싼 상품이 표 위로 올라와요.</p>')
+        state = f'아직 세일 전이라 기록 중 최저보다 싼 상품은 {len(cheaper)}개예요.'
+    elif today <= date(2027, 1, 31):
+        notice = ('<p class="stale-badge" role="status">🛒 세일 기간 현재가와 세일 전 기준가를 '
+                  '비교하고 있어요. 표는 기록 중 최저보다 싼 순으로 정렬했습니다.</p>')
+        state = f'지금 기록 중 최저보다 싼 상품은 {len(cheaper)}개예요.'
+    else:
+        notice = ('<p class="stale-badge" role="status">📌 1월 세일 기간이 끝나, 이 페이지는 '
+                  '세일 전 기준가와 마지막 현재가를 남겨 둔 기록이에요.</p>')
+        state = f'기록 중 최저보다 쌌던 상품은 {len(cheaper)}개예요.'
+    item_index = {(m["m"], m["id"]): m["path"] for m in ITEM_MADE}
+    trs = []
+    for r in rows:
+        prod = r["p"]
+        item_path = item_index.get(("samsung", r["id"]))
+        name = (link(item_path, prod["name"]) if item_path
+                else f'<a href="{app_url("samsung", None, r["id"])}">{escape(prod["name"])}</a>')
+        official = source(prod["productUrl"], "공식 상품") if prod.get("productUrl") else ""
+        diff_cls = "price-down" if r["diff"] < 0 else ("price-up" if r["diff"] > 0 else "")
+        diff_text = f'{r["diff"]:+.1f}%'
+        badge = ' <span class="price-down">기록 중 최저보다 싸요</span>' if r["cur"] < r["lo"] else ""
+        row_cls = ' class="is-best"' if r["cur"] < r["lo"] else ""
+        trs.append(
+            f'<tr{row_cls}>'
+            f'<td>{name}{badge}'
+            + (f'<br><small>{official}</small>' if official else "")
+            + f'</td><td>{escape(str(prod.get("categoryText") or ""))}</td>'
+            f'<td class="num">{r["n"]}일</td>'
+            f'<td class="num">{won(r["lo"])}</td>'
+            f'<td class="num">{won(r["hi"])}</td>'
+            f'<td class="num">{won(r["avg"])}</td>'
+            f'<td class="num">{won(r["cur"])}</td>'
+            f'<td class="num {diff_cls}">{diff_text}</td></tr>')
+    title = (f"삼성 세일, 진짜 싸졌나 — 세일 전 기록 중 최저와 현재가 비교 "
+             f"({when} 기준) | 랭킹킹")
+    desc = (f"삼성닷컴 상품 {len(rows)}개의 세일 전 기준가({first}~{last} 기록 중 최저·최고·12월 평균)와 "
+            f"현재가를 비교했습니다. 기록 중 최저보다 싼 상품 {len(cheaper)}개를 먼저 보여드리며, "
+            "가격은 랭킹킹이 매일 관측한 표시가 기준이라 카드·쿠폰 혜택은 포함하지 않습니다.")
+    content = (
+        '<section class="ranking-hero"><h1>📱 삼성 세일, 진짜 싸졌나?</h1>'
+        '<p><strong>세일 전 기록 중 최저보다 싼 상품만 골라 보여드려요.</strong></p>'
+        f'<p>{escape(state)} 아래 표는 삼성닷컴 상품 {len(rows)}개의 12월 기준가와 현재가를 '
+        '기록 중 최저보다 싼 순으로 정렬한 것입니다.</p>'
+        + notice
+        + f'<p>기준가 기록 기간 {first} ~ {last} (상품마다 관측한 날만 셉니다) · '
+        f'현재가 {escape((mall.get("meta") or {}).get("updatedLabel") or when)} 기준 · '
+        '가격 기록은 2026-12-05부터라 "기록 중 최저"까지만 말합니다. '
+        '카드 청구할인·쿠폰·통신사 혜택은 표시가에 포함되지 않을 수 있어요.</p>'
+        f'<p class="ranking-links">{link("malls/samsung.html", "삼성닷컴 인기순위")} · '
+        f'{link(ITEM_DIR + "/", "상품별 가격 기록")} · '
+        f'{link("weekly/", "이번 주 가격 내린 상품")}</p></section>'
+        '<section class="ranking-section"><h2>세일 전 기록 중 최저 / 현재가 / 차이</h2>'
+        '<p class="ranking-basis">차이(%)는 (현재가 − 세일 전 기록 중 최저) ÷ 세일 전 기록 중 최저입니다. '
+        '마이너스면 세일 전 기록 중 최저보다 싼 것입니다. 12월 기록이 없는 상품은 표에서 뺐습니다.</p>'
+        '<div class="cmp-table"><table><thead><tr>'
+        '<th scope="col">상품</th><th scope="col">분류</th><th scope="col">기록</th>'
+        '<th scope="col">세일 전 기록 중 최저</th><th scope="col">기록 중 최고</th>'
+        '<th scope="col">12월 평균</th><th scope="col">현재가</th><th scope="col">차이(%)</th>'
+        f'</tr></thead><tbody>{"".join(trs)}</tbody></table></div></section>'
+        '<section><h2>이렇게 보세요</h2>'
+        '<p>세일가가 평소보다 싼지는 세일 전 가격과 비교해야 알 수 있어요. '
+        '차이가 마이너스인 상품은 12월에 기록한 가장 싼 가격보다도 싸진 것이고, '
+        '0%면 세일 전과 같은 가격입니다. 설치비·카드 혜택·사은품 조건은 공식 상품 페이지에서 확인하세요.</p>'
+        f'<p>{link("guide.html", "랭킹킹 구매 가이드")} · {link("total.html", "통합 랭킹 TOP 100")}</p></section>'
+    )
+    canonical = BASE + SAMSUNG_SALE_PATH
+    page(SAMSUNG_SALE_PATH, title, desc, content, ranking=True, jsonld=ld_json({
+        "@context": "https://schema.org",
+        "@graph": [
+            {"@type": "CollectionPage", "@id": canonical + "#page", "url": canonical,
+             "name": "삼성 세일, 진짜 싸졌나", "description": desc, "inLanguage": "ko-KR",
+             "isPartOf": website_ref()},
+            {"@type": "BreadcrumbList", "@id": canonical + "#breadcrumb", "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": SITE, "item": BASE},
+                {"@type": "ListItem", "position": 2, "name": "삼성 세일 기준가", "item": canonical}]},
+            {"@type": "ItemList", "@id": canonical + "#items", "name": "삼성 세일 기준가 상품",
+             "numberOfItems": len(rows),
+             "itemListElement": [
+                 {"@type": "ListItem", "position": i,
+                  "item": product_node(r["p"], canonical)}
+                 for i, r in enumerate(rows[:30], 1)]},
+        ],
+    }))
+    LAST_MOD[SAMSUNG_SALE_PATH] = str(updated)[:10] or today.isoformat()
+    SAMSUNG_SALE_DONE.clear()
+    SAMSUNG_SALE_DONE.update({"path": SAMSUNG_SALE_PATH, "count": len(rows),
+                              "cheaper": len(cheaper), "first": first, "last": last})
+    return dict(SAMSUNG_SALE_DONE)
 
 
 # ── 📅 2026 연말 결산 (yearend/2026.html) ──────────────────────────
@@ -4585,6 +4766,9 @@ def home():
                             f"🌅 새해 리셋 랭킹 — {NEWYEAR_DONE['topic']}"))
     if YEAREND_DONE.get("path"):
         hub_rows.insert(3, (f"./{YEAREND_DONE['path']}", "📅 2026 연말 결산 — 12월 몰별 1위·많이 내린 상품"))
+    if SAMSUNG_SALE_DONE.get("path"):
+        hub_rows.insert(3, (f"./{SAMSUNG_SALE_DONE['path']}",
+                            "📱 삼성 세일, 진짜 싸졌나 — 세일 전 기록 중 최저와 현재가 비교"))
     topic_rows = [(f"./{tpath}", f'{t["name"]} — 오늘 랭킹 {t["count"]}개')
                   for tpath, t in TOPIC_DONE.items() if t["indexed"]]
     hub_rows[3:3] = topic_rows
@@ -4603,6 +4787,11 @@ def home():
         season_links.append(
             f'<li><a href="./{NEWYEAR_DONE["path"]}"><b>🌅 새해 리셋 랭킹</b> '
             f'<span>{escape(NEWYEAR_DONE["topic"])} {NEWYEAR_DONE.get("count", 0)}개 · 몰별 순위와 가격</span></a></li>')
+    if SAMSUNG_SALE_DONE.get("path"):
+        season_links.append(
+            f'<li><a href="./{SAMSUNG_SALE_DONE["path"]}"><b>📱 삼성 세일, 진짜 싸졌나</b> '
+            f'<span>세일 전 기준가 {SAMSUNG_SALE_DONE.get("count", 0)}개 · 기록 중 최저보다 싼 상품 '
+            f'{SAMSUNG_SALE_DONE.get("cheaper", 0)}개</span></a></li>')
     replace_block("SEASON-LINKS",
                   ('<section class="season-links" aria-labelledby="seasonTitle">\n'
                    '  <h2 id="seasonTitle">🎄 지금 열린 시즌 기획</h2>\n'
@@ -4686,6 +4875,8 @@ def home():
         paths.append(NEWYEAR_DONE["path"])
     if YEAREND_DONE.get("path"):
         paths.append(YEAREND_DONE["path"])
+    if SAMSUNG_SALE_DONE.get("path"):
+        paths.append(SAMSUNG_SALE_DONE["path"])
     paths += [tpath for tpath, t in TOPIC_DONE.items() if t["indexed"]]
     paths.append("about.html")
     for url in paths:
@@ -4747,6 +4938,7 @@ if __name__ == "__main__":
         mall_pages(index)
     seasons = season_pages()    # 🎄 시즌 기획(크리스마스 활성·설 준비)
     newyear = newyear_page()    # 🌅 새해 리셋 랜딩(기록템·정리수납템)
+    samsung_sale = samsung_sale_page()  # 📱 삼성 세일 기준가(samsung-sale/)
     yearend = yearend_page()    # 📅 2026 연말 결산(12월 31일까지 갱신, 그 뒤 보관)
     topics = topic_pages()      # 🔎 주제별 랭킹(겨울 패딩·히트텍·토리든 vs 아누아)
     rss_count = rss_feed()      # 📡 주간·시즌·최신 랭킹·비교 RSS
@@ -4757,7 +4949,9 @@ if __name__ == "__main__":
         print(f"[price] {PRICE_MIN_DAYS}일 이상 관측 상품 {len(made)}건 생성 · {days}")
         print(f"[compare] 최저가 비교 {len(compared)}건 · [item] 가격·순위 기록 {len(items_made)}건 "
               f"· [season] " + ", ".join(f'{k}{"*" if v["active"] else ""}' for k, v in seasons.items())
-              + f" · [newyear] {newyear.get('count', 0)}개 · [rss] {rss_count}개 항목"
+              + f" · [newyear] {newyear.get('count', 0)}개"
+              + f" · [samsung-sale] {samsung_sale.get('count', 0)}개(싼 상품 {samsung_sale.get('cheaper', 0)}개)"
+              + f" · [rss] {rss_count}개 항목"
               + " · [topic] " + ", ".join(f'{p.split("/")[-1]}:{t["count"]}{"*" if t["indexed"] else ""}' for p, t in topics.items())
               + (f" · [yearend] 내림 {yearend['drops']}·오름 {yearend['rises']}" if yearend.get("drops") is not None else "")
               + f" · [history] 날짜별 1등 페이지 {hist_made}개"

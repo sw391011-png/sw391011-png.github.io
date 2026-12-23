@@ -54,7 +54,7 @@ test('mobile command center, local queries, exact receipt and explicit one-write
     return route.fulfill({json:[]});
   });
   await page.goto(URL);await page.locator('#jarvisModal').waitFor({state:'visible'});
-  assert.equal(await page.locator('#verBadge').textContent(),'v68');
+  assert.equal(await page.locator('#verBadge').textContent(),'v69');
   assert.equal(await page.locator('#jarvisAutoSend').isChecked(),false);
   assert.equal(await page.locator('#jarvisContextShare').isChecked(),false);
   await page.waitForFunction(()=>document.querySelector('#jarvisLiveStats').textContent.includes('처리 1'));
