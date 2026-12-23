@@ -2,6 +2,10 @@
  * 카카오 JavaScript 키가 없어 카카오 SDK 대신 기기 공유 시트(Web Share API)를 엽니다.
  * 휴대폰에서는 공유 목록에서 카카오톡을 고르면 되고, 공유 시트가 없는 브라우저(PC 등)는 링크를 복사합니다. */
 (function () {
+  function sectionName(pathname) {
+    var seg = pathname.replace(/^\/+/, "").split("/")[0] || "home";
+    return seg.replace(/[^a-z0-9_-]/gi, "") || "home";
+  }
   function pageUrl(method) {
     var c = document.querySelector('link[rel="canonical"]');
     var url;
@@ -13,7 +17,7 @@
     url.hash = "";
     url.searchParams.set("utm_source", "rankingking_share");
     url.searchParams.set("utm_medium", "referral");
-    url.searchParams.set("utm_campaign", "organic_share");
+    url.searchParams.set("utm_campaign", "organic_share_" + sectionName(url.pathname));
     url.searchParams.set("utm_content", method);
     return url.href;
   }
@@ -26,6 +30,13 @@
   }
   function pageTitle() {
     return document.title.replace(/\s*\|\s*랭킹킹\s*$/, "");
+  }
+  function shareText() {
+    var title = pageTitle();
+    var d = document.querySelector('meta[name="description"]');
+    var desc = (d && d.content ? d.content : "").replace(/\s+/g, " ").trim();
+    if (desc.length > 110) desc = desc.slice(0, 109).trim() + "…";
+    return desc ? title + " — " + desc : title + " — 랭킹킹";
   }
   function say(box, text) {
     var msg = box.querySelector(".rk-share-msg");
@@ -51,7 +62,7 @@
   }
   function share(box) {
     if (navigator.share) {
-      navigator.share({ title: pageTitle(), text: pageTitle() + " — 랭킹킹", url: pageUrl("native_share") })
+      navigator.share({ title: pageTitle(), text: shareText(), url: pageUrl("native_share") })
         .then(function () { track("native_share"); })
         .catch(function (e) { if (!e || e.name !== "AbortError") copy(box); });
     } else {

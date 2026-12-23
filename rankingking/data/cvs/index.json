@@ -1,0 +1,38 @@
+{
+ "updatedAt": "2026-12-23T21:13:56+09:00",
+ "mallCount": 4,
+ "collected": [
+  "cu",
+  "seven",
+  "emart24"
+ ],
+ "excluded": [
+  "gs25"
+ ],
+ "brands": [
+  {
+   "key": "cu",
+   "label": "CU",
+   "status": "ok",
+   "total": 120
+  },
+  {
+   "key": "gs25",
+   "label": "GS25",
+   "status": "excluded",
+   "total": 0
+  },
+  {
+   "key": "seven",
+   "label": "세븐일레븐",
+   "status": "ok",
+   "total": 76
+  },
+  {
+   "key": "emart24",
+   "label": "이마트24",
+   "status": "ok",
+   "total": 107
+  }
+ ]
+}
