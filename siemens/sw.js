@@ -1,12 +1,12 @@
 /* PLC 닥터 service worker — 오프라인 현장 사용 */
-var CACHE = 'plc-doctor-v3.3.1';
+var CACHE = 'plc-doctor-v3.3.2';
 var ASSETS = [
   './',
   './index.html',
   './assets/style.css?v=3.3.1',
   './assets/data.js?v=3.3.0',
   './assets/drivecodes.js?v=3.3.0',
-  './assets/app.js?v=3.3.0',
+  './assets/app.js?v=3.3.2',
   './assets/v3data.js?v=3.3.0',
   './assets/v3.js?v=3.3.0',
   './assets/cam.js?v=3.3.0',
@@ -29,7 +29,7 @@ self.addEventListener('install', function (e) {
 
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (keys) {
-    return Promise.all(keys.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); }));
+    return Promise.all(keys.filter(function (k) { return k.indexOf('plc-doctor-') === 0 && k !== CACHE; }).map(function (k) { return caches.delete(k); }));
   }).then(function () { return self.clients.claim(); }));
 });
 
