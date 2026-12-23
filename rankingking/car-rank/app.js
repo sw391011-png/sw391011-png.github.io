@@ -127,7 +127,7 @@
 
   function imgTag(c, cls, w, h, eager) {
     if (!c.image) return '<span class="' + cls + '" aria-hidden="true"></span>';
-    return '<span class="' + cls + '"><img src="' + esc(c.image) + '" alt="' + esc((c.brand || "") + " " + c.name) + '" width="' + w + '" height="' + h + '" ' + (eager ? "" : 'loading="lazy" ') + 'decoding="async" onerror="this.remove()"></span>';
+    return '<span class="' + cls + '"><img src="' + esc(c.image) + '" alt="' + esc((c.brand || "") + " " + c.name) + '" width="' + w + '" height="' + h + '" ' + (eager ? "" : 'loading="lazy" ') + 'decoding="async" referrerpolicy="no-referrer" onerror="this.remove()"></span>';
   }
 
   function renderBoard() {

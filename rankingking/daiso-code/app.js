@@ -123,7 +123,7 @@
       codeHtml = esc(p.code).replace(tokens[0], "<mark>" + esc(tokens[0]) + "</mark>");
     }
     var img = p.image
-      ? '<img src="' + esc(p.image) + '" alt="" width="92" height="92" loading="lazy" decoding="async" onerror="this.remove()">'
+      ? '<img src="' + esc(p.image) + '" alt="' + esc(p.name) + '" width="92" height="92" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">'
       : "";
     var linkOpen = p.productUrl
       ? '<a href="' + esc(p.productUrl) + '" target="_blank" rel="noreferrer noopener">'
