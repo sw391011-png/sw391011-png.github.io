@@ -494,6 +494,92 @@ def verdict(obs, shown_price=None):
     return out
 
 
+def md_day(iso):
+    """'2026-12-14' → '12월 14일'."""
+    try:
+        _, m, d = str(iso)[:10].split("-")
+        return f"{int(m)}월 {int(d)}일"
+    except ValueError:
+        return str(iso)
+
+
+BUY_MIN_DAYS = 7   # 이보다 기록이 짧으면 '살까 기다릴까'는 판단을 미룬다(가격 패턴을 말하기엔 짧음)
+
+
+def buy_advice(obs, judge):
+    """상품 기록 페이지의 '지금 사도 될까?' 칸에 쓸 판단.
+
+    기록한 표시가(obs)만 쓴다. 기록이 12월 5일부터라 '3개월 최저' 같은 말은 쓰지 않고,
+    앞으로 내려갈지는 예측하지 않는다. 판정 낱말(싸요/보통/비싸요)은 verdict()와 같은 기준을 따른다.
+    """
+    vals = [v for _, v in obs]
+    n = len(vals)
+    if n < 2:
+        return None
+    cur, lo, hi = vals[-1], min(vals), max(vals)
+    lo_day = md_day(next(d for d, v in obs if v == lo))
+    cheaper_days = sum(1 for v in vals[:-1] if v < cur)
+    changes = [obs[i][0] for i in range(1, n) if vals[i] != vals[i - 1]]
+    facts = [f"기록 {n}일"]
+    if changes:
+        facts.append(f"가격이 바뀐 날 {len(changes)}번")
+        facts.append(f"마지막 변동 {md_day(changes[-1])}")
+    else:
+        facts.append("가격 변동 없음")
+    out = {"facts": " · ".join(facts), "since": md_day(obs[0][0])}
+    if not judge:
+        out.update(action="hold", head="판단을 쉬어요",
+                   text="오늘 보이는 가격이 아직 기록에 들어가지 않아 판정하지 않았어요. 내일 아침 갱신 뒤 다시 확인해 주세요.")
+        return out
+    if n < BUY_MIN_DAYS:
+        out.update(action="hold", head="아직 판단하기 일러요",
+                   text=f"기록이 {n}일뿐이라 가격이 자주 바뀌는 상품인지 아직 알 수 없어요. 기록이 {BUY_MIN_DAYS}일 쌓이면 판단해 드려요.")
+        return out
+    if lo == hi:
+        out.update(action="any", head="기다려도 내려간다는 기록은 없어요",
+                   text=f"{n}일 동안 {won(cur)} 그대로였어요. 기록 중 더 싼 날이 없었으니, 기다린다고 싸진다는 근거는 아직 없어요.")
+    elif judge["lowest"]:
+        same = sum(1 for v in vals if v == lo)
+        out.update(action="buy", head="지금 사기 좋아요",
+                   text=f"지금 {won(cur)}은 기록 중 최저가예요. 기록한 {n}일 중 {same}일이 이 가격이었고, "
+                        f"가장 비쌀 때({won(hi)})보다 {won(hi - cur)} 싸요.")
+    elif judge["level"] == "cheap":
+        near = (cur - lo) < cur * 0.01   # 최저와 1% 안쪽이면 '거의 같아요'
+        out.update(action="buy", head="지금 사기 좋은 편이에요",
+                   text=(f"{judge['text']}. 기록 중 최저({lo_day} {won(lo)})와 거의 같아요." if near else
+                         f"{judge['text']}. 다만 기록 중 최저는 {lo_day}의 {won(lo)}으로 지금보다 {won(cur - lo)} 쌌어요."))
+    elif judge["level"] == "pricey":
+        out.update(action="wait", head="급하지 않으면 기다려 보세요",
+                   text=f"{judge['text']}. 기록한 {n}일 중 {cheaper_days}일은 지금보다 쌌고, "
+                        f"가장 쌀 때는 {lo_day}의 {won(lo)}이었어요.")
+    else:
+        out.update(action="lean" if cheaper_days else "any",
+                   head="급하지 않으면 기다려 볼 만해요" if cheaper_days else "지금 사도 무난해요",
+                   text=(f"{judge['text']}. 기록한 {n}일 중 {cheaper_days}일은 지금보다 쌌고, "
+                         f"가장 쌀 때는 {lo_day}의 {won(lo)}이었어요.") if cheaper_days else
+                        f"{judge['text']}. 기록 중 지금보다 싼 날은 없었어요.")
+    return out
+
+
+BUY_CLASS = {"buy": "is-cheap", "wait": "is-pricey", "lean": "is-normal", "any": "is-normal", "hold": "is-normal"}
+BUY_WORD = {"buy": "사도 좋아요", "wait": "기다려 보기", "lean": "서두를 필요 없음", "any": "언제 사도 비슷",
+            "hold": "판단 보류"}
+
+
+def buy_advice_html(a):
+    """'지금 사도 될까?' 칸. 판단이 없으면 빈 문자열."""
+    if not a:
+        return ""
+    return (f'<div class="rk-buy" role="note" aria-label="지금 사도 될까?">'
+            f'<p class="rk-buy-q">지금 사도 될까?</p>'
+            f'<p class="rk-verdict {BUY_CLASS[a["action"]]}"><b>{BUY_WORD[a["action"]]}</b> '
+            f'<span>{escape(a["head"])}</span></p>'
+            f'<p class="rk-buy-why">{escape(a["text"])}</p>'
+            f'<p class="rk-buy-facts">{escape(a["facts"])}</p>'
+            f'<p class="rk-buy-note">랭킹킹이 {escape(a["since"])}부터 매일 아침 본 표시가 기록만으로 낸 참고 판단이에요. '
+            '쿠폰·카드 할인과 앞으로의 행사 일정은 반영하지 않아요.</p></div>')
+
+
 def verdict_html(v, *, short=False):
     """판정 한 줄. short 는 목록 카드용(판정 낱말 + 짧은 이유)."""
     if not v:
@@ -674,7 +760,7 @@ def page(path, title, description, content, *, ranking=False, jsonld="", image=N
     og_image = image or OG_IMAGE
     og_alt = image_alt or OG_IMAGE_ALT
     nav = " ".join(link(url, label) for url, label in NAV.items() if url != path)
-    extra_css = f'\n  <link rel="stylesheet" href="{BASE}malls/rankings.css?v=11">' if ranking else ""
+    extra_css = f'\n  <link rel="stylesheet" href="{BASE}malls/rankings.css?v=12">' if ranking else ""
     body_class = ' class="mall-ranking"' if ranking else ""
     heading = "" if ranking else f"\n    <h1>{escape(title.split(' | ')[0])}</h1>"
     ld_block = f"\n  {jsonld}" if jsonld else ""
@@ -2920,6 +3006,7 @@ def item_pages():
             f'{thumb_html(p.get("image"), name, emoji=mall_badge(key), kind="rk-thumb--lg", eager=True)}'
             f'<div><h1>{escape(name)} 가격·순위 기록</h1>'
             f'{three}'
+            f'{buy_advice_html(buy_advice(obs, judge))}'
             f'<p>{escape(c["ml"])}에서 {c["n"]}일 동안 매일 관측한 표시가입니다. '
             f'최저 {won(low)} · 최고 {won(high)} · 평균 {won(avg)} · 현재 {won(now)}</p>'
             f'{chicken_line}'
