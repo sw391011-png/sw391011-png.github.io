@@ -674,7 +674,7 @@ def page(path, title, description, content, *, ranking=False, jsonld="", image=N
     og_image = image or OG_IMAGE
     og_alt = image_alt or OG_IMAGE_ALT
     nav = " ".join(link(url, label) for url, label in NAV.items() if url != path)
-    extra_css = f'\n  <link rel="stylesheet" href="{BASE}malls/rankings.css?v=10">' if ranking else ""
+    extra_css = f'\n  <link rel="stylesheet" href="{BASE}malls/rankings.css?v=11">' if ranking else ""
     body_class = ' class="mall-ranking"' if ranking else ""
     heading = "" if ranking else f"\n    <h1>{escape(title.split(' | ')[0])}</h1>"
     ld_block = f"\n  {jsonld}" if jsonld else ""
@@ -2952,9 +2952,42 @@ def freeze_old_items():
 
 
 # ── 🎄 시즌 기획 페이지 (season/) ─────────────────────────────────
+# 짧은 낱말은 글자 일부로 맞추면 엉뚱한 상품이 걸린다('립'→바베큐폭립·Z 플립, '트리'→트리머, '차'→자동차).
+# 이 낱말들은 낱말 머리에서만 맞추고, 아래 예외로 시작하면 버린다.
+SEASON_HEAD_ONLY = {"립", "트리", "향", "차", "니트", "펜", "꿀", "바디", "사과", "노트", "모자", "만화"}
+SEASON_HEAD_BLOCK = {"트리": ("트리머", "트리트먼트", "트리플"), "차": ("차량", "차단", "차이", "차저", "차렵"),
+                     "향": ("향상",), "바디": ("바디수트", "바디슈트"), "펜": ("펜던트",), "니트": ("니트릴",)}
+# 어느 시즌이든 선물 랭킹에 넣지 않을 것(결혼·돌잔치 답례품, 이발기 등)
+SEASON_SKIP_ALL = ("답례품", "답례", "청첩장", "돌잔치", "결혼식", "웨딩", "트리머", "바리깡", "이발기", "제모기", "VPN", "고무장갑")
+
+
+def season_tokens(text):
+    return [t for t in re.split(r"[^0-9A-Za-z가-힣]+", text) if t]
+
+
+def season_word_hits(text, words, tokens=None):
+    """상품 글에서 맞은 낱말들. 짧은 낱말은 낱말 머리에서만, 예외 낱말로 시작하면 뺀다."""
+    tokens = season_tokens(text) if tokens is None else tokens
+    hits = []
+    for w in words:
+        if w in SEASON_HEAD_ONLY:
+            block = SEASON_HEAD_BLOCK.get(w, ())
+            if any(t.startswith(w) and not any(t.startswith(b) for b in block) for t in tokens):
+                hits.append(w)
+        elif w in text:
+            hits.append(w)
+    return hits
+
+
+def season_name_key(name):
+    """같은 상품이 몰·탭마다 조금씩 다른 이름으로 올라와도 한 번만 보이게 하는 열쇠."""
+    t = re.sub(r"\[[^\]]*\]|\([^)]*\)|【[^】]*】", " ", str(name or ""))
+    return re.sub(r"[^0-9A-Za-z가-힣]+", "", t).lower()[:24]
+
+
 SEASON_GROUPS = (
-    ("🎁 뷰티·향기", ("향수", "디퓨저", "캔들", "핸드크림", "립", "크림", "세럼", "마스크팩", "미스트",
-                    "바디", "섀도", "네일", "향")),
+    ("🎁 뷰티·향기", ("향수", "디퓨저", "캔들", "핸드크림", "립밤", "립스틱", "립글로스", "립틴트", "트리트먼트", "크림", "세럼", "마스크팩", "미스트",
+                    "바디", "섀도", "네일", "향", "토너", "앰플", "스킨팩", "헤어")),
     ("🍫 식품·다과", ("초콜릿", "케이크", "쿠키", "과자", "커피", "차", "와인", "홍삼", "한과", "약과",
                     "견과", "젤리", "캔디", "과일", "한우", "정육", "갈비", "굴비", "곶감", "참기름", "들기름",
                     "사과", "정과", "강정", "꿀")),
@@ -2977,7 +3010,9 @@ SEASONS = (
               "두었으니 다이소 소품부터 올리브영·무신사·카카오 선물하기까지 한 번에 비교하세요."),
         keywords=("크리스마스", "산타", "루돌프", "트리", "오너먼트", "겨울", "선물세트", "선물", "파티", "케이크",
                   "초콜릿", "캔들", "디퓨저", "머그", "텀블러", "니트", "머플러", "장갑", "양말", "담요", "다이어리",
-                  "키링", "스티커", "향수", "핸드크림", "립", "마스크팩"),
+                  "키링", "스티커", "향수", "핸드크림", "립밤", "립스틱", "마스크팩"),
+        # 알리익스프레스는 상품명이 검색어 나열이라 '선물' 낱말이 거의 다 들어 있다. 시즌 랭킹에선 뺀다.
+        skip_malls=("aliexpress",),
         tip=("같은 낱말이 들어 있어도 선물용 포장이 되는지, 받는 사람 주소가 필요 없는 모바일 쿠폰인지 확인하세요. "
              "배송 마감일이 지나면 매장 픽업이나 모바일 쿠폰으로 바꾸는 편이 안전합니다."),
     ),
@@ -2989,6 +3024,7 @@ SEASONS = (
         desc=("2027년 새해를 준비할 때 참고할 수 있게, 19개 쇼핑몰 랭킹에서 다이어리·플래너·달력·운동·정리 관련 "
               "상품을 모아 가격과 순위로 정리했습니다. 신년 다이어리부터 홈트·정리수납·건강 관리 용품까지 "
               "다이소·무신사·예스24·올리브영 등에서 지금 많이 사는 상품을 한 번에 비교하세요."),
+        skip_malls=("aliexpress",),
         keywords=("다이어리", "플래너", "달력", "캘린더", "2027", "신년", "새해", "스케줄러", "가계부",
                   "요가매트", "덤벨", "홈트", "폼롤러", "프로틴", "멀티비타민", "영양제", "유산균",
                   "체중계", "줄넘기", "자기계발"),
@@ -3022,9 +3058,12 @@ def season_active(cfg, day=None):
 def season_picks(cfg, limit=48, per_mall=4):
     """상품명·브랜드·카테고리에 시즌 낱말이 있는 상품을 몰별 랭킹에서 고른다(추정 없음)."""
     words = cfg["keywords"]
-    skip = cfg.get("skip") or ()
+    skip = tuple(cfg.get("skip") or ()) + SEASON_SKIP_ALL
+    skip_malls = cfg.get("skip_malls") or ()
     picks = []
     for key in MALLS:
+        if key in skip_malls:
+            continue
         try:
             mall = data(key)
         except (OSError, ValueError):
@@ -3038,7 +3077,7 @@ def season_picks(cfg, limit=48, per_mall=4):
                     continue
                 text = " ".join([str(p.get("name") or ""), str(p.get("brand") or ""),
                                  str(p.get("categoryText") or "")])
-                hits = [w for w in words if w in text]
+                hits = season_word_hits(text, words)
                 if not hits or any(w in text for w in skip):
                     continue
                 seen.add(pid)
@@ -3049,10 +3088,14 @@ def season_picks(cfg, limit=48, per_mall=4):
                     "score": len(hits) * 10 + max(0, 30 - rank) + min(num(p.get("reviews")), 500) / 100,
                 })
     picks.sort(key=lambda x: (-x["score"], x["rank"]))
-    counts, out = {}, []
+    counts, out, names = {}, [], set()
     for x in picks:
         if counts.get(x["m"], 0) >= per_mall:
             continue
+        nk = season_name_key(x["p"].get("name"))
+        if nk and nk in names:      # 같은 상품(색·옵션만 다른 것 포함)은 한 번만
+            continue
+        names.add(nk)
         counts[x["m"]] = counts.get(x["m"], 0) + 1
         out.append(x)
         if len(out) >= limit:
@@ -3120,7 +3163,7 @@ BUDGET_SKIP = ("aliexpress", "naver")   # 마켓플레이스는 같은 상품도
 BUDGET_WORDS = ("크리스마스", "산타", "루돌프", "오너먼트", "겨울", "선물세트", "선물", "케이크", "초콜릿",
                 "캔들", "디퓨저", "머그", "텀블러", "머플러", "목도리", "장갑", "양말", "담요", "다이어리",
                 "키링", "스티커", "향수", "핸드크림", "마스크팩", "홍삼", "한과", "약과")
-BUDGET_WORDS_EXACT = ("트리", "립", "니트", "파티", "향")   # '트리머'·'클립'에 묻히지 않게 낱말 단위로만
+BUDGET_WORDS_EXACT = ("트리", "니트", "파티", "향")   # '트리머'·'클립'에 묻히지 않게 낱말 단위로만
 
 
 def budget_word_hit(text):
@@ -3161,7 +3204,7 @@ def budget_picks():
                         continue
                     text = " ".join([str(p.get("name") or ""), str(p.get("brand") or ""),
                                      str(p.get("categoryText") or "")])
-                    if not budget_word_hit(text):
+                    if not budget_word_hit(text) or any(w in text for w in SEASON_SKIP_ALL):
                         continue
                     rank = num(it.get("rank")) or 99
                     stats = p.get("stats") or {}
@@ -3234,7 +3277,7 @@ def season_pages():
                 # '책'은 서점(예스24·알라딘) 상품만 — '투뿔 베스트' 같은 상품명이 책으로 가지 않게
                 if gtitle == "📚 책" and x["m"] not in ("yes24", "aladin"):
                     continue
-                if any(w in text for w in gwords):
+                if season_word_hits(text, gwords):
                     label = gtitle
                     break
             if label not in grouped:
@@ -3242,7 +3285,16 @@ def season_pages():
                 order.append(label)
             grouped[label].append(x)
         sections, jump = [], []
-        for sid, label, group, rows in season_price_bands(picks, item_index):
+        budget = budget_picks() if cfg["key"] == "christmas" else []
+        shown = {(x["m"], x["id"]) for _, x in budget}
+        bands = []
+        for sid, label, group, rows in season_price_bands([x for x in picks if (x["m"], x["id"]) not in shown], item_index):
+            shown.update((x["m"], x["id"]) for x in group)
+            bands.append((sid, label, group, rows))
+        for g in order:
+            grouped[g] = [x for x in grouped[g] if (x["m"], x["id"]) not in shown]
+        order = [g for g in order if grouped[g]]
+        for sid, label, group, rows in bands:
             note = "오늘 관측한 표시가로 골랐습니다. "
             if sid == "price-under-10k":
                 note = "5천 원 초과 1만 원 이하 상품만 담았습니다(위 5천 원 이하 묶음과 겹치지 않게). "
@@ -3263,7 +3315,6 @@ def season_pages():
                      f'{cfg["start"].day}일부터 자동으로 열립니다. 지금은 검색에 노출하지 않고 미리 만들어 두는 단계입니다.</p>')
         others = [link(o["path"], o["name"]) for o in SEASONS if o["key"] != cfg["key"] and season_active(o)]
         # 🎅 예산별 오늘 1등 — 산타가 못 정한 사람이 맨 위에서 바로 고르게 한다(크리스마스 전용).
-        budget = budget_picks() if cfg["key"] == "christmas" else []
         budget_block = (budget_section(budget, item_index) + "\n    ") if budget else ""
         budget_jump = '<a href="#budget-top1">🎅 예산별 1등</a>' if budget else ""
         # 🧧 설 페이지 보강: 받는 사람별·예산별 칸, 선물 한도 안내, FAQ(build_seollal.py)
@@ -3276,10 +3327,9 @@ def season_pages():
                        "<strong>가격대 묶음</strong>에서 5천 원 이하·1만 원 이하 선물만 모아 볼 수 있습니다.</p>")
         content = (
             f'<section class="ranking-hero"><h1>{cfg["emoji"]} {escape(cfg["name"])} — 지금 많이 사는 선물 {len(picks)}개</h1>'
-            f'<p>{escape(desc)}</p>'
-            f'<p>관측 {escape(when)} 기준 · 상품명·카테고리에 시즌 낱말이 있는 상품을 몰별 랭킹에서 골랐습니다. '
-            f'앞의 숫자는 그 몰 랭킹 순위이고, 실제로 선물용 포장이 되는지까지 확인한 것은 아닙니다.</p>'
-            + (budget_note if budget else '<p>예산부터 정한다면 아래 <strong>가격대 묶음</strong>에서 5천 원 이하·1만 원 이하 선물만 모아 볼 수 있습니다.</p>')
+            f'<p class="hero-lede">쇼핑몰 공식 랭킹에 지금 올라 있는 상품만 골랐어요. 같은 상품은 한 번만 보여요.</p>'
+            f'<ul class="hero-stats" role="list"><li><b>{len(picks)}</b>개 후보</li>'
+            f'<li><b>{len({x["m"] for x in picks})}</b>개 쇼핑몰</li><li><b>{escape(when or "오늘")}</b> 기준</li></ul>'
             + f'{open_note}'
             + f'<nav class="ranking-jump" aria-label="선물 분류 바로가기">{budget_jump}{"".join(jump)}</nav>'
             f'<p class="ranking-links">{link("total.html", "통합 랭킹 TOP 100")} · '
@@ -3296,6 +3346,11 @@ def season_pages():
             + "\n    ".join(sections)
             + (seollal["bottom"] if seollal else "")
             + f'<section><h2>선물 고를 때 확인할 것</h2><p>{escape(cfg["tip"])}</p>'
+            f'<details class="method"><summary>이 랭킹은 이렇게 골랐어요</summary>'
+            f'<p>{escape(desc)}</p>'
+            f'<p>관측 {escape(when)} 기준이에요. 상품명·카테고리에 시즌 낱말이 있는 상품을 몰별 랭킹에서 골랐고, '
+            f'결혼 답례품·이발기처럼 낱말만 겹치는 상품과 알리익스프레스처럼 상품명이 검색어 나열인 곳은 뺐어요. '
+            f'카드의 숫자는 그 몰 랭킹 순위이고, 선물 포장 여부까지 확인한 것은 아니에요. 가격은 결제 전에 판매처에서 한 번 더 확인하세요.</p></details>'
             f'<p>{link("guide.html", "랭킹킹 구매 가이드")} · {link("weekly/", "이번 주 가격 내린 상품")}</p></section>'
         )
         path = cfg["path"]
@@ -3363,7 +3418,7 @@ def newyear_picks(words, limit=24, per_mall=6):
                 if not prod or prod.get("type") == "vehicle" or num(prod.get("price")) <= 0:
                     continue
                 name = str(prod.get("name") or "")
-                hits = [w for w in words if w in name]
+                hits = season_word_hits(name, words)
                 if not hits or any(w in name for w in NEWYEAR_SKIP):
                     continue
                 rank = num(it.get("rank")) or 99
@@ -3377,10 +3432,14 @@ def newyear_picks(words, limit=24, per_mall=6):
                 }
         picks.extend(best.values())
     picks.sort(key=lambda x: (-x["score"], x["rank"]))
-    counts, out = {}, []
+    counts, out, names = {}, [], set()
     for x in picks:
         if counts.get(x["m"], 0) >= per_mall:
             continue
+        nk = season_name_key(x["p"].get("name"))
+        if nk and nk in names:      # 같은 상품(색·옵션만 다른 것 포함)은 한 번만
+            continue
+        names.add(nk)
         counts[x["m"]] = counts.get(x["m"], 0) + 1
         out.append(x)
         if len(out) >= limit:
