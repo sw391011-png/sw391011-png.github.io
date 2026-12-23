@@ -1101,3 +1101,7 @@ html[data-theme="light"] .jv-gem-banner { color: #6b4e00; }
 .jv-msg .jv-cancel-send#jarvisKeepTalking { border-color: #48d8f4; background: rgba(72,216,244,.14); color: #0d6c84; }
 .jv-orb[data-state="starting"]:before { animation: jv-spin 4s linear infinite; }
 .jv-orb[data-state="blocked"] { filter: grayscale(1); opacity: .7; border-color: var(--danger); box-shadow: inset 0 0 13px #ef4d4d55; }
+
+/* v76 📞 통화 모드: 한 손으로 누르기 쉬운 큰 통화 버튼 */
+.jv-status-btn.jv-call-btn{min-height:48px;min-width:132px;padding:10px 18px;font-size:1.02rem;font-weight:700;border-radius:999px}
+.jv-status-btn.jv-call-btn[aria-pressed="true"]{background:#d6336c;border-color:#d6336c;color:#fff;box-shadow:0 0 0 4px rgba(214,51,108,.25)}
