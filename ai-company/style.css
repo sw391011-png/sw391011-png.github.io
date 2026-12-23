@@ -1111,3 +1111,7 @@ html[data-theme="light"] .jv-gem-banner { color: #6b4e00; }
 .jv-voice-pick .field{margin:0}
 .jv-voice-pick select{min-height:40px;max-width:100%}
 .jv-voice-pick .jv-tg,.jv-voice-pick #jarvisGemVoice,.jv-voice-pick #jarvisVoiceTest,.jv-voice-pick p{grid-column:1 / -1}
+
+/* v78: 실시간 통화 버튼 */
+.jv-status-btn.jv-live-btn{margin-left:6px}
+.jv-status-btn.jv-live-btn[aria-pressed="true"]{box-shadow:0 0 0 2px var(--accent,#4fc3f7) inset}

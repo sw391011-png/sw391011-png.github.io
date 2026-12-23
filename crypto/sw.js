@@ -1,21 +1,22 @@
 /* 코인 터미널 — service worker
    · 코드(HTML/JS/CSS)는 네트워크 우선(no-cache 재검증) → 오프라인일 때만 캐시
    · 이미지·아이콘은 캐시 우선(stale-while-revalidate)
-   · 시세 API(다른 도메인)는 건드리지 않습니다. */
-const VERSION = 'v1.0.43';
+   · 시세 API(다른 도메인)는 건드리지 않습니다.
+   · 가격 알림은 알림 클릭 시 열려 있는 탭으로 이동합니다. */
+const VERSION = 'v1.0.44';
 const CACHE = `coin-terminal-${VERSION}`;
 const CORE = [
   './',
   './index.html',
-  './style.css?v=1.0.43',
-  './app.js?v=1.0.41',
-  './js/api.js?v=1.0.40',
-  './js/chart.js?v=1.0.40',
-  './js/funnest-chart.js?v=1.0.41',
+  './style.css?v=1.0.44',
+  './app.js?v=1.0.44',
+  './js/api.js?v=1.0.44',
+  './js/chart.js?v=1.0.44',
+  './js/funnest-chart.js?v=1.0.44',
   './vendor/funnest-core-0.11.112.js',
-  './js/indicators.js?v=1.0.40',
-  './js/holders.js?v=1.0.40',
-  './js/trade.js?v=1.0.40',
+  './js/indicators.js?v=1.0.44',
+  './js/holders.js?v=1.0.44',
+  './js/trade.js?v=1.0.44',
   './manifest.webmanifest',
   './favicon.svg',
   './icon-192.png',
@@ -45,6 +46,21 @@ self.addEventListener('activate', (event) => {
       ))
       .then(() => self.clients.claim())
   );
+});
+
+/* 가격 알림 클릭 → 기존 창 포커스 또는 새 창 열기 */
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const target = (event.notification.data && event.notification.data.url) || abs('./');
+  event.waitUntil((async () => {
+    try {
+      const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+      const match = all.find((c) => c.url.startsWith(abs('./')));
+      if (match && 'focus' in match) return match.focus();
+      if (all.length && 'focus' in all[0]) return all[0].focus();
+      if (self.clients.openWindow) return self.clients.openWindow(target);
+    } catch (e) { /* noop */ }
+  })());
 });
 
 async function networkFirst(request, { revalidate = false } = {}) {
