@@ -1105,3 +1105,9 @@ html[data-theme="light"] .jv-gem-banner { color: #6b4e00; }
 /* v76 📞 통화 모드: 한 손으로 누르기 쉬운 큰 통화 버튼 */
 .jv-status-btn.jv-call-btn{min-height:48px;min-width:132px;padding:10px 18px;font-size:1.02rem;font-weight:700;border-radius:999px}
 .jv-status-btn.jv-call-btn[aria-pressed="true"]{background:#d6336c;border-color:#d6336c;color:#fff;box-shadow:0 0 0 4px rgba(214,51,108,.25)}
+
+/* v77: 자비스 목소리 고르기 */
+.jv-voice-pick{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;margin-top:10px}
+.jv-voice-pick .field{margin:0}
+.jv-voice-pick select{min-height:40px;max-width:100%}
+.jv-voice-pick .jv-tg,.jv-voice-pick #jarvisGemVoice,.jv-voice-pick #jarvisVoiceTest,.jv-voice-pick p{grid-column:1 / -1}
