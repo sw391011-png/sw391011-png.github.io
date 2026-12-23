@@ -7,8 +7,8 @@
  "sourceUrl": "https://emart24.co.kr/goods/event?search=&page=1&category_seq=&base_category_seq=&align=POPULAR",
  "basis": "이마트24 공식 홈페이지 행사 상품 목록을 공식 '인기순' 정렬(align=POPULAR)로 본 순서입니다. 판매량·매출 순위가 아니라 공식 페이지가 보여 주는 인기순 표시 순서입니다.",
  "caution": "행사 상품은 점포별 재고·가격이 다를 수 있고 조기 종료될 수 있습니다. 구매 전 점포에 확인하세요.",
- "updatedAt": "2026-12-23T21:13:56+09:00",
- "updatedLabel": "2026-12-23 21:13 수집",
+ "updatedAt": "2026-12-24T08:16:29+09:00",
+ "updatedLabel": "2026-12-24 08:16 수집",
  "collector": "공식 페이지 수집(collect_cvs.py)",
  "notes": [
   "공식 '행사 상품' 인기순 10페이지(200행)에서 중복을 빼고 107개를 모았습니다. 1+1·2+1뿐 아니라 골라담기·세일 행사도 함께 들어 있습니다.",
