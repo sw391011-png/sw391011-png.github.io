@@ -1267,3 +1267,11 @@ details.action-tool summary{min-height:44px;display:flex;align-items:center}
 .chip{min-height:44px;display:inline-flex;align-items:center}
 .brand{min-height:44px}
 footer a{min-height:44px;display:inline-flex;align-items:center}
+
+/* 월급 대비 부담률 */
+.res-salary { margin: 12px 0 4px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius-md); background: #fff; }
+.res-salary label { display: block; font-weight: 700; font-size: 14px; color: var(--ink); }
+.res-salary label small { display: block; margin-top: 2px; font-weight: 500; font-size: 12px; color: var(--muted); }
+.res-salary .salary-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.res-salary input { width: 9em; min-height: 44px; padding: 8px 10px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); font: inherit; font-size: 16px; }
+.res-salary .salary-out { margin: 8px 0 0; font-size: 13.5px; line-height: 1.6; color: var(--ink); }
