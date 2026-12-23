@@ -855,6 +855,47 @@ def vehicle_compare_html(current_key):
         f'{link("compare/", "몰별 최저가 비교")}</p></section>')
 
 
+# 🧭 몰 페이지 → 지금 열린 시즌·예산별 선물 페이지로 가는 길(검색으로 몰 페이지에 온 사람이 한 번 더 둘러보게).
+#    시즌은 SEASONS 기간 안일 때만 나오고, 기간이 끝나면 저절로 빠진다.
+SEASON_LINK_LABELS = {
+    "seollal": "🧧 설 선물 추천: 부모님·직장 상사·거래처별, 예산별",
+    "newyear": "🌅 2027 새해 준비 랭킹: 다이어리·플래너·홈트",
+    "christmas": "🎄 크리스마스 선물 랭킹",
+}
+SEASON_LINK_ORDER = ("seollal", "newyear", "christmas")
+# 선물로 많이 사는 몰에만 예산별 선물 줄을 붙인다(자동차·가전·가구·패션 몰은 시즌 링크만).
+GIFT_MALLS = ("kakao", "oliveyoung", "kurly", "emart", "costco", "nobrand", "hwahae", "aladin", "yes24", "muji")
+GIFT_LEADS = {"kakao": "카카오톡 선물하기로 보낼 선물, 예산별로 고르기"}
+GIFT_BUDGET_LINKS = (
+    ("gift/under-10000.html", "1만원 이하"),
+    ("gift/10000-30000.html", "3만원"),
+    ("gift/30000-50000.html", "5만원"),
+    ("gift/50000-100000.html", "10만원"),
+)
+
+
+def season_gift_links_html(key, day=None):
+    """몰 페이지 첫 화면 아래에 붙는 '지금 많이 찾는 선물·시즌 랭킹' 칸. 보여 줄 것이 없으면 빈 문자열.
+    자동차 판매 페이지(kia·hyundai)는 선물과 관계가 없어 넣지 않는다."""
+    if key in ("kia", "hyundai"):
+        return ""
+    by_key = {cfg["key"]: cfg for cfg in SEASONS}
+    seasons = [by_key[k] for k in SEASON_LINK_ORDER if k in by_key and season_active(by_key[k], day)]
+    lines = []
+    if seasons:
+        lines.append('<p class="ranking-links">'
+                     + " · ".join(link(cfg["path"], SEASON_LINK_LABELS.get(cfg["key"], cfg["name"])) for cfg in seasons)
+                     + "</p>")
+    if key in GIFT_MALLS:
+        lead = GIFT_LEADS.get(key, "예산별 선물 추천")
+        budget = " · ".join(link(path, f"{label} 선물") for path, label in GIFT_BUDGET_LINKS)
+        lines.append(f'<p class="ranking-links">{escape(lead)}: {budget} · {link("gift/", "받는 사람별로 고르기")}</p>')
+    if not lines:
+        return ""
+    return ('<section class="ranking-season" aria-label="지금 많이 찾는 선물·시즌 랭킹">'
+            '<h2>지금 많이 찾는 선물·시즌 랭킹</h2>' + "".join(lines) + "</section>")
+
+
 def mall_pages(index):
     fres = freshness()
     rise_map = {}
@@ -931,6 +972,7 @@ def mall_pages(index):
             f'{link(COMPARE_DIR + "/", "몰별 최저가 비교")}</p>'
             + (f'<p>{link("daiso-storage.html", "다이소 수납함 사이즈 확인: 선반 안쪽 재는 법")}</p>' if key == "daiso" else "")
             + '</section>'
+            + season_gift_links_html(key)
             + (vehicle_compare_html(key) if key in ("kia", "hyundai") else "")
             + "\n    ".join(sections)
             + f'<section><h2>구매 전에 볼 항목</h2><p>{escape(cfg["tip"])}</p>'
