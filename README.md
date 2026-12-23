@@ -9,7 +9,7 @@
 | `/` | 홈. 도구 48개를 분류별로 안내 | 손으로 |
 | `/rankingking/` | 랭킹킹: 쇼핑몰 인기 순위와 상품 가격 기록 | 매일 아침 자동 (`rankingking-build`) |
 | `/lotto/` | 로또 추첨기와 회차 기록 | 매주 토요일 자동 (`lotto-update`) |
-| `/medcheck/` | 약체크: 영양제·약 성분 중복 확인 | 자동 알림 (`medcheck-push`) |
+| `/medcheck/` | 약체크: 영양제·약 성분 중복 확인 | 5분마다 자동 (`medcheck-push`) |
 | `/coupon/`, `/free/` | 할인·무료 혜택 모음 | 쿠폰은 매일 자동 |
 | `/siemens/` | 지멘스 드라이브 알람 한글 사전 | 손으로 |
 | `/ai-company/` | AI 회사 단톡방 앱 (검색 제외) | 손으로 |
