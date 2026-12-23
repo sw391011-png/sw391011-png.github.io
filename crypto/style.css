@@ -1811,3 +1811,10 @@ details.fold-mobile > summary em { font-style: normal; font-weight: 500; color: 
 /* 안내 본문은 데스크톱 그리드 전체 폭 사용 */
 .guide, .tax-panel, .futures { min-width: 0; }
 .guide { grid-column: 1 / -1; }
+
+@media (max-width: 899px) {
+  .footer .disclaimer { font-size: 9.5px; line-height: 1.45; margin: 0 0 5px; }
+  .footer .sources { font-size: 9px; line-height: 1.45; margin: 0 0 5px; }
+  .footer-note { font-size: 9.5px; line-height: 1.45; }
+  .footer .rk-crosslink { font-size: 11px !important; margin-top: 6px !important; }
+}
