@@ -2642,6 +2642,71 @@ def unit_price_item_redirects():
                 ITEM_REDIRECTS.add(path)
 
 
+ITEM_RELATED_MARK = '<section><h2>같은 몰의 기록</h2>'
+ITEM_RELATED_SAME = 4    # 같은 몰에서 순위가 가까운 상품 기록
+ITEM_RELATED_OTHER = 2   # 다른 몰의 같은 대분류 상품 기록
+
+
+def item_cat(p):
+    cat = p.get("category") if isinstance(p, dict) else None
+    return str((cat or {}).get("large") or "").strip() if isinstance(cat, dict) else ""
+
+
+def related_items(m, made):
+    """한 상품 기록 페이지에 붙일 다른 상품 기록(색인되는 페이지만, 자기 자신 제외)."""
+    pool = [x for x in made if x["path"] != m["path"] and x["indexable"]]
+    rank = m["rank"] or 10 ** 6
+    same = sorted((x for x in pool if x["m"] == m["m"]),
+                  key=lambda x: (abs((x["rank"] or 10 ** 6) - rank), -x["n"], x["name"]))[:ITEM_RELATED_SAME]
+    other = []
+    if m["cat"]:
+        seen_malls = set()
+        for x in sorted((x for x in pool if x["m"] != m["m"] and x["cat"] == m["cat"]),
+                        key=lambda x: (-x["n"], x["rank"] or 10 ** 6, x["name"])):
+            if x["m"] in seen_malls:
+                continue
+            seen_malls.add(x["m"])
+            other.append(x)
+            if len(other) >= ITEM_RELATED_OTHER:
+                break
+    return same, other
+
+
+def related_card(x):
+    return ('<li class="rk-prod"><a href="' + escape(site_url(x["path"])) + '">'
+            + thumb_html(x["img"], x["name"], emoji=x["emoji"])
+            + '<span class="rk-prod-body">'
+            f'<span class="rk-prod-name">{escape(short(x["name"], 62))}</span>'
+            f'<span class="rk-prod-price">{won(x["now"])}</span>'
+            f'<span class="rk-prod-meta">{escape(x["ml"])}'
+            + (f' {x["rank"]}위' if x["rank"] else "")
+            + f' · {x["n"]}일 기록 · 최저 {won(x["low"])}</span>'
+            '</span></a></li>')
+
+
+def add_related_items():
+    """만든 상품 기록 페이지마다 '함께 보면 좋은 상품 기록' 칸을 '같은 몰의 기록' 앞에 넣는다.
+
+    모든 페이지를 만든 뒤에야 서로의 주소를 알 수 있어서, OUTPUT 에 들어간 HTML 에 덧붙인다.
+    """
+    for m in ITEM_MADE:
+        html = OUTPUT.get(m["path"])
+        if not html or html.count(ITEM_RELATED_MARK) != 1:
+            continue
+        same, other = related_items(m, ITEM_MADE)
+        if not same and not other:
+            continue
+        parts = ['<section class="ranking-section rk-related"><h2>함께 보면 좋은 상품 기록</h2>']
+        if same:
+            parts.append(f'<p class="ranking-basis">{escape(m["ml"])}에서 순위가 가까운 상품의 가격·순위 기록입니다.</p>'
+                         f'<ul class="rk-prods" role="list">{"".join(related_card(x) for x in same)}</ul>')
+        if other:
+            parts.append(f'<p class="ranking-basis">다른 몰의 같은 분류({escape(m["cat"])}) 상품 기록입니다.</p>'
+                         f'<ul class="rk-prods" role="list">{"".join(related_card(x) for x in other)}</ul>')
+        parts.append('</section>')
+        OUTPUT[m["path"]] = html.replace(ITEM_RELATED_MARK, "".join(parts) + ITEM_RELATED_MARK)
+
+
 def item_pages():
     """가격 기록이 쌓인 상품 중 랭킹 등장 횟수 상위 300개 + 몰별 최소 ITEM_MALL_MIN개의 정적 페이지.
 
@@ -2814,8 +2879,10 @@ def item_pages():
         ITEM_MADE.append({"slug": slug, "m": key, "id": pid, "ml": c["ml"], "name": name, "low": low,
                           "now": now, "n": c["n"], "path": path, "rank": rank_now, "flat": flat,
                           "indexable": indexable,
+                          "cat": item_cat(p),
                           "img": image_url(p.get("image")), "emoji": mall_badge(key)})
 
+    add_related_items()   # 🔗 상품 기록끼리 서로 잇기(같은 몰 순위가 가까운 상품 + 다른 몰 같은 분류)
     if ITEM_MADE:
         rows = "".join(
             '<li class="rk-prod"><a href="' + escape(site_url(m["path"])) + '">'
