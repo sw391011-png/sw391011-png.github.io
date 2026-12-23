@@ -7,7 +7,7 @@ const makePR=()=>({number:8,state:'open',draft:true,user:owner,head:{ref:'test/j
 function run(opts={}){
  let mode=opts.mode!==false,enabled=opts.enabled!==false,attempts=new Set(),calls=[];
  const S={token:'tok',authEpoch:1};
- const ctx={S,REPO:repo,JARVIS_DOT_WAKE_KEY:'k',dotWakeAttempts:attempts,jarvisDotMode:()=>mode,ls:()=>enabled?'1':'0',gh:async(p,o)=>{
+ const ctx={S,REPO:repo,JARVIS_DOT_WAKE_KEY:'k',DOT_SOURCE_PREFIX:'https://github.com/'+repo+'/pull/8#issuecomment-',dotWakeAttempts:attempts,jarvisDotMode:()=>mode,ls:()=>enabled?'1':'0',gh:async(p,o)=>{
   calls.push([p,o]);if(opts.changeAt===p)S.authEpoch++;
   if(p==='/user')return opts.user===undefined?owner:opts.user;
   if(p.endsWith('/pulls/8'))return opts.pr===undefined?makePR():opts.pr;

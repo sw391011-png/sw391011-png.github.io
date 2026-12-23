@@ -1,0 +1,1203 @@
+{
+ "key": "emart24",
+ "label": "이마트24",
+ "emoji": "🏪",
+ "status": "ok",
+ "source": "이마트24 공식 홈페이지 '행사 상품' (공식 정렬: 인기순)",
+ "sourceUrl": "https://emart24.co.kr/goods/event?search=&page=1&category_seq=&base_category_seq=&align=POPULAR",
+ "basis": "이마트24 공식 홈페이지 행사 상품 목록을 공식 '인기순' 정렬(align=POPULAR)로 본 순서입니다. 판매량·매출 순위가 아니라 공식 페이지가 보여 주는 인기순 표시 순서입니다.",
+ "caution": "행사 상품은 점포별 재고·가격이 다를 수 있고 조기 종료될 수 있습니다. 구매 전 점포에 확인하세요.",
+ "updatedAt": "2026-12-23T21:13:56+09:00",
+ "updatedLabel": "2026-12-23 21:13 수집",
+ "collector": "공식 페이지 수집(collect_cvs.py)",
+ "notes": [
+  "공식 '행사 상품' 인기순 10페이지(200행)에서 중복을 빼고 107개를 모았습니다. 1+1·2+1뿐 아니라 골라담기·세일 행사도 함께 들어 있습니다.",
+  "사진: 이마트24 상품 이미지 서버(msave.emart24.co.kr) 주소 그대로"
+ ],
+ "total": 107,
+ "promos": [
+  "1+1",
+  "2+1",
+  "골라담기",
+  "세일"
+ ],
+ "items": [
+  {
+   "id": "",
+   "name": "매일)누텔라앤고52g(12)",
+   "price": 3400,
+   "promo": "2+1",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/009800800056.JPG",
+   "rank": 1
+  },
+  {
+   "id": "",
+   "name": "오비)버드와이저캔740ml",
+   "price": 5400,
+   "promo": "골라담기",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/018200250002.JPG",
+   "rank": 2
+  },
+  {
+   "id": "",
+   "name": "레드)베어풋카베르네소비뇽750ml",
+   "price": 16900,
+   "promo": "골라담기",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/018341751017.JPG",
+   "rank": 3
+  },
+  {
+   "id": "",
+   "name": "제니코)플레인스트링치즈24g",
+   "price": 1800,
+   "promo": "2+1",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/030900010991.JPG",
+   "rank": 4
+  },
+  {
+   "id": "",
+   "name": "사케)월계관준마이750ml",
+   "price": 19900,
+   "promo": "세일",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/0728817199129.JPG",
+   "rank": 5
+  },
+  {
+   "id": "",
+   "name": "베스트)바이엔슈테판 헬레스라거캔500ml",
+   "price": 5400,
+   "promo": "골라담기",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/0752245123005.JPG",
+   "rank": 6
+  },
+  {
+   "id": "",
+   "name": "위스키)잭다니엘스500ml",
+   "price": 31500,
+   "promo": "세일",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/082184090480.JPG",
+   "rank": 7
+  },
+  {
+   "id": "",
+   "name": "디아지오)기네스캔맥주440ML*4",
+   "price": 10000,
+   "promo": "세일",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/083820123609.JPG",
+   "rank": 8
+  },
+  {
+   "id": "",
+   "name": "스위트)베어풋모스카토750ml",
+   "price": 16900,
+   "promo": "골라담기",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/085000016688.JPG",
+   "rank": 9
+  },
+  {
+   "id": "",
+   "name": "레드)조쉬까베네쇼비뇽750ml",
+   "price": 29900,
+   "promo": "세일",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/0857744001318.JPG",
+   "rank": 10
+  },
+  {
+   "id": "",
+   "name": "화이트)조쉬샤도네이750ml",
+   "price": 29900,
+   "promo": "세일",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/0857744001325.JPG",
+   "rank": 11
+  },
+  {
+   "id": "",
+   "name": "선인터)사무엘아담스아메리칸라이트캔473ml",
+   "price": 5000,
+   "promo": "골라담기",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/087692019305.JPG",
+   "rank": 12
+  },
+  {
+   "id": "",
+   "name": "칵테일)트위스티드티오리지널473ml",
+   "price": 4000,
+   "promo": "골라담기",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/087692836315.JPG",
+   "rank": 13
+  },
+  {
+   "id": "",
+   "name": "군고구마(1입)(판매용)",
+   "price": 1700,
+   "promo": "세일",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/1500000107055.JPG",
+   "rank": 14
+  },
+  {
+   "id": "",
+   "name": "오븐)매콤다리살꼬치(판매용)",
+   "price": 2400,
+   "promo": "1+1",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/1500000165703.JPG",
+   "rank": 15
+  },
+  {
+   "id": "",
+   "name": "SF)한마리옛날통닭(판매용)",
+   "price": 4900,
+   "promo": "세일",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/1500000167448.JPG",
+   "rank": 16
+  },
+  {
+   "id": "",
+   "name": "신선)냉동대패삼겹살300g",
+   "price": 7980,
+   "promo": "2+1",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/1500000207557.JPG",
+   "rank": 17
+  },
+  {
+   "id": "",
+   "name": "폴트)딸기타르트150g",
+   "price": 3000,
+   "promo": "2+1",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/3045471008114.JPG",
+   "rank": 18
+  },
+  {
+   "id": "",
+   "name": "폴트)초콜릿&헤이즐넛타르트150g",
+   "price": 3000,
+   "promo": "2+1",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/3045471009111.JPG",
+   "rank": 19
+  },
+  {
+   "id": "",
+   "name": "농심)린트엑스트라크리미밀크35g",
+   "price": 4000,
+   "promo": "2+1",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/3046920030069.JPG",
+   "rank": 20
+  },
+  {
+   "id": "",
+   "name": "농심)린트엑스트라크리미다크35g",
+   "price": 4000,
+   "promo": "2+1",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/3046920030076.JPG",
+   "rank": 21
+  },
+  {
+   "id": "",
+   "name": "바세린)립테라피오리지날립스7g",
+   "price": 5500,
+   "promo": "1+1",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/305210206779.JPG",
+   "rank": 22
+  },
+  {
+   "id": "",
+   "name": "빙그레)벨큐브플레인78g",
+   "price": 8300,
+   "promo": "1+1",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/3073780967815.JPG",
+   "rank": 23
+  },
+  {
+   "id": "",
+   "name": "빙그레)끼리스프레드크림치즈200g",
+   "price": 6400,
+   "promo": "세일",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/3073781010725.JPG",
+   "rank": 24
+  },
+  {
+   "id": "",
+   "name": "하이트)크로넨버그1664블랑500ML",
+   "price": 4500,
+   "promo": "골라담기",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/3080216031811.JPG",
+   "rank": 25
+  },
+  {
+   "id": "",
+   "name": "리뉴)멀티플러스120ml",
+   "price": 3600,
+   "promo": "2+1",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/310119034965.JPG",
+   "rank": 26
+  },
+  {
+   "id": "",
+   "name": "하이네켄)데스페라도스캔500ml",
+   "price": 4900,
+   "promo": "골라담기",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/3119780251889.JPG",
+   "rank": 27
+  },
+  {
+   "id": "",
+   "name": "(종료)화이트)로쉐마제샤도네이750ml",
+   "price": 12900,
+   "promo": "세일",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/3175520018624.JPG",
+   "rank": 28
+  },
+  {
+   "id": "",
+   "name": "(종료)레드)로쉐마제까베네쇼비뇽750ml",
+   "price": 12900,
+   "promo": "세일",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/3175520018716.JPG",
+   "rank": 29
+  },
+  {
+   "id": "",
+   "name": "화이트)레좀드깜브라스샤도네이750ml",
+   "price": 13900,
+   "promo": "세일",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/3211209212553.JPG",
+   "rank": 30
+  },
+  {
+   "id": "",
+   "name": "파스키에)딸기필링브리오쉬6입225g",
+   "price": 6500,
+   "promo": "세일",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/3256540003347.JPG",
+   "rank": 31
+  },
+  {
+   "id": "",
+   "name": "레드)무똥까데루즈750ml",
+   "price": 24900,
+   "promo": "세일",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/3262156183755.JPG",
+   "rank": 32
+  },
+  {
+   "id": "",
+   "name": "화이트)무똥까데블랑750ml",
+   "price": 24900,
+   "promo": "세일",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/3262156200759.JPG",
+   "rank": 33
+  },
+  {
+   "id": "",
+   "name": "레드)샤또기봉레드750ml",
+   "price": 20900,
+   "promo": "세일",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/3338831499104.JPG",
+   "rank": 34
+  },
+  {
+   "id": "",
+   "name": "화이트)더롱독블랑750ml(New)",
+   "price": 15900,
+   "promo": "세일",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/3430560016277.JPG",
+   "rank": 35
+  },
+  {
+   "id": "",
+   "name": "레드)더롱독루즈750ml(New)",
+   "price": 15900,
+   "promo": "세일",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/3430560016284.JPG",
+   "rank": 36
+  },
+  {
+   "id": "",
+   "name": "비알콜)노제코논알콜릭스파클링750ml",
+   "price": 22900,
+   "promo": "세일",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/3500610120015.JPG",
+   "rank": 37
+  },
+  {
+   "id": "",
+   "name": "비알콜)노제코논알콜릭로제스파클링750ml",
+   "price": 22900,
+   "promo": "세일",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/3500610134623.JPG",
+   "rank": 38
+  },
+  {
+   "id": "",
+   "name": "레드)앙시앙땅까베르네쉬라750ml",
+   "price": 14900,
+   "promo": "세일",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/3700619303192.JPG",
+   "rank": 39
+  },
+  {
+   "id": "",
+   "name": "화이트)앙시앙땅샤도네소비뇽750ml",
+   "price": 14900,
+   "promo": "세일",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/3700619306674.JPG",
+   "rank": 40
+  },
+  {
+   "id": "",
+   "name": "레드)랑데뷰카베네쉬라750ml",
+   "price": 19900,
+   "promo": "골라담기",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/3700619317892.JPG",
+   "rank": 41
+  },
+  {
+   "id": "",
+   "name": "화이트)랑데뷰샤도네이750ml",
+   "price": 19900,
+   "promo": "골라담기",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/3700619319148.JPG",
+   "rank": 42
+  },
+  {
+   "id": "",
+   "name": "로제)저스트러블리플로럴로제750ml",
+   "price": 17900,
+   "promo": "세일",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/3700619368702.JPG",
+   "rank": 43
+  },
+  {
+   "id": "",
+   "name": "레드)저스트러블리오키레드750ml",
+   "price": 17900,
+   "promo": "세일",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/3700619368726.JPG",
+   "rank": 44
+  },
+  {
+   "id": "",
+   "name": "화이트)저스트러블리버터리샤르도네750ml",
+   "price": 17900,
+   "promo": "세일",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/3700619368740.JPG",
+   "rank": 45
+  },
+  {
+   "id": "",
+   "name": "레드)투썩점퍼카우말벡750ml",
+   "price": 29000,
+   "promo": "골라담기",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/3760204540128.JPG",
+   "rank": 46
+  },
+  {
+   "id": "",
+   "name": "화이트)투썩점퍼와일드보어샤르도네750ml(New)",
+   "price": 29000,
+   "promo": "골라담기",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/3760204540166.JPG",
+   "rank": 47
+  },
+  {
+   "id": "",
+   "name": "레드)투썩점퍼와일드보어메를로750ml(New)",
+   "price": 29000,
+   "promo": "골라담기",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/3760204540210.JPG",
+   "rank": 48
+  },
+  {
+   "id": "",
+   "name": "레드)투썩점퍼와일드보어피노누아750ml(New)",
+   "price": 29000,
+   "promo": "골라담기",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/3760204540234.JPG",
+   "rank": 49
+  },
+  {
+   "id": "",
+   "name": "스파클링)헨켈할브트로켄750ml(장터한정)",
+   "price": 14500,
+   "promo": "세일",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/4003310011847.JPG",
+   "rank": 50
+  },
+  {
+   "id": "",
+   "name": "니베아)립케어에센셜4.8g",
+   "price": 5500,
+   "promo": "2+1",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/4005808369485.JPG",
+   "rank": 51
+  },
+  {
+   "id": "",
+   "name": "니베아)립케어더마SOS케어",
+   "price": 6500,
+   "promo": "2+1",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/4005808850631.JPG",
+   "rank": 52
+  },
+  {
+   "id": "",
+   "name": "농심)파워오투오렌지레몬펫500ml",
+   "price": 2300,
+   "promo": "2+1",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/4005906404835.JPG",
+   "rank": 53
+  },
+  {
+   "id": "",
+   "name": "와이피)답얼티메이트라이트캔맥주500ml",
+   "price": 4500,
+   "promo": "골라담기",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/4053400251554.JPG",
+   "rank": 54
+  },
+  {
+   "id": "",
+   "name": "하이트)파울라너뮌헨라거500ml캔",
+   "price": 4500,
+   "promo": "골라담기",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/4066600211815.JPG",
+   "rank": 55
+  },
+  {
+   "id": "",
+   "name": "하이네켄)파울라너뮌헨라거500ml캔",
+   "price": 4500,
+   "promo": "골라담기",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/4066600211822.JPG",
+   "rank": 56
+  },
+  {
+   "id": "",
+   "name": "하이네켄)파울라너뮌헨위트비어캔맥주500ml",
+   "price": 4500,
+   "promo": "골라담기",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/4066600292821.JPG",
+   "rank": 57
+  },
+  {
+   "id": "",
+   "name": "하이네켄)파울라너뮌헨라거캔맥주500ml*4입",
+   "price": 10000,
+   "promo": "세일",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/4066600311829.JPG",
+   "rank": 58
+  },
+  {
+   "id": "",
+   "name": "하이네켄)파울라너뮌헨위트비어캔맥주500ml*4입",
+   "price": 10000,
+   "promo": "세일",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/4066600392828.JPG",
+   "rank": 59
+  },
+  {
+   "id": "",
+   "name": "하이트)파울라너헤페바이스500ml",
+   "price": 4500,
+   "promo": "골라담기",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/4066600601920.JPG",
+   "rank": 60
+  },
+  {
+   "id": "",
+   "name": "칵테일)사와사와레몬하이볼350ml",
+   "price": 4000,
+   "promo": "골라담기",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/4514657254618.JPG",
+   "rank": 61
+  },
+  {
+   "id": "",
+   "name": "칵테일)사와사와파인애플하이볼350ml",
+   "price": 4000,
+   "promo": "골라담기",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/4514657254632.JPG",
+   "rank": 62
+  },
+  {
+   "id": "",
+   "name": "칵테일)사와사와피치하이볼350ml",
+   "price": 4000,
+   "promo": "골라담기",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/4514657254656.JPG",
+   "rank": 63
+  },
+  {
+   "id": "",
+   "name": "센카)퍼펙트휩페이셜워시120g(New)",
+   "price": 7800,
+   "promo": "세일",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/4550516621238.JPG",
+   "rank": 64
+  },
+  {
+   "id": "",
+   "name": "센카)퍼펙트휩페이셜워시50g(New)",
+   "price": 3800,
+   "promo": "세일",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/4550516621351.JPG",
+   "rank": 65
+  },
+  {
+   "id": "",
+   "name": "칵테일)나나하이볼350ml",
+   "price": 4500,
+   "promo": "골라담기",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/4582163126002.JPG",
+   "rank": 66
+  },
+  {
+   "id": "",
+   "name": "칵테일)카발란위스키하이볼320ml",
+   "price": 5000,
+   "promo": "골라담기",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/4710085227891.JPG",
+   "rank": 67
+  },
+  {
+   "id": "",
+   "name": "칵테일)카발란드라이하이볼320ml",
+   "price": 5000,
+   "promo": "골라담기",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/4710085248100.JPG",
+   "rank": 68
+  },
+  {
+   "id": "",
+   "name": "산미)산미구엘페일필젠캔맥주500ML",
+   "price": 4500,
+   "promo": "골라담기",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/4891032840421.JPG",
+   "rank": 69
+  },
+  {
+   "id": "",
+   "name": "거림)산미구엘레드홀스비어캔맥주500ml",
+   "price": 4500,
+   "promo": "골라담기",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/4891032840490.JPG",
+   "rank": 70
+  },
+  {
+   "id": "",
+   "name": "코카)몬스터에너지시트라캔355ml",
+   "price": 2300,
+   "promo": "골라담기",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/4897036692073.JPG",
+   "rank": 71
+  },
+  {
+   "id": "",
+   "name": "코카)몬스터에너지파이프라인펀치캔355ml",
+   "price": 2300,
+   "promo": "골라담기",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/4897036692424.JPG",
+   "rank": 72
+  },
+  {
+   "id": "",
+   "name": "코카)몬스터에너지망고로코캔355ml",
+   "price": 2300,
+   "promo": "골라담기",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/4897036693339.JPG",
+   "rank": 73
+  },
+  {
+   "id": "",
+   "name": "코카)몬스터에너지제로슈거캔355ml",
+   "price": 2300,
+   "promo": "골라담기",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/4897036693728.JPG",
+   "rank": 74
+  },
+  {
+   "id": "",
+   "name": "코카)몬스터에너지피치킨캔355ml",
+   "price": 2300,
+   "promo": "골라담기",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/4897036694565.JPG",
+   "rank": 75
+  },
+  {
+   "id": "",
+   "name": "코카)몬스터에너지스트로베리드림즈캔355ml",
+   "price": 2300,
+   "promo": "골라담기",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/4897036695203.JPG",
+   "rank": 76
+  },
+  {
+   "id": "",
+   "name": "코카)몬스터에너지캔500ml",
+   "price": 3000,
+   "promo": "골라담기",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/4897036695326.JPG",
+   "rank": 77
+  },
+  {
+   "id": "",
+   "name": "코카)몬스터에너지울트라캔500ml",
+   "price": 3000,
+   "promo": "골라담기",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/4897036695340.JPG",
+   "rank": 78
+  },
+  {
+   "id": "",
+   "name": "코카)몬스터에너지스트로베리드림즈캔500ml",
+   "price": 3000,
+   "promo": "골라담기",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/4897036695616.JPG",
+   "rank": 79
+  },
+  {
+   "id": "",
+   "name": "코카)몬스터에너지피치킨캔500ml",
+   "price": 3000,
+   "promo": "골라담기",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/4897036695647.JPG",
+   "rank": 80
+  },
+  {
+   "id": "",
+   "name": "코카)몬스터에너지판타지루비레드캔355ml",
+   "price": 2300,
+   "promo": "골라담기",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/4897036695913.JPG",
+   "rank": 81
+  },
+  {
+   "id": "",
+   "name": "코카)몬스터에너지바이올렛캔355ml",
+   "price": 2300,
+   "promo": "골라담기",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/4897036695968.JPG",
+   "rank": 82
+  },
+  {
+   "id": "",
+   "name": "코카)뱅피치망고캔355ml",
+   "price": 2300,
+   "promo": "1+1",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/4897036696415.JPG",
+   "rank": 83
+  },
+  {
+   "id": "",
+   "name": "코카)뱅체리바닐라캔355ml",
+   "price": 2300,
+   "promo": "1+1",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/4897036696446.JPG",
+   "rank": 84
+  },
+  {
+   "id": "",
+   "name": "롯데아사히)아사히캔맥주350ML",
+   "price": 4000,
+   "promo": "골라담기",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/4901004006714.JPG",
+   "rank": 85
+  },
+  {
+   "id": "",
+   "name": "롯데아사히)아사히캔맥주500ML",
+   "price": 4900,
+   "promo": "골라담기",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/4901004006813.JPG",
+   "rank": 86
+  },
+  {
+   "id": "",
+   "name": "롯데아사히)아사히스타일프리캔맥주500ml",
+   "price": 4500,
+   "promo": "골라담기",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/4901004039026.JPG",
+   "rank": 87
+  },
+  {
+   "id": "",
+   "name": "롯데아사히)아사히스타일프리캔맥주500ml*6입",
+   "price": 13500,
+   "promo": "세일",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/4901004039064.JPG",
+   "rank": 88
+  },
+  {
+   "id": "",
+   "name": "롯데아사히)수퍼드라이생맥주캔340ml",
+   "price": 4900,
+   "promo": "골라담기",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/4901004057044.JPG",
+   "rank": 89
+  },
+  {
+   "id": "",
+   "name": "롯데아사히)수퍼드라이생맥주캔485ml",
+   "price": 5400,
+   "promo": "골라담기",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/4901004058379.JPG",
+   "rank": 90
+  },
+  {
+   "id": "",
+   "name": "롯데아사히)수퍼드라이생맥주캔485ml*6입",
+   "price": 21000,
+   "promo": "세일",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/4901004059093.JPG",
+   "rank": 91
+  },
+  {
+   "id": "",
+   "name": "롯데아사히)수퍼드라이생맥주캔340ml*6입",
+   "price": 13500,
+   "promo": "세일",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/4901004059130.JPG",
+   "rank": 92
+  },
+  {
+   "id": "",
+   "name": "롯데아사히)쇼쿠사이캔340ml",
+   "price": 4900,
+   "promo": "골라담기",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/4901004061690.JPG",
+   "rank": 93
+  },
+  {
+   "id": "",
+   "name": "하이트)기린이치방캔맥주500ML",
+   "price": 4500,
+   "promo": "골라담기",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/4901411175317.JPG",
+   "rank": 94
+  },
+  {
+   "id": "",
+   "name": "오비)산토리캔맥주500ML",
+   "price": 4900,
+   "promo": "골라담기",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/4901777153325.JPG",
+   "rank": 95
+  },
+  {
+   "id": "",
+   "name": "칵테일)호로요이피치350ml",
+   "price": 3200,
+   "promo": "골라담기",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/4901777196698.JPG",
+   "rank": 96
+  },
+  {
+   "id": "",
+   "name": "칵테일)산토리가쿠빈하이볼350ml",
+   "price": 4500,
+   "promo": "골라담기",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/4901777201439.JPG",
+   "rank": 97
+  },
+  {
+   "id": "",
+   "name": "칵테일)산토리가쿠하이볼350ml",
+   "price": 4500,
+   "promo": "골라담기",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/4901777201439.JPG",
+   "rank": 98
+  },
+  {
+   "id": "",
+   "name": "칵테일)산토리가쿠빈하이볼500ml",
+   "price": 5500,
+   "promo": "골라담기",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/4901777207202.JPG",
+   "rank": 99
+  },
+  {
+   "id": "",
+   "name": "칵테일)산토리가쿠하이볼500ml",
+   "price": 5500,
+   "promo": "골라담기",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/4901777207202.JPG",
+   "rank": 100
+  },
+  {
+   "id": "",
+   "name": "칵테일)호로요이화이트사워350ml",
+   "price": 3200,
+   "promo": "골라담기",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/4901777251977.JPG",
+   "rank": 101
+  },
+  {
+   "id": "",
+   "name": "칵테일)호로요이하피클사워350ml",
+   "price": 3200,
+   "promo": "골라담기",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/4901777344259.JPG",
+   "rank": 102
+  },
+  {
+   "id": "",
+   "name": "칵테일)호로요이레몬미캉350ml",
+   "price": 3200,
+   "promo": "골라담기",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/4901777375505.JPG",
+   "rank": 103
+  },
+  {
+   "id": "",
+   "name": "엠즈)삿포로겨울이야기500ML",
+   "price": 4500,
+   "promo": "골라담기",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/4901880110505.JPG",
+   "rank": 104
+  },
+  {
+   "id": "",
+   "name": "엠즈)삿포로생맥주70%캔500ml(New)",
+   "price": 4500,
+   "promo": "골라담기",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/4901880211431.JPG",
+   "rank": 105
+  },
+  {
+   "id": "",
+   "name": "엠즈)삿포로캔맥주350ML",
+   "price": 3500,
+   "promo": "골라담기",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/4901880851385.JPG",
+   "rank": 106
+  },
+  {
+   "id": "",
+   "name": "엠즈)삿포로캔맥주500ML",
+   "price": 4500,
+   "promo": "골라담기",
+   "tags": [
+    "NEW"
+   ],
+   "image": "https://msave.emart24.co.kr/cmsbo/upload/nHq/plu_image/500x500/4901880851446.JPG",
+   "rank": 107
+  }
+ ]
+}

@@ -23,6 +23,8 @@ import build_deal_signals  # noqa: E402  가격 신호·교차 비교 자료 생
 import build_gift  # noqa: E402  예산별 선물 추천(gift/)
 import build_seollal  # noqa: E402  설 선물 페이지 보강(받는 사람별·예산별·선물 한도)
 import build_weekly  # noqa: E402  주간 가격·순위 변동
+import build_cvs  # noqa: E402  편의점 행사상품 랭킹(cvs/)
+import build_travel  # noqa: E402  관광지 랭킹(travel/ — 공공데이터 API 키 연결 시)
 import price_sanity  # noqa: E402  원 단위가 아닌 가격(한샘 맞춤설계 '9만원대/자') 정리
 
 ROOT = Path(__file__).resolve().parents[1]          # rankingking/ — 만들어지는 페이지와 원자료(data/)
@@ -32,7 +34,7 @@ BASE = "https://sw391011-png.github.io/rankingking/"
 SITE = "랭킹킹"
 TOP_N = 30
 OG_IMAGE = BASE + "og.png"
-OG_IMAGE_ALT = "랭킹킹 — 19개 쇼핑몰 + 자동차 2개 브랜드 인기순위, 쇼핑몰 통합 TOP 100, OTT 순위, 할인쿠폰"
+OG_IMAGE_ALT = "랭킹킹 — 21개 몰(쇼핑몰 19곳 + 자동차 2개 브랜드) 인기순위, 통합 TOP 100, OTT 순위, 할인쿠폰"
 OG_DIR = "og"                 # 몰별 공유 썸네일(og/{몰}.png, 1200×630)
 OG_SIZE = (1200, 630)
 PRICE_MIN_DAYS = 30          # 가격 변동 페이지는 30일 이상 관측된 상품만
@@ -190,7 +192,8 @@ MALLS = {
 }
 
 NAV = {"": "인기 랭킹", "total.html": "통합 랭킹", "compare/": "몰별 최저가 비교",
-       "vs/": "인기상품 A vs B", "search.html": "상품 검색", "item/": "가격·순위 기록", "weekly/": "주간 가격·순위 변동", "guide.html": "구매 가이드",
+       "vs/": "인기상품 A vs B", "search.html": "상품 검색", "item/": "가격·순위 기록", "weekly/": "주간 가격·순위 변동",
+       "cvs/": "편의점 랭킹", "guide.html": "구매 가이드",
        "market-notes.html": "가격·순위 분석", "about.html": "서비스·데이터 출처",
        "privacy.html": "개인정보처리방침"}
 OUTPUT = {}
@@ -671,7 +674,7 @@ def page(path, title, description, content, *, ranking=False, jsonld="", image=N
     og_image = image or OG_IMAGE
     og_alt = image_alt or OG_IMAGE_ALT
     nav = " ".join(link(url, label) for url, label in NAV.items() if url != path)
-    extra_css = f'\n  <link rel="stylesheet" href="{BASE}malls/rankings.css?v=8">' if ranking else ""
+    extra_css = f'\n  <link rel="stylesheet" href="{BASE}malls/rankings.css?v=10">' if ranking else ""
     body_class = ' class="mall-ranking"' if ranking else ""
     heading = "" if ranking else f"\n    <h1>{escape(title.split(' | ')[0])}</h1>"
     ld_block = f"\n  {jsonld}" if jsonld else ""
@@ -714,7 +717,7 @@ def page(path, title, description, content, *, ranking=False, jsonld="", image=N
     <nav aria-label="사이트 운영 정보" class="site-trust"><a href="/about.html">사이트 소개</a> · <a href="/privacy.html">개인정보처리방침</a> · <a href="/terms.html">이용약관</a> · <a href="/contact.html">문의</a></nav>
   </footer>
   <script src="{BASE}visit.js?v=4" defer></script>
-  <script src="{BASE}share.js?v=2" defer></script>{fresh_js}
+  <script src="{BASE}share.js?v=3" defer></script>{fresh_js}
   <script src="{BASE}boost.js?v=1" defer></script>
 </body>
 </html>
@@ -1035,10 +1038,10 @@ def weekly_pages():
     since = w["window_start"]
     basis = f"{since.month}월 {since.day}일 → {latest.month}월 {latest.day}일 관측가 비교"
     path = f"weekly/{wid}.html"
-    title = f"이번 주 많이 내린 10개·새로 뜬 상품 ({span}) | 랭킹킹"
+    title = f"이번 주 가격 내린 상품·새로 뜬 상품 TOP 10 ({span}) | 랭킹킹"
     desc = (f"{span} 19개 쇼핑몰 랭킹에서 가격이 내린 상품 {w['drop_count']}개, 오른 상품 {w['rise_count']}개, "
             f"새로 순위에 든 상품 {w['fresh_count']}개를 정리했습니다. 다이소·올리브영·무신사·코스트코·마켓컬리 등 "
-            f"매일 관측한 판매가를 비교합니다.")
+            "매일 관측한 판매가를 비교합니다.")
 
     def section(sid, heading, note, rows):
         if not rows:
@@ -1103,10 +1106,12 @@ def weekly_pages():
         label = f"{a.year}년 {a.month}월 {a.day}일~{b.month}월 {b.day}일 가격·순위 변동"
         items.append(f'<li>{link(f"weekly/{week}.html", label)}' + (" (이번 주)" if week == wid else "") + "</li>")
     teaser = "".join(drop_card(i, r, pages) for i, r in enumerate(w["drops"][:10], 1))
-    page("weekly/", "주간 가격·순위 변동 모아보기 | 랭킹킹",
-         "랭킹킹이 매주 19개 쇼핑몰 랭킹에서 가격이 내린 상품, 새로 순위에 든 상품, 순위가 크게 오른 상품을 정리한 기록입니다.",
+    page("weekly/", "이번 주 가격 내린 상품·순위 변동 — 21개 몰 주간 기록 | 랭킹킹",
+         "랭킹킹이 매주 19개 쇼핑몰 랭킹에서 가격이 내린 상품, 새로 순위에 든 상품, 순위가 크게 오른 상품을 정리한 기록입니다. 이번 주 '많이 내린 10개'와 추세를 표와 사진으로 바로 보세요.",
          f'<section class="ranking-hero"><h1>주간 가격·순위 변동 모아보기</h1>'
-         f'<p>매주 월요일부터 일요일까지 19개 쇼핑몰 랭킹의 가격과 순위 변화를 한 장으로 정리합니다.</p></section>'
+         f'<p>매주 월요일부터 일요일까지 19개 쇼핑몰 랭킹의 가격과 순위 변화를 한 장으로 정리합니다.</p>'
+         f'<p class="ranking-links">{link("total.html", "통합 랭킹 TOP 100")} · {link("compare/", "몰별 최저가 비교")} · '
+         f'{link("archive/", "주간 인기상품 스냅샷")}</p></section>'
          f'<section class="ranking-section"><h2>이번 주 많이 내린 10개</h2>'
          f'<p class="ranking-basis">{escape(basis)}. 내린 비율이 큰 순서입니다.</p>'
          f'<ol class="rk-drops" role="list">{teaser}</ol>'
@@ -1486,7 +1491,10 @@ def total_static(index):
         thumb = ""
         img = (p.get("image") or "")
         if img.startswith("https://"):
-            thumb = f'<span class="ts-thumb"><img src="{escape(img, quote=True)}" alt="" width="48" height="48" loading="lazy" decoding="async"></span>'
+            thumb = (f'<span class="ts-thumb"><img src="{escape(img, quote=True)}" '
+                     f'alt="{escape(short(it["name"], 60), quote=True)}" width="48" height="48" '
+                     'loading="lazy" decoding="async" referrerpolicy="no-referrer" '
+                     'onerror="this.parentNode.remove()"></span>')
         rows.append(f'<li><span class="ts-no">{i}</span>{thumb}<div class="ts-main"><p class="ts-name">{name_html}</p>'
                     f'<p class="ts-sub">{" · ".join(sub)}</p></div><div class="ts-meta"><b>{money(p)}</b>'
                     f'<span>{it["score"]:.1f}점 · 지표 {it["real"]}/6</span></div></li>')
@@ -1746,14 +1754,12 @@ def archive_pages(index):
     items += [f'<li>{link(f"{ARCHIVE_DIR}/{w}.html", week_label(w))}</li>' for w in weeks]
     daiso = data("daiso")
     dtab = (MALLS["daiso"]["tabs"] or tuple(daiso["tabs"]))[0]
-    teaser = "".join(f'<li>{escape(daiso["products"][it["id"]]["name"])} — '
-                     f'{escape(value_label(daiso["products"][it["id"]]))}</li>'
-                     for it in daiso["tabs"][dtab]["items"][:5])
+    teaser = "".join(item_row("daiso", daiso, dtab, it) for it in daiso["tabs"][dtab]["items"][:5])
     page(f"{ARCHIVE_DIR}/",
-         "주간 인기상품 스냅샷 모아보기 | 랭킹킹",
+         "주간 인기상품 스냅샷 모아보기 — 21개 몰 주간 TOP 5 | 랭킹킹",
          f"{MALL_COUNT_TEXT}의 인기 상품을 주마다 한 장으로 남긴 기록입니다. 다이소·올리브영·무신사·코스트코·마켓컬리 등 몰별 TOP 5와 1위 상품을 주 단위로 비교하세요.",
          f'<p>매주 월요일부터 일요일까지의 인기 상품을 한 장으로 남깁니다. 이번 주 페이지는 주중에도 최신 관측값으로 갱신되고, 주가 끝나면 그대로 보관됩니다.</p>'
-         f'<section><h2>이번 주 다이소 인기 상품 미리 보기</h2><ul>{teaser}</ul>'
+         f'<section><h2>이번 주 다이소 인기 상품 미리 보기</h2><ol class="ranking-list" role="list">{teaser}</ol>'
          f'<p>{link(path, f"{how_many} 전체 보기 →")}</p></section>'
          f'<section><h2>주별 스냅샷</h2><ul>{"".join(items)}</ul></section>'
          '<section class="ranking-section"><h2>주간 스냅샷은 이렇게 만들어져요</h2>'
@@ -1763,7 +1769,8 @@ def archive_pages(index):
          '<details><summary>이번 주 스냅샷은 언제 고정되나요?</summary><p>일요일 밤이 지나고 다음 주 빌드가 돌면 그 주의 스냅샷으로 고정되고, 새 주 페이지가 새로 열립니다.</p></details>'
          '<details><summary>스냅샷의 가격으로 살 수 있나요?</summary><p>아니요. 스냅샷은 그 주에 관측한 표시가 기록이라 지금 가격과 다를 수 있습니다. 구매 전 각 몰의 공식 상품 페이지에서 확인하세요.</p></details>'
          '<details><summary>주가 시작되면 이번 주 페이지는 어떻게 되나요?</summary><p>이번 주 페이지는 월요일부터 일요일까지 매일 빌드에서 상위 상품과 가격이 갱신됩니다. 그 주가 끝나면 같은 주소가 그 주의 최종 스냅샷으로 남습니다.</p></details>'
-         '</section>')
+         '</section>',
+         ranking=True)
     LAST_MOD[f"{ARCHIVE_DIR}/"] = latest.isoformat()
 
 
@@ -2025,7 +2032,7 @@ def compare_pages():
         for m in made)
     with_photo = sum(1 for m in made if m["img"])
     page(f"{COMPARE_DIR}/",
-         "쇼핑몰별 가격 비교: 이름이 비슷한 상품 가격·옵션 확인 | 랭킹킹",
+         "같은 상품 최저가 비교 — 어느 쇼핑몰이 제일 싼가 | 랭킹킹",
          (f"여러 쇼핑몰에서 이름이 비슷하게 올라온 상품 {len(made)}개 그룹의 관측 가격을 비교합니다. "
           "옵션·용량·구성, 쿠폰·배송비는 결제 전에 각 공식몰에서 확인하세요."),
          f'<section class="ranking-hero"><h1>쇼핑몰별 가격 비교: {len(made)}개 후보 그룹</h1>'
@@ -2055,7 +2062,7 @@ def normalize_stale_compare():
     cross-mall.json 그룹이 바뀌면 예전 비교 페이지는 사이트맵에서 빠지지만 파일은 남는다.
     색인되면 오래된 가격 비교가 검색에 남으므로, 다시 만들어지지 않은 페이지는 noindex, follow.
     """
-    made = {m["path"] for m in COMPARE_MADE} | {COMPARE_DIR + "/"}
+    made = {m["path"] for m in COMPARE_MADE} | {COMPARE_DIR + "/", COMPARE_DIR + "/index.html"}
     folder = ROOT / COMPARE_DIR
     if not folder.is_dir():
         return 0
@@ -3415,6 +3422,7 @@ SAMSUNG_SALE_START = date(2027, 1, 1)
 SAMSUNG_BASE_FIRST = "2026-12-05"
 SAMSUNG_BASE_LAST = "2026-12-31"
 SAMSUNG_SALE_DONE = {}
+TRAVEL_DONE = {}          # 🇰🇷 관광지 랭킹(travel/) — data/travel/visit.json 이 있을 때만 채워진다.
 
 
 def samsung_sale_rows():
@@ -3490,7 +3498,7 @@ def samsung_sale_page():
         state = f'기록 중 최저보다 쌌던 상품은 {len(cheaper)}개예요.'
     item_index = {(m["m"], m["id"]): m["path"] for m in ITEM_MADE}
     trs = []
-    for r in rows:
+    for i, r in enumerate(rows, 1):
         prod = r["p"]
         item_path = item_index.get(("samsung", r["id"]))
         name = (link(item_path, prod["name"]) if item_path
@@ -3500,8 +3508,12 @@ def samsung_sale_page():
         diff_text = f'{r["diff"]:+.1f}%'
         badge = ' <span class="price-down">기록 중 최저보다 싸요</span>' if r["cur"] < r["lo"] else ""
         row_cls = ' class="is-best"' if r["cur"] < r["lo"] else ""
+        # 몰 CDN 사진 그대로(추정·대체 사진 없음). 못 불러오면 📱 자리표시가 남는다.
+        photo = thumb_html(prod.get("image"), prod["name"], emoji="📱",
+                           kind="rk-thumb--sm", eager=i <= 3)
         trs.append(
             f'<tr{row_cls}>'
+            f'<td class="thumb">{photo}</td>'
             f'<td>{name}{badge}'
             + (f'<br><small>{official}</small>' if official else "")
             + f'</td><td>{escape(str(prod.get("categoryText") or ""))}</td>'
@@ -3511,29 +3523,51 @@ def samsung_sale_page():
             f'<td class="num">{won(r["avg"])}</td>'
             f'<td class="num">{won(r["cur"])}</td>'
             f'<td class="num {diff_cls}">{diff_text}</td></tr>')
-    title = (f"삼성 세일, 진짜 싸졌나 — 세일 전 기록 중 최저와 현재가 비교 "
+    title = (f"삼성닷컴 세일 진짜 싸졌나 — 세일 전 최저가와 현재가 비교 "
              f"({when} 기준) | 랭킹킹")
     desc = (f"삼성닷컴 상품 {len(rows)}개의 세일 전 기준가({first}~{last} 기록 중 최저·최고·12월 평균)와 "
             f"현재가를 비교했습니다. 기록 중 최저보다 싼 상품 {len(cheaper)}개를 먼저 보여드리며, "
             "가격은 랭킹킹이 매일 관측한 표시가 기준이라 카드·쿠폰 혜택은 포함하지 않습니다.")
+    faq = [
+        ("세일 전 기준가는 어떻게 계산하나요?",
+         f"{first}부터 {last}까지 랭킹킹이 매일 관측한 삼성닷컴 표시가 중에서 가장 낮은 값(기록 중 최저), "
+         "가장 높은 값(기록 중 최고), 평균을 상품마다 계산해 표에 넣었습니다. 관측한 날만 셉니다."),
+        ("'기록 중 최저보다 싸요'는 무슨 뜻인가요?",
+         "현재 표시가가 세일 전 기록 중 최저보다 낮다는 뜻입니다. 차이(%)는 (현재가 − 기록 중 최저) ÷ 기록 중 최저로 "
+         "계산하고, 마이너스일수록 더 쌉니다."),
+        ("카드 할인·쿠폰·통신사 혜택도 가격에 들어가나요?",
+         "아니요. 랭킹킹이 삼성닷컴 랭킹에서 본 표시가만 씁니다. 카드 청구할인, 쿠폰, 사은품, 설치비 조건은 "
+         "공식 상품 페이지에서 확인하세요."),
+    ]
+    faq_html = ('<section class="ranking-section" id="faq"><h2>삼성 세일 기준가 자주 묻는 질문</h2>'
+                + "".join(f'<details><summary>{escape(q)}</summary><p>{escape(a)}</p></details>' for q, a in faq)
+                + '</section>')
     content = (
         '<section class="ranking-hero"><h1>📱 삼성 세일, 진짜 싸졌나?</h1>'
         '<p><strong>세일 전 기록 중 최저보다 싼 상품만 골라 보여드려요.</strong></p>'
         f'<p>{escape(state)} 아래 표는 삼성닷컴 상품 {len(rows)}개의 12월 기준가와 현재가를 '
         '기록 중 최저보다 싼 순으로 정렬한 것입니다.</p>'
         + notice
+        + f'<p class="rk-stats"><span><b>{len(rows)}</b>개 상품 비교</span>'
+        + f'<span><b>{len(cheaper)}</b>개 기록 중 최저보다 싸요</span>'
+        + f'<span>기록 기간 <b>{escape(first)} ~ {escape(last)}</b></span>'
+        + f'<span>현재가 기준 <b>{escape((mall.get("meta") or {}).get("updatedLabel") or when)}</b></span></p>'
         + f'<p>기준가 기록 기간 {first} ~ {last} (상품마다 관측한 날만 셉니다) · '
         f'현재가 {escape((mall.get("meta") or {}).get("updatedLabel") or when)} 기준 · '
         '가격 기록은 2026-12-05부터라 "기록 중 최저"까지만 말합니다. '
         '카드 청구할인·쿠폰·통신사 혜택은 표시가에 포함되지 않을 수 있어요.</p>'
         f'<p class="ranking-links">{link("malls/samsung.html", "삼성닷컴 인기순위")} · '
+        f'{link("total.html", "통합 랭킹 TOP 100")} · '
         f'{link(ITEM_DIR + "/", "상품별 가격 기록")} · '
-        f'{link("weekly/", "이번 주 가격 내린 상품")}</p></section>'
+        f'{link("weekly/", "이번 주 가격 내린 상품")} · '
+        f'<a href="{BASE}#view=event">진행 중인 이벤트</a> · '
+        f'<a href="{BASE}#view=coupon">오늘의 할인쿠폰</a></p></section>'
         '<section class="ranking-section"><h2>세일 전 기록 중 최저 / 현재가 / 차이</h2>'
         '<p class="ranking-basis">차이(%)는 (현재가 − 세일 전 기록 중 최저) ÷ 세일 전 기록 중 최저입니다. '
-        '마이너스면 세일 전 기록 중 최저보다 싼 것입니다. 12월 기록이 없는 상품은 표에서 뺐습니다.</p>'
-        '<div class="cmp-table"><table><thead><tr>'
-        '<th scope="col">상품</th><th scope="col">분류</th><th scope="col">기록</th>'
+        '마이너스면 세일 전 기록 중 최저보다 싼 것입니다. 12월 기록이 없는 상품은 표에서 뺐습니다. '
+        '표를 옆으로 밀면 모든 가격 열을 볼 수 있어요.</p>'
+        '<div class="cmp-table cmp-table--photos"><table><thead><tr>'
+        '<th scope="col">사진</th><th scope="col">상품</th><th scope="col">분류</th><th scope="col">기록</th>'
         '<th scope="col">세일 전 기록 중 최저</th><th scope="col">기록 중 최고</th>'
         '<th scope="col">12월 평균</th><th scope="col">현재가</th><th scope="col">차이(%)</th>'
         f'</tr></thead><tbody>{"".join(trs)}</tbody></table></div></section>'
@@ -3541,7 +3575,9 @@ def samsung_sale_page():
         '<p>세일가가 평소보다 싼지는 세일 전 가격과 비교해야 알 수 있어요. '
         '차이가 마이너스인 상품은 12월에 기록한 가장 싼 가격보다도 싸진 것이고, '
         '0%면 세일 전과 같은 가격입니다. 설치비·카드 혜택·사은품 조건은 공식 상품 페이지에서 확인하세요.</p>'
-        f'<p>{link("guide.html", "랭킹킹 구매 가이드")} · {link("total.html", "통합 랭킹 TOP 100")}</p></section>'
+        f'<p>{link("guide.html", "랭킹킹 구매 가이드")} · {link("total.html", "통합 랭킹 TOP 100")} · '
+        f'{link("compare/", "몰별 최저가 비교")}</p></section>'
+        + faq_html
     )
     canonical = BASE + SAMSUNG_SALE_PATH
     page(SAMSUNG_SALE_PATH, title, desc, content, ranking=True, jsonld=ld_json({
@@ -3559,6 +3595,11 @@ def samsung_sale_page():
                  {"@type": "ListItem", "position": i,
                   "item": product_node(r["p"], canonical)}
                  for i, r in enumerate(rows[:30], 1)]},
+            {"@type": "FAQPage", "@id": canonical + "#faq",
+             "mainEntity": [
+                 {"@type": "Question", "name": q,
+                  "acceptedAnswer": {"@type": "Answer", "text": a}}
+                 for q, a in faq]},
         ],
     }))
     LAST_MOD[SAMSUNG_SALE_PATH] = str(updated)[:10] or today.isoformat()
@@ -4513,6 +4554,7 @@ def history_pages(index):
                     ptxt = f'<span class="price-up">▲ {won(diff)}</span> <small>{escape(obs[-2][0])} {won(obs[-2][1])} →</small>'
         rows.append(
             f'<tr><th scope="row"><a href="{escape(site_url("malls/" + key + ".html"))}">{escape(label)}</a></th>'
+            f'<td class="thumb">{thumb_html(p.get("image"), name, emoji=mall_badge(key), kind="rk-thumb--sm")}</td>'
             f'<td><a href="{escape(site_url(href)) if not href.startswith("http") else href}">{escape(short(name, 48))}</a></td>'
             f'<td class="num">{price_txt}</td><td>{rtxt}</td><td class="num">{ptxt}</td></tr>')
     if not rows:
@@ -4533,7 +4575,7 @@ def history_pages(index):
         f'<section class="ranking-section"><h2>{escape(pretty)} 몰별 오늘 1등</h2>'
         f'<p class="ranking-basis">어제 대비는 직전 기록일({escape(_history_pretty(prev_day)) if prev_day else "없음"}) 같은 랭킹 기준과 비교했습니다. '
         '가격 변화는 직전 관측일과 비교한 표시가입니다.</p>'
-        '<div class="cmp-table"><table><thead><tr><th scope="col">쇼핑몰</th><th scope="col">오늘 1등</th>'
+        '<div class="cmp-table cmp-table--photos"><table><thead><tr><th scope="col">쇼핑몰</th><th scope="col">사진</th><th scope="col">오늘 1등</th>'
         '<th scope="col">가격</th><th scope="col">어제 대비</th><th scope="col">가격 변화</th></tr></thead>'
         f'<tbody>{"".join(rows)}</tbody></table></div></section>'
         + (f'<nav class="ranking-jump" aria-label="이전 날짜 기록">{prev_links}</nav>'
@@ -4744,6 +4786,7 @@ def home():
         ("./vs/", "인기상품 A vs B 비교 — 몰별 1위와 맞수 가격·후기 나란히"),
         ("./item/", "상품별 가격·순위 기록"),
         ("./weekly/", "이번 주 가격 내린 상품·새로 뜬 상품"),
+        ("./cvs/", "🏪 편의점 행사상품 랭킹 — CU·세븐일레븐·이마트24 1+1·2+1"),
         ("./gift/", "🎁 예산별 선물 고르기 — 받는 사람·분위기로 6개 추천"),
         ("./daiso-code/", "다이소 품번 검색 — 상품 번호·이름으로 찾기"),
         ("./daiso-category/", "다이소 카테고리별 1등 — 11개 대분류 오늘 1위"),
@@ -4761,6 +4804,9 @@ def home():
     for cfg in SEASONS:
         if season_active(cfg):
             hub_rows.insert(3, (f"./{cfg['path']}", f"{cfg['emoji']} {cfg['name']}"))
+    # 🔎 주제별 랭킹(검색에 노출하는 날만)
+    hub_rows[3:3] = [(f"./{tpath}", f'{t["name"]} — 오늘 랭킹 {t["count"]}개')
+                     for tpath, t in TOPIC_DONE.items() if t["indexed"]]
     if NEWYEAR_DONE.get("path"):
         hub_rows.insert(3, (f"./{NEWYEAR_DONE['path']}",
                             f"🌅 새해 리셋 랭킹 — {NEWYEAR_DONE['topic']}"))
@@ -4769,9 +4815,8 @@ def home():
     if SAMSUNG_SALE_DONE.get("path"):
         hub_rows.insert(3, (f"./{SAMSUNG_SALE_DONE['path']}",
                             "📱 삼성 세일, 진짜 싸졌나 — 세일 전 기록 중 최저와 현재가 비교"))
-    topic_rows = [(f"./{tpath}", f'{t["name"]} — 오늘 랭킹 {t["count"]}개')
-                  for tpath, t in TOPIC_DONE.items() if t["indexed"]]
-    hub_rows[3:3] = topic_rows
+    if TRAVEL_DONE.get("path"):
+        hub_rows.insert(3, ("./travel/", "🇰🇷 관광지 랭킹 — 지역별 외지인 방문자 순위 (공공데이터)"))
     hub_items = "".join(f'<li><a href="{href}">{escape(label)}</a></li>' for href, label in hub_rows)
 
     # 시즌 기획 페이지 노출(활성 시즌만) + 갱신 지연 공지
@@ -4826,17 +4871,18 @@ def home():
     root = ET.Element(f"{{{ns}}}urlset")
     paths = ["", "en/", "ja/", "total.html", "ott.html", "coffee.html", "guide.html", "privacy.html", "seller.html",
              "daiso-storage.html", "market-notes.html",
-             "daiso-code/", "daiso-category/", "car-rank/", "daily-top1/", "daiso-checklist/", "test/", "gift/"]
+             "daiso-code/", "daiso-category/", "car-rank/", "daily-top1/", "daiso-checklist/", "test/", "test/pick.html", "gift/"]
     # 품번 검색·카테고리 1등·국산차 순위·날짜별 1등·매장 체크리스트는 data/*.json 을 브라우저에서 읽는
     # 손으로 만든 페이지다. 매일 다시 만드는 sitemap 에서 빠지지 않게 여기에 적고,
     # lastmod 는 원자료 갱신일을 쓴다.
     new_pages_day = str(data("index").get("updatedAt") or "")[:10]
     if new_pages_day:
-        for _np in ("en/", "ja/", "daiso-code/", "daiso-category/", "car-rank/", "daily-top1/", "daiso-checklist/", "test/", "gift/"):
+        for _np in ("en/", "ja/", "daiso-code/", "daiso-category/", "car-rank/", "daily-top1/", "daiso-checklist/", "test/", "test/pick.html", "gift/"):
             LAST_MOD.setdefault(_np, new_pages_day)
     paths += GIFT_PATHS   # 🎁 예산별 선물 추천 5장(상품이 충분해 색인하는 페이지만)
     paths += [p for p in OUTPUT if p.startswith("malls/")]
     paths.append("weekly/")
+    paths.append("cvs/")
     paths += sorted((f"weekly/{p.name}" for p in (ROOT / "weekly").glob("*-W*.html")
                      if f"weekly/{p.name}" not in OUTPUT), reverse=True)
     paths += [p for p in OUTPUT if p.startswith("weekly/") and p not in ("weekly/", SHARE_PATH)]
@@ -4871,13 +4917,15 @@ def home():
     if any(p.startswith(HISTORY_DIR + "/") and p != HISTORY_DIR + "/" for p in OUTPUT):
         paths.append(f"{HISTORY_DIR}/{kst_now().date().isoformat()}/")
     paths += [s["path"] for s in SEASON_DONE.values() if s["active"]]
+    paths += [tpath for tpath, t in TOPIC_DONE.items() if t["indexed"]]   # 🔎 주제별 랭킹
     if NEWYEAR_DONE.get("path"):
         paths.append(NEWYEAR_DONE["path"])
     if YEAREND_DONE.get("path"):
         paths.append(YEAREND_DONE["path"])
     if SAMSUNG_SALE_DONE.get("path"):
         paths.append(SAMSUNG_SALE_DONE["path"])
-    paths += [tpath for tpath, t in TOPIC_DONE.items() if t["indexed"]]
+    if TRAVEL_DONE.get("path"):
+        paths.append(TRAVEL_DONE["path"])
     paths.append("about.html")
     for url in paths:
         node = ET.SubElement(root, f"{{{ns}}}url")
@@ -4944,6 +4992,8 @@ if __name__ == "__main__":
     rss_count = rss_feed()      # 📡 주간·시즌·최신 랭킹·비교 RSS
     hist_made = history_pages(index)   # 📅 날짜별 몰별 1등 기록(history/YYYY-MM-DD/)
     GIFT_PATHS[:] = build_gift.build(sys.modules[__name__])   # 🎁 예산별 선물 추천(gift/*.html, gift/ 정적 목록)
+    build_cvs.build(sys.modules[__name__])                     # 🏪 편의점 행사상품 랭킹(cvs/index.html)
+    TRAVEL_DONE.update(build_travel.build(sys.modules[__name__]))  # 🇰🇷 관광지 랭킹(자료 있을 때만)
     if not args.check:
         days = f"최대 {PRICE_STATS['max_days']}일" if PRICE_STATS["max_days"] else "관측 자료 없음"
         print(f"[price] {PRICE_MIN_DAYS}일 이상 관측 상품 {len(made)}건 생성 · {days}")

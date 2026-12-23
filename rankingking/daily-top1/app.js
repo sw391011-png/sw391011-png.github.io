@@ -253,7 +253,7 @@
 
   function thumbHTML(w, emoji, cls, size) {
     if (w.hasProduct && w.image) {
-      return '<span class="' + cls + '"><img src="' + esc(w.image) + '" alt="" width="' + size + '" height="' + size + '" loading="lazy" decoding="async" onerror="this.remove()"><span class="t1-medal" aria-hidden="true">1</span></span>';
+      return '<span class="' + cls + '"><img src="' + esc(w.image) + '" alt="' + esc(w.hasProduct ? w.name : "") + '" width="' + size + '" height="' + size + '" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()"><span class="t1-medal" aria-hidden="true">1</span></span>';
     }
     return '<span class="' + cls + '" aria-hidden="true">' + esc(emoji || "?") + '<span class="t1-medal">1</span></span>';
   }
@@ -285,7 +285,7 @@
     var emoji = state.mallInfo[e.key].emoji || "?";
     var rows = e.winners.map(function (w) {
       var thumb = (w.hasProduct && w.image)
-        ? '<span class="t1-mthumb"><img src="' + esc(w.image) + '" alt="" width="36" height="36" loading="lazy" decoding="async" onerror="this.remove()"></span>'
+        ? '<span class="t1-mthumb"><img src="' + esc(w.image) + '" alt="' + esc(w.hasProduct ? w.name : "") + '" width="36" height="36" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()"></span>'
         : '<span class="t1-mthumb" aria-hidden="true">' + esc(emoji) + "</span>";
       var name = w.hasProduct
         ? (w.url ? '<a href="' + esc(w.url) + '" target="_blank" rel="noreferrer noopener">' + esc(w.name) + "</a>" : esc(w.name))

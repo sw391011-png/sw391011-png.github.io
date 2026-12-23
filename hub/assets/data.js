@@ -69,7 +69,6 @@ window.HUB_CATALOG = {
 
     /* ── 투자·시세 ── */
     { id:"crypto", name:"코인 터미널", desc:"12종+업비트 303종, 4단 차트·김치프리미엄·공포탐욕·선물청산 (v1.0.33)", cat:"invest", repo:"root", ads:false, auto:null, blog:null, added:"2026-12-03", updated:"2026-12-05" },
-    { id:"stock", name:"주식 터미널", desc:"국장·미장 전환 4단 차트·5축 진단, 장중 10분마다 시세 갱신", cat:"invest", repo:"root", ads:false, auto:"주식 터미널 시세 자동 갱신", blog:null, added:"2026-12-04", updated:"2026-12-05" },
 
     /* ── AI·메모·업무 ── */
     { id:"aichat", name:"AI 단체톡", desc:"전략가·비평가·실행가·기획자 4인 토론, 체험 모드 + BYOK", cat:"ai", repo:"root", ads:false, auto:null, blog:null, added:"2026-12-04", updated:"2026-12-04" },

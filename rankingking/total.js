@@ -809,7 +809,7 @@
     sub.push(esc(it.ml) + " " + esc(it.tabLabel) + " " + it.rank + "위");
     var unit = unitBadgeHTML(it);
     var img = it.image
-      ? '<img src="' + esc(it.image) + '" alt="" loading="lazy" decoding="async" onerror="this.remove()">'
+      ? '<img src="' + esc(it.image) + '" alt="' + esc(it.name) + '" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">'
       : "";
     return '<li class="lb-row" data-key="' + esc(it.key) + '">' +
       '<div class="lb-rank' + (i < 3 ? " top" : "") + '"><b>' + (i + 1) + "</b>" + deltaHTML(it) + "</div>" +
@@ -870,7 +870,7 @@
     sub.push(esc(it.ml) + " " + esc(it.tabLabel) + " " + it.rank + "위");
     var link = (it.url && /^https:/i.test(it.url)) ? it.url : detailHash(it);
     var img = it.image
-      ? '<img src="' + esc(it.image) + '" alt="" width="48" height="48" loading="lazy" decoding="async" onerror="this.parentNode.remove()">'
+      ? '<img src="' + esc(it.image) + '" alt="' + esc(it.name) + '" width="48" height="48" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentNode.remove()">'
       : "";
     return '<li><span class="ts-no">' + (i + 1) + "</span>" +
       '<span class="ts-thumb">' + img + "</span>" +
@@ -920,7 +920,7 @@
     if (!cards.length) { el.kingsBoard.innerHTML = ""; return; }
     el.kingsBoard.innerHTML = cards.map(function (c) {
       var it = c.it, sig = signalOf(it);
-      var img = it.image ? '<img src="' + esc(it.image) + '" alt="" loading="lazy" decoding="async" onerror="this.remove()">' : "";
+      var img = it.image ? '<img src="' + esc(it.image) + '" alt="' + esc(it.name) + '" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : "";
       var meta = [];
       if (it.rating > 0 && it.reviews > 0) meta.push("★ " + it.rating.toFixed(1) + " · 후기 " + fmt(it.reviews));
       else if (it.reviews > 0) meta.push("후기 " + fmt(it.reviews));
@@ -1120,7 +1120,7 @@
     }
     el.duelList.innerHTML = rows.map(function (r) {
       var b = r.base, c = r.peer;
-      var img = b.image ? '<img src="' + esc(b.image) + '" alt="" loading="lazy" decoding="async" onerror="this.remove()">' : "";
+      var img = b.image ? '<img src="' + esc(b.image) + '" alt="' + esc(b.name) + '" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : "";
       var diff = (b.price > 0 && c.price > 0) ? c.price - b.price : 0;
       var diffTxt = diff === 0 ? "같은 가격" : (diff > 0 ? "+" + fmt(diff) + "원" : fmt(diff) + "원");
       return '<li class="duel">' +
@@ -1168,7 +1168,7 @@
       }
     });
 
-    var baseImg = base.image ? '<img src="' + esc(base.image) + '" alt="" onerror="this.remove()">' : "";
+    var baseImg = base.image ? '<img src="' + esc(base.image) + '" alt="' + esc(base.name) + '" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : "";
     var head = '<div class="cmp-base">' +
       '<span class="duel-thumb">' + baseImg + "</span>" +
       "<div><p class=\"cmp-base-name\">" + esc(base.name) + "</p>" +

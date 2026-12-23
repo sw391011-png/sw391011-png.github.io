@@ -544,3 +544,95 @@ body.mall-ranking {
   .rk-drop { grid-template-columns: 1.6rem 56px minmax(0, 1fr); }
   .rk-drop .rk-thumb { width: 56px; height: 56px; }
 }
+
+/* ── v9 (2026-12-23): 삼성 세일 표 사진 칸 · 요약 숫자 ───────────────── */
+.rk-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem .5rem;
+  margin: .65rem 0 .35rem;
+  padding: 0;
+  list-style: none;
+}
+.rk-stats span {
+  display: inline-flex;
+  align-items: baseline;
+  gap: .3rem;
+  padding: .3rem .65rem;
+  border-radius: .6rem;
+  background: rgba(255, 255, 255, .14);
+  color: #eef2ff;
+  font-size: .82rem;
+}
+.rk-stats b { color: #fff; font-size: .95rem; font-variant-numeric: tabular-nums; }
+.cmp-table--photos td.thumb { width: 52px; padding: .3rem .35rem; }
+.cmp-table--photos td.thumb .rk-thumb { width: 48px; height: 48px; border-radius: .5rem; }
+.cmp-table--photos td.thumb .rk-thumb-fb { font-size: 1.25rem; }
+.cmp-table--photos th:nth-child(2),
+.cmp-table--photos td:nth-child(2) { min-width: 12rem; }
+@media (max-width: 560px) {
+  .cmp-table--photos td.thumb { width: 44px; padding: .25rem; }
+  .cmp-table--photos td.thumb .rk-thumb { width: 42px; height: 42px; }
+  .cmp-table--photos th,
+  .cmp-table--photos td { padding: .45rem .4rem; font-size: .82rem; }
+  .cmp-table--photos th:nth-child(2),
+  .cmp-table--photos td:nth-child(2) { min-width: 9.5rem; }
+}
+
+/* ── v10 (2026-12-23): 편의점 행사상품 랭킹(cvs/) ───────────────────── */
+.cvs-tabs { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0 .5rem; }
+.cvs-tab {
+  display: inline-flex; align-items: baseline; gap: .4rem;
+  padding: .55rem .95rem; border: 2px solid #d9deee; border-radius: 999px;
+  background: #fff; color: #232a3d; font-size: .95rem; font-weight: 700; cursor: pointer;
+}
+.cvs-tab i { font-style: normal; font-weight: 500; font-size: .78rem; color: #6b7185; }
+.cvs-tab.is-on { border-color: var(--brand, #1f3a93); background: #f3f6ff; box-shadow: 0 3px 10px rgba(31, 58, 147, .12); }
+.cvs-tab:hover { border-color: var(--brand, #1f3a93); }
+.cvs-panel[hidden] { display: none; }
+.cvs-panel-head h2 { margin: .6rem 0 .3rem; }
+.cvs-panel-head h2 small { font-weight: 500; color: #6b7185; font-size: .85rem; }
+.cvs-src { font-size: .84rem; color: #444b60; margin: .25rem 0; }
+.cvs-src b { color: #232a3d; }
+.cvs-note { margin: .1rem 0; font-size: .82rem; color: #5b6172; }
+.cvs-caution { color: #8a4b12; }
+.cvs-hero-note { color: #dce5ff; }
+.cvs-chips { display: flex; flex-wrap: wrap; gap: .4rem; margin: .6rem 0 .5rem; }
+.cvs-chip {
+  padding: .32rem .75rem; border: 1px solid #cbd6fc; border-radius: 999px; background: #eef2ff;
+  color: #203ba0; font-weight: 700; font-size: .84rem; cursor: pointer;
+}
+.cvs-chip i { font-style: normal; font-weight: 500; color: #5a6797; font-size: .76rem; }
+.cvs-chip.is-on { background: #203ba0; color: #fff; border-color: #203ba0; }
+.cvs-chip.is-on i { color: #dbe4ff; }
+.cvs-list { display: grid; gap: .5rem; margin: .5rem 0 1rem; padding: 0; list-style: none; }
+.cvs-item {
+  display: grid; grid-template-columns: 2rem 56px minmax(0, 1fr); align-items: center;
+  gap: .5rem .7rem; padding: .65rem .75rem; border: 1px solid #e0e4ef; border-radius: .85rem; background: #fff;
+}
+.cvs-item[hidden] { display: none; }
+.cvs-rank { font-weight: 800; color: #6b7185; font-variant-numeric: tabular-nums; text-align: center; }
+.cvs-thumb { display: block; }
+.cvs-thumb .rk-thumb { width: 56px; height: 56px; }
+.cvs-main { display: flex; flex-direction: column; gap: .2rem; min-width: 0; }
+.cvs-name { font-weight: 700; color: #171d2d; word-break: keep-all; overflow-wrap: anywhere; }
+.cvs-meta { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem; font-size: .86rem; }
+.cvs-price { color: #213ca4; font-variant-numeric: tabular-nums; }
+.cvs-promo { padding: .08rem .45rem; border-radius: .4rem; font-size: .78rem; font-weight: 800; }
+.cvs-promo.p11 { background: #e5f6ea; color: #17692f; }
+.cvs-promo.p21 { background: #fff2d6; color: #8a5a00; }
+.cvs-promo.sale { background: #ffe9e6; color: #b42b18; }
+.cvs-promo.gola { background: #e8f0ff; color: #1f4aa8; }
+.cvs-promo.gift, .cvs-promo.other { background: #eef0f5; color: #444b60; }
+.cvs-tag { padding: .02rem .35rem; border-radius: .35rem; font-size: .7rem; font-weight: 800; vertical-align: .08em; }
+.cvs-tag.best { background: #ffecbf; color: #7a4d00; }
+.cvs-tag.pb { background: #e2e8ff; color: #213ca4; }
+.cvs-tag.new { background: #e5f6ea; color: #17692f; }
+.cvs-empty { padding: 1.25rem; border: 1px dashed #cbd6fc; border-radius: 1rem; background: #f7f9ff; }
+.cvs-empty h2 { margin-top: 0; }
+.cvs-empty-msg { color: #6b7185; }
+@media (max-width: 480px) {
+  .cvs-item { grid-template-columns: 1.5rem 48px minmax(0, 1fr); gap: .4rem .5rem; padding: .55rem .6rem; }
+  .cvs-thumb .rk-thumb { width: 48px; height: 48px; }
+  .cvs-tab { padding: .48rem .8rem; font-size: .9rem; }
+}
