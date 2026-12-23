@@ -1818,3 +1818,9 @@ details.fold-mobile > summary em { font-style: normal; font-weight: 500; color: 
   .footer-note { font-size: 9.5px; line-height: 1.45; }
   .footer .rk-crosslink { font-size: 11px !important; margin-top: 6px !important; }
 }
+
+@media (max-width: 899px) {
+  /* 페이지 맨 끝에는 .app 밖의 법적 안내가 있어 하단 고정 내비와 겹치지 않으므로 .app 아래 여백을 줄인다 */
+  .app { padding-bottom: 12px; }
+  .site-legal { padding: 6px 10px 10px !important; font-size: 10px !important; }
+}
