@@ -1,0 +1,1138 @@
+{
+ "key": "cu",
+ "label": "CU",
+ "emoji": "🟪",
+ "status": "ok",
+ "source": "CU 공식 홈페이지 행사 상품(증정상품)",
+ "sourceUrl": "https://cu.bgfretail.com/event/plus.do?category=event&depth2=3&sf=N",
+ "basis": "CU 공식 홈페이지 '행사 상품' 목록에 공개된 순서(공식 페이지 노출순)를 그대로 순위로 옮겼습니다. 판매량·매출 순위가 아닙니다.",
+ "caution": "일부 행사상품은 조기에 품절될 수 있으니 방문 전 점포에 문의하세요. 점포별 재고·가격·행사가 다를 수 있습니다.",
+ "updatedAt": "2026-12-23T21:12:05+09:00",
+ "updatedLabel": "2026-12-23 21:12 수집",
+ "collector": "공식 페이지 스냅샷(원격 브라우저)",
+ "notes": [
+  "1+1 목록 80개(더보기 1회) · 2+1 목록 40개까지 수집 — 전체 목록은 공식 페이지에서 확인",
+  "사진: CU 공식 페이지가 쓰는 상품 이미지 주소 그대로"
+ ],
+ "total": 120,
+ "promos": [
+  "1+1",
+  "2+1"
+ ],
+ "items": [
+  {
+   "id": "785",
+   "name": "코카)스프라이트P500ml",
+   "price": 2400,
+   "promo": "1+1",
+   "tags": [
+    "best"
+   ],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801094202606.png",
+   "rank": 1
+  },
+  {
+   "id": "851",
+   "name": "웅진)오곡누룽지P500ml",
+   "price": 2400,
+   "promo": "1+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801382135036_2.png",
+   "rank": 2
+  },
+  {
+   "id": "854",
+   "name": "롯데)펩시콜라P600ml",
+   "price": 2500,
+   "promo": "1+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801056193010.png",
+   "rank": 3
+  },
+  {
+   "id": "875",
+   "name": "HK)헛개수P500ml",
+   "price": 2500,
+   "promo": "1+1",
+   "tags": [
+    "best"
+   ],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801007171210.jpg",
+   "rank": 4
+  },
+  {
+   "id": "908",
+   "name": "하이트)하이트논알콜캔350",
+   "price": 2400,
+   "promo": "1+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801119221117.png",
+   "rank": 5
+  },
+  {
+   "id": "1146",
+   "name": "풀무원)액티비아업딸기",
+   "price": 2400,
+   "promo": "1+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8809274510893_1.png",
+   "rank": 6
+  },
+  {
+   "id": "1175",
+   "name": "46cm)초극세모칫솔",
+   "price": 3500,
+   "promo": "1+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801051009033.png",
+   "rank": 7
+  },
+  {
+   "id": "1197",
+   "name": "2080)칫솔",
+   "price": 3000,
+   "promo": "1+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801046057216.jpg",
+   "rank": 8
+  },
+  {
+   "id": "1211",
+   "name": "2080)치약",
+   "price": 4400,
+   "promo": "1+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801046846087.jpg",
+   "rank": 9
+  },
+  {
+   "id": "1256",
+   "name": "엘라)퍼퓸샴푸",
+   "price": 11900,
+   "promo": "1+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801051152845.jpg",
+   "rank": 10
+  },
+  {
+   "id": "1262",
+   "name": "페리오)토탈7치약",
+   "price": 4700,
+   "promo": "1+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801051064223.png",
+   "rank": 11
+  },
+  {
+   "id": "1263",
+   "name": "페리오)이지클리닉칫솔",
+   "price": 2500,
+   "promo": "1+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801051010367.jpg",
+   "rank": 12
+  },
+  {
+   "id": "1324",
+   "name": "테크)세탁세제1.4L",
+   "price": 13900,
+   "promo": "1+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801051203271.jpg",
+   "rank": 13
+  },
+  {
+   "id": "1468",
+   "name": "좋은)유기농롱라이너18P",
+   "price": 4900,
+   "promo": "1+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801166222587.png",
+   "rank": 14
+  },
+  {
+   "id": "1478",
+   "name": "오랄비)후레쉬칫솔",
+   "price": 2000,
+   "promo": "1+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/3014260844622.jpg",
+   "rank": 15
+  },
+  {
+   "id": "1564",
+   "name": "좋은)순면프레쉬대16P",
+   "price": 10400,
+   "promo": "1+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801166231367_1.png",
+   "rank": 16
+  },
+  {
+   "id": "1650",
+   "name": "진주햄)천하장사50g",
+   "price": 2400,
+   "promo": "1+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801077285800.jpg",
+   "rank": 17
+  },
+  {
+   "id": "1661",
+   "name": "좋은)순면프레쉬중18P",
+   "price": 10400,
+   "promo": "1+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801166234153_1.png",
+   "rank": 18
+  },
+  {
+   "id": "1665",
+   "name": "페브리즈)은은한향370ml",
+   "price": 11000,
+   "promo": "1+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/4902430741873.png",
+   "rank": 19
+  },
+  {
+   "id": "1744",
+   "name": "쏘피)볼록맞춤울날중4P",
+   "price": 2000,
+   "promo": "1+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8809016369048.jpg",
+   "rank": 20
+  },
+  {
+   "id": "1749",
+   "name": "귀애랑)울날오버나이트12P",
+   "price": 9500,
+   "promo": "1+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8809016360281.png",
+   "rank": 21
+  },
+  {
+   "id": "1751",
+   "name": "미쟝센)데미지린스",
+   "price": 18000,
+   "promo": "1+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8806403068409.jpg",
+   "rank": 22
+  },
+  {
+   "id": "1806",
+   "name": "쏘피)슈퍼롱와이드10P",
+   "price": 9400,
+   "promo": "1+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8809299230820.jpg",
+   "rank": 23
+  },
+  {
+   "id": "1943",
+   "name": "오가니스트)샴푸200ml",
+   "price": 7000,
+   "promo": "1+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801051154139.jpg",
+   "rank": 24
+  },
+  {
+   "id": "1944",
+   "name": "오가니스트)린스200ml",
+   "price": 7000,
+   "promo": "1+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801051158496.jpg",
+   "rank": 25
+  },
+  {
+   "id": "1945",
+   "name": "아이깨끗해)순핸드워시",
+   "price": 8900,
+   "promo": "1+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8806325614258.png",
+   "rank": 26
+  },
+  {
+   "id": "2006",
+   "name": "페브리즈)상쾌한향370ml",
+   "price": 11000,
+   "promo": "1+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/4902430741866.png",
+   "rank": 27
+  },
+  {
+   "id": "2074",
+   "name": "풀무원)액티비아업플레인",
+   "price": 2400,
+   "promo": "1+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8809274510916_1.png",
+   "rank": 28
+  },
+  {
+   "id": "2152",
+   "name": "삼양사)상쾌환",
+   "price": 2900,
+   "promo": "1+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801013770087.png",
+   "rank": 29
+  },
+  {
+   "id": "2513",
+   "name": "46cm)쿨민트치약",
+   "price": 3900,
+   "promo": "1+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801051057577.png",
+   "rank": 30
+  },
+  {
+   "id": "2786",
+   "name": "쏘피)내몸에순한면대16P",
+   "price": 10400,
+   "promo": "1+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8809299234842.png",
+   "rank": 31
+  },
+  {
+   "id": "2787",
+   "name": "쏘피)내몸에순한면중18P",
+   "price": 10400,
+   "promo": "1+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8809299234828.png",
+   "rank": 32
+  },
+  {
+   "id": "3074",
+   "name": "크리오)뉴미세모칫솔",
+   "price": 2200,
+   "promo": "1+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801441013879.png",
+   "rank": 33
+  },
+  {
+   "id": "3075",
+   "name": "크리오)뉴초극세모칫솔",
+   "price": 2200,
+   "promo": "1+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801441013862.png",
+   "rank": 34
+  },
+  {
+   "id": "3566",
+   "name": "엘라)스프레이200ml",
+   "price": 8900,
+   "promo": "1+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801051199970.jpg",
+   "rank": 35
+  },
+  {
+   "id": "3567",
+   "name": "엘라)하드왁스80g",
+   "price": 11800,
+   "promo": "1+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801051199987.jpg",
+   "rank": 36
+  },
+  {
+   "id": "3633",
+   "name": "코카)스프라이트P1.5L",
+   "price": 3900,
+   "promo": "1+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801094202408.png",
+   "rank": 37
+  },
+  {
+   "id": "3773",
+   "name": "좋은)울날중4P",
+   "price": 2000,
+   "promo": "1+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801166234399.png",
+   "rank": 38
+  },
+  {
+   "id": "3777",
+   "name": "좋은)울날대16P",
+   "price": 9900,
+   "promo": "1+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801166234214.png",
+   "rank": 39
+  },
+  {
+   "id": "3780",
+   "name": "좋은)슬날수퍼롱4P",
+   "price": 4100,
+   "promo": "1+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801166234412.png",
+   "rank": 40
+  },
+  {
+   "id": "3781",
+   "name": "좋은)울날오버나이트14P",
+   "price": 10900,
+   "promo": "1+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801166234221.png",
+   "rank": 41
+  },
+  {
+   "id": "4543",
+   "name": "도루코)페이스일회면도6날",
+   "price": 3200,
+   "promo": "1+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801038116266.png",
+   "rank": 42
+  },
+  {
+   "id": "4565",
+   "name": "코카)코카콜라제로P500ml",
+   "price": 2600,
+   "promo": "1+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801094082604.png",
+   "rank": 43
+  },
+  {
+   "id": "4842",
+   "name": "페브리즈)포맨370ml",
+   "price": 12000,
+   "promo": "1+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/4902430643191.png",
+   "rank": 44
+  },
+  {
+   "id": "5354",
+   "name": "오가니스트)넛츠바디워시",
+   "price": 5500,
+   "promo": "1+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801051258844.jpg",
+   "rank": 45
+  },
+  {
+   "id": "5976",
+   "name": "오뚜기)컵밥톡톡김치알밥",
+   "price": 5400,
+   "promo": "1+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801045892344.png",
+   "rank": 46
+  },
+  {
+   "id": "6043",
+   "name": "하이트)블랙보리P520ml",
+   "price": 2500,
+   "promo": "1+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801001238049_1.png",
+   "rank": 47
+  },
+  {
+   "id": "6209",
+   "name": "CJ)맥스봉마늘후랑크바80g",
+   "price": 2700,
+   "promo": "1+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801007618807.jpg",
+   "rank": 48
+  },
+  {
+   "id": "6222",
+   "name": "오뚜기)새송이쇠고기죽",
+   "price": 5200,
+   "promo": "1+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801045303017.jpg",
+   "rank": 49
+  },
+  {
+   "id": "6224",
+   "name": "서울)아침에주스포도210ml",
+   "price": 2300,
+   "promo": "1+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801115336150.png",
+   "rank": 50
+  },
+  {
+   "id": "6271",
+   "name": "풀무원)액티비아업복숭아",
+   "price": 2400,
+   "promo": "1+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8809274512651_1.png",
+   "rank": 51
+  },
+  {
+   "id": "6403",
+   "name": "서울)아침에주스오렌210ml",
+   "price": 2300,
+   "promo": "1+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801115336143.jpg",
+   "rank": 52
+  },
+  {
+   "id": "6783",
+   "name": "쏘피)내몸에순한면중4P",
+   "price": 2800,
+   "promo": "1+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8809299234811.png",
+   "rank": 53
+  },
+  {
+   "id": "6811",
+   "name": "비트)액체겸용세제1.45L",
+   "price": 12900,
+   "promo": "1+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8806325620686.png",
+   "rank": 54
+  },
+  {
+   "id": "6936",
+   "name": "코카)파워에이드퍼플P600",
+   "price": 2600,
+   "promo": "1+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801094603700.jpg",
+   "rank": 55
+  },
+  {
+   "id": "7121",
+   "name": "온더바디)레몬클렌징폼",
+   "price": 5900,
+   "promo": "1+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801051121599.jpg",
+   "rank": 56
+  },
+  {
+   "id": "7147",
+   "name": "삼양사)상쾌환3입기획팩",
+   "price": 8500,
+   "promo": "1+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801013770155.png",
+   "rank": 57
+  },
+  {
+   "id": "7333",
+   "name": "롯데)펩시콜라캔355ml",
+   "price": 2100,
+   "promo": "1+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801056150013.png",
+   "rank": 58
+  },
+  {
+   "id": "8057",
+   "name": "CJ)맥스봉빅소시지150g",
+   "price": 3900,
+   "promo": "1+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801007403793.png",
+   "rank": 59
+  },
+  {
+   "id": "8416",
+   "name": "리엔)크림염색제흑갈색",
+   "price": 13900,
+   "promo": "1+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801051385410_1.png",
+   "rank": 60
+  },
+  {
+   "id": "8595",
+   "name": "하이트)블랙보리라이트520",
+   "price": 2200,
+   "promo": "1+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801001238179_1.png",
+   "rank": 61
+  },
+  {
+   "id": "8672",
+   "name": "동원)친친오리지널봉70g",
+   "price": 2200,
+   "promo": "1+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801047578857.jpg",
+   "rank": 62
+  },
+  {
+   "id": "8712",
+   "name": "하림)닭가슴살갈릭100g",
+   "price": 5000,
+   "promo": "1+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801492373083_1.png",
+   "rank": 63
+  },
+  {
+   "id": "8725",
+   "name": "HK)새싹보리P500ml",
+   "price": 2500,
+   "promo": "1+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8809422041125_1.png",
+   "rank": 64
+  },
+  {
+   "id": "9105",
+   "name": "HK)컨디션환3g",
+   "price": 2900,
+   "promo": "1+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8809422041217.png",
+   "rank": 65
+  },
+  {
+   "id": "9350",
+   "name": "오뗄)킬바사소시지200g",
+   "price": 7900,
+   "promo": "1+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8802266014423.jpg",
+   "rank": 66
+  },
+  {
+   "id": "9516",
+   "name": "질레트)센서3일회용면도기",
+   "price": 3000,
+   "promo": "1+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/4902430909303.jpg",
+   "rank": 67
+  },
+  {
+   "id": "9523",
+   "name": "한성)배즙숙성후랑크바70g",
+   "price": 2400,
+   "promo": "1+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801074254052.jpg",
+   "rank": 68
+  },
+  {
+   "id": "9623",
+   "name": "순수한면)유기농순면중16P",
+   "price": 8900,
+   "promo": "1+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801260418596.png",
+   "rank": 69
+  },
+  {
+   "id": "9624",
+   "name": "순수한면)유기농순면대14P",
+   "price": 8900,
+   "promo": "1+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801260418602.PNG",
+   "rank": 70
+  },
+  {
+   "id": "9754",
+   "name": "삼양사)상쾌환스틱망고",
+   "price": 3900,
+   "promo": "1+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801013776034.png",
+   "rank": 71
+  },
+  {
+   "id": "10026",
+   "name": "웅진)티즐제로피치P500",
+   "price": 2500,
+   "promo": "1+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801382148500.png",
+   "rank": 72
+  },
+  {
+   "id": "10160",
+   "name": "HK)헛개수이엑스P500ml",
+   "price": 3000,
+   "promo": "1+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8809422041729.png",
+   "rank": 73
+  },
+  {
+   "id": "10211",
+   "name": "CJ)맥스봉오리지널50g",
+   "price": 2200,
+   "promo": "1+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801007849126.jpg",
+   "rank": 74
+  },
+  {
+   "id": "10469",
+   "name": "빙그레)벨큐브플레인",
+   "price": 8300,
+   "promo": "1+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/3073780967815_1.png",
+   "rank": 75
+  },
+  {
+   "id": "10601",
+   "name": "쏘피)무표백유기농대형4P",
+   "price": 3900,
+   "promo": "1+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8809709260201.png",
+   "rank": 76
+  },
+  {
+   "id": "10714",
+   "name": "CJ)비비고갈비탕400g",
+   "price": 11900,
+   "promo": "1+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801007712079.png",
+   "rank": 77
+  },
+  {
+   "id": "10930",
+   "name": "오뗄)치즈킬바사200g",
+   "price": 7900,
+   "promo": "1+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8802266014515.jpg",
+   "rank": 78
+  },
+  {
+   "id": "11098",
+   "name": "오뚜기)리얼바삭빅핫도그",
+   "price": 2800,
+   "promo": "1+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801045750743.jpg",
+   "rank": 79
+  },
+  {
+   "id": "11099",
+   "name": "오뚜기)모짜소떡핫도그",
+   "price": 2800,
+   "promo": "1+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801045750750.jpg",
+   "rank": 80
+  },
+  {
+   "id": "247",
+   "name": "롯데)가나초코바땅콩",
+   "price": 1300,
+   "promo": "2+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801062628773.jpg",
+   "rank": 81
+  },
+  {
+   "id": "396",
+   "name": "나뚜루)녹차미니컵",
+   "price": 5900,
+   "promo": "2+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801062431830.png",
+   "rank": 82
+  },
+  {
+   "id": "397",
+   "name": "나뚜루)녹차바",
+   "price": 5900,
+   "promo": "2+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801062414437_1.png",
+   "rank": 83
+  },
+  {
+   "id": "398",
+   "name": "나뚜루)딸기미니컵",
+   "price": 5900,
+   "promo": "2+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801062431755.jpg",
+   "rank": 84
+  },
+  {
+   "id": "399",
+   "name": "나뚜루)바닐라아몬드바",
+   "price": 5900,
+   "promo": "2+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801062412730_1.png",
+   "rank": 85
+  },
+  {
+   "id": "402",
+   "name": "나뚜루)녹차파인트",
+   "price": 15900,
+   "promo": "2+1",
+   "tags": [
+    "best"
+   ],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801062451739.png",
+   "rank": 86
+  },
+  {
+   "id": "403",
+   "name": "나뚜루)딸기파인트",
+   "price": 15900,
+   "promo": "2+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801062451210.jpg",
+   "rank": 87
+  },
+  {
+   "id": "404",
+   "name": "나뚜루)초콜릿파인트",
+   "price": 15900,
+   "promo": "2+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801062451258.jpg",
+   "rank": 88
+  },
+  {
+   "id": "406",
+   "name": "롯데)본가찰옥수수",
+   "price": 2200,
+   "promo": "2+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801062435692.jpg",
+   "rank": 89
+  },
+  {
+   "id": "411",
+   "name": "롯데)빠삐코",
+   "price": 1800,
+   "promo": "2+1",
+   "tags": [
+    "best"
+   ],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801118250996.jpg",
+   "rank": 90
+  },
+  {
+   "id": "416",
+   "name": "롯데)구구콘",
+   "price": 2500,
+   "promo": "2+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801118250606.jpg",
+   "rank": 91
+  },
+  {
+   "id": "425",
+   "name": "빙그레)비비빅",
+   "price": 1500,
+   "promo": "2+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801104123181.jpg",
+   "rank": 92
+  },
+  {
+   "id": "426",
+   "name": "해태)쌍쌍바",
+   "price": 1500,
+   "promo": "2+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8809713220031.jpg",
+   "rank": 93
+  },
+  {
+   "id": "458",
+   "name": "CJ)맥스봉치즈50g",
+   "price": 2200,
+   "promo": "2+1",
+   "tags": [
+    "best"
+   ],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801007021652.jpg",
+   "rank": 94
+  },
+  {
+   "id": "469",
+   "name": "CJ)맛밤80g",
+   "price": 3900,
+   "promo": "2+1",
+   "tags": [
+    "best"
+   ],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801007022635.jpg",
+   "rank": 95
+  },
+  {
+   "id": "489",
+   "name": "롯데)의성마늘핫바70g",
+   "price": 2600,
+   "promo": "2+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801123307289.jpg",
+   "rank": 96
+  },
+  {
+   "id": "525",
+   "name": "동원)덴마크스트링치즈",
+   "price": 1800,
+   "promo": "2+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801155834616.jpg",
+   "rank": 97
+  },
+  {
+   "id": "617",
+   "name": "동서)맥심화이트골드원컵",
+   "price": 1400,
+   "promo": "2+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801037055542.jpg",
+   "rank": 98
+  },
+  {
+   "id": "631",
+   "name": "동원)양반전복죽",
+   "price": 5200,
+   "promo": "2+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801047161578.png",
+   "rank": 99
+  },
+  {
+   "id": "637",
+   "name": "롯데)볼로네이즈스파게티",
+   "price": 4700,
+   "promo": "2+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801118879418.png",
+   "rank": 100
+  },
+  {
+   "id": "638",
+   "name": "롯데)까르보나라스파게티",
+   "price": 4700,
+   "promo": "2+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801118879425.png",
+   "rank": 101
+  },
+  {
+   "id": "660",
+   "name": "오뚜기)참깨라면",
+   "price": 1500,
+   "promo": "2+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801045525235.jpg",
+   "rank": 102
+  },
+  {
+   "id": "669",
+   "name": "오뚜기)맛있는밥210g",
+   "price": 2400,
+   "promo": "2+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801045890418.jpg",
+   "rank": 103
+  },
+  {
+   "id": "672",
+   "name": "동원)양반호박죽",
+   "price": 5200,
+   "promo": "2+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801047161592_1.png",
+   "rank": 104
+  },
+  {
+   "id": "690",
+   "name": "동원)양반누룽지닭죽",
+   "price": 5200,
+   "promo": "2+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801047161677.png",
+   "rank": 105
+  },
+  {
+   "id": "763",
+   "name": "티오피)스윗아메캔275ml",
+   "price": 2700,
+   "promo": "2+1",
+   "tags": [
+    "best"
+   ],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801037087550_1.png",
+   "rank": 106
+  },
+  {
+   "id": "768",
+   "name": "티오피)더블랙캔275ml",
+   "price": 2700,
+   "promo": "2+1",
+   "tags": [
+    "best"
+   ],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801037087741_1.png",
+   "rank": 107
+  },
+  {
+   "id": "773",
+   "name": "레쓰비)라떼캔240ml",
+   "price": 1400,
+   "promo": "2+1",
+   "tags": [
+    "best"
+   ],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801056050269.jpg",
+   "rank": 108
+  },
+  {
+   "id": "800",
+   "name": "티오피)스위트아메캔200ml",
+   "price": 1500,
+   "promo": "2+1",
+   "tags": [
+    "best"
+   ],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801037039993_1.png",
+   "rank": 109
+  },
+  {
+   "id": "814",
+   "name": "HK)컨디션헛개병",
+   "price": 5000,
+   "promo": "2+1",
+   "tags": [
+    "best"
+   ],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801007071046_1.png",
+   "rank": 110
+  },
+  {
+   "id": "825",
+   "name": "현대)미에로화이바P350ml",
+   "price": 2500,
+   "promo": "2+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8806004407133.jpg",
+   "rank": 111
+  },
+  {
+   "id": "838",
+   "name": "칸타타)라떼캔275ml",
+   "price": 2800,
+   "promo": "2+1",
+   "tags": [
+    "best"
+   ],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801056018948.png",
+   "rank": 112
+  },
+  {
+   "id": "859",
+   "name": "남양)17차P500ml",
+   "price": 2400,
+   "promo": "2+1",
+   "tags": [
+    "best"
+   ],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801069174020.jpg",
+   "rank": 113
+  },
+  {
+   "id": "874",
+   "name": "칸타타)카라멜캔275ml",
+   "price": 2800,
+   "promo": "2+1",
+   "tags": [
+    "best"
+   ],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801056051921.png",
+   "rank": 114
+  },
+  {
+   "id": "877",
+   "name": "광동)헛개파워병",
+   "price": 5000,
+   "promo": "2+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8806002010861.png",
+   "rank": 115
+  },
+  {
+   "id": "881",
+   "name": "티오피)마스터라떼캔200ml",
+   "price": 1500,
+   "promo": "2+1",
+   "tags": [
+    "best"
+   ],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801037040029_1.png",
+   "rank": 116
+  },
+  {
+   "id": "888",
+   "name": "남양)맛있는두유검은콩병",
+   "price": 1800,
+   "promo": "2+1",
+   "tags": [
+    "best"
+   ],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801069179223.jpg",
+   "rank": 117
+  },
+  {
+   "id": "893",
+   "name": "티오피)마스터라떼캔275ml",
+   "price": 2700,
+   "promo": "2+1",
+   "tags": [
+    "best"
+   ],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801037087543_1.png",
+   "rank": 118
+  },
+  {
+   "id": "900",
+   "name": "티오피)더블블랙캔200ml",
+   "price": 1500,
+   "promo": "2+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/8801037042863_1.png",
+   "rank": 119
+  },
+  {
+   "id": "954",
+   "name": "농심)파워오투오렌지P500",
+   "price": 2300,
+   "promo": "2+1",
+   "tags": [],
+   "image": "https://tqklhszfkvzk6518638.edge.naverncp.com/product/4005906404835.jpg",
+   "rank": 120
+  }
+ ]
+}
