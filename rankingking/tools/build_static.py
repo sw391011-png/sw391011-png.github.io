@@ -23,6 +23,8 @@ import build_deal_signals  # noqa: E402  가격 신호·교차 비교 자료 생
 import build_gift  # noqa: E402  예산별 선물 추천(gift/)
 import build_seollal  # noqa: E402  설 선물 페이지 보강(받는 사람별·예산별·선물 한도)
 import build_weekly  # noqa: E402  주간 가격·순위 변동
+import build_cvs  # noqa: E402  편의점 행사상품 랭킹(cvs/)
+import build_travel  # noqa: E402  관광지 랭킹(travel/ — 공공데이터 API 키 연결 시)
 import price_sanity  # noqa: E402  원 단위가 아닌 가격(한샘 맞춤설계 '9만원대/자') 정리
 
 ROOT = Path(__file__).resolve().parents[1]          # rankingking/ — 만들어지는 페이지와 원자료(data/)
@@ -190,7 +192,8 @@ MALLS = {
 }
 
 NAV = {"": "인기 랭킹", "total.html": "통합 랭킹", "compare/": "몰별 최저가 비교",
-       "vs/": "인기상품 A vs B", "search.html": "상품 검색", "item/": "가격·순위 기록", "weekly/": "주간 가격·순위 변동", "guide.html": "구매 가이드",
+       "vs/": "인기상품 A vs B", "search.html": "상품 검색", "item/": "가격·순위 기록", "weekly/": "주간 가격·순위 변동",
+       "cvs/": "편의점 랭킹", "guide.html": "구매 가이드",
        "market-notes.html": "가격·순위 분석", "about.html": "서비스·데이터 출처",
        "privacy.html": "개인정보처리방침"}
 OUTPUT = {}
@@ -671,7 +674,7 @@ def page(path, title, description, content, *, ranking=False, jsonld="", image=N
     og_image = image or OG_IMAGE
     og_alt = image_alt or OG_IMAGE_ALT
     nav = " ".join(link(url, label) for url, label in NAV.items() if url != path)
-    extra_css = f'\n  <link rel="stylesheet" href="{BASE}malls/rankings.css?v=9">' if ranking else ""
+    extra_css = f'\n  <link rel="stylesheet" href="{BASE}malls/rankings.css?v=10">' if ranking else ""
     body_class = ' class="mall-ranking"' if ranking else ""
     heading = "" if ranking else f"\n    <h1>{escape(title.split(' | ')[0])}</h1>"
     ld_block = f"\n  {jsonld}" if jsonld else ""
@@ -3417,6 +3420,7 @@ SAMSUNG_SALE_START = date(2027, 1, 1)
 SAMSUNG_BASE_FIRST = "2026-12-05"
 SAMSUNG_BASE_LAST = "2026-12-31"
 SAMSUNG_SALE_DONE = {}
+TRAVEL_DONE = {}          # 🇰🇷 관광지 랭킹(travel/) — data/travel/visit.json 이 있을 때만 채워진다.
 
 
 def samsung_sale_rows():
@@ -4363,6 +4367,7 @@ def home():
         ("./vs/", "인기상품 A vs B 비교 — 몰별 1위와 맞수 가격·후기 나란히"),
         ("./item/", "상품별 가격·순위 기록"),
         ("./weekly/", "이번 주 가격 내린 상품·새로 뜬 상품"),
+        ("./cvs/", "🏪 편의점 행사상품 랭킹 — CU·세븐일레븐·이마트24 1+1·2+1"),
         ("./gift/", "🎁 예산별 선물 고르기 — 받는 사람·분위기로 6개 추천"),
         ("./daiso-code/", "다이소 품번 검색 — 상품 번호·이름으로 찾기"),
         ("./daiso-category/", "다이소 카테고리별 1등 — 11개 대분류 오늘 1위"),
@@ -4388,6 +4393,8 @@ def home():
     if SAMSUNG_SALE_DONE.get("path"):
         hub_rows.insert(3, (f"./{SAMSUNG_SALE_DONE['path']}",
                             "📱 삼성 세일, 진짜 싸졌나 — 세일 전 기록 중 최저와 현재가 비교"))
+    if TRAVEL_DONE.get("path"):
+        hub_rows.insert(3, ("./travel/", "🇰🇷 관광지 랭킹 — 지역별 외지인 방문자 순위 (공공데이터)"))
     hub_items = "".join(f'<li><a href="{href}">{escape(label)}</a></li>' for href, label in hub_rows)
 
     # 시즌 기획 페이지 노출(활성 시즌만) + 갱신 지연 공지
@@ -4453,6 +4460,7 @@ def home():
     paths += GIFT_PATHS   # 🎁 예산별 선물 추천 5장(상품이 충분해 색인하는 페이지만)
     paths += [p for p in OUTPUT if p.startswith("malls/")]
     paths.append("weekly/")
+    paths.append("cvs/")
     paths += sorted((f"weekly/{p.name}" for p in (ROOT / "weekly").glob("*-W*.html")
                      if f"weekly/{p.name}" not in OUTPUT), reverse=True)
     paths += [p for p in OUTPUT if p.startswith("weekly/") and p not in ("weekly/", SHARE_PATH)]
@@ -4493,6 +4501,8 @@ def home():
         paths.append(YEAREND_DONE["path"])
     if SAMSUNG_SALE_DONE.get("path"):
         paths.append(SAMSUNG_SALE_DONE["path"])
+    if TRAVEL_DONE.get("path"):
+        paths.append(TRAVEL_DONE["path"])
     paths.append("about.html")
     for url in paths:
         node = ET.SubElement(root, f"{{{ns}}}url")
@@ -4558,6 +4568,8 @@ if __name__ == "__main__":
     rss_count = rss_feed()      # 📡 주간·시즌·최신 랭킹·비교 RSS
     hist_made = history_pages(index)   # 📅 날짜별 몰별 1등 기록(history/YYYY-MM-DD/)
     GIFT_PATHS[:] = build_gift.build(sys.modules[__name__])   # 🎁 예산별 선물 추천(gift/*.html, gift/ 정적 목록)
+    build_cvs.build(sys.modules[__name__])                     # 🏪 편의점 행사상품 랭킹(cvs/index.html)
+    TRAVEL_DONE.update(build_travel.build(sys.modules[__name__]))  # 🇰🇷 관광지 랭킹(자료 있을 때만)
     if not args.check:
         days = f"최대 {PRICE_STATS['max_days']}일" if PRICE_STATS["max_days"] else "관측 자료 없음"
         print(f"[price] {PRICE_MIN_DAYS}일 이상 관측 상품 {len(made)}건 생성 · {days}")
