@@ -57,9 +57,9 @@ let n=0;async function test(name,f){await f();n++;}
   await test('말없이 끝나도 통화 유지',async()=>{
     const x=harness();x.a.jarvisStartConversation();await ticks();const r=last(x);r.onstart();r.onend();assert.equal(x.a.jarvisCallActive(),true);
   });
-  await test('말이 끝나면 0.7초 뒤 보낼 준비',async()=>{
+  await test('말이 끝나면 바로(v77: 0.25초 뒤) 보낼 준비',async()=>{
     const x=harness();x.a.jarvisStartConversation();await ticks();const r=last(x);r.onstart();say(r,'오늘 일정 알려 줘');r.onend();
-    assert.equal(x.a.jarvisCountdownActive(),true);assert(x.timers.some(t=>t.ms===700));
+    assert.equal(x.a.jarvisCountdownActive(),true);assert(x.timers.some(t=>t.ms===250));
   });
   await test('권한 거부면 통화 종료',async()=>{
     const x=harness();x.a.jarvisStartConversation();await ticks();const r=last(x);r.onerror({error:'not-allowed'});assert.equal(x.a.jarvisCallActive(),false);
