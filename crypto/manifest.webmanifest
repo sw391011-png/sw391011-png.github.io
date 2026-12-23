@@ -1,11 +1,11 @@
 {
-  "name": "코인 터미널 — 실시간 시세·지표",
+  "name": "코인 터미널 — 원화 시세·김프·지표",
   "short_name": "코인 터미널",
-  "description": "비트코인·이더리움·리플·도지·스텔라루멘·볼타·솔라나 등 원화 시세와 RSI·MACD·볼린저밴드·김치프리미엄·공포탐욕지수를 한 화면에서 보는 무료 지표 대시보드.",
+  "description": "비트코인·이더리움·리플 등 국내 원화 시세와 김치프리미엄·RSI·MACD·볼린저밴드·공포탐욕지수를 데이터 출처·기준 시각과 함께 보는 무료 지표 대시보드. 가입·로그인 없음, 투자 자문 아님.",
   "lang": "ko",
   "dir": "ltr",
   "id": "/crypto/",
-  "start_url": "./",
+  "start_url": "./?utm_source=pwa",
   "scope": "./",
   "display": "standalone",
   "display_override": ["standalone", "minimal-ui", "browser"],
@@ -19,7 +19,7 @@
     { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "shortcuts": [
-    { "name": "비트코인 차트", "short_name": "BTC", "url": "./?coin=BTC" },
+    { "name": "비트코인 차트", "short_name": "BTC", "url": "./?coin=BTC&tf=1h&view=chart" },
     { "name": "마켓 스캐너", "short_name": "스캐너", "url": "./#scanner" }
   ]
 }
