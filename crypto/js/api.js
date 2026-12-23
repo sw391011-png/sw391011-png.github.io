@@ -65,6 +65,7 @@ const HOST_RULES = {
   'api.upbit.com': { label: '업비트', minGap: 10500, concurrency: 1, circuitAfter: 2, cooldown: 65000 },
   'api.bithumb.com': { label: '빗썸', minGap: 120, concurrency: 3, circuitAfter: 6, cooldown: 30000 },
   'api.coingecko.com': { label: 'CoinGecko', minGap: 2100, concurrency: 1, circuitAfter: 3, cooldown: 90000 },
+  'api.coinpaprika.com': { label: 'CoinPaprika', minGap: 1500, concurrency: 1, circuitAfter: 2, cooldown: 60000 },
   'api.exchange.coinbase.com': { label: 'Coinbase', minGap: 320, concurrency: 2, circuitAfter: 4, cooldown: 30000 },
   'www.okx.com': { label: 'OKX', minGap: 150, concurrency: 4, circuitAfter: 6, cooldown: 30000 },
   'open.er-api.com': { label: 'open.er-api', minGap: 4000, concurrency: 1, circuitAfter: 2, cooldown: 120000 },
@@ -622,6 +623,26 @@ export async function getGlobal() {
     cacheSet('global.market', value);
     return value;
   } catch (e) {
+    // 대체: CoinPaprika 전체 시장(도미넌스·시총) — CoinGecko 한도(429) 시 지연 없이 채움
+    try {
+      const p = await fetchScheduled('https://api.coinpaprika.com/v1/global', { priority: 2, retries: 1, backoff: 2000 });
+      const cap = Number(p && p.market_cap_usd);
+      if (Number.isFinite(cap) && cap > 0) {
+        const value = {
+          mcapUsd: cap,
+          volumeUsd: Number(p.volume_24h_usd) || null,
+          mcapChange24h: null,
+          btcDom: Number(p.bitcoin_dominance_percentage) || null,
+          ethDom: null,
+          updatedAt: null,
+          at: Date.now(),
+          source: 'coinpaprika',
+          fallback: true
+        };
+        cacheSet('global.market', value);
+        return value;
+      }
+    } catch (e2) { /* stale 캐시 확인 */ }
     const stale = cacheGetStale('global.market', 24 * 3600 * 1000);
     if (stale) return { ...stale, stale: true };
     throw e;

@@ -108,7 +108,7 @@
         {
           "@type": "Question",
           "name": "데이터 출처는 어디인가요?",
-          "acceptedAnswer": { "@type": "Answer", "text": "국내 시세·캔들은 빗썸 공개 API를 1순위로, 업비트 공개 API를 설정 선택과 대체용으로 씁니다. 해외 달러 가격은 CoinGecko·Coinbase, 전체 시장 시가총액·도미넌스는 CoinGecko, 환율은 open.er-api.com, 공포·탐욕 지수는 Alternative.me, 선물·청산은 OKX 공개 API를 사용합니다. 각 패널과 상단 상태 배지에서 실제 출처와 기준 시각을 확인할 수 있습니다." }
+          "acceptedAnswer": { "@type": "Answer", "text": "국내 시세·캔들은 빗썸 공개 API를 1순위로, 업비트 공개 API를 설정 선택과 대체용으로 씁니다. 해외 달러 가격은 CoinGecko·Coinbase, 전체 시장 시가총액·도미넌스는 CoinGecko(요청 한도 시 CoinPaprika 대체), 환율은 open.er-api.com, 공포·탐욕 지수는 Alternative.me, 선물·청산은 OKX 공개 API를 사용합니다. 각 패널과 상단 상태 배지에서 실제 출처와 기준 시각을 확인할 수 있습니다." }
         },
         {
           "@type": "Question",
@@ -972,7 +972,7 @@
             <article class="faq-item"><h4>RSI가 30 이하면 매수해야 하나요?</h4><p>아닙니다. RSI 30 이하는 최근 하락 폭이 컸다는 의미일 뿐, 가격이 더 내려갈 수 있는 구간이기도 합니다. 지표 요약은 자동 계산된 상태 설명이며 매수·매도 신호가 아닙니다. 추세·거래량·변동성을 함께 보고 판단 기준으로만 참고하세요.</p></article>
             <article class="faq-item"><h4>가격 알림은 왜 오지 않나요?</h4><p>알림은 관심종목·보유·알림에 등록된 종목을 10초마다 확인해 도달하면 알려 줍니다. 브라우저 알림 권한이 허용이어야 하고, 탭을 닫으면 감시가 멈춥니다. 안드로이드 Chrome은 서비스워커 알림(showNotification)으로 표시하며, 화면 알림과 소리는 탭이 열려 있을 때 동작합니다. 알림은 가격 도달 안내일 뿐 주문을 실행하지 않습니다.</p></article>
             <article class="faq-item"><h4>가상자산 세금은 언제부터 내나요?</h4><p>2026년 12월 2일 소득세법 개정으로 과세가 2년 더 유예되어 2029년 1월 1일 이후 양도·교환 분부터 적용됩니다. 개인 기본공제 연 250만 원, 세율 22%(소득세 20% + 지방세 2%), 손실 이월공제 3년이 적용될 예정입니다. 세금 안내·계산기는 기준일 2026-12-24 기준 참고용이며, 신고 전 국세청·세무사 안내를 확인하세요. (<a href="https://www.nts.go.kr" target="_blank" rel="noopener noreferrer">국세청</a>, <a href="https://www.moef.go.kr" target="_blank" rel="noopener noreferrer">기획재정부</a>)</p></article>
-            <article class="faq-item"><h4>데이터 출처는 어디인가요?</h4><p>국내 시세·캔들은 빗썸 공개 API를 1순위로, 업비트 공개 API를 설정 선택과 대체용으로 씁니다. 해외 달러 가격은 CoinGecko·Coinbase, 전체 시장 시가총액·도미넌스는 CoinGecko, 환율은 open.er-api.com, 공포·탐욕 지수는 Alternative.me, 선물·청산은 OKX 공개 API를 사용합니다. 각 패널과 상단 상태 배지에서 실제 출처와 기준 시각을 확인할 수 있습니다.</p></article>
+            <article class="faq-item"><h4>데이터 출처는 어디인가요?</h4><p>국내 시세·캔들은 빗썸 공개 API를 1순위로, 업비트 공개 API를 설정 선택과 대체용으로 씁니다. 해외 달러 가격은 CoinGecko·Coinbase, 전체 시장 시가총액·도미넌스는 CoinGecko(요청 한도 시 CoinPaprika 대체), 환율은 open.er-api.com, 공포·탐욕 지수는 Alternative.me, 선물·청산은 OKX 공개 API를 사용합니다. 각 패널과 상단 상태 배지에서 실제 출처와 기준 시각을 확인할 수 있습니다.</p></article>
             <article class="faq-item"><h4>무료인가요? 회원가입이 필요한가요?</h4><p>무료이며 회원가입·로그인이 필요 없습니다. 거래소 계정 로그인이나 API 키를 요구하지 않습니다. 관심종목·알림·보유 기록은 서버로 보내지 않고 이 브라우저(localStorage)에만 저장되며, 설정에서 초기화할 수 있습니다.</p></article>
             <article class="faq-item"><h4>김치프리미엄은 어떻게 계산하나요?</h4><p>김프 = (국내 기준 거래소 원화가 ÷ (해외 USD 가격 × USD/KRW 환율) − 1) × 100입니다. 해외 가격은 CoinGecko(없으면 Coinbase, 최후 업비트 USDT)를 쓰고, USDT 기준이면 그 태그를 붙입니다. 시세·해외가·환율 중 하나라도 기준 시각이 오래되면 숫자 대신 지연으로 표시합니다. 수수료·전송 비용은 반영하지 않았습니다.</p></article>
             <article class="faq-item"><h4>가격·지표가 실제 거래와 다르거나 오류가 의심될 때는?</h4><p>이 화면은 공개 API 데이터를 가공한 참고용 도구이므로 지연·누락·오류가 있을 수 있습니다. 거래·세금 판단 전에는 반드시 거래소 공식 화면과 원문 자료를 확인하세요. 오류를 발견하면 GitHub 이슈(종목·시각·화면 캡처 포함)나 문의 페이지로 알려 주시면 확인 후 수정합니다.</p></article>
@@ -988,7 +988,7 @@
       모든 지표는 후행적이며 미래 가격을 예측하지 못합니다. 표시된 가격·지표에는 지연이나 오류가 있을 수 있으니
       실제 거래 전 거래소 공식 화면을 확인하세요. 투자 판단과 그 결과는 이용자 본인에게 있습니다.
     </p>
-    <p class="sources" id="sources">데이터 제공처: <a href="https://www.bithumb.com" target="_blank" rel="noopener noreferrer">빗썸</a> · <a href="https://www.upbit.com" target="_blank" rel="noopener noreferrer">업비트</a> · <a href="https://www.coingecko.com" target="_blank" rel="noopener noreferrer">CoinGecko</a>(해외가·전체 시장, Cryptocurrency data by CoinGecko) · <a href="https://www.coinbase.com" target="_blank" rel="noopener noreferrer">Coinbase</a> · <a href="https://www.okx.com" target="_blank" rel="noopener noreferrer">OKX</a>(선물·청산) · <a href="https://open.er-api.com" target="_blank" rel="noopener noreferrer">open.er-api.com</a> · <a href="https://alternative.me/crypto/fear-and-greed-index/" target="_blank" rel="noopener noreferrer">Alternative.me</a>. 거래소 명칭은 사실적 인용이며 제휴·후원이 아닙니다.</p>
+    <p class="sources" id="sources">데이터 제공처: <a href="https://www.bithumb.com" target="_blank" rel="noopener noreferrer">빗썸</a> · <a href="https://www.upbit.com" target="_blank" rel="noopener noreferrer">업비트</a> · <a href="https://www.coingecko.com" target="_blank" rel="noopener noreferrer">CoinGecko</a>(해외가·전체 시장, Cryptocurrency data by CoinGecko) · <a href="https://coinpaprika.com" target="_blank" rel="noopener noreferrer">CoinPaprika</a>(전체 시장 대체) · <a href="https://www.coinbase.com" target="_blank" rel="noopener noreferrer">Coinbase</a> · <a href="https://www.okx.com" target="_blank" rel="noopener noreferrer">OKX</a>(선물·청산) · <a href="https://open.er-api.com" target="_blank" rel="noopener noreferrer">open.er-api.com</a> · <a href="https://alternative.me/crypto/fear-and-greed-index/" target="_blank" rel="noopener noreferrer">Alternative.me</a>. 거래소 명칭은 사실적 인용이며 제휴·후원이 아닙니다.</p>
     <p class="footer-note">운영: 하상욱(개인 운영) · 데이터 오류 신고: <a href="https://github.com/sw391011-png/sw391011-png.github.io/issues/new" target="_blank" rel="noopener noreferrer">GitHub 이슈</a>(종목·시각·화면) · 문의: <a href="/contact.html">문의 페이지</a> · 마지막 검토 2026-12-24</p>
     <p class="rk-crosslink" style="margin:12px 0 0;font-size:13px;line-height:1.5"><a href="/rankingking/" style="color:inherit;text-decoration:underline">🏆 오늘 17개 쇼핑몰에서 제일 많이 팔린 상품 — 랭킹킹</a></p>
   </footer>
@@ -1091,7 +1091,7 @@
           <li><b>기술적 지표</b> — 스캐너는 빗썸 캔들, 차트는 기준 거래소 캔들 기준. RSI는 Wilder 방식, MACD는 EMA(12,26,9), 볼린저밴드는 20봉 단순이동평균 ± 2×모집단 표준편차입니다.</li>
           <li><b>봉 개수</b> — 캔들은 최대 200봉을 사용하므로 MA120은 유효 구간(81봉)부터 표시됩니다.</li>
           <li><b>공포·탐욕</b> — Alternative.me 시장 전체 심리 지수(30분 갱신).</li>
-          <li><b>BTC 도미넌스·전체 시총</b> — CoinGecko 전체 시장 집계(12분 갱신). 전체 시총은 USD 값을 USD/KRW 환율로 환산해 표시합니다.</li>
+          <li><b>BTC 도미넌스·전체 시총</b> — CoinGecko 전체 시장 집계(12분 갱신), CoinGecko가 요청 한도에 걸리면 CoinPaprika 전체 시장으로 대체합니다(출처·대체 여부를 칩 설명과 상태 시트에 표시). 전체 시총은 USD 값을 USD/KRW 환율로 환산해 표시합니다.</li>
           <li><b>상승/하락</b> — 기준 거래소 원화 마켓 전 종목의 24시간 등락 부호 집계. 보합은 0%입니다.</li>
           <li><b>피벗</b> — 직전 확정봉의 고가·저가·종가로 계산한 클래식 피벗(P=(H+L+C)/3, R1=2P−L, S1=2P−H, R2=P+(H−L), S2=P−(H−L)). 차트의 ‘피벗’ 토글로 지지·저항선을 표시합니다.</li>
           <li><b>가격 위치</b> — 현재 차트에 로드된 최근 봉(최대 200봉)의 최고가·최저가 사이에서 현재가가 차지하는 비율입니다.</li>
