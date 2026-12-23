@@ -4261,6 +4261,12 @@
   var jarvisCallWatch=null, jarvisCallLastVoice=0, jarvisWakeLock=null;
   var JARVIS_YES_RE=/^(?:응|어|네|예|그래|좋아|보내|전달|확인|오케이|ok|ㅇㅇ|진행|해\s?줘|그렇게\s?해)/i;
   var JARVIS_NO_RE=/^(?:아니|아냐|취소|됐어|하지\s?마|그만|멈춰)/;
+  /* v77.1: 말로 통화 끝내기 — 「통화 끝」「종료」「끊어」「그만」 등 짧은 한마디만(긴 문장 속 '끝'은 일로 본다).
+     받아쓰기 변형: 통화 종료·전화 끊어·통화 꺼·끝내자·마칠게·바이바이 등 */
+  var JARVIS_HANGUP_RE=/^(?:자비스(?:야|아)?)?(?:이제|그럼|오늘은?)?(?:통화|전화|대화|자비스)?(?:끝|종료|끊|그만|마치|마칠|마쳐|끄|꺼|끝내|끝낼|끝났)(?:어|자|을게|게|기|해|해줘|해요|할게|하자|하세요|내|내자|내줘|낼게|요|야|이야|이에요|줘|합니다|할게요|할래)*(?:요)?$|^(?:바이바이|빠이빠이|바이|잘있어|안녕히계세요|이만끊을게|여기까지)(?:요)?$/;
+  function jarvisIsHangup(text){var c=String(text||'').replace(/[\s.,!?~…·]+/g,'');return !!c&&c.length<=14&&JARVIS_HANGUP_RE.test(c);}
+  function jarvisVoiceHangup(){if(jarvisLiveEnd())return;jarvisDisarmVoice();stopJarvisListen('close');jarvisCountdownClear();var inp=$('jarvisInput');if(inp){inp.value='';jarvisAutoGrow();}jarvisClearPending();jarvisPrint('<b>📞 통화를 끝냈어요</b><p class="jv-p">다시 이야기하려면 「통화 시작」을 눌러 주세요.</p>',{say:'네, 통화 끝낼게요.'});jarvisMsg('통화를 끝냈어요.');}
+  function jarvisLiveEnd(){return false;}
   var jarvisSpeaking=false, jarvisMicBlocked=false;
   var JARVIS_TRACK_MS = 20000;
   var jarvisInstallPrompt=null;
@@ -5276,6 +5282,7 @@
             if (!wasManual) jarvisMsg(JARVIS_MIC_PAUSED_MSG);
             return;
           }
+          if (jarvisCallActive() && jarvisIsHangup(finalText) && !(jarvisPending && /^그만/.test(finalText.trim()))) { jarvisVoiceHangup(); return; }
           if (jarvisCallActive() && jarvisPending) {
             /* v76: 확인 카드는 말로 답한다 — 「응·보내」면 전달, 「아니·취소」면 취소 */
             var said = finalText.trim();
@@ -6461,6 +6468,7 @@
     var input = $('jarvisInput');
     var text = String(rawText != null ? rawText : (input && input.value) || '').trim();
     if (!text || S.jarvisBusy) return;
+    if (jarvisCallActive() && jarvisIsHangup(text)) { jarvisVoiceHangup(); return; }
     jarvisClearPending();
     if(jarvisListening||jarvisStarting)stopJarvisListen('send');
     jarvisCountdownClear();
@@ -7049,6 +7057,7 @@
     geminiListModels: geminiListModels, geminiPickChatModels: geminiPickChatModels, geminiPickTtsModels: geminiPickTtsModels, geminiStoreKey: geminiStoreKey,
     jarvisPickVoice: jarvisPickVoice, jarvisVoiceScore: jarvisVoiceScore, jarvisSpeechText: jarvisSpeechText, jarvisPcmToBuffer: jarvisPcmToBuffer, jarvisVoiceUi: jarvisVoiceUi,
     jarvisGemTtsOn: jarvisGemTtsOn, jarvisNowText: jarvisNowText, geminiBrainSystem: geminiBrainSystem, jarvisSpeakingNow: function () { return jarvisSpeaking; },
+    jarvisIsHangup: jarvisIsHangup, jarvisVoiceHangup: jarvisVoiceHangup,
     APP_VERSION: 'v78'
   };
 

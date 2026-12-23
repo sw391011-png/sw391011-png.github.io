@@ -494,6 +494,92 @@ def verdict(obs, shown_price=None):
     return out
 
 
+def md_day(iso):
+    """'2026-12-14' → '12월 14일'."""
+    try:
+        _, m, d = str(iso)[:10].split("-")
+        return f"{int(m)}월 {int(d)}일"
+    except ValueError:
+        return str(iso)
+
+
+BUY_MIN_DAYS = 7   # 이보다 기록이 짧으면 '살까 기다릴까'는 판단을 미룬다(가격 패턴을 말하기엔 짧음)
+
+
+def buy_advice(obs, judge):
+    """상품 기록 페이지의 '지금 사도 될까?' 칸에 쓸 판단.
+
+    기록한 표시가(obs)만 쓴다. 기록이 12월 5일부터라 '3개월 최저' 같은 말은 쓰지 않고,
+    앞으로 내려갈지는 예측하지 않는다. 판정 낱말(싸요/보통/비싸요)은 verdict()와 같은 기준을 따른다.
+    """
+    vals = [v for _, v in obs]
+    n = len(vals)
+    if n < 2:
+        return None
+    cur, lo, hi = vals[-1], min(vals), max(vals)
+    lo_day = md_day(next(d for d, v in obs if v == lo))
+    cheaper_days = sum(1 for v in vals[:-1] if v < cur)
+    changes = [obs[i][0] for i in range(1, n) if vals[i] != vals[i - 1]]
+    facts = [f"기록 {n}일"]
+    if changes:
+        facts.append(f"가격이 바뀐 날 {len(changes)}번")
+        facts.append(f"마지막 변동 {md_day(changes[-1])}")
+    else:
+        facts.append("가격 변동 없음")
+    out = {"facts": " · ".join(facts), "since": md_day(obs[0][0])}
+    if not judge:
+        out.update(action="hold", head="판단을 쉬어요",
+                   text="오늘 보이는 가격이 아직 기록에 들어가지 않아 판정하지 않았어요. 내일 아침 갱신 뒤 다시 확인해 주세요.")
+        return out
+    if n < BUY_MIN_DAYS:
+        out.update(action="hold", head="아직 판단하기 일러요",
+                   text=f"기록이 {n}일뿐이라 가격이 자주 바뀌는 상품인지 아직 알 수 없어요. 기록이 {BUY_MIN_DAYS}일 쌓이면 판단해 드려요.")
+        return out
+    if lo == hi:
+        out.update(action="any", head="기다려도 내려간다는 기록은 없어요",
+                   text=f"{n}일 동안 {won(cur)} 그대로였어요. 기록 중 더 싼 날이 없었으니, 기다린다고 싸진다는 근거는 아직 없어요.")
+    elif judge["lowest"]:
+        same = sum(1 for v in vals if v == lo)
+        out.update(action="buy", head="지금 사기 좋아요",
+                   text=f"지금 {won(cur)}은 기록 중 최저가예요. 기록한 {n}일 중 {same}일이 이 가격이었고, "
+                        f"가장 비쌀 때({won(hi)})보다 {won(hi - cur)} 싸요.")
+    elif judge["level"] == "cheap":
+        near = (cur - lo) < cur * 0.01   # 최저와 1% 안쪽이면 '거의 같아요'
+        out.update(action="buy", head="지금 사기 좋은 편이에요",
+                   text=(f"{judge['text']}. 기록 중 최저({lo_day} {won(lo)})와 거의 같아요." if near else
+                         f"{judge['text']}. 다만 기록 중 최저는 {lo_day}의 {won(lo)}으로 지금보다 {won(cur - lo)} 쌌어요."))
+    elif judge["level"] == "pricey":
+        out.update(action="wait", head="급하지 않으면 기다려 보세요",
+                   text=f"{judge['text']}. 기록한 {n}일 중 {cheaper_days}일은 지금보다 쌌고, "
+                        f"가장 쌀 때는 {lo_day}의 {won(lo)}이었어요.")
+    else:
+        out.update(action="lean" if cheaper_days else "any",
+                   head="급하지 않으면 기다려 볼 만해요" if cheaper_days else "지금 사도 무난해요",
+                   text=(f"{judge['text']}. 기록한 {n}일 중 {cheaper_days}일은 지금보다 쌌고, "
+                         f"가장 쌀 때는 {lo_day}의 {won(lo)}이었어요.") if cheaper_days else
+                        f"{judge['text']}. 기록 중 지금보다 싼 날은 없었어요.")
+    return out
+
+
+BUY_CLASS = {"buy": "is-cheap", "wait": "is-pricey", "lean": "is-normal", "any": "is-normal", "hold": "is-normal"}
+BUY_WORD = {"buy": "사도 좋아요", "wait": "기다려 보기", "lean": "서두를 필요 없음", "any": "언제 사도 비슷",
+            "hold": "판단 보류"}
+
+
+def buy_advice_html(a):
+    """'지금 사도 될까?' 칸. 판단이 없으면 빈 문자열."""
+    if not a:
+        return ""
+    return (f'<div class="rk-buy" role="note" aria-label="지금 사도 될까?">'
+            f'<p class="rk-buy-q">지금 사도 될까?</p>'
+            f'<p class="rk-verdict {BUY_CLASS[a["action"]]}"><b>{BUY_WORD[a["action"]]}</b> '
+            f'<span>{escape(a["head"])}</span></p>'
+            f'<p class="rk-buy-why">{escape(a["text"])}</p>'
+            f'<p class="rk-buy-facts">{escape(a["facts"])}</p>'
+            f'<p class="rk-buy-note">랭킹킹이 {escape(a["since"])}부터 매일 아침 본 표시가 기록만으로 낸 참고 판단이에요. '
+            '쿠폰·카드 할인과 앞으로의 행사 일정은 반영하지 않아요.</p></div>')
+
+
 def verdict_html(v, *, short=False):
     """판정 한 줄. short 는 목록 카드용(판정 낱말 + 짧은 이유)."""
     if not v:
@@ -674,7 +760,7 @@ def page(path, title, description, content, *, ranking=False, jsonld="", image=N
     og_image = image or OG_IMAGE
     og_alt = image_alt or OG_IMAGE_ALT
     nav = " ".join(link(url, label) for url, label in NAV.items() if url != path)
-    extra_css = f'\n  <link rel="stylesheet" href="{BASE}malls/rankings.css?v=11">' if ranking else ""
+    extra_css = f'\n  <link rel="stylesheet" href="{BASE}malls/rankings.css?v=12">' if ranking else ""
     body_class = ' class="mall-ranking"' if ranking else ""
     heading = "" if ranking else f"\n    <h1>{escape(title.split(' | ')[0])}</h1>"
     ld_block = f"\n  {jsonld}" if jsonld else ""
@@ -2398,13 +2484,13 @@ def _vs_analysis_html(pair, keys, rank_a, rank_b, label, tab_label=""):
         if pa == pb:
             parts.append(f"두 상품의 표시가는 {won(pa)}으로 같습니다.")
         else:
-            ch = "1위" if pa < pb else f"{rank_b}위"
+            ch = f"{rank_a}위" if pa < pb else f"{rank_b}위"
             parts.append(f"표시가는 {ch} 상품이 {won(abs(pa - pb))} 더 쌉니다.")
     ra, rb = num(a.get("reviews")), num(b.get("reviews"))
     if ra or rb:
-        parts.append(f"후기 수는 {'1위' if ra >= rb else f'{rank_b}위'} 상품이 {'많습니다' if ra != rb else '같습니다'} ({ra:,}개 vs {rb:,}개).")
+        parts.append(f"후기 수는 {f'{rank_a}위' if ra >= rb else f'{rank_b}위'} 상품이 {'많습니다' if ra != rb else '같습니다'} ({ra:,}개 vs {rb:,}개).")
     if a.get("rating") or b.get("rating"):
-        parts.append(f"평점은 1위 {a.get('rating') or '—'} vs {rank_b}위 {b.get('rating') or '—'}입니다.")
+        parts.append(f"평점은 {rank_a}위 {a.get('rating') or '—'} vs {rank_b}위 {b.get('rating') or '—'}입니다.")
     if aa["n"] and ab["n"]:
         parts.append(f"가격 기록은 최대 {max(aa['n'], ab['n'])}일 치가 있으며, 7일 전과 비교한 변동은 표에 적었습니다.")
     else:
@@ -2413,13 +2499,13 @@ def _vs_analysis_html(pair, keys, rank_a, rank_b, label, tab_label=""):
         ("어느 쪽이 더 싼가요?",
          f"표시가는 {fa[0]} {won(pa)} vs {fb[0]} {won(pb)}입니다." if pa and pb else "가격 정보가 없는 상품이 있습니다."),
         ("최근 가격은 어떻게 움직였나요?",
-         f"1위 상품은 {_hist_d7(aa)}, {rank_b}위 상품은 {_hist_d7(ab)}입니다. 7일 전 기록이 없으면 임의로 비교하지 않습니다."),
+         f"{rank_a}위 상품은 {_hist_d7(aa)}, {rank_b}위 상품은 {_hist_d7(ab)}입니다. 7일 전 기록이 없으면 임의로 비교하지 않습니다."),
         ("순위 기록은 어떤가요?",
-         f"1위 상품은 {_hist_rank(aa)}, {rank_b}위 상품은 {_hist_rank(ab)}입니다. 순위 기록은 랭킹킹이 쌓은 날짜 수만큼만 말합니다."),
+         f"{rank_a}위 상품은 {_hist_rank(aa)}, {rank_b}위 상품은 {_hist_rank(ab)}입니다. 순위 기록은 랭킹킹이 쌓은 날짜 수만큼만 말합니다."),
         ("두 상품의 평점과 후기는 어떤가요?",
-         f"평점은 1위 {a.get('rating') or '—'} vs {rank_b}위 {b.get('rating') or '—'}, 후기 수는 {ra:,}개 vs {rb:,}개입니다. 평점·후기 수는 각 몰이 공개한 값만 옮겼습니다."),
+         f"평점은 {rank_a}위 {a.get('rating') or '—'} vs {rank_b}위 {b.get('rating') or '—'}, 후기 수는 {ra:,}개 vs {rb:,}개입니다. 평점·후기 수는 각 몰이 공개한 값만 옮겼습니다."),
         ("이 비교는 어떤 기준인가요?",
-         f"{label} 공식 랭킹({tab_label})에서 1위와 같은 분류의 다음 순위 상품을 나란히 놓았습니다. 가격은 매일 아침 관측한 표시가라 쿠폰·배송비·옵션 차이는 반영되지 않았습니다."),
+         f"{label} 공식 랭킹({tab_label})에서 같은 종류 낱말을 가진 두 상품 가운데 순위가 가장 높은 짝을 나란히 놓았습니다. 가격은 매일 아침 관측한 표시가라 쿠폰·배송비·옵션 차이는 반영되지 않았습니다."),
         ("가격 비교에 배송비가 포함되나요?",
          "각 몰 랭킹에 표시된 상품 가격만 옮겼습니다. 쿠폰·회원 등급·배송비·옵션은 빠져 있으니 결제 전 각 몰에서 확인하세요."),
     ]
@@ -2440,6 +2526,81 @@ VS_DIR = "vs"
 
 def _vs_cell(v):
     return escape(str(v)) if v not in (None, "") else "—"
+
+
+# 같은 '종류'로 볼 상품 낱말(긴 낱말 먼저). 이름에 같은 종류 낱말이 있는 상품끼리만 맞붙인다.
+VS_TYPE_GROUPS = [
+    ("화장지", ("화장지", "롤화장지", "두루마리")), ("티슈", ("티슈", "미용티슈", "물티슈")),
+    ("생수", ("생수", "샘물", "미네랄워터", "워터")), ("우유", ("우유", "밀크")), ("두부", ("두부",)),
+    ("라면", ("라면",)), ("감귤", ("감귤", "귤", "한라봉", "레드향", "천혜향")), ("딸기", ("딸기",)),
+    ("사과", ("사과",)), ("쌀", ("쌀", "백미", "현미")), ("김", ("김밥용 김", "도시락김", "조미김", "구운 김")),
+    ("견과", ("너츠", "견과", "아몬드", "호두")), ("돼지고기", ("삼겹살", "목살", "항정살", "우삼겹")),
+    ("한우", ("한우", "등심", "채끝", "안심", "스테이크")), ("피자", ("피자",)), ("케이크", ("케이크", "케익")),
+    ("초콜릿", ("초콜릿", "초코")), ("커피", ("커피", "원두", "캡슐")), ("비타민", ("비타민", "유산균", "오메가")),
+    ("세럼", ("세럼", "앰플", "에센스")), ("토너", ("토너", "스킨")), ("크림", ("수분크림", "크림")),
+    ("핸드크림", ("핸드크림",)), ("마스크팩", ("마스크팩", "스킨팩", "시트팩", "마스크")), ("패드", ("토너패드", "패드")),
+    ("선크림", ("선크림", "선케어", "선스틱")), ("클렌저", ("클렌징", "폼클렌저", "클렌저")),
+    ("향수", ("향수", "퍼퓸", "오 드 퍼퓸", "오드퍼퓸")), ("립", ("립밤", "립스틱", "립틴트", "립글로스")),
+    ("샴푸", ("샴푸", "트리트먼트", "컨디셔너")),
+    ("패딩", ("패딩", "다운", "눕시", "푸퍼")), ("아우터", ("자켓", "재킷", "점퍼", "블루종", "파카")),
+    ("코트", ("코트",)), ("니트", ("니트", "스웨터", "가디건")), ("상의", ("터틀넥", "크루넥", "U넥", "티셔츠", "맨투맨", "후드")),
+    ("하의", ("팬츠", "바지", "레깅스", "슬랙스", "청바지", "조거")), ("잠옷", ("파자마", "잠옷")),
+    ("양말", ("양말", "삭스")), ("신발", ("운동화", "스니커즈", "러닝화", "부츠", "슬리퍼", "올스타", "보메로", "페가수스", "타즈")),
+    ("소파", ("소파",)), ("침대", ("침대", "매트리스", "프레임")), ("수납장", ("붙박이장", "옷장", "수납장", "서랍장")),
+    ("책상", ("책상", "테이블", "식탁")), ("의자", ("의자", "체어")),
+    ("스마트폰", ("갤럭시 Z", "갤럭시 S", "갤럭시 A", "아이폰", "자급제")), ("태블릿", ("갤럭시 탭", "아이패드", "태블릿")),
+    ("이어폰", ("버즈", "이어폰", "헤드폰", "에어팟")), ("워치", ("워치",)), ("노트북", ("노트북", "갤럭시 북")),
+    ("TV", ("TV", "티비")), ("냉장고", ("냉장고",)), ("세탁기", ("세탁기", "건조기")), ("청소기", ("청소기",)),
+    ("eSIM", ("eSIM", "이심", "유심", "e심")), ("상품권", ("상품권", "기프트카드", "모바일교환권")),
+    ("비닐봉투", ("비닐봉투", "봉투", "비닐백", "지퍼백")), ("테이프", ("테이프",)), ("스푼·수저", ("젓가락", "숟가락", "수저", "스푼")),
+    ("인형", ("인형", "말랑이")), ("안테나", ("안테나",)), ("충전기", ("충전기", "케이블", "보조배터리")),
+]
+VS_TYPE_WORDS = sorted(((w, g) for g, ws in VS_TYPE_GROUPS for w in ws), key=lambda x: -len(x[0]))
+_VS_SHORT = {"김", "쌀", "귤", "TV", "초코", "다운", "스킨", "워치", "후드", "봉투", "프레임", "워터", "마스크", "패드", "크림", "밀크"}
+
+
+def vs_types(name):
+    """상품 이름에서 '종류' 묶음 이름들을 뽑는다. 짧은 낱말은 낱말 첫머리에서만 인정한다."""
+    n = re.sub(r"\[[^\]]*\]|\([^)]*\)", " ", str(name or ""))
+    found = set()
+    for w, g in VS_TYPE_WORDS:
+        if g in found:
+            continue
+        pat = re.escape(w)
+        if w in _VS_SHORT:
+            pat = r"(?:^|[\s/,+·)\]])" + pat + (r"(?![가-힣])" if len(w) == 1 else "")
+        if re.search(pat, n, re.I):
+            found.add(g)
+    if "핸드크림" in found:   # '퍼퓸 핸드크림'은 향수가 아니라 핸드크림
+        found -= {"향수", "크림"}
+    return found
+
+
+def vs_same_item(a, b):
+    """같은 상품의 옵션·색만 다른 짝(갤럭시 Z 폴드8 vs 갤럭시 Z 폴드8 전용컬러)이면 True."""
+    ka, kb = season_name_key(a.get("name")), season_name_key(b.get("name"))
+    return bool(ka and kb and (ka == kb or ka in kb or kb in ka))
+
+
+def vs_pick_pair(ranked, books=False):
+    """순위가 가장 높은 상품부터 보면서, 같은 종류 낱말을 가진 다음 순위 상품이 있으면 그 짝을 고른다.
+
+    돌려주는 값: (rank_a, a, rank_b, b, 종류 이름) 또는 None(오늘은 같은 종류 맞수가 없음)."""
+    def kinds(p):
+        cat = p.get("category") if isinstance(p.get("category"), dict) else {}
+        return {"책"} if books or str(cat.get("large") or "") == "도서" else vs_types(p.get("name"))
+    typed = [(r, p, kinds(p)) for r, p in ranked]
+    for i, (ra, a, ta) in enumerate(typed):
+        if not ta:
+            continue
+        for rb, b, tb in typed[i + 1:]:
+            common = ta & tb
+            if common and not vs_same_item(a, b):
+                return ra, a, rb, b, sorted(common)[0]
+    return None
+
+
+VS_MADE = set()
 
 
 def vs_pages():
@@ -2464,32 +2625,35 @@ def vs_pages():
         ranked = [(r, p) for r, p in ranked if p and p.get("type") != "vehicle"]
         if len(ranked) < 2:
             continue
-        # 1위와 같은 대분류에서 가장 순위가 높은 상품을 맞수로 고른다(없으면 2위). 과메기 vs eSIM 같은 엉뚱한 비교를 줄인다.
-        (rank_a, a), rest = ranked[0], ranked[1:]
-        cat_a = str((a.get("category") or {}).get("large") or "") if isinstance(a.get("category"), dict) else ""
-        same = [(r, p) for r, p in rest if cat_a and isinstance(p.get("category"), dict)
-                and str(p["category"].get("large") or "") == cat_a]
-        rank_b, b = (same or rest)[0]
-        cat_note = f"같은 '{cat_a}' 분류에서 순위가 가장 높은 상품" if same else "바로 아래 순위 상품"
+        pick = vs_pick_pair(ranked, books=key in ("aladin", "yes24", "kyobo"))
+        if not pick:
+            # 오늘은 같은 종류끼리 붙일 짝이 없다 → 엉뚱한 비교 대신 몰 랭킹으로 넘긴다(옛 주소 404 방지, 검색 제외).
+            OUTPUT[f"{VS_DIR}/{key}.html"] = redirect_page(
+                site_url("malls/" + key + ".html"), mall["label"],
+                title=f"{escape(mall['label'])} 인기순위 — 오늘은 같은 종류 맞수가 없어요 | 랭킹킹",
+                body=f'오늘은 같은 종류끼리 비교할 짝이 없어 <a href="{escape(site_url("malls/" + key + ".html"))}">{escape(mall["label"])} 인기순위</a>로 옮깁니다.')
+            continue
+        rank_a, a, rank_b, b, kind = pick
+        cat_note = f"같은 '{kind}' 종류에서 그다음으로 순위가 높은 상품"
         pair = [a, b]
         label = mall["label"]
         tab_label = tab.get("label") or ""
         day = title_date(mall["meta"].get("updatedAt"))
         path = f"{VS_DIR}/{key}.html"
         canonical = BASE + path
-        title = f"{short(a['name'], 18)} vs {short(b['name'], 18)} — {label} 비교 | 랭킹킹"
+        title = f"{short(a['name'], 18)} vs {short(b['name'], 18)} — {label} {kind} 비교 | 랭킹킹"
         pa, pb = num(a.get("price")), num(b.get("price"))
         facts = []
         if pa > 0 and pb > 0:
             if pa == pb:
                 facts.append(f"두 상품 가격은 {won(pa)}으로 같아요.")
             else:
-                facts.append(f"{'1위' if pa < pb else f'{rank_b}위'} 상품이 {won(abs(pa - pb))} 더 싸요.")
+                facts.append(f"{f'{rank_a}위' if pa < pb else f'{rank_b}위'} 상품이 {won(abs(pa - pb))} 더 싸요.")
         ra, rb = num(a.get("reviews")), num(b.get("reviews"))
         if ra > 0 or rb > 0:
             if ra != rb:
-                facts.append(f"후기는 {'1위' if ra > rb else f'{rank_b}위'} 상품이 {max(ra, rb):,}개로 더 많아요.")
-        desc = (f"{label} {tab_label} 1위 {short(a['name'], 22)} vs {rank_b}위 {short(b['name'], 22)}. "
+                facts.append(f"후기는 {f'{rank_a}위' if ra > rb else f'{rank_b}위'} 상품이 {max(ra, rb):,}개로 더 많아요.")
+        desc = (f"{label} {tab_label} {kind} {rank_a}위 {short(a['name'], 22)} vs {rank_b}위 {short(b['name'], 22)}. "
                 f"가격·평점·후기·가격 기록을 나란히 비교했습니다. {day} 기준, 매일 갱신.")
         verdicts = []
         for p in pair:
@@ -2520,7 +2684,7 @@ def vs_pages():
             f'<span>{escape(short(p["name"], 50))}</span></th>' for p in pair)
         content = (
             f'<section class="ranking-hero"><h1>{escape(short(a["name"], 40))} vs {escape(short(b["name"], 40))}</h1>'
-            f'<p>{escape(label)} {escape(tab_label)} 1위와, {escape(cat_note)}({rank_b}위)을 나란히 놓았어요. {escape(" ".join(facts))}</p>'
+            f'<p>{escape(label)} {escape(tab_label)}에서 같은 종류({escape(kind)})끼리 맞붙였어요. {rank_a}위 상품과, {escape(cat_note)}({rank_b}위)을 나란히 놓았어요. {escape(" ".join(facts))}</p>'
             f'<p>{escape(day)} 관측 기준 · 표시가와 몰이 공개한 평점·후기 수만 옮겼고, 쿠폰·배송비·옵션은 빠져 있어요.</p>'
             f'<p class="ranking-links">{link("malls/" + key + ".html", label + " 인기순위 TOP 30")} · '
             f'{link(VS_DIR + "/", "다른 몰 인기상품 A vs B")} · {link(COMPARE_DIR + "/", "같은 상품 몰별 최저가 비교")}</p></section>'
@@ -2545,24 +2709,25 @@ def vs_pages():
             ],
         }))
         LAST_MOD[path] = str(mall["meta"].get("updatedAt") or "")[:10] or kst_now().date().isoformat()
-        made.append({"key": key, "label": label, "a": a, "b": b, "rb": rank_b, "path": path})
+        made.append({"key": key, "label": label, "a": a, "b": b, "ra": rank_a, "rb": rank_b, "kind": kind, "path": path})
+        VS_MADE.add(path)
     if not made:
         return made
     cards = "".join(
         f'<li class="rk-card"><a href="{escape(site_url(m["path"]))}">'
         + thumb_html(m["a"].get("image"), m["a"]["name"], emoji=mall_badge(m["key"]), kind="rk-thumb--card")
         + '<span class="rk-card-body">'
-        f'<span class="rk-card-badge">{escape(m["label"])} 1위 vs {m["rb"]}위</span>'
+        f'<span class="rk-card-badge">{escape(m["label"])} · {escape(m["kind"])} {m["ra"]}위 vs {m["rb"]}위</span>'
         f'<span class="rk-card-title">{escape(short(m["a"]["name"], 30))} vs {escape(short(m["b"]["name"], 30))}</span>'
         f'<span class="rk-card-meta">{escape(value_label(m["a"]))} vs {escape(value_label(m["b"]))}</span>'
         '</span></a></li>' for m in made)
     month = title_month(data("index").get("updatedAt"))
-    page(f"{VS_DIR}/", f"인기상품 A vs B 비교 — {len(made)}개 쇼핑몰 1위와 맞수 ({month}) | 랭킹킹",
-         f"다이소·올리브영·무신사 등 {len(made)}개 쇼핑몰의 오늘 1위 상품과 같은 분류 맞수를 가격·평점·후기 수로 나란히 비교했습니다. 매일 아침 갱신됩니다.",
+    page(f"{VS_DIR}/", f"인기상품 A vs B 비교 — {len(made)}개 쇼핑몰 같은 종류 맞대결 ({month}) | 랭킹킹",
+         f"다이소·올리브영·무신사 등 {len(made)}개 쇼핑몰에서 오늘 순위가 높은 상품을 같은 종류 맞수와 가격·평점·후기 수로 나란히 비교했습니다. 매일 아침 갱신됩니다.",
          f'<section class="ranking-hero"><h1>인기상품 A vs B 비교 — {len(made)}개 쇼핑몰</h1>'
-         f'<p>몰마다 오늘 1위 상품과, 같은 분류에서 순위가 가장 높은 맞수를 골라 무엇이 더 싸고 후기가 많은지 나란히 놓았어요. 매일 아침 순위가 바뀌면 같이 바뀝니다.</p>'
+         f'<p>몰마다 오늘 순위가 높은 상품을 같은 종류(화장지는 화장지끼리, 소파는 소파끼리) 맞수와 짝지어 무엇이 더 싸고 후기가 많은지 나란히 놓았어요. 매일 아침 순위가 바뀌면 같이 바뀝니다.</p>'
          f'<p class="ranking-links">{link("total.html", "통합 랭킹 TOP 100")} · {link(COMPARE_DIR + "/", "같은 상품 몰별 최저가 비교")}</p></section>'
-         f'<section><h2>몰별 1위와 맞수</h2><ul class="rk-cards" role="list">{cards}</ul></section>',
+         f'<section><h2>몰별 같은 종류 맞대결</h2><ul class="rk-cards" role="list">{cards}</ul></section>',
          ranking=True)
     LAST_MOD[f"{VS_DIR}/"] = str(data("index").get("updatedAt") or "")[:10] or kst_now().date().isoformat()
     return made
@@ -2841,6 +3006,7 @@ def item_pages():
             f'{thumb_html(p.get("image"), name, emoji=mall_badge(key), kind="rk-thumb--lg", eager=True)}'
             f'<div><h1>{escape(name)} 가격·순위 기록</h1>'
             f'{three}'
+            f'{buy_advice_html(buy_advice(obs, judge))}'
             f'<p>{escape(c["ml"])}에서 {c["n"]}일 동안 매일 관측한 표시가입니다. '
             f'최저 {won(low)} · 최고 {won(high)} · 평균 {won(avg)} · 현재 {won(now)}</p>'
             f'{chicken_line}'
@@ -4643,7 +4809,7 @@ def home():
     paths += sorted(p for p in OUTPUT if p.startswith(COMPARE_DIR + "/") and not p.endswith("/"))
     if VS_DIR + "/" in OUTPUT:
         paths.append(VS_DIR + "/")
-        paths += sorted(p for p in OUTPUT if p.startswith(VS_DIR + "/") and not p.endswith("/"))
+        paths += sorted(VS_MADE)
     paths.append(ITEM_DIR + "/")
     # 기본 noindex 인 상품 페이지는 사이트맵에서 뺀다. 가격 기록이 7일 이상 쌓이고 가격이 움직인
     # 상품만 색인 허용·사이트맵 포함(색인 신호를 한 방향으로 맞춘다).
