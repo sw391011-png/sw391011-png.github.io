@@ -175,7 +175,7 @@ function esc(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 function pctClass(v) { return v > 0 ? 'up' : v < 0 ? 'down' : 'flat'; }
-function sourceName(src) { return src === 'upbit' ? '업비트' : src === 'bithumb' ? '빗썸' : src === 'coingecko' ? 'CoinGecko' : src === 'coinbase' ? 'Coinbase' : src === 'okx' ? 'OKX' : src === 'open.er-api' ? 'open.er-api' : src === 'upbit-usdt' ? '업비트 USDT' : src === 'alternative.me' ? 'Alternative.me' : (src || '—'); }
+function sourceName(src) { return src === 'upbit' ? '업비트' : src === 'bithumb' ? '빗썸' : src === 'coingecko' ? 'CoinGecko' : src === 'coinpaprika' ? 'CoinPaprika' : src === 'coinbase' ? 'Coinbase' : src === 'okx' ? 'OKX' : src === 'open.er-api' ? 'open.er-api' : src === 'upbit-usdt' ? '업비트 USDT' : src === 'alternative.me' ? 'Alternative.me' : (src || '—'); }
 function usdSourceLabel(src) { return src === 'coingecko' ? 'CoinGecko' : src === 'coinbase' ? 'Coinbase' : src === 'upbit-usdt' ? '업비트 USDT' : (src || '—'); }
 function fxSourceLabel(src) { return src === 'open.er-api' ? 'open.er-api(달러/원)' : src === 'upbit-usdt' ? '업비트 KRW-USDT' : (src || '—'); }
 function isMobile() { return window.matchMedia('(max-width: 899px)').matches; }
@@ -591,17 +591,19 @@ function updateMarketChips() {
   if (g && Number.isFinite(g.btcDom)) {
     $('#chipDom [data-value]').textContent = g.btcDom.toFixed(1) + '%';
     $('#chipDom [data-label]').textContent = Number.isFinite(g.ethDom) ? `ETH ${g.ethDom.toFixed(1)}%` : '시총 비중';
-    $('#chipDom').title = `CoinGecko 전체 시장 집계 · ${fmtStamp(g.at)} 기준${g.stale ? ' · 지연(캐시)' : ''} · BTC 도미넌스 ${g.btcDom.toFixed(1)}%${Number.isFinite(g.ethDom) ? ' / ETH ' + g.ethDom.toFixed(1) + '%' : ''}`;
+    $('#chipDom').title = `${sourceName(g.source)} 전체 시장 집계 · ${fmtStamp(g.at)} 기준${g.stale ? ' · 지연(캐시)' : (g.fallback ? ' · 대체' : '')} · BTC 도미넌스 ${g.btcDom.toFixed(1)}%${Number.isFinite(g.ethDom) ? ' / ETH ' + g.ethDom.toFixed(1) + '%' : ''}`;
   }
   if (g && Number.isFinite(g.mcapUsd) && g.mcapUsd > 0) {
     const rate = state.fx && state.fx.rate ? state.fx.rate : 0;
     $('#chipMcap [data-value]').textContent = rate ? fmtJo(g.mcapUsd * rate) : `$${(g.mcapUsd / 1e12).toFixed(2)}T`;
     const sub = $('#chipMcap [data-label]');
     if (Number.isFinite(g.mcapChange24h)) {
-      sub.textContent = `24h ${fmtPct(g.mcapChange24h)}${g.stale ? ' · 지연' : ''}`;
+      sub.textContent = `24h ${fmtPct(g.mcapChange24h)}${g.stale ? ' · 지연' : g.fallback ? ' · 대체' : ''}`;
       sub.className = 'mkt-sub ' + classOf(g.mcapChange24h);
+    } else {
+      sub.textContent = `전체 시가총액${g.fallback ? ' · ' + sourceName(g.source) : ''}`;
     }
-    $('#chipMcap').title = `CoinGecko 전체 시가총액 $${Math.round(g.mcapUsd).toLocaleString('en-US')} × 환율 ${fmtPrice(rate)}원 · ${fmtStamp(g.at)} 기준${g.stale ? ' · 지연(캐시)' : ''}`;
+    $('#chipMcap').title = `${sourceName(g.source)} 전체 시가총액 $${Math.round(g.mcapUsd).toLocaleString('en-US')} × 환율 ${fmtPrice(rate)}원 · ${fmtStamp(g.at)} 기준${g.stale ? ' · 지연(캐시)' : (g.fallback ? ' · 대체' : '')}`;
   }
   const b = state.breadth;
   if (b) {
@@ -1905,7 +1907,7 @@ function renderStatusSheet() {
   add('USD/KRW 환율', state.fx && state.fx.rate ? (state.fx.stale ? 'stale' : 'ok') : 'idle', state.fx ? fxSourceLabel(state.fx.source) : '—', state.fx ? state.fx.at : 0,
     state.fx && state.fx.source === 'upbit-usdt' ? '달러 대신 업비트 USDT 원화가(대체)' : '1시간 캐시');
   add('공포·탐욕 지수', state.fng ? (state.fng.stale ? 'stale' : 'ok') : 'idle', 'Alternative.me', state.fng ? state.fng.at : 0, '30분 갱신');
-  add('전체 시장(도미넌스·시총)', state.global ? (state.global.stale ? 'stale' : 'ok') : 'idle', 'CoinGecko', state.global ? state.global.at : 0, '12분 캐시');
+  add('전체 시장(도미넌스·시총)', state.global ? (state.global.stale ? 'stale' : state.global.fallback ? 'fallback' : 'ok') : 'idle', state.global ? sourceName(state.global.source) : 'CoinGecko', state.global ? state.global.at : 0, state.global && state.global.fallback ? 'CoinGecko 한도 시 대체 · 12분 캐시' : '12분 캐시');
   add('선물·청산', state.futuresAt ? fresh(state.futuresAt, 5 * 60 * 1000) : 'idle', 'OKX', state.futuresAt || 0, state.futuresLoaded ? 'OKX 한 거래소 기준' : '패널이 보일 때 호출');
 
   const bs = trade && trade.bookStatus ? trade.bookStatus() : null;
