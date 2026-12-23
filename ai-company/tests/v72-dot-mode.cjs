@@ -49,14 +49,16 @@ async function test(name,f){await f();n++}
   await test('Default mode remains local',()=>{const x=harness();assert.equal(x.a.jarvisDotMode(),false);x.a.jarvisSend('오늘 일정');assert.equal(x.a.jarvisPendingInfo(),null)});
   await test('No write when not connected',async()=>{const x=harness();x.a.S.token='';x.storage.set('aico72_dot_mode','1');x.a.jarvisSend('안녕');assert.equal(x.a.jarvisPendingInfo(),null);assert.equal(x.calls.length,0)});
   const id='BR-20261223-001', t=Date.now();
+  const req={id,from:'pickle',to:'dot',instructions:'[JARVIS_DOT_QUERY_V1]\n원문',status:'done'};
+  const res={requestId:id,from:'dot',to:'pickle',status:'done',summary:'확인된 답변',recordedBy:'dot',sourceComment:'https://github.com/sw391011-png/aico-office/pull/8#issuecomment-123'};
   for(const sender of core.IDS)await test('result identity: '+sender,()=>{
-    const a=harness().a;const b={dot:{items:[{id,status:'done'}]},results:{items:[{requestId:id,from:sender,summary:'확인된 답변'}]}};
+    const a=harness().a;const b={dot:{items:[req]},results:{items:[{...res,from:sender}]}};
     const row=a.jarvisDotReceipt(b,{dot:{ok:true,at:t},results:{ok:true,at:t}},id);assert.equal(Boolean(row),sender==='dot');
   });
   for(const status of ['pending','in_progress','failed','blocked','waiting_human','in_review','cancelled','done'])await test('result requires complete request '+status,()=>{
-    const a=harness().a;const b={dot:{items:[{id,status}]},results:{items:[{requestId:id,from:'dot',summary:'답변'}]}};
+    const a=harness().a;const b={dot:{items:[{...req,status}]},results:{items:[res]}};
     assert.equal(Boolean(a.jarvisDotReceipt(b,{dot:{ok:true,at:t},results:{ok:true,at:t}},id)),status==='done');
   });
-  for(const [label,from,req,delta] of [['wrong id','dot','BR-20261223-002',0],['missing source','',id,0],['stale','dot',id,200000]])await test(label,()=>{const a=harness().a;assert.equal(a.jarvisDotReceipt({dot:{items:[{id,status:'done'}]},results:{items:[{requestId:req,from,summary:'wrong'}]}},{dot:{ok:true,at:t},results:{ok:true,at:t-delta}},id),null)});
+  for(const [label,from,requestId,delta] of [['wrong id','dot','BR-20261223-002',0],['missing source','',id,0],['stale','dot',id,200000]])await test(label,()=>{const a=harness().a;assert.equal(a.jarvisDotReceipt({dot:{items:[req]},results:{items:[{...res,requestId,from,summary:'wrong'}]}},{dot:{ok:true,at:t},results:{ok:true,at:t-delta}},id),null)});
   console.log(n+' v72 Dot tests passed');
 })().catch(e=>{console.error(e);process.exitCode=1})
