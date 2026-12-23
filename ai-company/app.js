@@ -65,7 +65,12 @@
      실제 일은 Dot(하상슈)에게 넘긴다(멤버 이름이 없으면 기본 담당 Dot). 키가 없거나 빠른 대화를 끄면 v72~74 Dot 흐름 그대로.
      말귀 다듬기: 받아쓰기 오타·줄임말·별명(쥐피티=GPT, 하상슈=Dot, 으악이=뮤즈) 이해, 「그거·아까 그 일」을 앞 대화로 풀기,
      애매하면 추측하지 않고 짧은 되물음 하나. 대화 기억 6턴→12턴. 자비스 창에 지금 쓰는 두뇌(규칙·Gemini·Dot·빠른 대화) 표시.
-   · v76: 단톡 동화방 입력창 옆 「📖 동화」 버튼으로 연다.
+   · v76: 📞 통화 모드 — 「통화 시작」 한 번이면 끝낼 때까지 듣기→답→다시 듣기를 이어 간다. 조용하거나(no-speech)
+     브라우저가 듣기를 끊어도(aborted·network·무음 종료) 통화를 끝내지 않고 지킴이가 다시 듣는다. 말이 끝나면 0.7초 뒤
+     바로 보내고, 답을 읽은 뒤(읽기 실패·꺼짐이어도) 다시 듣는다. 확인 카드는 「응·보내」/「아니·취소」 말로 답한다.
+     3분 동안 말이 없으면 통화를 마친다. 통화 중엔 화면 꺼짐 방지(Wake Lock). 다시 들을 땐 권한 확인을 건너뛰어 빠르다.
+     빠른 대화(v75)나 통화 중이면 Dot 모드에서도 자동 전송. 받아쓰기 보정에 「자비스야」 부름말·하상슈 변형 추가.
+   · v77: 단톡 동화방 입력창 옆 「📖 동화」 버튼으로 연다.
    ========================================================================= */
 (function () {
   'use strict';
@@ -4246,6 +4251,10 @@
   var JARVIS_CONTEXT_KEY = 'aico68_context_optin';
   var JARVIS_HANDSFREE_KEY = 'aico68_handsfree';
   var jarvisHandsFreeArmed=false, jarvisResumeTimer=null, jarvisTalkEpoch=0;
+  var JARVIS_CALL_SEND_MS=700, JARVIS_CALL_IDLE_MS=180000, JARVIS_CALL_WATCH_MS=1200;
+  var jarvisCallWatch=null, jarvisCallLastVoice=0, jarvisWakeLock=null;
+  var JARVIS_YES_RE=/^(?:응|어|네|예|그래|좋아|보내|전달|확인|오케이|ok|ㅇㅇ|진행|해\s?줘|그렇게\s?해)/i;
+  var JARVIS_NO_RE=/^(?:아니|아냐|취소|됐어|하지\s?마|그만|멈춰)/;
   var jarvisSpeaking=false, jarvisMicBlocked=false;
   var JARVIS_TRACK_MS = 20000;
   var jarvisInstallPrompt=null;
@@ -4414,9 +4423,23 @@
   }
   function jarvisContextOn() { return ls(JARVIS_CONTEXT_KEY, '0') === '1'; }
   function jarvisHandsFreeOn(){return ls(JARVIS_HANDSFREE_KEY,'0')==='1';}
-  function jarvisVoiceButton(){var b=$('jarvisVoiceStart');if(b){b.textContent=jarvisHandsFreeArmed?'⏹ 대화 종료':'🎙 대화 시작';b.setAttribute('aria-pressed',jarvisHandsFreeArmed?'true':'false');b.setAttribute('aria-label',jarvisHandsFreeArmed?'대화 이어 듣기 종료':'마이크로 대화 시작');}}
-  function jarvisDisarmVoice(){jarvisHandsFreeArmed=false;jarvisTalkEpoch++;if(jarvisResumeTimer)clearTimeout(jarvisResumeTimer);jarvisResumeTimer=null;if(jarvisSendTimer)jarvisCountdownClear();jarvisVoiceButton();}
-  function jarvisStartConversation(){if(jarvisHandsFreeArmed){jarvisDisarmVoice();stopJarvisListen('close');jarvisCountdownClear();jarvisTtsStop();jarvisMsg('대화를 종료했어요.');return;}if(!voiceInputSupported()||!ttsSupported()){jarvisMsg(JARVIS_MIC_BLOCKED_MSG);return;}lsset(JARVIS_HANDSFREE_KEY,'1');lsset(JARVIS_TTS_KEY,'1');if($('jarvisHandsFree'))$('jarvisHandsFree').checked=true;if($('jarvisTts'))$('jarvisTts').checked=true;jarvisHandsFreeArmed=true;jarvisVoiceButton();startJarvisListen(false);}
+  function jarvisCallActive(){return jarvisHandsFreeArmed&&jarvisHandsFreeOn();}
+  function jarvisWakeLockOn(){try{if(navigator.wakeLock&&navigator.wakeLock.request&&!jarvisWakeLock&&!document.hidden)navigator.wakeLock.request('screen').then(function(l){jarvisWakeLock=l;if(l&&l.addEventListener)l.addEventListener('release',function(){if(jarvisWakeLock===l)jarvisWakeLock=null;});}).catch(function(){});}catch(e){}}
+  function jarvisWakeLockOff(){var l=jarvisWakeLock;jarvisWakeLock=null;try{if(l&&l.release)l.release();}catch(e){}}
+  /* v76: 통화 지킴이 — 통화 중 듣기가 끊기면 조용히 다시 듣는다. 3분 동안 말이 없으면 통화를 마친다. */
+  function jarvisCallTick(){
+    if(!jarvisCallActive()||!S.jarvisOpen){jarvisCallStop();return;}
+    if(document.hidden)return;
+    if(!jarvisWakeLock)jarvisWakeLockOn();
+    if(jarvisListening||jarvisStarting||jarvisSpeaking||S.jarvisBusy||jarvisSendTimer||jarvisResumeTimer)return;
+    if(jarvisCallLastVoice&&Date.now()-jarvisCallLastVoice>JARVIS_CALL_IDLE_MS){jarvisDisarmVoice();jarvisMsg('3분 동안 말씀이 없어서 통화를 마쳤어요. 📞 통화 시작으로 다시 이어 갈 수 있어요.');return;}
+    startJarvisListen(true);
+  }
+  function jarvisCallStart(){jarvisCallLastVoice=Date.now();jarvisWakeLockOn();if(!jarvisCallWatch)jarvisCallWatch=setInterval(jarvisCallTick,JARVIS_CALL_WATCH_MS);}
+  function jarvisCallStop(){if(jarvisCallWatch){clearInterval(jarvisCallWatch);jarvisCallWatch=null;}jarvisWakeLockOff();}
+  function jarvisVoiceButton(){var b=$('jarvisVoiceStart');if(b){b.textContent=jarvisHandsFreeArmed?'📞 통화 끝내기':'📞 통화 시작';b.setAttribute('aria-pressed',jarvisHandsFreeArmed?'true':'false');b.setAttribute('aria-label',jarvisHandsFreeArmed?'자비스와 통화 끝내기':'자비스와 통화하듯 이어서 대화 시작');}}
+  function jarvisDisarmVoice(){jarvisHandsFreeArmed=false;jarvisCallStop();jarvisTalkEpoch++;if(jarvisResumeTimer)clearTimeout(jarvisResumeTimer);jarvisResumeTimer=null;if(jarvisSendTimer)jarvisCountdownClear();jarvisVoiceButton();}
+  function jarvisStartConversation(){if(jarvisHandsFreeArmed){jarvisDisarmVoice();stopJarvisListen('close');jarvisCountdownClear();jarvisTtsStop();jarvisMsg('통화를 끝냈어요.');return;}if(!voiceInputSupported()||!ttsSupported()){jarvisMsg(JARVIS_MIC_BLOCKED_MSG);return;}lsset(JARVIS_HANDSFREE_KEY,'1');lsset(JARVIS_TTS_KEY,'1');if($('jarvisHandsFree'))$('jarvisHandsFree').checked=true;if($('jarvisTts'))$('jarvisTts').checked=true;jarvisHandsFreeArmed=true;jarvisVoiceButton();jarvisCallStart();startJarvisListen(false);}
   function jarvisResumeVoice(epoch){if(!jarvisHandsFreeArmed||!jarvisHandsFreeOn()||!S.jarvisOpen||S.jarvisBusy||jarvisPending||!voiceInputSupported()||document.hidden||epoch!==jarvisTalkEpoch)return; if(jarvisResumeTimer)clearTimeout(jarvisResumeTimer);jarvisResumeTimer=setTimeout(function(){jarvisResumeTimer=null;if(epoch===jarvisTalkEpoch&&jarvisHandsFreeArmed&&S.jarvisOpen&&!S.jarvisBusy&&!jarvisPending&&!jarvisListening&&!jarvisStarting&&!document.hidden)startJarvisListen(true);},350);}
   function speechRecCtor() { return window.SpeechRecognition || window.webkitSpeechRecognition || null; }
   function voiceInputSupported() { return !!speechRecCtor(); }
@@ -4810,6 +4833,7 @@
       u.onend = function () {
         if (epoch !== jarvisTalkEpoch) return;
         jarvisSpeaking = false; setJarvisMicUi();
+        if (jarvisCallActive()) jarvisCallLastVoice = Date.now();
         if (S.jarvisOpen) { jarvisMsg(''); jarvisResumeVoice(epoch); }
       };
       u.onerror = function (ev) {
@@ -4817,6 +4841,7 @@
         jarvisSpeaking = false; setJarvisMicUi();
         var code = (ev && ev.error) || '';
         if (code === 'interrupted' || code === 'canceled') return;   /* 우리가 cancel()한 발화는 오류가 아니다 */
+        if (jarvisCallActive()) { jarvisCallLastVoice = Date.now(); return; }   /* v76: 읽기가 실패해도 통화는 이어 간다(지킴이가 다시 듣는다) */
         jarvisDisarmVoice();
         if (S.jarvisOpen) jarvisMsg('자동 대화를 멈췄어요. 마이크 버튼으로 다시 시작할 수 있어요.');
       };
@@ -4879,6 +4904,8 @@
   function speechFix(text) {
     var s = String(text == null ? '' : text);
     if (!s) return '';
+    s = s.replace(/^\s*(?:자비스|쟈비스|자비쓰)(?:야|아)?[\s,.!]+/, '');   /* v76: 부름말은 떼고 알아듣는다 */
+    s = s.replace(/하\s*상\s*(?:수|쓰|슈|수야)(?=야|아|한테|에게|가|는|도|랑|와|하고|만|에|$|\s)/g, '하상슈');
     s = s.replace(/랭킹\s*킹/g, '랭킹킹');
     s = s.replace(/안티\s*그래비티/g, '안티그래비티');
     s = s.replace(/(^|\s)(?:지피티|쥐피티)(?=이|한테|에게|가|는|도|랑|와|하고|만|에|$|\s*$)/g, '$1GPT');
@@ -4986,7 +5013,7 @@
   function jarvisCountdownActive() { return !!jarvisSendTimer; }
   function jarvisAutoSendTry(opts) {
     opts = opts || {};
-    if(jarvisDotMode())return false;
+    if(jarvisDotMode()&&!jarvisCallActive()&&!jarvisFastTalkOn())return false;
     if (!jarvisAutoSendOn() && !(jarvisHandsFreeOn() && jarvisHandsFreeArmed)) return false;
     if (jarvisSendTimer) return true;   /* 이미 카운트다운 중이면 두 번 예약하지 않는다 */
     var input = $('jarvisInput');
@@ -5056,7 +5083,7 @@
         r.onstart = function () {
           if (jarvisRecog !== r) return;
           jarvisStarting = false; jarvisListening = true; setJarvisMicUi();
-          jarvisMsg('🎙️ 듣고 있어요. 말씀하세요… (멈추려면 ⏹️)');
+          jarvisMsg(jarvisCallActive()?'📞 통화 중 · 말씀하세요 (끝내려면 「통화 끝내기」)':'🎙️ 듣고 있어요. 말씀하세요… (멈추려면 ⏹️)');
         };
         /* v69: resultIndex부터 읽어 finalText에 누적하고, 겹쳐 오는 접두사는 speechStripDup으로 떼어 낸다.
            v68처럼 매 이벤트 results[0]부터 다시 만들면 안드로이드 크롬이 앞 조각만 보낼 때 앞 문장이 날아가고,
@@ -5084,6 +5111,7 @@
             }
           }
           if (!changed) return;
+          jarvisCallLastVoice = Date.now();
           var interimFixed = speechStripDup(finalText, interimText);
           var spoken = speechJoin(finalText, interimFixed);
           if (input) { input.value = jarvisDotMode()?speechJoin(baseText,spoken):speechFix(speechJoin(baseText, spoken)); jarvisAutoGrow(); }
@@ -5092,8 +5120,10 @@
           if (jarvisRecog !== r) return;
           jarvisStarting = false; jarvisListening = false;
           if (r.__aicoManualStop || r.__aicoClose) { setJarvisMicUi(); if (r.__aicoManualStop && !r.__aicoClose) jarvisMsg(''); return; }
-          hadError = true; jarvisDisarmVoice();
           var code = (ev && ev.error) || '';
+          /* v76: 통화 중에는 조용함·끊김·일시적 네트워크 오류로 통화를 끝내지 않는다 — 지킴이가 다시 듣는다 */
+          if (jarvisCallActive() && (code === 'no-speech' || code === 'aborted' || code === 'network')) { hadError = true; setJarvisMicUi(); if (code === 'network') jarvisMsg('📞 연결이 잠깐 끊겼어요. 다시 듣는 중…'); return; }
+          hadError = true; jarvisDisarmVoice();
           if (code === 'not-allowed' || code === 'service-not-allowed') { jarvisMicBlocked = true; jarvisMsg(JARVIS_MIC_DENIED_MSG); }
           else if (code === 'no-speech') jarvisMsg('🎙️ 소리가 안 들렸어요. 마이크를 한 번 더 눌러 주세요.');
           else if (code === 'aborted') { jarvisMicBlocked = false; jarvisMsg(''); }
@@ -5112,9 +5142,17 @@
           if (hadError) return;   /* 오류 안내문은 onerror가 이미 띄웠다 */
           var hasFinal = !!finalText.trim();
           if (!hasFinal) {
+            if (jarvisCallActive()) return;   /* v76: 통화 중엔 지킴이가 조용히 다시 듣는다 */
             if (!wasManual) jarvisMsg(JARVIS_MIC_PAUSED_MSG);
             return;
           }
+          if (jarvisCallActive() && jarvisPending) {
+            /* v76: 확인 카드는 말로 답한다 — 「응·보내」면 전달, 「아니·취소」면 취소 */
+            var said = finalText.trim();
+            if (JARVIS_NO_RE.test(said)) { if (input) { input.value = baseText; jarvisAutoGrow(); } jarvisClearPending(); jarvisSpeak('알겠어요, 보내지 않을게요.'); return; }
+            if (JARVIS_YES_RE.test(said) && said.length <= 12) { if (input) { input.value = baseText; jarvisAutoGrow(); } jarvisConfirmAction(jarvisPending.id); return; }
+          }
+          if (jarvisCallActive() && !wasManual) { if (jarvisAutoSendTry({ delayMs: JARVIS_CALL_SEND_MS })) return; }
           if (wasManual) {
             /* ⏹️로 직접 멈췄다 — 사용자가 말을 끝낸 것. 자동 전송이 켜져 있으면 1.5초 카운트다운 뒤 전송 */
             if (jarvisAutoSendTry({ delayMs: JARVIS_SEND_DELAY_MS })) return;
@@ -5137,7 +5175,7 @@
     setJarvisMicUi();
     /* 안드로이드 크롬/PWA 첫 클릭 때 권한이 씹히지 않게 getUserMedia로 먼저 허용을 받고 트랙은 바로 끈다 */
     var md = navigator.mediaDevices;
-    if (md && typeof md.getUserMedia === 'function') {
+    if (resuming !== true && md && typeof md.getUserMedia === 'function') {
       jarvisMsg('🎙️ 마이크 권한을 확인하는 중…');
       var mp;
       try { mp = md.getUserMedia({ audio: true }); }
@@ -6776,8 +6814,8 @@
     jarvisDeliver: jarvisDeliver, jarvisRouteV66: jarvisRouteV66, jarvisTtsWarmup: jarvisTtsWarmup,
     jarvisSpeakForce: jarvisSpeakForce, renderGeminiCard: renderGeminiCard, syncJarvisGeminiBanner: syncJarvisGeminiBanner,
     jarvisTrack:jarvisTrack,jarvisOfferAction:jarvisOfferAction,jarvisConfirmAction:jarvisConfirmAction,jarvisContextOn:jarvisContextOn,jarvisParseBridgeDoc:parseBridgeDoc,
-    jarvisDotMode:jarvisDotMode,jarvisDotWake:jarvisDotWake,jarvisDotWakeOn:jarvisDotWakeOn,jarvisDotPayload:jarvisDotPayload,jarvisDotDraft:jarvisDotDraft,jarvisDotReceipt:jarvisDotReceipt,jarvisDotVerifySource:jarvisDotVerifySource,jarvisSubmitDot:jarvisSubmitDot,jarvisPendingInfo:function(){return jarvisPending?{id:jarvisPending.id,type:jarvisPending.type,target:jarvisPending.target,original:jarvisPending.original,makeTask:jarvisPending.makeTask,postRoom:jarvisPending.postRoom}:null;},
-    APP_VERSION: 'v76'
+    jarvisDotMode:jarvisDotMode,jarvisCallActive:jarvisCallActive,jarvisCallTick:jarvisCallTick,jarvisStartConversation:jarvisStartConversation,jarvisDisarmVoice:jarvisDisarmVoice,jarvisCallInfo:function(){return {watch:!!jarvisCallWatch,armed:jarvisHandsFreeArmed,last:jarvisCallLastVoice};},jarvisCallSetLast:function(t){jarvisCallLastVoice=t;},jarvisDotWake:jarvisDotWake,jarvisDotWakeOn:jarvisDotWakeOn,jarvisDotPayload:jarvisDotPayload,jarvisDotDraft:jarvisDotDraft,jarvisDotReceipt:jarvisDotReceipt,jarvisDotVerifySource:jarvisDotVerifySource,jarvisSubmitDot:jarvisSubmitDot,jarvisPendingInfo:function(){return jarvisPending?{id:jarvisPending.id,type:jarvisPending.type,target:jarvisPending.target,original:jarvisPending.original,makeTask:jarvisPending.makeTask,postRoom:jarvisPending.postRoom}:null;},
+    APP_VERSION: 'v77'
   };
 
   /* v64: 서비스 워커 자동 최신화 — 새 워커가 활성화(controllerchange)되면 한 번만 안전하게 새로고침.
@@ -6802,7 +6840,7 @@
           location.reload();
         });
       }
-      navigator.serviceWorker.register('sw.js?v=75', { updateViaCache: 'none' }).then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=76', { updateViaCache: 'none' }).then(function (reg) {
         try { if (reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' }); } catch (e) {}
         try { reg.update(); } catch (e) {}
         if (reg.addEventListener) {

@@ -4,7 +4,7 @@
      내 PC 연결기(aico-bridge)에 로그인해 둔 Gemini CLI를 부르고,
      안 되면 Claude Code → Codex 순서로 넘어간다.
    · 요청문은 설정의 [동화 요청문 틀]을 그대로 쓰고 {제목}과 {이미 만든 편}만 바꾼다.
-   · 자동 검사(6문단 · 공백 포함 1,400~1,600자 · 대본에 제목/장면 번호/괄호/이모지 없음 ·
+   · 자동 검사(8문단 = 읽기 전 생각 + 이야기 6 + 읽은 후 생각 · 공백 포함 1,800~2,100자 · 대본에 제목/장면 번호/괄호/이모지 없음 ·
      thumb.txt 정확히 2줄)에 떨어지면 딱 한 번만 다시 쓴다.
    · 통과하면 볼트 폴더(동화/YYYY-MM-DD_제목/)와 영상 폴더에 파일 4개를 저장한다.
      저장은 연결기가 PC에서 한다. 이 파일은 app.js와 따로 돈다.
@@ -28,19 +28,21 @@
     '  이미 만든 편: {이미 만든 편}',
     '- 듣는 사람: 4~9살 아이와 부모. 무섭거나 잔인한 장면은 순하게 바꾸고, 피나 죽음을 자세히 그리지 마.',
     '- 말투: 할머니가 들려주듯 "~했습니다", "~했지요". 의성어·의태어를 넉넉히. 짧은 문장 위주.',
-    '- 첫 문단은 이야기 속 가장 궁금한 순간을 먼저 살짝 보여 주는 한두 문장으로 시작해.',
-    '- 마지막 문단은 교훈 한 줄 + "재미있게 보셨다면 구독과 좋아요 부탁드려요. 다음 옛이야기에서 또 만나요."로 끝내.',
+    '- 1문단은 [읽기 전 생각]: 이야기를 시작하기 전에 듣는 아이에게 말을 거는 문단. 이 동화와 이어지는 생활 속 질문 하나(예: "누가 나를 도와준 적 있나요?")를 던지고, 무엇을 생각하며 들으면 좋을지 알려 줘. 줄거리나 결말은 말하지 마.',
+    '- 2~7문단은 이야기. 2문단은 이야기 속 가장 궁금한 순간을 먼저 살짝 보여 주는 한두 문장으로 시작해.',
+    '- 8문단은 [읽은 후 생각]: 1문단의 질문으로 돌아가 이야기에서 무엇을 알게 됐는지 짚고, 아이와 부모가 함께 이야기 나눌 질문 하나와 교훈 한 줄을 넣은 뒤 "재미있게 보셨다면 구독과 좋아요 부탁드려요. 다음 옛이야기에서 또 만나요."로 끝내.',
+    '- 1문단과 8문단은 원작에 없는 우리 채널만의 말이야. 매 편 새롭게 쓰고, 다른 편과 같은 문장을 되풀이하지 마.',
     '',
     '[형식]',
-    '- 정확히 6문단. 문단 하나 = 그림 한 장. 문단 사이는 빈 줄 하나.',
-    '- 전체 공백 포함 1,400~1,600자, 각 문단 230~280자.',
+    '- 정확히 8문단(읽기 전 생각 1 + 이야기 6 + 읽은 후 생각 1). 문단 하나 = 그림 한 장. 문단 사이는 빈 줄 하나.',
+    '- 전체 공백 포함 1,800~2,100자. 이야기 문단은 230~280자, 생각 문단은 150~250자.',
     '- 대본에는 제목, 장면 번호, 괄호 설명, 이모지, 따옴표 외 특수문자 없이 소리 내어 읽을 글만.',
     '- 대사는 큰따옴표. 숫자는 한글로.',
     '',
     '[돌려 줄 것: 순서대로, 각각 코드 블록 하나씩]',
-    '1. script.txt : 대본 6문단',
+    '1. script.txt : 대본 8문단',
     '2. 등장인물 고정 설명 (영어): 주요 인물의 생김새, 옷 색, 나이를 한 줄씩',
-    '3. 그림 요청문 6개 (영어): 문단마다 하나, 맨 앞에 2번 설명. 스타일은 모두 "warm Korean folk-tale picture book illustration, soft watercolor and gouache, gentle colors, cute rounded characters, 16:9 wide composition, no text, no letters, no watermark". 화면 아래 1/4에는 자막이 들어가니 얼굴이나 중요한 것을 두지 마.',
+    '3. 그림 요청문 8개 (영어): 문단마다 하나(1·8문단은 이야기 주인공이 아이에게 말을 거는 듯한 따뜻한 장면), 맨 앞에 2번 설명. 스타일은 모두 "warm Korean folk-tale picture book illustration, soft watercolor and gouache, gentle colors, cute rounded characters, 16:9 wide composition, no text, no letters, no watermark". 화면 아래 1/4에는 자막이 들어가니 얼굴이나 중요한 것을 두지 마.',
     '4. thumb.txt : 2줄. 1줄 = 썸네일 큰 글자(10자 이내), 2줄 = "전래동화"',
     '5. 유튜브 제목(검색어 먼저, 40자 이내), 설명 3줄, 태그 10개'
   ].join('\n');
@@ -51,7 +53,7 @@
     '===제목===',
     '동화 제목 한 줄',
     '===script.txt===',
-    '대본 6문단. 문단 사이에 빈 줄 하나. 공백 포함 1,400~1,600자. 제목, 장면 번호, 괄호, 이모지 금지.',
+    '대본 8문단(읽기 전 생각 · 이야기 6 · 읽은 후 생각). 문단 사이에 빈 줄 하나. 공백 포함 1,800~2,100자. 제목, 장면 번호, 괄호, 이모지 금지.',
     '===thumb.txt===',
     '썸네일 문구 정확히 2줄',
     '===image_prompts.md===',
@@ -73,6 +75,9 @@
     made: FIRST_MADE.slice(),
     vaultDir: '', vaultSub: '동화', videoDir: '', pattern: '{월}월{일}일/{번호}_{제목}'
   }, load(KEY, {}));
+  if (String(C.template || '').indexOf('읽기 전 생각') < 0) {   // 2026-12-23: 앞뒤 생각 문단이 들어간 새 틀로 바꾼다
+    C.templateBefore = C.template; C.template = DEFAULT_TEMPLATE; save(KEY, C);
+  }
   function saveConf() { save(KEY, C); }
   var hist = load(HIST, []); if (!Array.isArray(hist)) hist = [];
   function saveHist() { hist = hist.slice(0, 20); save(HIST, hist); }
@@ -162,7 +167,7 @@
     if (/제목|title/.test(n)) return 'title';
     return '';
   }
-  /* 요청문 틀의 [돌려 줄 것] 순서: 1 script.txt · 2 등장인물(영) · 3 그림 요청문 6개(영) · 4 thumb.txt · 5 유튜브 */
+  /* 요청문 틀의 [돌려 줄 것] 순서: 1 script.txt · 2 등장인물(영) · 3 그림 요청문 8개(영) · 4 thumb.txt · 5 유튜브 */
   function blockKey(label) {
     var n = String(label || '').toLowerCase();
     if (/script|대본/.test(n)) return 'script.txt';
@@ -222,9 +227,9 @@
     var res = [], s = files['script.txt'] || '', th = files['thumb.txt'];
     FILES.forEach(function (f) { if (!files[f]) res.push({ ok: false, label: f + ' 없음' }); });
     var ps = paragraphs(s);
-    res.push({ ok: ps.length === 6, label: '문단 ' + ps.length + '개', need: '6문단' });
+    res.push({ ok: ps.length === 8, label: '문단 ' + ps.length + '개', need: '8문단(읽기 전 생각 + 이야기 6 + 읽은 후 생각)' });
     var n = ps.join('').length;
-    res.push({ ok: n >= 1400 && n <= 1600, label: '공백 포함 ' + n.toLocaleString() + '자', need: '1,400~1,600자' });
+    res.push({ ok: n >= 1800 && n <= 2100, label: '공백 포함 ' + n.toLocaleString() + '자', need: '1,800~2,100자' });
     var first = (ps[0] || '').split('\n')[0];
     var hasTitle = /^\s*#/.test(first) || /^\s*제목\s*[:：]/.test(first) || (title && norm(first) === norm(title)) || (title && norm(first).indexOf(norm(title)) === 0 && first.length <= title.length + 6);
     res.push({ ok: !hasTitle, label: hasTitle ? '대본 첫 줄에 제목' : '제목 없음' });
