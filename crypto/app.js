@@ -10,15 +10,15 @@ import {
   getBithumbCandles, getBithumbAll, getAllKrwTickers, getGlobal, pruneCache, aggregate,
   getOkxFutures, getOkxLiquidations, setPreferredSource, getPreferredSource, primaryDomestic,
   getOtherTicker, subscribeApiHealth, getApiHealth, getApiStats
-} from './js/api.js?v=1.0.44';
+} from './js/api.js?v=1.0.45';
 import {
   rsi, macd, bollinger, atr, trendOf, volumeRatio, percentile, classifyVolume,
   stochRsi, pivotLevels, rangePosition
-} from './js/indicators.js?v=1.0.44';
-import { TerminalChart } from './js/chart.js?v=1.0.44';
-import { ProTerminalChart } from './js/funnest-chart.js?v=1.0.44';
-import { BTC_HOLDERS, HOLDER_CATS, BTC_SUPPLY_CAP } from './js/holders.js?v=1.0.44';
-import { TradeDesk } from './js/trade.js?v=1.0.44';
+} from './js/indicators.js?v=1.0.45';
+import { TerminalChart } from './js/chart.js?v=1.0.45';
+import { ProTerminalChart } from './js/funnest-chart.js?v=1.0.45';
+import { BTC_HOLDERS, HOLDER_CATS, BTC_SUPPLY_CAP } from './js/holders.js?v=1.0.45';
+import { TradeDesk } from './js/trade.js?v=1.0.45';
 
 /* ---------- 상수 ---------- */
 const BASE_COINS = ['BTC', 'ETH', 'XRP', 'DOGE', 'XLM', 'A', 'SOL'];
@@ -613,30 +613,34 @@ function updateMarketChips() {
   }
 }
 
+function applyMarketRows(rows) {
+  state.allMarkets = rows;
+  state.marketSource = rows.source || 'bithumb';
+  state.marketFallback = !!rows.fallback;
+  const up = rows.filter((r) => r.changeRate > 0).length;
+  const down = rows.filter((r) => r.changeRate < 0).length;
+  state.breadth = {
+    up, down,
+    flat: rows.length - up - down,
+    total: rows.length,
+    upPct: (up / rows.length) * 100
+  };
+  state.radarAt = Date.now();
+  renderRadar();
+}
+
 async function refreshMarket({ force = false } = {}) {
-  const [g, all] = await Promise.allSettled([getGlobal(), getAllKrwTickers({ force })]);
-  if (g.status === 'fulfilled' && g.value) state.global = g.value;
-
-  const rows = all.status === 'fulfilled' && Array.isArray(all.value) && all.value.length ? all.value : null;
-  if (rows) {
-    state.allMarkets = rows;
-    state.marketSource = rows.source || 'bithumb';
-    state.marketFallback = !!rows.fallback;
-    const up = rows.filter((r) => r.changeRate > 0).length;
-    const down = rows.filter((r) => r.changeRate < 0).length;
-    state.breadth = {
-      up, down,
-      flat: rows.length - up - down,
-      total: rows.length,
-      upPct: (up / rows.length) * 100
-    };
-    state.radarAt = Date.now();
-    renderRadar();
-  } else {
-    const note = $('#radarNote');
-    if (note && !state.allMarkets) note.textContent = '시장 전체 시세를 불러오지 못했습니다 · 잠시 후 자동 재시도';
-  }
-
+  // 시장 전체 집계(빗썸 1회 호출·캐시)와 글로벌 통계(CoinGecko→CoinPaprika)를 분리한다.
+  // 글로벌 통계가 느리거나 요청 한도에 걸려도 레이더·상승/하락·거래대금은 먼저 표시된다.
+  const allP = getAllKrwTickers({ force }).then((rows) => {
+    if (Array.isArray(rows) && rows.length) applyMarketRows(rows);
+    else {
+      const note = $('#radarNote');
+      if (note && !state.allMarkets) note.textContent = '시장 전체 시세를 불러오지 못했습니다 · 잠시 후 자동 재시도';
+    }
+  }).catch(() => {});
+  const globalP = getGlobal().then((g) => { if (g) { state.global = g; updateMarketChips(); } }).catch(() => {});
+  await Promise.allSettled([allP, globalP]);
   updateMarketChips();
   updateCompare();
 }

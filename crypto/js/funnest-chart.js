@@ -1,6 +1,6 @@
 /* Funnest Charts adapter — local, pinned, Apache-2.0 library. The original
    TerminalChart remains the fallback and owns the existing indicator/guide data. */
-import { TerminalChart } from './chart.js?v=1.0.44';
+import { TerminalChart } from './chart.js?v=1.0.45';
 
 const VENDOR = '../vendor/funnest-core-0.11.112.js';
 const MODE_KEY = 'coin.chartMode';

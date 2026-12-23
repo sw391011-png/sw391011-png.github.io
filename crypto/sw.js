@@ -3,20 +3,20 @@
    · 이미지·아이콘은 캐시 우선(stale-while-revalidate)
    · 시세 API(다른 도메인)는 건드리지 않습니다.
    · 가격 알림은 알림 클릭 시 열려 있는 탭으로 이동합니다. */
-const VERSION = 'v1.0.44';
+const VERSION = 'v1.0.45';
 const CACHE = `coin-terminal-${VERSION}`;
 const CORE = [
   './',
   './index.html',
-  './style.css?v=1.0.44',
-  './app.js?v=1.0.44',
-  './js/api.js?v=1.0.44',
-  './js/chart.js?v=1.0.44',
-  './js/funnest-chart.js?v=1.0.44',
+  './style.css?v=1.0.45',
+  './app.js?v=1.0.45',
+  './js/api.js?v=1.0.45',
+  './js/chart.js?v=1.0.45',
+  './js/funnest-chart.js?v=1.0.45',
   './vendor/funnest-core-0.11.112.js',
-  './js/indicators.js?v=1.0.44',
-  './js/holders.js?v=1.0.44',
-  './js/trade.js?v=1.0.44',
+  './js/indicators.js?v=1.0.45',
+  './js/holders.js?v=1.0.45',
+  './js/trade.js?v=1.0.45',
   './manifest.webmanifest',
   './favicon.svg',
   './icon-192.png',
