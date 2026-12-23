@@ -47,13 +47,13 @@
 <meta name="apple-mobile-web-app-title" content="AI 회사">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="style.css?v=69">
+<link rel="stylesheet" href="style.css?v=77">
 </head>
 <body>
 <div class="app">
 
   <header class="app-head" id="appHead">
-    <div class="brand"><span class="logo" aria-hidden="true">🐢</span> AI 회사 <small>단톡방</small> <span class="ver-badge" id="verBadge" title="현재 버전 v74 (최신)" aria-label="현재 버전 v74">v74</span></div>
+    <div class="brand"><span class="logo" aria-hidden="true">🐢</span> AI 회사 <small>단톡방</small> <span class="ver-badge" id="verBadge" title="현재 버전 v77 (최신)" aria-label="현재 버전 v77">v77</span></div>
     <div class="head-spacer"></div>
     <button class="jarvis-btn" id="jarvisBtn" type="button" title="뮤즈 자비스 열기 (Ctrl+K)" aria-label="뮤즈 자비스 열기">자비스</button>
     <button class="icon-btn" id="themeBtn" title="화면 모드 바꾸기" aria-label="화면 모드">🌗</button>
@@ -349,8 +349,8 @@
       </div>
       <button type="button" class="icon-btn" id="jarvisClose" aria-label="닫기">✕</button>
     </div>
-    <section class="jv-console" aria-label="자비스 연결 상태"><div class="jv-orb" id="jarvisOrb" data-state="idle" aria-hidden="true"><span></span></div><div class="jv-console-text"><b id="jarvisMode">대기 중</b><small id="jarvisLinkState">연결 확인 중</small><small id="jarvisLiveStats">업무 상태를 확인하면 여기에 표시돼요.</small></div><div class="jv-console-actions"><button type="button" class="jv-status-btn" id="jarvisVoiceStart" aria-pressed="false">🎙 대화 시작</button><button type="button" class="jv-status-btn" data-jv="track" id="jarvisTrackBtn">명령 추적</button></div></section>
-    <button type="button" class="jv-gem-banner" id="jarvisDotMode" aria-pressed="false">🔘 Dot 두뇌 요청 모드 · 꺼짐</button><label id="jarvisDotWakeLabel" class="muted small" hidden><input type="checkbox" id="jarvisDotWake" hidden> 하상슈 자동 호출 (구독 활성화 필요)</label><p id="jarvisDotNote" class="muted small" hidden></p>
+    <section class="jv-console" aria-label="자비스 연결 상태"><div class="jv-orb" id="jarvisOrb" data-state="idle" aria-hidden="true"><span></span></div><div class="jv-console-text"><b id="jarvisMode">대기 중</b><small id="jarvisLinkState">연결 확인 중</small><small id="jarvisBrain"></small><small id="jarvisLiveStats">업무 상태를 확인하면 여기에 표시돼요.</small></div><div class="jv-console-actions"><button type="button" class="jv-status-btn jv-call-btn" id="jarvisVoiceStart" aria-pressed="false" aria-label="자비스와 통화하듯 이어서 대화 시작">📞 통화 시작</button><button type="button" class="jv-status-btn" data-jv="track" id="jarvisTrackBtn">명령 추적</button></div></section>
+    <button type="button" class="jv-gem-banner" id="jarvisDotMode" aria-pressed="false">🔘 Dot 두뇌 요청 모드 · 꺼짐</button><label id="jarvisDotWakeLabel" class="muted small" hidden><input type="checkbox" id="jarvisDotWake" hidden> 하상슈 자동 호출 (구독 활성화 필요)</label><label id="jarvisFastTalkLabel" class="muted small" hidden><input type="checkbox" id="jarvisFastTalk"> ⚡ 빠른 대화 (Gemini가 먼저 답하고 일은 Dot에게)</label><p id="jarvisDotNote" class="muted small" hidden></p>
     <button type="button" class="jv-gem-banner" id="jarvisGemBanner">🧠 Gemini 두뇌 연결 (선택) → 설정하기</button>
     <div class="jv-quick" id="jarvisQuick" role="group" aria-label="빠른 버튼">
       <button type="button" class="jv-q" data-jv="today"><span class="jv-qi" aria-hidden="true">📅</span><b>오늘 일정</b></button>
@@ -366,6 +366,13 @@
       <label class="jv-tg"><input type="checkbox" id="jarvisAutoSend"> <span>🎙️ 말 끝나면 입력 전송</span></label>
       <label class="jv-tg"><input type="checkbox" id="jarvisHandsFree"> <span>대화 이어 듣기 (마이크 한 번)</span></label>
       <label class="jv-tg"><input type="checkbox" id="jarvisContextShare"> <span>Gemini에 회사 요약 제공(선택)</span></label>
+    </div><div class="jv-voice-pick">
+      <label class="field" for="jarvisVoiceSel">🗣️ 목소리</label><select id="jarvisVoiceSel" aria-label="자비스 목소리"></select>
+      <label class="field" for="jarvisRateSel">빠르기</label><select id="jarvisRateSel" aria-label="말 빠르기"><option value="0.9">느리게</option><option value="1">보통</option><option value="1.05">조금 빠르게</option><option value="1.15">빠르게</option><option value="1.3">아주 빠르게</option></select>
+      <label class="jv-tg"><input type="checkbox" id="jarvisGemTts"> <span>✨ Gemini 목소리(더 자연스러움)</span></label>
+      <select id="jarvisGemVoice" aria-label="Gemini 목소리 고르기"></select>
+      <button type="button" class="btn sm" id="jarvisVoiceTest">🔊 들어 보기</button>
+      <p class="muted small" id="jarvisVoiceInfo"></p>
     </div><button type="button" id="jarvisInstall" class="btn sm ghost">📱 홈 화면 자비스 바로가기</button><p id="jarvisInstallInfo" class="muted small" hidden></p></details>
     <div class="jv-voice-note" id="jarvisVoiceNote">🎙️ 마이크 버튼을 눌러 말하고, 대화 모드를 켜면 답한 뒤 다시 들어요.</div>
     <div class="jv-out" id="jarvisOut" aria-live="polite"></div>
@@ -401,10 +408,10 @@
   </div>
 </div>
 
-<script src="story.js?v=57"></script>
+<script src="story.js?v=58"></script>
 <script src="review-patch.js?v=58"></script>
 <script src="jarvis-core.js?v=71"></script>
-<script src="app.js?v=74"></script>
+<script src="app.js?v=77"></script>
 <script src="/visit.js" defer></script>
 </body>
 </html>

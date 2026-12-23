@@ -674,7 +674,7 @@ def page(path, title, description, content, *, ranking=False, jsonld="", image=N
     og_image = image or OG_IMAGE
     og_alt = image_alt or OG_IMAGE_ALT
     nav = " ".join(link(url, label) for url, label in NAV.items() if url != path)
-    extra_css = f'\n  <link rel="stylesheet" href="{BASE}malls/rankings.css?v=10">' if ranking else ""
+    extra_css = f'\n  <link rel="stylesheet" href="{BASE}malls/rankings.css?v=11">' if ranking else ""
     body_class = ' class="mall-ranking"' if ranking else ""
     heading = "" if ranking else f"\n    <h1>{escape(title.split(' | ')[0])}</h1>"
     ld_block = f"\n  {jsonld}" if jsonld else ""
@@ -855,6 +855,47 @@ def vehicle_compare_html(current_key):
         f'{link("compare/", "몰별 최저가 비교")}</p></section>')
 
 
+# 🧭 몰 페이지 → 지금 열린 시즌·예산별 선물 페이지로 가는 길(검색으로 몰 페이지에 온 사람이 한 번 더 둘러보게).
+#    시즌은 SEASONS 기간 안일 때만 나오고, 기간이 끝나면 저절로 빠진다.
+SEASON_LINK_LABELS = {
+    "seollal": "🧧 설 선물 추천: 부모님·직장 상사·거래처별, 예산별",
+    "newyear": "🌅 2027 새해 준비 랭킹: 다이어리·플래너·홈트",
+    "christmas": "🎄 크리스마스 선물 랭킹",
+}
+SEASON_LINK_ORDER = ("seollal", "newyear", "christmas")
+# 선물로 많이 사는 몰에만 예산별 선물 줄을 붙인다(자동차·가전·가구·패션 몰은 시즌 링크만).
+GIFT_MALLS = ("kakao", "oliveyoung", "kurly", "emart", "costco", "nobrand", "hwahae", "aladin", "yes24", "muji")
+GIFT_LEADS = {"kakao": "카카오톡 선물하기로 보낼 선물, 예산별로 고르기"}
+GIFT_BUDGET_LINKS = (
+    ("gift/under-10000.html", "1만원 이하"),
+    ("gift/10000-30000.html", "3만원"),
+    ("gift/30000-50000.html", "5만원"),
+    ("gift/50000-100000.html", "10만원"),
+)
+
+
+def season_gift_links_html(key, day=None):
+    """몰 페이지 첫 화면 아래에 붙는 '지금 많이 찾는 선물·시즌 랭킹' 칸. 보여 줄 것이 없으면 빈 문자열.
+    자동차 판매 페이지(kia·hyundai)는 선물과 관계가 없어 넣지 않는다."""
+    if key in ("kia", "hyundai"):
+        return ""
+    by_key = {cfg["key"]: cfg for cfg in SEASONS}
+    seasons = [by_key[k] for k in SEASON_LINK_ORDER if k in by_key and season_active(by_key[k], day)]
+    lines = []
+    if seasons:
+        lines.append('<p class="ranking-links">'
+                     + " · ".join(link(cfg["path"], SEASON_LINK_LABELS.get(cfg["key"], cfg["name"])) for cfg in seasons)
+                     + "</p>")
+    if key in GIFT_MALLS:
+        lead = GIFT_LEADS.get(key, "예산별 선물 추천")
+        budget = " · ".join(link(path, f"{label} 선물") for path, label in GIFT_BUDGET_LINKS)
+        lines.append(f'<p class="ranking-links">{escape(lead)}: {budget} · {link("gift/", "받는 사람별로 고르기")}</p>')
+    if not lines:
+        return ""
+    return ('<section class="ranking-season" aria-label="지금 많이 찾는 선물·시즌 랭킹">'
+            '<h2>지금 많이 찾는 선물·시즌 랭킹</h2>' + "".join(lines) + "</section>")
+
+
 def mall_pages(index):
     fres = freshness()
     rise_map = {}
@@ -931,6 +972,7 @@ def mall_pages(index):
             f'{link(COMPARE_DIR + "/", "몰별 최저가 비교")}{topic_links_html(key)}</p>'
             + (f'<p>{link("daiso-storage.html", "다이소 수납함 사이즈 확인: 선반 안쪽 재는 법")}</p>' if key == "daiso" else "")
             + '</section>'
+            + season_gift_links_html(key)
             + (vehicle_compare_html(key) if key in ("kia", "hyundai") else "")
             + "\n    ".join(sections)
             + f'<section><h2>구매 전에 볼 항목</h2><p>{escape(cfg["tip"])}</p>'
@@ -2356,13 +2398,13 @@ def _vs_analysis_html(pair, keys, rank_a, rank_b, label, tab_label=""):
         if pa == pb:
             parts.append(f"두 상품의 표시가는 {won(pa)}으로 같습니다.")
         else:
-            ch = "1위" if pa < pb else f"{rank_b}위"
+            ch = f"{rank_a}위" if pa < pb else f"{rank_b}위"
             parts.append(f"표시가는 {ch} 상품이 {won(abs(pa - pb))} 더 쌉니다.")
     ra, rb = num(a.get("reviews")), num(b.get("reviews"))
     if ra or rb:
-        parts.append(f"후기 수는 {'1위' if ra >= rb else f'{rank_b}위'} 상품이 {'많습니다' if ra != rb else '같습니다'} ({ra:,}개 vs {rb:,}개).")
+        parts.append(f"후기 수는 {f'{rank_a}위' if ra >= rb else f'{rank_b}위'} 상품이 {'많습니다' if ra != rb else '같습니다'} ({ra:,}개 vs {rb:,}개).")
     if a.get("rating") or b.get("rating"):
-        parts.append(f"평점은 1위 {a.get('rating') or '—'} vs {rank_b}위 {b.get('rating') or '—'}입니다.")
+        parts.append(f"평점은 {rank_a}위 {a.get('rating') or '—'} vs {rank_b}위 {b.get('rating') or '—'}입니다.")
     if aa["n"] and ab["n"]:
         parts.append(f"가격 기록은 최대 {max(aa['n'], ab['n'])}일 치가 있으며, 7일 전과 비교한 변동은 표에 적었습니다.")
     else:
@@ -2371,13 +2413,13 @@ def _vs_analysis_html(pair, keys, rank_a, rank_b, label, tab_label=""):
         ("어느 쪽이 더 싼가요?",
          f"표시가는 {fa[0]} {won(pa)} vs {fb[0]} {won(pb)}입니다." if pa and pb else "가격 정보가 없는 상품이 있습니다."),
         ("최근 가격은 어떻게 움직였나요?",
-         f"1위 상품은 {_hist_d7(aa)}, {rank_b}위 상품은 {_hist_d7(ab)}입니다. 7일 전 기록이 없으면 임의로 비교하지 않습니다."),
+         f"{rank_a}위 상품은 {_hist_d7(aa)}, {rank_b}위 상품은 {_hist_d7(ab)}입니다. 7일 전 기록이 없으면 임의로 비교하지 않습니다."),
         ("순위 기록은 어떤가요?",
-         f"1위 상품은 {_hist_rank(aa)}, {rank_b}위 상품은 {_hist_rank(ab)}입니다. 순위 기록은 랭킹킹이 쌓은 날짜 수만큼만 말합니다."),
+         f"{rank_a}위 상품은 {_hist_rank(aa)}, {rank_b}위 상품은 {_hist_rank(ab)}입니다. 순위 기록은 랭킹킹이 쌓은 날짜 수만큼만 말합니다."),
         ("두 상품의 평점과 후기는 어떤가요?",
-         f"평점은 1위 {a.get('rating') or '—'} vs {rank_b}위 {b.get('rating') or '—'}, 후기 수는 {ra:,}개 vs {rb:,}개입니다. 평점·후기 수는 각 몰이 공개한 값만 옮겼습니다."),
+         f"평점은 {rank_a}위 {a.get('rating') or '—'} vs {rank_b}위 {b.get('rating') or '—'}, 후기 수는 {ra:,}개 vs {rb:,}개입니다. 평점·후기 수는 각 몰이 공개한 값만 옮겼습니다."),
         ("이 비교는 어떤 기준인가요?",
-         f"{label} 공식 랭킹({tab_label})에서 1위와 같은 분류의 다음 순위 상품을 나란히 놓았습니다. 가격은 매일 아침 관측한 표시가라 쿠폰·배송비·옵션 차이는 반영되지 않았습니다."),
+         f"{label} 공식 랭킹({tab_label})에서 같은 종류 낱말을 가진 두 상품 가운데 순위가 가장 높은 짝을 나란히 놓았습니다. 가격은 매일 아침 관측한 표시가라 쿠폰·배송비·옵션 차이는 반영되지 않았습니다."),
         ("가격 비교에 배송비가 포함되나요?",
          "각 몰 랭킹에 표시된 상품 가격만 옮겼습니다. 쿠폰·회원 등급·배송비·옵션은 빠져 있으니 결제 전 각 몰에서 확인하세요."),
     ]
@@ -2398,6 +2440,81 @@ VS_DIR = "vs"
 
 def _vs_cell(v):
     return escape(str(v)) if v not in (None, "") else "—"
+
+
+# 같은 '종류'로 볼 상품 낱말(긴 낱말 먼저). 이름에 같은 종류 낱말이 있는 상품끼리만 맞붙인다.
+VS_TYPE_GROUPS = [
+    ("화장지", ("화장지", "롤화장지", "두루마리")), ("티슈", ("티슈", "미용티슈", "물티슈")),
+    ("생수", ("생수", "샘물", "미네랄워터", "워터")), ("우유", ("우유", "밀크")), ("두부", ("두부",)),
+    ("라면", ("라면",)), ("감귤", ("감귤", "귤", "한라봉", "레드향", "천혜향")), ("딸기", ("딸기",)),
+    ("사과", ("사과",)), ("쌀", ("쌀", "백미", "현미")), ("김", ("김밥용 김", "도시락김", "조미김", "구운 김")),
+    ("견과", ("너츠", "견과", "아몬드", "호두")), ("돼지고기", ("삼겹살", "목살", "항정살", "우삼겹")),
+    ("한우", ("한우", "등심", "채끝", "안심", "스테이크")), ("피자", ("피자",)), ("케이크", ("케이크", "케익")),
+    ("초콜릿", ("초콜릿", "초코")), ("커피", ("커피", "원두", "캡슐")), ("비타민", ("비타민", "유산균", "오메가")),
+    ("세럼", ("세럼", "앰플", "에센스")), ("토너", ("토너", "스킨")), ("크림", ("수분크림", "크림")),
+    ("핸드크림", ("핸드크림",)), ("마스크팩", ("마스크팩", "스킨팩", "시트팩", "마스크")), ("패드", ("토너패드", "패드")),
+    ("선크림", ("선크림", "선케어", "선스틱")), ("클렌저", ("클렌징", "폼클렌저", "클렌저")),
+    ("향수", ("향수", "퍼퓸", "오 드 퍼퓸", "오드퍼퓸")), ("립", ("립밤", "립스틱", "립틴트", "립글로스")),
+    ("샴푸", ("샴푸", "트리트먼트", "컨디셔너")),
+    ("패딩", ("패딩", "다운", "눕시", "푸퍼")), ("아우터", ("자켓", "재킷", "점퍼", "블루종", "파카")),
+    ("코트", ("코트",)), ("니트", ("니트", "스웨터", "가디건")), ("상의", ("터틀넥", "크루넥", "U넥", "티셔츠", "맨투맨", "후드")),
+    ("하의", ("팬츠", "바지", "레깅스", "슬랙스", "청바지", "조거")), ("잠옷", ("파자마", "잠옷")),
+    ("양말", ("양말", "삭스")), ("신발", ("운동화", "스니커즈", "러닝화", "부츠", "슬리퍼", "올스타", "보메로", "페가수스", "타즈")),
+    ("소파", ("소파",)), ("침대", ("침대", "매트리스", "프레임")), ("수납장", ("붙박이장", "옷장", "수납장", "서랍장")),
+    ("책상", ("책상", "테이블", "식탁")), ("의자", ("의자", "체어")),
+    ("스마트폰", ("갤럭시 Z", "갤럭시 S", "갤럭시 A", "아이폰", "자급제")), ("태블릿", ("갤럭시 탭", "아이패드", "태블릿")),
+    ("이어폰", ("버즈", "이어폰", "헤드폰", "에어팟")), ("워치", ("워치",)), ("노트북", ("노트북", "갤럭시 북")),
+    ("TV", ("TV", "티비")), ("냉장고", ("냉장고",)), ("세탁기", ("세탁기", "건조기")), ("청소기", ("청소기",)),
+    ("eSIM", ("eSIM", "이심", "유심", "e심")), ("상품권", ("상품권", "기프트카드", "모바일교환권")),
+    ("비닐봉투", ("비닐봉투", "봉투", "비닐백", "지퍼백")), ("테이프", ("테이프",)), ("스푼·수저", ("젓가락", "숟가락", "수저", "스푼")),
+    ("인형", ("인형", "말랑이")), ("안테나", ("안테나",)), ("충전기", ("충전기", "케이블", "보조배터리")),
+]
+VS_TYPE_WORDS = sorted(((w, g) for g, ws in VS_TYPE_GROUPS for w in ws), key=lambda x: -len(x[0]))
+_VS_SHORT = {"김", "쌀", "귤", "TV", "초코", "다운", "스킨", "워치", "후드", "봉투", "프레임", "워터", "마스크", "패드", "크림", "밀크"}
+
+
+def vs_types(name):
+    """상품 이름에서 '종류' 묶음 이름들을 뽑는다. 짧은 낱말은 낱말 첫머리에서만 인정한다."""
+    n = re.sub(r"\[[^\]]*\]|\([^)]*\)", " ", str(name or ""))
+    found = set()
+    for w, g in VS_TYPE_WORDS:
+        if g in found:
+            continue
+        pat = re.escape(w)
+        if w in _VS_SHORT:
+            pat = r"(?:^|[\s/,+·)\]])" + pat + (r"(?![가-힣])" if len(w) == 1 else "")
+        if re.search(pat, n, re.I):
+            found.add(g)
+    if "핸드크림" in found:   # '퍼퓸 핸드크림'은 향수가 아니라 핸드크림
+        found -= {"향수", "크림"}
+    return found
+
+
+def vs_same_item(a, b):
+    """같은 상품의 옵션·색만 다른 짝(갤럭시 Z 폴드8 vs 갤럭시 Z 폴드8 전용컬러)이면 True."""
+    ka, kb = season_name_key(a.get("name")), season_name_key(b.get("name"))
+    return bool(ka and kb and (ka == kb or ka in kb or kb in ka))
+
+
+def vs_pick_pair(ranked, books=False):
+    """순위가 가장 높은 상품부터 보면서, 같은 종류 낱말을 가진 다음 순위 상품이 있으면 그 짝을 고른다.
+
+    돌려주는 값: (rank_a, a, rank_b, b, 종류 이름) 또는 None(오늘은 같은 종류 맞수가 없음)."""
+    def kinds(p):
+        cat = p.get("category") if isinstance(p.get("category"), dict) else {}
+        return {"책"} if books or str(cat.get("large") or "") == "도서" else vs_types(p.get("name"))
+    typed = [(r, p, kinds(p)) for r, p in ranked]
+    for i, (ra, a, ta) in enumerate(typed):
+        if not ta:
+            continue
+        for rb, b, tb in typed[i + 1:]:
+            common = ta & tb
+            if common and not vs_same_item(a, b):
+                return ra, a, rb, b, sorted(common)[0]
+    return None
+
+
+VS_MADE = set()
 
 
 def vs_pages():
@@ -2422,32 +2539,35 @@ def vs_pages():
         ranked = [(r, p) for r, p in ranked if p and p.get("type") != "vehicle"]
         if len(ranked) < 2:
             continue
-        # 1위와 같은 대분류에서 가장 순위가 높은 상품을 맞수로 고른다(없으면 2위). 과메기 vs eSIM 같은 엉뚱한 비교를 줄인다.
-        (rank_a, a), rest = ranked[0], ranked[1:]
-        cat_a = str((a.get("category") or {}).get("large") or "") if isinstance(a.get("category"), dict) else ""
-        same = [(r, p) for r, p in rest if cat_a and isinstance(p.get("category"), dict)
-                and str(p["category"].get("large") or "") == cat_a]
-        rank_b, b = (same or rest)[0]
-        cat_note = f"같은 '{cat_a}' 분류에서 순위가 가장 높은 상품" if same else "바로 아래 순위 상품"
+        pick = vs_pick_pair(ranked, books=key in ("aladin", "yes24", "kyobo"))
+        if not pick:
+            # 오늘은 같은 종류끼리 붙일 짝이 없다 → 엉뚱한 비교 대신 몰 랭킹으로 넘긴다(옛 주소 404 방지, 검색 제외).
+            OUTPUT[f"{VS_DIR}/{key}.html"] = redirect_page(
+                site_url("malls/" + key + ".html"), mall["label"],
+                title=f"{escape(mall['label'])} 인기순위 — 오늘은 같은 종류 맞수가 없어요 | 랭킹킹",
+                body=f'오늘은 같은 종류끼리 비교할 짝이 없어 <a href="{escape(site_url("malls/" + key + ".html"))}">{escape(mall["label"])} 인기순위</a>로 옮깁니다.')
+            continue
+        rank_a, a, rank_b, b, kind = pick
+        cat_note = f"같은 '{kind}' 종류에서 그다음으로 순위가 높은 상품"
         pair = [a, b]
         label = mall["label"]
         tab_label = tab.get("label") or ""
         day = title_date(mall["meta"].get("updatedAt"))
         path = f"{VS_DIR}/{key}.html"
         canonical = BASE + path
-        title = f"{short(a['name'], 18)} vs {short(b['name'], 18)} — {label} 비교 | 랭킹킹"
+        title = f"{short(a['name'], 18)} vs {short(b['name'], 18)} — {label} {kind} 비교 | 랭킹킹"
         pa, pb = num(a.get("price")), num(b.get("price"))
         facts = []
         if pa > 0 and pb > 0:
             if pa == pb:
                 facts.append(f"두 상품 가격은 {won(pa)}으로 같아요.")
             else:
-                facts.append(f"{'1위' if pa < pb else f'{rank_b}위'} 상품이 {won(abs(pa - pb))} 더 싸요.")
+                facts.append(f"{f'{rank_a}위' if pa < pb else f'{rank_b}위'} 상품이 {won(abs(pa - pb))} 더 싸요.")
         ra, rb = num(a.get("reviews")), num(b.get("reviews"))
         if ra > 0 or rb > 0:
             if ra != rb:
-                facts.append(f"후기는 {'1위' if ra > rb else f'{rank_b}위'} 상품이 {max(ra, rb):,}개로 더 많아요.")
-        desc = (f"{label} {tab_label} 1위 {short(a['name'], 22)} vs {rank_b}위 {short(b['name'], 22)}. "
+                facts.append(f"후기는 {f'{rank_a}위' if ra > rb else f'{rank_b}위'} 상품이 {max(ra, rb):,}개로 더 많아요.")
+        desc = (f"{label} {tab_label} {kind} {rank_a}위 {short(a['name'], 22)} vs {rank_b}위 {short(b['name'], 22)}. "
                 f"가격·평점·후기·가격 기록을 나란히 비교했습니다. {day} 기준, 매일 갱신.")
         verdicts = []
         for p in pair:
@@ -2478,7 +2598,7 @@ def vs_pages():
             f'<span>{escape(short(p["name"], 50))}</span></th>' for p in pair)
         content = (
             f'<section class="ranking-hero"><h1>{escape(short(a["name"], 40))} vs {escape(short(b["name"], 40))}</h1>'
-            f'<p>{escape(label)} {escape(tab_label)} 1위와, {escape(cat_note)}({rank_b}위)을 나란히 놓았어요. {escape(" ".join(facts))}</p>'
+            f'<p>{escape(label)} {escape(tab_label)}에서 같은 종류({escape(kind)})끼리 맞붙였어요. {rank_a}위 상품과, {escape(cat_note)}({rank_b}위)을 나란히 놓았어요. {escape(" ".join(facts))}</p>'
             f'<p>{escape(day)} 관측 기준 · 표시가와 몰이 공개한 평점·후기 수만 옮겼고, 쿠폰·배송비·옵션은 빠져 있어요.</p>'
             f'<p class="ranking-links">{link("malls/" + key + ".html", label + " 인기순위 TOP 30")} · '
             f'{link(VS_DIR + "/", "다른 몰 인기상품 A vs B")} · {link(COMPARE_DIR + "/", "같은 상품 몰별 최저가 비교")}</p></section>'
@@ -2503,25 +2623,26 @@ def vs_pages():
             ],
         }))
         LAST_MOD[path] = str(mall["meta"].get("updatedAt") or "")[:10] or kst_now().date().isoformat()
-        made.append({"key": key, "label": label, "a": a, "b": b, "rb": rank_b, "path": path})
+        made.append({"key": key, "label": label, "a": a, "b": b, "ra": rank_a, "rb": rank_b, "kind": kind, "path": path})
+        VS_MADE.add(path)
     if not made:
         return made
     cards = "".join(
         f'<li class="rk-card"><a href="{escape(site_url(m["path"]))}">'
         + thumb_html(m["a"].get("image"), m["a"]["name"], emoji=mall_badge(m["key"]), kind="rk-thumb--card")
         + '<span class="rk-card-body">'
-        f'<span class="rk-card-badge">{escape(m["label"])} 1위 vs {m["rb"]}위</span>'
+        f'<span class="rk-card-badge">{escape(m["label"])} · {escape(m["kind"])} {m["ra"]}위 vs {m["rb"]}위</span>'
         f'<span class="rk-card-title">{escape(short(m["a"]["name"], 30))} vs {escape(short(m["b"]["name"], 30))}</span>'
         f'<span class="rk-card-meta">{escape(value_label(m["a"]))} vs {escape(value_label(m["b"]))}</span>'
         '</span></a></li>' for m in made)
     month = title_month(data("index").get("updatedAt"))
-    page(f"{VS_DIR}/", f"인기상품 A vs B 비교 — {len(made)}개 쇼핑몰 1위와 맞수 ({month}) | 랭킹킹",
-         f"다이소·올리브영·무신사 등 {len(made)}개 쇼핑몰의 오늘 1위 상품과 같은 분류 맞수를 가격·평점·후기 수로 나란히 비교했습니다. 매일 아침 갱신됩니다.",
+    page(f"{VS_DIR}/", f"인기상품 A vs B 비교 — {len(made)}개 쇼핑몰 같은 종류 맞대결 ({month}) | 랭킹킹",
+         f"다이소·올리브영·무신사 등 {len(made)}개 쇼핑몰에서 오늘 순위가 높은 상품을 같은 종류 맞수와 가격·평점·후기 수로 나란히 비교했습니다. 매일 아침 갱신됩니다.",
          f'<section class="ranking-hero"><h1>인기상품 A vs B 비교 — {len(made)}개 쇼핑몰</h1>'
-         f'<p>몰마다 오늘 1위 상품과, 같은 분류에서 순위가 가장 높은 맞수를 골라 무엇이 더 싸고 후기가 많은지 나란히 놓았어요. 매일 아침 순위가 바뀌면 같이 바뀝니다.</p>'
+         f'<p>몰마다 오늘 순위가 높은 상품을 같은 종류(화장지는 화장지끼리, 소파는 소파끼리) 맞수와 짝지어 무엇이 더 싸고 후기가 많은지 나란히 놓았어요. 매일 아침 순위가 바뀌면 같이 바뀝니다.</p>'
          f'<p class="ranking-links">{link("total.html", "통합 랭킹 TOP 100")} · {link(COMPARE_DIR + "/", "같은 상품 몰별 최저가 비교")} · '
          f'{link(TOPIC_TORRIDEN_ANUA, "토리든 vs 아누아 세럼 비교")} · {link(TOPIC_HEATTECH, "히트텍 종류 비교")}</p></section>'
-         f'<section><h2>몰별 1위와 맞수</h2><ul class="rk-cards" role="list">{cards}</ul></section>',
+         f'<section><h2>몰별 같은 종류 맞대결</h2><ul class="rk-cards" role="list">{cards}</ul></section>',
          ranking=True)
     LAST_MOD[f"{VS_DIR}/"] = str(data("index").get("updatedAt") or "")[:10] or kst_now().date().isoformat()
     return made
@@ -2599,6 +2720,71 @@ def unit_price_item_redirects():
                           f'보여 주는 맞춤 상품이라 원 단위 가격 기록을 만들지 않습니다. '
                           f'<a href="{escape(target)}">한샘몰 인기랭킹</a>에서 지금 순위를 보세요.'))
                 ITEM_REDIRECTS.add(path)
+
+
+ITEM_RELATED_MARK = '<section><h2>같은 몰의 기록</h2>'
+ITEM_RELATED_SAME = 4    # 같은 몰에서 순위가 가까운 상품 기록
+ITEM_RELATED_OTHER = 2   # 다른 몰의 같은 대분류 상품 기록
+
+
+def item_cat(p):
+    cat = p.get("category") if isinstance(p, dict) else None
+    return str((cat or {}).get("large") or "").strip() if isinstance(cat, dict) else ""
+
+
+def related_items(m, made):
+    """한 상품 기록 페이지에 붙일 다른 상품 기록(색인되는 페이지만, 자기 자신 제외)."""
+    pool = [x for x in made if x["path"] != m["path"] and x["indexable"]]
+    rank = m["rank"] or 10 ** 6
+    same = sorted((x for x in pool if x["m"] == m["m"]),
+                  key=lambda x: (abs((x["rank"] or 10 ** 6) - rank), -x["n"], x["name"]))[:ITEM_RELATED_SAME]
+    other = []
+    if m["cat"]:
+        seen_malls = set()
+        for x in sorted((x for x in pool if x["m"] != m["m"] and x["cat"] == m["cat"]),
+                        key=lambda x: (-x["n"], x["rank"] or 10 ** 6, x["name"])):
+            if x["m"] in seen_malls:
+                continue
+            seen_malls.add(x["m"])
+            other.append(x)
+            if len(other) >= ITEM_RELATED_OTHER:
+                break
+    return same, other
+
+
+def related_card(x):
+    return ('<li class="rk-prod"><a href="' + escape(site_url(x["path"])) + '">'
+            + thumb_html(x["img"], x["name"], emoji=x["emoji"])
+            + '<span class="rk-prod-body">'
+            f'<span class="rk-prod-name">{escape(short(x["name"], 62))}</span>'
+            f'<span class="rk-prod-price">{won(x["now"])}</span>'
+            f'<span class="rk-prod-meta">{escape(x["ml"])}'
+            + (f' {x["rank"]}위' if x["rank"] else "")
+            + f' · {x["n"]}일 기록 · 최저 {won(x["low"])}</span>'
+            '</span></a></li>')
+
+
+def add_related_items():
+    """만든 상품 기록 페이지마다 '함께 보면 좋은 상품 기록' 칸을 '같은 몰의 기록' 앞에 넣는다.
+
+    모든 페이지를 만든 뒤에야 서로의 주소를 알 수 있어서, OUTPUT 에 들어간 HTML 에 덧붙인다.
+    """
+    for m in ITEM_MADE:
+        html = OUTPUT.get(m["path"])
+        if not html or html.count(ITEM_RELATED_MARK) != 1:
+            continue
+        same, other = related_items(m, ITEM_MADE)
+        if not same and not other:
+            continue
+        parts = ['<section class="ranking-section rk-related"><h2>함께 보면 좋은 상품 기록</h2>']
+        if same:
+            parts.append(f'<p class="ranking-basis">{escape(m["ml"])}에서 순위가 가까운 상품의 가격·순위 기록입니다.</p>'
+                         f'<ul class="rk-prods" role="list">{"".join(related_card(x) for x in same)}</ul>')
+        if other:
+            parts.append(f'<p class="ranking-basis">다른 몰의 같은 분류({escape(m["cat"])}) 상품 기록입니다.</p>'
+                         f'<ul class="rk-prods" role="list">{"".join(related_card(x) for x in other)}</ul>')
+        parts.append('</section>')
+        OUTPUT[m["path"]] = html.replace(ITEM_RELATED_MARK, "".join(parts) + ITEM_RELATED_MARK)
 
 
 def item_pages():
@@ -2773,8 +2959,10 @@ def item_pages():
         ITEM_MADE.append({"slug": slug, "m": key, "id": pid, "ml": c["ml"], "name": name, "low": low,
                           "now": now, "n": c["n"], "path": path, "rank": rank_now, "flat": flat,
                           "indexable": indexable,
+                          "cat": item_cat(p),
                           "img": image_url(p.get("image")), "emoji": mall_badge(key)})
 
+    add_related_items()   # 🔗 상품 기록끼리 서로 잇기(같은 몰 순위가 가까운 상품 + 다른 몰 같은 분류)
     if ITEM_MADE:
         rows = "".join(
             '<li class="rk-prod"><a href="' + escape(site_url(m["path"])) + '">'
@@ -2844,9 +3032,42 @@ def freeze_old_items():
 
 
 # ── 🎄 시즌 기획 페이지 (season/) ─────────────────────────────────
+# 짧은 낱말은 글자 일부로 맞추면 엉뚱한 상품이 걸린다('립'→바베큐폭립·Z 플립, '트리'→트리머, '차'→자동차).
+# 이 낱말들은 낱말 머리에서만 맞추고, 아래 예외로 시작하면 버린다.
+SEASON_HEAD_ONLY = {"립", "트리", "향", "차", "니트", "펜", "꿀", "바디", "사과", "노트", "모자", "만화"}
+SEASON_HEAD_BLOCK = {"트리": ("트리머", "트리트먼트", "트리플"), "차": ("차량", "차단", "차이", "차저", "차렵"),
+                     "향": ("향상",), "바디": ("바디수트", "바디슈트"), "펜": ("펜던트",), "니트": ("니트릴",)}
+# 어느 시즌이든 선물 랭킹에 넣지 않을 것(결혼·돌잔치 답례품, 이발기 등)
+SEASON_SKIP_ALL = ("답례품", "답례", "청첩장", "돌잔치", "결혼식", "웨딩", "트리머", "바리깡", "이발기", "제모기", "VPN", "고무장갑")
+
+
+def season_tokens(text):
+    return [t for t in re.split(r"[^0-9A-Za-z가-힣]+", text) if t]
+
+
+def season_word_hits(text, words, tokens=None):
+    """상품 글에서 맞은 낱말들. 짧은 낱말은 낱말 머리에서만, 예외 낱말로 시작하면 뺀다."""
+    tokens = season_tokens(text) if tokens is None else tokens
+    hits = []
+    for w in words:
+        if w in SEASON_HEAD_ONLY:
+            block = SEASON_HEAD_BLOCK.get(w, ())
+            if any(t.startswith(w) and not any(t.startswith(b) for b in block) for t in tokens):
+                hits.append(w)
+        elif w in text:
+            hits.append(w)
+    return hits
+
+
+def season_name_key(name):
+    """같은 상품이 몰·탭마다 조금씩 다른 이름으로 올라와도 한 번만 보이게 하는 열쇠."""
+    t = re.sub(r"\[[^\]]*\]|\([^)]*\)|【[^】]*】", " ", str(name or ""))
+    return re.sub(r"[^0-9A-Za-z가-힣]+", "", t).lower()[:24]
+
+
 SEASON_GROUPS = (
-    ("🎁 뷰티·향기", ("향수", "디퓨저", "캔들", "핸드크림", "립", "크림", "세럼", "마스크팩", "미스트",
-                    "바디", "섀도", "네일", "향")),
+    ("🎁 뷰티·향기", ("향수", "디퓨저", "캔들", "핸드크림", "립밤", "립스틱", "립글로스", "립틴트", "트리트먼트", "크림", "세럼", "마스크팩", "미스트",
+                    "바디", "섀도", "네일", "향", "토너", "앰플", "스킨팩", "헤어")),
     ("🍫 식품·다과", ("초콜릿", "케이크", "쿠키", "과자", "커피", "차", "와인", "홍삼", "한과", "약과",
                     "견과", "젤리", "캔디", "과일", "한우", "정육", "갈비", "굴비", "곶감", "참기름", "들기름",
                     "사과", "정과", "강정", "꿀")),
@@ -2869,7 +3090,9 @@ SEASONS = (
               "두었으니 다이소 소품부터 올리브영·무신사·카카오 선물하기까지 한 번에 비교하세요."),
         keywords=("크리스마스", "산타", "루돌프", "트리", "오너먼트", "겨울", "선물세트", "선물", "파티", "케이크",
                   "초콜릿", "캔들", "디퓨저", "머그", "텀블러", "니트", "머플러", "장갑", "양말", "담요", "다이어리",
-                  "키링", "스티커", "향수", "핸드크림", "립", "마스크팩"),
+                  "키링", "스티커", "향수", "핸드크림", "립밤", "립스틱", "마스크팩"),
+        # 알리익스프레스는 상품명이 검색어 나열이라 '선물' 낱말이 거의 다 들어 있다. 시즌 랭킹에선 뺀다.
+        skip_malls=("aliexpress",),
         tip=("같은 낱말이 들어 있어도 선물용 포장이 되는지, 받는 사람 주소가 필요 없는 모바일 쿠폰인지 확인하세요. "
              "배송 마감일이 지나면 매장 픽업이나 모바일 쿠폰으로 바꾸는 편이 안전합니다."),
     ),
@@ -2881,6 +3104,7 @@ SEASONS = (
         desc=("2027년 새해를 준비할 때 참고할 수 있게, 19개 쇼핑몰 랭킹에서 다이어리·플래너·달력·운동·정리 관련 "
               "상품을 모아 가격과 순위로 정리했습니다. 신년 다이어리부터 홈트·정리수납·건강 관리 용품까지 "
               "다이소·무신사·예스24·올리브영 등에서 지금 많이 사는 상품을 한 번에 비교하세요."),
+        skip_malls=("aliexpress",),
         keywords=("다이어리", "플래너", "달력", "캘린더", "2027", "신년", "새해", "스케줄러", "가계부",
                   "요가매트", "덤벨", "홈트", "폼롤러", "프로틴", "멀티비타민", "영양제", "유산균",
                   "체중계", "줄넘기", "자기계발"),
@@ -2914,9 +3138,12 @@ def season_active(cfg, day=None):
 def season_picks(cfg, limit=48, per_mall=4):
     """상품명·브랜드·카테고리에 시즌 낱말이 있는 상품을 몰별 랭킹에서 고른다(추정 없음)."""
     words = cfg["keywords"]
-    skip = cfg.get("skip") or ()
+    skip = tuple(cfg.get("skip") or ()) + SEASON_SKIP_ALL
+    skip_malls = cfg.get("skip_malls") or ()
     picks = []
     for key in MALLS:
+        if key in skip_malls:
+            continue
         try:
             mall = data(key)
         except (OSError, ValueError):
@@ -2930,7 +3157,7 @@ def season_picks(cfg, limit=48, per_mall=4):
                     continue
                 text = " ".join([str(p.get("name") or ""), str(p.get("brand") or ""),
                                  str(p.get("categoryText") or "")])
-                hits = [w for w in words if w in text]
+                hits = season_word_hits(text, words)
                 if not hits or any(w in text for w in skip):
                     continue
                 seen.add(pid)
@@ -2941,10 +3168,14 @@ def season_picks(cfg, limit=48, per_mall=4):
                     "score": len(hits) * 10 + max(0, 30 - rank) + min(num(p.get("reviews")), 500) / 100,
                 })
     picks.sort(key=lambda x: (-x["score"], x["rank"]))
-    counts, out = {}, []
+    counts, out, names = {}, [], set()
     for x in picks:
         if counts.get(x["m"], 0) >= per_mall:
             continue
+        nk = season_name_key(x["p"].get("name"))
+        if nk and nk in names:      # 같은 상품(색·옵션만 다른 것 포함)은 한 번만
+            continue
+        names.add(nk)
         counts[x["m"]] = counts.get(x["m"], 0) + 1
         out.append(x)
         if len(out) >= limit:
@@ -3012,7 +3243,7 @@ BUDGET_SKIP = ("aliexpress", "naver")   # 마켓플레이스는 같은 상품도
 BUDGET_WORDS = ("크리스마스", "산타", "루돌프", "오너먼트", "겨울", "선물세트", "선물", "케이크", "초콜릿",
                 "캔들", "디퓨저", "머그", "텀블러", "머플러", "목도리", "장갑", "양말", "담요", "다이어리",
                 "키링", "스티커", "향수", "핸드크림", "마스크팩", "홍삼", "한과", "약과")
-BUDGET_WORDS_EXACT = ("트리", "립", "니트", "파티", "향")   # '트리머'·'클립'에 묻히지 않게 낱말 단위로만
+BUDGET_WORDS_EXACT = ("트리", "니트", "파티", "향")   # '트리머'·'클립'에 묻히지 않게 낱말 단위로만
 
 
 def budget_word_hit(text):
@@ -3053,7 +3284,7 @@ def budget_picks():
                         continue
                     text = " ".join([str(p.get("name") or ""), str(p.get("brand") or ""),
                                      str(p.get("categoryText") or "")])
-                    if not budget_word_hit(text):
+                    if not budget_word_hit(text) or any(w in text for w in SEASON_SKIP_ALL):
                         continue
                     rank = num(it.get("rank")) or 99
                     stats = p.get("stats") or {}
@@ -3126,7 +3357,7 @@ def season_pages():
                 # '책'은 서점(예스24·알라딘) 상품만 — '투뿔 베스트' 같은 상품명이 책으로 가지 않게
                 if gtitle == "📚 책" and x["m"] not in ("yes24", "aladin"):
                     continue
-                if any(w in text for w in gwords):
+                if season_word_hits(text, gwords):
                     label = gtitle
                     break
             if label not in grouped:
@@ -3134,7 +3365,16 @@ def season_pages():
                 order.append(label)
             grouped[label].append(x)
         sections, jump = [], []
-        for sid, label, group, rows in season_price_bands(picks, item_index):
+        budget = budget_picks() if cfg["key"] == "christmas" else []
+        shown = {(x["m"], x["id"]) for _, x in budget}
+        bands = []
+        for sid, label, group, rows in season_price_bands([x for x in picks if (x["m"], x["id"]) not in shown], item_index):
+            shown.update((x["m"], x["id"]) for x in group)
+            bands.append((sid, label, group, rows))
+        for g in order:
+            grouped[g] = [x for x in grouped[g] if (x["m"], x["id"]) not in shown]
+        order = [g for g in order if grouped[g]]
+        for sid, label, group, rows in bands:
             note = "오늘 관측한 표시가로 골랐습니다. "
             if sid == "price-under-10k":
                 note = "5천 원 초과 1만 원 이하 상품만 담았습니다(위 5천 원 이하 묶음과 겹치지 않게). "
@@ -3155,7 +3395,6 @@ def season_pages():
                      f'{cfg["start"].day}일부터 자동으로 열립니다. 지금은 검색에 노출하지 않고 미리 만들어 두는 단계입니다.</p>')
         others = [link(o["path"], o["name"]) for o in SEASONS if o["key"] != cfg["key"] and season_active(o)]
         # 🎅 예산별 오늘 1등 — 산타가 못 정한 사람이 맨 위에서 바로 고르게 한다(크리스마스 전용).
-        budget = budget_picks() if cfg["key"] == "christmas" else []
         budget_block = (budget_section(budget, item_index) + "\n    ") if budget else ""
         budget_jump = '<a href="#budget-top1">🎅 예산별 1등</a>' if budget else ""
         # 🧧 설 페이지 보강: 받는 사람별·예산별 칸, 선물 한도 안내, FAQ(build_seollal.py)
@@ -3168,10 +3407,9 @@ def season_pages():
                        "<strong>가격대 묶음</strong>에서 5천 원 이하·1만 원 이하 선물만 모아 볼 수 있습니다.</p>")
         content = (
             f'<section class="ranking-hero"><h1>{cfg["emoji"]} {escape(cfg["name"])} — 지금 많이 사는 선물 {len(picks)}개</h1>'
-            f'<p>{escape(desc)}</p>'
-            f'<p>관측 {escape(when)} 기준 · 상품명·카테고리에 시즌 낱말이 있는 상품을 몰별 랭킹에서 골랐습니다. '
-            f'앞의 숫자는 그 몰 랭킹 순위이고, 실제로 선물용 포장이 되는지까지 확인한 것은 아닙니다.</p>'
-            + (budget_note if budget else '<p>예산부터 정한다면 아래 <strong>가격대 묶음</strong>에서 5천 원 이하·1만 원 이하 선물만 모아 볼 수 있습니다.</p>')
+            f'<p class="hero-lede">쇼핑몰 공식 랭킹에 지금 올라 있는 상품만 골랐어요. 같은 상품은 한 번만 보여요.</p>'
+            f'<ul class="hero-stats" role="list"><li><b>{len(picks)}</b>개 후보</li>'
+            f'<li><b>{len({x["m"] for x in picks})}</b>개 쇼핑몰</li><li><b>{escape(when or "오늘")}</b> 기준</li></ul>'
             + f'{open_note}'
             + f'<nav class="ranking-jump" aria-label="선물 분류 바로가기">{budget_jump}{"".join(jump)}</nav>'
             f'<p class="ranking-links">{link("total.html", "통합 랭킹 TOP 100")} · '
@@ -3188,6 +3426,11 @@ def season_pages():
             + "\n    ".join(sections)
             + (seollal["bottom"] if seollal else "")
             + f'<section><h2>선물 고를 때 확인할 것</h2><p>{escape(cfg["tip"])}</p>'
+            f'<details class="method"><summary>이 랭킹은 이렇게 골랐어요</summary>'
+            f'<p>{escape(desc)}</p>'
+            f'<p>관측 {escape(when)} 기준이에요. 상품명·카테고리에 시즌 낱말이 있는 상품을 몰별 랭킹에서 골랐고, '
+            f'결혼 답례품·이발기처럼 낱말만 겹치는 상품과 알리익스프레스처럼 상품명이 검색어 나열인 곳은 뺐어요. '
+            f'카드의 숫자는 그 몰 랭킹 순위이고, 선물 포장 여부까지 확인한 것은 아니에요. 가격은 결제 전에 판매처에서 한 번 더 확인하세요.</p></details>'
             f'<p>{link("guide.html", "랭킹킹 구매 가이드")} · {link("weekly/", "이번 주 가격 내린 상품")}</p></section>'
         )
         path = cfg["path"]
@@ -3255,7 +3498,7 @@ def newyear_picks(words, limit=24, per_mall=6):
                 if not prod or prod.get("type") == "vehicle" or num(prod.get("price")) <= 0:
                     continue
                 name = str(prod.get("name") or "")
-                hits = [w for w in words if w in name]
+                hits = season_word_hits(name, words)
                 if not hits or any(w in name for w in NEWYEAR_SKIP):
                     continue
                 rank = num(it.get("rank")) or 99
@@ -3269,10 +3512,14 @@ def newyear_picks(words, limit=24, per_mall=6):
                 }
         picks.extend(best.values())
     picks.sort(key=lambda x: (-x["score"], x["rank"]))
-    counts, out = {}, []
+    counts, out, names = {}, [], set()
     for x in picks:
         if counts.get(x["m"], 0) >= per_mall:
             continue
+        nk = season_name_key(x["p"].get("name"))
+        if nk and nk in names:      # 같은 상품(색·옵션만 다른 것 포함)은 한 번만
+            continue
+        names.add(nk)
         counts[x["m"]] = counts.get(x["m"], 0) + 1
         out.append(x)
         if len(out) >= limit:
@@ -4897,7 +5144,7 @@ def home():
     paths += sorted(p for p in OUTPUT if p.startswith(COMPARE_DIR + "/") and not p.endswith("/"))
     if VS_DIR + "/" in OUTPUT:
         paths.append(VS_DIR + "/")
-        paths += sorted(p for p in OUTPUT if p.startswith(VS_DIR + "/") and not p.endswith("/"))
+        paths += sorted(VS_MADE)
     paths.append(ITEM_DIR + "/")
     # 기본 noindex 인 상품 페이지는 사이트맵에서 뺀다. 가격 기록이 7일 이상 쌓이고 가격이 움직인
     # 상품만 색인 허용·사이트맵 포함(색인 신호를 한 방향으로 맞춘다).
