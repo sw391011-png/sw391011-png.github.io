@@ -61,7 +61,7 @@
      직전 성공 모델(aico69_gemini_last_model) 기억 + thinkingLevel='low'. 자비스 마이크 전수 보정:
      resultIndex+finalText 누적·중복 접두사 제거, 무음 onend는 3초 유예 카운트다운+[계속 말하기]/[지금 취소],
      TTS↔마이크 에코 차단, 마이크 상태(유휴/권한확인/듣는 중/권한거부/읽는 중)를 마이크·#jarvisFab에 동일 표시.
-   · v70: 단톡 동화방 입력창 옆 「📖 동화」 버튼으로 연다.
+   · v75: 단톡 동화방 입력창 옆 「📖 동화」 버튼으로 연다.
    ========================================================================= */
 (function () {
   'use strict';
@@ -353,11 +353,14 @@
     var headers = { 'Accept': 'application/vnd.github+json' };
     if (requestToken) headers['Authorization'] = 'Bearer ' + requestToken;
     if (opts.body) headers['Content-Type'] = 'application/json';
-    return fetch(API + path, {
+    var bounded=path.indexOf('/repos/'+REPO+'/contents/bridge/')===0||path==='/user'||path==='/repos/'+REPO+'/pulls/8'||path==='/repos/'+REPO+'/issues/8/comments'||path.indexOf('/repos/'+REPO+'/issues/comments/')===0;
+    var controller=bounded&&typeof AbortController!=='undefined'?new AbortController():null, timer=null;
+    var request=fetch(API + path, {
       method: opts.method || 'GET',
       headers: headers,
       body: opts.body ? JSON.stringify(opts.body) : undefined,
-      cache: 'no-store'
+      cache: 'no-store',
+      signal:controller?controller.signal:undefined
     }).then(function (res) {
       if(S.token!==requestToken||(S.authEpoch||0)!==requestEpoch)throw Object.assign(new Error('연결이 바뀌었어요.'),{code:'connection-changed'});
       if (res.status === 204) return null;
@@ -373,6 +376,13 @@
         return data;
       });
     });
+    if(!bounded)return request;
+    // Include response body reading in the deadline. No retry of timed-out writes.
+    var deadline=new Promise(function(_,reject){timer=setTimeout(function(){
+      reject(Object.assign(new Error('GitHub 응답 시간 초과(15초). 기존 요청 상태부터 확인해 주세요.'),{code:'request-timeout'}));
+      if(controller)controller.abort();
+    },15000);});
+    return Promise.race([request,deadline]).finally(function(){clearTimeout(timer);});
   }
 
   /* ── 마크다운 (가볍게) ─────────────────────────────────── */
@@ -3717,7 +3727,7 @@
     S.tasksErr=S.scheduleErr=S.artErr=null;
     S.artLoaded=false;S.routines=[];S.rooms=[];S.roomsErr=null;S.room=null;
     S._workSig=S._schedSig=S._artSig=S._msgSig=S._memberSig=S._quickSig='';
-    S.jarvisRoom=null;S.jarvisHistory=[];S.jarvisLog=[];dotQuestions.clear();dotReplySeen=false;
+    S.jarvisRoom=null;S.jarvisHistory=[];S.jarvisLog=[];dotQuestions.clear();dotVerifiedSources.clear();dotWakeAttempts.clear();dotTrackClear();dotReplySeen=false;
     S.bridge={};S.bridgeSha={};S.bridgeAt=0;jarvisFresh=Object.create(null);
     jarvisClearPending();jarvisRecoveries.clear();
     if(S.artOpen)artCloseModal();
@@ -3740,7 +3750,7 @@
         '<div class="row" style="margin-top:10px;flex-wrap:wrap">' +
         '<a class="btn sm ghost" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub 토큰 만들기 ↗</a>' +
         '<a class="btn sm ghost" href="https://github.com/apps/pickle/installations/new" target="_blank" rel="noopener">피클 앱 설치 ↗</a></div>';
-      var mem=$('btnTokenMemory');if(mem)mem.onclick=function(){lsset('aico40_token','');renderSettings();toast('기기 저장을 해제했어요. 현재 연결은 유지돼요');};
+      var mem=$('btnTokenMemory');if(mem)mem.onclick=function(){lsset('aico40_token','');dotTrackClear();renderSettings();toast('기기 저장을 해제했어요. 현재 연결은 유지돼요');};
       var cl = $('btnTokenClear');
       if (cl) cl.onclick = function () {
         if (!confirm('저장된 연결을 지울까요? 대화는 저장소에 그대로 남아 있어요.')) return;
@@ -4222,7 +4232,9 @@
   var JARVIS_DOT_MODE_KEY='aico72_dot_mode';
   var JARVIS_DOT_WAKE_KEY='aico73_dot_wake';
   var dotWakeAttempts=new Set();
-  var dotQuestions=new Map(),dotReplySeen=false;
+  var dotQuestions=new Map(),dotReplySeen=false,dotVerifiedSources=new Map();
+  var DOT_TRACK_KEY='aico74_dot_pending',DOT_TRACK_LIMIT=1000;
+  var DOT_SOURCE_PREFIX='https://github.com/'+REPO+'/pull/8#issuecomment-';
   var JARVIS_AUTO_KEY = 'aico63_autolisten';
   var JARVIS_TARGET_KEY = 'aico63_target';
   var JARVIS_AUTOSEND_KEY = 'aico65_autosend';
@@ -4234,6 +4246,7 @@
   var jarvisInstallPrompt=null;
   if(window.addEventListener)window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();jarvisInstallPrompt=e;});
   var JCORE = window.AicoJarvis;
+  dotTrackRestore();
   var jarvisFresh = Object.create(null), jarvisTrackerTimer = null, jarvisTrackerBusy = false, jarvisTrackPromise = null;
   var jarvisPending = null, jarvisPendingSeq = 0, jarvisLastFocus = null;
   var JARVIS_SEND_DELAY_MS = 1500;     /* v66: 직접 멈췄을 때 자동 전송 전 1.5초 카운트다운 */
@@ -4263,9 +4276,31 @@
       if(!active()||!pr||pr.number!==8||pr.state!=='open'||pr.draft!==true||!owned(pr.user)||!pr.head||!pr.head.repo||pr.head.repo.full_name!==REPO||pr.head.ref!=='test/jarvis-dot-wake-20261223'||!pr.base||!pr.base.repo||pr.base.repo.full_name!==REPO||pr.base.repo.private!==true||pr.base.ref!=='main')throw new Error('비공개 호출 채널 확인 실패');
       return gh(base+'/issues/8/comments',{method:'POST',body:{body:marker}});
     }).then(function(c){
-      if(!c||!c.id||c.body!==marker||!owned(c.user))return {status:'uncertain'};
-      return {status:'sent'};
+      if(!c||!Number.isSafeInteger(c.id)||c.id<=0||c.body!==marker||!owned(c.user))return {status:'uncertain'};
+      var source=DOT_SOURCE_PREFIX+c.id;
+      if(c.html_url&&c.html_url!==source)return {status:'uncertain'};
+      return {status:'sent',sourceComment:source};
     }).catch(function(){return {status:'uncertain'};}); // Never retry an ambiguous POST.
+  }
+  function dotValidId(id){return typeof id==='string'&&/^BR-\d{8}-\d{3,60}$/.test(id);}
+  function dotSourceId(url){if(typeof url!=='string'||url.indexOf(DOT_SOURCE_PREFIX)!==0)return '';var id=url.slice(DOT_SOURCE_PREFIX.length);return /^[1-9]\d{0,19}$/.test(id)?id:'';}
+  function dotTrackRead(){var a=lsjson(DOT_TRACK_KEY,{});return a&&typeof a==='object'&&!Array.isArray(a)?a:{};}
+  function dotTrackClear(){lsset(DOT_TRACK_KEY,'{}');}
+  function dotCanPersist(){return !!S.token&&S.token===ls('aico40_token','');}
+  function dotTrackWrite(id,q){
+    if(!dotCanPersist())return false;
+    var a=dotTrackRead();
+    if(q)a[id]={at:q.at,source:dotSourceId(q.source)?q.source:''};else delete a[id];
+    try{localStorage.setItem(DOT_TRACK_KEY,JSON.stringify(a));return true;}catch(e){return false;}
+  }
+  function dotTrackRestore(){
+    if(!dotCanPersist())return;
+    var a=dotTrackRead(),now=Date.now();
+    Object.keys(a).forEach(function(id){
+      var q=a[id];
+      if(dotValidId(id)&&q&&Number.isFinite(q.at)&&q.at>0&&q.at<=now)
+        dotQuestions.set(id,{token:S.token,epoch:S.authEpoch||0,at:q.at,source:dotSourceId(q.source)?q.source:'',warned:false});
+    });
   }
   function jarvisDotModeUi(){
     var b=$('jarvisDotMode'),mode=jarvisDotMode();
@@ -4282,43 +4317,75 @@
       +'원문:\n'+String(raw||'').trim();
   }
   function jarvisDotDraft(raw){return jarvisOfferAction({target:'dot',type:'dot-question',text:String(raw),title:oneLine(raw,60)});}
-  function jarvisDotReceipt(bridge,fresh,id){
-    if(!JCORE||!JCORE.requestId(id))return null;
-    var row=JCORE.mergeRows(bridge,fresh).find(function(x){return x.id===id&&x.target==='dot'&&!x.duplicate;});
-    if(!row||!row.fresh||!row.resultFresh||row.displayStatus!=='done'||!row.summary)return null;
-    return row;
+  // Structural validation is separate from checking the actual GitHub source comment.
+  function jarvisDotReceipt(bridge,fresh,id,expectedSource){
+    if(!JCORE||!dotValidId(id)||!JCORE.freshEnough(fresh&&fresh.dot)||!JCORE.freshEnough(fresh&&fresh.results))return null;
+    function items(k){return bridge&&bridge[k]&&Array.isArray(bridge[k].items)?bridge[k].items:[];}
+    var req=items('dot').filter(function(x){return x&&x.id===id;});
+    var all=JCORE.IDS.reduce(function(n,k){return n+items(k).filter(function(x){return x&&x.id===id;}).length;},0);
+    var res=items('results').filter(function(x){return x&&x.requestId===id;});
+    if(req.length!==1||all!==1||res.length!==1)return null;
+    var q=req[0],r=res[0];
+    if(q.from!=='pickle'||q.to!=='dot'||q.status!=='done'||typeof q.instructions!=='string'||q.instructions.split('\n')[0]!=='[JARVIS_DOT_QUERY_V1]')return null;
+    if(r.from!=='dot'||r.to!=='pickle'||r.status!=='done'||r.recordedBy!=='dot'||typeof r.summary!=='string'||!r.summary.trim()||!dotSourceId(r.sourceComment))return null;
+    if(expectedSource&&r.sourceComment!==expectedSource)return null;
+    return {id:id,target:'dot',displayStatus:'done',fresh:true,resultFresh:true,summary:r.summary.trim().slice(0,450),sourceComment:r.sourceComment,files:[]};
+  }
+  function jarvisDotVerifySource(id,source){
+    var cid=dotSourceId(source),token=S.token,epoch=S.authEpoch||0;
+    if(!cid||!dotValidId(id)||!token)return Promise.resolve(false);
+    if(dotVerifiedSources.get(id)===source)return Promise.resolve(true);
+    return gh('/repos/'+REPO+'/issues/comments/'+cid).then(function(c){
+      if(S.token!==token||(S.authEpoch||0)!==epoch||!c||String(c.id)!==cid||c.html_url!==source||c.issue_url!==API+'/repos/'+REPO+'/issues/8'||!c.user||c.user.login!==OWNER||c.user.id!==362719004||c.body!=='[JARVIS_DOT_WAKE_V1] '+id||!c.created_at||c.created_at!==c.updated_at)return false;
+      dotVerifiedSources.set(id,source);return true;
+    }).catch(function(){return false;});
   }
   function jarvisDotReplies(){
-    if(!S.jarvisOpen||document.hidden||!S.token)return;
+    if(!S.jarvisOpen||document.hidden||!S.token)return Promise.resolve();
     var canSpeak=!jarvisSpeaking&&!jarvisListening&&!jarvisStarting&&!jarvisPending&&!S.jarvisBusy;
+    var checks=[],remaining=5;
     dotQuestions.forEach(function(q,id){
       if(q.token!==S.token||q.epoch!==(S.authEpoch||0)){dotQuestions.delete(id);return;}
-      var row=jarvisDotReceipt(S.bridge,jarvisFresh,id);
-      if(row){
-        dotQuestions.delete(id);dotReplySeen=true;
-        jarvisPrint('<div class="jv-h">🔘 Dot 업무함 답변 <small>'+esc(id)+'</small></div><p class="jv-p">'+esc(row.summary)+'</p><div class="jv-actions"><button class="btn sm ghost" data-jv-replay="'+esc(row.summary)+'">🔊 다시 듣기</button></div>',canSpeak?{say:row.summary}:{});
-        canSpeak=false;
-      }else if(Date.now()-q.at>300000&&!q.warned){
-        q.warned=true;jarvisPrint('<b>Dot 응답 대기 중</b><p class="jv-p">5분 안에 검증된 답변이 도착하지 않았어요. 재전송하지 말고 하상슈 연결이나 요청 추적을 확인해 주세요.</p><button class="btn sm ghost" data-jv-track="'+esc(id)+'">요청 추적</button>');
+      var row=jarvisDotReceipt(S.bridge,jarvisFresh,id,q.source);
+      if(row&&(dotVerifiedSources.get(id)===row.sourceComment||remaining>0)){
+        if(dotVerifiedSources.get(id)!==row.sourceComment)remaining--;
+        checks.push(jarvisDotVerifySource(id,row.sourceComment).then(function(ok){
+          if(!ok||dotQuestions.get(id)!==q||q.token!==S.token||q.epoch!==(S.authEpoch||0)||!S.jarvisOpen||document.hidden)return;
+          var latest=jarvisDotReceipt(S.bridge,jarvisFresh,id,row.sourceComment);
+          if(!latest)return;
+          dotQuestions.delete(id);dotTrackWrite(id,null);dotReplySeen=true;
+          var speak=canSpeak&&!jarvisSpeaking&&!jarvisListening&&!jarvisStarting&&!jarvisPending&&!S.jarvisBusy;
+          jarvisPrint('<div class="jv-h">🔘 Dot 업무함 답변 <small>'+esc(id)+'</small></div><p class="jv-p">'+esc(latest.summary)+'</p><div class="jv-actions"><button class="btn sm ghost" data-jv-replay="'+esc(latest.summary)+'">🔊 다시 듣기</button></div>',speak?{say:latest.summary}:{});
+          canSpeak=false;
+        }));
+      }
+      if(Date.now()-q.at>300000&&!q.warned&&(!row||dotVerifiedSources.get(id)!==row.sourceComment)){
+        q.warned=true;jarvisPrint('<b>Dot 응답 대기 중</b><p class="jv-p">5분 안에 출처까지 검증된 답변이 도착하지 않았어요. 재전송하지 말고 하상슈 연결이나 요청 추적을 확인해 주세요.</p><button class="btn sm ghost" data-jv-track="'+esc(id)+'">요청 추적</button>');
       }
     });
+    return Promise.all(checks);
   }
   function jarvisSubmitDot(p){
     var token=S.token,epoch=S.authEpoch||0,wakeRequested=jarvisDotWakeOn();
     if(!p||!token||p.token!==token||!p.original)return Promise.reject(new Error('연결 또는 원문을 확인해 주세요.'));
+    if(dotQuestions.size>=DOT_TRACK_LIMIT)return Promise.reject(new Error('대기 요청이 1,000건이에요. 기존 응답을 확인한 뒤 보내 주세요.'));
     S.jarvisBusy=true;jarvisMsg('Dot 업무함에 해석 요청을 등록하는 중…');
     var send=$('jarvisSend');if(send)send.disabled=true;
     return jarvisDeliver('dot',jarvisDotPayload(p.original),{room:null,makeTask:false,postRoom:false,taskTitle:oneLine(p.original,60)}).then(function(out){
       if(S.token!==token||(S.authEpoch||0)!==epoch)return null;
       var id=out.bridge.id;
-      if(dotQuestions.size>=30)dotQuestions.delete(dotQuestions.keys().next().value);
-      dotQuestions.set(id,{token:token,epoch:epoch,at:Date.now(),warned:false});
+      var tracked={token:token,epoch:epoch,at:Date.now(),source:'',warned:false};
+      dotQuestions.set(id,tracked);
+      if(!dotTrackWrite(id,tracked))jarvisPrint('<p class="jv-p"><small>이 기기에서 연결 저장을 사용하지 않거나 저장 공간이 부족해 새로고침 후 자동 추적을 복원할 수 없어요. 요청 번호로 다시 확인하세요.</small></p>');
       jarvisPrint('<div class="jv-h">🔘 Dot 해석 요청 등록 · 대기 중</div><p class="jv-p">'+esc(p.original)+'</p><p class="jv-p"><small>'+esc(id)+' · 업무 실행이 아닌 해석 요청입니다. 실제 하상슈 연결 여부는 답변으로 확인합니다.</small></p><button class="btn sm" data-jv-track="'+esc(id)+'">답변 확인</button>');
       if(!wakeRequested)return out;
       return jarvisDotWake(id,token,epoch).then(function(wake){
         out.wake=wake.status;
         if(S.token===token&&(S.authEpoch||0)===epoch){
-          if(wake.status==='sent')jarvisPrint('<b>하상슈 호출 신호 전송 완료</b><p class="jv-p">활성 구독 및 답변 기록 승인이 필요할 수 있어요. 응답 도착을 기다립니다.</p>');
+          if(wake.status==='sent'){
+            tracked.source=wake.sourceComment;dotVerifiedSources.set(id,wake.sourceComment);dotTrackWrite(id,tracked);
+            jarvisPrint('<b>하상슈 호출 신호 전송 완료</b><p class="jv-p">활성 구독 및 답변 기록 승인이 필요할 수 있어요. 응답 도착을 기다립니다.</p>');
+          }
           else jarvisPrint('<b>요청 등록 완료 · 호출 미확인</b><p class="jv-p">다시 요청하지 말고 요청 번호 '+esc(id)+'와 <a href="https://github.com/sw391011-png/aico-office/pull/8" target="_blank" rel="noopener noreferrer">호출 채널</a>을 확인해 주세요.</p>');
         }
         return out;
@@ -4374,17 +4441,17 @@
     if (!S.token) return Promise.resolve(null);
     if (S.bridgeLoading && S._bridgeLoading) return S._bridgeLoading;
     if (!force && S.bridgeAt && Date.now() - S.bridgeAt < BRIDGE_CACHE_MS) return Promise.resolve(S.bridge);
-    var fetchToken=S.token;
+    var fetchToken=S.token,fetchEpoch=S.authEpoch||0;
     S.bridgeLoading = true;
     S._bridgeLoading = Promise.all(BRIDGE_FILES.map(function (id) {
       return gh('/repos/' + REPO + '/contents/' + bridgePath(id) + '?ref=main').then(function (j) {
-        if(S.token!==fetchToken)return false;
+        if(S.token!==fetchToken||(S.authEpoch||0)!==fetchEpoch)return false;
         S.bridge[id] = parseBridgeDoc(j, true,id==='results');
         S.bridgeSha[id] = j.sha; jarvisFresh[id] = {ok:true,at:Date.now()};
         return true;
-      }).catch(function () { if(S.token===fetchToken)jarvisFresh[id] = {ok:false,at:Date.now()}; return false; });
+      }).catch(function () { if(S.token===fetchToken&&(S.authEpoch||0)===fetchEpoch)jarvisFresh[id] = {ok:false,at:Date.now()}; return false; });
     })).then(function () {
-      S.bridgeLoading = false; S._bridgeLoading = null; S.bridgeAt = S.token===fetchToken?Date.now():0;
+      S.bridgeLoading = false; S._bridgeLoading = null; S.bridgeAt = S.token===fetchToken&&(S.authEpoch||0)===fetchEpoch?Date.now():0;
       if (S.tab === 'members') renderMembers(false);
       return S.bridge;
     });
@@ -4629,6 +4696,8 @@
       '<p class="jv-p"><small>실제 요청 파일 기준 · '+ok+'/'+BRIDGE_FILES.length+'개 읽음. 처리 결과 도착은 공개 게시나 최종 검수 승인을 뜻하지 않아요.</small></p>';
     if(!rows.length) html+='<p class="jv-p">'+(ok===BRIDGE_FILES.length?'해당 요청이 없어요.':'일부 연결이 실패해 요청 존재 여부를 확정할 수 없어요.')+'</p>';
     rows.forEach(function(r){
+      var isDotQuery=r.target==='dot'&&bridgeItems('dot').some(function(q){return q&&q.id===r.id&&typeof q.instructions==='string'&&q.instructions.split('\n')[0]==='[JARVIS_DOT_QUERY_V1]';});
+      if(isDotQuery){var verified=jarvisDotReceipt(S.bridge,jarvisFresh,r.id,dotVerifiedSources.get(r.id));if(!verified||dotVerifiedSources.get(r.id)!==verified.sourceComment){r.summary='';r.files=[];if(r.displayStatus==='done')r.label='답변 출처 확인 필요';}else{r.summary=verified.summary;r.files=[];}}
       html+='<article class="jv-receipt"><span class="jv-pill">'+esc(r.label)+'</span> <small>'+esc(r.id)+' · '+esc(BRIDGE_META[r.target].label)+'</small><strong>'+esc(r.title)+'</strong>'+
         (r.updatedAt?'<small>기록 시각 '+esc(r.updatedAt)+'</small>':'')+
         (r.duplicate?'<p class="jv-warn">요청 번호가 여러 멤버에게 겹쳐 있어요. 결과를 자동 연결하지 않았어요.</p>':'')+
@@ -4639,11 +4708,16 @@
   }
   function jarvisTrack(id, quiet) {
     if(!S.token||!JCORE){if(!quiet)jarvisPrint(jarvisConnectCard());return Promise.resolve();}
-    if(jarvisTrackerBusy){return (jarvisTrackPromise||Promise.resolve()).then(function(){if(!quiet&&S.jarvisOpen)jarvisPrint(jarvisTrackRows(id||''),{say:'요청 상태를 확인했어요. 화면에서 확인하세요.'});});}
+    if(jarvisTrackerBusy){return (jarvisTrackPromise||Promise.resolve()).then(function(){var row=id?jarvisDotReceipt(S.bridge,jarvisFresh,id,dotVerifiedSources.get(id)):null;return row?jarvisDotVerifySource(id,row.sourceComment):null;}).then(function(){if(!quiet&&S.jarvisOpen)jarvisPrint(jarvisTrackRows(id||''),{say:'요청 상태를 확인했어요. 화면에서 확인하세요.'});});}
     jarvisTrackerBusy=true;
     if(!quiet)jarvisMsg('요청 대기열과 처리 결과 확인 중…');
     jarvisTrackPromise=loadBridge(true).then(function(){
-      jarvisDotReplies();jarvisUpdateConsole(); if(!quiet&&S.jarvisOpen){jarvisMsg('');jarvisPrint(jarvisTrackRows(id||''),{say:'요청 상태를 확인했어요. 화면에서 확인하세요.'});}
+      return jarvisDotReplies();
+    }).then(function(){
+      var row=id?jarvisDotReceipt(S.bridge,jarvisFresh,id,dotVerifiedSources.get(id)):null;
+      return row?jarvisDotVerifySource(id,row.sourceComment):null;
+    }).then(function(){
+      jarvisUpdateConsole(); if(!quiet&&S.jarvisOpen){jarvisMsg('');jarvisPrint(jarvisTrackRows(id||''),{say:'요청 상태를 확인했어요. 화면에서 확인하세요.'});}
     }).catch(function(){if(!quiet&&S.jarvisOpen)jarvisMsg('요청 상태를 불러오지 못했어요.');}).then(function(){jarvisTrackerBusy=false;jarvisTrackPromise=null;});
     return jarvisTrackPromise;
   }
@@ -6679,8 +6753,8 @@
     jarvisDeliver: jarvisDeliver, jarvisRouteV66: jarvisRouteV66, jarvisTtsWarmup: jarvisTtsWarmup,
     jarvisSpeakForce: jarvisSpeakForce, renderGeminiCard: renderGeminiCard, syncJarvisGeminiBanner: syncJarvisGeminiBanner,
     jarvisTrack:jarvisTrack,jarvisOfferAction:jarvisOfferAction,jarvisConfirmAction:jarvisConfirmAction,jarvisContextOn:jarvisContextOn,jarvisParseBridgeDoc:parseBridgeDoc,
-    jarvisDotMode:jarvisDotMode,jarvisDotWake:jarvisDotWake,jarvisDotWakeOn:jarvisDotWakeOn,jarvisDotPayload:jarvisDotPayload,jarvisDotDraft:jarvisDotDraft,jarvisDotReceipt:jarvisDotReceipt,jarvisSubmitDot:jarvisSubmitDot,jarvisPendingInfo:function(){return jarvisPending?{id:jarvisPending.id,type:jarvisPending.type,target:jarvisPending.target,original:jarvisPending.original,makeTask:jarvisPending.makeTask,postRoom:jarvisPending.postRoom}:null;},
-    APP_VERSION: 'v74'
+    jarvisDotMode:jarvisDotMode,jarvisDotWake:jarvisDotWake,jarvisDotWakeOn:jarvisDotWakeOn,jarvisDotPayload:jarvisDotPayload,jarvisDotDraft:jarvisDotDraft,jarvisDotReceipt:jarvisDotReceipt,jarvisDotVerifySource:jarvisDotVerifySource,jarvisSubmitDot:jarvisSubmitDot,jarvisPendingInfo:function(){return jarvisPending?{id:jarvisPending.id,type:jarvisPending.type,target:jarvisPending.target,original:jarvisPending.original,makeTask:jarvisPending.makeTask,postRoom:jarvisPending.postRoom}:null;},
+    APP_VERSION: 'v75'
   };
 
   /* v64: 서비스 워커 자동 최신화 — 새 워커가 활성화(controllerchange)되면 한 번만 안전하게 새로고침.
@@ -6705,7 +6779,7 @@
           location.reload();
         });
       }
-      navigator.serviceWorker.register('sw.js?v=73', { updateViaCache: 'none' }).then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=74', { updateViaCache: 'none' }).then(function (reg) {
         try { if (reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' }); } catch (e) {}
         try { reg.update(); } catch (e) {}
         if (reg.addEventListener) {
