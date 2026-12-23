@@ -213,7 +213,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
             <button type="button" data-base="bin">BIN</button>
           </div>
         </div>
-        <p class="mini" id="zswFmt"></p>
+        <p class="mini" id="zswFmt" aria-live="polite"></p><p class="mini">기본 ZSW1 비트 해석 참고용입니다. 장비·텔레그램·펌웨어별 정의는 <a href="https://support.industry.siemens.com/cs/attachments/109475044/SINAMICS_blocks_for_TIA_Portal_S7_1200_1500_09_2025_EN.pdf" target="_blank" rel="noopener">Siemens 공식 매뉴얼</a>과 해당 장비 문서를 확인하세요. 안전 상태나 작업 허가를 판정하지 않습니다.</p>
         <div class="zsw-quick">
           <button type="button" data-zsw="0637">0637 운전 중</button>
           <button type="button" data-zsw="0040">0040 스위치온 금지</button>
@@ -1037,7 +1037,7 @@ let s = Number(Tags("Tag_Temp").Read()).toFixed(1) + " ℃";</code></pre>
 <script src="./assets/data.js?v=3.3.0"></script>
 <script src="./assets/drivecodes.js?v=3.3.0"></script>
 <script src="./assets/v3data.js?v=3.3.0"></script>
-<script src="./assets/app.js?v=3.3.0"></script>
+<script src="./assets/app.js?v=3.3.2"></script>
 <script src="./assets/v3.js?v=3.3.0"></script>
 <script src="./assets/cam.js?v=3.3.0"></script>
 <script src="./assets/hmi.js?v=3.3.0"></script>
