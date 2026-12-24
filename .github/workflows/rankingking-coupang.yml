@@ -1,0 +1,58 @@
+# 🛒 랭킹킹 쿠팡 수집 (쿠팡 파트너스 Open API)
+# - 키는 저장소 Settings > Secrets and variables > Actions 의 COUPANG_ACCESS_KEY / COUPANG_SECRET_KEY 에서만 읽는다.
+#   키가 없으면 수집기가 조용히 건너뛰고, 아무것도 커밋하지 않는다.
+# - 외부 수집기(매일 08시쯤)가 끝난 뒤인 08:40(KST)에 하루 한 번만 돈다. 호출은 하루 6회.
+# - GITHUB_TOKEN 으로 푸시하면 rankingking-build 가 다시 돌지 않으므로, 여기서 정적 페이지까지 만들어 함께 커밋한다.
+name: rankingking-coupang
+
+on:
+  schedule:
+    - cron: "40 23 * * *"   # 매일 08:40 KST
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: rankingking-build   # 정적 페이지 빌드와 겹치지 않게 같은 줄에 선다
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Collect Coupang best products
+        env:
+          COUPANG_ACCESS_KEY: ${{ secrets.COUPANG_ACCESS_KEY }}
+          COUPANG_SECRET_KEY: ${{ secrets.COUPANG_SECRET_KEY }}
+        run: python3 rankingking/tools/collect_coupang.py
+      - name: Build and commit if changed
+        run: |
+          if git diff --quiet -- rankingking/data/coupang.json && ! git status --porcelain rankingking/data | grep -q coupang; then
+            echo "쿠팡 자료 변경 없음(키가 없거나 같은 결과)"
+            exit 0
+          fi
+          mkdir -p /tmp/coupang
+          cp rankingking/data/coupang.json /tmp/coupang/coupang.json
+          cp rankingking/data/price-history/coupang.json /tmp/coupang/history.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for i in 1 2 3; do
+            git fetch origin main
+            git reset --hard origin/main
+            cp /tmp/coupang/coupang.json rankingking/data/coupang.json
+            mkdir -p rankingking/data/price-history
+            cp /tmp/coupang/history.json rankingking/data/price-history/coupang.json
+            python3 rankingking/tools/build_static.py
+            git add rankingking
+            if git diff --cached --quiet; then echo "변경 없음"; exit 0; fi
+            git commit -m "rankingking: 쿠팡 랭킹 수집·정적 페이지 (자동)"
+            git push origin HEAD:main && exit 0
+            sleep 10
+          done
+          exit 1

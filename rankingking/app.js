@@ -641,7 +641,9 @@
     var hrs = staleHours(mallMeta(state.mall)) || staleHours((m && m.meta) || null);
     el.basisLine.textContent = (hrs > STALE_HOURS
       ? "⏰ 어제 기준 — 이 몰은 " + Math.floor(hrs / 24) + "일 전에 마지막으로 수집됐어요. · "
-      : "") + "기준: " + t.basis;
+      : "") + "기준: " + t.basis +
+      /* 쿠팡 상품 링크는 쿠팡 파트너스 링크라 대가성 문구를 함께 보여 준다 */
+      (state.mall === "coupang" ? " · 이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다." : "");
   }
 
   function renderActive() {
@@ -937,7 +939,7 @@
     if (pb) extraBadges.unshift(pb);
     var buy = "";
     if (p.productUrl) {
-      buy = '<a class="card-buy" href="' + esc(p.productUrl) + '" rel="noopener noreferrer" ' +
+      buy = '<a class="card-buy" href="' + esc(p.productUrl) + '" rel="noopener noreferrer' + (x.mall === "coupang" ? " sponsored" : "") + '" ' +
         'aria-label="' + esc(p.name) + (p.type === "vehicle" ? ' 공식 차종 정보 보기"' : ' 공식몰에서 구매"') + ">" +
         (p.type === "vehicle" ? "정보 보기" : "구매하기") + "</a>";
     }
@@ -2943,7 +2945,8 @@
     if (!it) it = { rank: 0, delta: null, badges: [] };
     sheetCtx = { mall: mall, id: id, tabKey: tabKey, tabLabel: tab.label, it: it };
     lastFocus = document.activeElement;
-    el.sheetBody.innerHTML = sheetHTML(p, it, mall, tab.label, tabKey);
+    el.sheetBody.innerHTML = sheetHTML(p, it, mall, tab.label, tabKey) +
+      (mall === "coupang" ? '<p class="coupang-disclosure">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>' : "");
     el.sheetBody.scrollTop = 0;
     el.ctaLink.href = p.productUrl;
     el.ctaReview.href = p.reviewUrl;
