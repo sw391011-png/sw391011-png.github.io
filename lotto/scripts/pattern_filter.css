@@ -1,0 +1,37 @@
+.lotto-pattern-panel{margin:0 0 14px;padding:14px;border:1px solid #334b50;border-radius:16px;background:#1a2a2e;color:#f0f4f5;min-width:0;line-height:1.5}
+.lotto-pattern-panel *,.lotto-pattern-modal *{box-sizing:border-box}
+.lp-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px}
+.lp-head h2{font-size:18px;margin:0;color:#f0f4f5;letter-spacing:-.4px}.lp-sub,.lp-note{font-size:12px;line-height:1.65;color:#bacdd0;margin:7px 0}
+.lp-presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:12px 0}
+.lotto-pattern-panel button,.lotto-pattern-modal button{font:inherit;font-size:13px;font-weight:700;cursor:pointer;min-height:44px;border-radius:9px;border:1px solid #557378;background:#263a3f;color:#f0f4f5;padding:8px}
+.lp-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;align-items:start}
+.lp-fields fieldset{grid-column:1/-1;border:1px solid #456267;border-radius:10px;margin:0;padding:6px 9px 9px;min-width:0}
+.lp-fields legend,.lp-field{font-size:13px;font-weight:700;color:#f0f4f5}
+.lp-sums label,.lp-slider{display:block;font-size:12px;font-weight:700}.lp-sums output,.lp-slider output{float:right;color:#ffbf5b}
+.lp-fields input[type=range]{display:block;width:100%;height:44px;margin:0;accent-color:#f2a93b;cursor:pointer}
+.lp-ratios{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.lp-ratios label,.lp-check{display:flex;gap:6px;align-items:center;justify-content:center;min-height:44px;border-radius:8px;background:#253a3e;font-size:12px;padding:3px}
+.lp-fields input[type=checkbox]{width:18px;height:18px;accent-color:#f2a93b;flex:none}
+.lp-field>span{display:block;margin-bottom:4px}
+.lp-field select{display:block;width:100%;min-height:44px;border:1px solid #456267;border-radius:8px;background:#253a3e;color:#f0f4f5;padding:4px;font:inherit;font-size:12px}
+.lp-check{grid-column:1/-1;justify-content:flex-start;font-weight:600}
+.lp-rate{font-size:14px;font-weight:800;color:#ffbf5b;line-height:1.5;margin:13px 0 4px}
+.lotto-pattern-panel .lp-draw{width:100%;color:#241a00;background:#f2a93b;border:0;margin:5px 0;min-height:48px}
+.lotto-pattern-panel button:disabled{cursor:not-allowed;opacity:.5}
+.lotto-pattern-panel button:focus-visible,.lotto-pattern-modal button:focus-visible,.lp-fields input:focus-visible,.lp-fields select:focus-visible,.lotto-pattern-ticket button:focus-visible{outline:2px solid #f2a93b;outline-offset:2px}
+.lp-result{margin:12px 0 0;min-width:0;color:#e2edef;font-size:13px}
+.lp-balls{display:flex;gap:7px;flex-wrap:wrap;margin:9px 0}
+.lp-ball{border-radius:50%;width:36px;height:36px;background:#f2a93b;color:#161616;display:grid;place-items:center;font-weight:900}
+.lp-summary,.lotto-pattern-ticket{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12px;padding:3px 0}
+.lp-grade{display:inline-block;border-radius:12px;padding:3px 9px;color:#102016;font-size:11px;font-weight:900}
+.lp-grade.lp-common{background:#4ade80}.lp-grade.lp-normal{background:#fde047}.lp-grade.lp-rare{background:#fb923c}
+.lotto-pattern-ticket{flex-basis:100%;color:#1d3550;font-weight:700;order:10}
+.lotto-pattern-ticket button.lp-detail{font:inherit;font-weight:800;border:1px solid #9fb2c5;border-radius:8px;color:#183550;background:#edf3fa;padding:4px 8px;min-height:36px;cursor:pointer}
+.lotto-pattern-panel .lp-detail{margin-top:8px}
+.lotto-pattern-modal{border:1px solid #557378;border-radius:14px;background:#1a2a2e;color:#f0f4f5;width:min(95vw,600px);max-height:85dvh;padding:16px;overflow:auto}
+.lotto-pattern-modal::backdrop{background:#000a}
+.lotto-pattern-modal h3{font-size:17px;margin:5px 0 12px;overflow-wrap:anywhere}
+.lp-close{float:right;margin-left:8px}.lp-table{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed;clear:both}
+.lp-table th,.lp-table td{border-bottom:1px solid #456267;text-align:left;padding:8px 4px;overflow-wrap:anywhere}
+.lp-table th{color:#f2a93b}
+@media(max-width:420px){.lotto-pattern-panel{padding:11px}.lp-ratios{grid-template-columns:repeat(3,minmax(0,1fr))}.lp-fields{gap:6px}.lp-table{font-size:11px}}
