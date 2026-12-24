@@ -117,6 +117,26 @@ body.mall-ranking {
   text-align: right;
 }
 
+/* 아마존 US·JP: 현지 가격·적용 환율·기준 시각 */
+.ranking-orig {
+  margin-top: .15rem;
+  font-size: .72rem;
+  color: #6b7280;
+  line-height: 1.4;
+}
+
+.ranking-fx {
+  margin: .35rem 0 .2rem;
+  font-size: .86rem;
+  color: #4b5563;
+}
+
+.rk-fx {
+  font-size: .9rem;
+  color: #4b5563;
+  line-height: 1.5;
+}
+
 @media (max-width: 480px) {
   .ranking-row {
     grid-template-columns: 2rem minmax(0, 1fr);

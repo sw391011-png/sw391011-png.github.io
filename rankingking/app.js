@@ -924,6 +924,9 @@
     } else {
       priceRow = '<div class="price-row"><span class="price-none">' + noPriceText(p) + "</span></div>";
     }
+    var fxCard = p.originalPrice
+      ? '<p class="card-fx">현지 ' + esc(p.originalPrice) + (p.fxRateText ? " · " + esc(p.fxRateText) + " 기준" : "") + "</p>"
+      : "";
     var sub = [];
     var ratingBit = ratingHTML(p);
     if (ratingBit) sub.push(ratingBit);
@@ -954,6 +957,7 @@
         mallTag +
         '<p class="name">' + markName(p.name) + "</p>" +
         priceRow +
+        fxCard +
         verdictHTML(verdictOf(x.mall, p)) +
         (sub.length ? '<div class="sub-row">' + sub.join("") + "</div>" : "") +
         '<p class="cat">' + esc(p.categoryText) + (p.brand ? " · " + esc(p.brand) : "") + "</p>" +
@@ -2650,7 +2654,7 @@
     return '<div class="rk-summary">' +
       '<div class="rks-cell"><span>현재 순위</span><b>' + num(it.rank) + '위</b>' + deltaChipHTML(it) + "</div>" +
       '<div class="rks-cell"><span>현재 판매가</span><b>' + (p.price ? num(p.price) + "원" : "-") + "</b>" +
-        (p.discountRate ? "<small>" + p.discountRate + "% 할인" + (p.basePrice ? " · 정가 " + num(p.basePrice) + "원" : "") + "</small>" : "<small>" + esc(tabLabel || "") + " 기준</small>") + "</div>" +
+        (p.discountRate ? "<small>" + p.discountRate + "% 할인" + (p.basePrice ? " · 정가 " + num(p.basePrice) + "원" : "") + "</small>" : "<small>" + (p.originalPrice ? ("현지 " + esc(p.originalPrice) + (p.fxRateText ? " · " + esc(p.fxRateText) : "")) : esc(tabLabel || "") + " 기준") + "</small>") + "</div>" +
       (p.price ? '<div class="rks-cell" id="rkMinCell"><span id="rkMinLabel">관측 최저가</span><b id="rkMinValue">확인 중</b><small id="rkMinPeriod"></small></div>' : "") +
       '<p class="rks-note">매일 아침 8시쯤 갱신 · 최종가는 판매처 확인</p></div>';
   }
@@ -2748,6 +2752,7 @@
           : mall === "yes24" ? "예스24 상품 페이지의 회원리뷰에서 실제 독자 후기를 볼 수 있습니다."
           : mall === "aladin" ? "알라딘 상품 페이지의 마이리뷰·한줄평에서 실제 독자 후기를 볼 수 있습니다."
           : mall === "aliexpress" ? "알리익스프레스 상품 페이지의 리뷰 영역에서 실제 구매 후기를 볼 수 있습니다."
+          : (mall === "amazonus" || mall === "amazonjp") ? "아마존 상품 페이지의 고객 리뷰에서 실제 후기를 볼 수 있습니다."
           : "SSG 상품 페이지의 상품평에서 실제 후기를 볼 수 있습니다."
         ) + "</p></div>";
     }
@@ -2795,6 +2800,12 @@
               ? '<p class="price">' + num(p.price) + "<span>원</span>" +
                 (p.basePrice && p.discountRate ? '<span class="was">' + num(p.basePrice) + "원</span>" : "") + "</p>"
               : '<p class="price-none">' + noPriceText(p) + "</p>")) +
+          (p.originalPrice
+            ? '<p class="fx-line">현지 가격 ' + esc(p.originalPrice)
+              + (p.fxRateText ? " · " + esc(p.fxRateText) : "")
+              + (p.fxAsOf ? " (" + esc(p.fxAsOf) + " 기준)" : "")
+              + " · " + esc(p.fxNote || "관세·배송비 별도") + "</p>"
+            : "") +
           chickenLineHTML(p) +
           '<p class="cat">' + esc(p.categoryText) + (p.brand ? " · " + esc(p.brand) : "") + "</p>" +
         "</div>" +
