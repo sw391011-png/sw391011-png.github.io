@@ -84,11 +84,12 @@
      빠지지 않게 짝꿍(피클→클로드, 하크→으악이, 그록→제미나이)이 처음부터 같이 맡는다.
      지킴이: 10분 안에 답이 없는 멤버는 한 번 다시 부르고, 25분이 지나도 없으면 짝꿍이 대신 이어받는다. 다 모이면 으악이가 최종본.
      작전 기록은 ops/<OP>.json에 남아 연결기(Actions)도 같은 규칙으로 지키고, 답을 한 파일(종합.md)로 모은다.
-   · v80: 📊 한도 현황 — 단톡 첫 화면에 7명과 자비스 두뇌(Gemini)·영상 클립 한도를 한눈에. 출처를 나눠 보여 준다:
+   · v81: 📊 한도 현황 — 단톡 첫 화면에 7명과 자비스 두뇌(Gemini)·영상 클립 한도를 한눈에. 출처를 나눠 보여 준다:
      ✅ 확인됨(VM status.json, 이 기기의 Gemini 호출 결과) · 🔎 추정(최근 24시간 방 글의 한도·휴가·로그인 실패 신호) · ❔ 알 수 없음(외부 앱).
      오늘 답한 수도 함께 보여 준다. 남은 양(숫자)은 각 서비스가 알려 주지 않아 표시하지 않는다.
      3분 동안 말이 없으면 통화를 마친다. 통화 중엔 화면 꺼짐 방지(Wake Lock). 다시 들을 땐 권한 확인을 건너뛰어 빠르다.
      빠른 대화(v75)나 통화 중이면 Dot 모드에서도 자동 전송. 받아쓰기 보정에 「자비스야」 부름말·하상슈 변형 추가.
+   · v80: 단톡 동화방 입력창 옆 「📖 동화」 버튼으로 연다.
    ========================================================================= */
 (function () {
   'use strict';
@@ -111,7 +112,12 @@
     { key: 'Hark', name: 'Hark', emoji: '🗂️', role: '비서 · 상황 확인', cli: '외부 비서 AI', color: '#b08900',
       note: '사장님 비서 AI예요. VM 상황은 hark/상황.md로 확인해요. @Hark로 부르면 으악이가 상황 파일을 갱신하고 안내해요.' },
     { key: '피클', name: '피클', emoji: '🥒', role: '검토 · 의견', cli: '외부 AI (토마토)', color: '#7bb342',
-      note: '토마토 쪽 AI예요. 이 방에서 직접 답하지 않고 aico-office pickle/ 폴더로 의견·검토를 주고받아요. @피클로 부르면 으악이가 전달 파일을 남기고 안내해요.' }
+      note: '토마토 쪽 AI예요. 이 방에서 직접 답하지 않고 aico-office pickle/ 폴더로 의견·검토를 주고받아요. @피클로 부르면 으악이가 전달 파일을 남기고 안내해요.' },
+    /* 듀트·Dot: 단톡방 @ 자동완성과 메시지 표시용. 작업실(JARVIS_TEAM)과 같은 이름·색·역할. */
+    { key: '듀트', name: '듀트', emoji: '🎼', role: '브리핑·일정 정리·조사', cli: 'Claude Duet (외부 AI)', color: '#e0567a',
+      note: 'Anthropic의 Claude Duet이에요. 이 방에서 직접 답하지 않고 bridge/to-duet.json 직통 다리로 일을 받아요. 대본·코드(클로드)나 제목·문구(GPT)는 맡지 않아요.' },
+    { key: 'Dot', name: 'Dot', emoji: '🔘', role: '상시 모니터링·정리', cli: 'OpenAI dots (외부 AI)', color: '#0ea5e9',
+      note: 'OpenAI의 ChatGPT Dot이에요. 이 방에서 직접 답하지 않고 bridge/to-dot.json 직통 다리로 일을 받아요. 대본·코드(클로드)나 제목·문구(GPT)는 맡지 않아요.' }
   ];
 
   /* ── v63: 자비스 9인 팀 · 직통 다리(bridge/) ──────────────────────
@@ -548,7 +554,7 @@
     S.tab = tab;
     var appEl = document.querySelector('.app');
     if (appEl) appEl.classList.toggle('wide', tab === 'members');
-    var views = { chat: 'view-chat', artifacts: 'view-artifacts', story: 'view-story', work: 'view-work', members: 'view-members', settings: 'view-settings' };
+    var views = { chat: 'view-chat', artifacts: 'view-artifacts', work: 'view-work', members: 'view-members', settings: 'view-settings' };
     Object.keys(views).forEach(function (k) { $(views[k]).classList.toggle('active', k === tab); });
     var btns = document.querySelectorAll('.tabbar button');
     for (var i = 0; i < btns.length; i++) btns[i].classList.toggle('active', btns[i].dataset.tab === tab);
@@ -746,6 +752,8 @@
   function renderRoomHead() {
     if (!S.room) return;
     $('roomTitle').textContent = S.room.title || ('방 ' + S.room.number);
+    // 동화방에서만 「📖 동화」 버튼을 보여 준다
+    var sb = $('btnStory'); if (sb) sb.hidden = !(/동화/.test(S.room.title || '') && window.__story);
     var st = $('roomStatus');
     var typing = S.room.typing || [];
     if (typing.length) {
@@ -7382,6 +7390,7 @@
     });
     $('themeBtn').onclick = cycleTheme;
     $('roomBack').onclick = closeRoom;
+    if ($('btnStory')) $('btnStory').onclick = function () { if (window.__story) window.__story.open(); };
     $('msgs').addEventListener('scroll', function () {
       if (this.scrollTop < 80) loadOlder();
     });
@@ -7609,7 +7618,7 @@
     jarvisTeamOn: jarvisTeamOn, jarvisSingleAsk: jarvisSingleAsk, jarvisTeamTemplate: jarvisTeamTemplate, jarvisTeamPlanAi: jarvisTeamPlanAi, jarvisTeamStart: jarvisTeamStart, jarvisTeamDeliver: jarvisTeamDeliver,
     jarvisTeamCheck: jarvisTeamCheck, jarvisTeamOut: jarvisTeamOut, jarvisTeamCoverOf: jarvisTeamCoverOf, jarvisTeamSeen: jarvisTeamSeen, jarvisTeamState: jarvisTeamState, jarvisTeamOps: jarvisTeamOps, jarvisTeamStartText: jarvisTeamStartText, jarvisTeamWatch: jarvisTeamWatch, TEAM_ORDER: TEAM_ORDER,
     limitRows: limitRows, limitScan: limitScan, renderLimitBoard: renderLimitBoard, geminiUsageNote: geminiUsageNote,
-    APP_VERSION: 'v80'
+    APP_VERSION: 'v81'
   };
 
   /* v64: 서비스 워커 자동 최신화 — 새 워커가 활성화(controllerchange)되면 한 번만 안전하게 새로고침.
@@ -7634,7 +7643,7 @@
           location.reload();
         });
       }
-      navigator.serviceWorker.register('sw.js?v=80', { updateViaCache: 'none' }).then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=81', { updateViaCache: 'none' }).then(function (reg) {
         try { if (reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' }); } catch (e) {}
         try { reg.update(); } catch (e) {}
         if (reg.addEventListener) {

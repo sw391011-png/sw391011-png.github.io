@@ -47,13 +47,13 @@
 <meta name="apple-mobile-web-app-title" content="AI 회사">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="style.css?v=80">
+<link rel="stylesheet" href="style.css?v=81">
 </head>
 <body>
 <div class="app">
 
   <header class="app-head" id="appHead">
-    <div class="brand"><span class="logo" aria-hidden="true">🐢</span> AI 회사 <small>단톡방</small> <span class="ver-badge" id="verBadge" title="현재 버전 v80 (최신)" aria-label="현재 버전 v80">v80</span></div>
+    <div class="brand"><span class="logo" aria-hidden="true">🐢</span> AI 회사 <small>단톡방</small> <span class="ver-badge" id="verBadge" title="현재 버전 v81 (최신)" aria-label="현재 버전 v81">v81</span></div>
     <div class="head-spacer"></div>
     <button class="jarvis-btn" id="jarvisBtn" type="button" title="뮤즈 자비스 열기 (Ctrl+K)" aria-label="뮤즈 자비스 열기">자비스</button>
     <button class="icon-btn" id="themeBtn" title="화면 모드 바꾸기" aria-label="화면 모드">🌗</button>
@@ -94,6 +94,7 @@
           <button type="button" class="tool" id="btnAttach" title="파일·사진·동영상 첨부 (파일당 25MB까지)">📎</button>
           <input type="file" id="fileInput" multiple hidden aria-label="첨부 파일 선택">
           <button type="button" class="tool" id="btnOrganize" title="으악이에게 정리를 부탁합니다">📌 정리</button>
+          <button type="button" class="tool" id="btnStory" title="버튼 하나로 동화 한 편 만들기" hidden>📖 동화</button>
           <textarea id="msgInput" rows="1" placeholder="메시지를 보내요 (@이름으로 한 명만 · /로 명령어)" aria-label="메시지 입력"></textarea>
           <button type="submit" class="send" id="btnSend" aria-label="보내기">↑</button>
         </form>
@@ -136,9 +137,6 @@
         <div id="artEmpty" hidden></div>
       </div>
     </section>
-
-    <!-- ── 동화 (story.js가 채운다 · 탭은 숨김, 단톡 동화방은 그대로) ── -->
-    <section class="view" id="view-story" aria-label="동화"></section>
 
     <!-- ── 업무 ────────────────────────────────────────── -->
     <section class="view" id="view-work" aria-label="업무">
@@ -249,6 +247,9 @@
     <button data-tab="settings" role="tab"><span aria-hidden="true">⚙️</span>설정</button>
   </nav>
 </div>
+
+<!-- 동화방의 「📖 동화」 버튼으로 여는 화면 (story.js가 채운다) -->
+<section class="story-sheet" id="view-story" aria-label="동화 만들기" hidden></section>
 
 <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
 
@@ -411,11 +412,11 @@
   </div>
 </div>
 
-<script src="story.js?v=58"></script>
-<script src="review-patch.js?v=58"></script>
-<script src="jarvis-core.js?v=71"></script>
-<script src="jarvis-live.js?v=78"></script>
-<script src="app.js?v=80"></script>
+<script src="story.js?v=81"></script>
+<script src="review-patch.js?v=81"></script>
+<script src="jarvis-core.js?v=81"></script>
+<script src="jarvis-live.js?v=81"></script>
+<script src="app.js?v=81"></script>
 <script src="/visit.js" defer></script>
 </body>
 </html>
