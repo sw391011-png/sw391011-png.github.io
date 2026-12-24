@@ -6,6 +6,7 @@
 - newyear/         : 새해 리셋 시즌 랜딩(기록템·정리수납템, 상품명 키워드로 모음)
 - samsung-sale/    : 삼성 세일 '진짜 싸졌나'(12월 기록 기준가 vs 현재가)
 - daiso-beauty/    : 다이소 5천원 뷰티 순위(주간 순위 뷰티 키워드 TOP 20, 품번·가격)
+- guides/          : 비교/구매 가이드 8개(몰별 키워드 상품 최저가·중앙값 비교)
 - sitemap.xml      : 위에서 만든 모든 정적 페이지
 """
 import argparse
@@ -4183,6 +4184,240 @@ def daiso_beauty_page():
     DAISO_BEAUTY_DONE.update({"path": DAISO_BEAUTY_PATH, "count": len(rows), "top": top})
     return dict(DAISO_BEAUTY_DONE)
 
+# ── 🧭 비교/구매 가이드 (guides/) ───────────────────────────────────
+# 몰 랭킹 데이터(data/*.json)에서 키워드가 맞는 상품만 모아 몰별로 나란히 비교한다.
+# 숫자는 데이터에서만 계산하고, 한쪽 몰 랭킹에 상품이 없으면 없다고 그대로 적는다.
+# 전체 상품이 3개 미만이거나 비교할 몰이 2곳 미만이면 그 가이드는 만들지 않는다.
+GUIDES_PATH = "guides/"
+GUIDES_DONE = []
+# (몰, 탭, 포함 키워드, 제외 키워드, 가격 하한, 가격 상한)
+GUIDE_SPECS = [
+    dict(slug="lip-brush", emoji="💄",
+         title="다이소 vs 올리브영, 립 브러시는 어디서 사는 게 좋을까?",
+         topic="립 브러시·퍼프", tip="립 브러시는 팁 모양과 세척이 쉬운지를 먼저 보세요. 자주 바꾸는 소품이면 낮은 가격부터, 오래 쓸 거면 공식 상품 페이지에서 재질과 길이를 확인하세요.",
+         sources=[("daiso", ("rising", "weekly"), ("립 브러시", "립브러시", "퍼프"), (), 0, 0),
+                  ("oliveyoung", "selling", ("립 브러시", "립브러시", "메이크업 브러시", "퍼프"), ("쿠션",), 0, 0)]),
+    dict(slug="mask-pack", emoji="🧴",
+         title="마스크팩은 다이소·올리브영·화해 중 어디서 사는 게 좋을까?",
+         topic="마스크팩·스킨팩", tip="마스크팩은 총액을 매수로 나눈 장당 가격과 성분을 함께 보세요. 스킨팩은 매수가 많아 장당 가격은 낮아도 사용 방식이 다릅니다.",
+         sources=[("daiso", "weekly", ("스킨팩", "마스크팩"), ("풋", "헤어"), 0, 0),
+                  ("oliveyoung", "selling", ("마스크팩", "스킨팩"), (), 0, 0),
+                  ("hwahae", "popular", ("마스크팩",), ("세럼", "앰플 기획", "크림"), 0, 0)]),
+    dict(slug="serum", emoji="💧",
+         title="세럼은 올리브영·화해·다이소 중 어디서 사는 게 좋을까?",
+         topic="세럼·앰플", tip="세럼은 용량과 기획 구성(리필·증정)이 달라 총액만으로 비교하면 안 됩니다. ml당 가격과 전성분을 공식 페이지에서 확인하세요.",
+         sources=[("oliveyoung", "selling", ("세럼", "앰플"), ("크림", "토너", "선크림", "선세럼"), 0, 0),
+                  ("hwahae", "popular", ("세럼", "앰플"), ("크림", "토너", "마스크"), 0, 0),
+                  ("daiso", "weekly", ("세럼", "앰플"), ("두피",), 0, 0)]),
+    dict(slug="sunscreen", emoji="☀️",
+         title="선크림은 올리브영·화해·다이소 중 어디서 사는 게 좋을까?",
+         topic="선크림", tip="선크림은 용량과 1+1 같은 기획 구성을 나눠 봐야 합니다. 자외선 차단 지수와 피부 타입 적합성은 공식 페이지에서 확인하세요.",
+         sources=[("oliveyoung", "selling", ("선크림", "선세럼"), (), 0, 0),
+                  ("hwahae", "popular", ("선크림",), (), 0, 0),
+                  ("daiso", "weekly", ("선크림",), (), 0, 0)]),
+    dict(slug="toilet-paper", emoji="🧻",
+         title="화장지는 코스트코·이마트·다이소 중 어디서 사는 게 좋을까?",
+         topic="화장지", tip="화장지는 롤 수와 롤 길이가 달라 총액 비교만으로는 부족합니다. 총 길이로 나눈 가격과 보관 공간을 함께 보세요.",
+         sources=[("costco", "review", ("화장지",), (), 0, 0),
+                  ("emart", "all", ("화장지",), (), 0, 0),
+                  ("daiso", "weekly", ("롤 화장지", "화장지"), ("물티슈", "미용티슈", "키친타월"), 0, 0)]),
+    dict(slug="wipes-tissue", emoji="🧺",
+         title="물티슈와 티슈는 다이소·코스트코·이마트 중 어디서 사는 게 좋을까?",
+         topic="물티슈·티슈·키친타월", tip="물티슈와 티슈는 매수와 크기가 달라 총액을 매수로 나눠 봐야 합니다. 캡형인지, 한 장 크기는 어떤지 공식 페이지에서 확인하세요.",
+         sources=[("daiso", "weekly", ("물티슈", "미용티슈", "키친타월"), (), 0, 0),
+                  ("costco", "review", ("물티슈", "티슈"), ("화장지",), 0, 0),
+                  ("emart", "all", ("물티슈", "티슈"), ("화장지",), 0, 0)]),
+    dict(slug="heat-inner", emoji="🧣",
+         title="겨울 이너는 유니클로 히트텍과 탑텐 중 어디서 사는 게 좋을까?",
+         topic="겨울 발열 이너", tip="여성 랭킹 기준입니다. 겨울 이너는 소재 혼용률과 핏, 세탁 뒤 수축을 함께 보세요. 같은 가격대라도 터틀넥·레깅스처럼 형태가 다르면 용도가 다릅니다.",
+         sources=[("uniqlo", "women", ("히트텍",), (), 0, 0),
+                  ("topten", "women", ("수퍼웜", "발열"), (), 0, 0)]),
+    dict(slug="gift-10000", emoji="🎁",
+         title="1만원대 선물은 카카오·무인양품·다이소 중 어디서 사는 게 좋을까?",
+         topic="1만원 안팎 선물 후보", tip="선물은 가격보다 받는 사람 취향과 배송·포장 방식이 중요합니다. 카카오 선물하기는 배송 방식, 무인양품·다이소는 매장 재고를 확인하세요.",
+         sources=[("kakao", "ranking", (), (), 5000, 15000),
+                  ("muji", "review", (), ("파일박스", "뚜껑", "캐스터", "스탠드", "수납"), 5000, 15000),
+                  ("daiso", "weekly", (), ("물티슈", "미용티슈", "키친타월", "화장지", "클리너", "걸레", "수납"), 5000, 15000)]),
+]
+
+
+def _guide_rows(key, tab, keywords, excludes, price_min, price_max, limit=8):
+    try:
+        mall = data(key)
+    except (OSError, ValueError):
+        return None, []
+    products = mall.get("products") or {}
+    rows, seen = [], set()
+    tabs = tab if isinstance(tab, tuple) else (tab,)
+    items = [it for t in tabs for it in ((mall.get("tabs") or {}).get(t) or {}).get("items") or []]
+    for it in items:
+        pid = str(it.get("id"))
+        prod = products.get(pid)
+        if not prod or pid in seen:
+            continue
+        name = str(prod.get("name") or "")
+        if keywords and not any(k in name for k in keywords):
+            continue
+        if any(k in name for k in excludes):
+            continue
+        price = num(prod.get("price"))
+        if price <= 0 or (price_min and price < price_min) or (price_max and price > price_max):
+            continue
+        seen.add(pid)
+        rows.append({"id": pid, "p": prod, "price": price, "rank": num(it.get("rank"))})
+        if len(rows) >= limit:
+            break
+    return mall, rows
+
+
+def _median(values):
+    vals = sorted(values)
+    n = len(vals)
+    if not n:
+        return 0
+    return vals[n // 2] if n % 2 else (vals[n // 2 - 1] + vals[n // 2]) // 2
+
+
+def guide_pages():
+    """비교/구매 가이드 8개(guides/{slug}.html)와 목록(guides/)."""
+    GUIDES_DONE.clear()
+    item_index = {(m["m"], m["id"]): m["path"] for m in ITEM_MADE}
+    made = []
+    for spec in GUIDE_SPECS:
+        groups = []
+        for key, tab, keywords, excludes, price_min, price_max in spec["sources"]:
+            mall, rows = _guide_rows(key, tab, keywords, excludes, price_min, price_max)
+            if mall is None:
+                continue
+            label = str(mall.get("label") or key)
+            prices = [r["price"] for r in rows]
+            groups.append(dict(key=key, tab=tab, label=label, mall=mall, rows=rows,
+                               count=len(rows), low=min(prices) if prices else 0,
+                               median=_median(prices),
+                               updated=(mall.get("meta") or {}).get("updatedLabel") or ""))
+        total = sum(g["count"] for g in groups)
+        if total < 3 or len(groups) < 2:
+            continue
+        path = f"{GUIDES_PATH}{spec['slug']}.html"
+        canonical = BASE + path
+        with_rows = [g for g in groups if g["rows"]]
+        cheapest = min(with_rows, key=lambda g: g["low"]) if with_rows else None
+        median_low = min(with_rows, key=lambda g: g["median"]) if with_rows else None
+        empty = [g["label"] for g in groups if not g["rows"]]
+        verdict_parts = []
+        if cheapest:
+            verdict_parts.append(
+                f"가장 낮은 표시가는 {cheapest['label']} {won(cheapest['low'])}이고, "
+                f"모은 상품 가격의 중앙값이 가장 낮은 곳은 {median_low['label']} {won(median_low['median'])}입니다.")
+        if empty:
+            verdict_parts.append(
+                f"{'·'.join(empty)} 랭킹에서는 이번 수집에서 {spec['topic']} 상품이 확인되지 않았습니다.")
+        verdict_parts.append("구성·용량이 상품마다 달라 총액만으로 우열을 정하지 말고 아래 표에서 구성을 함께 보세요.")
+        verdict = " ".join(verdict_parts)
+        summary_trs = "".join(
+            f'<tr><td>{link(f"malls/{g["key"]}.html", g["label"])}</td>'
+            f'<td class="num">{g["count"]}개</td>'
+            f'<td class="num">{won(g["low"]) if g["rows"] else "없음"}</td>'
+            f'<td class="num">{won(g["median"]) if g["rows"] else "없음"}</td>'
+            f'<td>{escape(g["updated"])}</td></tr>' for g in groups)
+        sections = []
+        for g in groups:
+            if not g["rows"]:
+                sections.append(
+                    f'<section class="ranking-section"><h2>{escape(g["label"])}에서는?</h2>'
+                    f'<p>이번 수집({escape(g["updated"])}) 랭킹에서 {escape(spec["topic"])} 상품이 '
+                    '확인되지 않았습니다. 랭킹 밖 상품이 없다는 뜻은 아니니 공식몰 검색도 함께 보세요.</p></section>')
+                continue
+            trs = []
+            for r in g["rows"]:
+                prod = r["p"]
+                item_path = item_index.get((g["key"], r["id"]))
+                name = (link(item_path, prod["name"]) if item_path
+                        else f'<a href="{app_url(g["key"], g["tab"][0] if isinstance(g["tab"], tuple) else g["tab"], r["id"])}">{escape(prod["name"])}</a>')
+                official = source(prod["productUrl"], "공식 상품") if prod.get("productUrl") else ""
+                photo = thumb_html(prod.get("image"), prod["name"], emoji=spec["emoji"],
+                                   kind="rk-thumb--sm")
+                trs.append(
+                    f'<tr><td class="num">{r["rank"]}위</td><td class="thumb">{photo}</td>'
+                    f'<td>{name}' + (f'<br><small>{official}</small>' if official else "")
+                    + f'</td><td class="num">{won(r["price"])}</td></tr>')
+            sections.append(
+                f'<section class="ranking-section"><h2>{escape(g["label"])} {escape(spec["topic"])} '
+                f'{g["count"]}개</h2>'
+                f'<p class="ranking-basis">기준: {escape(g["label"])} 랭킹 · {escape(g["updated"])} 수집 · '
+                f'최저 {won(g["low"])} · 중앙값 {won(g["median"])}</p>'
+                '<div class="cmp-table cmp-table--photos"><table><thead><tr>'
+                '<th scope="col">몰 순위</th><th scope="col">사진</th><th scope="col">상품</th>'
+                f'<th scope="col">가격</th></tr></thead><tbody>{"".join(trs)}</tbody></table></div></section>')
+        faq = [
+            (spec["title"], verdict),
+            (f"{spec['topic']} 가격은 매일 바뀌나요?",
+             "랭킹킹이 매일 아침 각 몰 랭킹을 다시 수집해 순위와 가격을 갱신합니다. "
+             "표시 가격은 수집 시점 기준이라 결제 금액과 다를 수 있습니다."),
+            ("비교할 때 무엇을 봐야 하나요?", spec["tip"]),
+        ]
+        faq_html = ('<section class="ranking-section" id="faq"><h2>자주 묻는 질문</h2>'
+                    + "".join(f'<details><summary>{escape(q)}</summary><p>{escape(a)}</p></details>'
+                              for q, a in faq) + '</section>')
+        mall_names = "·".join(g["label"] for g in groups)
+        title = f"{spec['title']} | 랭킹킹"
+        desc = (f"{mall_names} 랭킹에서 {spec['topic']} 상품 {total}개를 모아 "
+                "몰별 최저가와 가격 중앙값, 순위 상품을 비교했습니다.")
+        content = (
+            f'<section class="ranking-hero"><h1>{spec["emoji"]} {escape(spec["title"])}</h1>'
+            f'<p><strong>{escape(verdict)}</strong></p>'
+            f'<p>{escape(spec["tip"])}</p>'
+            f'<p class="rk-stats"><span><b>{total}</b>개 상품 비교</span>'
+            f'<span>비교 몰 <b>{escape(mall_names)}</b></span></p>'
+            f'<p class="ranking-links">{link(GUIDES_PATH, "비교/구매 가이드 전체")} · '
+            f'{link("compare/", "몰별 최저가 비교")} · {link("total.html", "통합 랭킹 TOP 100")}</p></section>'
+            '<section class="ranking-section"><h2>몰별 한눈에 비교</h2>'
+            '<div class="cmp-table"><table><thead><tr><th scope="col">몰</th>'
+            '<th scope="col">모은 상품</th><th scope="col">최저가</th><th scope="col">가격 중앙값</th>'
+            f'<th scope="col">수집</th></tr></thead><tbody>{summary_trs}</tbody></table></div></section>'
+            + "".join(sections) + faq_html)
+        page(path, title, desc, content, ranking=True, jsonld=ld_json({
+            "@context": "https://schema.org",
+            "@graph": [
+                {"@type": "CollectionPage", "@id": canonical + "#page", "url": canonical,
+                 "name": spec["title"], "description": desc, "inLanguage": "ko-KR",
+                 "isPartOf": website_ref()},
+                {"@type": "BreadcrumbList", "@id": canonical + "#breadcrumb", "itemListElement": [
+                    {"@type": "ListItem", "position": 1, "name": SITE, "item": BASE},
+                    {"@type": "ListItem", "position": 2, "name": "비교/구매 가이드",
+                     "item": BASE + GUIDES_PATH},
+                    {"@type": "ListItem", "position": 3, "name": spec["topic"], "item": canonical}]},
+                {"@type": "FAQPage", "@id": canonical + "#faq", "mainEntity": [
+                    {"@type": "Question", "name": q,
+                     "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]},
+            ],
+        }))
+        LAST_MOD[path] = kst_now().date().isoformat()
+        made.append(dict(path=path, title=spec["title"], topic=spec["topic"],
+                         emoji=spec["emoji"], count=total, verdict=verdict))
+    if not made:
+        return []
+    lis = "".join(
+        f'<li><a href="{escape(site_url(m["path"]))}"><b>{m["emoji"]} {escape(m["title"])}</b> '
+        f'<span>상품 {m["count"]}개 비교</span></a></li>' for m in made)
+    desc = (f"다이소·올리브영·코스트코 등 몰 랭킹 데이터로 만든 비교/구매 가이드 {len(made)}개입니다. "
+            "립 브러시, 마스크팩, 세럼, 화장지처럼 자주 사는 상품을 몰별 최저가와 중앙값으로 비교합니다.")
+    content = (
+        '<section class="ranking-hero"><h1>🧭 비교/구매 가이드</h1>'
+        '<p><strong>어디서 사는 게 좋을까? 몰 랭킹 데이터로 나란히 비교했어요.</strong></p>'
+        f'<p>가이드 {len(made)}개 · 숫자는 각 몰 랭킹 수집 데이터에서만 계산하고 매일 갱신됩니다.</p></section>'
+        f'<section class="ranking-section"><ul class="season-links">{lis}</ul></section>')
+    page(GUIDES_PATH, "비교/구매 가이드 — 어디서 사는 게 좋을까? | 랭킹킹", desc, content,
+         ranking=True, jsonld=ld_json({
+             "@context": "https://schema.org",
+             "@type": "CollectionPage", "@id": BASE + GUIDES_PATH + "#page",
+             "url": BASE + GUIDES_PATH, "name": "비교/구매 가이드", "description": desc,
+             "inLanguage": "ko-KR", "isPartOf": website_ref()}))
+    LAST_MOD[GUIDES_PATH] = kst_now().date().isoformat()
+    GUIDES_DONE.extend(made)
+    return made
+
+
 
 # ── 📅 2026 연말 결산 (yearend/2026.html) ──────────────────────────
 # 랭킹킹 가격 기록은 2026-12-05부터 쌓였다. 그래서 '올해 1년'이 아니라 12월 관측분만으로 정리하고,
@@ -4973,6 +5208,8 @@ def home():
     if DAISO_BEAUTY_DONE.get("path"):
         hub_rows.insert(3, (f"./{DAISO_BEAUTY_DONE['path']}",
                             "💄 다이소 5천원 뷰티 순위 — 품번·가격 TOP 20"))
+    if GUIDES_DONE:
+        hub_rows.insert(3, ("./guides/", "🧭 비교/구매 가이드 — 어디서 사는 게 좋을까?"))
     if TRAVEL_DONE.get("path"):
         hub_rows.insert(3, ("./travel/", "🇰🇷 관광지 랭킹 — 지역별 외지인 방문자 순위 (공공데이터)"))
     hub_items = "".join(f'<li><a href="{href}">{escape(label)}</a></li>' for href, label in hub_rows)
@@ -5087,6 +5324,9 @@ def home():
         paths.append(SAMSUNG_SALE_DONE["path"])
     if DAISO_BEAUTY_DONE.get("path"):
         paths.append(DAISO_BEAUTY_DONE["path"])
+    if GUIDES_DONE:
+        paths.append(GUIDES_PATH)
+        paths += [g["path"] for g in GUIDES_DONE]
     if TRAVEL_DONE.get("path"):
         paths.append(TRAVEL_DONE["path"])
     paths.append("about.html")
@@ -5151,6 +5391,7 @@ if __name__ == "__main__":
     newyear = newyear_page()    # 🌅 새해 리셋 랜딩(기록템·정리수납템)
     samsung_sale = samsung_sale_page()  # 📱 삼성 세일 기준가(samsung-sale/)
     daiso_beauty = daiso_beauty_page()  # 💄 다이소 5천원 뷰티 순위(daiso-beauty/)
+    guides = guide_pages()  # 🧭 비교/구매 가이드(guides/)
     yearend = yearend_page()    # 📅 2026 연말 결산(12월 31일까지 갱신, 그 뒤 보관)
     rss_count = rss_feed()      # 📡 주간·시즌·최신 랭킹·비교 RSS
     hist_made = history_pages(index)   # 📅 날짜별 몰별 1등 기록(history/YYYY-MM-DD/)
@@ -5165,6 +5406,7 @@ if __name__ == "__main__":
               + f" · [newyear] {newyear.get('count', 0)}개"
               + f" · [samsung-sale] {samsung_sale.get('count', 0)}개(싼 상품 {samsung_sale.get('cheaper', 0)}개)"
               + f" · [daiso-beauty] {daiso_beauty.get('count', 0)}개"
+              + f" · [guides] {len(guides)}개"
               + f" · [rss] {rss_count}개 항목"
               + (f" · [yearend] 내림 {yearend['drops']}·오름 {yearend['rises']}" if yearend.get("drops") is not None else "") 
               + f" · [history] 날짜별 1등 페이지 {hist_made}개"
