@@ -109,7 +109,12 @@
     { key: 'Hark', name: 'Hark', emoji: '🗂️', role: '비서 · 상황 확인', cli: '외부 비서 AI', color: '#b08900',
       note: '사장님 비서 AI예요. VM 상황은 hark/상황.md로 확인해요. @Hark로 부르면 으악이가 상황 파일을 갱신하고 안내해요.' },
     { key: '피클', name: '피클', emoji: '🥒', role: '검토 · 의견', cli: '외부 AI (토마토)', color: '#7bb342',
-      note: '토마토 쪽 AI예요. 이 방에서 직접 답하지 않고 aico-office pickle/ 폴더로 의견·검토를 주고받아요. @피클로 부르면 으악이가 전달 파일을 남기고 안내해요.' }
+      note: '토마토 쪽 AI예요. 이 방에서 직접 답하지 않고 aico-office pickle/ 폴더로 의견·검토를 주고받아요. @피클로 부르면 으악이가 전달 파일을 남기고 안내해요.' },
+    /* 듀트·Dot: 단톡방 @ 자동완성과 메시지 표시용. 작업실(JARVIS_TEAM)과 같은 이름·색·역할. */
+    { key: '듀트', name: '듀트', emoji: '🎼', role: '브리핑·일정 정리·조사', cli: 'Claude Duet (외부 AI)', color: '#e0567a',
+      note: 'Anthropic의 Claude Duet이에요. 이 방에서 직접 답하지 않고 bridge/to-duet.json 직통 다리로 일을 받아요. 대본·코드(클로드)나 제목·문구(GPT)는 맡지 않아요.' },
+    { key: 'Dot', name: 'Dot', emoji: '🔘', role: '상시 모니터링·정리', cli: 'OpenAI dots (외부 AI)', color: '#0ea5e9',
+      note: 'OpenAI의 ChatGPT Dot이에요. 이 방에서 직접 답하지 않고 bridge/to-dot.json 직통 다리로 일을 받아요. 대본·코드(클로드)나 제목·문구(GPT)는 맡지 않아요.' }
   ];
 
   /* ── v63: 자비스 9인 팀 · 직통 다리(bridge/) ──────────────────────
