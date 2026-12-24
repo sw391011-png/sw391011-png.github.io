@@ -117,7 +117,7 @@ let n=0;async function test(name,f){try{await f();n++;}catch(e){console.error('F
   // ── 앱 연결 ──
   function fakeEl(id){return {id,value:'',textContent:'',innerHTML:'',hidden:false,checked:false,disabled:false,dataset:{},style:{},classList:{add(){},remove(){},toggle(){},contains(){return false}},setAttribute(k,v){this['_'+k]=v;},getAttribute(){return null},removeAttribute(){},addEventListener(){},removeEventListener(){},focus(){},blur(){},appendChild(){},insertBefore(){},remove(){},scrollIntoView(){},querySelector(){return null},querySelectorAll(){return[]},closest(){return null},children:[],scrollTop:0,scrollHeight:0};}
   function app({key=''}={}){
-    const f=fakes(),storage=new Map(),els=new Map(),spoken=[],printed=[];
+    const f=fakes(),storage=new Map([['aico79_team','0']]),els=new Map(),spoken=[],printed=[];
     if(key)storage.set('aico67_gemini_key',key);
     class Rec{constructor(){this.started=false;}start(){this.started=true;}stop(){}}
     class Utter{constructor(t){this.text=t;}}

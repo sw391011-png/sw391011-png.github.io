@@ -844,8 +844,49 @@
     }
   }
 
+  /* ---------- 월급 대비 부담률 (중고차 월 실부담 계산기에서 옮겨 옴) ---------- */
+  var SALARY_KEY = "carcost_salary_v1";
+  function readSalary() {
+    var v = 0;
+    try { v = Number(localStorage.getItem(SALARY_KEY)) || 0; } catch (e) { v = 0; }
+    return v > 0 ? v : 0;
+  }
+  function renderSalary() {
+    var wrap = $("#resSalary"), input = $("#salaryIn"), out = $("#salaryOut");
+    if (!wrap || !input || !out) return;
+    if (state.mode === "compare") { wrap.hidden = true; return; }
+    wrap.hidden = false;
+    var salaryMan = Number(input.value) || 0;
+    if (!(salaryMan > 0)) {
+      out.innerHTML = "월급을 넣으면 차에 드는 돈이 월급의 몇 %인지 알려 드려요.";
+      return;
+    }
+    var r5 = C.compute(state.a, 5);
+    var monthly = r5.loan.on ? r5.monthlyCash : r5.monthlyRun;
+    var ratio = monthly / (salaryMan * 10000);
+    var band, tip;
+    if (ratio > 0.35) { band = "위험 구간"; tip = "지금 조건이면 여유 자금이 거의 남지 않아요."; }
+    else if (ratio > 0.25) { band = "빡빡한 구간"; tip = "월급의 20%(" + krw(salaryMan * 10000 * 0.2) + ") 안쪽을 목표로 잡아 보세요."; }
+    else if (ratio > 0.15) { band = "적정 구간"; tip = "이 선을 지키면 저축할 여지가 남아요."; }
+    else { band = "여유 구간"; tip = "남는 돈은 보험·정비비 인상에 대비해 모아 두세요."; }
+    out.innerHTML = "매달 " + krw(monthly) + (r5.loan.on ? "(할부 원리금 포함)" : "") +
+      "은 월급의 <b>" + pct(ratio, 1) + "</b>예요. <b>" + band + "</b>이에요. " + tip;
+  }
+  (function initSalary() {
+    var input = $("#salaryIn");
+    if (!input) return;
+    var v = readSalary();
+    if (v) input.value = String(v);
+    input.addEventListener("input", function () {
+      var n = Number(input.value) || 0;
+      try { if (n > 0) localStorage.setItem(SALARY_KEY, String(n)); else localStorage.removeItem(SALARY_KEY); } catch (e) {}
+      renderSalary();
+    });
+  })();
+
   function render() {
     renderSummary();
+    renderSalary();
     renderReceipt();
     renderDonut();
     renderTco();

@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto').webcrypto;
 const dir=path.join(__dirname,'..'), source=fs.readFileSync(process.env.AICO_APP_PATH||path.join(dir,'app.js'),'utf8'),core=require('../jarvis-core.js');
 // Read-only test observability; production functions are not replaced.
-const instrumented=source.replace(/APP_VERSION: 'v7[3-8](?:\.\d+)?'/,m=>"auditPendingCount:function(){return dotQuestions.size},auditHasPending:function(id){return dotQuestions.has(id)}, "+m);
+const instrumented=source.replace(/APP_VERSION: 'v7[3-9](?:\.\d+)?'/,m=>"auditPendingCount:function(){return dotQuestions.size},auditHasPending:function(id){return dotQuestions.has(id)}, "+m);
 assert.notEqual(source,instrumented);const script=new vm.Script(instrumented,{filename:'app.js'});
 const repo='sw391011-png/aico-office',owner={login:'sw391011-png',id:362719004},bridge='bridge/to-dot.json',prefix='https://github.com/'+repo+'/pull/8#issuecomment-';
 const idFor=i=>'BR-20261223-'+String(880000000000000+i);

@@ -5,6 +5,7 @@
 - index.html       : 홈 급상승 목록(HOME-*), 몰별 링크(MALL-LINKS)
 - newyear/         : 새해 리셋 시즌 랜딩(기록템·정리수납템, 상품명 키워드로 모음)
 - samsung-sale/    : 삼성 세일 '진짜 싸졌나'(12월 기록 기준가 vs 현재가)
+- daiso-beauty/    : 다이소 5천원 뷰티 순위(주간 순위 뷰티 키워드 TOP 20, 품번·가격)
 - sitemap.xml      : 위에서 만든 모든 정적 페이지
 """
 import argparse
@@ -503,7 +504,8 @@ def md_day(iso):
         return str(iso)
 
 
-BUY_MIN_DAYS = 7   # 이보다 기록이 짧으면 '살까 기다릴까'는 판단을 미룬다(가격 패턴을 말하기엔 짧음)
+BUY_MIN_DAYS = 7
+BUY_FEW_CHEAPER = 0.2   # 지금보다 쌌던 날이 기록의 이 비율 미만이면 '기다려 볼 만'이라고 하지 않는다   # 이보다 기록이 짧으면 '살까 기다릴까'는 판단을 미룬다(가격 패턴을 말하기엔 짧음)
 
 
 def buy_advice(obs, judge):
@@ -519,6 +521,11 @@ def buy_advice(obs, judge):
     cur, lo, hi = vals[-1], min(vals), max(vals)
     lo_day = md_day(next(d for d, v in obs if v == lo))
     cheaper_days = sum(1 for v in vals[:-1] if v < cur)
+    streak = 1   # 지금 가격이 끝에서부터 며칠째 이어지는지
+    while streak < n and vals[-1 - streak] == cur:
+        streak += 1
+    streak_note = (f" 다만 지금 가격이 {streak}일째 이어지고 있어서, 다시 내려갈지는 알 수 없어요."
+                   if streak >= BUY_MIN_DAYS else "")
     changes = [obs[i][0] for i in range(1, n) if vals[i] != vals[i - 1]]
     facts = [f"기록 {n}일"]
     if changes:
@@ -551,19 +558,26 @@ def buy_advice(obs, judge):
     elif judge["level"] == "pricey":
         out.update(action="wait", head="급하지 않으면 기다려 보세요",
                    text=f"{judge['text']}. 기록한 {n}일 중 {cheaper_days}일은 지금보다 쌌고, "
-                        f"가장 쌀 때는 {lo_day}의 {won(lo)}이었어요.")
+                        f"가장 쌀 때는 {lo_day}의 {won(lo)}이었어요.{streak_note}")
+    elif cheaper_days == 0:
+        out.update(action="ok", head="지금 사도 무난해요",
+                   text=f"{judge['text']}. 기록 중 지금보다 싼 날은 없었어요.")
+    elif cheaper_days < (n - 1) * BUY_FEW_CHEAPER:
+        # 더 쌌던 날이 드물면(기록의 20% 미만) 기다리라고 하지 않는다.
+        out.update(action="ok", head="지금 사도 무난해요",
+                   text=f"{judge['text']}. 기록한 {n}일 중 지금보다 쌌던 날은 {cheaper_days}일뿐이에요"
+                        f"(가장 쌀 때 {lo_day} {won(lo)}).")
     else:
-        out.update(action="lean" if cheaper_days else "any",
-                   head="급하지 않으면 기다려 볼 만해요" if cheaper_days else "지금 사도 무난해요",
-                   text=(f"{judge['text']}. 기록한 {n}일 중 {cheaper_days}일은 지금보다 쌌고, "
-                         f"가장 쌀 때는 {lo_day}의 {won(lo)}이었어요.") if cheaper_days else
-                        f"{judge['text']}. 기록 중 지금보다 싼 날은 없었어요.")
+        out.update(action="lean", head="급하지 않으면 기다려 볼 만해요",
+                   text=f"{judge['text']}. 기록한 {n}일 중 {cheaper_days}일은 지금보다 쌌고, "
+                        f"가장 쌀 때는 {lo_day}의 {won(lo)}이었어요.{streak_note}")
     return out
 
 
-BUY_CLASS = {"buy": "is-cheap", "wait": "is-pricey", "lean": "is-normal", "any": "is-normal", "hold": "is-normal"}
-BUY_WORD = {"buy": "사도 좋아요", "wait": "기다려 보기", "lean": "서두를 필요 없음", "any": "언제 사도 비슷",
-            "hold": "판단 보류"}
+BUY_CLASS = {"buy": "is-cheap", "ok": "is-cheap", "wait": "is-pricey", "lean": "is-normal", "any": "is-normal",
+             "hold": "is-normal"}
+BUY_WORD = {"buy": "사도 좋아요", "ok": "사도 무난", "wait": "기다려 보기", "lean": "기다려 볼 만",
+            "any": "언제 사도 비슷", "hold": "판단 보류"}
 
 
 def buy_advice_html(a):
@@ -3941,6 +3955,161 @@ def samsung_sale_page():
     return dict(SAMSUNG_SALE_DONE)
 
 
+
+# ── 💄 다이소 5천원 뷰티 순위 (daiso-beauty/) ─────────────────────
+# 다이소 주간 판매 순위에서 뷰티 키워드 상품만 골라 품번·가격과 함께 모은다.
+# 숫자는 data/daiso.json 에서만. 키워드 오탐(슬림→립, 일회용 마스크)을 막으려고
+# 대분류 '뷰티/위생'이고 중분류 '마스크'(일회용)가 아닌 상품만 쓴다.
+DAISO_BEAUTY_PATH = "daiso-beauty/"
+DAISO_BEAUTY_KEYWORDS = ("스킨팩", "패드", "크림", "밤", "샴푸", "선크림", "세럼",
+                         "토너", "마스크", "앰플", "클렌징", "립")
+DAISO_BEAUTY_DONE = {}
+
+
+def daiso_beauty_rows():
+    """다이소 주간 순위순 5천원 이하 뷰티 상품 TOP 20."""
+    try:
+        mall = data("daiso")
+    except (OSError, ValueError):
+        return []
+    products = mall.get("products") or {}
+    rows = []
+    for it in ((mall.get("tabs") or {}).get("weekly") or {}).get("items") or []:
+        prod = products.get(str(it.get("id")))
+        if not prod:
+            continue
+        name = str(prod.get("name") or "")
+        if not any(k in name for k in DAISO_BEAUTY_KEYWORDS):
+            continue
+        cat = prod.get("category") or {}
+        if cat.get("large") != "뷰티/위생" or cat.get("middle") == "마스크":
+            continue
+        if any(k in name for k in ("생리대", "위생패드", "팬티라이너", "아이스크림")):
+            continue
+        price = num(prod.get("price"))
+        if not 0 < price <= 5000:
+            continue
+        rows.append({"id": str(it.get("id")), "p": prod, "price": price,
+                     "rank": num(it.get("rank")), "delta": it.get("delta")})
+        if len(rows) >= 20:
+            break
+    return rows
+
+
+def daiso_beauty_page():
+    """다이소 뷰티 순위 페이지(daiso-beauty/). 상품이 5개 미만이면 만들지 않는다."""
+    rows = daiso_beauty_rows()
+    if len(rows) < 5:
+        DAISO_BEAUTY_DONE.clear()
+        return {}
+    mall = data("daiso")
+    updated = (mall.get("meta") or {}).get("updatedAt") or ""
+    when = date_label(updated)
+    item_index = {(m["m"], m["id"]): m["path"] for m in ITEM_MADE}
+    trs = []
+    for i, r in enumerate(rows, 1):
+        prod = r["p"]
+        item_path = item_index.get(("daiso", r["id"]))
+        name = (link(item_path, prod["name"]) if item_path
+                else f'<a href="{app_url("daiso", "weekly", r["id"])}">{escape(prod["name"])}</a>')
+        official = source(prod["productUrl"], "공식 상품") if prod.get("productUrl") else ""
+        code = str((prod.get("extra") or {}).get("품번") or r["id"])
+        delta = r["delta"]
+        if isinstance(delta, (int, float)) and delta:
+            delta_text = f'{"▲" if delta > 0 else "▼"} {abs(int(delta))}'
+        else:
+            delta_text = "—"
+        photo = thumb_html(prod.get("image"), prod["name"], emoji="💄",
+                           kind="rk-thumb--sm", eager=i <= 3)
+        trs.append(
+            f'<tr><td class="num">{i}</td>'
+            f'<td class="thumb">{photo}</td>'
+            f'<td>{name}'
+            + (f'<br><small>{official}</small>' if official else "")
+            + f'</td><td class="num">{escape(code)}</td>'
+            f'<td>{escape(str(prod.get("categoryText") or ""))}</td>'
+            f'<td class="num">{r["rank"]}위</td>'
+            f'<td class="num">{delta_text}</td>'
+            f'<td class="num">{won(r["price"])}</td></tr>')
+    top = rows[0]["p"]["name"]
+    title = f"다이소 뷰티 순위 5천원 이하 TOP {len(rows)} — 품번·가격 ({when} 기준) | 랭킹킹"
+    desc = (f"다이소 주간 판매 순위에서 스킨팩·크림·토너·앰플 등 5천원 이하 뷰티 상품 "
+            f"{len(rows)}개를 순위순으로 모았습니다. 품번과 현재 가격, 공식 상품 링크를 함께 "
+            f"정리했고 매일 갱신됩니다. 지금 뷰티 1위는 {top}입니다.")
+    faq = [
+        ("다이소 뷰티 순위는 어떤 기준인가요?",
+         "다이소몰 공식 주간 판매 순위에서 상품명에 스킨팩·패드·크림·샴푸·선크림·세럼·토너·"
+         "마스크·앰플·클렌징·립 등이 들어간 5천원 이하 뷰티 상품만 골라, 주간 순위 순서대로 "
+         f"TOP {len(rows)}를 보여드립니다."),
+        ("품번은 어디에 쓰나요?",
+         "표의 품번을 다이소 매장 직원에게 보여주거나 다이소몰에서 검색하면 같은 상품을 바로 "
+         "찾을 수 있습니다. 매장마다 재고가 다르니 방문 전에 재고를 확인하세요."),
+        ("가격은 매일 바뀌나요?",
+         "랭킹킹이 매일 아침 다이소몰 순위를 다시 수집해 순위와 가격을 갱신합니다. "
+         "표시 가격은 수집 시점 기준이라 매장 가격과 다를 수 있습니다."),
+    ]
+    faq_html = ('<section class="ranking-section" id="faq"><h2>다이소 뷰티 순위 자주 묻는 질문</h2>'
+                + "".join(f'<details><summary>{escape(q)}</summary><p>{escape(a)}</p></details>' for q, a in faq)
+                + '</section>')
+    content = (
+        '<section class="ranking-hero"><h1>💄 다이소 5천원 뷰티 순위</h1>'
+        '<p><strong>5천원으로 뭐 살까? 다이소 뷰티 순위, 매일 갱신!</strong></p>'
+        f'<p>다이소 주간 판매 순위에서 5천원 이하 뷰티 상품 {len(rows)}개를 순위순으로 모았어요. '
+        '품번까지 적어 뒀으니 매장에서 바로 찾을 수 있어요.</p>'
+        f'<p class="rk-stats"><span><b>{len(rows)}</b>개 뷰티 상품</span>'
+        f'<span>뷰티 1위 <b>{escape(top)}</b></span>'
+        f'<span>갱신 <b>{escape((mall.get("meta") or {}).get("updatedLabel") or when)}</b></span></p>'
+        f'<p>기준: 다이소몰 공식 주간 판매 순위 · {escape((mall.get("meta") or {}).get("updatedLabel") or when)} 수집 · '
+        '가격은 수집 시점 표시가입니다. 매장 재고는 매장마다 달라요.</p>'
+        f'<p class="ranking-links">{link("malls/daiso.html", "다이소 인기순위")} · '
+        f'{link("daiso-code/", "다이소 품번 검색")} · '
+        f'{link("daiso-category/", "다이소 카테고리별 1등")} · '
+        f'{link("total.html", "통합 랭킹 TOP 100")}</p></section>'
+        '<section class="ranking-section"><h2>다이소 뷰티 TOP '
+        f'{len(rows)} (주간 순위순)</h2>'
+        '<p class="ranking-basis">순위는 다이소 전체 주간 판매 순위에서의 자리입니다. '
+        '표를 옆으로 밀면 품번·가격 열까지 볼 수 있어요.</p>'
+        '<div class="cmp-table cmp-table--photos"><table><thead><tr>'
+        '<th scope="col">뷰티 순위</th><th scope="col">사진</th><th scope="col">상품</th>'
+        '<th scope="col">품번</th><th scope="col">분류</th><th scope="col">주간 순위</th>'
+        '<th scope="col">순위 변동</th><th scope="col">가격</th>'
+        f'</tr></thead><tbody>{"".join(trs)}</tbody></table></div></section>'
+        '<section><h2>이렇게 보세요</h2>'
+        '<p>스킨팩·토너·앰플처럼 매일 쓰는 뷰티템은 5천원 이하에서도 순위가 자주 바뀝니다. '
+        '품번을 메모해 두면 매장에서 헤매지 않고, 공식 상품 링크에서 성분과 사용법을 먼저 '
+        '확인할 수 있어요. 피부에 닿는 상품은 사용 전 성분을 확인하세요.</p>'
+        f'<p>{link("daiso-code/", "다이소 품번 검색")} · {link("guide.html", "랭킹킹 구매 가이드")}</p></section>'
+        + faq_html
+    )
+    canonical = BASE + DAISO_BEAUTY_PATH
+    page(DAISO_BEAUTY_PATH, title, desc, content, ranking=True, jsonld=ld_json({
+        "@context": "https://schema.org",
+        "@graph": [
+            {"@type": "CollectionPage", "@id": canonical + "#page", "url": canonical,
+             "name": "다이소 5천원 뷰티 순위", "description": desc, "inLanguage": "ko-KR",
+             "isPartOf": website_ref()},
+            {"@type": "BreadcrumbList", "@id": canonical + "#breadcrumb", "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": SITE, "item": BASE},
+                {"@type": "ListItem", "position": 2, "name": "다이소 뷰티 순위", "item": canonical}]},
+            {"@type": "ItemList", "@id": canonical + "#items", "name": "다이소 뷰티 상품",
+             "numberOfItems": len(rows),
+             "itemListElement": [
+                 {"@type": "ListItem", "position": i,
+                  "item": product_node(r["p"], canonical)}
+                 for i, r in enumerate(rows, 1)]},
+            {"@type": "FAQPage", "@id": canonical + "#faq",
+             "mainEntity": [
+                 {"@type": "Question", "name": q,
+                  "acceptedAnswer": {"@type": "Answer", "text": a}}
+                 for q, a in faq]},
+        ],
+    }))
+    LAST_MOD[DAISO_BEAUTY_PATH] = str(updated)[:10] or kst_now().date().isoformat()
+    DAISO_BEAUTY_DONE.clear()
+    DAISO_BEAUTY_DONE.update({"path": DAISO_BEAUTY_PATH, "count": len(rows), "top": top})
+    return dict(DAISO_BEAUTY_DONE)
+
+
 # ── 📅 2026 연말 결산 (yearend/2026.html) ──────────────────────────
 # 랭킹킹 가격 기록은 2026-12-05부터 쌓였다. 그래서 '올해 1년'이 아니라 12월 관측분만으로 정리하고,
 # 페이지에도 그 기간을 그대로 적는다(추정·보간 없음). 12월 31일이 지나면 다시 만들지 않고 그대로 보관한다.
@@ -4727,6 +4896,9 @@ def home():
     if SAMSUNG_SALE_DONE.get("path"):
         hub_rows.insert(3, (f"./{SAMSUNG_SALE_DONE['path']}",
                             "📱 삼성 세일, 진짜 싸졌나 — 세일 전 기록 중 최저와 현재가 비교"))
+    if DAISO_BEAUTY_DONE.get("path"):
+        hub_rows.insert(3, (f"./{DAISO_BEAUTY_DONE['path']}",
+                            "💄 다이소 5천원 뷰티 순위 — 품번·가격 TOP 20"))
     if TRAVEL_DONE.get("path"):
         hub_rows.insert(3, ("./travel/", "🇰🇷 관광지 랭킹 — 지역별 외지인 방문자 순위 (공공데이터)"))
     hub_items = "".join(f'<li><a href="{href}">{escape(label)}</a></li>' for href, label in hub_rows)
@@ -4749,6 +4921,10 @@ def home():
             f'<li><a href="./{SAMSUNG_SALE_DONE["path"]}"><b>📱 삼성 세일, 진짜 싸졌나</b> '
             f'<span>세일 전 기준가 {SAMSUNG_SALE_DONE.get("count", 0)}개 · 기록 중 최저보다 싼 상품 '
             f'{SAMSUNG_SALE_DONE.get("cheaper", 0)}개</span></a></li>')
+    if DAISO_BEAUTY_DONE.get("path"):
+        season_links.append(
+            f'<li><a href="./{DAISO_BEAUTY_DONE["path"]}"><b>💄 다이소 5천원 뷰티 순위</b> '
+            f'<span>뷰티 상품 {DAISO_BEAUTY_DONE.get("count", 0)}개 · 품번·가격 매일 갱신</span></a></li>')
     replace_block("SEASON-LINKS",
                   ('<section class="season-links" aria-labelledby="seasonTitle">\n'
                    '  <h2 id="seasonTitle">🎄 지금 열린 시즌 기획</h2>\n'
@@ -4835,6 +5011,8 @@ def home():
         paths.append(YEAREND_DONE["path"])
     if SAMSUNG_SALE_DONE.get("path"):
         paths.append(SAMSUNG_SALE_DONE["path"])
+    if DAISO_BEAUTY_DONE.get("path"):
+        paths.append(DAISO_BEAUTY_DONE["path"])
     if TRAVEL_DONE.get("path"):
         paths.append(TRAVEL_DONE["path"])
     paths.append("about.html")
@@ -4898,6 +5076,7 @@ if __name__ == "__main__":
     seasons = season_pages()    # 🎄 시즌 기획(크리스마스 활성·설 준비)
     newyear = newyear_page()    # 🌅 새해 리셋 랜딩(기록템·정리수납템)
     samsung_sale = samsung_sale_page()  # 📱 삼성 세일 기준가(samsung-sale/)
+    daiso_beauty = daiso_beauty_page()  # 💄 다이소 5천원 뷰티 순위(daiso-beauty/)
     yearend = yearend_page()    # 📅 2026 연말 결산(12월 31일까지 갱신, 그 뒤 보관)
     rss_count = rss_feed()      # 📡 주간·시즌·최신 랭킹·비교 RSS
     hist_made = history_pages(index)   # 📅 날짜별 몰별 1등 기록(history/YYYY-MM-DD/)
@@ -4911,6 +5090,7 @@ if __name__ == "__main__":
               f"· [season] " + ", ".join(f'{k}{"*" if v["active"] else ""}' for k, v in seasons.items())
               + f" · [newyear] {newyear.get('count', 0)}개"
               + f" · [samsung-sale] {samsung_sale.get('count', 0)}개(싼 상품 {samsung_sale.get('cheaper', 0)}개)"
+              + f" · [daiso-beauty] {daiso_beauty.get('count', 0)}개"
               + f" · [rss] {rss_count}개 항목"
               + (f" · [yearend] 내림 {yearend['drops']}·오름 {yearend['rises']}" if yearend.get("drops") is not None else "") 
               + f" · [history] 날짜별 1등 페이지 {hist_made}개"
