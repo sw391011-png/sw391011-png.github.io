@@ -128,7 +128,7 @@
     ["emart", "emart"], ["ssg.com", "emart"], ["costco", "costco"], ["naver", "naver"], ["kakao", "kakao"],
     ["uniqlo", "uniqlo"], ["topten", "topten"], ["nike", "nike"], ["samsung", "samsung"], ["yes24", "yes24"],
     ["aladin", "aladin"], ["hwahae", "hwahae"], ["hanssem", "hanssem"], ["aliexpress", "aliexpress"],
-    ["kia.com", "kia"], ["hyundai", "hyundai"], ["muji", "muji"], ["nobrand", "nobrand"]
+    ["kia.com", "kia"], ["hyundai", "hyundai"], ["muji", "muji"], ["nobrand", "nobrand"], ["coupang", "coupang"]
   ];
   function mallOfHost(host) {
     for (var i = 0; i < MALL_HOSTS.length; i++) if (host.indexOf(MALL_HOSTS[i][0]) !== -1) return MALL_HOSTS[i][1];

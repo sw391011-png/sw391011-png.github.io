@@ -25,6 +25,7 @@
 | 워크플로 | cron(UTC) | KST | 하는 일 |
 |---|---|---|---|
 | (외부 수집기) | — | 매일 08시쯤 | `rankingking/data/` 푸시 |
+| rankingking-coupang | `40 23 * * *` | 매일 08:40 | 쿠팡 파트너스 API로 쿠팡 베스트 수집 + 페이지 빌드(Secrets `COUPANG_ACCESS_KEY`·`COUPANG_SECRET_KEY` 없으면 건너뜀) |
 | rankingking-build | 데이터 푸시 때 | 08시쯤 | 페이지·사이트맵·RSS·급상승 이유·스냅샷·결산 다시 만들기 |
 | indexnow | 기존 설정 | 기존 설정 | 네이버·Bing에 새 주소 알림 |
 | rankingking-social-daily | `0 0 * * *` | 매일 09:00 | 카드뉴스·쇼츠·게시 문구(기본 dry-run) |

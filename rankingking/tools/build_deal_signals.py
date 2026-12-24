@@ -29,7 +29,7 @@ SIGNALS_PATH = DATA / "deal-signals.json"
 CROSS_PATH = DATA / "cross-mall.json"
 
 MALL_FILES = [
-    "daiso", "naver", "kakao", "aliexpress", "oliveyoung", "hwahae", "costco",
+    "daiso", "naver", "coupang", "kakao", "aliexpress", "oliveyoung", "hwahae", "costco",
     "emart", "nobrand", "kurly", "uniqlo", "topten", "musinsa", "nike", "samsung",
     "muji", "hanssem", "yes24", "aladin", "kia", "hyundai",
 ]
@@ -73,7 +73,7 @@ UNIT_CANON = {
 }
 
 MALL_FAMILY = {
-    "daiso": "etc", "naver": "etc", "kakao": "etc", "aliexpress": "etc",
+    "daiso": "etc", "naver": "etc", "coupang": "etc", "kakao": "etc", "aliexpress": "etc",
     "oliveyoung": "beauty", "hwahae": "beauty", "costco": "etc",
     "emart": "food", "nobrand": "food", "kurly": "food",
     "uniqlo": "fashion", "topten": "fashion", "musinsa": "fashion", "nike": "fashion",

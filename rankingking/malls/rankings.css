@@ -1056,3 +1056,6 @@ details.method p { font-size: .92rem; line-height: 1.65; color: #475569; }
 /* 몰 랭킹 제목 옆 관측일 */
 .h1-date{font-size:.62em;font-weight:500;color:#5b6070;white-space:nowrap}
 .rk-sns a{white-space:nowrap}
+
+/* 쿠팡 파트너스 대가성 문구(쿠팡 링크가 있는 페이지 맨 위) */
+.coupang-disclosure { font-size: .85rem; color: #555; background: #f6f6f6; border-radius: 8px; padding: .5rem .75rem; margin: .5rem 0; }
