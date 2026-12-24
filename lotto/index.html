@@ -518,7 +518,14 @@ details summary{min-height:44px}
 a.qbtn{display:inline-flex;align-items:center}
 .seo .links a{min-height:44px;display:inline-flex;align-items:center}
 
+/* independent analysis modules: preserve layout and vanilla engine */
+#lottoDashboardMount{grid-column:1/-1;min-width:0}
+.lotto-legacy-stats>summary{font-weight:800;cursor:pointer;min-height:44px;display:flex;align-items:center}
+#lottoPatternMount{min-width:0;margin-bottom:12px}
+.trow{flex-wrap:wrap}
 </style>
+<link rel="stylesheet" href="scripts/pattern_filter.css">
+<link rel="stylesheet" href="scripts/stats_dashboard.css">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -749,6 +756,8 @@ a.qbtn{display:inline-flex;align-items:center}
         </div>
       </details>
 
+      <div id="lottoPatternMount"></div>
+
       <details class="fortune" id="fortuneBox">
         <summary>
           <span>🔮 생년월일 운세</span>
@@ -817,7 +826,10 @@ a.qbtn{display:inline-flex;align-items:center}
 
   <section class="pane pane-stats" id="pane-stats" role="tabpanel" aria-label="번호 분석">
 
-    <div class="card">
+    <div id="lottoDashboardMount"></div>
+    <details class="card lotto-legacy-stats">
+      <summary>기존 번호 출현 통계 더보기</summary>
+      <div>
       <div class="chead">
         <h2>📊 번호 출현 통계</h2>
         <span class="meta" id="statsMeta">불러오는 중…</span>
@@ -847,7 +859,8 @@ a.qbtn{display:inline-flex;align-items:center}
       </details>
 
       <div class="tip">통계는 지난 회차의 기록일 뿐입니다. 다음 회차의 당첨 번호를 예측하지 않아요.</div>
-    </div>
+      </div>
+    </details>
 
     <div class="card">
       <div class="chead">
@@ -1095,6 +1108,10 @@ a.qbtn{display:inline-flex;align-items:center}
 
 <div class="toast" id="toast"></div>
 
+<script src="scripts/history_fallback.js"></script>
+<script src="scripts/history_layer.js"></script>
+<script src="scripts/pattern_filter.js"></script>
+<script src="scripts/stats_dashboard.js"></script>
 <script>
 (function () {
 'use strict';
@@ -1847,6 +1864,9 @@ function fixedNumbers() {
   }
   return list.slice(0, MAX_FIX);
 }
+window.LottoPatternConstraints = function () {
+  return { fixed: fixedNumbers(), excluded: Array.from({length:45}, function(_,i){return i+1;}).filter(function(n){return S.excluded[n];}) };
+};
 
 function rndFloat() { return cryptoInt(1073741824) / 1073741824; }
 
@@ -2186,6 +2206,7 @@ function applyFortuneNums() {
   S.fortuneNums = (F.data && S.useFortune)
     ? F.data.nums.filter(function (n) { return !S.excluded[n]; })
     : [];
+  if (window.LottoPattern) window.LottoPattern.refreshConstraints();
 }
 
 function renderFortune() {
@@ -2559,6 +2580,9 @@ function refreshTicket() {
     if (b != null) { bc.className = 'rb ' + classFor(b); bc.textContent = b; }
     else { bc.className = 'rb empty'; bc.textContent = ''; }
     r.cp.style.visibility = row.done ? 'visible' : 'hidden';
+    if (window.LottoPattern && typeof window.LottoPattern.renderTicket === 'function') {
+      window.LottoPattern.renderTicket(r.el, row.done && row.nums.length === 6 ? row.nums : null);
+    }
     if (r.risk) {
       if (row.done && row.nums.length === 6) {
         r.risk.hidden = false;
@@ -2961,10 +2985,10 @@ function stampNow() {
 function loadHistoryData() {
   var warn = $('#dataWarn');
   if (!window.fetch) { HIST.loading = false; if (warn) warn.classList.add('on'); return; }
-  fetch('data/history.json', { cache: 'no-cache' }).then(function (r) {
+  (window.LottoHistory ? window.LottoHistory.loadRaw() : fetch('data/history.json', { cache: 'no-cache' }).then(function (r) {
     if (!r.ok) throw new Error('HTTP ' + r.status);
     return r.json();
-  }).then(function (j) {
+  })).then(function (j) {
     var rs = (j.rounds || []).map(function (a) {
       return { r: a[0], d: a[1], n: [a[2], a[3], a[4], a[5], a[6], a[7]], b: a[8], p: [a[9], a[10], a[11], a[12], a[13]] };
     });
@@ -3976,6 +4000,8 @@ function boot() {
   bind();
   initPro();
   loadHistoryData();
+  var dashboardQuery = new URLSearchParams(window.location.search);
+  if (dashboardQuery.has('range') || (dashboardQuery.has('from') && dashboardQuery.has('to'))) switchTab('stats');
 
   updateUI();
 
