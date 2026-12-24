@@ -14,7 +14,7 @@ function fakeEl(id){
     querySelector(){return null},querySelectorAll(){return[]},closest(){return null},children:[],scrollTop:0,scrollHeight:0};
 }
 function harness({dot=false,key=''}={}){
-  const storage=new Map(),els=new Map(),recs=[],spoken=[],timers=[];let wakeReq=0,gum=0;
+  const storage=new Map([['aico79_team','0']]),els=new Map(),recs=[],spoken=[],timers=[];let wakeReq=0,gum=0;
   if(dot)storage.set('aico72_dot_mode','1');
   if(key)storage.set('aico67_gemini_key',key);
   class Rec{constructor(){recs.push(this);this.started=false;}start(){this.started=true;}stop(){this.stopped=true;if(this.onend)this.onend();}}
