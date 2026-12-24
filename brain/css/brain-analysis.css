@@ -1,0 +1,44 @@
+/* Local conditions: cards have independently scrollable tables, not page overflow. */
+#analysis-container{min-width:0;max-width:100%;margin-top:20px;color:var(--text-primary,var(--text));overflow-wrap:anywhere}
+#analysis-container .analysis-title{font-size:clamp(17px,2vw,22px);margin:0 0 12px;line-height:1.4}
+#analysis-container .analysis-empty{padding:16px;border-radius:var(--radius-sm,14px);border:1px dashed var(--border-strong,var(--line-strong));background:var(--bg-surface,var(--surface));color:var(--text-secondary,var(--text-2));font-size:14px}
+#analysis-container .analysis-empty__title{font-weight:800;color:var(--text-primary,var(--text));margin-bottom:4px}
+#analysis-container .analysis-empty__progress{display:block;width:100%;height:12px;margin-top:12px;accent-color:var(--accent-primary,var(--mint))}
+#analysis-container .analysis-card__baseline{padding:8px 12px;border-left:4px solid var(--accent-primary,var(--mint));background:var(--bg-surface,var(--surface));font-size:14px;font-weight:750;color:var(--text-primary,var(--text));margin-bottom:10px;border-radius:4px 8px 8px 4px}
+#analysis-container .analysis-caveat{font-size:13px;line-height:1.7;color:var(--text-secondary,var(--text-2));margin-bottom:14px}
+#analysis-container .analysis-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+#analysis-container .analysis-card{padding:14px;min-width:0;border-radius:var(--radius-sm,14px);border:1px solid var(--border,var(--line));background:var(--bg-surface,var(--surface));color:var(--text-primary,var(--text))}
+#analysis-container .analysis-card:first-child{grid-column:1 / -1}
+#analysis-container .analysis-card__title{font-size:16px;line-height:1.5;font-weight:800}
+#analysis-container .analysis-card__hint{font-size:12.5px;color:var(--text-secondary,var(--text-2));margin:4px 0 12px}
+#analysis-container .analysis-card__empty{font-size:13px;color:var(--text-secondary,var(--text-2));padding:8px 0;line-height:1.6}
+#analysis-container .analysis-table-wrap{max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain;border-radius:6px;scrollbar-width:thin}
+#analysis-container .analysis-table-wrap:focus-visible{outline:3px solid var(--accent-primary,var(--mint));outline-offset:2px}
+#analysis-container .analysis-table{border-collapse:collapse;min-width:440px;width:100%;text-align:right;font-size:13px;font-variant-numeric:tabular-nums}
+#analysis-container .analysis-table th,#analysis-container .analysis-table td{padding:9px 10px;border-bottom:1px solid var(--border,var(--line));white-space:nowrap}
+#analysis-container .analysis-table th:first-child,#analysis-container .analysis-table td:first-child{text-align:left;white-space:normal;min-width:112px}
+#analysis-container .analysis-table thead th{color:var(--text-secondary,var(--text-2));font-weight:700}
+#analysis-container .analysis-table tbody tr:last-child>*{border-bottom:0}
+#analysis-container .analysis-tag{display:inline-block;max-width:100%;padding:3px 8px;border-radius:999px;border:1px solid var(--border-strong,var(--line-strong));background:var(--bg-elevated,var(--surface-2));font-size:12px;font-weight:700;line-height:1.4;white-space:normal;overflow-wrap:anywhere;word-break:break-word;color:var(--text-primary,var(--text))}
+#analysis-container .analysis-bars,#analysis-container .analysis-pairs{margin:0;padding:0;list-style:none;display:grid;gap:12px;min-width:0}
+#analysis-container .analysis-bar{min-width:0}
+#analysis-container .analysis-bar__header{display:flex;align-items:baseline;justify-content:space-between;gap:5px 8px;flex-wrap:wrap;margin-bottom:5px;min-width:0;font-size:13px}
+#analysis-container .analysis-bar__label{font-weight:700;min-width:0;overflow-wrap:anywhere}
+#analysis-container .analysis-bar__details{color:var(--text-secondary,var(--text-2));font-variant-numeric:tabular-nums;white-space:nowrap}
+#analysis-container .analysis-bar__track{position:relative;display:flex;align-items:center;justify-content:flex-end;height:28px;min-width:0;background:#26364a;border:1px solid var(--border,var(--line-strong));border-radius:7px;overflow:hidden}
+#analysis-container .analysis-bar__fill{position:absolute;inset-block:0;inset-inline-start:0;display:block;background:repeating-linear-gradient(135deg,transparent 0 8px,rgba(255,255,255,.16) 8px 10px),var(--accent-primary,var(--mint));transition:width .18s ease-out}
+#analysis-container .analysis-bar__value{position:relative;z-index:1;background:#172335;color:#fff;font-size:12px;font-weight:800;padding:2px 7px;border-radius:5px;margin-right:3px;font-variant-numeric:tabular-nums;max-width:100%;overflow-wrap:anywhere}
+#analysis-container .analysis-pair{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:4px 10px;min-width:0;padding-bottom:9px;border-bottom:1px solid var(--border,var(--line))}
+#analysis-container .analysis-pair:last-child{border-bottom:0;padding-bottom:0}
+#analysis-container .analysis-pair__rank{grid-row:span 2;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;background:var(--bg-elevated,var(--surface-2));border:1px solid var(--border-strong,var(--line-strong))}
+#analysis-container .analysis-pair__tags{min-width:0;font-size:12px;line-height:1.9}
+#analysis-container .analysis-pair__stats{font-size:13px;min-width:0;color:var(--text-secondary,var(--text-2));font-variant-numeric:tabular-nums}
+#analysis-container .analysis-delta{font-weight:750;font-variant-numeric:tabular-nums}
+#analysis-container .analysis-delta--up{color:var(--status-success,var(--mint))}
+#analysis-container .analysis-delta--down{color:var(--status-error,var(--coral))}
+[data-theme="light"] #analysis-container .analysis-bar__value{color:#fff}
+[data-theme="high-contrast"] #analysis-container .analysis-bar__track{background:#111;border:2px solid #b0b0b0}
+[data-theme="high-contrast"] #analysis-container .analysis-bar__value{background:#000;color:#fff}
+@media(max-width:660px){#analysis-container .analysis-grid{grid-template-columns:minmax(0,1fr)}#analysis-container .analysis-card{padding:12px}}
+@media(max-width:360px){#analysis-container .analysis-card{padding:10px}#analysis-container .analysis-bar__header{font-size:12px}#analysis-container .analysis-table th,#analysis-container .analysis-table td{padding:7px}}
+@media(prefers-reduced-motion:reduce){#analysis-container .analysis-bar__fill{transition:none}}
