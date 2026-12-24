@@ -90,6 +90,10 @@
      3분 동안 말이 없으면 통화를 마친다. 통화 중엔 화면 꺼짐 방지(Wake Lock). 다시 들을 땐 권한 확인을 건너뛰어 빠르다.
      빠른 대화(v75)나 통화 중이면 Dot 모드에서도 자동 전송. 받아쓰기 보정에 「자비스야」 부름말·하상슈 변형 추가.
    · v80: 단톡 동화방 입력창 옆 「📖 동화」 버튼으로 연다.
+   · 역할표(2026-12-24): 사장님 확정 6인 AI 역할 분배표 반영(aico-office/team-roles.md).
+     피클 총괄·실행, ChatGPT 기획·토의·원화, Gemini 내레이션·대본 검수·자료,
+     Muse(으악이) 디자인·연출·3D, Claude 코드·아키텍처·장문, Hark 실무 보조·프로젝트 정리.
+     한 작업은 담당 1명만 실행하고 결과 파일 ID만 남겨 다음 담당자가 이어받는다.
    ========================================================================= */
 (function () {
   'use strict';
@@ -101,18 +105,18 @@
   var API = 'https://api.github.com';
 
   var MEMBERS = [
-    { key: '으악이', name: '으악이', emoji: '🐢', role: '👑 방장', cli: 'Claude', color: '#6aa84f',
-      note: '일 나눠주기, 결과 모아 최종본 정리·문체 다듬기, 마감 관리를 맡아요. 제작 순서: GPT 제목 → 클로드 대본 → 제미나이 검토 → 으악이 최종.' },
-    { key: '클로드', name: '클로드', emoji: '✍️', role: '🟠 작가 격 개발자', cli: 'Claude Code CLI', color: '#d97a4e',
-      note: '동화·야담 대본 초안과 다듬기(5분=1,800~2,100자), 사이트 코드 수정안·뷰즈 지시문·상품 판정 문구를 맡아요.' },
-    { key: '제미나이', name: '제미나이', emoji: '🔎', role: '🔵 조사·분석팀', cli: 'Antigravity CLI (agy)', color: '#4f7cff',
-      note: '유튜브 영상 분석, 최신 검색, 긴 자료 한 번에 읽기. 벤치마크 분석·키워드/태그 조사·반응 정리, 경쟁 사이트·SEO 점검·쇼츠 가격 전날 재확인, 대본 검토를 맡아요.' },
-    { key: 'GPT', name: 'GPT', emoji: '🟢', role: '🟢 카피라이터', cli: 'Codex CLI', color: '#12a67c',
-      note: '짧고 톡 튀는 문구, 아이디어 여러 개 빠르게. 제목 후보 5개·썸네일 문구·퀴즈 문제, 쇼츠 첫 1초 훅 문구·제목 후보를 맡아요. 1월 2일 이후 무료 버전이라 긴 작업은 맡기지 않아요.' },
-    { key: 'Hark', name: 'Hark', emoji: '🗂️', role: '비서 · 상황 확인', cli: '외부 비서 AI', color: '#b08900',
-      note: '사장님 비서 AI예요. VM 상황은 hark/상황.md로 확인해요. @Hark로 부르면 으악이가 상황 파일을 갱신하고 안내해요.' },
-    { key: '피클', name: '피클', emoji: '🥒', role: '검토 · 의견', cli: '외부 AI (토마토)', color: '#7bb342',
-      note: '토마토 쪽 AI예요. 이 방에서 직접 답하지 않고 aico-office pickle/ 폴더로 의견·검토를 주고받아요. @피클로 부르면 으악이가 전달 파일을 남기고 안내해요.' },
+    { key: '으악이', name: '으악이', emoji: '🐢', role: '🎨 디자인·연출·3D', cli: 'Claude', color: '#6aa84f',
+      note: '브랜드/화면 디자인 디렉팅, UI/UX 감각 검수, 3D·모션 쇼츠 연출, 시각 콘셉트 가이드를 맡아요. 단톡방에서는 방장으로 답을 정리하고, 자비스·마감 정리는 으악이 VM이 맡아요.' },
+    { key: '클로드', name: '클로드', emoji: '✍️', role: '🧠 코드·아키텍처·장문', cli: 'Claude Code CLI', color: '#d97a4e',
+      note: '복잡한 리팩토링·스크립트 구조화, 애드센스/SEO 정밀 검수, 긴 기술 글·비교표를 깊이 있게 다듬어요.' },
+    { key: '제미나이', name: '제미나이', emoji: '🔎', role: '✨ 내레이션·대본 검수·자료', cli: 'Antigravity CLI (agy)', color: '#4f7cff',
+      note: '드라이브 연동 대본·인계문서 정리, 문체/사실 검수, 긴 문서 비교·요약을 맡아요. (웹 환경에서는 직접 MP3 TTS 불가 — 음성은 피클/별도 TTS 사용)' },
+    { key: 'GPT', name: 'GPT', emoji: '🟢', role: '💬 기획·토의·원화', cli: 'Codex CLI', color: '#12a67c',
+      note: '모든 작업 사전 토의·설계 검토, 100가지 개선안·전략 브레인스토밍, 동화 그림책 원화 생성·수정, 톤·감정선 기획을 맡아요. 1월 2일 이후 무료 버전이라 긴 작업은 맡기지 않아요.' },
+    { key: 'Hark', name: 'Hark', emoji: '🗂️', role: '⚡ 실무 보조·프로젝트 정리', cli: '외부 비서 AI', color: '#b08900',
+      note: '프로젝트별 할 일 추적, aico-office 전달/정리, 웹 핸드오프 보조·반복 확인 업무를 맡아요. VM 상황은 hark/상황.md로 확인하고, @Hark로 부르면 으악이가 상황 파일을 갱신하고 안내해요.' },
+    { key: '피클', name: '피클', emoji: '🥒', role: '🥒 총괄·실행', cli: '외부 AI (토마토)', color: '#7bb342',
+      note: '토마토 쪽 AI예요. 전체 일정·중복 방지·검수, GitHub/PR/배포/라이브 확인, 유튜브 업로드·쇼츠 연결, 티스토리/쿠폰픽/랭킹킹 자동화, 브라우저 작업·드라이브 백업을 맡아요. 이 방에서 직접 답하지 않고 aico-office pickle/ 폴더로 주고받아요. @피클로 부르면 으악이가 전달 파일을 남기고 안내해요.' },
     /* 듀트·Dot: 단톡방 @ 자동완성과 메시지 표시용. 작업실(JARVIS_TEAM)과 같은 이름·색·역할. */
     { key: '듀트', name: '듀트', emoji: '🎼', role: '브리핑·일정 정리·조사', cli: 'Claude Duet (외부 AI)', color: '#e0567a',
       note: 'Anthropic의 Claude Duet이에요. 이 방에서 직접 답하지 않고 bridge/to-duet.json 직통 다리로 일을 받아요. 대본·코드(클로드)나 제목·문구(GPT)는 맡지 않아요.' },
@@ -136,14 +140,14 @@
     antigravity: { label: '안티그래비티(제미나이)', short: '제미나이', emoji: '🔎', color: '#4f7cff' }
   };
   var JARVIS_TEAM = [
-    { id: 'muse', name: '뮤즈(으악이)', short: '뮤즈', emoji: '🐢', color: '#6aa84f', role: '👑 총괄 비서 · 자비스', cli: '으악이 VM', statusKeys: ['으악이', '뮤즈'], taskAssignee: ['muse'], artBy: ['뮤즈', '으악이', 'muse'] },
-    { id: 'pickle', name: '피클', short: '피클', emoji: '🥒', color: '#7bb342', role: '검토 · 의견', cli: '토마토 쪽 외부 AI', statusKeys: ['피클', 'pickle'], taskAssignee: ['pickle'], artBy: ['피클', 'pickle'] },
-    { id: 'claude', name: '클로드', short: '클로드', emoji: '✍️', color: '#d97a4e', role: '작가 격 개발자', cli: 'Claude Code CLI', statusKeys: ['클로드', 'claude'], taskAssignee: ['claude'], artBy: ['클로드', 'claude'] },
-    { id: 'antigravity', name: '제미나이(안티그래비티)', short: '제미나이', emoji: '🔎', color: '#4f7cff', role: '조사·분석팀', cli: 'Antigravity CLI (agy)', statusKeys: ['제미나이', '안티그래비티', 'antigravity'], taskAssignee: ['gemini', 'antigravity'], artBy: ['제미나이', '안티그래비티', 'gemini', 'antigravity'] },
-    { id: 'bird', name: 'GPT(버드)', short: '버드', emoji: '🟢', color: '#12a67c', role: '카피라이터', cli: 'Codex CLI · 버드', statusKeys: ['GPT', '버드', 'bird'], taskAssignee: ['gpt', 'bird'], artBy: ['GPT', '버드', 'gpt', 'bird'] },
-    { id: 'hark', name: '하크', short: '하크', emoji: '🗂️', color: '#b08900', role: '비서 · 상황 확인', cli: 'Hark (VM 로컬)', statusKeys: ['Hark', '하크', 'hark'], taskAssignee: ['hark'], artBy: ['Hark', '하크', 'hark'] },
+    { id: 'muse', name: '뮤즈(으악이)', short: '뮤즈', emoji: '🐢', color: '#6aa84f', role: '디자인·연출·3D · 자비스', cli: '으악이 VM', statusKeys: ['으악이', '뮤즈'], taskAssignee: ['muse'], artBy: ['뮤즈', '으악이', 'muse'] },
+    { id: 'pickle', name: '피클', short: '피클', emoji: '🥒', color: '#7bb342', role: '총괄·실행', cli: '토마토 쪽 외부 AI', statusKeys: ['피클', 'pickle'], taskAssignee: ['pickle'], artBy: ['피클', 'pickle'] },
+    { id: 'claude', name: '클로드', short: '클로드', emoji: '✍️', color: '#d97a4e', role: '코드·아키텍처·장문', cli: 'Claude Code CLI', statusKeys: ['클로드', 'claude'], taskAssignee: ['claude'], artBy: ['클로드', 'claude'] },
+    { id: 'antigravity', name: '제미나이(안티그래비티)', short: '제미나이', emoji: '🔎', color: '#4f7cff', role: '내레이션·대본 검수·자료', cli: 'Antigravity CLI (agy)', statusKeys: ['제미나이', '안티그래비티', 'antigravity'], taskAssignee: ['gemini', 'antigravity'], artBy: ['제미나이', '안티그래비티', 'gemini', 'antigravity'] },
+    { id: 'bird', name: 'GPT(버드)', short: '버드', emoji: '🟢', color: '#12a67c', role: '기획·토의·원화', cli: 'Codex CLI · 버드', statusKeys: ['GPT', '버드', 'bird'], taskAssignee: ['gpt', 'bird'], artBy: ['GPT', '버드', 'gpt', 'bird'] },
+    { id: 'hark', name: '하크', short: '하크', emoji: '🗂️', color: '#b08900', role: '실무 보조·프로젝트 정리', cli: 'Hark (VM 로컬)', statusKeys: ['Hark', '하크', 'hark'], taskAssignee: ['hark'], artBy: ['Hark', '하크', 'hark'] },
     { id: 'grok', name: '그록', short: '그록', emoji: '🎯', color: '#8b5cf6', role: '조사·아이디어·검토', cli: 'Grok', statusKeys: ['그록', 'Grok', 'grok'], taskAssignee: ['grok'], artBy: ['그록', 'Grok', 'grok'] },
-    { id: 'dot', name: 'Dot', short: 'Dot', emoji: '🔘', color: '#0ea5e9', role: '상시 모니터링·정리', cli: 'OpenAI dots', statusKeys: ['Dot', 'dot'], taskAssignee: ['dot'], artBy: ['Dot', 'dot'] },
+    { id: 'dot', name: 'Dot', short: 'Dot', emoji: '🔘', color: '#0ea5e9', role: 'ChatGPT(하상슈) · 상시 모니터링·정리', cli: 'OpenAI dots', statusKeys: ['Dot', 'dot'], taskAssignee: ['dot'], artBy: ['Dot', 'dot'] },
     { id: 'duet', name: '듀트', short: '듀트', emoji: '🎼', color: '#e0567a', role: '브리핑·일정 정리·조사', cli: 'Claude Duet', statusKeys: ['듀트', 'Duet', 'duet'], taskAssignee: ['duet'], artBy: ['듀트', 'Duet', 'duet'] }
   ];
   var BRIDGE_TYPES = {
@@ -5053,28 +5057,28 @@
   function jarvisTeamTemplate(text) {
     var t = String(text || '');
     if (/동화|대본|야담|낭독|내레이션|나레이션|쇼츠|썸네일|유튜브/.test(t)) return {
-      muse: '일을 나누고 진행을 챙기다가, 모두의 결과를 모아 최종본·마감을 정리',
-      claude: '대본·본문 초안 쓰기(장면 흐름과 음악 큐 포함)',
-      antigravity: '원작·저작권·인기 키워드 조사, 클로드 초안 사실 확인과 검수',
-      bird: '제목 후보 5개, 썸네일 문구 2개, 퀴즈 문제',
-      pickle: '영상·업로드 준비 관점에서 검토 의견',
-      hark: '필요한 파일과 자료 위치, 진행 상황 정리',
+      muse: '연출·3D·모션과 시각 콘셉트 디자인, 그리고 모두의 결과를 모아 최종본·마감을 정리',
+      claude: '긴 원고의 구조와 문장을 깊이 있게 다듬기(장면 흐름·음악 큐 점검)',
+      antigravity: '대본·인계문서 정리, 문체/사실 검수, 원작·저작권·인기 키워드 자료 비교·요약',
+      bird: '기획·톤·감정선 잡기, 동화 그림책 원화 방향과 제목 후보',
+      pickle: '전체 일정·검수, 영상·업로드·쇼츠 연결 준비 확인',
+      hark: '프로젝트별 할 일 추적, 필요한 파일과 진행 상황 aico-office 전달·정리',
       grok: '색다른 아이디어 3개와 약점 지적(반대 시각)' };
     if (/랭킹킹|사이트|페이지|코드|PR|버그|SEO|검색/.test(t)) return {
-      muse: '일을 나누고 진행을 챙기다가, 결과를 모아 최종 정리·보고',
-      claude: '코드 수정안이나 페이지 본문 초안',
-      antigravity: '데이터·사실·검색 노출(SEO) 확인과 검수',
-      bird: '제목·설명·훅 문구 후보',
-      pickle: '사용자 입장에서 결과 검토 의견',
-      hark: '관련 파일·진행 상황 정리',
+      muse: '화면 디자인·UI/UX 감각 검수, 그리고 결과를 모아 최종 정리·보고',
+      claude: '복잡한 리팩토링·스크립트 구조화, 애드센스/SEO 정밀 검수, 긴 기술 글·비교표 다듬기',
+      antigravity: '자료·사실·검색 노출(SEO) 확인, 긴 문서 비교·요약',
+      bird: '기획·토의, 100가지 개선안과 전략 브레인스토밍',
+      pickle: '전체 일정·중복 방지·검수, GitHub/PR/배포·라이브 확인',
+      hark: '할 일 추적, aico-office 전달·정리, 반복 확인',
       grok: '경쟁 사이트 아이디어와 반대 시각 점검' };
     return {
-      muse: '일을 나누고 진행을 챙기다가, 결과를 모아 최종본 정리',
-      claude: '실행안·초안 쓰기',
-      antigravity: '조사와 사실 확인, 초안 검수',
-      bird: '아이디어와 문구 후보 빠르게 여러 개',
-      pickle: '결과 검토 의견',
-      hark: '자료·일정·진행 상황 정리',
+      muse: '디자인·연출 관점 검수와 결과를 모아 최종본 정리',
+      claude: '복잡한 구조화·긴 글 깊이 다듬기',
+      antigravity: '자료 정리·문체/사실 검수·긴 문서 비교',
+      bird: '사전 토의·설계 검토, 개선안·전략 브레인스토밍',
+      pickle: '전체 일정·중복 방지·검수',
+      hark: '할 일 추적·aico-office 전달 정리·반복 확인',
       grok: '다른 시각 아이디어와 빠진 점 지적' };
   }
   var TEAM_PLAN_SCHEMA = { type: 'OBJECT', properties: { title: { type: 'STRING' }, muse: { type: 'STRING' }, claude: { type: 'STRING' }, antigravity: { type: 'STRING' }, bird: { type: 'STRING' }, pickle: { type: 'STRING' }, hark: { type: 'STRING' }, grok: { type: 'STRING' } },
@@ -5083,14 +5087,14 @@
     var base = jarvisTeamTemplate(text);
     if (!geminiKey()) return Promise.resolve({ title: oneLine(text, 40), roles: base, by: '기본 역할표' });
     var sys = ["AI 회사 7명의 역할을 나누는 계획자예요. 사장님 지시 하나를 7명이 동시에 함께 하도록 나눠요. 한 명도 빠지면 안 돼요.",
-      '- muse(으악이): 방장. 일 나누기·진행 챙기기·마지막에 모두의 결과를 모아 최종본.',
-      '- claude(클로드): 작가 격 개발자. 대본·본문·코드 초안.',
-      '- antigravity(제미나이): 조사·분석·사실 확인·검수.',
-      '- bird(GPT): 카피라이터. 제목·문구·아이디어 여러 개(긴 작업은 맡기지 않기).',
-      '- pickle(피클): 외부 AI. 검토·의견, 유튜브·블로그 업로드 준비.',
-      '- hark(하크): 외부 비서 AI. 자료·파일·진행 상황 정리.',
+      '- muse(으악이): 디자인·연출·3D와 방장. 화면·시각 콘셉트 디자인 검수, 일 나누기·진행 챙기기·마지막에 모두의 결과를 모아 최종본.',
+      '- claude(클로드): 코드·아키텍처·장문. 복잡한 리팩토링·스크립트 구조화, 애드센스/SEO 정밀 검수, 긴 기술 글·비교표.',
+      '- antigravity(제미나이): 내레이션·대본 검수·자료. 드라이브 연동 대본·인계문서 정리, 문체/사실 검수, 긴 문서 비교·요약.',
+      '- bird(GPT): 기획·토의·원화. 사전 토의·설계 검토, 100가지 개선안·전략 브레인스토밍, 동화 그림책 원화·톤·감정선(긴 작업은 맡기지 않기).',
+      '- pickle(피클): 총괄·실행. 전체 일정·중복 방지·검수, GitHub/PR/배포 확인, 유튜브·블로그 업로드 준비.',
+      '- hark(하크): 실무 보조·프로젝트 정리. 프로젝트별 할 일 추적, aico-office 전달·정리, 반복 확인.',
       '- grok(그록): 외부 AI. 다른 시각 아이디어·반론·조사.',
-      '각자 맡을 일을 한 문장(60자 이내)으로, 서로 이어지게 써요. 업로드·게시·결제는 사장님 확인 뒤라는 점을 지켜요. title은 이 작전의 짧은 이름(20자 이내).'].join('\n');
+      '각자 맡을 일을 한 문장(60자 이내)으로, 서로 이어지게 써요. 한 작업은 담당 1명만 실행해요. 업로드·게시·결제는 사장님 확인 뒤라는 점을 지켜요. title은 이 작전의 짧은 이름(20자 이내).'].join('\n');
     return geminiCall(geminiKey(), { systemInstruction: { parts: [{ text: sys }] }, contents: [{ role: 'user', parts: [{ text: String(text).slice(0, 1500) }] }],
       generationConfig: { responseMimeType: 'application/json', responseSchema: TEAM_PLAN_SCHEMA, maxOutputTokens: 800, thinkingConfig: { thinkingLevel: 'minimal' } } }, { timeoutMs: 10000, budgetMs: 15000 })
       .then(function (res) {
