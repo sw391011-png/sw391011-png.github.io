@@ -1037,7 +1037,7 @@ def _mall_faq(label, meta, stats, is_vehicle):
                 stats[0]["basis"] if len(bases) == 1
                 else "탭마다 다릅니다. " + " / ".join(f'{x["tab_label"]}: {x["basis"]}' for x in stats)))
     faq.append(("언제 관측한 순위인가요?",
-                f'{when}에 관측한 값입니다. 가격은 관측 당시 표시가입니다.'))
+                f'{when}에 관측한 값입니다.' + ("" if is_vehicle else " 가격은 관측 당시 표시가입니다.")))
     return faq
 
 
@@ -1047,15 +1047,18 @@ def _mall_stats_html(label, stats, faq, is_vehicle):
         return ""
     lines = []
     for x in stats:
+        if not x["shown"] or not x["first_name"]:
+            continue
         line = f'{escape(x["tab_label"])}: 표시 {x["shown"]}개, 1위 {escape(x["first_name"])}({escape(x["first_value"])})'
         if not is_vehicle and x["priced"]:
             line += (f', 가격 있는 {x["priced"]}개 기준 중앙값 {won(x["median"])}'
                      f' · 최저 {won(x["lo"])} · 최고 {won(x["hi"])}')
         lines.append(f"<li>{line}</li>")
     return ('<section class="ranking-section" id="stats-faq">'
-            f'<h2>오늘 {escape(label)} 랭킹 1위는 무엇일까?</h2>'
-            '<p class="ranking-basis">아래 통계는 이 페이지에 표시된 상품만으로 계산했습니다. '
-            '가격은 관측 당시 표시가이며 쿠폰·배송비는 포함되지 않습니다.</p>'
+            f'<h2>{escape(label)} 랭킹 1위는 무엇일까?</h2>'
+            '<p class="ranking-basis">아래 통계는 이 페이지에 표시된 상품만으로 계산했습니다.'
+            + ("" if is_vehicle else " 가격은 관측 당시 표시가이며 쿠폰·배송비는 포함되지 않습니다.")
+            + '</p>'
             f'<ul>{"".join(lines)}</ul>'
             f'<h3>자주 묻는 질문</h3>{_faq_html(faq)}</section>')
 
