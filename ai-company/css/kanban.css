@@ -1,0 +1,32 @@
+#aico-orchestration .aico-kanban-toolbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin:16px 0 10px}
+#aico-orchestration .aico-kanban-toolbar>div{display:flex;flex-wrap:wrap;gap:6px}
+#aico-orchestration .aico-local-note,.aico-modal .aico-local-note{font-size:12px;color:var(--text-secondary,#9BA8B7);line-height:1.5}
+#aico-orchestration .aico-kanban-columns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:start;min-width:0}
+#aico-orchestration .aico-kanban-column{border:1px solid var(--border,#2D3642);background:var(--bg-base,#0D1117);border-radius:var(--radius-md,10px);padding:8px;min-width:0;min-height:165px;transition:border-color .15s}
+#aico-orchestration .aico-kanban-column.drag-over{border-color:var(--accent-primary,#F2A93B);outline:2px dashed var(--accent-primary,#F2A93B)}
+#aico-orchestration .aico-kanban-column h3{font-size:14px;margin:4px 0 12px;display:flex;align-items:center;gap:7px}
+#aico-orchestration .aico-count{margin-left:auto;display:inline-block;background:var(--bg-elevated,#1F2630);color:var(--text-secondary,#9BA8B7);padding:2px 7px;border-radius:9999px;font-size:12px;font-variant-numeric:tabular-nums}
+#aico-orchestration .aico-state-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#6B7684;flex:none}
+#aico-orchestration .aico-state-dot.in_progress{background:#58A6FF}#aico-orchestration .aico-state-dot.done{background:#3FB950}#aico-orchestration .aico-state-dot.blocked{background:#F85149}
+#aico-orchestration .aico-kanban-card-list{display:grid;gap:7px}
+#aico-orchestration .aico-kanban-card{min-width:0;border:1px solid var(--border,#2D3642);border-radius:var(--radius-md,10px);background:var(--bg-surface,#161B22);padding:7px;cursor:grab}
+#aico-orchestration .aico-kanban-card.dragging{opacity:.45}
+#aico-orchestration .aico-kanban-card.dep-blocked{border-style:dashed;opacity:.75}
+#aico-orchestration .aico-kanban-card:hover,#aico-orchestration .aico-kanban-card:focus-within{border-color:var(--border-strong,#3D4A5C);opacity:1}
+#aico-orchestration button.aico-kanban-card-main{display:grid;gap:6px;width:100%;background:none;border:none;border-radius:4px;text-align:left;white-space:normal;padding:2px;color:inherit;cursor:pointer;font-size:12px;min-height:44px;overflow-wrap:anywhere;font-weight:400}
+#aico-orchestration .aico-kanban-card-main strong{font-size:14px;font-weight:600;line-height:1.45}
+#aico-orchestration .aico-kanban-card-top{display:flex;justify-content:space-between;align-items:center;gap:4px}
+#aico-orchestration .aico-task-id{font-family:'JetBrains Mono',monospace;color:var(--text-secondary,#9BA8B7);font-variant-numeric:tabular-nums}
+#aico-orchestration .aico-priority{font-size:11px;border-radius:4px;padding:2px 5px;color:#9BA8B7;border:1px solid currentColor}#aico-orchestration .aico-priority.high{color:#F85149}#aico-orchestration .aico-priority.mid{color:#F2A93B}
+#aico-orchestration .aico-kanban-agent{display:flex;align-items:center;gap:5px;color:var(--text-secondary,#9BA8B7)}
+#aico-orchestration .aico-avatar-small{width:24px;height:24px;border-radius:50%;color:#0D1117;background:var(--agent-color,#6B7684);display:grid;place-items:center;font-size:11px;font-weight:700;flex:none}
+#aico-orchestration .aico-card-due{font-variant-numeric:tabular-nums;color:var(--text-secondary,#9BA8B7)}
+#aico-orchestration .aico-card-due.late{color:#F85149;font-weight:700}#aico-orchestration .aico-card-due.soon{color:#D29922}
+#aico-orchestration .aico-dep-badge{width:fit-content;padding:2px 4px;border:1px solid currentColor;border-radius:4px;font-size:10px;color:#3FB950}
+#aico-orchestration .aico-dep-badge.blocked{color:#F85149}
+#aico-orchestration .aico-kanban-card-actions{display:flex;align-items:end;gap:4px;flex-wrap:wrap;margin-top:7px}
+#aico-orchestration .aico-move-label{display:grid;flex:1;min-width:65px;gap:2px;font-size:10px;color:var(--text-secondary,#9BA8B7)}
+#aico-orchestration .aico-move-label select,#aico-orchestration .aico-exclude-button{min-height:44px;font-size:12px;padding:5px}
+#aico-orchestration .aico-empty{font-size:12px;color:var(--text-muted,#6B7684);text-align:center;padding:12px 4px}
+@media(max-width:1000px){#aico-orchestration .aico-kanban-columns{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){#aico-orchestration .aico-kanban-columns{grid-template-columns:minmax(0,1fr)}}

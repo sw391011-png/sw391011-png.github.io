@@ -1,0 +1,6 @@
+.aico-shared-banner{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--bg-elevated,#1F2630);border:1px solid var(--accent-secondary,#A371F7);padding:12px;margin-bottom:12px;border-radius:var(--radius-md,10px)}
+.aico-shared-banner>div{display:grid;gap:5px;flex:1 1 240px;min-width:0}
+.aico-shared-banner strong{overflow-wrap:anywhere}
+.aico-shared-banner span{color:var(--text-secondary,#9BA8B7);font-size:.86rem}
+.aico-shared-banner button{min-height:44px;border:1px solid var(--border,#2D3642);background:var(--bg-base,#0D1117);color:var(--text-primary,#E6EDF3);font:inherit;padding:8px;border-radius:7px;cursor:pointer}
+@media(max-width:600px){.aico-shared-banner button{flex:1}.aico-shared-banner>div{flex-basis:100%}}

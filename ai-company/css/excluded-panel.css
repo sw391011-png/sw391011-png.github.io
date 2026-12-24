@@ -1,0 +1,12 @@
+#aico-orchestration .aico-excluded-panel{margin-top:12px;background:var(--bg-surface,#161B22);border:1px solid var(--border,#2D3642);padding:12px;border-radius:10px}
+#aico-orchestration .aico-excluded-toolbar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+#aico-orchestration .aico-excluded-toolbar h3{display:flex;gap:5px;margin:0;align-items:center}
+#aico-orchestration .aico-excluded-toolbar>div{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+#aico-orchestration .aico-excluded-cards{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr))}
+#aico-orchestration .aico-excluded-card{display:grid;gap:8px;padding:10px;border:1px dashed var(--border-strong,#3D4A5C);border-radius:8px;min-width:0}
+#aico-orchestration .aico-excluded-head{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#aico-orchestration .aico-excluded-head strong{font-size:13px;overflow-wrap:anywhere}
+#aico-orchestration .aico-excluded-head button{flex:none;min-height:44px}
+#aico-orchestration .aico-excluded-card label{display:grid;gap:3px;color:var(--text-secondary,#9BA8B7);font-size:12px}
+#aico-orchestration .aico-excluded-card input,#aico-orchestration .aico-excluded-card select{width:100%;min-width:0;min-height:44px}
+#aico-orchestration .aico-category-badge{width:fit-content;border:1px solid var(--category-color,#6B7684);color:var(--category-color,#6B7684);padding:2px 6px;border-radius:5px;font-size:12px}

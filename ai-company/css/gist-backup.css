@@ -1,0 +1,10 @@
+.aico-modal .aico-gist-status{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;background:var(--bg-elevated,#1f2630);padding:12px;border-radius:10px;margin:12px 0;font-size:13px}
+.aico-modal .aico-gist-status strong{color:var(--status-info,#58a6ff)}
+.aico-modal .aico-gist-config label:has(input[type=password]),.aico-modal .aico-gist-config label:has(input[type=text]){display:block;margin:12px 0}
+.aico-modal .aico-gist-config label input:not([type=checkbox]){display:block;margin-top:6px}
+.aico-modal .aico-gist-config details{border:1px solid var(--border,#2d3642);border-radius:10px;padding:10px;margin:10px 0}
+.aico-modal .aico-gist-config details summary{min-height:32px;cursor:pointer;color:var(--status-info,#58a6ff)}
+.aico-modal .aico-gist-config textarea{font-family:monospace;resize:vertical;margin-top:8px;font-size:12px;white-space:pre}
+.aico-modal .aico-gist-config [data-result]{min-height:1.6em;color:var(--status-info,#58a6ff)}
+.aico-modal .aico-gist-config [data-backup]{background:var(--accent-primary,#f2a93b);color:var(--text-inverse,#0d1117);font-weight:650}
+.aico-modal .aico-gist-auto{border-top:1px solid var(--border,#2d3642);padding-top:12px}
