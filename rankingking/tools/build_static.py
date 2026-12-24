@@ -1,6 +1,6 @@
 """Regenerate published HTML snapshots after updating data/*.json.
 
-- malls/{key}.html : 19개 쇼핑몰 + 자동차 2개 브랜드 전체 정적 랭킹 페이지 (제목·설명·JSON-LD·내부 링크·몰별 OG 이미지)
+- malls/{key}.html : 21개 쇼핑몰 + 자동차 2개 브랜드 전체 정적 랭킹 페이지 (제목·설명·JSON-LD·내부 링크·몰별 OG 이미지)
 - total.html       : 통합 랭킹 페이지의 JSON-LD 블록(JSONLD 주석 사이)만 갱신
 - index.html       : 홈 급상승 목록(HOME-*), 몰별 링크(MALL-LINKS)
 - newyear/         : 새해 리셋 시즌 랜딩(기록템·정리수납템, 상품명 키워드로 모음)
@@ -39,7 +39,7 @@ BASE = "https://sw391011-png.github.io/rankingking/"
 SITE = "랭킹킹"
 TOP_N = 30
 OG_IMAGE = BASE + "og.png"
-OG_IMAGE_ALT = "랭킹킹 — 21개 몰(쇼핑몰 19곳 + 자동차 2개 브랜드) 인기순위, 통합 TOP 100, OTT 순위, 할인쿠폰"
+OG_IMAGE_ALT = "랭킹킹 — 23개 몰(쇼핑몰 21곳 + 자동차 2개 브랜드) 인기순위, 통합 TOP 100, OTT 순위, 할인쿠폰"
 OG_DIR = "og"                 # 몰별 공유 썸네일(og/{몰}.png, 1200×630)
 OG_SIZE = (1200, 630)
 PRICE_MIN_DAYS = 30          # 가격 변동 페이지는 30일 이상 관측된 상품만
@@ -153,6 +153,18 @@ MALLS = {
         desc="알리익스프레스 코리아 카테고리별 인기상품(누적 판매량 정렬)을 휴대폰·전자·생활가전·홈·뷰티·스포츠·취미 7개 카테고리로 나눠 정리했습니다. 원화 표시가와 판매량을 비교해 보세요.",
         tabs=None,
         tip="알리익스프레스 가격은 환율과 쿠폰에 따라 달라집니다. 배송 예정일, 무료 반품 여부, 관부가세 포함 여부를 주문 전에 확인하세요.",
+    ),
+    "amazonus": dict(
+        title="아마존 US 베스트셀러 순위 (원화 환산) | 랭킹킹",
+        desc="아마존 미국(amazon.com) 공식 베스트셀러를 전자제품·주방·뷰티·건강·패션·장난감 6개 카테고리로 나눠 상위 30개씩 정리했습니다. 가격은 수집 시점 참고 환율로 원화 환산한 값이며 관세·배송비는 별도입니다.",
+        tabs=None,
+        tip="가격은 수집 시점의 참고 환율로 원화 환산한 표시가입니다. 실제 결제 금액은 카드사 환율·수수료와 관세·부가세·국제 배송비에 따라 달라지니 주문 전 아마존 상품 페이지에서 확인하세요.",
+    ),
+    "amazonjp": dict(
+        title="아마존 JP 베스트셀러 순위 (원화 환산) | 랭킹킹",
+        desc="아마존 일본(amazon.co.jp) 공식 베스트셀러를 전자제품·주방·뷰티·건강·패션·장난감 6개 카테고리로 나눠 상위 30개씩 정리했습니다. 엔화 표시가를 수집 시점 참고 환율로 원화 환산했으며 관세·배송비는 별도입니다.",
+        tabs=None,
+        tip="가격은 엔화 표시가를 수집 시점의 참고 환율로 원화 환산한 값입니다. 실제 결제 금액은 카드사 환율·수수료와 관세·부가세·국제 배송비에 따라 달라지니 주문 전 아마존 상품 페이지에서 확인하세요.",
     ),
     "yes24": dict(
         title="예스24 베스트셀러 1위 (매일 갱신) | 랭킹킹",
@@ -857,7 +869,7 @@ def page(path, title, description, content, *, ranking=False, jsonld="", image=N
     og_image = image or OG_IMAGE
     og_alt = image_alt or OG_IMAGE_ALT
     nav = " ".join(link(url, label) for url, label in NAV.items() if url != path)
-    extra_css = f'\n  <link rel="stylesheet" href="{BASE}malls/rankings.css?v=13">' if ranking else ""
+    extra_css = f'\n  <link rel="stylesheet" href="{BASE}malls/rankings.css?v=14">' if ranking else ""
     body_class = ' class="mall-ranking"' if ranking else ""
     heading = "" if ranking else f"\n    <h1>{escape(title.split(' | ')[0])}</h1>"
     ld_block = f"\n  {jsonld}" if jsonld else ""
@@ -949,6 +961,11 @@ def item_row(key, mall, tab_key, item, ranked=True, delta=None, prev_rank=None):
     if code:
         # 다이소몰·유니클로 품번을 본문 글자로 노출한다('품번' 롱테일 검색용). 데이터에 있는 값만 쓴다.
         extra += f' <span class="ranking-code">품번 {escape(code)}</span>'
+    if p.get("originalPrice"):
+        # 아마존 US·JP: 현지 통화 가격과 적용 환율을 함께 보여 원화 환산가임을 투명하게 표시한다.
+        extra += (f'<div class="ranking-orig">현지 {escape(str(p["originalPrice"]))}'
+                  + (f' · {escape(str(p["fxRateText"]))}' if p.get("fxRateText") else "")
+                  + ' · 관세·배송비 별도</div>')
     return (
         f'<li class="{row_class}" value="{rank}">'
         f'<span class="ranking-number" aria-label="{rank}위">{rank}</span>'
@@ -1229,7 +1246,14 @@ def mall_pages(index):
             for other in MALLS if other != key
         ]
         notes = market_notes_label()
-        price_note = " · 차종별 판매 대수(도매 기준)" if is_vehicle else " · 관측 당시 표시가"
+        price_note = " · 차종별 판매 대수(도매 기준)" if is_vehicle else (
+            " · 참고 환율 기준 원화 환산가(관세·배송비 별도)" if key in ("amazonus", "amazonjp") else " · 관측 당시 표시가")
+        mall_fx = meta.get("fx") or {}
+        fx_html = ""
+        if mall_fx.get("rateText"):
+            fx_html = (f'<p class="ranking-fx">적용 환율 <b>{escape(str(mall_fx["rateText"]))}</b> · '
+                       f'{escape(str(mall_fx.get("asOf") or ""))} 기준 · 출처 {escape(str(mall_fx.get("source") or ""))}'
+                       f'{" (직전 캐시)" if mall_fx.get("stale") else ""} · 참고 환율 기준 원화 환산가, 관세·배송비 별도</p>')
         og_url, og_alt = mall_og(key, mall, tabs[0])
         content = (
             f'<section class="ranking-hero"><h1>{escape(title.split(" | ")[0])}'
@@ -1238,6 +1262,7 @@ def mall_pages(index):
             f'<p>관측 시각 <time datetime="{escape(meta["updatedAt"])}">{escape(meta["updatedLabel"])} KST</time></p>'
             f'{stale_badge_html(fres.get(key))}'
             f'<p>출처 {source(meta["sourceUrl"], label)} · {escape(meta["basis"])}{price_note}</p>'
+            f'{fx_html}'
             f'{jump}'
             f'<p class="ranking-links"><a class="ranking-app" href="{escape(BASE + "#" + urlencode({"m": key}))}">'
             f'랭킹킹 앱에서 {escape(label)} 실시간 랭킹 보기 →</a> '
@@ -3219,6 +3244,10 @@ def item_pages():
         chicken = chicken_label(p)
         chicken_line = (f'<p class="chicken-line">{escape(chicken)}'
                         '<span>· 치킨 한 마리 2만 원 기준</span></p>') if chicken else ""
+        fx_line = (f'<p class="rk-fx">현지 가격 {escape(str(p["originalPrice"]))}'
+                   + (f' · 적용 환율 {escape(str(p["fxRateText"]))}' if p.get("fxRateText") else "")
+                   + (f' ({escape(str(p["fxAsOf"]))} 기준)' if p.get("fxAsOf") else "")
+                   + f' · {escape(str(p.get("fxNote") or "관세·배송비 별도"))}</p>') if p.get("originalPrice") else ""
         content = (
             f'<section class="ranking-hero"><div class="rk-hero-media">'
             f'{thumb_html(p.get("image"), name, emoji=mall_badge(key), kind="rk-thumb--lg", eager=True)}'
@@ -3228,6 +3257,7 @@ def item_pages():
             f'<p>{escape(c["ml"])}에서 {c["n"]}일 동안 매일 관측한 표시가입니다. '
             f'최저 {won(low)} · 최고 {won(high)} · 평균 {won(avg)} · 현재 {won(now)}</p>'
             f'{chicken_line}'
+            f'{fx_line}'
             f'<p>관측 기간 {obs[0][0]} ~ {obs[-1][0]} · 현재 순위 {rank_now}위 {move} · {escape(rank_note)}</p>'
             f'{code_line}'
             f'<p class="ranking-links"><a class="ranking-app" href="{app_url(key, None, pid)}">랭킹킹 앱에서 상품 보기 →</a> '

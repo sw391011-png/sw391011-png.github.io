@@ -1,6 +1,6 @@
 {
   "date": "2026-12-25",
-  "updatedAt": "2026-12-25T08:20:23+09:00",
+  "updatedAt": "2026-12-25T08:43:47+09:00",
   "basis": "통합 점수(순위·평점·후기·상승·할인·가격 하락) · 몰당 최대 10개",
   "items": [
     {
@@ -18,16 +18,16 @@
     },
     {
       "rank": 2,
-      "mall": "emart",
-      "mallLabel": "이마트",
-      "id": "1000043901189",
-      "name": "미네랄워터 2L*6 (무라벨)",
-      "price": 1980,
-      "mallRank": 2,
-      "tab": "전체 베스트",
-      "tabKey": "all",
-      "score": 82.3,
-      "url": "https://emart.ssg.com/item/itemView.ssg?itemId=1000043901189&siteNo=6001&salestrNo=2037"
+      "mall": "amazonus",
+      "mallLabel": "아마존 US",
+      "id": "B002G9UDYG",
+      "name": "Carhartt Men's Iconic A18 Watch Cap Beanie",
+      "price": 26750,
+      "mallRank": 1,
+      "tab": "패션·잡화",
+      "tabKey": "fashion",
+      "score": 84.5,
+      "url": "https://www.amazon.com/dp/B002G9UDYG"
     },
     {
       "rank": 3,
@@ -44,16 +44,16 @@
     },
     {
       "rank": 4,
-      "mall": "aliexpress",
-      "mallLabel": "알리익스프레스",
-      "id": "1005006997381096",
-      "name": "뚜껑이 있는 밀폐형 직사각형 냉장고 보관함 플라스틱 크리스퍼 전자레인지 가열용 런치박스",
-      "price": 750,
-      "mallRank": 3,
-      "tab": "생활·홈",
-      "tabKey": "home",
-      "score": 80.5,
-      "url": "https://ko.aliexpress.com/item/1005006997381096.html"
+      "mall": "amazonjp",
+      "mallLabel": "아마존 JP",
+      "id": "B086WCH4FH",
+      "name": "タオル研究所 [ボリュームリッチ] #003 フェイスタオル チャコールグレー 5枚セット ホテル仕様 厚手 ふかふか ボリューム 高速吸水 耐久性 綿100% 480GSM JapanTechnology",
+      "price": 15630,
+      "mallRank": 1,
+      "tab": "주방·다이닝",
+      "tabKey": "kitchen",
+      "score": 83.6,
+      "url": "https://www.amazon.co.jp/dp/B086WCH4FH"
     },
     {
       "rank": 5,
@@ -70,16 +70,16 @@
     },
     {
       "rank": 6,
-      "mall": "aliexpress",
-      "mallLabel": "알리익스프레스",
-      "id": "1005006860946828",
-      "name": "가정용 미니 휴대용 수동 밀봉기, 플라스틱 스낵 봉투 밀봉기, 일상생활용 주방 보관용 미니 밀봉기",
-      "price": 1499,
-      "mallRank": 1,
-      "tab": "생활가전",
-      "tabKey": "appliance",
-      "score": 80.5,
-      "url": "https://ko.aliexpress.com/item/1005006860946828.html"
+      "mall": "amazonus",
+      "mallLabel": "아마존 US",
+      "id": "B079VP6DH5",
+      "name": "Bounty Paper Towels Quick Size, White, 16 Family Rolls = 40 Regular Rolls",
+      "price": 58198,
+      "mallRank": 2,
+      "tab": "건강·생활용품",
+      "tabKey": "hpc",
+      "score": 83.5,
+      "url": "https://www.amazon.com/dp/B079VP6DH5"
     },
     {
       "rank": 7,
@@ -96,16 +96,16 @@
     },
     {
       "rank": 8,
-      "mall": "samsung",
-      "mallLabel": "삼성",
-      "id": "G002993042",
-      "name": "갤럭시 Z 폴드8 자급제 (삼성닷컴/삼성 강남 전용컬러)",
-      "price": 2454000,
-      "mallRank": 1,
-      "tab": "스마트폰",
-      "tabKey": "smartphone",
-      "score": 79.8,
-      "url": "https://www.samsung.com/sec/smartphones/galaxy-z-fold8/"
+      "mall": "emart",
+      "mallLabel": "이마트",
+      "id": "1000043901189",
+      "name": "미네랄워터 2L*6 (무라벨)",
+      "price": 1980,
+      "mallRank": 2,
+      "tab": "전체 베스트",
+      "tabKey": "all",
+      "score": 82.3,
+      "url": "https://emart.ssg.com/item/itemView.ssg?itemId=1000043901189&siteNo=6001&salestrNo=2037"
     },
     {
       "rank": 9,
@@ -122,16 +122,16 @@
     },
     {
       "rank": 10,
-      "mall": "kurly",
-      "mallLabel": "마켓컬리",
-      "id": "1001340559",
-      "name": "[하겐다즈] 파인트 클래식 아이스크림 14종 (택1)",
-      "price": 10800,
-      "mallRank": 3,
-      "tab": "실시간 인기랭킹",
-      "tabKey": "ranking",
-      "score": 79.6,
-      "url": "https://www.kurly.com/goods/1001340559"
+      "mall": "amazonus",
+      "mallLabel": "아마존 US",
+      "id": "B00NTCH52W",
+      "name": "Amazon Basics 20-Pack AA Alkaline Batteries, 1.5 Volt, 10-Year Leak-Free Shelf Life, for Everyday and Household Devices",
+      "price": 14948,
+      "mallRank": 1,
+      "tab": "건강·생활용품",
+      "tabKey": "hpc",
+      "score": 82.0,
+      "url": "https://www.amazon.com/dp/B00NTCH52W"
     },
     {
       "rank": 11,
@@ -148,16 +148,16 @@
     },
     {
       "rank": 12,
-      "mall": "costco",
-      "mallLabel": "코스트코",
-      "id": "701285",
-      "name": "커클랜드 시그니춰 프리미엄 3겹화장지40m x 30롤",
-      "price": 25990,
-      "mallRank": 4,
-      "tab": "리뷰 많은 순",
-      "tabKey": "review",
-      "score": 79.0,
-      "url": "https://www.costco.co.kr/BeautyHouseholdPersonal-Care/BathFacial-Tissue/BathFacial-Tissue/Kirkland-Signature-Premium-Bath-Tissue-40m-x-30/p/701285"
+      "mall": "amazonus",
+      "mallLabel": "아마존 US",
+      "id": "B0CP9Z56SW",
+      "name": "STANLEY Quencher H2.0 Flow State Tumbler, 40 oz, Rose Quartz 2.0 | Handle and Straw | 3-Position Lid | Cup Holder Compatible for Travel | Insulated Stainless Steel Cup | BPA-Free",
+      "price": 0,
+      "mallRank": 1,
+      "tab": "주방·다이닝",
+      "tabKey": "kitchen",
+      "score": 81.4,
+      "url": "https://www.amazon.com/dp/B0CP9Z56SW"
     },
     {
       "rank": 13,
@@ -174,16 +174,16 @@
     },
     {
       "rank": 14,
-      "mall": "emart",
-      "mallLabel": "이마트",
-      "id": "0000008333648",
-      "name": "신라면 5입 600g (120gx5입)",
-      "price": 4150,
-      "mallRank": 5,
-      "tab": "전체 베스트",
-      "tabKey": "all",
-      "score": 78.5,
-      "url": "https://emart.ssg.com/item/itemView.ssg?itemId=0000008333648&siteNo=6001&salestrNo=2037"
+      "mall": "aliexpress",
+      "mallLabel": "알리익스프레스",
+      "id": "1005006997381096",
+      "name": "뚜껑이 있는 밀폐형 직사각형 냉장고 보관함 플라스틱 크리스퍼 전자레인지 가열용 런치박스",
+      "price": 750,
+      "mallRank": 3,
+      "tab": "생활·홈",
+      "tabKey": "home",
+      "score": 80.5,
+      "url": "https://ko.aliexpress.com/item/1005006997381096.html"
     },
     {
       "rank": 15,
@@ -200,16 +200,16 @@
     },
     {
       "rank": 16,
-      "mall": "hanssem",
-      "mallLabel": "한샘",
-      "id": "1138381",
-      "name": "엠마 컴포트 스윙 천연가죽 소파 4인(2종/택1)",
-      "price": 1379000,
-      "mallRank": 6,
-      "tab": "한샘 인기랭킹",
-      "tabKey": "ranking",
-      "score": 78.4,
-      "url": "https://store.hanssem.com/goods/1138381"
+      "mall": "aliexpress",
+      "mallLabel": "알리익스프레스",
+      "id": "1005006860946828",
+      "name": "가정용 미니 휴대용 수동 밀봉기, 플라스틱 스낵 봉투 밀봉기, 일상생활용 주방 보관용 미니 밀봉기",
+      "price": 1499,
+      "mallRank": 1,
+      "tab": "생활가전",
+      "tabKey": "appliance",
+      "score": 80.5,
+      "url": "https://ko.aliexpress.com/item/1005006860946828.html"
     },
     {
       "rank": 17,
@@ -226,16 +226,16 @@
     },
     {
       "rank": 18,
-      "mall": "topten",
-      "mallLabel": "탑텐",
-      "id": "MSH5US1901BK",
-      "name": "남성) ON Air 크루넥 T (긴팔)",
-      "price": 9900,
+      "mall": "amazonus",
+      "mallLabel": "아마존 US",
+      "id": "B07BPZNM9G",
+      "name": "LeapFrog Scout and Violet 100 Words Book",
+      "price": 28062,
       "mallRank": 3,
-      "tab": "남성",
-      "tabKey": "men",
-      "score": 78.3,
-      "url": "https://topten10.goodwearmall.com/product/MSH5US1901BK/detail"
+      "tab": "장난감·게임",
+      "tabKey": "toys-and-games",
+      "score": 79.8,
+      "url": "https://www.amazon.com/dp/B07BPZNM9G"
     },
     {
       "rank": 19,
@@ -252,6 +252,162 @@
     },
     {
       "rank": 20,
+      "mall": "samsung",
+      "mallLabel": "삼성",
+      "id": "G002993042",
+      "name": "갤럭시 Z 폴드8 자급제 (삼성닷컴/삼성 강남 전용컬러)",
+      "price": 2454000,
+      "mallRank": 1,
+      "tab": "스마트폰",
+      "tabKey": "smartphone",
+      "score": 79.8,
+      "url": "https://www.samsung.com/sec/smartphones/galaxy-z-fold8/"
+    },
+    {
+      "rank": 21,
+      "mall": "kurly",
+      "mallLabel": "마켓컬리",
+      "id": "1001340559",
+      "name": "[하겐다즈] 파인트 클래식 아이스크림 14종 (택1)",
+      "price": 10800,
+      "mallRank": 3,
+      "tab": "실시간 인기랭킹",
+      "tabKey": "ranking",
+      "score": 79.6,
+      "url": "https://www.kurly.com/goods/1001340559"
+    },
+    {
+      "rank": 22,
+      "mall": "amazonus",
+      "mallLabel": "아마존 US",
+      "id": "B08KT2Z93D",
+      "name": "eos Shea Better Body Lotion- Vanilla Cashmere, 24-Hour Moisture, 16 fl oz | Natural Shea Butter & Oil, Whipped Vanilla & Caramel, Lasting Hydration, 100% Vegan & Cruelty-Free, Apply to Dry Skin",
+      "price": 13342,
+      "mallRank": 1,
+      "tab": "뷰티·퍼스널케어",
+      "tabKey": "beauty",
+      "score": 79.5,
+      "url": "https://www.amazon.com/dp/B08KT2Z93D"
+    },
+    {
+      "rank": 23,
+      "mall": "amazonjp",
+      "mallLabel": "아마존 JP",
+      "id": "B0FPMQ6YLY",
+      "name": "iphone 17 ガラスフィルム 用 【航空宇宙強化ガラス&新開発ガイド枠付き】 2枚セット 硬度9H+ 全面保護 | 15kg耐衝撃 貼付け簡単 自動吸着 気泡を抑える Zeniss いphone17 保護フィルム 超クリア画質 高光沢 ブルーライトカット 目の疲れ軽減 アイフォン17 指紋防止 破損防止 飛散防止 超フィット感 6.3インチ",
+      "price": 10412,
+      "mallRank": 3,
+      "tab": "전자제품",
+      "tabKey": "electronics",
+      "score": 79.3,
+      "url": "https://www.amazon.co.jp/dp/B0FPMQ6YLY"
+    },
+    {
+      "rank": 24,
+      "mall": "amazonus",
+      "mallLabel": "아마존 US",
+      "id": "B09M5XF6JV",
+      "name": "Kleenex Ultra Soft Facial Tissues, 4 Cube Boxes, 60 Tissues per Box | 3-Ply, Silky Soft Tissues, Hypoallergenic, Helps Prevent Skin Irritation",
+      "price": 7869,
+      "mallRank": 4,
+      "tab": "건강·생활용품",
+      "tabKey": "hpc",
+      "score": 79.2,
+      "url": "https://www.amazon.com/dp/B09M5XF6JV"
+    },
+    {
+      "rank": 25,
+      "mall": "amazonjp",
+      "mallLabel": "아마존 JP",
+      "id": "B07Q36TLJ9",
+      "name": "[オカモト] 靴下サプリ まるでこたつソックス あったか靴下 レディース ルームソックス | 932-995 靴下 冷え対策 防寒 冬 あったかグッズ 特許取得 特許第6043982号 温活 プレゼント ギフト レッグウォーマー",
+      "price": 12413,
+      "mallRank": 1,
+      "tab": "패션·잡화",
+      "tabKey": "fashion",
+      "score": 79.2,
+      "url": "https://www.amazon.co.jp/dp/B07Q36TLJ9"
+    },
+    {
+      "rank": 26,
+      "mall": "costco",
+      "mallLabel": "코스트코",
+      "id": "701285",
+      "name": "커클랜드 시그니춰 프리미엄 3겹화장지40m x 30롤",
+      "price": 25990,
+      "mallRank": 4,
+      "tab": "리뷰 많은 순",
+      "tabKey": "review",
+      "score": 79.0,
+      "url": "https://www.costco.co.kr/BeautyHouseholdPersonal-Care/BathFacial-Tissue/BathFacial-Tissue/Kirkland-Signature-Premium-Bath-Tissue-40m-x-30/p/701285"
+    },
+    {
+      "rank": 27,
+      "mall": "amazonjp",
+      "mallLabel": "아마존 JP",
+      "id": "B0DBH7FHBW",
+      "name": "リファハートコーム アイラ/ReFa HEART COMB Aira（ローズゴールド）",
+      "price": 24562,
+      "mallRank": 1,
+      "tab": "뷰티·퍼스널케어",
+      "tabKey": "beauty",
+      "score": 78.7,
+      "url": "https://www.amazon.co.jp/dp/B0DBH7FHBW"
+    },
+    {
+      "rank": 28,
+      "mall": "emart",
+      "mallLabel": "이마트",
+      "id": "0000008333648",
+      "name": "신라면 5입 600g (120gx5입)",
+      "price": 4150,
+      "mallRank": 5,
+      "tab": "전체 베스트",
+      "tabKey": "all",
+      "score": 78.5,
+      "url": "https://emart.ssg.com/item/itemView.ssg?itemId=0000008333648&siteNo=6001&salestrNo=2037"
+    },
+    {
+      "rank": 29,
+      "mall": "hanssem",
+      "mallLabel": "한샘",
+      "id": "1138381",
+      "name": "엠마 컴포트 스윙 천연가죽 소파 4인(2종/택1)",
+      "price": 1379000,
+      "mallRank": 6,
+      "tab": "한샘 인기랭킹",
+      "tabKey": "ranking",
+      "score": 78.4,
+      "url": "https://store.hanssem.com/goods/1138381"
+    },
+    {
+      "rank": 30,
+      "mall": "amazonjp",
+      "mallLabel": "아마존 JP",
+      "id": "B0B1P9MRQS",
+      "name": "シルバニアファミリー 人形 【 ショコラウサギファミリー 】 FS-46 STマーク認証 3歳以上 おもちゃ ドールハウス Sylvanian Families エポック社 EPOCH",
+      "price": 21353,
+      "mallRank": 3,
+      "tab": "장난감·게임",
+      "tabKey": "toys",
+      "score": 78.3,
+      "url": "https://www.amazon.co.jp/dp/B0B1P9MRQS"
+    },
+    {
+      "rank": 31,
+      "mall": "topten",
+      "mallLabel": "탑텐",
+      "id": "MSH5US1901BK",
+      "name": "남성) ON Air 크루넥 T (긴팔)",
+      "price": 9900,
+      "mallRank": 3,
+      "tab": "남성",
+      "tabKey": "men",
+      "score": 78.3,
+      "url": "https://topten10.goodwearmall.com/product/MSH5US1901BK/detail"
+    },
+    {
+      "rank": 32,
       "mall": "hanssem",
       "mallLabel": "한샘",
       "id": "799220",
@@ -264,7 +420,7 @@
       "url": "https://store.hanssem.com/goods/799220"
     },
     {
-      "rank": 21,
+      "rank": 33,
       "mall": "topten",
       "mallLabel": "탑텐",
       "id": "MSH5US2905BK",
@@ -277,7 +433,7 @@
       "url": "https://topten10.goodwearmall.com/product/MSH5US2905BK/detail"
     },
     {
-      "rank": 22,
+      "rank": 34,
       "mall": "samsung",
       "mallLabel": "삼성",
       "id": "G002993035",
@@ -290,7 +446,7 @@
       "url": "https://www.samsung.com/sec/smartphones/galaxy-z-fold8/"
     },
     {
-      "rank": 23,
+      "rank": 35,
       "mall": "naver",
       "mallLabel": "네이버",
       "id": "81209642982",
@@ -303,7 +459,7 @@
       "url": "https://smartstore.naver.com/main/products/3665125285"
     },
     {
-      "rank": 24,
+      "rank": 36,
       "mall": "topten",
       "mallLabel": "탑텐",
       "id": "MKH5UI3401BK",
@@ -316,7 +472,7 @@
       "url": "https://topten10.goodwearmall.com/product/MKH5UI3401BK/detail"
     },
     {
-      "rank": 25,
+      "rank": 37,
       "mall": "nobrand",
       "mallLabel": "노브랜드",
       "id": "1000026633612",
@@ -329,7 +485,7 @@
       "url": "https://emart.ssg.com/item/itemView.ssg?itemId=1000026633612&siteNo=6001&salestrNo=2037&itemSsgCollectYn=N"
     },
     {
-      "rank": 26,
+      "rank": 38,
       "mall": "uniqlo",
       "mallLabel": "유니클로",
       "id": "E461013-000",
@@ -342,7 +498,7 @@
       "url": "https://www.uniqlo.com/kr/ko/products/E461013-000"
     },
     {
-      "rank": 27,
+      "rank": 39,
       "mall": "hanssem",
       "mallLabel": "한샘",
       "id": "786625",
@@ -355,7 +511,7 @@
       "url": "https://store.hanssem.com/goods/786625"
     },
     {
-      "rank": 28,
+      "rank": 40,
       "mall": "uniqlo",
       "mallLabel": "유니클로",
       "id": "E488743-000",
@@ -368,7 +524,7 @@
       "url": "https://www.uniqlo.com/kr/ko/products/E488743-000"
     },
     {
-      "rank": 29,
+      "rank": 41,
       "mall": "topten",
       "mallLabel": "탑텐",
       "id": "MSG4JP2403DWT",
@@ -381,7 +537,20 @@
       "url": "https://topten10.goodwearmall.com/product/MSG4JP2403DWT/detail"
     },
     {
-      "rank": 30,
+      "rank": 42,
+      "mall": "amazonus",
+      "mallLabel": "아마존 US",
+      "id": "B077Z1R28P",
+      "name": "Taco Cat Goat Cheese Pizza Card Game, Age 7+, 2-8 Players | Great stocking stuffer, 10 min rounds, Slap pile when word matches card, Action cards add twists, Fun for all ages",
+      "price": 13342,
+      "mallRank": 4,
+      "tab": "장난감·게임",
+      "tabKey": "toys-and-games",
+      "score": 76.6,
+      "url": "https://www.amazon.com/dp/B077Z1R28P"
+    },
+    {
+      "rank": 43,
       "mall": "aliexpress",
       "mallLabel": "알리익스프레스",
       "id": "1005007625836350",
@@ -394,7 +563,20 @@
       "url": "https://ko.aliexpress.com/item/1005007625836350.html"
     },
     {
-      "rank": 31,
+      "rank": 44,
+      "mall": "amazonus",
+      "mallLabel": "아마존 US",
+      "id": "B00S93EQUK",
+      "name": "Alpha Grillers Meat Thermometer Digital, Stocking Stuffers Gifts for Men | 1-2 Second Ultra-Fast Response Time, Bright Backlit Display, Waterproof (IP67), Pre-Calibrated & Ready to Use",
+      "price": 21384,
+      "mallRank": 5,
+      "tab": "주방·다이닝",
+      "tabKey": "kitchen",
+      "score": 76.6,
+      "url": "https://www.amazon.com/dp/B00S93EQUK"
+    },
+    {
+      "rank": 45,
       "mall": "muji",
       "mallLabel": "무인양품",
       "id": "1002820",
@@ -407,7 +589,7 @@
       "url": "https://mujikorea.co.kr/products/view/1002820"
     },
     {
-      "rank": 32,
+      "rank": 46,
       "mall": "aliexpress",
       "mallLabel": "알리익스프레스",
       "id": "1005006678129467",
@@ -420,7 +602,7 @@
       "url": "https://ko.aliexpress.com/item/1005006678129467.html"
     },
     {
-      "rank": 33,
+      "rank": 47,
       "mall": "hanssem",
       "mallLabel": "한샘",
       "id": "644540",
@@ -433,7 +615,7 @@
       "url": "https://store.hanssem.com/goods/644540"
     },
     {
-      "rank": 34,
+      "rank": 48,
       "mall": "aliexpress",
       "mallLabel": "알리익스프레스",
       "id": "1005008830637733",
@@ -446,7 +628,7 @@
       "url": "https://ko.aliexpress.com/item/1005008830637733.html"
     },
     {
-      "rank": 35,
+      "rank": 49,
       "mall": "musinsa",
       "mallLabel": "무신사",
       "id": "5148063",
@@ -459,7 +641,7 @@
       "url": "https://www.musinsa.com/products/5148063"
     },
     {
-      "rank": 36,
+      "rank": 50,
       "mall": "topten",
       "mallLabel": "탑텐",
       "id": "MKG4PT3402BK",
@@ -472,7 +654,7 @@
       "url": "https://topten10.goodwearmall.com/product/MKG4PT3402BK/detail"
     },
     {
-      "rank": 37,
+      "rank": 51,
       "mall": "uniqlo",
       "mallLabel": "유니클로",
       "id": "E469836-000",
@@ -485,7 +667,7 @@
       "url": "https://www.uniqlo.com/kr/ko/products/E469836-000"
     },
     {
-      "rank": 38,
+      "rank": 52,
       "mall": "aliexpress",
       "mallLabel": "알리익스프레스",
       "id": "1005006860924834",
@@ -498,7 +680,7 @@
       "url": "https://ko.aliexpress.com/item/1005006860924834.html"
     },
     {
-      "rank": 39,
+      "rank": 53,
       "mall": "muji",
       "mallLabel": "무인양품",
       "id": "1004422",
@@ -511,7 +693,7 @@
       "url": "https://mujikorea.co.kr/products/view/1004422"
     },
     {
-      "rank": 40,
+      "rank": 54,
       "mall": "musinsa",
       "mallLabel": "무신사",
       "id": "5148062",
@@ -524,7 +706,20 @@
       "url": "https://www.musinsa.com/products/5148062"
     },
     {
-      "rank": 41,
+      "rank": 55,
+      "mall": "amazonus",
+      "mallLabel": "아마존 US",
+      "id": "B0FN4NH4K8",
+      "name": "Angel Soft Toilet Paper, 2-Ply, 18 Rolls | Long-lasting bath tissue with softness and strength, septic safe; household essentials bathroom toilet tissue for the home",
+      "price": 17985,
+      "mallRank": 6,
+      "tab": "건강·생활용품",
+      "tabKey": "hpc",
+      "score": 75.5,
+      "url": "https://www.amazon.com/dp/B0FN4NH4K8"
+    },
+    {
+      "rank": 56,
       "mall": "samsung",
       "mallLabel": "삼성",
       "id": "G002960011",
@@ -537,7 +732,7 @@
       "url": "https://www.samsung.com/sec/smartphones/galaxy-s26/"
     },
     {
-      "rank": 42,
+      "rank": 57,
       "mall": "topten",
       "mallLabel": "탑텐",
       "id": "MKG4PT3401MGR",
@@ -550,7 +745,7 @@
       "url": "https://topten10.goodwearmall.com/product/MKG4PT3401MGR/detail"
     },
     {
-      "rank": 43,
+      "rank": 58,
       "mall": "emart",
       "mallLabel": "이마트",
       "id": "1000040538045",
@@ -563,7 +758,7 @@
       "url": "https://emart.ssg.com/item/itemView.ssg?itemId=1000040538045&siteNo=6001&salestrNo=2037"
     },
     {
-      "rank": 44,
+      "rank": 59,
       "mall": "topten",
       "mallLabel": "탑텐",
       "id": "MSG4PT1404BK",
@@ -576,7 +771,20 @@
       "url": "https://topten10.goodwearmall.com/product/MSG4PT1404BK/detail"
     },
     {
-      "rank": 45,
+      "rank": 60,
+      "mall": "amazonjp",
+      "mallLabel": "아마존 JP",
+      "id": "B00PY3EYQO",
+      "name": "レゴ(LEGO) クラシック 黄色のアイデアボックス ＜スペシャル＞ 10698 おもちゃ 男の子 女の子 | 2026Amazon トイオブザイヤー ベーシックトイ部門 5位 玩具 誕生日 プレゼント ブロック 知育 4歳 5歳 6歳 7歳 ごっこ遊び おままごと 子供 790ピース",
+      "price": 35263,
+      "mallRank": 4,
+      "tab": "장난감·게임",
+      "tabKey": "toys",
+      "score": 75.2,
+      "url": "https://www.amazon.co.jp/dp/B00PY3EYQO"
+    },
+    {
+      "rank": 61,
       "mall": "muji",
       "mallLabel": "무인양품",
       "id": "100409",
@@ -589,7 +797,7 @@
       "url": "https://mujikorea.co.kr/products/view/100409"
     },
     {
-      "rank": 46,
+      "rank": 62,
       "mall": "aliexpress",
       "mallLabel": "알리익스프레스",
       "id": "1005006678251153",
@@ -602,7 +810,7 @@
       "url": "https://ko.aliexpress.com/item/1005006678251153.html"
     },
     {
-      "rank": 47,
+      "rank": 63,
       "mall": "costco",
       "mallLabel": "코스트코",
       "id": "714105",
@@ -615,7 +823,7 @@
       "url": "https://www.costco.co.kr/HomeKitchen/Cleaning-Products/Laundry-Detergent/Persil-Advanced-Gel-Detergent-40L-x-2/p/714105"
     },
     {
-      "rank": 48,
+      "rank": 64,
       "mall": "topten",
       "mallLabel": "탑텐",
       "id": "MSH5US1911BK",
@@ -628,7 +836,7 @@
       "url": "https://topten10.goodwearmall.com/product/MSH5US1911BK/detail"
     },
     {
-      "rank": 49,
+      "rank": 65,
       "mall": "aliexpress",
       "mallLabel": "알리익스프레스",
       "id": "1005012743090262",
@@ -641,7 +849,7 @@
       "url": "https://ko.aliexpress.com/item/1005012743090262.html"
     },
     {
-      "rank": 50,
+      "rank": 66,
       "mall": "costco",
       "mallLabel": "코스트코",
       "id": "622905",
@@ -654,7 +862,20 @@
       "url": "https://www.costco.co.kr/BeautyHouseholdPersonal-Care/BathFacial-Tissue/BathFacial-Tissue/Kleenex-Toilet-Wipes-60ct-x-6-x-2/p/622905"
     },
     {
-      "rank": 51,
+      "rank": 67,
+      "mall": "amazonjp",
+      "mallLabel": "아마존 JP",
+      "id": "B0BFKKVLSQ",
+      "name": "シモジマ(Shimojima) HEIKO PP食パン袋半斤用 300枚（100枚x3束） ヘイコー パン袋 におい袋",
+      "price": 7286,
+      "mallRank": 4,
+      "tab": "주방·다이닝",
+      "tabKey": "kitchen",
+      "score": 75.0,
+      "url": "https://www.amazon.co.jp/dp/B0BFKKVLSQ"
+    },
+    {
+      "rank": 68,
       "mall": "kurly",
       "mallLabel": "마켓컬리",
       "id": "5110067",
@@ -667,7 +888,7 @@
       "url": "https://www.kurly.com/goods/5110067"
     },
     {
-      "rank": 52,
+      "rank": 69,
       "mall": "topten",
       "mallLabel": "탑텐",
       "id": "MKG4PT3402MGR",
@@ -680,7 +901,7 @@
       "url": "https://topten10.goodwearmall.com/product/MKG4PT3402MGR/detail"
     },
     {
-      "rank": 53,
+      "rank": 70,
       "mall": "naver",
       "mallLabel": "네이버",
       "id": "84019376101",
@@ -693,7 +914,7 @@
       "url": "https://smartstore.naver.com/main/products/6474875768"
     },
     {
-      "rank": 54,
+      "rank": 71,
       "mall": "aliexpress",
       "mallLabel": "알리익스프레스",
       "id": "1005009520776828",
@@ -706,7 +927,7 @@
       "url": "https://ko.aliexpress.com/item/1005009520776828.html"
     },
     {
-      "rank": 55,
+      "rank": 72,
       "mall": "musinsa",
       "mallLabel": "무신사",
       "id": "4371012",
@@ -719,7 +940,7 @@
       "url": "https://www.musinsa.com/products/4371012"
     },
     {
-      "rank": 56,
+      "rank": 73,
       "mall": "aliexpress",
       "mallLabel": "알리익스프레스",
       "id": "1005007345036820",
@@ -732,7 +953,7 @@
       "url": "https://ko.aliexpress.com/item/1005007345036820.html"
     },
     {
-      "rank": 57,
+      "rank": 74,
       "mall": "muji",
       "mallLabel": "무인양품",
       "id": "1001819",
@@ -745,7 +966,7 @@
       "url": "https://mujikorea.co.kr/products/view/1001819"
     },
     {
-      "rank": 58,
+      "rank": 75,
       "mall": "emart",
       "mallLabel": "이마트",
       "id": "1000277628967",
@@ -758,7 +979,7 @@
       "url": "https://emart.ssg.com/item/itemView.ssg?itemId=1000277628967&siteNo=6001&salestrNo=2037"
     },
     {
-      "rank": 59,
+      "rank": 76,
       "mall": "samsung",
       "mallLabel": "삼성",
       "id": "G002940574",
@@ -771,7 +992,7 @@
       "url": "https://www.samsung.com/sec/laundry-combo/combo-wd90h25ahs-d2c/WD90H25AHS/"
     },
     {
-      "rank": 60,
+      "rank": 77,
       "mall": "topten",
       "mallLabel": "탑텐",
       "id": "MSF4JP1902DGN",
@@ -784,7 +1005,20 @@
       "url": "https://topten10.goodwearmall.com/product/MSF4JP1902DGN/detail"
     },
     {
-      "rank": 61,
+      "rank": 78,
+      "mall": "amazonjp",
+      "mallLabel": "아마존 JP",
+      "id": "B0GZT5XM4R",
+      "name": "Anker Soundcore P42i ブラック (完全ワイヤレスイヤホン, ウルトラノイズキャンセリング 3.5) | （Bluetooth 6.1)【完全ワイヤレスイヤホン/ウルトラノイズキャンセリング 3.5 / マルチポイント接続 / 最大40時間再生 / コンパクト形状/持ち運びに便利 / IP55 防塵防水位規格/PSE技術基準適合】",
+      "price": 61942,
+      "mallRank": 1,
+      "tab": "전자제품",
+      "tabKey": "electronics",
+      "score": 74.3,
+      "url": "https://www.amazon.co.jp/dp/B0GZT5XM4R"
+    },
+    {
+      "rank": 79,
       "mall": "musinsa",
       "mallLabel": "무신사",
       "id": "7108774",
@@ -797,7 +1031,20 @@
       "url": "https://www.musinsa.com/products/7108774"
     },
     {
-      "rank": 62,
+      "rank": 80,
+      "mall": "amazonjp",
+      "mallLabel": "아마존 JP",
+      "id": "B0FDB6RLRK",
+      "name": "NIMASO ガラスフィルム iPhone 17 用 保護フィルム 強化ガラス 耐衝撃 高透過率 指紋防止 貼りやすい ガイド枠付き | いPhone17 (6.3インチ) 対応 2枚セット DSP25F1698",
+      "price": 29697,
+      "mallRank": 2,
+      "tab": "전자제품",
+      "tabKey": "electronics",
+      "score": 74.3,
+      "url": "https://www.amazon.co.jp/dp/B0FDB6RLRK"
+    },
+    {
+      "rank": 81,
       "mall": "hanssem",
       "mallLabel": "한샘",
       "id": "746525",
@@ -810,7 +1057,7 @@
       "url": "https://store.hanssem.com/goods/746525"
     },
     {
-      "rank": 63,
+      "rank": 82,
       "mall": "musinsa",
       "mallLabel": "무신사",
       "id": "1969507",
@@ -823,7 +1070,7 @@
       "url": "https://www.musinsa.com/products/1969507"
     },
     {
-      "rank": 64,
+      "rank": 83,
       "mall": "muji",
       "mallLabel": "무인양품",
       "id": "100945",
@@ -836,7 +1083,7 @@
       "url": "https://mujikorea.co.kr/products/view/100945"
     },
     {
-      "rank": 65,
+      "rank": 84,
       "mall": "uniqlo",
       "mallLabel": "유니클로",
       "id": "E471601-000",
@@ -849,7 +1096,7 @@
       "url": "https://www.uniqlo.com/kr/ko/products/E471601-000"
     },
     {
-      "rank": 66,
+      "rank": 85,
       "mall": "hanssem",
       "mallLabel": "한샘",
       "id": "333145",
@@ -862,7 +1109,7 @@
       "url": "https://store.hanssem.com/goods/333145"
     },
     {
-      "rank": 67,
+      "rank": 86,
       "mall": "uniqlo",
       "mallLabel": "유니클로",
       "id": "E458788-000",
@@ -875,7 +1122,7 @@
       "url": "https://www.uniqlo.com/kr/ko/products/E458788-000"
     },
     {
-      "rank": 68,
+      "rank": 87,
       "mall": "hwahae",
       "mallLabel": "화해",
       "id": "26143",
@@ -888,7 +1135,7 @@
       "url": "https://www.hwahae.co.kr/goods/26143"
     },
     {
-      "rank": 69,
+      "rank": 88,
       "mall": "uniqlo",
       "mallLabel": "유니클로",
       "id": "E487201-000",
@@ -901,7 +1148,7 @@
       "url": "https://www.uniqlo.com/kr/ko/products/E487201-000"
     },
     {
-      "rank": 70,
+      "rank": 89,
       "mall": "costco",
       "mallLabel": "코스트코",
       "id": "688221",
@@ -914,7 +1161,7 @@
       "url": "https://www.costco.co.kr/BeautyHouseholdPersonal-Care/Hair-Care/ShampooConditioner/Blackforet-Cool-Deep-Clean-Shampoo-1050ml/p/688221"
     },
     {
-      "rank": 71,
+      "rank": 90,
       "mall": "hanssem",
       "mallLabel": "한샘",
       "id": "1077505",
@@ -927,7 +1174,7 @@
       "url": "https://store.hanssem.com/goods/1077505"
     },
     {
-      "rank": 72,
+      "rank": 91,
       "mall": "kurly",
       "mallLabel": "마켓컬리",
       "id": "5045206",
@@ -940,7 +1187,7 @@
       "url": "https://www.kurly.com/goods/5045206"
     },
     {
-      "rank": 73,
+      "rank": 92,
       "mall": "naver",
       "mallLabel": "네이버",
       "id": "11496658484",
@@ -953,7 +1200,7 @@
       "url": "https://smartstore.naver.com/main/products/138663861"
     },
     {
-      "rank": 74,
+      "rank": 93,
       "mall": "kurly",
       "mallLabel": "마켓컬리",
       "id": "5069067",
@@ -966,7 +1213,7 @@
       "url": "https://www.kurly.com/goods/5069067"
     },
     {
-      "rank": 75,
+      "rank": 94,
       "mall": "musinsa",
       "mallLabel": "무신사",
       "id": "7491550",
@@ -979,7 +1226,7 @@
       "url": "https://www.musinsa.com/products/7491550"
     },
     {
-      "rank": 76,
+      "rank": 95,
       "mall": "kurly",
       "mallLabel": "마켓컬리",
       "id": "5047857",
@@ -992,7 +1239,20 @@
       "url": "https://www.kurly.com/goods/5047857"
     },
     {
-      "rank": 77,
+      "rank": 96,
+      "mall": "amazonjp",
+      "mallLabel": "아마존 JP",
+      "id": "B06X17VVNQ",
+      "name": "オルビス (ORBIS) エッセンスイン ヘアミルク (洗い流さない/無香料) ヘアトリートメント | 【アットコスメ殿堂入り】 洗い流さないトリートメント",
+      "price": 9097,
+      "mallRank": 3,
+      "tab": "뷰티·퍼스널케어",
+      "tabKey": "beauty",
+      "score": 73.5,
+      "url": "https://www.amazon.co.jp/dp/B06X17VVNQ"
+    },
+    {
+      "rank": 97,
       "mall": "samsung",
       "mallLabel": "삼성",
       "id": "G000404403",
@@ -1005,7 +1265,7 @@
       "url": "https://www.samsung.com/sec/air-conditioners/package-af60f17d12wrt-d2c/AF60F17D12WRT/"
     },
     {
-      "rank": 78,
+      "rank": 98,
       "mall": "muji",
       "mallLabel": "무인양품",
       "id": "100944",
@@ -1018,7 +1278,7 @@
       "url": "https://mujikorea.co.kr/products/view/100944"
     },
     {
-      "rank": 79,
+      "rank": 99,
       "mall": "uniqlo",
       "mallLabel": "유니클로",
       "id": "E461003-000",
@@ -1031,7 +1291,7 @@
       "url": "https://www.uniqlo.com/kr/ko/products/E461003-000"
     },
     {
-      "rank": 80,
+      "rank": 100,
       "mall": "costco",
       "mallLabel": "코스트코",
       "id": "1270222",
@@ -1042,266 +1302,6 @@
       "tabKey": "rating",
       "score": 73.2,
       "url": "https://www.costco.co.kr/Foods/SaucesCondiments/SaucesDressings/Chosen-Foods-Avocado-Oil-1L/p/1270222"
-    },
-    {
-      "rank": 81,
-      "mall": "hanssem",
-      "mallLabel": "한샘",
-      "id": "37964",
-      "name": "샘 책장 5단 120cm 시공 (컬러 택1)",
-      "price": 112900,
-      "mallRank": 20,
-      "tab": "한샘 인기랭킹",
-      "tabKey": "ranking",
-      "score": 73.1,
-      "url": "https://store.hanssem.com/goods/37964"
-    },
-    {
-      "rank": 82,
-      "mall": "costco",
-      "mallLabel": "코스트코",
-      "id": "672509",
-      "name": "커클랜드 시그니춰먹는 샘물 500ml x 40 x 4팩",
-      "price": 36990,
-      "mallRank": 7,
-      "tab": "리뷰 많은 순",
-      "tabKey": "review",
-      "score": 73.2,
-      "url": "https://www.costco.co.kr/Foods/Beverages/WaterClear-Soda/KS-Natural-Mineral-Water-500ml-x-40-x-4-Pack/p/672509"
-    },
-    {
-      "rank": 83,
-      "mall": "samsung",
-      "mallLabel": "삼성",
-      "id": "G002960007",
-      "name": "갤럭시 S26 자급제",
-      "price": 1276600,
-      "mallRank": 4,
-      "tab": "스마트폰",
-      "tabKey": "smartphone",
-      "score": 73.1,
-      "url": "https://www.samsung.com/sec/smartphones/galaxy-s26/"
-    },
-    {
-      "rank": 84,
-      "mall": "yes24",
-      "mallLabel": "예스24",
-      "id": "101375755",
-      "name": "프로젝트 헤일메리",
-      "price": 19800,
-      "mallRank": 11,
-      "tab": "종합 베스트",
-      "tabKey": "best",
-      "score": 73.0,
-      "url": "https://www.yes24.com/product/goods/101375755"
-    },
-    {
-      "rank": 85,
-      "mall": "musinsa",
-      "mallLabel": "무신사",
-      "id": "2116411",
-      "name": "캐시미어 블렌드 오버사이즈 발마칸 코트 [블랙]",
-      "price": 179900,
-      "mallRank": 6,
-      "tab": "1일",
-      "tabKey": "DAILY",
-      "score": 72.9,
-      "url": "https://www.musinsa.com/products/2116411"
-    },
-    {
-      "rank": 86,
-      "mall": "samsung",
-      "mallLabel": "삼성",
-      "id": "G000433300",
-      "name": "Bespoke AI 냉장고 4도어 키친핏 Max 640L",
-      "price": 2490000,
-      "mallRank": 1,
-      "tab": "냉장고",
-      "tabKey": "refrigerator",
-      "score": 72.9,
-      "url": "https://www.samsung.com/sec/refrigerators/french-door-rm70f63r2a-d2c/RM70F63R2A/"
-    },
-    {
-      "rank": 87,
-      "mall": "muji",
-      "mallLabel": "무인양품",
-      "id": "100292",
-      "name": "위생용품 탁상용 티슈 페이퍼· 150매 · 3세트",
-      "price": 2500,
-      "mallRank": 7,
-      "tab": "리뷰 많은 순",
-      "tabKey": "review",
-      "score": 72.9,
-      "url": "https://mujikorea.co.kr/products/view/100292"
-    },
-    {
-      "rank": 88,
-      "mall": "nobrand",
-      "mallLabel": "노브랜드",
-      "id": "1000337134399",
-      "name": "[냉동] 삼겹살 바로구이 (1,000g)",
-      "price": 12980,
-      "mallRank": 2,
-      "tab": "노브랜드 베스트",
-      "tabKey": "best",
-      "score": 72.7,
-      "url": "https://emart.ssg.com/item/itemView.ssg?itemId=1000337134399&siteNo=6001&salestrNo=2037&itemSsgCollectYn=N"
-    },
-    {
-      "rank": 89,
-      "mall": "uniqlo",
-      "mallLabel": "유니클로",
-      "id": "E478623-000",
-      "name": "KIDS히트텍U넥T(긴팔)",
-      "price": 12900,
-      "mallRank": 3,
-      "tab": "키즈",
-      "tabKey": "kids",
-      "score": 72.6,
-      "url": "https://www.uniqlo.com/kr/ko/products/E478623-000"
-    },
-    {
-      "rank": 90,
-      "mall": "nobrand",
-      "mallLabel": "노브랜드",
-      "id": "1000622118726",
-      "name": "냉동양지 샤브샤브 600g",
-      "price": 13980,
-      "mallRank": 1,
-      "tab": "노브랜드 베스트",
-      "tabKey": "best",
-      "score": 72.6,
-      "url": "https://emart.ssg.com/item/itemView.ssg?itemId=1000622118726&siteNo=7009&salestrNo=2551&itemSsgCollectYn=N"
-    },
-    {
-      "rank": 91,
-      "mall": "musinsa",
-      "mallLabel": "무신사",
-      "id": "5759548",
-      "name": "SPELL POINT STRIPE KNIT CARDIGAN IN BLACK",
-      "price": 148500,
-      "mallRank": 28,
-      "tab": "1일",
-      "tabKey": "DAILY",
-      "score": 72.4,
-      "url": "https://www.musinsa.com/products/5759548"
-    },
-    {
-      "rank": 92,
-      "mall": "costco",
-      "mallLabel": "코스트코",
-      "id": "674514",
-      "name": "레오나르디오로노빌레화이트발사믹콘디멘토500ml",
-      "price": 22990,
-      "mallRank": 10,
-      "tab": "평점 높은 순",
-      "tabKey": "rating",
-      "score": 72.3,
-      "url": "https://www.costco.co.kr/Foods/SaucesCondiments/SaucesDressings/p/674514"
-    },
-    {
-      "rank": 93,
-      "mall": "muji",
-      "mallLabel": "무인양품",
-      "id": "101072",
-      "name": "스틸 수납 상자 화이트그레이",
-      "price": 19900,
-      "mallRank": 8,
-      "tab": "리뷰 많은 순",
-      "tabKey": "review",
-      "score": 72.3,
-      "url": "https://mujikorea.co.kr/products/view/101072"
-    },
-    {
-      "rank": 94,
-      "mall": "naver",
-      "mallLabel": "네이버",
-      "id": "83228672878",
-      "name": "[슈퍼적립] 멀티비타민 오쏘몰 이뮨 30일분 + 쇼핑백 종합비타민 이뮨샷",
-      "price": 74900,
-      "mallRank": 15,
-      "tab": "구매 많은 순",
-      "tabKey": "buy",
-      "score": 72.3,
-      "url": "https://smartstore.naver.com/main/products/5684175077"
-    },
-    {
-      "rank": 95,
-      "mall": "hanssem",
-      "mallLabel": "한샘",
-      "id": "799215",
-      "name": "엠마 컴포트 천연가죽 소파 3인(3종/택1)",
-      "price": 879000,
-      "mallRank": 11,
-      "tab": "한샘 인기랭킹",
-      "tabKey": "ranking",
-      "score": 72.1,
-      "url": "https://store.hanssem.com/goods/799215"
-    },
-    {
-      "rank": 96,
-      "mall": "naver",
-      "mallLabel": "네이버",
-      "id": "86339460401",
-      "name": "뉴트리 에버콜라겐 타임비오틴업 3개월분+10일 GPH 저분자 트리 펩타이드",
-      "price": 83900,
-      "mallRank": 23,
-      "tab": "많이 본 순",
-      "tabKey": "click",
-      "score": 72.3,
-      "url": "https://smartstore.naver.com/main/products/8794960077"
-    },
-    {
-      "rank": 97,
-      "mall": "aladin",
-      "mallLabel": "알라딘",
-      "id": "329596",
-      "name": "싯다르타",
-      "price": 7200,
-      "mallRank": 2,
-      "tab": "주간 베스트",
-      "tabKey": "weekly",
-      "score": 72.1,
-      "url": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=329596"
-    },
-    {
-      "rank": 98,
-      "mall": "musinsa",
-      "mallLabel": "무신사",
-      "id": "4454243",
-      "name": "에어 포스 1 07 W - 카카오 와우:샌드드리프트 / FQ8901-259",
-      "price": 114920,
-      "mallRank": 9,
-      "tab": "1일",
-      "tabKey": "DAILY",
-      "score": 72.0,
-      "url": "https://www.musinsa.com/products/4454243"
-    },
-    {
-      "rank": 99,
-      "mall": "aladin",
-      "mallLabel": "알라딘",
-      "id": "408232896",
-      "name": "핑거스미스 (알라딘 리커버 특별판)",
-      "price": 19800,
-      "mallRank": 5,
-      "tab": "주간 베스트",
-      "tabKey": "weekly",
-      "score": 72.0,
-      "url": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=408232896"
-    },
-    {
-      "rank": 100,
-      "mall": "costco",
-      "mallLabel": "코스트코",
-      "id": "680688",
-      "name": "슈가버블 식기세척기 세제 10g x 130",
-      "price": 16990,
-      "mallRank": 2,
-      "tab": "평점 높은 순",
-      "tabKey": "rating",
-      "score": 71.9,
-      "url": "https://www.costco.co.kr/HomeKitchen/Cleaning-Products/Dish-Detergent/Sugar-Bubble-Dishwasher-Tablets-10g-x-130/p/680688"
     }
   ]
 }
