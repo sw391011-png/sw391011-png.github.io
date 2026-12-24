@@ -1309,3 +1309,6 @@ body.mode-rising .home-hero,body.mode-wish .home-hero,body.mode-coupon .home-her
 body.mode-rising .other-firsts,body.mode-wish .other-firsts,body.mode-coupon .other-firsts,body.mode-event .other-firsts{display:none}
 @media (min-width:700px){.other-firsts{margin-left:24px;margin-right:24px}}
 @media (max-width:420px){.other-firsts{margin-left:14px;margin-right:14px}}
+
+/* 급상승 이유 한 줄(build_growth) */
+.hr-why{display:block;margin-top:2px;font-size:12px;line-height:1.4;color:#2548bb}

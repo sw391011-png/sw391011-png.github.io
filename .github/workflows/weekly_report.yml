@@ -1,0 +1,30 @@
+name: weekly-report
+on:
+  schedule:
+    - cron: "0 0 * * 1"  # 월요일 09:00 KST
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pillow
+      - name: 입력 파일이 있을 때만 생성
+        run: |
+          if [ -f rankingking/social/top5.json ]; then
+            python3 rankingking/scripts/build_weekly_report.py --input rankingking/social/top5.json
+          else
+            echo "rankingking/social/top5.json 없음, 생성 생략"
+          fi
+      - name: 변경 커밋
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add rankingking/report || true
+          git diff --cached --quiet || git commit -m "weekly report"
+          git push || true

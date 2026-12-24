@@ -2171,6 +2171,7 @@
         return;
       }
       if (window.RKWatch) window.RKWatch.setTarget(mall, p.id, v, { name: p.name, price: p.price });
+      if (window.rkTrack) window.rkTrack("price_alert_set", { mall: mall, item_id: String(p.id), item_name: p.name || "", value: v, currency: "KRW" });
       refreshTargetSec(mall, p);
       appToast(v <= (p.price || 0)
         ? "🎯 목표가 " + won(v) + " 설정 · 지금 가격이 이미 목표가 이하예요"
@@ -3126,7 +3127,17 @@
     if (state.loadingRising) return state.loadingRising;
     state.loadingRising = fetch("/rankingking/data/rising.json?v=" + Date.now(), { cache: "no-store" })
       .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
-      .then(function (d) { state.rising = d; delete state.loadingRising; return d; })
+      .then(function (d) {
+        /* 급상승 '이유' 한 줄(tools/build_growth.py). 없거나 못 읽으면 이유 없이 그대로 보여 준다. */
+        return fetch("/rankingking/data/rising-why.json", { cache: "no-cache" })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .catch(function () { return null; })
+          .then(function (w) {
+            var why = (w && w.why && w.date === d.date) ? w.why : {};
+            (d.items || []).forEach(function (c) { var k = c.m + ":" + c.i; if (why[k] && why[k].length) c.why = why[k][0]; });
+            state.rising = d; delete state.loadingRising; return d;
+          });
+      })
       .catch(function (e) { delete state.loadingRising; throw e; });
     return state.loadingRising;
   }
@@ -3198,7 +3209,7 @@
         el.feedNote.textContent = "전일 같은 랭킹 기준의 이전 집계와 비교한 상승폭 순입니다. 몰이 자체 표기한 변동도 포함됩니다.";
         (d.items || []).forEach(function (c) {
           if (state.feedCat !== "all" && mallCat(c.m) !== state.feedCat) return;
-          list.push(compactX(c, c.ml + " · " + c.tl + " " + (c.prev || (c.rk + c.d)) + "위→" + c.rk + "위"));
+          list.push(compactX(c, c.ml + " · " + c.tl + " " + (c.prev || (c.rk + c.d)) + "위→" + c.rk + "위" + (c.why ? " · " + c.why : "")));
         });
       }
       /* 이번 주 비교 자료가 아예 없으면(빈 섹션) 트렌드 모드 자체를 숨기고 인기 랭킹으로 돌린다. */

@@ -1,0 +1,54 @@
+# 랭킹킹 소셜 원고 만들기 (매일 09:00 KST = 00:00 UTC)
+# 데이터는 매일 아침 8시쯤 들어오고 rankingking-build 가 페이지를 다시 만든 뒤라 09:00에 돕니다.
+# 기본은 dry-run: 카드뉴스 7장·1위 카드·15초 쇼츠·게시 문구를 만들어 Actions 아티팩트로만 올립니다(저장소에 커밋하지 않음).
+# 실제 게시는 저장소 변수(Settings > Secrets and variables > Actions > Variables) SOCIAL_POST_ENABLED=true 이고
+# 채널별 키가 Secrets 에 있을 때만 합니다(docs/rankingking/social_playbook.md).
+name: rankingking-social-daily
+
+on:
+  schedule:
+    - cron: "0 0 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rankingking-social
+  cancel-in-progress: false
+
+jobs:
+  social:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fonts and ffmpeg
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-noto-cjk ffmpeg
+          pip install -q Pillow
+      - name: Cards and shorts
+        run: |
+          python3 rankingking/tools/growth/social_cards.py --mall daiso --mall oliveyoung --mall musinsa
+          python3 rankingking/tools/growth/social_shorts.py --mall oliveyoung
+      - name: Post (dry-run unless enabled)
+        env:
+          SOCIAL_POST_ENABLED: ${{ vars.SOCIAL_POST_ENABLED == 'true' && '1' || '0' }}
+          X_API_KEY: ${{ secrets.X_API_KEY }}
+          X_API_SECRET: ${{ secrets.X_API_SECRET }}
+          X_ACCESS_TOKEN: ${{ secrets.X_ACCESS_TOKEN }}
+          X_ACCESS_SECRET: ${{ secrets.X_ACCESS_SECRET }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_IMAGE_BASE_URL: ${{ vars.IG_IMAGE_BASE_URL }}
+          THREADS_USER_ID: ${{ secrets.THREADS_USER_ID }}
+          THREADS_ACCESS_TOKEN: ${{ secrets.THREADS_ACCESS_TOKEN }}
+        run: python3 rankingking/tools/growth/social_post.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: social-${{ github.run_id }}
+          path: growth-out/
+          retention-days: 14

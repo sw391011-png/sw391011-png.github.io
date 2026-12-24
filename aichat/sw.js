@@ -1,46 +1,12 @@
-/* AI 단체톡 — 오프라인 껍데기 서비스워커 */
-const VERSION = 'aichat-v1.0.21';
-const SHELL = ['./', './index.html', './favicon.svg', './icon-192.png'];
-
-self.addEventListener('install', (e) => {
-  self.skipWaiting();
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).catch(() => {}));
-});
-
-self.addEventListener('activate', (e) => {
-  e.waitUntil(
-    caches.keys().then(keys => Promise.all(keys.filter(k => k !== VERSION).map(k => caches.delete(k))))
-      .then(() => self.clients.claim())
-  );
-});
-
-self.addEventListener('fetch', (e) => {
-  const req = e.request;
-  if (req.method !== 'GET') return;
-  const url = new URL(req.url);
-
-  // API 호출은 캐시하지 않는다
-  if (url.hostname !== self.location.hostname) return;
-
-  if (req.mode === 'navigate') {
-    e.respondWith(
-      fetch(req, { cache: 'no-store' }).then(res => {
-        const copy = res.clone();
-        caches.open(VERSION).then(c => c.put('./index.html', copy)).catch(() => {});
-        return res;
-      }).catch(() => caches.match('./index.html'))
-    );
-    return;
-  }
-
-  // 네트워크 우선(항상 최신 코드), 오프라인일 때만 캐시 사용
-  e.respondWith(
-    fetch(req, { cache: 'no-store' }).then(res => {
-      if (res.ok) {
-        const copy = res.clone();
-        caches.open(VERSION).then(c => c.put(req, copy)).catch(() => {});
-      }
-      return res;
-    }).catch(() => caches.match(req).then(hit => hit || caches.match('./index.html')))
-  );
+/* AI 단체톡은(는) 다른 주소로 합쳐졌어요.
+   예전에 설치된 서비스워커가 옛 화면을 계속 보여 주지 않도록, 이 도구의 캐시만 지우고 스스로 해제합니다. */
+self.addEventListener('install', () => self.skipWaiting());
+self.addEventListener('activate', (event) => {
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter((k) => k.startsWith('aichat-')).map((k) => caches.delete(k)));
+    await self.registration.unregister();
+    const clients = await self.clients.matchAll({ type: 'window' });
+    clients.forEach((c) => c.navigate(c.url));
+  })());
 });
