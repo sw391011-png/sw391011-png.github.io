@@ -4194,7 +4194,7 @@ GUIDES_DONE = []
 GUIDE_SPECS = [
     dict(slug="lip-brush", emoji="💄",
          title="다이소 vs 올리브영, 립 브러시는 어디서 사는 게 좋을까?",
-         topic="립 브러시", tip="립 브러시는 팁 모양과 세척이 쉬운지를 먼저 보세요. 자주 바꾸는 소품이면 낮은 가격부터, 오래 쓸 거면 공식 상품 페이지에서 재질과 길이를 확인하세요.",
+         topic="립 브러시·퍼프", tip="립 브러시는 팁 모양과 세척이 쉬운지를 먼저 보세요. 자주 바꾸는 소품이면 낮은 가격부터, 오래 쓸 거면 공식 상품 페이지에서 재질과 길이를 확인하세요.",
          sources=[("daiso", ("rising", "weekly"), ("립 브러시", "립브러시", "퍼프"), (), 0, 0),
                   ("oliveyoung", "selling", ("립 브러시", "립브러시", "메이크업 브러시", "퍼프"), ("쿠션",), 0, 0)]),
     dict(slug="mask-pack", emoji="🧴",
@@ -4223,21 +4223,21 @@ GUIDE_SPECS = [
                   ("daiso", "weekly", ("롤 화장지", "화장지"), ("물티슈", "미용티슈", "키친타월"), 0, 0)]),
     dict(slug="wipes-tissue", emoji="🧺",
          title="물티슈와 티슈는 다이소·코스트코·이마트 중 어디서 사는 게 좋을까?",
-         topic="물티슈·티슈", tip="물티슈와 티슈는 매수와 크기가 달라 총액을 매수로 나눠 봐야 합니다. 캡형인지, 한 장 크기는 어떤지 공식 페이지에서 확인하세요.",
+         topic="물티슈·티슈·키친타월", tip="물티슈와 티슈는 매수와 크기가 달라 총액을 매수로 나눠 봐야 합니다. 캡형인지, 한 장 크기는 어떤지 공식 페이지에서 확인하세요.",
          sources=[("daiso", "weekly", ("물티슈", "미용티슈", "키친타월"), (), 0, 0),
                   ("costco", "review", ("물티슈", "티슈"), ("화장지",), 0, 0),
                   ("emart", "all", ("물티슈", "티슈"), ("화장지",), 0, 0)]),
     dict(slug="heat-inner", emoji="🧣",
          title="겨울 이너는 유니클로 히트텍과 탑텐 중 어디서 사는 게 좋을까?",
-         topic="겨울 발열 이너", tip="겨울 이너는 소재 혼용률과 핏, 세탁 뒤 수축을 함께 보세요. 같은 가격대라도 터틀넥·레깅스처럼 형태가 다르면 용도가 다릅니다.",
+         topic="겨울 발열 이너", tip="여성 랭킹 기준입니다. 겨울 이너는 소재 혼용률과 핏, 세탁 뒤 수축을 함께 보세요. 같은 가격대라도 터틀넥·레깅스처럼 형태가 다르면 용도가 다릅니다.",
          sources=[("uniqlo", "women", ("히트텍",), (), 0, 0),
                   ("topten", "women", ("수퍼웜", "발열"), (), 0, 0)]),
     dict(slug="gift-10000", emoji="🎁",
          title="1만원대 선물은 카카오·무인양품·다이소 중 어디서 사는 게 좋을까?",
          topic="1만원 안팎 선물 후보", tip="선물은 가격보다 받는 사람 취향과 배송·포장 방식이 중요합니다. 카카오 선물하기는 배송 방식, 무인양품·다이소는 매장 재고를 확인하세요.",
          sources=[("kakao", "ranking", (), (), 5000, 15000),
-                  ("muji", "review", (), (), 5000, 15000),
-                  ("daiso", "weekly", (), ("물티슈", "미용티슈", "키친타월", "화장지"), 5000, 15000)]),
+                  ("muji", "review", (), ("파일박스", "뚜껑", "캐스터", "스탠드", "수납"), 5000, 15000),
+                  ("daiso", "weekly", (), ("물티슈", "미용티슈", "키친타월", "화장지", "클리너", "걸레", "수납"), 5000, 15000)]),
 ]
 
 
@@ -4360,9 +4360,9 @@ def guide_pages():
                     + "".join(f'<details><summary>{escape(q)}</summary><p>{escape(a)}</p></details>'
                               for q, a in faq) + '</section>')
         mall_names = "·".join(g["label"] for g in groups)
-        title = f"{spec['title']} 가격 비교 | 랭킹킹"
-        desc = (f"{mall_names} 랭킹에서 {spec['topic']} 상품 {total}개를 모아 최저가와 가격 중앙값, "
-                f"몰별 순위 상품을 비교했습니다. {verdict}")
+        title = f"{spec['title']} | 랭킹킹"
+        desc = (f"{mall_names} 랭킹에서 {spec['topic']} 상품 {total}개를 모아 "
+                "몰별 최저가와 가격 중앙값, 순위 상품을 비교했습니다.")
         content = (
             f'<section class="ranking-hero"><h1>{spec["emoji"]} {escape(spec["title"])}</h1>'
             f'<p><strong>{escape(verdict)}</strong></p>'
