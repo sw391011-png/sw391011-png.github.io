@@ -1,4 +1,4 @@
-# 임시: 쿠팡·토스·G마켓·11번가 공개 페이지가 Actions에서 열리는지 확인 (머지 안 함)
+# 임시: 쿠팡 파트너스 API 게이트웨이가 Actions에서 닿는지 확인 (키 없이, 머지 안 함)
 name: rk-probe-4malls
 on:
   push:
@@ -11,25 +11,9 @@ jobs:
     steps:
       - name: probe
         run: |
-          UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36"
           for u in \
-            https://www.coupang.com/robots.txt \
-            https://www.coupang.com/np/campaigns/82 \
-            https://www.11st.co.kr/robots.txt \
-            "https://www.11st.co.kr/browsing/BestSeller.tmall?method=getBestSellerMain" \
-            https://m.11st.co.kr/robots.txt \
-            https://www.gmarket.co.kr/robots.txt \
-            https://www.gmarket.co.kr/n/best \
-            https://m.gmarket.co.kr/robots.txt \
-            https://shopping.toss.im/robots.txt \
-            https://shopping.toss.im/ \
-            https://service.toss.im/robots.txt \
-            https://toss.im/robots.txt ; do
+            "https://api-gateway.coupang.com/v2/providers/affiliate_open_api/apis/openapi/products/bestcategories/1014?limit=5" ; do
             echo "=================== $u"
-            code=$(curl -s -L -m 25 -A "$UA" -H "Accept-Language: ko-KR,ko;q=0.9" -o out.bin -w "%{http_code} %{size_download} %{url_effective}" "$u") || true
-            echo "STATUS $code"
-            case "$u" in
-              *robots.txt) head -c 2500 out.bin; echo ;;
-              *) head -c 600 out.bin | tr '\n' ' '; echo; grep -o '<title>[^<]*' out.bin | head -1; grep -c 'prdNo\|goodscode\|productId\|itemId' out.bin || true ;;
-            esac
+            curl -s -m 25 -D - -o out.bin -w "STATUS %{http_code} %{size_download}\n" "$u" || true
+            head -c 800 out.bin; echo
           done
