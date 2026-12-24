@@ -1,0 +1,88 @@
+name: Collect Crypto Data
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+  pages: write
+concurrency:
+  group: crypto-snapshot-main
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    # The schedule becomes live only after approved merge into the default branch.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      # Standard library only: no private tokens, dependencies or pip install.
+      - name: Collect data
+        run: python scripts/collect_crypto_data.py
+      - name: Verify data and commit
+        id: commit_snapshot
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p = Path('data/crypto_snapshot.json')
+          assert 0 < p.stat().st_size <= 500000
+          d = json.loads(p.read_text(encoding='utf-8'))
+          assert len(d['symbols']) == 20
+          assert any(s['ok'] for s in d['sources'].values())
+          PY
+          git config user.name "crypto-bot"
+          git config user.email "bot@crypto.local"
+          git add data/crypto_snapshot.json
+          if git diff --cached --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git commit -m "chore: update crypto snapshot $(date -u +%Y%m%d%H%M)"
+          if ! git push origin HEAD:main; then
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+      - name: Request existing GitHub Pages build
+        if: steps.commit_snapshot.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        # A GITHUB_TOKEN push alone does not trigger branch-source Pages builds.
+        # Explicit build request is confined to this repository, not settings.
+        run: gh api --method POST "repos/${GITHUB_REPOSITORY}/pages/builds"
+      - name: Retain collection diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: crypto-collect-logs-${{ github.run_id }}
+          path: logs/crypto_collect_*.log
+          if-no-files-found: ignore
+          retention-days: 3
+      - name: Notify on workflow failure
+        if: failure()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const title = '[Crypto Collect Failed]';
+            const issues = await github.paginate(github.rest.issues.listForRepo, {
+              owner, repo, state: 'open', per_page: 100
+            });
+            // Keep a single incident open rather than making a new issue every ten minutes.
+            if (issues.some(i => !i.pull_request && i.title === title)) return;
+            await github.rest.issues.create({
+              owner, repo, title,
+              body: `Run: ${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}\n실패 원인은 Actions 로그에서 확인하세요. 이전 스냅샷은 보존됩니다.`
+            });

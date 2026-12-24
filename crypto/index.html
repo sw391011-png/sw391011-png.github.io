@@ -30,7 +30,9 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=1.0.45">
+<link rel="stylesheet" href="style.css?v=1.0.46">
+<link rel="stylesheet" href="scripts/crypto_metrics.css?v=1.0.46">
+<link rel="stylesheet" href="scripts/portfolio.css?v=1.0.46">
 
 <script type="application/ld+json">
 {
@@ -386,7 +388,8 @@
         <p class="hint">빗썸 캔들 기준 · 이동평균 배열로 판정</p>
       </div>
 
-      <div class="fng-card">
+      <div id="cryptoMetricsMount"></div>
+      <div class="fng-card" id="legacyFngCard">
         <div class="gauge-head"><h3>공포·탐욕 지수</h3><span id="fngValue">—</span></div>
         <div class="fng-bar"><div class="fng-needle" id="fngNeedle"></div></div>
         <div class="fng-labels"><span>극단적 공포</span><span>중립</span><span>극단적 탐욕</span></div>
@@ -518,6 +521,7 @@
           <button data-ttab="calc" role="tab" aria-selected="false">🧮 계산기</button>
           <button data-ttab="book" role="tab" aria-selected="false">📊 호가·체결</button>
           <button data-ttab="hold" role="tab" aria-selected="false">📒 보유·일지</button>
+          <button data-ttab="portfolio" role="tab" aria-selected="false">포트폴리오</button>
         </div>
       </div>
 
@@ -739,6 +743,7 @@
             <ol class="journal-list" id="journalList"></ol>
           </div>
         </div>
+        <div class="trade-tab" id="tabPortfolio" hidden><div id="cryptoPortfolioMount"></div></div>
       </div>
     </section>
 
@@ -1131,7 +1136,10 @@ window.addEventListener('unhandledrejection', function (e) {
   window.__bootError = msg;
 });
 </script>
-<script type="module" src="app.js?v=1.0.45"></script>
+<script src="scripts/crypto_snapshot.js?v=1.0.46"></script>
+<script src="scripts/crypto_metrics.js?v=1.0.46"></script>
+<script src="scripts/portfolio.js?v=1.0.46"></script>
+<script type="module" src="app.js?v=1.0.46"></script>
 <script src="/visit.js" defer></script>
 
 <nav class="site-trust" aria-label="사이트 운영 정보" style="max-width:900px;margin:0 auto;padding:14px 18px 26px;font-size:13px;line-height:1.7;color:#6b7280;text-align:center"><a href="/" style="color:#1d4ed8;text-decoration:none;margin:0 6px">홈</a> · <a href="/about.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">사이트 소개</a> · <a href="/privacy.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">개인정보처리방침</a> · <a href="/terms.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">이용약관</a> · <a href="/contact.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">문의·오류 신고</a></nav>
