@@ -8,7 +8,7 @@ const src=fs.readFileSync(path.join(__dirname,'..','app.js'),'utf8');
 const core=require('../jarvis-core.js');
 
 function harness({key='',dot=false,fast=null,reply=null}={}){
-  const storage=new Map();
+  const storage=new Map([['aico79_team','0']]);  // v79: 한 명 확인 카드 흐름을 검사하므로 전원 협업은 끔
   if(key)storage.set('aico67_gemini_key',key);
   if(dot)storage.set('aico72_dot_mode','1');
   if(fast!==null)storage.set('aico75_fast_talk',fast?'1':'0');
