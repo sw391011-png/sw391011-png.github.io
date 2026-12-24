@@ -119,7 +119,7 @@ def render_cover(rank_count=5):
     d.rectangle([440, 618, 640, 622], fill=COLOR_ACCENT_AMBER)
     d.text((540, 700), "이번 주 가장 많이 오른 상품",
            font=_font(FONT_BODY, SIZE_COVER_SUB), fill=COLOR_TEXT_MUTED, anchor="mm")
-    d.text((80, 1000), "rankingking.github.io",
+    d.text((80, 1000), "sw391011-png.github.io/rankingking",
            font=_font(FONT_BODY, SIZE_FOOTER), fill=COLOR_TEXT_MUTED, anchor="lm")
     return img
 
@@ -170,7 +170,7 @@ def render_closing():
            font=_font(FONT_TITLE, SIZE_CLOSING_TITLE), fill=COLOR_TEXT_WHITE,
            anchor="mm", stroke_width=2, stroke_fill=COLOR_OUTLINE)
     d.rectangle([440, 518, 640, 522], fill=COLOR_ACCENT_AMBER)
-    d.text((540, 620), "rankingking.github.io",
+    d.text((540, 620), "sw391011-png.github.io/rankingking",
            font=_font(FONT_BODY, SIZE_CLOSING_SUB), fill=COLOR_ACCENT_AMBER, anchor="mm")
     d.text((540, 720), "더 많은 랭킹 보러 가기",
            font=_font(FONT_BODY, SIZE_CLOSING_SUB), fill=COLOR_TEXT_MUTED, anchor="mm")
