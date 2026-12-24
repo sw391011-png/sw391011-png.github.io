@@ -224,7 +224,7 @@ def _page(bs, key, cfg, item_index, when, today):
         f'<p>순위 기준: {escape(cfg["basis"])} · 매일 아침 갱신, 주소는 그대로예요. 즐겨찾기해 두면 언제든 최신 10개를 볼 수 있어요.</p>'
         f'<p class="ranking-basis">{escape(_summary(cfg, key, items))}</p>'
         f'<p class="ranking-links">{bs.link(f"malls/{key}.html", f"{cfg["name"]} 랭킹 TOP 30 전체")} · '
-        f'{bs.link("weekly/", "이번 주 가격 내린 상품")} · {others}</p></section>'
+        f'{bs.link("drops/", "오늘 가격 내린 상품")} · {bs.link("weekly/", "이번 주 가격 내린 상품")} · {others}</p></section>'
         f'<section class="ranking-section"><h2>{escape(cfg["name"])} 인기템 1~10위</h2>'
         f'<ol class="top10-list" role="list">{rows}</ol></section>'
         f'<section><h2>살 때 확인할 것</h2><p>{escape(cfg["tip"])}</p>'

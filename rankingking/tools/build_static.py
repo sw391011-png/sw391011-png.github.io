@@ -24,6 +24,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_deal_signals  # noqa: E402  가격 신호·교차 비교 자료 생성
 import build_gift  # noqa: E402  예산별 선물 추천(gift/)
 import build_top10  # noqa: E402  몰별 인기템 TOP 10(top10/)
+import build_drops  # noqa: E402  오늘 가격 내린 상품(drops/)
 import build_growth  # noqa: E402  유입 기반: 급상승 이유·통합 스냅샷·결산 리포트
 import build_seollal  # noqa: E402  설 선물 페이지 보강(받는 사람별·예산별·선물 한도)
 import build_weekly  # noqa: E402  주간 가격·순위 변동
@@ -275,7 +276,7 @@ def ensure_index_mall(index, key="coupang", *, write=True):
 
 
 NAV = {"": "인기 랭킹", "total.html": "통합 랭킹", "compare/": "몰별 최저가 비교",
-       "vs/": "인기상품 A vs B", "search.html": "상품 검색", "item/": "가격·순위 기록", "weekly/": "주간 가격·순위 변동",
+       "vs/": "인기상품 A vs B", "search.html": "상품 검색", "item/": "가격·순위 기록", "drops/": "오늘 가격 내린 상품", "weekly/": "주간 가격·순위 변동",
        "cvs/": "편의점 랭킹", "guide.html": "구매 가이드",
        "market-notes.html": "가격·순위 분석", "about.html": "서비스·데이터 출처",
        "privacy.html": "개인정보처리방침"}
@@ -2429,6 +2430,7 @@ def normalize_stale_compare():
 ITEM_MADE = []
 GIFT_PATHS = []   # build_gift.build() 가 채운다(사이트맵용)
 TOP10_PATHS = []  # build_top10.build() 가 채운다(사이트맵용)
+DROPS_PATHS = []  # build_drops.build() 가 채운다(사이트맵용, 색인하는 날만)
 # 관측 기간 내 가격이 한 번도 안 바뀐 상품 페이지. 같은 값만 늘어놓은 페이지라
 # 색인시켜 봐야 검색에 보탬이 되지 않고 얇은 페이지로 잡히므로 noindex 하고
 # sitemap.xml 에서도 뺀다(링크는 남겨 방문자·크롤러가 이어 볼 수 있게 둔다).
@@ -5539,6 +5541,7 @@ def home():
             LAST_MOD.setdefault(_np, new_pages_day)
     paths += GIFT_PATHS   # 🎁 예산별 선물 추천 5장(상품이 충분해 색인하는 페이지만)
     paths += TOP10_PATHS  # 🔟 몰별 인기템 TOP 10(다이소·올리브영)
+    paths += DROPS_PATHS  # 📉 오늘 가격 내린 상품
     paths += [p for p in OUTPUT if p.startswith("malls/")]
     paths.append("weekly/")
     paths.append("cvs/")
@@ -5664,6 +5667,7 @@ if __name__ == "__main__":
     hist_made = history_pages(index)   # 📅 날짜별 몰별 1등 기록(history/YYYY-MM-DD/)
     GIFT_PATHS[:] = build_gift.build(sys.modules[__name__])   # 🎁 예산별 선물 추천(gift/*.html, gift/ 정적 목록)
     TOP10_PATHS[:] = build_top10.build(sys.modules[__name__])  # 🔟 몰별 인기템 TOP 10(top10/*.html)
+    DROPS_PATHS[:] = build_drops.build(sys.modules[__name__])  # 📉 오늘 가격 내린 상품(drops/)
     build_cvs.build(sys.modules[__name__])                     # 🏪 편의점 행사상품 랭킹(cvs/index.html)
     TRAVEL_DONE.update(build_travel.build(sys.modules[__name__]))  # 🇰🇷 관광지 랭킹(자료 있을 때만)
     if not args.check:
