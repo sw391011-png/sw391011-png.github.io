@@ -1,0 +1,8 @@
+#aico-toasts{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);right:12px;width:min(360px,calc(100vw - 24px));z-index:2147483000;display:grid;gap:8px;pointer-events:none;color:#E6EDF3;font-family:Pretendard,sans-serif}
+#aico-toasts .aico-toast{pointer-events:auto;position:relative;padding:12px 44px 12px 14px;border:1px solid #3D4A5C;border-left:4px solid #58A6FF;box-shadow:0 8px 24px #0008;background:#161B22;border-radius:10px;overflow-wrap:anywhere}
+#aico-toasts .aico-toast strong{font-size:14px}
+#aico-toasts .aico-toast p{margin:5px 0 0;color:#9BA8B7;font-size:13px;line-height:1.5}
+#aico-toasts .aico-toast-success{border-left-color:#3FB950}#aico-toasts .aico-toast-warning{border-left-color:#D29922}#aico-toasts .aico-toast-error{border-left-color:#F85149}
+#aico-toasts .aico-toast button{min-height:44px;min-width:44px;border:1px solid #3D4A5C;border-radius:6px;background:#1F2630;color:#E6EDF3}
+#aico-toasts .aico-toast-close{position:absolute;right:0;top:0;border:none!important;background:transparent!important;font-size:21px;cursor:pointer}
+#aico-toasts .aico-toast-actions{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}

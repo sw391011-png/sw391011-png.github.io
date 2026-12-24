@@ -1,0 +1,6 @@
+.aico-preset-io .aico-io-dropzone{border:2px dashed var(--border-strong,#3D4A5C);border-radius:var(--radius-md,10px);padding:16px;text-align:center;min-height:88px;justify-content:center;align-content:center}
+.aico-io-dropzone.is-over,.aico-io-dropzone:hover{border-color:var(--accent-secondary,#A371F7);background:var(--bg-elevated,#1F2630)}
+.aico-io-dropzone input{width:100%;max-width:100%;font:inherit;color:var(--text-secondary,#9BA8B7);margin-top:8px;min-height:44px}
+.aico-import-preview{background:var(--bg-elevated,#1F2630);border-radius:8px;padding:10px;max-height:230px;overflow:auto}
+.aico-import-preview:empty{display:none}
+.aico-import-preview ul{margin:6px 0 0;padding-inline-start:22px;display:grid;gap:5px}

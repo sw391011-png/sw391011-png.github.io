@@ -557,9 +557,10 @@
     if (tab === 'todo') tab = 'work';
     S.tab = tab;
     var appEl = document.querySelector('.app');
-    if (appEl) appEl.classList.toggle('wide', tab === 'members');
-    var views = { chat: 'view-chat', artifacts: 'view-artifacts', work: 'view-work', members: 'view-members', settings: 'view-settings' };
-    Object.keys(views).forEach(function (k) { $(views[k]).classList.toggle('active', k === tab); });
+    if (appEl) { appEl.classList.toggle('wide', tab === 'members'); appEl.classList.toggle('orch-wide', tab === 'orchestration'); }
+    var views = { chat: 'view-chat', artifacts: 'view-artifacts', work: 'view-work', members: 'view-members', orchestration: 'view-orchestration', settings: 'view-settings' };
+    Object.keys(views).forEach(function (k) { var view=$(views[k]); if(view)view.classList.toggle('active', k === tab); });
+    if(window.AicoCore){ if(tab==='orchestration')window.AicoCore.enter();else window.AicoCore.leave(); }
     var btns = document.querySelectorAll('.tabbar button');
     for (var i = 0; i < btns.length; i++) btns[i].classList.toggle('active', btns[i].dataset.tab === tab);
     if (tab === 'artifacts') {
@@ -3758,6 +3759,7 @@
 
   /* ── 설정 ────────────────────────────────────────────── */
   function clearOfficeConnection() {
+    if(window.AicoCore)window.AicoCore.resetConnection();
     S.authEpoch=(S.authEpoch||0)+1;
     S.tasksDoc=S.scheduleDoc=S.schedState=S.status=S.archive=S.archiveOpen=S.artItems=null;
     S.tasksSha=S.scheduleSha=null;
@@ -7229,11 +7231,13 @@
     try {
       var s = new URLSearchParams(location.search);
       var t = String(s.get('tab') || '').trim().toLowerCase();
+      if (!t && s.has('preset')) return 'orchestration';
       if (!t) return '';
       if (t === 'results' || t === 'result' || t === 'artifacts' || t === 'artifact' || t === 'art') return 'artifacts';
       if (t === 'chat' || t === 'rooms' || t === 'room') return 'chat';
       if (t === 'work' || t === 'todo' || t === 'tasks' || t === 'schedule' || t === 'board') return 'work';
       if (t === 'members' || t === 'team' || t === 'workroom') return 'members';
+      if (t === 'orchestration' || t === 'ops' || t === 'dashboard') return 'orchestration';
       if (t === 'settings' || t === 'setting' || t === 'config') return 'settings';
       if (t === 'story') return 'chat';
     } catch (e) {}
@@ -7550,6 +7554,35 @@
     }
   }
 
+
+  /* v82 orchestration: only the existing authorized private files, read-only.
+     Missing metrics are represented as unavailable, not estimates or demo values. */
+  window.AicoOfficeRead = Object.freeze({
+    isConnected: function(){return Boolean(S.token);},
+    read: async function(){
+      if(!S.token)return {};
+      var epoch=S.authEpoch||0, auth=S.token;
+      async function readOne(name){
+        var controller=new AbortController(),timer=setTimeout(function(){controller.abort();},10000);
+        try{
+          var res=await fetch(API+'/repos/'+REPO+'/contents/'+name+'?ref=main',{
+            headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+auth},
+            method:'GET',cache:'no-store',redirect:'error',signal:controller.signal
+          });
+          if(!res.ok)return null;
+          var j=await res.json();
+          if(!j||j.encoding!=='base64'||typeof j.content!=='string'||j.content.length>1400000)return null;
+          var doc=JSON.parse(b64ToText(j.content));
+          if(auth!==S.token||epoch!==(S.authEpoch||0))return null;
+          return doc;
+        }catch(e){return null;}finally{clearTimeout(timer);}
+      }
+      var values=await Promise.all([readOne('tasks.json'),readOne('telemetry.json'),readOne('quality.json')]);
+      if(auth!==S.token||epoch!==(S.authEpoch||0))return {};
+      return {tasks:Array.isArray(values[0]&&values[0].tasks)?values[0].tasks:null,telemetry:values[1],quality:values[2]};
+    }
+  });
+
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
 
@@ -7622,7 +7655,7 @@
     jarvisTeamOn: jarvisTeamOn, jarvisSingleAsk: jarvisSingleAsk, jarvisTeamTemplate: jarvisTeamTemplate, jarvisTeamPlanAi: jarvisTeamPlanAi, jarvisTeamStart: jarvisTeamStart, jarvisTeamDeliver: jarvisTeamDeliver,
     jarvisTeamCheck: jarvisTeamCheck, jarvisTeamOut: jarvisTeamOut, jarvisTeamCoverOf: jarvisTeamCoverOf, jarvisTeamSeen: jarvisTeamSeen, jarvisTeamState: jarvisTeamState, jarvisTeamOps: jarvisTeamOps, jarvisTeamStartText: jarvisTeamStartText, jarvisTeamWatch: jarvisTeamWatch, TEAM_ORDER: TEAM_ORDER,
     limitRows: limitRows, limitScan: limitScan, renderLimitBoard: renderLimitBoard, geminiUsageNote: geminiUsageNote,
-    APP_VERSION: 'v81'
+    APP_VERSION: 'v82'
   };
 
   /* v64: 서비스 워커 자동 최신화 — 새 워커가 활성화(controllerchange)되면 한 번만 안전하게 새로고침.
@@ -7639,7 +7672,7 @@
           if (window.__aicoSwReloading) return;
           // 첫 방문: 새 워커가 claim만 한 것이라 화면은 이미 최신 → 새로고침하지 않음
           if (!hadController) { hadController = true; return; }
-          if(S.tasksSaving||S.scheduleSaving||S.sending||S.jarvisBusy||S.jarvisOpen||jarvisListening||jarvisStarting||($('taskAddModal')&&!$('taskAddModal').hidden)||($('schedSheet')&&!$('schedSheet').hidden)) {toast('업데이트가 준비됐어요. 사용을 마친 뒤 새로 열어 주세요.');return;}
+          if((window.AicoCore&&window.AicoCore.opened)||S.tasksSaving||S.scheduleSaving||S.sending||S.jarvisBusy||S.jarvisOpen||jarvisListening||jarvisStarting||($('taskAddModal')&&!$('taskAddModal').hidden)||($('schedSheet')&&!$('schedSheet').hidden)) {toast('업데이트가 준비됐어요. 사용을 마친 뒤 새로 열어 주세요.');return;}
           window.__aicoSwReloading = true;
           var now = Date.now();
           if (now - lastReload < 10000) return; // 방금 새로고침했으면 반복하지 않는다
@@ -7647,7 +7680,7 @@
           location.reload();
         });
       }
-      navigator.serviceWorker.register('sw.js?v=81', { updateViaCache: 'none' }).then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=82', { updateViaCache: 'none' }).then(function (reg) {
         try { if (reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' }); } catch (e) {}
         try { reg.update(); } catch (e) {}
         if (reg.addEventListener) {

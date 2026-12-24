@@ -1,0 +1,9 @@
+.aico-stat-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.aico-stat-kpis article{background:var(--bg-elevated,#1F2630);border:1px solid var(--border,#2D3642);padding:10px;border-radius:10px;min-width:0}
+.aico-stat-kpis strong{display:block;color:var(--accent-primary,#F2A93B);font-size:clamp(1rem,3.5vw,1.6rem);margin-top:4px}
+.aico-stat-kpis small{font-size:.76rem}
+.aico-stat-bars,.aico-stat-ranking{padding:0;list-style:none;margin:8px 0}
+.aico-stat-bars li,.aico-stat-ranking li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid var(--border,#2D3642)}
+.aico-stat-bars li>div{grid-column:1/-1;height:8px;background:var(--bg-elevated,#1F2630);border-radius:9999px;overflow:hidden}
+.aico-stat-bars i{display:block;height:100%;border-radius:9999px}
+.aico-stat-ranking span{min-width:0;overflow-wrap:anywhere}

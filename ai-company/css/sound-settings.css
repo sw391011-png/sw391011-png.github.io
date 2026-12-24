@@ -1,0 +1,5 @@
+#aico-orchestration #sound-settings{display:grid;gap:10px;padding:12px;background:var(--bg-surface,#161B22);border:1px solid var(--border,#2D3642);border-radius:10px}
+#aico-orchestration #sound-settings h3,#aico-orchestration #sound-settings p{margin:0}
+#aico-orchestration .aico-sound-row{display:flex;align-items:center;min-height:44px;gap:8px;flex-wrap:wrap;color:var(--text-secondary,#9BA8B7);font-size:13px}
+#aico-orchestration .aico-sound-row input[type=range]{flex:1;min-height:44px;min-width:80px}
+#aico-orchestration #sound-settings [data-test]{justify-self:start;min-height:44px}

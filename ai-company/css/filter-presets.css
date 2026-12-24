@@ -1,0 +1,22 @@
+/* Preset chips remain within the orchestration section. */
+#aico-orchestration .aico-filter-presets{display:flex;flex-direction:column;gap:var(--space-2,8px);background:var(--bg-surface,#161B22);padding:var(--space-3,12px);border:1px solid var(--border,#2d3642);border-radius:var(--radius-md,10px);min-width:0}
+.aico-presets-heading{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.aico-presets-heading h3{font-size:1rem;margin:0}
+.aico-presets-heading small,.aico-preset-chip small,.aico-preset-empty{color:var(--text-secondary,#9BA8B7)}
+.aico-presets-chips,.aico-presets-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.aico-preset-chip{display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px;max-width:100%;border:1px solid var(--border,#2D3642);border-radius:var(--radius-md,10px);background:var(--bg-elevated,#1F2630);padding:3px}
+.aico-preset-chip.is-active{border-color:var(--accent-secondary,#A371F7);box-shadow:0 0 0 1px var(--accent-secondary,#A371F7)}
+.aico-preset-chip .aico-preset-name{overflow-wrap:anywhere;min-width:0;white-space:normal;flex:1}
+.aico-preset-chip .aico-preset-icon{min-width:36px;color:var(--accent-primary,#F2A93B)}
+.aico-preset-chip small{overflow-wrap:anywhere;padding:0 4px}
+.aico-presets-controls button,.aico-preset-chip button,.aico-presets-controls select,.aico-preset-link button,.aico-inline-actions button{font:inherit;color:var(--text-primary,#E6EDF3);background:var(--bg-elevated,#1F2630);border:1px solid var(--border,#2D3642);border-radius:var(--radius-sm,6px);padding:6px 10px;min-height:44px;cursor:pointer}
+.aico-presets-controls button:is(:hover,:focus-visible),.aico-preset-chip button:is(:hover,:focus-visible),.aico-inline-actions button:is(:hover,:focus-visible){border-color:var(--accent-primary,#F2A93B)}
+.aico-presets-controls button:disabled,.aico-preset-chip button:disabled,.aico-inline-actions button:disabled{opacity:.5;cursor:not-allowed}
+.aico-presets-controls .aico-preset-save{background:var(--accent-primary,#F2A93B);color:var(--text-inverse,#0D1117);font-weight:700}
+.aico-preset-link,.aico-preset-io,.aico-preset-share,.aico-shared-preview,.aico-share-analytics,.aico-qr-share{display:grid;gap:12px;min-width:0;overflow-wrap:anywhere;color:var(--text-primary,#E6EDF3)}
+.aico-preset-link h2,.aico-preset-io h2,.aico-preset-share h2,.aico-shared-preview h2,.aico-share-analytics h2,.aico-qr-share h2,.aico-shared-preview h3,.aico-share-analytics h3{margin:0}
+.aico-preset-link p,.aico-preset-io p,.aico-preset-share p,.aico-shared-preview p,.aico-share-analytics p,.aico-qr-share p{margin:0;line-height:1.45}
+.aico-inline-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.aico-preset-link label,.aico-preset-io label,.aico-preset-share label,.aico-shared-preview label{display:grid;gap:6px;min-width:0}
+.aico-preset-link select,.aico-preset-io select,.aico-preset-share select,.aico-preset-share textarea,.aico-shared-preview select,.aico-shared-preview input:not([type=checkbox]){font:inherit;min-width:0;width:100%;box-sizing:border-box;min-height:44px;border:1px solid var(--border,#2D3642);border-radius:var(--radius-sm,6px);background:var(--bg-base,#0D1117);color:var(--text-primary,#E6EDF3);padding:8px 10px}
+@media(max-width:600px){.aico-presets-controls button,.aico-presets-controls select{flex:1 0 auto}.aico-preset-chip{width:100%;box-sizing:border-box}.aico-inline-actions button{flex-grow:1}}

@@ -1,0 +1,5 @@
+.aico-modal #agent-mini-charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.aico-modal .aico-mini-chart{padding:10px;overflow:hidden;border:1px solid var(--border,#2D3642);border-radius:8px;background:var(--bg-elevated,#1F2630)}
+.aico-modal .aico-mini-chart h4{font-size:12px;color:var(--text-secondary,#9BA8B7);margin:0 0 8px}
+.aico-modal .aico-mini-chart .aico-chart{width:100%;display:block}
+@media(max-width:340px){.aico-modal #agent-mini-charts{grid-template-columns:1fr}}
