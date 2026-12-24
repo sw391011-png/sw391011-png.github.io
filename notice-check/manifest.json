@@ -1,0 +1,15 @@
+{
+  "name": "공고 체크리스트",
+  "short_name": "공고 체크",
+  "lang": "ko",
+  "id": "/notice-check/",
+  "start_url": "/notice-check/",
+  "scope": "/notice-check/",
+  "display": "standalone",
+  "background_color": "#0F172A",
+  "theme_color": "#3B82F6",
+  "icons": [
+    {"src":"assets/icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+    {"src":"assets/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"}
+  ]
+}

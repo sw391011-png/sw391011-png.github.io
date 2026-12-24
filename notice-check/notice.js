@@ -50,7 +50,9 @@ function tokensIn(line) {
     const mo = Number(m[2]), da = Number(m[3]);
     if (mo < 1 || mo > 12 || da < 1 || da > 31) continue;
     let hh = m[4] ? Number(m[4]) : null, mi = m[5] ? Number(m[5]) : 0;
-    if (hh !== null && (hh > 24 || mi > 59)) { hh = null; mi = 0; }
+    if(hh!==null && /오후/.test(m[0]) && hh<12)hh+=12;
+    if(hh===12 && /오전/.test(m[0]))hh=0;
+    if (hh !== null && (hh >= 24 || mi > 59)) { hh = null; mi = 0; }
     out.push({y:m[1] ? Number(m[1]) : null, mo, da, hh, mi, idx:m.index, raw:m[0]});
   }
   return out;
@@ -79,10 +81,26 @@ function findDeadline(raw) {
   return {start:{...start, date:at(start)}, end:end ? {...end, date:at(end)} : null};
 }
 
-if (typeof module !== 'undefined') module.exports = {extract, fragmentId, findDeadline};
+function deadlineCandidate(raw) {
+  const candidates=[];
+  for(const line of String(raw).slice(0,45000).split(/\r?\n/)){
+    if(/발표|심사\s*결과|선정\s*결과/.test(line))continue;
+    if(!/(?:신청|접수|모집|공모|제출)\s*(?:기간|일정|마감)|마감일|접수\s*종료/.test(line))continue;
+    if(/상시|선착순|예산\s*소진/.test(line))continue;
+    const t=tokensIn(line);if(!t.length)continue;
+    if(t.length===1&&!/마감|종료|까지/.test(line))continue;
+    const end=t[t.length-1];if(!end.y)continue;
+    const date=new Date(end.y,end.mo-1,end.da,end.hh??23,end.hh===null?59:end.mi);
+    if(date.getFullYear()!==end.y||date.getMonth()!==end.mo-1||date.getDate()!==end.da)continue;
+    candidates.push({...end,date});
+  }
+  const unique=new Map(candidates.map(v=>[+v.date+'|'+v.hh,v]));return unique.size===1?[...unique.values()][0]:null;
+}
+if(typeof window!=='undefined')window.NoticeExtract={extract,findDeadline,deadlineCandidate};
+if (typeof module !== 'undefined') module.exports = {extract, fragmentId, findDeadline, deadlineCandidate};
 
 if (typeof document !== 'undefined') {
-  const K = 'notice-checklist-browser-v1', $ = id => document.getElementById(id);
+  const K = 'notice_check_draft', $ = id => document.getElementById(id);
   const E = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   let rows = [], cat = 'all', sample = false, generated = false, dirty = false, onlyOpen = false;
   let dismissed = new Set();
@@ -91,12 +109,13 @@ if (typeof document !== 'undefined') {
     const v = JSON.parse(localStorage.getItem(K));
     if (v) {
       for (const n of ['title', 'source', 'notice']) $(n).value = v[n] ?? '';
-      rows = Array.isArray(v.rows) ? v.rows.filter(i => i && tags[i.tag] && i.id).slice(0, 180) : [];
+      rows = Array.isArray(v.rows) ? v.rows.filter(i => i && Object.hasOwn(tags,i.tag) && typeof i.id==='string').slice(0,180).map(i=>({id:i.id.slice(0,180),tag:i.tag,excerpt:String(i.excerpt??'').slice(0,45000),line:Number.isInteger(i.line)?i.line:0,done:i.done===true,memo:String(i.memo??'').slice(0,300),manual:i.manual===true})) : [];
       sample = !!v.sample; generated = !!v.generated; dirty = !!v.dirty;
       dismissed = new Set(Array.isArray(v.dismissed) ? v.dismissed : []);
       elig = Array.isArray(v.elig) ? v.elig.filter(x => x && x.id).slice(0, 40).map(x => ({id:String(x.id), item:String(x.item||'').slice(0,40), mine:String(x.mine||'').slice(0,80), basis:String(x.basis||'').slice(0,300), result:['ok','check','no'].includes(x.result)?x.result:'check'})) : [];
       submittedAt = typeof v.submittedAt === 'string' ? v.submittedAt : '';
       urlMeta = v.urlMeta && typeof v.urlMeta === 'object' ? v.urlMeta : null;
+      $('editor-org').value = v.org || ''; $('editor-priority').value = v.priority || 'normal'; $('editor-day').value = v.day || ''; $('editor-time').value = v.time || ''; $('editor-confirm').checked = !!v.confirmed;
     }
   } catch {}
   const validSource = () => {
@@ -107,9 +126,10 @@ if (typeof document !== 'undefined') {
   };
   let timer;
   function save() {
-    clearTimeout(timer);
+    clearTimeout(timer); timer=null;
     try {
-      localStorage.setItem(K, JSON.stringify({rows, elig, submittedAt, urlMeta, sample, generated, dirty, dismissed:[...dismissed], title:$('title').value, source:$('source').value, notice:$('notice').value}));
+      const value=JSON.stringify({org:$('editor-org').value, priority:$('editor-priority').value,day:$('editor-day').value,time:$('editor-time').value,confirmed:$('editor-confirm').checked,rows, elig, submittedAt, urlMeta, sample, generated, dirty, dismissed:[...dismissed], title:$('title').value, source:$('source').value, notice:$('notice').value});
+      NoticeStore.writeMany({[K]:value}); updateResume();
       $('saved').textContent = '이 브라우저에 저장됨';
     } catch { $('saved').textContent = '이 브라우저에서 저장하지 못했어요. 내려받기로 남길 수 있어요.'; }
   }
@@ -123,7 +143,7 @@ if (typeof document !== 'undefined') {
     const box = $('deadline');
     const dl = findDeadline($('notice').value);
     if (!dl || (!dl.start && !dl.end)) { box.hidden = true; box.replaceChildren(); return; }
-    box.hidden = false;
+    box.hidden = false; box.replaceChildren();
     const head = document.createElement('div');
     head.className = 'dl-head';
     head.append(Object.assign(document.createElement('b'), {textContent:'접수 일정 후보'}));
@@ -269,12 +289,13 @@ if (typeof document !== 'undefined') {
     $('items').innerHTML = shown.length ? shown.map(r => `<article class="card ${r.done ? 'checked' : ''}" data-id="${E(r.id)}"><p class="meta">${tags[r.tag]} · ${r.manual ? '직접 추가' : '원문 ' + r.line + '번째 줄'}</p><div class="row"><label class="check"><input type="checkbox" data-done ${r.done ? 'checked' : ''}> 확인했어요</label><button type="button" data-remove aria-label="항목 제외">빼기</button></div><p class="excerpt">${E(r.excerpt)}</p><label class="meta">내 확인 메모<input class="memo" maxlength="300" data-memo value="${E(r.memo)}" placeholder="예: 담당자에게 발급일 확인"></label></article>`).join('') : '<p class="no-rows">' + (rows.length ? '이 분류에서 확인할 항목이 없어요.' : '아직 항목이 없어요. 공고를 붙여넣고 찾아보세요.') + '</p>';
   }
   for (const n of ['title', 'source', 'notice']) $(n).addEventListener('input', () => {
-    if (n === 'notice') { if (generated) dirty = true; drawDeadline(); }
+    if (n === 'notice') { if (generated) dirty = true; $('editor-confirm').checked=false; drawDeadline(); }
     meta();
     clearTimeout(timer);
     timer = setTimeout(save, 200);
   });
   window.addEventListener('pagehide', () => { if (timer) save(); });
+  document.addEventListener('notice:before-reload',()=>{clearTimeout(timer);timer=null;});
   function run() {
     const raw = $('notice').value.trim();
     if (!raw) { $('input-status').textContent = '먼저 공고 본문을 붙여넣어 주세요.'; $('notice').focus(); return; }
@@ -283,7 +304,13 @@ if (typeof document !== 'undefined') {
     rows = [...next, ...rows.filter(r => r.manual)];
     cat = 'all'; onlyOpen = false; $('only-open').checked = false;
     generated = true; dirty = false;
-    draw(); save();
+    const end=deadlineCandidate(raw);
+    if(!end&&!$('editor-confirm').checked){$('editor-day').value='';$('editor-time').value='';}
+    if(end && end.date.getMonth()===end.mo-1 && end.date.getDate()===end.da && end.y<2090 && !$('editor-confirm').checked){
+      $('editor-day').value=NoticeStore.dayKey(+end.date);
+      $('editor-time').value=end.hh===null?'':String(end.hh).padStart(2,'0')+':'+String(end.mi).padStart(2,'0');
+    }
+    draw(); syncElig(); save();
     $('input-status').textContent = '원문에서 ' + next.length + '개 후보를 찾았어요. 마감일 후보도 함께 확인하세요.';
     $('results').scrollIntoView({block:'start', behavior:'auto'});
   }
@@ -322,31 +349,13 @@ if (typeof document !== 'undefined') {
     $('url-status').textContent = 'utm 등 추적 파라미터와 #해시를 정리했어요.';
     meta(); save();
   };
-  $('fetchMeta').onclick = async () => {
-    const u = validSource();
-    if (!u) { $('url-status').textContent = 'https://로 시작하는 올바른 공고 URL을 넣어 주세요.'; return; }
-    $('url-status').textContent = '공고 페이지 메타(제목·설명)를 가져오는 중…';
-    try {
-      const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-      const timerId = setTimeout(() => ctrl && ctrl.abort(), 8000);
-      const res = await fetch('https://api.allorigins.win/raw?url=' + encodeURIComponent(u), ctrl ? {signal: ctrl.signal} : {});
-      clearTimeout(timerId);
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      const html = await res.text();
-      const doc = new DOMParser().parseFromString(html, 'text/html');
-      const pick = sel => { const el = doc.querySelector(sel); return el ? (el.getAttribute('content') || el.textContent || '').trim() : ''; };
-      urlMeta = {
-        title: (pick('meta[property="og:title"]') || pick('title')).slice(0, 140),
-        desc: (pick('meta[property="og:description"]') || pick('meta[name="description"]')).slice(0, 300),
-        site: pick('meta[property="og:site_name"]') || new URL(u).hostname,
-        at: new Date().toISOString()
-      };
-      if (urlMeta.title && !$('title').value.trim()) $('title').value = urlMeta.title;
-      $('url-status').textContent = '메타를 가져왔어요. 제목·설명이 공고와 맞는지 확인하세요.';
-      meta(); save();
-    } catch {
-      $('url-status').textContent = '브라우저 보안(CORS)으로 공고 페이지를 직접 읽지 못했어요. 제목은 직접 적고 URL만 정리해 두세요.';
-    }
+  $('fetchMeta').onclick = () => {
+    const u=validSource();
+    if(!u){$('url-status').textContent='올바른 공고 URL을 입력해 주세요.';return;}
+    $('url-status').textContent='공고 주소의 호스트를 확인했어요. 외부 서버로 주소를 전송하지 않습니다. 기관명과 제목은 원문에서 직접 입력하세요.';
+    urlMeta={title:'주소 정보 (페이지 본문 미조회)',site:new URL(u).hostname,desc:'',at:new Date().toISOString()};
+    if(!$('editor-org').value)$('editor-org').value=new URL(u).hostname;
+    meta();save();
   };
   $('items').onclick = e => {
     if (!e.target.matches('[data-remove]')) return;
@@ -380,11 +389,12 @@ if (typeof document !== 'undefined') {
     rows = []; sample = false; generated = false; dirty = false; dismissed.clear(); cat = 'all';
     elig = []; submittedAt = ''; urlMeta = null; drawElig();
     onlyOpen = false; $('only-open').checked = false;
-    for (const n of ['title', 'source', 'notice']) $(n).value = '';
+    for (const n of ['title', 'source', 'notice','editor-org','editor-day','editor-time']) $(n).value = '';
+    $('editor-priority').value='normal';$('editor-confirm').checked=false;
     if ($('url-status')) $('url-status').textContent = '';
   }
   $('clear').onclick = () => {
-    if (($('notice').value || rows.length) && !confirm('이 브라우저의 공고와 체크리스트를 지울까요?')) return;
+    if (($('notice').value || rows.length) && !confirm('작성 중인 공고만 지울까요? 이미 저장한 공고는 유지됩니다.')) return;
     wipe(); draw(); save();
     $('input-status').textContent = '새 공고를 붙여넣을 수 있어요.';
     $('notice').focus();
@@ -447,6 +457,21 @@ if (typeof document !== 'undefined') {
     window.print();
     if (prev) setTimeout(() => { onlyOpen = true; $('only-open').checked = true; draw(); }, 300);
   };
+  function hasDraft(){return !!($('notice').value.trim()||$('title').value.trim()||$('source').value.trim()||rows.length||elig.length);}
+  function updateResume(){$('resume-draft').hidden=!hasDraft();}
+  $('resume-draft').onclick=()=>NoticeDashboard.showSection('editor');
+  $('editor-back').onclick=()=>{if(hasDraft())save();NoticeUI.fire('notice:back-to-dashboard');};
+  document.addEventListener('notice:new-request',()=>{if(hasDraft()) {Toast.show('작성 중인 공고를 이어서 열었어요. 새로 시작하려면 새 공고 준비를 눌러주세요.');return;}wipe();draw();drawElig();});
+  for(const n of ['editor-org','editor-priority','editor-day','editor-time','editor-confirm'])$(n).addEventListener('change',()=>{if(n==='editor-day'||n==='editor-time')$('editor-confirm').checked=false;save();});
+  $('store-notice').onclick=()=>{
+    if(!hasDraft()){Toast.show('공고문을 붙여넣거나 항목을 추가해 주세요.','warning');return;}
+    if(dirty){Toast.show('원문이 바뀌었어요. 다시 체크 항목을 찾아 주세요.','warning');return;}
+    const day=$('editor-day').value,time=$('editor-time').value;
+    const dt=day?new Date(day+'T'+(time||'23:59')+':00'):null;
+    if(day&&(!dt||!Number.isFinite(+dt)||NoticeStore.dayKey(+dt)!==day)){Toast.show('마감 날짜를 확인해 주세요.','warning');return;}
+    const saved=NoticeUI.tryRun(()=>NoticeStore.createNotice({title:$('title').value,source:$('editor-org').value||$('source').value,sourceUrl:validSource()||'',rawText:$('notice').value,priority:$('editor-priority').value,deadline:dt?+dt:null,deadlineTime:time||null,deadlineConfirmed:!!dt&&$('editor-confirm').checked,status:submittedAt?'submitted':'preparing',sample,items:rows.map(r=>({id:r.id,category:({dates:'schedule',eligibility:'qualification',docs:'document',process:'other'})[r.tag],text:r.excerpt,checked:r.done,source:r.manual?'manual':'extracted',note:r.memo,line:r.line})),qualifications:elig.map(q=>({id:q.id,label:q.item,evidence:q.basis,myCondition:q.mine,verdict:({ok:'met',check:'check',no:'na'})[q.result]}))}));
+    if(saved){clearTimeout(timer);timer=null;try{localStorage.removeItem(K)}catch{}wipe();draw();drawElig();updateResume();NoticeUI.fire('notice:saved',{id:saved.id});Toast.show('공고를 저장했어요.','success');}
+  };
   draw();
-  drawElig();
+  drawElig();updateResume();
 }
