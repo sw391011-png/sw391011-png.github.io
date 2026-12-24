@@ -1115,3 +1115,16 @@ html[data-theme="light"] .jv-gem-banner { color: #6b4e00; }
 /* v78: 실시간 통화 버튼 */
 .jv-status-btn.jv-live-btn{margin-left:6px}
 .jv-status-btn.jv-live-btn[aria-pressed="true"]{box-shadow:0 0 0 2px var(--accent,#4fc3f7) inset}
+
+/* v80: 한도 현황 */
+.limit-board{margin:0 0 12px}
+.limit-card{border:1px solid var(--line,rgba(127,127,127,.25));border-radius:12px;padding:8px 12px}
+.limit-card summary{cursor:pointer;display:flex;gap:8px;align-items:baseline;list-style:none}
+.limit-card summary small{opacity:.7}
+.limit-list{list-style:none;margin:8px 0 4px;padding:0}
+.limit-list li{display:grid;grid-template-columns:1.5em 9.5em 1fr auto;gap:6px;align-items:baseline;padding:5px 0;border-top:1px solid var(--line,rgba(127,127,127,.15))}
+.limit-list li small{display:block;opacity:.65}
+.limit-list .lim-today{font-size:.85em;opacity:.7;white-space:nowrap}
+.limit-list .lim-bad .lim-state{color:#e5534b}
+.limit-list .lim-warn .lim-state{color:#d29922}
+.limit-list .lim-unk .lim-state{opacity:.7}
