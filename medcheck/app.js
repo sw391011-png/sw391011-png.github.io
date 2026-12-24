@@ -231,6 +231,7 @@
     state.fired = pr.fired || (pr.fired = {});
     state.refill = pr.refill || (pr.refill = {});
     state.history = pr.history || (pr.history = {});
+    if (window.MedcheckMigrate) window.MedcheckMigrate.setActiveProfile(id);
   }
   function normalizeSel() {
     Object.keys(state.sel || {}).forEach(function (id) {
@@ -470,7 +471,7 @@
     syncUrl();
     renderChips(); renderTray();
     if (Object.keys(state.sel).length) compute(true);
-    else { state.plan = null; $("#results").classList.add("hidden"); }
+    else { state.plan = null; syncAdherenceSchedule(null); $("#results").classList.add("hidden"); }
   }
 
   function renderTray() {
@@ -512,7 +513,7 @@
 
   function compute(silent) {
     var sel = selectionArray();
-    if (!sel.length) { state.plan = null; $("#results").classList.add("hidden"); return; }
+    if (!sel.length) { state.plan = null; syncAdherenceSchedule(null); $("#results").classList.add("hidden"); return; }
     var plan;
     if (ENG && typeof ENG.analyze === "function") {
       plan = ENG.analyze({ db: DB, selection: sel, times: state.times, now: new Date() });
@@ -950,6 +951,35 @@
   }
 
   /* ── checklist ── */
+  // Keep the original slot checkbox and profile history; the new ledger records only the
+  // schedule that was actually displayed and the explicit check/undo interaction.
+  function adherenceMeds(ids) {
+    return (ids || []).map(function (id) {
+      var it = itemById(id);
+      return { id: id, name: it ? (it.custom ? it.name : tr(it.name)) : id };
+    });
+  }
+  function syncAdherenceSchedule(plan) {
+    var M = window.MedcheckMigrate;
+    if (!M) return;
+    var sched = plan && plan.schedule || {};
+    var done = {}, slots = [];
+    SLOT_KEYS.forEach(function (k) {
+      done[k] = !!state.done[todayKey() + "|" + k];
+      if ((sched[k] || []).length) slots.push({ slot: k, time: state.times[k], meds: adherenceMeds(sched[k]) });
+    });
+    M.syncSchedule(state.famId, slots, done);
+  }
+  function setSlotChecked(slot, checked) {
+    var key = todayKey() + "|" + slot;
+    if (checked) state.done[key] = 1; else delete state.done[key];
+    saveProfiles();
+    var M = window.MedcheckMigrate;
+    if (M && state.plan) M.markSlot(state.famId, slot, adherenceMeds((state.plan.schedule || {})[slot]), state.times[slot], checked);
+  }
+  function refreshAdherence() {
+    if (window.MedcheckAdherence) window.MedcheckAdherence.renderDashboard();
+  }
   function renderChecks(plan) {
     var host = $("#checks"); host.innerHTML = "";
     var sched = plan.schedule || {};
@@ -962,10 +992,10 @@
       if (done) doneCount++;
       var row = el("div", "chk"); row.dataset.done = done ? "1" : "0";
       var btn = el("button", "box", "✓"); btn.type = "button";
-      btn.setAttribute("aria-label", t("count.taken"));
+      btn.setAttribute("aria-label", t("count.taken") + " · " + t("slot." + k));
+      btn.setAttribute("aria-pressed", done ? "true" : "false");
       btn.addEventListener("click", function () {
-        if (state.done[key]) delete state.done[key]; else state.done[key] = 1;
-        saveProfiles();
+        setSlotChecked(k, !state.done[key]);
         renderChecks(state.plan); tick();
         if (state.nearest && todayKey() + "|" + state.nearest.k === key) renderChecks(state.plan);
       });
@@ -975,6 +1005,7 @@
       row.appendChild(btn); row.appendChild(info); row.appendChild(tm);
       host.appendChild(row);
     });
+    syncAdherenceSchedule(plan);
     var pct = total ? Math.round(doneCount / total * 100) : 0;
     $("#progBar").style.width = pct + "%";
     $("#progText").textContent = t("check.progress", { done: doneCount, total: total });
@@ -1465,13 +1496,15 @@
     $("#qclear").addEventListener("click", function () { $("#q").value = ""; state.q = ""; $("#qclear").hidden = true; renderChips(); });
     $("#trayGo").addEventListener("click", function () { compute(false); });
     $("#trayClear").addEventListener("click", function () {
-      state.sel = {}; state.plan = null; saveProfiles();
+      state.sel = {}; state.plan = null; saveProfiles(); syncAdherenceSchedule(null);
       $("#results").classList.add("hidden"); syncUrl(); renderChips(); renderTray();
     });
     $("#langSelect").addEventListener("change", function (e) {
       state.lang = e.target.value;
       store("lang", state.lang);
       applyI18n(); renderCats(); renderChips(); renderTray(); renderFaq(); renderTimeFields(); renderAbout(); renderFam();
+      if (window.MedcheckA11y) window.MedcheckA11y.renderSettings(document.getElementById("a11y-settings"));
+      refreshAdherence();
       if (state.plan) { renderCounts(state.plan); renderWarnings(state.plan); renderTotals(state.plan); renderRx(state.plan); renderSchedule(state.plan); renderChecks(state.plan); renderStreak(); renderRefill(); renderSummary(); renderCalendar(); }
       renderAlarmCard();
       autoHint();
@@ -1493,8 +1526,7 @@
     });
     $("#cdTaken").addEventListener("click", function () {
       if (!state.nearest) return;
-      state.done[todayKey() + "|" + state.nearest.k] = 1;
-      saveProfiles();
+      setSlotChecked(state.nearest.k, true);
       renderChecks(state.plan); tick();
     });
     $("#notifyBtn").addEventListener("click", testNotification);
@@ -1532,8 +1564,7 @@
     $("#alarmTaken").addEventListener("click", function () {
       var k = alarmSlot || (state.nearest && state.nearest.k);
       if (k && state.plan) {
-        state.done[todayKey() + "|" + k] = 1;
-        saveProfiles();
+        setSlotChecked(k, true);
         renderChecks(state.plan);
         tick();
       }
@@ -1723,18 +1754,30 @@
     if (savedLang && LANGS.indexOf(savedLang) >= 0) state.lang = savedLang;
     $("#langSelect").value = state.lang;
 
-    initTheme();
     applyI18n();
+    if (window.MedcheckA11y) window.MedcheckA11y.init({ t: t, container: document.getElementById("a11y-settings") });
+    else initTheme();
+    if (window.MedcheckAdherence) window.MedcheckAdherence.init({ t: t });
     renderFam(); renderCats(); renderChips(); renderTray(); renderTimeFields(); renderFaq();
     bind();
     bindExtras();
+    document.addEventListener("medcheck:a11y-changed", function (e) { if (e.detail && e.detail.key === "fontsize") toast(t("adh.fontSaved")); });
     renderAbout();
     renderAlarmCard();
     autoHint();
     pushRefresh();
     if (Object.keys(state.sel).length) compute(true);
     setInterval(function () { if (state.plan) tick(); }, 1000);
-    setInterval(function () { if (state.plan) { renderSchedule(state.plan); } }, 60000);
+    var lastLedgerDay = todayKey();
+    setInterval(function () {
+      if (state.plan) {
+        renderSchedule(state.plan);
+        if (lastLedgerDay !== todayKey()) renderChecks(state.plan);
+        else syncAdherenceSchedule(state.plan);
+      }
+      lastLedgerDay = todayKey();
+      refreshAdherence();
+    }, 60000);
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);

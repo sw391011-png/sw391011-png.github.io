@@ -1,0 +1,161 @@
+/* MEDCHECK accessibility: compatible with native light/dark themes and display-only prefs. */
+:root[data-fontsize="normal"] {font-size:16px;--fs-base:16px;--fs-chip:15px;--chip-h:56px}
+:root[data-fontsize="large"] {font-size:20px;--fs-base:20px;--fs-chip:19px;--chip-h:68px}
+:root[data-fontsize="xlarge"] {font-size:24px;--fs-base:24px;--fs-chip:23px;--chip-h:76px}
+:root[data-fontsize="normal"] body {--fs-base:16px;--fs-chip:15px;--chip-h:56px}
+:root[data-fontsize="large"] body {--fs-base:20px;--fs-chip:19px;--chip-h:68px}
+:root[data-fontsize="xlarge"] body {--fs-base:24px;--fs-chip:23px;--chip-h:76px}
+
+:root[data-theme="high-contrast"] {
+  --bg:#000000;--surface:#0A0A0A;--surface-2:#0A0A0A;
+  --bg-base:#000000;--bg-surface:#0A0A0A;
+  --border:#6E6E6E;--border-strong:#B0B0B0;
+  --text:#FFFFFF;--text-primary:#FFFFFF;--text-secondary:#E0E0E0;--text-muted:#B0B0B0;--muted:#B0B0B0;
+  --safe:#00FF7F;--caution:#FFD700;--high:#FFB000;--critical:#FF5555;--synergy:#00BFFF;
+  --status-success:#00FF7F;--status-warning:#FFD700;--status-error:#FF5555;--status-info:#00BFFF;
+  --primary:#FFB000;--blue:#00BFFF;--mint:#171717;
+  --accent-primary:#FFB000;--accent-secondary:#C77DFF;
+  --grad:#FFB000;--shadow:none;color-scheme:dark;
+}
+/* Avoid white text on bright solid fills; native theme styling remains unchanged. */
+:root[data-theme="high-contrast"] :is(.btn-primary,.btn-ics,.btn-alarm:not(.is-on),.ab-taken,.guide-steps .n,.logo .pill,.chip .tick) {
+  background:#FFB000;color:#000000;box-shadow:none;
+}
+:root[data-theme="high-contrast"] .hero h1 em {background:none;color:#FFB000}
+:root[data-theme="high-contrast"] .chk[data-done="1"] button.box {color:#000000}
+:root[data-theme="high-contrast"] :is(.topbar,.tray,.card,.guide,.who-box,.witem,.tcard,.chk,.sum-sheet,.sheet,.about-grid .about-cell) {
+  box-shadow:none;
+  border-color:#B0B0B0;
+}
+:root[data-theme="high-contrast"] .topbar,
+:root[data-theme="high-contrast"] .tray {background:#000000;backdrop-filter:none}
+:root[data-theme="high-contrast"] .witem.lv1 {border-left:5px solid var(--caution)}
+:root[data-theme="high-contrast"] .witem.lv2 {border-left:5px double var(--high)}
+:root[data-theme="high-contrast"] .witem.lv3 {border-left:5px double var(--critical)}
+:root[data-theme="high-contrast"] .witem.syn {border-left:5px dashed var(--synergy)}
+:root[data-theme="high-contrast"] :is(.badge,.count-chip,.count-none,.tag.over) {
+  color:#FFFFFF;background:#0A0A0A;border-width:2px;
+}
+:root[data-theme="high-contrast"] .badge.safe,
+:root[data-theme="high-contrast"] .count-none {border-color:var(--safe)}
+:root[data-theme="high-contrast"] :is(.badge.caution,.count-chip.gap) {border-color:var(--caution)}
+:root[data-theme="high-contrast"] :is(.badge.high,.count-chip.need) {border-color:var(--high)}
+:root[data-theme="high-contrast"] :is(.badge.critical,.count-chip.over,.count-chip.rx,.tag.over) {border-color:var(--critical)}
+:root[data-theme="high-contrast"] :is(.badge.synergy,.count-chip.dup) {border-color:var(--synergy)}
+:root[data-theme="high-contrast"] .badge.muted {border-color:var(--border-strong)}
+:root[data-theme="high-contrast"] :is(.who-warn li,.notice,.rx-row,.miss) {background:#0A0A0A; border:2px solid var(--caution)}
+:root[data-theme="high-contrast"] .who-warn li.crit,
+:root[data-theme="high-contrast"] :is(.notice,.rx-row) {border-color:var(--critical)}
+:root[data-theme="high-contrast"] .witem.ref {opacity:1}
+:root[data-theme="high-contrast"] :is(a,button,input,select,textarea,summary,[tabindex]):focus-visible {
+  outline:3px solid #FFB000!important;outline-offset:3px!important;
+}
+:root[data-theme="high-contrast"] a {text-decoration:underline;text-underline-offset:.16em}
+:root[data-theme="high-contrast"] .brand {text-decoration:none}
+:root[data-theme="high-contrast"] :is(input,select,textarea,button:not(.btn-primary):not(.btn-alarm):not(.btn-ics):not(.ab-taken)):not([disabled]) {border-color:#B0B0B0}
+:root[data-theme="high-contrast"] .cat-tab[aria-selected="true"] {color:#000000;border-color:#FFFFFF}
+:root[data-theme="high-contrast"] :is(.chip,.icon-btn,.seg button,.pill-choice,.who-toggle)[aria-pressed="true"] {border:2px solid #FFB000;color:#FFB000}
+:root[data-theme="high-contrast"] .bench-scrollwrap.is-overflow::after {background:linear-gradient(90deg,transparent,#000)}
+:root[data-theme="high-contrast"] .trow.past .tcard {opacity:1}
+
+/* Real button surfaces at least 48px, including existing icon, dose, calendar and reminder controls. */
+@media screen {
+  :is(button,select,input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]),a[role="button"],a[role="tab"],summary) {
+    min-height:48px;min-block-size:48px;
+  }
+  button,a[role="button"],a[role="tab"],summary {min-width:48px;min-inline-size:48px}
+  :is(.select,.icon-btn,.btn-ghost,.btn-primary,.btn-alarm,.btn-ics,.linkbtn,.cat-tab,.pill-choice,.seg button,.who-toggle,.ab-taken,.ab-x,.clr) {
+    min-height:48px;height:auto;padding-block:.35em;overflow-wrap:anywhere;
+  }
+  :is(.btn-primary,.btn-ghost,.btn-alarm,.btn-ics,.ab-taken) {white-space:normal}
+  :is(.logo,.foot-links a,.site-legal a,.site-foot a,footer a,.wsrc a,.about-links a,.about-grid a,.action-tool a,.btn-gcal) {
+    min-height:48px;min-inline-size:48px;display:inline-flex;align-items:center;overflow-wrap:anywhere;
+  }
+  .chk button.box {width:48px;height:48px;min-width:48px;min-height:48px}
+  .switch {width:60px;height:48px;min-width:60px;min-height:48px;padding:0}
+  .switch i {width:30px;height:30px;top:9px;left:7px}
+  .switch[aria-pressed="true"] i {transform:translateX(16px)}
+  .searchbar input {padding-inline:44px 58px}
+  .searchbar .clr {width:48px;height:48px;padding:0;right:4px}
+  .dose-f input,.refill-in {min-height:48px;height:auto;padding-block:.35em}
+  .chip .tx span {font-size:.76em}
+  .guide-steps .n {width:1.45rem;height:1.45rem}
+  .trow .tl b {font-size:1.55rem}
+  .cd .info .big {font-size:clamp(1.45rem,9vw,2.75rem)}
+  .tray-in,.top-actions,.topbar-in {max-width:100%}
+  .top-actions {gap:6px;flex-wrap:wrap;min-width:0}
+  .topbar-in {gap:8px;flex-wrap:wrap}
+  :is(.topbar,.tray,main) :is(input,select) {max-width:100%}
+  body {padding-bottom:calc(var(--medcheck-a11y-tray-height,112px) + 1rem)}
+  .alarmbar {top:calc(var(--medcheck-a11y-topbar-height,66px) + env(safe-area-inset-top) + 6px);flex-wrap:wrap;overflow-wrap:anywhere}
+  :root[data-fontsize="large"] .chip .tx b,
+  :root[data-fontsize="large"] .chip .tx span,
+  :root[data-fontsize="xlarge"] .chip .tx b,
+  :root[data-fontsize="xlarge"] .chip .tx span {white-space:normal;overflow-wrap:anywhere}
+  .chk .ci,.who-field,.dose-row .dn,.refill-row .rn {overflow-wrap:anywhere}
+  .dose-row .dn,.refill-row .rn {white-space:normal}
+  @media(max-width:520px) {
+    .topbar-in {padding-inline:12px}
+    .top-actions {justify-content:flex-start;margin-left:0;flex:1 1 100%}
+    .top-actions .select {min-width:48px;max-width:104px}
+    .tray-in {flex-wrap:wrap;justify-content:flex-end}
+    .tray .meta {flex:1 1 100%}
+    .tray .btn-primary,.tray .btn-ghost {flex:1 1 42%;min-width:0}
+    .btn-alarm,.btn-ics {height:auto;min-height:60px}
+    :root[data-fontsize="large"] .chips,:root[data-fontsize="xlarge"] .chips {grid-template-columns:minmax(0,1fr)}
+    :root[data-fontsize="xlarge"] .guide-steps {grid-template-columns:minmax(0,1fr)}
+    .dose-row {grid-template-columns:repeat(2,minmax(0,1fr))}
+    .dose-row .dn {grid-column:1/-1}
+    .refill-row {grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+    .refill-row .rn {grid-column:1/-1}
+    .refill-row .dd {text-align:start}
+    .alarmbar {max-height:60vh;overflow:auto}
+    .trow {grid-template-columns:minmax(48px,auto) minmax(0,1fr)}
+    .chk {gap:8px;flex-wrap:wrap}
+    .chk .tm {flex:0 0 100%;padding-inline-start:56px}
+    .sheet-actions {flex-wrap:wrap}
+    .sheet-actions button {flex:1 1 100%}
+  }
+}
+
+/* Simplification is strictly opt-in by marked secondary sections, not medical notices. */
+:root[data-simple="true"] :is([data-simple-optional],#streakBox,.rk-crosslink,.guide-steps li>span:last-child) {
+  display:none!important;
+}
+
+/* Setting rows and the one-time suggestion. No hidden dialog or forced scroll. */
+.medcheck-a11y-panel,.medcheck-a11y-banner {
+  border:1px solid var(--border);border-radius:16px;background:var(--surface);
+  color:var(--text);padding:.8rem;margin:.75rem 0;
+}
+.card > .medcheck-a11y-panel {border:0;padding:0;margin:0;box-shadow:none}
+.medcheck-a11y-title {margin:0 0 .75rem;font-size:1.05rem;font-weight:800}
+.medcheck-a11y-row {border:0;padding:0;margin:.7rem 0 0;min-width:0}
+.medcheck-a11y-label {display:block;padding:0;margin-bottom:.35rem;font-size:.92rem;font-weight:800}
+.medcheck-a11y-choices {display:flex;flex-wrap:wrap;gap:.4rem}
+.medcheck-a11y-option,.medcheck-a11y-banner__button {
+  min-width:48px;min-height:48px;box-sizing:border-box;
+  border:1px solid var(--border);border-radius:12px;background:var(--surface-2);color:var(--text);
+  padding:.35rem .6rem;font:inherit;font-size:.88rem;font-weight:750;
+  line-height:1.4;cursor:pointer;overflow-wrap:anywhere;
+}
+.medcheck-a11y-option {flex:1 1 auto}
+.medcheck-a11y-option[aria-pressed="true"] {
+  border:2px solid var(--primary);background:var(--mint);font-weight:850;box-shadow:none;
+}
+.medcheck-a11y-option[aria-pressed="true"]::after {content:" ✓";font-weight:900}
+.medcheck-a11y-description {margin:.45rem 0 0;color:var(--muted);font-size:.8rem;line-height:1.6}
+.medcheck-a11y-banner {display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;border-color:var(--primary)}
+.medcheck-a11y-banner[hidden] {display:none!important}
+.medcheck-a11y-banner__text {font-weight:800;flex:1 1 12rem;margin:0}
+.medcheck-a11y-banner__actions {display:flex;gap:.4rem;flex:1 1 auto;flex-wrap:wrap}
+.medcheck-a11y-banner__button {flex:1 1 auto}
+.medcheck-a11y-banner__button--primary {background:#0F766E;color:#FFF;border-color:#0F766E}
+:root[data-theme="dark"] .medcheck-a11y-banner__button--primary {background:#2DD4BF;color:#0B1220;border-color:#2DD4BF}
+:root[data-theme="high-contrast"] .medcheck-a11y-banner__button--primary {background:#FFB000;color:#000;border-color:#FFB000}
+:root[data-theme="high-contrast"] .medcheck-a11y-panel,
+:root[data-theme="high-contrast"] .medcheck-a11y-banner {border-color:#B0B0B0}
+:root[data-theme="high-contrast"] .medcheck-a11y-option[aria-pressed="true"] {border-color:#FFB000}
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after {animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
