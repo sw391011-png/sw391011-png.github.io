@@ -1052,3 +1052,7 @@ details.method p { font-size: .92rem; line-height: 1.65; color: #475569; }
   .kpi-fig dd { font-size: .82rem; }
   .kpi-fig dt { font-size: .68rem; }
 }
+
+/* 몰 랭킹 제목 옆 관측일 */
+.h1-date{font-size:.62em;font-weight:500;color:#5b6070;white-space:nowrap}
+.rk-sns a{white-space:nowrap}

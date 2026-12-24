@@ -23,6 +23,7 @@ from xml.etree import ElementTree as ET
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_deal_signals  # noqa: E402  가격 신호·교차 비교 자료 생성
 import build_gift  # noqa: E402  예산별 선물 추천(gift/)
+import build_growth  # noqa: E402  유입 기반: 급상승 이유·통합 스냅샷·결산 리포트
 import build_seollal  # noqa: E402  설 선물 페이지 보강(받는 사람별·예산별·선물 한도)
 import build_weekly  # noqa: E402  주간 가격·순위 변동
 import build_cvs  # noqa: E402  편의점 행사상품 랭킹(cvs/)
@@ -58,6 +59,8 @@ RANK_KEEP_DAYS = 120
 STALE_HOURS = 36             # 이 시간을 넘긴 몰은 '⏰ 어제 기준' 배지를 단다
 KST = timezone(timedelta(hours=9))
 MALL_COUNT_TEXT = "19개 쇼핑몰 + 자동차 2개 브랜드"
+CHECK_MODE = False           # --check: 파일을 새로 쓰지 않고 비교만
+RISING_WHY = {}              # "몰:상품ID" -> 급상승 이유 문장들(build_growth.rising_reasons)
 # 몰별 OG 이미지를 만들었는지(키 -> 이미지 주소). page()가 og:image로 쓴다.
 OG_READY = {}
 # 가격 관측 일수(보고용)
@@ -1106,6 +1109,10 @@ def mall_pages(index):
         month = meta.get("monthLabel") or meta.get("updatedLabel", "")
         title = cfg["title"].format(month=month, date=title_date(meta["updatedAt"]))
         desc = cfg["desc"].format(month=month)
+        # 검색 결과에서 '오늘 바뀐 내용'이 바로 보이게 설명 맨 앞에 관측일과 오늘 1위를 넣는다(매일 바뀜).
+        day = date_label(meta.get("updatedAt"))
+        if key in first_items and day:
+            desc = f"{day} 기준 1위는 {short(first_items[key], 30)}. " + desc
         tabs = cfg["tabs"] or tuple(mall["tabs"])
         canonical = f"{BASE}malls/{key}.html"
         is_vehicle = any(p.get("type") == "vehicle" for p in mall["products"].values())
@@ -1146,7 +1153,8 @@ def mall_pages(index):
         price_note = " · 차종별 판매 대수(도매 기준)" if is_vehicle else " · 관측 당시 표시가"
         og_url, og_alt = mall_og(key, mall, tabs[0])
         content = (
-            f'<section class="ranking-hero"><h1>{escape(title.split(" | ")[0])}</h1>'
+            f'<section class="ranking-hero"><h1>{escape(title.split(" | ")[0])}'
+            + (f' <span class="h1-date">· {escape(day)}</span>' if day else "") + '</h1>'
             f'<p>{escape(desc)}</p>'
             f'<p>관측 시각 <time datetime="{escape(meta["updatedAt"])}">{escape(meta["updatedLabel"])} KST</time></p>'
             f'{stale_badge_html(fres.get(key))}'
@@ -1324,11 +1332,26 @@ def weekly_pages():
           '실제 결제액은 달라질 수 있으니 구매 전에 판매처에서 다시 확인하세요.</p>'
         f'<p>{mall_links}</p></section>'
     )
-    jsonld = ld_json({"@context": "https://schema.org", "@type": "WebPage", "url": BASE + path,
-                      "name": title, "description": desc, "inLanguage": "ko-KR",
-                      "datePublished": start.isoformat(), "dateModified": latest.isoformat(),
-                      "isPartOf": website_ref()})
-    page(path, title, desc, content, ranking=True, jsonld=jsonld)
+    bsm = sys.modules[__name__]
+    lead = w["drops"][0] if w["drops"] else None
+    og = (None if CHECK_MODE else build_growth.report_og(
+        bsm, wid, "주간 결산", f"이번 주 가격 내린 상품 TOP 10 ({span})",
+        ([f"1위 {lead['change'] * 100:+.0f}% · {lead['label']}", short(lead["name"], 30)] if lead else [])
+        + [f"가격 내림 {w['drop_count']}개 · 새로 진입 {w['fresh_count']}개"],
+        f"{latest.month}월 {latest.day}일 기준 · 매일 갱신"))
+    if not og and (ROOT / OG_DIR / f"report-{wid}.png").exists():
+        og = BASE + f"{OG_DIR}/report-{wid}.png"
+    og = og or OG_IMAGE
+    content = content.replace("</section>", build_growth.share_links_html(
+        BASE + path, f"이번 주 가격 내린 상품 TOP 10 ({span}) — 랭킹킹") + "</section>", 1)
+    jsonld = ld_json({"@context": "https://schema.org", "@graph": [
+        {"@type": "WebPage", "@id": BASE + path + "#page", "url": BASE + path,
+         "name": title, "description": desc, "inLanguage": "ko-KR",
+         "datePublished": start.isoformat(), "dateModified": latest.isoformat(),
+         "isPartOf": website_ref()},
+        build_growth.article_ld(bsm, BASE + path, title, desc, start.isoformat(), latest.isoformat(), og)]})
+    page(path, title, desc, content, ranking=True, jsonld=jsonld, image=og,
+         image_alt=f"이번 주 가격 내린 상품 TOP 10 ({span}) · 랭킹킹")
     LAST_MOD[path] = latest.isoformat()
 
     weeks = sorted({p.stem for p in (ROOT / "weekly").glob("*-W*.html")} | {wid}, reverse=True)
@@ -4774,6 +4797,12 @@ def rss_feed():
                 f"이번 주 가격이 내린 상품과 새로 순위에 오른 상품 정리 · {week}")
         except (ValueError, TypeError):
             continue
+    for d in _history_dates(now.date().isoformat())[:30]:
+        add(f"{HISTORY_DIR}/{d}/", f"{_history_pretty(d)} 쇼핑몰 랭킹 기록",
+            f"{d} 몰별 1등 상품·가격과 어제 대비 변화, 그날 통합 TOP 100")
+        LAST_MOD.setdefault(f"{HISTORY_DIR}/{d}/", d)
+    for m in sorted((p for p in OUTPUT if p.startswith(build_growth.REPORT_DIR + "/monthly/")), reverse=True)[:2]:
+        add(m, f"{m[-12:-8]}년 {int(m[-7:-5])}월 쇼핑몰 결산", "이번 달 가격 많이 내린·오른 상품 TOP 10과 몰별 1위")
     for week in archived_weeks()[:1]:
         add(f"{ARCHIVE_DIR}/{week}.html", f"주간 인기상품 스냅샷 ({week_label(week)})",
             "19개 쇼핑몰 + 자동차 2개 브랜드 몰별 TOP 5 주간 스냅샷")
@@ -5088,12 +5117,17 @@ def history_pages(index):
             f'<td class="num">{price_txt}</td><td>{rtxt}</td><td class="num">{ptxt}</td></tr>')
     if not rows:
         return 0
+    snap_rows = build_growth.daily_snapshot(sys.modules[__name__], index, today, write=not CHECK_MODE)
+    older = [d for d in dates if d < today]
+    if older and not CHECK_MODE:
+        build_growth.link_next_day(sys.modules[__name__], older[0], today)
     prev_links = " ".join(
         f'<a href="{escape(site_url(HISTORY_DIR + "/" + d + "/"))}">{escape(_history_pretty(d))}</a>'
         for d in dates if d != today)
     path = f"{HISTORY_DIR}/{today}/"
-    title = f"{pretty} 몰별 1등 기록 — 오늘 1위 상품·가격·어제 대비 | 랭킹킹"
-    desc = (f"{today} 기준 {MALL_COUNT_TEXT}의 몰별 1등 상품과 가격, 어제(직전 기록일) 대비 순위·가격 변화를 한 표로 정리했습니다.")
+    title = f"{pretty} 쇼핑몰 랭킹 — 몰별 1등·통합 TOP 100·어제 대비 | 랭킹킹"
+    desc = (f"{today} 기준 {MALL_COUNT_TEXT}의 몰별 1등 상품과 가격, 어제(직전 기록일) 대비 순위·가격 변화, "
+            "그날의 통합 인기상품 TOP 100을 정리해 보관합니다.")
     content = (
         f'<section class="ranking-hero"><h1>{escape(pretty)} 몰별 1등 기록</h1>'
         f'<p>{MALL_COUNT_TEXT}의 오늘 1위 상품과 가격, 어제 대비 변화를 한 표로 모았습니다. '
@@ -5107,6 +5141,9 @@ def history_pages(index):
         '<div class="cmp-table cmp-table--photos"><table><thead><tr><th scope="col">쇼핑몰</th><th scope="col">사진</th><th scope="col">오늘 1등</th>'
         '<th scope="col">가격</th><th scope="col">어제 대비</th><th scope="col">가격 변화</th></tr></thead>'
         f'<tbody>{"".join(rows)}</tbody></table></div></section>'
+        + (f'<nav class="ranking-jump" aria-label="이전 날짜"><a href="{escape(site_url(HISTORY_DIR + "/" + older[0] + "/"))}">← 전날 {escape(_history_pretty(older[0]))} 기록</a></nav>'
+           if older else "")
+        + build_growth.snapshot_html(sys.modules[__name__], snap_rows, pretty)
         + (f'<nav class="ranking-jump" aria-label="이전 날짜 기록">{prev_links}</nav>'
            if prev_links else '<p class="ranking-basis">이전 날짜 기록은 다음 날 빌드부터 여기에 쌓입니다.</p>')
         + '<section class="ranking-section"><h2>이 표 읽는 법</h2>'
@@ -5124,7 +5161,10 @@ def history_pages(index):
                 {"@type": "ListItem", "position": 1, "name": SITE, "item": BASE},
                 {"@type": "ListItem", "position": 2, "name": "날짜별 1등 기록", "item": BASE + HISTORY_DIR + "/"},
                 {"@type": "ListItem", "position": 3, "name": pretty + " 몰별 1등", "item": site_url(path)}]},
-        ],
+        ] + ([{"@type": "ItemList", "@id": site_url(path) + "#total100", "name": f"{pretty} 통합 인기상품 TOP {len(snap_rows)}",
+               "numberOfItems": len(snap_rows), "itemListOrder": "https://schema.org/ItemListOrderAscending",
+               "itemListElement": [{"@type": "ListItem", "position": r["rank"], "name": r["name"]} for r in snap_rows]}]
+             if snap_rows else []),
     })
     page(path, title, desc, content, ranking=True, jsonld=ld)
     LAST_MOD[path] = today
@@ -5190,6 +5230,8 @@ def home_rising():
             f'<span class="hr-meta"><b class="hr-up">▲{int(x["d"])}</b> {int(x["prev"])}위 → {int(x["rk"])}위'
             + (f' · <strong>{price:,}원</strong>' if price else "") + '</span>'
             + (f'<span class="hr-judge">{judge}</span>' if judge else "")
+            + (f'<span class="hr-why">{escape(RISING_WHY[key + ":" + pid][0])}</span>'
+               if RISING_WHY.get(key + ":" + pid) else "")
             + fresh_html(mall_updated(key))
             + '</span></a></li>')
     day = date_label(rising.get("updatedAt"))
@@ -5421,6 +5463,9 @@ def home():
     paths += sorted((f"weekly/{p.name}" for p in (ROOT / "weekly").glob("*-W*.html")
                      if f"weekly/{p.name}" not in OUTPUT), reverse=True)
     paths += [p for p in OUTPUT if p.startswith("weekly/") and p not in ("weekly/", SHARE_PATH)]
+    paths += sorted((p for p in OUTPUT if p.startswith(build_growth.REPORT_DIR + "/")), reverse=False)
+    paths += sorted((f"{build_growth.REPORT_DIR}/monthly/{p.name}" for p in (ROOT / build_growth.REPORT_DIR / "monthly").glob("*.html")
+                     if f"{build_growth.REPORT_DIR}/monthly/{p.name}" not in OUTPUT), reverse=True)
     paths.append("archive/")
     paths += sorted((f"archive/{p.name}" for p in (ROOT / ARCHIVE_DIR).glob("*-w*.html")
                      if f"archive/{p.name}" not in OUTPUT), reverse=True)
@@ -5494,6 +5539,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="Fail if committed snapshots are out of date")
     args = parser.parse_args()
+    CHECK_MODE = args.check
     if not args.check:
         # 원 단위가 아닌 가격(한샘 맞춤설계 '9만원대/자')을 원자료에서 먼저 바로잡는다.
         # 앱(app.js 등)·가격 신호·주간 변동이 같은 파일을 읽으므로 파일 자체를 고쳐 둔다.
@@ -5519,6 +5565,9 @@ if __name__ == "__main__":
     items_made = item_pages()   # 🧾 상품별 가격·순위 기록(상위 300)
     stale_fixed = normalize_stale_items()   # 예전 item/ 페이지도 새 색인 기준(7일+·가격 변동)에 맞춤
     weekly_pages()              # 주간 '많이 내린 10개'는 상품 기록 페이지로 이어지도록 그 뒤에 만든다
+    build_growth.monthly_report(sys.modules[__name__])   # 📊 월간 결산(report/monthly/YYYY-MM.html)
+    build_growth.report_index(sys.modules[__name__])     # 📊 결산 리포트 목록(report/)
+    RISING_WHY.update(build_growth.rising_reasons(sys.modules[__name__], write=not args.check))  # 🔥 급상승 이유
     if not args.check:
         save_item_slugs()       # 한글 주소는 한 번 정하면 그대로 쓴다(data/item-slugs.json)
     if build_row_links():
