@@ -775,7 +775,7 @@ def page(path, title, description, content, *, ranking=False, jsonld="", image=N
     og_image = image or OG_IMAGE
     og_alt = image_alt or OG_IMAGE_ALT
     nav = " ".join(link(url, label) for url, label in NAV.items() if url != path)
-    extra_css = f'\n  <link rel="stylesheet" href="{BASE}malls/rankings.css?v=12">' if ranking else ""
+    extra_css = f'\n  <link rel="stylesheet" href="{BASE}malls/rankings.css?v=13">' if ranking else ""
     body_class = ' class="mall-ranking"' if ranking else ""
     heading = "" if ranking else f"\n    <h1>{escape(title.split(' | ')[0])}</h1>"
     ld_block = f"\n  {jsonld}" if jsonld else ""
@@ -1043,25 +1043,42 @@ def _mall_faq(label, meta, stats, is_vehicle):
 
 
 def _mall_stats_html(label, stats, faq, is_vehicle):
-    """질문형 제목 + 통계 설명 + FAQ. faq가 비면 아무것도 만들지 않는다."""
+    """질문형 제목 + KPI 카드(통계) + FAQ 아코디언. faq가 비면 아무것도 만들지 않는다.
+
+    숫자·상품명은 _mall_tab_stats/_mall_faq가 만든 값만 그대로 쓴다(새로 지어내지 않는다).
+    """
     if not faq or not stats:
         return ""
-    lines = []
+    cards = []
     for x in stats:
         if not x["shown"] or not x["first_name"]:
             continue
-        line = f'{escape(x["tab_label"])}: 표시 {x["shown"]}개, 1위 {escape(x["first_name"])}({escape(x["first_value"])})'
+        figs = ""
+        note = ""
         if not is_vehicle and x["priced"]:
-            line += (f', 가격 있는 {x["priced"]}개 기준 중앙값 {won(x["median"])}'
-                     f' · 최저 {won(x["lo"])} · 최고 {won(x["hi"])}')
-        lines.append(f"<li>{line}</li>")
-    return ('<section class="ranking-section" id="stats-faq">'
-            f'<h2>{escape(label)} 랭킹 1위는 무엇일까?</h2>'
+            figs = ('<dl class="kpi-figs">'
+                    f'<div class="kpi-fig is-low"><dt>최저</dt><dd>{won(x["lo"])}</dd></div>'
+                    f'<div class="kpi-fig is-mid"><dt>가격 중앙값</dt><dd>{won(x["median"])}</dd></div>'
+                    f'<div class="kpi-fig is-high"><dt>최고</dt><dd>{won(x["hi"])}</dd></div>'
+                    '</dl>')
+            note = f'<p class="kpi-note">가격 있는 {x["priced"]}개 기준 · 관측 당시 표시가</p>'
+        cards.append(
+            '<article class="kpi-card">'
+            f'<div class="kpi-head"><span class="kpi-tab">{escape(x["tab_label"])}</span>'
+            f'<span class="kpi-count">표시 {x["shown"]}개</span></div>'
+            f'<p class="kpi-top"><span class="kpi-top-label">1위</span> '
+            f'<b class="kpi-name">{escape(x["first_name"])}</b> '
+            f'<span class="kpi-value">{escape(x["first_value"])}</span></p>'
+            f'{figs}{note}</article>')
+    return ('<section class="ranking-section mall-insight" id="stats-faq">'
+            f'<h2 class="q-heading">{escape(label)} 랭킹 1위는 무엇일까?</h2>'
             '<p class="ranking-basis">아래 통계는 이 페이지에 표시된 상품만으로 계산했습니다.'
             + ("" if is_vehicle else " 가격은 관측 당시 표시가이며 쿠폰·배송비는 포함되지 않습니다.")
             + '</p>'
-            f'<ul>{"".join(lines)}</ul>'
-            f'<h3>자주 묻는 질문</h3>{_faq_html(faq)}</section>')
+            f'<div class="kpi-grid">{"".join(cards)}</div>'
+            '<div class="faq-block">'
+            '<h3 class="faq-heading">자주 묻는 질문</h3>'
+            f'{_faq_html(faq, accordion=True)}</div></section>')
 
 
 def mall_pages(index):
@@ -2484,7 +2501,14 @@ def _hist_lowest_now(a):
     return "기록 범위 안"
 
 
-def _faq_html(items):
+def _faq_html(items, accordion=False):
+    if accordion:
+        # 아코디언 스타일(넉넉한 패딩·chevron 아이콘) — 질문·답변 글자는 그대로다.
+        return ('<div class="faq-list">'
+                + "".join(
+                    f'<details class="faq-item"><summary class="faq-q"><span>{escape(q)}</span></summary>'
+                    f'<div class="faq-a"><p>{escape(a)}</p></div></details>' for q, a in items)
+                + '</div>')
     return "".join(f"<details><summary>{escape(q)}</summary><p>{escape(a)}</p></details>" for q, a in items)
 
 
@@ -4278,11 +4302,73 @@ def _median(values):
     return vals[n // 2] if n % 2 else (vals[n // 2 - 1] + vals[n // 2]) // 2
 
 
+def _guide_short_date(text):
+    """'2026년 12월 24일 08:13' 또는 ISO 시각 → '12.24'. 없으면 빈 문자열."""
+    if not text:
+        return ""
+    m = re.search(r"(\d{1,2})월\s*(\d{1,2})일", str(text))
+    if m:
+        return f"{int(m.group(1))}.{int(m.group(2)):02d}"
+    m = re.match(r"\d{4}-(\d{2})-(\d{2})", str(text))
+    return f"{int(m.group(1))}.{int(m.group(2))}" if m else ""
+
+
+def _guide_read_min(count):
+    """상품 N개를 비교표로 훑어보는 대략 읽기 시간(분)."""
+    return max(1, math.ceil(count / 8))
+
+
+def _guide_card_html(m):
+    """허브·하단 추천에 쓰는 가이드 카드 1장."""
+    malls = "".join(f'<li>{escape(x)}</li>' for x in m["malls"])
+    pills = f'<span class="guide-pill">상품 {m["count"]}개 비교</span>'
+    pills += f'<span class="guide-pill">약 {m["read_min"]}분</span>'
+    date = _guide_short_date(m.get("updated_at"))
+    if date:
+        pills += f'<span class="guide-pill guide-pill--date">{date} 기준</span>'
+    return ('<article class="guide-card">'
+            f'<a class="guide-card-link" href="{escape(site_url(m["path"]))}">'
+            f'<span class="guide-card-top"><span class="guide-card-emoji" aria-hidden="true">{m["emoji"]}</span>'
+            f'<span class="guide-card-topic">{escape(m["topic"])}</span></span>'
+            f'<h2 class="guide-card-title">{escape(m["title"])}</h2>'
+            f'<p class="guide-card-desc">{escape(m["verdict"])}</p>'
+            f'<ul class="guide-card-malls" aria-label="비교한 몰">{malls}</ul>'
+            f'<span class="guide-card-foot">{pills}</span></a></article>')
+
+
+def _guide_mall_cards_html(groups, cheapest, median_low):
+    """가이드 상세 '몰별 한눈에 비교' — 몰별 요약 카드."""
+    cards = []
+    for g in groups:
+        flags = []
+        if g["rows"]:
+            if g is cheapest:
+                flags.append('<span class="guide-flag">최저가</span>')
+            if g is median_low:
+                flags.append('<span class="guide-flag guide-flag--median">중앙값 최저</span>')
+        is_best = bool(g["rows"]) and (g is cheapest or g is median_low)
+        low_txt = won(g["low"]) if g["rows"] else "없음"
+        med_txt = won(g["median"]) if g["rows"] else "없음"
+        href = escape(site_url("malls/" + g["key"] + ".html"))
+        cards.append(
+            f'<li class="guide-mall-card{" is-best" if is_best else ""}">'
+            '<div class="guide-mall-card-head">'
+            f'<a class="guide-mall-name" href="{href}">{escape(g["label"])}</a>'
+            f'{"".join(flags)}</div>'
+            '<dl class="guide-mall-figs">'
+            f'<div><dt>모은 상품</dt><dd>{g["count"]}개</dd></div>'
+            f'<div class="is-low"><dt>최저가</dt><dd>{low_txt}</dd></div>'
+            f'<div><dt>가격 중앙값</dt><dd>{med_txt}</dd></div>'
+            '</dl>'
+            f'<p class="guide-mall-updated">수집 {escape(g["updated"])}</p></li>')
+    return f'<ul class="guide-mall-cards">{"".join(cards)}</ul>'
+
+
 def guide_pages():
     """비교/구매 가이드 8개(guides/{slug}.html)와 목록(guides/)."""
     GUIDES_DONE.clear()
     item_index = {(m["m"], m["id"]): m["path"] for m in ITEM_MADE}
-    made = []
+    built = []
     for spec in GUIDE_SPECS:
         groups = []
         for key, tab, keywords, excludes, price_min, price_max in spec["sources"]:
@@ -4294,12 +4380,11 @@ def guide_pages():
             groups.append(dict(key=key, tab=tab, label=label, mall=mall, rows=rows,
                                count=len(rows), low=min(prices) if prices else 0,
                                median=_median(prices),
-                               updated=(mall.get("meta") or {}).get("updatedLabel") or ""))
+                               updated=(mall.get("meta") or {}).get("updatedLabel") or "",
+                               updated_at=(mall.get("meta") or {}).get("updatedAt") or ""))
         total = sum(g["count"] for g in groups)
         if total < 3 or len(groups) < 2:
             continue
-        path = f"{GUIDES_PATH}{spec['slug']}.html"
-        canonical = BASE + path
         with_rows = [g for g in groups if g["rows"]]
         cheapest = min(with_rows, key=lambda g: g["low"]) if with_rows else None
         median_low = min(with_rows, key=lambda g: g["median"]) if with_rows else None
@@ -4314,41 +4399,6 @@ def guide_pages():
                 f"{'·'.join(empty)} 랭킹에서는 이번 수집에서 {spec['topic']} 상품이 확인되지 않았습니다.")
         verdict_parts.append("구성·용량이 상품마다 달라 총액만으로 우열을 정하지 말고 아래 표에서 구성을 함께 보세요.")
         verdict = " ".join(verdict_parts)
-        summary_trs = "".join(
-            f'<tr><td>{link(f"malls/{g["key"]}.html", g["label"])}</td>'
-            f'<td class="num">{g["count"]}개</td>'
-            f'<td class="num">{won(g["low"]) if g["rows"] else "없음"}</td>'
-            f'<td class="num">{won(g["median"]) if g["rows"] else "없음"}</td>'
-            f'<td>{escape(g["updated"])}</td></tr>' for g in groups)
-        sections = []
-        for g in groups:
-            if not g["rows"]:
-                sections.append(
-                    f'<section class="ranking-section"><h2>{escape(g["label"])}에서는?</h2>'
-                    f'<p>이번 수집({escape(g["updated"])}) 랭킹에서 {escape(spec["topic"])} 상품이 '
-                    '확인되지 않았습니다. 랭킹 밖 상품이 없다는 뜻은 아니니 공식몰 검색도 함께 보세요.</p></section>')
-                continue
-            trs = []
-            for r in g["rows"]:
-                prod = r["p"]
-                item_path = item_index.get((g["key"], r["id"]))
-                name = (link(item_path, prod["name"]) if item_path
-                        else f'<a href="{app_url(g["key"], g["tab"][0] if isinstance(g["tab"], tuple) else g["tab"], r["id"])}">{escape(prod["name"])}</a>')
-                official = source(prod["productUrl"], "공식 상품") if prod.get("productUrl") else ""
-                photo = thumb_html(prod.get("image"), prod["name"], emoji=spec["emoji"],
-                                   kind="rk-thumb--sm")
-                trs.append(
-                    f'<tr><td class="num">{r["rank"]}위</td><td class="thumb">{photo}</td>'
-                    f'<td>{name}' + (f'<br><small>{official}</small>' if official else "")
-                    + f'</td><td class="num">{won(r["price"])}</td></tr>')
-            sections.append(
-                f'<section class="ranking-section"><h2>{escape(g["label"])} {escape(spec["topic"])} '
-                f'{g["count"]}개</h2>'
-                f'<p class="ranking-basis">기준: {escape(g["label"])} 랭킹 · {escape(g["updated"])} 수집 · '
-                f'최저 {won(g["low"])} · 중앙값 {won(g["median"])}</p>'
-                '<div class="cmp-table cmp-table--photos"><table><thead><tr>'
-                '<th scope="col">몰 순위</th><th scope="col">사진</th><th scope="col">상품</th>'
-                f'<th scope="col">가격</th></tr></thead><tbody>{"".join(trs)}</tbody></table></div></section>')
         faq = [
             (spec["title"], verdict),
             (f"{spec['topic']} 가격은 매일 바뀌나요?",
@@ -4356,31 +4406,115 @@ def guide_pages():
              "표시 가격은 수집 시점 기준이라 결제 금액과 다를 수 있습니다."),
             ("비교할 때 무엇을 봐야 하나요?", spec["tip"]),
         ]
-        faq_html = ('<section class="ranking-section" id="faq"><h2>자주 묻는 질문</h2>'
-                    + "".join(f'<details><summary>{escape(q)}</summary><p>{escape(a)}</p></details>'
-                              for q, a in faq) + '</section>')
         mall_names = "·".join(g["label"] for g in groups)
         title = f"{spec['title']} | 랭킹킹"
         desc = (f"{mall_names} 랭킹에서 {spec['topic']} 상품 {total}개를 모아 "
                 "몰별 최저가와 가격 중앙값, 순위 상품을 비교했습니다.")
+        updated_at = max((g["updated_at"] for g in groups if g["updated_at"]), default="")
+        built.append(dict(
+            path=f"{GUIDES_PATH}{spec['slug']}.html", spec=spec, groups=groups,
+            with_rows=with_rows, cheapest=cheapest, median_low=median_low, verdict=verdict,
+            faq=faq, total=total, mall_names=mall_names, title=title, desc=desc,
+            updated_at=updated_at))
+    if not built:
+        return []
+    made = [dict(path=b["path"], slug=b["spec"]["slug"], title=b["spec"]["title"],
+                 topic=b["spec"]["topic"], emoji=b["spec"]["emoji"], count=b["total"],
+                 verdict=b["verdict"], malls=[g["label"] for g in b["groups"]],
+                 updated_at=b["updated_at"], read_min=_guide_read_min(b["total"]))
+            for b in built]
+
+    for i, b in enumerate(built):
+        spec = b["spec"]
+        groups = b["groups"]
+        path = b["path"]
+        canonical = BASE + path
+        verdict = b["verdict"]
+        faq = b["faq"]
+        others = [m for m in made if m["slug"] != spec["slug"]]
+        rot = i % len(others) if others else 0
+        top_others = (others[rot:] + others[:rot])[:4]
+        other_pills = "".join(
+            f'<a class="guide-other-pill" href="{escape(site_url(m["path"]))}">'
+            f'<span aria-hidden="true">{m["emoji"]}</span> {escape(m["topic"])}</a>'
+            for m in top_others)
+        toc_links = ['<a href="#compare">몰별 한눈에 비교</a>']
+        toc_links += [f'<a href="#mall-{escape(g["key"])}">{escape(g["label"])}</a>' for g in groups]
+        toc_links.append('<a href="#faq">자주 묻는 질문</a>')
+        sections = []
+        for g in groups:
+            if not g["rows"]:
+                sections.append(
+                    f'<section class="ranking-section guide-mall" id="mall-{escape(g["key"])}">'
+                    f'<h2>{escape(g["label"])}에서는?</h2>'
+                    '<div class="guide-empty">'
+                    f'<p>이번 수집({escape(g["updated"])}) 랭킹에서 {escape(spec["topic"])} 상품이 '
+                    '확인되지 않았습니다. 랭킹 밖 상품이 없다는 뜻은 아니니 공식몰 검색도 함께 보세요.</p>'
+                    f'<p><a href="{escape(site_url("malls/" + g["key"] + ".html"))}">'
+                    f'{escape(g["label"])} 랭킹 보기 →</a></p></div></section>')
+                continue
+            rows_html = []
+            for r in g["rows"]:
+                prod = r["p"]
+                item_path = item_index.get((g["key"], r["id"]))
+                tab0 = g["tab"][0] if isinstance(g["tab"], tuple) else g["tab"]
+                name = (link(item_path, prod["name"]) if item_path
+                        else f'<a href="{app_url(g["key"], tab0, r["id"])}">{escape(prod["name"])}</a>')
+                official = source(prod["productUrl"], "공식 상품") if prod.get("productUrl") else ""
+                photo = thumb_html(prod.get("image"), prod["name"], emoji=spec["emoji"],
+                                   kind="rk-thumb--sm")
+                rows_html.append(
+                    '<li class="guide-product">'
+                    f'<span class="guide-rank" aria-label="{r["rank"]}위"><b>{r["rank"]}</b><small>위</small></span>'
+                    f'{photo}'
+                    f'<div class="guide-product-main">{name}'
+                    + (f'<p class="guide-product-src">{official}</p>' if official else "")
+                    + '</div>'
+                    f'<strong class="guide-product-price">{won(r["price"])}</strong></li>')
+            sections.append(
+                f'<section class="ranking-section guide-mall" id="mall-{escape(g["key"])}">'
+                f'<h2>{escape(g["label"])} {escape(spec["topic"])} {g["count"]}개</h2>'
+                f'<p class="ranking-basis">기준: {escape(g["label"])} 랭킹 · {escape(g["updated"])} 수집</p>'
+                '<ul class="guide-chip-list">'
+                f'<li class="is-low"><span>최저</span><b>{won(g["low"])}</b></li>'
+                f'<li><span>중앙값</span><b>{won(g["median"])}</b></li>'
+                f'<li><span>수집</span>{escape(g["updated"])}</li></ul>'
+                f'<ol class="guide-products">{"".join(rows_html)}</ol></section>')
+        more_cards = "".join(_guide_card_html(m) for m in top_others)
         content = (
-            f'<section class="ranking-hero"><h1>{spec["emoji"]} {escape(spec["title"])}</h1>'
-            f'<p><strong>{escape(verdict)}</strong></p>'
-            f'<p>{escape(spec["tip"])}</p>'
-            f'<p class="rk-stats"><span><b>{total}</b>개 상품 비교</span>'
-            f'<span>비교 몰 <b>{escape(mall_names)}</b></span></p>'
+            '<section class="ranking-hero guide-detail-hero">'
+            '<p class="guide-kicker">비교/구매 가이드</p>'
+            f'<h1>{spec["emoji"]} {escape(spec["title"])}</h1>'
+            '<ul class="hero-stats">'
+            f'<li><b>{b["total"]}</b>개 상품 비교</li>'
+            f'<li>비교 몰 <b>{escape(b["mall_names"])}</b></li>'
+            f'<li>약 <b>{_guide_read_min(b["total"])}분</b> 읽기</li></ul>'
             f'<p class="ranking-links">{link(GUIDES_PATH, "비교/구매 가이드 전체")} · '
             f'{link("compare/", "몰별 최저가 비교")} · {link("total.html", "통합 랭킹 TOP 100")}</p></section>'
-            '<section class="ranking-section"><h2>몰별 한눈에 비교</h2>'
-            '<div class="cmp-table"><table><thead><tr><th scope="col">몰</th>'
-            '<th scope="col">모은 상품</th><th scope="col">최저가</th><th scope="col">가격 중앙값</th>'
-            f'<th scope="col">수집</th></tr></thead><tbody>{summary_trs}</tbody></table></div></section>'
-            + "".join(sections) + faq_html)
-        page(path, title, desc, content, ranking=True, jsonld=ld_json({
+            '<section class="guide-summary-wrap">'
+            '<div class="guide-callout">'
+            '<p class="guide-callout-label">핵심 요약</p>'
+            f'<p class="guide-callout-lead"><strong>{escape(verdict)}</strong></p>'
+            f'<p class="guide-callout-tip">{escape(spec["tip"])}</p></div>'
+            f'<nav class="ranking-jump guide-toc" aria-label="가이드 목차">{"".join(toc_links)}</nav>'
+            f'<nav class="guide-other-pills" aria-label="다른 가이드"><span class="guide-other-label">다른 가이드</span>'
+            f'{other_pills}</nav></section>'
+            '<div class="guide-body">'
+            '<section class="ranking-section" id="compare"><h2>몰별 한눈에 비교</h2>'
+            f'{_guide_mall_cards_html(groups, b["cheapest"], b["median_low"])}</section>'
+            + "\n".join(sections)
+            + '<section class="ranking-section" id="faq"><h2>자주 묻는 질문</h2>'
+            + _faq_html(faq, accordion=True) + '</section>'
+            '<section class="ranking-section guide-more"><h2>다른 비교/구매 가이드</h2>'
+            f'<div class="guide-grid guide-grid--more">{more_cards}</div>'
+            f'<p class="guide-more-all"><a class="ranking-full" href="{escape(site_url(GUIDES_PATH))}">'
+            '가이드 전체 보기 →</a></p></section>'
+            '</div>')
+        page(path, b["title"], b["desc"], content, ranking=True, jsonld=ld_json({
             "@context": "https://schema.org",
             "@graph": [
                 {"@type": "CollectionPage", "@id": canonical + "#page", "url": canonical,
-                 "name": spec["title"], "description": desc, "inLanguage": "ko-KR",
+                 "name": spec["title"], "description": b["desc"], "inLanguage": "ko-KR",
                  "isPartOf": website_ref()},
                 {"@type": "BreadcrumbList", "@id": canonical + "#breadcrumb", "itemListElement": [
                     {"@type": "ListItem", "position": 1, "name": SITE, "item": BASE},
@@ -4393,20 +4527,23 @@ def guide_pages():
             ],
         }))
         LAST_MOD[path] = kst_now().date().isoformat()
-        made.append(dict(path=path, title=spec["title"], topic=spec["topic"],
-                         emoji=spec["emoji"], count=total, verdict=verdict))
-    if not made:
-        return []
-    lis = "".join(
-        f'<li><a href="{escape(site_url(m["path"]))}"><b>{m["emoji"]} {escape(m["title"])}</b> '
-        f'<span>상품 {m["count"]}개 비교</span></a></li>' for m in made)
+        GUIDES_DONE.append(dict(path=path, title=spec["title"], topic=spec["topic"],
+                                emoji=spec["emoji"], count=b["total"], verdict=verdict))
+
+    cards = "".join(_guide_card_html(m) for m in made)
     desc = (f"다이소·올리브영·코스트코 등 몰 랭킹 데이터로 만든 비교/구매 가이드 {len(made)}개입니다. "
             "립 브러시, 마스크팩, 세럼, 화장지처럼 자주 사는 상품을 몰별 최저가와 중앙값으로 비교합니다.")
     content = (
-        '<section class="ranking-hero"><h1>🧭 비교/구매 가이드</h1>'
-        '<p><strong>어디서 사는 게 좋을까? 몰 랭킹 데이터로 나란히 비교했어요.</strong></p>'
-        f'<p>가이드 {len(made)}개 · 숫자는 각 몰 랭킹 수집 데이터에서만 계산하고 매일 갱신됩니다.</p></section>'
-        f'<section class="ranking-section"><ul class="season-links">{lis}</ul></section>')
+        '<section class="ranking-hero guide-hero">'
+        '<h1>🧭 비교/구매 가이드</h1>'
+        '<p class="hero-lede"><strong>어디서 사는 게 좋을까? 몰 랭킹 데이터로 나란히 비교했어요.</strong></p>'
+        '<ul class="hero-stats">'
+        f'<li><b>{len(made)}</b>개 가이드</li>'
+        '<li><b>매일</b> 갱신</li>'
+        '<li>몰별 <b>최저가</b>·<b>중앙값</b> 비교</li></ul>'
+        '<p class="hero-note">숫자는 각 몰 랭킹 수집 데이터에서만 계산하고 매일 갱신됩니다.</p></section>'
+        '<section class="ranking-section guide-hub" aria-label="비교/구매 가이드 목록">'
+        f'<div class="guide-grid">{cards}</div></section>')
     page(GUIDES_PATH, "비교/구매 가이드 — 어디서 사는 게 좋을까? | 랭킹킹", desc, content,
          ranking=True, jsonld=ld_json({
              "@context": "https://schema.org",
@@ -4414,7 +4551,6 @@ def guide_pages():
              "url": BASE + GUIDES_PATH, "name": "비교/구매 가이드", "description": desc,
              "inLanguage": "ko-KR", "isPartOf": website_ref()}))
     LAST_MOD[GUIDES_PATH] = kst_now().date().isoformat()
-    GUIDES_DONE.extend(made)
     return made
 
 
