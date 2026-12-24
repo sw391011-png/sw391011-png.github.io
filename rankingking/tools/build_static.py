@@ -4981,12 +4981,13 @@ def build_og_images(dry_run=False):
     return OG_READY
 
 
-def home_thumb(image, alt, eager):
+def home_thumb(image, alt, eager, high=False):
     url = image_url(image)
     if not url:
         return '<div class="thumb noimg"></div>'
     return (f'<div class="thumb"><img src="{escape(url)}" alt="{escape(short(str(alt or "상품"), 80))}" '
             f'width="320" height="320" loading="{"eager" if eager else "lazy"}" decoding="async" '
+            + ('fetchpriority="high" ' if high else "") +
             "referrerpolicy=\"no-referrer\" onerror=\"this.onerror=null;this.parentNode.classList.add('noimg');this.remove()\"></div>")
 
 
@@ -5011,7 +5012,7 @@ def home_hero(mall):
         '<section class="home-hero" id="homeHero" aria-labelledby="homeHeroTitle">\n'
         '  <p class="hh-kicker">🔥 오늘 다이소 1등</p>\n'
         f'  <div class="hh-card"><a class="hh-link" href="{href}">'
-        f'{home_thumb(p.get("image"), p.get("name"), True)}'
+        f'{home_thumb(p.get("image"), p.get("name"), True, high=True)}'
         f'<span class="hh-rank">{rank}위</span>'
         f'<span class="hh-body">'
         f'<h2 id="homeHeroTitle">{name}</h2>'
