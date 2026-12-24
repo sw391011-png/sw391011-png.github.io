@@ -996,6 +996,70 @@ def season_gift_links_html(key, day=None):
             '<h2>지금 많이 찾는 선물·시즌 랭킹</h2>' + "".join(lines) + "</section>")
 
 
+
+def _mall_tab_stats(mall, tabs):
+    """P0 통계: 화면에 표시되는 상위 TOP_N개만 센다(탭 합산 금지, 겹침 때문)."""
+    stats = []
+    for tab_key in tabs:
+        tab = mall["tabs"][tab_key]
+        items = tab["items"][:TOP_N]
+        prods = [mall["products"].get(it["id"]) for it in items]
+        prices = sorted(num(x.get("price")) for x in prods
+                        if x and x.get("type") != "vehicle" and num(x.get("price")) > 0)
+        n = len(prices)
+        median = None if not n else (prices[n // 2] if n % 2
+                                     else round((prices[n // 2 - 1] + prices[n // 2]) / 2))
+        first_it = min(items, key=lambda it: int(it["rank"])) if items else None
+        first_p = mall["products"].get(first_it["id"]) if first_it else None
+        stats.append(dict(
+            tab_label=tab["label"], shown=len(items), priced=n, median=median,
+            lo=prices[0] if n else None, hi=prices[-1] if n else None,
+            first_name=(first_p or {}).get("name") or "",
+            first_value=value_label(first_p) if first_p else "",
+            basis=tab.get("basis") or mall["meta"]["basis"]))
+    return stats
+
+
+def _mall_faq(label, meta, stats, is_vehicle):
+    """화면 FAQ와 FAQPage 스키마가 공유하는 (질문, 답변). 숫자는 데이터에서만."""
+    if not stats or not stats[0]["shown"] or not stats[0]["first_name"]:
+        return []
+    s0, when = stats[0], f'{meta["updatedLabel"]} KST'
+    faq = [(f'{label} {s0["tab_label"]} 1위는 무엇인가요?',
+            f'{when} 관측 기준 1위는 {s0["first_name"]}({s0["first_value"]})입니다.')]
+    if not is_vehicle and s0["priced"]:
+        faq.append((f'{label} {s0["tab_label"]} 상위 상품 가격대는 얼마인가요?',
+                    f'이 페이지에 표시된 {s0["shown"]}개 중 가격 있는 {s0["priced"]}개 기준 '
+                    f'중앙값 {won(s0["median"])}, 최저 {won(s0["lo"])}, 최고 {won(s0["hi"])}입니다. '
+                    '관측 당시 표시가이며 쿠폰·배송비는 포함되지 않습니다.'))
+    bases = {x["basis"] for x in stats}
+    faq.append((f'{label} 순위는 어떤 기준인가요?',
+                stats[0]["basis"] if len(bases) == 1
+                else "탭마다 다릅니다. " + " / ".join(f'{x["tab_label"]}: {x["basis"]}' for x in stats)))
+    faq.append(("언제 관측한 순위인가요?",
+                f'{when}에 관측한 값입니다. 가격은 관측 당시 표시가입니다.'))
+    return faq
+
+
+def _mall_stats_html(label, stats, faq, is_vehicle):
+    """질문형 제목 + 통계 설명 + FAQ. faq가 비면 아무것도 만들지 않는다."""
+    if not faq or not stats:
+        return ""
+    lines = []
+    for x in stats:
+        line = f'{escape(x["tab_label"])}: 표시 {x["shown"]}개, 1위 {escape(x["first_name"])}({escape(x["first_value"])})'
+        if not is_vehicle and x["priced"]:
+            line += (f', 가격 있는 {x["priced"]}개 기준 중앙값 {won(x["median"])}'
+                     f' · 최저 {won(x["lo"])} · 최고 {won(x["hi"])}')
+        lines.append(f"<li>{line}</li>")
+    return ('<section class="ranking-section" id="stats-faq">'
+            f'<h2>오늘 {escape(label)} 랭킹 1위는 무엇일까?</h2>'
+            '<p class="ranking-basis">아래 통계는 이 페이지에 표시된 상품만으로 계산했습니다. '
+            '가격은 관측 당시 표시가이며 쿠폰·배송비는 포함되지 않습니다.</p>'
+            f'<ul>{"".join(lines)}</ul>'
+            f'<h3>자주 묻는 질문</h3>{_faq_html(faq)}</section>')
+
+
 def mall_pages(index):
     fres = freshness()
     rise_map = {}
@@ -1023,6 +1087,9 @@ def mall_pages(index):
         desc = cfg["desc"].format(month=month)
         tabs = cfg["tabs"] or tuple(mall["tabs"])
         canonical = f"{BASE}malls/{key}.html"
+        is_vehicle = any(p.get("type") == "vehicle" for p in mall["products"].values())
+        mall_stats = _mall_tab_stats(mall, tabs)
+        mall_faq = _mall_faq(label, meta, mall_stats, is_vehicle)
         sections = []
         jump_links = []
         rh = rank_history(key)
@@ -1055,7 +1122,6 @@ def mall_pages(index):
             for other in MALLS if other != key
         ]
         notes = market_notes_label()
-        is_vehicle = any(p.get("type") == "vehicle" for p in mall["products"].values())
         price_note = " · 차종별 판매 대수(도매 기준)" if is_vehicle else " · 관측 당시 표시가"
         og_url, og_alt = mall_og(key, mall, tabs[0])
         content = (
@@ -1074,6 +1140,7 @@ def mall_pages(index):
             + '</section>'
             + season_gift_links_html(key)
             + (vehicle_compare_html(key) if key in ("kia", "hyundai") else "")
+            + _mall_stats_html(label, mall_stats, mall_faq, is_vehicle)
             + "\n    ".join(sections)
             + f'<section><h2>구매 전에 볼 항목</h2><p>{escape(cfg["tip"])}</p>'
             f'<p>{link("weekly/", "이번 주 가격 내린 상품·새로 뜬 상품")} · {link("market-notes.html", notes)} · '
@@ -1094,7 +1161,11 @@ def mall_pages(index):
                      {"@type": "ListItem", "position": 2, "name": "몰별 인기 랭킹", "item": BASE + "#malls"},
                      {"@type": "ListItem", "position": 3, "name": label, "item": canonical}]},
                 mall_item_list(key, mall, tabs[0], mall["tabs"][tabs[0]], canonical, label),
-            ] + ([{
+            ] + ([{"@type": "FAQPage", "@id": canonical + "#faq",
+                    "mainEntity": [{"@type": "Question", "name": q,
+                                    "acceptedAnswer": {"@type": "Answer", "text": a}}
+                                   for q, a in mall_faq]}] if mall_faq else [])
+            + ([{
                 "@type": "ItemList", "@id": canonical + "#cars",
                 "name": "기아·현대자동차 국내 판매 대수 비교",
                 "numberOfItems": len(vehicle_rows()),
