@@ -84,6 +84,9 @@
      빠지지 않게 짝꿍(피클→클로드, 하크→으악이, 그록→제미나이)이 처음부터 같이 맡는다.
      지킴이: 10분 안에 답이 없는 멤버는 한 번 다시 부르고, 25분이 지나도 없으면 짝꿍이 대신 이어받는다. 다 모이면 으악이가 최종본.
      작전 기록은 ops/<OP>.json에 남아 연결기(Actions)도 같은 규칙으로 지키고, 답을 한 파일(종합.md)로 모은다.
+   · v81: 📊 한도 현황 — 단톡 첫 화면에 7명과 자비스 두뇌(Gemini)·영상 클립 한도를 한눈에. 출처를 나눠 보여 준다:
+     ✅ 확인됨(VM status.json, 이 기기의 Gemini 호출 결과) · 🔎 추정(최근 24시간 방 글의 한도·휴가·로그인 실패 신호) · ❔ 알 수 없음(외부 앱).
+     오늘 답한 수도 함께 보여 준다. 남은 양(숫자)은 각 서비스가 알려 주지 않아 표시하지 않는다.
      3분 동안 말이 없으면 통화를 마친다. 통화 중엔 화면 꺼짐 방지(Wake Lock). 다시 들을 땐 권한 확인을 건너뛰어 빠르다.
      빠른 대화(v75)나 통화 중이면 Dot 모드에서도 자동 전송. 받아쓰기 보정에 「자비스야」 부름말·하상슈 변형 추가.
    · v80: 단톡 동화방 입력창 옆 「📖 동화」 버튼으로 연다.
@@ -630,6 +633,7 @@
       return;
     }
     empty.hidden = true;
+    renderLimitBoard();
     box.innerHTML = list.map(function (r) {
       var typing = r.typing && r.typing.length ? r.typing : null;
       var preview = typing ? (typing.join(', ') + '가 입력 중…') : (r.lastText || '아직 대화가 없어요');
@@ -4207,6 +4211,92 @@
     }).catch(function () { S.status = null; });
   }
 
+  /* ── v80: 📊 한도 현황 ─────────────────────────────────────────── */
+  var GEM_USAGE_KEY = 'aico80_gem_usage', LIMIT_SCAN_MS = 300000;
+  function geminiUsageNote(ok, model, status, code) {
+    try {
+      var day = kstTodayKey(), u = lsjson(GEM_USAGE_KEY, {}) || {};
+      if (u.day !== day) u = { day: day, calls: 0, fails: 0 };
+      u.calls++; if (!ok) u.fails++;
+      u.last = { ok: !!ok, at: Date.now(), model: model || '', status: status || 0, code: code || '' };
+      if (!ok && status === 429) u.limitAt = Date.now();
+      if (ok) u.okAt = Date.now();
+      lsset(GEM_USAGE_KEY, JSON.stringify(u));
+    } catch (e) {}
+    if (typeof renderLimitBoard === 'function' && S.tab === 'chat' && !S.room) renderLimitBoard();
+  }
+  var limitScanState = { at: 0, busy: false, sig: {}, replies: {}, video: null };
+  var LIMIT_RE = /(한도(를)?\s*(초과|소진|다\s*(썼|써)|넘었)|사용량을 다|로그인 실패|휴가 중|답을 못 해요)/;
+  function limitScan(force) {
+    if (!S.token || limitScanState.busy || (!force && Date.now() - limitScanState.at < LIMIT_SCAN_MS) || !(S.rooms && S.rooms.length)) return Promise.resolve();
+    limitScanState.busy = true;
+    var since = new Date(Date.now() - 24 * 3600000).toISOString(), today = kstTodayKey();
+    return Promise.all(S.rooms.map(function (r) { return gh('/repos/' + REPO + '/issues/' + r.number + '/comments?per_page=100&since=' + encodeURIComponent(since)).catch(function () { return []; }); }))
+      .then(function (lists) {
+        var sig = {}, replies = {}, video = null;
+        lists.forEach(function (list) {
+          (list || []).forEach(function (c) {
+            var b = String(c.body || ''), t = Date.parse(c.created_at || '') || 0;
+            var who = (/^\s*\[from:([^\]]+)\]/.exec(b) || [])[1] || '';
+            var me = TEAM_ORDER.filter(function (m) { return TEAM_INFO[m].from.some(function (n) { return n.toLowerCase() === who.trim().toLowerCase(); }); })[0];
+            if (me && kstDateKeyOf(t) === today) replies[me] = (replies[me] || 0) + 1;
+            if (/(영상|클립)[^\n]{0,8}한도/.test(b) && /(소진|막혔|0개|다 차|다 썼)/.test(b) && (!video || t > video.at)) video = { at: t, text: oneLine(b.replace(/^\s*\[[^\]]+\]\s*/, ''), 80) };
+            if (!LIMIT_RE.test(b)) return;
+            TEAM_ORDER.forEach(function (m) {
+              var hit = TEAM_INFO[m].from.some(function (n) { return b.indexOf(n + '가 지금 답을 못') >= 0 || b.indexOf(n + '이 지금 답을 못') >= 0 || b.indexOf(n + '가 휴가') >= 0 || b.indexOf(n + '이 휴가') >= 0 || new RegExp(n + '[^\\n]{0,12}(한도|로그인 실패)').test(b); }) || (me === m && /(한도(를)?\s*(초과|소진|다\s*(썼|써))|사용량을 다|로그인 실패)/.test(b));
+              if (hit && (!sig[m] || t > sig[m].at)) sig[m] = { at: t, why: /로그인/.test(b) ? '로그인 실패' : /휴가/.test(b) ? '휴가' : '한도', text: oneLine(b.replace(/^\s*\[[^\]]+\]\s*/, ''), 70) };
+            });
+          });
+        });
+        limitScanState.sig = sig; limitScanState.replies = replies; limitScanState.video = video; limitScanState.at = Date.now();
+      }).catch(function () {}).then(function () { limitScanState.busy = false; if (S.tab === 'chat' && !S.room) renderLimitBoard(); });
+  }
+  function kstDateKeyOf(ms) { var p = kstNowParts(ms); return p.y + '-' + pad(p.m) + '-' + pad(p.d); }
+  function hhmmOf(ms) { var p = kstNowParts(ms); return pad(p.hh) + ':' + pad(p.mm); }
+  /* 한 줄: 멤버별 상태와 출처(✅ 확인됨 · 🔎 추정 · ❔ 알 수 없음) */
+  function limitRows() {
+    var st = S.status || {}, mem = st.members || {}, rows = [], sig = limitScanState.sig || {}, rep = limitScanState.replies || {};
+    var KEY = { claude: 'claude', antigravity: 'gemini', bird: 'gpt' };
+    TEAM_ORDER.forEach(function (m) {
+      var inf = TEAM_INFO[m], r = { id: m, name: inf.name, state: '', src: '', tone: 'ok', today: rep[m] || 0 };
+      var v = KEY[m] ? String(st[KEY[m]] || '') : '';
+      var recent = sig[m] && Date.now() - sig[m].at < 12 * 3600000 ? sig[m] : null;
+      if (v && v !== 'active') { r.state = (v === 'vacation' ? '쉬는 중' : v) + (st.reason ? ' · ' + oneLine(st.reason, 30) : ''); r.src = '✅'; r.tone = 'bad'; }
+      else if (recent) { r.state = recent.why + ' 신호 ' + hhmmOf(recent.at); r.src = '🔎'; r.tone = 'warn'; r.note = recent.text; }
+      else if (!inf.vm) { r.state = '외부 앱이라 확인할 방법이 없어요'; r.src = '❔'; r.tone = 'unk'; }
+      else if (v === 'active' || (m === 'muse' && st.worker && st.worker.status === 'running')) { r.state = '사용 가능'; r.src = '✅'; }
+      else { r.state = '상태 정보 없음'; r.src = '❔'; r.tone = 'unk'; }
+      var mk = inf.from.filter(function (n) { return mem[n]; })[0];
+      if (mk && mem[mk].last_activity_at) r.last = Date.parse(mem[mk].last_activity_at) || 0;
+      rows.push(r);
+    });
+    var u = lsjson(GEM_USAGE_KEY, {}) || {}, g = { id: 'gemini-key', name: '자비스 두뇌 (Gemini)', today: u.day === kstTodayKey() ? u.calls || 0 : 0, src: '✅', tone: 'ok' };
+    if (!geminiKey()) { g.state = '키 없음 · 규칙 모드'; g.tone = 'unk'; g.src = '❔'; }
+    else if (u.day === kstTodayKey() && u.limitAt && (!u.okAt || u.limitAt > u.okAt)) { g.state = '무료 한도 넘음 ' + hhmmOf(u.limitAt) + ' · 잠시 뒤 풀려요'; g.tone = 'bad'; }
+    else if (u.last && !u.last.ok && u.day === kstTodayKey()) { g.state = '마지막 호출 실패 ' + hhmmOf(u.last.at) + (u.last.status ? ' (HTTP ' + u.last.status + ')' : ''); g.tone = 'warn'; }
+    else if (u.okAt && u.day === kstTodayKey()) g.state = '정상 · 마지막 ' + hhmmOf(u.okAt);
+    else { g.state = '오늘 아직 안 씀'; g.tone = 'unk'; }
+    g.unit = '번 호출';
+    rows.push(g);
+    var vd = limitScanState.video;
+    rows.push(vd && Date.now() - vd.at < 7 * 86400000 ? { id: 'video', name: '영상 클립 (주간)', state: '소진 신호 ' + kstDateKeyOf(vd.at).slice(5) + ' ' + hhmmOf(vd.at), src: '🔎', tone: 'warn', note: vd.text } : { id: 'video', name: '영상 클립 (주간)', state: '최근 소진 신호 없음', src: '🔎', tone: 'ok' });
+    return rows;
+  }
+  function renderLimitBoard() {
+    var box = $('limitBoard'); if (!box) return;
+    if (!S.token) { box.hidden = true; return; }
+    box.hidden = false;
+    var rows = limitRows(), bad = rows.filter(function (r) { return r.tone === 'bad' || r.tone === 'warn'; }).length;
+    var open = box.querySelector('details') ? box.querySelector('details').open : ls('aico80_limit_open', '0') === '1';
+    box.innerHTML = '<details class="limit-card"' + (open ? ' open' : '') + '><summary><b>📊 한도 현황</b><small>' + (bad ? bad + '곳 확인 필요' : '모두 괜찮아 보여요') + (limitScanState.at ? ' · ' + hhmmOf(limitScanState.at) + ' 확인' : '') + '</small></summary>' +
+      '<ul class="limit-list">' + rows.map(function (r) {
+        return '<li class="lim-' + r.tone + '"><span class="lim-src" title="' + (r.src === '✅' ? '확인됨' : r.src === '🔎' ? '방 글로 추정' : '알 수 없음') + '">' + r.src + '</span><b>' + esc(r.name) + '</b><span class="lim-state">' + esc(r.state) +
+          (r.note ? '<small>' + esc(r.note) + '</small>' : '') + '</span><span class="lim-today">' + (r.id === 'video' ? '' : '오늘 ' + (r.today || 0) + (r.unit || '개 답')) + '</span></li>';
+      }).join('') + '</ul><p class="muted small">✅ 확인됨(VM 상태 파일·이 기기의 Gemini 호출) · 🔎 추정(최근 24시간 방 글) · ❔ 알 수 없음. 남은 양 숫자는 각 서비스가 알려 주지 않아 보여 줄 수 없어요.</p>' +
+      '<button type="button" class="btn sm ghost" id="btnLimitRefresh">⟳ 다시 확인</button></details>';
+    var d = box.querySelector('details'); if (d) d.addEventListener('toggle', function () { lsset('aico80_limit_open', d.open ? '1' : '0'); });
+    var rb = $('btnLimitRefresh'); if (rb) rb.onclick = function () { rb.disabled = true; Promise.resolve(loadStatus()).then(function () { return limitScan(true); }).then(renderLimitBoard); };
+  }
   /* ── 폴링 ─────────────────────────────────────────────── */
   var pollTimer = null, lastStatusAt = 0;
   function tick() {
@@ -4242,6 +4332,7 @@
       loadStatus().then(function () {
         if (S.tab === 'members') { loadBridge(false); loadTasks(false); loadArtifacts(false); renderMembers(false); }
         if (S.room) renderRoomHead();
+        else if (S.tab === 'chat') { renderLimitBoard(); limitScan(false); }
       });
     }
   }
@@ -6121,6 +6212,7 @@
       });
     }
     function finish(e) {
+      geminiUsageNote(false, order[idx], Number((e && e.status) || 0), e && e.code);
       e.geminiAttempts = attempts.slice();
       e.geminiAllTried = (attempts.length >= order.length);
       e.geminiMs = Date.now() - t0;
@@ -6129,7 +6221,7 @@
     function tryModel() {
       var model = order[idx];
       return tryBody(model, body).then(function (data) {
-        remember(model);
+        remember(model); geminiUsageNote(true, model, 200);
         return { data: data, model: model, attempts: attempts.slice(), ms: Date.now() - t0 };
       }).catch(function (e) {
         attempts.push({ model: model, status: Number((e && e.status) || 0), code: (e && e.code) || '' });
@@ -7525,7 +7617,8 @@
     jarvisIsHangup: jarvisIsHangup, jarvisVoiceHangup: jarvisVoiceHangup,
     jarvisTeamOn: jarvisTeamOn, jarvisSingleAsk: jarvisSingleAsk, jarvisTeamTemplate: jarvisTeamTemplate, jarvisTeamPlanAi: jarvisTeamPlanAi, jarvisTeamStart: jarvisTeamStart, jarvisTeamDeliver: jarvisTeamDeliver,
     jarvisTeamCheck: jarvisTeamCheck, jarvisTeamOut: jarvisTeamOut, jarvisTeamCoverOf: jarvisTeamCoverOf, jarvisTeamSeen: jarvisTeamSeen, jarvisTeamState: jarvisTeamState, jarvisTeamOps: jarvisTeamOps, jarvisTeamStartText: jarvisTeamStartText, jarvisTeamWatch: jarvisTeamWatch, TEAM_ORDER: TEAM_ORDER,
-    APP_VERSION: 'v80'
+    limitRows: limitRows, limitScan: limitScan, renderLimitBoard: renderLimitBoard, geminiUsageNote: geminiUsageNote,
+    APP_VERSION: 'v81'
   };
 
   /* v64: 서비스 워커 자동 최신화 — 새 워커가 활성화(controllerchange)되면 한 번만 안전하게 새로고침.
@@ -7550,7 +7643,7 @@
           location.reload();
         });
       }
-      navigator.serviceWorker.register('sw.js?v=79', { updateViaCache: 'none' }).then(function (reg) {
+      navigator.serviceWorker.register('sw.js?v=81', { updateViaCache: 'none' }).then(function (reg) {
         try { if (reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' }); } catch (e) {}
         try { reg.update(); } catch (e) {}
         if (reg.addEventListener) {
