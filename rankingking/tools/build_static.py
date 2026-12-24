@@ -3984,6 +3984,8 @@ def daiso_beauty_rows():
         cat = prod.get("category") or {}
         if cat.get("large") != "뷰티/위생" or cat.get("middle") == "마스크":
             continue
+        if any(k in name for k in ("생리대", "위생패드", "팬티라이너", "아이스크림")):
+            continue
         price = num(prod.get("price"))
         if not 0 < price <= 5000:
             continue
