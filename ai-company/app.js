@@ -86,6 +86,7 @@
      작전 기록은 ops/<OP>.json에 남아 연결기(Actions)도 같은 규칙으로 지키고, 답을 한 파일(종합.md)로 모은다.
      3분 동안 말이 없으면 통화를 마친다. 통화 중엔 화면 꺼짐 방지(Wake Lock). 다시 들을 땐 권한 확인을 건너뛰어 빠르다.
      빠른 대화(v75)나 통화 중이면 Dot 모드에서도 자동 전송. 받아쓰기 보정에 「자비스야」 부름말·하상슈 변형 추가.
+   · v80: 단톡 동화방 입력창 옆 「📖 동화」 버튼으로 연다.
    ========================================================================= */
 (function () {
   'use strict';
@@ -545,7 +546,7 @@
     S.tab = tab;
     var appEl = document.querySelector('.app');
     if (appEl) appEl.classList.toggle('wide', tab === 'members');
-    var views = { chat: 'view-chat', artifacts: 'view-artifacts', story: 'view-story', work: 'view-work', members: 'view-members', settings: 'view-settings' };
+    var views = { chat: 'view-chat', artifacts: 'view-artifacts', work: 'view-work', members: 'view-members', settings: 'view-settings' };
     Object.keys(views).forEach(function (k) { $(views[k]).classList.toggle('active', k === tab); });
     var btns = document.querySelectorAll('.tabbar button');
     for (var i = 0; i < btns.length; i++) btns[i].classList.toggle('active', btns[i].dataset.tab === tab);
@@ -742,6 +743,8 @@
   function renderRoomHead() {
     if (!S.room) return;
     $('roomTitle').textContent = S.room.title || ('방 ' + S.room.number);
+    // 동화방에서만 「📖 동화」 버튼을 보여 준다
+    var sb = $('btnStory'); if (sb) sb.hidden = !(/동화/.test(S.room.title || '') && window.__story);
     var st = $('roomStatus');
     var typing = S.room.typing || [];
     if (typing.length) {
@@ -7290,6 +7293,7 @@
     });
     $('themeBtn').onclick = cycleTheme;
     $('roomBack').onclick = closeRoom;
+    if ($('btnStory')) $('btnStory').onclick = function () { if (window.__story) window.__story.open(); };
     $('msgs').addEventListener('scroll', function () {
       if (this.scrollTop < 80) loadOlder();
     });
@@ -7516,7 +7520,7 @@
     jarvisIsHangup: jarvisIsHangup, jarvisVoiceHangup: jarvisVoiceHangup,
     jarvisTeamOn: jarvisTeamOn, jarvisSingleAsk: jarvisSingleAsk, jarvisTeamTemplate: jarvisTeamTemplate, jarvisTeamPlanAi: jarvisTeamPlanAi, jarvisTeamStart: jarvisTeamStart, jarvisTeamDeliver: jarvisTeamDeliver,
     jarvisTeamCheck: jarvisTeamCheck, jarvisTeamOut: jarvisTeamOut, jarvisTeamCoverOf: jarvisTeamCoverOf, jarvisTeamSeen: jarvisTeamSeen, jarvisTeamState: jarvisTeamState, jarvisTeamOps: jarvisTeamOps, jarvisTeamStartText: jarvisTeamStartText, jarvisTeamWatch: jarvisTeamWatch, TEAM_ORDER: TEAM_ORDER,
-    APP_VERSION: 'v79'
+    APP_VERSION: 'v80'
   };
 
   /* v64: 서비스 워커 자동 최신화 — 새 워커가 활성화(controllerchange)되면 한 번만 안전하게 새로고침.
