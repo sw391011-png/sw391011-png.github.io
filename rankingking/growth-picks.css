@@ -1,0 +1,38 @@
+/* 부모 홈 도구와 독립적으로 사용하는 추천 UI */
+#rkGrowthPicks {min-width:0; color:inherit}
+#rkGrowthPicks .rk-growth-picks__intro,
+#rkGrowthPicks .rk-growth-picks__status,
+#rkGrowthPicks .rk-growth-picks__note {margin:0 0 .7rem;font-size:.85rem;line-height:1.55;overflow-wrap:anywhere}
+#rkGrowthPicks .rk-growth-picks__controls {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:.8rem 0}
+#rkGrowthPicks .rk-growth-picks__tab,
+#rkGrowthPicks .rk-growth-picks__retry {
+  border:1px solid #a6b1c6;border-radius:.65rem;background:#fff;color:#273653;font:inherit;font-size:.84rem;
+  font-weight:700;min-height:44px;padding:6px 3px;cursor:pointer;white-space:normal;overflow-wrap:anywhere
+}
+#rkGrowthPicks .rk-growth-picks__tab[aria-pressed=true] {background:#3157e8;color:#fff;border-color:#3157e8}
+#rkGrowthPicks .rk-growth-picks__retry {padding:6px 12px;margin-top:.4rem}
+#rkGrowthPicks [hidden] {display:none!important}
+#rkGrowthPicks .rk-growth-picks__list {list-style:none;padding:0;margin:.5rem 0!important;display:flex;flex-direction:column;gap:8px}
+#rkGrowthPicks .rk-growth-picks__item {
+  min-width:0;padding:12px;border:1px solid #d9e1ef;border-radius:.7rem;background:#fff;color:#18263e;
+  display:grid;grid-template-columns:minmax(0,1fr) fit-content(45%);gap:8px;align-items:center
+}
+#rkGrowthPicks .rk-growth-picks__body,
+#rkGrowthPicks .rk-growth-picks__facts {min-width:0;overflow-wrap:anywhere;word-break:normal}
+#rkGrowthPicks .rk-growth-picks__name {
+  display:inline-block;font-size:.92rem;font-weight:700;line-height:1.5;color:#243c9b;
+  text-decoration:underline;text-underline-offset:2px;padding:.3rem 0;min-height:44px
+}
+#rkGrowthPicks .rk-growth-picks__meta,
+#rkGrowthPicks .rk-growth-picks__category {margin:2px 0 0;color:#45556c;font-size:.74rem;line-height:1.45}
+#rkGrowthPicks .rk-growth-picks__facts {display:flex;flex-direction:column;gap:4px;align-items:flex-end;text-align:right}
+#rkGrowthPicks .rk-growth-picks__price {font-size:.91rem;color:#18263e;line-height:1.3}
+#rkGrowthPicks .rk-growth-picks__change {color:#1d4b36;background:#e9f5ef;padding:3px 5px;border-radius:.35rem;font-size:.73rem;font-weight:700}
+#rkGrowthPicks .rk-growth-picks__old {font-size:.72rem;text-decoration:line-through;color:#59667b}
+#rkGrowthPicks .rk-growth-picks__tab:focus-visible,
+#rkGrowthPicks .rk-growth-picks__retry:focus-visible,
+#rkGrowthPicks .rk-growth-picks__name:focus-visible {outline:3px solid #3157e8;outline-offset:2px}
+@media(max-width:360px){
+  #rkGrowthPicks .rk-growth-picks__item {grid-template-columns:minmax(0,1fr)}
+  #rkGrowthPicks .rk-growth-picks__facts {padding-top:6px;border-top:1px solid #d9e1ef;align-items:flex-start;text-align:left}
+}

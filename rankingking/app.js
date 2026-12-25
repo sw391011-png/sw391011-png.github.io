@@ -111,7 +111,7 @@
     try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) {}
   }
   function mallMeta(key) {
-    return (state.index.malls || []).filter(function (m) { return m.key === key; })[0];
+    return (state.index && state.index.malls || []).filter(function (m) { return m.key === key; })[0];
   }
   /* ⏰ 갱신 지연: 마지막 수집(meta.updatedAt)이 36시간을 넘긴 몰인지 (정적 페이지·서버 배지와 같은 기준) */
   var STALE_HOURS = 36;
@@ -130,7 +130,7 @@
     return (m && m.cat) || "living";
   }
   function mallsIn(cat) {
-    return (state.index.malls || []).filter(function (m) {
+    return (state.index && state.index.malls || []).filter(function (m) {
       return cat === "all" || m.cat === cat;
     }).map(function (m) { return m.key; });
   }
@@ -144,12 +144,12 @@
 
   /* ── 해시 라우팅 (#m=uniqlo&t=men&p=ID) ───── */
   function parseHash() {
-    var out = {};
+    var out = Object.create(null);
     (location.hash || "").replace(/^#/, "").split("&").forEach(function (kv) {
       if (!kv) return;
       var i = kv.indexOf("=");
       if (i < 0) return;
-      out[decodeURIComponent(kv.slice(0, i))] = decodeURIComponent(kv.slice(i + 1));
+      try { out[decodeURIComponent(kv.slice(0, i))] = decodeURIComponent(kv.slice(i + 1)); } catch (e) { /* malformed shared link */ }
     });
     return out;
   }
@@ -208,7 +208,7 @@
           } else if (h.p) {
             var targetMall = (h.m && mallMeta(h.m)) ? h.m : mall;
             var d = state.data[targetMall];
-            if (d && d.products && d.products[h.p]) openSheet(targetMall, h.p);
+            if (d && d.products && d.products[h.p] && parseHash().p === h.p && state.mall === targetMall) openSheet(targetMall, h.p, { hash: false });
           }
         });
       })
@@ -376,6 +376,8 @@
     el.countText.textContent = "불러오는 중…";
     el.periodDesc.textContent = "";
     return loadMall(key).then(function (d) {
+      // A slow previous mall request must not overwrite a newer navigation.
+      if (state.mall !== key) return;
       var tabs = Object.keys(d.tabs);
       if (tab && tabs.indexOf(tab) >= 0) state.tabByMall[key] = tab;
       else if (!state.tabByMall[key] || tabs.indexOf(state.tabByMall[key]) < 0) state.tabByMall[key] = tabs[0];
@@ -387,6 +389,7 @@
       if (opts.hash !== false) replaceHash({ m: key, t: state.tabByMall[key] });
       if (opts.scroll !== false && switching) window.scrollTo({ top: 0, behavior: "smooth" });
     }).catch(function () {
+      if (state.mall !== key) return;
       el.countText.textContent = "데이터를 불러오지 못했어요";
       if (!el.cards.hasAttribute("data-snapshot")) el.cards.innerHTML = "";
     });
@@ -2508,7 +2511,7 @@
           }).join("")) +
       "</section>";
 
-    html += '<p class="note">알림은 오늘 수집된 랭킹·가격 기록을 기준으로 이 기기에서 계산합니다. 목표가·키워드는 이 기기에 저장되고, 푸시를 켜 두면 사이트를 닫아도 매일 아침 8시쯤 발송됩니다.</p>';
+    html += '<p class="note">알림 센터는 수집된 랭킹·가격 기록을 기준으로 계산합니다. 푸시를 켜면 기기 구독 정보와 목표가·관심 키워드가 서버에 저장됩니다. 데이터 갱신과 조건에 따라 발송될 수 있으며, 실제 수신이나 고정 시각은 보장되지 않습니다.</p>';
     return html;
   }
 
@@ -2560,63 +2563,95 @@
   /* ── 📲 푸시 알림 안내 문구 ───────────────── */
   function pushNoteHTML() {
     var P = window.RKPush;
-    if (!P) return "";
+    if (!P) return '<b>브라우저 알림 미지원</b><span>알림 센터는 계속 사용할 수 있어요.</span>';
     var st = P.state();
+    var detail = P.detail ? P.detail() : {};
     if (st === "on") {
-      return '<b>📲 푸시 구독 중</b><span>사이트를 닫아 둔 상태에서도 매일 아침 8시쯤 목표가·관심 키워드 알림이 와요.</span>';
+      return '<b>📲 브라우저 구독 · 서버 저장 확인</b><span>목표가·관심 키워드 조건이 맞고 갱신 후 발송될 수 있어요. 실제 수신이나 고정 시각은 보장되지 않아요.</span>';
+    }
+    if (st === "sync-error") {
+      return '<b>구독 정보 서버 저장 실패</b><span>기기 구독은 있지만 아직 서버 저장을 확인하지 못했어요.</span><button type="button" class="btn ghost" id="ntPushRetry">서버 저장 재시도</button>';
+    }
+    if (st === "check-error") {
+      return '<b>구독 상태 확인 실패</b><span>브라우저 구독을 다시 확인해 주세요.</span><button type="button" class="btn ghost" id="ntPushRetry">상태 다시 확인</button>';
+    }
+    if (st === "checking" || st === "syncing") {
+      return '<b>알림 상태 확인 중</b><span>브라우저 구독과 서버 저장 여부를 확인하고 있어요.</span>';
     }
     if (st === "denied") {
-      return '<b>알림 차단됨</b><span>브라우저 설정에서 이 사이트의 알림을 허용하면 사이트를 닫아도 받을 수 있어요.</span>';
+      return '<b>알림 차단됨</b><span>브라우저 설정에서 이 사이트의 알림을 허용해 주세요.</span>';
     }
-    if (st === "unsupported") return "";
-    return '<b>📲 사이트 닫아도 알림 받기</b><span>아래 버튼을 누르면 매일 아침 8시쯤 알림이 이 폰·PC로 와요. 아이폰은 홈 화면에 추가한 뒤 켜야 해요.</span>';
+    if (st === "unsupported") {
+      return '<b>브라우저 푸시 미지원</b><span>사이트 알림 센터는 계속 볼 수 있어요. iPhone은 홈 화면에 추가한 뒤 지원 여부를 확인해 주세요.</span>';
+    }
+    return '<b>📲 가격·관심 키워드 푸시 알림</b><span>아래 버튼으로 기기 권한을 허용하고 구독을 저장하세요. 실제 알림은 데이터 갱신·등록한 조건과 발송 상태에 따라 달라요.</span>' +
+      (detail.cleanupVerified === false ? '<span>기기 해지는 됐지만 서버 기록 삭제는 확인하지 못했어요.</span>' : '');
   }
 
   function bindNotiPerm() {
     if (!el.notiPerm) return;
+    var busy = false;
     function sync() {
       var P = window.RKPush;
-      if (!P) {
-        el.notiPerm.disabled = true;
-        el.notiPerm.textContent = "브라우저 알림 미지원";
-        return;
-      }
-      var st = P.state();
-      el.notiPerm.disabled = st === "unsupported";
+      var st = P ? P.state() : "unsupported";
+      var subscribed = !!(P && P.current && P.current());
+      el.notiPerm.disabled = busy || st === "unsupported" || (!subscribed && (st === "checking" || st === "syncing"));
       el.notiPerm.classList.toggle("is-off", st !== "on");
-      el.notiPerm.textContent = st === "on" ? "푸시 알림 끄기"
+      el.notiPerm.textContent = busy ? "처리 중…" : subscribed ? "기기 구독 끄기"
         : st === "denied" ? "브라우저 알림 차단됨"
         : st === "unsupported" ? "브라우저 알림 미지원"
+        : st === "checking" || st === "syncing" ? "확인 중…"
+        : st === "check-error" ? "상태 다시 확인"
         : "브라우저 알림 켜기";
       var box = document.getElementById("ntPushBox");
       if (box) {
         box.innerHTML = pushNoteHTML();
         box.hidden = !box.innerHTML;
+        var retry = box.querySelector("#ntPushRetry");
+        if (retry) retry.disabled = busy;
       }
+    }
+    function perform(action, message) {
+      busy = true; sync();
+      Promise.resolve().then(action).then(function (result) {
+        appToast(message(result));
+      }).catch(function () { appToast("알림 상태를 확인하지 못했어요. 잠시 후 다시 시도해 주세요."); })
+        .finally(function () { busy = false; sync(); });
     }
     sync();
     el.notiPerm.addEventListener("click", function () {
       var P = window.RKPush;
-      if (!P) return;
+      if (!P || busy) return;
       var st = P.state();
-      if (st === "on") {
-        if (!window.confirm("푸시 알림을 끌까요?\n끄면 사이트를 닫아 둔 동안 목표가·키워드 알림이 오지 않아요.")) return;
-        el.notiPerm.disabled = true;
-        P.disable().then(function () { el.notiPerm.disabled = false; sync(); appToast("푸시 알림을 껐어요."); });
+      if (P.current && P.current()) {
+        if (!window.confirm("기기 푸시 구독을 끌까요?\n사이트 알림 센터의 목표가·키워드 기록은 남아요.")) return;
+        perform(function () { return P.disable(); }, function (ok) {
+          if (!ok) return "구독 해지를 확인하지 못했어요. 다시 시도해 주세요.";
+          var detail = P.detail ? P.detail() : {};
+          return detail.cleanupVerified === false ? "기기 구독 해지 완료. 서버 기록 삭제는 확인되지 않았어요." : "기기 푸시 구독을 해지했어요.";
+        });
         return;
       }
       if (st === "denied") { appToast("브라우저 설정에서 이 사이트의 알림을 허용해 주세요."); return; }
-      if (st === "unsupported") return;
-      el.notiPerm.disabled = true;
-      el.notiPerm.textContent = "켜는 중…";
-      P.enable().then(function (r) {
-        el.notiPerm.disabled = false;
-        sync();
-        if (r && r.ok) appToast("📲 푸시 알림을 켰어요. 사이트를 닫아도 아침 8시쯤 알려드려요.");
+      if (st === "unsupported" || st === "checking" || st === "syncing") return;
+      if (st === "check-error") { perform(function () { return P.refresh(); }, function () { return P.state() === "check-error" ? "상태 확인 실패" : "현재 상태를 다시 확인했어요."; }); return; }
+      // Permission must be requested in the original click's user activation.
+      busy = true; sync();
+      Promise.resolve(P.enable()).then(function (r) {
+        if (r && r.ok) appToast("브라우저 구독 및 서버 저장 완료. 실제 알림 수신은 별도예요.");
         else if (r && r.reason === "permission") appToast("브라우저 알림 권한을 허용해야 받을 수 있어요.");
         else if (r && r.reason === "denied") appToast("브라우저 설정에서 이 사이트의 알림을 허용해 주세요.");
-        else appToast("푸시 알림을 켜지 못했어요. 잠시 후 다시 시도해 주세요.");
-      });
+        else if (r && r.reason === "save") appToast("기기 구독은 됐지만 서버 저장 실패. 재시도해 주세요.");
+        else appToast("푸시 구독을 완료하지 못했어요. 잠시 후 다시 시도해 주세요.");
+      }).catch(function () { appToast("푸시 구독을 완료하지 못했어요."); })
+        .finally(function () { busy = false; sync(); });
+    });
+    el.notiSheetBody.addEventListener("click", function (e) {
+      if (!e.target.closest("#ntPushRetry") || busy) return;
+      var P = window.RKPush;
+      if (!P) return;
+      if (P.state() === "sync-error") perform(function () { return P.sync(); }, function (ok) { return ok ? "구독 정보 서버 저장 완료" : "서버 저장 실패. 잠시 후 다시 시도해 주세요."; });
+      else if (P.state() === "check-error") perform(function () { return P.refresh(); }, function () { return P.state() === "check-error" ? "구독 확인 실패" : "현재 상태를 다시 확인했어요."; });
     });
     window.addEventListener("rkpushchange", sync);
     setTimeout(sync, 900);
@@ -2938,8 +2973,8 @@
     return STORE_CHECK_URL[mall] || p.productUrl || "";
   }
 
-  function openSheet(mall, id) {
-    var d = state.data[mall] || currentData();
+  function openSheet(mall, id, opts) {
+    var d = state.data[mall];
     if (!d) return;
     var p = d.products[id];
     if (!p) return;
@@ -2993,7 +3028,7 @@
     el.sheet.hidden = false;
     el.sheetBackdrop.hidden = false;
     document.body.classList.add("no-scroll");
-    pushHash({ m: mall, t: tabKey, p: id });
+    if (!opts || opts.hash !== false) pushHash({ m: mall, t: tabKey, p: id });
     bindSheet(mall, p);
     pushRecent(mall, p, it, tab.label);
     syncCmpAddBtn();
@@ -3011,6 +3046,7 @@
     el.sheet.hidden = true;
     el.sheetBackdrop.hidden = true;
     document.body.classList.remove("no-scroll");
+    if (!fromHistory && parseHash().p) replaceHash({});
     sheetCtx = null;
     if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
     renderCmpTray();
@@ -4145,30 +4181,47 @@
     if (!el.filterSheet.hidden) { closeFilter(); return; }
     closeSheet(false);
   });
+  var hashRouteVersion = 0;
   window.addEventListener("popstate", function () {
+    var version = ++hashRouteVersion;
+    var hash = location.hash;
     var h = parseHash();
-    if (h.view === "coupon" || h.view === "event") { closeSheet(true); return; }  /* 쿠폰·이벤트 모드 해시는 coupon.js·events.js가 처리 */
+    if (!state.index) return; // loadIndex will read the latest hash when data arrives
+    if (h.view === "coupon" || h.view === "event") { closeSheet(true); return; }  /* separate mode handlers */
     if (h.view === "rising") {
+      closeSheet(true);
       state.feedCat = h.fc || "all";
       setMode("rising", { hash: false });
       return;
     }
-    if (h.view === "wish") { setMode("wish", { hash: false }); return; }
+    if (h.view === "wish") { closeSheet(true); setMode("wish", { hash: false }); return; }
     if (state.mode !== "rank") setMode("rank", { hash: false });
-    if (!h.p) closeSheet(true);
-    if (h.c && h.c !== state.mcat && !state.allMode && mallMeta(h.m || state.mall)) {
-      state.mcat = h.c;
-      store(LS_MCAT, h.c);
+    if (!h.p || (sheetCtx && (sheetCtx.id !== h.p || sheetCtx.mall !== (h.m || state.mall)))) closeSheet(true);
+    var target = h.m && mallMeta(h.m) ? h.m : state.mall;
+    if (h.m && !mallMeta(h.m)) return;
+    var cats = (state.index && state.index.mallCategories || []).map(function (c) { return c.key; });
+    var cat = h.c && cats.indexOf(h.c) >= 0 ? h.c : state.mcat;
+    if (target && cat !== "all" && mallsIn(cat).indexOf(target) < 0) cat = mallCat(target);
+    if (!state.allMode && cat !== state.mcat) {
+      state.mcat = cat;
+      store(LS_MCAT, cat);
       renderCategories();
       renderMalls();
     }
-    if (h.m && mallMeta(h.m) && h.m !== state.mall) {
-      selectMall(h.m, h.t, { hash: false, scroll: false });
-    } else if (h.t && h.t !== currentTab() && state.data[state.mall] && state.data[state.mall].tabs[h.t]) {
-      state.tabByMall[state.mall] = h.t;
+    var ready = Promise.resolve();
+    if (target && (state.mall !== target || !state.data[target])) {
+      ready = selectMall(target, h.t, { hash: false, scroll: false });
+    } else if (h.t && h.t !== currentTab() && state.data[target] && state.data[target].tabs[h.t]) {
+      state.tabByMall[target] = h.t;
       renderTabs(); buildChips(); apply();
     }
-    if (h.p && state.data[h.m || state.mall]) openSheet(h.m || state.mall, h.p);
+    ready.then(function () {
+      if (version !== hashRouteVersion || location.hash !== hash || state.mall !== target) return;
+      var d = state.data[target];
+      if (h.p && d && d.products && d.products[h.p]) {
+        if (!sheetCtx || sheetCtx.mall !== target || sheetCtx.id !== h.p) openSheet(target, h.p, { hash: false });
+      }
+    });
   });
 
   /* 상단바 접기: 임계값에 히스테리시스(내릴 때 140px, 올릴 때 70px)를 둬
