@@ -44,7 +44,7 @@
 <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="./style.css?v=2" />
+<link rel="stylesheet" href="./style.css?v=20261225-share" />
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebApplication","name":"겨울 전기요금·난방비 계산기","url":"https://sw391011-png.github.io/heating-bill/","applicationCategory":"FinanceApplication","operatingSystem":"Web","browserRequirements":"JavaScript 필요","inLanguage":"ko-KR","description":"한국전력 주택용(저압·고압) 2026년 4분기 요금표로 이번 달 예상 전기요금과 동계 누진 단계, 온풍기·전기장판·라디에이터 등 난방기기별 한 달 요금 기여도와 절약액을 계산하는 무료 도구.","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"featureList":["주택용 저압·고압(아파트 고압, 오피스텔 고압) 요금 계산","동계 누진 1·2·3단계와 1,000kWh 초과 슈퍼유저 요금","난방기기 사용 시간별 추가 kWh 자동 합산","기기별 한 달 요금 기여도와 하루 1시간 줄일 때 절약액","대가족·다자녀·출산가구 및 복지할인 반영"]}
 </script>
@@ -248,13 +248,14 @@
           <span class="tier-badge" id="tierBadge">—</span>
           <span class="gauge-remain" id="gaugeRemain">—</span>
         </div>
-        <div class="gauge-track" id="gaugeTrack">
+        <div class="gauge-track" id="gaugeTrack" role="img" aria-label="누진제 사용량 게이지">
           <div class="gseg" data-seg="0"><i></i><span>1단계</span></div>
           <div class="gseg" data-seg="1"><i></i><span>2단계</span></div>
           <div class="gseg" data-seg="2"><i></i><span>3단계</span></div>
           <div class="gseg" data-seg="3"><i></i><span>슈퍼유저</span></div>
+          <div class="gauge-thumb" id="gaugeThumb" aria-hidden="true"></div>
         </div>
-        <div class="gauge-scale"><span>0</span><span id="gScale1">200</span><span id="gScale2">400</span><span id="gScale3">1,000</span><span>+</span></div>
+        <div class="gauge-scale" aria-hidden="true"><span>0</span><span id="gScale1">200</span><span id="gScale2">400</span><span id="gScale3">1,000</span><span>1,200+</span></div>
         <p class="gauge-note" id="gaugeNote">—</p>
         <p class="target-warn" id="targetWarn" role="status" aria-live="polite" hidden></p>
       </div>
@@ -265,7 +266,8 @@
       </div>
 
       <div class="result-actions">
-        <button type="button" class="btn primary" id="copyBtn">결과 복사</button>
+        <button type="button" class="btn primary" id="nativeShareBtn">결과 공유하기</button>
+        <button type="button" class="btn ghost" id="copyBtn">결과 복사</button>
         <button type="button" class="btn ghost" id="shareBtn">링크 복사</button>
       </div>
       <p class="result-foot" id="resultFoot">한국전력 주택용 요금표 · 2026년 4분기 기준 · 참고용 예상치예요.</p>
@@ -394,7 +396,7 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="./calc.js?v=3"></script>
-<script src="./app.js?v=20261221"></script>
+<script src="./app.js?v=20261225-share"></script>
 <script src="/visit.js" defer></script>
 <!-- site-legal:start -->
 <nav class="site-legal" aria-label="사이트 안내" style="display:block;clear:both;text-align:center;padding:14px 16px 28px;font-size:12.5px;line-height:1.8;opacity:.8"><a href="/" style="color:inherit;text-decoration:underline;margin:0 6px">생활 도구 모음</a>·<a href="/about.html" style="color:inherit;text-decoration:underline;margin:0 6px">소개</a>·<a href="/privacy.html" style="color:inherit;text-decoration:underline;margin:0 6px">개인정보처리방침</a>·<a href="/contact.html" style="color:inherit;text-decoration:underline;margin:0 6px">문의</a></nav>
