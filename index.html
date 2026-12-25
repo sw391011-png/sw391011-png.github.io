@@ -111,11 +111,11 @@
 <div class="card" id="top5Card">
 <h2>🔥 많이 찾는 도구 TOP 5</h2>
 <ol class="top5" id="top5">
-<li data-keywords="쇼핑 순위 랭킹 다이소 올리브영 무신사 코스트코 쿠팡 최저가 인기 가격"><a href="/rankingking/"><strong>랭킹킹</strong><span>다이소·올리브영 등 쇼핑몰 인기 순위</span></a></li>
-<li data-keywords="로또 번호 추첨기 645 통계 회차"><a href="/lotto/"><strong>로또 6/45 리얼 추첨기</strong><span>1~1255회 통계와 추첨</span></a></li>
-<li data-keywords="연말정산 13월의월급 환급 세액공제 소득공제 세금 12월"><a href="/yearend/"><strong>13월의 월급 (연말정산)</strong><span>12월에 더 돌려받는 법</span></a></li>
-<li data-keywords="실업급여 구직급여 실업수당 퇴직 고용보험 수급"><a href="/job-benefit/"><strong>실업급여 계산기</strong><span>2027년 기준 예상 지급액</span></a></li>
-<li data-keywords="번아웃 스트레스 수면 부족 호흡 테스트"><a href="/burnout/"><strong>BREATHE CHECK</strong><span>번아웃·수면 위험 20초 진단</span></a></li>
+<li data-keywords="쇼핑 순위 랭킹 다이소 올리브영 무신사 코스트코 쿠팡 최저가 인기 가격"><a href="/rankingking/"><strong>랭킹킹</strong> <span>다이소·올리브영 등 쇼핑몰 인기 순위</span></a></li>
+<li data-keywords="로또 번호 추첨기 645 통계 회차"><a href="/lotto/"><strong>로또 번호 추첨기</strong> <span>1~1255회 통계와 추첨</span></a></li>
+<li data-keywords="연말정산 13월의월급 환급 세액공제 소득공제 세금 12월"><a href="/yearend/"><strong>13월의 월급 (연말정산)</strong> <span>12월에 더 돌려받는 법</span></a></li>
+<li data-keywords="실업급여 구직급여 실업수당 퇴직 고용보험 수급"><a href="/job-benefit/"><strong>실업급여 계산기</strong> <span>2027년 기준 예상 지급액</span></a></li>
+<li data-keywords="번아웃 스트레스 수면 부족 호흡 테스트"><a href="/burnout/"><strong>번아웃·수면 진단</strong> <span>20초 자기점검과 1분 회복 호흡</span></a></li>
 </ol>
 <p class="note">최근 방문 집계가 있으면 인기 순서로 다시 정렬돼요.</p>
 </div>
@@ -290,14 +290,14 @@
   /* 많이 찾는 도구 TOP 5 — 방문 집계(익명)가 있으면 누적 조회순으로 다시 정렬. 실패하면 기본 목록 유지 */
   try {
     if (navigator.webdriver || /^(localhost|127\.)/.test(location.hostname)) return;
-    var TOP = [['daiso','/rankingking/','랭킹킹','다이소·올리브영 등 쇼핑몰 인기 순위'],['lotto','/lotto/','로또 6/45 리얼 추첨기','1~1255회 통계와 추첨'],['yearend','/yearend/','13월의 월급 (연말정산)','12월에 더 돌려받는 법'],['job-benefit','/job-benefit/','실업급여 계산기','2027년 기준 예상 지급액'],['burnout','/burnout/','BREATHE CHECK','번아웃·수면 위험 20초 진단'],['heating-bill','/heating-bill/','전기요금·난방비 계산기','누진제로 보는 난방 전기요금'],['cheongyak','/cheongyak/','청약 계산기','가점·특별공급·대출 자격'],['money','/money/','돈샘체크','새는 고정비 찾기'],['medcheck','/medcheck/','약체크','영양제·약 성분 중복'],['brain','/brain/','오늘 내 뇌 상태','30초 컨디션 체크']];
+    var TOP = [['daiso','/rankingking/','랭킹킹','다이소·올리브영 등 쇼핑몰 인기 순위'],['lotto','/lotto/','로또 번호 추첨기','1~1255회 통계와 추첨'],['yearend','/yearend/','13월의 월급 (연말정산)','12월에 더 돌려받는 법'],['job-benefit','/job-benefit/','실업급여 계산기','2027년 기준 예상 지급액'],['burnout','/burnout/','번아웃·수면 진단','20초 자기점검과 1분 회복 호흡'],['heating-bill','/heating-bill/','전기요금·난방비 계산기','누진제로 보는 난방 전기요금'],['cheongyak','/cheongyak/','청약 계산기','가점·특별공급·대출 자격'],['money','/money/','돈샘체크','새는 고정비 찾기'],['medcheck','/medcheck/','약체크','영양제·약 성분 중복'],['brain','/brain/','오늘 내 뇌 상태','30초 컨디션 체크']];
     var sites = TOP.map(function(t){return t[0];});
     fetch('https://tzhbjhojehlomjwqyufi.supabase.co/rest/v1/rpc/get_hub_visit_stats',{method:'POST',cache:'no-store',headers:{'apikey':'sb_publishable_pirg3EnA1JhTNSN9CVRE7g_MhNz2Niu','Authorization':'Bearer sb_publishable_pirg3EnA1JhTNSN9CVRE7g_MhNz2Niu','Content-Type':'application/json'},body:JSON.stringify({p_sites:sites})}).then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
       if (!d || !Array.isArray(d.sites)) return;
       var map = {}; TOP.forEach(function(t){ map[t[0]] = t; });
       var rows = d.sites.filter(function(s){ return map[s.site] && (Number(s.total_pv)||0) > 0; }).sort(function(a,b){ return (Number(b.total_pv)||0)-(Number(a.total_pv)||0); }).slice(0,5);
       if (rows.length < 5) return;
-      document.getElementById('top5').innerHTML = rows.map(function(s){ var t = map[s.site]; return '<li><a href="'+t[1]+'"><strong>'+t[2]+'</strong><span>'+t[3]+' · 누적 '+(Number(s.total_pv)||0).toLocaleString()+'회</span></a></li>'; }).join('');
+      document.getElementById('top5').innerHTML = rows.map(function(s){ var t = map[s.site]; return '<li><a href="'+t[1]+'"><strong>'+t[2]+'</strong> <span>'+t[3]+' · 누적 '+(Number(s.total_pv)||0).toLocaleString()+'회</span></a></li>'; }).join('');
     }).catch(function(){});
   } catch(e){}
 })();
