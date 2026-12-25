@@ -245,7 +245,7 @@ const ex = {
 };
 const phoneTabs = ['키패드', '최근 기록', '연락처'];
 const galleryTabs = ['사진', '앨범', '메뉴 ☰'];
-const kakaoChat = (title) => ex.head(title || '가족 채팅방', mockIcon('search') + mockIcon('menu')) + mockChat;
+const kakaoChat = (title, line) => ex.head(title || '가족 채팅방', mockIcon('search') + mockIcon('menu')) + (line ? '<div class="mock-chat"><b>' + title + '</b><span>' + line + '</span></div>' : mockChat);
 Object.assign(phoneExamples, {
   alarm: [
     ['앱 목록에서 시계 앱을 누르는 자리', ex.apps([['phone', '전화'], ['message', '메시지'], ['camera', '카메라'], ['clock', '시계'], ['photo', '갤러리'], ['gear', '설정']], 3)],
@@ -313,13 +313,13 @@ Object.assign(phoneExamples, {
     ['절전 모드 스위치를 켜거나 끄는 자리', ex.head('절전 모드') + ex.note('일부 기능이 제한돼요. 같은 곳에서 끌 수 있어요') + ex.field('절전 모드 켜기', '켜짐', true, mockToggle)]
   ],
   voice: [
-    ['통화할 사람의 채팅방 입력창 왼쪽 더하기 버튼 자리', kakaoChat('딸 (예시)') + mockChatComposer(true)],
-    ['더하기 메뉴에서 통화하기를 누르는 자리', kakaoChat('딸 (예시)') + mockChatComposer(false) + '<div class="mock-grid"><div class="mock-tool">' + mockIcon('photo') + '앨범</div><div class="mock-tool">' + mockIcon('camera') + '카메라</div><div class="mock-tool mock-target">' + mockIcon('phone') + '통화하기' + mockPin + '</div></div>'],
-    ['통화 방법에서 보이스톡을 누르는 자리', kakaoChat('딸 (예시)') + ex.menu([mockIcon('mic') + ' 보이스톡 (음성)', mockIcon('video') + ' 페이스톡 (영상)', '취소'], 0)]
+    ['통화할 사람의 채팅방 입력창 왼쪽 더하기 버튼 자리', kakaoChat('딸 (예시)', '시간 될 때 통화해요') + mockChatComposer(true)],
+    ['더하기 메뉴에서 통화하기를 누르는 자리', kakaoChat('딸 (예시)', '시간 될 때 통화해요') + mockChatComposer(false) + '<div class="mock-grid"><div class="mock-tool">' + mockIcon('photo') + '앨범</div><div class="mock-tool">' + mockIcon('camera') + '카메라</div><div class="mock-tool mock-target">' + mockIcon('phone') + '통화하기' + mockPin + '</div></div>'],
+    ['통화 방법에서 보이스톡을 누르는 자리', kakaoChat('딸 (예시)', '시간 될 때 통화해요') + ex.menu([mockIcon('mic') + ' 보이스톡 (음성)', mockIcon('video') + ' 페이스톡 (영상)', '취소'], 0)]
   ],
   leave: [
-    ['채팅방 오른쪽 위 메뉴(☰) 버튼 자리', ex.head('동창 모임 (예시)', mockIcon('search') + ex.iconBtn('menu', '', true)) + mockChat + mockChatComposer(false)],
-    ['채팅방 메뉴 맨 아래 나가기 버튼 자리', ex.head('채팅방 서랍') + ex.field('대화상대', '12명') + ex.field('사진·동영상', '') + '<div class="mock-bar mock-bar-start">' + ex.iconBtn('exit', '나가기', true) + ex.iconBtn('bell', '알림') + ex.iconBtn('gear', '설정') + '</div>'],
+    ['채팅방 오른쪽 위 메뉴(☰) 버튼 자리', ex.head('동창 모임 (예시)', mockIcon('search') + ex.iconBtn('menu', '', true)) + '<div class="mock-chat"><b>동창 모임 (예시)</b><span>다음 달 모임 공지예요</span></div>' + mockChatComposer(false)],
+    ['채팅방 메뉴 맨 아래 나가기 버튼 자리', ex.head('채팅방 서랍') + ex.field('대화상대', '12명') + ex.field('사진·동영상', '') + '<div class="mock-bar mock-bar-start">' + ex.iconBtn('exit', '나가기', true) + ex.iconBtn('bell', '알림') + '</div>'],
     ['안내를 읽고 나가기를 누르는 자리', ex.head('동창 모임 (예시)') + ex.dialog('채팅방 나가기', '나가면 대화 내용이 모두 사라져요.', ['취소', '나가기'], 1)]
   ]
 });

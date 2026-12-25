@@ -348,4 +348,4 @@ summary{min-height:44px}
 .mock-side text{font-family:inherit}
 .mock-ibtn b{white-space:nowrap}
 .mock-bar .mock-ibtn{flex:0 1 auto}
-.mock-field>.mock-pin{top:-12px;left:-4px;right:auto}
+.mock-field>.mock-pin{position:static;order:5}
