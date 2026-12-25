@@ -260,6 +260,22 @@ details summary{min-height:44px;display:flex;align-items:center;justify-content:
 .scroll-hint{display:none}
 @media(max-width:640px){.scroll-hint{display:block;margin:6px 0 0;text-align:center;font-size:11px;font-weight:700;color:#7d8aa5}}
 .table-note{margin:8px 0 0;font-size:11px;line-height:1.55;color:#7d8aa5}
+.goal-slider-panel{margin-top:14px;padding:14px 12px;background:rgba(94,234,212,.045);border:1px solid rgba(94,234,212,.18);border-radius:12px}
+.goal-slider-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:700;font-size:13px}
+#goalSliderValue{color:var(--teal);font-size:18px;font-weight:900}
+#goalSlider{display:block;width:100%;height:44px;margin:4px 0 0;accent-color:var(--teal);cursor:pointer;touch-action:pan-y}
+#goalSlider:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.goal-slider-ticks{position:relative;height:18px;margin:0 8px 10px;color:#aab8ca;font-size:11px}
+.goal-slider-ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.goal-slider-ticks span:first-child{transform:none}
+.goal-slider-ticks span:last-child{transform:translateX(-100%)}
+.goal-slider-out{display:grid;gap:7px}
+.goal-slider-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 8px;align-items:center;padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:var(--panel);font-size:12px}
+.goal-slider-row strong{font-size:15px;color:var(--text);text-align:right;overflow-wrap:anywhere}
+.goal-slider-row small{grid-column:1/-1;color:#ffb59c;text-align:right;line-height:1.5}
+.goal-slider-row small.reached{color:var(--teal)}
+@media(max-width:360px){.goal-slider-panel{padding:10px 8px}.goal-slider-row{grid-template-columns:1fr}.goal-slider-row strong,.goal-slider-row small{text-align:left}.goal-slider-ticks{font-size:10px}}
+
 .prev-out{display:grid;gap:6px;margin-top:4px}
 .prev-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 10px;border:1px solid rgba(255,255,255,.08);border-radius:10px;background:rgba(255,255,255,.025);font-size:12px}
 .prev-row .pn{font-weight:900;color:#e9eefb;min-width:56px}
@@ -425,6 +441,13 @@ details summary{min-height:44px;display:flex;align-items:center;justify-content:
         </div>
         <p class="scroll-hint">← 옆으로 밀어서 상위 1%까지 보기 →</p>
         <p class="table-note">연령대 중앙값·평균에 맞춘 분포에서 역산한 추정치예요. 상위 1%는 공표 경계가 아니라 로그 보간·파레토 꼬리 추정이에요.</p>
+        <div class="goal-slider-panel">
+          <div class="goal-slider-head"><label for="goalSlider">목표 상위 비율</label><output id="goalSliderValue" for="goalSlider">상위 10%</output></div>
+          <input id="goalSlider" type="range" min="1" max="50" step="1" value="10" aria-valuetext="상위 10%">
+          <div class="goal-slider-ticks" aria-hidden="true"><span style="left:0%">1%</span><span style="left:18.367%">10%</span><span style="left:48.98%">25%</span><span style="left:100%">50%</span></div>
+          <div id="goalSliderOut" class="goal-slider-out" aria-live="polite"></div>
+          <p class="table-note">선택한 연령대의 기존 추정 분포를 이용합니다. 특히 상위 10% 미만은 꼬리 근사로, 실제 공표 경계가 아니에요. 가구소득은 연 단위입니다.</p>
+        </div>
       </div>
 
       <div class="card decile-card" id="decileCard">
@@ -469,11 +492,13 @@ details summary{min-height:44px;display:flex;align-items:center;justify-content:
 
       <div class="share">
         <h4>결과 공유</h4>
-        <p>금액은 빼고 상위 %만 담은 1080×1350 카드로 저장됩니다.</p>
+        <p>기본 카드·공유·복사는 상위 %만 담아요. 입력한 금액이나 생활습관은 공유하지 않아요. 상세 복사는 금액과 수면 정보가 포함돼요.</p>
         <div class="btns">
-          <button class="primary" id="btnPng">🖼 카드 이미지 저장</button>
-          <button id="btnCopy">📋 텍스트 복사</button>
-          <button id="btnLink">🔗 링크 복사</button>
+          <button class="primary" id="btnPng">카드 이미지 저장</button>
+          <button id="btnNativeShare">결과 공유하기</button>
+          <button id="btnCopy">상위 % 복사</button>
+          <button id="btnLink">링크 복사</button>
+          <button id="btnCopyDetailed">상세 복사 (금액 포함)</button>
         </div>
       </div>
     </section>
@@ -815,7 +840,8 @@ function topBand(key, age, value){
   let a = (1 - cdf(curves[key], q1)) * 100;
   let b = (1 - cdf(curves[key], q2)) * 100;
   const lo = Math.min(a,b), hi = Math.max(a,b);
-  return [Math.max(0.3, Math.floor(lo*10)/10), Math.min(99.7, Math.ceil(hi*10)/10)];
+  const cap = x => Math.max(0.3, Math.min(99.7, x));
+  return [cap(Math.floor(lo*10)/10), cap(Math.ceil(hi*10)/10)];
 }
 
 /* ============================================================
@@ -856,7 +882,7 @@ function comma(n){ return Math.round(n).toLocaleString('ko-KR'); }
 /* ============================================================
    4. 상태 & 렌더
    ============================================================ */
-const state = { age:'30', income:500, salary:4500, asset:15000, sleep:7, ex:'yes', ott:12000 };
+const state = { age:'30', income:500, salary:4500, asset:15000, sleep:7, ex:'yes', ott:12000, goalPct:10 };
 const $ = function(id){ return document.getElementById(id); };
 
 // 나이대 칩
@@ -910,6 +936,31 @@ document.querySelectorAll('.quick').forEach(function(q){
     state[key] = isNaN(v) ? 0 : v;
     render();
   });
+});
+
+function goalTargets(age,pct,values){
+  return [
+    {key:'income',label:'가구소득(연)',cur:values.income*12},
+    {key:'asset',label:'가구 순자산',cur:values.asset},
+    {key:'salary',label:'내 연봉',cur:values.salary}
+  ].map(r=>{
+    const target=valueForTop(r.key,age,pct);
+    return {...r,target,need:Math.max(0,target-r.cur)};
+  });
+}
+function renderGoalSlider(){
+  const pct=state.goalPct;
+  $('goalSliderValue').textContent='상위 '+pct+'%';
+  $('goalSlider').setAttribute('aria-valuetext','상위 '+pct+'%');
+  $('goalSliderOut').innerHTML=goalTargets(state.age,pct,state).map(r=>
+    '<div class="goal-slider-row"><span>'+r.label+'</span><strong>'+won(r.target)+'</strong>'+
+    (r.need>0?'<small>약 '+won(r.need)+' 더 필요</small>':'<small class="reached">추정 목표에 도달</small>')+'</div>'
+  ).join('');
+}
+$('goalSlider').addEventListener('input',function(){
+  const p=Number(this.value);
+  if(Number.isFinite(p))state.goalPct=Math.max(1,Math.min(50,Math.round(p)));
+  renderGoalSlider();
 });
 
 function render(){
@@ -1061,6 +1112,8 @@ function render(){
     }).join('') + '<p class="table-note">같은 내 값을 2025년 조사 분포와 2026년 조사 분포에 각각 넣어 비교했어요. 내 소득·자산이 그대로여도 분포가 올라가면 상위 %가 내려갈 수 있어요. 2025년 가구소득·순자산은 국가데이터처 「2025년 가계금융복지조사」 공표 경계값, 연봉은 2023년 귀속 추정치예요.</p>';
   }
 
+  renderGoalSlider();
+
   // 공유용 캐시
   lastRender = {age:age, incTop:incTop, incBand:incBand, aTop:aTop, aBand:aBand, sTop:sTop, sBand:sBand,
     income:annualIncome, salary:state.salary, asset:state.asset, sleep:state.sleep, ex:state.ex, ott:state.ott,
@@ -1085,105 +1138,50 @@ function roundRect(ctx,x,y,w,h,r){
   ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
   ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
 }
+function rankLabel(p){
+  return p < 0.5 ? '1% 이내' : p >= 99.5 ? '99% 이상' : Math.round(p)+'%';
+}
+function bandLabel(b){
+  if(b[0]===b[1]&&b[0]<=0.3)return '1% 이내';
+  if(b[0]===b[1]&&b[0]>=99.7)return '99% 이상';
+  return b[0].toFixed(1).replace(/\.0$/,'')+'~'+b[1].toFixed(1).replace(/\.0$/,'')+'%';
+}
+function summaryText(d){
+  return '[상위 몇 %? · '+AGE_LABEL[d.age]+' 기준]\n'+
+    '가구소득 상위 '+rankLabel(d.incTop)+' (추정 '+bandLabel(d.incBand)+')\n'+
+    '순자산 상위 '+rankLabel(d.aTop)+' (추정 '+bandLabel(d.aBand)+')\n'+
+    '연봉 상위 '+rankLabel(d.sTop)+' (추정 '+bandLabel(d.sBand)+')\n'+
+    '연령대 모형 기반 참고용 추정 · 가계금융복지조사 2026 / 국세청 2024';
+}
 function drawCard(){
-  const W = 1080, H = 1350;
-  const cv = document.createElement('canvas');
-  cv.width = W; cv.height = H;
-  const ctx = cv.getContext('2d');
-  const d = lastRender;
-
-  // 배경
-  const g = ctx.createLinearGradient(0,0,W,H);
-  g.addColorStop(0,'#0d1726'); g.addColorStop(.5,'#090f1a'); g.addColorStop(1,'#06090f');
-  ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
-  let rg = ctx.createRadialGradient(880,-120,60,880,-120,780);
-  rg.addColorStop(0,'rgba(252,211,77,.20)'); rg.addColorStop(1,'rgba(252,211,77,0)');
-  ctx.fillStyle = rg; ctx.fillRect(0,0,W,H);
-  rg = ctx.createRadialGradient(120,120,60,120,120,720);
-  rg.addColorStop(0,'rgba(94,234,212,.20)'); rg.addColorStop(1,'rgba(94,234,212,0)');
-  ctx.fillStyle = rg; ctx.fillRect(0,0,W,H);
-
-  // 테두리
-  ctx.strokeStyle = 'rgba(255,255,255,.10)'; ctx.lineWidth = 2;
-  roundRect(ctx, 36, 36, W-72, H-72, 48); ctx.stroke();
-
-  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-  // 브랜드
-  ctx.fillStyle = '#5eead4'; ctx.font = '900 40px "Noto Sans KR","Malgun Gothic",sans-serif';
-  ctx.fillText('상위 몇 %?', 88, 148);
-  ctx.fillStyle = '#7d8aa5'; ctx.font = '700 26px "Noto Sans KR","Malgun Gothic",sans-serif';
-  ctx.fillText('전국민 평균 비교 · 내 위치 판독기', 88, 190);
-
-  // 나이대
-  ctx.fillStyle = '#c3cee0'; ctx.font = '800 33px "Noto Sans KR","Malgun Gothic",sans-serif';
-  ctx.fillText(d.age ? AGE_LABEL[d.age] + ' 가구 · 가구소득 기준' : '', 88, 296);
-
-  // 상위 라벨
-  ctx.fillStyle = '#93a2ba'; ctx.font = '900 46px "Noto Sans KR","Malgun Gothic",sans-serif';
-  ctx.fillText('상위', 88, 400);
-
-  // 큰 숫자 (폭을 넘으면 가로로 축소)
-  const bigTxt = (d.incTop < 0.5) ? '1% 이내' : Math.round(d.incTop) + '%';
-  ctx.save();
-  ctx.translate(84, 624);
-  let fs = 236;
-  ctx.font = '900 ' + fs + 'px "Noto Sans KR","Malgun Gothic",sans-serif';
-  const tw = ctx.measureText(bigTxt).width;
-  const maxW = W - 176;
-  if(tw > maxW) ctx.scale(maxW / tw, 1);
-  const grad = ctx.createLinearGradient(0, -190, 0, 10);
-  grad.addColorStop(0,'#ffffff'); grad.addColorStop(.62,'#a7f3d0'); grad.addColorStop(1,'#5eead4');
-  ctx.fillStyle = grad;
-  ctx.fillText(bigTxt, 0, 0);
-  ctx.restore();
-
-  // 범위 / 중앙값
-  ctx.fillStyle = '#9fb0c9'; ctx.font = '700 31px "Noto Sans KR","Malgun Gothic",sans-serif';
-  const bandTxt = (d.incBand[0]===d.incBand[1]) ? '' : '추정 구간 ' + pctShort(d.incBand[0]) + '~' + pctShort(d.incBand[1]) + '%  ·  ';
-  ctx.fillText(bandTxt + '동갑내기 중앙값 ' + won(M.income.ages[d.age][0]), 88, 700);
-
-  // 구분선
-  ctx.strokeStyle = 'rgba(255,255,255,.10)'; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.moveTo(88, 752); ctx.lineTo(W-88, 752); ctx.stroke();
-
-  // 3지표
-  const items = [
-    ['가구소득', pctShort(d.incTop) + '%'],
-    ['순자산', pctShort(d.aTop) + '%'],
-    ['내 연봉', pctShort(d.sTop) + '%']
-  ];
-  const colW = (W-176)/3;
-  items.forEach(function(it,i){
-    const x = 88 + colW*i;
-    ctx.fillStyle = '#7d8aa5'; ctx.font = '700 26px "Noto Sans KR","Malgun Gothic",sans-serif';
-    ctx.fillText(it[0], x, 826);
-    ctx.fillStyle = '#e9eefb'; ctx.font = '900 64px "Noto Sans KR","Malgun Gothic",sans-serif';
-    ctx.fillText(it[1], x, 900);
-    ctx.fillStyle = '#5eead4'; ctx.font = '800 23px "Noto Sans KR","Malgun Gothic",sans-serif';
-    ctx.fillText('상위', x, 940);
+  const W=1080,H=1350,cv=document.createElement('canvas');
+  cv.width=W;cv.height=H;
+  const ctx=cv.getContext('2d'),d=lastRender;
+  if(!ctx||!d)throw Error('card unavailable');
+  const g=ctx.createLinearGradient(0,0,W,H);
+  g.addColorStop(0,'#15263a');g.addColorStop(1,'#070b14');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='rgba(255,255,255,.14)';ctx.lineWidth=2;roundRect(ctx,36,36,1008,1278,44);ctx.stroke();
+  const text=(t,x,y,size,color,weight='700',max=904)=>{
+    ctx.font=weight+' '+size+'px "Noto Sans KR","Malgun Gothic",sans-serif';
+    ctx.fillStyle=color;ctx.fillText(t,x,y,max);
+  };
+  text('상위 몇 %?',88,132,44,'#5eead4','900');
+  text(AGE_LABEL[d.age]+' 기준 · 공표통계 기반 참고용 추정',88,185,30,'#b7c5d5');
+  text('가구소득',88,296,42,'#c3cee0','900');
+  text('상위 '+rankLabel(d.incTop),88,495,154,'#a7f3d0','900');
+  text('추정 구간 '+bandLabel(d.incBand),88,560,38,'#c3cee0');
+  const items=[['가구 순자산',d.aTop,d.aBand],['내 연봉',d.sTop,d.sBand]];
+  items.forEach((it,i)=>{
+    const x=88+i*460,y=650;
+    ctx.fillStyle='#142435';roundRect(ctx,x,y,444,290,28);ctx.fill();
+    text(it[0],x+26,y+56,33,'#c3cee0','700',392);
+    text('상위 '+rankLabel(it[1]),x+26,y+164,62,'#5eead4','900',392);
+    text('추정 '+bandLabel(it[2]),x+26,y+238,29,'#b7c5d5','700',392);
   });
-
-  // 생활 습관 한 줄
-  ctx.fillStyle = '#c3cee0'; ctx.font = '700 29px "Noto Sans KR","Malgun Gothic",sans-serif';
-  const sleepTxt = '수면 ' + Math.floor(d.sleep) + '시간' + (d.sleep % 1 ? ' 30분' : '') + '  ·  동갑 평균 ' + hm(SLEEP[d.age]);
-  ctx.fillText(sleepTxt, 88, 1030);
-
-  // 개선 포인트 박스
-  const tipTitle = d.tip1 || '';
-  roundRect(ctx, 88, 1072, W-176, 118, 28);
-  ctx.fillStyle = 'rgba(94,234,212,.09)'; ctx.fill();
-  ctx.strokeStyle = 'rgba(94,234,212,.22)'; ctx.lineWidth = 2; ctx.stroke();
-  ctx.fillStyle = '#a7f3d0'; ctx.font = '800 26px "Noto Sans KR","Malgun Gothic",sans-serif';
-  ctx.fillText('내 위치를 바꾸는 한 가지', 120, 1112);
-  ctx.fillStyle = '#e9eefb'; ctx.font = '900 33px "Noto Sans KR","Malgun Gothic",sans-serif';
-  ctx.fillText(tipTitle || '30분이면 다시 재볼 수 있어요', 120, 1160);
-
-  // 하단
-  ctx.fillStyle = '#7d8aa5'; ctx.font = '700 24px "Noto Sans KR","Malgun Gothic",sans-serif';
-  ctx.fillText('국가데이터처 가계금융복지조사 2026 · 국세청 근로소득 2024 · 참고용 추정', 88, 1230);
-  ctx.fillStyle = '#5eead4'; ctx.font = '900 32px "Noto Sans KR","Malgun Gothic",sans-serif';
-  ctx.fillText('sw391011-png.github.io/percent', 88, 1276);
-
+  text('가구소득·순자산: 2026 가계금융복지조사',88,1040,30,'#b7c5d5');
+  text('연봉: 국세청 2024년 귀속 근로소득',88,1090,30,'#b7c5d5');
+  text('연령대 보정 모형의 추정치 · 실제 순위는 아니에요',88,1140,27,'#9fb0c9');
+  text('sw391011-png.github.io/percent/',88,1260,34,'#5eead4','900');
   return cv;
 }
 
@@ -1209,7 +1207,7 @@ $('btnPng').addEventListener('click', function(){
         a.download = '상위몇퍼센트_' + AGE_LABEL[state.age] + '.png';
         document.body.appendChild(a); a.click(); a.remove();
         setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
-        toast('카드 이미지를 저장했어요 (1080×1350)');
+        toast('카드 이미지 다운로드를 요청했어요 (1080×1350)');
         btn.disabled = false;
       }, 'image/png');
     }catch(e){ toast('이미지를 만들지 못했어요'); btn.disabled=false; }
@@ -1218,6 +1216,15 @@ $('btnPng').addEventListener('click', function(){
 });
 
 $('btnCopy').addEventListener('click', function(){
+  if(lastRender) copyText(summaryText(lastRender)+'\nhttps://sw391011-png.github.io/percent/', '상위 % 요약을 복사했어요');
+});
+$('btnNativeShare').addEventListener('click', async function(){
+  if(!lastRender)return;
+  const data={title:'상위 몇 %? · 내 위치 판독기',text:summaryText(lastRender),url:'https://sw391011-png.github.io/percent/'};
+  try{if(typeof navigator.share==='function'&&(!navigator.canShare||navigator.canShare(data))){await navigator.share(data);return;}}catch(e){if(e&&e.name==='AbortError')return;}
+  copyText(data.text+'\n'+data.url,'상위 %와 링크를 복사했어요');
+});
+$('btnCopyDetailed').addEventListener('click', function(){
   const d = lastRender;
   const txt = [
     '[상위 몇 %? · 내 위치 판독기]',
@@ -1230,7 +1237,7 @@ $('btnCopy').addEventListener('click', function(){
     '국가데이터처 가계금융복지조사 2026 등 공표통계 기반 추정',
     'sw391011-png.github.io/percent'
   ].join('\n');
-  copyText(txt, '요약을 복사했어요');
+  copyText(txt, '금액이 포함된 상세 결과를 복사했어요');
 });
 
 $('btnLink').addEventListener('click', function(){
@@ -1246,7 +1253,7 @@ function copyText(text, okMsg){
     ta.value = text; ta.setAttribute('readonly','');
     ta.style.position='fixed'; ta.style.left='-9999px';
     document.body.appendChild(ta); ta.select();
-    try{ document.execCommand('copy'); toast(okMsg); }catch(e){ toast('복사가 안 되면 주소를 길게 눌러 복사하세요'); }
+    try{ if(document.execCommand('copy'))toast(okMsg);else toast('복사에 실패했어요. 내용을 직접 선택해 주세요'); }catch(e){ toast('복사에 실패했어요. 내용을 직접 선택해 주세요'); }
     ta.remove();
   }
 }
