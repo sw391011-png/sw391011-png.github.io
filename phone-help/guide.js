@@ -128,7 +128,7 @@ function updateList() {
   const box = $('#guides');
   if (!box.childElementCount) {
     const sorted = guideOrder.map((id) => guides.find((x) => x.id === id)).filter(Boolean).concat(guides.filter((x) => !guideOrder.includes(x.id)));
-    for (const [cat, label] of [['galaxy', '갤럭시 폰에서 하는 일'], ['kakao', '카카오톡에서 하는 일']]) {
+    for (const [cat, label] of [['kakao', '카카오톡에서 하는 일'], ['galaxy', '폰 설정과 기본 앱']]) {
       const group = el('section', null, 'tile-group');
       group.append(el('h3', label, 'tile-head'));
       const grid = el('div', null, 'tiles');
@@ -433,7 +433,7 @@ function fillPrint() {
   const ol = el('ol');
   guide.steps.forEach(([t, b, target, rows], i) => {
     const li = el('li');
-    li.append(el('b', t), el('p', b), el('p', '지금 누를 곳: ' + target, 'print-target'), el('p', '화면 예시: ' + rows.split('|').join(' / '), 'print-rows'));
+    li.append(el('b', t), el('p', b), el('p', '지금 보는 화면: ' + target, 'print-target'), el('p', '화면 예시: ' + rows.split('|').join(' / '), 'print-rows'));
     const scene = phoneExamples[guide.id]?.[i];
     if (scene) {
       const fig = el('figure', null, 'print-shot');
@@ -636,7 +636,7 @@ function armPracticeTarget() {
   if (!t) return;
   t.setAttribute('role', 'button');
   t.tabIndex = 0;
-  t.setAttribute('aria-label', '연습: ' + $('#screen-title').textContent + ' 누르기');
+  t.setAttribute('aria-label', '연습: 노란 여기 표시 누르기');
   $('#example-screen').removeAttribute('aria-hidden');
 }
 function updateSpeakBtns(on) {
@@ -652,7 +652,7 @@ function speakStep() {
   }
   if (speechSynthesis.speaking) { speechSynthesis.cancel(); updateSpeakBtns(false); mark('읽어주기를 멈췄어요.'); return; }
   if (!guide) return;
-  const text = completed ? '잘 따라오셨어요. 다음에 해볼 안내를 골라보세요.' : ($('#step-title').textContent + '. ' + $('#step-body').textContent + '. 지금 누를 곳은 ' + $('#screen-title').textContent + ' 입니다.');
+  const text = completed ? '잘 따라오셨어요. 다음에 해볼 안내를 골라보세요.' : ($('#step-title').textContent + '. ' + $('#step-body').textContent + '. 지금 보는 화면은 ' + $('#screen-title').textContent + ' 이에요. 그림에서 노란색 여기 표시를 누르세요.');
   const u = new SpeechSynthesisUtterance(text);
   u.lang = 'ko-KR'; u.rate = 0.9; u.pitch = 1;
   u.onend = () => updateSpeakBtns(false);
