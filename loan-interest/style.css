@@ -188,3 +188,30 @@ footer p{margin:4px 0}
   .table-wrap td::before{content:attr(data-label);float:left;color:var(--soft);font-size:.78rem;font-weight:600}
 }
 .presets button{min-width:44px}
+
+/* 대출 조건 추가 비교 — 기존 다크 테마 유지 */
+#loan-enhance{margin-top:24px;scroll-margin-top:10px}
+.le-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px;align-items:start}
+.le-card{padding:14px;min-width:0}
+.le-card>summary{font-weight:780;color:var(--mint);cursor:pointer;min-height:44px;align-content:center}
+.le-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr));gap:9px;margin:10px 0}
+.le-fields label{display:grid;gap:4px;min-width:0;font-size:.86rem;color:var(--soft)}
+.le-out{margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--deep);font-size:.88rem;overflow-wrap:anywhere}
+.le-out strong{color:var(--mint)}
+.le-out p{margin:5px 0}
+.le-scenarios{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr));gap:7px}
+.le-scenario{border:1px solid var(--line);padding:9px;border-radius:8px;min-width:0}
+.le-scenario.base{border-color:#81b39e;background:var(--m-bg)}
+.le-scenario span{display:block;color:var(--soft);font-size:.82rem}
+.le-opts{display:flex;gap:12px;flex-wrap:wrap}
+.le-opts label{display:flex;align-items:center;gap:5px;min-height:44px}
+.le-opts input{width:18px;height:18px;accent-color:var(--mint)}
+.le-hist-row{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:5px 0;flex-wrap:wrap}
+.le-hist-row:last-child{border-bottom:0}
+.le-hist-row button{min-height:44px}
+#loan-native-share{flex:1 1 100%}
+.result-actions button:not(#loan-native-share){flex:1 1 90px}
+@media(max-width:780px){.le-grid{grid-template-columns:1fr}}
+
+.le-hist-bar{flex:1 1 100%;height:6px;background:var(--line);border-radius:4px;overflow:hidden}
+.le-hist-bar span{display:block;height:100%;background:var(--mint)}
