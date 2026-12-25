@@ -236,10 +236,10 @@ const ex = {
   side(hi, screenBar, tip) {
     const key = (y, h, on, label) => '<rect x="182" y="' + y + '" width="11" height="' + h + '" rx="4" fill="' + (on ? '#ffd76a' : '#8a978f') + '" stroke="' + (on ? '#71400a' : '#4b5a52') + '" stroke-width="2"/>' +
       '<text x="200" y="' + (y + h / 2 + 5) + '" font-size="14" font-weight="' + (on ? '800' : '500') + '" fill="' + (on ? '#5a3205' : '#3a4a42') + '">' + label + '</text>';
-    return '<svg class="mock-side" viewBox="0 0 300 236" role="presentation"><rect x="72" y="10" width="110" height="210" rx="18" fill="#26342d"/><rect x="79" y="22" width="96" height="186" rx="10" fill="#f1f4f6"/>' +
+    return '<svg class="mock-side" viewBox="0 0 300 252" role="presentation"><rect x="72" y="10" width="110" height="210" rx="18" fill="#26342d"/><rect x="79" y="22" width="96" height="186" rx="10" fill="#f1f4f6"/>' +
       (screenBar ? '<rect x="156" y="40" width="12" height="86" rx="6" fill="#fff" stroke="#71400a" stroke-width="2"/><rect x="158" y="80" width="8" height="44" rx="4" fill="#235d8f"/><path d="M162 132l0 0" stroke="#000"/>' : '<rect x="92" y="48" width="70" height="9" rx="4" fill="#cfd8dc"/><rect x="92" y="66" width="52" height="9" rx="4" fill="#cfd8dc"/><rect x="92" y="84" width="62" height="9" rx="4" fill="#cfd8dc"/>') +
       key(46, 34, hi.includes('up'), '음량 올리기') + key(84, 34, hi.includes('down'), '음량 내리기') + key(136, 42, hi.includes('side'), '측면 버튼') +
-      (tip ? '<text x="10" y="226" font-size="13" font-weight="800" fill="#5a3205">' + tip + '</text>' : '') + '</svg>';
+      (tip ? '<text x="150" y="244" text-anchor="middle" font-size="15" font-weight="800" fill="#5a3205">' + tip + '</text>' : '') + '</svg>';
   },
   photoGrid: () => '<div class="mock-photo-grid mock-photo-plain">' + mockShots + '</div>'
 };
@@ -265,7 +265,7 @@ Object.assign(phoneExamples, {
   app: [
     ['홈 화면을 위로 밀어 앱 목록을 여는 자리', ex.head('홈 화면') + ex.apps([['phone', '전화'], ['message', '메시지'], ['camera', '카메라']], -1) + '<div class="mock-swipe mock-target">↑ 화면 아래에서 위로 밀기' + mockPin + '</div>'],
     ['지울 앱 아이콘을 1~2초 길게 누르는 자리', ex.head('앱 목록', mockIcon('search')) + ex.apps([['phone', '전화'], ['message', '메시지'], ['camera', '카메라'], ['photo', '갤러리'], ['apps', '지울 앱(예시)'], ['gear', '설정']], 4) + '<div class="mock-swipe">길게 꾹 누르면 메뉴가 떠요</div>'],
-    ['메뉴에서 삭제를 누르고, 확인 창에서 확인을 누르는 자리', ex.menu(['선택', '앱 정보', '삭제'], 2) + ex.dialog('지울 앱(예시)', '이 앱을 삭제할까요?', ['취소', '확인'], 1)]
+    ['메뉴에서 삭제를 누르고, 확인 창에서 확인을 누르는 자리', ex.note('① 메뉴에서 삭제') + ex.menu(['선택', '앱 정보', '삭제'], 2) + ex.note('② 확인 창에서 확인') + ex.dialog('지울 앱(예시)', '이 앱을 삭제할까요?', ['취소', '확인'], 1)]
   ],
   'kakao-text': [
     ['카카오톡 오른쪽 위 톱니바퀴(설정)를 누르는 자리', ex.head('친구', mockIcon('search') + ex.iconBtn('gear', '', true)) + ex.field('내 프로필', '상태메시지') + ex.field('가족', '친구') + ex.note('톱니바퀴가 안 보이면 더보기 탭 오른쪽 위를 보세요')],
@@ -310,7 +310,7 @@ Object.assign(phoneExamples, {
   battery: [
     ['설정 위쪽 돋보기에 배터리를 입력하는 자리', ex.head('설정', ex.iconBtn('search', '', true)) + '<div class="mock-compose"><span class="mock-input">배터리</span></div>' + ex.list([['battery', '배터리', true]])],
     ['배터리 화면에서 절전 모드를 누르는 자리', ex.head('배터리') + '<div class="mock-battery"><i></i><b>18%</b></div>' + ex.list([['battery', '절전 모드', true, mockToggle], ['info', '배터리 사용량']])],
-    ['절전 모드 스위치를 켜거나 끄는 자리', ex.head('절전 모드') + ex.note('일부 기능이 제한돼요. 같은 곳에서 끌 수 있어요') + ex.field('사용 안 함 · 사용 중', '', true, mockToggle)]
+    ['절전 모드 스위치를 켜거나 끄는 자리', ex.head('절전 모드') + ex.note('일부 기능이 제한돼요. 같은 곳에서 끌 수 있어요') + ex.field('절전 모드 켜기', '켜짐', true, mockToggle)]
   ],
   voice: [
     ['통화할 사람의 채팅방 입력창 왼쪽 더하기 버튼 자리', kakaoChat('딸 (예시)') + mockChatComposer(true)],

@@ -323,7 +323,7 @@ summary{min-height:44px}
 .mock-call svg{width:28px;height:28px}
 .mock-call b{font-size:.8rem}
 .mock-shutter{position:relative;display:grid;place-items:center;width:66px;height:66px;border-radius:50%;background:#fff!important;border:3px solid #26342d}
-.mock-shutter i{width:52px;height:52px;border-radius:50%;background:#fff;border:2px solid #9aa8a2}
+.mock-shutter>i:not(.mock-pin){width:52px;height:52px;border-radius:50%;background:#fff;border:2px solid #9aa8a2}
 .mock-mini{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;overflow:hidden;background:#dfe6e2;font-size:1.2rem}
 .mock-map{position:relative;height:120px;margin-bottom:4px;border-radius:10px;background:repeating-linear-gradient(45deg,#e6efe3 0 18px,#dbe7d6 18px 20px),#e6efe3}
 .mock-map span{position:absolute;left:52%;top:28%;padding:3px 8px;border-radius:8px;background:#fff;font-weight:800;font-size:.85rem}
@@ -346,3 +346,6 @@ summary{min-height:44px}
 .mock-tabs span{white-space:nowrap;font-size:.8rem;padding:6px 1px}
 .mock-call .mock-pin{right:-34px;top:-4px}
 .mock-side text{font-family:inherit}
+.mock-ibtn b{white-space:nowrap}
+.mock-bar .mock-ibtn{flex:0 1 auto}
+.mock-field>.mock-pin{top:-12px;left:-4px;right:auto}
