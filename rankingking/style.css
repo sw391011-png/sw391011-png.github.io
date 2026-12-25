@@ -1315,3 +1315,53 @@ body.mode-rising .other-firsts,body.mode-wish .other-firsts,body.mode-coupon .ot
 
 /* 급상승 이유 한 줄(build_growth) */
 .hr-why{display:block;margin-top:2px;font-size:12px;line-height:1.4;color:#2548bb}
+
+/* ── 할인쿠폰 강화(coupon-plus.js): 도구 줄 · 마감 칩 · 카드 알림 버튼 · 오늘의 쿠폰 카드 ── */
+#rkCouponEnhance{margin:12px 16px 0;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+#rkCouponEnhance .rk-ce-acts{display:flex;gap:6px;flex-wrap:wrap}
+#rkCouponEnhance .rk-ce-btn{flex:1 1 auto;min-height:38px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--soft);font:inherit;font-size:12.5px;font-weight:800;letter-spacing:-.02em;color:var(--text-2);white-space:nowrap;cursor:pointer}
+#rkCouponEnhance .rk-ce-btn.primary{background:var(--text);border-color:var(--text);color:#fff}
+#rkCouponEnhance .rk-ce-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#rkCouponEnhance .rk-due{display:inline-block;margin-left:4px;padding:1px 6px;border-radius:999px;background:#FEF2F2;color:#B91C1C;font-size:10.5px}
+#rkCouponEnhance .rk-ce-note{margin-top:8px;font-size:11.5px;color:var(--text-2);line-height:1.45}
+#rkCouponEnhance .rk-ce-fine{margin-top:2px;font-size:10.5px;color:var(--muted-2);line-height:1.45}
+.cp-chip.cp-when-today:not(.is-on){color:#B91C1C}
+.cp-chip.cp-when-week:not(.is-on){color:#A16207}
+.cp-foot-act{display:inline-flex;align-items:center;gap:5px;flex:0 0 auto}
+.cp-alert{position:relative;z-index:2;height:32px;padding:0 9px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font:inherit;font-size:10.5px;font-weight:700;color:var(--muted);white-space:nowrap;cursor:pointer}
+.cp-alert.is-on{background:#FFFBEB;border-color:#FDE68A;color:#A16207}
+.cp-alert:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+#rkCpCardModal{position:fixed;inset:0;z-index:130;display:flex;align-items:center;justify-content:center;padding:16px}
+#rkCpCardModal[hidden]{display:none}
+#rkCpCardModal .rk-cm-back{position:absolute;inset:0;background:rgba(17,17,19,.55)}
+#rkCpCardModal .rk-cm-box{position:relative;width:min(440px,100%);max-height:calc(100vh - 32px);overflow:auto;background:var(--surface);border-radius:16px;padding:14px 14px 16px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+#rkCpCardModal .rk-cm-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+#rkCpCardModal .rk-cm-head h2{font-size:16px;font-weight:800;letter-spacing:-.04em}
+#rkCpCardModal .rk-cm-x{width:34px;height:34px;border:0;border-radius:8px;background:var(--soft);font-size:14px;cursor:pointer}
+#rkCpCardModal .rk-cm-stage{overflow-x:auto;display:flex;justify-content:center}
+#rkCpCardModal .rk-cm-status{min-height:18px;margin:8px 0 6px;font-size:11.5px;color:var(--muted);text-align:center}
+#rkCpCardModal .rk-cm-acts{display:flex;gap:6px;flex-wrap:wrap}
+#rkCpCardModal .rk-cm-btn{flex:1 1 30%;min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--soft);font:inherit;font-size:12.5px;font-weight:800;color:var(--text-2);cursor:pointer}
+#rkCpCardModal .rk-cm-btn.primary{background:var(--text);border-color:var(--text);color:#fff}
+#rkCpCardModal .rk-cm-btn:disabled{opacity:.5;cursor:default}
+/* 소셜 카드 본체: 400px 고정 폭(이미지로 구울 때 1080px) */
+.rk-sc{flex:0 0 400px;width:400px;box-sizing:border-box;padding:24px 22px 18px;border-radius:18px;background:linear-gradient(160deg,#FFF7ED 0%,#FFFFFF 46%,#EEF2FF 100%);color:#111113;font-family:inherit;letter-spacing:-.03em}
+.rk-sc-top{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:800}
+.rk-sc-date{color:#71717A;font-weight:700}
+.rk-sc-h{margin:14px 0 12px;font-size:26px;line-height:1.25;font-weight:900;letter-spacing:-.05em}
+.rk-sc-h span{color:#3157E8}
+.rk-sc-stats{display:flex;gap:6px;margin-bottom:14px}
+.rk-sc-stats span{flex:1;padding:8px 4px;border-radius:10px;background:rgba(255,255,255,.85);border:1px solid #ECECEF;text-align:center;font-size:11px;color:#3F3F46;font-weight:700}
+.rk-sc-stats b{display:block;font-size:19px;font-weight:900;color:#111113}
+.rk-sc-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+.rk-sc-list li{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:11px;background:#FFFFFF;border:1px solid #ECECEF}
+.rk-sc-list .e{font-size:20px;width:26px;text-align:center;flex:0 0 26px}
+.rk-sc-list .t{flex:1;min-width:0;display:flex;flex-direction:column}
+.rk-sc-list .t b{font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rk-sc-list .t em{font-style:normal;font-size:11.5px;color:#3F3F46;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rk-sc-list .d{flex:0 0 auto;font-size:10.5px;font-weight:800;padding:3px 7px;border-radius:999px;background:#EEF2FF;color:#3157E8}
+.rk-sc-list .d.today{background:#FEF2F2;color:#B91C1C}
+.rk-sc-list .d.d3{background:#FFF7ED;color:#C2410C}
+.rk-sc-list .d.week{background:#FFFBEB;color:#A16207}
+.rk-sc-foot{margin:14px 0 0;font-size:13px;font-weight:800;color:#3157E8;text-align:center;line-height:1.5}
+.rk-sc-foot small{display:block;font-size:9.5px;font-weight:600;color:#71717A;letter-spacing:-.01em}
