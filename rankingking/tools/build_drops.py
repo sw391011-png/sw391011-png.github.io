@@ -160,7 +160,9 @@ def build(bs):
         '값은 옵션·묶음이 바뀐 경우가 많아 뺐어요. 네이버·알리익스프레스처럼 판매자마다 가격이 다른 곳은 넣지 않았어요.</p>'
         f'<p class="ranking-links">{bs.link("weekly/", "이번 주(7일) 가격 내린 상품")} · '
         f'{bs.link("top10/daiso.html", "다이소 인기템 TOP 10")} · {bs.link("top10/oliveyoung.html", "올리브영 인기템 TOP 10")} · '
-        f'{bs.link(bs.COMPARE_DIR + "/", "몰별 최저가 비교")}</p></section>'
+        f'{bs.link(bs.COMPARE_DIR + "/", "몰별 최저가 비교")}</p>'
+        + (bs.build_monthly.drops_line(bs) if hasattr(bs, "build_monthly") else "")
+        + '</section>'
         + (f'<section class="ranking-section"><h2>어제보다 많이 내린 순 {len(picked)}개</h2>'
            f'<ol class="drops-list" role="list">{rows}</ol></section>' if picked else "")
         + '<section><h2>살 때 확인할 것</h2><p>하루 사이 가격은 쿠폰·타임세일이 끝나면 바로 돌아가기도 해요. '

@@ -25,6 +25,7 @@ import build_deal_signals  # noqa: E402  가격 신호·교차 비교 자료 생
 import build_gift  # noqa: E402  예산별 선물 추천(gift/)
 import build_top10  # noqa: E402  몰별 인기템 TOP 10(top10/)
 import build_drops  # noqa: E402  오늘 가격 내린 상품(drops/)
+import build_monthly  # noqa: E402  월별 가격 기록(prices/, 2027년 1월부터)
 import build_growth  # noqa: E402  유입 기반: 급상승 이유·통합 스냅샷·결산 리포트
 import build_seollal  # noqa: E402  설 선물 페이지 보강(받는 사람별·예산별·선물 한도)
 import build_weekly  # noqa: E402  주간 가격·순위 변동
@@ -2456,6 +2457,7 @@ ITEM_MADE = []
 GIFT_PATHS = []   # build_gift.build() 가 채운다(사이트맵용)
 TOP10_PATHS = []  # build_top10.build() 가 채운다(사이트맵용)
 DROPS_PATHS = []  # build_drops.build() 가 채운다(사이트맵용, 색인하는 날만)
+MONTHLY_PATHS = []  # build_monthly.build() 가 채운다(사이트맵용, 색인하는 달만)
 # 관측 기간 내 가격이 한 번도 안 바뀐 상품 페이지. 같은 값만 늘어놓은 페이지라
 # 색인시켜 봐야 검색에 보탬이 되지 않고 얇은 페이지로 잡히므로 noindex 하고
 # sitemap.xml 에서도 뺀다(링크는 남겨 방문자·크롤러가 이어 볼 수 있게 둔다).
@@ -4712,9 +4714,10 @@ YEAREND_MAX_CHANGE = 0.50
 YEAREND_DONE = {}
 
 
-def yearend_changes():
-    """12월 첫 관측가와 마지막 관측가를 몰마다 비교한다. 오늘 랭킹에 남아 있는 상품만 센다."""
-    first_day, last_day = YEAREND_FIRST.isoformat(), YEAREND_LAST.isoformat()
+def yearend_changes(first=None, last=None):
+    """기간(기본 12월)의 첫 관측가와 마지막 관측가를 몰마다 비교한다. 오늘 랭킹에 남아 있는 상품만 센다.
+    월별 가격 기록(build_monthly)이 같은 계산을 그 달 기간으로 부른다."""
+    first_day, last_day = (first or YEAREND_FIRST).isoformat(), (last or YEAREND_LAST).isoformat()
     rows, tracked, changed, latest = [], 0, 0, ""
     for key in MALLS:
         try:
@@ -5467,7 +5470,7 @@ def home():
         f'  <details class="intro-tops" open><summary>오늘 몰별 1위 ({len(tops)}개 쇼핑몰)</summary>'
         f'<ul>{"".join(tops)}</ul>{chicken_note}{car_block}</details>\n'
         f'  <p class="intro-more">순위와 가격 변화를 더 보려면 <a href="./total.html">통합 랭킹 TOP 100</a>, '
-        f'<a href="./weekly/">이번 주 많이 내린 10개</a>부터 보세요.</p>\n'
+        f'<a href="./drops/">오늘 가격 내린 상품</a>, <a href="./weekly/">이번 주 많이 내린 10개</a>부터 보세요.</p>\n'
         f'</section>')
     replace_block("HOME-BASIS", f'다이소몰 급상승 상위 {len(items)}개 · {escape(mall["meta"]["updatedLabel"])} KST · {source(tab["sourceUrl"], "공식 순위 출처")}')
     fres = freshness()
@@ -5480,7 +5483,11 @@ def home():
         ("./compare/", "몰별 최저가 비교 — 같은 상품 가격 나란히"),
         ("./vs/", "인기상품 A vs B 비교 — 몰별 1위와 맞수 가격·후기 나란히"),
         ("./item/", "상품별 가격·순위 기록"),
+        ("./drops/", "📉 오늘 가격 내린 상품 — 어제보다 싸진 랭킹 상품 매일 모음"),
+        ("./top10/daiso.html", "다이소 인기템 TOP 10 — 가격·후기·7일 가격 변화"),
+        ("./top10/oliveyoung.html", "올리브영 인기템 TOP 10 — 7일 전 순위와 비교"),
         ("./weekly/", "이번 주 가격 내린 상품·새로 뜬 상품"),
+    ] + ([build_monthly.home_row()] if build_monthly.home_row() else []) + [
         ("./cvs/", "🏪 편의점 행사상품 랭킹 — CU·세븐일레븐·이마트24 1+1·2+1"),
         ("./gift/", "🎁 예산별 선물 고르기 — 받는 사람·분위기로 6개 추천"),
         ("./daiso-code/", "다이소 품번 검색 — 상품 번호·이름으로 찾기"),
@@ -5583,6 +5590,7 @@ def home():
     paths += GIFT_PATHS   # 🎁 예산별 선물 추천 5장(상품이 충분해 색인하는 페이지만)
     paths += TOP10_PATHS  # 🔟 몰별 인기템 TOP 10(다이소·올리브영)
     paths += DROPS_PATHS  # 📉 오늘 가격 내린 상품
+    paths += MONTHLY_PATHS  # 📈 월별 가격 기록(2027년 1월 8일께부터)
     paths += [p for p in OUTPUT if p.startswith("malls/")]
     paths.append("weekly/")
     paths.append("cvs/")
@@ -5708,6 +5716,7 @@ if __name__ == "__main__":
     hist_made = history_pages(index)   # 📅 날짜별 몰별 1등 기록(history/YYYY-MM-DD/)
     GIFT_PATHS[:] = build_gift.build(sys.modules[__name__])   # 🎁 예산별 선물 추천(gift/*.html, gift/ 정적 목록)
     TOP10_PATHS[:] = build_top10.build(sys.modules[__name__])  # 🔟 몰별 인기템 TOP 10(top10/*.html)
+    MONTHLY_PATHS[:] = build_monthly.build(sys.modules[__name__])  # 📈 월별 가격 기록(prices/, 1월 1일 전에는 아무것도 안 함)
     DROPS_PATHS[:] = build_drops.build(sys.modules[__name__])  # 📉 오늘 가격 내린 상품(drops/)
     build_cvs.build(sys.modules[__name__])                     # 🏪 편의점 행사상품 랭킹(cvs/index.html)
     TRAVEL_DONE.update(build_travel.build(sys.modules[__name__]))  # 🇰🇷 관광지 랭킹(자료 있을 때만)
