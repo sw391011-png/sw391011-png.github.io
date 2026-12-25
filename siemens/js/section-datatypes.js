@@ -1,0 +1,4 @@
+(()=>{'use strict';const U=SiemensUI;const get=()=>U.items(window.PLC_DATATYPES?.items);const key=x=>String(x.id||x.key||x.name);
+function openTypeModal(k){U.modalItem(get().find(x=>key(x)===k||x.name===k))}
+function render(c){if(!c)return;const d=window.PLC_DATATYPES||{};c.innerHTML=U.sectionHead('📊 데이터 타입','크기·범위·형 변환 및 모델별 지원 확인')+U.items(d.categories).map((g,i)=>{const a=get().filter(x=>x.category===g.id||x.category===g.key);return '<details class="dict-accordion" '+(i===0?'open':'')+'><summary><span>'+U.esc(g.icon||'')+' '+U.esc(g.title||g.name)+'</span><span>'+a.length+'개</span></summary>'+U.cards(a.map(x=>({...x,tagline:[x.size,x.range].filter(Boolean).join(' · ')})),key)+'</details>'}).join('')+U.comparison(d.comparisons)+'<h3>실무 팁</h3>'+U.detailList(U.items(d.tips));c.onclick=e=>{const b=e.target.closest('[data-open]');if(b)openTypeModal(b.dataset.open)}}
+window.SiemensDatatypes={render,openTypeModal,init:()=>render(U.$('datatypes-section'))};})();

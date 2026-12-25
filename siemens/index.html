@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="google-adsense-account" content="ca-pub-1228559005793652">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1228559005793652" crossorigin="anonymous"></script>
-<title>지멘스 알람 한글 해석 — PLC 닥터 | F30001·F07011·F07901·F30027 드라이브 코드 사전</title>
+<title>지멘스 PLC 닥터 — 알람 해석 + 기술 사전 | F30001·F07011·F07901</title>
 <script>
   window.__PD_ERRORS = [];
   window.addEventListener('error', function (e) {
@@ -75,6 +75,22 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;scroll-behavior:auto !important}}
 
 </style>
+
+<!-- 기술 사전 v1 (기존 알람 스타일 이후; 웹폰트 미수신 시 시스템 폰트) -->
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="./css/design-system.css?v=1">
+<link rel="stylesheet" href="./css/models.css?v=1">
+<link rel="stylesheet" href="./css/languages.css?v=1">
+<link rel="stylesheet" href="./css/instructions.css?v=1">
+<link rel="stylesheet" href="./css/datatypes.css?v=1">
+<link rel="stylesheet" href="./css/communication.css?v=1">
+<link rel="stylesheet" href="./css/diagnostics.css?v=1">
+<link rel="stylesheet" href="./css/tia.css?v=1">
+<link rel="stylesheet" href="./css/search-home.css?v=1">
 </head>
 <body>
 <a class="skip" href="#main">본문으로</a>
@@ -89,12 +105,13 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 
   <div class="searchwrap" id="searchwrap">
     <svg class="search-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-    <input id="q" type="search" inputmode="search" autocomplete="off" spellcheck="false" placeholder="F30001 · F07011 · F07901 · 30027 · 80C4 · 16#8001 · BF · S7-1200" aria-label="코드·증상 통합 검색">
+    <input id="q" type="search" inputmode="search" autocomplete="off" spellcheck="false" placeholder="F30001 · F07011 · F07901 · 30027 · 80C4 · 16#8001 · BF · S7-1200" aria-label="기존 알람 코드·증상 검색">
     <button id="qClear" class="q-clear" type="button" aria-label="지우기" hidden>×</button>
     <kbd class="kbd" id="slashHint">/</kbd>
   </div>
 
   <nav class="topnav" aria-label="주요 화면">
+    <button class="navbtn dict-top-link" data-view="knowledge" type="button">기술 사전 홈</button>
     <button class="navbtn is-on" data-view="search" type="button">검색</button>
     <button class="navbtn" data-view="led" type="button">LED 진단</button>
     <button class="navbtn" data-view="triage" type="button">증상 진단</button>
@@ -114,6 +131,24 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 </header>
 
 <main id="main">
+<section class="view" id="view-knowledge" aria-label="지멘스 PLC 기술 사전" hidden>
+  <div class="dict-header"><div><p class="dict-muted">현장 엔지니어 · 학습자용</p><h1>지멘스 PLC 닥터 · 기술 사전</h1></div>
+    <div class="dict-actions"><div class="fontsize-bar" role="group" aria-label="기술 사전 글씨 크기"><button type="button" class="fontsize-bar__btn" data-fontsize="normal">가</button><button type="button" class="fontsize-bar__btn" data-fontsize="large">가+</button><button type="button" class="fontsize-bar__btn" data-fontsize="xlarge">가++</button></div><button type="button" id="btn-theme" aria-label="기술 사전 테마 전환">🌙 다크</button></div>
+  </div>
+  <div id="dict-legacy-entry" class="dict-legacy-entry"><button type="button" id="dict-home-btn">⌂ 사전 홈</button><button type="button" data-goto="search">🚨 기존 알람 검색</button><button type="button" data-goto="led">LED 진단</button></div>
+  <div class="dict-search-wrap"><input type="search" id="global-search-input" aria-label="통합 기술 사전 검색" placeholder="코드·명령어·모델 (예: TON, S7-1200, REAL)" maxlength="100" autocomplete="off"><button type="button" id="global-search-clear" aria-label="검색어 지우기" hidden>✕</button></div>
+  <div id="dict-chips" class="dict-chips" role="group" aria-label="검색 분류"><button type="button" class="search-chip active" data-cat="all" aria-pressed="true">전체</button><button type="button" class="search-chip" data-cat="alarm" aria-pressed="false">알람</button><button type="button" class="search-chip" data-cat="model" aria-pressed="false">PLC 모델</button><button type="button" class="search-chip" data-cat="language" aria-pressed="false">언어</button><button type="button" class="search-chip" data-cat="instruction" aria-pressed="false">명령어</button><button type="button" class="search-chip" data-cat="datatype" aria-pressed="false">데이터 타입</button><button type="button" class="search-chip" data-cat="communication" aria-pressed="false">통신</button><button type="button" class="search-chip" data-cat="diagnostic" aria-pressed="false">진단</button><button type="button" class="search-chip" data-cat="tia" aria-pressed="false">TIA</button></div><div class="dict-recent" id="search-recent" hidden></div>
+<section id="home-section"></section>
+<section id="search-results" hidden></section>
+<section id="models-section" hidden></section>
+<section id="languages-section" hidden></section>
+<section id="instructions-section" hidden></section>
+<section id="datatypes-section" hidden></section>
+<section id="communication-section" hidden></section>
+<section id="diagnostics-section" hidden></section>
+<section id="tia-section" hidden></section>
+</section>
+
 
   <!-- ================= 검색 ================= -->
   <section class="view is-on" id="view-search" aria-label="코드 검색">
@@ -935,6 +970,7 @@ let s = Number(Tags("Tag_Temp").Read()).toFixed(1) + " ℃";</code></pre>
     <div>
       <strong>PLC 닥터</strong>
       <p><b>지멘스 알람 한글 해석</b> — 지멘스 공식 매뉴얼(SINAMICS S120/S150 List Manual, G120C/CU240B-2 List Manual, V20 Compact Operating Instructions, V90·S210 Operating Instructions, S7-1200 System Manual, S7-1500 Function Manual, ET 200SP Manual Collection, TIA Portal 문서)로 확인한 코드만 수록했습니다. 펌웨어·제품군에 따라 문구와 반응이 다를 수 있으니, 조치 전 해당 장비의 매뉴얼 판본을 확인하세요.</p>
+    <p>이 도구는 공식 매뉴얼을 참고한 정리 도구입니다. 최종 판단은 지멘스 공식 문서와 현장 조건을 기준으로 하세요.</p>
     </div>
     <div class="foot-links">
       <a href="./code/">코드 전체 목록</a>
@@ -1034,6 +1070,7 @@ let s = Number(Tags("Tag_Temp").Read()).toFixed(1) + " ℃";</code></pre>
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
+<dialog id="dict-modal" class="dict-modal" aria-labelledby="dict-modal-title"><header class="dict-modal-head"><h2 id="dict-modal-title">상세</h2><button type="button" data-close aria-label="상세 닫기">✕</button></header><div class="dict-modal-body"></div></dialog><div id="dict-toast" class="dict-toast" role="status" aria-live="polite" hidden></div>
 <script src="./assets/data.js?v=3.3.0"></script>
 <script src="./assets/drivecodes.js?v=3.3.0"></script>
 <script src="./assets/v3data.js?v=3.3.0"></script>
@@ -1043,6 +1080,23 @@ let s = Number(Tags("Tag_Temp").Read()).toFixed(1) + " ℃";</code></pre>
 <script src="./assets/hmi.js?v=3.3.0"></script>
 <script src="./assets/hw.js?v=3.3.0"></script>
 <script src="./assets/drive-tools.js?v=3.3.0"></script>
+<script src="./js/init.js?v=1"></script>
+<script src="./js/data-plc-models.js?v=1"></script>
+<script src="./js/data-languages.js?v=1"></script>
+<script src="./js/data-instructions.js?v=1"></script>
+<script src="./js/data-datatypes.js?v=1"></script>
+<script src="./js/data-communication.js?v=1"></script>
+<script src="./js/data-diagnostics.js?v=1"></script>
+<script src="./js/data-tia.js?v=1"></script>
+<script src="./js/section-models.js?v=1"></script>
+<script src="./js/section-languages.js?v=1"></script>
+<script src="./js/section-instructions.js?v=1"></script>
+<script src="./js/section-datatypes.js?v=1"></script>
+<script src="./js/section-communication.js?v=1"></script>
+<script src="./js/section-diagnostics.js?v=1"></script>
+<script src="./js/section-tia.js?v=1"></script>
+<script src="./js/global-search.js?v=1"></script>
+<script src="./js/home.js?v=1"></script>
 <script src="/visit.js" defer></script>
 <!-- site-legal:start -->
 <nav class="site-legal" aria-label="사이트 안내" style="display:block;clear:both;text-align:center;padding:14px 16px 28px;font-size:12.5px;line-height:1.8;opacity:.8"><a href="/" style="color:inherit;text-decoration:underline;margin:0 6px">생활 도구 모음</a>·<a href="/about.html" style="color:inherit;text-decoration:underline;margin:0 6px">소개</a>·<a href="/privacy.html" style="color:inherit;text-decoration:underline;margin:0 6px">개인정보처리방침</a>·<a href="/contact.html" style="color:inherit;text-decoration:underline;margin:0 6px">문의</a></nav>
