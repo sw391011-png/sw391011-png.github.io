@@ -269,7 +269,7 @@ summary{min-height:44px}
 .mock-app b{font-size:.86rem;font-weight:750;line-height:1.2}
 .mock-app-ic{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:#fff;border:1.5px solid #b9c6c1}
 .mock-app-ic svg{width:24px;height:24px;color:#315a55}
-.mock-app .mock-pin,.mock-tabs .mock-pin,.mock-ibtn .mock-pin,.mock-menu .mock-pin,.mock-dialog .mock-pin,.mock-albums .mock-pin,.mock-call .mock-pin,.mock-shutter .mock-pin,.mock-finder .mock-pin,.mock-chat-photo .mock-pin,.mock-keypad~.mock-pin{position:absolute;top:-10px;right:-6px}
+.mock-app .mock-pin,.mock-tabs .mock-pin,.mock-menu .mock-pin,.mock-dialog .mock-pin,.mock-albums .mock-pin,.mock-call .mock-pin,.mock-shutter .mock-pin,.mock-finder .mock-pin,.mock-chat-photo .mock-pin,.mock-keypad~.mock-pin{position:absolute;top:-10px;right:-6px}
 .mock-tabs{display:flex;gap:3px;margin-top:8px;padding:4px;background:#fff;border-radius:10px}
 .mock-tabs span{position:relative;flex:1;text-align:center;font-size:.84rem;padding:6px 2px;border:2px solid transparent;border-radius:8px;color:#4b555b}
 .mock-tabs span.on{font-weight:850;color:#132b22;text-decoration:underline;text-underline-offset:4px}
@@ -339,3 +339,10 @@ summary{min-height:44px}
   .print-shot figcaption{font-size:9pt;color:#333;margin-top:3px}
 }
 .mock-swipe.mock-target{border-radius:10px;padding:8px;margin-top:6px;display:flex;justify-content:center;align-items:center;gap:6px}
+
+.mock-field .mock-switch{flex:none}
+.mock-field .mock-switch span{flex:none;width:12px}
+.mock-fab .mock-pin{position:static}
+.mock-tabs span{white-space:nowrap;font-size:.8rem;padding:6px 1px}
+.mock-call .mock-pin{right:-34px;top:-4px}
+.mock-side text{font-family:inherit}
