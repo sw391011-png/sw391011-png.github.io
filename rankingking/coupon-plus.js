@@ -44,7 +44,10 @@
     /* 카드·공유 문구용: 제목에서 '— ' 앞 부분(행사명)보다 혜택이 드러나는 쪽을 고른다 */
     var t = String(c.title || "");
     var parts = t.split(/\s+[—-]\s+/);
-    var pick = parts.length > 1 ? parts[1] : parts[0];
+    var pick = parts[0];
+    for (var k = 0; k < parts.length; k++) {
+      if (/\d\s*(원|%|만원)|1\+1|할인|적립|무료/.test(parts[k])) { pick = parts[k]; break; }
+    }
     pick = pick.replace(/\s*\([^)]*\)\s*$/, "");
     return pick.length > 34 ? pick.slice(0, 33) + "…" : pick;
   }
@@ -251,7 +254,7 @@
       '<div class="rk-sc-stats"><span><b>' + list.length + "</b>진행 중</span><span><b>" + todayN + "</b>오늘 마감</span><span><b>" + weekN + "</b>이번 주 마감</span></div>" +
       '<ol class="rk-sc-list">' + rows + "</ol>" +
       '<p class="rk-sc-foot">sw391011-png.github.io/rankingking<br>' +
-      "<small>공개된 할인 정보를 모아 보여 줍니다 · " + esc(korDate(conf.lastUpdated || today)) + " 확인 · 조건·기간은 공식 안내에서 다시 확인하세요</small></p>" +
+      "<small>공개된 할인 정보 모음 · " + esc(korDate(conf.lastUpdated || today)) + " 확인 · 조건·기간은 공식 안내에서 다시 확인</small></p>" +
       "</div>";
   }
 
@@ -329,6 +332,13 @@
     }).then(function (blob) {
       cardBlob = blob;
       cardURL = URL.createObjectURL(blob);
+      /* 미리보기를 실제로 저장·공유될 이미지로 바꿔 보여 준다 */
+      var img = new Image();
+      img.className = "rk-sc-img";
+      img.alt = "오늘의 쿠폰 카드 이미지";
+      img.src = cardURL;
+      modal.querySelector(".rk-cm-stage").innerHTML = "";
+      modal.querySelector(".rk-cm-stage").appendChild(img);
       setBusy("");
       modal.querySelector(".rk-cm-status").textContent = "이미지 준비 완료 (1080px)";
     }).catch(function () {
