@@ -110,23 +110,43 @@ const mark = (msg) => { $('#announce').textContent = msg; };
 const norm = (v) => String(v).toLowerCase().replace(/\s+/g, '');
 const catName = (c) => (c === 'galaxy' ? '갤럭시' : '카카오톡');
 
+const guideOrder = ['text', 'kakao-text', 'send-photo', 'call', 'sound', 'wifi', 'kakao-save', 'camera', 'sms', 'alarm', 'voice', 'capture', 'restore', 'block', 'battery', 'app', 'version', 'leave'];
+const guideIcon = { alarm: 'clock', sms: 'message', sound: 'sound', app: 'trash', 'kakao-text': 'type', 'kakao-save': 'download', call: 'phone', camera: 'camera', text: 'type', wifi: 'wifi', capture: 'photo', block: 'block', restore: 'restore', version: 'info', battery: 'battery', 'send-photo': 'send', voice: 'mic', leave: 'exit' };
+function guideTile(x) {
+  const a = el('a', null, 'card');
+  a.href = '#' + x.id;
+  const ic = el('span', null, 'card-ic');
+  ic.setAttribute('aria-hidden', 'true');
+  // Fixed, locally authored icon markup.
+  ic.innerHTML = mockIcon(guideIcon[x.id] || 'gear');
+  const txt = el('span', null, 'card-txt');
+  txt.append(el('b', x.title), el('span', x.desc, 'card-desc'));
+  a.append(ic, txt, el('span', '›', 'card-go'));
+  return a;
+}
 function updateList() {
-  const q = norm($('#search').value);
-  const found = guides.filter((x) => (filter === 'all' || x.cat === filter) && norm(x.title + x.desc + x.keywords + catName(x.cat)).includes(q));
   const box = $('#guides');
-  box.replaceChildren();
-  $('#count').textContent = found.length + '가지 안내';
+  if (!box.childElementCount) {
+    const sorted = guideOrder.map((id) => guides.find((x) => x.id === id)).filter(Boolean).concat(guides.filter((x) => !guideOrder.includes(x.id)));
+    for (const [cat, label] of [['galaxy', '갤럭시 폰에서 하는 일'], ['kakao', '카카오톡에서 하는 일']]) {
+      const group = el('section', null, 'tile-group');
+      group.append(el('h3', label, 'tile-head'));
+      const grid = el('div', null, 'tiles');
+      sorted.filter((x) => x.cat === cat).forEach((x) => grid.append(guideTile(x)));
+      group.append(grid);
+      box.append(group);
+    }
+  }
+  const raw = $('#search').value.trim();
+  const q = norm(raw);
+  const out = $('#search-results');
+  out.replaceChildren();
   $('#clear').hidden = !q;
-  for (const x of found) {
-    const a = el('a', null, 'card');
-    a.href = '#' + x.id;
-    a.append(el('span', catName(x.cat), 'tag'), el('b', x.title), el('span', x.desc));
-    box.append(a);
-  }
-  if (!found.length) {
-    const p = el('p', '같은 이름이 안 보이면 “사진”, “글씨”처럼 짧게 입력해보세요.', 'no-result');
-    box.append(p);
-  }
+  if (!q) { $('#count').textContent = ''; return; }
+  const found = guides.filter((x) => norm(x.title + x.desc + x.keywords + catName(x.cat)).includes(q));
+  $('#count').textContent = found.length ? found.length + '가지 안내를 찾았어요' : '찾은 안내가 없어요';
+  found.forEach((x) => out.append(guideTile(x)));
+  if (!found.length) out.append(el('p', '“사진”, “글씨”, “전화”처럼 짧게 적어 보세요.', 'no-result'));
 }
 
 
@@ -326,7 +346,7 @@ Object.assign(phoneExamples, {
 
 function renderPhoneExample() {
   const box = $('#phone-example');
-  const scene = !completed && !practice && phoneExamples[guide.id]?.[step];
+  const scene = !completed && phoneExamples[guide.id]?.[step];
   box.hidden = !scene;
   if (!scene) {
     $('#example-screen').replaceChildren();
@@ -336,19 +356,23 @@ function renderPhoneExample() {
   $('#example-caption').textContent = '예시 화면 · ' + scene[0];
   $('#example-screen').classList.toggle('mock-kakao', guide.cat === 'kakao');
   // All markup is locally authored and selected from the fixed table above.
+  $('#phone-example').classList.toggle('is-practice', practice);
+  $('#example-screen').setAttribute('aria-hidden', 'true');
   $('#example-screen').innerHTML = '<div class="mock-status"><span>9:41</span><span>' + mockIcon('wifi') + ' ▰</span></div>' + scene[1] + '<div class="mock-home"></div>';
 }
 
 function renderStep() {
   const total = guide.steps.length;
   const [t, b, target, rows] = guide.steps[step];
-  $('#step-no').textContent = completed ? '따라하기 완료' : `단계 ${step + 1} / ${total}`;
+  $('#step-no').textContent = completed ? '모두 끝났어요' : `${total}단계 중 ${step + 1}단계`;
   $('#progress').max = total;
   $('#progress').value = completed ? total : step + 1;
-  $('#step-title').textContent = completed ? '잘 따라오셨어요!' : t;
-  $('#step-body').textContent = completed ? '진행한 내용을 다시 보거나, 다른 안내를 골라보세요.' : b;
+  $('#step-title').textContent = completed ? '잘 따라 하셨어요!' : t;
+  $('#step-body').textContent = completed ? '처음부터 다시 보려면 ‘다시 보기’를, 다른 일을 하려면 아래 안내를 누르세요.' : b;
   $('.screen').hidden = completed;
   renderPhoneExample();
+  const hasScene = !completed && Boolean(phoneExamples[guide.id]?.[step]);
+  $('#screen-rows').hidden = hasScene;
   $('#done-box').hidden = !completed;
   $('#screen-title').textContent = target;
   const rowEls = rows.split('|').map((label, i) => {
@@ -356,7 +380,7 @@ function renderStep() {
     if (i === 1) n.append(el('b', '여기'));
     return n;
   });
-  if (practice && !completed) {
+  if (practice && !completed && !hasScene) {
     rowEls.forEach((n, i) => {
       n.setAttribute('role', 'button'); n.tabIndex = 0;
       n.setAttribute('aria-label', '연습: ' + n.textContent + ' 누르기');
@@ -368,7 +392,7 @@ function renderStep() {
           setTimeout(() => { if (practice) advanceStep(); }, 650);
         } else {
           n.classList.add('wrong'); setTimeout(() => n.classList.remove('wrong'), 400);
-          if (fb) { fb.className = 'practice-fb bad'; fb.textContent = '여기가 아니에요. 노란색으로 표시된 ‘여기’ 칸을 눌러 보세요.'; }
+          if (fb) { fb.className = 'practice-fb bad'; fb.textContent = '괜찮아요. 노란색 ‘여기’ 칸을 한 번 더 눌러 보세요.'; }
           mark('여기가 아니에요. 여기 표시가 있는 곳을 눌러 보세요.');
         }
       };
@@ -380,7 +404,9 @@ function renderStep() {
   if ($('#practice-feedback')) { if ($('#practice-feedback').textContent && practice) { /* keep message until next step */ } else $('#practice-feedback').textContent = ''; }
   if ($('#practice-banner')) $('#practice-banner').hidden = !(practice && !completed);
   $('#prev').disabled = step === 0 && !completed;
-  $('#next').textContent = completed ? '전체 설명서 보기' : step === total - 1 ? '완료' : '다음 단계';
+  $('#next').textContent = completed ? '처음 화면으로' : step === total - 1 ? '다 했어요 ✓' : '다음 단계 ›';
+  $('#prev').textContent = completed ? '‹ 다시 보기' : '‹ 이전';
+  if (practice && !completed && hasScene) armPracticeTarget();
 
   if (completed) {
     const nexts = guides.filter((x) => x.id !== guide.id && x.cat === guide.cat).slice(0, 2);
@@ -465,9 +491,10 @@ function setZoom(on) {
 }
 
 $('#prev').addEventListener('click', () => {
-  if (completed) completed = false;
+  if (completed) { completed = false; step = 0; }
   else if (step > 0) step--;
   renderStep();
+  revealStep();
 });
 $('#next').addEventListener('click', advanceStep);
 
@@ -573,10 +600,11 @@ function updateSymptoms() {
 let practice = false;
 function setPractice(on) {
   practice = on;
-  if ($('#practice')) { $('#practice').setAttribute('aria-pressed', String(on)); $('#practice').textContent = on ? '🧪 연습 모드 끄기' : '🧪 연습 모드'; }
+  if ($('#practice')) { $('#practice').setAttribute('aria-pressed', String(on)); $('#practice').textContent = on ? '✋ 연습 그만하기' : '✋ 직접 눌러 연습'; }
   if ($('#practice-banner')) $('#practice-banner').hidden = !on;
   if (guide) renderStep();
-  mark(on ? '연습 모드를 켰어요. 화면에 표시된 곳을 직접 눌러 보세요.' : '연습 모드를 껐어요.');
+  if ($('#practice-feedback')) $('#practice-feedback').textContent = '';
+  mark(on ? '연습을 시작했어요. 그림에서 여기 표시를 눌러 보세요.' : '연습을 마쳤어요.');
 }
 function advanceStep() {
   if (!guide) return;
@@ -584,10 +612,36 @@ function advanceStep() {
   if (step < guide.steps.length - 1) step++;
   else completed = true;
   renderStep();
+  revealStep();
+}
+function revealStep() {
+  const top = $('#step-panel').getBoundingClientRect().top;
+  if (top < 0 || top > window.innerHeight * 0.4) $('#step-panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function practiceHit(ok) {
+  const fb = $('#practice-feedback');
+  if (ok) {
+    fb.className = 'practice-fb';
+    fb.textContent = '👍 잘하셨어요! 다음 단계로 넘어가요.';
+    mark('잘하셨어요. 다음 단계로 넘어가요.');
+    setTimeout(() => { if (practice) { advanceStep(); fb.textContent = ''; } }, 900);
+  } else {
+    fb.className = 'practice-fb bad';
+    fb.textContent = '괜찮아요. 노란색 ‘여기’ 표시를 한 번 더 눌러 보세요.';
+    mark('노란색 여기 표시를 눌러 보세요.');
+  }
+}
+function armPracticeTarget() {
+  const t = $('#example-screen .mock-target');
+  if (!t) return;
+  t.setAttribute('role', 'button');
+  t.tabIndex = 0;
+  t.setAttribute('aria-label', '연습: ' + $('#screen-title').textContent + ' 누르기');
+  $('#example-screen').removeAttribute('aria-hidden');
 }
 function updateSpeakBtns(on) {
-  [['#speak', on ? '⏹ 읽기 멈춤' : '🔊 읽어주기'], ['#speak-step', on ? '⏹ 읽기 멈춤' : '🔊 이 단계 읽어주기']].forEach(([sel, label]) => {
-    const b = $(sel); if (b) { b.textContent = on ? '⏹ 읽기 멈춤' : (sel === '#speak' ? '🔊 읽어주기' : '🔊 이 단계 읽어주기'); b.setAttribute('aria-pressed', String(on)); }
+  [['#speak', ''], ['#speak-step', '']].forEach(([sel, label]) => {
+    const b = $(sel); if (b) { b.textContent = on ? '⏹ 그만 듣기' : '🔊 소리로 듣기'; b.setAttribute('aria-pressed', String(on)); }
   });
 }
 function speakStep() {
@@ -624,6 +678,11 @@ function initAssistUi() {
     $('#symptom-clear').addEventListener('click', () => { $('#symptom-search').value = ''; updateSymptoms(); $('#symptom-search').focus(); });
   }
   if ($('#practice')) $('#practice').addEventListener('click', () => setPractice(!practice));
+  const scr = $('#example-screen');
+  if (scr) {
+    scr.addEventListener('click', (e) => { if (practice && !completed) practiceHit(Boolean(e.target.closest('.mock-target'))); });
+    scr.addEventListener('keydown', (e) => { if (practice && (e.key === 'Enter' || e.key === ' ') && e.target.closest('.mock-target')) { e.preventDefault(); practiceHit(true); } });
+  }
   if ($('#speak')) $('#speak').addEventListener('click', speakStep);
   if ($('#speak-step')) $('#speak-step').addEventListener('click', speakStep);
   updateSymptoms();

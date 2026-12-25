@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="google-adsense-account" content="ca-pub-1228559005793652">
 <title>부모님 폰 설명서 — 카톡 사진 보내기·글씨 크게 하기 단계별 안내</title>
-<meta name="description" content="갤럭시와 카카오톡에서 자주 묻는 12가지 일을 큰 글씨와 단계별 그림으로 안내합니다. 글씨 크게 하기, 카톡 사진 보내기, 와이파이 연결을 한 단계씩 따라 하세요.">
+<meta name="description" content="갤럭시와 카카오톡에서 자주 묻는 18가지 일을 큰 글씨와 단계별 그림으로 안내합니다. 글씨 크게 하기, 카톡 사진 보내기, 와이파이 연결을 한 단계씩 따라 하세요.">
 <meta name="keywords" content="부모님 폰 설명서, 카톡 사진 보내기, 갤럭시 글씨 크게, 와이파이 연결, 카카오톡 사용법, 어르신 스마트폰">
 <meta name="theme-color" content="#fbf9f3">
 <meta name="color-scheme" content="light">
@@ -25,11 +25,11 @@
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="부모님 폰 설명서 — 한 번에 한 단계">
-<meta name="twitter:description" content="갤럭시·카톡에서 자주 묻는 12가지를 단계별 그림으로 안내.">
+<meta name="twitter:description" content="갤럭시·카톡에서 자주 묻는 18가지를 단계별 그림으로 안내.">
 <meta name="twitter:image" content="https://sw391011-png.github.io/phone-help/og.png">
 <link rel="icon" href="assets/app-icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=5">
-<script defer src="guide.js?v=5"></script>
+<link rel="stylesheet" href="style.css?v=6">
+<script defer src="guide.js?v=6"></script>
 <style>
 .action-tool { box-sizing:border-box; max-inline-size:min(100% - 24px, 65rem); margin:1rem auto; padding:.7rem .9rem; border:1px solid currentColor; border-color:color-mix(in srgb, currentColor 25%, transparent); border-radius:12px; overflow-wrap:anywhere; grid-column:1/-1; }
 .action-tool summary { cursor:pointer; font-weight:700; padding:.25rem 0; }
@@ -55,43 +55,26 @@
   </div>
 </header>
 <main id="main" class="shell">
-  <p style="grid-column:1/-1;margin:.6rem 0;font-size:.95rem"><a href="./pdf-example.html" style="color:inherit;text-decoration:underline;display:inline-flex;min-height:44px;align-items:center;padding:0 .4rem">PDF 출력 예시 보기</a></p>
 
   <section id="start">
-    <div class="hero">
-      <div>
-        <p class="eyebrow">갤럭시 · 카카오톡 생활 안내</p>
-        <h1>한 번에<br><strong>한 단계씩.</strong></h1>
-        <p class="lede">글씨를 키우고, 카톡 사진을 보내고.<br>하고 싶은 일을 골라 천천히 따라 해보세요.</p>
-      </div>
-      <div class="hero-art" aria-hidden="true">
-        <div class="art-card">
-          <span>지금 누를 곳</span>
-          <strong>사진 보내기</strong>
-          <div class="art-line"><b>＋</b><div><i></i><i></i></div></div>
-          <div class="art-cta">다음 단계</div>
-        </div>
-        <b class="bubble">✓</b>
-      </div>
+    <div class="intro">
+      <h1>무엇을 <strong>도와드릴까요?</strong></h1>
+      <p class="lede">하고 싶은 일을 누르세요.<br>그림을 보면서 한 단계씩 따라 하시면 돼요.</p>
     </div>
 
     <section class="section" aria-labelledby="lookup-title">
-      <div class="head">
-        <h2 id="lookup-title">무엇을 하고 싶으세요?</h2>
-        <span id="count" role="status">12가지 안내</span>
+      <h2 id="lookup-title" class="sr">하고 싶은 일 고르기</h2>
+      <div id="guides"></div>
+      <noscript><p class="no-result">단계별 안내를 보려면 인터넷 창의 자바스크립트를 켜 주세요.</p></noscript>
+      <div class="find-box">
+        <label class="search-label" for="search">찾는 일이 안 보이면 글자로 찾아보세요</label>
+        <div class="searchbox">
+          <input type="search" id="search" placeholder="예: 글씨, 사진, 와이파이" autocomplete="off">
+          <button type="button" id="clear" hidden>지우기</button>
+        </div>
+        <p id="count" class="sr" role="status"></p>
+        <div id="search-results" class="grid" aria-live="polite"></div>
       </div>
-      <label class="search-label" for="search">하고 싶은 일 검색</label>
-      <div class="searchbox">
-        <input type="search" id="search" placeholder="예: 글씨, 사진, 와이파이" autocomplete="off">
-        <button type="button" id="clear" hidden>지우기</button>
-      </div>
-      <div class="pills" aria-label="안내 종류">
-        <button data-filter="all" aria-pressed="true">전체</button>
-        <button data-filter="galaxy" aria-pressed="false">갤럭시</button>
-        <button data-filter="kakao" aria-pressed="false">카카오톡</button>
-      </div>
-      <div id="guides" class="grid"></div>
-      <noscript>단계별 안내를 보려면 자바스크립트를 켜 주세요.</noscript>
     </section>
 
     <section class="section" id="symptom" aria-labelledby="symptom-title">
@@ -111,13 +94,7 @@
 
   <section id="viewer" hidden aria-labelledby="guide-title">
     <div class="guide-top">
-      <a class="back" href="#/">‹ 전체 설명서</a>
-      <div class="guide-actions">
-        <button class="quiet" type="button" id="speak" aria-pressed="false">🔊 읽어주기</button>
-        <button class="quiet" type="button" id="practice" aria-pressed="false">🧪 연습 모드</button>
-        <button class="quiet" type="button" id="share">설명 링크 복사</button>
-        <button class="quiet" type="button" id="print">인쇄하기</button>
-      </div>
+      <a class="back" href="#/">‹ 처음 화면으로</a>
     </div>
     <div class="head live-head">
       <div>
@@ -132,32 +109,39 @@
         <progress id="progress" aria-label="따라하기 진행률"></progress>
         <h2 id="step-title"></h2>
         <p id="step-body"></p>
-        <p class="practice-banner" id="practice-banner" hidden>🧪 연습 모드 — 화면에서 <b>‘여기’</b> 표시가 있는 곳을 직접 눌러 보세요.</p>
-        <p class="practice-fb" id="practice-feedback" role="status" aria-live="polite"></p>
-        <button class="quiet speak-step" type="button" id="speak-step" aria-pressed="false">🔊 이 단계 읽어주기</button>
         <div class="screen">
+          <p class="target"><span>지금 누를 곳</span><b id="screen-title"></b></p>
+          <p class="practice-banner" id="practice-banner" hidden>✋ 연습 중이에요. 그림에서 <b>‘여기’</b> 표시를 손가락으로 눌러 보세요. 잘못 눌러도 괜찮아요.</p>
           <figure class="phone-example" id="phone-example" hidden>
             <div class="example-screen" id="example-screen" aria-hidden="true"></div>
             <figcaption id="example-caption"></figcaption>
           </figure>
-          <p class="diagram-label">직접 그린 예시 그림이에요. 기종과 갤럭시·카카오톡 버전에 따라 메뉴 이름과 위치가 다를 수 있어요.</p>
-          <p class="target"><span>지금 누를 곳</span><b id="screen-title"></b></p>
+          <p class="practice-fb" id="practice-feedback" role="status" aria-live="polite"></p>
+          <p class="diagram-label">직접 그린 예시 그림이에요. 폰 기종과 버전에 따라 메뉴 이름이나 위치가 조금 다를 수 있어요.</p>
           <div id="screen-rows"></div>
+        </div>
+        <div class="help-row">
+          <button class="quiet speak-step" type="button" id="speak-step" aria-pressed="false">🔊 소리로 듣기</button>
+          <button class="quiet" type="button" id="practice" aria-pressed="false">✋ 직접 눌러 연습</button>
         </div>
         <div class="done-box" id="done-box" hidden>
           <p class="done-label">다음에 해볼 안내</p>
           <div class="done-links" id="done-links"></div>
         </div>
         <div class="controls">
-          <button type="button" id="prev">이전</button>
-          <button type="button" id="next">다음 단계</button>
+          <button type="button" id="prev">‹ 이전</button>
+          <button type="button" id="next">다음 단계 ›</button>
         </div>
       </div>
       <aside class="side">
-        <h2>안내 목차</h2>
+        <h2>순서 한눈에 보기</h2>
         <ol id="toc"></ol>
         <p id="guide-note"></p>
-        <a id="source" target="_blank" rel="noopener noreferrer">공식 도움말</a>
+        <div class="guide-actions">
+          <button class="quiet" type="button" id="share">이 안내 보내기</button>
+          <button class="quiet" type="button" id="print">종이로 인쇄하기</button>
+        </div>
+        <a id="source" target="_blank" rel="noopener noreferrer">제조사 공식 도움말</a>
       </aside>
     </div>
   </section>
@@ -166,6 +150,8 @@
 
   <p id="announce" class="sr" role="status"></p>
 
+
+<p class="pdf-link"><a href="./pdf-example.html">종이로 뽑으면 어떻게 보이나요? (PDF 출력 예시)</a></p>
 
 <details class="action-tool" id="action-tool" data-app="phone-help" data-kind="copy">
   <summary>부모님께 보낼 짧은 안내</summary>
@@ -245,7 +231,7 @@
 </main>
 <section class="site-guide" aria-label="도구 안내" style="max-width:760px;margin:18px auto 0;padding:20px 20px 8px;border:1px solid #e5e7eb;border-radius:14px;background:#fbfcfd;font-size:14.5px;line-height:1.75;color:#1f2937">
 <h2 style="font-size:17px;margin:0 0 8px">설명서를 펼치기 전에</h2>
-<p style="margin:8px 0">부모님 폰 설명서는 갤럭시 안드로이드 기종과 카카오톡을 기준으로, 글씨 크기·사진 보내기처럼 자주 묻는 12가지를 한 단계씩 보여 주는 안내예요.</p>
+<p style="margin:8px 0">부모님 폰 설명서는 갤럭시 안드로이드 기종과 카카오톡을 기준으로, 글씨 크기·사진 보내기처럼 자주 묻는 18가지를 한 단계씩 보여 주는 안내예요.</p>
 <ul style="margin:8px 0;padding-left:20px">
 <li style="margin:5px 0">화면 이름은 One UI 버전과 카카오톡 버전에 따라 달라요. 버튼이 안 보이면 증상으로 찾기에 겪는 증상을 적어 보세요.</li>
 <li style="margin:5px 0">글씨 크기: 설정 > 디스플레이 > 글자 크기와 스타일에서 조절해요. 카톡 글씨는 카톡 앱 안의 글자 크기 설정이 따로 있어요.</li>
