@@ -374,6 +374,7 @@ function renderStep() {
   const hasScene = !completed && Boolean(phoneExamples[guide.id]?.[step]);
   $('#screen-rows').hidden = hasScene;
   $('.screen .target').hidden = hasScene;
+  if ($('.help-row')) $('.help-row').hidden = completed;
   $('#done-box').hidden = !completed;
   $('#screen-title').textContent = target;
   const rowEls = rows.split('|').map((label, i) => {
@@ -476,7 +477,7 @@ function show() {
     const li = el('li');
     const b = el('button', s[0]);
     b.type = 'button';
-    b.addEventListener('click', () => { step = i; completed = false; renderStep(); });
+    b.addEventListener('click', () => { step = i; completed = false; renderStep(); revealStep(); });
     li.append(b);
     return li;
   }));
