@@ -338,3 +338,4 @@ summary{min-height:44px}
   .print-shot .example-screen{max-width:62mm;margin:0;font-size:9pt;box-shadow:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .print-shot figcaption{font-size:9pt;color:#333;margin-top:3px}
 }
+.mock-swipe.mock-target{border-radius:10px;padding:8px;margin-top:6px;display:flex;justify-content:center;align-items:center;gap:6px}
