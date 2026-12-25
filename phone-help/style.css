@@ -404,3 +404,6 @@ summary{min-height:44px}
   .card{min-height:80px}
 }
 @media print{.help-row,.controls,.find-box,.pdf-link{display:none!important}}
+.phone-example{display:flex;flex-direction:column}
+.phone-example figcaption{order:-1;max-width:none;margin:0 0 10px;padding:10px 12px;border-radius:12px;background:var(--yellow);border:2px solid var(--deep);color:#2a2000;font-size:1.12rem;font-weight:800;text-align:left;line-height:1.4}
+@media print{.print-shot figcaption{background:none;border:0;padding:0}}

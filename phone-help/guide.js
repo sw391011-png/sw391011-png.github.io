@@ -353,7 +353,7 @@ function renderPhoneExample() {
     $('#example-caption').textContent = '';
     return;
   }
-  $('#example-caption').textContent = '예시 화면 · ' + scene[0];
+  $('#example-caption').textContent = '👆 ' + scene[0];
   $('#example-screen').classList.toggle('mock-kakao', guide.cat === 'kakao');
   // All markup is locally authored and selected from the fixed table above.
   $('#phone-example').classList.toggle('is-practice', practice);
@@ -373,6 +373,7 @@ function renderStep() {
   renderPhoneExample();
   const hasScene = !completed && Boolean(phoneExamples[guide.id]?.[step]);
   $('#screen-rows').hidden = hasScene;
+  $('.screen .target').hidden = hasScene;
   $('#done-box').hidden = !completed;
   $('#screen-title').textContent = target;
   const rowEls = rows.split('|').map((label, i) => {
