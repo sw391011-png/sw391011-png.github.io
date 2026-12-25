@@ -64,7 +64,20 @@ function simulate(p,aprUnits,m,method,grace=0){
   return {rows,first:rows[0].payment,last:rows.at(-1).payment,totalInterest,totalPayment,total:p+totalInterest,grace};
 }
 
-if(typeof module!=='undefined'&&module.exports)module.exports={METHOD,amountOf,rateOf,termOf,graceOf,interestWon,simulate,parseScaled,MAX_AMOUNT,MAX_MONTHS};
+/* ---------- additional scenario helpers ---------- */
+function scenarioStats(z){
+  return {first:z.first,peak:Math.max(...z.rows.map(x=>x.payment)),average:Math.round(z.totalPayment/z.rows.length),interest:z.totalInterest};
+}
+function reversePrincipal(monthly,aprUnits,months){
+  if(!Number.isSafeInteger(monthly)||monthly<=0||monthly>MAX_AMOUNT||
+    !Number.isInteger(aprUnits)||aprUnits<0||aprUnits>RATE_MAX||
+    !Number.isInteger(months)||months<1||months>MAX_MONTHS)return null;
+  const r=aprUnits/RATE_DIV;
+  const value=r===0?monthly*months:monthly*(-Math.expm1(-months*Math.log1p(r)))/r;
+  return Math.max(0,Math.floor(value));
+}
+
+if(typeof module!=='undefined'&&module.exports)module.exports={METHOD,amountOf,rateOf,termOf,graceOf,interestWon,simulate,parseScaled,MAX_AMOUNT,MAX_MONTHS,scenarioStats,reversePrincipal};
 
 if(typeof document!=='undefined'){
   const $=id=>document.getElementById(id);
@@ -151,34 +164,42 @@ if(typeof document!=='undefined'){
   }
   function prepayCalc(p,aprUnits,m,method,grace,k,A,feeBp,exemptMonths,mode){
     const base=simulate(p,aprUnits,m,method,grace);
-    if(!base||k<1||k>=m||!(A>0))return null;
+    if(!base||!Number.isInteger(k)||k<1||k>=m||!Number.isSafeInteger(A)||!(A>0)||!Number.isFinite(feeBp)||feeBp<0||feeBp>10000||!Number.isFinite(exemptMonths)||exemptMonths<0)return null;
     const balK=base.rows[k-1].balance;
     if(A>balK)return null;
     const P=balK-A,rem=m-k;
     const baseRemInt=base.rows.slice(k).reduce((s,r)=>s+r.interest,0);
     let next;
     const rateM=aprUnits/RATE_DIV;
-    if(method==='bullet'){
+    const remainingGrace=Math.max(0,grace-k), payMonths=rem-remainingGrace;
+    if(P===0){
+      next={rows:[],totalInterest:0,totalPayment:0,first:0,last:0,months:0};
+    }else if(method==='bullet'){
       const it=interestWon(P,aprUnits);
       next={rows:[],totalInterest:it*rem,totalPayment:it*rem+P,first:it,last:P+it,months:rem};
-    }else if(mode==='term'){
-      if(method==='principal'){
-        const origPer=p/(m-grace);
-        const nm=Math.max(1,Math.ceil(P/origPer));
-        next=simulateAfter(P,aprUnits,nm,'principal',origPer);
-      }else{
-        const pay=base.rows[Math.max(k,grace)].payment;
-        const nm=rateM>0?Math.ceil(-Math.log1p(-P*rateM/pay)/Math.log1p(rateM)):Math.ceil(P/pay);
-        const nm2=Math.max(1,Math.min(rem,nm));
-        next=simulateAfter(P,aprUnits,nm2,'annuity',pay);
-      }
+    }else if(mode==='reduce'){
+      const z=simulate(P,aprUnits,rem,method,remainingGrace);
+      next={...z,months:rem};
     }else{
+      // 기존 원금 상환 예정액 유지. 남은 거치기간에는 이자만 납입.
+      let pay,nm;
       if(method==='principal'){
-        next=simulateAfter(P,aprUnits,rem,'principal',Math.ceil(P/rem));
+        pay=p/(m-grace);
+        nm=Math.ceil(P/pay);
       }else{
-        const lg=rateM>0?Math.log1p(rateM):0;
-        const pay=rateM>0?P*rateM/(1-Math.exp(-rem*lg)):P/rem;
-        next=simulateAfter(P,aprUnits,rem,'annuity',Math.round(pay));
+        pay=base.rows[Math.max(k,grace)].payment;
+        const fraction=pay>0?P*rateM/pay:1;
+        nm=rateM>0&&fraction<1?Math.ceil(-Math.log1p(-fraction)/Math.log1p(rateM)):
+          rateM===0&&pay>0?Math.ceil(P/pay):payMonths;
+      }
+      const n=Math.max(1,Math.min(payMonths,Number.isFinite(nm)?nm:payMonths));
+      next=simulateAfter(P,aprUnits,n,method,pay);
+      if(remainingGrace){
+        const it=interestWon(P,aprUnits);
+        next.totalInterest+=it*remainingGrace;
+        next.totalPayment+=it*remainingGrace;
+        next.first=it;
+        next.months+=remainingGrace;
       }
     }
     const savedInterest=Math.max(0,baseRemInt-next.totalInterest);
@@ -258,7 +279,7 @@ if(typeof document!=='undefined'){
     $('pp-fee-out').textContent=res.fee?won(res.fee):'0원 (면제)';
     $('pp-net').textContent=won(res.net);
     $('pp-new-interest').textContent=won(res.base.totalInterest-res.savedInterest);
-    $('pp-after').textContent=res.method==='bullet'
+    $('pp-after').textContent=res.P===0? '전액 상환 · 추가 납입 없음' : res.method==='bullet'
       ? `만기 그대로 · 월 이자 ${won(res.newFirst)}`
       : `${res.totalMonths}회 (${res.totalMonths-res.base.rows.length>0?'+':''}${res.totalMonths-res.base.rows.length}회) · 월 ${won(res.newFirst)}`;
     $('pp-note').textContent=`${k}회차 납입 후 ${won(A)} 상환 · 남은 원금 ${won(res.balK)} → ${won(res.P)}. 기간 단축은 월 납입을 유지하고, 월 상환액 감소는 남은 ${m-k}개월을 유지해요. 수수료율·면제기간은 약정서 기준으로 바꿔 보세요.`;
@@ -298,6 +319,7 @@ if(typeof document!=='undefined'){
     drawSchedule(z,method);
     drawChart(z,method);
     updatePrepay();
+    renderEnhancements();
   }
   function render(resetShow=false,notice=''){
     const p=amountOf(val('amount'),+val('amount-unit')),
@@ -327,7 +349,7 @@ if(typeof document!=='undefined'){
       $('primary').textContent='조건을 입력해 주세요';
       $('primary-note').textContent='대출금액·연 이자율·기간이 모두 필요해요.';
       $('metrics').hidden=true;$('compare').hidden=true;$('schedule').hidden=true;$('charts').hidden=true;$('prepay').hidden=true;
-      $('tradeoff').hidden=true;$('compare-note').textContent='';return;
+      $('tradeoff').hidden=true;$('compare-note').textContent='';renderEnhancements();return;
     }
     if(resetShow||lastChosen!==key)show=12;
     lastChosen=key;
@@ -428,9 +450,139 @@ if(typeof document!=='undefined'){
     lines.push('','고정 금리·월 단위 단리 가정. 실제 금액은 금융사 상환표로 확인하세요.');
     copyText(lines.join('\n'),'세 방식 결과를 복사했어요.');
   });
-  $('share').addEventListener('click',()=>{
+  /* ---------- extra comparison tools ---------- */
+  const leQuery=id=>$(id).value;
+  const moneyDelta=n=>(n>0?'+':n<0?'−':'')+won(Math.abs(n));
+  const rateLabel=n=>(n/RATE_SCALE).toLocaleString('ko-KR',{maximumFractionDigits:4})+'%';
+  const output=(id,html)=>{$(id).innerHTML=html;}; // only fixed strings and validated/formatted numbers
+  function mainParams(){
+    if(!suites)return null;
+    const p=amountOf(val('amount'),+val('amount-unit')),r=rateOf(val('apr')),m=termOf(val('term'),+val('term-unit')),g=val('grace').trim()===''?0:graceOf(val('grace'));
+    return {p,r,m,g,method:current()};
+  }
+  function scenario(q,r){return simulate(q.p,r,q.m,q.method,q.g);}
+  function scenarioCard(z,r,base,delta){
+    const f=scenarioStats(z),b=scenarioStats(base);
+    return '<div class="le-scenario'+(delta===0?' base':'')+'"><strong>'+rateLabel(r)+(delta===0?' (기준)':' ('+(delta>0?'+':'−')+rateLabel(Math.abs(delta))+'p)')+'</strong>'+
+      '<span>첫 달 '+won(f.first)+'</span><span>최대 월 '+won(f.peak)+' ('+moneyDelta(f.peak-b.peak)+')</span>'+
+      '<span>총이자 '+won(f.interest)+' ('+moneyDelta(f.interest-b.interest)+')</span></div>';
+  }
+  function renderEnhancements(){
+    const q=mainParams();
+    const a=rateOf(leQuery('le-rate-a')),b=rateOf(leQuery('le-rate-b'));
+    if(q&&a!==null&&b!==null){
+      const x=scenarioStats(scenario(q,a)),y=scenarioStats(scenario(q,b));
+      output('le-compare-out','<p>'+METHOD[q.method].name+' · '+rateLabel(a)+' → '+rateLabel(b)+'</p>'+
+        '<p>첫 달 '+won(x.first)+' → '+won(y.first)+' ('+moneyDelta(y.first-x.first)+')</p>'+
+        '<p>최대 월 '+won(x.peak)+' → '+won(y.peak)+' ('+moneyDelta(y.peak-x.peak)+')</p>'+
+        '<p>총이자 '+won(x.interest)+' → '+won(y.interest)+' <strong>('+moneyDelta(y.interest-x.interest)+')</strong></p>');
+    }else $('le-compare-out').textContent=q?'금리 두 개를 0~100% 범위에서 입력해 주세요.':'먼저 위 대출 조건을 입력해 주세요.';
+    if(q){
+      const base=suites[q.method];
+      const steps=[-10000,-5000,-2500,0,2500,5000,10000];
+      const cards=steps.filter(d=>q.r+d>=0&&q.r+d<=RATE_MAX).map(d=>scenarioCard(scenario(q,q.r+d),q.r+d,base,d));
+      output('le-stress-out','<p>'+METHOD[q.method].name+' · 최대 월 납입액에는 만기 원금이 포함됩니다.</p><div class="le-scenarios">'+cards.join('')+'</div>');
+      const impact=[-10000,0,10000].filter(d=>q.r+d>=0&&q.r+d<=RATE_MAX).map(d=>scenarioCard(scenario(q,q.r+d),q.r+d,base,d));
+      output('le-impact-out','<div class="le-scenarios">'+impact.join('')+'</div>');
+    }else for(const id of ['le-stress-out','le-impact-out'])$(id).textContent='먼저 위 대출 조건을 입력해 주세요.';
+    const answers=[1,2,3].map(n=>document.querySelector('input[name=le-q'+n+']:checked')?.value);
+    if(answers.every(Boolean)){
+      let k,reason;
+      if(answers[0]==='yes'&&answers[2]==='yes'){k='principal';reason='초기 납입액과 총이자를 함께 비교해 보세요.';}
+      else if(answers[1]==='yes'&&answers[2]==='no'){k='bullet';reason='만기 원금을 실제로 마련할 수 있는지 확인하고, 만기 납입액과 총이자를 비교하세요.';}
+      else{k='annuity';reason='초기 부담과 일정한 납입 계획을 우선 비교해 보세요.';}
+      const z=q?suites[k]:null;
+      output('le-guide-out','<strong>먼저 비교할 방식: '+METHOD[k].name+'</strong><p>'+reason+'</p>'+
+        (z?'<p>현재 조건: 첫 달 '+won(z.first)+' · 최대 월 '+won(scenarioStats(z).peak)+' · 총이자 '+won(z.totalInterest)+'</p>':'')+
+        '<p class="small">실제 적합성은 소득·지출·다른 부채·약정 조건에 따라 달라집니다.</p>');
+    }else $('le-guide-out').textContent='세 질문에 답해 주세요.';
+    const monthly=amountOf(leQuery('le-rev-monthly'),1),rr=rateOf(leQuery('le-rev-rate')),months=termOf(leQuery('le-rev-term'),1);
+    const reverse=monthly>0&&rr!==null&&months!==null?reversePrincipal(monthly,rr,months):null;
+    if(reverse!==null){
+      output('le-rev-out','<strong>이론상 원금 '+won(reverse)+'</strong><p>납입 합계 '+won(monthly*months)+' · 예상 이자 약 '+won(monthly*months-reverse)+'</p><p class="small">원 단위 반올림에 따른 회차별 차이가 있을 수 있어요. 실제 한도와 무관합니다.</p>');
+    }else $('le-rev-out').textContent='월 상환 예산·금리·개월 수를 입력해 주세요.';
+    const income=amountOf(leQuery('le-income'),1);
+    if(q&&income>0){
+      const z=scenarioStats(suites[q.method]),ratio=n=>(n/income*100).toLocaleString('ko-KR',{maximumFractionDigits:1})+'%';
+      output('le-burden-out','<p>첫 달 <strong>'+ratio(z.first)+'</strong> ('+won(z.first)+')</p><p>월평균 <strong>'+ratio(z.average)+'</strong> ('+won(z.average)+')</p><p>최대 월 <strong>'+ratio(z.peak)+'</strong> ('+won(z.peak)+')</p><p class="small">월 소득 대비 단순 비율이며 DSR이나 안전성 판단이 아닙니다.</p>');
+    }else $('le-burden-out').textContent='대출 조건과 월 소득을 입력해 주세요.';
+  }
+
+  /* ---------- strictly device-local monthly record ---------- */
+  const LE_HISTORY='loan-interest-payments-v1';
+  const validMonth=s=>typeof s==='string'&&/^\d{4}-(0[1-9]|1[0-2])$/.test(s);
+  function readHistory(){
+    try{const data=JSON.parse(localStorage.getItem(LE_HISTORY)||'[]');return Array.isArray(data)?data.filter(x=>x&&validMonth(x.month)&&Number.isSafeInteger(x.amount)&&x.amount>=0&&x.amount<=MAX_AMOUNT).slice(0,120):[];}catch{return [];}
+  }
+  function writeHistory(rows){
+    try{localStorage.setItem(LE_HISTORY,JSON.stringify(rows));return true;}catch{return false;}
+  }
+  function drawHistory(){
+    const list=$('le-hist-list'),rows=readHistory().sort((a,b)=>b.month.localeCompare(a.month));list.replaceChildren();
+    if(!rows.length){list.textContent='아직 기록이 없어요.';return;}
+    const total=document.createElement('p');total.textContent=rows.length+'개월 · 저장된 납입 합계 '+won(rows.reduce((s,x)=>s+x.amount,0));list.append(total);
+    const max=Math.max(1,...rows.map(x=>x.amount));
+    rows.forEach(x=>{
+      const row=document.createElement('div');row.className='le-hist-row';
+      const label=document.createElement('span');label.textContent=x.month+' · '+won(x.amount);
+      const del=document.createElement('button');del.type='button';del.textContent='삭제';del.setAttribute('aria-label',x.month+' 기록 삭제');
+      del.addEventListener('click',()=>{if(writeHistory(readHistory().filter(r=>r.month!==x.month))){$('le-hist-status').textContent='기록을 삭제했어요.';drawHistory();}else $('le-hist-status').textContent='삭제할 수 없어요. 브라우저 저장 설정을 확인하세요.';});
+      const bar=document.createElement('div');bar.className='le-hist-bar';bar.setAttribute('aria-hidden','true');
+      const fill=document.createElement('span');fill.style.width=(x.amount/max*100)+'%';bar.append(fill);
+      row.append(label,del,bar);list.append(row);
+    });
+  }
+  $('le-hist-save').addEventListener('click',()=>{
+    const month=leQuery('le-hist-month'),amount=amountOf(leQuery('le-hist-amount'),1);
+    if(!validMonth(month)||amount===null){$('le-hist-status').textContent='월과 금액(0원 이상)을 확인해 주세요.';return;}
+    const rows=readHistory().filter(r=>r.month!==month);
+    if(rows.length>=120){$('le-hist-status').textContent='최대 120개월을 저장할 수 있어요. 이전 기록을 삭제해 주세요.';return;}
+    rows.push({month,amount});
+    if(!writeHistory(rows)){$('le-hist-status').textContent='저장할 수 없어요. 브라우저 저장 설정을 확인하세요.';return;}
+    $('le-hist-status').textContent='이 기기에 저장했어요. 같은 월은 덮어씁니다.';drawHistory();
+  });
+  const today=new Date();
+  $('le-hist-month').value=today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0');
+  drawHistory();
+  $('loan-enhance').addEventListener('input',renderEnhancements);
+  $('loan-enhance').addEventListener('change',renderEnhancements);
+
+  /* ---------- share and image (no external library) ---------- */
+  function resultShareURL(){
     const q=new URLSearchParams({amount:val('amount'),unit:String(+val('amount-unit')),apr:val('apr'),term:val('term'),termUnit:String(+val('term-unit')),grace:val('grace'),method:current()});
-    copyText(location.origin+location.pathname+'?'+q.toString(),'현재 조건 링크를 복사했어요.');
+    return location.origin+location.pathname+'?'+q.toString();
+  }
+  $('loan-native-share').addEventListener('click',async()=>{
+    if(!suites){$('copy-status').textContent='먼저 대출 조건을 입력해 주세요.';return;}
+    const z=suites[current()],data={title:'대출이자 계산기',text:METHOD[current()].name+' · 첫 달 '+won(z.first)+' · 총이자 '+won(z.totalInterest)+' (예상치)',url:resultShareURL()};
+    try{if(typeof navigator.share==='function'&&(!navigator.canShare||navigator.canShare(data))){await navigator.share(data);return;}}catch(e){if(e?.name==='AbortError')return;}
+    copyText(data.url,'현재 조건 링크를 복사했어요.');
+  });
+  $('loan-image').addEventListener('click',()=>{
+    const q=mainParams();if(!q){$('copy-status').textContent='먼저 대출 조건을 입력해 주세요.';return;}
+    const z=suites[q.method],f=scenarioStats(z);
+    const canvas=document.createElement('canvas');canvas.width=1200;canvas.height=850;
+    const ctx=canvas.getContext('2d');if(!ctx){$('copy-status').textContent='이미지를 생성할 수 없어요.';return;}
+    ctx.fillStyle='#121820';ctx.fillRect(0,0,1200,850);ctx.fillStyle='#172830';ctx.fillRect(44,44,1112,762);
+    const line=(text,x,y,size,color,weight='500')=>{ctx.font=weight+' '+size+'px "Malgun Gothic", "Apple SD Gothic Neo", sans-serif';ctx.fillStyle=color;ctx.fillText(text,x,y,1080);};
+    line('대출이자 계산 결과',80,115,44,'#a5ebd1','700');
+    line(METHOD[q.method].name+' · 연 '+rateLabel(q.r)+' · '+q.m+'개월 · 거치 '+q.g+'개월',80,174,30,'#b7c5d5');
+    line('대출 원금 '+won(q.p),80,229,34,'#eff4fa','700');
+    [['첫 달 납입',won(f.first)],['최대 월 납입',won(f.peak)],['총이자',won(f.interest)],['총상환액',won(z.total)]].forEach(([k,v],i)=>{
+      const y=310+i*102;line(k,80,y,26,'#b7c5d5');line(v,80,y+47,40,'#eff4fa','700');
+    });
+    line('고정금리 가정 · 실제 상환액은 금융사 약정 확인',80,751,25,'#b7c5d5');
+    line('sw391011-png.github.io/loan-interest/',80,786,22,'#a5ebd1');
+    canvas.toBlob(blob=>{
+      if(!blob){$('copy-status').textContent='이미지를 생성할 수 없어요.';return;}
+      const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='대출이자-계산결과.png';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+      $('copy-status').textContent='결과 이미지 다운로드를 요청했어요.';
+    },'image/png');
+  });
+
+  $('share').addEventListener('click',()=>{
+    if(!suites){$('copy-status').textContent='먼저 대출 조건을 입력해 주세요.';return;}
+    copyText(resultShareURL(),'현재 조건 링크를 복사했어요.');
   });
 
   $('prepay').addEventListener('input',e=>{ if(e.target.id==='pp-month'||e.target.id==='pp-amount'){ e.target.value=e.target.value.replace(/[^\d]/g,''); } updatePrepay(); });
