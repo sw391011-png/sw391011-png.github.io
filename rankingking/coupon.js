@@ -86,6 +86,7 @@
     loaded: false,
     loading: null,
     cat: "전체",
+    when: "",
     q: "",
     showExpired: false,
     sort: "deadline",
@@ -166,6 +167,8 @@
     var bits = ["view=coupon"];
     var cat = p.cat !== undefined ? p.cat : state.cat;
     if (cat && cat !== "전체") bits.push("cat=" + encodeURIComponent(cat));
+    var when = p.when !== undefined ? p.when : state.when;
+    if (when) bits.push("when=" + encodeURIComponent(when));
     var ex = p.expired !== undefined ? p.expired : state.showExpired;
     if (ex) bits.push("expired=1");
     var from = p.from !== undefined ? p.from : state.from;
@@ -255,6 +258,25 @@
     return q.toLowerCase().split(/\s+/).every(function (w) { return !w || hay.indexOf(w) !== -1; });
   }
 
+  /* 마감 시점 필터: today = 오늘 마감, week = 이번 주 마감(위 통계 '이번 주 마감'과 같은 기준, D-1~D-7) */
+  var WHEN_LABEL = { today: "오늘 마감", week: "이번 주 마감" };
+  function matchesWhen(item, when) {
+    if (!when) return true;
+    if (item.expired || item.upcoming) return false;
+    if (when === "today") return item.dDay === 0;
+    if (when === "week") return item.dDay > 0 && item.dDay <= 7;
+    return true;
+  }
+
+  /* 마감 알림을 켠 쿠폰 id 목록(이 기기 브라우저에만 저장). 알림 표시는 coupon-plus.js 가 맡는다. */
+  var ALERT_KEY = "rk_cp_alerts";
+  function alertIds() {
+    try {
+      var v = JSON.parse(localStorage.getItem(ALERT_KEY) || "[]");
+      return Array.isArray(v) ? v : [];
+    } catch (e) { return []; }
+  }
+
   function sortItems(list) {
     var arr = list.slice();
     if (state.sort === "verified") {
@@ -290,6 +312,13 @@
     } else {
       action = '<span class="cp-cta is-off">공식 페이지 확인</span>';
     }
+    var bell = "";
+    if (!item.expired) {
+      var on = alertIds().indexOf(c.id) !== -1;
+      bell = '<button class="cp-alert' + (on ? " is-on" : "") + '" type="button" data-alert="' + esc(c.id) + '"' +
+        ' aria-pressed="' + on + '" aria-label="' + esc(c.brand) + ' 마감 알림 ' + (on ? "끄기" : "켜기") + '">' +
+        (on ? "🔔 알림 켜짐" : "🔕 마감 알림") + "</button>";
+    }
     return '<article class="cp-card' + (item.expired ? " is-expired" : "") + '" data-id="' + esc(c.id) + '">' +
       '<button class="cp-card-hit" type="button" aria-label="' + esc(c.brand) + " " + esc(c.title) + ' 상세 보기"></button>' +
       '<div class="cp-top">' +
@@ -303,7 +332,7 @@
       (c.conditions ? '<p class="cp-cond">' + esc(c.conditions) + "</p>" : "") +
       '<div class="cp-foot">' +
         '<span class="cp-verified">' + esc(fmtDot(c.verified_at)) + " 확인</span>" +
-        action +
+        '<span class="cp-foot-act">' + bell + action + "</span>" +
       "</div>" +
     "</article>";
   }
@@ -329,13 +358,22 @@
       html += '<button class="cp-chip is-on cp-from" type="button" data-clear-from="1">🏷️ ' +
         esc(MALL_MATCH[state.from].label) + ' 관련 혜택 ✕</button>';
     }
-    html += '<button class="cp-chip' + (state.cat === "전체" && !state.from ? " is-on" : "") + '" type="button" role="tab"' +
-      ' aria-selected="' + (state.cat === "전체" && !state.from) + '" data-cat="전체">전체' +
+    var allOn = state.cat === "전체" && !state.from && !state.when;
+    html += '<button class="cp-chip' + (allOn ? " is-on" : "") + '" type="button" role="tab"' +
+      ' aria-selected="' + allOn + '" data-cat="전체">전체' +
       '<span class="n">' + all.filter(function (i) { return !i.expired; }).length + "</span></button>";
+    ["today", "week"].forEach(function (w) {
+      var n = all.filter(function (i) { return matchesWhen(i, w); }).length;
+      var onW = state.when === w;
+      html += '<button class="cp-chip cp-when cp-when-' + w + (onW ? " is-on" : "") + '" type="button" role="tab"' +
+        ' aria-selected="' + onW + '" data-when="' + w + '">' + (w === "today" ? "⏰ " : "") + WHEN_LABEL[w] +
+        '<span class="n">' + n + "</span></button>";
+    });
     cats.forEach(function (cat) {
       var n = all.filter(function (i) { return !i.expired && i.data.category === cat; }).length;
-      html += '<button class="cp-chip' + (state.cat === cat ? " is-on" : "") + '" type="button" role="tab"' +
-        ' aria-selected="' + (state.cat === cat) + '" data-cat="' + esc(cat) + '">' + esc(cat) +
+      var onC = state.cat === cat && !state.when;
+      html += '<button class="cp-chip' + (onC ? " is-on" : "") + '" type="button" role="tab"' +
+        ' aria-selected="' + onC + '" data-cat="' + esc(cat) + '">' + esc(cat) +
         '<span class="n">' + n + "</span></button>";
     });
     el.cpChips.innerHTML = html;
@@ -360,6 +398,7 @@
       if (i.expired && !state.showExpired) return false;
       if (state.from && MALL_MATCH[state.from] && !MALL_MATCH[state.from].test(i.data)) return false;
       if (state.cat !== "전체" && i.data.category !== state.cat) return false;
+      if (!matchesWhen(i, state.when)) return false;
       return matchesQuery(i, state.q);
     });
     list = sortItems(list);
@@ -370,13 +409,16 @@
     if (list.length === 0 && el.cpEmptyTitle) {
       /* '자료가 아예 없음'과 '필터에 안 맞음'을 나눠 안내한다 */
       var liveCount = all.filter(function (i) { return !i.expired; }).length;
-      var filtered = !!(state.q || state.from || state.cat !== "전체");
+      var filtered = !!(state.q || state.from || state.when || state.cat !== "전체");
       if (!all.length) {
         el.cpEmptyTitle.textContent = "오늘 확인된 쿠폰이 없어요";
         el.cpEmptySub.textContent = "쿠폰은 매일 아침 6시 30분에 새로 확인해요. 내일 다시 들러 주세요.";
       } else if (!liveCount && !state.showExpired && !filtered) {
         el.cpEmptyTitle.textContent = "지금 진행 중인 쿠폰이 없어요";
         el.cpEmptySub.textContent = "모두 마감됐어요. '지난 쿠폰 보기'로 최근 혜택을 확인할 수 있어요.";
+      } else if (state.when && !state.q) {
+        el.cpEmptyTitle.textContent = WHEN_LABEL[state.when] + "인 쿠폰은 지금 없어요";
+        el.cpEmptySub.textContent = "'전체'를 누르면 진행 중인 쿠폰을 마감 임박순으로 볼 수 있어요.";
       } else {
         el.cpEmptyTitle.textContent = "조건에 맞는 쿠폰이 없어요";
         el.cpEmptySub.textContent = "검색어를 줄이거나 필터를 초기화해 보세요.";
@@ -550,6 +592,7 @@
       if (!opts.keep) {
         state.q = "";
         state.from = "";
+        state.when = "";
         state.showExpired = opts.expired !== undefined ? opts.expired : false;
         if (el.cpSearch) el.cpSearch.value = "";
       }
@@ -582,14 +625,36 @@
       if (!MALL_MATCH[key]) return;
       state.from = key;
       state.cat = "전체";
+      state.when = "";
       setMode("coupon", { keep: true, hash: true });
     },
-    loaded: function () { return state.loaded; }
+    loaded: function () { return state.loaded; },
+    /* coupon-plus.js(알림·소셜 카드·공유)가 쓰는 읽기 전용 자료: 진행 중 쿠폰을 마감 임박순으로 */
+    active: function () {
+      if (!state.loaded) return [];
+      var today = todayKST();
+      var arr = state.coupons.map(function (c) { return decorate(c, today); })
+        .filter(function (i) { return !i.expired && !i.upcoming; });
+      arr.sort(function (a, b) {
+        var e = String(a.data.expires_at).localeCompare(String(b.data.expires_at));
+        return e !== 0 ? e : String(a.data.brand).localeCompare(String(b.data.brand), "ko");
+      });
+      return arr.map(function (i) {
+        return { data: i.data, dDay: i.dDay, label: deadline(i).text, cls: deadline(i).cls };
+      });
+    },
+    find: function (id) { return findCoupon(id); },
+    config: function () { return state.config || {}; },
+    today: todayKST,
+    toast: function (msg) { toast(msg); },
+    rerender: function () { render(); },
+    copy: function (text) { return copyText(text); }
   };
 
   function applyCouponHash(h, opts) {
     var incomingCat = h.cat || "전체";
     state.cat = incomingCat;
+    state.when = WHEN_LABEL[h.when] ? h.when : "";
     state.showExpired = h.expired === "1";
     state.from = h.from || "";
     if (state.from && MALL_MATCH[state.from]) {
@@ -624,6 +689,7 @@
       state.loaded = true;
       state.loading = null;
       render();
+      try { document.dispatchEvent(new CustomEvent("rk:coupons-loaded")); } catch (e) {}
       if (state.pendingC) {
         var id = state.pendingC;
         state.pendingC = null;
@@ -658,10 +724,21 @@
       }
       var b = e.target.closest(".cp-chip");
       if (!b) return;
+      var when = b.getAttribute("data-when");
+      if (when) {
+        if (state.when === when && !state.from) return;
+        state.when = when;
+        state.cat = "전체";
+        state.from = "";
+        render();
+        pushHash({ from: "" });
+        return;
+      }
       var cat = b.getAttribute("data-cat");
       if (!cat) return;
-      if (cat === state.cat && !state.from) return;
+      if (cat === state.cat && !state.from && !state.when) return;
       state.cat = cat;
+      state.when = "";
       state.from = "";
       render();
       pushHash({ from: "" });
@@ -693,6 +770,12 @@
     });
 
     el.cpList.addEventListener("click", function (e) {
+      var bellBtn = e.target.closest("[data-alert]");
+      if (bellBtn) {
+        e.preventDefault();
+        if (window.RKCouponPlus) window.RKCouponPlus.toggleAlert(bellBtn.getAttribute("data-alert"));
+        return;
+      }
       var copy = e.target.closest("[data-copy]");
       if (copy) {
         e.preventDefault();
@@ -715,6 +798,7 @@
       if (!m) return;
       state.from = from;
       state.cat = "전체";
+      state.when = "";
       setMode("coupon", { keep: true, hash: false });
       pushHash({ from: from });
       render();
