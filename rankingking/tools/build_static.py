@@ -3434,14 +3434,19 @@ SEASONS = (
         key="newyear", name="새해 준비 랭킹", emoji="🌅",
         path=f"{SEASON_DIR}/newyear.html",
         start=date(2026, 12, 19), end=date(2027, 1, 20),
-        title="2027 새해 준비 랭킹 — 다이어리·플래너·달력 많이 사는 순위 TOP {n} ({date}) | 랭킹킹",
-        desc=("2027년 새해를 준비할 때 참고할 수 있게, 19개 쇼핑몰 랭킹에서 다이어리·플래너·달력·운동·정리 관련 "
-              "상품을 모아 가격과 순위로 정리했습니다. 신년 다이어리부터 홈트·정리수납·건강 관리 용품까지 "
-              "다이소·무신사·예스24·올리브영 등에서 지금 많이 사는 상품을 한 번에 비교하세요."),
+        title="2027 새해 준비 랭킹 — 지금 많이 사는 달력·건강·정리템 TOP {n} ({date}) | 랭킹킹",
+        desc=("2027년 새해를 준비할 때 참고할 수 있게, 쇼핑몰 랭킹에서 달력·다이어리·플래너·정리수납·홈트·건강 "
+              "관련 낱말이 상품명에 실제로 있는 상품만 모아 가격과 순위로 정리했습니다. 연도 낱말만 있는 상품과 "
+              "시험 교재는 빼고, 기록·정리 상품을 위로 올려 지금 많이 사는 상품을 한 번에 비교하세요."),
         skip_malls=("aliexpress",),
-        keywords=("다이어리", "플래너", "달력", "캘린더", "2027", "신년", "새해", "스케줄러", "가계부",
+        # "2027"·"새해" 같은 연도 낱말만으로는 넣지 않는다. 시험 교재가 새해 상품으로 들어오는 것을 막는다.
+        skip=("한국사능력검정", "기출", "개념서", "판서노트", "수험", "검정시험"),
+        keywords=("다이어리", "플래너", "달력", "캘린더", "스케줄러", "가계부", "정리", "수납",
                   "요가매트", "덤벨", "홈트", "폼롤러", "프로틴", "멀티비타민", "영양제", "유산균",
-                  "체중계", "줄넘기", "자기계발"),
+                  "체중계", "줄넘기"),
+        boost_words=("다이어리", "플래너", "달력", "캘린더", "스케줄러", "가계부", "정리", "수납"),
+        health_words=("프로틴", "멀티비타민", "영양제", "유산균"),
+        health_cap=6,
         tip=("다이어리·플래너는 날짜가 적힌 '데이트형'인지 직접 쓰는 '만년형'인지 먼저 확인하세요. "
              "1월 중순이 지나면 신년 다이어리 할인이 커지는 경우가 많습니다."),
     ),
@@ -3496,21 +3501,27 @@ def season_picks(cfg, limit=48, per_mall=4):
                     continue
                 seen.add(pid)
                 rank = num(it.get("rank")) or 99
+                boost = 50 if set(hits) & set(cfg.get("boost_words") or ()) else 0
                 picks.append({
                     "m": key, "ml": mall["label"], "id": pid, "p": p, "it": it,
                     "tabKey": tab_key, "tabLabel": tab.get("label") or tab_key, "rank": rank,
-                    "score": len(hits) * 10 + max(0, 30 - rank) + min(num(p.get("reviews")), 500) / 100,
+                    "health": bool(set(hits) & set(cfg.get("health_words") or ())),
+                    "score": boost + len(hits) * 10 + max(0, 30 - rank) + min(num(p.get("reviews")), 500) / 100,
                 })
     picks.sort(key=lambda x: (-x["score"], x["rank"]))
-    counts, out, names = {}, [], set()
+    counts, out, names, health_count = {}, [], set(), 0
     for x in picks:
         if counts.get(x["m"], 0) >= per_mall:
+            continue
+        if x.get("health") and cfg.get("health_cap") is not None and health_count >= cfg["health_cap"]:
             continue
         nk = season_name_key(x["p"].get("name"))
         if nk and nk in names:      # 같은 상품(색·옵션만 다른 것 포함)은 한 번만
             continue
         names.add(nk)
         counts[x["m"]] = counts.get(x["m"], 0) + 1
+        if x.get("health"):
+            health_count += 1
         out.append(x)
         if len(out) >= limit:
             break
