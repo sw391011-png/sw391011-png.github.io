@@ -304,8 +304,8 @@
   }
 
   /* ── 📲 웹 푸시 구독 (Service Worker + VAPID + Supabase) ──────────
-     사이트를 닫아 둔 상태에서도 매일 08:00 랭킹 갱신 뒤 목표가·관심 키워드 알림을 받는다.
-     구독 정보는 Supabase push_subscriptions 에 저장하고, 발송은 send_web_push.py 가 한다. */
+     목표가·관심 키워드 구독 정보를 Supabase push_subscriptions 에 저장한다.
+     외부 발송기의 실행 시각·실제 알림 수신은 이 클라이언트에서 확인할 수 없다. */
   var VAPID_PUBLIC_KEY = "BIlMIsYhidvdvKsOifRRdZHU-nYyg6dhDDFypev13SxOeqogMPWwFvPXHvMTseKVaNpcb11pMnKB31k7fnafwI0";
   var SW_URL = "/rankingking/sw.js";
   var LS_PUSH_SYNC = "rk.pushSyncAt";
@@ -313,6 +313,15 @@
   var pushReg = null;        // ServiceWorkerRegistration
   var pushSubs = [];         // 상태 변경 구독자
   var pushTimer = null;
+  var pushReadStatus = "checking"; // 브라우저 구독 조회 상태
+  var pushSyncStatus = "pending"; // 서버 저장 상태 (현재 탭에서 확인한 결과만)
+  var pushSyncedAt = 0;
+  var pushGeneration = 0;
+  var pushRefreshPromise = null;
+  var pushSyncPromise = null;
+  var pushEnablePromise = null;
+  var pushDisablePromise = null;
+  var pushCleanup = null;        // 해지 시 서버 구독 삭제 RPC 결과
 
   function pushEmit() {
     var st = pushState();
@@ -337,19 +346,72 @@
   }
   function pushState() {
     if (!pushSupported()) return "unsupported";
-    if (pushSub) return "on";
     if (Notification.permission === "denied") return "denied";
+    if (pushReadStatus === "error") return "check-error";
+    if (pushReadStatus === "checking") return "checking";
+    if (pushSub) {
+      if (pushSyncStatus === "ok") return "on";
+      if (pushSyncStatus === "error") return "sync-error";
+      return "syncing";
+    }
     return "off";
   }
+  function pushDetail() {
+    return {
+      permission: typeof Notification === "undefined" ? "unsupported" : Notification.permission,
+      subscribed: !!pushSub,
+      serverSaved: pushState() === "on",
+      serverSavedAt: pushSyncedAt || null,
+      cleanupVerified: pushCleanup
+    };
+  }
+  function clearSyncStamp() {
+    pushSyncedAt = 0;
+    try { localStorage.removeItem(LS_PUSH_SYNC); } catch (e) {}
+  }
+  function setPushSub(sub) {
+    sub = sub || null;
+    if (!pushSub || !sub || pushSub.endpoint !== sub.endpoint) {
+      pushGeneration += 1;
+      pushSyncStatus = "pending";
+      clearSyncStamp();
+    }
+    pushSub = sub;
+  }
   function pushRefresh() {
-    if (!pushSupported() || !navigator.serviceWorker.getRegistration) { pushEmit(); return Promise.resolve(null); }
-    return navigator.serviceWorker.getRegistration(SW_URL)
-      .then(function (reg) {
-        pushReg = reg || null;
-        return reg ? reg.pushManager.getSubscription() : null;
-      })
-      .then(function (sub) { pushSub = sub || null; pushEmit(); return pushSub; })
-      .catch(function () { pushSub = null; pushEmit(); return null; });
+    if (!pushSupported()) { pushEmit(); return Promise.resolve(null); }
+    if (!navigator.serviceWorker.getRegistration) {
+      pushReadStatus = "error";
+      pushEmit();
+      return Promise.resolve(null);
+    }
+    // 늦게 끝난 조회가 구독·해지 작업을 덮어쓰지 않게 한다.
+    if (pushEnablePromise || pushDisablePromise) return Promise.resolve(pushSub);
+    if (pushRefreshPromise) return pushRefreshPromise;
+    pushRefreshPromise = Promise.resolve().then(function () {
+      return navigator.serviceWorker.getRegistration(SW_URL);
+    }).then(function (reg) {
+      pushReg = reg || null;
+      return reg ? reg.pushManager.getSubscription() : null;
+    }).then(function (sub) {
+      if (pushEnablePromise || pushDisablePromise) return pushSub;
+      setPushSub(sub);
+      pushReadStatus = "ok";
+      pushEmit();
+      if (pushSub && Notification.permission === "granted" &&
+          (pushSyncStatus !== "ok" || Date.now() - pushSyncedAt > 3600 * 1000)) {
+        // 이전 방문의 플래그나 권한만으로 서버 구독이 정상이라고 간주하지 않는다.
+        return pushSync().then(function () { return pushSub; });
+      }
+      return pushSub;
+    }).catch(function () {
+      if (!pushEnablePromise && !pushDisablePromise) {
+        pushReadStatus = "error";
+        pushEmit();
+      }
+      return pushSub;
+    }).then(function (sub) { pushRefreshPromise = null; return sub; });
+    return pushRefreshPromise;
   }
   function pushPayload() {
     var W = window.RKWatch;
@@ -359,82 +421,149 @@
     };
   }
   function pushSync() {
-    var sub = pushSub;
-    var client = sb();
-    if (!sub || !client) return Promise.resolve(false);
-    var d = pushPayload();
-    return client.rpc("push_upsert", {
-      p_endpoint: sub.endpoint,
-      p_p256dh: bytesToB64u(sub.getKey("p256dh")),
-      p_auth: bytesToB64u(sub.getKey("auth")),
-      p_targets: d.p_targets,
-      p_keywords: d.p_keywords,
-      p_ua: String(navigator.userAgent || "").slice(0, 180)
-    }).then(function (res) {
-      if (res && res.error) return false;
-      try { localStorage.setItem(LS_PUSH_SYNC, String(Date.now())); } catch (e) {}
-      return true;
-    }).catch(function () { return false; });
+    if (!pushSub || pushDisablePromise || Notification.permission !== "granted") return Promise.resolve(false);
+    if (pushSyncPromise) return pushSyncPromise;
+    function run() {
+      var sub = pushSub, generation = pushGeneration;
+      var client = sb();
+      pushSyncStatus = "pending";
+      clearSyncStamp();
+      pushEmit();
+      return Promise.resolve().then(function () {
+        if (!sub || !client || !sub.endpoint) return false;
+        var p256dh = sub.getKey("p256dh"), authKey = sub.getKey("auth");
+        if (!p256dh || !authKey || !p256dh.byteLength || !authKey.byteLength) return false;
+        var d = pushPayload();
+        return client.rpc("push_upsert", {
+          p_endpoint: sub.endpoint,
+          p_p256dh: bytesToB64u(p256dh),
+          p_auth: bytesToB64u(authKey),
+          p_targets: d.p_targets,
+          p_keywords: d.p_keywords,
+          p_ua: String(navigator.userAgent || "").slice(0, 180)
+        }).then(function (res) { return !!(res && !res.error); });
+      }).catch(function () { return false; }).then(function (ok) {
+        if (pushDisablePromise || !pushSub || Notification.permission !== "granted") return false;
+        // RPC 중 관심 키워드나 목표가가 바뀌면 마지막 값까지 저장한 뒤에만 완료로 표시.
+        if (generation !== pushGeneration) return run();
+        pushSyncStatus = ok ? "ok" : "error";
+        if (ok) {
+          pushSyncedAt = Date.now();
+          try { localStorage.setItem(LS_PUSH_SYNC, String(pushSyncedAt)); } catch (e) {}
+        }
+        pushEmit();
+        return ok;
+      });
+    }
+    // Promise가 할당된 뒤 실행하여 상태 변경 콜백의 중복 RPC를 막는다.
+    pushSyncPromise = Promise.resolve().then(run).then(function (ok) {
+      pushSyncPromise = null;
+      return ok;
+    });
+    return pushSyncPromise;
   }
   function pushScheduleSync() {
-    if (!pushSub) return;
+    if (!pushSub || pushDisablePromise) return;
+    pushGeneration += 1;
+    pushSyncStatus = "pending";
+    clearSyncStamp();
+    pushEmit();
     clearTimeout(pushTimer);
     pushTimer = setTimeout(function () { pushSync(); }, 1200);
   }
   function pushEnable() {
     if (!pushSupported()) return Promise.resolve({ ok: false, reason: "unsupported" });
     if (Notification.permission === "denied") return Promise.resolve({ ok: false, reason: "denied" });
-    return navigator.serviceWorker.register(SW_URL, { scope: "/rankingking/" })
-      .then(function (reg) {
-        pushReg = reg;
-        return Notification.requestPermission().then(function (perm) {
-          if (perm !== "granted") return { ok: false, reason: "permission" };
+    if (pushDisablePromise) return Promise.resolve({ ok: false, reason: "busy" });
+    if (pushEnablePromise) return pushEnablePromise;
+    if (!sb()) return Promise.resolve({ ok: false, reason: "backend" });
+    // 클릭 이벤트 직후 권한 요청(사용자 활성화가 필요한 브라우저 대응).
+    var permission;
+    try {
+      permission = Notification.permission === "granted"
+        ? Promise.resolve("granted") : Notification.requestPermission();
+    } catch (e) { permission = Promise.reject(e); }
+    pushEnablePromise = Promise.resolve(permission).then(function (perm) {
+      if (perm !== "granted") return { ok: false, reason: "permission" };
+      return navigator.serviceWorker.register(SW_URL, { scope: "/rankingking/" })
+        .then(function (reg) {
+          pushReg = reg;
           return reg.pushManager.getSubscription().then(function (sub) {
             if (sub) return sub;
             return reg.pushManager.subscribe({
               userVisibleOnly: true,
               applicationServerKey: b64uToBytes(VAPID_PUBLIC_KEY)
             });
-          }).then(function (sub) {
-            pushSub = sub;
-            return pushSync().then(function (ok) {
-              pushEmit();
-              return { ok: !!ok, reason: ok ? "" : "save" };
-            });
+          });
+        }).then(function (sub) {
+          setPushSub(sub);
+          pushReadStatus = "ok";
+          pushCleanup = null;
+          return pushSync().then(function (ok) {
+            return { ok: !!ok, reason: ok ? "" : "save" };
           });
         });
-      })
-      .catch(function (e) {
-        return { ok: false, reason: String((e && e.name) || e || "error") };
-      });
+    }).catch(function (e) {
+      return { ok: false, reason: String((e && e.name) || e || "error") };
+    }).then(function (r) {
+      pushEnablePromise = null;
+      pushEmit();
+      return r;
+    });
+    pushEmit();
+    return pushEnablePromise;
   }
   function pushDisable() {
-    var getReg = pushReg ? Promise.resolve(pushReg) : navigator.serviceWorker.getRegistration(SW_URL);
-    return Promise.resolve(getReg).catch(function () { return null; }).then(function (reg) {
-      var sub = pushSub;
-      if (!sub && reg) sub = reg.pushManager.getSubscription();
-      return Promise.resolve(sub).then(function (s) {
-        if (!s) { pushSub = null; pushEmit(); return true; }
-        var client = sb();
-        var del = client ? client.rpc("push_delete", { p_endpoint: s.endpoint }).catch(function () {}) : Promise.resolve();
-        return del.then(function () { return s.unsubscribe().catch(function () { return false; }); })
-          .then(function () { pushSub = null; pushEmit(); return true; });
-      });
+    if (!pushSupported()) return Promise.resolve(false);
+    if (pushDisablePromise) return pushDisablePromise;
+    clearTimeout(pushTimer);
+    var wait = Promise.all([pushRefreshPromise, pushEnablePromise, pushSyncPromise]);
+    pushDisablePromise = wait.then(function () {
+      return navigator.serviceWorker.getRegistration(SW_URL);
+    }).then(function (reg) {
+      pushReg = reg || null;
+      return reg ? reg.pushManager.getSubscription() : pushSub;
+    }).then(function (s) {
+      if (!s) { setPushSub(null); pushReadStatus = "ok"; pushCleanup = null; return true; }
+      return Promise.resolve().then(function () { return s.unsubscribe(); })
+        .catch(function () { return false; })
+        .then(function (removed) {
+          if (removed) return true;
+          return pushReg ? pushReg.pushManager.getSubscription().then(function (remaining) {
+            return !remaining;
+          }) : false;
+        }).then(function (removed) {
+          if (!removed) return false;
+          setPushSub(null);
+          pushReadStatus = "ok";
+          // 브라우저 해지 성공과 서버 삭제 성공은 별개다.
+          var client = sb();
+          return Promise.resolve().then(function () {
+            return client ? client.rpc("push_delete", { p_endpoint: s.endpoint }) : null;
+          }).then(function (res) { pushCleanup = !!(res && !res.error); }, function () {
+            pushCleanup = false;
+          }).then(function () { return true; });
+        });
+    }).catch(function () {
+      pushReadStatus = "error";
+      return false;
+    }).then(function (ok) {
+      if (!ok && pushSub && pushSyncStatus === "pending") pushSyncStatus = "error";
+      pushDisablePromise = null;
+      pushEmit();
+      return ok;
     });
+    return pushDisablePromise;
   }
 
   /* ── 시작 ───────────────────────────────── */
   function init() {
-    if (!auth()) return;
-    auth().onChange(function () { refresh(); });
-    refresh();
-    /* 푸시: 상태 확인 → 목표가·키워드가 바뀌면 구독 정보 자동 동기화 */
-    pushRefresh().then(function (sub) {
-      if (!sub) return;
-      var last = 0;
-      try { last = parseInt(localStorage.getItem(LS_PUSH_SYNC) || "0", 10) || 0; } catch (e) {}
-      if (Date.now() - last > 3600 * 1000) pushSync();
-    });
+    if (auth()) {
+      auth().onChange(function () { refresh(); });
+      refresh();
+    }
+    /* 인증 SDK가 로드되지 않았어도 브라우저 구독 조회와 오류 표시는 유지한다. */
+    pushRefresh();
     kwSubs.push(pushScheduleSync);
     if (document.addEventListener) {
       document.addEventListener("visibilitychange", function () {
@@ -453,6 +582,7 @@
   window.RKPush = {
     supported: pushSupported,
     state: pushState,
+    detail: pushDetail,
     current: function () { return pushSub; },
     refresh: pushRefresh,
     enable: pushEnable,

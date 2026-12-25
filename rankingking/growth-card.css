@@ -1,0 +1,17 @@
+/* Scoped to card panel; all image styling is in the local Canvas. */
+.rkgc-panel{box-sizing:border-box;min-width:0;border:1px solid #d9e1f3;border-radius:16px;background:#fff;padding:18px;color:#17233d}
+.rkgc-panel .rkgc-title{margin:0 0 7px;font-size:1.13rem;line-height:1.4;font-weight:750;color:#17233d}
+.rkgc-panel .rkgc-description,.rkgc-panel .rkgc-status,.rkgc-panel .rkgc-caption{margin:0 0 14px;font-size:.88rem;line-height:1.65;overflow-wrap:anywhere;color:#495b78}
+.rkgc-panel .rkgc-controls{display:flex;gap:8px;flex-wrap:wrap}
+.rkgc-panel .rkgc-button{flex:1 1 130px;box-sizing:border-box;min-width:0;min-height:44px;border:1px solid #c7d4f3;border-radius:10px;padding:10px 12px;background:#eef2ff;color:#203c9b;font:inherit;font-weight:700;cursor:pointer;line-height:1.35}
+.rkgc-panel .rkgc-primary{background:#3157e8;color:#fff;border-color:#3157e8}
+.rkgc-panel .rkgc-button:disabled{background:#eff1f6;color:#727e93;border-color:#e0e4ec;cursor:default}
+.rkgc-panel .rkgc-button:focus-visible,.rkgc-panel .rkgc-manual-link:focus-visible{outline:3px solid #3157e8;outline-offset:2px}
+.rkgc-panel .rkgc-status{margin:12px 0 0}
+.rkgc-panel .rkgc-preview{margin:16px auto 0;max-width:396px}
+.rkgc-panel .rkgc-preview[hidden]{display:none}
+.rkgc-panel .rkgc-canvas{display:block;width:100%;height:auto;border-radius:12px;border:1px solid #dde5f5;box-sizing:border-box}
+.rkgc-panel .rkgc-caption{margin:8px 0 0}
+.rkgc-panel .rkgc-manual-link{box-sizing:border-box;width:100%;font:inherit;font-size:.85rem;border:1px solid #c7d4f3;border-radius:8px;color:#17233d;background:#fff;min-height:44px;padding:8px 10px;margin-top:8px}
+.rkgc-copyfield{position:fixed;left:0;bottom:0;opacity:0;height:1px;width:1px}
+@media(max-width:380px){.rkgc-panel{padding:14px}.rkgc-panel .rkgc-button{flex-basis:115px}}
