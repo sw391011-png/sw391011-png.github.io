@@ -233,13 +233,13 @@ const ex = {
     return '<div class="mock-field' + (target ? ' mock-target' : '') + '"><span>' + label + '</span><b>' + value + '</b>' + right + (target ? mockPin : '') + '</div>';
   },
   note: (text) => '<div class="mock-subhead">' + text + '</div>',
-  side(hi, screenBar) {
+  side(hi, screenBar, tip) {
     const key = (y, h, on, label) => '<rect x="182" y="' + y + '" width="11" height="' + h + '" rx="4" fill="' + (on ? '#ffd76a' : '#8a978f') + '" stroke="' + (on ? '#71400a' : '#4b5a52') + '" stroke-width="2"/>' +
       '<text x="200" y="' + (y + h / 2 + 5) + '" font-size="14" font-weight="' + (on ? '800' : '500') + '" fill="' + (on ? '#5a3205' : '#3a4a42') + '">' + label + '</text>';
-    return '<svg class="mock-side" viewBox="0 0 300 230" role="presentation"><rect x="72" y="10" width="110" height="210" rx="18" fill="#26342d"/><rect x="79" y="22" width="96" height="186" rx="10" fill="#f1f4f6"/>' +
+    return '<svg class="mock-side" viewBox="0 0 300 236" role="presentation"><rect x="72" y="10" width="110" height="210" rx="18" fill="#26342d"/><rect x="79" y="22" width="96" height="186" rx="10" fill="#f1f4f6"/>' +
       (screenBar ? '<rect x="156" y="40" width="12" height="86" rx="6" fill="#fff" stroke="#71400a" stroke-width="2"/><rect x="158" y="80" width="8" height="44" rx="4" fill="#235d8f"/><path d="M162 132l0 0" stroke="#000"/>' : '<rect x="92" y="48" width="70" height="9" rx="4" fill="#cfd8dc"/><rect x="92" y="66" width="52" height="9" rx="4" fill="#cfd8dc"/><rect x="92" y="84" width="62" height="9" rx="4" fill="#cfd8dc"/>') +
       key(46, 34, hi.includes('up'), '음량 올리기') + key(84, 34, hi.includes('down'), '음량 내리기') + key(136, 42, hi.includes('side'), '측면 버튼') +
-      (hi.length > 1 ? '<text x="200" y="210" font-size="13" font-weight="800" fill="#5a3205">함께 짧게 꾹</text>' : '') + '</svg>';
+      (tip ? '<text x="10" y="226" font-size="13" font-weight="800" fill="#5a3205">' + tip + '</text>' : '') + '</svg>';
   },
   photoGrid: () => '<div class="mock-photo-grid mock-photo-plain">' + mockShots + '</div>'
 };
@@ -258,7 +258,7 @@ Object.assign(phoneExamples, {
     ['받는 사람을 확인하고 내용을 쓴 뒤 보내기 버튼을 누르는 자리', ex.head('새 메시지') + ex.field('받는 사람', '딸 (예시)', false, mockIcon('user')) + '<div class="mock-chat"><span>지금 출발해요</span></div><div class="mock-compose"><span class="mock-input">메시지 입력</span>' + ex.iconBtn('send', '보내기', true) + '</div>']
   ],
   sound: [
-    ['폰 오른쪽 옆면의 음량 버튼 자리', ex.side(['up', 'down'], true)],
+    ['폰 오른쪽 옆면의 음량 버튼 자리', ex.side(['up', 'down'], true, '누르면 화면에 소리 막대가 떠요')],
     ['설정에서 소리 및 진동을 누르는 자리', ex.head('설정', mockIcon('search')) + ex.list([['wifi', '연결'], ['sound', '소리 및 진동', true], ['bell', '알림'], ['display', '디스플레이']])],
     ['소리 및 진동 > 음량에서 막대를 끌어 맞추는 자리', ex.head('음량') + ex.slider('벨소리', 75, true) + ex.slider('미디어', 50) + ex.slider('알림', 60) + ex.slider('시스템', 40)]
   ],
@@ -289,7 +289,7 @@ Object.assign(phoneExamples, {
   ],
   capture: [
     ['남기고 싶은 화면을 먼저 열어 둔 모습', ex.head('예: 지도 화면') + '<div class="mock-map"><span>병원</span><i></i></div>' + ex.note('이 화면이 그대로 사진처럼 저장돼요')],
-    ['음량 내리기 버튼과 측면 버튼을 함께 짧게 누르는 자리', ex.side(['down', 'side'], false)],
+    ['음량 내리기 버튼과 측면 버튼을 함께 짧게 누르는 자리', ex.side(['down', 'side'], false, '두 버튼을 함께 짧게 눌렀다 떼요')],
     ['갤러리 앨범에서 스크린샷 폴더를 여는 자리', ex.head('앨범') + '<div class="mock-albums"><span>' + mockIcon('camera') + '카메라</span><span class="mock-target">' + mockIcon('folder') + '스크린샷' + mockPin + '</span><span>' + mockIcon('folder') + '다운로드</span></div>' + ex.tabs(galleryTabs, 1)]
   ],
   block: [
