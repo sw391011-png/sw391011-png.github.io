@@ -599,7 +599,7 @@
     if (!s || s.trend == null) return "3시간 뒤 --";
     var d = Math.round(s.trend);
     if (d === 0) return "3시간 뒤 그대로";
-    return "3시간 뒤 " + (d > 0 ? "+" : "-") + Math.abs(d) + "°";
+    return "3시간 뒤 " + Math.abs(d) + "°" + (d > 0 ? " 오름" : " 내림");
   }
   function trendAdvice(s) {
     if (!s || s.trend == null) return "";

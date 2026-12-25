@@ -646,7 +646,7 @@ body.testing .adsbygoogle{display:none !important}
 .lang-switch{display:inline-flex;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:10px;padding:2px;gap:1px}
 .lang-switch button{
   border:0;background:transparent;color:var(--muted);font-size:11.5px;font-weight:800;
-  letter-spacing:.04em;padding:5px 7px;border-radius:7px;cursor:pointer;transition:.15s;
+  letter-spacing:.04em;padding:0 8px;min-width:44px;min-height:44px;border-radius:7px;cursor:pointer;transition:.15s;
 }
 .lang-switch button.on{background:rgba(111,231,193,.18);color:var(--mint)}
 .lang-switch button:focus-visible{outline:2px solid var(--mint);outline-offset:1px}
@@ -921,7 +921,7 @@ body.lefthand .corsi-grid{direction:rtl}
 @media (max-width:640px){
   .top-right{gap:6px}
   .streak-chip{font-size:11px;padding:5px 8px}
-  .lang-switch button{padding:5px 6px;font-size:11px}
+  .lang-switch button{padding:0 6px;font-size:11px;min-width:44px;min-height:44px}
   .mode-card{padding:16px 15px 14px}
   .rank-block{padding:14px 14px}
   .rank-pct b{font-size:26px}

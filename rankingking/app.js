@@ -641,7 +641,9 @@
     var hrs = staleHours(mallMeta(state.mall)) || staleHours((m && m.meta) || null);
     el.basisLine.textContent = (hrs > STALE_HOURS
       ? "⏰ 어제 기준 — 이 몰은 " + Math.floor(hrs / 24) + "일 전에 마지막으로 수집됐어요. · "
-      : "") + "기준: " + t.basis;
+      : "") + "기준: " + t.basis +
+      /* 쿠팡 상품 링크는 쿠팡 파트너스 링크라 대가성 문구를 함께 보여 준다 */
+      (state.mall === "coupang" ? " · 이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다." : "");
   }
 
   function renderActive() {
@@ -892,6 +894,12 @@
       "</b>" + (p.reviews ? "(" + num(p.reviews) + ")" : "") + "</span>";
   }
 
+  // 몰이 품절로 표시하고 가격 칸을 비운 상품(예: 삼성닷컴 파워모션)은 수집 실패가 아니라 몰에 가격이 없는 것.
+  function noPriceText(p) {
+    var sold = (p && p.flags || []).some(function (f) { return String(f).indexOf("품절") >= 0; });
+    return sold ? "품절 · 판매처에 가격 없음" : "가격 정보 없음";
+  }
+
   function cardHTML(x, idx) {
     var it = x.it, p = x.p;
     var mLabel = mallMeta(x.mall) ? mallMeta(x.mall).label : x.mall;
@@ -914,8 +922,11 @@
         ((p.basePrice && p.discountRate) ? '<span class="was">' + num(p.basePrice) + "원</span>" : "") +
         "</div>";
     } else {
-      priceRow = '<div class="price-row"><span class="price-none">가격 정보 없음</span></div>';
+      priceRow = '<div class="price-row"><span class="price-none">' + noPriceText(p) + "</span></div>";
     }
+    var fxCard = p.originalPrice
+      ? '<p class="card-fx">현지 ' + esc(p.originalPrice) + (p.fxRateText ? " · " + esc(p.fxRateText) + " 기준" : "") + "</p>"
+      : "";
     var sub = [];
     var ratingBit = ratingHTML(p);
     if (ratingBit) sub.push(ratingBit);
@@ -931,7 +942,7 @@
     if (pb) extraBadges.unshift(pb);
     var buy = "";
     if (p.productUrl) {
-      buy = '<a class="card-buy" href="' + esc(p.productUrl) + '" rel="noopener noreferrer" ' +
+      buy = '<a class="card-buy" href="' + esc(p.productUrl) + '" rel="noopener noreferrer' + (x.mall === "coupang" ? " sponsored" : "") + '" ' +
         'aria-label="' + esc(p.name) + (p.type === "vehicle" ? ' 공식 차종 정보 보기"' : ' 공식몰에서 구매"') + ">" +
         (p.type === "vehicle" ? "정보 보기" : "구매하기") + "</a>";
     }
@@ -946,6 +957,7 @@
         mallTag +
         '<p class="name">' + markName(p.name) + "</p>" +
         priceRow +
+        fxCard +
         verdictHTML(verdictOf(x.mall, p)) +
         (sub.length ? '<div class="sub-row">' + sub.join("") + "</div>" : "") +
         '<p class="cat">' + esc(p.categoryText) + (p.brand ? " · " + esc(p.brand) : "") + "</p>" +
@@ -2165,6 +2177,7 @@
         return;
       }
       if (window.RKWatch) window.RKWatch.setTarget(mall, p.id, v, { name: p.name, price: p.price });
+      if (window.rkTrack) window.rkTrack("price_alert_set", { mall: mall, item_id: String(p.id), item_name: p.name || "", value: v, currency: "KRW" });
       refreshTargetSec(mall, p);
       appToast(v <= (p.price || 0)
         ? "🎯 목표가 " + won(v) + " 설정 · 지금 가격이 이미 목표가 이하예요"
@@ -2641,7 +2654,7 @@
     return '<div class="rk-summary">' +
       '<div class="rks-cell"><span>현재 순위</span><b>' + num(it.rank) + '위</b>' + deltaChipHTML(it) + "</div>" +
       '<div class="rks-cell"><span>현재 판매가</span><b>' + (p.price ? num(p.price) + "원" : "-") + "</b>" +
-        (p.discountRate ? "<small>" + p.discountRate + "% 할인" + (p.basePrice ? " · 정가 " + num(p.basePrice) + "원" : "") + "</small>" : "<small>" + esc(tabLabel || "") + " 기준</small>") + "</div>" +
+        (p.discountRate ? "<small>" + p.discountRate + "% 할인" + (p.basePrice ? " · 정가 " + num(p.basePrice) + "원" : "") + "</small>" : "<small>" + (p.originalPrice ? ("현지 " + esc(p.originalPrice) + (p.fxRateText ? " · " + esc(p.fxRateText) : "")) : esc(tabLabel || "") + " 기준") + "</small>") + "</div>" +
       (p.price ? '<div class="rks-cell" id="rkMinCell"><span id="rkMinLabel">관측 최저가</span><b id="rkMinValue">확인 중</b><small id="rkMinPeriod"></small></div>' : "") +
       '<p class="rks-note">매일 아침 8시쯤 갱신 · 최종가는 판매처 확인</p></div>';
   }
@@ -2739,6 +2752,7 @@
           : mall === "yes24" ? "예스24 상품 페이지의 회원리뷰에서 실제 독자 후기를 볼 수 있습니다."
           : mall === "aladin" ? "알라딘 상품 페이지의 마이리뷰·한줄평에서 실제 독자 후기를 볼 수 있습니다."
           : mall === "aliexpress" ? "알리익스프레스 상품 페이지의 리뷰 영역에서 실제 구매 후기를 볼 수 있습니다."
+          : (mall === "amazonus" || mall === "amazonjp") ? "아마존 상품 페이지의 고객 리뷰에서 실제 후기를 볼 수 있습니다."
           : "SSG 상품 페이지의 상품평에서 실제 후기를 볼 수 있습니다."
         ) + "</p></div>";
     }
@@ -2785,7 +2799,13 @@
             : (p.price
               ? '<p class="price">' + num(p.price) + "<span>원</span>" +
                 (p.basePrice && p.discountRate ? '<span class="was">' + num(p.basePrice) + "원</span>" : "") + "</p>"
-              : '<p class="price-none">가격 정보 없음</p>')) +
+              : '<p class="price-none">' + noPriceText(p) + "</p>")) +
+          (p.originalPrice
+            ? '<p class="fx-line">현지 가격 ' + esc(p.originalPrice)
+              + (p.fxRateText ? " · " + esc(p.fxRateText) : "")
+              + (p.fxAsOf ? " (" + esc(p.fxAsOf) + " 기준)" : "")
+              + " · " + esc(p.fxNote || "관세·배송비 별도") + "</p>"
+            : "") +
           chickenLineHTML(p) +
           '<p class="cat">' + esc(p.categoryText) + (p.brand ? " · " + esc(p.brand) : "") + "</p>" +
         "</div>" +
@@ -2936,7 +2956,8 @@
     if (!it) it = { rank: 0, delta: null, badges: [] };
     sheetCtx = { mall: mall, id: id, tabKey: tabKey, tabLabel: tab.label, it: it };
     lastFocus = document.activeElement;
-    el.sheetBody.innerHTML = sheetHTML(p, it, mall, tab.label, tabKey);
+    el.sheetBody.innerHTML = sheetHTML(p, it, mall, tab.label, tabKey) +
+      (mall === "coupang" ? '<p class="coupang-disclosure">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>' : "");
     el.sheetBody.scrollTop = 0;
     el.ctaLink.href = p.productUrl;
     el.ctaReview.href = p.reviewUrl;
@@ -3120,7 +3141,17 @@
     if (state.loadingRising) return state.loadingRising;
     state.loadingRising = fetch("/rankingking/data/rising.json?v=" + Date.now(), { cache: "no-store" })
       .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
-      .then(function (d) { state.rising = d; delete state.loadingRising; return d; })
+      .then(function (d) {
+        /* 급상승 '이유' 한 줄(tools/build_growth.py). 없거나 못 읽으면 이유 없이 그대로 보여 준다. */
+        return fetch("/rankingking/data/rising-why.json", { cache: "no-cache" })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .catch(function () { return null; })
+          .then(function (w) {
+            var why = (w && w.why && w.date === d.date) ? w.why : {};
+            (d.items || []).forEach(function (c) { var k = c.m + ":" + c.i; if (why[k] && why[k].length) c.why = why[k][0]; });
+            state.rising = d; delete state.loadingRising; return d;
+          });
+      })
       .catch(function (e) { delete state.loadingRising; throw e; });
     return state.loadingRising;
   }
@@ -3192,7 +3223,7 @@
         el.feedNote.textContent = "전일 같은 랭킹 기준의 이전 집계와 비교한 상승폭 순입니다. 몰이 자체 표기한 변동도 포함됩니다.";
         (d.items || []).forEach(function (c) {
           if (state.feedCat !== "all" && mallCat(c.m) !== state.feedCat) return;
-          list.push(compactX(c, c.ml + " · " + c.tl + " " + (c.prev || (c.rk + c.d)) + "위→" + c.rk + "위"));
+          list.push(compactX(c, c.ml + " · " + c.tl + " " + (c.prev || (c.rk + c.d)) + "위→" + c.rk + "위" + (c.why ? " · " + c.why : "")));
         });
       }
       /* 이번 주 비교 자료가 아예 없으면(빈 섹션) 트렌드 모드 자체를 숨기고 인기 랭킹으로 돌린다. */

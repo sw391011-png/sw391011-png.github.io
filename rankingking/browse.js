@@ -5,7 +5,7 @@ const byId = id => document.getElementById(id);
 const store = byId("store"), chart = byId("chart"), query = byId("query"), sort = byId("sort");
 const message = byId("status"), list = document.querySelector("ol");
 const stores = {
-  daiso:t("Daiso","ダイソー"), naver:"Naver", kakao:t("Kakao Gifts","カカオギフト"),
+  daiso:t("Daiso","ダイソー"), naver:"Naver", coupang:t("Coupang","クーパン"), kakao:t("Kakao Gifts","カカオギフト"),
   aliexpress:"AliExpress", oliveyoung:t("Olive Young","オリーブヤング"), hwahae:"Hwahae",
   costco:t("Costco","コストコ"), emart:"E-Mart", nobrand:"No Brand", kurly:"Market Kurly",
   uniqlo:t("Uniqlo","ユニクロ"), topten:"TOPTEN", musinsa:t("Musinsa","ムシンサ"),

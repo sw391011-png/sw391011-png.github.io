@@ -135,6 +135,8 @@
   function toggle(m, i, snap) {
     snap = snap || {};
     var exists = has(m, i);
+    /* 측정: 찜 추가만 GA4 맞춤 이벤트로 보낸다(visit.js 의 rkTrack, 집계를 끈 기기에서는 아무것도 하지 않음) */
+    if (!exists && window.rkTrack) window.rkTrack("wishlist_add", { mall: m, item_id: String(i), item_name: snap.name || "" });
     if (!signedIn) {
       var local = localList();
       if (exists) local = local.filter(function (f) { return keyOf(f.m, f.i) !== keyOf(m, i); });

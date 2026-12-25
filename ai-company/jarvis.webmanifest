@@ -1,0 +1,58 @@
+{
+  "name": "뮤즈 자비스 — AI 회사",
+  "short_name": "뮤즈 자비스",
+  "description": "AI 회사 자비스를 한 번에 열어 음성 대화·업무 조회·명령 추적",
+  "lang": "ko",
+  "start_url": "./?jarvis=1",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0f1116",
+  "theme_color": "#0f1116",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "✨ 뮤즈 자비스",
+      "short_name": "뮤즈 자비스",
+      "description": "홈 화면에서 자비스를 열고 한 번 눌러 말해요.",
+      "url": "./?jarvis=1",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "📁 결과물 보기",
+      "short_name": "결과물",
+      "description": "AI 직원들이 만든 문서·사진·영상을 바로 열어요.",
+      "url": "./?tab=results",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ],
+  "id": "./?jarvis=1"
+}

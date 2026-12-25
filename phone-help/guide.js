@@ -3,44 +3,44 @@ const samsung = 'https://www.samsungsvc.co.kr/solution/';
 const g = (id, cat, title, desc, keywords, src, note, steps) => ({ id, cat, title, desc, keywords, src, note, steps });
 const guides = [
   g('alarm', 'galaxy', '알람 시계 맞추기', '아침에 일어날 알람을 새로 맞추고 싶을 때', '알람 시계 알림 소리 진동 시간', 'https://www.samsungsvc.co.kr/', '알람은 ‘시계’ 앱에서 만들어요. 소리가 안 들리면 알람 음량도 따로 확인하세요.', [
-    ['시계 앱을 열어요', '홈 화면이나 앱 목록에서 초록색 시계 모양의 ‘시계’ 앱을 눌러요.', '시계', '알람|세계 시간|스톱워치|타이머'],
-    ['알람 탭에서 + 버튼을 눌러요', '화면 아래쪽 알람 탭에서 + 버튼을 눌러 새 알람을 만들어요.', '알람', '＋ 버튼|알람 목록|알람 추가'],
-    ['시간을 정하고 저장해요', '시와 분을 고른 뒤 ‘저장’을 눌러요. 알람 소리·진동·다시 울림도 이 화면에서 정할 수 있어요.', '알람 시간 설정', '오전/오후|시·분 고르기|저장']
+    ['시계 앱을 열어요', '홈 화면이나 앱 목록에서 초록색 시계 모양의 ‘시계’ 앱을 눌러요.', '시계', '전화|시계|카메라'],
+    ['알람 탭에서 + 버튼을 눌러요', '화면 아래쪽 알람 탭에서 + 버튼을 눌러 새 알람을 만들어요.', '알람', '알람 목록|＋ 버튼|알람 추가'],
+    ['시간을 정하고 저장해요', '시와 분을 고른 뒤 ‘저장’을 눌러요. 알람 소리·진동·다시 울림도 이 화면에서 정할 수 있어요.', '알람 시간 설정', '시·분 고르기|저장|취소']
   ]),
   g('sms', 'galaxy', '문자 보내기', '가족이나 지인에게 문자를 새로 보내고 싶을 때', '문자 메시지 문자보내기 메세지 보내기', 'https://www.samsungsvc.co.kr/', '받는 사람 번호를 누르기 전에 이름과 번호가 맞는지 한 번 확인하세요.', [
-    ['메시지 앱을 열어요', '파란색 말풍선 모양의 메시지 앱을 눌러요.', '메시지', '대화 목록|＋ 새 메시지|검색'],
+    ['메시지 앱을 열어요', '파란색 말풍선 모양의 메시지 앱을 눌러요.', '메시지', '전화|메시지|카메라'],
     ['새 메시지에서 받는 사람을 골라요', '＋ 버튼을 누르고 연락처에서 받는 사람을 고르거나 번호를 직접 입력해요.', '받는 사람', '받는 사람 추가|연락처에서 고르기|번호 입력'],
-    ['내용을 쓰고 보내요', '보낼 내용을 쓰고 종이비행기 모양의 보내기 버튼을 눌러요.', '메시지 입력창', '메시지 입력|＋ 첨부|보내기']
+    ['내용을 쓰고 보내요', '보낼 내용을 쓰고 종이비행기 모양의 보내기 버튼을 눌러요.', '메시지 입력창', '메시지 입력|보내기|＋ 첨부']
   ]),
   g('sound', 'galaxy', '소리 크기 조절하기', '벨소리나 알림 소리가 너무 작거나 클 때', '소리 볼륨 음량 벨소리 알림소리 무음', 'https://www.samsungsvc.co.kr/', '전화가 와도 소리가 안 나면 ‘방해 금지’나 무음 모드가 켜져 있는지도 확인하세요.', [
-    ['볼륨 버튼을 눌러요', '폰 옆면의 볼륨 버튼을 누르면 화면에 소리 크기 막대가 나타나요.', '볼륨 막대', '벨소리 막대|미디어 막대|더보기'],
-    ['설정에서 소리를 열어요', '톱니바퀴 설정 앱을 열고 ‘소리 및 진동’을 눌러요.', '설정', '소리 및 진동|알림|방해 금지'],
-    ['벨소리와 알림 소리를 맞춰요', '벨소리 볼륨과 알림 볼륨 막대를 손가락으로 끌어 알맞게 맞춰요.', '소리 및 진동', '벨소리 볼륨|알림 볼륨|진동 세기']
+    ['볼륨 버튼을 눌러요', '폰 옆면의 볼륨 버튼을 누르면 화면에 소리 크기 막대가 나타나요.', '볼륨 막대', '측면 버튼|옆면 음량 버튼|화면'],
+    ['설정에서 소리를 열어요', '톱니바퀴 설정 앱을 열고 ‘소리 및 진동’을 눌러요.', '설정', '알림|소리 및 진동|방해 금지'],
+    ['벨소리와 알림 소리를 맞춰요', '벨소리 볼륨과 알림 볼륨 막대를 손가락으로 끌어 알맞게 맞춰요.', '소리 및 진동', '진동 세기|벨소리 볼륨|알림 볼륨']
   ]),
   g('app', 'galaxy', '앱 삭제하기', '더 이상 쓰지 않는 앱을 지우고 싶을 때', '앱 삭제 제거 지우기 정리', 'https://www.samsungsvc.co.kr/', '기본 앱은 삭제가 안 될 수 있어요. 이때는 ‘사용 중지’를 선택할 수 있어요.', [
-    ['앱 목록을 열어요', '홈 화면에서 위로 밀어 앱 목록을 열어요.', '앱 목록', '앱 아이콘들|검색|편집'],
-    ['지울 앱을 길게 눌러요', '지우고 싶은 앱 아이콘을 1~2초 길게 눌러요.', '앱 아이콘', '앱 열기|앱 정보|삭제'],
-    ['삭제를 누르고 확인해요', '메뉴에서 ‘삭제’를 누르고, 다시 한 번 ‘삭제’를 눌러 확인해요.', '앱 메뉴', '삭제|사용 중지|앱 정보']
+    ['앱 목록을 열어요', '홈 화면에서 위로 밀어 앱 목록을 열어요.', '앱 목록', '설정|홈 화면을 위로 밀기|검색'],
+    ['지울 앱을 길게 눌러요', '지우고 싶은 앱 아이콘을 1~2초 길게 눌러요.', '앱 아이콘', '한 번 짧게 누르기|1~2초 길게 누르기|앱 정보'],
+    ['삭제를 누르고 확인해요', '메뉴에서 ‘삭제’를 누르고, 확인 창에서 ‘확인’(기종에 따라 ‘삭제’)을 한 번 더 눌러요.', '앱 메뉴', '사용 중지|삭제 → 확인|앱 정보']
   ]),
   g('kakao-text', 'kakao', '카톡 글씨 크게 하기', '카카오톡 글씨만 따로 크게 보고 싶을 때', '카톡 글씨 글자 크기 폰트 카카오톡', 'https://www.samsungsvc.co.kr/', '카카오톡은 폰 설정과 따로 자체 글씨 크기를 조절할 수 있어요.', [
-    ['카톡 설정을 열어요', '카카오톡 오른쪽 위 톱니바퀴 모양 설정을 눌러요.', '카카오톡', '친구|채팅|설정'],
+    ['카톡 설정을 열어요', '카카오톡 오른쪽 위 톱니바퀴 모양 설정을 눌러요.', '카카오톡', '친구|오른쪽 위 설정 톱니바퀴|채팅'],
     ['화면 설정을 찾아요', '설정 목록에서 ‘화면’ 또는 ‘채팅방 설정’을 눌러요.', '설정', '프로필|화면|채팅방'],
-    ['글씨 크기를 키워요', '‘글자 크기’에서 ‘크게’ 또는 ‘아주 크게’를 골라요. 채팅방에 바로 적용돼요.', '화면', '글자 크기|보통|크게|아주 크게']
+    ['글씨 크기를 키워요', '‘글자 크기’에서 ‘크게’ 또는 ‘아주 크게’를 골라요. 채팅방에 바로 적용돼요.', '화면', '보통|크게 또는 아주 크게|작게']
   ]),
   g('kakao-save', 'kakao', '카톡 사진 저장하기', '카톡으로 받은 사진을 폰 갤러리에 남기고 싶을 때', '카톡 사진 저장 다운로드 갤러리 받은사진', 'https://www.samsungsvc.co.kr/', '저장한 사진은 갤러리의 ‘다운로드’나 ‘카카오톡’ 폴더에서 볼 수 있어요.', [
-    ['채팅방에서 사진을 열어요', '받은 사진을 가볍게 한 번 눌러 크게 열어요.', '채팅방', '사진|메시지|입력창'],
-    ['저장 버튼을 눌러요', '화면 아래쪽의 ‘저장’ 버튼을 눌러요. 사진이 폰 갤러리에 저장돼요.', '사진 보기', '저장|공유|삭제'],
-    ['갤러리에서 확인해요', '갤러리 앱을 열어 ‘다운로드’ 또는 ‘카카오톡’ 폴더에서 사진을 확인해요.', '갤러리', '사진|앨범|다운로드']
+    ['채팅방에서 사진을 열어요', '받은 사진을 가볍게 한 번 눌러 크게 열어요.', '채팅방', '메시지|받은 사진|입력창'],
+    ['저장 버튼을 눌러요', '화면 아래쪽의 ‘저장’ 버튼을 눌러요. 사진이 폰 갤러리에 저장돼요.', '사진 보기', '공유|저장|삭제'],
+    ['갤러리에서 확인해요', '갤러리 앱을 열어 ‘다운로드’ 또는 ‘카카오톡’ 폴더에서 사진을 확인해요.', '갤러리', '사진|앨범 > 다운로드·카카오톡 폴더|메뉴']
   ]),
   g('call', 'galaxy', '전화 걸기', '가족이나 지인에게 전화를 걸고 싶을 때', '전화걸기 통화 전화번호 연락처 키패드', 'https://www.samsungsvc.co.kr/', '전화번호를 누르기 전에 받는 사람이 맞는지 화면 위 이름을 확인하세요.', [
-    ['전화 앱을 열어요', '초록색 전화기 모양의 전화 앱을 눌러요.', '전화', '키패드|최근 기록|연락처'],
-    ['번호를 누르거나 연락처를 골라요', '키패드에서 번호를 직접 누르거나, 연락처에서 걸고 싶은 사람을 찾아요.', '키패드 · 연락처', '번호 입력|찾는 사람|자주 연락하는 사람'],
+    ['전화 앱을 열어요', '초록색 전화기 모양의 전화 앱을 눌러요.', '전화', '메시지|전화|카메라'],
+    ['번호를 누르거나 연락처를 골라요', '키패드에서 번호를 직접 누르거나, 연락처에서 걸고 싶은 사람을 찾아요.', '키패드 · 연락처', '최근 기록|키패드에서 번호 입력|연락처에서 찾기'],
     ['초록색 전화 버튼을 눌러요', '번호가 맞는지 한 번 보고 초록색 전화 버튼을 눌러요. 끊을 때는 빨간 버튼을 눌러요.', '통화 화면', '받는 사람 이름|초록색 통화 버튼|빨간색 종료 버튼']
   ]),
   g('camera', 'galaxy', '사진 찍기', '지금 보이는 장면을 사진으로 남기고 싶을 때', '카메라 사진찍기 촬영 사진촬영', 'https://www.samsungsvc.co.kr/', '찍은 사진은 갤러리 앱에서 바로 확인할 수 있어요.', [
-    ['카메라 앱을 열어요', '카메라 모양의 앱을 눌러요. 잠금 화면에서도 카메라 아이콘을 눌러 열 수 있어요.', '카메라', '사진|동영상|기타 모드'],
+    ['카메라 앱을 열어요', '카메라 모양의 앱을 눌러요. 잠금 화면에서도 카메라 아이콘을 눌러 열 수 있어요.', '카메라', '갤러리|카메라|설정'],
     ['찍고 싶은 곳을 화면에 담아요', '폰을 두 손으로 잡고 찍고 싶은 장면이 화면 안에 들어오게 해요.', '카메라 화면', '찍을 장면|화면 가운데|손가락으로 화면을 눌러 초점 맞추기'],
-    ['하얀 동그라미 버튼을 눌러요', '화면 아래 가운데 하얀 동그라미를 눌러 사진을 찍어요. 찍은 사진은 왼쪽 아래 작은 사진에서 볼 수 있어요.', '촬영 버튼', '하얀 동그라미|찍은 사진 미리보기|갤러리']
+    ['하얀 동그라미 버튼을 눌러요', '화면 아래 가운데 하얀 동그라미를 눌러 사진을 찍어요. 찍은 사진은 왼쪽 아래 작은 사진에서 볼 수 있어요.', '촬영 버튼', '찍은 사진 미리보기|하얀 동그라미|화면 전환']
   ]),
   g('text', 'galaxy', '글씨 크게 하기', '문자와 메뉴 글씨가 작아서 보기 힘들 때', '글자 폰트 폰트크기 시력 확대 화면설정', samsung + '36557', '일부 앱은 앱 안에서 글씨 크기를 별도로 조절해요.', [
     ['설정에서 디스플레이를 열어요', '톱니바퀴 모양의 설정 앱을 열고 디스플레이를 눌러요.', '설정', '알림|디스플레이|배경화면'],
@@ -179,6 +179,151 @@ const phoneExamples = {
     ['고른 사진을 확인한 뒤 보내기 버튼을 누르는 자리', mockHead('사진 선택', '<span class="mock-send mock-target">보내기' + mockPin + '</span>') + '<div class="mock-photo-grid">' + mockShots + '<span class="mock-count">1</span></div><div class="mock-subhead">사진 1장 선택됨</div>']
   ]
 };
+/* More original example screens (drawn here, not screenshots; no app logos). */
+Object.assign(mockIcons, {
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  message: '<path d="M4 5h16v11H9l-5 4Z"/>',
+  phone: '<path d="M5 3h4l2 5-3 2a11 11 0 0 0 6 6l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2Z"/>',
+  trash: '<path d="M4 7h16M9 7V4h6v3m-9 0 1 13h10l1-13"/>',
+  download: '<path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/>',
+  share: '<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="m8 11 8-4M8 13l8 4"/>',
+  search: '<circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/>',
+  battery: '<rect x="3" y="7" width="16" height="10" rx="2"/><path d="M21 10v4M6 10h6v4H6z"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v.5"/>',
+  block: '<circle cx="12" cy="12" r="9"/><path d="m6 6 12 12"/>',
+  menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+  dots: '<circle cx="12" cy="5" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="12" cy="19" r="1.3"/>',
+  exit: '<path d="M14 4H5v16h9M10 12h10m-3-3 3 3-3 3"/>',
+  sound: '<path d="M4 9h4l5-4v14l-5-4H4Z"/><path d="M16 9a4 4 0 0 1 0 6m2-9a8 8 0 0 1 0 12"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+  video: '<rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/>',
+  send: '<path d="m3 11 18-8-7 18-3-7Z"/><path d="m11 14 10-11"/>',
+  folder: '<path d="M3 6h7l2 2h9v11H3Z"/>',
+  apps: '<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/>',
+  restore: '<path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4"/>'
+});
+const ex = {
+  head: (title, right) => mockHead(title, right ? '<span class="mock-head-right">' + right + '</span>' : ''),
+  apps(list, target) {
+    return '<div class="mock-apps">' + list.map(([icon, label], i) => '<div class="mock-app' + (i === target ? ' mock-target' : '') + '"><span class="mock-app-ic">' + mockIcon(icon) + '</span><b>' + label + '</b>' + (i === target ? mockPin : '') + '</div>').join('') + '</div>';
+  },
+  tabs(list, active, target = -1) {
+    return '<div class="mock-tabs">' + list.map((label, i) => '<span class="' + (i === active ? 'on' : '') + (i === target ? ' mock-target' : '') + '">' + label + (i === target ? mockPin : '') + '</span>').join('') + '</div>';
+  },
+  menu(list, target) {
+    return '<div class="mock-menu">' + list.map((label, i) => '<div class="' + (i === target ? 'mock-target' : '') + '">' + label + (i === target ? mockPin : '') + '</div>').join('') + '</div>';
+  },
+  dialog(title, msg, btns, target) {
+    return '<div class="mock-dialog"><strong>' + title + '</strong>' + (msg ? '<p>' + msg + '</p>' : '') + '<div class="mock-dialog-btns">' + btns.map((label, i) => '<span class="' + (i === target ? 'mock-target' : '') + '">' + label + (i === target ? mockPin : '') + '</span>').join('') + '</div></div>';
+  },
+  iconBtn(icon, label, target) {
+    return '<span class="mock-ibtn' + (target ? ' mock-target' : '') + '">' + mockIcon(icon) + (label ? '<b>' + label + '</b>' : '') + (target ? mockPin : '') + '</span>';
+  },
+  fab(label) {
+    return '<div class="mock-fab-row"><span class="mock-fab mock-target">' + mockIcon('plus') + '<b>' + label + '</b>' + mockPin + '</span></div>';
+  },
+  list(rows) {
+    return rows.map(([icon, label, target, extra]) => mockLine(icon, label, Boolean(target), extra === undefined ? '<span class="mock-chevron">›</span>' : extra)).join('');
+  },
+  slider(label, pos, target) {
+    return '<div class="mock-slider' + (target ? ' mock-target' : '') + '"><strong>' + label + '</strong><div class="mock-track" style="--p:' + pos + '%"><i></i></div>' + (target ? mockPin : '') + '</div>';
+  },
+  field(label, value, target, right = '') {
+    return '<div class="mock-field' + (target ? ' mock-target' : '') + '"><span>' + label + '</span><b>' + value + '</b>' + right + (target ? mockPin : '') + '</div>';
+  },
+  note: (text) => '<div class="mock-subhead">' + text + '</div>',
+  side(hi, screenBar, tip) {
+    const key = (y, h, on, label) => '<rect x="182" y="' + y + '" width="11" height="' + h + '" rx="4" fill="' + (on ? '#ffd76a' : '#8a978f') + '" stroke="' + (on ? '#71400a' : '#4b5a52') + '" stroke-width="2"/>' +
+      '<text x="200" y="' + (y + h / 2 + 5) + '" font-size="14" font-weight="' + (on ? '800' : '500') + '" fill="' + (on ? '#5a3205' : '#3a4a42') + '">' + label + '</text>';
+    return '<svg class="mock-side" viewBox="0 0 300 252" role="presentation"><rect x="72" y="10" width="110" height="210" rx="18" fill="#26342d"/><rect x="79" y="22" width="96" height="186" rx="10" fill="#f1f4f6"/>' +
+      (screenBar ? '<rect x="156" y="40" width="12" height="86" rx="6" fill="#fff" stroke="#71400a" stroke-width="2"/><rect x="158" y="80" width="8" height="44" rx="4" fill="#235d8f"/><path d="M162 132l0 0" stroke="#000"/>' : '<rect x="92" y="48" width="70" height="9" rx="4" fill="#cfd8dc"/><rect x="92" y="66" width="52" height="9" rx="4" fill="#cfd8dc"/><rect x="92" y="84" width="62" height="9" rx="4" fill="#cfd8dc"/>') +
+      key(46, 34, hi.includes('up'), '음량 올리기') + key(84, 34, hi.includes('down'), '음량 내리기') + key(136, 42, hi.includes('side'), '측면 버튼') +
+      (tip ? '<text x="150" y="244" text-anchor="middle" font-size="15" font-weight="800" fill="#5a3205">' + tip + '</text>' : '') + '</svg>';
+  },
+  photoGrid: () => '<div class="mock-photo-grid mock-photo-plain">' + mockShots + '</div>'
+};
+const phoneTabs = ['키패드', '최근 기록', '연락처'];
+const galleryTabs = ['사진', '앨범', '메뉴 ☰'];
+const kakaoChat = (title, line) => ex.head(title || '가족 채팅방', mockIcon('search') + mockIcon('menu')) + (line ? '<div class="mock-chat"><b>' + title + '</b><span>' + line + '</span></div>' : mockChat);
+Object.assign(phoneExamples, {
+  alarm: [
+    ['앱 목록에서 시계 앱을 누르는 자리', ex.apps([['phone', '전화'], ['message', '메시지'], ['camera', '카메라'], ['clock', '시계'], ['photo', '갤러리'], ['gear', '설정']], 3)],
+    ['알람 탭에서 오른쪽 위 + 버튼을 누르는 자리', ex.head('알람', ex.iconBtn('plus', '', true) + mockIcon('dots')) + ex.field('오전 7:00', '매일', false, mockToggle) + ex.note('기기에 따라 + 버튼이 아래쪽에 있을 수 있어요') + ex.tabs(['알람', '세계 시각', '스톱워치', '타이머'], 0)],
+    ['시간을 고른 뒤 저장을 누르는 자리', '<div class="mock-wheel"><span>오전</span><b>7</b><i>:</i><b>30</b></div>' + ex.field('알람음', '기본 알람음') + ex.field('다시 울림', '5분, 3회') + '<div class="mock-dialog-btns mock-bottom-btns"><span>취소</span><span class="mock-target">저장' + mockPin + '</span></div>']
+  ],
+  sms: [
+    ['앱 목록에서 메시지 앱을 누르는 자리', ex.apps([['phone', '전화'], ['message', '메시지'], ['camera', '카메라'], ['clock', '시계'], ['photo', '갤러리'], ['gear', '설정']], 1)],
+    ['대화 목록 오른쪽 아래 새 메시지 버튼을 누르는 자리', ex.head('메시지', mockIcon('search') + mockIcon('dots')) + ex.field('딸', '저녁 같이 먹어요') + ex.field('병원', '예약 안내') + ex.fab('새 메시지')],
+    ['받는 사람을 확인하고 내용을 쓴 뒤 보내기 버튼을 누르는 자리', ex.head('새 메시지') + ex.field('받는 사람', '딸 (예시)', false, mockIcon('user')) + '<div class="mock-chat"><span>지금 출발해요</span></div><div class="mock-compose"><span class="mock-input">메시지 입력</span>' + ex.iconBtn('send', '보내기', true) + '</div>']
+  ],
+  sound: [
+    ['폰 오른쪽 옆면의 음량 버튼 자리', ex.side(['up', 'down'], true, '누르면 화면에 소리 막대가 떠요')],
+    ['설정에서 소리 및 진동을 누르는 자리', ex.head('설정', mockIcon('search')) + ex.list([['wifi', '연결'], ['sound', '소리 및 진동', true], ['bell', '알림'], ['display', '디스플레이']])],
+    ['소리 및 진동 > 음량에서 막대를 끌어 맞추는 자리', ex.head('음량') + ex.slider('벨소리', 75, true) + ex.slider('미디어', 50) + ex.slider('알림', 60) + ex.slider('시스템', 40)]
+  ],
+  app: [
+    ['홈 화면을 위로 밀어 앱 목록을 여는 자리', ex.head('홈 화면') + ex.apps([['phone', '전화'], ['message', '메시지'], ['camera', '카메라']], -1) + '<div class="mock-swipe mock-target">↑ 화면 아래에서 위로 밀기' + mockPin + '</div>'],
+    ['지울 앱 아이콘을 1~2초 길게 누르는 자리', ex.head('앱 목록', mockIcon('search')) + ex.apps([['phone', '전화'], ['message', '메시지'], ['camera', '카메라'], ['photo', '갤러리'], ['apps', '지울 앱(예시)'], ['gear', '설정']], 4) + '<div class="mock-swipe">길게 꾹 누르면 메뉴가 떠요</div>'],
+    ['메뉴에서 삭제를 누르고, 확인 창에서 확인을 누르는 자리', ex.note('① 메뉴에서 삭제') + ex.menu(['선택', '앱 정보', '삭제'], 2) + ex.note('② 확인 창에서 확인') + ex.dialog('지울 앱(예시)', '이 앱을 삭제할까요?', ['취소', '확인'], 1)]
+  ],
+  'kakao-text': [
+    ['카카오톡 오른쪽 위 톱니바퀴(설정)를 누르는 자리', ex.head('친구', mockIcon('search') + ex.iconBtn('gear', '', true)) + ex.field('내 프로필', '상태메시지') + ex.field('가족', '친구') + ex.note('톱니바퀴가 안 보이면 더보기 탭 오른쪽 위를 보세요')],
+    ['설정 목록에서 화면을 누르는 자리', ex.head('설정') + ex.list([['user', '프로필 관리'], ['bell', '알림'], ['display', '화면', true], ['message', '채팅']])],
+    ['글자 크기에서 크게 또는 아주 크게를 고르는 자리', ex.head('글자 크기') + '<div class="mock-font-example">이렇게 보여요</div>' + ex.list([['type', '보통', false, ''], ['type', '크게', true, '<span class="mock-check">✓</span>'], ['type', '아주 크게', false, '']]) + ex.note('버전에 따라 막대를 옮기는 방식일 수 있어요')]
+  ],
+  'kakao-save': [
+    ['채팅방에서 받은 사진을 한 번 누르는 자리', kakaoChat() + '<div class="mock-chat-photo mock-target">' + mockShots.split('</svg>')[0] + '</svg>' + mockPin + '</div>' + mockChatComposer(false)],
+    ['사진을 크게 연 화면 아래쪽 저장 버튼 자리', '<div class="mock-viewer">' + mockShots.split('</svg>')[0] + '</svg></div><div class="mock-bar">' + ex.iconBtn('share', '공유') + ex.iconBtn('download', '저장', true) + '</div>'],
+    ['갤러리 앨범에서 다운로드 또는 카카오톡 폴더 자리', ex.head('앨범') + '<div class="mock-albums"><span>' + mockIcon('camera') + '카메라</span><span class="mock-target">' + mockIcon('folder') + '다운로드' + mockPin + '</span><span>' + mockIcon('folder') + '카카오톡</span><span>' + mockIcon('folder') + '스크린샷</span></div>' + ex.tabs(galleryTabs, 1)]
+  ],
+  call: [
+    ['앱 목록에서 전화 앱을 누르는 자리', ex.apps([['phone', '전화'], ['message', '메시지'], ['camera', '카메라'], ['clock', '시계'], ['photo', '갤러리'], ['gear', '설정']], 0)],
+    ['키패드에서 번호를 누르는 자리', '<div class="mock-number">010-1234-5678</div><div class="mock-keypad mock-target">' + '123456789*0#'.split('').map((k) => '<span>' + k + '</span>').join('') + '</div>' + ex.tabs(phoneTabs, 0)],
+    ['번호를 확인한 뒤 초록색 통화 버튼을 누르는 자리', '<div class="mock-number">010-1234-5678</div><div class="mock-callrow"><span class="mock-call mock-target">' + mockIcon('phone') + '<b>통화</b>' + mockPin + '</span></div>' + ex.note('통화 중에는 빨간 버튼을 누르면 끊겨요') + ex.tabs(phoneTabs, 0)]
+  ],
+  camera: [
+    ['앱 목록에서 카메라 앱을 누르는 자리', ex.apps([['phone', '전화'], ['message', '메시지'], ['camera', '카메라'], ['clock', '시계'], ['photo', '갤러리'], ['gear', '설정']], 2)],
+    ['찍을 장면이 화면 안에 들어오게 맞추는 자리', '<div class="mock-finder mock-target">' + mockShots.split('</svg>')[2] + '</svg><i class="mock-focus"></i>' + mockPin + '</div>' + ex.tabs(['사진', '동영상', '더보기'], 0)],
+    ['화면 아래 가운데 하얀 동그라미 버튼 자리', '<div class="mock-finder">' + mockShots.split('</svg>')[2] + '</svg></div><div class="mock-shutter-row"><span class="mock-mini">' + mockShots.split('</svg>')[0] + '</svg></span><span class="mock-shutter mock-target"><i></i>' + mockPin + '</span><span class="mock-mini mock-flip">⟲</span></div>']
+  ],
+  capture: [
+    ['남기고 싶은 화면을 먼저 열어 둔 모습', ex.head('예: 지도 화면') + '<div class="mock-map"><span>병원</span><i></i></div>' + ex.note('이 화면이 그대로 사진처럼 저장돼요')],
+    ['음량 내리기 버튼과 측면 버튼을 함께 짧게 누르는 자리', ex.side(['down', 'side'], false, '두 버튼을 함께 짧게 눌렀다 떼요')],
+    ['갤러리 앨범에서 스크린샷 폴더를 여는 자리', ex.head('앨범') + '<div class="mock-albums"><span>' + mockIcon('camera') + '카메라</span><span class="mock-target">' + mockIcon('folder') + '스크린샷' + mockPin + '</span><span>' + mockIcon('folder') + '다운로드</span></div>' + ex.tabs(galleryTabs, 1)]
+  ],
+  block: [
+    ['전화 앱 오른쪽 위 점 3개 메뉴에서 설정을 누르는 자리', ex.head('전화', mockIcon('search') + mockIcon('dots')) + ex.menu(['기록 삭제', '설정'], 1) + ex.tabs(phoneTabs, 1)],
+    ['통화 설정에서 전화번호 차단(수신 차단)을 누르는 자리', ex.head('통화 설정') + ex.list([['bell', '통화 알림'], ['block', '전화번호 차단', true], ['sound', '벨소리']])],
+    ['차단할 번호를 입력하고 + 추가 버튼을 누르는 자리', ex.head('전화번호 차단') + '<div class="mock-compose"><span class="mock-input">전화번호 추가</span>' + ex.iconBtn('plus', '추가', true) + '</div>' + ex.note('차단된 번호') + ex.field('02-000-0000', '(예시)')]
+  ],
+  restore: [
+    ['갤러리 아래쪽 메뉴(☰) 버튼 자리', ex.head('사진') + ex.photoGrid() + ex.tabs(galleryTabs, 0, 2)],
+    ['메뉴에서 휴지통을 누르는 자리', ex.head('메뉴') + ex.list([['photo', '동영상'], ['photo', '즐겨찾기'], ['trash', '휴지통', true], ['gear', '설정']])],
+    ['휴지통에서 사진을 고른 뒤 복원을 누르는 자리', ex.head('휴지통') + '<div class="mock-photo-grid">' + mockShots + '<span class="mock-count">1</span></div><div class="mock-bar">' + ex.iconBtn('restore', '복원', true) + ex.iconBtn('trash', '삭제') + '</div>']
+  ],
+  version: [
+    ['설정 맨 아래쪽 휴대전화 정보 자리', ex.head('설정', mockIcon('search')) + ex.list([['info', '일반'], ['user', '접근성'], ['gear', '소프트웨어 업데이트'], ['info', '휴대전화 정보', true]]) + '<div class="mock-swipe">↑ 맨 아래까지 밀기</div>'],
+    ['휴대전화 정보에서 모델명과 모델 번호를 보는 자리', ex.head('휴대전화 정보') + ex.field('모델명', 'Galaxy ○○ (예시)', true) + ex.field('모델 번호', 'SM-○○○○ (예시)') + mockLine('info', '소프트웨어 정보')],
+    ['소프트웨어 정보에서 One UI 버전을 보는 자리', ex.head('소프트웨어 정보') + ex.field('One UI 버전', '○.○ (예시)', true) + ex.field('Android 버전', '○○ (예시)') + ex.field('빌드 번호', '…')]
+  ],
+  battery: [
+    ['설정 위쪽 돋보기에 배터리를 입력하는 자리', ex.head('설정', ex.iconBtn('search', '', true)) + '<div class="mock-compose"><span class="mock-input">배터리</span></div>' + ex.list([['battery', '배터리', true]])],
+    ['배터리 화면에서 절전 모드를 누르는 자리', ex.head('배터리') + '<div class="mock-battery"><i></i><b>18%</b></div>' + ex.list([['battery', '절전 모드', true, mockToggle], ['info', '배터리 사용량']])],
+    ['절전 모드 스위치를 켜거나 끄는 자리', ex.head('절전 모드') + ex.note('일부 기능이 제한돼요. 같은 곳에서 끌 수 있어요') + ex.field('절전 모드 켜기', '켜짐', true, mockToggle)]
+  ],
+  voice: [
+    ['통화할 사람의 채팅방 입력창 왼쪽 더하기 버튼 자리', kakaoChat('딸 (예시)', '시간 될 때 통화해요') + mockChatComposer(true)],
+    ['더하기 메뉴에서 통화하기를 누르는 자리', kakaoChat('딸 (예시)', '시간 될 때 통화해요') + mockChatComposer(false) + '<div class="mock-grid"><div class="mock-tool">' + mockIcon('photo') + '앨범</div><div class="mock-tool">' + mockIcon('camera') + '카메라</div><div class="mock-tool mock-target">' + mockIcon('phone') + '통화하기' + mockPin + '</div></div>'],
+    ['통화 방법에서 보이스톡을 누르는 자리', kakaoChat('딸 (예시)', '시간 될 때 통화해요') + ex.menu([mockIcon('mic') + ' 보이스톡 (음성)', mockIcon('video') + ' 페이스톡 (영상)', '취소'], 0)]
+  ],
+  leave: [
+    ['채팅방 오른쪽 위 메뉴(☰) 버튼 자리', ex.head('동창 모임 (예시)', mockIcon('search') + ex.iconBtn('menu', '', true)) + '<div class="mock-chat"><b>동창 모임 (예시)</b><span>다음 달 모임 공지예요</span></div>' + mockChatComposer(false)],
+    ['채팅방 메뉴 맨 아래 나가기 버튼 자리', ex.head('채팅방 서랍') + ex.field('대화상대', '12명') + ex.field('사진·동영상', '') + '<div class="mock-bar mock-bar-start">' + ex.iconBtn('exit', '나가기', true) + ex.iconBtn('bell', '알림') + '</div>'],
+    ['안내를 읽고 나가기를 누르는 자리', ex.head('동창 모임 (예시)') + ex.dialog('채팅방 나가기', '나가면 대화 내용이 모두 사라져요.', ['취소', '나가기'], 1)]
+  ]
+});
+
 function renderPhoneExample() {
   const box = $('#phone-example');
   const scene = !completed && !practice && phoneExamples[guide.id]?.[step];
@@ -260,11 +405,20 @@ function fillPrint() {
   const h1 = el('h1', guide.title);
   const desc = el('p', guide.desc, 'print-desc');
   const ol = el('ol');
-  for (const [t, b, target, rows] of guide.steps) {
+  guide.steps.forEach(([t, b, target, rows], i) => {
     const li = el('li');
     li.append(el('b', t), el('p', b), el('p', '지금 누를 곳: ' + target, 'print-target'), el('p', '화면 예시: ' + rows.split('|').join(' / '), 'print-rows'));
+    const scene = phoneExamples[guide.id]?.[i];
+    if (scene) {
+      const fig = el('figure', null, 'print-shot');
+      const scr = el('div', null, 'example-screen' + (guide.cat === 'kakao' ? ' mock-kakao' : ''));
+      // Locally authored markup from the fixed phoneExamples table.
+      scr.innerHTML = scene[1];
+      fig.append(scr, el('figcaption', '예시 그림 · ' + scene[0]));
+      li.append(fig);
+    }
     ol.append(li);
-  }
+  });
   const note = el('p', guide.note, 'print-note');
   const src = el('p', '공식 도움말: ' + guide.src, 'print-src');
   box.append(h1, desc, ol, note, src);

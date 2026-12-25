@@ -78,10 +78,17 @@ function pageTitle(c) {
   return ['지멘스', code, name, '원인·조치'].filter(Boolean).join(' ');
 }
 
-function description(c) {
+function description(c, catLabel) {
   const { code, name } = titleParts(c);
   let d = (code ? code + ' ' : '') + name + ' — ' + (c.meaning || '');
   if (c.causes && c.causes.length) d += ' 주요 원인: ' + c.causes.slice(0, 2).join(', ') + '.';
+  if (d.length < 80) {
+    const bits = [];
+    if (c.sub) bits.push('적용: ' + c.sub);
+    if (catLabel) bits.push('분류: ' + catLabel);
+    if (c.steps && c.steps.length) bits.push('조치: ' + c.steps[0]);
+    if (bits.length) d += ' ' + bits.join(' · ') + '.';
+  }
   return clip(d, 155);
 }
 
@@ -103,8 +110,10 @@ function renderPage(c, ctx) {
   const { slug, catLabel, typeLabel, related, style, verified } = ctx;
   const url = BASE + 'code/' + slug + '/';
   const title = pageTitle(c);
-  const desc = description(c);
+  const desc = description(c, catLabel);
   const { code } = titleParts(c);
+  const ogFile = path.join(SITE, 'og', slug + '.png');
+  const ogImage = ORIGIN + '/siemens/' + (fs.existsSync(ogFile) ? 'og/' + slug + '.png' : 'og.png');
   const h1 = c.title || title;
   const kw = ['지멘스 ' + ((c.codes || [])[0] || ''), ...(c.codes || []), ...(c.kw || []), catLabel, 'PLC 닥터']
     .filter(Boolean);
@@ -124,6 +133,7 @@ function renderPage(c, ctx) {
         '@type': 'FAQPage',
         mainEntity: [
           { '@type': 'Question', name: (code || h1) + '은(는) 무슨 뜻인가요?', acceptedAnswer: { '@type': 'Answer', text: c.meaning || '' } },
+          ...(c.causes && c.causes.length ? [{ '@type': 'Question', name: (code || h1) + ' 원인으로 확인할 항목은?', acceptedAnswer: { '@type': 'Answer', text: c.causes.join(', ') + '.' } }] : []),
           ...(c.steps && c.steps.length ? [{ '@type': 'Question', name: (code || h1) + ' 조치 방법은?', acceptedAnswer: { '@type': 'Answer', text: c.steps.join(' ') } }] : []),
         ],
       },
@@ -145,12 +155,28 @@ function renderPage(c, ctx) {
   b += `<div class="sub">${esc(c.sub || '')}</div>`;
   b += `<div class="meta"><span>분류: ${esc(catLabel)}</span>${typeLabel ? `<span>유형: ${esc(typeLabel)}</span>` : ''}<span>리셋/확인: ${esc(c.ack || '—')}</span></div>`;
   b += `<div class="lead">${esc(c.meaning || '')}</div>`;
+  b += `<h2>한눈에 보기</h2><table><tbody>`;
+  b += `<tr><th scope="row">알람 코드</th><td>${esc((c.codes || []).join(', ') || c.id)}</td></tr>`;
+  if (c.sub) b += `<tr><th scope="row">적용 장비</th><td>${esc(c.sub)}</td></tr>`;
+  b += `<tr><th scope="row">분류</th><td>${esc(catLabel)}${typeLabel ? ' · ' + esc(typeLabel) : ''}</td></tr>`;
+  b += `<tr><th scope="row">리셋/확인</th><td>${esc(c.ack || '—')}</td></tr>`;
+  if (c.params && c.params.length) b += `<tr><th scope="row">확인 파라미터</th><td>${esc(c.params.join(', '))}</td></tr>`;
+  if (c.kw && c.kw.length) b += `<tr><th scope="row">검색 키워드</th><td>${esc(c.kw.join(', '))}</td></tr>`;
+  b += `</tbody></table>`;
   if (c.causes && c.causes.length) b += `<h2>발생 원인</h2><ul>${c.causes.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
   if (c.steps && c.steps.length) b += `<h2>조치 — 현장 점검 순서</h2><ol>${c.steps.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>`;
   if (c.rows && c.rows.length) b += `<h2>코드 표</h2><table><tbody>${c.rows.map((r) => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('')}</tbody></table>`;
   b += `<h2>TIA / PC 확인 위치</h2><p>${esc(c.tia || '—')}</p>`;
   if (c.params && c.params.length) b += `<h2>확인 파라미터</h2><div class="codes">${c.params.map((x) => `<span class="code">${esc(x)}</span>`).join('')}</div>`;
   if (c.warn) b += `<div class="warn">⚠ ${esc(c.warn)}</div>`;
+  const faqItems = [];
+  if (c.meaning) faqItems.push([`${code || h1}은(는) 무슨 뜻인가요?`, c.meaning]);
+  if (c.causes && c.causes.length) faqItems.push([`${code || h1} 원인으로 확인할 항목은?`, c.causes.join(', ') + '.']);
+  if (c.steps && c.steps.length) faqItems.push([`${code || h1} 조치 방법은?`, c.steps.join(' ')]);
+  if (faqItems.length) {
+    b += `<h2>자주 묻는 질문</h2>` + faqItems.map(([q, a]) =>
+      `<details open><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('');
+  }
   b += `<h2>출처</h2><ul>${(c.src || []).map((s) => `<li><a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.t)}</a></li>`).join('')}</ul>`;
   b += `<div class="warn">공식 매뉴얼로 확인한 내용을 현장 점검 순서로 요약했습니다. 펌웨어·제품군에 따라 반응과 문구가 다를 수 있으므로 실제 조치는 해당 장비의 매뉴얼 판본과 현장 안전 규정을 따르세요. 활선 작업은 자격자만 수행합니다.</div>`;
   b += `<button class="btn" type="button" onclick="window.print()">이 페이지 인쇄 / PDF</button>`;
@@ -175,7 +201,14 @@ ${MARK}
 <meta property="og:url" content="${url}">
 <meta property="og:site_name" content="PLC 닥터">
 <meta property="og:locale" content="ko_KR">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="${esc(ogImage)}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${esc(title)}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(title)}">
+<meta name="twitter:description" content="${esc(desc)}">
+<meta name="twitter:image" content="${esc(ogImage)}">
 <link rel="icon" href="/siemens/icon-192.png">
 <link rel="apple-touch-icon" href="/siemens/icon-180.png">
 ${style}
@@ -189,6 +222,7 @@ ${style}
 <a class="tag" href="https://eeelect.tistory.com/" target="_blank" rel="noopener">전기전기전기 블로그</a>
 </div></header>
 <div class="wrap">${b}</div>
+<nav class="site-trust" aria-label="사이트 운영 정보" style="max-width:900px;margin:0 auto;padding:14px 18px 26px;font-size:13px;line-height:1.7;color:#6b7280;text-align:center"><a href="/" style="color:#1d4ed8;text-decoration:none;margin:0 6px">홈</a> · <a href="/about.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">사이트 소개</a> · <a href="/privacy.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">개인정보처리방침</a> · <a href="/terms.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">이용약관</a> · <a href="/contact.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">문의·오류 신고</a></nav>
 </body></html>
 `;
 }

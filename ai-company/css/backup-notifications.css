@@ -1,0 +1,5 @@
+.aico-modal .aico-backup-notification-settings{padding:12px;border:1px solid var(--border,#2d3642);border-radius:10px;margin:12px 0;background:var(--bg-elevated,#1f2630)}
+.aico-modal .aico-backup-notification-settings h3{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:16px}
+.aico-modal .aico-backup-notification-settings h3 small{font-size:12px;border-radius:999px;background:var(--bg-base,#0d1117);padding:5px 8px;color:var(--text-secondary,#9ba8b7)}
+.aico-modal .aico-backup-notification-settings label{min-height:44px}
+.aico-modal .aico-backup-notification-settings button{margin-top:4px}

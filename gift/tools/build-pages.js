@@ -122,7 +122,7 @@ ORDER.map(section).join("") +
 /* 예전 상황별 주소는 가이드의 해당 위치로 넘깁니다 */
 function redirect(k) {
   var S = D.SIT[k], to = "/gift/guide/#" + S.slug;
-  return "<!doctype html>\n<html lang=\"ko\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta http-equiv=\"refresh\" content=\"0; url=" + to + "\">\n<title>" + esc(S.kw) + " — 주소가 바뀌었어요</title>\n<link rel=\"canonical\" href=\"" + ORIGIN + "/gift/guide/\">\n</head>\n<body>\n<p>이 내용은 <a href=\"" + to + "\">상황별 선물 금액 가이드</a>로 합쳐졌어요. 자동으로 이동하지 않으면 링크를 눌러 주세요.</p>\n</body>\n</html>\n";
+  return "<!doctype html>\n<html lang=\"ko\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"robots\" content=\"noindex, follow\">\n<meta http-equiv=\"refresh\" content=\"0; url=" + to + "\">\n<title>" + esc(S.kw) + " — 주소가 바뀌었어요</title>\n<link rel=\"canonical\" href=\"" + ORIGIN + "/gift/guide/\">\n</head>\n<body>\n<p>이 내용은 <a href=\"" + to + "\">상황별 선물 금액 가이드</a>로 합쳐졌어요. 자동으로 이동하지 않으면 링크를 눌러 주세요.</p>\n</body>\n</html>\n";
 }
 
 function replaceBetween(file, start, end, content) {

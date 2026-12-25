@@ -1,0 +1,60 @@
+/* Dashboard additions intentionally scoped to the orchestration panel. */
+#aico-orchestration, .aico-modal{font-variant-numeric:tabular-nums}
+#aico-orchestration .aico-kpi-card{display:flex;flex-direction:column;gap:9px;min-width:0;background:var(--bg-elevated,#1F2630);border:1px solid var(--border,#2D3642);border-radius:var(--radius-lg,16px);padding:var(--space-4,16px)}
+#aico-orchestration .aico-kpi-card strong{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:clamp(20px,3vw,32px);line-height:1.25;color:var(--text-primary,#E6EDF3);overflow-wrap:anywhere}
+#aico-orchestration .aico-kpi-label,#aico-orchestration .aico-kpi-card small{font-size:12px;color:var(--text-secondary,#9BA8B7);line-height:1.55;overflow-wrap:anywhere}
+#aico-orchestration .kpi-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#aico-orchestration .agent-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(218px,1fr));gap:12px}
+#aico-orchestration .aico-agent-card{font:inherit;color:inherit;display:flex;flex-direction:column;padding:14px;text-align:left;gap:10px;cursor:pointer;border:1px solid var(--border,#2D3642);border-radius:var(--radius-md,10px);background:var(--bg-elevated,#1F2630);min-width:0}
+#aico-orchestration .aico-agent-card:hover{border-color:var(--accent-primary,#F2A93B);background:var(--bg-hover,#262E3A)}
+#aico-orchestration .aico-agent-card:focus-visible,#aico-orchestration .aico-dep-node:focus-visible,#aico-orchestration .aico-donut-piece:focus-visible,.aico-modal button:focus-visible{outline:2px solid var(--accent-primary,#F2A93B);outline-offset:2px}
+#aico-orchestration .aico-agent-card header{display:flex;align-items:center;gap:8px;min-width:0}
+#aico-orchestration .aico-avatar,.aico-modal .aico-avatar{display:inline-flex;align-items:center;justify-content:center;width:39px;height:39px;border-radius:50%;flex-shrink:0;background:var(--agent-color,#8B949E);color:#0D1117;font-weight:800;font-size:18px}
+#aico-orchestration .aico-agent-name{min-width:0;flex:1;display:flex;flex-direction:column;gap:4px}
+#aico-orchestration .aico-agent-name strong{font-size:14px;overflow-wrap:anywhere}
+#aico-orchestration .aico-agent-name small{color:var(--text-secondary,#9BA8B7);font-size:11px;overflow-wrap:anywhere}
+#aico-orchestration .aico-status,.aico-modal .aico-status{display:inline-flex;align-items:center;border-radius:20px;padding:4px 8px;font-size:11px;font-weight:700;white-space:nowrap;line-height:1.2;background:#303844;color:#BFC9D4}
+#aico-orchestration .aico-status.good{background:#1A3324;color:#82E292}
+#aico-orchestration .aico-status.warn{background:#382D17;color:#F0C15D}
+#aico-orchestration .aico-status.bad{background:#3E2529;color:#FFA198}
+#aico-orchestration .aico-agent-card dl{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;border-top:1px solid var(--border,#2D3642);padding-top:10px}
+#aico-orchestration .aico-agent-card dt{font-size:11px;color:var(--text-secondary,#9BA8B7);margin-bottom:4px}
+#aico-orchestration .aico-agent-card dd{margin:0;font-size:14px;font-weight:700;overflow-wrap:anywhere;font-family:"JetBrains Mono",ui-monospace,monospace}
+#aico-orchestration .aico-table-wrap{width:100%;overflow:auto}
+#aico-orchestration .aico-table{border-collapse:collapse;width:100%;min-width:560px;font-size:13px;color:inherit;background:transparent}
+#aico-orchestration .aico-table th,#aico-orchestration .aico-table td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--border,#2D3642);font-variant-numeric:tabular-nums}
+#aico-orchestration .aico-table thead th{color:var(--text-secondary,#9BA8B7);white-space:nowrap}
+#aico-orchestration .aico-agent-link,.aico-modal .aico-agent-link{color:inherit;border:0;background:transparent;padding:7px 4px;min-height:38px;cursor:pointer;font:inherit;text-align:left}
+#aico-orchestration .aico-agent-link:hover,.aico-modal .aico-agent-link:hover{color:var(--accent-primary,#F2A93B);text-decoration:underline}
+#aico-orchestration .aico-governance{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#aico-orchestration .aico-governance h4{margin:0 0 8px;font-size:14px}
+#aico-orchestration .aico-governance section{padding:14px;border:1px solid var(--border,#2D3642);border-radius:10px}
+#aico-orchestration .aico-governance ul{padding:0;margin:0;list-style:none;display:grid;gap:12px}
+#aico-orchestration .aico-governance li{display:flex;align-items:flex-start;gap:10px}
+#aico-orchestration .aico-governance li>span:last-child{display:grid;gap:4px;min-width:0}
+#aico-orchestration .aico-governance small{font-size:12px;color:var(--text-secondary,#9BA8B7);overflow-wrap:anywhere}
+#aico-orchestration .aico-svg-wrap,.aico-modal .aico-svg-wrap{max-width:100%;overflow-x:auto}
+#aico-orchestration .aico-chart,.aico-modal .aico-chart{display:block;width:100%;max-width:100%;height:auto}
+#aico-orchestration .aico-donut{max-width:360px;margin:0 auto}
+#aico-orchestration .aico-svg-label,.aico-modal .aico-svg-label{fill:var(--text-secondary,#9BA8B7);font:12px "JetBrains Mono",ui-monospace,monospace}
+#aico-orchestration .aico-svg-strong{fill:var(--text-primary,#E6EDF3);font-weight:700;font-size:20px}
+#aico-orchestration .aico-gridline,.aico-modal .aico-gridline{stroke:var(--border,#2D3642);stroke-width:1}
+#aico-orchestration .aico-chart-note,.aico-modal .aico-chart-note{margin:6px 0 0;color:var(--text-secondary,#9BA8B7);font-size:12px;line-height:1.5}
+#aico-orchestration .aico-empty,.aico-modal .aico-empty{margin:0;padding:12px;color:var(--text-secondary,#9BA8B7);font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+#aico-orchestration .aico-chart-legend,#aico-orchestration .aico-dep-legend{display:flex;flex-wrap:wrap;gap:5px 12px;align-items:center}
+#aico-orchestration .aico-chart-legend span,#aico-orchestration .aico-chart-legend button,#aico-orchestration .aico-dep-legend span{display:inline-flex;gap:6px;align-items:center;font-size:12px;white-space:nowrap}
+#aico-orchestration .aico-chart-legend i,#aico-orchestration .aico-dep-legend i{width:9px;height:9px;border-radius:50%;background:var(--legend,#8B949E)}
+#aico-orchestration .aico-graph-scroll{max-width:100%;overflow:auto;border-radius:10px;background:var(--bg-base,#0D1117)}
+#aico-orchestration .aico-dep-node,#aico-orchestration .aico-donut-piece{cursor:pointer}
+#aico-orchestration .aico-dep-node:hover>circle,#aico-orchestration .aico-dep-node:hover>rect{stroke:#F2A93B;stroke-width:3}
+#aico-orchestration .aico-dep-edge{transition:opacity .12s,stroke-width .12s}
+#aico-orchestration .aico-dep-edge.is-dim{opacity:.2}
+#aico-orchestration .aico-dep-edge.is-highlight{stroke:#F2A93B;stroke-width:3}
+#aico-orchestration .aico-dep-warning{background:#382D17;color:#F0C15D;padding:10px;border-radius:8px;font-size:13px;overflow-wrap:anywhere}
+#aico-orchestration .aico-heat-cell{display:inline-flex;align-items:center;justify-content:center;min-width:42px;min-height:38px;border-radius:6px;background:rgba(242,169,59,var(--strength));font-weight:700}
+#aico-orchestration .aico-sr-only,.aico-modal .aico-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+#aico-orchestration .aico-demo-banner{display:flex;gap:8px;align-items:center;padding:12px;border-radius:10px;color:#F0C15D;background:#382D17;font-size:13px;line-height:1.5}
+@media(max-width:760px){#aico-orchestration .kpi-grid{grid-template-columns:1fr}#aico-orchestration .agent-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#aico-orchestration .aico-agent-card{padding:10px}#aico-orchestration .aico-agent-card header{flex-wrap:wrap}#aico-orchestration .aico-agent-name{min-width:60px}#aico-orchestration .aico-governance{grid-template-columns:1fr}#aico-orchestration .aico-agent-link{min-height:44px}}
+@media(max-width:350px){#aico-orchestration .agent-grid{grid-template-columns:1fr}}
+/* Keep table/diagram overflow local to scroll regions on narrow grid layouts. */
+#aico-orchestration > *,#aico-orchestration :is(#telemetry-kpi,#telemetry-trend,#agent-grid,#chart-cost-donut,#chart-status-dist,#quality-kpi,#quality-table,#governance-list,#chart-quality-trend,#dep-graph,#dep-heatmap,#dep-orgtree){min-width:0}

@@ -1,0 +1,76 @@
+<!DOCTYPE html><html lang="ko"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Orchestration dashboard test</title>
+<link rel="stylesheet" href="../css/components.css"><link rel="stylesheet" href="../css/modal.css"><link rel="stylesheet" href="../css/mini-charts.css">
+<style>body{background:#0D1117;color:#E6EDF3}#aico-orchestration{max-width:1300px;margin:auto;display:grid;gap:15px;padding:12px;min-width:0}</style>
+<main id="aico-orchestration"><div class="kpi-grid" id="kpi"></div><div id="trend"></div><div class="agent-grid" id="agents"></div><div class="kpi-grid" id="qkpi"></div><div id="quality"></div><div id="gov"></div><div id="graph"></div><div id="heat"></div><div id="org"></div><div id="quality-chart"></div><div id="donut"></div><div id="states"></div></main><pre id="results" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre>
+<script src="../js/demo-data.js"></script>
+<script src="../js/render-telemetry.js"></script>
+<script src="../js/render-quality.js"></script>
+<script src="../js/render-dependency.js"></script>
+<script src="../js/render-charts.js"></script>
+<script src="../js/render-agent-charts.js"></script>
+<script src="../js/render-modals.js"></script>
+<script>
+let data=structuredClone(DEMO_DATA);window.AicoCore={getData:()=>data,tasks:()=>data.tasks};
+const errors=[], passed=[];
+window.addEventListener('error',e=>errors.push('JS: '+e.message));
+const assert=(c,m)=>{if(c)passed.push(m);else errors.push(m);};
+const el=id=>document.getElementById(id);
+function render(){
+const {telemetry,quality,tasks,agents_meta}=data;
+RenderTelemetry.renderKPI(el('kpi'),telemetry);
+RenderTelemetry.renderAgentCards(el('agents'),telemetry,quality);
+RenderTelemetry.renderCostTrend(el('trend'),telemetry);
+RenderQuality.renderKPI(el('qkpi'),quality);
+RenderQuality.renderTable(el('quality'),quality);
+RenderQuality.renderGovernance(el('gov'),quality);
+RenderDependency.renderGraph(el('graph'),tasks);
+RenderDependency.renderHeatmap(el('heat'),tasks,agents_meta);
+RenderDependency.renderOrgTree(el('org'),agents_meta);
+RenderCharts.renderQualityTrend(el('quality-chart'),quality);
+RenderCharts.renderCostDonut(el('donut'),telemetry);
+RenderCharts.renderStatusDistribution(el('states'),tasks);
+}
+render();
+assert(Object.keys(data.agents_meta).length===10,'demo staff count');
+assert(el('agents').querySelectorAll('.aico-agent-card').length===10,'10 cards');
+assert(el('kpi').querySelectorAll('.aico-kpi-card').length===3,'three KPI');
+assert(el('quality').querySelectorAll('tbody tr').length===10,'quality rows');
+assert(el('gov').querySelectorAll('li').length===4,'governance 4 entries');
+assert(el('graph').querySelectorAll('.aico-dep-node').length===10,'dependency nodes');
+assert(el('org').querySelectorAll('[data-agent]').length===10,'org nodes');
+assert(el('heat').querySelectorAll('tbody tr').length===10,'heat rows');
+assert(el('quality-chart').querySelectorAll('polyline').length===10,'quality trend lines');
+assert(el('trend').querySelectorAll('polyline').length===1,'cost trend line');
+assert(el('donut').querySelectorAll('.aico-donut-piece').length===10,'cost donut slices');
+assert(el('states').querySelectorAll('rect').length===4,'status distribution');
+const layers=RenderDependency.computeLayers([{id:'a',depends_on:['b']},{id:'b',depends_on:['a']},{id:'c',depends_on:['b','missing']}]);
+assert(layers.unresolved.length===3&&layers.missing.length===1,'cycle/missing dependency defense');
+const node=el('graph').querySelector('[data-task]');
+node.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));
+assert(!!document.querySelector('.aico-modal'), 'keyboard graph opens task');
+assert(document.querySelector('.aico-modal').textContent.includes('선행 작업'),'task details');
+document.querySelector('[data-agent-btn]').click();
+assert(document.querySelector('#agent-mini-charts svg'),'agent mini charts');
+document.querySelector('.aico-modal-close').dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
+assert(!document.querySelector('.aico-modal'),'Escape closes modal');
+el('donut').querySelector('.aico-donut-piece').dispatchEvent(new KeyboardEvent('keydown',{key:' ',bubbles:true}));
+assert(document.querySelector('#agent-mini-charts'),'keyboard donut opens profile');
+RenderModals.closeModal();
+data.tasks[0].title='<img src=x onerror=alert(1)>';
+RenderModals.openTaskModal(data.tasks[0].id);
+assert(!document.querySelector('.aico-modal img'),'task title XSS escaped');
+RenderModals.closeModal();
+data={isDemo:false,telemetry:{agents:{}},quality:{agents:{},governance:{}},tasks:[],agents_meta:data.agents_meta};
+render();
+assert(el('kpi').textContent.includes('—')&&!el('kpi').textContent.includes('$0.00'),'no missing cost as zero');
+assert(el('agents').querySelectorAll('.aico-status.idle').length===10,'missing quality is idle');
+assert(!el('trend').querySelector('svg')&&!el('quality-chart').querySelector('svg')&&!el('donut').querySelector('svg'),'missing series no zero plots');
+assert(!el('graph').querySelector('svg'),'empty task graph');
+RenderModals.openAgentModal('muse');
+assert(!document.querySelector('#agent-mini-charts svg'),'missing profile metrics no chart');
+RenderModals.closeModal();
+data=structuredClone(DEMO_DATA);render();
+assert(document.documentElement.scrollWidth<=window.innerWidth+1,'no page horizontal overflow');
+el('results').textContent=JSON.stringify({passed,errors,viewport:window.innerWidth,scroll:document.documentElement.scrollWidth},null,2);
+document.documentElement.dataset.result=errors.length?'FAIL':'PASS';
+</script></html>

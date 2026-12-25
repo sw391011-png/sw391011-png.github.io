@@ -116,7 +116,7 @@
 
   function imageTag(src, cls, w, h) {
     if (!src) return '<span class="' + cls + '" aria-hidden="true"></span>';
-    return '<span class="' + cls + '"><img src="' + esc(src) + '" alt="" width="' + w + '" height="' + h + '" loading="lazy" decoding="async" onerror="this.remove()"></span>';
+    return '<span class="' + cls + '"><img src="' + esc(src) + '" alt="" width="' + w + '" height="' + h + '" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()"></span>';
   }
 
   function midEntries(large) {
@@ -240,7 +240,7 @@
       var appUrl = "../#m=daiso&t=" + encodeURIComponent(state.tab) + "&p=" + encodeURIComponent(p.id);
       el.catWinner.innerHTML =
         '<a class="wc-thumb" href="' + esc(p.productUrl || "#") + '" target="_blank" rel="noreferrer noopener" aria-label="' + esc(p.name) + ' 다이소몰 상품 페이지">' +
-          (p.image ? '<img src="' + esc(p.image) + '" alt="" width="132" height="132" loading="lazy" decoding="async" onerror="this.remove()">' : "") + "</a>" +
+          (p.image ? '<img src="' + esc(p.image) + '" alt="' + esc(p.name) + '" width="132" height="132" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : "") + "</a>" +
         '<div class="wc-body"><div class="wc-tags">' + badgeHTML(win, state.tab) +
           (p.badges.indexOf("NEW") !== -1 ? ' <span class="rb new">NEW</span>' : "") +
           (p.pickup === "가능" ? ' <span class="rb pick">픽업 가능</span>' : "") + "</div>" +
@@ -271,7 +271,7 @@
       var w = winnerOf(e.products, state.tab);
       if (!w) return "";
       var on = kind === "small" ? state.small === e.name : false;
-      var im = w.p.image ? '<img src="' + esc(w.p.image) + '" alt="" width="40" height="40" loading="lazy" decoding="async" onerror="this.remove()">' : "";
+      var im = w.p.image ? '<img src="' + esc(w.p.image) + '" alt="' + esc(w.p.name) + '" width="40" height="40" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : "";
       return '<button type="button" class="sw-card' + (on ? " is-on" : "") + '" data-kind="' + kind + '" data-name="' + esc(e.name) + '" aria-pressed="' + on + '">' +
         '<span class="sw-title">' + esc(e.name) + "<i>" + e.count + "개</i></span>" +
         '<span class="sw-prod">' + im + "<b>" + esc(w.p.name) + "</b></span>" +

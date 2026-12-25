@@ -175,10 +175,10 @@ a.mode-link:hover{color:var(--text)}
 .filter-btn.is-on{border-color:var(--text);background:var(--text);color:#fff}
 .filter-btn .dot{position:absolute;top:-2px;right:-2px;width:7px;height:7px;border-radius:50%;background:var(--accent);border:2px solid var(--surface)}
 
-.chips{display:flex;gap:4px;height:36px;align-items:center;padding:0 16px 2px;overflow-x:auto;scrollbar-width:none}
+.chips{display:flex;gap:4px;min-height:44px;align-items:center;padding:0 16px 2px;overflow-x:auto;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
 .chip{
-  flex:0 0 auto;height:28px;padding:0 10px;border:0;border-radius:6px;background:transparent;
+  flex:0 0 auto;min-height:44px;height:44px;padding:0 12px;border:0;border-radius:6px;background:transparent;
   font-size:12px;font-weight:600;letter-spacing:-.02em;color:var(--muted);white-space:nowrap;
   transition:background .15s ease,color .15s ease;
 }
@@ -275,6 +275,9 @@ main{max-width:1200px;margin:0 auto;padding-bottom:12px}
 .was{font-size:11.5px;color:var(--muted-2);text-decoration:line-through;letter-spacing:-.01em}
 .metric-note{font-size:11px;color:var(--muted);font-weight:600;white-space:nowrap}
 .price-none{font-size:12px;color:var(--muted-2);font-weight:600}
+/* 아마존 US·JP: 현지 통화 가격과 참고 환율(원화 환산가) 안내 */
+.card-fx{font-size:11px;color:var(--muted-2);margin-top:2px;letter-spacing:-.01em;line-height:1.35}
+.fx-line{font-size:11.5px;color:var(--muted);margin-top:4px;line-height:1.45;letter-spacing:-.01em}
 .sub-row{display:flex;align-items:center;gap:6px;margin-top:3px;min-height:16px;flex-wrap:wrap}
 .rating{font-size:11.5px;color:var(--muted);display:inline-flex;align-items:center;gap:2px;white-space:nowrap}
 .rating .star{color:#F59E0B;font-size:10.5px}
@@ -1309,3 +1312,6 @@ body.mode-rising .home-hero,body.mode-wish .home-hero,body.mode-coupon .home-her
 body.mode-rising .other-firsts,body.mode-wish .other-firsts,body.mode-coupon .other-firsts,body.mode-event .other-firsts{display:none}
 @media (min-width:700px){.other-firsts{margin-left:24px;margin-right:24px}}
 @media (max-width:420px){.other-firsts{margin-left:14px;margin-right:14px}}
+
+/* 급상승 이유 한 줄(build_growth) */
+.hr-why{display:block;margin-top:2px;font-size:12px;line-height:1.4;color:#2548bb}

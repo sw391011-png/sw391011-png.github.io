@@ -1,0 +1,5 @@
+.aico-colors-list label{display:grid;grid-template-columns:minmax(70px,1fr) 48px minmax(60px,auto) auto;align-items:center;gap:8px;min-height:48px}
+.aico-color-chip{display:inline-block;padding:5px 9px;border:1px solid var(--chip);border-radius:9999px;color:var(--text-primary,#E6EDF3);font-size:.9rem;white-space:normal}
+.aico-colors-list input[type=color]{padding:2px;width:44px;min-height:44px;background:var(--bg-surface,#161B22);border:1px solid var(--border,#2D3642);border-radius:8px;box-sizing:border-box;cursor:pointer}
+.aico-colors-list output{font:12px monospace}
+@media(max-width:400px){.aico-colors-list label{grid-template-columns:minmax(65px,1fr) 44px auto;gap:6px}.aico-colors-list label button{grid-column:1/-1}}

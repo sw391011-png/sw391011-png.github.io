@@ -106,6 +106,7 @@
     tierBadge: $('tierBadge'),
     gaugeRemain: $('gaugeRemain'),
     gaugeTrack: $('gaugeTrack'),
+    gaugeThumb: $('gaugeThumb'),
     gaugeNote: $('gaugeNote'),
     gScale1: $('gScale1'),
     gScale2: $('gScale2'),
@@ -114,6 +115,7 @@
     breakdownToggle: $('breakdownToggle'),
     copyBtn: $('copyBtn'),
     shareBtn: $('shareBtn'),
+    nativeShareBtn: $('nativeShareBtn'),
     resetBtn: $('resetBtn'),
     contribSub: $('contribSub'),
     contribSummary: $('contribSummary'),
@@ -475,21 +477,29 @@
 
     renderGuide(bill);
 
-    // 게이지 채우기
-    var segs = el.gaugeTrack.querySelectorAll('.gseg i');
-    var fills = [
-      bill.usage > 0 ? clamp(bill.usage / th[0], 0, 1) : 0,
-      clamp((bill.usage - th[0]) / (th[1] - th[0]), 0, 1),
-      bill.superSeason ? clamp((bill.usage - th[1]) / (1000 - th[1]), 0, 1) : clamp((bill.usage - th[1]) / 300, 0, 1),
-      bill.superSeason ? clamp((bill.usage - 1000) / 300, 0, 1) : 0
-    ];
-    for (var i = 0; i < segs.length; i++) segs[i].style.width = (fills[i] * 100).toFixed(1) + '%';
+    // 0~1,200kWh 선형 눈금: 구간과 현재 위치에 동일한 축을 사용.
+    // 1,200 이상은 오른쪽 끝에 표시하되 실제 사용량은 상단에 그대로 표시한다.
+    var axisMax = 1200;
+    var superAt = C.TARIFF.superFrom;
+    var stops = [0, th[0], th[1], bill.superSeason ? superAt : axisMax, axisMax];
+    var segments = el.gaugeTrack.querySelectorAll('.gseg');
+    for (var i = 0; i < segments.length; i++) {
+      var span = stops[i + 1] - stops[i];
+      segments[i].style.flexBasis = (span / axisMax * 100) + '%';
+      var progress = span > 0 ? clamp((bill.usage - stops[i]) / span, 0, 1) : 0;
+      segments[i].querySelector('i').style.width = (progress * 100).toFixed(2) + '%';
+    }
     var superOff = !bill.superSeason;
     el.gaugeTrack.classList.toggle('no-super', superOff);
     el.gaugeTrack.parentNode.querySelector('.gauge-scale').classList.toggle('no-super', superOff);
     el.gScale1.textContent = fmt(th[0]);
     el.gScale2.textContent = fmt(th[1]);
-    el.gScale3.textContent = '1,000';
+    el.gScale3.textContent = fmt(superAt);
+    el.gScale1.style.left = th[0] / axisMax * 100 + '%';
+    el.gScale2.style.left = th[1] / axisMax * 100 + '%';
+    el.gScale3.style.left = superAt / axisMax * 100 + '%';
+    el.gaugeThumb.style.left = 'clamp(9px, ' + (clamp(bill.usage / axisMax, 0, 1) * 100) + '%, calc(100% - 9px))';
+    el.gaugeTrack.setAttribute('aria-label', '사용량 ' + fmtKwh(bill.usage) + 'kWh, ' + el.tierBadge.textContent + (bill.usage > axisMax ? ', 눈금 상한 초과' : ''));
 
     // ── 요금 내역 ──
     var rows = [];
@@ -632,6 +642,9 @@
     p.set('c', state.contract);
     p.set('m', String(state.month));
     p.set('u', String(state.usage));
+    p.set('mode', state.mode);
+    p.set('md', String(state.meterDays));
+    p.set('target', String(state.target || 0));
     p.set('hh', String(state.household));
     p.set('d', state.discount);
     p.set('q', state.quarter);
@@ -639,7 +652,8 @@
     var acts = state.appliances.filter(function (a) { return a.on; }).map(function (a) {
       return a.id + ':' + a.watts + ':' + a.hours;
     });
-    if (acts.length) p.set('a', acts.join(','));
+    // 빈 목록도 포함해 수신자 기기에 저장된 기기가 결과에 섞이지 않게 한다.
+    p.set('a', acts.join(','));
     return '?' + p.toString();
   }
 
@@ -667,7 +681,10 @@
     if (p.has('d') && C.DISCOUNTS[p.get('d')]) state.discount = p.get('d');
     if (p.has('q') && QUARTERS[p.get('q')]) state.quarter = p.get('q');
     if (p.has('f')) state.fuel = clamp(num('f', -5, 5, state.fuel), -5, 5);
-    if (p.get('mode') === 'meter') state.mode = 'meter';
+    if (p.get('mode') === 'meter' || p.get('mode') === 'usual') state.mode = p.get('mode');
+    else if (p.has('u')) state.mode = 'usual';
+    if (p.has('md')) state.meterDays = Math.round(num('md', 1, 62, state.meterDays));
+    if (p.has('target')) state.target = Math.round(num('target', 0, 3000, state.target));
 
     if (p.has('a')) {
       state.appliances.forEach(function (a) { a.on = false; });
@@ -815,6 +832,23 @@
       if (!lastCopyText) return;
       copyText(lastCopyText, '결과를 복사했어요');
       if (typeof window.gtag === 'function') window.gtag('event', 'copy_result', { event_category: 'heating_bill' });
+    });
+
+    el.nativeShareBtn.addEventListener('click', function () {
+      if (!lastResult) return;
+      var url = window.location.origin + window.location.pathname + shareQuery();
+      var data = {
+        title: '겨울 전기요금·난방비 계산기',
+        text: fmtKwh(lastResult.total.usage) + 'kWh · 예상 전기요금 ' + fmt(lastResult.total.total) + '원 (참고용 예상치)',
+        url: url
+      };
+      var fallback = function () { copyText(url, '공유 링크를 복사했어요'); };
+      try {
+        if (typeof navigator.share !== 'function' || (typeof navigator.canShare === 'function' && !navigator.canShare(data))) { fallback(); return; }
+        navigator.share(data).catch(function (e) {
+          if (!e || e.name !== 'AbortError') fallback();
+        });
+      } catch (e) { if (!e || e.name !== 'AbortError') fallback(); }
     });
 
     el.shareBtn.addEventListener('click', function () {
