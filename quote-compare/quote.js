@@ -33,7 +33,7 @@ function calc(q, depositPct=0){
   for(const [k,n] of F){
     const [status,amount]=feeOf(q,k);
     const m=parseMoney(amount);
-    if(status==='unknown'){missing.push(n);continue;}
+    if(!Object.hasOwn(C,status)||status==='unknown'){missing.push(n);continue;}
     if(status==='fixed'){
       if(m===null)missing.push(n); else fixed+=m;
       continue;
@@ -47,24 +47,35 @@ function calc(q, depositPct=0){
   if(base===null)missing.unshift('기본가');
   const known=base===null?null:base+fixed;
   const upper=base===null?null:base+fixed+possible;
-  let deposit=null, depositSrc='';
+  let deposit=null, depositSrc='', depositWarning='';
   if(known!==null){
     const explicit=q&&q.deposit!==undefined&&q.deposit!==''?parseMoney(q.deposit):null;
     const pct=Number(depositPct)||0;
-    if(explicit!==null){ deposit=Math.min(explicit, known); depositSrc='직접 입력'; }
-    else if(pct>0){ deposit=Math.round(known*pct/100); depositSrc='확정 기준 금액의 '+pct+'%'; }
+    if(explicit!==null){
+      deposit=explicit; depositSrc='직접 입력';
+      if(deposit>known)depositWarning='입력한 계약금이 확인된 금액보다 큽니다. 계약 조건을 확인하세요.';
+    }
+    else if(pct>0&&pct<=100){ deposit=Math.round(known*pct/100); depositSrc='확정 기준 금액의 '+pct+'%'; }
   }
-  const balance=deposit!==null&&known!==null?known-deposit:null;
-  const stdChecked=STD.filter(k=>feeOf(q,k)[0]!=='unknown').length;
-  return {base,fixed,possible,known,upper,missing,conditional,invalid,deposit,depositSrc,balance,stdChecked,stdTotal:STD.length};
+  const balance=deposit!==null&&known!==null&&!depositWarning?known-deposit:null;
+  const stdChecked=STD.filter(k=>{
+    const [status,amount]=feeOf(q,k);
+    return ['included','na'].includes(status)||(['fixed','possible'].includes(status)&&parseMoney(amount)!==null);
+  }).length;
+  return {base,fixed,possible,known,upper,missing,conditional,invalid,deposit,depositSrc,depositWarning,balance,stdChecked,stdTotal:STD.length};
 }
 
+// Recommend a cheapest quote only if all quotes are comparable and its
+// entered worst-case amount is strictly below every other confirmed amount.
 function rankOf(quotes){
-  const ready=quotes.map((q,i)=>{const z=calc(q);return {i,known:z.known,complete:!z.missing.length&&!z.invalid.length};}).filter(x=>x.known!==null);
-  if(ready.length<2)return {best:-1,tied:true,complete:false};
-  const sorted=[...ready].sort((a,b)=>a.known-b.known);
-  const tied=sorted[0].known===sorted[1].known;
-  return {best:sorted[0].i,tied,complete:sorted[0].complete};
+  const ready=quotes.map((q,i)=>{const z=calc(q);return {i,known:z.known,upper:z.upper,complete:!z.missing.length&&!z.invalid.length};});
+  if(ready.length<2)return {best:-1,tied:false,complete:false,reason:'few'};
+  if(ready.some(x=>!x.complete||x.known===null))return {best:-1,tied:false,complete:false,reason:'incomplete'};
+  const winner=ready.find(x=>ready.every(y=>y.i===x.i||x.upper<y.known));
+  if(winner)return {best:winner.i,tied:false,complete:true,reason:'winner'};
+  const min=Math.min(...ready.map(x=>x.known));
+  const tied=ready.filter(x=>x.known===min&&x.upper===min).length>=2;
+  return {best:-1,tied,complete:true,reason:tied?'tie':'overlap'};
 }
 
 if(typeof module==='object'&&module.exports)module.exports={F,C,calc,money,parseMoney,rankOf,digits};
@@ -134,10 +145,15 @@ if(typeof document!=='undefined'){
   function summary(){
     $('mode').textContent=sample?'가상 예시 · 실제 가격 아님':'내 견적';
     const n=quotes.length;
-    $('compare-note').textContent=n>1
-      ?'확인되지 않은 비용은 0원으로 계산하지 않아요. 남은 조건을 맞춰서 비교하세요.'
-      :'업체를 두 곳 이상 입력하면 견적을 나란히 비교할 수 있어요.';
-    const {best,tied,complete}=rankOf(quotes);
+    const {best,tied,reason}=rankOf(quotes);
+    const notes={
+      few:'업체를 두 곳 이상 입력하면 견적을 나란히 비교할 수 있어요.',
+      incomplete:'미확인 항목이 있어 최저가 판단을 보류합니다. 아래 확인 질문으로 비용을 맞춰 주세요.',
+      overlap:'조건부 추가비에 따라 가장 저렴한 업체가 바뀔 수 있어요. 최저가 판단을 보류합니다.',
+      tie:'입력된 비용 기준으로 최저 금액이 같은 업체가 있습니다.',
+      winner:'입력된 조건부 비용까지 더해도 다른 업체의 확인된 금액보다 낮은 견적을 표시해요.'
+    };
+    $('compare-note').textContent=notes[reason];
     const asks=[];
     const pct=depPct();
     const showTable=viewMode==='table'||(viewMode==='auto'&&quotes.length>=3);
@@ -149,9 +165,10 @@ if(typeof document!=='undefined'){
       const unknown=[...z.missing,...z.invalid];
       if(unknown.length)asks.push(`${name}: ${unknown.join(', ')}의 포함 여부와 실제 추가비는 얼마인가요?`);
       if(z.conditional.length)asks.push(`${name}: ${z.conditional.join(', ')} 추가비가 적용되는 정확한 조건은 무엇인가요?`);
+      if(z.depositWarning)asks.push(`${name}: ${z.depositWarning}`);
       const isBest=i===best&&!tied;
       return `<article class="result${isBest?' best':''}">
-        <h3>${E(name)}${isBest?` <span class="best-badge">확정 금액 최저${complete?'':' · 미확인 있음'}</span>`:''}</h3>
+        <h3>${E(name)}${isBest?` <span class="best-badge">입력 조건에서 최저</span>`:''}</h3>
         <span class="small">${unknown.length?'확인된 금액만 · 미확인 '+unknown.length+'개':'확정 기준 금액'}</span>
         <strong class="money">${E(money(z.known))}</strong>
         <dl>
@@ -160,8 +177,9 @@ if(typeof document!=='undefined'){
           <dt>조건부까지 모두 발생하면</dt><dd>${(z.conditional.length&&z.upper!==null)?money(z.upper):'계산할 조건부 단가 없음'}</dd>
           <dt>계약금${z.depositSrc?' ('+E(z.depositSrc)+')':''}</dt><dd>${z.deposit!==null?money(z.deposit):(pct||q.deposit?'계산할 확정 금액 없음':'계약금 비율 미선택')}</dd>
           <dt>잔금 (확정 기준 − 계약금)</dt><dd>${z.balance!==null?money(z.balance):'—'}</dd>
+          ${z.depositWarning?`<dt>계약금 확인</dt><dd>${E(z.depositWarning)}</dd>`:''}
         </dl>
-        <div class="std-row" aria-label="표준 추가비 6항목 확인">${STD.map(k=>{const [st,am]=feeOf(q,k);const n=F.find(x=>x[0]===k)[1];const cls=st==='unknown'?'wait':(st==='na'||st==='included'?'no':'ok');const txt=st==='unknown'?'미확인':(st==='na'?'해당 없음':(st==='included'?'포함':C[st]+' '+money(parseMoney(am))));return `<span class="std-chip ${cls}">${E(n.split('·')[0].trim())} ${E(txt)}</span>`;}).join('')}</div>
+        <div class="std-row" aria-label="표준 추가비 6항목 확인">${STD.map(k=>{const [st,am]=feeOf(q,k);const n=F.find(x=>x[0]===k)[1];const cls=st==='unknown'||(['fixed','possible'].includes(st)&&parseMoney(am)===null)?'wait':(st==='na'||st==='included'?'no':'ok');const txt=st==='unknown'?'미확인':(st==='na'?'해당 없음':(st==='included'?'포함':C[st]+' '+money(parseMoney(am))));return `<span class="std-chip ${cls}">${E(n.split('·')[0].trim())} ${E(txt)}</span>`;}).join('')}</div>
         <p class="missing">${unknown.length?'미확인 '+unknown.length+'개 · '+E(unknown.join(', ')):'모든 기본 항목의 확인 상태를 입력했어요.'} · 표준 6항목 ${z.stdChecked}/${z.stdTotal} 확인</p>
       </article>`;
     }).join('');
@@ -180,15 +198,16 @@ if(typeof document!=='undefined'){
     const rows=[];
     rows.push(cell({row:'기본가',cell:x=>money(x.z.base)}));
     for(const [k,n] of F){
-      rows.push(cell({row:n,cell:x=>{const [st,am]=feeOf(x.q,k);if(st==='unknown')return '<span class="st-possible">미확인</span>';if(st==='included')return '<span class="st-included">포함</span>';if(st==='na')return '<span class="st-na">해당 없음</span>';return money(parseMoney(am));}}));
+      rows.push(cell({row:n,cell:x=>{const [st,am]=feeOf(x.q,k);if(st==='unknown')return '<span class="st-possible">미확인</span>';if(st==='included')return '<span class="st-included">포함</span>';if(st==='na')return '<span class="st-na">해당 없음</span>';return '<span class="'+(st==='possible'?'st-possible':'')+'">'+E(C[st]+' '+money(parseMoney(am)))+'</span>';}}));
     }
     rows.push(cell({row:'확정 추가비 합계',cell:x=>money(x.z.fixed)}));
     rows.push(cell({row:'확정 기준 금액',cell:x=>money(x.z.known),cls:'row-big'}));
     rows.push(cell({row:'조건부 추가비',cell:x=>x.z.conditional.length?money(x.z.possible):'없음'}));
-    rows.push(cell({row:'조건부까지 최대',cell:x=>x.z.conditional.length&&x.z.upper!==null?money(x.z.upper):'—'}));
+    rows.push(cell({row:'입력된 조건부까지',cell:x=>x.z.conditional.length&&x.z.upper!==null?money(x.z.upper):'—'}));
     rows.push(cell({row:'계약금'+(pct?' ('+pct+'%)':''),cell:x=>x.z.deposit!==null?money(x.z.deposit):'—'}));
     rows.push(cell({row:'잔금',cell:x=>x.z.balance!==null?money(x.z.balance):'—',cls:'row-big'}));
     rows.push(cell({row:'미확인 항목',cell:x=>{const u=[...x.z.missing,...x.z.invalid];return u.length?u.length+'개':'없음';}}));
+    rows.push(cell({row:'계약금 확인',cell:x=>x.z.depositWarning?E(x.z.depositWarning):'—'}));
     box.innerHTML='<table class="cmp-table">'+head+'<tbody>'+rows.join('')+'</tbody></table>';
   }
   if($('viewTable'))$('viewTable').addEventListener('click',()=>{viewMode='table';summary();});
@@ -318,11 +337,12 @@ if(typeof document!=='undefined'){
     for(const [i,q] of quotes.entries()){
       const z=calc(q,pct),name=title(q,i),unknown=[...z.missing,...z.invalid];
       lines.push('');
-      lines.push(`■ ${name}${i===best&&!tied?' (확정 금액 최저)':''}`);
+      lines.push(`■ ${name}${i===best&&!tied?' (입력 조건에서 최저)':''}`);
       lines.push(`기본가: ${money(z.base)}`);
       lines.push(`확정 기준 금액: ${money(z.known)} (기본가+확정 추가비 ${money(z.fixed)})`);
       if(z.conditional.length)lines.push(`조건부까지 발생 시: ${money(z.upper)} (${z.conditional.join(', ')})`);
       if(z.deposit!==null)lines.push(`계약금: ${money(z.deposit)} (${z.depositSrc}) · 잔금: ${money(z.balance)}`);
+      if(z.depositWarning)lines.push(z.depositWarning);
       lines.push(`표준 추가비 6항목 확인: ${z.stdChecked}/${z.stdTotal}`);
       if(unknown.length)lines.push(`미확인: ${unknown.join(', ')}`);
       for(const [k,label] of F){const [st,am]=feeOf(q,k);lines.push(`  · ${label}: ${C[st]}${['fixed','possible'].includes(st)?' '+money(parseMoney(am)):''}`);}
@@ -354,7 +374,7 @@ if(typeof document!=='undefined'){
       out.push([n,'확정 기준 금액','미확인 항목 제외',money(z.known)]);
       out.push([n,'조건부까지',z.conditional.length?'입력분':'입력 없음',money(z.upper)]);
       out.push([n,'계약금',z.depositSrc||'—',money(z.deposit)]);
-      out.push([n,'잔금','확정 기준 − 계약금',money(z.balance)]);
+      out.push([n,'잔금',z.depositWarning||'확정 기준 − 계약금',money(z.balance)]);
       for(const [k,label] of F){const [st,am]=feeOf(q,k);out.push([n,label,C[st],['fixed','possible'].includes(st)?money(parseMoney(am)):'—']);}
     }
     const tsv=out.map(r=>r.join('\t')).join('\n');
