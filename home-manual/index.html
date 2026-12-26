@@ -26,7 +26,7 @@
 <meta name="twitter:description" content="수도 밸브·차단기·가전 모델·연락처 카드를 만들고 필요한 카드만 가족에게 전달하세요.">
 <meta name="twitter:image" content="https://sw391011-png.github.io/home-manual/og.png">
 <link rel="stylesheet" href="style.css?v=2">
-<script src="app.js?v=3" defer></script>
+<script src="app.js?v=4" defer></script>
 <link rel="icon" href="assets/app-icon.svg" type="image/svg+xml">
 <style>
 .action-tool { box-sizing:border-box; max-inline-size:min(100% - 24px, 65rem); margin:1rem auto; padding:.7rem .9rem; border:1px solid currentColor; border-color:color-mix(in srgb, currentColor 25%, transparent); border-radius:12px; overflow-wrap:anywhere; grid-column:1/-1; }
@@ -270,7 +270,7 @@
     <input id="phone" type="tel" inputmode="tel" maxlength="20" placeholder="예: 02-1234-5678" autocomplete="off">
     <label for="checked">확인한 날짜 <span class="muted">(선택)</span></label>
     <input id="checked" type="text" inputmode="numeric" maxlength="14" placeholder="예: 2026-12-06" autocomplete="off">
-    <label for="cycle">관리 주기 <span class="muted">(확인한 날짜 기준으로 다음 할 일 D-day 계산)</span></label>
+    <label for="cycle">내가 정한 관리 주기 <span class="muted">(확인한 날짜 기준으로 다음 할 일 D-day 계산 · 해당 날짜가 없는 달은 말일 적용)</span></label>
     <select id="cycle">
       <option value="0">주기 없음</option>
       <option value="1">매월 (1개월)</option>
