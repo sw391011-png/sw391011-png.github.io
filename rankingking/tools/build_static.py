@@ -1271,7 +1271,7 @@ def mall_pages(index):
             f'{link("total.html", "19개 쇼핑몰 통합 랭킹 TOP 100")} '
             f'{link(ITEM_DIR + "/", "상품별 가격·순위 기록")} '
             f'{link(COMPARE_DIR + "/", "몰별 최저가 비교")}</p>'
-            + (f'<p>{link("daiso-storage.html", "다이소 수납함 사이즈 확인: 선반 안쪽 재는 법")}</p>' if key == "daiso" else "")
+            + (f'<p>{link("daiso-code/", "다이소 품번 검색·매장 재고 확인 방법")} · {link("daiso-category/", "카테고리별 인기상품")} · {link("daiso-checklist/", "매장 쇼핑 체크리스트")} · {link("daiso-storage.html", "다이소 수납함 사이즈 확인")}</p>' if key == "daiso" else "")
             + '</section>'
             + season_gift_links_html(key)
             + build_top10.mall_link(sys.modules[__name__], key)
@@ -5286,6 +5286,7 @@ def home_hero(mall):
     if not p:
         return ""
     pid = str(first["id"])
+    code = str((p.get("extra") or {}).get("품번") or pid)
     rank = int(first.get("rank") or 1)
     judge = verdict_html(verdict(price_obs("daiso", pid), num(p.get("price"))), short=True)
     href = app_url("daiso", "rising", pid)
@@ -5302,7 +5303,7 @@ def home_hero(mall):
         f'<span class="hh-meta"><span>{escape(mall["label"])} 급상승 랭킹</span> · {fresh_html(mall["meta"].get("updatedAt"))}</span>'
         + (f'<span class="hh-judge">{judge}</span>' if judge else "")
         + '</span><span class="hh-go" aria-hidden="true">자세히 →</span></a></div>\n'
-        f'  <p class="hh-more">{link("malls/daiso.html", "다이소 인기순위 전체 보기")} · {link("history/", "날짜별 몰별 1등 기록")} · {link("total.html", "19개 쇼핑몰 통합 TOP 100")}</p>\n'
+        f'  <p class="hh-more"><a href="{escape(BASE + "daiso-code/?" + urlencode({"q": code}))}">품번·매장 재고 확인법</a> · {link("malls/daiso.html", "다이소 인기순위 전체 보기")} · {link("history/", "날짜별 몰별 1등 기록")} · {link("total.html", "19개 쇼핑몰 통합 TOP 100")}</p>\n'
         '</section>')
 
 
