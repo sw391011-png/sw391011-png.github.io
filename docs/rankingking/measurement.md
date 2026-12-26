@@ -7,7 +7,7 @@
 | Google Search Console | 소유 확인 끝(루트 `google852ebdbf8d09fdc1.html`, URL 접두어 `https://sw391011-png.github.io/`) | search.google.com/search-console |
 | 네이버 서치어드바이저 | 소유 확인 끝(루트 `naver0ebec….html`) | searchadvisor.naver.com |
 | IndexNow(네이버·Bing) | 매일 자동 제출(`indexnow.yml`) | |
-| GA4 "랭킹킹 웹" | `rankingking/visit.js`가 일반 페이지에서 불러옴(측정 ID `G-VT48Q4WBN4`, 다른 도구와 공유). 쇼핑 성향 테스트의 first-party-only 페이지는 GA4 미수집 | analytics.google.com |
+| GA4 "랭킹킹 웹" | `rankingking/visit.js`가 일반 페이지에서 불러옴(측정 ID `G-VT48Q4WBN4`, 다른 도구와 공유). 새 10문항 테스트 시작 페이지는 first-party-only, 결과 페이지는 방문 추적 스크립트 자체가 없어 GA4 미수집 | analytics.google.com |
 | 자체 방문 집계 | `visit.js` → Supabase `record_visit` | |
 | 사이트맵·robots | `rankingking/sitemap.xml`을 매일 다시 만들고 루트 `robots.txt`가 알림 | |
 | Lighthouse·링크 점검 | 매주 월요일 `rankingking-checks.yml` | Actions > rankingking-checks > Summary |
@@ -62,7 +62,7 @@ GA4 property 전체는 여러 웹앱이 같은 측정 ID를 사용하므로 랭�
 - **일별 목표 기준(관측값)**: Page path가 `/rankingking/`으로 시작하는 일별 `activeUsers`와 `screenPageViews`. 경로 필터를 걸고 날짜만 그룹화해야 한 사람이 여러 페이지를 보는 경우 해당 날짜에 중복 합산하지 않습니다. 날짜별 수치를 합한 값은 기간 전체 중복 제거 인원과 다릅니다.
 - **첫 유입**: Landing page 경로가 `/rankingking/`으로 시작하는 세션의 채널·시작 페이지·세션 소스/매체·캠페인. 내부 다른 도구에서 전입하거나 본 페이지를 처음 여는 경우를 별도 진입으로 혼동하지 않습니다.
 - **가격하락 페이지**: `/rankingking/drops/` 실제 페이지를 본 활성 사용자/조회수와 처음 그 페이지에 도착한 세션을 구분. 캠페인 전후를 동일 요일/기간으로 비교합니다.
-- **예외**: `/rankingking/test/` 및 결과 페이지는 개인정보 보호를 위해 GA4를 설치하지 않은 상태입니다. 직접 퀴즈 UTM 유입은 GA4에서 관측할 수 없으며, 기존 자체 방문 집계의 방문 페이지/외부 호스트 외에 임의 UTM·결과 유형·응답·새 식별자를 더 보내지 않습니다. 홈을 경유한 테스트 입구 클릭은 `quiz_entry_click`으로 집계되지만 완료/신규 방문자 수가 아님에 유의합니다.
+- **예외**: 새 10문항 테스트 시작 페이지(`/rankingking/test/`)는 first-party-only(자체 방문 집계만), 결과 페이지(`/rankingking/test/results/.../`)는 기존부터 방문 추적 스크립트 없음. 직접 새 퀴즈 UTM 유입은 GA4에서 관측할 수 없으며, 기존 자체 집계의 방문 페이지/외부 호스트 외에 임의 UTM·결과 유형·응답·새 식별자를 더 보내지 않습니다. 이전 상품 3개 고르기(`test/pick.html`)의 기존 GA4 동작은 이 패치에서 바꾸지 않습니다. 홈을 경유한 테스트 입구 클릭은 `quiz_entry_click`으로 집계되지만 완료/신규 방문자 수가 아님에 유의합니다.
 - GA4 관측값은 광고차단·옵트아웃·GA 미설치의 영향을 받습니다. 자체 UV와 더하지 말고 별도 표로 확인합니다. 쿠키/추적 정책·DB 스키마는 변경하지 않습니다.
 - 자동화 점검을 할 때는 `?notrack=1`을 넣고 프로덕션 데이터로 테스트하지 마세요.
 
