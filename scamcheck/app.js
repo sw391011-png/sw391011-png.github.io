@@ -164,7 +164,7 @@
     (function up(t) {
       const p = Math.min(1, (t - t0) / dur);
       const v = Math.round(res.score * (1 - Math.pow(1 - p, 3)));
-      $("scoreNum").textContent = v + "%";
+      $("scoreNum").textContent = v + "/100";
       if (p < 1) requestAnimationFrame(up);
     })(t0);
 
@@ -197,7 +197,7 @@
   function sigRow(s) {
     const li = document.createElement("li");
     const good = s.weight <= 0;
-    li.className = "sig " + (good ? "good" : s.severity);
+    li.className = "sig " + (good ? "low" : s.severity);
     const w = good ? "" : "+" + s.weight;
     const t = T("sg." + s.id + ".t"), d = T("sg." + s.id + ".d");
     const ev = (good || !s.evidence || !s.evidence.length) ? "" : '<span class="ev">' + esc(E.mask(s.evidence[0])) + "</span>";
@@ -344,7 +344,7 @@
     x.fillStyle = "#475467"; x.font = "600 30px " + KR;
     x.fillText(T("app.title") + " · SCAMCHECK", W / 2, 175);
     x.fillStyle = col; x.font = "800 190px 'Inter'," + KR;
-    x.fillText(last.score + "%", W / 2, 400);
+    x.fillText(last.score + "/100", W / 2, 400);
     x.font = "800 52px " + KR;
     x.fillText(T(LEVELS[last.level][0]), W / 2, 485);
     x.font = "700 32px " + KR; x.fillStyle = "#101828";
