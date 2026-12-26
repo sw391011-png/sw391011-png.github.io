@@ -1,0 +1,32 @@
+/* New chart panels follow the existing responsive panel and theme tokens. */
+#radar-container{display:grid;place-items:center;min-width:0}
+#radar-container>*{max-width:100%}
+.brain-new-section{min-width:0;overflow-wrap:anywhere}
+.brain-new-note{color:var(--text-2);font-size:.88rem;margin:8px 0 0}
+#heatmap-streak{display:inline-block;border:1px solid var(--line-strong);background:var(--surface-2);border-radius:999px;padding:7px 12px;font-size:.86rem;font-weight:700;margin:4px 0 12px}
+#brain-day-detail{box-sizing:border-box;width:min(calc(100% - 24px),420px);max-height:min(85dvh,650px);overflow:auto;background:var(--surface);color:var(--text);border:1px solid var(--line-strong);border-radius:var(--radius-sm);padding:20px;box-shadow:var(--shadow)}
+#brain-day-detail::backdrop{background:#0009}
+#brain-day-detail h2{margin:0 0 12px}
+#brain-day-detail-body{overflow-wrap:anywhere}
+.brain-detail-score{font-size:1.4rem;font-weight:800;margin:6px 0}
+.brain-detail-meta{color:var(--text-2);font-size:.9rem}
+.brain-detail-metrics{display:grid;grid-template-columns:1fr auto;gap:8px 16px;padding:12px 0;border-block:1px solid var(--line)}
+.brain-detail-metrics dt,.brain-detail-metrics dd{margin:0;font-variant-numeric:tabular-nums}
+.brain-detail-metrics dd{font-weight:700}
+#brain-day-close{width:100%;margin-top:12px;min-height:44px}
+/* Existing Japanese guide text used keep-all (an unbreakable grid column).
+   Wrap naturally at narrow widths without forcing page-wide horizontal scroll. */
+.seo-body{min-width:0;grid-template-columns:minmax(0,1fr)}
+.seo-body>*{min-width:0;max-width:100%}
+html[lang="ja"] body,html[lang="ja"] .stage-lead,html[lang="ja"] .stage-sub,html[lang="ja"] .grade-summary{word-break:normal;overflow-wrap:anywhere}
+/* Make all three 44px language controls fit even when the streak badge is shown. */
+@media(max-width:480px){
+  .topbar-inner{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 8px;padding:8px 12px}
+  .topbar-inner>.brand{grid-column:1;grid-row:1;gap:6px;min-width:0}
+  .topbar-inner .brand-mark{width:32px;height:32px}
+  .topbar-inner .brand-mark svg{width:22px;height:22px}
+  .topbar-inner .brand-text strong{white-space:normal;overflow-wrap:anywhere;word-break:normal;font-size:14px;line-height:1.2}
+  .topbar-inner .top-right{display:contents}
+  .topbar-inner .lang-switch{grid-column:2;grid-row:1;justify-self:end}
+  .topbar-inner .streak-chip:not([hidden]){grid-column:1/-1;grid-row:2;justify-self:start;white-space:normal}
+}
