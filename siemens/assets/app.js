@@ -285,6 +285,17 @@
     var ms = c.models || [];
     return ms.some(function (m) { return m === 'v20' || m === 'g120' || m === 'g120c' || m === 's120' || m === 's210' || m === 'v90'; });
   }
+  function modelQuote(c, model) {
+    var p = (c.per || {})[model];
+    if (!p) return '';
+    var label = (META.models || []).filter(function (m) { return m.id === model; })[0];
+    var doc = (META.docs || {})[p.d];
+    return '[' + (c.codes || [])[0] + '] ' + (label ? label.label : model) + ' — ' + (p.t || '') +
+      ' (p.' + (p.pg || '미확인') + ')\n\n원인: ' + (p.c || '문서에서 확인 안 됨') +
+      '\n\n조치: ' + (p.r || '문서에서 확인 안 됨') +
+      '\n\n출처: ' + (doc ? doc[0] + '\n' + doc[1] : '모델별 문서 정보 미확인') +
+      '\n해당 장비의 펌웨어·매뉴얼 판본 및 현장 안전 규정을 확인하세요.';
+  }
   var detail = $('#detail'), overlay = $('#overlay');
   function openDetail(id) {
     var c = CARD[id]; if (!c) return;
@@ -330,7 +341,7 @@
         ['v20', 'g120c', 'g120', 's120', 's210', 'v90'].map(function (m) {
           var pp = c.per[m];
           if (!pp) return '<tr><th scope="row"><b>' + fl2[m] + '</b></th><td colspan="3" class="faint">이 매뉴얼에는 수록 없음</td></tr>';
-          return '<tr><th scope="row"><b>' + fl2[m] + '</b></th><td>' + esc(pp.rx || c.react || '-') + '</td><td>' + esc(pp.ack || c.ack || '-') + '</td><td class="num">p.' + pp.pg + '</td></tr>';
+          return '<tr><th scope="row"><b>' + fl2[m] + '</b></th><td>' + esc(pp.rx || '문서에서 확인 안 됨') + '</td><td>' + esc(pp.ack || '문서에서 확인 안 됨') + '</td><td class="num">p.' + pp.pg + '</td></tr>';
         }).join('') + '</tbody></table></div></div>';
     }
     html += '<div class="d-sec"><h4>리셋 / 확인</h4><dl class="d-kv"><dt>리셋</dt><dd>' + esc(c.ack || '—') + '</dd><dt>검증일</dt><dd>' + esc(DB.verified) + '</dd></dl></div>';
@@ -383,9 +394,7 @@
       b.addEventListener('click', function () {
         var m = b.getAttribute('data-quote'), p = (c.per || {})[m];
         if (!p) return;
-        var src = (c.src || []).filter(function (x) { return true; })[0];
-        var txt = '[' + (c.codes || [])[0] + '] ' + c.title + ' — ' + (p.t || '') + ' (p.' + p.pg + ')\n\n원인: ' + (p.c || '-') + '\n\n조치: ' + (p.r || '-');
-        copy(txt);
+        copy(modelQuote(c, m));
       });
     });
     $$('#detailBody [data-copylink]').forEach(function (b) {
@@ -602,21 +611,25 @@
   }
 
   /* ---------------- ZSW ---------------- */
-  function parseZsw() {
-    var raw = $('#zswIn').value.trim();
-    var base = state.zswBase;
-    var v = NaN;
+  // Reject malformed input instead of silently removing characters and decoding a different word.
+  function parseWord(raw, base) {
+    var value = String(raw == null ? '' : raw).trim();
+    var radix, pattern;
     if (base === 'hex') {
-      var s = raw.replace(/^W#16#/i, '').replace(/^16#/i, '').replace(/^0x/i, '').replace(/[^0-9a-f]/gi, '');
-      if (s) v = parseInt(s, 16);
+      value = value.replace(/^(?:W#16#|16#|0x)/i, '');
+      radix = 16; pattern = /^[0-9a-f]{1,4}$/i;
     } else if (base === 'dec') {
-      var d = raw.replace(/[^0-9]/g, '');
-      if (d) v = parseInt(d, 10);
-    } else {
-      var b = raw.replace(/[^01]/g, '');
-      if (b) v = parseInt(b, 2);
-    }
-    return v;
+      radix = 10; pattern = /^\d{1,5}$/;
+    } else if (base === 'bin') {
+      value = value.replace(/^(?:W#2#|2#|0b)/i, '');
+      radix = 2; pattern = /^[01]{1,16}$/;
+    } else return NaN;
+    if (!pattern.test(value)) return NaN;
+    var v = parseInt(value, radix);
+    return v >= 0 && v <= 0xFFFF ? v : NaN;
+  }
+  function parseZsw() {
+    return parseWord($('#zswIn').value, state.zswBase);
   }
   function renderZsw() {
     $('#zswBase').innerHTML = [['hex', 'HEX'], ['dec', 'DEC'], ['bin', 'BIN']].map(function (b) {
@@ -627,16 +640,20 @@
         var v = parseZsw();
         state.zswBase = b.getAttribute('data-base');
         if (!isNaN(v)) $('#zswIn').value = state.zswBase === 'hex' ? v.toString(16).toUpperCase() : state.zswBase === 'dec' ? String(v) : v.toString(2).padStart(16, '0');
+        else $('#zswIn').value = '';
         renderZsw();
       });
     });
     var v = parseZsw();
     var bits = $('#zswBits'), legend = $('#zswLegend');
     if (isNaN(v) || v < 0 || v > 0xFFFF) {
-      bits.innerHTML = '<p class="mini warn">0 ~ 65535(16#FFFF) 범위의 값을 입력하세요.</p>';
-      legend.innerHTML = ''; $('#zswFmt').textContent = '';
+      bits.innerHTML = '<p class="mini warn">선택한 진법의 올바른 16비트 값(0 ~ 65535)을 입력하세요. 기호·공백·잘못된 자릿수는 해석하지 않습니다.</p>';
+      legend.innerHTML = ''; $('#zswFmt').textContent = '입력 오류 — 상태 해석 보류';
+      $('#zswIn').setAttribute('aria-invalid', 'true');
+      $('#zswTable').innerHTML = '';
       return;
     }
+    $('#zswIn').removeAttribute('aria-invalid');
     $('#zswFmt').textContent = '16# ' + v.toString(16).toUpperCase().padStart(4, '0') + ' · DEC ' + v + ' · BIN ' + v.toString(2).padStart(16, '0');
     bits.innerHTML = '';
     for (var i = 15; i >= 0; i--) {
