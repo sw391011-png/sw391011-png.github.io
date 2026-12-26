@@ -6,6 +6,7 @@
 - newyear/         : 새해 리셋 시즌 랜딩(기록템·정리수납템, 상품명 키워드로 모음)
 - samsung-sale/    : 삼성 세일 '진짜 싸졌나'(12월 기록 기준가 vs 현재가)
 - daiso-beauty/    : 다이소 5천원 뷰티 순위(주간 순위 뷰티 키워드 TOP 20, 품번·가격)
+- daiso-writing/   : 다이소 필사·문구 순위(주간 순위 문구 키워드 TOP 20, 품번·가격, 5개 미만이면 안 만듦)
 - guides/          : 비교/구매 가이드 8개(몰별 키워드 상품 최저가·중앙값 비교)
 - sitemap.xml      : 위에서 만든 모든 정적 페이지
 """
@@ -4356,6 +4357,161 @@ def daiso_beauty_page():
     DAISO_BEAUTY_DONE.update({"path": DAISO_BEAUTY_PATH, "count": len(rows), "top": top})
     return dict(DAISO_BEAUTY_DONE)
 
+
+# ── ✍️ 다이소 필사·문구 순위 (daiso-writing/) ─────────────────────
+# 다이소 주간 판매 순위에서 필사·문구 키워드 상품만 골라 품번·가격과 함께 모은다.
+# 숫자는 data/daiso.json 에서만. 오탐(개인정보 지우개=청소용, 붓펜 아이라이너=뷰티,
+# 립타투 스티커=뷰티)을 막으려고 대분류 '문구/팬시'인 상품만 쓴다.
+# 해당 상품이 5개 미만이면 페이지를 만들지 않는다(할일 규칙).
+DAISO_WRITING_PATH = "daiso-writing/"
+DAISO_WRITING_KEYWORDS = ("필사", "노트", "볼펜", "지우개", "샤프", "형광펜",
+                          "인덱스", "문진", "다이어리", "스티커", "메모", "연필",
+                          "펜", "마카")
+DAISO_WRITING_DONE = {}
+
+
+def daiso_writing_rows():
+    """다이소 주간 순위순 필사·문구 상품 TOP 20."""
+    try:
+        mall = data("daiso")
+    except (OSError, ValueError):
+        return []
+    products = mall.get("products") or {}
+    rows = []
+    for it in ((mall.get("tabs") or {}).get("weekly") or {}).get("items") or []:
+        prod = products.get(str(it.get("id")))
+        if not prod:
+            continue
+        name = str(prod.get("name") or "")
+        if not any(k in name for k in DAISO_WRITING_KEYWORDS):
+            continue
+        if (prod.get("category") or {}).get("large") != "문구/팬시":
+            continue
+        if any(k in name for k in ("개인 정보", "아이라이너", "아이브로우", "립타투", "립 타투")):
+            continue
+        price = num(prod.get("price"))
+        if price <= 0:
+            continue
+        rows.append({"id": str(it.get("id")), "p": prod, "price": price,
+                     "rank": num(it.get("rank")), "delta": it.get("delta")})
+        if len(rows) >= 20:
+            break
+    return rows
+
+
+def daiso_writing_page():
+    """다이소 필사·문구 순위 페이지(daiso-writing/). 상품이 5개 미만이면 만들지 않는다."""
+    rows = daiso_writing_rows()
+    if len(rows) < 5:
+        DAISO_WRITING_DONE.clear()
+        return {}
+    mall = data("daiso")
+    updated = (mall.get("meta") or {}).get("updatedAt") or ""
+    when = date_label(updated)
+    item_index = {(m["m"], m["id"]): m["path"] for m in ITEM_MADE}
+    trs = []
+    for i, r in enumerate(rows, 1):
+        prod = r["p"]
+        item_path = item_index.get(("daiso", r["id"]))
+        name = (link(item_path, prod["name"]) if item_path
+                else f'<a href="{app_url("daiso", "weekly", r["id"])}">{escape(prod["name"])}</a>')
+        official = source(prod["productUrl"], "공식 상품") if prod.get("productUrl") else ""
+        code = str((prod.get("extra") or {}).get("품번") or r["id"])
+        delta = r["delta"]
+        if isinstance(delta, (int, float)) and delta:
+            delta_text = f'{"▲" if delta > 0 else "▼"} {abs(int(delta))}'
+        else:
+            delta_text = "—"
+        photo = thumb_html(prod.get("image"), prod["name"], emoji="✍️",
+                           kind="rk-thumb--sm", eager=i <= 3)
+        trs.append(
+            f'<tr><td class="num">{i}</td>'
+            f'<td class="thumb">{photo}</td>'
+            f'<td>{name}'
+            + (f'<br><small>{official}</small>' if official else "")
+            + f'</td><td class="num">{escape(code)}</td>'
+            f'<td>{escape(str(prod.get("categoryText") or ""))}</td>'
+            f'<td class="num">{r["rank"]}위</td>'
+            f'<td class="num">{delta_text}</td>'
+            f'<td class="num">{won(r["price"])}</td></tr>')
+    top = rows[0]["p"]["name"]
+    title = f"다이소 필사 문구 순위 품번 TOP {len(rows)} — 가격 ({when} 기준) | 랭킹킹"
+    desc = (f"다이소 주간 판매 순위에서 필사노트·펜·지우개·다이어리 등 문구 상품 "
+            f"{len(rows)}개를 순위순으로 모았습니다. 품번과 현재 가격, 공식 상품 링크를 함께 "
+            f"정리했고 매일 갱신됩니다. 지금 문구 1위는 {top}입니다.")
+    faq = [
+        ("다이소 필사·문구 순위는 어떤 기준인가요?",
+         "다이소몰 공식 주간 판매 순위에서 상품명에 필사·노트·펜·볼펜·지우개·샤프·형광펜·"
+         "인덱스·문진·다이어리·스티커 등이 들어간 문구/팬시 상품만 골라, 주간 순위 순서대로 "
+         f"TOP {len(rows)}를 보여드립니다."),
+        ("품번은 어디에 쓰나요?",
+         "표의 품번을 다이소 매장 직원에게 보여주거나 다이소몰에서 검색하면 같은 상품을 바로 "
+         "찾을 수 있습니다. 매장마다 재고가 다르니 방문 전에 재고를 확인하세요."),
+        ("가격은 매일 바뀌나요?",
+         "랭킹킹이 매일 아침 다이소몰 순위를 다시 수집해 순위와 가격을 갱신합니다. "
+         "표시 가격은 수집 시점 기준이라 매장 가격과 다를 수 있습니다."),
+    ]
+    faq_html = ('<section class="ranking-section" id="faq"><h2>다이소 필사·문구 순위 자주 묻는 질문</h2>'
+                + "".join(f'<details><summary>{escape(q)}</summary><p>{escape(a)}</p></details>' for q, a in faq)
+                + '</section>')
+    content = (
+        '<section class="ranking-hero"><h1>✍️ 다이소 필사·문구 순위</h1>'
+        '<p><strong>다이소 필사·문구 순위, 품번과 가격을 한눈에</strong></p>'
+        f'<p>다이소 주간 판매 순위에서 필사·문구 상품 {len(rows)}개를 순위순으로 모았어요. '
+        '품번까지 적어 뒀으니 매장에서 바로 찾을 수 있어요.</p>'
+        f'<p class="rk-stats"><span><b>{len(rows)}</b>개 문구 상품</span>'
+        f'<span>문구 1위 <b>{escape(top)}</b></span>'
+        f'<span>갱신 <b>{escape((mall.get("meta") or {}).get("updatedLabel") or when)}</b></span></p>'
+        f'<p>기준: 다이소몰 공식 주간 판매 순위 · {escape((mall.get("meta") or {}).get("updatedLabel") or when)} 수집 · '
+        '가격은 수집 시점 표시가입니다. 매장 재고는 매장마다 달라요.</p>'
+        f'<p class="ranking-links">{link("malls/daiso.html", "다이소 인기순위")} · '
+        f'{link("daiso-code/", "다이소 품번 검색")} · '
+        f'{link("daiso-beauty/", "다이소 5천원 뷰티 순위")} · '
+        f'{link("total.html", "통합 랭킹 TOP 100")}</p></section>'
+        '<section class="ranking-section"><h2>다이소 필사·문구 TOP '
+        f'{len(rows)} (주간 순위순)</h2>'
+        '<p class="ranking-basis">순위는 다이소 전체 주간 판매 순위에서의 자리입니다. '
+        '표를 옆으로 밀면 품번·가격 열까지 볼 수 있어요.</p>'
+        '<div class="cmp-table cmp-table--photos"><table><thead><tr>'
+        '<th scope="col">문구 순위</th><th scope="col">사진</th><th scope="col">상품</th>'
+        '<th scope="col">품번</th><th scope="col">분류</th><th scope="col">주간 순위</th>'
+        '<th scope="col">순위 변동</th><th scope="col">가격</th>'
+        f'</tr></thead><tbody>{"".join(trs)}</tbody></table></div></section>'
+        '<section><h2>이렇게 보세요</h2>'
+        '<p>필사노트·펜·지우개처럼 자주 찾는 문구는 품절이 잦아서 순위가 자주 바뀝니다. '
+        '품번을 메모해 두면 매장에서 헤매지 않고, 공식 상품 링크에서 재고와 옵션을 먼저 '
+        '확인할 수 있어요.</p>'
+        f'<p>{link("daiso-code/", "다이소 품번 검색")} · {link("guide.html", "랭킹킹 구매 가이드")}</p></section>'
+        + faq_html
+    )
+    canonical = BASE + DAISO_WRITING_PATH
+    page(DAISO_WRITING_PATH, title, desc, content, ranking=True, jsonld=ld_json({
+        "@context": "https://schema.org",
+        "@graph": [
+            {"@type": "CollectionPage", "@id": canonical + "#page", "url": canonical,
+             "name": "다이소 필사·문구 순위", "description": desc, "inLanguage": "ko-KR",
+             "isPartOf": website_ref()},
+            {"@type": "BreadcrumbList", "@id": canonical + "#breadcrumb", "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": SITE, "item": BASE},
+                {"@type": "ListItem", "position": 2, "name": "다이소 필사·문구 순위", "item": canonical}]},
+            {"@type": "ItemList", "@id": canonical + "#items", "name": "다이소 필사·문구 상품",
+             "numberOfItems": len(rows),
+             "itemListElement": [
+                 {"@type": "ListItem", "position": i,
+                  "item": product_node(r["p"], canonical)}
+                 for i, r in enumerate(rows, 1)]},
+            {"@type": "FAQPage", "@id": canonical + "#faq",
+             "mainEntity": [
+                 {"@type": "Question", "name": q,
+                  "acceptedAnswer": {"@type": "Answer", "text": a}}
+                 for q, a in faq]},
+        ],
+    }))
+    LAST_MOD[DAISO_WRITING_PATH] = str(updated)[:10] or kst_now().date().isoformat()
+    DAISO_WRITING_DONE.clear()
+    DAISO_WRITING_DONE.update({"path": DAISO_WRITING_PATH, "count": len(rows), "top": top})
+    return dict(DAISO_WRITING_DONE)
+
 # ── 🧭 비교/구매 가이드 (guides/) ───────────────────────────────────
 # 몰 랭킹 데이터(data/*.json)에서 키워드가 맞는 상품만 모아 몰별로 나란히 비교한다.
 # 숫자는 데이터에서만 계산하고, 한쪽 몰 랭킹에 상품이 없으면 없다고 그대로 적는다.
@@ -5517,6 +5673,9 @@ def home():
     if DAISO_BEAUTY_DONE.get("path"):
         hub_rows.insert(3, (f"./{DAISO_BEAUTY_DONE['path']}",
                             "💄 다이소 5천원 뷰티 순위 — 품번·가격 TOP 20"))
+    if DAISO_WRITING_DONE.get("path"):
+        hub_rows.insert(3, (f"./{DAISO_WRITING_DONE['path']}",
+                            "✍️ 다이소 필사·문구 순위 — 품번·가격 TOP 20"))
     if GUIDES_DONE:
         hub_rows.insert(3, ("./guides/", "🧭 비교/구매 가이드 — 어디서 사는 게 좋을까?"))
     if TRAVEL_DONE.get("path"):
@@ -5545,6 +5704,10 @@ def home():
         season_links.append(
             f'<li><a href="./{DAISO_BEAUTY_DONE["path"]}"><b>💄 다이소 5천원 뷰티 순위</b> '
             f'<span>뷰티 상품 {DAISO_BEAUTY_DONE.get("count", 0)}개 · 품번·가격 매일 갱신</span></a></li>')
+    if DAISO_WRITING_DONE.get("path"):
+        season_links.append(
+            f'<li><a href="./{DAISO_WRITING_DONE["path"]}"><b>✍️ 다이소 필사·문구 순위</b> '
+            f'<span>문구 상품 {DAISO_WRITING_DONE.get("count", 0)}개 · 품번·가격 매일 갱신</span></a></li>')
     replace_block("SEASON-LINKS",
                   ('<section class="season-links" aria-labelledby="seasonTitle">\n'
                    '  <h2 id="seasonTitle">🎄 지금 열린 시즌 기획</h2>\n'
@@ -5639,6 +5802,8 @@ def home():
         paths.append(SAMSUNG_SALE_DONE["path"])
     if DAISO_BEAUTY_DONE.get("path"):
         paths.append(DAISO_BEAUTY_DONE["path"])
+    if DAISO_WRITING_DONE.get("path"):
+        paths.append(DAISO_WRITING_DONE["path"])
     if GUIDES_DONE:
         paths.append(GUIDES_PATH)
         paths += [g["path"] for g in GUIDES_DONE]
@@ -5710,6 +5875,7 @@ if __name__ == "__main__":
     newyear = newyear_page()    # 🌅 새해 리셋 랜딩(기록템·정리수납템)
     samsung_sale = samsung_sale_page()  # 📱 삼성 세일 기준가(samsung-sale/)
     daiso_beauty = daiso_beauty_page()  # 💄 다이소 5천원 뷰티 순위(daiso-beauty/)
+    daiso_writing = daiso_writing_page()  # ✍️ 다이소 필사·문구 순위(daiso-writing/)
     guides = guide_pages()  # 🧭 비교/구매 가이드(guides/)
     yearend = yearend_page()    # 📅 2026 연말 결산(12월 31일까지 갱신, 그 뒤 보관)
     rss_count = rss_feed()      # 📡 주간·시즌·최신 랭킹·비교 RSS
@@ -5728,6 +5894,7 @@ if __name__ == "__main__":
               + f" · [newyear] {newyear.get('count', 0)}개"
               + f" · [samsung-sale] {samsung_sale.get('count', 0)}개(싼 상품 {samsung_sale.get('cheaper', 0)}개)"
               + f" · [daiso-beauty] {daiso_beauty.get('count', 0)}개"
+              + f" · [daiso-writing] {daiso_writing.get('count', 0)}개"
               + f" · [guides] {len(guides)}개"
               + f" · [rss] {rss_count}개 항목"
               + (f" · [yearend] 내림 {yearend['drops']}·오름 {yearend['rises']}" if yearend.get("drops") is not None else "") 
