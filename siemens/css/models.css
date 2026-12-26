@@ -1,0 +1,1 @@
+#models-section .dict-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}#models-section .dict-card{border-top-color:var(--accent-primary)}

@@ -1,0 +1,4 @@
+(()=>{'use strict';const U=SiemensUI;const get=()=>Object.entries(window.PLC_LANGUAGES||{}).filter(([k])=>['LAD','FBD','SCL','STL'].includes(k));
+function openLanguageModal(k){U.modalItem(window.PLC_LANGUAGES?.[k])}
+function render(c){if(!c)return;c.innerHTML=U.sectionHead('💻 프로그래밍 언어','LAD · FBD · SCL · STL 비교 및 학습용 예시')+U.cards(get().map(([k,v])=>({...v,id:k,tagline:[v.tagline||v.korean,...Object.entries(v.supportedCPU||{}).map(([cpu,state])=>cpu+' '+(state===true?'✓ 지원':state===false?'✕ 미지원':'⚠ '+state))].join(' · ')})),x=>x.id)+U.comparison(window.PLC_LANGUAGES?.comparisons)+'<h3>상황별 추천</h3>'+U.detailList(U.items(window.PLC_LANGUAGES?.guide));c.onclick=e=>{const b=e.target.closest('[data-open]');if(b)openLanguageModal(b.dataset.open)}}
+window.SiemensLanguages={render,openLanguageModal,init:()=>render(U.$('languages-section'))};})();

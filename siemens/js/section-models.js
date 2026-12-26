@@ -1,0 +1,4 @@
+(()=>{'use strict';const U=SiemensUI;const families=()=>Object.entries(window.PLC_MODELS||{}).filter(([k,v])=>/^s7-/i.test(k)&&v&&typeof v==='object');
+function openFamilyModal(id){const f=window.PLC_MODELS?.[id];if(f)U.openModal(f.family||f.series||id,U.fields(f)+'<p class="dict-disclaimer">모델과 주문번호, 펌웨어·TIA 버전별로 확인하세요. 제조사 선정 문서를 우선합니다.</p>')}
+function render(c){if(!c)return;const f=families();c.innerHTML=U.sectionHead('🏭 PLC 종류','현행·레거시 비교, 모델별 사양과 선정 기준')+U.cards(f.filter(([k])=>['s7-1200','s7-1500'].includes(k)).map(([k,v])=>({...v,id:k,name:v.family||v.series||k})),x=>x.id)+U.comparison(window.PLC_MODELS?.comparisons)+'<h3>레거시 제품군</h3>'+U.cards(f.filter(([k])=>!['s7-1200','s7-1500'].includes(k)).map(([k,v])=>({...v,id:k,name:v.family||v.series||k})),x=>x.id);c.onclick=e=>{const b=e.target.closest('[data-open]');if(b)openFamilyModal(b.dataset.open)}}
+window.SiemensModels={render,openFamilyModal,init:()=>render(U.$('models-section'))};})();

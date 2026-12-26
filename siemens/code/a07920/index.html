@@ -24,53 +24,63 @@
 <link rel="icon" href="/siemens/icon-192.png">
 <link rel="apple-touch-icon" href="/siemens/icon-180.png">
 <style>
-:root{--bg:#0b0f14;--panel:#111820;--line:#243040;--tx:#e7edf5;--dim:#93a3b8;--acc:#f5a524;--teal:#00c2a8;--warn:#ff6b6b}
-@media(prefers-color-scheme:light){:root{--bg:#f7f9fc;--panel:#fff;--line:#dde5ef;--tx:#16202c;--dim:#5b6b7f;--acc:#b45309;--teal:#087f6d}}
+/* PLC 닥터 v3.4 — 정적 코드 페이지(/siemens/code/{코드}/) 공용 인라인 스타일.
+   앱(style.css)과 같은 딥 슬레이트 #0f172a · 시그니처 틸 #009999 토큰을 씁니다.
+   tools/build_card_pages.js 가 이 파일을 읽어 <style> 로 넣습니다. */
+:root{--bg:#0f172a;--panel:#1e293b;--panel2:#253549;--line:#2b3c53;--line2:#3d5270;--tx:#f1f5f9;--dim:#9db0c5;--faint:#71859b;--brand:#009999;--acc:#2dd4bf;--teal:#2dd4bf;--warn:#f87171}
+@media(prefers-color-scheme:light){:root{--bg:#f4f7fb;--panel:#fff;--panel2:#f1f5fa;--line:#d6e0eb;--line2:#bccbdb;--tx:#0f172a;--dim:#506178;--faint:#74879c;--brand:#00807c;--acc:#007f79;--teal:#007e79;--warn:#c62828}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.7 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
-.wrap{max-width:52rem;margin:0 auto;padding:1rem 1rem 4rem}
-a{color:var(--teal)}
-header.top{border-bottom:1px solid var(--line);padding:.8rem 1rem;position:sticky;top:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);z-index:5}
-header.top .in{max-width:52rem;margin:0 auto;display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
-header.top b{font-size:1.02rem}
-header.top a{text-decoration:none;color:var(--tx)}
-header.top .tag{font-size:.72rem;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:.1rem .5rem}
-h1{font-size:1.55rem;line-height:1.35;margin:.4rem 0 .2rem}
-.codes{display:flex;flex-wrap:wrap;gap:.4rem;margin:.6rem 0}
-.code{font:600 .95rem/1 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--panel);border:1px solid var(--line);border-radius:.5rem;padding:.42rem .6rem;color:var(--acc)}
-.sub{color:var(--dim);font-size:.92rem}
-.lead{font-size:1.06rem;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:.6rem;padding:.9rem 1rem;margin:1rem 0}
-h2{font-size:1.14rem;margin:1.8rem 0 .6rem;padding-bottom:.35rem;border-bottom:1px solid var(--line)}
-ul,ol{padding-left:1.25rem}
-li{margin:.3rem 0}
-table{width:100%;border-collapse:collapse;font-size:.92rem}
-th,td{text-align:left;padding:.5rem .55rem;border-bottom:1px solid var(--line);vertical-align:top}
-th{color:var(--dim);font-weight:600;font-size:.82rem}
-details{background:var(--panel);border:1px solid var(--line);border-radius:.6rem;padding:.6rem .8rem;margin:.8rem 0}
-summary{cursor:pointer;font-weight:600}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.7 Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:52rem;margin:0 auto;padding:1.1rem 1.1rem 4rem}
+a{color:var(--teal);text-underline-offset:2px}
+header.top{border-bottom:1px solid var(--line);padding:.65rem 1rem;position:sticky;top:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);z-index:5}
+header.top .in{max-width:52rem;margin:0 auto;display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+header.top b{font-size:1.05rem;font-weight:800}
+header.top a{text-decoration:none;color:var(--tx);min-height:40px;display:inline-flex;align-items:center}
+header.top .tag{font-size:.78rem;color:var(--dim);border:1px solid var(--line2);border-radius:999px;padding:.2rem .65rem}
+header.top .tag:hover{border-color:var(--brand);color:var(--acc)}
+h1{font-size:1.6rem;line-height:1.3;letter-spacing:-.02em;margin:.6rem 0 .2rem;font-weight:800;word-break:keep-all}
+.codes{display:flex;flex-wrap:wrap;gap:.4rem;margin:.7rem 0}
+.code{font:700 .95rem/1 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--brand) 16%,var(--panel));border:1px solid color-mix(in srgb,var(--brand) 45%,var(--line));border-radius:.5rem;padding:.45rem .65rem;color:var(--acc);white-space:nowrap}
+.sub{color:var(--dim);font-size:.95rem}
+.sub a{text-decoration:none}
+.lead{font-size:1.06rem;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--brand);border-radius:.7rem;padding:.95rem 1.05rem;margin:1rem 0}
+h2{font-size:1.12rem;margin:1.9rem 0 .6rem;padding-bottom:.4rem;border-bottom:1px solid var(--line);letter-spacing:-.01em}
+ul,ol{padding-left:1.3rem}
+li{margin:.32rem 0}
+table{width:100%;border-collapse:collapse;font-size:.93rem;background:var(--panel);border:1px solid var(--line);border-radius:.6rem;overflow:hidden}
+th,td{text-align:left;padding:.55rem .65rem;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child th,tr:last-child td{border-bottom:0}
+th{color:var(--dim);font-weight:700;font-size:.82rem}
+table tbody th{white-space:nowrap}
+details{background:var(--panel);border:1px solid var(--line);border-radius:.6rem;padding:.6rem .85rem;margin:.8rem 0}
+summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
 .quote{white-space:pre-wrap;font-size:.9rem;color:var(--dim);margin:.6rem 0 0}
 .warn{border-left:4px solid var(--warn);background:color-mix(in srgb,var(--warn) 10%,transparent);padding:.7rem .9rem;border-radius:.5rem;margin:1rem 0;font-size:.94rem}
-.meta{display:flex;flex-wrap:wrap;gap:.4rem .9rem;font-size:.85rem;color:var(--dim);margin:.5rem 0}
-.nav{display:flex;justify-content:space-between;gap:.6rem;margin:2rem 0 0;font-size:.92rem}
-.nav a{text-decoration:none;border:1px solid var(--line);border-radius:.5rem;padding:.5rem .7rem;display:inline-block}
-.btn{font:inherit;background:var(--panel);color:var(--tx);border:1px solid var(--line);border-radius:.5rem;padding:.5rem .8rem;cursor:pointer;margin:.4rem .3rem 0 0}
+.meta{display:flex;flex-wrap:wrap;gap:.4rem .5rem;font-size:.86rem;color:var(--dim);margin:.5rem 0}
+.meta span{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:.15rem .65rem}
+.nav{display:flex;justify-content:space-between;gap:.6rem;margin:2rem 0 0;font-size:.92rem;flex-wrap:wrap}
+.nav a{text-decoration:none;border:1px solid var(--line2);border-radius:.55rem;padding:.5rem .85rem;display:inline-flex;align-items:center;min-height:44px;background:var(--panel)}
+.nav a:hover{border-color:var(--brand);color:var(--acc)}
+.btn{font:inherit;font-weight:700;background:var(--brand);color:#fff;border:1px solid var(--brand);border-radius:.55rem;padding:.5rem .9rem;cursor:pointer;margin:.4rem .3rem 0 0;min-height:44px}
+.btn:hover{filter:brightness(1.08)}
 .rel{display:flex;flex-wrap:wrap;gap:.4rem}
-.rel a{font-size:.88rem;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:.28rem .6rem;background:var(--panel)}
-footer.f{border-top:1px solid var(--line);margin-top:2.5rem;padding-top:1rem;font-size:.85rem;color:var(--dim)}
-.shock{position:sticky;top:0;z-index:9;background:#3a1113;color:#ffe6e6;border-bottom:2px solid var(--warn);font-size:.86rem;font-weight:600;line-height:1.5;padding:.55rem 1rem;text-align:center}
-@media(prefers-color-scheme:light){.shock{background:#fff1f1;color:#7a1414}}
+.rel a{font-size:.88rem;text-decoration:none;border:1px solid var(--line2);border-radius:999px;padding:.32rem .7rem;background:var(--panel);min-height:36px;display:inline-flex;align-items:center}
+.rel a:hover{border-color:var(--brand);color:var(--acc)}
+footer.f{border-top:1px solid var(--line);margin-top:2.5rem;padding-top:1rem;font-size:.86rem;color:var(--dim)}
 footer.f a{margin-right:.9rem}
+.shock{position:sticky;top:0;z-index:9;background:#3a1113;color:#ffe6e6;border-bottom:2px solid #e5484d;font-size:.86rem;font-weight:600;line-height:1.5;padding:.55rem 1rem;text-align:center}
+@media(prefers-color-scheme:light){.shock{background:#fff1f1;color:#7a1414}}
 @media print{
   header.top,.nav,.btn,.rel,.no-print{display:none!important}
   body{background:#fff;color:#000}
   .lead,details,table,.code{border-color:#999}
   a{color:#000;text-decoration:underline}
   details{page-break-inside:avoid}
-  details[open] summary::after{content:""}
   h2{page-break-after:avoid}
 }
 </style>
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "TechArticle", "headline": "A07920 드라이브: 토크/속도 낮음(경고) — 지멘스 알람 한글 해석", "inLanguage": "ko", "url": "https://sw391011-png.github.io/siemens/code/a07920/", "description": "토크·속도가 감시 범위보다 낮습니다.", "about": [{"@type": "Thing", "name": "A07920"}, {"@type": "Thing", "name": "SINAMICS"}], "author": {"@type": "Organization", "name": "PLC 닥터"}, "publisher": {"@type": "Organization", "name": "PLC 닥터"}, "dateModified": "2026-12-16", "citation": ["https://cache.industry.siemens.com/dl/files/301/109782301/att_1033819/v1/G120_CU240BE-2_List_Manual_0920_en_US.pdf", "https://cache.industry.siemens.com/dl/files/911/99682911/att_863921/v1/S120_S150_List_Manual_LH1_0414_eng.pdf"]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "A07920은 무슨 뜻인가요?", "acceptedAnswer": {"@type": "Answer", "text": "A07920는 G120, S120에서 'Drive: Torque/speed too low'(드라이브: 토크/속도 낮음(경고))을 뜻합니다. 토크·속도가 감시 범위보다 낮습니다."}}]}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "PLC 닥터", "item": "https://sw391011-png.github.io/siemens/"}, {"@type": "ListItem", "position": 2, "name": "코드 전체 목록", "item": "https://sw391011-png.github.io/siemens/code/"}, {"@type": "ListItem", "position": 3, "name": "A07920", "item": "https://sw391011-png.github.io/siemens/code/a07920/"}]}]}</script><h2>한눈에 보기</h2><table><tbody><tr><th scope="row">알람 코드</th><td>A07920, A7920, 07920</td></tr><tr><th scope="row">적용 장비·공식 명칭</th><td>G120 · S120 · 공식 명칭: Drive: Torque/speed too low</td></tr><tr><th scope="row">메시지 클래스</th><td>Application/technological function faulted (17)</td></tr><tr><th scope="row">정지 반응</th><td>NONE</td></tr><tr><th scope="row">리셋</th><td>NONE</td></tr><tr><th scope="row">수록 매뉴얼</th><td>G120 — Drive: Torque/speed too low (p.887) / S120 — Drive: Torque/speed too low (p.2566)</td></tr></tbody></table>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "TechArticle", "headline": "A07920 드라이브: 토크/속도 낮음(경고) — 지멘스 알람 한글 해석", "inLanguage": "ko", "url": "https://sw391011-png.github.io/siemens/code/a07920/", "description": "토크·속도가 감시 범위보다 낮습니다.", "about": [{"@type": "Thing", "name": "A07920"}, {"@type": "Thing", "name": "SINAMICS"}], "author": {"@type": "Organization", "name": "PLC 닥터"}, "publisher": {"@type": "Organization", "name": "PLC 닥터"}, "dateModified": "2026-12-16", "citation": ["https://cache.industry.siemens.com/dl/files/301/109782301/att_1033819/v1/G120_CU240BE-2_List_Manual_0920_en_US.pdf", "https://cache.industry.siemens.com/dl/files/911/99682911/att_863921/v1/S120_S150_List_Manual_LH1_0414_eng.pdf"]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "A07920은 무슨 뜻인가요?", "acceptedAnswer": {"@type": "Answer", "text": "A07920는 G120, S120에서 'Drive: Torque/speed too low'(드라이브: 토크/속도 낮음(경고))을 뜻합니다. 토크·속도가 감시 범위보다 낮습니다."}}]}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "PLC 닥터", "item": "https://sw391011-png.github.io/siemens/"}, {"@type": "ListItem", "position": 2, "name": "코드 전체 목록", "item": "https://sw391011-png.github.io/siemens/code/"}, {"@type": "ListItem", "position": 3, "name": "A07920", "item": "https://sw391011-png.github.io/siemens/code/a07920/"}]}]}</script>
 </head>
 <body>
 <div class="shock" role="note">⚡ 감전 주의: 전원 차단 후 DC링크 커패시터 방전(최소 5분 이상 대기 및 잔류전압 확인) 전까지 단자 접촉 금지</div><header class="top"><div class="in"><a href="/siemens/"><b>PLC 닥터</b></a>
@@ -79,7 +89,7 @@ footer.f a{margin-right:.9rem}
 <a class="tag" href="/siemens/#view=dict">파라미터·용어</a>
 <a class="tag" href="https://eeelect.tistory.com/" target="_blank" rel="noopener">전기전기전기 블로그</a>
 </div></header>
-<div class="wrap"><p class="sub"><a href="/siemens/code/">코드 전체 목록</a> › 드라이브/모션 › A07920</p><h1>A07920 — 드라이브: 토크/속도 낮음(경고)</h1><div class="codes"><span class="code">A07920</span><span class="code">A7920</span><span class="code">07920</span></div><div class="sub">G120 · S120 · 공식 명칭: Drive: Torque/speed too low</div><div class="meta"><span>메시지 클래스: Application/technological function faulted (17)</span><span>정지 반응: NONE</span><span>리셋: NONE</span></div><div class="lead">토크·속도가 감시 범위보다 낮습니다.</div><h2>모델별 표기와 차이</h2><table><thead><tr><th>모델</th><th>공식 표기</th><th>쪽수</th><th>정지 반응 / 리셋</th></tr></thead><tbody><tr><td>V20</td><td colspan="3" style="color:var(--dim)">이 목록의 매뉴얼에는 같은 번호가 수록되어 있지 않습니다</td></tr><tr><td>G120C</td><td colspan="3" style="color:var(--dim)">이 목록의 매뉴얼에는 같은 번호가 수록되어 있지 않습니다</td></tr><tr><td>G120</td><td>Drive: Torque/speed too low</td><td>p.887</td><td>NONE / NONE</td></tr><tr><td>S120</td><td>Drive: Torque/speed too low</td><td>p.2566</td><td>NONE / NONE</td></tr><tr><td>S210</td><td colspan="3" style="color:var(--dim)">이 목록의 매뉴얼에는 같은 번호가 수록되어 있지 않습니다</td></tr><tr><td>V90</td><td colspan="3" style="color:var(--dim)">이 목록의 매뉴얼에는 같은 번호가 수록되어 있지 않습니다</td></tr></tbody></table><h2>공식 매뉴얼 원문(영어)</h2><details><summary>G120 — Drive: Torque/speed too low (p.887)</summary><div class="quote"><b>Cause</b>
+<div class="wrap"><p class="sub"><a href="/siemens/code/">코드 전체 목록</a> › 드라이브/모션 › A07920</p><h1>A07920 — 드라이브: 토크/속도 낮음(경고)</h1><div class="codes"><span class="code">A07920</span><span class="code">A7920</span><span class="code">07920</span></div><div class="sub">G120 · S120 · 공식 명칭: Drive: Torque/speed too low</div><div class="meta"><span>메시지 클래스: Application/technological function faulted (17)</span><span>정지 반응: NONE</span><span>리셋: NONE</span></div><div class="lead">토크·속도가 감시 범위보다 낮습니다.</div><h2>한눈에 보기</h2><table><tbody><tr><th scope="row">알람 코드</th><td>A07920, A7920, 07920</td></tr><tr><th scope="row">적용 장비·공식 명칭</th><td>G120 · S120 · 공식 명칭: Drive: Torque/speed too low</td></tr><tr><th scope="row">메시지 클래스</th><td>Application/technological function faulted (17)</td></tr><tr><th scope="row">정지 반응</th><td>NONE</td></tr><tr><th scope="row">리셋</th><td>NONE</td></tr><tr><th scope="row">수록 매뉴얼</th><td>G120 — Drive: Torque/speed too low (p.887) / S120 — Drive: Torque/speed too low (p.2566)</td></tr></tbody></table><h2>모델별 표기와 차이</h2><table><thead><tr><th>모델</th><th>공식 표기</th><th>쪽수</th><th>정지 반응 / 리셋</th></tr></thead><tbody><tr><td>V20</td><td colspan="3" style="color:var(--dim)">이 목록의 매뉴얼에는 같은 번호가 수록되어 있지 않습니다</td></tr><tr><td>G120C</td><td colspan="3" style="color:var(--dim)">이 목록의 매뉴얼에는 같은 번호가 수록되어 있지 않습니다</td></tr><tr><td>G120</td><td>Drive: Torque/speed too low</td><td>p.887</td><td>NONE / NONE</td></tr><tr><td>S120</td><td>Drive: Torque/speed too low</td><td>p.2566</td><td>NONE / NONE</td></tr><tr><td>S210</td><td colspan="3" style="color:var(--dim)">이 목록의 매뉴얼에는 같은 번호가 수록되어 있지 않습니다</td></tr><tr><td>V90</td><td colspan="3" style="color:var(--dim)">이 목록의 매뉴얼에는 같은 번호가 수록되어 있지 않습니다</td></tr></tbody></table><h2>공식 매뉴얼 원문(영어)</h2><details><summary>G120 — Drive: Torque/speed too low (p.887)</summary><div class="quote"><b>Cause</b>
 For p2193 = 1: The torque deviates from the torque/speed envelope characteristic (too low). For p2193 = 2: The speed signal from the external encoder (refer to p3230) deviates from the speed (r2169) (too low). See also: p2181 (Load monitoring response)</div><div class="quote"><b>Remedy</b>
 - check the connection between the motor and load. - adapt the parameterization corresponding to the load.</div></details><details><summary>S120 — Drive: Torque/speed too low (p.2566)</summary><div class="quote"><b>Cause</b>
 The torque deviates from the torque/speed envelope characteristic (too low). See also: p2181 (Load monitoring response)</div><div class="quote"><b>Remedy</b>

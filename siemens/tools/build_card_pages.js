@@ -93,16 +93,9 @@ function description(c, catLabel) {
 }
 
 function readStyle() {
-  // 기존 코드 페이지의 <style>을 그대로 재사용 (드라이브 페이지 중 하나)
-  for (const d of fs.readdirSync(CODE).sort()) {
-    const f = path.join(CODE, d, 'index.html');
-    if (!fs.existsSync(f)) continue;
-    const html = fs.readFileSync(f, 'utf8');
-    if (html.includes(MARK)) continue;
-    const m = html.match(/<style>[\s\S]*?<\/style>/);
-    if (m) return m[0];
-  }
-  throw new Error('기존 코드 페이지에서 <style>을 찾지 못했습니다');
+  // v3.4 리디자인: 공용 정적 코드 페이지 스타일(tools/code_page_style.css)을 그대로 넣는다.
+  const f = path.join(__dirname, 'code_page_style.css');
+  return '<style>\n' + fs.readFileSync(f, 'utf8').trim() + '\n</style>';
 }
 
 // ------------------------------------------------------------ page
