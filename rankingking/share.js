@@ -2,9 +2,16 @@
  * 카카오 JavaScript 키가 없어 카카오 SDK 대신 기기 공유 시트(Web Share API)를 엽니다.
  * 휴대폰에서는 공유 목록에서 카카오톡을 고르면 되고, 공유 시트가 없는 브라우저(PC 등)는 링크를 복사합니다. */
 (function () {
+  // 카테고리 이름은 고정 목록만 사용. 상품명·검색어·결과 유형·외부 UTM을 캠페인으로 보내지 않음.
+  var SHARE_SECTIONS = ["malls", "test", "drops", "top10", "weekly", "prices", "yearend",
+    "report", "gift", "compare", "daily-top1", "history", "archive", "daiso-category",
+    "daiso-beauty", "daiso-writing", "item", "season", "en", "ja", "guides", "coupon"];
   function sectionName(pathname) {
-    var seg = pathname.replace(/^\/+/, "").split("/")[0] || "home";
-    return seg.replace(/[^a-z0-9_-]/gi, "") || "home";
+    var parts = pathname.replace(/^\/+/, "").toLowerCase().split("/");
+    if (parts[0] !== "rankingking" && parts[0] !== "daiso") return "other";
+    var section = parts[1] || "home";
+    if (section === "index.html") return "home";
+    return SHARE_SECTIONS.indexOf(section) !== -1 || section === "home" ? section : "other";
   }
   function pageUrl(method) {
     var c = document.querySelector('link[rel="canonical"]');
@@ -23,8 +30,9 @@
   }
   function track(method) {
     try {
-      if (typeof window.gtag === "function") {
-        window.gtag("event", "share", { method: method, content_type: "page" });
+      // visit.js의 옵트아웃 및 first-party-only 정책을 우회하지 않음.
+      if (typeof window.rkTrack === "function") {
+        window.rkTrack("share", { method: method, content_type: "page" });
       }
     } catch (e) { /* 집계가 공유를 막지 않도록 */ }
   }
