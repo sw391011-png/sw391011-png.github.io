@@ -9,7 +9,7 @@ import {
   getMarkets, getTickers, getCandles, getFx, getFearGreed, getUsdPrices,
   getBithumbCandles, getBithumbAll, getAllKrwTickers, getGlobal, pruneCache, aggregate,
   getOkxFutures, getOkxLiquidations, setPreferredSource, getPreferredSource, primaryDomestic,
-  getOtherTicker, subscribeApiHealth, getApiHealth, getApiStats
+  getOtherTicker, subscribeApiHealth, getApiHealth, getApiStats, fetchScheduled
 } from './js/api.js?v=1.0.45';
 import {
   rsi, macd, bollinger, atr, trendOf, volumeRatio, percentile, classifyVolume,
@@ -18,7 +18,7 @@ import {
 import { TerminalChart } from './js/chart.js?v=1.0.45';
 import { ProTerminalChart } from './js/funnest-chart.js?v=1.0.45';
 import { BTC_HOLDERS, HOLDER_CATS, BTC_SUPPLY_CAP } from './js/holders.js?v=1.0.45';
-import { TradeDesk } from './js/trade.js?v=1.0.45';
+import { TradeDesk } from './js/trade.js?v=1.0.46';
 
 /* ---------- 상수 ---------- */
 const BASE_COINS = ['BTC', 'ETH', 'XRP', 'DOGE', 'XLM', 'A', 'SOL'];
@@ -76,6 +76,7 @@ const state = {
   chartFallback: false,
   chartStale: false,
   lastTickAt: 0,
+  tickerSnapshot: false, tickerSnapshotAt: 0, tickerMixed: false, tickerOfflineSnapshot: false, alertTickers: new Map(),
   tickerSource: 'bithumb',
   tickerFallback: false,
   tickerStale: false,
@@ -207,6 +208,33 @@ function drawSpark(cv) {
   TerminalChart.sparkline(cv, m.spark, color, null);
 }
 function tickerOf(sym) { return state.tickers.get('KRW-' + sym) || null; }
+function snapshotStamp(at) {
+  if (!at) return '—';
+  const parts=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(at));
+  return parts+' KST';
+}
+function quoteBasis() {
+  if (state.tickerSnapshot) return `${state.tickerOfflineSnapshot?'오프라인 스냅샷':state.tickerStale?'지연 스냅샷':'스냅샷'}${state.tickerMixed?' + 직접 API':''} · 업데이트 ${snapshotStamp(state.tickerSnapshotAt)} (10분 수집, 지연 가능)`;
+  return `${state.tickerStale?'지연(캐시)':'실시간 API'} · ${sourceName(state.tickerSource)}${state.tickerFallback?'(대체)':''} · ${snapshotStamp(state.lastTickAt)}`;
+}
+window.CryptoExistingPrice = function(sym){
+  const t=tickerOf(sym);
+  if(!t || !Number.isFinite(t.price) || t.price<=0 || !t.fetchedAt || t.offline || t.stale) return null;
+  const limit=t.snapshot?20*60000:120000;
+  if(Date.now()-t.fetchedAt>limit)return null;
+  return {price:t.price,source:t.source,updated_at:new Date(t.fetchedAt).toISOString(),snapshot:!!t.snapshot,label:sourceName(t.source)+(t.snapshot?' 스냅샷':' 직접 API')};
+};
+window.CryptoFetchScheduled = (url) => fetchScheduled(url,{priority:1,retries:0,timeout:8000,failFast:true});
+window.CryptoOpenChart = function(sym){
+  if(typeof sym==='string'&&/^[A-Z0-9]{1,12}$/.test(sym)) selectCoin(sym,{scroll:true,gotoChart:true});
+};
+window.addEventListener('crypto:metrics', (event)=>{
+  const f=event.detail?.fng;
+  if(f) state.fng={now:{value:f.current,label:f.classification},history:f.history.map(x=>({value:x.value,t:x.timestamp,label:x.classification||f.classification})),at:f.observedAt,stale:false};
+  else state.fng=null;
+});
+window.addEventListener('crypto:portfolio-change',()=>{if(state.booted)refreshTickers();});
+
 
 /** 24h 등락률: 거래소 시세 우선, 없으면 같은 거래소(빗썸) 시간봉에서 계산한 값 */
 function changeOf(sym) {
@@ -269,7 +297,8 @@ function setLive(kind, detail) {
   if (!el) return;
   const src = state.tickerSource ? sourceName(state.tickerSource) : '';
   let text = STATE_LABEL[kind] || kind;
-  if (kind === 'ok' && src) text = `정상·${src}`;
+  if (state.tickerSnapshot && kind !== 'connecting') text = state.tickerOfflineSnapshot || kind === 'offline' ? '오프라인 스냅샷' : state.tickerStale ? '지연 스냅샷' : '스냅샷';
+  else if (kind === 'ok' && src) text = `정상·${src}`;
   else if (kind === 'fallback' && src) text = `대체·${src}`;
   else if (kind === 'stale' && src) text = `지연·${src}`;
   else if (kind === 'offline') text = '오프라인';
@@ -283,6 +312,7 @@ function liveDetailText() {
   const kind = state.liveKind;
   const src = sourceName(state.tickerSource);
   const at = fmtStamp(state.lastTickAt);
+  if (state.tickerSnapshot) return quoteBasis()+' · 스냅샷은 현재 체결가가 아니며 실시간 알림 판단에 사용하지 않습니다.';
   if (kind === 'ok') return `${src} 시세 ${at} 기준 · 자동 갱신 ${state.autoInt}초`;
   if (kind === 'stale') return `마지막 시세 갱신 ${at} · 지연 표시 중`;
   if (kind === 'fallback') return `업비트 요청 한도로 ${src} 시세로 대체 · ${at} 기준`;
@@ -294,6 +324,7 @@ function refreshLiveBadge() {
   if (!navigator.onLine) { setLive('offline'); return; }
   if (!state.lastTickAt) { if (state.liveKind !== 'connecting') setLive('connecting'); return; }
   const age = Date.now() - state.lastTickAt;
+  if (state.tickerSnapshot) { if(state.tickerOfflineSnapshot||state.tickerStale||Date.now()-state.tickerSnapshotAt>20*60000)setLive('stale',quoteBasis()); else setLive('fallback',quoteBasis()); return; }
   if (state.tickerFallback) { setLive('fallback'); return; }
   if (state.tickerStale || age > 45000) {
     if (state.tickerSource === 'bithumb' && age <= 45000) setLive('ok');
@@ -332,10 +363,15 @@ function initTrade() {
   trade = new TradeDesk({
     getSelected: () => state.selected,
     priceOf: (sym) => { const t = tickerOf(sym); return t && Number.isFinite(t.price) ? t.price : null; },
+    alertPriceOf: (sym) => { const t=state.alertTickers.get('KRW-'+sym); return t&&!t.snapshot&&!t.stale&&t.fetchedAt&&Date.now()-t.fetchedAt<=45000&&Number.isFinite(t.price)?t.price:null; },
     nameOf: (sym) => coinName(sym),
     bars: () => state.chartBars,
     setGuides: (guides) => chart.setGuides(guides),
-    getTickInfo: () => ({ lastTickAt: state.lastTickAt, intervalSec: state.autoInt || 10 })
+    getTickInfo: () => {
+      const active=trade?.alerts?.filter(a=>!a.firedAt)||[];
+      const times=active.map(a=>{const t=state.alertTickers.get('KRW-'+a.sym);return t&&!t.stale&&t.fetchedAt&&Date.now()-t.fetchedAt<=45000?t.fetchedAt:0});
+      return {lastTickAt:times.length&&times.every(Boolean)?Math.min(...times):0,intervalSec:state.autoInt||10};
+    }
   });
   trade.init();
 }
@@ -497,7 +533,7 @@ function renderWatch() {
   const st = $('#watchStamp');
   if (st) {
     st.textContent = state.lastTickAt
-      ? `${sourceName(state.tickerSource)}${state.tickerFallback ? '(대체)' : ''} · ${fmtStamp(state.lastTickAt)}`
+      ? quoteBasis()
       : '불러오는 중';
   }
   balanceWatchGrid();
@@ -535,17 +571,17 @@ function updateMarketBar() {
   ['BTC', 'ETH'].forEach((sym) => {
     const chip = $(sym === 'BTC' ? '#chipBtc' : '#chipEth');
     const t = tickerOf(sym);
-    if (!t) return;
+    if (!t) {chip.querySelector('[data-price]').textContent='—';chip.querySelector('[data-change]').textContent='—';return;}
     chip.querySelector('[data-price]').textContent = fmtPrice(t.price) + '원';
     const c = chip.querySelector('[data-change]');
     const ch = changeOf(sym);
     c.textContent = fmtPct(ch);
     c.className = 'mkt-sub ' + pctClass(ch);
-    chip.title = `${sourceName(t.source)}${t.fallback ? '(대체)' : ''} · ${fmtStamp(t.fetchedAt || state.lastTickAt)} 기준`;
+    chip.title = `${sourceName(t.source)}${t.fallback ? '(대체)' : ''}${t.snapshot?' 스냅샷':''}${t.stale?' · 지연':''} · ${snapshotStamp(t.fetchedAt || state.lastTickAt)} 기준`;
   });
 
   const fng = state.fng;
-  if (fng) {
+  if (fng && !window.CryptoMetrics) {
     $('#chipFng [data-value]').textContent = String(fng.now.value);
     const cls = fng.now.value >= 55 ? 'up' : fng.now.value <= 45 ? 'down' : '';
     $('#chipFng [data-value]').className = 'mkt-value ' + cls;
@@ -561,6 +597,7 @@ function updateMarketBar() {
   }
 
   const k = kimchiOf('BTC');
+  if(!window.CryptoMetrics){
   const kVal = $('#chipKimchi [data-value]');
   const kSub = $('#chipKimchi [data-label]');
   if (k) {
@@ -571,6 +608,7 @@ function updateMarketBar() {
   } else {
     kVal.textContent = '—';
     kSub.textContent = '해외가·환율 대기';
+  }
   }
 
   updateMarketChips();
@@ -1376,7 +1414,7 @@ function renderScanner() {
   const basisEl = $('#scannerBasis');
   if (basisEl) basisEl.textContent = `빗썸 ${basis}`;
   const qb = $('#scannerQuoteBasis');
-  if (qb) qb.textContent = `${sourceName(state.tickerSource)}${state.tickerFallback ? '(대체)' : ''}`;
+  if (qb) qb.textContent = quoteBasis();
   const fc = $('#scannerFoldCount');
   if (fc) fc.textContent = `${rows.length}개`;
   const note = $('#scannerNote');
@@ -1614,7 +1652,7 @@ function updateAnalysis(bars, tf) {
   }
 
   /* 공포·탐욕 */
-  if (fng) {
+  if (fng && !window.CryptoMetrics) {
     $('#fngValue').textContent = `${fng.now.value} · ${fngLabel(fng.now.label).ko}${fng.stale ? ' (지연)' : ''}`;
     $('#fngNeedle').style.left = `${Math.max(2, Math.min(98, fng.now.value))}%`;
     $('#fngHistory').innerHTML = fng.history.map((d) => {
@@ -1653,42 +1691,70 @@ async function loadMtf(sym) {
 }
 
 /* ---------- 시세 ---------- */
-async function refreshTickers({ force = false } = {}) {
-  const extra = trade ? trade.extraSymbols() : [];
-  const markets = [...new Set([...state.watch, ...extra])].map((s) => 'KRW-' + s);
-  try {
-    const map = await getTickers(markets, state.marketMap);
-    if (!map || !map.size) throw new Error('시세 없음');
+// Render available snapshot rows immediately; absent symbols may still await direct API.
+function applyTickerView(map,markets,partial=false){
+  if(partial){
+    map.forEach((v,k)=>state.tickers.set(k,v));
+    state.tickerSource=map.source||state.tickerSource;state.tickerFallback=!!map.fallback;
+    state.tickerStale=!!map.stale;state.tickerSnapshot=!!map.snapshot;
+    state.tickerSnapshotAt=map.snapshotAt||0;state.tickerMixed=!!map.mixed;state.tickerOfflineSnapshot=!!map.offline;
+    state.lastTickAt=map.fetchedAt||state.lastTickAt;
+    refreshLiveBadge();state.watch.forEach(sym=>{patchWatchRow(sym);patchScannerRow(sym)});
+    updateMarketBar();updateChartHeader();
+    const stamp=$('#watchStamp');if(stamp)stamp.textContent=quoteBasis();
+    window.CryptoPortfolio?.refresh?.();return;
+  }
+    for(const m of markets){if(!map.has(m)&&state.tickers.has(m)){const old=state.tickers.get(m);state.tickers.set(m,{...old,stale:true});}}
     map.forEach((v, k) => state.tickers.set(k, v));
     state.tickerSource = map.source || (map.values().next().value?.source) || 'bithumb';
     state.tickerFallback = !!map.fallback;
     state.tickerStale = !!map.stale;
+    state.tickerSnapshot = !!map.snapshot; state.tickerSnapshotAt=map.snapshotAt||0; state.tickerMixed=!!map.mixed; state.tickerOfflineSnapshot=!!map.offline;
     state.failures = 0;
-    state.lastTickAt = Date.now();
+    state.lastTickAt = map.fetchedAt || Math.min(...[...map.values()].map(t=>t.fetchedAt||Date.now()));
     refreshLiveBadge();
     state.watch.forEach((sym) => { patchWatchRow(sym); patchScannerRow(sym); });
     updateMarketBar();
     updateChartHeader();
     const st = $('#watchStamp');
-    if (st) st.textContent = `${sourceName(state.tickerSource)}${state.tickerFallback ? '(대체)' : ''} · ${fmtStamp(state.lastTickAt)}`;
+    if (st) st.textContent = quoteBasis();
     const su = $('#statusUpdate');
-    if (su) su.textContent = `업데이트 ${fmtStamp(state.lastTickAt)}`;
+    if (su) su.textContent = quoteBasis();
     const ss = $('#statusSource');
-    if (ss) ss.textContent = `출처 ${sourceName(state.tickerSource)}${state.tickerFallback ? '(대체)' : ''} · 차트 ${sourceName(state.chartSource)}${state.chartFallback ? '(대체)' : ''}`;
+    if (ss) ss.textContent = `출처 ${quoteBasis()} · 차트 ${sourceName(state.chartSource)}${state.chartFallback ? '(대체)' : ''}`;
+ }
+async function refreshTickers({ force = false } = {}) {
+  const extra = trade ? trade.extraSymbols() : [];
+  const portfolio = window.CryptoPortfolio?.symbols?.() || [];
+  const markets = [...new Set([...state.watch, ...extra, ...portfolio, state.selected])].map((s) => 'KRW-' + s);
+  try {
+    const map = window.CryptoSnapshot ? await window.CryptoSnapshot.loadTickers(markets, state.marketMap, state.sourcePref, getTickers, {force,onPartial:map=>applyTickerView(map,markets,true)}) : await getTickers(markets, state.marketMap);
+    if (!map || !map.size) throw new Error('시세 없음');
+    applyTickerView(map,markets);
     // 캔들과 같은 거래소 시세일 때만 마지막 봉을 실시간으로 갱신(거래소 혼합 방지)
     if (chart && state.chartBars.length) {
       const t = tickerOf(state.selected);
-      if (t && t.source === state.chartSource && !state.chartStale && chart.symbol === state.selected && chart.tf === state.tf) {
+      if (t && !t.snapshot && !t.stale && t.source === state.chartSource && !state.chartStale && chart.symbol === state.selected && chart.tf === state.tf) {
         chart.updateLastPrice(t.price);
         renderLegend();
       }
     }
     if (state.chartBars.length) updateRefStrip(state.chartBars, state.tf);
     updateCompare();
-    if (trade) trade.onTick();
+    // Existing threshold alerts must use recent directly fetched quotes, never a 10-minute snapshot.
+    if (trade) {
+      state.alertTickers = new Map([...map].filter(([,v])=>!v.snapshot&&!v.stale));
+      const alertMarkets=[...new Set(trade.alerts.filter(a=>!a.firedAt).map(a=>'KRW-'+a.sym))].filter(m=>!state.alertTickers.has(m));
+      if(alertMarkets.length) { try { const live=await getTickers(alertMarkets,state.marketMap); if(!live.stale)live.forEach((t,m)=>state.alertTickers.set(m,t)); } catch(e){} }
+      trade.onTick();
+    }
+    window.CryptoPortfolio?.refresh?.();
     if ($('#statusModal') && !$('#statusModal').hidden) renderStatusSheet();
   } catch (e) {
     state.failures++;
+    state.alertTickers.clear();
+    state.tickers.forEach((t,m)=>state.tickers.set(m,{...t,stale:true}));
+    window.CryptoPortfolio?.refresh?.();
     if (!navigator.onLine) setLive('offline');
     else if (state.failures > 2) setLive('stale', '시세 갱신이 지연되고 있습니다. 자동으로 다시 시도합니다.');
     else setLive('stale', '시세 갱신에 실패해 마지막 값을 유지합니다. 자동으로 다시 시도합니다.');
@@ -1697,8 +1763,8 @@ async function refreshTickers({ force = false } = {}) {
 
 /* ---------- 부가 데이터 ---------- */
 async function loadExtras() {
-  try { state.fx = await getFx(); } catch (e) { /* noop */ }
-  try { state.fng = await getFearGreed(); } catch (e) { /* noop */ }
+  try { const snap=await window.CryptoSnapshot?.load?.();const f=snap?.fx;const at=Date.parse(f?.updated_at);if(Number.isFinite(f?.usd_krw)&&f.usd_krw>0&&Number.isFinite(at)&&Date.now()-at<=48*3600000&&at<=Date.now()+60000)state.fx={rate:f.usd_krw,at,source:'open.er-api',stale:Date.now()-at>24*3600000};else state.fx=await getFx(); } catch(e){}
+  if(!window.CryptoMetrics)try { state.fng = await getFearGreed(); } catch (e) { /* noop */ }
   await refreshUsd();
   updateMarketBar();
   updateCompare();
@@ -1772,6 +1838,7 @@ function applyUrlParams() {
   }
   const view = params.get('view');
   if (view && MVIEWS.includes(view)) state.mview = view;
+  if(params.get('tab')==='portfolio'&&trade){trade.setTab('portfolio');state.mview='trade';}
   if (coin && /^[A-Z0-9]{1,12}$/.test(coin)) {
     state.selected = coin;
     if (!state.watch.includes(coin)) { state.watch.unshift(coin); saveWatch(); }
@@ -1895,7 +1962,7 @@ function renderStatusSheet() {
   const add = (label, kind, source, at, note = '') => rows.push({ label, kind, source, at, note });
   const fresh = (at, limitMs) => (at ? (now - at > limitMs ? 'stale' : 'ok') : 'idle');
 
-  add('관심종목 시세', state.liveKind, state.tickerSource ? `${sourceName(state.tickerSource)}${state.tickerFallback ? ' (대체)' : ''}` : '—', state.lastTickAt,
+  add('관심종목 시세', state.liveKind, state.tickerSource ? quoteBasis() : '—', state.lastTickAt,
     state.tickerStale ? '마지막 정상값(지연)' : `자동 갱신 ${state.autoInt ? state.autoInt + '초' : '꺼짐'}`);
   add('차트 캔들', state.chartStale ? 'stale' : state.chartFallback ? 'fallback' : (state.chartBars.length ? 'ok' : 'idle'), sourceName(state.chartSource),
     state.chartAt, state.chartStale ? '마지막 정상 캔들 표시 중' : (TF_LABEL[state.tf] || state.tf));
@@ -2338,6 +2405,7 @@ async function boot() {
   initChart();
   bindEvents();
   initTrade();
+  if(window.CryptoMetrics && $('#legacyFngCard')) $('#legacyFngCard').hidden=true;
   applyUrlParams();
   syncMobileFolds();
   document.body.dataset.mview = state.mview;
