@@ -5642,6 +5642,7 @@ def home():
         ("./drops/", "📉 오늘 가격 내린 상품 — 어제보다 싸진 랭킹 상품 매일 모음"),
         ("./top10/daiso.html", "다이소 인기템 TOP 10 — 가격·후기·7일 가격 변화"),
         ("./top10/oliveyoung.html", "올리브영 인기템 TOP 10 — 7일 전 순위와 비교"),
+        ("./top10/", "🔟 몰별 인기템 TOP 10 모음 — 무신사·컬리·카카오 선물하기·다이소 천원템 등"),
         ("./weekly/", "이번 주 가격 내린 상품·새로 뜬 상품"),
     ] + ([build_monthly.home_row()] if build_monthly.home_row() else []) + [
         ("./cvs/", "🏪 편의점 행사상품 랭킹 — CU·세븐일레븐·이마트24 1+1·2+1"),
@@ -5751,7 +5752,7 @@ def home():
         for _np in ("en/", "ja/", "daiso-code/", "daiso-category/", "car-rank/", "daily-top1/", "daiso-checklist/", "test/", "test/pick.html", "gift/"):
             LAST_MOD.setdefault(_np, new_pages_day)
     paths += GIFT_PATHS   # 🎁 예산별 선물 추천 5장(상품이 충분해 색인하는 페이지만)
-    paths += TOP10_PATHS  # 🔟 몰별 인기템 TOP 10(다이소·올리브영)
+    paths += TOP10_PATHS  # 🔟 몰별 인기템 TOP 10, 다이소 가격대별, 모아 보기(top10/)
     paths += DROPS_PATHS  # 📉 오늘 가격 내린 상품
     paths += MONTHLY_PATHS  # 📈 월별 가격 기록(2027년 1월 8일께부터)
     paths += [p for p in OUTPUT if p.startswith("malls/")]
