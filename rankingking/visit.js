@@ -159,7 +159,15 @@
       if (!a) return;
       var u;
       try { u = new URL(a.href, location.href); } catch (err) { return; }
-      if (!/^https?:$/.test(u.protocol) || u.hostname === location.hostname) return;
+      if (!/^https?:$/.test(u.protocol)) return;
+      if (u.origin === location.origin && /^\/rankingking\/test\/(?:index\.html)?$/.test(u.pathname)) {
+        // GA4가 켜진 일반 페이지에서만 테스트 입구 클릭을 집계.
+        // 유형·응답·쿼리·사용자 값 없음. 테스트 페이지 자체는 first-party-only 유지.
+        var home = /^\/rankingking\/(?:index\.html)?$/.test(path);
+        track("quiz_entry_click", { entry: home ? "home" : "other" });
+        return;
+      }
+      if (u.hostname === location.hostname) return;
       var mall = mallOfHost(u.hostname);
       if (!mall) return;
       var card = a.closest("li, article, .card, .ranking-row, tr");
