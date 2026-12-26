@@ -244,13 +244,22 @@
   function briefText() {
     const sorted = sortIssues(model.issues).filter((x) => x.state !== '완료');
     const lines = ['[교대 인수인계] ' + metaLine()];
+    if (model.sample) lines.push('※ 예시 기록입니다. 실제 인계 내용으로 바꿔 주세요.');
     if (!sorted.length) {
       lines.push('미완료 인계 항목 없음');
     } else {
       for (const x of sorted) {
         lines.push('• ' + (x.title.trim() || '제목 미입력') + ' [' + x.state + (x.priority ? '·우선' : '') + ']');
-        if (x.next) lines.push('  → ' + x.next.replace(/\n+/g, ' '));
-        else if (x.action) lines.push('  → ' + x.action.replace(/\n+/g, ' '));
+        const oneLine = (value) => String(value ?? '').trim().replace(/\s+/g, ' ');
+        const next = oneLine(x.next);
+        const action = oneLine(x.action);
+        const owner = oneLine(x.owner);
+        const due = oneLine(fmt('due', x.due ?? ''));
+        if (action) lines.push('  조치 및 현재 상태: ' + action);
+        lines.push('  다음 조 확인: ' + (next || '미입력'));
+        if (owner || due) {
+          lines.push('  ' + [owner && ('다음 담당: ' + owner), due && ('확인 기한: ' + due)].filter(Boolean).join(' · '));
+        }
       }
       lines.push('', '미완료 ' + sorted.length + '건 · 우선 확인 ' + sorted.filter((x) => x.priority).length + '건');
     }
