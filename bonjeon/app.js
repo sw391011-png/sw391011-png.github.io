@@ -104,7 +104,7 @@
   const goalOf = (item) => {
     if (num(item.targetAmount) > 0) {
       const nc = netCostOf(item);
-      return clamp(Math.max(1, Math.ceil(nc / num(item.targetAmount))), 1, 99999);
+      return Math.max(1, Math.ceil(nc / num(item.targetAmount)));
     }
     return item.target;
   };
@@ -383,7 +383,7 @@
     const nc = netCostOf(item);
 
     let hint;
-    if (done) hint = '본전 달성! 앞으로 쓰는 만큼이 이득이에요';
+    if (done) hint = '목표 달성! 사용 기록을 계속 남겨 보세요';
     else if (uses === 0) hint = '아직 사용 기록이 없어요 · 첫 +1을 눌러 보세요';
     else hint = `본전까지 ${rem}회 남았어요`;
 
@@ -511,7 +511,7 @@
     const hint = $('[data-hint]', card);
     if (hint) {
       hint.innerHTML = `<span class="dot" aria-hidden="true"></span>${
-        done ? '본전 달성! 앞으로 쓰는 만큼이 이득이에요'
+        done ? '목표 달성! 사용 기록을 계속 남겨 보세요'
         : uses === 0 ? '아직 사용 기록이 없어요 · 첫 +1을 눌러 보세요'
         : `본전까지 ${remaining(item)}회 남았어요`}`;
     }
@@ -634,7 +634,7 @@
     return Array.from(map.values())
       .map(g => ({
         ...g,
-        cost: item.price / (g.lastIndex + 1),
+        cost: netCostOf(item) / (g.lastIndex + 1),
         date: new Date(g.key + 'T12:00:00'),
       }))
       .sort((a, b) => b.key.localeCompare(a.key));
@@ -649,15 +649,14 @@
     const lnMax = Math.log(maxN);
     const xOf = (n) => padL + ((W - padL - padR) * (lnMax === 0 ? 0 : Math.log(n) / lnMax));
     const yOf = (n) => {
-      // 1회당 비용(price/n)이라 로그 눈금에서 두 점 사이를 고르게 나눈 곡선이 돼요
-      const t = Math.log(n) / Math.log(maxN); // 0 at first use → 1 at max
-      return padT + (H - padT - padB) * clamp(t, 0, 1);
+      // 횟수는 로그 눈금, 세로축은 실제 1회당 비용의 선형 비율.
+      return padT + (H - padT - padB) * (price ? 1 - 1 / n : 1);
     };
 
     const pts = [];
     const steps = 64;
     for (let i = 0; i <= steps; i++) {
-      const n = 1 + (maxN - 1) * (i / steps);
+      const n = Math.exp(lnMax * i / steps);
       pts.push([xOf(n), yOf(n)]);
     }
     const line = pts.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
@@ -689,7 +688,7 @@
           <circle cx="${xOf(1).toFixed(1)}" cy="${yOf(1).toFixed(1)}" r="3.2" fill="#3182f6" />
         </svg>
         <div class="chart-legend">
-          <span><i style="background:#3182f6"></i>사용할수록 1회당 비용</span>
+          <span><i style="background:#3182f6"></i>1회당 비용 (횟수 로그 눈금)</span>
           ${uses
             ? `<span><i style="background:#f5a623"></i>지금 ${uses.toLocaleString('ko-KR')}회 · ${won(perUse(item))}</span>`
             : `<span><i style="background:#f5a623"></i>목표 ${goal.toLocaleString('ko-KR')}회면 ${won(price / goal)}</span>`}
@@ -740,7 +739,7 @@
         <div>
           <span class="dh-label">지금 1회당 비용</span>
           <strong class="dh-value">${won(cost)}</strong>
-          <span class="dh-down${uses ? '' : ' muted'}">${uses ? `${nc !== item.price ? '실질 비용' : '구매가'} 대비 ${(100 - (cost / Math.max(1, nc)) * 100).toFixed(1)}% 절감` : '아직 사용 기록이 없어요'}</span>
+          <span class="dh-down${uses ? '' : ' muted'}">${uses ? (nc ? `${nc !== item.price ? '실질 비용' : '구매가'} 대비 ${(100 - (cost / nc) * 100).toFixed(1)}% 절감` : '추정 실질 비용 0원') : '아직 사용 기록이 없어요'}</span>
         </div>
         <div class="dh-ring" role="img" aria-label="본전 달성률 ${Math.round(pct)}퍼센트">
           <svg viewBox="0 0 74 74" width="74" height="74" aria-hidden="true">
@@ -805,7 +804,7 @@
                 <span class="log-date">${g.date.getMonth() + 1}월 ${g.date.getDate()}일 <small>${WEEKDAYS[g.date.getDay()]}</small></span>
                 <span class="log-right">
                   <span class="log-count">${g.count}회</span>
-                  <span class="log-cost">1회당 ${won(g.cost)}</span>
+                  <span class="log-cost">현재 비용 기준 1회당 ${won(g.cost)}</span>
                 </span>
               </li>`).join('')}
           </ul>
@@ -985,7 +984,7 @@
     const ta = rawDigits(el.fTargetAmount);
     const gross = price + care;
     const net = Math.max(0, gross - Math.min(resale, gross));
-    if (ta > 0 && net > 0) {
+    if (ta > 0) {
       const n = Math.max(1, Math.ceil(net / ta));
       el.targetAmountHint.textContent = `실질 비용 ${won(net)} ÷ ${won(ta)} → 목표 ${n.toLocaleString('ko-KR')}회로 자동 계산돼요.`;
     } else {
@@ -1017,10 +1016,10 @@
     if (!name) { showError('name', '물건 이름을 입력해 주세요.'); bad = true; }
     else if (name.length > 40) { showError('name', '이름은 40자까지 쓸 수 있어요.'); bad = true; }
     if (!Number.isFinite(price) || price <= 0) { showError('price', '구매가를 숫자로 입력해 주세요.'); bad = true; }
-    else if (price > 999999999) { showError('price', '구매가는 9억 9,999만 원까지 넣을 수 있어요.'); bad = true; }
-    if (targetAmount > 99999999) { showError('target', '목표 회당 금액은 9,999만 원까지 넣을 수 있어요.'); bad = true; }
+    else if (price > 999999999) { showError('price', '구매가는 999,999,999원까지 넣을 수 있어요.'); bad = true; }
+    if (targetAmount > 99999999) { showError('target', '목표 회당 금액은 99,999,999원까지 넣을 수 있어요.'); bad = true; }
     else if (!Number.isFinite(target) || target < 1) { showError('target', '목표 횟수나 목표 회당 금액 중 하나는 넣어 주세요.'); bad = true; }
-    else if (target > 99999) { showError('target', '목표 횟수는 99,999회까지 넣을 수 있어요.'); bad = true; }
+    else if (!targetAmount && target > 99999) { showError('target', '목표 횟수는 99,999회까지 넣을 수 있어요.'); bad = true; }
     if (bad) { el.formError.hidden = true; return; }
 
     if (purchaseDate > todayInputValue()) {
