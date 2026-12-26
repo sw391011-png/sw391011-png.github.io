@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="google-adsense-account" content="ca-pub-1228559005793652">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1228559005793652" crossorigin="anonymous"></script>
-<title>지멘스 PLC 닥터 — 알람 해석 + 기술 사전 | F30001·F07011·F07901</title>
+<title>지멘스 알람 한글 해석 · PLC 기술 사전 — PLC 닥터 | F30001·F07011·F07901</title>
 <script>
   window.__PD_ERRORS = [];
   window.addEventListener('error', function (e) {
@@ -15,10 +15,10 @@
     window.__PD_ERRORS.push({ type: 'rejection', msg: String((e.reason && e.reason.message) || e.reason || '') });
   });
 </script>
-<meta name="description" content="지멘스 알람 한글 해석 — SINAMICS G120·S120·V20·S210·V90 드라이브의 F30001·F07011·F07901·F30027 코드를 한글 원인·조치로 찾는 PLC 닥터. 모델 필터, MLFB 자동 인식, 전자캠·서보 보정, WinCC·KTP 가이드 포함.">
+<meta name="description" content="지멘스 알람 한글 해석 — SINAMICS G120·S120·V20·S210·V90 드라이브의 F30001·F07011·F07901·F30027 코드를 한글 원인·조치로 찾는 PLC 닥터. 모델 필터, MLFB 자동 인식, 전자캠·서보 보정, WinCC·KTP 가이드 포함. PLC 모델·명령어·데이터 타입·통신 기술 사전과 LED·증상 진단, 현장 계산기 포함.">
 <meta name="keywords" content="ET 200SP BaseUnit, 서버 모듈, STO 결선, 제동저항 접지, PROFINET 100m, EMC 실드, 지멘스 알람 한글 해석, SINAMICS F30001, F07011, F07802, F07901, F30027, G120 알람, S120 고장코드, V20 Fault, V90 알람, S210, PROFINET BF, MC_Power ErrorID, S7-1200 LED">
 <meta name="author" content="PLC 닥터">
-<meta name="theme-color" content="#0b0f14">
+<meta name="theme-color" content="#0f172a">
 <meta name="format-detection" content="telephone=no">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -40,10 +40,10 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230b0f14'/%3E%3Cpath d='M22 34h56M22 50h56M22 66h56' stroke='%23f5a524' stroke-width='7' stroke-linecap='round'/%3E%3Ccircle cx='36' cy='34' r='9' fill='%230b0f14' stroke='%2300c2a8' stroke-width='5'/%3E%3Ccircle cx='64' cy='50' r='9' fill='%230b0f14' stroke='%2300c2a8' stroke-width='5'/%3E%3Ccircle cx='44' cy='66' r='9' fill='%230b0f14' stroke='%2300c2a8' stroke-width='5'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="./icon-180.png">
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="stylesheet" href="./assets/style.css?v=3.3.1">
-<link rel="stylesheet" href="./assets/cam.css?v=3.3.0">
-<link rel="stylesheet" href="./assets/hmi.css?v=3.3.1">
-<link rel="stylesheet" href="./assets/hw.css?v=3.3.0">
+<link rel="stylesheet" href="./assets/style.css?v=3.4.0">
+<link rel="stylesheet" href="./assets/cam.css?v=3.4.0">
+<link rel="stylesheet" href="./assets/hmi.css?v=3.4.0">
+<link rel="stylesheet" href="./assets/hw.css?v=3.4.0">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebApplication","name":"PLC 닥터","url":"https://sw391011-png.github.io/siemens/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","browserRequirements":"JavaScript 지원 브라우저","inLanguage":"ko","description":"지멘스 SINAMICS G120·S120·V20·S210·V90 드라이브 알람·고장 코드를 한글 원인·조치와 공식 매뉴얼 쪽수로 검색하는 현장용 코드 사전입니다.","alternateName":"지멘스 알람 한글 해석","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"featureList":["지멘스 알람 한글 해석","모델 필터(V20·G120·S120·S210·V90)","주문번호(MLFB) 자동 인식","코드별 정적 페이지","S7-1200/S7-1500 LED 진단","4-20mA·아날로그 환산 계산기","모터 정격전류 계산기","인쇄용 목록·PDF","전자캠(Cam) 데이터 계산기","WinCC Unified 스크립트·인증서 가이드","KTP Mobile 접속함·안전 회로 가이드","하드웨어 가이드(ET 200SP BaseUnit·서버 모듈)","디지털 입력 Sink/Source 결선","STO·제동저항·Brake Relay 결선","PROFINET 케이블·EMC 실드 접지"]}
 </script>
@@ -98,36 +98,28 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 <header class="topbar" id="topbar">
   <a class="brand" href="./" aria-label="PLC 닥터 홈">
     <span class="brand-mark" aria-hidden="true">
-      <svg viewBox="0 0 40 40" width="30" height="30"><rect width="40" height="40" rx="10" fill="#111820"/><path d="M8 13h24M8 20h24M8 27h24" stroke="#f5a524" stroke-width="3" stroke-linecap="round"/><circle cx="14" cy="13" r="4" fill="#111820" stroke="#00c2a8" stroke-width="2.5"/><circle cx="26" cy="20" r="4" fill="#111820" stroke="#00c2a8" stroke-width="2.5"/><circle cx="18" cy="27" r="4" fill="#111820" stroke="#00c2a8" stroke-width="2.5"/></svg>
+      <svg viewBox="0 0 40 40" width="32" height="32"><rect width="40" height="40" rx="11" fill="#0f172a"/><rect x="1" y="1" width="38" height="38" rx="10" fill="none" stroke="#009999" stroke-width="2"/><path d="M9 14h22M9 20h22M9 26h22" stroke="#009999" stroke-width="2.6" stroke-linecap="round" opacity=".5"/><circle cx="14" cy="14" r="4.2" fill="#0f172a" stroke="#2dd4bf" stroke-width="2.6"/><circle cx="26" cy="20" r="4.2" fill="#0f172a" stroke="#2dd4bf" stroke-width="2.6"/><circle cx="18" cy="26" r="4.2" fill="#0f172a" stroke="#2dd4bf" stroke-width="2.6"/></svg>
     </span>
     <span class="brand-text"><strong>PLC 닥터</strong><small>SIEMENS FIELD KIT</small></span>
   </a>
 
   <div class="searchwrap" id="searchwrap">
     <svg class="search-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-    <input id="q" type="search" inputmode="search" autocomplete="off" spellcheck="false" placeholder="F30001 · F07011 · F07901 · 30027 · 80C4 · 16#8001 · BF · S7-1200" aria-label="기존 알람 코드·증상 검색">
+    <input id="q" type="search" inputmode="search" autocomplete="off" spellcheck="false" placeholder="코드 · 증상 · 주문번호 검색  —  F30001 · 80C4 · BF · OB121 · 6SL3210…" aria-label="코드·증상·주문번호 통합 검색">
     <button id="qClear" class="q-clear" type="button" aria-label="지우기" hidden>×</button>
     <kbd class="kbd" id="slashHint">/</kbd>
   </div>
 
-  <nav class="topnav" aria-label="주요 화면">
-    <button class="navbtn dict-top-link" data-view="knowledge" type="button">기술 사전 홈</button>
-    <button class="navbtn is-on" data-view="search" type="button">검색</button>
-    <button class="navbtn" data-view="led" type="button">LED 진단</button>
-    <button class="navbtn" data-view="triage" type="button">증상 진단</button>
-    <button class="navbtn" data-view="zsw" type="button">상태워드</button>
-    <button class="navbtn" data-view="calc" type="button">계산기</button>
-    <button class="navbtn" data-view="drive" type="button">드라이브 표</button>
-    <button class="navbtn" data-view="hmi" type="button">HMI</button>
-    <button class="navbtn" data-view="hw" type="button">하드웨어</button>
-    <button class="navbtn" data-view="dict" type="button">사전</button>
-    <button class="navbtn" data-view="log" type="button">일지</button>
-    <button class="navbtn" data-view="save" type="button">내 점검<span class="badge" id="saveBadge" hidden>0</span></button>
-  </nav>
-
-  <button id="themeBtn" class="iconbtn" type="button" aria-label="밝기 전환" title="밝기 전환">
+  <button id="themeBtn" class="iconbtn" type="button" aria-label="라이트 테마로 전환" title="테마 전환">
     <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
   </button>
+
+  <nav class="topnav" aria-label="주요 화면">
+    <button class="navbtn is-on" data-view="search" type="button" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>빠른 검색</button>
+    <button class="navbtn" data-view="knowledge" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M8 7.5h8M8 11h6"/></svg>기술 사전</button>
+    <button class="navbtn" data-view="diag" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12h4l2.2-6 4.2 12 2.2-6h6.4"/></svg>증상·LED 진단</button>
+    <button class="navbtn" data-view="tools" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0 5 5l-9.4 9.4a2.1 2.1 0 0 1-3-3z"/><path d="M14.7 6.3l2.6-2.6 3 3-2.6 2.6"/></svg>현장 도구</button>
+  </nav>
 </header>
 
 <main id="main">
@@ -150,30 +142,41 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 </section>
 
 
-  <!-- ================= 검색 ================= -->
-  <section class="view is-on" id="view-search" aria-label="코드 검색">
+  <!-- ================= ① 빠른 검색 ================= -->
+  <section class="view is-on" id="view-search" aria-label="빠른 검색">
     <div class="hero">
       <div class="hero-copy">
-        <p class="eyebrow">지멘스 알람 한글 해석 · 2026-12-16 검증</p>
-        <h1>드라이브가 멈춘 뒤 <em>30초</em>,<br>F코드를 한글로.</h1>
-        <p class="lede">G120C·G120·S120·V20·S210·V90 패널의 <b>F코드</b>를 한글 원인·조치와 공식 매뉴얼 쪽수로 보여 줍니다. 주문번호(MLFB)를 붙여 넣으면 모델을 자동으로 골라 주고, 통신 <b>STATUS</b>·<b>ErrorID</b>도 같은 검색창에서 찾습니다.</p>
-        <p class="mini hero-blog">코드 해설은 <a href="https://eeelect.tistory.com/" target="_blank" rel="noopener">티스토리 「전기전기전기」</a>의 설계·유지보수 글과 함께 보도록 만들었습니다. <a href="./code/">코드 전체 목록 →</a></p>
-        <div class="quickcodes" id="quickCodes" aria-label="자주 찾는 코드"></div>
+        <p class="eyebrow">SIEMENS FIELD DIAGNOSTICS · 공식 매뉴얼 검증 2026-12-16</p>
+        <h1>지멘스 코드, <em>1초</em>면 찾는다.</h1>
+        <p class="lede">드라이브 F/A 코드 · 통신 STATUS · 모션 ErrorID · PLC LED·OB · ET 200을 공식 매뉴얼로 확인한 값으로. 코드·증상·주문번호(MLFB)를 위 검색창에 그대로 넣으세요.</p>
+        <div class="quickrow"><span class="qlabel">자주 찾는 코드</span><div class="quickcodes" id="quickCodes" aria-label="자주 찾는 코드"></div></div>
+        <div class="quickrow" id="recentRow" hidden><span class="qlabel">최근 본 코드</span><div class="quickcodes" id="recentCodes" aria-label="최근 본 코드"></div></div>
       </div>
       <div class="hero-stats" id="heroStats" aria-hidden="true"></div>
     </div>
 
-    <div class="filters">
-      <div class="mlfb">
-        <label for="mlfbIn">주문번호(MLFB)</label>
-        <input id="mlfbIn" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="예: 6SL3210-1PE21-1UL0">
-        <button id="mlfbBtn" type="button">모델 찾기</button>
-        <p id="mlfbOut" class="mlfb-out" role="status" aria-live="polite"></p>
+    <section class="block" id="eqBlock" aria-labelledby="eqTitle">
+      <div class="blockhead">
+        <h2 id="eqTitle">장비별 분류</h2>
+        <button type="button" class="resetbtn" id="resetFilters" hidden>필터 초기화 ×</button>
       </div>
-      <div class="chips modelchips" id="modelChips" role="toolbar" aria-label="모델 필터"></div>
-      <div class="chips" id="catChips" role="toolbar" aria-label="영역 필터"></div>
-      <div class="chips typechips" id="typeChips" role="toolbar" aria-label="코드 종류 필터"></div>
-    </div>
+      <div class="eqgrid" id="catChips" role="toolbar" aria-label="장비별 분류"></div>
+    </section>
+
+    <section class="block filters" aria-label="빠른 필터">
+      <div class="filterrow"><span class="flabel">모델</span><div class="chips modelchips" id="modelChips" role="toolbar" aria-label="모델 필터"></div></div>
+      <div class="filterrow" id="famRow" hidden><span class="flabel">패밀리</span><div class="chips famchips" id="famChips" role="toolbar" aria-label="드라이브 패밀리 필터"></div></div>
+      <div class="filterrow"><span class="flabel">유형</span><div class="chips typechips" id="typeChips" role="toolbar" aria-label="코드 유형 필터"></div></div>
+      <details class="mlfb" id="mlfbBox">
+        <summary>주문번호(MLFB)로 모델 찾기</summary>
+        <div class="mlfb-row">
+          <label class="sr-only" for="mlfbIn">주문번호(MLFB)</label>
+          <input id="mlfbIn" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="예: 6SL3210-1PE21-1UL0">
+          <button id="mlfbBtn" type="button">모델 찾기</button>
+        </div>
+        <p id="mlfbOut" class="mlfb-out" role="status" aria-live="polite"></p>
+      </details>
+    </section>
 
     <div class="resultbar">
       <div class="resultlabel"><span id="resultCount">전체</span><span id="queryHint" class="hint"></span></div>
@@ -182,15 +185,16 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
         <button class="btn small" id="printBtn" type="button">인쇄용 목록</button>
         <a class="btn small ghost" href="./code/">코드 전체 목록</a>
         <select id="sortSel" aria-label="정렬">
-          <option value="relevance">관련도순</option>
-          <option value="cat">영역순</option>
+          <option value="relevance">기본순</option>
+          <option value="cat">장비별</option>
           <option value="code">코드순</option>
         </select>
       </div>
     </div>
 
     <div id="interp" class="interp" hidden></div>
-    <div id="grid" class="grid" aria-live="polite"></div>
+    <div id="grid" class="list" aria-live="polite"></div>
+    <div id="loadMoreWrap" class="loadmore" hidden><span class="left"></span><button type="button" id="loadMore" class="btn primary">더 보기</button></div>
     <div id="empty" class="empty" hidden>
       <strong>일치하는 항목이 없습니다.</strong>
       <p>이 앱은 공식 매뉴얼로 확인한 코드만 수록합니다. 미등록 코드를 추측해서 보여주지 않습니다.</p>
@@ -198,13 +202,117 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
         <li>접두어를 바꿔 보세요 — <code>F30001</code> ↔ <code>30001</code>, <code>16#80C4</code> ↔ <code>80C4</code></li>
         <li>증상으로 찾기 — <button class="linkbtn" data-goto="triage" type="button">증상 진단</button></li>
         <li>LED로 찾기 — <button class="linkbtn" data-goto="led" type="button">LED 진단</button></li>
+        <li>기술 사전에서 찾기 — <button class="linkbtn" data-goto="knowledge" type="button">명령어·모델·통신</button></li>
       </ul>
+    </div>
+  </section>
+
+  <!-- ================= ③ 증상·LED 진단 허브 ================= -->
+  <section class="view" id="view-diag" aria-label="증상·LED 진단" hidden>
+    <div class="pagehead">
+      <p class="eyebrow">FAULT DIAGNOSIS</p>
+      <h2>코드가 없어도, <em>불빛과 증상</em>으로</h2>
+      <p>패널 앞에서 코드가 기억나지 않을 때. LED 상태를 그대로 고르거나, 몇 번의 질문으로 원인 후보를 좁힙니다. 판정표는 모두 해당 장비 공식 매뉴얼 기준입니다.</p>
+    </div>
+    <div class="hubgrid">
+      <button type="button" class="hubcard big" data-goto="led">
+        <span class="hub-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/><path d="M12 1.5v2M12 20.5v2M1.5 12h2M20.5 12h2"/></svg></span>
+        <h3>LED 진단</h3>
+        <p>S7-1200/1500 CPU · ET 200SP · SINAMICS V90 · PROFINET IO 의 RUN/STOP·SF·BF·ERROR·MAINT 불빛 조합을 그대로 선택하면 원인과 첫 점검을 판정합니다.</p>
+        <span class="hub-meta">장비 5종 · LED 조합 판정 · 공식 매뉴얼 표</span>
+      </button>
+      <button type="button" class="hubcard big" data-goto="triage">
+        <span class="hub-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h10M4 18h7"/><path d="M17 14l3 3-3 3"/></svg></span>
+        <h3>증상 진단</h3>
+        <p>전원·축·통신·I/O 네 갈래에서 3~4번의 질문으로 원인 후보를 좁힙니다. 안전 인터록·STO는 우회 방법을 안내하지 않고 상태 확인과 공식 절차만 제시합니다.</p>
+        <span class="hub-meta">진단 트리 4종 · 질문 3~4단계</span>
+      </button>
+    </div>
+    <h3 class="subhead">불빛·증상 키워드로 바로 검색 <small>빠른 검색으로 연결</small></h3>
+    <div class="chips" aria-label="증상 키워드 빠른 검색">
+      <button type="button" class="chip" data-qgo="BF">BF 점멸·고정</button>
+      <button type="button" class="chip" data-qgo="SF">SF 점등</button>
+      <button type="button" class="chip" data-qgo="S7-1200 LED">S7-1200 LED</button>
+      <button type="button" class="chip" data-qgo="S7-1500 LED">S7-1500 LED</button>
+      <button type="button" class="chip" data-qgo="STO">STO</button>
+      <button type="button" class="chip" data-qgo="과열">과열</button>
+      <button type="button" class="chip" data-qgo="과전류">과전류</button>
+      <button type="button" class="chip" data-qgo="단선">단선</button>
+      <button type="button" class="chip" data-qgo="OB86">OB86 (랙·스테이션 오류)</button>
+      <button type="button" class="chip" data-qgo="80C4">80C4 통신 오류</button>
+    </div>
+  </section>
+
+  <!-- ================= ④ 현장 도구 허브 ================= -->
+  <section class="view" id="view-tools" aria-label="현장 도구" hidden>
+    <div class="pagehead">
+      <p class="eyebrow">FIELD TOOLS</p>
+      <h2>현장에서 바로 쓰는 <em>도구와 가이드</em></h2>
+      <p>계산·해석은 모두 브라우저 안에서 하고 아무것도 전송하지 않습니다. 저장한 코드·메모·일지는 이 기기에만 보관됩니다.</p>
+    </div>
+    <h3 class="subhead">계산 · 해석 도구</h3>
+    <div class="hubgrid">
+      <button type="button" class="hubcard" data-goto="calc">
+        <span class="hub-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><path d="M8 6.5h8M8.5 11h1.5M11 11h1.5M13.5 11H15M8.5 15h1.5M11 15h1.5M13.5 15H15M8.5 18.5h4"/></svg></span>
+        <h3>현장 계산기</h3>
+        <p>4–20mA·0–10V 환산, 아날로그 원시값(0~27648), 모터 정격전류, PT100 저항↔온도, rpm↔Hz, 서보 이동거리 보정, 전자캠(TO_Cam) 데이터.</p>
+        <span class="hub-meta">계산기 7종</span>
+      </button>
+      <button type="button" class="hubcard" data-goto="zsw">
+        <span class="hub-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 5H5v4M15 5h4v4M9 19H5v-4M15 19h4v-4"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg></span>
+        <h3>상태워드 ZSW1 · STW1</h3>
+        <p>PROFIdrive 상태워드 16비트 해석과 제어워드 조립기. 텔레그램별 비트 정의와 잘못된 16비트 입력 차단.</p>
+        <span class="hub-meta">HEX / DEC / BIN · 16비트</span>
+      </button>
+      <button type="button" class="hubcard" data-goto="drive">
+        <span class="hub-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 20h18M4 16l4-5 3 3 4-6 5 8"/></svg></span>
+        <h3>드라이브 표 · r0949 해석</h3>
+        <p>V20·G120C·G120·S120·S210·V90 패밀리별 정지 반응(rx)·확인(ack) 요약과 r0949 고장값 비트 해석기.</p>
+        <span class="hub-meta">패밀리 6종 · r0949</span>
+      </button>
+      <button type="button" class="hubcard" data-goto="dict">
+        <span class="hub-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16M4 10h16M4 15h10M4 20h13"/></svg></span>
+        <h3>파라미터 · 용어 사전</h3>
+        <p>자주 보는 파라미터 30선, 현장 용어, 매뉴얼 튜닝 순서. 번호·이름·설명으로 즉시 필터.</p>
+        <span class="hub-meta">파라미터 30 · 용어 · 튜닝</span>
+      </button>
+    </div>
+    <h3 class="subhead">기록 · 내 점검</h3>
+    <div class="hubgrid">
+      <button type="button" class="hubcard" data-goto="log">
+        <span class="hub-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h9l3 3V20a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 5 20V5A1.5 1.5 0 0 1 6.5 3.5z"/><path d="M9 10h6M9 14h6M9 18h3"/></svg></span>
+        <h3>고장 일지</h3>
+        <p>코드·설비명·발생일시·조치 메모를 이 기기에 저장. 코드 상세의 「＋ 고장 일지」로 바로 기록하고 CSV로 내보냅니다.</p>
+        <span class="hub-meta" id="toolLog">0건 기록</span>
+      </button>
+      <button type="button" class="hubcard" data-goto="save">
+        <span class="hub-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 17l-5.2 2.7 1-5.9L3.5 9.7l5.9-.8z"/></svg></span>
+        <h3>내 점검</h3>
+        <p>저장한 코드(★), 현장 메모, 공통 체크리스트. JSON으로 백업하고 다른 기기로 옮깁니다.</p>
+        <span class="hub-meta"><span id="toolSaved">0개 저장</span><span class="badge" id="saveBadge" hidden>0</span></span>
+      </button>
+    </div>
+    <h3 class="subhead">레퍼런스 가이드 <small>지멘스 공식 문서 확인값</small></h3>
+    <div class="hubgrid">
+      <button type="button" class="hubcard" data-goto="hmi">
+        <span class="hub-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M8 20h8M12 16.5V20"/></svg></span>
+        <h3>HMI 가이드</h3>
+        <p>WinCC Unified(JavaScript) 치트시트, S7-1200/1500 인증서·시간 문제, KTP Mobile 접속함(Box ID)·F주소·비상정지.</p>
+        <span class="hub-meta">WinCC Unified · KTP Mobile</span>
+      </button>
+      <button type="button" class="hubcard" data-goto="hw">
+        <span class="hub-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/><path d="M9.5 2.5v4M14.5 2.5v4M9.5 17.5v4M14.5 17.5v4M2.5 9.5h4M2.5 14.5h4M17.5 9.5h4M17.5 14.5h4"/></svg></span>
+        <h3>하드웨어 가이드</h3>
+        <p>ET 200SP BaseUnit 전위 그룹·서버 모듈, DI Sink/Source, 아날로그 2선/4선, STO·제동저항, PROFINET 100m·EMC 실드.</p>
+        <span class="hub-meta">PLC·원격 I/O · 드라이브 · PROFINET/EMC</span>
+      </button>
     </div>
   </section>
 
   <!-- ================= LED 진단 ================= -->
   <section class="view" id="view-led" aria-label="LED 진단" hidden>
     <div class="pagehead">
+      <p class="crumbline"><button type="button" class="backbtn" data-goto="diag">← 증상·LED 진단</button></p>
       <p class="eyebrow">LED FIRST</p>
       <h2>코드를 모를 때는 <em>불빛</em>부터</h2>
       <p>장비를 고르고 지금 보이는 LED 상태를 그대로 선택하세요. 조합에 맞는 원인과 첫 점검만 보여줍니다. 모든 판정표는 해당 장비 매뉴얼 기준입니다.</p>
@@ -220,6 +328,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
   <!-- ================= 증상 진단 ================= -->
   <section class="view" id="view-triage" aria-label="증상 진단" hidden>
     <div class="pagehead">
+      <p class="crumbline"><button type="button" class="backbtn" data-goto="diag">← 증상·LED 진단</button></p>
       <p class="eyebrow">SYMPTOM TRIAGE</p>
       <h2>코드도 없고, <em>증상</em>만 있을 때</h2>
       <p>3~4번의 질문으로 원인 후보를 좁힙니다. 안전 인터록·STO는 우회 방법을 안내하지 않습니다. 상태 확인과 공식 절차만 제시합니다.</p>
@@ -233,6 +342,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
   <!-- ================= 상태워드 ================= -->
   <section class="view" id="view-zsw" aria-label="상태워드 해석" hidden>
     <div class="pagehead">
+      <p class="crumbline"><button type="button" class="backbtn" data-goto="tools">← 현장 도구</button></p>
       <p class="eyebrow">PROFIDRIVE ZSW1 / STW1</p>
       <h2>모니터링 테이블의 <em>WORD</em>를 그대로</h2>
       <p>TIA Portal·Startdrive에서 읽은 ZSW1(상태워드1) 값을 16진수·10진수·2진수 어느 쪽으로 넣어도 16비트를 풀어 줍니다.</p>
@@ -248,7 +358,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
             <button type="button" data-base="bin">BIN</button>
           </div>
         </div>
-        <p class="mini" id="zswFmt"></p>
+        <p class="mini" id="zswFmt" aria-live="polite"></p><p class="mini">기본 ZSW1 비트 해석 참고용입니다. 장비·텔레그램·펌웨어별 정의는 <a href="https://support.industry.siemens.com/cs/attachments/109475044/SINAMICS_blocks_for_TIA_Portal_S7_1200_1500_09_2025_EN.pdf" target="_blank" rel="noopener">Siemens 공식 매뉴얼</a>과 해당 장비 문서를 확인하세요. 안전 상태나 작업 허가를 판정하지 않습니다.</p>
         <div class="zsw-quick">
           <button type="button" data-zsw="0637">0637 운전 중</button>
           <button type="button" data-zsw="0040">0040 스위치온 금지</button>
@@ -277,6 +387,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
   <!-- ================= 현장 계산기 ================= -->
   <section class="view" id="view-calc" aria-label="현장 계산기" hidden>
     <div class="pagehead">
+      <p class="crumbline"><button type="button" class="backbtn" data-goto="tools">← 현장 도구</button></p>
       <p class="eyebrow">FIELD CALCULATOR</p>
       <h2>현장에서 바로 쓰는 <em>일곱 가지 계산</em></h2>
       <p>4–20mA·0–10V 환산, 아날로그 원시값(0~27648), 모터 정격전류, PT100 저항↔온도, rpm↔Hz, 서보 이동거리·기어비 보정, 전자캠(Cam) 데이터 계산입니다. 모두 브라우저 안에서 계산하며 아무것도 전송하지 않습니다.</p>
@@ -355,6 +466,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
   <!-- ================= HMI 가이드 (WinCC Unified · KTP Mobile) ================= -->
   <section class="view" id="view-hmi" aria-label="HMI 가이드" hidden>
     <div class="pagehead">
+      <p class="crumbline"><button type="button" class="backbtn" data-goto="tools">← 현장 도구</button></p>
       <p class="eyebrow">HMI FIELD GUIDE</p>
       <h2>WinCC Unified · <em>KTP Mobile</em> 현장 대응</h2>
       <p>Comfort(VBS)에서 Unified(JavaScript)로 옮겨 오며 막히는 문법, S7-1200/1500과 연결이 안 될 때의 인증서·시간 문제, 모바일 패널의 접속함(Box ID)·F주소·안전 회로를 지멘스 공식 문서로 확인한 범위에서만 정리했습니다. <b>문서로 확인한 사실</b>과 <b>현장 점검 순서(경험칙)</b>를 구분해 표시했고, 확인되지 않은 알람 번호나 API는 적지 않았습니다.</p>
@@ -612,6 +724,7 @@ let s = Number(Tags("Tag_Temp").Read()).toFixed(1) + " ℃";</code></pre>
   <!-- ================= 하드웨어 가이드 (PLC·원격 I/O · 드라이브 · PROFINET/EMC) ================= -->
   <section class="view" id="view-hw" aria-label="하드웨어 가이드" hidden>
     <div class="pagehead">
+      <p class="crumbline"><button type="button" class="backbtn" data-goto="tools">← 현장 도구</button></p>
       <p class="eyebrow">HARDWARE FIELD GUIDE</p>
       <h2>전위 그룹·STO·실드까지, <em>하드웨어</em></h2>
       <p>BaseUnit 색이 왜 중요한지, 서버 모듈 하나 빠졌을 때 무엇이 죽는지, STO를 안 쓸 때 단자를 어떻게 두는지, 제동저항 접지를 어디로 빼는지 — 지멘스 공식 매뉴얼에서 확인한 값만 적었습니다. <b>문서 확인값</b>과 <b>현장 요령</b>을 구분해 표시했고, 확인되지 않은 단자 번호는 쓰지 않았습니다.</p>
@@ -857,6 +970,7 @@ let s = Number(Tags("Tag_Temp").Read()).toFixed(1) + " ℃";</code></pre>
   <!-- ================= 드라이브 패밀리·r0949 비트 ================= -->
   <section class="view" id="view-drive" aria-label="드라이브 패밀리 표와 r0949 비트 해석기" hidden>
     <div class="pagehead">
+      <p class="crumbline"><button type="button" class="backbtn" data-goto="tools">← 현장 도구</button></p>
       <p class="eyebrow">DRIVE FAMILY · r0949</p>
       <h2>패밀리별 <em>반응·확인 표</em>와 r0949 비트 해석</h2>
       <p>공식 매뉴얼(G120C·S120·S210·V90·V20)에서 확인한 정지 반응(rx)·확인(ack)과 고장값(r0949) 비트를 표로 모았습니다. 실제 조치는 해당 장비의 매뉴얼 판본과 현장 안전 규정을 따르세요.</p>
@@ -887,6 +1001,7 @@ let s = Number(Tags("Tag_Temp").Read()).toFixed(1) + " ℃";</code></pre>
 
   <section class="view" id="view-dict" aria-label="파라미터·용어 사전" hidden>
     <div class="pagehead">
+      <p class="crumbline"><button type="button" class="backbtn" data-goto="tools">← 현장 도구</button></p>
       <p class="eyebrow">QUICK REFERENCE</p>
       <h2>자주 보는 <em>파라미터 30</em>과 현장 용어</h2>
       <p>지멘스 공식 매뉴얼에서 번호와 공식 명칭을 직접 확인한 항목만 실었습니다. 쪽수는 PDF 페이지 기준입니다.</p>
@@ -909,6 +1024,7 @@ let s = Number(Tags("Tag_Temp").Read()).toFixed(1) + " ℃";</code></pre>
   <!-- ================= 고장 일지 ================= -->
   <section class="view" id="view-log" aria-label="고장 일지" hidden>
     <div class="pagehead">
+      <p class="crumbline"><button type="button" class="backbtn" data-goto="tools">← 현장 도구</button></p>
       <p class="eyebrow">FAULT LOG</p>
       <h2>현장 <em>고장 일지</em>와 인수인계</h2>
       <p>코드·설비명·발생일시·조치 메모를 이 기기에만 저장합니다(localStorage). CSV로 내보내면 엑셀에서 바로 열립니다.</p>
@@ -942,6 +1058,7 @@ let s = Number(Tags("Tag_Temp").Read()).toFixed(1) + " ℃";</code></pre>
   <!-- ================= 내 점검 ================= -->
   <section class="view" id="view-save" aria-label="내 점검" hidden>
     <div class="pagehead">
+      <p class="crumbline"><button type="button" class="backbtn" data-goto="tools">← 현장 도구</button></p>
       <p class="eyebrow">MY CHECKLIST</p>
       <h2>저장한 코드와 <em>현장 메모</em></h2>
       <p>기기에만 저장됩니다(localStorage). 서버로 보내지 않으며, JSON으로 백업해 다른 기기로 옮길 수 있습니다.</p>
@@ -1071,15 +1188,15 @@ let s = Number(Tags("Tag_Temp").Read()).toFixed(1) + " ℃";</code></pre>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 <dialog id="dict-modal" class="dict-modal" aria-labelledby="dict-modal-title"><header class="dict-modal-head"><h2 id="dict-modal-title">상세</h2><button type="button" data-close aria-label="상세 닫기">✕</button></header><div class="dict-modal-body"></div></dialog><div id="dict-toast" class="dict-toast" role="status" aria-live="polite" hidden></div>
-<script src="./assets/data.js?v=3.3.0"></script>
-<script src="./assets/drivecodes.js?v=3.3.0"></script>
-<script src="./assets/v3data.js?v=3.3.0"></script>
-<script src="./assets/app.js?v=3.3.0"></script>
-<script src="./assets/v3.js?v=3.3.0"></script>
-<script src="./assets/cam.js?v=3.3.0"></script>
-<script src="./assets/hmi.js?v=3.3.0"></script>
-<script src="./assets/hw.js?v=3.3.0"></script>
-<script src="./assets/drive-tools.js?v=3.3.0"></script>
+<script src="./assets/data.js?v=3.4.0"></script>
+<script src="./assets/drivecodes.js?v=3.4.0"></script>
+<script src="./assets/v3data.js?v=3.4.0"></script>
+<script src="./assets/app.js?v=3.4.0"></script>
+<script src="./assets/v3.js?v=3.4.0"></script>
+<script src="./assets/cam.js?v=3.4.0"></script>
+<script src="./assets/hmi.js?v=3.4.0"></script>
+<script src="./assets/hw.js?v=3.4.0"></script>
+<script src="./assets/drive-tools.js?v=3.4.0"></script>
 <script src="./js/init.js?v=1"></script>
 <script src="./js/data-plc-models.js?v=1"></script>
 <script src="./js/data-languages.js?v=1"></script>
