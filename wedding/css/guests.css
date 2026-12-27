@@ -1,0 +1,34 @@
+#guests-section{padding-block:1.5rem;color:var(--ink);font-variant-numeric:tabular-nums}
+#guests-section .wg-subtabs,#guests-section .wg-chips,#guests-section .wg-actions,.wg-dialog .wg-actions{display:flex;flex-wrap:wrap;gap:8px;margin:.75rem 0}
+#guests-section .wg-chip{min-height:44px;border:1px solid var(--line);border-radius:999px;background:var(--bg2);padding:8px 14px;color:var(--ink);font-weight:650;cursor:pointer}
+#guests-section .wg-chip[aria-pressed=true]{background:#245fb6;color:#fff;border-color:#245fb6}
+#guests-section .wg-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0}
+#guests-section .wg-kpis>div{background:var(--bg2);border:1px solid var(--line);padding:12px 8px;border-radius:12px;text-align:center;font-size:.85rem;color:var(--muted)}
+#guests-section .wg-kpis strong{display:block;line-height:1.2;color:var(--ink);font-size:clamp(1.1rem,5vw,1.55rem);overflow-wrap:anywhere;margin-top:4px}
+#guests-section .wg-card{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r-sm);padding:16px;min-width:0;overflow-wrap:anywhere}
+#guests-section .wg-card p{margin:.4rem 0;color:var(--ink-2)}
+#guests-section .wg-card h3,.wg-dialog h3{font-size:1.05rem;margin:0}
+#guests-section .wg-summary{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:16px}
+#guests-section .wg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px;margin:14px 0}
+#guests-section .wg-toolbar{display:flex;flex-wrap:wrap;align-items:end;gap:10px}
+#guests-section .wg-toolbar label{flex:1 1 130px;min-width:0}
+#guests-section .wg-toolbar button{flex:1 1 150px}
+#guests-section .wg-card-head{display:flex;justify-content:space-between;align-items:start;gap:12px}
+#guests-section .wg-badge{font-size:.82rem;background:var(--bg-soft);padding:4px 10px;border-radius:99px;white-space:nowrap}
+#guests-section .wg-empty{padding:20px;background:var(--bg-soft);border-radius:10px;color:var(--muted);text-align:center}
+#guests-section .wg-hint,#guests-section small{color:var(--muted)}
+#guests-section .wg-over{border:2px solid var(--bad)}#guests-section .wg-full{border:2px solid var(--warn)}
+#guests-section progress{height:12px;width:100%;accent-color:var(--rose);margin-top:8px}
+#guests-section .wg-seated{padding:0;margin:10px 0;list-style:none}
+#guests-section .wg-seated li{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--line)}
+#guests-section .wg-seated button{background:transparent;border:none;min-width:44px;min-height:44px;cursor:pointer}
+.wg-dialog{width:min(92vw,580px);max-height:90vh;overflow:auto;background:var(--bg2);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:var(--shadow-lg)}
+.wg-dialog::backdrop{background:#0008}
+.wg-dialog h3{margin-bottom:12px}
+.wg-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.wg-dialog label,#guests-section .wg-toolbar label{display:block;font-size:.9rem;font-weight:600;color:var(--ink)}
+.wg-dialog input,.wg-dialog select,#guests-section input,#guests-section select{display:block;width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font:inherit;margin-top:4px}
+.wg-error{color:var(--bad);font-weight:600}
+#guests-section button,.wg-dialog button{min-height:44px}
+#guests-section :focus-visible,.wg-dialog :focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+@media(max-width:480px){.wg-form{grid-template-columns:1fr}#guests-section .wg-summary button{width:100%}#guests-section .wg-card{padding:12px}.wg-dialog{padding:14px}}

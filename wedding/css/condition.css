@@ -1,0 +1,19 @@
+.wc-card{margin:1rem 0;padding:1rem;border:1px solid var(--line);background:var(--bg2);border-radius:var(--r);color:var(--ink)}
+.wc-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+.wc-head h2{font-size:1.1rem;margin:0}.wc-head h2 small{font-size:.8rem;color:var(--muted);font-weight:500}
+.wc-card button{min-height:44px;padding:.45rem .7rem;font-family:inherit;font-size:.9rem;border:1px solid var(--line);color:var(--ink);background:var(--bg-soft);border-radius:.65rem;cursor:pointer}
+.wc-card button:focus-visible{outline:3px solid #5898f4;outline-offset:2px}
+.wc-card button.active{background:#1e56b0;color:#fff;border-color:#1e56b0;font-weight:700}
+.wc-card button:disabled{opacity:.55;cursor:default}
+.wc-groups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.65rem}
+.wc-groups fieldset{min-width:0;border:0;margin:0;padding:0}
+.wc-groups legend{font-weight:700;margin-bottom:.35rem}
+.wc-chips,.wc-badges{display:flex;flex-wrap:wrap;gap:.35rem}
+.wc-note,.wc-source{font-size:.82rem;color:var(--muted);line-height:1.55;overflow-wrap:anywhere}
+.wc-source a{color:var(--rose);text-decoration:underline}
+.wc-result{padding:.6rem .8rem;margin:.5rem auto;max-width:35rem;color:var(--ink);background:var(--bg-soft);border-radius:.6rem;text-align:start}
+.wc-result-label{font-size:.9rem;margin:0 0 .4rem}.wc-result-label strong{color:var(--rose)}
+.wc-badge{display:inline-block;font-size:.8rem;font-weight:700;padding:.15rem .45rem;border-radius:.4rem;line-height:1.5}
+.wc-marital{background:#e1edff;color:#143d88}.wc-age{background:#f1e4ff;color:#67319d}.wc-residence{background:#d9f6e7;color:#176841}
+.wc-result .wc-note{margin:.4rem 0 0}
+@media(max-width:650px){.wc-groups{grid-template-columns:1fr}.wc-card{padding:.75rem}.wc-chips button{flex:1 1 auto}}
