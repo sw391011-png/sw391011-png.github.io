@@ -6,20 +6,153 @@
   <atom:link href="https://sw391011-png.github.io/rankingking/rss.xml" rel="self" type="application/rss+xml"/>
   <description>다이소·올리브영·무신사 등 21개 쇼핑몰과 자동차 2개 브랜드의 공개 랭킹, 가격 기록, 주간 변동, 시즌 기획, 몰별 최저가 비교를 매일 아침 갱신합니다.</description>
   <language>ko-KR</language>
-  <lastBuildDate>Sun, 27 Dec 2026 08:00:00 +0900</lastBuildDate>
+  <lastBuildDate>Mon, 28 Dec 2026 08:00:00 +0900</lastBuildDate>
   <item>
     <title>🌅 새해 준비 랭킹 (22개)</title>
     <link>https://sw391011-png.github.io/rankingking/season/newyear.html</link>
     <guid isPermaLink="true">https://sw391011-png.github.io/rankingking/season/newyear.html</guid>
-    <pubDate>Sun, 27 Dec 2026 08:00:00 +0900</pubDate>
+    <pubDate>Mon, 28 Dec 2026 08:00:00 +0900</pubDate>
     <description>2027년 새해를 준비할 때 참고할 수 있게, 쇼핑몰 랭킹에서 달력·다이어리·플래너·정리수납·홈트·건강 관련 낱말이 상품명에 실제로 있는 상품만 모아 가격과 순위로 정리했습니다. 연도 낱말만 있는 상품과 시험 교재는 빼고, 기록·정리 상품을 위로 올려 지금 많이 사는 상품을 한 번에 비교하세요.</description>
   </item>
   <item>
     <title>🧧 설 선물세트 랭킹 (12개)</title>
     <link>https://sw391011-png.github.io/rankingking/season/seollal.html</link>
     <guid isPermaLink="true">https://sw391011-png.github.io/rankingking/season/seollal.html</guid>
-    <pubDate>Sun, 27 Dec 2026 08:00:00 +0900</pubDate>
+    <pubDate>Mon, 28 Dec 2026 08:00:00 +0900</pubDate>
     <description>2027년 설(2월 7일) 선물을 부모님·시댁·처가·직장 상사·동료·거래처별로, 1만·3만·5만·10만 원 예산별로 21개 쇼핑몰 랭킹에서 골라 매일 갱신합니다. 공무원 등에게 보내는 선물 한도(청탁금지법)와 택배 마감 안내도 함께 정리했습니다.</description>
+  </item>
+  <item>
+    <title>주간 가격·순위 변동 (12월 14일~12월 20일)</title>
+    <link>https://sw391011-png.github.io/rankingking/weekly/2026-W51.html</link>
+    <guid isPermaLink="true">https://sw391011-png.github.io/rankingking/weekly/2026-W51.html</guid>
+    <pubDate>Mon, 28 Dec 2026 08:00:00 +0900</pubDate>
+    <description>이번 주 가격이 내린 상품과 새로 순위에 오른 상품 정리 · 2026-W51</description>
+  </item>
+  <item>
+    <title>12월 28일 쇼핑몰 랭킹 기록</title>
+    <link>https://sw391011-png.github.io/rankingking/history/2026-12-28/</link>
+    <guid isPermaLink="true">https://sw391011-png.github.io/rankingking/history/2026-12-28/</guid>
+    <pubDate>Mon, 28 Dec 2026 08:00:00 +0900</pubDate>
+    <description>2026-12-28 몰별 1등 상품·가격과 어제 대비 변화, 그날 통합 TOP 100</description>
+  </item>
+  <item>
+    <title>12월 27일 쇼핑몰 랭킹 기록</title>
+    <link>https://sw391011-png.github.io/rankingking/history/2026-12-27/</link>
+    <guid isPermaLink="true">https://sw391011-png.github.io/rankingking/history/2026-12-27/</guid>
+    <pubDate>Mon, 28 Dec 2026 08:00:00 +0900</pubDate>
+    <description>2026-12-27 몰별 1등 상품·가격과 어제 대비 변화, 그날 통합 TOP 100</description>
+  </item>
+  <item>
+    <title>12월 26일 쇼핑몰 랭킹 기록</title>
+    <link>https://sw391011-png.github.io/rankingking/history/2026-12-26/</link>
+    <guid isPermaLink="true">https://sw391011-png.github.io/rankingking/history/2026-12-26/</guid>
+    <pubDate>Mon, 28 Dec 2026 08:00:00 +0900</pubDate>
+    <description>2026-12-26 몰별 1등 상품·가격과 어제 대비 변화, 그날 통합 TOP 100</description>
+  </item>
+  <item>
+    <title>12월 25일 쇼핑몰 랭킹 기록</title>
+    <link>https://sw391011-png.github.io/rankingking/history/2026-12-25/</link>
+    <guid isPermaLink="true">https://sw391011-png.github.io/rankingking/history/2026-12-25/</guid>
+    <pubDate>Mon, 28 Dec 2026 08:00:00 +0900</pubDate>
+    <description>2026-12-25 몰별 1등 상품·가격과 어제 대비 변화, 그날 통합 TOP 100</description>
+  </item>
+  <item>
+    <title>12월 24일 쇼핑몰 랭킹 기록</title>
+    <link>https://sw391011-png.github.io/rankingking/history/2026-12-24/</link>
+    <guid isPermaLink="true">https://sw391011-png.github.io/rankingking/history/2026-12-24/</guid>
+    <pubDate>Mon, 28 Dec 2026 08:00:00 +0900</pubDate>
+    <description>2026-12-24 몰별 1등 상품·가격과 어제 대비 변화, 그날 통합 TOP 100</description>
+  </item>
+  <item>
+    <title>12월 23일 쇼핑몰 랭킹 기록</title>
+    <link>https://sw391011-png.github.io/rankingking/history/2026-12-23/</link>
+    <guid isPermaLink="true">https://sw391011-png.github.io/rankingking/history/2026-12-23/</guid>
+    <pubDate>Mon, 28 Dec 2026 08:00:00 +0900</pubDate>
+    <description>2026-12-23 몰별 1등 상품·가격과 어제 대비 변화, 그날 통합 TOP 100</description>
+  </item>
+  <item>
+    <title>12월 22일 쇼핑몰 랭킹 기록</title>
+    <link>https://sw391011-png.github.io/rankingking/history/2026-12-22/</link>
+    <guid isPermaLink="true">https://sw391011-png.github.io/rankingking/history/2026-12-22/</guid>
+    <pubDate>Mon, 28 Dec 2026 08:00:00 +0900</pubDate>
+    <description>2026-12-22 몰별 1등 상품·가격과 어제 대비 변화, 그날 통합 TOP 100</description>
+  </item>
+  <item>
+    <title>12월 21일 쇼핑몰 랭킹 기록</title>
+    <link>https://sw391011-png.github.io/rankingking/history/2026-12-21/</link>
+    <guid isPermaLink="true">https://sw391011-png.github.io/rankingking/history/2026-12-21/</guid>
+    <pubDate>Mon, 28 Dec 2026 08:00:00 +0900</pubDate>
+    <description>2026-12-21 몰별 1등 상품·가격과 어제 대비 변화, 그날 통합 TOP 100</description>
+  </item>
+  <item>
+    <title>몰별 최저가 비교 (43개 상품)</title>
+    <link>https://sw391011-png.github.io/rankingking/compare/</link>
+    <guid isPermaLink="true">https://sw391011-png.github.io/rankingking/compare/</guid>
+    <pubDate>Mon, 28 Dec 2026 08:00:00 +0900</pubDate>
+    <description>이름이 같은 상품을 몰별로 나란히 놓고 가장 싼 곳과 차액을 정리했습니다.</description>
+  </item>
+  <item>
+    <title>최저가 비교 · [냉장] 한우 국거리1++등급(9) 300g(팩)</title>
+    <link>https://sw391011-png.github.io/rankingking/compare/emart-1000632726198.html</link>
+    <guid isPermaLink="true">https://sw391011-png.github.io/rankingking/compare/emart-1000632726198.html</guid>
+    <pubDate>Mon, 28 Dec 2026 08:00:00 +0900</pubDate>
+    <description>이마트 17,800원 · 2개 몰 비교</description>
+  </item>
+  <item>
+    <title>최저가 비교 · Apple Watch SE 3 GPS 40mm Smartwatch | Starlight Aluminum Case, Sand Sport Band - S/M. Fitness + Sleep + Cycle Tracking, Heart Rate, Vitals, Safety</title>
+    <link>https://sw391011-png.github.io/rankingking/compare/amazonus-B0HJ9ZNRKT.html</link>
+    <guid isPermaLink="true">https://sw391011-png.github.io/rankingking/compare/amazonus-B0HJ9ZNRKT.html</guid>
+    <pubDate>Mon, 28 Dec 2026 08:00:00 +0900</pubDate>
+    <description>아마존 US 265,743원 · 2개 몰 비교</description>
+  </item>
+  <item>
+    <title>최저가 비교 · ACG 파이브 타워스 UV 프로텍션 재킷 M - 앤트러사이트:서밋 화이트 / IF0960-010</title>
+    <link>https://sw391011-png.github.io/rankingking/compare/musinsa-6111755.html</link>
+    <guid isPermaLink="true">https://sw391011-png.github.io/rankingking/compare/musinsa-6111755.html</guid>
+    <pubDate>Mon, 28 Dec 2026 08:00:00 +0900</pubDate>
+    <description>무신사 106,510원 · 2개 몰 비교</description>
+  </item>
+  <item>
+    <title>최저가 비교 · [NEW/한정기획] 도브 바디 스크럽 298g 기획/ 단품 6종 택 1</title>
+    <link>https://sw391011-png.github.io/rankingking/compare/oliveyoung-A000000186792.html</link>
+    <guid isPermaLink="true">https://sw391011-png.github.io/rankingking/compare/oliveyoung-A000000186792.html</guid>
+    <pubDate>Mon, 28 Dec 2026 08:00:00 +0900</pubDate>
+    <description>올리브영 10,500원 · 2개 몰 비교</description>
+  </item>
+  <item>
+    <title>최저가 비교 · 자작나무 수분 선크림 50ml [SPF50+/PA++++]</title>
+    <link>https://sw391011-png.github.io/rankingking/compare/hwahae-42771.html</link>
+    <guid isPermaLink="true">https://sw391011-png.github.io/rankingking/compare/hwahae-42771.html</guid>
+    <pubDate>Mon, 28 Dec 2026 08:00:00 +0900</pubDate>
+    <description>화해 15,900원 · 2개 몰 비교</description>
+  </item>
+  <item>
+    <title>최저가 비교 · 2027 큰별쌤 최태성의 기출 500제 한국사능력검정시험 심화(1, 2, 3급)</title>
+    <link>https://sw391011-png.github.io/rankingking/compare/aladin-407570726.html</link>
+    <guid isPermaLink="true">https://sw391011-png.github.io/rankingking/compare/aladin-407570726.html</guid>
+    <pubDate>Mon, 28 Dec 2026 08:00:00 +0900</pubDate>
+    <description>알라딘 19,800원 · 2개 몰 비교</description>
+  </item>
+  <item>
+    <title>최저가 비교 · 2027 큰별쌤 최태성의 한국사능력검정시험 심화(1, 2, 3급) 개념서 (상)</title>
+    <link>https://sw391011-png.github.io/rankingking/compare/aladin-407570075.html</link>
+    <guid isPermaLink="true">https://sw391011-png.github.io/rankingking/compare/aladin-407570075.html</guid>
+    <pubDate>Mon, 28 Dec 2026 08:00:00 +0900</pubDate>
+    <description>알라딘 17,100원 · 2개 몰 비교</description>
+  </item>
+  <item>
+    <title>최저가 비교 · 2027 큰별쌤 최태성의 한국사능력검정시험 심화(1, 2, 3급) 개념서 (하)</title>
+    <link>https://sw391011-png.github.io/rankingking/compare/aladin-407570222.html</link>
+    <guid isPermaLink="true">https://sw391011-png.github.io/rankingking/compare/aladin-407570222.html</guid>
+    <pubDate>Mon, 28 Dec 2026 08:00:00 +0900</pubDate>
+    <description>알라딘 16,650원 · 2개 몰 비교</description>
+  </item>
+  <item>
+    <title>상품별 가격·순위 기록 (414개)</title>
+    <link>https://sw391011-png.github.io/rankingking/item/</link>
+    <guid isPermaLink="true">https://sw391011-png.github.io/rankingking/item/</guid>
+    <pubDate>Mon, 28 Dec 2026 08:00:00 +0900</pubDate>
+    <description>랭킹에 가장 자주 오른 상품의 날짜별 가격과 순위 기록</description>
   </item>
   <item>
     <title>주간 가격·순위 변동 (12월 21일~12월 27일)</title>
@@ -29,137 +162,11 @@
     <description>이번 주 가격이 내린 상품과 새로 순위에 오른 상품 정리 · 2026-W52</description>
   </item>
   <item>
-    <title>주간 가격·순위 변동 (12월 14일~12월 20일)</title>
-    <link>https://sw391011-png.github.io/rankingking/weekly/2026-W51.html</link>
-    <guid isPermaLink="true">https://sw391011-png.github.io/rankingking/weekly/2026-W51.html</guid>
-    <pubDate>Sun, 27 Dec 2026 08:00:00 +0900</pubDate>
-    <description>이번 주 가격이 내린 상품과 새로 순위에 오른 상품 정리 · 2026-W51</description>
-  </item>
-  <item>
-    <title>12월 27일 쇼핑몰 랭킹 기록</title>
-    <link>https://sw391011-png.github.io/rankingking/history/2026-12-27/</link>
-    <guid isPermaLink="true">https://sw391011-png.github.io/rankingking/history/2026-12-27/</guid>
-    <pubDate>Sun, 27 Dec 2026 08:00:00 +0900</pubDate>
-    <description>2026-12-27 몰별 1등 상품·가격과 어제 대비 변화, 그날 통합 TOP 100</description>
-  </item>
-  <item>
-    <title>12월 26일 쇼핑몰 랭킹 기록</title>
-    <link>https://sw391011-png.github.io/rankingking/history/2026-12-26/</link>
-    <guid isPermaLink="true">https://sw391011-png.github.io/rankingking/history/2026-12-26/</guid>
-    <pubDate>Sun, 27 Dec 2026 08:00:00 +0900</pubDate>
-    <description>2026-12-26 몰별 1등 상품·가격과 어제 대비 변화, 그날 통합 TOP 100</description>
-  </item>
-  <item>
-    <title>12월 25일 쇼핑몰 랭킹 기록</title>
-    <link>https://sw391011-png.github.io/rankingking/history/2026-12-25/</link>
-    <guid isPermaLink="true">https://sw391011-png.github.io/rankingking/history/2026-12-25/</guid>
-    <pubDate>Sun, 27 Dec 2026 08:00:00 +0900</pubDate>
-    <description>2026-12-25 몰별 1등 상품·가격과 어제 대비 변화, 그날 통합 TOP 100</description>
-  </item>
-  <item>
-    <title>12월 24일 쇼핑몰 랭킹 기록</title>
-    <link>https://sw391011-png.github.io/rankingking/history/2026-12-24/</link>
-    <guid isPermaLink="true">https://sw391011-png.github.io/rankingking/history/2026-12-24/</guid>
-    <pubDate>Sun, 27 Dec 2026 08:00:00 +0900</pubDate>
-    <description>2026-12-24 몰별 1등 상품·가격과 어제 대비 변화, 그날 통합 TOP 100</description>
-  </item>
-  <item>
-    <title>12월 23일 쇼핑몰 랭킹 기록</title>
-    <link>https://sw391011-png.github.io/rankingking/history/2026-12-23/</link>
-    <guid isPermaLink="true">https://sw391011-png.github.io/rankingking/history/2026-12-23/</guid>
-    <pubDate>Sun, 27 Dec 2026 08:00:00 +0900</pubDate>
-    <description>2026-12-23 몰별 1등 상품·가격과 어제 대비 변화, 그날 통합 TOP 100</description>
-  </item>
-  <item>
-    <title>12월 22일 쇼핑몰 랭킹 기록</title>
-    <link>https://sw391011-png.github.io/rankingking/history/2026-12-22/</link>
-    <guid isPermaLink="true">https://sw391011-png.github.io/rankingking/history/2026-12-22/</guid>
-    <pubDate>Sun, 27 Dec 2026 08:00:00 +0900</pubDate>
-    <description>2026-12-22 몰별 1등 상품·가격과 어제 대비 변화, 그날 통합 TOP 100</description>
-  </item>
-  <item>
-    <title>12월 21일 쇼핑몰 랭킹 기록</title>
-    <link>https://sw391011-png.github.io/rankingking/history/2026-12-21/</link>
-    <guid isPermaLink="true">https://sw391011-png.github.io/rankingking/history/2026-12-21/</guid>
-    <pubDate>Sun, 27 Dec 2026 08:00:00 +0900</pubDate>
-    <description>2026-12-21 몰별 1등 상품·가격과 어제 대비 변화, 그날 통합 TOP 100</description>
-  </item>
-  <item>
     <title>주간 인기상품 스냅샷 (2026년 12월 4주 (12월 22일~12월 28일))</title>
     <link>https://sw391011-png.github.io/rankingking/archive/2026-12-w4.html</link>
     <guid isPermaLink="true">https://sw391011-png.github.io/rankingking/archive/2026-12-w4.html</guid>
     <pubDate>Sun, 27 Dec 2026 08:00:00 +0900</pubDate>
     <description>21개 쇼핑몰 + 자동차 2개 브랜드 몰별 TOP 5 주간 스냅샷</description>
-  </item>
-  <item>
-    <title>몰별 최저가 비교 (43개 상품)</title>
-    <link>https://sw391011-png.github.io/rankingking/compare/</link>
-    <guid isPermaLink="true">https://sw391011-png.github.io/rankingking/compare/</guid>
-    <pubDate>Sun, 27 Dec 2026 08:00:00 +0900</pubDate>
-    <description>이름이 같은 상품을 몰별로 나란히 놓고 가장 싼 곳과 차액을 정리했습니다.</description>
-  </item>
-  <item>
-    <title>최저가 비교 · [냉장] 한우 국거리1++등급(9) 300g(팩)</title>
-    <link>https://sw391011-png.github.io/rankingking/compare/emart-1000632726198.html</link>
-    <guid isPermaLink="true">https://sw391011-png.github.io/rankingking/compare/emart-1000632726198.html</guid>
-    <pubDate>Sun, 27 Dec 2026 08:00:00 +0900</pubDate>
-    <description>이마트 17,800원 · 2개 몰 비교</description>
-  </item>
-  <item>
-    <title>최저가 비교 · Apple Watch SE 3 GPS 40mm Smartwatch | Starlight Aluminum Case, Sand Sport Band - S/M. Fitness + Sleep + Cycle Tracking, Heart Rate, Vitals, Safety</title>
-    <link>https://sw391011-png.github.io/rankingking/compare/amazonus-B0HJ9ZNRKT.html</link>
-    <guid isPermaLink="true">https://sw391011-png.github.io/rankingking/compare/amazonus-B0HJ9ZNRKT.html</guid>
-    <pubDate>Sun, 27 Dec 2026 08:00:00 +0900</pubDate>
-    <description>아마존 US 265,743원 · 2개 몰 비교</description>
-  </item>
-  <item>
-    <title>최저가 비교 · ACG 파이브 타워스 UV 프로텍션 재킷 M - 앤트러사이트:서밋 화이트 / IF0960-010</title>
-    <link>https://sw391011-png.github.io/rankingking/compare/musinsa-6111755.html</link>
-    <guid isPermaLink="true">https://sw391011-png.github.io/rankingking/compare/musinsa-6111755.html</guid>
-    <pubDate>Sun, 27 Dec 2026 08:00:00 +0900</pubDate>
-    <description>무신사 106,510원 · 2개 몰 비교</description>
-  </item>
-  <item>
-    <title>최저가 비교 · [NEW/한정기획] 도브 바디 스크럽 298g 기획/ 단품 6종 택 1</title>
-    <link>https://sw391011-png.github.io/rankingking/compare/oliveyoung-A000000186792.html</link>
-    <guid isPermaLink="true">https://sw391011-png.github.io/rankingking/compare/oliveyoung-A000000186792.html</guid>
-    <pubDate>Sun, 27 Dec 2026 08:00:00 +0900</pubDate>
-    <description>올리브영 10,500원 · 2개 몰 비교</description>
-  </item>
-  <item>
-    <title>최저가 비교 · 자작나무 수분 선크림 50ml [SPF50+/PA++++]</title>
-    <link>https://sw391011-png.github.io/rankingking/compare/hwahae-42771.html</link>
-    <guid isPermaLink="true">https://sw391011-png.github.io/rankingking/compare/hwahae-42771.html</guid>
-    <pubDate>Sun, 27 Dec 2026 08:00:00 +0900</pubDate>
-    <description>화해 15,900원 · 2개 몰 비교</description>
-  </item>
-  <item>
-    <title>최저가 비교 · 2027 큰별쌤 최태성의 기출 500제 한국사능력검정시험 심화(1, 2, 3급)</title>
-    <link>https://sw391011-png.github.io/rankingking/compare/aladin-407570726.html</link>
-    <guid isPermaLink="true">https://sw391011-png.github.io/rankingking/compare/aladin-407570726.html</guid>
-    <pubDate>Sun, 27 Dec 2026 08:00:00 +0900</pubDate>
-    <description>알라딘 19,800원 · 2개 몰 비교</description>
-  </item>
-  <item>
-    <title>최저가 비교 · 2027 큰별쌤 최태성의 한국사능력검정시험 심화(1, 2, 3급) 개념서 (상)</title>
-    <link>https://sw391011-png.github.io/rankingking/compare/aladin-407570075.html</link>
-    <guid isPermaLink="true">https://sw391011-png.github.io/rankingking/compare/aladin-407570075.html</guid>
-    <pubDate>Sun, 27 Dec 2026 08:00:00 +0900</pubDate>
-    <description>알라딘 17,100원 · 2개 몰 비교</description>
-  </item>
-  <item>
-    <title>최저가 비교 · 2027 큰별쌤 최태성의 한국사능력검정시험 심화(1, 2, 3급) 개념서 (하)</title>
-    <link>https://sw391011-png.github.io/rankingking/compare/aladin-407570222.html</link>
-    <guid isPermaLink="true">https://sw391011-png.github.io/rankingking/compare/aladin-407570222.html</guid>
-    <pubDate>Sun, 27 Dec 2026 08:00:00 +0900</pubDate>
-    <description>알라딘 16,650원 · 2개 몰 비교</description>
-  </item>
-  <item>
-    <title>상품별 가격·순위 기록 (414개)</title>
-    <link>https://sw391011-png.github.io/rankingking/item/</link>
-    <guid isPermaLink="true">https://sw391011-png.github.io/rankingking/item/</guid>
-    <pubDate>Sun, 27 Dec 2026 08:00:00 +0900</pubDate>
-    <description>랭킹에 가장 자주 오른 상품의 날짜별 가격과 순위 기록</description>
   </item>
   <item>
     <title>가격 기록 · 올리브 짜파게티 (140gx5입)</title>
