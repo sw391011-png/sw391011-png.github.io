@@ -477,26 +477,75 @@ STYLE = ('<style>.top10-list{list-style:none;padding:0;margin:0;display:grid;gap
          '.top10-hub{list-style:none;padding:0;display:grid;gap:.6rem}</style>')
 
 
+def _hub_card(bs, href_path, emoji, mall, title, sub, rows, basis):
+    """top10/ 모아 보기 카드 한 장 — 상위 3개 사진, 몰 이름, 제목, 1위 상품과 가격."""
+    pics = "".join(bs.thumb_html(x["p"].get("image"), x["p"].get("name"), emoji=emoji) for x in rows[:3])
+    top = rows[0]["p"] if rows else None
+    top_line = (f'<span class="t10-top"><small>1위</small> {escape(str(top.get("name") or ""))}'
+                f' <em>{escape(bs.money(top))}</em></span>') if top else ""
+    return (f'<li class="t10-card"><a href="{escape(bs.site_url(href_path))}">'
+            f'<span class="t10-pics">{pics}</span>'
+            f'<span class="t10-body"><b class="t10-mall">{emoji} {escape(mall)}</b>'
+            f'<span class="t10-title">{escape(title)}</span>'
+            + (f'<span class="t10-sub">{escape(sub)}</span>' if sub else "")
+            + top_line
+            + (f'<span class="t10-basis">{escape(basis)}</span>' if basis else "")
+            + '<span class="t10-go">보러 가기 →</span></span></a></li>')
+
+
+HUB_STYLE = (
+    '<style>.t10-hub{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}'
+    '.t10-card{min-width:0}'
+    '.t10-card a{display:flex;flex-direction:column;height:100%;border:1px solid #e6e9f2;border-radius:14px;background:#fff;'
+    'overflow:hidden;color:inherit;text-decoration:none;transition:border-color .15s,box-shadow .15s,transform .15s}'
+    '.t10-card a:hover{border-color:#c9d1e6;box-shadow:0 8px 24px rgba(17,17,19,.08);transform:translateY(-1px)}'
+    '.t10-card a:focus-visible{outline:3px solid #2548bb;outline-offset:2px}'
+    '.t10-pics{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:#eef0f5;border-bottom:1px solid #eef0f5}'
+    '.t10-pics .rk-thumb{position:relative;display:grid;place-items:center;width:100%;height:auto;aspect-ratio:1/1;border-radius:0;'
+    'background:#fff;overflow:hidden}'
+    '.t10-pics .rk-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:4px;background:#fff}'
+    '.t10-pics .rk-thumb:not(.rk-thumb--empty) .rk-thumb-fb{visibility:hidden}'
+    '.t10-body{display:flex;flex-direction:column;gap:4px;padding:10px 12px 12px;flex:1 1 auto;min-width:0}'
+    '.t10-mall{font-size:.78rem;font-weight:700;color:#5b6070}'
+    '.t10-title{font-size:.98rem;font-weight:800;line-height:1.35;color:#111113;word-break:keep-all}'
+    '.t10-sub{font-size:.82rem;color:#5b6070;line-height:1.4}'
+    '.t10-top{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:2px;'
+    'font-size:.82rem;line-height:1.45;color:#3f3f46;word-break:break-all}'
+    '.t10-top small{font-size:.7rem;font-weight:800;color:#fff;background:#2548bb;border-radius:5px;padding:0 5px;margin-right:2px}'
+    '.t10-top em{font-style:normal;font-weight:800;color:#111113;white-space:nowrap}'
+    '.t10-basis{font-size:.74rem;color:#8a8f9c;line-height:1.4}'
+    '.t10-go{margin-top:auto;padding-top:6px;font-size:.82rem;font-weight:700;color:#2548bb}'
+    '@media (max-width:480px){.t10-hub{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}'
+    '.t10-body{padding:8px 9px 10px}.t10-title{font-size:.88rem}.t10-basis{display:none}}</style>')
+
+
 def _hub(bs, made, when, today):
-    """top10/ 모아 보기. 만든 페이지만 싣는다."""
+    """top10/ 모아 보기. 만든 페이지만 싣는다. 몰마다 상위 3개 사진을 붙인 카드로 보여 준다."""
     path = f"{TOP10_DIR}/"
     canonical = bs.site_url(path)
     mall_rows, band_rows = [], []
     for key, cfg in TOP10_MALLS.items():
         p = page_path(key)
         if p in made:
-            mall_rows.append(f'<li>{bs.link(p, cfg["title"].split(" (")[0])} <span class="ranking-basis">— {escape(cfg["basis"])}</span></li>')
-    for slug, label, short, *_ in DAISO_BANDS:
+            rows, mall = _items(bs, key, cfg)
+            emoji = str((mall or {}).get("emoji") or "🛍️")
+            name = cfg["title"].split(" (")[0]
+            title, _, sub = name.partition(" — ")
+            mall_rows.append(_hub_card(bs, p, emoji, cfg["name"], title, sub, rows, cfg["basis"]))
+    pool = _daiso_pool(bs)
+    for slug, label, short, lo, hi in DAISO_BANDS:
         p = f"{TOP10_DIR}/{slug}.html"
         if p in made:
-            band_rows.append(f'<li>{bs.link(p, f"다이소 {short}템 인기 순위 ({label})")}</li>')
+            rows = [x for x in pool if lo <= bs.num(x["p"].get("price")) <= hi][:BAND_MAX]
+            band_rows.append(_hub_card(bs, p, "🧺", "다이소", f"다이소 {short}템 인기 순위", label, rows,
+                                       f"인기템 {len(rows)}개 · 품번 포함"))
     desc = (f"다이소·올리브영·무신사·컬리·카카오톡 선물하기 등 {len(mall_rows)}개 몰의 인기템 TOP 10과 다이소 가격대별 인기템을 "
             "한곳에 모았어요. 모두 매일 아침 공식 랭킹으로 다시 쓰고 주소는 그대로예요.")
     content = (f'<section class="ranking-hero"><h1>🔟 몰별 인기템 TOP 10 모아 보기 ({escape(when)} 기준)</h1><p>{escape(desc)}</p>'
                f'<p class="ranking-links">{bs.link("drops/", "오늘 가격 내린 상품")} · {bs.link("total.html", "통합 랭킹 TOP 100")}</p></section>'
-               f'<section class="ranking-section"><h2>몰별 인기템 TOP 10</h2><ul class="top10-hub">{"".join(mall_rows)}</ul></section>'
-               + (f'<section class="ranking-section"><h2>다이소 가격대별 인기템</h2><ul class="top10-hub">{"".join(band_rows)}</ul></section>'
-                  if band_rows else "") + STYLE)
+               f'<section class="ranking-section"><h2>몰별 인기템 TOP 10</h2><ul class="t10-hub">{"".join(mall_rows)}</ul></section>'
+               + (f'<section class="ranking-section"><h2>다이소 가격대별 인기템</h2><ul class="t10-hub">{"".join(band_rows)}</ul></section>'
+                  if band_rows else "") + STYLE + HUB_STYLE)
     bs.page(path, f"몰별 인기템 TOP 10 모음 — 다이소·올리브영·무신사·컬리 ({when}) | 랭킹킹", desc, content, ranking=True,
             jsonld=bs.ld_json({"@context": "https://schema.org", "@type": "CollectionPage", "@id": canonical + "#page",
                                "url": canonical, "name": "몰별 인기템 TOP 10 모아 보기", "description": desc,
