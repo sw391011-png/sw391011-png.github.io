@@ -5633,7 +5633,7 @@ def home():
         + today_line + vote_block +
         f'  <details class="intro-tops" open><summary>오늘 몰별 1위 ({len(tops)}개 쇼핑몰)</summary>'
         f'<ul class="it-grid">{"".join(tops)}</ul>'
-        f'<p class="it-swipe" aria-hidden="true">옆으로 넘겨 {len(tops)}개 몰 1위를 모두 보세요 →</p>'
+        f'<p class="it-swipe" aria-hidden="true">옆으로 넘기면 다른 몰 1위도 볼 수 있어요 →</p>'
         f'{chicken_note}{car_block}</details>\n'
         f'  <p class="intro-more">순위와 가격 변화를 더 보려면 <a href="./total.html">통합 랭킹 TOP 100</a>, '
         f'<a href="./drops/">오늘 가격 내린 상품</a>, <a href="./weekly/">이번 주 많이 내린 10개</a>부터 보세요.</p>\n'
