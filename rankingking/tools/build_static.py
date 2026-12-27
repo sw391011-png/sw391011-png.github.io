@@ -8,7 +8,8 @@
 - daiso-beauty/    : 다이소 5천원 뷰티 순위(주간 순위 뷰티 키워드 TOP 20, 품번·가격)
 - daiso-writing/   : 다이소 필사·문구 순위(주간 순위 문구 키워드 TOP 20, 품번·가격, 5개 미만이면 안 만듦)
 - guides/          : 비교/구매 가이드 8개(몰별 키워드 상품 최저가·중앙값 비교)
-- sitemap.xml      : 위에서 만든 모든 정적 페이지
+- sitemap.xml      : 허브 페이지(몰·TOP 10·선물·시즌·주간 등)
+- sitemap-items.xml: 상품·비교·날짜별 기록 페이지
 """
 import argparse
 from datetime import date, datetime, timedelta, timezone
@@ -48,6 +49,7 @@ PRICE_MIN_DAYS = 30          # 가격 변동 페이지는 30일 이상 관측된
 ARCHIVE_DIR = "archive"      # 주간 아카이브(archive/YYYY-MM-wN.html)
 PRICE_DIR = "price"          # 상품별 가격 변동 페이지(price/{슬러그}.html)
 PRICE_PAGE_CAP = 300         # 한 번에 만드는 가격 변동 페이지 수 상한
+ITEMS_SITEMAP = "sitemap-items.xml"  # 상품·비교·날짜별 기록 주소(sitemap.xml 은 허브만)
 COMPARE_DIR = "compare"      # 몰 간 최저가 비교(compare/index.html, compare/{슬러그}.html)
 ITEM_DIR = "item"            # 상품별 가격·순위 기록(item/{슬러그}.html, 랭킹 등장 상위 300개)
 ITEM_INDEX_ALLOWED = True    # 2026-12-21 애드센스 정리 때 False로 껐다가 2026-12-22 사용자 요청으로 다시 켬(7일 이상 + 가격 변동 상품만 색인·사이트맵)
@@ -5750,7 +5752,6 @@ def home():
     path = "sitemap.xml"
     ns = "http://www.sitemaps.org/schemas/sitemap/0.9"
     ET.register_namespace("", ns)
-    root = ET.Element(f"{{{ns}}}urlset")
     paths = ["", "en/", "ja/", "total.html", "ott.html", "coffee.html", "guide.html", "privacy.html", "seller.html",
              "daiso-storage.html", "market-notes.html",
              "daiso-code/", "daiso-category/", "car-rank/", "daily-top1/", "daiso-checklist/", "test/", "test/pick.html", "gift/"]
@@ -5821,13 +5822,31 @@ def home():
     if TRAVEL_DONE.get("path"):
         paths.append(TRAVEL_DONE["path"])
     paths.append("about.html")
-    for url in paths:
-        node = ET.SubElement(root, f"{{{ns}}}url")
-        ET.SubElement(node, f"{{{ns}}}loc").text = site_url(url)
-        if url in LAST_MOD:
-            ET.SubElement(node, f"{{{ns}}}lastmod").text = LAST_MOD[url]
-    ET.indent(root)
-    OUTPUT[path] = ET.tostring(root, encoding="unicode", xml_declaration=True) + "\n"
+    # 구글 서치 콘솔에서 랭킹킹 368개 주소 중 색인된 것은 10개 남짓(2026-12-21 보고서)이었고,
+    # 그중 68%가 상품 하나·비교 묶음 하나·날짜 하나짜리 얇은 페이지였다. 서치 콘솔에 내는
+    # sitemap.xml 에는 몰·TOP 10·선물·시즌 같은 허브만 남기고, 상품·비교·날짜별 기록은
+    # sitemap-items.xml 로 따로 낸다(페이지는 그대로 색인 허용·링크 유지).
+    # 사이트맵을 둘로 나누면 서치 콘솔에서 허브와 상품 페이지의 색인 비율을 따로 볼 수 있다.
+    def _detail(url):
+        for d in (ITEM_DIR, COMPARE_DIR, HISTORY_DIR, PRICE_DIR):
+            if url.startswith(d + "/") and url != d + "/":
+                return True
+        return False
+
+    def _urlset(urls):
+        root = ET.Element(f"{{{ns}}}urlset")
+        for url in urls:
+            node = ET.SubElement(root, f"{{{ns}}}url")
+            ET.SubElement(node, f"{{{ns}}}loc").text = site_url(url)
+            if url in LAST_MOD:
+                ET.SubElement(node, f"{{{ns}}}lastmod").text = LAST_MOD[url]
+        ET.indent(root)
+        return ET.tostring(root, encoding="unicode", xml_declaration=True) + "\n"
+
+    seen = set()
+    paths = [u for u in paths if not (u in seen or seen.add(u))]
+    OUTPUT[path] = _urlset([u for u in paths if not _detail(u)])
+    OUTPUT[ITEMS_SITEMAP] = _urlset([u for u in paths if _detail(u)])
 
 
 def https_href(url):

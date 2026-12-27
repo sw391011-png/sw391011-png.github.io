@@ -16,7 +16,8 @@ python3 rankingking/tools/build_deal_signals.py   # 가격 신호·교차 비교
 - `total.html` — `<!-- JSONLD:start -->`·`<!-- JSONLD:end -->` 사이의 구조화 데이터(몰별 1위 21개 `ItemList`)만 다시 씁니다.
 - `about.html` — 몰별 원자료와 순위 기준 안내.
 - `index.html` — 홈 급상승 목록(`HOME-ITEMS`·`HOME-BASIS`)과 몰별 링크(`MALL-LINKS`).
-- `sitemap.xml` — 위에서 만든 정적 페이지 전체(`lastmod` 포함). 주간·아카이브·가격 페이지도 들어갑니다.
+- `sitemap.xml` — 허브 페이지(홈·몰·TOP 10·선물·시즌·주간·아카이브 등, `lastmod` 포함). 서치 콘솔에는 이것을 냅니다.
+- `sitemap-items.xml` — 상품별 기록(`item/`)·몰 간 비교(`compare/{슬러그}`)·날짜별 1등(`history/{날짜}/`)·가격(`price/`) 페이지. robots.txt와 IndexNow가 함께 읽습니다.
   가격 변동이 없어 `noindex` 한 `item/` 상품 페이지는 여기서 빠집니다.
 - `og/{몰}.png` — 몰별 공유 썸네일(1200×630, 오늘 1위 상품명·가격·몰 이름). `malls/*.html`의 `og:image`·`twitter:image`가 이 파일을 가리킵니다.
 - `archive/{YYYY}-{MM}-w{N}.html` — 달력 기준 주(1~7일=1주)의 인기상품 스냅샷. `archive/index.html`이 목록입니다.

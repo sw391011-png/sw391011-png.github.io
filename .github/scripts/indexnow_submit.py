@@ -13,7 +13,7 @@ from pathlib import Path
 
 HOST = "sw391011-png.github.io"
 KEY = "e7a11a9d2d80053b6f9103d3ede1da28"
-SITEMAP = Path("rankingking/sitemap.xml")
+SITEMAPS = [Path("rankingking/sitemap.xml"), Path("rankingking/sitemap-items.xml")]
 ENDPOINTS = ["https://searchadvisor.naver.com/indexnow", "https://api.indexnow.org/indexnow"]
 NS = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
 
@@ -22,7 +22,8 @@ def main():
     send_all = "--all" in sys.argv
     today = datetime.now(timezone(timedelta(hours=9))).date().isoformat()
     urls = []
-    for node in ET.parse(SITEMAP).getroot().findall("s:url", NS):
+    nodes = [n for sm in SITEMAPS if sm.exists() for n in ET.parse(sm).getroot().findall("s:url", NS)]
+    for node in nodes:
         loc = node.findtext("s:loc", default="", namespaces=NS).strip()
         lastmod = node.findtext("s:lastmod", default="", namespaces=NS).strip()
         if loc.startswith(f"https://{HOST}/") and (send_all or lastmod.startswith(today)):
