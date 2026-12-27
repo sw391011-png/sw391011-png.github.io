@@ -22,6 +22,7 @@ from urllib.parse import quote, urlencode, urlsplit
 from xml.etree import ElementTree as ET
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import build_seo  # noqa: E402  canonical shopping landing aliases / recent archive / search action
 import build_deal_signals  # noqa: E402  가격 신호·교차 비교 자료 생성
 import build_gift  # noqa: E402  예산별 선물 추천(gift/)
 import build_top10  # noqa: E402  몰별 인기템 TOP 10(top10/)
@@ -872,6 +873,10 @@ def page(path, title, description, content, *, ranking=False, jsonld="", image=N
     og_alt = image_alt or OG_IMAGE_ALT
     nav = " ".join(link(url, label) for url, label in NAV.items() if url != path)
     extra_css = f'\n  <link rel="stylesheet" href="{BASE}malls/rankings.css?v=14">' if ranking else ""
+    seo_assets = path.startswith("malls/") or path.startswith("history/")
+    if seo_assets:
+        extra_css += f'\n  <link rel="stylesheet" href="{BASE}css/seo-analytics.css?v=1">'
+    seo_js = f'\n  <script src="{BASE}js/rk-seo.js?v=1" defer></script>' if seo_assets else ""
     body_class = ' class="mall-ranking"' if ranking else ""
     heading = "" if ranking else f"\n    <h1>{escape(title.split(' | ')[0])}</h1>"
     ld_block = f"\n  {jsonld}" if jsonld else ""
@@ -915,7 +920,7 @@ def page(path, title, description, content, *, ranking=False, jsonld="", image=N
   </footer>
   <script src="{BASE}visit.js?v=4" defer></script>
   <script src="{BASE}share.js?v=3" defer></script>{fresh_js}
-  <script src="{BASE}boost.js?v=1" defer></script>
+  <script src="{BASE}boost.js?v=1" defer></script>{seo_js}
 </body>
 </html>
 """
@@ -941,7 +946,7 @@ def build_row_links():
     return len(ROW_LINKS)
 
 
-def item_row(key, mall, tab_key, item, ranked=True, delta=None, prev_rank=None):
+def item_row(key, mall, tab_key, item, ranked=True, delta=None, prev_rank=None, include_rating=False):
     p = mall["products"][item["id"]]
     rank = int(item["rank"])
     url = app_url(key, tab_key, p["id"])
@@ -956,6 +961,13 @@ def item_row(key, mall, tab_key, item, ranked=True, delta=None, prev_rank=None):
     if p.get("type") != "vehicle" and num(p.get("price")) > 0:
         judge = verdict_html(verdict(price_obs(key, p["id"]), num(p.get("price"))), short=True)
     fresh = fresh_html(mall_updated(key))
+    rating_html = ""
+    try:
+        rating, review_count = float(p.get("rating") or 0), int(p.get("reviews") or 0)
+        if include_rating and math.isfinite(rating) and 0 < rating <= 5 and review_count > 0 and p.get("type") != "vehicle":
+            rating_html = f'<span class="ranking-source-rating">몰 제공 평점 {rating:g}/5 · 후기 {review_count:,}개</span>'
+    except (TypeError, ValueError, OverflowError):
+        pass
     extra = ""
     if p.get("type") == "vehicle" and p.get("metricLabel"):
         extra = f' <span class="ranking-metric">{escape(p["metricLabel"])}</span>'
@@ -974,18 +986,34 @@ def item_row(key, mall, tab_key, item, ranked=True, delta=None, prev_rank=None):
         f'{thumb}'
         f'<div class="ranking-main"><a class="ranking-name" href="{url}">{escape(p["name"])}</a>'
         + (f'<div class="ranking-judge">{judge}</div>' if judge else "")
-        + f'{fresh}</div>'
+        + f'{rating_html}{fresh}</div>'
         f'<div class="ranking-detail">{move_html(item, delta, prev_rank)}<strong class="ranking-price">{value_label(p)}</strong>{extra}'
         + (f'<div class="ranking-seller">{official}</div>' if official else "")
         + '</div></li>'
     )
 
 
+def mall_product_node(p, canonical, key):
+    """Only actual observed KRW product offers; converted price and unknown availability are not real offers."""
+    url = p.get("productUrl") or canonical
+    price = num(p.get("price"))
+    if (price <= 0 or p.get("type") == "vehicle" or p.get("originalPrice")
+            or key in ("amazonus", "amazonjp") or not p.get("productUrl")
+            or urlsplit(url).scheme != "https"):
+        return {"@type": "Thing", "name": p["name"], "url": url}
+    entry = product_node(p, canonical, availability=False)
+    if is_sold_out(p):
+        entry["offers"]["availability"] = "https://schema.org/OutOfStock"
+    # Mall ratings are displayed as attributed source data, not aggregated into rating schema.
+    # Local-only personal reviews never enter public HTML/JSON-LD.
+    return entry
+
+
 def mall_item_list(key, mall, tab_key, tab, canonical, label):
     elements = []
-    for item in tab["items"][:TOP_N]:
+    for item in tab["items"][:build_seo.MALL_LIMIT]:
         p = mall["products"][item["id"]]
-        entry = product_node(p, canonical)
+        entry = mall_product_node(p, canonical, key)
         elements.append({"@type": "ListItem", "position": int(item["rank"]), "item": entry})
     return {"@type": "ItemList", "@id": canonical + "#ranking",
             "name": f"{label} {tab['label']} 상위 {len(elements)}개",
@@ -1104,7 +1132,7 @@ def _mall_tab_stats(mall, tabs):
     stats = []
     for tab_key in tabs:
         tab = mall["tabs"][tab_key]
-        items = tab["items"][:TOP_N]
+        items = tab["items"][:build_seo.MALL_LIMIT]
         prods = [mall["products"].get(it["id"]) for it in items]
         prices = sorted(num(x.get("price")) for x in prods
                         if x and x.get("type") != "vehicle" and num(x.get("price")) > 0)
@@ -1207,6 +1235,13 @@ def mall_pages(index):
         month = meta.get("monthLabel") or meta.get("updatedLabel", "")
         title = cfg["title"].format(month=month, date=title_date(meta["updatedAt"]))
         desc = cfg["desc"].format(month=month)
+        # 실제 표시 범위에 맞춰 메타 설명도 갱신한다(원자료에 50개 미만이면 그 개수만).
+        tab_keys = cfg["tabs"] or tuple(mall["tabs"])
+        max_count = min(build_seo.MALL_LIMIT, max((len(mall["tabs"][t]["items"]) for t in tab_keys), default=0))
+        if max_count > TOP_N:
+            desc = desc.replace("상위 30개", f"상위 최대 {max_count}개").replace("상위 30권", f"상위 {max_count}권")
+            if key == "kurly":
+                title = title.replace("컬리 추천순 30개", f"컬리 추천순 {max_count}개")
         # 검색 결과에서 '오늘 바뀐 내용'이 바로 보이게 설명 맨 앞에 관측일과 오늘 1위를 넣는다(매일 바뀜).
         day = date_label(meta.get("updatedAt"))
         if key in first_items and day:
@@ -1227,8 +1262,8 @@ def mall_pages(index):
             tab = mall["tabs"][tab_key]
             rows = [item_row(key, mall, tab_key, item,
                              delta=rise_map.get((key, str(item["id"]))),
-                             prev_rank=(rh.get("ranks", {}).get(str(item["id"])) or {}).get(prev_day))
-                    for item in tab["items"][:TOP_N]]
+                             prev_rank=(rh.get("ranks", {}).get(str(item["id"])) or {}).get(prev_day), include_rating=True)
+                    for item in tab["items"][:build_seo.MALL_LIMIT]]
             jump_links.append(f'<a href="#{escape(tab_key)}">{escape(tab["label"])}</a>')
             intro = mall["tabs"][tab_key].get("basis") or meta["basis"]
             sections.append(
@@ -1282,6 +1317,7 @@ def mall_pages(index):
             f'<p>{link("weekly/", "이번 주 가격 내린 상품·새로 뜬 상품")} · {link("market-notes.html", notes)} · '
             f'{link("guide.html", "랭킹킹 구매 가이드")}</p></section>'
             f'<section class="ranking-more"><h2>다른 몰 인기순위</h2><ul>{"".join(others)}</ul></section>'
+            + f'<p class="ranking-basis">{escape(build_seo.DISCLAIMER)}</p>'
         )
         jsonld = ld_json({
             "@context": "https://schema.org",
@@ -2932,7 +2968,7 @@ def vs_pages():
             f'<section class="ranking-hero"><h1>{escape(short(a["name"], 40))} vs {escape(short(b["name"], 40))}</h1>'
             f'<p>{escape(label)} {escape(tab_label)}에서 같은 종류({escape(kind)})끼리 맞붙였어요. {rank_a}위 상품과, {escape(cat_note)}({rank_b}위)을 나란히 놓았어요. {escape(" ".join(facts))}</p>'
             f'<p>{escape(day)} 관측 기준 · 표시가와 몰이 공개한 평점·후기 수만 옮겼고, 쿠폰·배송비·옵션은 빠져 있어요.</p>'
-            f'<p class="ranking-links">{link("malls/" + key + ".html", label + " 인기순위 TOP 30")} · '
+            f'<p class="ranking-links">{link("malls/" + key + ".html", label + " 인기순위 (최대 TOP 50)")} · '
             f'{link(VS_DIR + "/", "다른 몰 인기상품 A vs B")} · {link(COMPARE_DIR + "/", "같은 상품 몰별 최저가 비교")}</p></section>'
             f'<section class="ranking-section"><h2>한눈에 비교</h2>'
             f'<div class="cmp-table vs-table"><table><thead><tr><th scope="col">항목</th>{heads}</tr></thead>'
@@ -5336,7 +5372,13 @@ def history_pages(index):
     오늘 1등·가격은 지금 원자료, 어제 대비(순위)는 data/rank-history 의 직전 기록일,
     가격 변화는 price-history 의 직전 관측일과 비교한다(지어낸 값 없음).
     """
-    today = kst_now().date().isoformat()
+    # Archive by the observed day, not the date a maintenance build happens to run.
+    observed_day = build_seo.day_value(index.get("updatedAt"))
+    if not observed_day or observed_day > kst_now().date():
+        return 0
+    today = observed_day.isoformat()
+    if observed_day < kst_now().date() and (ROOT / HISTORY_DIR / today / "index.html").exists():
+        return 0  # do not relabel or rewrite a frozen historical recording
     pretty = _history_pretty(today)
     dates = _history_dates(today)
     pages = {(m["m"], str(m["id"])): m["path"] for m in ITEM_MADE}
@@ -5732,7 +5774,7 @@ def home():
         "MALL-LINKS",
         f'<nav class="mall-dir" aria-labelledby="mallDirTitle">\n'
         f'  <h2 id="mallDirTitle">몰 바로 가기 — 19개 쇼핑몰 + 자동차 2개 브랜드 인기순위 전체 보기</h2>\n'
-        f'  <p class="mall-dir-note">각 몰이 공개한 랭킹을 몰마다 TOP 30으로 정리한 정적 페이지입니다. 상품명·가격·공식몰 링크를 거품 없이 바로 볼 수 있어요.</p>\n'
+        f'  <p class="mall-dir-note">각 몰이 공개한 랭킹을 목록마다 최대 TOP 50으로 정리한 정적 페이지입니다. 상품명·가격·공식몰 링크를 거품 없이 바로 볼 수 있어요.</p>\n'
         f'  <ul class="mall-dir-list">{mall_items}</ul>\n'
         f'  <ul class="mall-dir-list mall-dir-more">{hub_items}</ul>\n'
         f'</nav>')
@@ -5767,7 +5809,7 @@ def home():
     paths.append("archive/")
     paths += sorted((f"archive/{p.name}" for p in (ROOT / ARCHIVE_DIR).glob("*-w*.html")
                      if f"archive/{p.name}" not in OUTPUT), reverse=True)
-    paths += sorted([p for p in OUTPUT if p.startswith("archive/") and p != "archive/"])
+    paths += sorted([p for p in OUTPUT if p.startswith("archive/") and p != "archive/" and re.fullmatch(r"archive/\d{4}-\d{2}-w\d+\.html", p)])
     if any(p.endswith("/") for p in OUTPUT if p.startswith(PRICE_DIR + "/")):
         paths.append(PRICE_DIR + "/")
     paths += sorted(p for p in OUTPUT if p.startswith(PRICE_DIR + "/") and not p.endswith("/"))
@@ -5791,9 +5833,7 @@ def home():
         and "noindex" not in f.read_text(encoding="utf-8")[:4000]
         and "http-equiv=\"refresh\"" not in f.read_text(encoding="utf-8")[:4000])
     paths.append(HISTORY_DIR + "/")
-    paths += [f"{HISTORY_DIR}/{d}/" for d in _history_dates(kst_now().date().isoformat()) if d != kst_now().date().isoformat()]
-    if any(p.startswith(HISTORY_DIR + "/") and p != HISTORY_DIR + "/" for p in OUTPUT):
-        paths.append(f"{HISTORY_DIR}/{kst_now().date().isoformat()}/")
+    paths += [f"{HISTORY_DIR}/{d}/" for d in build_seo.recent_history_dates(sys.modules[__name__])]
     paths += [s["path"] for s in SEASON_DONE.values() if s["active"]]
     if NEWYEAR_DONE.get("path"):
         paths.append(NEWYEAR_DONE["path"])
@@ -5811,7 +5851,7 @@ def home():
     if TRAVEL_DONE.get("path"):
         paths.append(TRAVEL_DONE["path"])
     paths.append("about.html")
-    for url in paths:
+    for url in dict.fromkeys(paths):
         node = ET.SubElement(root, f"{{{ns}}}url")
         ET.SubElement(node, f"{{{ns}}}loc").text = site_url(url)
         if url in LAST_MOD:
@@ -5901,7 +5941,11 @@ if __name__ == "__main__":
               + (f" · [yearend] 내림 {yearend['drops']}·오름 {yearend['rises']}" if yearend.get("drops") is not None else "") 
               + f" · [history] 날짜별 1등 페이지 {hist_made}개"
               + f" · [stale] 예전 상품 페이지 noindex 정리 {stale_fixed}건")
+    mall_alias_count, daily_alias_count = build_seo.aliases(sys.modules[__name__], index)
+    if not args.check:
+        print(f"[seo] {mall_alias_count} mall aliases, {daily_alias_count} actual-date aliases")
     home()
+    build_seo.search_action(sys.modules[__name__])
     stamp_month_titles(index)   # 홈·통합 랭킹 제목에 'YYYY년 M월'
     for path, content in OUTPUT.items():
         content = add_coupang_disclosure(fix_mall_count(content))   # 몰 수 · 쿠팡 파트너스 문구

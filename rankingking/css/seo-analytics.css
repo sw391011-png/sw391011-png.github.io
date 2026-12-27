@@ -1,0 +1,32 @@
+/* 기기 활동 요약: 기존 스타일을 변경하지 않는 격리 컴포넌트 */
+.rk-local-analytics {margin:1rem 0;padding:1rem;border:1px solid var(--line,#d0d5dd);border-radius:12px;background:var(--surface,#f7f8fb);color:var(--ink,#111113);font-size:.875rem;overflow-wrap:anywhere}
+.rk-local-analytics summary {cursor:pointer;font-weight:700;min-height:44px;line-height:44px}
+.rk-local-analytics p {margin:.2rem 0 .85rem;line-height:1.5}
+.rk-local-analytics dl {display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:0 0 .8rem}
+.rk-local-analytics dl div {border:1px solid var(--line,#d0d5dd);border-radius:8px;padding:8px}
+.rk-local-analytics dt {font-size:.8rem}
+.rk-local-analytics dd {margin:.35rem 0 0;font-weight:700;font-variant-numeric:tabular-nums}
+.rk-local-analytics button {min-height:44px;padding:.5rem .8rem;font:inherit;background:transparent;border:1px solid currentColor;color:inherit;border-radius:8px;margin:2px;cursor:pointer}
+.rk-local-analytics button:focus-visible,.rk-local-analytics summary:focus-visible {outline:2px solid #3157e8;outline-offset:3px}
+.ranking-source-rating {display:block;font-size:.76rem;line-height:1.4;color:inherit;opacity:.85;margin-top:.2rem}
+
+/* Shopping toolbox shared controls, isolated from legacy ranking cards and overlays. */
+#rk-tools-root{margin:18px 16px 24px;padding:14px;border:1px solid var(--line,#e5e7eb);border-radius:16px;background:var(--surface,#fff);color:var(--text,#111113);min-width:0;overflow-wrap:anywhere}
+#rk-tools-root h2{font-size:1.15rem;margin:0 0 6px}#rk-tools-root>p,#rk-tools-root section>p{font-size:.85rem;color:var(--muted,#62636b);line-height:1.55;margin:8px 0}
+#rk-tools-nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(116px,1fr));gap:7px;margin-top:10px}
+:where(#rk-tools-root) button,:where(#rk-tools-dialog) button,.rk-tool-actions button{font:inherit;cursor:pointer;min-height:44px;border:1px solid var(--line-strong,#ddd);border-radius:9px;padding:7px 10px;background:var(--surface,#fff);color:var(--text,#111);white-space:normal}
+#rk-tools-nav button[aria-pressed=true]{background:var(--accent,#3157e8);color:#fff;border-color:transparent;font-weight:700}
+#rk-tools-root section{margin-top:14px;border-top:1px solid var(--line,#eee);padding-top:14px;min-width:0}
+:where(#rk-tools-root) :is(input,select,textarea),:where(#rk-tools-dialog) :is(input,select,textarea){font:inherit;max-width:100%;min-height:44px;border:1px solid var(--line-strong,#ccc);border-radius:8px;padding:8px;background:var(--surface,#fff);color:var(--text,#111)}
+#rk-tools-root :is(button,input,select,textarea,a):focus-visible,#rk-tools-dialog :is(button,input,select,textarea,a):focus-visible,.rk-tool-actions button:focus-visible{outline:3px solid var(--accent,#3157e8);outline-offset:2px}
+.rk-tool-actions{position:relative;z-index:4;display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;min-width:0}
+.rk-tool-actions button{font-size:11px;line-height:1.25;padding:4px 6px;flex:1 1 60px;min-height:44px;min-width:0}
+.rk-tool-badges{display:flex;flex-wrap:wrap;gap:4px;width:100%}.rk-tool-badges:empty{display:none}
+#rk-tools-dialog{width:min(720px,calc(100vw - 22px));max-height:calc(100dvh - 24px);border:1px solid var(--line-strong,#ddd);border-radius:16px;padding:0;background:var(--surface,#fff);color:var(--text,#111);overflow:auto;overflow-wrap:anywhere;box-shadow:0 12px 48px #0004}
+#rk-tools-dialog::backdrop{background:#1119}#rk-tools-dialog>header{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 16px;background:var(--surface,#fff);border-bottom:1px solid var(--line,#eee)}
+#rk-tools-dialog>header h2{font-size:1.1rem;margin:0;line-height:1.4;min-width:0}#rk-tools-dialog>header button{min-width:44px}
+.rk-tools-dialog-content{padding:14px 16px;min-width:0}.rk-tools-dialog-content table{width:100%}.rk-tools-dialog-content svg{max-width:100%;height:auto}
+#rk-history-options{display:grid;gap:6px;margin-top:8px}#rk-history-options button{text-align:left;overflow-wrap:anywhere}
+#rk-history-find{display:block;width:100%}
+#rk-tools-toast{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);z-index:99999;padding:12px 15px;color:white;background:#111113;border-radius:12px;text-align:center;font-size:.9rem;box-shadow:0 4px 20px #0005}
+@media(max-width:340px){#rk-tools-root{margin-inline:8px;padding:10px}#rk-tools-nav{grid-template-columns:repeat(2,minmax(0,1fr))}.rk-tools-dialog-content{padding:12px}}
