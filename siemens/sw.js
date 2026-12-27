@@ -1,12 +1,12 @@
 /* PLC 닥터 service worker — 오프라인 현장 사용 */
-var CACHE = 'plc-doctor-v3.4.0';
+var CACHE = 'plc-doctor-v3.5.0';
 var ASSETS = [
   './',
   './index.html',
   './assets/style.css?v=3.4.0',
   './assets/data.js?v=3.4.0',
   './assets/drivecodes.js?v=3.4.0',
-  './assets/app.js?v=3.4.0',
+  './assets/app.js?v=3.5.0',
   './assets/v3data.js?v=3.4.0',
   './assets/v3.js?v=3.4.0',
   './assets/cam.js?v=3.4.0',
@@ -15,6 +15,8 @@ var ASSETS = [
   './assets/hmi.css?v=3.4.0',
   './assets/hw.js?v=3.4.0',
   './assets/drive-tools.js?v=3.4.0',
+  './assets/conv.js?v=3.5.0',
+  './assets/conv.css?v=3.5.0',
   './assets/hw.css?v=3.4.0',
   './css/design-system.css?v=1',
   './css/models.css?v=1',

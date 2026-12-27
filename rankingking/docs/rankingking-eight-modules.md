@@ -15,7 +15,7 @@
 | 7 | js/rk-pwa.js, css/pwa.css, manifest.json, service-worker.js, manifest.webmanifest, sw.js | 기존 설치 ID 및 푸시 경로 보존, 캐시·설치·오프라인 |
 | 8 | js/rk-seo.js, css/seo-analytics.css, tools/build_seo.py, tools/build_static.py, search.html | 로컬 이벤트 집계, 기존 생성기에 SEO 통합, SearchAction 연결 |
 | 통합 | index.html, total.html, app.js | 기존 홈·통합 랭킹 확장, 기존 내 후기와 동기화 |
-| 생성 결과 | malls/*.html (23), 21개 몰 /ranking/index.html, archive/날짜/index.html (7), archive/index.html, sitemap.xml | 기존 canonical 유지, 실제 관측 자료 확장, 중복 경로 noindex |
+| 생성 결과 | malls/*.html (23), 21개 몰 /ranking/index.html, archive/날짜/index.html (7), archive/index.html, sitemap.xml, sitemap-items.xml | 기존 canonical 유지, 실제 관측 자료 확장, 중복 경로 noindex |
 | 검증 | docs/test-rk-eight.cjs, docs/test-rk-compare-history.cjs, docs/test-rk-pwa.cjs, tools/test_seo.py, tools/test_seo.cjs | 재현 가능한 브라우저/단위/생성물 검사 |
 | 문서 | docs/rankingking-eight-modules.md | 구현/검증/운영 주의 사항 |
 
@@ -29,7 +29,7 @@
 5. 추천 켜기 → 카드 조회, 찜·리뷰 변화 → 30:40:30 계산, 최대 10개. 초기화하면 비활성화.
 6. 내 보드에 투표 글 생성 → 좋아요, 투표, 댓글, 중복 투표 금지. 모든 숫자는 실제 이 기기에서 누른 횟수.
 7. 온라인 접속 → SW 설치 → 페이지/JSON 캐시 → 네트워크 오류 → 저장본 안내 → 재연결. 오프라인 데이터로 현재 가격 판단 금지. 기존 웹 푸시 subscription 보존.
-8. 기존 23개 몰 페이지와 21개 쇼핑몰 별칭, 7개 실제 날짜 아카이브 검사. JSON-LD 실제 공개 데이터만, 368개 sitemap URL 유지. 네이버/구글 색인이나 순위 상승은 아직 검증되지 않음.
+8. 기존 23개 몰 페이지와 21개 쇼핑몰 별칭, 7개 실제 날짜 아카이브 검사. JSON-LD 실제 공개 데이터만, 허브·상세 분리 sitemap URL 합집합 유지. 네이버/구글 색인이나 순위 상승은 아직 검증되지 않음.
 
 ### 실행
 저장소 루트에서 Python 정적 생성 테스트 및 브라우저 테스트:
@@ -70,10 +70,11 @@ python3 rankingking/tools/build_static.py
 - 찜 18,900원 → 목표 17,000원, 현재 17,000원(약 10.05% 하락) → 같은 몰 ID·당일 유효 수집·옵션 및 환율 판단 가능할 때 알림 대상. 기기 알림은 사용자가 명시적으로 활성화해야 하며 브라우저가 열려 있을 때만 체크합니다. 같은 날짜 재알림 방지.
 
 ## 6. SEO·분석 원칙
-기존 canonical /malls/{mall}.html에 실제 탭별 최대 50개 상품을 보여주고 ItemList를 확장했습니다. 요청한 21개 별칭과 날짜별 /archive/는 기존 검색 결과와 중복되지 않도록 noindex 및 original canonical 링크를 사용합니다. 90일 내 실제 기록이 있는 날짜만 별칭을 생성하며 날짜/상품을 지어내지 않습니다. 구조화 Product/Offer는 실제 표시된 확실한 가격만; 재고 여부나 공개 평점은 추측하지 않습니다. 내 기기 리뷰/투표를 공개 AggregateRating/인기 수치로 노출하지 않습니다. 현재 실제 7개 날짜, 966개 구조화 항목, 368개 기존 sitemap 고유 URL.
+기존 canonical /malls/{mall}.html에 실제 탭별 최대 50개 상품을 보여주고 ItemList를 확장했습니다. 요청한 21개 별칭과 날짜별 /archive/는 기존 검색 결과와 중복되지 않도록 noindex 및 original canonical 링크를 사용합니다. 90일 내 실제 기록이 있는 날짜만 별칭을 생성하며 날짜/상품을 지어내지 않습니다. 구조화 Product/Offer는 실제 표시된 확실한 가격만; 재고 여부나 공개 평점은 추측하지 않습니다. 내 기기 리뷰/투표를 공개 AggregateRating/인기 수치로 노출하지 않습니다. 현재 실제 7개 날짜, 966개 구조화 항목, 368개 기존 sitemap 고유 URL(허브 113 + 상세 255, 중복 없음).
 신설 분석 6종: outbound_click, search, wishlist_add, review_submit, compare_open, poll_vote. 최대 90일 일별 횟수이며 원문 검색어/후기/사용자 ID 미저장, 외부 전송 없음. 기존 GA4 설정을 임의 수정하거나 새 GA4/Plausible ID를 넣지 않습니다. 로컬 분석은 실제 전체 방문자 집계가 아닙니다.
 
 ## 7. 검증 및 면책
+- 2026-12-27 저녁 main의 사진 카드 및 분리 사이트맵 변경을 병합 충돌 해결 시 유지했습니다. sitemap.xml과 sitemap-items.xml을 함께 검사합니다.
 - Chromium 모바일 320×780·PC 1440×900: 통합 테스트 46개(기존 순위/급상승/쿠폰/이벤트, 통합 TOP, 신규 패널, 저장·모달·검증), 미처리 JS 오류 0건.
 - 가격 비교/히스토리 21개, SW 26개, 로컬 분석 단위 테스트 및 SEO Python 4그룹 통과. 별도 실제 Chromium 오프라인/재연결/설치 배너 검증. 별도 UI 리뷰/커뮤니티 13개, 상태 테스트 46개.
 - 기존 실시간 푸시 서버/구독, Android OS 알림, 검색 색인·방문자 증가가 실제로 작동하는지는 운영 배포 후 확인해야 합니다.

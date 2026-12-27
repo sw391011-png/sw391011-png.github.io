@@ -9,7 +9,9 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 BASE = "https://sw391011-png.github.io/rankingking/"
 NS = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
-URLS = [x.text for x in ET.parse(ROOT / "sitemap.xml").iter(NS+"loc")]
+HUB_URLS = [x.text for x in ET.parse(ROOT / "sitemap.xml").iter(NS+"loc")]
+DETAIL_URLS = [x.text for x in ET.parse(ROOT / "sitemap-items.xml").iter(NS+"loc")]
+URLS = HUB_URLS + DETAIL_URLS
 
 class SEOSnapshotTests(unittest.TestCase):
     def test_canonical_malls(self):
@@ -55,6 +57,9 @@ class SEOSnapshotTests(unittest.TestCase):
                 self.assertTrue((ROOT/(relative+"index.html" if relative.endswith("/") else relative)).is_file())
     def test_sitemap_and_archive(self):
         self.assertEqual(len(URLS),len(set(URLS)))
+        self.assertTrue(HUB_URLS and DETAIL_URLS)
+        self.assertFalse(set(HUB_URLS) & set(DETAIL_URLS))
+        self.assertTrue(all(not any(u.startswith(BASE+p+"/") and u!=BASE+p+"/" for p in ("item","compare","history","price")) for u in HUB_URLS))
         html=(ROOT/"archive"/"index.html").read_text()
         self.assertIn('id="daily-archives"',html)
         self.assertRegex(html, r'/history/\d{4}-\d{2}-\d{2}/')
