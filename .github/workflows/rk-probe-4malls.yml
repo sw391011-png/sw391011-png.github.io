@@ -1,4 +1,4 @@
-# 임시: 텐바이텐·ABC마트 베스트 응답 형식 확인 (머지 안 함)
+# 임시: ABC마트 랭킹 탭·항목 형식 확인 (머지 안 함)
 name: rk-probe-4malls
 on:
   push:
@@ -12,21 +12,23 @@ jobs:
       - name: probe
         run: |
           UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36"
-          echo "=========== 10x10 home best"
-          curl -s -m 30 -A "$UA" -H "Origin: https://www.10x10.co.kr" "https://gateway.10x10.co.kr/exhibition/api/v2/home/best" -o h.json -w "STATUS %{http_code} %{size_download}\n"
-          python3 -c "import json;d=json.load(open('h.json'));print(list(d) if isinstance(d,dict) else type(d));print(json.dumps(d,ensure_ascii=False)[:1800])"
-          curl -s -m 30 -A "$UA" "https://www.10x10.co.kr/vuebuild/dist/bestRanking/bestRanking.js" -o b.js
-          grep -oE '.{0,60}(Xc|period_type)\(["'"'"'][a-z_]+["'"'"'].{0,40}' b.js | head; grep -oE 'Xc\([^)]{0,40}\)' b.js | sort -u | head
-          grep -oE '["'"'"'](day|daily|week|weekly|month|monthly|realtime|steady|hour|recent)["'"'"']' b.js | sort | uniq -c
-          for p in day week month daily weekly; do echo "--- period $p"; curl -s -m 20 -A "$UA" "https://gateway.10x10.co.kr/exhibition/api/v1/best/period/more?period_type=$p&page=1" -w "\nSTATUS %{http_code}\n" | head -c 700; echo; done
-          echo "=========== ABC"
-          curl -s -m 30 -A "$UA" "https://abcmart.a-rt.com/static/common/js/biz/display/abcmart.ranking.js?20261223" -o r.js
-          grep -oE "searchType\s*[:=]+\s*['\"][A-Z]['\"]" r.js | sort | uniq -c; grep -oE "tabGbn\s*[:=]+\s*['\"][A-Z]['\"]" r.js | sort | uniq -c
-          grep -oE "(param|data)\.[a-zA-Z]+\s*=" r.js | sort | uniq -c | head -20
-          for st in V W M; do echo "--- list searchType=$st"; curl -s -m 30 -A "$UA" -H "X-Requested-With: XMLHttpRequest" "https://abcmart.a-rt.com/display/ranking/list?searchChnnlNo=10001&tabGbn=R&searchType=$st&rowsPerPage=40&pageNumber=1" -o l.html -w "STATUS %{http_code} %{size_download}\n"; grep -oE 'prdtNo[^0-9]{0,5}[0-9]+' l.html | sort -u | wc -l; done
+          curl -s -L -m 30 -A "$UA" "https://abcmart.a-rt.com/display/ranking/main?searchChnnlNo=10001&tabGbn=R&searchType=V&rowsPerPage=40" -o m.html
           python3 - <<'PY'
           import re
-          s=open('l.html',encoding='utf-8',errors='ignore').read()
-          i=s.find('prdtNo')
-          print(re.sub(r'\s+',' ',s[max(0,i-1500):i+2500]))
+          s=open('m.html',encoding='utf-8',errors='ignore').read()
+          for m in re.finditer(r'<(a|button|li)[^>]*(searchType|tabGbn|data-type|data-tab|data-search)[^>]*>.{0,120}', s):
+              print(re.sub(r'\s+',' ',m.group(0))[:300])
+          for kw in ['실시간','주간','월간','일간','판매','조회']:
+              print(kw, s.count(kw))
+          PY
+          for st in V S B P; do
+            curl -s -m 30 -A "$UA" -H "X-Requested-With: XMLHttpRequest" "https://abcmart.a-rt.com/display/ranking/list?searchChnnlNo=10001&tabGbn=R&searchType=$st&rowsPerPage=40&pageNumber=1" -o l_$st.html
+            echo "--- $st $(wc -c < l_$st.html) first ids: $(grep -oE 'data-product-no="[0-9]+"' l_$st.html | head -5 | tr '\n' ' ')"
+          done
+          python3 - <<'PY'
+          import re
+          s=open('l_V.html',encoding='utf-8',errors='ignore').read()
+          i=s.find('data-product-no')
+          print(re.sub(r'\s+',' ',s[max(0,i-300):i+3200]))
+          print('TOTAL li', s.count('data-product-no='))
           PY
