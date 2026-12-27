@@ -10,7 +10,7 @@ const stores = {
   costco:t("Costco","コストコ"), emart:"E-Mart", nobrand:"No Brand", kurly:"Market Kurly",
   uniqlo:t("Uniqlo","ユニクロ"), topten:"TOPTEN", musinsa:t("Musinsa","ムシンサ"),
   nike:t("Nike","ナイキ"), samsung:"Samsung", muji:t("MUJI","無印良品"), hanssem:"Hanssem",
-  yes24:"YES24", aladin:"Aladin", kia:"Kia", hyundai:t("Hyundai","ヒョンデ")
+  yes24:"YES24", aladin:"Aladin", tenbyten:"10x10", abcmart:"ABC-MART", kia:"Kia", hyundai:t("Hyundai","ヒョンデ")
 };
 const labels = {
   급상승:["Trending","急上昇"], 일간:["Daily","日間"], 주간:["Weekly","週間"],
