@@ -1,4 +1,4 @@
-# 임시: ABC마트 랭킹 탭·항목 형식 확인 (머지 안 함)
+# 임시: 텐바이텐·ABC마트 수집기를 실제 사이트로 시험 (머지 안 함, 커밋 안 함)
 name: rk-probe-4malls
 on:
   push:
@@ -9,26 +9,24 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
-      - name: probe
+      - uses: actions/checkout@v4
+      - name: run collector into temp dir
         run: |
-          UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36"
-          curl -s -L -m 30 -A "$UA" "https://abcmart.a-rt.com/display/ranking/main?searchChnnlNo=10001&tabGbn=R&searchType=V&rowsPerPage=40" -o m.html
+          mkdir -p /tmp/out
           python3 - <<'PY'
-          import re
-          s=open('m.html',encoding='utf-8',errors='ignore').read()
-          for m in re.finditer(r'<(a|button|li)[^>]*(searchType|tabGbn|data-type|data-tab|data-search)[^>]*>.{0,120}', s):
-              print(re.sub(r'\s+',' ',m.group(0))[:300])
-          for kw in ['실시간','주간','월간','일간','판매','조회']:
-              print(kw, s.count(kw))
-          PY
-          for st in V S B P; do
-            curl -s -m 30 -A "$UA" -H "X-Requested-With: XMLHttpRequest" "https://abcmart.a-rt.com/display/ranking/list?searchChnnlNo=10001&tabGbn=R&searchType=$st&rowsPerPage=40&pageNumber=1" -o l_$st.html
-            echo "--- $st $(wc -c < l_$st.html) first ids: $(grep -oE 'data-product-no="[0-9]+"' l_$st.html | head -5 | tr '\n' ' ')"
-          done
-          python3 - <<'PY'
-          import re
-          s=open('l_V.html',encoding='utf-8',errors='ignore').read()
-          i=s.find('data-product-no')
-          print(re.sub(r'\s+',' ',s[max(0,i-300):i+3200]))
-          print('TOTAL li', s.count('data-product-no='))
+          import sys, json
+          sys.path.insert(0, "probe")
+          import collect_extra_malls as cm
+          print("exit", cm.main(data_dir="/tmp/out"))
+          for k in ("tenbyten", "abcmart"):
+              try:
+                  d = json.load(open(f"/tmp/out/{k}.json"))
+              except Exception as e:
+                  print(k, "NO FILE", e); continue
+              print("====", k, json.dumps(d["meta"], ensure_ascii=False)[:400])
+              tab = next(iter(d["tabs"].values()))
+              for it in tab["items"][:5]:
+                  p = d["products"][it["id"]]
+                  print(it["rank"], p["brand"], "|", p["name"][:40], "|", p["price"], p["basePrice"], p["discountRate"], p["rating"], p["reviews"], p["flags"], p["image"][:60])
+              print("count", len(tab["items"]), "noprice", sum(1 for p in d["products"].values() if not p["price"]), "noimg", sum(1 for p in d["products"].values() if not p["image"]))
           PY
