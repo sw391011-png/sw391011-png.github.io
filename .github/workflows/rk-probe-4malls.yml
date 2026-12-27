@@ -1,4 +1,4 @@
-# 임시: 랭킹킹 후보 쇼핑몰 robots.txt·홈 접근 확인 (머지 안 함)
+# 임시: 랭킹킹 후보 쇼핑몰 robots.txt·베스트 페이지 확인 (머지 안 함)
 name: rk-probe-4malls
 on:
   push:
@@ -12,12 +12,19 @@ jobs:
       - name: probe
         run: |
           UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36"
-          for h in www.lotteon.com www.ssg.com front.homeplus.co.kr www.gsshop.com display.cjonstyle.com www.hmall.com www.lotteimall.com www.29cm.co.kr display.wconcept.co.kr zigzag.kr www.temu.com www.e-himart.co.kr www.10x10.co.kr abcmart.a-rt.com www.oasis.co.kr www.danawa.com www.auction.co.kr kream.co.kr www.lge.co.kr www.shinsegaemall.ssg.com www.innisfree.com ; do
-            echo "=================== $h"
-            c=$(curl -s -L -m 20 -A "$UA" -o r.txt -w "%{http_code} %{size_download}" "https://$h/robots.txt") || c="ERR"
-            echo "ROBOTS $c"
-            grep -v '^\s*#' r.txt | grep -v '^\s*$' | head -c 1800 | head -n 45
-            echo
-            c=$(curl -s -L -m 20 -A "$UA" -H "Accept-Language: ko-KR,ko;q=0.9" -o h.html -w "%{http_code} %{size_download} %{url_effective}" "https://$h/") || c="ERR"
-            echo "HOME $c"; grep -o '<title>[^<]*' h.html | head -1
+          for h in www.ssg.com display.cjonstyle.com display.wconcept.co.kr zigzag.kr www.temu.com www.lge.co.kr; do
+            echo "=================== ROBOTS-STAR $h"
+            curl -s -L -m 20 -A "$UA" "https://$h/robots.txt" | grep -v '^\s*#' | awk 'BEGIN{p=0} /^[Uu]ser-agent:/{ if (prev!~/^[Uu]ser-agent:/) p=0; if ($2=="*") p=1 } {prev=$0} p' | head -n 40
+          done
+          for u in \
+            "https://www.29cm.co.kr/" \
+            "https://display.wconcept.co.kr/rn/women" \
+            "https://www.10x10.co.kr/" \
+            "https://abcmart.a-rt.com/" \
+            "https://www.oasis.co.kr/main" \
+            "https://display.cjonstyle.com/p/homeTab/main?hmtabMenuId=H00005" ; do
+            echo "=================== LINKS $u"
+            curl -s -L -m 25 -A "$UA" -H "Accept-Language: ko-KR,ko;q=0.9" "$u" -o p.html
+            grep -oiE '(href|"url"|"link"|"path")\s*[:=]\s*"[^"]*(best|rank|award|popular|hot)[^"]*"' p.html | sort | uniq -c | sort -rn | head -15
+            grep -oE 'https?://[a-z0-9.-]*api[a-z0-9.-]*\.[a-z.]+' p.html | sort | uniq -c | sort -rn | head -8
           done
