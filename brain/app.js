@@ -10,7 +10,6 @@
 (function () {
   'use strict';
 
-  var KEY = 'brain_state_v1';
   var LANG_KEY = 'brain_lang';
   var TAG_KEY = 'brain_tags';
   var NICK_KEY = 'brain_nick';
@@ -277,7 +276,8 @@
   function loadPrefs() {
     try {
       var d = JSON.parse(localStorage.getItem('brain_prefs') || '{}');
-      return { cb: !!d.cb, big: !!d.big, sound: !!d.sound, left: !!d.left };
+      var direct = localStorage.getItem('brain_colorblind');
+      return { cb: typeof d.cb === 'boolean' ? d.cb : direct === 'true' || direct === '1', big: !!d.big, sound: !!d.sound, left: !!d.left };
     } catch (e) { return { cb: false, big: false, sound: false, left: false }; }
   }
   function savePrefs() {
@@ -292,6 +292,7 @@
       var el = $('#' + id);
       if (el) el.checked = !!PREFS[map[id]];
     });
+    if(window.BrainUI)window.BrainUI.renderHeatmap();
   }
 
   /* ---------------- sound cues ---------------- */
@@ -325,23 +326,10 @@
   /* ============================================================
      storage
      ============================================================ */
+  // A flat, read-only compatibility view for existing mini-games, result cards,
+  // and charts; BrainStore is the only persistence layer for measurements.
   function loadStore() {
-    try {
-      var raw = localStorage.getItem(KEY);
-      if (!raw) return { v: 1, runs: [] };
-      var d = JSON.parse(raw);
-      if (!d || !Array.isArray(d.runs)) return { v: 1, runs: [] };
-      d.runs = d.runs.filter(function (r) { return r && typeof r.score === 'number' && r.ts; }).slice(-400);
-      return { v: 1, runs: d.runs };
-    } catch (e) { return { v: 1, runs: [] }; }
-  }
-  function saveStore() {
-    try {
-      var cutoff = Date.now() - 90 * 86400000;
-      store.runs = store.runs.filter(function (r) { return r.ts >= cutoff; }).slice(-400);
-      localStorage.setItem(KEY, JSON.stringify({ v: 1, runs: store.runs }));
-      return true;
-    } catch (e) { return false; }
+    return { v: 1, runs: window.BrainStore.getRuns().map(window.BrainStore.toLegacy) };
   }
   function loadTags() {
     try {
@@ -374,7 +362,8 @@
     var b = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
     return Math.max(1, Math.round((b - a) / 86400000) + 1);
   }
-  function timeLabel(ts) {
+  function timeLabel(ts, timeUnknown) {
+    if (timeUnknown) return '—';
     try {
       return new Intl.DateTimeFormat(locale(), { hour: 'numeric', minute: '2-digit' }).format(new Date(ts));
     } catch (e) {
@@ -489,15 +478,7 @@
   }
 
   function streakDays() {
-    var reps = dayReps();
-    if (!reps.length) return 0;
-    var set = {};
-    reps.forEach(function (r) { set[r.date] = true; });
-    var start = set[todayISO()] ? 0 : (set[shiftISO(-1)] ? -1 : null);
-    if (start === null) return 0;
-    var n = 0, i = start;
-    while (set[shiftISO(i)]) { n++; i--; }
-    return n;
+    return window.BrainStore.loadHistory().meta.streakCurrent;
   }
 
   function badges() {
@@ -820,8 +801,8 @@
       els.heroT.style.width = (typeof show.t === 'number' ? show.t : 0) + '%';
       els.heroP.style.width = (typeof show.p === 'number' ? show.p : 0) + '%';
       els.heroFoot.textContent = today
-        ? timeLabel(show.ts) + ' · ' + t(MODES[show.mode || 'quick'].label)
-        : shortDate(show.date) + ' · ' + timeLabel(show.ts);
+        ? timeLabel(show.ts, show.timeUnknown) + ' · ' + t(MODES[show.mode || 'quick'].label)
+        : shortDate(show.date) + ' · ' + timeLabel(show.ts, show.timeUnknown);
       els.todayNote.hidden = false;
       els.todayNote.textContent = today
         ? (lang === 'en' ? "You already tested today — " + show.score + " · " + t(grade.nameKey) + '.'
@@ -839,13 +820,18 @@
       }
     } else {
       els.heroScore.textContent = '--';
+      [els.heroR, els.heroW, els.heroS, els.heroT, els.heroP].forEach(function (el) { if (el) el.style.width = '0%'; });
       els.heroGrade.textContent = t('mini.untested');
       els.heroFoot.textContent = t('mini.foot');
       els.todayNote.hidden = true;
       if (els.heroTier) els.heroTier.hidden = true;
     }
 
-    els.recordPanel.hidden = reps.length === 0;
+    els.recordPanel.hidden = false;
+    var empty = reps.length === 0;
+    ['#recordPanel .record-top','#recordPanel .chart-wrap','#recordPanel .seg'].forEach(function(sel){var box=$(sel);if(box)box.hidden=empty;});
+    var emptyNote=$('#brain-record-empty');if(emptyNote)emptyNote.hidden=!empty;
+    var reset=$('#btnReset');if(reset)reset.disabled=empty;
     if (reps.length) {
       var showRec = today || reps[reps.length - 1];
       els.recTodayLabel.textContent = today ? t('record.todayLabel') : t('record.lastLabel', { d: shortDate(showRec.date) });
@@ -875,7 +861,7 @@
         '<div><span>' + t('record.days') + '</span><b>' + reps.length + '</b></div>' +
         '<div><span>' + t('record.avg') + '</span><b>' + Math.round(reps.slice(-7).reduce(function (s, r) { return s + r.score; }, 0) / Math.min(7, reps.length)) + '</b></div>' +
         '<div><span>' + t('record.best') + '</span><b>' + Math.max.apply(null, reps.map(function (r) { return r.score; })) + '</b></div>' +
-        '<div><span>' + t('record.last') + '</span><b>' + timeLabel(lastRun.ts) + '</b></div>';
+        '<div><span>' + t('record.last') + '</span><b>' + timeLabel(lastRun.ts, lastRun.timeUnknown) + '</b></div>';
 
       els.chartEmpty.hidden = reps.length > 1;
       drawChart(els.chart, chartDaysHome);
@@ -885,6 +871,7 @@
 
     renderInsights();
     renderTags();
+    if(window.BrainUI)window.BrainUI.refresh();
   }
 
   /* ============================================================
@@ -919,6 +906,7 @@
 
     var bands = HOUR_BANDS.map(function (b) {
       var inBand = runs.filter(function (r) {
+        if (r.timeUnknown) return false;
         var h = new Date(r.ts).getHours();
         return h >= b.from && h < b.to;
       });
@@ -1924,6 +1912,7 @@
   function finish(sum, mode, extras) {
     var sc = computeScore(sum, mode);
     var g = gradeOf(sc.total);
+    store = loadStore();
     var priorToday = runsOn(todayISO());
 
     var miss = (sum.rt && sum.rt.miss) || 0;
@@ -1954,8 +1943,8 @@
       tdev: sc.tDevPct, c4: sc.cpC4, c5: sc.cpC5,
       shaky: shaky, spread: spread
     };
-    store.runs.push(rec);
-    var saved = saveStore();
+    var saved = window.BrainStore.upsertToday(rec);
+    store = loadStore();
     if (!saved) toast(t('toast.storageFail'));
 
     lastResult = {
@@ -2148,7 +2137,8 @@
       : t('result.qualityWarnTitle');
 
     // radar
-    drawRadar($('#resRadar'), rec);
+    if(window.BrainUI)window.BrainUI.renderRadar(rec);
+    else drawRadar($('#resRadar'), rec);
     var facts = [
       '⚡ ' + sc.rtAvg + 'ms',
       '🧩 ' + sc.d4 + '/4 · ' + sc.d5 + '/5',
@@ -2783,6 +2773,7 @@
     setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 800);
   }
   function exportJson() {
+    store = loadStore();
     if (!store.runs.length) { toast(t('backup.empty')); return; }
     var data = { app: 'brain', v: 3, exportedAt: new Date().toISOString(), runs: store.runs };
     saveBlob(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }), 'brain_records_' + todayISO() + '.json');
@@ -2794,6 +2785,7 @@
     return s;
   }
   function exportCsv() {
+    store = loadStore();
     if (!store.runs.length) { toast(t('backup.empty')); return; }
     var head = ['ts', 'date', 'mode', 'score', 'grade', 'r', 'w', 's', 't', 'p', 'go', 'nb', 'rt', 'd4', 'd5', 'acc', 'srt', 'correct', 'total', 'tags'];
     var rows = store.runs.map(function (r) {
@@ -2803,23 +2795,21 @@
     toast(t('backup.csvDone'));
   }
   function importJsonFile(file) {
+    if (!file || file.size > 5 * 1024 * 1024) { toast(t('backup.importFail')); return; }
     var fr = new FileReader();
+    fr.onerror = function () { toast(t('backup.importFail')); };
     fr.onload = function () {
       try {
         var d = JSON.parse(String(fr.result));
-        var runs = Array.isArray(d) ? d : (d && Array.isArray(d.runs) ? d.runs : null);
-        if (!runs) throw new Error('shape');
-        var ok = runs.filter(function (r) { return r && typeof r.score === 'number' && r.ts; });
-        if (!ok.length) throw new Error('empty');
-        if (!window.confirm(t('backup.importConfirm', { n: ok.length }))) return;
-        var map = {};
-        store.runs.forEach(function (r) { map[r.ts] = r; });
-        ok.forEach(function (r) { map[r.ts] = r; });
-        store.runs = Object.keys(map).map(function (k) { return map[k]; }).sort(function (a, b) { return a.ts - b.ts; });
-        saveStore();
+        var imported = window.BrainStore.prepareImport(d);
+        if (!imported || !imported.meta.totalRuns) throw new Error('empty');
+        var count = imported.meta.totalRuns;
+        if (!window.confirm(t('backup.importConfirm', { n: count }))) return;
+        if (!window.BrainStore.importHistory(imported)) { toast(t('toast.storageFail')); return; }
+        store = loadStore();
         renderHome();
         if (lastResult && !els.result.hidden) renderResult(lastResult);
-        toast(t('backup.imported', { n: ok.length }));
+        toast(t('backup.imported', { n: count }));
       } catch (e) {
         toast(t('backup.importFail'));
       }
@@ -2901,8 +2891,9 @@
   var resetBtn = $('#btnReset');
   if (resetBtn) resetBtn.addEventListener('click', function () {
     if (!window.confirm(t('toast.resetAsk'))) return;
-    store = { v: 1, runs: [] };
-    try { localStorage.removeItem(KEY); } catch (e) {}
+    if (!window.BrainStore.clearAll()) { toast(t('toast.storageFail')); return; }
+    store = loadStore();
+    lastResult = null;
     renderHome();
     toast(t('toast.resetDone'));
   });
@@ -3010,6 +3001,7 @@
     if (savedNick && $('#challengeName')) $('#challengeName').value = savedNick;
   } catch (e) {}
 
+  if(window.BrainUI)window.BrainUI.init({t:t,getPrefs:function(){return PREFS;}});
   applyI18n();
   applyPrefs();
   initFolds();

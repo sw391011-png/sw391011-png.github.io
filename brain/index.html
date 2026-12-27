@@ -10,7 +10,8 @@
 <meta name="keywords" content="뇌 피로도 테스트, 집중력 테스트, 반응속도 테스트, 30초 두뇌 테스트, 컨디션 체크, 작업기억 테스트, 스트룹 검사, 시간감각 테스트, 코르시 블록, 고노고 검사, 2-back, 오늘의 뇌 나이, 두뇌 유형, 상위 몇 퍼센트, brain test, 脳テスト">
 <meta name="author" content="오늘 내 뇌 상태">
 <meta name="theme-color" content="#070d18">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="dark light">
+<script src="./js/brain-theme.js?v=4.0.0"></script>
 <meta name="format-detection" content="telephone=no">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -71,6 +72,10 @@
   });
 </script>
 <link rel="stylesheet" href="./styles.css?v=3.2.1">
+<link rel="stylesheet" href="./css/brain-theme.css?v=4.0.0">
+<link rel="stylesheet" href="./css/brain-charts.css?v=4.0.0">
+<link rel="stylesheet" href="./css/brain-analysis.css?v=4.0.0">
+<link rel="stylesheet" href="./css/brain-ui.css?v=4.0.0">
 <style>
 .action-tool { box-sizing:border-box; max-inline-size:min(100% - 24px, 65rem); margin:1rem auto; padding:.7rem .9rem; border:1px solid currentColor; border-color:color-mix(in srgb, currentColor 25%, transparent); border-radius:12px; overflow-wrap:anywhere; grid-column:1/-1; }
 .action-tool summary { cursor:pointer; font-weight:700; padding:.25rem 0; }
@@ -142,6 +147,7 @@
             <label class="sw"><input type="checkbox" id="prefSound"><span data-i18n="settings.sound">소리 안내</span> <small data-i18n="settings.soundDesc">신호음과 정답음을 켜요</small></label>
             <label class="sw"><input type="checkbox" id="prefLeft"><span data-i18n="settings.left">왼손 모드</span> <small data-i18n="settings.leftDesc">버튼을 왼쪽에 모아요</small></label>
           </div>
+          <div id="theme-settings"></div>
           <p class="settings-note" data-i18n="settings.note">설정은 이 기기에 기억되고, 측정 화면에도 바로 적용됩니다.</p>
         </details>
 
@@ -230,6 +236,14 @@
         <svg id="chart" viewBox="0 0 640 220" preserveAspectRatio="none" role="img" aria-label="최근 컨디션 점수 추이"></svg>
         <div class="chart-empty" id="chartEmpty" hidden data-i18n="chart.empty">아직 기록이 하루치예요. 내일 다시 재면 변화가 보여요.</div>
       </div>
+      <div class="brain-new-section">
+        <h3 data-i18n="brain.heatmap.title">90일 캘린더</h3>
+        <p class="brain-new-note" data-i18n="brain.heatmap.sub">날짜별 대표 기록을 확인해요. 기록을 누르면 상세 정보가 나타나요.</p>
+        <p id="heatmap-streak"></p>
+        <div id="heatmap-container"></div>
+      </div>
+      <p id="brain-storage-warning" class="brain-new-note" role="status" hidden></p>
+      <p id="brain-record-empty" class="brain-new-note" data-i18n="brain.record.empty" hidden>아직 측정 기록이 없어요. 아래에서 기존 백업을 복원할 수 있어요.</p>
       <div class="backup" id="backupBox">
         <div class="backup-head">
           <b data-i18n="backup.title">기록 백업</b>
@@ -261,6 +275,13 @@
       </div>
       <ul class="insight-list" id="insightList"></ul>
       <p class="insight-note" id="insightNote"></p>
+    </section>
+
+    <section class="panel brain-new-section" id="brain-analysis-panel" aria-labelledby="brain-analysis-title">
+      <div class="panel-head"><div><p class="eyebrow" data-i18n="record.eyebrow">내 기록</p>
+      <h2 id="brain-analysis-title" data-i18n="brain.analysis.title">조건별 분석</h2></div>
+      <p class="panel-sub" data-i18n="brain.analysis.sub">기록일 단위로 태그·시간대·태그 조합을 비교해요.</p></div>
+      <div id="analysis-container"></div>
     </section>
 
     <!-- 미니게임 안내 -->
@@ -647,9 +668,9 @@
       <div class="radar-box">
         <div class="radar-head">
           <h3 data-i18n="result.radarTitle">오늘의 지표 모양</h3>
-          <p data-i18n="result.radarSub">점수에 들어가는 지표만 그립니다.</p>
+          <p data-i18n="brain.radar.subtitle">5개 지표와 직전 7일 중앙값을 비교해요. 미측정 항목은 점수를 표시하지 않아요.</p>
         </div>
-        <svg id="resRadar" viewBox="0 0 320 268" role="img" aria-label="오늘의 지표 레이더"></svg>
+        <div id="radar-container"></div>
         <p class="radar-facts" id="resFacts"></p>
       </div>
 
@@ -725,8 +746,19 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="./i18n.js?v=3.2.0"></script>
-<script src="./app.js?v=3.2.0"></script>
+<dialog id="brain-day-detail" aria-labelledby="brain-day-detail-title">
+  <h2 id="brain-day-detail-title"></h2>
+  <div id="brain-day-detail-body"></div>
+  <button class="btn ghost" type="button" id="brain-day-close" data-i18n="brain.detail.close">닫기</button>
+</dialog>
+<script src="./i18n.js?v=4.0.0"></script>
+<script src="./js/brain-migrate.js?v=4.0.0"></script>
+<script src="./js/brain-history-store.js?v=4.0.0"></script>
+<script src="./js/brain-radar.js?v=4.0.0"></script>
+<script src="./js/brain-heatmap.js?v=4.0.0"></script>
+<script src="./js/brain-analysis.js?v=4.0.0"></script>
+<script src="./js/init-brain.js?v=4.0.0"></script>
+<script src="./app.js?v=4.0.0"></script>
 <script src="/visit.js" defer></script>
 
 <nav class="site-trust" aria-label="사이트 운영 정보" style="max-width:900px;margin:0 auto;padding:14px 18px 26px;font-size:13px;line-height:1.7;color:#6b7280;text-align:center"><a href="/" style="color:#1d4ed8;text-decoration:none;margin:0 6px">홈</a> · <a href="/about.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">사이트 소개</a> · <a href="/privacy.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">개인정보처리방침</a> · <a href="/terms.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">이용약관</a> · <a href="/contact.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">문의·오류 신고</a></nav>
