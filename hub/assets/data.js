@@ -59,7 +59,6 @@ window.HUB_CATALOG = {
     { id:"yangsim", name:"양심 고백 테스트", desc:"20문항으로 보는 양심 점수·6단계 유형, 체크 항목은 비밀", cat:"life", repo:"root", ads:true, auto:null, blog:null, added:"2026-12-09", updated:"2026-12-09" },
     { id:"cheomyeon", name:"체면값 계산기", desc:"모임·경조사·옷·차·명절·SNS 외식·취미 모임에서 눈치 때문에 쓴 돈의 연간 합계와 6단계 등급", cat:"life", repo:"root", ads:true, auto:null, blog:null, added:"2026-12-10", updated:"2026-12-10" },
     { id:"seollal-guide", name:"설날 판정기", desc:"친척 호칭·촌수 3초 판정과 대상·형편별 세뱃돈·명절 용돈 기준", cat:"life", repo:"root", ads:true, auto:null, blog:null, added:"2026-12-17", updated:"2026-12-17" },
-    { id:"friend-view", name:"친구가 보는 나", desc:"친구에게 링크를 보내 첫인상·성격·장점을 모아 보는 30초 피드백 놀이", cat:"life", repo:"root", ads:false, auto:null, blog:null, added:"2026-12-14", updated:"2026-12-14" },
     { id:"ootd", name:"오늘 뭐 입지", desc:"체감온도·일교차로 오늘 옷차림과 아침·낮·저녁 코디, 5일 예보 추천", cat:"life", repo:"root", ads:true, auto:null, blog:null, added:"2026-12-08", updated:"2026-12-08" },
     { id:"lotto", name:"로또 6/45 리얼 추첨기", desc:"유리 드럼 연출, 고정수·제외수, 생년월일 운세 (회차 자동 갱신)", cat:"life", repo:"root", ads:true, auto:"로또 회차 자동 갱신", blog:null, added:"2026-11-30", updated:"2026-12-06" },
     { id:"life-tools-kr", name:"버리기도구", desc:"전국 시·도별 폐기물 배출 안내와 지역 디렉터리", cat:"life", repo:"life", ads:false, auto:null, blog:null, added:"2026-12-06", updated:"2026-12-06" },
