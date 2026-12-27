@@ -1188,6 +1188,19 @@
     },
     {
       "rank": 92,
+      "mall": "tenbyten",
+      "mallLabel": "텐바이텐",
+      "id": "7683931",
+      "name": "[날짜형] 2027 매트북 데일리 미니다이어리",
+      "price": 12768,
+      "mallRank": 11,
+      "tab": "베스트",
+      "tabKey": "best",
+      "score": 72.8,
+      "url": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7683931"
+    },
+    {
+      "rank": 93,
       "mall": "uniqlo",
       "mallLabel": "유니클로",
       "id": "E469836-000",
@@ -1200,7 +1213,7 @@
       "url": "https://www.uniqlo.com/kr/ko/products/E469836-000"
     },
     {
-      "rank": 93,
+      "rank": 94,
       "mall": "naver",
       "mallLabel": "네이버",
       "id": "81257941508",
@@ -1213,7 +1226,7 @@
       "url": "https://smartstore.naver.com/main/products/3713423703"
     },
     {
-      "rank": 94,
+      "rank": 95,
       "mall": "uniqlo",
       "mallLabel": "유니클로",
       "id": "E461003-000",
@@ -1226,7 +1239,7 @@
       "url": "https://www.uniqlo.com/kr/ko/products/E461003-000"
     },
     {
-      "rank": 95,
+      "rank": 96,
       "mall": "muji",
       "mallLabel": "무인양품",
       "id": "101072",
@@ -1239,7 +1252,7 @@
       "url": "https://mujikorea.co.kr/products/view/101072"
     },
     {
-      "rank": 96,
+      "rank": 97,
       "mall": "amazonus",
       "mallLabel": "아마존 US",
       "id": "B00EB4ADQW",
@@ -1252,7 +1265,7 @@
       "url": "https://www.amazon.com/dp/B00EB4ADQW"
     },
     {
-      "rank": 97,
+      "rank": 98,
       "mall": "costco",
       "mallLabel": "코스트코",
       "id": "601018",
@@ -1265,7 +1278,7 @@
       "url": "https://www.costco.co.kr/BeautyHouseholdPersonal-Care/BathFacial-Tissue/Paper-Towels/Kleenex-Kitchen-Towel-160ct-x-12roll-x-2/p/601018"
     },
     {
-      "rank": 98,
+      "rank": 99,
       "mall": "hanssem",
       "mallLabel": "한샘",
       "id": "799220",
@@ -1278,7 +1291,7 @@
       "url": "https://store.hanssem.com/goods/799220"
     },
     {
-      "rank": 99,
+      "rank": 100,
       "mall": "naver",
       "mallLabel": "네이버",
       "id": "11496658484",
@@ -1289,19 +1302,6 @@
       "tabKey": "buy",
       "score": 72.2,
       "url": "https://smartstore.naver.com/main/products/138663861"
-    },
-    {
-      "rank": 100,
-      "mall": "amazonjp",
-      "mallLabel": "아마존 JP",
-      "id": "B06X17VVNQ",
-      "name": "オルビス (ORBIS) エッセンスイン ヘアミルク (洗い流さない/無香料) ヘアトリートメント | 【アットコスメ殿堂入り】 洗い流さないトリートメント",
-      "price": 9073,
-      "mallRank": 2,
-      "tab": "뷰티·퍼스널케어",
-      "tabKey": "beauty",
-      "score": 72.2,
-      "url": "https://www.amazon.co.jp/dp/B06X17VVNQ"
     }
   ]
 }
