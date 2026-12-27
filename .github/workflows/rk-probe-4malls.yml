@@ -1,4 +1,4 @@
-# 임시: 랭킹킹 후보 쇼핑몰 베스트 API 경로 확인 (머지 안 함)
+# 임시: 랭킹킹 후보 쇼핑몰 베스트 API 응답 확인 (머지 안 함)
 name: rk-probe-4malls
 on:
   push:
@@ -13,20 +13,19 @@ jobs:
         run: |
           UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36"
           echo "=========== 10x10"
+          echo "--- robots gateway"; curl -s -m 15 -A "$UA" -w "\nSTATUS %{http_code}\n" "https://gateway.10x10.co.kr/robots.txt" | head -n 12
           curl -s -m 30 -A "$UA" "https://www.10x10.co.kr/vuebuild/dist/bestRanking/bestRanking.js" -o b.js
-          grep -oE '["'"'"'`][^"'"'"'`]{0,80}(best|Best|ranking|Ranking)[^"'"'"'`]{0,80}["'"'"'`]' b.js | sort -u | head -30
-          grep -oE 'https?://[a-z0-9.-]+10x10[a-z0-9.-]*' b.js | sort | uniq -c | head
-          grep -oE 'baseURL[^,;]{0,100}' b.js | head
+          grep -oE '.{0,120}period_type.{0,160}' b.js | head -4
+          grep -oE '(daily|weekly|monthly|realtime|DAY|WEEK|MONTH|HOUR)[^a-zA-Z]' b.js | sort | uniq -c | head
+          for p in daily weekly; do echo "--- api $p"; curl -s -m 20 -A "$UA" -H "Referer: https://www.10x10.co.kr/best-ranking/" "https://gateway.10x10.co.kr/api/v1/best/period/more?period_type=$p&page=1" -w "\nSTATUS %{http_code}\n" | head -c 1500; echo; done
+          curl -s -m 30 -A "$UA" "https://www.10x10.co.kr/best-ranking/" -o t.html
+          grep -oE 'data-best-ranking[^>]{0,300}' t.html | head -3 | cut -c1-400
           echo "=========== ABC"
-          curl -s -L -m 30 -A "$UA" "https://abcmart.a-rt.com/display/ranking/main?searchChnnlNo=10001&tabGbn=R&searchType=V&rowsPerPage=40" -o a.html
-          grep -oE 'data-[a-z-]*prdt[a-z-]*="[^"]*"' a.html | head -5; grep -c 'data-prdt-no\|prdt-no\|prdtNo' a.html
-          grep -oE "['\"][^'\"]*(Ajax|ajax|\.json|/list)[^'\"]*['\"]" a.html | sort -u | head -20
-          grep -oE '<script[^>]+src="[^"]*ranking[^"]*"' a.html | head
+          curl -s -m 30 -A "$UA" "https://abcmart.a-rt.com/static/common/js/biz/display/abcmart.ranking.js?20261223" -o r.js; wc -c r.js
+          grep -oE "['\"][^'\"]*(/display|/product|Ajax|ajax|\.json)[^'\"]*['\"]" r.js | sort -u | head -20
+          grep -oE '.{0,80}url.{0,160}' r.js | head -8
           echo "=========== 29CM"
-          curl -s -L -m 30 -A "$UA" "https://www.29cm.co.kr/store/best-items" -o c.html
-          for js in $(grep -oE '/_next/static/chunks/[^"]+\.js' c.html | sort -u | head -60); do
-            curl -s -m 20 -A "$UA" "https://www.29cm.co.kr$js" -o ch.js
-            hits=$(grep -oE '["`][^"`]{0,60}(best|ranking)[^"`]{0,60}["`]' ch.js | grep -iE 'api|/v[0-9]|http' | sort -u | head -5)
-            [ -n "$hits" ] && echo "$js" && echo "$hits"
-          done
-          grep -oE 'https://[a-z0-9.-]*api[a-z0-9.-]*29cm\.co\.kr' c.html | sort -u
+          curl -s -m 30 -A "$UA" "https://www.29cm.co.kr/_next/static/chunks/pages/best-items-0caf6889fcc288c4.js" -o p.js; wc -c p.js
+          grep -oE '["`][^"`]{0,40}/api/[^"`]{0,100}["`]' p.js | sort -u | head -20
+          grep -oE '["`]/[a-z-]+/v[0-9]/[^"`]{0,100}["`]' p.js | sort -u | head -20
+          grep -oE '.{0,100}best.{0,100}' p.js | grep -i 'api\|fetch\|get' | head -6
