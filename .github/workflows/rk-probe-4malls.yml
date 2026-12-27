@@ -1,4 +1,4 @@
-# 임시: 쿠팡 파트너스 API 게이트웨이가 Actions에서 닿는지 확인 (키 없이, 머지 안 함)
+# 임시: 랭킹킹 후보 쇼핑몰 robots.txt·홈 접근 확인 (머지 안 함)
 name: rk-probe-4malls
 on:
   push:
@@ -11,9 +11,13 @@ jobs:
     steps:
       - name: probe
         run: |
-          for u in \
-            "https://api-gateway.coupang.com/v2/providers/affiliate_open_api/apis/openapi/products/bestcategories/1014?limit=5" ; do
-            echo "=================== $u"
-            curl -s -m 25 -D - -o out.bin -w "STATUS %{http_code} %{size_download}\n" "$u" || true
-            head -c 800 out.bin; echo
+          UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36"
+          for h in www.lotteon.com www.ssg.com front.homeplus.co.kr www.gsshop.com display.cjonstyle.com www.hmall.com www.lotteimall.com www.29cm.co.kr display.wconcept.co.kr zigzag.kr www.temu.com www.e-himart.co.kr www.10x10.co.kr abcmart.a-rt.com www.oasis.co.kr www.danawa.com www.auction.co.kr kream.co.kr www.lge.co.kr www.shinsegaemall.ssg.com www.innisfree.com ; do
+            echo "=================== $h"
+            c=$(curl -s -L -m 20 -A "$UA" -o r.txt -w "%{http_code} %{size_download}" "https://$h/robots.txt") || c="ERR"
+            echo "ROBOTS $c"
+            grep -v '^\s*#' r.txt | grep -v '^\s*$' | head -c 1800 | head -n 45
+            echo
+            c=$(curl -s -L -m 20 -A "$UA" -H "Accept-Language: ko-KR,ko;q=0.9" -o h.html -w "%{http_code} %{size_download} %{url_effective}" "https://$h/") || c="ERR"
+            echo "HOME $c"; grep -o '<title>[^<]*' h.html | head -1
           done
