@@ -41,11 +41,12 @@
 <link rel="apple-touch-icon" href="./icon-180.png">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="stylesheet" href="./assets/style.css?v=3.4.0">
+<link rel="stylesheet" href="./assets/conv.css?v=3.5.0">
 <link rel="stylesheet" href="./assets/cam.css?v=3.4.0">
 <link rel="stylesheet" href="./assets/hmi.css?v=3.4.0">
 <link rel="stylesheet" href="./assets/hw.css?v=3.4.0">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebApplication","name":"PLC 닥터","url":"https://sw391011-png.github.io/siemens/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","browserRequirements":"JavaScript 지원 브라우저","inLanguage":"ko","description":"지멘스 SINAMICS G120·S120·V20·S210·V90 드라이브 알람·고장 코드를 한글 원인·조치와 공식 매뉴얼 쪽수로 검색하는 현장용 코드 사전입니다.","alternateName":"지멘스 알람 한글 해석","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"featureList":["지멘스 알람 한글 해석","모델 필터(V20·G120·S120·S210·V90)","주문번호(MLFB) 자동 인식","코드별 정적 페이지","S7-1200/S7-1500 LED 진단","4-20mA·아날로그 환산 계산기","모터 정격전류 계산기","인쇄용 목록·PDF","전자캠(Cam) 데이터 계산기","WinCC Unified 스크립트·인증서 가이드","KTP Mobile 접속함·안전 회로 가이드","하드웨어 가이드(ET 200SP BaseUnit·서버 모듈)","디지털 입력 Sink/Source 결선","STO·제동저항·Brake Relay 결선","PROFINET 케이블·EMC 실드 접지"]}
+{"@context":"https://schema.org","@type":"WebApplication","name":"PLC 닥터","url":"https://sw391011-png.github.io/siemens/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","browserRequirements":"JavaScript 지원 브라우저","inLanguage":"ko","description":"지멘스 SINAMICS G120·S120·V20·S210·V90 드라이브 알람·고장 코드를 한글 원인·조치와 공식 매뉴얼 쪽수로 검색하는 현장용 코드 사전입니다.","alternateName":"지멘스 알람 한글 해석","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"featureList":["지멘스 알람 한글 해석","모델 필터(V20·G120·S120·S210·V90)","주문번호(MLFB) 자동 인식","코드별 정적 페이지","S7-1200/S7-1500 LED 진단","4-20mA·아날로그 환산 계산기","모터 정격전류 계산기","인쇄용 목록·PDF","전자캠(Cam) 데이터 계산기","WinCC Unified 스크립트·인증서 가이드","KTP Mobile 접속함·안전 회로 가이드","하드웨어 가이드(ET 200SP BaseUnit·서버 모듈)","디지털 입력 Sink/Source 결선","STO·제동저항·Brake Relay 결선","PROFINET 케이블·EMC 실드 접지","WORD·INT·BCD·REAL(HEX)·S5TIME 값 변환기","PROFINET 장치 이름 규칙 검사","IP·서브넷 같은 망 확인"]}
 </script>
 <style>
 .action-tool { box-sizing:border-box; max-inline-size:min(100% - 24px, 65rem); margin:1rem auto; padding:.7rem .9rem; border:1px solid currentColor; border-color:color-mix(in srgb, currentColor 25%, transparent); border-radius:12px; overflow-wrap:anywhere; grid-column:1/-1; }
@@ -276,6 +277,12 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
         <p>자주 보는 파라미터 30선, 현장 용어, 매뉴얼 튜닝 순서. 번호·이름·설명으로 즉시 필터.</p>
         <span class="hub-meta">파라미터 30 · 용어 · 튜닝</span>
       </button>
+      <button type="button" class="hubcard" data-goto="conv">
+        <span class="hub-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg></span>
+        <h3>값 변환 · 통신 점검</h3>
+        <p>WORD·INT·BCD 해석, REAL↔HEX(Modbus 워드 스왑), S5TIME, PROFINET 장치 이름 검사, IP·서브넷 같은 망 확인.</p>
+        <span class="hub-meta">변환 3종 · 점검 2종</span>
+      </button>
     </div>
     <h3 class="subhead">기록 · 내 점검</h3>
     <div class="hubgrid">
@@ -461,6 +468,17 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
       </tbody></table>
       <p class="mini">출처: SIMATIC S7-1500/ET 200 아날로그 값 표현(지멘스 공식 매뉴얼).</p>
     </div>
+  </section>
+
+  <!-- ================= 값 변환 · 통신 점검 ================= -->
+  <section class="view" id="view-conv" aria-label="값 변환과 통신 점검" hidden>
+    <div class="pagehead">
+      <p class="crumbline"><button type="button" class="backbtn" data-goto="tools">← 현장 도구</button></p>
+      <p class="eyebrow">DATA CONVERTER · NETWORK CHECK</p>
+      <h2>모니터 값은 <em>뜻으로</em>, 접속 문제는 <em>주소로</em></h2>
+      <p>WORD·DWORD 정수와 BCD, REAL과 16진수(Modbus 순서 포함), S5TIME을 바꾸고, PROFINET 장치 이름과 IP·서브넷을 점검합니다. 모두 브라우저 안에서 계산하며 아무것도 전송하지 않습니다.</p>
+    </div>
+    <div id="convHost"></div>
   </section>
 
   <!-- ================= HMI 가이드 (WinCC Unified · KTP Mobile) ================= -->
@@ -1191,12 +1209,13 @@ let s = Number(Tags("Tag_Temp").Read()).toFixed(1) + " ℃";</code></pre>
 <script src="./assets/data.js?v=3.4.0"></script>
 <script src="./assets/drivecodes.js?v=3.4.0"></script>
 <script src="./assets/v3data.js?v=3.4.0"></script>
-<script src="./assets/app.js?v=3.4.0"></script>
+<script src="./assets/app.js?v=3.5.0"></script>
 <script src="./assets/v3.js?v=3.4.0"></script>
 <script src="./assets/cam.js?v=3.4.0"></script>
 <script src="./assets/hmi.js?v=3.4.0"></script>
 <script src="./assets/hw.js?v=3.4.0"></script>
 <script src="./assets/drive-tools.js?v=3.4.0"></script>
+<script src="./assets/conv.js?v=3.5.0"></script>
 <script src="./js/init.js?v=1"></script>
 <script src="./js/data-plc-models.js?v=1"></script>
 <script src="./js/data-languages.js?v=1"></script>

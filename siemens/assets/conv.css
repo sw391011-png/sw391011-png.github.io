@@ -1,0 +1,10 @@
+/* PLC 닥터 — 값 변환 · 통신 점검 */
+#view-conv .cv-segs { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 2px; }
+#view-conv .cv-table td:first-child { color: var(--muted); white-space: nowrap; width: 38%; }
+#view-conv .cv-table td { word-break: break-all; }
+#view-conv .cv-table code, #view-conv .calc-out code { font-family: var(--mono); font-size: 12.5px; }
+#view-conv .calc-out > div + div, #view-conv .calc-out > div + table, #view-conv .calc-out > table + ul { margin-top: 6px; }
+#view-conv .cv-list { margin: 0; padding-left: 1.1em; line-height: 1.6; }
+#view-conv .cv-list li + li { margin-top: 4px; }
+#view-conv input[aria-invalid="true"] { border-color: var(--orange); }
+@media (max-width: 520px) { #view-conv .cv-table td:first-child { white-space: normal; width: 42%; } }
