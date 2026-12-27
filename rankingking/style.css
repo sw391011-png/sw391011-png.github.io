@@ -1383,3 +1383,16 @@ body.mode-rising .other-firsts,body.mode-wish .other-firsts,body.mode-coupon .ot
 .rk-sc-foot{margin:14px 0 0;font-size:13px;font-weight:800;color:#3157E8;text-align:center;line-height:1.5}
 .rk-sc-foot small{display:block;font-size:9.5px;font-weight:600;color:#71717A;letter-spacing:-.01em}
 #rkCpCardModal .rk-sc-img{display:block;width:400px;max-width:100%;height:auto;border-radius:18px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+
+.search-row{flex-wrap:wrap}
+#searchHelp{flex-basis:100%;font-size:12px;line-height:1.5;color:var(--muted);word-break:keep-all}
+#searchHelp b{color:var(--text);white-space:nowrap}
+.cmp-mall{color:var(--accent);background:none;border:0;padding:6px 0;font:inherit;text-decoration:underline;text-underline-offset:3px}
+.compare-panel{max-width:1168px;width:calc(100% - 32px);margin:0 auto 16px;padding:14px;border:1px solid var(--line);border-radius:14px;overflow:auto}
+.compare-panel .cmp-head{display:flex;justify-content:space-between;align-items:center;font-size:13px;gap:8px;flex-wrap:wrap}
+.compare-panel .cmp-head span{color:var(--muted);font-size:12px}
+.compare-panel .cmp{width:100%;margin-top:10px;border-collapse:collapse;white-space:nowrap;text-align:right;font-size:12px;font-variant-numeric:tabular-nums}
+.compare-panel .cmp :is(th,td){border-bottom:1px solid var(--line);padding:6px 4px;text-align:right}
+.compare-panel .cmp :is(th,td):first-child{text-align:left}
+.compare-panel .cmp thead{background:var(--soft);color:var(--muted)}
+.compare-panel .cmp-note{font-size:12px;color:var(--muted)}

@@ -440,7 +440,7 @@
           id: it.i, name: it.n, price: it.p, image: it.im, brand: it.br || "",
           rating: it.r || 0, reviews: it.rv || 0, discountRate: it.d || 0, basePrice: null,
           metricText: it.mx || "", metricLabel: it.ml || "", type: it.k || "",
-          category: { large: "", middle: "", small: "" }, categoryText: "",
+          category: { large: "", middle: "", small: "" }, categoryText: it.cm || "",
           summary: "", tips: [], flags: it.f || [], productUrl: "", reviewUrl: "",
           specs: [], stats: {}, extra: {}
         },
@@ -454,12 +454,42 @@
     return out;
   }
 
+  // 공백·쉼표로 묶은 조건은 모두 적용하고, -단어는 제외한다.
+  function parseSearch(q) {
+    var include = [], exclude = [];
+    q.trim().split(/[\s,]+/).filter(Boolean).forEach(function (word) {
+      if (word.length > 1 && word[0] === "-") exclude.push(norm(word.slice(1)));
+      else include.push(norm(word));
+    });
+    var patterns = include.slice().sort(function (a, b) { return b.length - a.length; })
+      .map(function (word) { return word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); });
+    return {
+      include: include, exclude: exclude, phrase: include.join(""),
+      highlight: patterns.length ? new RegExp("(" + patterns.join("|") + ")", "gi") : null
+    };
+  }
+
+  function searchScore(p, query) {
+    var name = norm(p.name), id = norm(p.id), brand = norm(p.brand);
+    var fields = [name, brand, norm(p.categoryText)];
+    function found(word) {
+      return id === word || fields.some(function (field) { return field.includes(word); });
+    }
+    if (query.exclude.some(found) || !query.include.every(found)) return -1;
+    if (!query.phrase) return 0;
+    if (id === query.phrase || name === query.phrase) return 5;
+    if (name.startsWith(query.phrase)) return 4;
+    if (name.includes(query.phrase)) return 3;
+    if (query.include.every(function (word) { return name.includes(word); })) return 2;
+    return brand === query.phrase ? 1 : 0;
+  }
+
   function passes(x) {
     var p = x.p, it = x.it;
     var flags = p.flags || [];
     var hasDisc = (p.discountRate || 0) > 0 || flags.some(function (f) { return /할인/.test(f); });
     if (state.category !== "all" && (p.category.large || "기타") !== state.category) return false;
-    if (state.maxPrice && p.price > state.maxPrice) return false;
+    if (state.maxPrice && !(p.price > 0 && p.price <= state.maxPrice)) return false;
     if (state.minRating && (p.rating || 0) < state.minRating) return false;
     if (state.extra.soldout && flags.indexOf("품절") !== -1) return false;
     if (state.extra.pickup && !(x.mall === "daiso" ? (p.extra && p.extra["픽업"] === "가능") : true)) return false;
@@ -470,9 +500,8 @@
     if (state.extra.freedelivery && flags.indexOf("무료배송") === -1) return false;
     if (state.extra.early && flags.indexOf("새벽배송") === -1) return false;
     if (state.q) {
-      var hay = norm([p.name, p.brand, p.categoryText].join(" "));
-      var toks = norm(state.q).split(/[,]/).filter(Boolean);
-      for (var i = 0; i < toks.length; i++) { if (hay.indexOf(toks[i]) === -1) return false; }
+      x.searchScore = searchScore(p, state.query);
+      if (x.searchScore < 0) return false;
     }
     return true;
   }
@@ -524,6 +553,7 @@
 
   function apply() {
     var all = currentItems();
+    state.query = parseSearch(state.q);
     state.filtered = sortFiltered(all.filter(passes));
     state.shown = 0;
     el.cards.removeAttribute("data-snapshot");
@@ -551,7 +581,9 @@
   }
 
   function sortFiltered(list) {
-    if (state.searchSort === "rel") return list;
+    if (state.searchSort === "rel") {
+      return state.q ? list.sort(function (a, b) { return b.searchScore - a.searchScore; }) : list;
+    }
     var arr = list.slice();
     var key = state.searchSort;
     var val = function (x) {
@@ -600,9 +632,12 @@
       if (pr > 0) { if (!c.min || pr < c.min) c.min = pr; c.sum += pr; c.rated += 1; }
       if ((x.p.rating || 0) > c.top) c.top = x.p.rating || 0;
     });
-    var rows = Object.keys(byMall).map(function (k) {
+    var rows = Object.keys(byMall).sort(function (a, b) {
+      return (byMall[a].min || Infinity) - (byMall[b].min || Infinity);
+    }).map(function (k) {
       var c = byMall[k];
-      return '<tr><td>' + esc(mallLabel(k)) + '</td><td>' + c.n + '개</td><td>' +
+      return '<tr><th scope="row"><button type="button" class="cmp-mall" data-filter-mall="' + esc(k) +
+        '">' + esc(mallLabel(k)) + '</button></th><td>' + c.n + '개</td><td>' +
         (c.min ? num(c.min) + "원" : "-") + '</td><td>' +
         (c.rated ? num(Math.round(c.sum / c.rated)) + "원" : "-") + '</td><td>' +
         (c.top ? c.top.toFixed(1) : "-") + "</td></tr>";
@@ -610,9 +645,19 @@
     el.comparePanel.innerHTML = '<div class="cmp-head"><b>⚖️ 몰별 비교</b><span>현재 검색 결과 ' +
       state.filtered.length + '개 기준</span></div>' +
       (rows ? '<table class="cmp"><thead><tr><th>몰</th><th>결과</th><th>최저가</th><th>평균가</th><th>최고 평점</th></tr></thead><tbody>' +
-        rows + '</tbody></table><p class="cmp-note">확인된 판매가 기준입니다. 배송비·개인별 쿠폰은 반영되지 않았고, 평점은 몰마다 기준이 다릅니다.</p>'
+        rows + '</tbody></table><p class="cmp-note">몰 이름을 누르면 해당 몰의 결과만 볼 수 있어요. 서로 다른 상품·용량이 섞일 수 있으며 가격 미확인 상품은 최저가와 평균가에서 제외합니다. 배송비·개인별 쿠폰은 반영되지 않았고, 평점은 몰마다 기준이 다릅니다.</p>'
         : '<p class="cmp-note">비교할 결과가 없습니다.</p>');
   }
+
+  el.comparePanel.addEventListener("click", function (event) {
+    var button = event.target.closest("[data-filter-mall]");
+    if (!button) return;
+    state.mallFilter = button.dataset.filterMall;
+    state.compareOpen = false;
+    buildChips();
+    apply();
+    el.compareBtn.focus();
+  });
 
   function renderCount(total) {
     var n = state.filtered.length;
@@ -789,7 +834,7 @@
     var html = '<button type="button" class="opt' + (state.maxPrice === 0 ? " is-on" : "") +
       '" data-price="0"><span>전체 가격</span><span class="n">' + all.length + "</span></button>";
     tiers.forEach(function (t) {
-      var c = all.filter(function (x) { return x.p.price <= t; }).length;
+      var c = all.filter(function (x) { return x.p.price > 0 && x.p.price <= t; }).length;
       html += '<button type="button" class="opt' + (state.maxPrice === t ? " is-on" : "") +
         '" data-price="' + t + '"><span>' + num(t) + '원 이하</span><span class="n">' + c + "</span></button>";
     });
@@ -878,14 +923,11 @@
   function ydayBadges(x) { return (x.badges || []).slice(); }
 
   function markName(name) {
-    var safe = esc(name);
-    if (!state.q) return safe;
-    var q = state.q.trim();
-    if (q.length < 1) return safe;
-    try {
-      var re = new RegExp("(" + q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")", "i");
-      return safe.replace(re, "<mark>$1</mark>");
-    } catch (e) { return safe; }
+    var pattern = state.q && state.query && state.query.highlight;
+    if (!pattern) return esc(name);
+    return String(name || "").split(pattern).map(function (part, i) {
+      return i % 2 ? "<mark>" + esc(part) + "</mark>" : esc(part);
+    }).join("");
   }
 
   function ratingHTML(p) {
@@ -1713,7 +1755,7 @@
     while (i >= 0 && w.vals[i] === null) i--;
     var val = i >= 0 ? w.vals[i] : null;
     var date = i >= 0 ? w.days[i] : "";
-    var isToday = date === new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+    var isToday = date === todayKST();
     var priceLine = val !== null
       ? '<div class="ph-first-price"><span>' + (isToday ? "오늘 판매가" : "최근 기록가") + "</span><b>" + won(val) + "</b></div>"
       : '<div class="ph-first-price"><span>판매가</span><b>-</b></div>';
@@ -1884,7 +1926,7 @@
         return;
       }
       var totalDays = (h.days || []).length;
-      var period = totalDays >= 8 ? "30" : "all";
+      var period = totalDays >= 8 && histSummary(priceWindow(h, p.id, "30")) ? "30" : "all";
 
       function paint() {
         var w = priceWindow(h, p.id, period);
@@ -1914,7 +1956,7 @@
         });
         var box = body.querySelector("#phChart");
         if (box) {
-          requestAnimationFrame(function () { drawPriceChart(box, w, w.vals.length - 1); });
+          requestAnimationFrame(function () { drawPriceChart(box, w, w.vals.lastIndexOf(ss.last)); });
         }
         fillMinCell(w, period, p.price);
       }
