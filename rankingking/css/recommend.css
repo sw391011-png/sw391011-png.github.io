@@ -1,0 +1,22 @@
+/* 랭킹킹 — 기기별 개인화 추천 (기존 디자인 변수 재사용) */
+#recommend-section{min-width:0;color:var(--text,#111113);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#recommend-section .rk-rec-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+#recommend-section .rk-rec-head h2{font-size:1.3rem;font-weight:800;margin:0 0 4px}
+#recommend-section .rk-rec-head p,#recommend-section .rk-rec-note{color:var(--muted,#71717a);font-size:.86rem;line-height:1.65}
+#recommend-section .rk-rec-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#recommend-section .rk-rec-on{color:#166534;background:#dcfce7;padding:4px 8px;border-radius:999px;font-size:.75rem;font-weight:700}
+#recommend-section .rk-rec-btn,#recommend-section .rk-rec-link{display:inline-flex;align-items:center;justify-content:center;min-height:44px;max-width:100%;border:1px solid var(--line-strong,#e1e1e5);padding:8px 14px;border-radius:10px;background:var(--surface,#fff);color:var(--text,#111113);font:inherit;cursor:pointer;text-align:center}
+#recommend-section .rk-rec-primary,#recommend-section .rk-rec-link{background:var(--accent,#3157e8);border-color:var(--accent,#3157e8);color:#fff;font-weight:700}
+#recommend-section .rk-rec-btn:focus-visible,#recommend-section .rk-rec-link:focus-visible{outline:3px solid var(--accent,#3157e8);outline-offset:3px}
+#recommend-section .rk-rec-empty{padding:24px 16px;text-align:center;background:var(--surface,#fff);border:1px dashed var(--line-strong,#e1e1e5);border-radius:14px}
+#recommend-section .rk-rec-empty strong{display:block;font-size:1rem;margin-bottom:8px}
+#recommend-section .rk-rec-empty p{max-width:38rem;margin:0 auto 16px;color:var(--muted,#71717a);font-size:.9rem;line-height:1.65}
+#recommend-section .rk-rec-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;list-style:none;margin:0;padding:0}
+#recommend-section .rk-rec-card{min-width:0;padding:16px;border:1px solid var(--line,#ececef);background:var(--surface,#fff);border-radius:14px;display:flex;flex-direction:column;gap:8px}
+#recommend-section .rk-rec-meta,#recommend-section .rk-rec-date{font-size:.8rem;color:var(--muted,#71717a)}
+#recommend-section .rk-rec-card h3{font-size:1rem;font-weight:750;line-height:1.45;margin:0}
+#recommend-section .rk-rec-price{font-size:1.15rem;font-weight:800;margin:0}
+#recommend-section .rk-rec-reason{font-size:.875rem;line-height:1.5;background:var(--soft,#f4f4f5);color:var(--text-2,#3f3f46);padding:8px;border-radius:8px;margin:0}
+#recommend-section .rk-rec-link{margin-top:auto}
+#recommend-section .rk-rec-note{margin-top:12px}
+@media(max-width:480px){#recommend-section .rk-rec-grid{grid-template-columns:minmax(0,1fr)}#recommend-section .rk-rec-card{padding:12px}}

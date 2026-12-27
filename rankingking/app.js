@@ -999,15 +999,18 @@
   /* ── 내 후기 (localStorage) ─────────────── */
   function reviewKey(mall, id) { return mall + ":" + id; }
   function myReview(mall, id) {
+    if (window.RKReviews && window.RKReviews.legacyGet) return window.RKReviews.legacyGet(mall, id);
     var all = readJSON(LS_REVIEWS, {});
     return all[reviewKey(mall, id)] || null;
   }
   function saveMyReview(mall, id, rate, text) {
+    if (window.RKReviews && window.RKReviews.legacySave) return window.RKReviews.legacySave(mall, id, rate, text);
     var all = readJSON(LS_REVIEWS, {});
     all[reviewKey(mall, id)] = { rate: rate, text: text, ts: Date.now() };
     writeJSON(LS_REVIEWS, all);
   }
   function deleteMyReview(mall, id) {
+    if (window.RKReviews && window.RKReviews.legacyDelete) return window.RKReviews.legacyDelete(mall, id);
     var all = readJSON(LS_REVIEWS, {});
     delete all[reviewKey(mall, id)];
     writeJSON(LS_REVIEWS, all);

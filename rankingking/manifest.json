@@ -1,0 +1,32 @@
+{
+  "name": "랭킹킹 — 쇼핑 랭킹·가격비교",
+  "short_name": "랭킹킹",
+  "description": "21개 쇼핑몰 + 자동차 2개 브랜드의 공개 랭킹과 할인쿠폰, 가격 비교·기록·찜을 무료로 확인하세요. 인터넷 없이 저장된 자료를 볼 수 있고, 실제 가격은 공식몰에서 확인하세요.",
+  "start_url": "/rankingking/?utm_source=homescreen",
+  "scope": "/rankingking/",
+  "display": "standalone",
+  "background_color": "#111113",
+  "theme_color": "#F2A93B",
+  "lang": "ko",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "id": "/rankingking/?utm_source=homescreen"
+}

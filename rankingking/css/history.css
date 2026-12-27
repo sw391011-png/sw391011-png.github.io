@@ -1,0 +1,20 @@
+/* 관측가 차트 */
+.rkh-page,.rkh-modal{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.rkh-note{font-size:.84rem;line-height:1.65;opacity:.83}
+.rkh-chart-wrap{width:100%;max-width:100%;overflow-x:auto}
+.rkh-chart{display:block;width:100%;min-width:min(100%,400px);height:auto}
+.rkh-chart text{font-family:inherit;fill:currentColor;font-size:11px;font-variant-numeric:tabular-nums}
+.rkh-chart .rkh-min-label{fill:#16833f;font-weight:700;paint-order:stroke;stroke:var(--bg-base,#fff);stroke-width:1.2}
+.rkh-chart .rkh-cur-label{fill:#2563eb;font-weight:700;paint-order:stroke;stroke:var(--bg-base,#fff);stroke-width:1.2}
+.rkh-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.rkh-stats>div{min-width:0;padding:10px;border:1px solid #8886;border-radius:10px;display:grid;gap:5px}
+.rkh-stats span{font-size:.78rem;opacity:.84}
+.rkh-stats strong{font-variant-numeric:tabular-nums;font-size:clamp(.84rem,3vw,1.1rem);overflow-wrap:anywhere}
+.rkh-verdict{padding:10px 12px;background:#dcfce7;color:#14532d;border-radius:8px;font-size:.9rem;font-weight:700}
+.rkh-empty{padding:16px;border:1px dashed #8889;border-radius:10px}
+.rkh-page label{display:grid;gap:6px;font-size:.88rem;font-weight:700}
+.rkh-search{width:100%;min-width:0;min-height:44px;border:1px solid #8887;border-radius:10px;font:inherit;padding:10px 12px;color:inherit;background:transparent}
+.rkh-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:8px;margin-top:12px}
+.rkh-list button{display:grid;gap:4px;text-align:left;min-height:52px;padding:10px;border:1px solid #8887;background:transparent;color:inherit;border-radius:10px;font:inherit;cursor:pointer}
+.rkh-list button span{font-size:.78rem;opacity:.82}
+@media(max-width:400px){.rkh-chart{min-width:450px}.rkh-stats{gap:4px}.rkh-stats>div{padding:7px}}

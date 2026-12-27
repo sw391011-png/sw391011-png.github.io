@@ -1,0 +1,58 @@
+/* 랭킹킹의 기존 UI와 충돌하지 않는 설치/오프라인 안내 */
+.rk-pwa-status {
+  position: sticky;
+  top: 0;
+  z-index: 1100;
+  margin: 0;
+  padding: 0.75rem 1rem;
+  background: #fff4d9;
+  color: #543a0f;
+  border-bottom: 1px solid #dca63f;
+  text-align: center;
+  line-height: 1.5;
+  font-size: 0.85rem;
+}
+.rk-pwa-status[hidden], .rk-pwa-install[hidden], .rk-pwa-update[hidden] { display:none !important; }
+.rk-pwa-install, .rk-pwa-update {
+  position: fixed;
+  left: max(12px, env(safe-area-inset-left));
+  right: max(12px, env(safe-area-inset-right));
+  bottom: max(12px, env(safe-area-inset-bottom));
+  z-index: 9998;
+  background: #111113;
+  color: #fafafa;
+  border: 1px solid #595963;
+  border-radius: 14px;
+  padding: 12px;
+  box-shadow: 0 8px 28px #0005;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  line-height: 1.45;
+  max-width: 620px;
+  margin-inline: auto;
+}
+.rk-pwa-install__text, .rk-pwa-update__text { flex: 1 1 180px; overflow-wrap:anywhere; }
+.rk-pwa-install button, .rk-pwa-update button {
+  flex: 0 0 auto;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 7px 12px;
+  border: 1px solid #fafafa;
+  border-radius: 10px;
+  background: #fafafa;
+  color: #111113;
+  font-weight: 700;
+  cursor: pointer;
+}
+.rk-pwa-install button.rk-pwa-close, .rk-pwa-update button.rk-pwa-close {
+  background: transparent;
+  color: #fafafa;
+  border-color: #777781;
+}
+.rk-pwa-install button:focus-visible, .rk-pwa-update button:focus-visible { outline: 3px solid #f2a93b; outline-offset: 2px; }
+@media(max-width:360px) {
+  .rk-pwa-install, .rk-pwa-update { flex-wrap:wrap; }
+  .rk-pwa-install__text, .rk-pwa-update__text { flex-basis:100%; }
+}

@@ -1,0 +1,27 @@
+/* 내 리뷰: 기존 테마 토큰을 재사용하며 충돌을 피한다. */
+.rkr{display:grid;gap:14px;min-width:0;color:var(--text,#111113);line-height:1.6;overflow-wrap:anywhere}
+.rkr h2{font-size:1.3rem}.rkr h3{font-size:1.05rem}
+.rkr-note{font-size:.9rem;color:var(--muted,#71717a)}
+.rkr-summary{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:16px;background:var(--soft,#f4f4f5);border-radius:12px}
+.rkr-summary strong{font-size:1.3rem;font-variant-numeric:tabular-nums}
+.rkr-distribution{display:grid;gap:6px}.rkr-distribution>div{display:grid;grid-template-columns:34px minmax(0,1fr) 50px;align-items:center;gap:8px}
+.rkr-track{display:block;height:10px;background:var(--soft-2,#efeff1);border-radius:99px;overflow:hidden}
+.rkr-track b{display:block;height:100%;background:var(--accent,#3157e8)}
+.rkr button,.rkr input,.rkr textarea{font:inherit;min-height:44px;border:1px solid var(--line-strong,#ddd);border-radius:10px;background:var(--surface,#fff);color:inherit;padding:8px 12px;max-width:100%}
+.rkr button:focus-visible,.rkr input:focus-visible,.rkr textarea:focus-visible{outline:3px solid var(--accent,#3157e8);outline-offset:2px}
+.rkr button[aria-pressed=true],.rkr .rkr-primary{background:var(--accent,#3157e8);color:white;border-color:var(--accent,#3157e8)}
+.rkr-chips,.rkr-stars,.rkr-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.rkr-stars button{flex:1 0 44px;white-space:nowrap}
+.rkr-chips label{display:inline-flex;gap:5px;align-items:center;min-height:44px;padding:5px 9px;border-radius:10px;border:1px solid var(--line,#ececef)}
+.rkr input[type=checkbox]{min-height:auto;width:20px;height:20px;accent-color:var(--accent,#3157e8)}
+.rkr-form{display:grid;gap:12px}.rkr-form label:not(.rkr-chips label),.rkr-search-label{display:grid;gap:5px}
+.rkr-form fieldset{border:0;padding:0;min-width:0}.rkr-form textarea{resize:vertical;width:100%}
+.rkr-form input:not([type=checkbox]),.rkr-search-label input{width:100%;min-width:0}
+.rkr-list{display:grid;gap:8px}.rkr-review{padding:12px;border:1px solid var(--line,#ececef);border-radius:12px;background:var(--surface,#fff)}
+.rkr-review p{white-space:pre-wrap;margin:6px 0}.rkr-review button{margin-top:4px}
+.rkr-empty{padding:12px;background:var(--soft,#f4f4f5);border-radius:10px;color:var(--muted,#71717a)}
+.rkr-error{color:var(--sale,#dc2626);font-weight:600}
+.rkr-product{display:block;width:100%;text-align:left;margin-bottom:5px}
+.rkr-badge{display:inline-block;padding:3px 7px;border:1px solid currentColor;border-radius:8px;font-size:.78rem;font-weight:700}
+.rkr-good{color:#166534;background:#dcfce7}.rkr-warn{color:#854d0e;background:#fef3c7}.rkr-bad{color:#991b1b;background:#fee2e2}
+@media(max-width:400px){.rkr{gap:10px}.rkr button{padding:7px 9px}.rkr-actions button{flex:1}.rkr-distribution>div{grid-template-columns:30px minmax(0,1fr) 38px}}
