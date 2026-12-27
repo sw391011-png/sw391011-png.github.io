@@ -32,7 +32,7 @@ MALL_FILES = [
     "daiso", "naver", "coupang", "kakao", "aliexpress", "amazonus", "amazonjp",
     "oliveyoung", "hwahae", "costco",
     "emart", "nobrand", "kurly", "uniqlo", "topten", "musinsa", "nike", "samsung",
-    "muji", "hanssem", "yes24", "aladin", "kia", "hyundai",
+    "muji", "hanssem", "yes24", "aladin", "kia", "hyundai", "tenbyten", "abcmart",
 ]
 
 # ── 배지 판정 기준 ───────────────────────────────────────────────
@@ -81,6 +81,7 @@ MALL_FAMILY = {
     "uniqlo": "fashion", "topten": "fashion", "musinsa": "fashion", "nike": "fashion",
     "samsung": "digital", "muji": "etc", "hanssem": "home", "yes24": "book", "aladin": "book",
     "kia": "auto", "hyundai": "auto",
+    "tenbyten": "etc", "abcmart": "fashion",
 }
 
 # 카테고리 문구에서 계열을 찾는다(몰 기본값보다 우선).

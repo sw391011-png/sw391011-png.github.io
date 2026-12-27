@@ -217,27 +217,46 @@ MALLS = {
 # 🛒 쿠팡: 쿠팡 파트너스 Open API 수집기(collect_coupang.py)가 data/coupang.json 을 만들었을 때만 넣는다.
 # 키(GitHub Secrets)를 아직 넣지 않았으면 파일이 없으니 쿠팡 페이지도 만들지 않는다.
 COUPANG_DISCLOSURE = "이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다."
-if (DATA_ROOT / "data/coupang.json").exists():
-    _order = list(MALLS.items())
-    _at = next((i + 1 for i, (k, _) in enumerate(_order) if k == "naver"), len(_order))
-    _order.insert(_at, ("coupang", dict(
+# 🛍️ 이 저장소가 직접 모으는 몰(외부 수집기 밖). data/{키}.json 이 있을 때만 넣는다.
+# 키 -> (index.json 분류, 앞에 둘 몰 키, 페이지 설정)
+SELF_MALLS = {
+    "coupang": ("living", "naver", dict(
         title="쿠팡 베스트 상품 순위 오늘 1위 (매일 갱신) | 랭킹킹",
         desc="쿠팡 파트너스 Open API의 카테고리별 베스트 상품을 생활용품·식품·뷰티·가전디지털·주방용품·헬스/건강식품으로 나눠 상위 30개씩 정리했습니다. 로켓배송 여부와 가격을 함께 확인하세요.",
         tabs=None,
         tip="쿠팡 베스트는 카테고리별 순서라 전체 판매량 순위가 아닙니다. 가격은 수집 시점 기준이니 쿠폰·와우 할인과 배송 조건은 쿠팡 상품 페이지에서 다시 확인하세요.",
-    )))
-    MALLS = dict(_order)
-    del _order, _at
+    )),
+    "tenbyten": ("living", "muji", dict(
+        title="텐바이텐 베스트 랭킹 오늘 1위 (매일 갱신) | 랭킹킹",
+        desc="텐바이텐 공식 베스트 랭킹 상위 상품을 순위·가격·평점·공식 링크로 정리했습니다. 다이어리·문구·캐릭터 굿즈처럼 지금 많이 찾는 디자인 소품을 비교해 보세요.",
+        tabs=("best",),
+        tip="텐바이텐 베스트는 디자인·문구 소품이 많습니다. 텐텐배송·무료배송 여부와 옵션별 가격, 단독 상품의 판매 기간을 상품 페이지에서 확인하세요.",
+    )),
+    "abcmart": ("fashion", "nike", dict(
+        title="ABC마트 인기 신발 랭킹 오늘 1위 (매일 갱신) | 랭킹킹",
+        desc="ABC마트 공식 랭킹(ABC마트 채널) 상위 40개를 순위·가격·할인율·공식 링크로 정리했습니다. 운동화·클로그·부츠 중 지금 많이 팔리는 신발을 비교해 보세요.",
+        tabs=("ranking",),
+        tip="ABC마트 랭킹은 ABC마트 채널 기준입니다. 사이즈별 재고와 쿠폰 적용가, 매장 픽업 가능 여부를 상품 페이지에서 확인하세요.",
+    )),
+}
+BASE_SHOP_COUNT = len([k for k in MALLS if k not in ("kia", "hyundai")])   # 자체 수집 몰을 넣기 전 몰 수
+for _key, (_cat, _after, _cfg) in SELF_MALLS.items():
+    if (DATA_ROOT / f"data/{_key}.json").exists():
+        _order = list(MALLS.items())
+        _at = next((i + 1 for i, (k, _) in enumerate(_order) if k == _after), len(_order))
+        _order.insert(_at, (_key, _cfg))
+        MALLS = dict(_order)
+del _key, _cat, _after, _cfg
 SHOP_COUNT = len([k for k in MALLS if k not in ("kia", "hyundai")])
 MALL_COUNT_TEXT = f"{SHOP_COUNT}개 쇼핑몰 + 자동차 2개 브랜드"
 
 
 def fix_mall_count(html):
-    """글 곳곳에 '19개 쇼핑몰'·'21개 몰'로 적혀 있는 개수를 실제 몰 수에 맞춘다(쿠팡이 들어온 경우)."""
-    if SHOP_COUNT == 19:
-        return html
-    return (html.replace("19개 쇼핑몰", f"{SHOP_COUNT}개 쇼핑몰")
-                .replace("21개 몰", f"{SHOP_COUNT + 2}개 몰"))
+    """글 곳곳에 손으로 적힌 'N개 쇼핑몰'·'N+2개 몰' 개수를 자체 수집 몰까지 넣은 실제 몰 수에 맞춘다."""
+    for old in sorted({19, BASE_SHOP_COUNT} - {SHOP_COUNT}, reverse=True):   # 손으로 적은 옛 숫자(19)와 자체 수집 전 숫자
+        html = (html.replace(f"{old}개 쇼핑몰", f"{SHOP_COUNT}개 쇼핑몰")
+                    .replace(f"{old + 2}개 몰", f"{SHOP_COUNT + 2}개 몰"))
+    return html
 
 
 def add_coupang_disclosure(html):
@@ -254,7 +273,7 @@ def add_coupang_disclosure(html):
     return html
 
 
-def ensure_index_mall(index, key="coupang", *, write=True):
+def ensure_index_mall(index, key, *, write=True):
     """외부 수집기가 쓰는 data/index.json 에 우리 쪽 수집 몰(쿠팡) 항목을 넣거나 갱신한다.
 
     외부 수집기가 아침마다 index.json 을 새로 쓰므로, 빌드할 때마다 data/{key}.json 을 보고 다시 맞춘다.
@@ -264,7 +283,7 @@ def ensure_index_mall(index, key="coupang", *, write=True):
     mall = data(key)
     meta = mall.get("meta") or {}
     entry = {
-        "key": key, "label": mall.get("label", key), "emoji": mall.get("emoji", ""), "cat": "living",
+        "key": key, "label": mall.get("label", key), "emoji": mall.get("emoji", ""), "cat": SELF_MALLS[key][0],
         "basis": meta.get("basis", ""), "sourceUrl": meta.get("sourceUrl", ""),
         "updatedLabel": meta.get("updatedLabel", ""), "updatedAt": meta.get("updatedAt", ""),
         "productCount": meta.get("productCount", 0), "itemCount": meta.get("itemCount", 0),
@@ -275,17 +294,18 @@ def ensure_index_mall(index, key="coupang", *, write=True):
         "categories": meta.get("categories", []),
     }
     malls = [m for m in index.get("malls", []) if m.get("key") != key]
-    after = next((i + 1 for i, m in enumerate(malls) if m.get("key") == "naver"), len(malls))
+    after = next((i + 1 for i, m in enumerate(malls) if m.get("key") == SELF_MALLS[key][1]), len(malls))
     malls.insert(after, entry)
     if malls == index.get("malls"):
         return index
     index["malls"] = malls
+    label = entry["label"]
     off = index.get("officialNote") or ""
-    if off and "쿠팡" not in off:
-        index["officialNote"] = off.replace("네이버플러스 스토어·", "네이버플러스 스토어·쿠팡·", 1)
+    if off and label not in off:
+        index["officialNote"] = off.replace("의 공식 서비스가 아니며", f"·{label}의 공식 서비스가 아니며", 1)
     exc = index.get("excludedNote") or ""
-    if exc.startswith("쿠팡·"):
-        index["excludedNote"] = exc[len("쿠팡·"):]
+    if exc.startswith(f"{label}·"):
+        index["excludedNote"] = exc[len(label) + 1:]
     if write:
         (DATA_ROOT / "data/index.json").write_text(json.dumps(index, ensure_ascii=False, separators=(",", ":")))
     return index
@@ -5874,7 +5894,9 @@ if __name__ == "__main__":
         # 앱(app.js 등)·가격 신호·주간 변동이 같은 파일을 읽으므로 파일 자체를 고쳐 둔다.
         for _mall, (_n, _v) in price_sanity.fix_files(DATA_ROOT / "data").items():
             print(f"[price-sanity] {_mall}: 상품 {_n}개 · 기록 값 {_v}개를 단위 가격으로 정리")
-    index = ensure_index_mall(data("index"), write=not args.check)   # 🛒 쿠팡(자체 수집) 항목
+    index = data("index")
+    for _key in SELF_MALLS:     # 🛍️ 자체 수집 몰(쿠팡·텐바이텐·ABC마트) 항목을 index.json 에 맞춘다
+        index = ensure_index_mall(index, _key, write=not args.check)
     if not args.check:
         # 🏷️ 가격 신호(deal-signals.json) · ⚖️ 교차 비교(cross-mall.json)
         # data/price-history·data/*.json 만 읽으므로 데이터가 덮어쓰여도 매일 같이 다시 만든다.
