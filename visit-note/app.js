@@ -20,31 +20,48 @@
   };
   let exampleActive = false, pending = null, savedAt = '';
   let checks = {m:{}, q:{}};
+  let previousLines = {m:[], q:[]};
   const values = () => fields.map(([id, label]) => [label, $(id).value.trim()]).filter(([, val]) => val);
   const isoDate = s => {
     const m = String(s || '').trim().match(/^(\d{4})[.\-\/\s]?(\d{1,2})[.\-\/\s]?(\d{1,2})\.?$/);
     if (!m) return '';
     const y = Number(m[1]), mo = Number(m[2]), da = Number(m[3]);
-    if (y < 1900 || y > 2100 || mo < 1 || mo > 12 || da < 1 || da > 31) return '';
+    if (y < 1900 || y > 2100 || mo < 1 || mo > 12 || da < 1 || da > new Date(Date.UTC(y, mo, 0)).getUTCDate()) return '';
     return y + '-' + String(mo).padStart(2, '0') + '-' + String(da).padStart(2, '0');
   };
   const dateKo = v => { const [y, m, d] = v.split('-'); return y + '년 ' + Number(m) + '월 ' + Number(d) + '일'; };
   const visitLabel = () => {
     const v = isoDate($('visit').value);
-    return v ? '진료 예정 ' + dateKo(v) : '';
+    return v ? '진료 예정 ' + dateKo(v) : ($('visit').value.trim() ? '진료 예정일 재확인 필요' : '');
   };
   const nextLabel = () => {
     const v = isoDate($('nextvisit').value);
-    return v ? '다음 진료 ' + dateKo(v) : '';
+    return v ? '다음 진료 ' + dateKo(v) : ($('nextvisit').value.trim() ? '다음 진료일 재확인 필요' : '');
   };
-  const daysUntil = v => {
-    if (!v) return null;
-    const t = new Date(); t.setHours(0,0,0,0);
-    const dd = new Date(v + 'T00:00:00');
-    return Math.round((dd - t) / 86400000);
+  const daysUntil = (v, t = new Date()) => {
+    if (!isoDate(v)) return null;
+    const [y,m,day] = isoDate(v).split('-').map(Number);
+    return (Date.UTC(y,m-1,day) - Date.UTC(t.getFullYear(),t.getMonth(),t.getDate())) / 86400000;
   };
   const ddayInfo = n => n === null ? null : n < 0 ? {cls:'over', txt:'D+' + (-n) + ' 지남'} : n === 0 ? {cls:'today', txt:'D-day 오늘'} : {cls: n <= 3 ? 'soon' : '', txt:'D-' + n};
   const lines = id => String($(id).value || '').split(/\n/).map(s => s.trim()).filter(Boolean).slice(0, 15);
+  // 줄 삭제·삽입·재정렬이 다른 약/질문의 확인 상태를 대신하지 않도록 내용으로 대조.
+  function remapChecks(before, after, old) {
+    if (before.length === after.length && before.every((v,i) => v === after[i])) return {...old};
+    const out = {};
+    after.forEach((v,i) => {
+      const j = before.indexOf(v);
+      if (j >= 0 && before.lastIndexOf(v) === j && after.indexOf(v) === after.lastIndexOf(v) && old[j]) out[i] = true;
+    });
+    return out;
+  }
+  function syncChecks() {
+    for (const [kind,id] of [['m','medicine'],['q','questions']]) {
+      const next = lines(id);
+      checks[kind] = remapChecks(previousLines[kind],next,checks[kind]);
+      previousLines[kind] = next;
+    }
+  }
   const chkList = kind => { const out = []; lines(kind === 'm' ? 'medicine' : 'questions').forEach((t, i) => out.push({i, t, on: !!checks[kind][i]})); return out; };
   const chkText = kind => chkList(kind).map(x => (x.on ? '☑ ' : '☐ ') + x.t).join('\n');
   const fullText = () => {
@@ -52,7 +69,7 @@
     const parts = ['진료 준비 메모', meta, exampleActive ? '[연습용 예시 · 실제 기록 아님]' : ''];
     values().forEach(([label, text]) => {
       parts.push(label + '\n' + text);
-      if (label.indexOf('약') === 0 && chkList('m').length) parts.push('복약 체크\n' + chkText('m'));
+      if (label.indexOf('약') === 0 && chkList('m').length) parts.push('약 정보 확인\n' + chkText('m'));
       if (label.indexOf('물어볼') >= 0 && chkList('q').length) parts.push('질문 체크\n' + chkText('q'));
     });
     return parts.filter(Boolean).join('\n\n');
@@ -70,7 +87,7 @@
       list.forEach(x => {
         const lab = d.createElement('label'); lab.className = 'chk-item' + (x.on ? ' done' : '');
         const inp = d.createElement('input'); inp.type = 'checkbox'; inp.checked = x.on;
-        inp.setAttribute('aria-label', (kind === 'm' ? '복약 체크: ' : '질문 체크: ') + x.t);
+        inp.setAttribute('aria-label', (kind === 'm' ? '약 정보 확인: ' : '질문 체크: ') + x.t);
         inp.addEventListener('change', () => { checks[kind][x.i] = inp.checked; render(); });
         lab.append(inp, Object.assign(d.createElement('span'), {textContent:x.t}));
         host.append(lab);
@@ -95,39 +112,44 @@
   function updateDday() {
     const set = (id, val, badgeId) => {
       const el = $(badgeId); if (!el) return;
-      const info = ddayInfo(daysUntil(val));
+      const invalid = !!$(id).value.trim() && !val;
+      $(id).setAttribute('aria-invalid', String(invalid));
+      const info = invalid ? {cls:'over',txt:'날짜 재확인'} : ddayInfo(daysUntil(val));
       if (!info) { el.hidden = true; el.textContent = ''; return; }
       el.hidden = false; el.className = 'dday ' + info.cls; el.textContent = info.txt;
     };
     set('visit', isoDate($('visit').value), 'dday');
     set('nextvisit', isoDate($('nextvisit').value), 'nextdd');
-    if ($('ics')) $('ics').disabled = !isoDate($('visit').value) && !isoDate($('nextvisit').value);
+    $('ics').disabled = !isoDate($('visit').value);
+    $('next-ics').disabled = !isoDate($('nextvisit').value);
   }
   function buildIcs(v, label) {
     const pad = n => String(n).padStart(2, '0');
-    const d0 = new Date(v + 'T12:00:00'), d1 = new Date(d0); d1.setDate(d1.getDate() + 1);
-    const f = x => x.getFullYear() + pad(x.getMonth() + 1) + pad(x.getDate());
+    if (!isoDate(v)) throw new Error('invalid date');
+    const d0 = new Date(v + 'T12:00:00Z'), d1 = new Date(d0); d1.setUTCDate(d1.getUTCDate() + 1);
+    const f = x => x.getUTCFullYear() + pad(x.getUTCMonth() + 1) + pad(x.getUTCDate());
     const stamp = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
     const escI = s => String(s || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
     const hosp = $('hospital').value.trim() || '병원';
     const desc = [fullText()].join('').slice(0, 1200);
     return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//visit-note//appointment//KO','CALSCALE:GREGORIAN','BEGIN:VEVENT',
-      'UID:visit-' + v + '@visit-note', 'DTSTAMP:' + stamp, 'DTSTART;VALUE=DATE:' + f(d0), 'DTEND;VALUE=DATE:' + f(d1),
+      'UID:visit-' + (label === '다음 진료' ? 'next-' : '') + v + '@visit-note', 'DTSTAMP:' + stamp, 'DTSTART;VALUE=DATE:' + f(d0), 'DTEND;VALUE=DATE:' + f(d1),
       'SUMMARY:' + escI('[' + label + '] ' + hosp), 'DESCRIPTION:' + escI(desc),
       'BEGIN:VALARM', 'TRIGGER:-P1D', 'ACTION:DISPLAY', 'DESCRIPTION:' + escI(label + ' 하루 전'), 'END:VALARM',
       'BEGIN:VALARM', 'TRIGGER:-PT2H', 'ACTION:DISPLAY', 'DESCRIPTION:' + escI(label + ' 2시간 전'), 'END:VALARM',
       'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
   }
-  function downloadIcs() {
-    const v = isoDate($('visit').value) || isoDate($('nextvisit').value);
-    if (!v) { $('status').textContent = '진료 예정일이나 다음 진료일을 먼저 적어 주세요.'; return; }
-    const label = isoDate($('visit').value) ? '진료' : '다음 진료';
+  function downloadIcs(id) {
+    const v = isoDate($(id).value);
+    const label = id === 'nextvisit' ? '다음 진료' : '진료';
+    if (!v) { $('status').textContent = label + '일을 실제 날짜로 입력해 주세요.'; return; }
     const blob = new Blob([buildIcs(v, label)], {type:'text/calendar;charset=utf-8'});
-    const a = d.createElement('a'); a.href = URL.createObjectURL(blob); a.download = '진료일정-' + v + '.ics';
+    const a = d.createElement('a'); a.href = URL.createObjectURL(blob); a.download = (id === 'nextvisit' ? '다음-진료일정-' : '진료일정-') + v + '.ics';
     d.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1500);
     $('status').textContent = '진료일 ' + v + '을 .ics 캘린더 파일로 내려받았어요. 기본 알림은 하루 전·2시간 전이에요.';
   }
   function render() {
+    syncChecks();
     const rows = values(), target = $('summary');
     const meta = [$('hospital').value.trim(), visitLabel(), nextLabel()].filter(Boolean).join(' · ');
     $('paper-meta').hidden = !meta;
@@ -152,12 +174,12 @@
       }
       target.append(row);
     }
-    const none = !rows.length;
+    const none = !rows.length && !meta;
     for (const id of ['copy', 'share', 'print']) $(id).disabled = none;
     renderChecks(); renderSteps(); updateDday();
   }
   function apply(action) {
-    if (!values().length) { action(); return; }
+    if (!values().length && !['hospital','visit','nextvisit'].some(id=>$(id).value.trim())) { action(); return; }
     pending = action;
     $('confirm-text').textContent = '현재 작성 중인 내용은 이 탭에서 지워져요.';
     const c = $('confirm');
@@ -183,14 +205,15 @@
     } catch { return null; }
   }
   function fillDraft(v) {
-    for (const [id] of fields) $(id).value = typeof v.fields[id] === 'string' ? v.fields[id].slice(0, 700) : '';
+    for (const [id] of fields) $(id).value = typeof v.fields[id] === 'string' ? v.fields[id].slice(0, 800) : '';
     $('hospital').value = typeof v.hospital === 'string' ? v.hospital.slice(0, 60) : '';
-    $('visit').value = isoDate(v.visit) || '';
-    if ($('nextvisit')) $('nextvisit').value = isoDate(v.nextvisit) || '';
+    $('visit').value = typeof v.visit === 'string' ? (isoDate(v.visit) || v.visit.slice(0,14)) : '';
+    if ($('nextvisit')) $('nextvisit').value = typeof v.nextvisit === 'string' ? (isoDate(v.nextvisit) || v.nextvisit.slice(0,14)) : '';
     checks = {m:{}, q:{}};
     if (v.checks && typeof v.checks === 'object') {
       for (const k of ['m','q']) if (v.checks[k] && typeof v.checks[k] === 'object') Object.keys(v.checks[k]).forEach(i => { if (v.checks[k][i]) checks[k][i] = true; });
     }
+    previousLines = {m:lines('medicine'), q:lines('questions')};
     exampleActive = false;
     savedAt = typeof v.savedAt === 'string' ? v.savedAt : '';
     render();
@@ -198,7 +221,8 @@
   $('form').addEventListener('submit', e => e.preventDefault());
   $('visit').addEventListener('blur', () => { const v = isoDate($('visit').value); if (v) $('visit').value = v; render(); });
   $('nextvisit').addEventListener('blur', () => { const v = isoDate($('nextvisit').value); if (v) $('nextvisit').value = v; render(); });
-  $('ics').addEventListener('click', downloadIcs);
+  $('ics').addEventListener('click', () => downloadIcs('visit'));
+  $('next-ics').addEventListener('click', () => downloadIcs('nextvisit'));
   $('stepper').addEventListener('click', e => {
     const b = e.target.closest('.step'); if (!b) return;
     const n = Number(b.dataset.step);
@@ -228,8 +252,8 @@
     $('status').textContent = '입력한 내용과 임시 저장을 지웠어요.';
   }));
   $('save').addEventListener('click', () => {
-    if (!values().length && !$('hospital').value.trim()) { $('change').focus(); $('status').textContent = '저장할 내용을 먼저 적어 주세요.'; return; }
-    const data = {fields:{}, hospital:$('hospital').value.trim().slice(0, 60), visit:isoDate($('visit').value), nextvisit:isoDate($('nextvisit').value), checks:checks, savedAt:new Date().toISOString()};
+    if (!values().length && !['hospital','visit','nextvisit'].some(id=>$(id).value.trim())) { $('change').focus(); $('status').textContent = '저장할 내용을 먼저 적어 주세요.'; return; }
+    const data = {fields:{}, hospital:$('hospital').value.trim().slice(0, 60), visit:isoDate($('visit').value) || $('visit').value.trim().slice(0,14), nextvisit:isoDate($('nextvisit').value) || $('nextvisit').value.trim().slice(0,14), checks:checks, savedAt:new Date().toISOString()};
     for (const [id] of fields) data.fields[id] = $(id).value.slice(0, 800);
     try {
       localStorage.setItem(KEY, JSON.stringify(data));
