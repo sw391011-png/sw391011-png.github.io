@@ -408,11 +408,29 @@
     return itemsOf(state.mall, currentTab());
   }
 
+  // 맞춤 가구의 "9만원대/자" 같은 단가는 검색 색인에 9원으로 들어올 수 있다.
+  // 한샘 상세 데이터의 정액 판매가만 비교·알림에 사용한다.
+  function reconcileFurniturePrices(index, mall) {
+    (index.items || []).forEach(function (item) {
+      if (item.m !== "hanssem") return;
+      var product = mall && mall.products && mall.products[item.i];
+      item.p = product && product.price > 0 ? product.price : 0;
+      item.priceText = product && product.priceText || "";
+    });
+    return index;
+  }
+
   function loadSearchIndex() {
     if (state.searchIndex) return Promise.resolve(state.searchIndex);
     if (state.loadingIndex) return state.loadingIndex;
     state.loadingIndex = fetch("/rankingking/data/search-index.json?v=" + Date.now(), { cache: "no-store" })
       .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then(function (d) {
+        if (!(d.items || []).some(function (item) { return item.m === "hanssem"; })) return d;
+        return loadMall("hanssem").then(function (mall) {
+          return reconcileFurniturePrices(d, mall);
+        }, function () { return reconcileFurniturePrices(d, null); });
+      })
       .then(function (d) { state.searchIndex = d; delete state.loadingIndex; return d; })
       .catch(function (e) { delete state.loadingIndex; throw e; });
     return state.loadingIndex;
@@ -437,7 +455,7 @@
       out.push({
         it: { id: it.i, rank: top[1] || 0, delta: null, badges: [] },
         p: {
-          id: it.i, name: it.n, price: it.p, image: it.im, brand: it.br || "",
+          id: it.i, name: it.n, price: it.p, priceText: it.priceText, image: it.im, brand: it.br || "",
           rating: it.r || 0, reviews: it.rv || 0, discountRate: it.d || 0, basePrice: null,
           metricText: it.mx || "", metricLabel: it.ml || "", type: it.k || "",
           category: { large: "", middle: "", small: "" }, categoryText: it.cm || "",
@@ -939,7 +957,9 @@
   // 몰이 품절로 표시하고 가격 칸을 비운 상품(예: 삼성닷컴 파워모션)은 수집 실패가 아니라 몰에 가격이 없는 것.
   function noPriceText(p) {
     var sold = (p && p.flags || []).some(function (f) { return String(f).indexOf("품절") >= 0; });
-    return sold ? "품절 · 판매처에 가격 없음" : "가격 정보 없음";
+    if (sold) return "품절 · 판매처에 가격 없음";
+    if (p && /만원대\s*\/\s*자/.test(p.priceText)) return esc(p.priceText) + " · 맞춤 견적";
+    return "가격 정보 없음";
   }
 
   function cardHTML(x, idx) {
@@ -1371,10 +1391,11 @@
     if (state.mode !== "rank" || !state.filtered.length || state.shown > CHUNK) return;
     apply();
   }
-  function signalOf(mall, id) {
+  function signalOf(mall, p) {
     var s = state.signals;
     if (!s || !s.items) return null;
-    return s.items[mall + ":" + id] || null;
+    var signal = s.items[mall + ":" + p.id];
+    return signal && p.price > 0 && signal.cur === p.price ? signal : null;
   }
   function sigLabel(s, short, code) {
     var c = code || (s.b && s.b[0]) || "";
@@ -1397,7 +1418,7 @@
      카드 가격과 마지막 기록가가 다르면(오늘 기록이 아직 없음) 판정하지 않는다. */
   function verdictOf(mall, p) {
     if (!p || !p.price || p.metricText) return null;
-    var s = signalOf(mall, p.id);
+    var s = signalOf(mall, p);
     if (!s || !s.n || s.n < 2 || !s.avg || s.cur !== p.price) return null;
     var n = s.n, pct = (s.cur - s.avg) / s.avg * 100, pr = Math.round(Math.abs(pct));
     if (s.lo === s.hi) return ["normal", "보통", "기록한 " + n + "일 동안 가격이 그대로예요"];
@@ -1429,7 +1450,7 @@
 
   function priceBadge(mall, p) {
     if (!p || !p.price) return null;
-    var s = signalOf(mall, p.id);
+    var s = signalOf(mall, p);
     if (!s || !s.b || !s.b.length) return null;
     var code = s.b[0];
     // 카드에는 실제 판단이 선 신호만 단다(관측 1일차·가격 변동 없음은 상세 시트에서 보여 줌).
@@ -2144,11 +2165,15 @@
         if (mq > 1 && mq <= 100) { qty *= mq; }
       }
     }
+    if (base && qtyUnit && /^[가-힣]/.test(s.slice(m.index + m[0].length))) return null;
     if (!base) {
+      // 행사 수량이 본품과 같은 용량인지 알 수 없으면 단위 가격을 추정하지 않는다.
+      if (!hint && /\d+\s*\+\s*\d+/.test(s)) return null;
       UNIT_ONE_RE.lastIndex = 0;
       var o;
       while ((o = UNIT_ONE_RE.exec(s))) {
         if (unitBadBefore(s, o.index)) continue;
+        if (/^\s*(?:증정|사은품|서비스)/.test(s.slice(UNIT_ONE_RE.lastIndex))) continue;
         var unit = o[2];
         if (UNIT_WORD[unit]) {
           var after = s.charAt(UNIT_ONE_RE.lastIndex);
@@ -2156,8 +2181,6 @@
           if (after === "급") continue;
           /* "10G SFP+"처럼 붙여 쓴 기술·모델 표기는 무게로 보지 않는다. */
           if (unit === "G" && /\s/.test(after) && !/\s/.test(o[0])) continue;
-          /* "30ml 증정"처럼 사은품 용량은 상품 용량이 아니다. */
-          if (/^\s*(?:증정|사은품|서비스)/.test(s.slice(UNIT_ONE_RE.lastIndex))) continue;
         } else if (unit === "ea" || unit === "EA") {
           if (/[A-Za-z]/.test(s.charAt(UNIT_ONE_RE.lastIndex))) continue;
         } else if (unit !== "개입" && unit !== "매입") {
@@ -2727,7 +2750,7 @@
     });
     if (flags.indexOf("품절") !== -1) badges.push('<span class="bdg sold">품절</span>');
     if (isNewItem(mall, tabKey, p.id)) badges.push('<span class="bdg newin">신규</span>');
-    var sig = signalOf(mall, p.id);
+    var sig = signalOf(mall, p);
     if (sig && sig.b && sig.b.length) {
       sig.b.forEach(function (code) {
         badges.push('<span class="bdg ' + code + '" title="' + esc(sigTitle(sig)) + '">' +
@@ -3470,7 +3493,7 @@
     return {
       it: { id: x.i, rank: 0, delta: null, badges: [] },
       p: {
-        id: x.i, name: x.n, price: x.p, image: x.im, brand: x.br || "",
+        id: x.i, name: x.n, price: x.p, priceText: x.priceText, image: x.im, brand: x.br || "",
         rating: x.r || 0, reviews: x.rv || 0, discountRate: x.d || 0, basePrice: null,
         metricText: x.mx || "", metricLabel: x.ml || "", type: x.k || "",
         category: { large: "", middle: "", small: "" }, categoryText: x.cm || "",

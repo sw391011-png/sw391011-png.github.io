@@ -6,7 +6,7 @@ const vm = require('node:vm');
 const root = path.join(__dirname, '..');
 const source = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
 const app = vm.createContext({state: {category:'all', extra:{}, q:''}});
-for (const name of ['norm','parseSearch','searchScore','passes','todayKST','priceWindow','histSummary']) {
+for (const name of ['norm','parseSearch','searchScore','passes','todayKST','priceWindow','histSummary','reconcileFurniturePrices','signalOf']) {
   const start = source.indexOf('  function ' + name + '(');
   assert.ok(start !== -1, name);
   const firstLine = source.indexOf('\n', start);
@@ -56,3 +56,35 @@ for (const file of fs.readdirSync(dir).filter(f => f.endsWith('.json'))) {
 }
 assert.ok(checked);
 console.log('PASS', checked, 'price windows');
+
+const readData = key => JSON.parse(fs.readFileSync(path.join(root, 'data', key + '.json')));
+const index = readData('search-index');
+const furniture = readData('hanssem');
+app.reconcileFurniturePrices(index, furniture);
+const malls = new Map();
+for (const item of index.items) {
+  if (!malls.has(item.m)) malls.set(item.m, readData(item.m).products);
+  const detail = malls.get(item.m)[item.i];
+  assert.ok(detail, item.m + ':' + item.i);
+  assert.equal(item.p || 0, detail.price || 0, item.m + ':' + item.i);
+}
+console.log('PASS', index.items.length, 'index prices across', malls.size, 'malls');
+const fixture = {items:[{m:'hanssem', i:'a', p:9}, {m:'other', i:'a', p:100}]};
+app.reconcileFurniturePrices(fixture, {products:{a:{price:0,priceText:'9만원대/자'}}});
+assert.equal(fixture.items[0].priceText, '9만원대/자');
+assert.equal(fixture.items[0].p, 0);
+assert.equal(fixture.items[1].p, 100);
+fixture.items[0].p = 9;
+app.reconcileFurniturePrices(fixture, null);
+assert.equal(fixture.items[0].p, 0);
+app.state.signals = {items:{'mall:123':{cur:8000}}};
+assert.equal(app.signalOf('mall',product), null);
+assert.equal(app.signalOf('mall',{...product,price:8000}).cur,8000);
+
+vm.runInContext(source.slice(source.indexOf('  var UNIT_WORD'), source.indexOf('  function unitBadgeHTML')),app);
+for (const name of ['쿠폰 2장 증정 케이크','선크림 50ml 1+1','비타민 3000mg x 100구미x 2']) {
+  assert.equal(app.unitParse(name,9000),null,name);
+}
+assert.equal(app.unitParse('선크림 50ml x 3개입',9000).badges[0].value,6000);
+assert.equal(app.unitParse('생수 2L 6개+6개 (총 12개)',24000).badges[0].value,100);
+console.log('PASS quoted prices, stale badges and unit prices');
