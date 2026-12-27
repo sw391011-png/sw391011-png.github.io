@@ -481,8 +481,8 @@ def _hub_card(bs, href_path, emoji, mall, title, sub, rows, basis):
     """top10/ 모아 보기 카드 한 장 — 상위 3개 사진, 몰 이름, 제목, 1위 상품과 가격."""
     pics = "".join(bs.thumb_html(x["p"].get("image"), x["p"].get("name"), emoji=emoji) for x in rows[:3])
     top = rows[0]["p"] if rows else None
-    top_line = (f'<span class="t10-top"><small>1위</small> {escape(str(top.get("name") or ""))}'
-                f' <em>{escape(bs.money(top))}</em></span>') if top else ""
+    top_line = (f'<span class="t10-top"><small>1위</small> {escape(str(top.get("name") or ""))}</span>'
+                f'<span class="t10-price">{escape(bs.money(top))}</span>') if top else ""
     return (f'<li class="t10-card"><a href="{escape(bs.site_url(href_path))}">'
             f'<span class="t10-pics">{pics}</span>'
             f'<span class="t10-body"><b class="t10-mall">{emoji} {escape(mall)}</b>'
@@ -512,7 +512,7 @@ HUB_STYLE = (
     '.t10-top{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:2px;'
     'font-size:.82rem;line-height:1.45;color:#3f3f46;word-break:break-all}'
     '.t10-top small{font-size:.7rem;font-weight:800;color:#fff;background:#2548bb;border-radius:5px;padding:0 5px;margin-right:2px}'
-    '.t10-top em{font-style:normal;font-weight:800;color:#111113;white-space:nowrap}'
+    '.t10-price{font-size:.95rem;font-weight:800;color:#111113;font-variant-numeric:tabular-nums}'
     '.t10-basis{font-size:.74rem;color:#8a8f9c;line-height:1.4}'
     '.t10-go{margin-top:auto;padding-top:6px;font-size:.82rem;font-weight:700;color:#2548bb}'
     '@media (max-width:480px){.t10-hub{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}'
