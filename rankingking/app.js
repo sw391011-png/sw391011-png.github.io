@@ -1599,13 +1599,20 @@
     return m ? (m[1] + "." + m[2] + "." + m[3]) : String(iso || "");
   }
 
+  function todayKST() {
+    return new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
+  }
+
   function priceWindow(hist, pid, period) {
     var days = (hist && hist.days) || [];
     var series = ((hist && hist.series) || {})[pid] || [];
     var start = 0;
     if (period && period !== "all") {
       var n = parseInt(period, 10);
-      if (n > 0) start = Math.max(0, days.length - n);
+      if (n > 0) {
+        var cutoff = new Date(Date.parse(todayKST()) - (n - 1) * 86400000).toISOString().slice(0, 10);
+        while (start < days.length && days[start] < cutoff) start++;
+      }
     }
     var outDays = [], outVals = [];
     for (var i = start; i < days.length; i++) {
@@ -1621,6 +1628,8 @@
     if (!vals.length) return null;
     var first = vals[0], last = vals[vals.length - 1];
     return {
+      lastDay: w.days[w.vals.lastIndexOf(last)],
+      cheaper: vals.filter(function (v) { return v < last; }).length,
       count: vals.length, min: Math.min.apply(null, vals), max: Math.max.apply(null, vals),
       first: first, last: last, diff: last - first,
       pct: first ? ((last - first) / first) * 100 : 0
@@ -1628,7 +1637,7 @@
   }
 
   function histChangeHTML(s) {
-    if (!s) return "";
+    if (!s || s.count < 2) return "";
     if (s.diff === 0) return '<p class="ph-change">가격 변동 없음<small>기간 첫 기록 대비</small></p>';
     var down = s.diff < 0;
     return '<p class="ph-change ' + (down ? "down" : "up") + '">' +
@@ -1656,7 +1665,7 @@
   }
 
   /* 상세 상단 요약의 '관측 최저가' 칸을 실제 기록으로 채운다 */
-  function fillMinCell(w, period) {
+  function fillMinCell(w, period, price) {
     var labelEl = el.sheetBody.querySelector("#rkMinLabel");
     var valEl = el.sheetBody.querySelector("#rkMinValue");
     var perEl = el.sheetBody.querySelector("#rkMinPeriod");
@@ -1684,7 +1693,7 @@
     valEl.textContent = won(min);
     var cur = w.vals[w.vals.length - 1];
     var bits = [];
-    if (cur !== null && cur !== undefined) {
+    if (cur != null && cur === Number(price) && w.days[w.days.length - 1] === todayKST()) {
       bits.push(obsDays.length <= 1 ? "현재 판매가" : (cur <= min ? "지금이 관측 최저가" : "지금 " + num(cur - min) + "원 높음"));
     }
     bits.push("기록 " + vals.length + "일");
@@ -1695,7 +1704,7 @@
     if (totalDays < 8) return "";
     var opts = [["7", "7일"], ["30", "30일"], ["all", "전체"]];
     return '<div class="ph-range">' + opts.map(function (o) {
-      return '<button type="button" data-period="' + o[0] + '"' + (period === o[0] ? ' class="is-on"' : "") + ">" + o[1] + "</button>";
+      return '<button type="button" aria-pressed="' + (period === o[0]) + '" data-period="' + o[0] + '"' + (period === o[0] ? ' class="is-on"' : "") + ">" + o[1] + "</button>";
     }).join("") + "</div>";
   }
 
@@ -1710,7 +1719,7 @@
       : '<div class="ph-first-price"><span>판매가</span><b>-</b></div>';
     return '<div class="ph-first">' +
       '<span class="ph-badge">기록 1일차</span>' +
-      '<p class="ph-first-title">오늘부터 가격을 기록해요.</p>' +
+      '<p class="ph-first-title">아직 하루치 기록만 있어요.</p>' +
       '<p class="ph-first-sub">가격 기록이 쌓이면 변화 그래프가 표시됩니다.</p>' +
       priceLine +
       '<p class="ph-note-line">' + ymdLabel(date) + " 기록 시작</p></div>";
@@ -1865,43 +1874,49 @@
       if (!s) {
         body.innerHTML = '<p class="ph-empty">아직 이 상품의 가격 기록이 없어요. 다음 자동 갱신부터 기록됩니다.</p>' +
           '<p class="note">랭킹킹이 실제 수집한 판매가만 기록합니다.</p>';
-        fillMinCell(all, "all");
+        fillMinCell(all, "all", p.price);
         return;
       }
-      if (s.count < 2) {
+      if (s.count < 2 && all.days.length < 8) {
         body.innerHTML = signalHTML(all) + histFirstHTML(all) +
           '<p class="note">랭킹킹이 실제 수집한 판매가 기록입니다. 개인별 쿠폰, 배송비 및 옵션에 따라 실제 결제 금액은 달라질 수 있습니다.</p>';
-        fillMinCell(all, "all");
+        fillMinCell(all, "all", p.price);
         return;
       }
       var totalDays = (h.days || []).length;
       var period = totalDays >= 8 ? "30" : "all";
-      var allW = all;
+
       function paint() {
         var w = priceWindow(h, p.id, period);
-        var ss = histSummary(w) || s;
-        var today = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
-        var isToday = w.days[w.days.length - 1] === today;
-        body.innerHTML =
-          signalHTML(allW) +
-          '<div class="ph-top">' + histRangeHTML(totalDays, period) + "</div>" +
-          histChipsHTML(ss, isToday, rangeLabel(w, period)) + histChangeHTML(ss) +
-          '<div class="ph-chart" id="phChart"></div>' +
-          histTableHTML(w) +
-          '<p class="note">랭킹킹이 실제 수집한 판매가 기록입니다. 개인별 쿠폰, 배송비 및 옵션에 따라 실제 결제 금액은 달라질 수 있습니다.</p>';
+        var ss = histSummary(w);
+        var current = ss && ss.lastDay === todayKST() && ss.last === Number(p.price);
+        var html = '<div class="ph-top">' + histRangeHTML(totalDays, period) + "</div>";
+        if (!ss) {
+          html += '<p class="ph-empty">선택한 기간에 가격 기록이 없어요. 전체 기간을 확인해 보세요.</p>';
+        } else {
+          html += '<p class="note" role="status">마지막 관측 ' + esc(ymdLabel(ss.lastDay)) +
+            (ss.count > 1 ? " · 기록 " + ss.count + "일 중 마지막 가격보다 낮았던 날 " + ss.cheaper + "일" : " · 기록 1일") + "</p>" +
+            (current ? signalHTML(w) : "") +
+            histChipsHTML(ss, current, rangeLabel(w, period)) + histChangeHTML(ss) +
+            (ss.count > 1 ? '<div class="ph-chart" id="phChart"></div>' : "") +
+            histTableHTML(w) +
+            '<p class="note">랭킹킹이 실제 수집한 판매가 기록입니다. 개인별 쿠폰, 배송비 및 옵션에 따라 실제 결제 금액은 달라질 수 있습니다.</p>';
+        }
+        body.innerHTML = html;
         body.querySelectorAll(".ph-range button").forEach(function (b) {
           b.addEventListener("click", function () {
             var next = b.getAttribute("data-period");
             if (next === period) return;
             period = next;
             paint();
+            body.querySelector('.ph-range [aria-pressed="true"]').focus({ preventScroll: true });
           });
         });
         var box = body.querySelector("#phChart");
         if (box) {
           requestAnimationFrame(function () { drawPriceChart(box, w, w.vals.length - 1); });
         }
-        fillMinCell(w, period);
+        fillMinCell(w, period, p.price);
       }
       paint();
     }).catch(function () {
@@ -2323,7 +2338,7 @@
         if (!x || !h || !(x.p > 0)) return;
         var s = signalStats(priceWindow(h, f.i, "all"));
         if (!s || s.days < 2 || !s.varies) return;
-        if (s.cur <= s.min) out.lows.push({ m: x.m, i: x.i, n: x.n, p: x.p, im: x.im, days: s.days });
+        if (h.days[h.days.length - 1] === todayKST() && h.series[f.i][h.days.length - 1] === x.p && s.cur <= s.min) out.lows.push({ m: x.m, i: x.i, n: x.n, p: x.p, im: x.im, days: s.days });
       });
       out.drops.sort(function (a, b) { return b.diff - a.diff; });
       out.count = out.targets.length + out.lows.length + out.drops.length +
