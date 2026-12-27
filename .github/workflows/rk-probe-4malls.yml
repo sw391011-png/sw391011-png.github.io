@@ -1,4 +1,4 @@
-# 임시: 랭킹킹 후보 쇼핑몰 베스트 API 응답 확인 (머지 안 함)
+# 임시: 랭킹킹 후보 쇼핑몰 베스트 API 파라미터 확인 (머지 안 함)
 name: rk-probe-4malls
 on:
   push:
@@ -13,19 +13,14 @@ jobs:
         run: |
           UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36"
           echo "=========== 10x10"
-          echo "--- robots gateway"; curl -s -m 15 -A "$UA" -w "\nSTATUS %{http_code}\n" "https://gateway.10x10.co.kr/robots.txt" | head -n 12
           curl -s -m 30 -A "$UA" "https://www.10x10.co.kr/vuebuild/dist/bestRanking/bestRanking.js" -o b.js
-          grep -oE '.{0,120}period_type.{0,160}' b.js | head -4
-          grep -oE '(daily|weekly|monthly|realtime|DAY|WEEK|MONTH|HOUR)[^a-zA-Z]' b.js | sort | uniq -c | head
-          for p in daily weekly; do echo "--- api $p"; curl -s -m 20 -A "$UA" -H "Referer: https://www.10x10.co.kr/best-ranking/" "https://gateway.10x10.co.kr/api/v1/best/period/more?period_type=$p&page=1" -w "\nSTATUS %{http_code}\n" | head -c 1500; echo; done
-          curl -s -m 30 -A "$UA" "https://www.10x10.co.kr/best-ranking/" -o t.html
-          grep -oE 'data-best-ranking[^>]{0,300}' t.html | head -3 | cut -c1-400
+          grep -oE 'function vn\(.{0,300}' b.js | head -2
+          grep -oE '.{0,40}exhibition.{0,120}' b.js | head -6
+          grep -oE '.{0,200}api/v1/best.{0,40}' b.js | grep -v period | head -4
           echo "=========== ABC"
-          curl -s -m 30 -A "$UA" "https://abcmart.a-rt.com/static/common/js/biz/display/abcmart.ranking.js?20261223" -o r.js; wc -c r.js
-          grep -oE "['\"][^'\"]*(/display|/product|Ajax|ajax|\.json)[^'\"]*['\"]" r.js | sort -u | head -20
-          grep -oE '.{0,80}url.{0,160}' r.js | head -8
+          curl -s -m 30 -A "$UA" "https://abcmart.a-rt.com/static/common/js/biz/display/abcmart.ranking.js?20261223" -o r.js
+          grep -n -A25 "url : '/display/ranking/list'" r.js | head -60
           echo "=========== 29CM"
-          curl -s -m 30 -A "$UA" "https://www.29cm.co.kr/_next/static/chunks/pages/best-items-0caf6889fcc288c4.js" -o p.js; wc -c p.js
-          grep -oE '["`][^"`]{0,40}/api/[^"`]{0,100}["`]' p.js | sort -u | head -20
-          grep -oE '["`]/[a-z-]+/v[0-9]/[^"`]{0,100}["`]' p.js | sort -u | head -20
-          grep -oE '.{0,100}best.{0,100}' p.js | grep -i 'api\|fetch\|get' | head -6
+          curl -s -m 30 -A "$UA" "https://www.29cm.co.kr/_next/static/chunks/pages/best-items-0caf6889fcc288c4.js" -o p.js
+          grep -oE '.{0,120}(display-bff|bff-api|apihub|front-api).{0,160}' p.js | head -6
+          grep -oE '"[a-z/-]*(best|ranking|Best)[a-zA-Z/-]*"' p.js | sort -u | head -20
