@@ -34,7 +34,7 @@
   var HUB_OF = {
     search: 'search', knowledge: 'knowledge',
     diag: 'diag', led: 'diag', triage: 'diag',
-    tools: 'tools', calc: 'tools', zsw: 'tools', drive: 'tools', dict: 'tools', log: 'tools', save: 'tools', hmi: 'tools', hw: 'tools'
+    tools: 'tools', calc: 'tools', zsw: 'tools', drive: 'tools', dict: 'tools', log: 'tools', save: 'tools', hmi: 'tools', hw: 'tools', conv: 'tools'
   };
 
   var state = {
