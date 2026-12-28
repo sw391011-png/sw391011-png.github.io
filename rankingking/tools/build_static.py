@@ -1363,6 +1363,12 @@ def mall_pages(index):
                          "isPartOf": website_ref()}))
 
 
+def weekly_observation_dates(r):
+    if r.get("since") and r.get("until"):
+        return f'{r["since"]} → {r["until"]}'
+    return ""
+
+
 def weekly_row(r, *, n=None, kind="price"):
     rank_no = n if n is not None else r["rank"]
     name = f'<a class="ranking-name" href="{app_url(r["mall"], r["tab"], r["id"])}">{escape(r["name"])}</a>'
@@ -1370,6 +1376,8 @@ def weekly_row(r, *, n=None, kind="price"):
         sign = "−" if r["change"] < 0 else "+"
         value = (f'{won(r["old"])} → <strong class="ranking-price">{won(r["now"])}</strong> '
                  f'({sign}{abs(r["change"]):.0%})')
+        if weekly_observation_dates(r):
+            value += f' · {escape(weekly_observation_dates(r))}'
     else:
         value = f'<strong class="ranking-price">{won(r["now"])}</strong> · 현재 {r["rank"]}위'
     seller = (f'<div class="ranking-seller">{source(r["url"], "판매처 보기")}</div>'
@@ -1394,7 +1402,9 @@ def drop_card(n, r, pages):
             f'<a class="ranking-name" href="{href}">{escape(r["name"])}</a>'
             f'<span class="rk-drop-prices"><span class="rk-drop-pct">−{abs(r["change"]):.0%}</span> '
             f'<span class="rk-drop-was">{won(r["old"])}</span> → <span class="rk-drop-now">{won(r["now"])}</span>'
-            f'{seller}</span></div></li>')
+            f'{seller}</span>'
+            + (f'<small class="rk-drop-mall">{escape(weekly_observation_dates(r))} 관측</small>' if weekly_observation_dates(r) else "")
+            + '</div></li>')
 
 
 def weekly_pages():
@@ -1407,10 +1417,15 @@ def weekly_pages():
     start, end = build_weekly.week_range(latest)
     span = f"{start.month}월 {start.day}일~{end.month}월 {end.day}일"
     since = w["window_start"]
-    basis = f"{since.month}월 {since.day}일 → {latest.month}월 {latest.day}일 관측가 비교"
+    basis = f"{since.month}월 {since.day}일 이후 첫 관측가 → {latest.month}월 {latest.day}일 관측가 (상품별 날짜 표시)"
     path = f"weekly/{wid}.html"
-    title = f"이번 주 가격 내린 상품·새로 뜬 상품 TOP 10 ({span}) | 랭킹킹"
-    desc = (f"{span} 19개 쇼핑몰 랭킹에서 가격이 내린 상품 {w['drop_count']}개, 오른 상품 {w['rise_count']}개, "
+    top_count = len(w["drops"][:10])
+    top_title = f"이번 주 많이 내린 {top_count}개" if top_count else "이번 주 가격 하락 비교"
+    empty_price_note = ("비교 조건을 충족한 가격 하락 기록이 없어요." if w.get("price_coverage")
+                        else "당일 수집가와 기록이 일치한 비교 자료를 아직 확인하지 못했어요.")
+    report_title = f"이번 주 가격 내린 상품·새로 뜬 상품 ({span})"
+    title = report_title + " | 랭킹킹"
+    desc = (f"{span} 19개 쇼핑몰 랭킹에서 비교 조건을 충족한 가격 내림 {w['drop_count']}개, 오름 {w['rise_count']}개, "
             f"새로 순위에 든 상품 {w['fresh_count']}개를 정리했습니다. 다이소·올리브영·무신사·코스트코·마켓컬리 등 "
             "매일 관측한 판매가를 비교합니다.")
 
@@ -1442,14 +1457,14 @@ def weekly_pages():
         f'<p>{escape(desc)}</p>'
         f'<p>관측 기준 <time datetime="{latest.isoformat()}">{latest.year}년 {latest.month}월 {latest.day}일</time> · '
         f'이번 주 동안 매일 갱신되고, 주가 끝나면 이 페이지는 그대로 보관됩니다.</p>'
-        f'<nav class="ranking-jump" aria-label="이번 주 목록 바로가기"><a href="#top10">많이 내린 10개</a>'
+        f'<nav class="ranking-jump" aria-label="이번 주 목록 바로가기"><a href="#top10">{escape(top_title)}</a>'
         f'<a href="#fresh">새로 진입</a><a href="#climb">순위 급상승</a><a href="#rises">가격 오름</a></nav>'
         f'<p class="ranking-links">{link("weekly/", "지난 주 기록 모아보기")} · {link("total.html", "19개 쇼핑몰 통합 랭킹 TOP 100")}</p></section>'
         + (f'<section class="ranking-section" id="top10"><h2>이번 주 많이 내린 {len(top10)}개</h2>'
            f'<p class="ranking-basis">{escape(basis)}. 내린 비율이 큰 순서입니다. 3% 미만, 100원 미만, '
-           '50% 넘는 변동(옵션·표시 방식 변경일 수 있음)은 뺐습니다.</p>'
+           '50% 넘는 변동 및 옵션·해외 환산·견적가·품절·수집일 불일치 상품은 제외했습니다.</p>'
            f'<ol class="rk-drops" role="list">{"".join(top10)}</ol></section>'
-           if top10 else section("top10", "이번 주 많이 내린 10개", basis, []))
+           if top10 else f'<section id="top10"><h2>{escape(top_title)}</h2><p>{escape(empty_price_note)}</p></section>')
         + (section("drops", f"더 내린 상품 {len(drops)}개 (11위부터)", f"{basis}. 기준은 위와 같습니다.", drops)
            if drops else "")
         + section("fresh", f"새로 순위에 든 상품 {len(fresh)}개",
@@ -1464,15 +1479,15 @@ def weekly_pages():
     bsm = sys.modules[__name__]
     lead = w["drops"][0] if w["drops"] else None
     og = (None if CHECK_MODE else build_growth.report_og(
-        bsm, wid, "주간 결산", f"이번 주 가격 내린 상품 TOP 10 ({span})",
+        bsm, wid + "-observed", "주간 결산", f"{top_title} ({span})",
         ([f"1위 {lead['change'] * 100:+.0f}% · {lead['label']}", short(lead["name"], 30)] if lead else [])
         + [f"가격 내림 {w['drop_count']}개 · 새로 진입 {w['fresh_count']}개"],
         f"{latest.month}월 {latest.day}일 기준 · 매일 갱신"))
-    if not og and (ROOT / OG_DIR / f"report-{wid}.png").exists():
-        og = BASE + f"{OG_DIR}/report-{wid}.png"
+    if CHECK_MODE and (ROOT / OG_DIR / f"report-{wid}-observed.png").exists():
+        og = BASE + f"{OG_DIR}/report-{wid}-observed.png"
     og = og or OG_IMAGE
     content = content.replace("</section>", build_growth.share_links_html(
-        BASE + path, f"이번 주 가격 내린 상품 TOP 10 ({span}) — 랭킹킹") + "</section>", 1)
+        BASE + path, f"{top_title} ({span}) — 랭킹킹") + "</section>", 1)
     jsonld = ld_json({"@context": "https://schema.org", "@graph": [
         {"@type": "WebPage", "@id": BASE + path + "#page", "url": BASE + path,
          "name": title, "description": desc, "inLanguage": "ko-KR",
@@ -1480,7 +1495,7 @@ def weekly_pages():
          "isPartOf": website_ref()},
         build_growth.article_ld(bsm, BASE + path, title, desc, start.isoformat(), latest.isoformat(), og)]})
     page(path, title, desc, content, ranking=True, jsonld=jsonld, image=og,
-         image_alt=f"이번 주 가격 내린 상품 TOP 10 ({span}) · 랭킹킹")
+         image_alt=f"{top_title} ({span}) · 랭킹킹")
     LAST_MOD[path] = latest.isoformat()
 
     weeks = sorted({p.stem for p in (ROOT / "weekly").glob("*-W*.html")} | {wid}, reverse=True)
@@ -1493,24 +1508,24 @@ def weekly_pages():
         items.append(f'<li>{link(f"weekly/{week}.html", label)}' + (" (이번 주)" if week == wid else "") + "</li>")
     teaser = "".join(drop_card(i, r, pages) for i, r in enumerate(w["drops"][:10], 1))
     page("weekly/", "이번 주 가격 내린 상품·순위 변동 — 21개 몰 주간 기록 | 랭킹킹",
-         "랭킹킹이 매주 19개 쇼핑몰 랭킹에서 가격이 내린 상품, 새로 순위에 든 상품, 순위가 크게 오른 상품을 정리한 기록입니다. 이번 주 '많이 내린 10개'와 추세를 표와 사진으로 바로 보세요.",
+         "랭킹킹이 매주 19개 쇼핑몰 랭킹에서 가격이 내린 상품, 새로 순위에 든 상품, 순위가 크게 오른 상품을 정리한 기록입니다. 조건을 충족한 가격 변동과 추세를 표와 사진으로 바로 보세요.",
          f'<section class="ranking-hero"><h1>주간 가격·순위 변동 모아보기</h1>'
          f'<p>매주 월요일부터 일요일까지 19개 쇼핑몰 랭킹의 가격과 순위 변화를 한 장으로 정리합니다.</p>'
          f'<p class="ranking-links">{link("total.html", "통합 랭킹 TOP 100")} · {link("compare/", "몰별 최저가 비교")} · '
          f'{link("archive/", "주간 인기상품 스냅샷")}</p></section>'
-         f'<section class="ranking-section"><h2>이번 주 많이 내린 10개</h2>'
+         f'<section class="ranking-section"><h2>{escape(top_title)}</h2>'
          f'<p class="ranking-basis">{escape(basis)}. 내린 비율이 큰 순서입니다.</p>'
-         f'<ol class="rk-drops" role="list">{teaser}</ol>'
-         f'<p>{link(path, "이번 주 전체 보기 →")}</p></section>'
+         + (f'<ol class="rk-drops" role="list">{teaser}</ol>' if teaser else f'<p>{escape(empty_price_note)}</p>')
+         + f'<p>{link(path, "이번 주 전체 보기 →")}</p></section>'
          f'<section class="ranking-section"><h2>주별 기록</h2><ul>{"".join(items)}</ul></section>'
          '<section class="ranking-section"><h2>주간 변동 읽는 법</h2>'
-         '<p>이번 주 목록은 지난주 같은 요일의 관측가와 이번 주 관측가를 비교해 가격이 내린 비율이 큰 순서로 정리한 거예요. 순위 변동은 랭킹킹이 날짜별로 저장한 순위 기록에서 계산합니다.</p>'
+         '<p>최근 7일 안의 첫 관측가와 최신 관측가를 비교해 표시가 내림 폭 순으로 정리했어요. 최신 관측가는 당일 수집가와 일치해야 합니다. 해외 환산가, 옵션·가격 범위, 단위 견적, 품절 상품은 제외합니다. 순위 변동은 랭킹킹이 날짜별로 저장한 순위 기록에서 계산합니다.</p>'
          '<p>관측 기간이 짧은 상품은 변동 계산에서 빠질 수 있고, 쿠폰·배송비·회원 등급은 반영되지 않아요.</p>'
          '<h3>자주 묻는 질문</h3>'
-         '<details><summary>주간 기록은 언제 갱신되나요?</summary><p>매일 아침 데이터를 받은 뒤 다시 계산하지만, 주 단위 비교는 월요일부터 일요일까지 같은 주 안에서 이뤄집니다. 주가 바뀌면 지난주 기록은 그대로 보관돼요.</p></details>'
+         '<details><summary>주간 기록은 언제 갱신되나요?</summary><p>매일 아침 데이터를 받은 뒤 다시 계산하지만, 비교 기간은 최근 7일이고 상품별 시작 날짜는 다를 수 있습니다. 주가 바뀌면 지난주 기록은 그대로 보관돼요.</p></details>'
          '<details><summary>가격이 내린 상품은 바로 사도 되나요?</summary><p>가격이 내렸다는 건 관측한 표시가가 이전보다 낮아졌다는 뜻이지, 앞으로 더 오르지 않는다는 보장이 없어요. 지난주와 가격·구성을 한 번 더 비교하고 결정하세요.</p></details>'
          '</section>',
-         ranking=True)
+         ranking=True, image=og, image_alt=f"{top_title} · 랭킹킹")
     LAST_MOD["weekly/"] = latest.isoformat()
     share_page(w, path, span)
 
@@ -1536,10 +1551,10 @@ def share_texts(w, path, span):
     climb = w["climb"][:3]
     blog = [f"[랭킹킹 주간] {span} 쇼핑몰 랭킹, 이번 주 뜬 상품과 가격 내린 상품", ""]
     blog.append(f"다이소·올리브영·무신사·코스트코·마켓컬리 등 19개 쇼핑몰 + 자동차 2개 브랜드 랭킹을 매일 아침 모아 비교해 봤어요. "
-                f"이번 주에는 가격이 내린 상품이 {w['drop_count']}개, 새로 순위에 든 상품이 {w['fresh_count']}개 있었어요.")
+                f"이번 주 비교 조건을 충족한 가격 내림 상품은 {w['drop_count']}개, 새로 순위에 든 상품이 {w['fresh_count']}개 있었어요.")
     if drops:
-        blog += ["", "■ 가격이 많이 내린 상품 TOP 5"]
-        blog += [f"{i}. [{r['label']}] {short(r['name'], 48)} — {won(r['old'])} → {won(r['now'])} ({abs(r['change']):.0%} ↓)"
+        blog += ["", f"■ 가격이 많이 내린 상품 {len(drops)}개"]
+        blog += [f"{i}. [{r['label']}] {short(r['name'], 48)} — {won(r['old'])} → {won(r['now'])} ({abs(r['change']):.0%} ↓, {weekly_observation_dates(r)} 관측)"
                  for i, r in enumerate(drops, 1)]
     if fresh:
         blog += ["", "■ 새로 순위에 든 상품"]
@@ -1550,12 +1565,12 @@ def share_texts(w, path, span):
         blog += [f"{i}. [{it['ml']}] {short(it['n'], 48)} — {int(it['prev'])}위 → {int(it['rk'])}위"
                  for i, it in enumerate(climb, 1)]
     blog += ["", "가격은 각 몰 랭킹에서 관측한 표시가라 쿠폰·옵션·배송비에 따라 실제 결제액과 다를 수 있어요. 구매 전에 판매처에서 꼭 확인하세요.",
-             "", f"전체 목록(가격 내린 상품 30개, 새로 뜬 상품 30개)은 여기서 볼 수 있어요 👉 {utm(url, 'blog')}",
+             "", f"전체 목록(가격 내린 상품 최대 30개, 새로 뜬 상품 최대 30개)은 여기서 볼 수 있어요 👉 {utm(url, 'blog')}",
              "", "#다이소추천템 #올리브영랭킹 #무신사랭킹 #코스트코추천템 #이번주인기상품 #가격인하 #랭킹킹"]
 
     sns = [f"이번 주 쇼핑몰 랭킹 요약 ({span}) 🛒", ""]
     for r in drops[:3]:
-        sns.append(f"↓ {r['label']} {short(r['name'], 26)} {won(r['old'])}→{won(r['now'])}")
+        sns.append(f"↓ {r['label']} {short(r['name'], 26)} {won(r['old'])}→{won(r['now'])} ({weekly_observation_dates(r)} 관측)")
     for r in fresh[:2]:
         sns.append(f"🆕 {r['label']} {short(r['name'], 26)} (현재 {r['rank']}위)")
     sns += ["", f"19개 쇼핑몰 가격 내린 상품 {w['drop_count']}개 전체 보기 👇", utm(url, "sns"),
