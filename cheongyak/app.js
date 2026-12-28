@@ -148,10 +148,37 @@
     return n;
   }
 
+  // 누락·모순 날짜는 0점으로 오인하지 않도록 결과를 보류한다.
+  function scoreIssues(v) {
+    var base = parseDate(v.base), birth = parseDate(v.birth), issues = [];
+    if (!base || !birth || birth > base) issues.push("생년월일과 공고 기준일을 확인해 주세요.");
+    function dateCheck(value, label, required, own) {
+      var d = parseDate(value);
+      if ((required || value) && (!d || (base && d > base) || (own && birth && d < birth))) issues.push(label + "을 확인해 주세요.");
+    }
+    if (v.married) dateCheck(v.marryDate, "혼인신고일", true, true);
+    if (v.house === "disposed") dateCheck(v.dispose, "주택 처분일", true, true);
+    if (v.married) dateCheck(v.spouseDispose, "배우자 처분일", false, false);
+    dateCheck(v.acctDate, "청약통장 가입일", true, true);
+    if (v.married) dateCheck(v.spouseAcct, "배우자 통장 가입일", false, false);
+    dateCheck(v.lastBirth, "막내 생년월일", false, true);
+    ["childMinor","childYoung","child30","elderOwn","elderSpouse","pay"].forEach(function(k) {
+      if (!Number.isInteger(v[k]) || v[k] < 0) issues.push("가족 수와 납입 횟수는 0 이상의 정수로 입력해 주세요.");
+    });
+    ["deposit","income","asset","netWorth","price","jeonse","area"].forEach(function(k) {
+      if (!Number.isFinite(v[k]) || v[k] < 0) issues.push("금액과 면적은 0 이상의 수로 입력해 주세요.");
+    });
+    return issues.filter(function(x,i,a){return a.indexOf(x)===i;});
+  }
+  function withinYears(start, base, years) {
+    return !!(start && base && start <= base && base <= addYears(start, years));
+  }
+
   /* ── 가점 ── */
   function calcScore(v) {
     var base = parseDate(v.base), birth = parseDate(v.birth);
-    var out = { total: 0, parts: {}, basis: [], ready: !!(base && birth) };
+    var issues = scoreIssues(v);
+    var out = { total: 0, parts: {}, basis: [], ready: issues.length === 0, issues: issues };
 
     var ownsHouse = v.house === "owned";
     var homeless = !ownsHouse && v.household && v.house !== "owned";
@@ -200,7 +227,7 @@
     /* 통장 */
     var acct = parseDate(v.acctDate);
     var t = { months: 0, score: 0, minor: 0, recogMinor: 0, detail: "", spouseScore: 0, spouseMonths: 0 };
-    if (acct && base && base > acct) {
+    if (acct && base && base >= acct) {
       var totalM = fullMonths(acct, base);
       var minorM = 0, recog = 0;
       if (birth) {
@@ -227,7 +254,7 @@
       t.detail = acct ? "가입일이 기준일보다 늦어요." : "통장 가입일을 넣어 주세요.";
     }
     var sp = parseDate(v.spouseAcct);
-    if (v.married && sp && base && base > sp) {
+    if (v.married && sp && base && base >= sp) {
       t.spouseMonths = fullMonths(sp, base);
       var half = t.spouseMonths / 2;
       t.spouseScore = half < 6 ? 1 : (half < 12 ? 2 : 3);
@@ -246,7 +273,7 @@
     out.basis = [];
     if (birth) {
       out.basis.push({ k: "만 30세 도달", v: fmt(b30) });
-      if (v.married && v.marryDate) out.basis.push({ k: "혼인신고일", v: fmt(parseDate(v.marryDate)) + (parseDate(v.marryDate) < b30 ? " (30세 전 → 이 날부터)" : " (30세 후 → 30세 도달일부터)") });
+      if (v.married && parseDate(v.marryDate)) out.basis.push({ k: "혼인신고일", v: fmt(parseDate(v.marryDate)) + (parseDate(v.marryDate) < b30 ? " (30세 전 → 이 날부터)" : " (30세 후 → 30세 도달일부터)") });
       if (v.house === "disposed" && dispose) out.basis.push({ k: "주택 처분일", v: fmt(dispose) });
       if (v.married && spouseDispose) out.basis.push({ k: "배우자 처분일", v: fmt(spouseDispose) });
       out.basis.push({ k: "무주택 기산일", v: h.start ? fmt(h.start) : "–", em: true });
@@ -309,10 +336,10 @@
 
     /* 2. 신혼부부 */
     (function () {
-      var within7 = v.married && marryY !== null && marryY <= 7;
+      var within7 = v.married && withinYears(parseDate(v.marryDate), base, 7);
       var needU = v.dual ? 120 : 100, needG = v.dual ? 160 : 140;
       var checks = [
-        ck(within7, "혼인 7년 이내", v.married ? (marryY === null ? "혼인신고일을 넣어 주세요" : "혼인 " + marryY + "년 차로 7년을 넘었어요") : "기혼이 아니에요"),
+        ck(within7, "혼인 7년 이내", v.married ? (marryY === null ? "혼인신고일을 넣어 주세요" : "공고일 기준 혼인신고일부터 7년을 넘었는지 확인하세요") : "기혼이 아니에요"),
         ck(homeless, "공고일 기준 무주택", "무주택이 아니에요"),
         ck(p1, "청약통장 1순위", "청약통장 1순위 요건이 부족해요"),
         ck(v.income > 0 && (pct <= needG || assetOk), "소득 " + needG + "% 이내 또는 부동산 3억 3,100만원 이하", v.income > 0 ? "소득이 " + needG + "%를 넘고 부동산도 기준을 넘어요" : "소득을 입력해 주세요"),
@@ -423,7 +450,7 @@
     var metro = isMetro(v.region);
     var baby = hasChildUnder2(v);
     var marryY = marriageYears(v);
-    var newly = v.married && marryY !== null && marryY <= 7;
+    var newly = v.married && withinYears(parseDate(v.marryDate), parseDate(v.base), 7);
     var twoChild = v.childMinor >= 2;
     var oneChild = v.childMinor >= 1;
     var homeless = score.homeless;
@@ -561,10 +588,10 @@
 
   /* ── 렌더 ── */
   function badgeOf(status) {
-    if (status === "ok") return { cls: "ok", text: "가능" };
+    if (status === "ok") return { cls: "ok", text: "입력 조건 충족" };
     if (status === "mid") return { cls: "mid", text: "일반공급" };
     if (status === "lot") return { cls: "lot", text: "추첨" };
-    return { cls: "no", text: "불가" };
+    return { cls: "no", text: "추가 확인" };
   }
 
   function render() {
@@ -581,7 +608,7 @@
     if (s.ready) {
       $("scoreTotal").textContent = s.total;
       $("gauge").style.setProperty("--p", Math.max(0, Math.min(100, s.total / 84 * 100)));
-      $("scoreRank").textContent = s.total >= 60 ? "가점 경쟁에서 상위권이에요" : (s.total >= 40 ? "가점제에서 중간권이에요" : "특별공급·추첨 전략이 더 유리해요");
+      $("scoreRank").textContent = "입력 조건 기준 예상 가점 · 당첨 순위는 단지마다 달라요";
       var n = [];
       if (s.parts.h.start) n.push("무주택 " + yearsText(s.parts.h.years, s.parts.h.months));
       n.push("부양가족 " + s.parts.f.count + "명");
@@ -590,7 +617,7 @@
     } else {
       $("scoreTotal").textContent = "–";
       $("gauge").style.setProperty("--p", 0);
-      $("scoreRank").textContent = "생년월일을 넣으면 바로 계산돼요";
+      $("scoreRank").textContent = s.issues.join(" ");
       $("scoreNote").textContent = "";
     }
 
@@ -601,9 +628,9 @@
     if (s.parts.t.spouseScore) tDetail += " + 배우자 " + s.parts.t.spouseScore + "점";
     if (s.parts.t.capped) tDetail += " · 17점 상한 적용";
     bd.push(bdRow("청약통장 가입기간", s.parts.t.effective || 0, 17, tDetail));
-    $("breakdown").innerHTML = bd.join("");
+    $("breakdown").innerHTML = s.ready ? bd.join("") : "<li>필수 입력을 확인한 뒤 항목별 가점을 표시합니다.</li>";
 
-    if (s.basis.length) {
+    if (s.ready && s.basis.length) {
       $("basisBox").innerHTML = "<h4>무주택 기산일 계산</h4><ul>" + s.basis.map(function (r) {
         return '<li><span class="k">' + r.k + "</span><b" + (r.em ? ' class="em"' : "") + ">" + r.v + "</b></li>";
       }).join("") + "</ul>" + (s.parts.t.minor ? '<p class="fine">미성년 가입 ' + yearsText(Math.floor(s.parts.t.minor / 12), s.parts.t.minor % 12) + " 중 " + yearsText(Math.floor(s.parts.t.recogMinor / 12), s.parts.t.recogMinor % 12) + " 인정</p>" : "");
@@ -620,9 +647,9 @@
     }
     if (!s.ready) {
       $("spCount").textContent = "–";
-      $("spList").innerHTML = '<p class="lead">생년월일을 넣으면 특별공급 5종 자격을 진단해 드려요.</p>';
+      $("spList").innerHTML = '<p class="lead">가점 필수 입력을 확인하면 특별공급의 입력 조건을 비교합니다.</p>';
     } else {
-    $("spCount").textContent = sp.list.length + "개 중 " + okCount + "개 신청 가능";
+    $("spCount").textContent = sp.list.length + "개 중 " + okCount + "개 입력 조건 충족";
     $("spList").innerHTML = sp.list.map(function (x) {
       var b = badgeOf(x.status);
       return '<article class="sp">' +
@@ -642,14 +669,14 @@
     var loanOk = loans.filter(function (l) { return l.status === "ok"; }).length;
     if (!s.ready) {
       $("loanCount").textContent = "–";
-      $("loanList").innerHTML = '<p class="lead">생년월일을 넣으면 정책대출 4종의 자격과 예상 한도를 계산해 드려요.</p>';
+      $("loanList").innerHTML = '<p class="lead">가점 필수 입력을 확인하면 정책대출의 입력 조건과 예상 한도를 비교합니다.</p>';
     } else {
-    $("loanCount").textContent = loans.length + "개 중 " + loanOk + "개 가능";
+    $("loanCount").textContent = loans.length + "개 중 " + loanOk + "개 입력 조건 충족";
     $("loanList").innerHTML = loans.map(function (l) {
       var fails = l.checks.filter(function (c) { return !c.pass; });
       var needInput = l.status !== "ok" && fails.length && /미입력|입력해/.test(fails[0].text);
       var badgeCls = l.status === "ok" ? "ok" : (needInput ? "mid" : "no");
-      var badgeText = l.status === "ok" ? "가능" : (needInput ? "입력 필요" : "불가");
+      var badgeText = l.status === "ok" ? "입력 조건 충족" : (needInput ? "입력 필요" : "추가 확인");
       return '<article class="loan">' +
         '<div class="loan-top"><div><h3 class="loan-name">' + l.name + '</h3><p class="loan-sub">' + l.sub + "</p></div>" +
         '<span class="badge ' + badgeCls + '">' + badgeText + "</span></div>" +
@@ -693,27 +720,27 @@
       lines.push("· 가점 " + s.total + "/84 (무주택 " + s.parts.h.score + " + 부양가족 " + s.parts.f.score + " + 통장 " + s.parts.t.effective + ")");
       if (s.parts.h.start) lines.push("  무주택 기산일 " + fmt(s.parts.h.start) + " · " + yearsText(s.parts.h.years, s.parts.h.months));
     } else {
-      lines.push("· 가점: 생년월일 미입력");
+      lines.push("· 가점 보류: " + s.issues.join(" "));
     }
-    var spOk = sp.list.filter(function (x) { return x.status !== "no"; });
-    lines.push("· 특별공급: " + (spOk.length ? spOk.map(function (x) { return x.name + "(" + badgeOf(x.status).text + ")"; }).join(", ") : "현재 조건으로 가능한 유형 없음"));
-    var loanOkList = loans.filter(function (l) { return l.status === "ok"; });
+    var spOk = s.ready ? sp.list.filter(function (x) { return x.status !== "no"; }) : [];
+    lines.push("· 특별공급: " + (spOk.length ? spOk.map(function (x) { return x.name + "(" + badgeOf(x.status).text + ")"; }).join(", ") : "입력 조건 충족 유형 미확인"));
+    var loanOkList = s.ready ? loans.filter(function (l) { return l.status === "ok"; }) : [];
     lines.push("· 정책대출: " + (loanOkList.length ? loanOkList.map(function (l) {
       var cap = l.cells[0].v;
       return l.name + " " + cap;
-    }).join(" / ") : "현재 조건으로 가능한 상품 없음"));
+    }).join(" / ") : "입력 조건 충족 상품 미확인"));
     lines.push("· 예치금: " + DEP_COL[dr] + " " + needLabel + " " + won(need) + (v.deposit > 0 ? (v.deposit >= need ? " (충족)" : " (" + won(need - v.deposit) + " 부족)") : ""));
     lines.push("· 출처: 주택공급에 관한 규칙·청약홈·주택도시기금 고시 / 계산 참고용");
     var summary = lines.join("\n");
     $("summaryText").textContent = summary;
 
     $("quickLine").textContent = s.ready
-      ? "가점 " + s.total + "점 · 특공 " + spOk.length + "개 · 대출 " + loanOkList.length + "개 가능"
+      ? "가점 " + s.total + "점 · 특공 " + spOk.length + "개 · 대출 " + loanOkList.length + "개 입력 조건 충족"
       : "정보를 넣으면 결과가 바로 나와요.";
 
     $("jumpScore").textContent = s.ready ? s.total : "–";
     $("jumpNote").textContent = s.ready
-      ? "특공 " + spOk.length + " · 대출 " + loanOkList.length + "개 가능"
+      ? "특공 " + spOk.length + " · 대출 " + loanOkList.length + "개 입력 조건 충족"
       : "정보를 넣으면 바로 계산";
 
     save(v);
