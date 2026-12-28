@@ -811,6 +811,19 @@
     },
     {
       "rank": 63,
+      "mall": "abcmart",
+      "mallLabel": "ABC마트",
+      "id": "1010124832",
+      "name": "휠라 스타보 TR",
+      "price": 39000,
+      "mallRank": 4,
+      "tab": "랭킹",
+      "tabKey": "ranking",
+      "score": 75.3,
+      "url": "https://abcmart.a-rt.com/product?prdtNo=1010124832"
+    },
+    {
+      "rank": 64,
       "mall": "samsung",
       "mallLabel": "삼성",
       "id": "G002960011",
@@ -823,7 +836,7 @@
       "url": "https://www.samsung.com/sec/smartphones/galaxy-s26/"
     },
     {
-      "rank": 64,
+      "rank": 65,
       "mall": "amazonjp",
       "mallLabel": "아마존 JP",
       "id": "B0HNVC7X53",
@@ -836,7 +849,7 @@
       "url": "https://www.amazon.co.jp/dp/B0HNVC7X53"
     },
     {
-      "rank": 65,
+      "rank": 66,
       "mall": "muji",
       "mallLabel": "무인양품",
       "id": "100409",
@@ -849,7 +862,7 @@
       "url": "https://mujikorea.co.kr/products/view/100409"
     },
     {
-      "rank": 66,
+      "rank": 67,
       "mall": "costco",
       "mallLabel": "코스트코",
       "id": "674514",
@@ -862,7 +875,7 @@
       "url": "https://www.costco.co.kr/Foods/SaucesCondiments/SaucesDressings/Leonardi-Oro-Nobile-White-Balsamic-Condimento500ml/p/674514"
     },
     {
-      "rank": 67,
+      "rank": 68,
       "mall": "topten",
       "mallLabel": "탑텐",
       "id": "MKG4PT3401MGR",
@@ -875,7 +888,7 @@
       "url": "https://topten10.goodwearmall.com/product/MKG4PT3401MGR/detail"
     },
     {
-      "rank": 68,
+      "rank": 69,
       "mall": "amazonjp",
       "mallLabel": "아마존 JP",
       "id": "B0BFKKVLSQ",
@@ -888,7 +901,7 @@
       "url": "https://www.amazon.co.jp/dp/B0BFKKVLSQ"
     },
     {
-      "rank": 69,
+      "rank": 70,
       "mall": "musinsa",
       "mallLabel": "무신사",
       "id": "4454243",
@@ -901,7 +914,7 @@
       "url": "https://www.musinsa.com/products/4454243"
     },
     {
-      "rank": 70,
+      "rank": 71,
       "mall": "amazonjp",
       "mallLabel": "아마존 JP",
       "id": "B06X17VVNQ",
@@ -914,7 +927,7 @@
       "url": "https://www.amazon.co.jp/dp/B06X17VVNQ"
     },
     {
-      "rank": 71,
+      "rank": 72,
       "mall": "topten",
       "mallLabel": "탑텐",
       "id": "MSG4JP2403SV",
@@ -927,7 +940,7 @@
       "url": "https://topten10.goodwearmall.com/product/MSG4JP2403SV/detail"
     },
     {
-      "rank": 72,
+      "rank": 73,
       "mall": "muji",
       "mallLabel": "무인양품",
       "id": "1001819",
@@ -940,7 +953,7 @@
       "url": "https://mujikorea.co.kr/products/view/1001819"
     },
     {
-      "rank": 73,
+      "rank": 74,
       "mall": "nobrand",
       "mallLabel": "노브랜드",
       "id": "1000337134399",
@@ -953,7 +966,7 @@
       "url": "https://emart.ssg.com/item/itemView.ssg?itemId=1000337134399&siteNo=6001&salestrNo=2037&itemSsgCollectYn=N"
     },
     {
-      "rank": 74,
+      "rank": 75,
       "mall": "topten",
       "mallLabel": "탑텐",
       "id": "MSF4JP1902DGN",
@@ -966,7 +979,7 @@
       "url": "https://topten10.goodwearmall.com/product/MSF4JP1902DGN/detail"
     },
     {
-      "rank": 75,
+      "rank": 76,
       "mall": "yes24",
       "mallLabel": "예스24",
       "id": "101375755",
@@ -979,7 +992,20 @@
       "url": "https://www.yes24.com/product/goods/101375755"
     },
     {
-      "rank": 76,
+      "rank": 77,
+      "mall": "tenbyten",
+      "mallLabel": "텐바이텐",
+      "id": "7708037",
+      "name": "[피너츠] 2027 스누피 데스크 캘린더",
+      "price": 9481,
+      "mallRank": 13,
+      "tab": "베스트",
+      "tabKey": "best",
+      "score": 74.4,
+      "url": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7708037"
+    },
+    {
+      "rank": 78,
       "mall": "costco",
       "mallLabel": "코스트코",
       "id": "1768085",
@@ -992,7 +1018,7 @@
       "url": "https://www.costco.co.kr/BeautyHouseholdPersonal-Care/BathFacial-Tissue/Paper-Towels/Kirkland-Signature-Paper-Towel-160ct-x-12/p/1768085"
     },
     {
-      "rank": 77,
+      "rank": 79,
       "mall": "muji",
       "mallLabel": "무인양품",
       "id": "100945",
@@ -1005,7 +1031,7 @@
       "url": "https://mujikorea.co.kr/products/view/100945"
     },
     {
-      "rank": 78,
+      "rank": 80,
       "mall": "costco",
       "mallLabel": "코스트코",
       "id": "714105",
@@ -1018,7 +1044,20 @@
       "url": "https://www.costco.co.kr/HomeKitchen/Cleaning-Products/Laundry-Detergent/Persil-Advanced-Gel-Detergent-40L-x-2/p/714105"
     },
     {
-      "rank": 79,
+      "rank": 81,
+      "mall": "tenbyten",
+      "mallLabel": "텐바이텐",
+      "id": "7772798",
+      "name": "[날짜형] 프롬베니 2027 위클리 다이어리 양장",
+      "price": 16150,
+      "mallRank": 11,
+      "tab": "베스트",
+      "tabKey": "best",
+      "score": 74.0,
+      "url": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7772798"
+    },
+    {
+      "rank": 82,
       "mall": "oliveyoung",
       "mallLabel": "올리브영",
       "id": "A000000223414",
@@ -1031,7 +1070,7 @@
       "url": "https://www.oliveyoung.co.kr/store/goods/getGoodsDetail.do?goodsNo=A000000223414&dispCatNo=90000010009&trackingCd=Best_Sellingbest&t_page=랭킹&t_click=판매랭킹_전체_상품상세&t_number=8"
     },
     {
-      "rank": 80,
+      "rank": 83,
       "mall": "uniqlo",
       "mallLabel": "유니클로",
       "id": "E471601-000",
@@ -1044,7 +1083,20 @@
       "url": "https://www.uniqlo.com/kr/ko/products/E471601-000"
     },
     {
-      "rank": 81,
+      "rank": 84,
+      "mall": "abcmart",
+      "mallLabel": "ABC마트",
+      "id": "1010116870",
+      "name": "노아 플랫폼 미니 부츠",
+      "price": 39000,
+      "mallRank": 2,
+      "tab": "랭킹",
+      "tabKey": "ranking",
+      "score": 73.9,
+      "url": "https://abcmart.a-rt.com/product?prdtNo=1010116870"
+    },
+    {
+      "rank": 85,
       "mall": "musinsa",
       "mallLabel": "무신사",
       "id": "5188355",
@@ -1057,7 +1109,7 @@
       "url": "https://www.musinsa.com/products/5188355"
     },
     {
-      "rank": 82,
+      "rank": 86,
       "mall": "oliveyoung",
       "mallLabel": "올리브영",
       "id": "A000001004697",
@@ -1070,7 +1122,7 @@
       "url": "https://www.oliveyoung.co.kr/store/goods/getGoodsDetail.do?goodsNo=A000001004697&dispCatNo=90000010009&trackingCd=Best_Sellingbest&t_page=랭킹&t_click=판매랭킹_전체_상품상세&t_number=9"
     },
     {
-      "rank": 83,
+      "rank": 87,
       "mall": "uniqlo",
       "mallLabel": "유니클로",
       "id": "E487201-000",
@@ -1083,7 +1135,7 @@
       "url": "https://www.uniqlo.com/kr/ko/products/E487201-000"
     },
     {
-      "rank": 84,
+      "rank": 88,
       "mall": "musinsa",
       "mallLabel": "무신사",
       "id": "4371012",
@@ -1096,7 +1148,7 @@
       "url": "https://www.musinsa.com/products/4371012"
     },
     {
-      "rank": 85,
+      "rank": 89,
       "mall": "costco",
       "mallLabel": "코스트코",
       "id": "529204",
@@ -1109,7 +1161,7 @@
       "url": "https://www.costco.co.kr/BeautyHouseholdPersonal-Care/BathFacial-Tissue/BathFacial-Tissue/Kleenex-Deco-Soft-Bath-Tissue-40m-x-30roll-x-2/p/529204"
     },
     {
-      "rank": 86,
+      "rank": 90,
       "mall": "yes24",
       "mallLabel": "예스24",
       "id": "8759796",
@@ -1122,7 +1174,7 @@
       "url": "https://www.yes24.com/product/goods/8759796"
     },
     {
-      "rank": 87,
+      "rank": 91,
       "mall": "muji",
       "mallLabel": "무인양품",
       "id": "100944",
@@ -1135,7 +1187,7 @@
       "url": "https://mujikorea.co.kr/products/view/100944"
     },
     {
-      "rank": 88,
+      "rank": 92,
       "mall": "samsung",
       "mallLabel": "삼성",
       "id": "G000404403",
@@ -1148,7 +1200,7 @@
       "url": "https://www.samsung.com/sec/air-conditioners/package-af60f17d12wrt-d2c/AF60F17D12WRT/"
     },
     {
-      "rank": 89,
+      "rank": 93,
       "mall": "naver",
       "mallLabel": "네이버",
       "id": "84121387304",
@@ -1161,7 +1213,7 @@
       "url": "https://smartstore.naver.com/main/products/6576886971"
     },
     {
-      "rank": 90,
+      "rank": 94,
       "mall": "costco",
       "mallLabel": "코스트코",
       "id": "1899665",
@@ -1174,7 +1226,7 @@
       "url": "https://www.costco.co.kr/HomeKitchen/Cleaning-Products/Laundry-Detergent/Kirkland-Signature-Ultraclean-Pacs-140-Pacs/p/1899665"
     },
     {
-      "rank": 91,
+      "rank": 95,
       "mall": "oliveyoung",
       "mallLabel": "올리브영",
       "id": "A000000243502",
@@ -1187,7 +1239,7 @@
       "url": "https://www.oliveyoung.co.kr/store/goods/getGoodsDetail.do?goodsNo=A000000243502&dispCatNo=90000010009&trackingCd=Best_Sellingbest&t_page=랭킹&t_click=판매랭킹_전체_상품상세&t_number=7"
     },
     {
-      "rank": 92,
+      "rank": 96,
       "mall": "costco",
       "mallLabel": "코스트코",
       "id": "1236325",
@@ -1200,7 +1252,7 @@
       "url": "https://www.costco.co.kr/Foods/Processed-Food/Oils/KS-Terra-di-Bari-Extra-Virgin-Olive-Oil-1L/p/1236325"
     },
     {
-      "rank": 93,
+      "rank": 97,
       "mall": "samsung",
       "mallLabel": "삼성",
       "id": "G002960007",
@@ -1213,7 +1265,7 @@
       "url": "https://www.samsung.com/sec/smartphones/galaxy-s26/"
     },
     {
-      "rank": 94,
+      "rank": 98,
       "mall": "costco",
       "mallLabel": "코스트코",
       "id": "672506",
@@ -1226,7 +1278,7 @@
       "url": "https://www.costco.co.kr/Foods/Beverages/WaterClear-Soda/KS-Natural-Mineral-Water-2L-x-6-x-6-Pack/p/672506"
     },
     {
-      "rank": 95,
+      "rank": 99,
       "mall": "muji",
       "mallLabel": "무인양품",
       "id": "100292",
@@ -1239,7 +1291,7 @@
       "url": "https://mujikorea.co.kr/products/view/100292"
     },
     {
-      "rank": 96,
+      "rank": 100,
       "mall": "uniqlo",
       "mallLabel": "유니클로",
       "id": "E461003-000",
@@ -1250,58 +1302,6 @@
       "tabKey": "men",
       "score": 72.8,
       "url": "https://www.uniqlo.com/kr/ko/products/E461003-000"
-    },
-    {
-      "rank": 97,
-      "mall": "musinsa",
-      "mallLabel": "무신사",
-      "id": "2112061",
-      "name": "[여름 or 기모 or 사계절 원단 선택] 원턱 와이드 스웨트팬츠 블랙",
-      "price": 28600,
-      "mallRank": 12,
-      "tab": "1일",
-      "tabKey": "DAILY",
-      "score": 72.8,
-      "url": "https://www.musinsa.com/products/2112061"
-    },
-    {
-      "rank": 98,
-      "mall": "tenbyten",
-      "mallLabel": "텐바이텐",
-      "id": "7683931",
-      "name": "[날짜형] 2027 매트북 데일리 미니다이어리",
-      "price": 12768,
-      "mallRank": 11,
-      "tab": "베스트",
-      "tabKey": "best",
-      "score": 72.8,
-      "url": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7683931"
-    },
-    {
-      "rank": 99,
-      "mall": "naver",
-      "mallLabel": "네이버",
-      "id": "82978885242",
-      "name": "제주투어패스 제주도 관광지 자유이용권 카페 체험 입장권 할인",
-      "price": 12900,
-      "mallRank": 10,
-      "tab": "구매 많은 순",
-      "tabKey": "buy",
-      "score": 72.7,
-      "url": "https://smartstore.naver.com/main/products/5434391165"
-    },
-    {
-      "rank": 100,
-      "mall": "naver",
-      "mallLabel": "네이버",
-      "id": "81209642982",
-      "name": "포항 구룡포 과메기 완전손질 꽁치 야채세트",
-      "price": 39900,
-      "mallRank": 12,
-      "tab": "구매 많은 순",
-      "tabKey": "buy",
-      "score": 72.6,
-      "url": "https://smartstore.naver.com/main/products/3665125285"
     }
   ]
 }
