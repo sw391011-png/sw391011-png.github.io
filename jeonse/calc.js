@@ -45,7 +45,7 @@
       seniorLimitRatio: 0.6,    // 선순위채권 ≤ 주택가격의 60%
       depositCapMetro: 700000000,
       depositCapOther: 500000000,
-      monthlyConversionRate: 6.5 // 반전세 환산 시 HUG 적용 전월세전환율 (2026.7.1 이후 신청)
+      monthlyConversionRate: 6.5, nextMonthlyConversionRate: 6.7 // 반전세 환산 시 HUG 적용 전월세전환율 (2026.7.1 이후 신청)
     },
     smallTenant: {
       maxHalfOfHouseValue: true // 최우선변제금은 주택가액의 1/2 한도
@@ -182,6 +182,7 @@
 
     var diffMonthly = jMonthly - wMonthly;   // > 0 이면 전세가 더 비쌈
     var diffTwoYear = jTwoYear - wTwoYear;
+    var cheaperTwoYear = Math.abs(diffTwoYear) < 1000 ? "same" : (diffTwoYear > 0 ? "wolse" : "jeonse");
 
     var jCapital = jDeposit - jLoan;         // 필요 자기자금(보증금 기준)
     var wCapital = wDeposit;
@@ -210,6 +211,7 @@
       includeBrokerage: includeBrokerage,
       diffMonthly: diffMonthly,
       diffTwoYear: diffTwoYear,
+      cheaperTwoYear: cheaperTwoYear,
       capitalDiff: capitalDiff,
       breakEven: breakEven,
       cheaper: Math.abs(diffMonthly) < 1000 ? "same" : (diffMonthly > 0 ? "wolse" : "jeonse"),
@@ -227,7 +229,7 @@
     } else if (level === "similar") {
       text = (side === "jeonse" ? "전세" : "월세") + "가 월 " + wonShort(absM) + " 정도 저렴해요. 차이가 크지 않아 안전성과 자금 사정을 함께 보세요.";
     } else {
-      text = (side === "jeonse" ? "전세" : "월세") + "가 월 " + wonShort(absM) + ", 2년이면 " + wonShort(Math.abs(diffTwoYear)) + " 더 저렴해요.";
+      text = (side === "jeonse" ? "전세" : "월세") + "가 월 " + wonShort(absM) + " 더 저렴해요. 중개보수 포함 2년 비용은 별도로 비교하세요.";
     }
     return {
       side: side,
@@ -362,11 +364,14 @@
       priceBasis = "공시가격 × 140%";
     }
 
+    var conversionRate = i.conversionRate === "2027" ? LEGAL_CONFIG.hug.nextMonthlyConversionRate : LEGAL_CONFIG.hug.monthlyConversionRate;
     var convDeposit = deposit;
     if (monthly > 0) {
-      convDeposit = deposit + (monthly * 12) / (LEGAL_CONFIG.hug.monthlyConversionRate / 100);
+      convDeposit = deposit + (monthly * 12) / (conversionRate / 100);
     }
-    var total = convDeposit + senior;
+    // 월세 환산액은 지역별 보증금 한도 확인용이다. 담보 한도는 계약서상 보증금 기준.
+    var total = deposit + senior;
+    var ready = price > 0 && deposit > 0;
     var coverLimit = price * LEGAL_CONFIG.hug.coverRatio;
     var maxDeposit = Math.max(0, coverLimit - senior);
     var ratio = price > 0 ? (total / price) * 100 : 0;
@@ -385,7 +390,7 @@
       {
         id: "ratio",
         label: "전세가율 90%",
-        ok: total <= coverLimit + 1,
+        ok: total <= coverLimit + 1e-6,
         value: total,
         limit: coverLimit,
         detail: "보증금 + 선순위채권 ≤ 주택가격의 90%"
@@ -404,7 +409,7 @@
       checks.push({
         id: "official",
         label: "공시가격 126%",
-        ok: total <= official * LEGAL_CONFIG.hug.publicPriceRatio * LEGAL_CONFIG.hug.coverRatio + 1,
+        ok: total <= official * LEGAL_CONFIG.hug.publicPriceRatio * LEGAL_CONFIG.hug.coverRatio + 1e-6,
         value: total,
         limit: official * LEGAL_CONFIG.hug.publicPriceRatio * LEGAL_CONFIG.hug.coverRatio,
         detail: "공시가격 × 140% × 90% = 공시가격 × 126%"
@@ -412,7 +417,7 @@
     }
 
     var failed = checks.filter(function (c) { return !c.ok; });
-    var pass = failed.length === 0;
+    var pass = ready && failed.length === 0;
 
     return {
       type: type,
@@ -423,6 +428,7 @@
       deposit: deposit,
       monthly: monthly,
       convDeposit: convDeposit,
+      conversionRate: conversionRate,
       senior: senior,
       total: total,
       coverLimit: coverLimit,
@@ -433,6 +439,7 @@
       checks: checks,
       failed: failed,
       pass: pass,
+      ready: ready,
       usesOfficial: usesOfficial,
       // 90% 기준 대비 위치를 게이지로 표현 (0~120%)
       gauge: price > 0 ? clamp((total / coverLimit) * 100, 0, 130) : 0
