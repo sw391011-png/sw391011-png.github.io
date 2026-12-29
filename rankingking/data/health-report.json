@@ -1,104 +1,24 @@
 {
-  "checkedAt": "2026-12-30T06:48:07+09:00",
-  "sourceUpdatedAt": "2026-12-29T08:15:00+09:00",
+  "checkedAt": "2026-12-30T08:12:48+09:00",
+  "sourceUpdatedAt": "2026-12-30T08:11:08+09:00",
   "scope": "Mall snapshots. History counts positive list-price dates for currently priced items. Names grouped within mall. No buySignal inference.",
   "stats": {
     "failRate": null,
     "unknownRatio": null,
     "signalDistribution": null,
     "priceJumps": null,
-    "totalProducts": 3569,
+    "totalProducts": 3572,
     "malls": 25,
-    "pricedProducts": 3537,
-    "stalePrices": 3537,
-    "duplicateNames": 195,
+    "pricedProducts": 3539,
+    "stalePrices": 140,
+    "duplicateNames": 196,
     "finalCoverage": 0.0,
     "history7d": {
-      "atLeast7": 2297,
-      "under7": 1240
+      "atLeast7": 2262,
+      "under7": 1277
     }
   },
   "alerts": [
-    {
-      "code": "empty_or_outdated",
-      "mall": "daiso",
-      "updatedAt": "2026-12-29T08:12:27+09:00"
-    },
-    {
-      "code": "empty_or_outdated",
-      "mall": "naver",
-      "updatedAt": "2026-12-29T08:12:30+09:00"
-    },
-    {
-      "code": "empty_or_outdated",
-      "mall": "kakao",
-      "updatedAt": "2026-12-29T08:12:34+09:00"
-    },
-    {
-      "code": "empty_or_outdated",
-      "mall": "aliexpress",
-      "updatedAt": "2026-12-29T08:15:00+09:00"
-    },
-    {
-      "code": "empty_or_outdated",
-      "mall": "amazonus",
-      "updatedAt": "2026-12-29T08:12:42+09:00"
-    },
-    {
-      "code": "empty_or_outdated",
-      "mall": "amazonjp",
-      "updatedAt": "2026-12-29T08:12:51+09:00"
-    },
-    {
-      "code": "empty_or_outdated",
-      "mall": "oliveyoung",
-      "updatedAt": "2026-12-29T08:12:56+09:00"
-    },
-    {
-      "code": "empty_or_outdated",
-      "mall": "hwahae",
-      "updatedAt": "2026-12-29T08:12:29+09:00"
-    },
-    {
-      "code": "empty_or_outdated",
-      "mall": "costco",
-      "updatedAt": "2026-12-29T08:12:30+09:00"
-    },
-    {
-      "code": "empty_or_outdated",
-      "mall": "emart",
-      "updatedAt": "2026-12-29T08:12:36+09:00"
-    },
-    {
-      "code": "empty_or_outdated",
-      "mall": "nobrand",
-      "updatedAt": "2026-12-29T08:12:38+09:00"
-    },
-    {
-      "code": "empty_or_outdated",
-      "mall": "kurly",
-      "updatedAt": "2026-12-29T08:12:28+09:00"
-    },
-    {
-      "code": "empty_or_outdated",
-      "mall": "uniqlo",
-      "updatedAt": "2026-12-29T08:12:33+09:00"
-    },
-    {
-      "code": "empty_or_outdated",
-      "mall": "topten",
-      "updatedAt": "2026-12-29T08:12:36+09:00"
-    },
-    {
-      "code": "empty_or_outdated",
-      "mall": "musinsa",
-      "updatedAt": "2026-12-29T08:12:38+09:00"
-    },
-    {
-      "code": "empty_or_outdated",
-      "mall": "nike",
-      "updatedAt": "2026-12-29T08:12:30+09:00"
-    },
     {
       "code": "empty_or_outdated",
       "mall": "abcmart",
@@ -106,51 +26,16 @@
     },
     {
       "code": "empty_or_outdated",
-      "mall": "samsung",
-      "updatedAt": "2026-12-29T08:13:00+09:00"
-    },
-    {
-      "code": "empty_or_outdated",
-      "mall": "muji",
-      "updatedAt": "2026-12-29T08:12:28+09:00"
-    },
-    {
-      "code": "empty_or_outdated",
       "mall": "tenbyten",
       "updatedAt": "2026-12-29T09:13:43+09:00"
     },
     {
-      "code": "empty_or_outdated",
-      "mall": "hanssem",
-      "updatedAt": "2026-12-29T08:12:28+09:00"
-    },
-    {
-      "code": "empty_or_outdated",
-      "mall": "yes24",
-      "updatedAt": "2026-12-29T08:12:30+09:00"
-    },
-    {
-      "code": "empty_or_outdated",
-      "mall": "aladin",
-      "updatedAt": "2026-12-29T08:12:28+09:00"
-    },
-    {
-      "code": "empty_or_outdated",
-      "mall": "kia",
-      "updatedAt": "2026-12-29T08:12:29+09:00"
-    },
-    {
-      "code": "empty_or_outdated",
-      "mall": "hyundai",
-      "updatedAt": "2026-12-29T08:12:28+09:00"
-    },
-    {
       "code": "missing_today_price",
-      "count": 3537
+      "count": 140
     },
     {
       "code": "duplicate_names",
-      "count": 195
+      "count": 196
     },
     {
       "code": "unavailable_metrics",
@@ -164,13 +49,18 @@
   ],
   "samples": {
     "stalePrices": [
-      "daiso:51704",
-      "daiso:1063348",
-      "daiso:1050122",
-      "daiso:1056648",
-      "daiso:921556556"
+      "abcmart:1010100839",
+      "abcmart:1010093362",
+      "abcmart:1010094728",
+      "abcmart:1010119043",
+      "abcmart:1010119392"
     ],
     "duplicateNames": [
+      {
+        "mall": "naver",
+        "name": "[불스원] 울트라 매직그립 스프레이 체인 스노우체인",
+        "count": 2
+      },
       {
         "mall": "naver",
         "name": "주영엔에스 관절엔 콘드로이친 1200 소연골 유래",
@@ -178,22 +68,17 @@
       },
       {
         "mall": "naver",
-        "name": "애플 아이폰 18 프로 자급제",
+        "name": "[원빈pick] 파이토블락 코엔 삼백초 삼백초추출물 lhf618 미퀠리아닌",
+        "count": 2
+      },
+      {
+        "mall": "naver",
+        "name": "주영엔에스 뼈엔 엠비피mbp",
         "count": 2
       },
       {
         "mall": "aliexpress",
         "name": "abbree cs 전술 안테나 sma-암 듀얼 밴드 vhf uhf 144/430mhz 접이식 워키토키 baofeng uv-21 uv-5r quansheng k5",
-        "count": 2
-      },
-      {
-        "mall": "aliexpress",
-        "name": "bm310 소형 휴대 전화 잠금 해제 블루투스 이어폰 전화 저 방사선 자동 통화 녹음 듀얼 sim 소형 휴대 전화",
-        "count": 2
-      },
-      {
-        "mall": "aliexpress",
-        "name": "quansheng uv-k5 워키토키 안테나, na-771 sma-f uhf vhf, 136 ~ 174 mhz, 400 ~ 470mhz, 양방향 raido talki, baofeng uv-5r",
         "count": 2
       }
     ],
