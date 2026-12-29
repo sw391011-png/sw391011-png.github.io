@@ -1111,6 +1111,11 @@ body.mode-rising .intro,body.mode-wish .intro,body.mode-coupon .intro,body.mode-
 /* 쿠폰·이벤트 모드에서는 홈 홍보 섹션(테스트 배너·급상승·시즌 링크·지연 안내)을 숨겨 목록이 바로 보이게 한다 */
 body.mode-coupon .test-cta,body.mode-coupon .home-rising,body.mode-coupon .season-links,body.mode-coupon .stale-notice,
 body.mode-event .test-cta,body.mode-event .home-rising,body.mode-event .season-links,body.mode-event .stale-notice{display:none!important}
+/* 트렌드·내 활동에서도 홈 홍보 섹션(테스트 배너·급상승 TOP 5·시즌 링크·언어 안내)을 숨겨 그 화면의 상품이 바로 보이게 한다.
+   급상승 TOP 5는 트렌드 목록 맨 위 5개와 같아서 겹쳐 보였다. */
+body.mode-rising .test-cta,body.mode-rising .home-rising,body.mode-rising .season-links,body.mode-rising .lang-note,
+body.mode-wish .test-cta,body.mode-wish .home-rising,body.mode-wish .season-links,body.mode-wish .lang-note,
+body.mode-coupon .lang-note,body.mode-event .lang-note{display:none!important}
 /* 모바일: 몰·카테고리 줄이 옆으로 넘어간다는 것이 보이도록 오른쪽 흐림을 넓힌다 */
 @media (max-width:700px){
   .malls.fade-r,.tabs.fade-r,.chips.fade-r{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 48px),transparent 100%);mask-image:linear-gradient(90deg,#000 calc(100% - 48px),transparent 100%)}
