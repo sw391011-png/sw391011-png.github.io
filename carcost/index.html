@@ -242,7 +242,7 @@
                   <span class="label">등록 연도 <em>전기차 감면</em></span>
                   <div class="seg" role="group" aria-label="등록 연도">
                     <button type="button" data-set="regYear" data-val="2026">2026년 등록</button>
-                    <button type="button" data-set="regYear" data-val="2027">2027년 등록 · 감면 종료</button>
+                    <button type="button" data-set="regYear" data-val="2027">2027년 등록 · 현행법 기준 감면 미반영</button>
                   </div>
                 </div>
 
@@ -392,7 +392,7 @@
                   <input type="checkbox" data-field="vat" checked>
                   <span>가격에 부가세 포함 (신차 기본, 취득세는 공급가액 기준)</span>
                 </label>
-                <p class="mini-note">잔존가치 보정 100%는 국산 인기차 시장 평균입니다. 수입차·전기차는 80~90%로 낮춰 보세요. 서울·광역시는 도시철도채권(공채) 매입 할인료가 따로 들 수 있어, 등록 부대비용에 함께 넣는 편이 정확합니다.</p>
+                <p class="mini-note">잔존가치 보정 100%는 기본 가정입니다. 실제 중고차 시세는 차종·주행거리·사고이력 등에 따라 달라집니다. 서울·광역시는 도시철도채권(공채) 매입 할인료가 따로 들 수 있어, 등록 부대비용에 함께 넣는 편이 정확합니다.</p>
               </div>
             </details>
           </div>
@@ -492,8 +492,8 @@
 
         <article class="guide-card">
           <header><span class="gnum">D</span><h3>감가상각 — 가장 큰데 안 보이는 돈</h3></header>
-          <p>신차는 등록 직후부터 가치가 줄어듭니다. 행정안전부 시가표준액 잔가율은 1년 미만 82.6%, 3년 51.8%, 5년 36.8%입니다. 실제 거래 시세는 이보다 높아 인기 국산차는 3년 66~75%, 5년 52~60% 수준에서 형성됩니다.</p>
-          <p>이 계산기는 실제 매각을 가정하는 <strong>시장 거래 기준 곡선</strong>을 쓰고, 고급 설정에서 잔존가치를 ±보정할 수 있게 했습니다. 2,000만원 신차가 5년 뒤 1,100만원이 된다면, 매달 <strong>15만원어치 가치가 사라지는</strong> 셈입니다.</p>
+          <p>신차는 등록 직후부터 가치가 줄어듭니다. 실제 거래 시세와 세무용 잔가율은 다릅니다. 이 도구의 잔존가치는 실거래 자료가 아니라 비교용 가정입니다.</p>
+          <p>이 계산기는 실제 매각을 가정하는 <strong>예시 잔존가치 곡선</strong>을 쓰고, 고급 설정에서 잔존가치를 ±보정할 수 있게 했습니다. 2,000만원 신차가 5년 뒤 1,100만원이 된다면, 매달 <strong>15만원어치 가치가 사라지는</strong> 셈입니다.</p>
         </article>
 
         <article class="guide-card guide-wide">
@@ -518,7 +518,7 @@
           <header><span class="gnum">F</span><h3>유지비를 실제로 줄이는 4가지</h3></header>
           <ol class="tip-list">
             <li><b>보험은 다이렉트로.</b> 같은 조건에서 대면 평균 870,643원, 온라인 평균 713,021원으로 약 18% 차이가 났습니다(2026-10-05 공시). 마일리지 특약도 확인하세요.</li>
-            <li><b>자동차세는 1월 연납.</b> 2026년 1월 연납 공제율은 약 4.58%로, 12월에 한꺼번에 내는 것보다 유리합니다. 납부 시기는 지자체 안내를 확인하세요.</li>
+            <li><b>자동차세는 1월 연납.</b> 연납 공제율은 적용연도와 납부 시점에 따라 달라집니다. 납부 시기는 지자체 안내를 확인하세요.</li>
             <li><b>중고차는 시가표준액을 확인.</b> 취득세는 실거래가와 시가표준액 중 큰 금액 기준입니다. 위택스에서 차량번호로 미리 조회하면 예산이 어긋나지 않습니다.</li>
             <li><b>소모품은 미리.</b> 타이어 4본·브레이크 패드·엔진오일을 구입 직후 한 번에 갈면, 고장으로 인한 추가 비용과 휴차를 줄일 수 있습니다.</li>
           </ol>
@@ -556,7 +556,7 @@
       </details>
       <details class="qa">
         <summary>5년 뒤 잔존가치는 어떻게 정하나요?</summary>
-        <p>국산 인기차의 시장 평균 감가 곡선을 기본값으로 쓰고, 고급 설정에서 30~150%로 보정할 수 있습니다. 수입차·고가 전기차는 80~90%로 낮춰 보수적으로 잡는 편이 안전합니다.</p>
+        <p>예시 감가 시나리오를 기본값으로 쓰고, 고급 설정에서 30~150%로 보정할 수 있습니다. 수입차·고가 전기차는 80~90%로 낮춰 보수적으로 잡는 편이 안전합니다.</p>
       </details>
       <details class="qa">
         <summary>중고차 취득세 7%는 어떤 금액 기준인가요?</summary>
@@ -589,7 +589,7 @@
         </div>
         <div class="formula">
           <span>월 현금 지출</span>
-          <code>월 유지비 + 할부 원리금 상환액</code>
+          <code>(연료 + 보험 + 자동차세 + 정비·주차) ÷ 12 + 기간 내 원리금 납입액 ÷ 개월 수</code>
         </div>
         <div class="formula">
           <span>3·5년 TCO</span>
@@ -612,7 +612,7 @@
         <li><b>전기차 충전</b> 기후에너지환경부 공공 충전요금 5단계 개편, 2026-08-01 시행 (완속 295.0원/kWh · 50kW급 325.6원 · 100kW급 348.4원)</li>
         <li><b>보험료</b> 손해보험협회 자동차보험료 공시, 2026-10-05 조회 (31세 남성·중형 2,000cc·1인 한정·자차 포함·온라인) — <a href="https://kpub.knia.or.kr" target="_blank" rel="noopener">손해보험협회</a></li>
         <li><b>중고차 시세</b> 헤이딜러 아반떼 시세 2026-12, 2026-11-24 공개 시세 정리 (아반떼 CN7 1,640~2,202만 · K5 DL3 1,810~2,442만 · 쏘나타 DN8 1,410~2,000만 · 투싼 NX4 1,720~2,590만) — <a href="https://www.heydealer.com/blog/avante-used-car-buy-price" target="_blank" rel="noopener">헤이딜러</a></li>
-        <li><b>감가</b> 행정안전부 차량 시가표준액 잔가율 고시(2026) 및 국산 인기차 3년·5년 잔존가치 시장 자료</li>
+        <li><b>감가</b> 비교용 예시 잔존가치 곡선(실거래 시세 아님); 직접 입력 가능</li>
       </ul>
 
       <div class="disclaimer">
@@ -731,8 +731,8 @@
 </noscript>
 
 <script src="./data.js?v=1.0.5"></script>
-<script src="./calc.js?v=1.0.5"></script>
-<script src="./app.js?v=1.0.5"></script>
+<script src="./calc.js?v=1.0.7"></script>
+<script src="./app.js?v=1.0.7"></script>
 <script src="/visit.js" defer></script>
 
 <nav class="site-trust" aria-label="사이트 운영 정보" style="max-width:900px;margin:0 auto;padding:14px 18px 26px;font-size:13px;line-height:1.7;color:#6b7280;text-align:center"><a href="/" style="color:#1d4ed8;text-decoration:none;margin:0 6px">홈</a> · <a href="/about.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">사이트 소개</a> · <a href="/privacy.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">개인정보처리방침</a> · <a href="/terms.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">이용약관</a> · <a href="/contact.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">문의·오류 신고</a></nav>
