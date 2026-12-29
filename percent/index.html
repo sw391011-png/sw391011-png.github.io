@@ -119,13 +119,13 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 .hero .cap b{color:#d7fff7}
 .hero .big{display:block;margin:8px 0 0}
 .hero .pre{display:block;font-size:12.5px;font-weight:800;color:#8fa0b8;letter-spacing:2px;margin-bottom:3px}
-.hero .num{display:block;font-size:78px;line-height:1;font-weight:900;letter-spacing:-3.5px;
+.hero .num{display:block;font-size:clamp(36px,9vw,64px);line-height:1;font-weight:900;letter-spacing:-3.5px;
   background:linear-gradient(180deg,#ffffff 6%,#a7f3d0 56%,#5eead4 100%);
   -webkit-background-clip:text;background-clip:text;color:transparent}
 .hero .range{display:inline-block;font-size:12.5px;font-weight:800;color:#a7f3d0;
   background:rgba(94,234,212,.10);border:1px solid rgba(94,234,212,.20);border-radius:8px;padding:4px 9px;margin-top:9px}
 .hero .range span{color:#8fb3ab;font-weight:700}
-@media(min-width:1000px){.hero .num{font-size:98px;letter-spacing:-4.5px}}
+@media(min-width:1000px){.hero .num{font-size:76px;letter-spacing:-3px}}
 .hero .vs{font-size:13px;color:#a9b6c9;margin-top:2px}
 .hero .vs b{color:#fff;font-weight:800}
 .hero .vs .up{color:#5eead4}.hero .vs .down{color:#fda4af}
@@ -357,7 +357,7 @@ details summary{min-height:44px;display:flex;align-items:center;justify-content:
       <div class="field">
         <label>가구 순자산 <span class="hint">자산 − 부채</span></label>
         <div class="inp-row">
-          <input type="number" id="inAsset" aria-label="가구 순자산 만원" inputmode="numeric" min="0" max="1000000" step="500" value="15000">
+          <input type="number" id="inAsset" aria-label="가구 순자산 만원" inputmode="numeric" min="-1000000" max="1000000" step="500" value="15000">
           <span class="unit">만원</span>
         </div>
         <div class="quick" data-target="inAsset">
@@ -400,7 +400,7 @@ details summary{min-height:44px;display:flex;align-items:center;justify-content:
       <div class="hero">
         <div class="cap" id="heroCap">30대 가구 · 가구소득 기준</div>
         <div class="big">
-          <span class="pre">상위</span><span class="num" id="heroNum">--%</span>
+          <span class="pre">모형 추정</span><span class="num" id="heroNum">--%</span>
         </div>
         <div class="range" id="heroRange"></div>
         <div class="vs" id="heroVs"></div>
@@ -431,7 +431,7 @@ details summary{min-height:44px;display:flex;align-items:center;justify-content:
       </div>
 
       <div class="card goal-card" id="goalCard">
-        <div class="sec-title"><h3>목표 역산 — 상위 10%·1%가 되려면</h3><span id="goalAgeNote">30대 기준</span></div>
+        <div class="sec-title"><h3>목표 역산 — 상위 10%·1% 모형 시나리오</h3><span id="goalAgeNote">30대 기준</span></div>
         <div class="table-scroll" tabindex="0" role="region" aria-label="목표 역산 표. 모바일에서는 가로로 밀어 볼 수 있어요.">
           <table class="stat-table" id="goalTable">
             <caption class="sr-only">상위 10%와 1%가 되기 위해 필요한 가구소득·순자산·연봉</caption>
@@ -446,7 +446,7 @@ details summary{min-height:44px;display:flex;align-items:center;justify-content:
           <input id="goalSlider" type="range" min="1" max="50" step="1" value="10" aria-valuetext="상위 10%">
           <div class="goal-slider-ticks" aria-hidden="true"><span style="left:0%">1%</span><span style="left:18.367%">10%</span><span style="left:48.98%">25%</span><span style="left:100%">50%</span></div>
           <div id="goalSliderOut" class="goal-slider-out" aria-live="polite"></div>
-          <p class="table-note">선택한 연령대의 기존 추정 분포를 이용합니다. 특히 상위 10% 미만은 꼬리 근사로, 실제 공표 경계가 아니에요. 가구소득은 연 단위입니다.</p>
+          <p class="table-note">선택한 연령대의 기존 추정 분포를 이용합니다. 특히 상위 10% 미만은 외삽 시나리오로, 실제 공표 경계가 아니에요. 가구소득은 연 단위입니다.</p>
         </div>
       </div>
 
@@ -510,7 +510,7 @@ details summary{min-height:44px;display:flex;align-items:center;justify-content:
     <p class="lead">숫자를 오해하지 않도록 네 가지만 짚어둡니다.</p>
     <details class="method" open>
       <summary>평균과 중앙값, 어느 쪽을 봐야 하나</summary>
-      <div class="body">2025년 전체 가구 평균 소득은 7,587만원이지만 중앙값은 5,833만원입니다. 소수의 고소득 가구가 평균을 끌어올리기 때문입니다. 내 위치를 볼 때는 중앙값을 먼저 보세요. 중앙값을 넘으면 상위 절반 안쪽입니다.</div>
+      <div class="body">2025년 전체 가구 평균 소득은 7,587만원이며 중앙값은 평균과 다릅니다. 소수의 고소득 가구가 평균을 끌어올리기 때문입니다. 내 위치를 볼 때는 중앙값을 먼저 보세요. 중앙값을 넘으면 상위 절반 안쪽입니다.</div>
     </details>
     <details class="method">
       <summary>가구소득과 내 연봉은 비교 대상이 다릅니다</summary>
@@ -518,7 +518,7 @@ details summary{min-height:44px;display:flex;align-items:center;justify-content:
     </details>
     <details class="method">
       <summary>왜 '상위 28%'처럼 딱 떨어지지 않고 구간인가요</summary>
-      <div class="body">전국 분위는 공표값이라 그대로 쓸 수 있지만, 연령대별 분위 경계값은 공표되지 않습니다. 연령대 중앙값과 평균에 맞춰 곡선을 옮겨 추정하기 때문에 범위로 보여줍니다. 같은 값을 넣어도 ±3%p 정도 차이가 날 수 있습니다.</div>
+      <div class="body">전국 분위는 공표값이라 그대로 쓸 수 있지만, 연령대별 분위 경계값은 공표되지 않습니다. 연령대 중앙값과 평균에 맞춰 곡선을 옮겨 추정하기 때문에 범위로 보여줍니다. 표시 구간은 10%p 단위 모형 구간이며 통계적 신뢰구간이 아닙니다. 양 끝은 순위를 산정하지 않습니다.</div>
     </details>
     <details class="method">
       <summary>수면·운동에는 왜 순위가 없나요</summary>
@@ -529,7 +529,7 @@ details summary{min-height:44px;display:flex;align-items:center;justify-content:
   <!-- sources -->
   <section class="sources">
     <h3>통계 출처와 기준연도</h3>
-    <p class="lead">모든 수치는 아래 공표자료에서 확인했고, 화면에는 기준연도를 함께 표시합니다.</p>
+    <p class="lead">아래는 참고한 공표자료입니다. 세부 분위·연령별 입력값의 원표 대조는 추가 검수가 필요하며 화면의 구간은 공식 순위가 아닙니다.</p>
     <div class="src">
       <div class="y">2026.12.3<br>발표</div>
       <div>
@@ -580,7 +580,7 @@ details summary{min-height:44px;display:flex;align-items:center;justify-content:
           <li><b>전국 분위:</b> 가구소득·순자산은 가계금융복지조사의 분위 경계값(P10~P90), 연봉은 국세청 2024년 귀속 근로소득 분위 경계값을 씁니다. 경계값 사이는 로그값 기준으로 단조 보간하고, 바깥 꼬리는 파레토 꼬리로 연장했습니다.</li>
           <li><b>연봉 연령대 값:</b> 임금근로일자리 소득(2024)의 연령대별 월평균·중위 보수에 12를 곱해 연간으로 환산했습니다. 국세청 구간별 인원 비중(2천만원 미만 25.4%, 1억원 이상 7.4%)과 교차 확인해 분위 경계가 어긋나지 않는 것을 확인했습니다.</li>
           <li><b>연령대 보정:</b> 연령대별 분위 경계값은 공표되지 않습니다. 전국 분위 곡선을 그 연령대의 <b>중앙값</b>에 맞추고, <b>평균</b>이 공표값과 같아지도록 분포 폭을 조정했습니다(2개 모멘트 보정). 그래서 연령대 수치는 근사값입니다.</li>
-          <li><b>추정 범위:</b> 연령대 보정 오차를 감안해 중앙값 ±3% 범위에서 계산한 값을 함께 보여줍니다. 정확한 순위가 아니라 <b>구간</b>으로 읽어주세요.</li>
+          <li><b>추정 범위:</b> P10~P90 보정 모형 내 10%p 단위 구간만 표시합니다. 이는 표본 오차나 신뢰구간이 아닙니다. 양 끝 및 0 이하의 값은 순위를 표시하지 않습니다.</li>
           <li><b>모집단:</b> 가구소득·순자산은 <b>가구</b> 단위(가구주 연령 기준), 연봉은 <b>임금근로자 개인</b> 기준입니다. 서로 다른 집단이라 하나의 점수로 합치지 않았습니다.</li>
           <li><b>수면·운동·OTT:</b> 개인 분포가 공표되지 않아 상위 %를 만들지 않았습니다. 연령대 평균·참여율과의 차이만 보여줍니다.</li>
           <li><b>한계:</b> 표본조사라 실제와 차이가 있고, 가구원 수·맞벌이 여부·자산 구성(부동산 비중)은 반영되지 않습니다. 세전 금액 기준입니다.</li>
@@ -753,7 +753,7 @@ function quantile(c,p){
 function cdf(c,x){
   if(!(x > 0)) return 0.0005;
   const lx = Math.log(x), ps = c.ps, lg = c.logs, n = ps.length;
-  if(lx <= lg[0]) return ps[0]*Math.exp((lx-lg[0])/Math.max(0.01,lg[1]-lg[0]))*0.5;
+  if(lx <= lg[0]) return ps[0]*Math.exp((lx-lg[0])/Math.max(0.01,lg[1]-lg[0]));
   if(lx >= lg[n-1]) return 0.9995;
   let i = 0;
   while(i < n-2 && lx > lg[i+1]) i++;
@@ -863,15 +863,15 @@ function wonShort(v){
   }
   return v.toLocaleString('ko-KR')+'만원';
 }
-function pctText(p){
-  if(p < 0.5) return '1% 이내';
-  if(p >= 99.5) return '99% 이상';
-  return Math.round(p) + '%';
+// Only report coarse model bands within the decile anchors. Tails are not measured.
+function rankLabel(p){
+  if(!Number.isFinite(p) || p < 10-1e-8 || p > 90+1e-8) return '범위 밖';
+  const low = Math.max(10, Math.min(80, Math.floor((p+1e-8)/10)*10));
+  return low+'~'+(low+10)+'%';
 }
-function pctShort(p){
-  if(p < 0.5) return '<1';
-  if(p > 98.5) return '99';
-  return String(Math.round(p));
+function rankSummary(p){
+  const label = rankLabel(p);
+  return label === '범위 밖' ? '모형 범위 밖' : '모형 상위 '+label;
 }
 function hm(minutes){
   const h = Math.floor(minutes/60), m = Math.round(minutes%60);
@@ -954,7 +954,7 @@ function renderGoalSlider(){
   $('goalSlider').setAttribute('aria-valuetext','상위 '+pct+'%');
   $('goalSliderOut').innerHTML=goalTargets(state.age,pct,state).map(r=>
     '<div class="goal-slider-row"><span>'+r.label+'</span><strong>'+won(r.target)+'</strong>'+
-    (r.need>0?'<small>약 '+won(r.need)+' 더 필요</small>':'<small class="reached">추정 목표에 도달</small>')+'</div>'
+    (r.need>0?'<small>약 '+won(r.need)+' 더 필요</small>':'<small class="reached">가정값 이상</small>')+'</div>'
   ).join('');
 }
 $('goalSlider').addEventListener('input',function(){
@@ -975,8 +975,8 @@ function render(){
   const incMed  = M.income.ages[age][0];
 
   $('heroCap').innerHTML = '<b>'+ageLabel+' 가구</b> · 가구소득(세전) 기준' + (AGE_NOTE[age] ? ' <span style="color:#6b7890">· '+AGE_NOTE[age]+'</span>' : '');
-  $('heroNum').textContent = pctShort(incTop) + '%';
-  $('heroRange').innerHTML = '<span>추정 </span>' + (incBand[0]===incBand[1] ? pctText(incBand[0]) : pctShort(incBand[0])+'~'+pctShort(incBand[1])+'%');
+  $('heroNum').textContent = rankSummary(incTop);
+  $('heroRange').innerHTML = '실제 순위 아님 · P10~P90 보정 모형';
 
   const diff = annualIncome - incMean;
   const diffPct = incMean > 0 ? (diff/incMean*100) : 0;
@@ -984,7 +984,8 @@ function render(){
     '연 ' + won(annualIncome) + ' <span class="'+(diff>=0?'up':'down')+'">('+(diff>=0?'+':'−')+won(Math.abs(diff))+', 평균 대비 '+(diffPct>=0?'+':'−')+Math.abs(diffPct).toFixed(0)+'%)</span><br>'+
     '동갑내기 중앙값 <b>' + won(incMed) + '</b> · 평균 <b>' + won(incMean) + '</b>';
 
-  const pos = Math.max(1.5, Math.min(98.5, 100 - incTop));
+  const pos = rankLabel(incTop) === '범위 밖' ? 0 : Math.max(1.5, Math.min(98.5, 100 - incTop));
+  $('stripDot').style.visibility = pos === 0 ? 'hidden' : 'visible';
   $('stripFill').style.width = pos + '%';
   $('stripDot').style.left = pos + '%';
 
@@ -993,18 +994,18 @@ function render(){
   const aBand = topBand('asset', age, state.asset);
   const aMed = M.asset.ages[age][0], aMean = M.asset.ages[age][1];
   $('assetV').textContent = wonShort(state.asset);
-  $('assetTop').innerHTML = '상위 '+pctText(aTop) + (aBand[0]!==aBand[1] ? '<em>추정 '+pctShort(aBand[0])+'~'+pctShort(aBand[1])+'%</em>' : '');
+  $('assetTop').textContent = rankSummary(aTop);
   $('assetR').innerHTML = '동갑내기 중앙값 <b>'+won(aMed)+'</b> · 평균 <b>'+won(aMean)+'</b>';
-  $('assetBar').style.width = Math.max(2, Math.min(100, 100-aTop)) + '%';
+  $('assetBar').style.width = (rankLabel(aTop) === "범위 밖" ? 0 : Math.max(2, Math.min(100, 100-aTop))) + '%';
 
   /* --- 연봉 카드 --- */
   const sTop = topPct('salary', age, state.salary);
   const sBand = topBand('salary', age, state.salary);
   const sMed = M.salary.ages[age][0], sMean = M.salary.ages[age][1];
   $('salaryV').textContent = wonShort(state.salary);
-  $('salaryTop').innerHTML = '상위 '+pctText(sTop) + (sBand[0]!==sBand[1] ? '<em>추정 '+pctShort(sBand[0])+'~'+pctShort(sBand[1])+'%</em>' : '');
+  $('salaryTop').textContent = rankSummary(sTop);
   $('salaryR').innerHTML = '동갑내기 중앙값 <b>'+won(sMed)+'</b> · 평균 <b>'+won(sMean)+'</b>';
-  $('salaryBar').style.width = Math.max(2, Math.min(100, 100-sTop)) + '%';
+  $('salaryBar').style.width = (rankLabel(sTop) === "범위 밖" ? 0 : Math.max(2, Math.min(100, 100-sTop))) + '%';
 
   /* --- 수면 --- */
   const sleepMin = state.sleep * 60;
@@ -1035,7 +1036,7 @@ function render(){
   /* --- 개선 포인트 --- */
   const tips = [];
   if(state.sleep < 7){
-    tips.push({e:'🌙', t:'수면을 30분만 더', p:'동갑내기 평균은 <strong>'+hm(sAvg)+'</strong>인데 지금은 '+hm(sleepMin)+'입니다. 성인 권장(7~9시간)에 30분이 모자라요. 취침 시각을 30분 앞당기는 것부터.'});
+    tips.push({e:'🌙', t:'수면 시간 점검', p:'동갑내기 평균은 <strong>'+hm(sAvg)+'</strong>인데 지금은 '+hm(sleepMin)+'입니다. 표시한 일반 권장 범위보다 짧아요. 개인의 상황에 맞춰 수면 일정을 돌아보세요.'});
   } else if(state.sleep > 9){
     tips.push({e:'🌙', t:'수면 시간대 점검', p:'9시간을 넘으면 오히려 피로가 남기도 합니다. 주말 몰아자기보다 <strong>기상 시각 고정</strong>이 효과적입니다.'});
   }
@@ -1046,19 +1047,20 @@ function render(){
     tips.push({e:'📺', t:'구독료 다이어트', p:'유료 OTT 이용자 평균보다 <strong>'+comma(oDiff)+'원</strong> 많습니다. 광고형 요금제나 연간 결제로 같은 콘텐츠를 낮은 값에 볼 수 있어요.'});
   }
   if(state.asset < aMed){
-    tips.push({e:'🏠', t:'중앙값까지 ' + won(aMed - state.asset), p:ageLabel+' 가구 순자산 중앙값은 <strong>'+won(aMed)+'</strong>이고, 지금은 하위 <strong>'+Math.round(100-aTop)+'%</strong> 구간입니다. 같은 연령대 평균 부채는 <strong>'+won(DEBT[age])+'</strong>예요.'});
+    tips.push({e:'🏠', t:'중앙값까지 ' + won(aMed - state.asset), p:ageLabel+' 가구 순자산 중앙값은 <strong>'+won(aMed)+'</strong>이고, 현재 순위는 <strong>'+rankSummary(aTop)+'</strong>입니다. 같은 연령대 평균 부채는 <strong>'+won(DEBT[age])+'</strong>예요.'});
   }
   if(state.salary < sMed && tips.length < 2){
-    tips.push({e:'💼', t:'연봉 중앙값과 '+won(sMed-state.salary)+' 차이', p:ageLabel+' 임금근로자 중위 연봉은 <strong>'+won(sMed)+'</strong>입니다. 지금 위치는 상위 <strong>'+pctText(sTop)+'</strong>.'});
+    tips.push({e:'💼', t:'연봉 중앙값과 '+won(sMed-state.salary)+' 차이', p:ageLabel+' 임금근로자 중위 연봉은 <strong>'+won(sMed)+'</strong>입니다. 지금 위치는 <strong>'+rankSummary(sTop)+'</strong>.'});
   }
-  if(tips.length === 0){
+  if(tips.length === 0 && annualIncome >= incMed){
     tips.push({e:'✨', t:'세 지표 모두 중앙값 위', p:'소득·자산·연봉이 모두 동갑내기 중앙값을 넘습니다. 이 상태를 유지하려면 <strong>자산의 유동성</strong>과 <strong>수면</strong>을 같이 보세요.'});
   }
+  if(tips.length === 0) tips.push({e:'📊', t:'가구소득 중앙값 비교', p:'입력한 가구소득은 표시된 중앙값보다 낮습니다.'});
   if(tips.length === 1){
     if(state.salary >= sMed){
-      tips.push({e:'💼', t:'연봉은 중앙값보다 '+won(state.salary-sMed), p:ageLabel+' 임금근로자 중위 연봉 <strong>'+won(sMed)+'</strong>보다 높습니다. 지금 위치는 상위 <strong>'+pctText(sTop)+'</strong>.'});
+      tips.push({e:'💼', t:'연봉은 중앙값보다 '+won(state.salary-sMed), p:ageLabel+' 임금근로자 중위 연봉 <strong>'+won(sMed)+'</strong>보다 높습니다. 지금 위치는 <strong>'+rankSummary(sTop)+'</strong>.'});
     } else if(annualIncome >= incMed){
-      tips.push({e:'💰', t:'가구소득은 중앙값보다 '+won(annualIncome-incMed), p:ageLabel+' 가구 중위 소득 <strong>'+won(incMed)+'</strong>을 넘습니다. 지금 위치는 상위 <strong>'+pctText(incTop)+'</strong>.'});
+      tips.push({e:'💰', t:'가구소득은 중앙값보다 '+won(annualIncome-incMed), p:ageLabel+' 가구 중위 소득 <strong>'+won(incMed)+'</strong>을 넘습니다. 지금 위치는 <strong>'+rankSummary(incTop)+'</strong>.'});
     } else {
       tips.push({e:'📊', t:'숫자는 참고용', p:'표본조사 기반 추정이라 실제 분포와 차이가 있습니다. <strong>평균보다 중앙값</strong>이 내 위치를 더 잘 설명합니다.'});
     }
@@ -1079,8 +1081,8 @@ function render(){
       const v10 = valueForTop(r.key, age, 10), v1 = valueForTop(r.key, age, 1);
       const need10 = Math.max(0, v10 - r.cur), need1 = Math.max(0, v1 - r.cur);
       return '<tr><th scope="row">'+r.label+'<small>지금 ' + won(r.cur) + '</small></th>' +
-        '<td data-label="상위 10%"><b>'+won(v10)+'</b>'+(need10>0?'<small>+'+won(need10)+' 더 필요</small>':'<small class="reached">이미 도달</small>')+'</td>' +
-        '<td data-label="상위 1%"><b>'+won(v1)+'</b>'+(need1>0?'<small>+'+won(need1)+' 더 필요</small>':'<small class="reached">이미 도달</small>')+'</td></tr>';
+        '<td data-label="상위 10%"><b>'+won(v10)+'</b>'+(need10>0?'<small>+'+won(need10)+' 더 필요</small>':'<small class="reached">가정값 이상</small>')+'</td>' +
+        '<td data-label="상위 1%"><b>'+won(v1)+'</b>'+(need1>0?'<small>+'+won(need1)+' 더 필요</small>':'<small class="reached">가정값 이상</small>')+'</td></tr>';
     }).join('');
 
     /* --- 10분위 경계값 --- */
@@ -1101,15 +1103,14 @@ function render(){
     ];
     $('prevOut').innerHTML = prevItems.map(function(it){
       const prev = topPctPrev(it.key, age, it.cur);
-      const delta = prev - it.now;
-      const dir = Math.abs(delta) < 0.5 ? 'same' : (delta > 0 ? 'up' : 'down');
-      const txt = Math.abs(delta) < 0.5 ? '거의 그대로' : (delta > 0 ? delta.toFixed(1)+'%p 상승' : Math.abs(delta).toFixed(1)+'%p 하락');
+      const dir = 'same';
+      const txt = rankLabel(prev) === rankLabel(it.now) ? '같은 표시 구간' : '다른 표시 구간';
       return '<div class="prev-row"><span class="pn">'+it.label+'</span>' +
-        '<span class="pv">작년 분포 <b>상위 '+pctText(prev)+'</b></span>' +
+        '<span class="pv">작년 분포 <b>'+rankSummary(prev)+'</b></span>' +
         '<span class="arrow" aria-hidden="true">→</span>' +
-        '<span class="pv">올해 분포 <b>상위 '+pctText(it.now)+'</b></span>' +
+        '<span class="pv">올해 분포 <b>'+rankSummary(it.now)+'</b></span>' +
         '<span class="pd '+dir+'">'+txt+'</span></div>';
-    }).join('') + '<p class="table-note">같은 내 값을 2025년 조사 분포와 2026년 조사 분포에 각각 넣어 비교했어요. 내 소득·자산이 그대로여도 분포가 올라가면 상위 %가 내려갈 수 있어요. 2025년 가구소득·순자산은 국가데이터처 「2025년 가계금융복지조사」 공표 경계값, 연봉은 2023년 귀속 추정치예요.</p>';
+    }).join('') + '<p class="table-note">같은 입력을 두 연도 모형에 넣은 가상 비교입니다. 개인의 실제 순위 이동을 뜻하지 않으며 이전 연령별 분포도 보정 가정입니다. 2025년 가구소득·순자산은 국가데이터처 「2025년 가계금융복지조사」 공표 경계값, 연봉은 2023년 귀속 추정치예요.</p>';
   }
 
   renderGoalSlider();
@@ -1138,19 +1139,11 @@ function roundRect(ctx,x,y,w,h,r){
   ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
   ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
 }
-function rankLabel(p){
-  return p < 0.5 ? '1% 이내' : p >= 99.5 ? '99% 이상' : Math.round(p)+'%';
-}
-function bandLabel(b){
-  if(b[0]===b[1]&&b[0]<=0.3)return '1% 이내';
-  if(b[0]===b[1]&&b[0]>=99.7)return '99% 이상';
-  return b[0].toFixed(1).replace(/\.0$/,'')+'~'+b[1].toFixed(1).replace(/\.0$/,'')+'%';
-}
 function summaryText(d){
   return '[상위 몇 %? · '+AGE_LABEL[d.age]+' 기준]\n'+
-    '가구소득 상위 '+rankLabel(d.incTop)+' (추정 '+bandLabel(d.incBand)+')\n'+
-    '순자산 상위 '+rankLabel(d.aTop)+' (추정 '+bandLabel(d.aBand)+')\n'+
-    '연봉 상위 '+rankLabel(d.sTop)+' (추정 '+bandLabel(d.sBand)+')\n'+
+    '가구소득 '+rankSummary(d.incTop)+'\n'+
+    '순자산 '+rankSummary(d.aTop)+'\n'+
+    '연봉 '+rankSummary(d.sTop)+'\n'+
     '연령대 모형 기반 참고용 추정 · 가계금융복지조사 2026 / 국세청 2024';
 }
 function drawCard(){
@@ -1168,15 +1161,15 @@ function drawCard(){
   text('상위 몇 %?',88,132,44,'#5eead4','900');
   text(AGE_LABEL[d.age]+' 기준 · 공표통계 기반 참고용 추정',88,185,30,'#b7c5d5');
   text('가구소득',88,296,42,'#c3cee0','900');
-  text('상위 '+rankLabel(d.incTop),88,495,154,'#a7f3d0','900');
-  text('추정 구간 '+bandLabel(d.incBand),88,560,38,'#c3cee0');
+  text(rankSummary(d.incTop),88,495,154,'#a7f3d0','900');
+  text('실제 순위 아님',88,560,38,'#c3cee0');
   const items=[['가구 순자산',d.aTop,d.aBand],['내 연봉',d.sTop,d.sBand]];
   items.forEach((it,i)=>{
     const x=88+i*460,y=650;
     ctx.fillStyle='#142435';roundRect(ctx,x,y,444,290,28);ctx.fill();
     text(it[0],x+26,y+56,33,'#c3cee0','700',392);
-    text('상위 '+rankLabel(it[1]),x+26,y+164,62,'#5eead4','900',392);
-    text('추정 '+bandLabel(it[2]),x+26,y+238,29,'#b7c5d5','700',392);
+    text(rankSummary(it[1]),x+26,y+164,62,'#5eead4','900',392);
+    text('실제 순위 아님',x+26,y+238,29,'#b7c5d5','700',392);
   });
   text('가구소득·순자산: 2026 가계금융복지조사',88,1040,30,'#b7c5d5');
   text('연봉: 국세청 2024년 귀속 근로소득',88,1090,30,'#b7c5d5');
@@ -1229,9 +1222,9 @@ $('btnCopyDetailed').addEventListener('click', function(){
   const txt = [
     '[상위 몇 %? · 내 위치 판독기]',
     AGE_LABEL[d.age] + ' 가구 기준',
-    '· 가구소득 ' + won(d.income) + ' → 상위 ' + pctShort(d.incTop) + '% (추정 ' + pctShort(d.incBand[0]) + '~' + pctShort(d.incBand[1]) + '%)',
-    '· 가구 순자산 ' + won(d.asset) + ' → 상위 ' + pctShort(d.aTop) + '%',
-    '· 내 연봉 ' + won(d.salary) + ' → 상위 ' + pctShort(d.sTop) + '%',
+    '· 가구소득 ' + won(d.income) + ' → ' + rankSummary(d.incTop),
+    '· 가구 순자산 ' + won(d.asset) + ' → ' + rankSummary(d.aTop),
+    '· 내 연봉 ' + won(d.salary) + ' → ' + rankSummary(d.sTop),
     '· 수면 ' + hm(d.sleep*60) + ' · 동갑 평균 ' + hm(SLEEP[d.age]),
     '',
     '국가데이터처 가계금융복지조사 2026 등 공표통계 기반 추정',
