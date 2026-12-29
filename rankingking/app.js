@@ -3220,7 +3220,7 @@
           });
         });
       } else {
-        el.feedNote.textContent = "전일 같은 랭킹 기준의 이전 집계와 비교한 상승폭 순입니다. 몰이 자체 표기한 변동도 포함됩니다.";
+        el.feedNote.textContent = "같은 몰·같은 랭킹의 어제 순위와 비교했어요. 몰마다 가장 많이 오른 상품부터 번갈아 보여 드려요.";
         (d.items || []).forEach(function (c) {
           if (state.feedCat !== "all" && mallCat(c.m) !== state.feedCat) return;
           list.push(compactX(c, c.ml + " · " + c.tl + " " + (c.prev || (c.rk + c.d)) + "위→" + c.rk + "위" + (c.why ? " · " + c.why : "")));

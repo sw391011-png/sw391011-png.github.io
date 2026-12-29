@@ -62,6 +62,14 @@ NEWYEAR_PATH = "newyear/"    # 새해 리셋 랜딩(newyear/index.html)
 RSS_PATH = "rss.xml"         # 주간·시즌·최신 랭킹·비교 RSS
 RANK_HIST = "rank-history"   # 상품별 일별 순위 기록(이 빌드부터 쌓는다)
 RANK_KEEP_DAYS = 120
+RANK_TABS = "rank-history-tabs"   # 탭별 일별 순위(급상승 전일 비교용). 몰 전체 기록은 탭 중 가장 높은 순위라 탭이 여럿이면 못 쓴다.
+RANK_TABS_KEEP_DAYS = 8
+RISING_MALL_CAP = 4          # 급상승 목록에서 한 몰이 차지하는 최대 개수(한 몰이 목록을 채우지 않게)
+RISING_TOTAL_CAP = 50
+RISING_MAX_RANK = 50         # 오늘 이 순위 안에 든 상품만(목록 끝자락 출렁임은 뺀다)
+RISING_MIN_PCT = 0.03        # 목록 길이의 3%(최소 2계단) 이상 오른 것만
+RISING_MAX_GAP_DAYS = 3      # 비교할 직전 기록이 이보다 오래됐으면(수집 실패가 이어짐) 그 몰은 뺀다
+RISING_SKIP_TABS = {"rising"}  # 순위 자체가 '오른 정도'인 탭(다이소 급상승)은 전일 비교에서 뺀다
 STALE_HOURS = 36             # 이 시간을 넘긴 몰은 '⏰ 어제 기준' 배지를 단다
 KST = timezone(timedelta(hours=9))
 MALL_COUNT_TEXT = "19개 쇼핑몰 + 자동차 2개 브랜드"
@@ -806,8 +814,196 @@ def record_ranks():
                 del hist["ranks"][pid]
         rank_history_path(key).write_text(
             json.dumps(hist, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        record_tab_ranks(key, mall, today)
         written += 1
     return written
+
+
+def rank_tabs_path(key):
+    return ROOT / "data" / RANK_TABS / f"{key}.json"
+
+
+def rank_tabs(key):
+    """탭별 일별 순위 {days, tabs: {탭: {상품ID: {날짜: 순위}}}}. 없거나 깨졌으면 빈 기록."""
+    path = rank_tabs_path(key)
+    empty = {"version": 1, "mall": key, "days": [], "tabs": {}}
+    if not path.exists():
+        return empty
+    try:
+        hist = json.loads(path.read_text())
+    except (OSError, ValueError):
+        return empty
+    hist.setdefault("days", [])
+    hist.setdefault("tabs", {})
+    return hist
+
+
+def record_tab_ranks(key, mall, today):
+    """오늘 탭별 순위를 data/rank-history-tabs/{몰}.json 에 남긴다(급상승을 '같은 랭킹 기준'으로 비교하려고).
+
+    몰 전체 기록(rank-history)은 탭 중 가장 높은 순위라, 탭이 여럿인 몰(다이소·무신사 등)은
+    어제와 오늘이 다른 탭 순위일 수 있다. 여기서는 탭마다 따로 짧게(RANK_TABS_KEEP_DAYS일) 보관한다.
+    """
+    hist = rank_tabs(key)
+    if today not in hist["days"]:
+        hist["days"].append(today)
+    hist["days"] = sorted(set(hist["days"]))[-RANK_TABS_KEEP_DAYS:]
+    keep = set(hist["days"])
+    for tab_key, tab in (mall.get("tabs") or {}).items():
+        rows = hist["tabs"].setdefault(tab_key, {})
+        for pid in list(rows):              # 같은 날 재실행이면 그날 값은 새로 쓴다
+            rows[pid].pop(today, None)
+        for it in tab.get("items") or []:
+            rank = num(it.get("rank"))
+            if rank > 0:
+                rows.setdefault(str(it.get("id")), {})[today] = rank
+    for tab_key in list(hist["tabs"]):
+        rows = hist["tabs"][tab_key]
+        for pid in list(rows):
+            kept = {d: r for d, r in rows[pid].items() if d in keep}
+            if kept:
+                rows[pid] = kept
+            else:
+                del rows[pid]
+        if not rows:
+            del hist["tabs"][tab_key]
+    path = rank_tabs_path(key)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(hist, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+
+
+def _prev_rank_day(days, day):
+    """day 바로 전 기록일. 없거나 RISING_MAX_GAP_DAYS 보다 오래됐으면 None."""
+    prevs = [d for d in days or [] if d < day]
+    if not prevs:
+        return None
+    prev = max(prevs)
+    try:
+        gap = (date.fromisoformat(day) - date.fromisoformat(prev)).days
+    except ValueError:
+        return None
+    return prev if gap <= RISING_MAX_GAP_DAYS else None
+
+
+def _rising_item(key, mall, tab_key, it, prev, d):
+    """data/rising.json 한 줄(수집기가 쓰는 짧은 키 그대로)."""
+    p = (mall.get("products") or {}).get(str(it.get("id"))) or {}
+    tab = mall["tabs"][tab_key]
+    return {"m": key, "ml": mall.get("label") or key, "i": str(it.get("id")), "n": p.get("name") or "",
+            "p": num(p.get("price")), "im": p.get("image") or "", "br": p.get("brand") or "",
+            "r": p.get("rating") or 0, "rv": num(p.get("reviews")), "dr": num(p.get("discountRate")),
+            "bp": num(p.get("basePrice")), "f": list(p.get("flags") or [])[:3],
+            "ct": p.get("categoryText") or "", "k": p.get("type") or "",
+            "mx": p.get("metricText") or "", "mxl": p.get("metricLabel") or "",
+            "t": tab_key, "tl": tab.get("label") or tab_key, "rk": num(it.get("rank")), "d": int(d),
+            "prev": int(prev), "src": "rank-history"}
+
+
+def _mall_rises(key, mall, day):
+    """한 몰의 전일 대비 상승 상품. 비교할 전일 기록이 없으면 None(그 몰은 손대지 않는다).
+
+    같은 탭의 어제 순위와 비교한다. 탭별 기록(rank-history-tabs)이 우선이고, 탭이 하나뿐인 몰은
+    몰 전체 기록(rank-history)도 같은 랭킹이므로 그것으로 비교한다. 어제 목록에 없던 상품(신규 진입)은 뺀다.
+    """
+    tabs_hist = rank_tabs(key)
+    flat = rank_history(key)
+    single = len(mall.get("tabs") or {}) == 1
+    best, usable = {}, False
+    for tab_key, tab in (mall.get("tabs") or {}).items():
+        if tab_key in RISING_SKIP_TABS:
+            continue
+        items = tab.get("items") or []
+        prev_day = _prev_rank_day(tabs_hist.get("days"), day)
+        ranks = tabs_hist["tabs"].get(tab_key) or {}
+        if prev_day and not any(prev_day in r for r in ranks.values()):
+            prev_day = None                 # 그날 이 탭은 기록되지 않았다
+        if not prev_day and single:
+            prev_day = _prev_rank_day(flat.get("days"), day)
+            ranks = flat.get("ranks") or {}
+        if not prev_day:
+            continue
+        usable = True
+        need = max(2, math.ceil(len(items) * RISING_MIN_PCT))
+        for it in items:
+            rank, pid = num(it.get("rank")), str(it.get("id"))
+            if not 0 < rank <= RISING_MAX_RANK:
+                continue
+            prev = num((ranks.get(pid) or {}).get(prev_day))
+            if prev <= 0 or prev - rank < need:
+                continue
+            if not ((mall.get("products") or {}).get(pid) or {}).get("name"):
+                continue
+            score = (prev - rank) / max(len(items), 1)
+            if pid in best and best[pid][0] >= score:
+                continue
+            best[pid] = (score, _rising_item(key, mall, tab_key, it, prev, prev - rank))
+    return list(best.values()) if usable else None
+
+
+def mix_rising():
+    """data/rising.json 의 급상승을 모든 몰로 넓힌다(수집기가 전일 대비를 화해만 보내 주므로).
+
+    - 오늘(rising.json 의 date) 수집된 몰마다, 이 사이트가 쌓은 순위 기록으로 같은 탭의 어제 순위와 비교한다.
+    - 비교할 수 없는 몰(오늘 수집 실패·기록 없음·자동차 판매순위)은 수집기가 준 값이 있으면 그대로 둔다.
+    - 순서는 목록 길이 대비 상승폭 순으로, 몰마다 1등부터 번갈아(1라운드: 몰별 최고, 2라운드: 몰별 두 번째 …),
+      한 몰 RISING_MALL_CAP 개·전체 RISING_TOTAL_CAP 개까지.
+    - 수집기 원본은 srcItems 에 남겨 같은 날 다시 빌드해도 결과가 같다.
+    """
+    path = DATA_ROOT / "data/rising.json"
+    try:
+        rising = json.loads(path.read_text())
+    except (OSError, ValueError):
+        return []
+    day = str(rising.get("date") or "")[:10]
+    if not day:
+        return []
+    if rising.get("srcDate") == day and isinstance(rising.get("srcItems"), list):
+        base = rising["srcItems"]
+    else:
+        base = [x for x in rising.get("items") or [] if x.get("src") != "rank-history"]
+    pool, done = [], set()
+    for key in MALLS:
+        try:
+            mall = data(key)
+        except (OSError, ValueError):
+            continue
+        if str((mall.get("meta") or {}).get("updatedAt") or "")[:10] != day:
+            continue                        # 오늘 수집되지 않은 몰은 어제와 같은 목록이라 비교하지 않는다
+        if any(p.get("type") == "vehicle" for p in (mall.get("products") or {}).values()):
+            continue                        # 자동차 월간 판매순위는 전일 비교 대상이 아니다
+        found = _mall_rises(key, mall, day)
+        if found is None:
+            continue
+        done.add(key)
+        pool += found
+    for x in base:
+        if x.get("m") in done or not isinstance(x.get("d"), (int, float)) or x["d"] <= 0:
+            continue
+        try:
+            size = len(data(x["m"])["tabs"][x.get("t")]["items"]) or 50
+        except (OSError, ValueError, KeyError, TypeError):
+            size = 50
+        pool.append((x["d"] / size, x))
+    pool.sort(key=lambda sx: (-sx[0], sx[1].get("rk") or 999))
+    count, ranked = {}, []
+    for _, x in pool:
+        n = count.get(x["m"], 0)
+        if n >= RISING_MALL_CAP:
+            continue
+        count[x["m"]] = n + 1
+        ranked.append((n, x))
+    ranked.sort(key=lambda nx: nx[0])     # 안정 정렬: 같은 라운드 안에서는 상승폭 순 그대로
+    items = [x for _, x in ranked][:RISING_TOTAL_CAP]
+    if not done:
+        return []
+    rising["items"] = items
+    rising["hasDelta"] = bool(items) or bool(rising.get("hasDelta"))
+    rising["srcDate"] = day
+    rising["srcItems"] = base
+    rising["mixedMalls"] = sorted(done)
+    path.write_text(json.dumps(rising, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    _DATA_CACHE.pop("rising", None)
+    return items
 
 
 def won(v):
@@ -1209,7 +1405,7 @@ def mall_pages(index):
     rise_map = {}
     try:
         for x in data("rising").get("items") or []:
-            rise_map[(x.get("m"), str(x.get("i")))] = x.get("d")
+            rise_map[(x.get("m"), str(x.get("i")), x.get("t"))] = x.get("d")   # 탭까지 맞아야(다른 탭 변동이 섞이지 않게)
     except (OSError, ValueError):
         pass
     first_items = {}
@@ -1248,7 +1444,7 @@ def mall_pages(index):
         for tab_key in tabs:
             tab = mall["tabs"][tab_key]
             rows = [item_row(key, mall, tab_key, item,
-                             delta=rise_map.get((key, str(item["id"]))),
+                             delta=rise_map.get((key, str(item["id"]), tab_key)),
                              prev_rank=(rh.get("ranks", {}).get(str(item["id"])) or {}).get(prev_day))
                     for item in tab["items"][:TOP_N]]
             jump_links.append(f'<a href="#{escape(tab_key)}">{escape(tab["label"])}</a>')
@@ -5524,8 +5720,12 @@ def home_rising():
         rising = data("rising")
     except (OSError, ValueError):
         return ""
-    items = [x for x in rising.get("items") or [] if isinstance(x.get("d"), (int, float)) and x["d"] > 0]
-    items.sort(key=lambda x: (-x["d"], x.get("rk") or 999))
+    # 순서는 data/rising.json 그대로(mix_rising 이 몰마다 번갈아 정렬해 둔다). 몰은 한 번씩만.
+    items, seen = [], set()
+    for x in rising.get("items") or []:
+        if isinstance(x.get("d"), (int, float)) and x["d"] > 0 and x.get("m") not in seen:
+            seen.add(x.get("m"))
+            items.append(x)
     items = items[:5]
     if not items:
         return ""
@@ -5904,6 +6104,9 @@ if __name__ == "__main__":
         import build_health
         build_health.build(DATA_ROOT / "data")
         # 몰별 OG 썸네일은 malls/*.html의 og:image 보다 먼저 만들어진다.
+    if not args.check:
+        _mixed = mix_rising()   # 🔥 급상승: 화해뿐 아니라 모든 몰의 전일 대비 상승(순위 기록으로 계산)
+        print(f"[rising] 급상승 {len(_mixed)}개 · 몰 {len({x['m'] for x in _mixed})}곳")
     build_og_images(dry_run=args.check)
     mall_pages(index)
     total_page(index)
