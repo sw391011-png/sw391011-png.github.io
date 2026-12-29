@@ -1,0 +1,67 @@
+{
+  "checkedAt": "2026-12-29T09:35:22+09:00",
+  "sourceUpdatedAt": "2026-12-29T08:15:00+09:00",
+  "scope": "Mall snapshots. History counts positive list-price dates for currently priced items. Names grouped within mall. No buySignal inference.",
+  "stats": {
+    "failRate": null,
+    "unknownRatio": null,
+    "signalDistribution": null,
+    "priceJumps": null,
+    "totalProducts": 3569,
+    "malls": 25,
+    "pricedProducts": 3537,
+    "stalePrices": 0,
+    "duplicateNames": 195,
+    "finalCoverage": 0.0,
+    "history7d": {
+      "atLeast7": 2297,
+      "under7": 1240
+    }
+  },
+  "alerts": [
+    {
+      "code": "duplicate_names",
+      "count": 195
+    },
+    {
+      "code": "unavailable_metrics",
+      "fields": [
+        "failRate",
+        "unknownRatio",
+        "signalDistribution",
+        "priceJumps"
+      ]
+    }
+  ],
+  "samples": {
+    "stalePrices": [],
+    "duplicateNames": [
+      {
+        "mall": "naver",
+        "name": "주영엔에스 관절엔 콘드로이친 1200 소연골 유래",
+        "count": 2
+      },
+      {
+        "mall": "naver",
+        "name": "애플 아이폰 18 프로 자급제",
+        "count": 2
+      },
+      {
+        "mall": "aliexpress",
+        "name": "abbree cs 전술 안테나 sma-암 듀얼 밴드 vhf uhf 144/430mhz 접이식 워키토키 baofeng uv-21 uv-5r quansheng k5",
+        "count": 2
+      },
+      {
+        "mall": "aliexpress",
+        "name": "bm310 소형 휴대 전화 잠금 해제 블루투스 이어폰 전화 저 방사선 자동 통화 녹음 듀얼 sim 소형 휴대 전화",
+        "count": 2
+      },
+      {
+        "mall": "aliexpress",
+        "name": "quansheng uv-k5 워키토키 안테나, na-771 sma-f uhf vhf, 136 ~ 174 mhz, 400 ~ 470mhz, 양방향 raido talki, baofeng uv-5r",
+        "count": 2
+      }
+    ],
+    "priceJumps": null
+  }
+}

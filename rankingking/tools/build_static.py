@@ -5901,6 +5901,8 @@ if __name__ == "__main__":
         # 🏷️ 가격 신호(deal-signals.json) · ⚖️ 교차 비교(cross-mall.json)
         # data/price-history·data/*.json 만 읽으므로 데이터가 덮어쓰여도 매일 같이 다시 만든다.
         build_deal_signals.main()
+        import build_health
+        build_health.build(DATA_ROOT / "data")
         # 몰별 OG 썸네일은 malls/*.html의 og:image 보다 먼저 만들어진다.
     build_og_images(dry_run=args.check)
     mall_pages(index)
