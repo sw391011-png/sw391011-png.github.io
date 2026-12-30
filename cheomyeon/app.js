@@ -44,6 +44,7 @@
 
   var amounts = ITEMS.map(function () { return 0; });
   var ratioIdx = 0;
+  var cycleInputs = ITEMS.map(function(){ return { frequency: 1, amount: "" }; });
   var friend = null;          /* 친구 링크로 들어온 경우 { amounts, ratioIdx, total } */
   var shareKind = "kakao";
 
@@ -53,7 +54,7 @@
   /* ---------- 숫자 ---------- */
   function fmt(v) {            /* v: 원 */
     if (!v) return "0원";
-    if (v >= 100000000) return trim((v / 100000000).toFixed(1)) + "억 원";
+    if (v >= 100000000) { var eok = Math.floor(v / 100000000), remainder = v % 100000000; return eok + "억" + (remainder ? " " + fmt(remainder) : " 원"); }
     if (v >= 10000) return comma(Math.round(v / 1000) / 10) + "만 원";
     return comma(v) + "원";
   }
@@ -76,7 +77,7 @@
     return amounts.map(function (m) { return pad2(Math.max(0, Math.min(MAX_ITEM, Math.round(m)))); }).join("") + ratioIdx.toString(36);
   }
   function decode(code) {
-    if (!code || code.length < 15) return null;
+    if (typeof code !== "string" || !/^[0-9A-Za-z]{14}[0-3]$/.test(code)) return null;
     var out = [], i, part;
     for (i = 0; i < 7; i++) {
       part = code.substr(i * 2, 2);
@@ -85,11 +86,11 @@
       out.push(v);
     }
     var r = parseInt(code.charAt(14), 36);
-    if (isNaN(r) || r < 0 || r > 3) r = 0;
+    if (isNaN(r) || r < 0 || r > 3) return null;
     return { amounts: out, ratioIdx: r };
   }
   function shareUrl() {
-    return location.origin + location.pathname + "?v=" + encode();
+    return location.origin + location.pathname + "#v=" + encode();
   }
 
   /* ---------- 입력 UI ---------- */
@@ -134,17 +135,18 @@
         '<span class="fine-label">5만 원씩 조정</span>';
       card.appendChild(fine);
 
-      /* 시세 프리셋 + 주기 설정 */
+      /* 계산 예시 + 주기 설정 */
       var preset = document.createElement("button");
       preset.type = "button"; preset.className = "preset-btn"; preset.setAttribute("data-preset", String(i));
-      preset.innerHTML = '<span aria-hidden="true">💡</span><span>시세 프리셋: ' + it.preset.label + ' = <b>' + it.preset.annual + '만 원</b> (눌러서 적용)</span>';
+      preset.innerHTML = '<span aria-hidden="true">💡</span><span>계산 예시: ' + it.preset.label + ' = <b>' + it.preset.annual + '만 원</b> (눌러서 적용)</span>';
       card.appendChild(preset);
 
       var cyc = document.createElement("div"); cyc.className = "item-cycle";
       var opts = CYCLES.map(function (c) { return '<option value="' + c.v + '">' + c.label + '</option>'; }).join("");
       cyc.innerHTML = '<label>주기 <select class="cycle-sel" data-i="' + i + '" aria-label="' + it.name + ' 주기">' + opts + '</select></label>' +
-        '<label>1회 <input class="cycle-amt" data-i="' + i + '" type="number" min="0" max="1200" inputmode="numeric" value="' + (amounts[i] || "") + '" placeholder="0" aria-label="' + it.name + ' 1회 금액 (만 원)">만 원</label>' +
+        '<label>1회 <input class="cycle-amt" data-i="' + i + '" type="number" min="0" max="1200" step="0.1" inputmode="decimal" value="' + cycleInputs[i].amount + '" placeholder="0" aria-label="' + it.name + ' 1회 금액 (만 원)">만 원</label>' +
         '<button type="button" class="cycle-apply" data-i="' + i + '">연 환산 적용 <b data-cycle-out="' + i + '">0만</b></button>';
+      cyc.querySelector('.cycle-sel').value = String(cycleInputs[i].frequency);
       card.appendChild(cyc);
 
       host.appendChild(card);
@@ -165,22 +167,30 @@
       amt.classList.toggle("is-zero", !amounts[i]);
       card.querySelector('[data-act="minus"]').disabled = amounts[i] <= 0;
       card.querySelector('[data-act="plus"]').disabled = amounts[i] >= MAX_ITEM;
-      var cAmt = card.querySelector(".cycle-amt");
-      if (cAmt && document.activeElement !== cAmt) cAmt.value = amounts[i] || "";
       calcCycle(i);
     });
     $("#liveTotal").textContent = fmt(wonOf(totalMan()));
   }
 
-  /* 주기 → 연 환산 미리보기 */
+  /* Keep per-event input separate from annual total. Reject out-of-range data rather than silently clipping. */
+  function annualize(raw, freq) {
+    if (typeof raw !== "string" || raw.trim() === "" || !CYCLES.some(function(c){return c.v === freq;})) return null;
+    var one = Number(raw);
+    if (!Number.isFinite(one) || one < 0 || one > MAX_ITEM) return null;
+    var annual = Math.round(one * freq);
+    return annual <= MAX_ITEM ? annual : null;
+  }
   function calcCycle(i) {
     var card = document.querySelector('.item[data-i="' + i + '"]');
-    if (!card) return 0;
+    if (!card) return null;
     var sel = card.querySelector(".cycle-sel"), inp = card.querySelector(".cycle-amt"), out = card.querySelector('[data-cycle-out="' + i + '"]');
-    if (!sel || !inp || !out) return 0;
-    var mult = Number(sel.value) || 1, one = Math.max(0, Number(inp.value) || 0);
-    var annual = Math.min(MAX_ITEM, Math.round(one * mult));
-    out.textContent = annual ? annual + "만" : "0만";
+    if (!sel || !inp || !out) return null;
+    var freq = Number(sel.value);
+    cycleInputs[i] = {frequency: freq, amount: inp.value};
+    var annual = annualize(inp.value, freq);
+    out.textContent = annual === null ? (inp.value === "" ? "금액 입력" : "0~1,200만 원/년 확인") : annual + "만";
+    inp.setAttribute("aria-invalid", inp.value !== "" && annual === null ? "true" : "false");
+    card.querySelector(".cycle-apply").disabled = annual === null;
     return annual;
   }
 
@@ -207,7 +217,7 @@
     var msg = man > 0
       ? "올해 당신은 " + fmt(wonOf(man)) + "을 사람에게 썼어요. 함께한 자리와 챙긴 마음이 이만큼 쌓였다는 뜻이에요. 많고 적음에 정답은 없어요. 내년에도 내가 편안한 만큼이면 충분해요."
       : "아직 금액을 고르지 않았어요. 생각나는 항목만 눌러도 바로 계산됩니다.";
-    if (friend && man > 0) {
+    if (friend) {
       var diff = man - friend.total;
       if (diff === 0) msg += " 친구(" + fmt(wonOf(friend.total)) + ")와 똑같이 썼어요.";
       else msg += " 친구(" + fmt(wonOf(friend.total)) + ")보다 " + fmt(Math.abs(wonOf(diff))) + (diff > 0 ? " 더 썼어요." : " 덜 썼어요.");
@@ -242,10 +252,10 @@
         rows2.forEach(function (r) {
           sumSave += r.save;
           var li = document.createElement("li");
-          li.innerHTML = '<span>' + r.it.emoji + ' ' + r.it.tip.label + " <b>연 " + r.save + "만 원</b> 절약</span>";
+          li.innerHTML = '<span>' + r.it.emoji + ' ' + r.it.tip.label + " <b>연 " + r.save + "만 원</b> 절약 가정</span>";
           tipList.appendChild(li);
         });
-        tipTotal.textContent = "상위 " + Math.min(3, rows2.length) + "개 항목만 바꿔도 연 " + rows2.slice(0, 3).reduce(function (a, r) { return a + r.save; }, 0) + "만 원 · 전체 합치면 연 " + sumSave + "만 원을 아낄 수 있어요.";
+        tipTotal.textContent = "상위 " + Math.min(3, rows2.length) + "개 항목의 가정 절감액 연 " + rows2.slice(0, 3).reduce(function (a, r) { return a + r.save; }, 0) + "만 원 · 전체 가정 합계 연 " + sumSave + "만 원 (실제 절약액 아님).";
         tipsBox.hidden = false;
       } else {
         tipsBox.hidden = true;
@@ -537,9 +547,9 @@
 
   /* ---------- 친구 비교 ---------- */
   function readFriendFromUrl() {
-    var m = /[?&]v=([0-9A-Za-z]+)/.exec(location.search);
-    if (!m) return null;
-    var d = decode(m[1]);
+    var hash = new URLSearchParams(location.hash.slice(1));
+    var query = new URLSearchParams(location.search);
+    var d = decode(hash.has("v") ? hash.get("v") : query.get("v"));
     if (!d) return null;
     var total = d.amounts.reduce(function (a, b) { return a + b; }, 0);
     d.total = total;
@@ -570,13 +580,15 @@
         amounts[pi] = ITEMS[pi].preset.annual;
         syncItems();
         if (!$("#result").hidden) renderResult();
-        toast(ITEMS[pi].name + " 시세 프리셋 " + ITEMS[pi].preset.annual + "만 원을 넣었어요");
+        toast(ITEMS[pi].name + " 계산 예시 " + ITEMS[pi].preset.annual + "만 원을 넣었어요");
         return;
       }
       var cycApply = e.target.closest(".cycle-apply");
       if (cycApply) {
         var ci = Number(cycApply.getAttribute("data-i"));
-        amounts[ci] = calcCycle(ci);
+        var annual = calcCycle(ci);
+        if (annual === null) return;
+        amounts[ci] = annual;
         syncItems();
         if (!$("#result").hidden) renderResult();
         toast(ITEMS[ci].name + " 연 환산 " + amounts[ci] + "만 원을 적용했어요");
@@ -631,6 +643,12 @@
       $("#calc").scrollIntoView({ behavior: "smooth", block: "start" });
     });
 
+    $("#sbCopy").addEventListener("click", function () {
+      if (!friend) return;
+      amounts = friend.amounts.slice(); ratioIdx = friend.ratioIdx;
+      syncItems(); renderRatio(); showResult(false);
+    });
+
     $("#sbMine").addEventListener("click", function () {
       $("#shareBanner").hidden = true;
       $("#calc").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -682,11 +700,8 @@
     bind();
     if (friend) {
       renderFriendBanner();
-      amounts = friend.amounts.slice();
-      ratioIdx = friend.ratioIdx;
-      renderItems();
-      renderRatio();
-      showResult(false);
+      // Friend data belongs to the banner, not the visitor's own inputs.
+      updateSharePreview();
     } else {
       updateSharePreview();
     }
