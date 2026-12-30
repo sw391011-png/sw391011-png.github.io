@@ -90,8 +90,8 @@ def rising_top(n=5):
         why = why.get("why", {}) if why.get("date") == r.get("date") else {}
     except (OSError, ValueError):
         why = {}
+    # 순서는 rising.json 그대로(몰마다 번갈아 상승폭 순으로 정렬돼 있다).
     items = [x for x in r.get("items") or [] if (x.get("d") or 0) > 0]
-    items.sort(key=lambda x: (-int(x["d"]), int(x.get("rk") or 999)))
     out = []
     for x in items[:n]:
         out.append({"mall": x["m"], "label": x.get("ml") or x["m"], "name": x.get("n") or "",
