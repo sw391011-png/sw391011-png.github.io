@@ -76,7 +76,7 @@
 .action-tool summary { cursor:pointer; font-weight:700; padding:.25rem 0; }
 .action-tool .action-body { display:grid; gap:.65rem; padding:.55rem 0 .2rem; }
 .action-tool p { margin:0; }
-.action-tool .action-fields { display:grid; gap:.55rem; }
+.action-tool .action-fields { display:grid; gap:.55rem; margin:0; padding:0; list-style:none; }
 .action-tool label { display:flex; align-items:center; gap:.55rem; min-inline-size:0; }
 .action-tool .action-field { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%, 10rem), 1fr)); }
 .action-tool input:not([type=checkbox]), .action-tool textarea { box-sizing:border-box; width:100%; min-height:2.75rem; padding:.4rem; font:inherit; color:inherit; background:transparent; border:1px solid currentColor; border-radius:6px; }
@@ -432,8 +432,8 @@
       </ul>
     </section>
 
-    <div class="ad-slot" aria-label="광고">
-      <span class="ad-label">AD</span>
+    <div class="ad-slot" aria-label="광고" data-i18n-aria="ad.label">
+      <span class="ad-label" data-i18n="ad.label">광고</span>
       <ins class="adsbygoogle" data-ad-view="home" style="display:block;width:100%;min-height:90px" data-ad-client="ca-pub-1228559005793652" data-ad-format="auto" data-full-width-responsive="true"></ins>
     </div>
 
@@ -441,11 +441,13 @@
   <summary>다음 측정 환경 맞추기</summary>
   <div class="action-body">
     <p>개인 기록끼리 비교할 때 입력 조건을 맞추세요.</p>
-    <div class="action-fields"><label><input type="checkbox" value="지난번과 같은 기기 사용" >지난번과 같은 기기 사용</label>
-<label><input type="checkbox" value="가능하면 같은 입력 방식 사용" >가능하면 같은 입력 방식 사용</label>
-<label><input type="checkbox" value="방해 알림을 잠시 끄기" >방해 알림을 잠시 끄기</label>
-<label><input type="checkbox" value="가능하면 비슷한 시간대에 측정" >가능하면 비슷한 시간대에 측정</label>
-</div><button type="button">체크 초기화</button>
+    <ul class="action-fields">
+      <li><label><input type="checkbox" value="지난번과 같은 기기 사용">지난번과 같은 기기 사용</label></li>
+      <li><label><input type="checkbox" value="가능하면 같은 입력 방식 사용">가능하면 같은 입력 방식 사용</label></li>
+      <li><label><input type="checkbox" value="방해 알림을 잠시 끄기">방해 알림을 잠시 끄기</label></li>
+      <li><label><input type="checkbox" value="가능하면 비슷한 시간대에 측정">가능하면 비슷한 시간대에 측정</label></li>
+    </ul>
+    <button type="button">체크 초기화</button>
     <output role="status" aria-live="polite"></output>
     <div>
       <button type="button" data-share-link>이 기능 공유</button>
@@ -698,8 +700,8 @@
       </div>
     </div>
 
-    <div class="ad-slot" aria-label="광고">
-      <span class="ad-label">AD</span>
+    <div class="ad-slot" aria-label="광고" data-i18n-aria="ad.label">
+      <span class="ad-label" data-i18n="ad.label">광고</span>
       <ins class="adsbygoogle" data-ad-view="result" style="display:block;width:100%;min-height:90px" data-ad-client="ca-pub-1228559005793652" data-ad-format="auto" data-full-width-responsive="true"></ins>
     </div>
   </section>
@@ -725,7 +727,7 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="./i18n.js?v=3.2.0"></script>
+<script src="./i18n.js?v=3.2.1"></script>
 <script src="./app.js?v=3.2.0"></script>
 <script src="/visit.js" defer></script>
 
