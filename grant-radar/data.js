@@ -3,12 +3,12 @@
  *  - 기업마당(bizinfo.go.kr)·K-Startup·지자체 공식 공고에서 직접 확인한 공고만 담습니다.
  *  - 금액·마감일·자격은 원문에 적힌 값만 사용하며, 추정값을 만들지 않습니다.
  *  - 정책자금(융자·보증)은 category:"loan"으로 구분하고 화면에서 '대출'임을 함께 표시합니다.
- *  - 원문 확인일: 공고별 verifiedAt (2026-12-25 KST 재확인 20건, 다시 못 본 4건은 2026-12-20 유지). 신청 전 원문 공고를 다시 확인해야 합니다.
+ *  - 원문 확인일: 공고별 verifiedAt (2026-12-30 KST 재확인 16건, 이미 마감된 6건과 조기종료 표시가 붙은 2건은 이전 확인일 유지). 신청 전 원문 공고를 다시 확인해야 합니다.
  */
 window.GRANT_RADAR = {
   version: "1.0.0",
-  verifiedAt: "2026-12-25",
-  verifiedLabel: "2026-12-25 (KST)",
+  verifiedAt: "2026-12-30",
+  verifiedLabel: "2026-12-30 (KST)",
   legalLine: "공식 공고 기준 · 실제 신청 및 선정 여부는 사업 수행기관에서 판단합니다",
   categories: {
     voucher: {
@@ -83,7 +83,7 @@ window.GRANT_RADAR = {
   notices: [
     {
       id: "voucher-2026",
-      verifiedAt: "2026-12-25",
+      verifiedAt: "2026-12-30",
       openedBy: "2025-12-31",
       budgetLimited: true,
       title: "2026년 소상공인 경영안정 바우처 지원사업",
@@ -230,7 +230,7 @@ window.GRANT_RADAR = {
     },
     {
       id: "policy-loan-2026",
-      verifiedAt: "2026-12-25",
+      verifiedAt: "2026-12-30",
       title: "2026년 소상공인 정책자금 융자사업",
       badge: "변경공고 · 2026.11.24",
       org: "중소벤처기업부",
@@ -277,7 +277,7 @@ window.GRANT_RADAR = {
     },
     {
       id: "emp-insurance-2026",
-      verifiedAt: "2026-12-25",
+      verifiedAt: "2026-12-30",
       title: "2026년 소상공인 고용보험료 지원사업",
       badge: "2026년 상시",
       org: "중소벤처기업부",
@@ -318,7 +318,7 @@ window.GRANT_RADAR = {
     },
     {
       id: "bizplus-card-2026",
-      verifiedAt: "2026-12-25",
+      verifiedAt: "2026-12-30",
       title: "2026년 소상공인(개인사업자) 비즈플러스카드 지원사업",
       badge: "개인사업자 한정",
       org: "중소벤처기업부",
@@ -410,7 +410,7 @@ window.GRANT_RADAR = {
     },
     {
       id: "busan-energy-voucher",
-      verifiedAt: "2026-12-25",
+      verifiedAt: "2026-12-30",
       deadlineDate: "2026-12-31",
       title: "[부산] 소상공인 에너지바우처 (신청기간 연장)",
       badge: "기간 연장 공고",
@@ -459,7 +459,7 @@ window.GRANT_RADAR = {
     },
     {
       id: "yecheon-2027",
-      verifiedAt: "2026-12-25",
+      verifiedAt: "2026-12-30",
       locality: "예천군",
       openedBy: "2025-12-31",
       deadlineDate: "2026-12-31",
@@ -550,7 +550,7 @@ window.GRANT_RADAR = {
     },
     {
       id: "suncheon-ai-saas",
-      verifiedAt: "2026-12-25",
+      verifiedAt: "2026-12-30",
       locality: "순천시",
       budgetLimited: true,
       title: "[광주·전남] 순천시 AI 맞춤형 비즈니스 솔루션 보급사업",
@@ -600,7 +600,7 @@ window.GRANT_RADAR = {
     },
     {
       id: "gb-saengsang-insurance",
-      verifiedAt: "2026-12-25",
+      verifiedAt: "2026-12-30",
       title: "[경북] 소상공인 상생보험(대출안심보험) 지원사업",
       badge: "보험료 무상 지원",
       org: "경상북도",
@@ -643,7 +643,7 @@ window.GRANT_RADAR = {
     },
     {
       id: "gwangsan-card-fee",
-      verifiedAt: "2026-12-25",
+      verifiedAt: "2026-12-30",
       locality: "광산구",
       deadlineDate: "2026-12-31",
       title: "[광주·전남] 광산구 임차 소상공인 카드수수료 지원사업",
@@ -731,7 +731,7 @@ window.GRANT_RADAR = {
     },
     {
       id: "yeongjong-guarantee",
-      verifiedAt: "2026-12-25",
+      verifiedAt: "2026-12-30",
       locality: "영종구",
       title: "[인천] 영종구 소상공인 특례보증 지원사업",
       badge: "이차보전 2.5% · 3년",
@@ -819,7 +819,7 @@ window.GRANT_RADAR = {
     },
     {
       id: "hwaseong-dongtan",
-      verifiedAt: "2026-12-25",
+      verifiedAt: "2026-12-30",
       locality: "화성시",
       deadlineDate: "2026-12-31",
       title: "[경기] 화성시 동탄 소공인복합지원센터 인프라 지원사업 (장비·시설)",
@@ -865,7 +865,7 @@ window.GRANT_RADAR = {
     },
     {
       id: "pocheon-furniture",
-      verifiedAt: "2026-12-25",
+      verifiedAt: "2026-12-30",
       locality: "포천시",
       deadlineDate: "2026-12-31",
       title: "[경기] 포천시 소공인가구지원센터 운영 지원사업",
@@ -910,7 +910,7 @@ window.GRANT_RADAR = {
     },
     {
       id: "jongno-livecommerce",
-      verifiedAt: "2026-12-25",
+      verifiedAt: "2026-12-30",
       locality: "종로구",
       deadlineDate: "2026-12-31",
       title: "[서울] 종로구 소상공인 라이브커머스 지원사업",
@@ -955,7 +955,7 @@ window.GRANT_RADAR = {
     },
     {
       id: "sodam-square-jeonju",
-      verifiedAt: "2026-12-25",
+      verifiedAt: "2026-12-30",
       deadlineDate: "2026-12-31",
       title: "2026 디지털커머스 전문기관(소담스퀘어 in 전주) 소상공인 지원 프로그램",
       badge: "2026년 상시",
@@ -999,7 +999,7 @@ window.GRANT_RADAR = {
     },
     {
       id: "daejeon-market-consulting",
-      verifiedAt: "2026-12-25",
+      verifiedAt: "2026-12-30",
       deadlineDate: "2026-12-31",
       title: "[대전] 소상공인 상권분석 경영컨설팅 지원사업 (하반기)",
       badge: "예비창업자도 신청 가능",
@@ -1046,7 +1046,7 @@ window.GRANT_RADAR = {
     },
     {
       id: "ansan-guarantee",
-      verifiedAt: "2026-12-25",
+      verifiedAt: "2026-12-30",
       locality: "안산시",
       title: "[경기] 안산시 소상공인 특례보증 추가 지원",
       badge: "추가 지원 계획",
