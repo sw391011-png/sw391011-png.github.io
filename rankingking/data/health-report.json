@@ -1,104 +1,24 @@
 {
-  "checkedAt": "2026-12-31T06:46:34+09:00",
-  "sourceUpdatedAt": "2026-12-30T08:11:08+09:00",
+  "checkedAt": "2026-12-31T08:11:53+09:00",
+  "sourceUpdatedAt": "2026-12-31T08:09:58+09:00",
   "scope": "Mall snapshots. History counts positive list-price dates for currently priced items. Names grouped within mall. No buySignal inference.",
   "stats": {
     "failRate": null,
     "unknownRatio": null,
     "signalDistribution": null,
     "priceJumps": null,
-    "totalProducts": 3572,
+    "totalProducts": 3581,
     "malls": 25,
-    "pricedProducts": 3539,
-    "stalePrices": 3539,
-    "duplicateNames": 196,
+    "pricedProducts": 3550,
+    "stalePrices": 140,
+    "duplicateNames": 200,
     "finalCoverage": 0.0,
     "history7d": {
-      "atLeast7": 2262,
-      "under7": 1277
+      "atLeast7": 2458,
+      "under7": 1092
     }
   },
   "alerts": [
-    {
-      "code": "empty_or_outdated",
-      "mall": "daiso",
-      "updatedAt": "2026-12-30T08:08:39+09:00"
-    },
-    {
-      "code": "empty_or_outdated",
-      "mall": "naver",
-      "updatedAt": "2026-12-30T08:08:42+09:00"
-    },
-    {
-      "code": "empty_or_outdated",
-      "mall": "kakao",
-      "updatedAt": "2026-12-30T08:08:46+09:00"
-    },
-    {
-      "code": "empty_or_outdated",
-      "mall": "aliexpress",
-      "updatedAt": "2026-12-30T08:11:08+09:00"
-    },
-    {
-      "code": "empty_or_outdated",
-      "mall": "amazonus",
-      "updatedAt": "2026-12-30T08:08:54+09:00"
-    },
-    {
-      "code": "empty_or_outdated",
-      "mall": "amazonjp",
-      "updatedAt": "2026-12-30T08:08:53+09:00"
-    },
-    {
-      "code": "empty_or_outdated",
-      "mall": "oliveyoung",
-      "updatedAt": "2026-12-30T08:09:12+09:00"
-    },
-    {
-      "code": "empty_or_outdated",
-      "mall": "hwahae",
-      "updatedAt": "2026-12-30T08:08:41+09:00"
-    },
-    {
-      "code": "empty_or_outdated",
-      "mall": "costco",
-      "updatedAt": "2026-12-30T08:08:42+09:00"
-    },
-    {
-      "code": "empty_or_outdated",
-      "mall": "emart",
-      "updatedAt": "2026-12-30T08:08:49+09:00"
-    },
-    {
-      "code": "empty_or_outdated",
-      "mall": "nobrand",
-      "updatedAt": "2026-12-30T08:08:52+09:00"
-    },
-    {
-      "code": "empty_or_outdated",
-      "mall": "kurly",
-      "updatedAt": "2026-12-30T08:08:41+09:00"
-    },
-    {
-      "code": "empty_or_outdated",
-      "mall": "uniqlo",
-      "updatedAt": "2026-12-30T08:08:47+09:00"
-    },
-    {
-      "code": "empty_or_outdated",
-      "mall": "topten",
-      "updatedAt": "2026-12-30T08:08:48+09:00"
-    },
-    {
-      "code": "empty_or_outdated",
-      "mall": "musinsa",
-      "updatedAt": "2026-12-30T08:08:50+09:00"
-    },
-    {
-      "code": "empty_or_outdated",
-      "mall": "nike",
-      "updatedAt": "2026-12-30T08:08:42+09:00"
-    },
     {
       "code": "empty_or_outdated",
       "mall": "abcmart",
@@ -106,51 +26,16 @@
     },
     {
       "code": "empty_or_outdated",
-      "mall": "samsung",
-      "updatedAt": "2026-12-30T08:09:17+09:00"
-    },
-    {
-      "code": "empty_or_outdated",
-      "mall": "muji",
-      "updatedAt": "2026-12-30T08:08:41+09:00"
-    },
-    {
-      "code": "empty_or_outdated",
       "mall": "tenbyten",
       "updatedAt": "2026-12-30T09:08:56+09:00"
     },
     {
-      "code": "empty_or_outdated",
-      "mall": "hanssem",
-      "updatedAt": "2026-12-30T08:08:40+09:00"
-    },
-    {
-      "code": "empty_or_outdated",
-      "mall": "yes24",
-      "updatedAt": "2026-12-30T08:08:45+09:00"
-    },
-    {
-      "code": "empty_or_outdated",
-      "mall": "aladin",
-      "updatedAt": "2026-12-30T08:08:40+09:00"
-    },
-    {
-      "code": "empty_or_outdated",
-      "mall": "kia",
-      "updatedAt": "2026-12-30T08:08:41+09:00"
-    },
-    {
-      "code": "empty_or_outdated",
-      "mall": "hyundai",
-      "updatedAt": "2026-12-30T08:08:40+09:00"
-    },
-    {
       "code": "missing_today_price",
-      "count": 3539
+      "count": 140
     },
     {
       "code": "duplicate_names",
-      "count": 196
+      "count": 200
     },
     {
       "code": "unavailable_metrics",
@@ -164,13 +49,18 @@
   ],
   "samples": {
     "stalePrices": [
-      "daiso:1015658",
-      "daiso:10439421",
-      "daiso:1072409",
-      "daiso:1050126",
-      "daiso:1029097"
+      "abcmart:1010093362",
+      "abcmart:1010093902",
+      "abcmart:1010095040",
+      "abcmart:1010094728",
+      "abcmart:1010107222"
     ],
     "duplicateNames": [
+      {
+        "mall": "daiso",
+        "name": "불소 코팅 튀김팬 24cm",
+        "count": 2
+      },
       {
         "mall": "naver",
         "name": "[불스원] 울트라 매직그립 스프레이 체인 스노우체인",
@@ -183,12 +73,7 @@
       },
       {
         "mall": "naver",
-        "name": "[원빈pick] 파이토블락 코엔 삼백초 삼백초추출물 lhf618 미퀠리아닌",
-        "count": 2
-      },
-      {
-        "mall": "naver",
-        "name": "주영엔에스 뼈엔 엠비피mbp",
+        "name": "껍질째 착즙한 당근주스 [100% nfc 착즙] 보넬드 아이엠",
         "count": 2
       },
       {
