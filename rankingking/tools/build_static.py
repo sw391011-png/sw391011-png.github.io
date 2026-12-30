@@ -917,9 +917,10 @@ def _mall_rises(key, mall, day):
         ranks = tabs_hist["tabs"].get(tab_key) or {}
         if prev_day and not any(prev_day in r for r in ranks.values()):
             prev_day = None                 # 그날 이 탭은 기록되지 않았다
-        if not prev_day and single:
-            prev_day = _prev_rank_day(flat.get("days"), day)
-            ranks = flat.get("ranks") or {}
+        if single:                          # 탭이 하나면 몰 전체 기록도 같은 랭킹이다. 더 최근 기록을 쓴다.
+            flat_day = _prev_rank_day(flat.get("days"), day)
+            if flat_day and (not prev_day or flat_day > prev_day):
+                prev_day, ranks = flat_day, flat.get("ranks") or {}
         if not prev_day:
             continue
         usable = True
