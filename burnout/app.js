@@ -20,6 +20,7 @@
     recovered: false,
     rival: null,
     timerId: null,
+    answerTimer: null,
     breath: null,
     eye: null
   };
@@ -100,48 +101,29 @@
 
   /* ---------------- rival (comparison link) ---------------- */
   function readRival() {
-    var p = new URLSearchParams(location.search);
-    if (!p.has("score")) return null;
-    var score = Number(p.get("score"));
-    if (!isFinite(score)) return null;
-    score = Math.max(0, Math.min(15, Math.round(score)));
-    var lvl = Number(p.get("tier"));
-    var tier = BurnoutEngine.TIERS.filter(function (x) { return x.level === lvl; })[0] ||
-      engine.getTier(score);
-    var b = Number(p.get("b")), s = Number(p.get("s"));
-    return {
-      score: score,
-      tier: tier,
-      burnout: isFinite(b) ? Math.max(0, Math.min(100, Math.round(b))) : null,
-      sleep: isFinite(s) ? Math.max(0, Math.min(100, Math.round(s))) : null
-    };
+    var p = new URLSearchParams(location.hash.slice(1));
+    if (!p.has("score")) p = new URLSearchParams(location.search); // legacy links
+    var raw = p.get("score");
+    if (raw === null || !/^(?:[0-9]|1[0-5])$/.test(raw)) return null;
+    var score = Number(raw);
+    return { score: score, tier: engine.getTier(score) }; // ignore forged tiers
   }
   function renderRivalBanner() {
     if (!state.rival) return;
     var el = $("challengeBanner");
-    var pct = engine.getPercentile(Math.round(state.rival.score / 15 * 100), "KR");
-    if (state.rival.tier.level === 1) pct = Math.max(1, Math.round(100 - pct));
     el.innerHTML = "";
     var txt = document.createElement("span");
-    txt.innerHTML = t("rivalBanner", {
-      score: state.rival.score, tier: t(state.rival.tier.key + "Name"), pct: fmtPct(pct)
-    }) + ' <small class="est-inline">(' + t("estNote") + ")</small>";
+    txt.textContent = t("rivalBanner", { score: state.rival.score });
     var btn = document.createElement("button");
     btn.type = "button";
     btn.className = "prev-btn";
     btn.style.marginLeft = "auto";
     btn.textContent = t("rivalGo");
-    btn.addEventListener("click", startQuiz);
+    btn.addEventListener("click", function () { startQuiz(false); });
     el.appendChild(txt);
     el.appendChild(btn);
     el.hidden = false;
   }
-  function fmtPct(p) {
-    if (p >= 10) return String(Math.round(p));
-    if (p >= 1) return p.toFixed(1);
-    return p.toFixed(1);
-  }
-
   /* ---------------- quiz ---------------- */
   function optionLabel(i, idx) {
     if (isQ3(i)) return t("q3opt" + idx);
@@ -180,6 +162,7 @@
   }
 
   function startQuiz(resume) {
+    clearTimeout(state.answerTimer); state.answerTimer = null; state.result = null;
     if (!resume) {
       state.step = 0;
       state.answers = {};
@@ -198,11 +181,14 @@
   }
 
   function answer(i, idx) {
+    if (state.answerTimer !== null || i !== state.step || $("quizScreen").hidden) return;
     state.answers[QUESTIONS[i]] = idx;
     store("localStorage", KEY.prog, JSON.stringify({ answers: state.answers, step: i + 1, at: Date.now() }));
     var btn = $("opts").children[idx];
     if (btn) btn.classList.add("sel");
-    setTimeout(function () {
+    state.answerTimer = setTimeout(function () {
+      state.answerTimer = null;
+      if (i !== state.step || $("quizScreen").hidden) return;
       if (i + 1 < QUESTIONS.length) {
         state.step = i + 1;
         renderQuiz();
@@ -213,6 +199,7 @@
   }
 
   function prev() {
+    clearTimeout(state.answerTimer); state.answerTimer = null;
     if (state.step > 0) { state.step--; renderQuiz(); }
   }
 
@@ -269,12 +256,7 @@
     pill.style.color = "var(" + colorVar + ")";
     pill.style.background = "color-mix(in srgb, var(" + colorVar + ") 14%, transparent)";
     $("tierName").textContent = t(tier.key + "Name");
-    var pct = r.percentileKR;
-    var lowPct = Math.max(1, Math.round(100 - pct));
-    $("tierTop").textContent = r.tier.level === 1
-      ? t("resBottom", { pct: lowPct })
-      : t("resTop", { pct: fmtPct(pct) });
-
+    $("tierTop").textContent = "";
     $("scoreNum").textContent = String(r.total);
     $("scoreMax").textContent = String(r.totalMax);
     $("burnVal").textContent = r.burnoutRaw + " / " + r.burnoutMax;
@@ -369,12 +351,10 @@
 
     x.fillStyle = "#F2F5FF";
     x.font = "900 132px Inter, Pretendard, sans-serif";
-    var pctTxt = (r.tier.level === 1 ? "BOTTOM " : "TOP ") +
-      fmtPct(r.tier.level === 1 ? Math.max(1, 100 - r.percentileKR) : r.percentileKR) + "%";
-    x.fillText(pctTxt, M, 420);
+    x.fillText(r.total + " / " + r.totalMax, M, 420);
     x.fillStyle = "#9AA6C0";
     x.font = "700 30px Inter, Pretendard, sans-serif";
-    x.fillText(t("cardSub") + " · " + t("estNote"), M, 470);
+    x.fillText(t("estNote"), M, 470, W - M * 2);
 
     x.fillStyle = "#F2F5FF";
     x.font = "700 34px Inter, Pretendard, sans-serif";
@@ -400,7 +380,7 @@
     x.beginPath(); x.moveTo(M, 1120); x.lineTo(W - M, 1120); x.stroke();
     x.fillStyle = "#8B97B2";
     x.font = "500 21px Pretendard, Inter, sans-serif";
-    wrapText(x, t("disclaimer"), M, 1160, W - M * 2, 30, 2);
+    wrapText(x, t("disclaimer"), M, 1160, W - M * 2, 30, 4);
     x.textAlign = "right";
     x.fillText("sw391011-png.github.io/burnout", W - M, 1318);
     x.textAlign = "left";
@@ -428,7 +408,12 @@
     roundRect(ctx, x0, y0 + 22, Math.max(26, w * (max ? raw / max : 0)), 26, 13); ctx.fill();
   }
   function wrapText(ctx, text, x0, y0, maxW, lh, maxLines) {
-    var words = String(text).split(" ");
+    var words = String(text).split(" ").reduce(function(parts, word) {
+      if (ctx.measureText(word).width <= maxW) { parts.push(word); return parts; }
+      var run = "";
+      Array.from(word).forEach(function(ch) { if (run && ctx.measureText(run + ch).width > maxW) { parts.push(run); run = ""; } run += ch; });
+      if (run) parts.push(run); return parts;
+    }, []);
     var line = "", lines = [];
     for (var i = 0; i < words.length; i++) {
       var test = line ? line + " " + words[i] : words[i];
@@ -460,20 +445,17 @@
   function shareUrl() {
     var r = state.result;
     var base = location.origin + location.pathname;
-    return base + "?score=" + r.total + "&tier=" + r.tier.level +
-      "&b=" + r.burnout + "&s=" + r.sleep + "&lang=" + state.lang;
+    return base + "?lang=" + encodeURIComponent(state.lang) + "#score=" + r.total;
   }
   function share() {
     if (!state.result) return;
-    var text = t("share" + state.result.tier.level, {
-      score: state.result.total, pct: fmtPct(state.result.percentileKR)
-    }) + " (" + t("estNote") + ")";
+    var text = t("shareScore", { score: state.result.total });
     var url = shareUrl();
     if (navigator.share) {
       navigator.share({ title: document.title, text: text, url: url }).catch(function () {});
       return;
     }
-    copy(url).then(function () { toast(t("copied")); }, function () { toast(url); });
+    copy(url).then(function () { toast(t("copied")); }, function () { toast(t("copyLink")); });
   }
   function copy(text) {
     if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text);
@@ -695,9 +677,16 @@
     // restore unfinished quiz
     try {
       var prog = JSON.parse(store("localStorage", KEY.prog) || "null");
-      if (prog && prog.answers && Object.keys(prog.answers).length > 0 && Object.keys(prog.answers).length < 5) {
-        state.answers = prog.answers;
-        state.step = Math.min(4, Object.keys(prog.answers).length);
+      if (prog && prog.answers && typeof prog.answers === "object") {
+        var valid = {};
+        QUESTIONS.forEach(function (id) {
+          var v = prog.answers[id];
+          if (Number.isInteger(v) && v >= 0 && v <= 3) valid[id] = v;
+        });
+        var next = QUESTIONS.findIndex(function (id) { return !Object.prototype.hasOwnProperty.call(valid, id); });
+        if (next === -1) next = 4;
+        state.answers = valid;
+        state.step = next;
         $("resumeBanner").hidden = false;
       }
       var last = JSON.parse(store("localStorage", KEY.res) || "null");
