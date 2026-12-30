@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-30T08:13:34+09:00",
+  "checkedAt": "2026-12-30T09:09:04+09:00",
   "sourceUpdatedAt": "2026-12-30T08:11:08+09:00",
   "scope": "Mall snapshots. History counts positive list-price dates for currently priced items. Names grouped within mall. No buySignal inference.",
   "stats": {
@@ -10,7 +10,7 @@
     "totalProducts": 3572,
     "malls": 25,
     "pricedProducts": 3539,
-    "stalePrices": 140,
+    "stalePrices": 0,
     "duplicateNames": 196,
     "finalCoverage": 0.0,
     "history7d": {
@@ -19,20 +19,6 @@
     }
   },
   "alerts": [
-    {
-      "code": "empty_or_outdated",
-      "mall": "abcmart",
-      "updatedAt": "2026-12-29T09:13:49+09:00"
-    },
-    {
-      "code": "empty_or_outdated",
-      "mall": "tenbyten",
-      "updatedAt": "2026-12-29T09:13:43+09:00"
-    },
-    {
-      "code": "missing_today_price",
-      "count": 140
-    },
     {
       "code": "duplicate_names",
       "count": 196
@@ -48,13 +34,7 @@
     }
   ],
   "samples": {
-    "stalePrices": [
-      "abcmart:1010100839",
-      "abcmart:1010093362",
-      "abcmart:1010094728",
-      "abcmart:1010119043",
-      "abcmart:1010119392"
-    ],
+    "stalePrices": [],
     "duplicateNames": [
       {
         "mall": "naver",
