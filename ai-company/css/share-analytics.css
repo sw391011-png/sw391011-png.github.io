@@ -1,0 +1,11 @@
+.aico-share-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.aico-share-kpis>div{display:grid;gap:8px;padding:12px;border-radius:10px;border:1px solid var(--border,#2D3642);background:var(--bg-elevated,#1F2630);min-width:0}
+.aico-share-kpis strong{font-size:1.5rem;font-variant-numeric:tabular-nums;font-family:'JetBrains Mono',monospace}
+.aico-share-kpis small,.aico-share-timeline small{color:var(--text-secondary,#9BA8B7)}
+.aico-share-rank{display:grid;gap:9px}
+.aico-share-rank>div{display:grid;grid-template-columns:minmax(75px,1fr) minmax(60px,2fr) 36px;gap:8px;align-items:center}
+.aico-share-rank progress{width:100%;height:12px;accent-color:var(--accent-secondary,#A371F7)}
+.aico-share-rank b{text-align:right;font-variant-numeric:tabular-nums}
+.aico-share-timeline{list-style:none;margin:0;padding:0 0 0 10px;border-left:2px solid var(--border-strong,#3D4A5C);display:grid;gap:10px;max-height:305px;overflow:auto}
+.aico-share-timeline li{position:relative;display:grid;gap:4px;padding:8px;background:var(--bg-elevated,#1F2630);border-radius:8px}
+@media(max-width:420px){.aico-share-kpis>div{padding:8px}.aico-share-kpis strong{font-size:1.2rem}}

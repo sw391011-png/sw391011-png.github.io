@@ -1,0 +1,2095 @@
+{
+ "key": "abcmart",
+ "label": "ABC마트",
+ "emoji": "👟",
+ "meta": {
+  "updatedAt": "2026-12-30T09:09:02+09:00",
+  "updatedLabel": "2026년 12월 30일 09:09",
+  "basis": "ABC마트 공식 랭킹 (ABC마트 채널)",
+  "sourceUrl": "https://abcmart.a-rt.com/display/ranking/main?searchChnnlNo=10001&tabGbn=R&searchType=V&rowsPerPage=40",
+  "categories": [
+   [
+    "신발·패션",
+    40
+   ]
+  ],
+  "productCount": 40,
+  "itemCount": 40,
+  "note": "ABC마트 랭킹 화면 기본 목록(ABC마트 채널 40개)의 순서입니다. 사이즈별 재고는 상품 페이지에서 확인하세요."
+ },
+ "tabs": {
+  "ranking": {
+   "label": "랭킹",
+   "desc": "ABC마트 랭킹 40",
+   "basis": "ABC마트 공식 랭킹 (ABC마트 채널)",
+   "sourceUrl": "https://abcmart.a-rt.com/display/ranking/main?searchChnnlNo=10001&tabGbn=R&searchType=V&rowsPerPage=40",
+   "count": 40,
+   "items": [
+    {
+     "id": "1010093362",
+     "rank": 1,
+     "delta": 1,
+     "rise": 1,
+     "badges": []
+    },
+    {
+     "id": "1010093902",
+     "rank": 2,
+     "delta": 7,
+     "rise": 7,
+     "badges": []
+    },
+    {
+     "id": "1010095040",
+     "rank": 3,
+     "delta": 10,
+     "rise": 10,
+     "badges": []
+    },
+    {
+     "id": "1010094728",
+     "rank": 4,
+     "delta": -1,
+     "rise": 0,
+     "badges": []
+    },
+    {
+     "id": "1010107222",
+     "rank": 5,
+     "delta": 19,
+     "rise": 19,
+     "badges": []
+    },
+    {
+     "id": "1010116533",
+     "rank": 6,
+     "delta": null,
+     "rise": 0,
+     "badges": [
+      "NEW"
+     ]
+    },
+    {
+     "id": "1010119183",
+     "rank": 7,
+     "delta": null,
+     "rise": 0,
+     "badges": [
+      "NEW"
+     ]
+    },
+    {
+     "id": "1010125317",
+     "rank": 8,
+     "delta": null,
+     "rise": 0,
+     "badges": [
+      "NEW"
+     ]
+    },
+    {
+     "id": "1010131648",
+     "rank": 9,
+     "delta": null,
+     "rise": 0,
+     "badges": [
+      "NEW"
+     ]
+    },
+    {
+     "id": "1010116876",
+     "rank": 10,
+     "delta": 1,
+     "rise": 1,
+     "badges": []
+    },
+    {
+     "id": "1010118093",
+     "rank": 11,
+     "delta": null,
+     "rise": 0,
+     "badges": [
+      "NEW"
+     ]
+    },
+    {
+     "id": "1010119393",
+     "rank": 12,
+     "delta": null,
+     "rise": 0,
+     "badges": [
+      "NEW"
+     ]
+    },
+    {
+     "id": "1010100284",
+     "rank": 13,
+     "delta": null,
+     "rise": 0,
+     "badges": [
+      "NEW"
+     ]
+    },
+    {
+     "id": "1010122085",
+     "rank": 14,
+     "delta": null,
+     "rise": 0,
+     "badges": [
+      "NEW"
+     ]
+    },
+    {
+     "id": "1010100285",
+     "rank": 15,
+     "delta": null,
+     "rise": 0,
+     "badges": [
+      "NEW"
+     ]
+    },
+    {
+     "id": "1010102751",
+     "rank": 16,
+     "delta": null,
+     "rise": 0,
+     "badges": [
+      "NEW"
+     ]
+    },
+    {
+     "id": "1010119394",
+     "rank": 17,
+     "delta": null,
+     "rise": 0,
+     "badges": [
+      "NEW"
+     ]
+    },
+    {
+     "id": "1010125017",
+     "rank": 18,
+     "delta": null,
+     "rise": 0,
+     "badges": [
+      "NEW"
+     ]
+    },
+    {
+     "id": "1010128162",
+     "rank": 19,
+     "delta": null,
+     "rise": 0,
+     "badges": [
+      "NEW"
+     ]
+    },
+    {
+     "id": "1010130487",
+     "rank": 20,
+     "delta": null,
+     "rise": 0,
+     "badges": [
+      "NEW"
+     ]
+    },
+    {
+     "id": "1010131258",
+     "rank": 21,
+     "delta": null,
+     "rise": 0,
+     "badges": [
+      "NEW"
+     ]
+    },
+    {
+     "id": "1010132137",
+     "rank": 22,
+     "delta": null,
+     "rise": 0,
+     "badges": [
+      "NEW"
+     ]
+    },
+    {
+     "id": "1010043166",
+     "rank": 23,
+     "delta": null,
+     "rise": 0,
+     "badges": [
+      "NEW"
+     ]
+    },
+    {
+     "id": "1010075467",
+     "rank": 24,
+     "delta": null,
+     "rise": 0,
+     "badges": [
+      "NEW"
+     ]
+    },
+    {
+     "id": "1010081818",
+     "rank": 25,
+     "delta": 10,
+     "rise": 10,
+     "badges": []
+    },
+    {
+     "id": "1010087217",
+     "rank": 26,
+     "delta": null,
+     "rise": 0,
+     "badges": [
+      "NEW"
+     ]
+    },
+    {
+     "id": "1010107223",
+     "rank": 27,
+     "delta": -2,
+     "rise": 0,
+     "badges": []
+    },
+    {
+     "id": "1010113291",
+     "rank": 28,
+     "delta": null,
+     "rise": 0,
+     "badges": [
+      "NEW"
+     ]
+    },
+    {
+     "id": "1010116877",
+     "rank": 29,
+     "delta": null,
+     "rise": 0,
+     "badges": [
+      "NEW"
+     ]
+    },
+    {
+     "id": "1010119392",
+     "rank": 30,
+     "delta": -25,
+     "rise": 0,
+     "badges": []
+    },
+    {
+     "id": "1010120587",
+     "rank": 31,
+     "delta": null,
+     "rise": 0,
+     "badges": [
+      "NEW"
+     ]
+    },
+    {
+     "id": "1010121999",
+     "rank": 32,
+     "delta": null,
+     "rise": 0,
+     "badges": [
+      "NEW"
+     ]
+    },
+    {
+     "id": "1010125174",
+     "rank": 33,
+     "delta": null,
+     "rise": 0,
+     "badges": [
+      "NEW"
+     ]
+    },
+    {
+     "id": "1010125347",
+     "rank": 34,
+     "delta": null,
+     "rise": 0,
+     "badges": [
+      "NEW"
+     ]
+    },
+    {
+     "id": "1010126247",
+     "rank": 35,
+     "delta": null,
+     "rise": 0,
+     "badges": [
+      "NEW"
+     ]
+    },
+    {
+     "id": "1010126571",
+     "rank": 36,
+     "delta": null,
+     "rise": 0,
+     "badges": [
+      "NEW"
+     ]
+    },
+    {
+     "id": "1010127000",
+     "rank": 37,
+     "delta": null,
+     "rise": 0,
+     "badges": [
+      "NEW"
+     ]
+    },
+    {
+     "id": "1010130200",
+     "rank": 38,
+     "delta": null,
+     "rise": 0,
+     "badges": [
+      "NEW"
+     ]
+    },
+    {
+     "id": "1010132057",
+     "rank": 39,
+     "delta": null,
+     "rise": 0,
+     "badges": [
+      "NEW"
+     ]
+    },
+    {
+     "id": "1010132363",
+     "rank": 40,
+     "delta": null,
+     "rise": 0,
+     "badges": [
+      "NEW"
+     ]
+    }
+   ]
+  }
+ },
+ "products": {
+  "1010093362": {
+   "id": "1010093362",
+   "name": "CM878MC1",
+   "brand": "뉴발란스",
+   "price": 103000,
+   "priceText": "103,000",
+   "basePrice": 149000,
+   "discountRate": 30,
+   "image": "https://image.a-rt.com/art/product/2022/10/27167_1665735283694.jpg",
+   "productUrl": "https://abcmart.a-rt.com/product?prdtNo=1010093362",
+   "reviewUrl": "https://abcmart.a-rt.com/product?prdtNo=1010093362",
+   "rating": 0.0,
+   "reviews": 0,
+   "category": {
+    "large": "신발·패션",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "신발·패션",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "뉴발란스"
+    },
+    {
+     "label": "구분",
+     "value": "공용"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {},
+   "flags": [],
+   "extra": {
+    "상품번호": "1010093362"
+   }
+  },
+  "1010093902": {
+   "id": "1010093902",
+   "name": "슬러그 2.5",
+   "brand": "누오보",
+   "price": 32000,
+   "priceText": "32,000",
+   "basePrice": 59000,
+   "discountRate": 45,
+   "image": "https://image.a-rt.com/art/product/2022/10/90255_1666169706824.jpg",
+   "productUrl": "https://abcmart.a-rt.com/product?prdtNo=1010093902",
+   "reviewUrl": "https://abcmart.a-rt.com/product?prdtNo=1010093902",
+   "rating": 0.0,
+   "reviews": 0,
+   "category": {
+    "large": "신발·패션",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "신발·패션",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "누오보"
+    },
+    {
+     "label": "구분",
+     "value": "여성"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {},
+   "flags": [],
+   "extra": {
+    "상품번호": "1010093902"
+   }
+  },
+  "1010095040": {
+   "id": "1010095040",
+   "name": "나이키 버로우 SE",
+   "brand": "나이키",
+   "price": 47000,
+   "priceText": "47,000",
+   "basePrice": 79000,
+   "discountRate": 40,
+   "image": "https://image.a-rt.com/art/product/2022/10/51048_1666340247518.jpg",
+   "productUrl": "https://abcmart.a-rt.com/product?prdtNo=1010095040",
+   "reviewUrl": "https://abcmart.a-rt.com/product?prdtNo=1010095040",
+   "rating": 0.0,
+   "reviews": 0,
+   "category": {
+    "large": "신발·패션",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "신발·패션",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "나이키"
+    },
+    {
+     "label": "구분",
+     "value": "여성"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {},
+   "flags": [],
+   "extra": {
+    "상품번호": "1010095040"
+   }
+  },
+  "1010094728": {
+   "id": "1010094728",
+   "name": "퍼피렛",
+   "brand": "아디다스",
+   "price": 48000,
+   "priceText": "48,000",
+   "basePrice": 89000,
+   "discountRate": 46,
+   "image": "https://image.a-rt.com/art/product/2022/10/64365_1666937255570.jpg",
+   "productUrl": "https://abcmart.a-rt.com/product?prdtNo=1010094728",
+   "reviewUrl": "https://abcmart.a-rt.com/product?prdtNo=1010094728",
+   "rating": 0.0,
+   "reviews": 0,
+   "category": {
+    "large": "신발·패션",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "신발·패션",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "아디다스"
+    },
+    {
+     "label": "구분",
+     "value": "공용"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {},
+   "flags": [],
+   "extra": {
+    "상품번호": "1010094728"
+   }
+  },
+  "1010107222": {
+   "id": "1010107222",
+   "name": "덴버",
+   "brand": "에이비씨 셀렉트",
+   "price": 41000,
+   "priceText": "41,000",
+   "basePrice": 69000,
+   "discountRate": 40,
+   "image": "https://image.a-rt.com/art/product/2024/12/81390_1733712275766.jpg",
+   "productUrl": "https://abcmart.a-rt.com/product?prdtNo=1010107222",
+   "reviewUrl": "https://abcmart.a-rt.com/product?prdtNo=1010107222",
+   "rating": 0.0,
+   "reviews": 0,
+   "category": {
+    "large": "신발·패션",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "신발·패션",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "에이비씨 셀렉트"
+    },
+    {
+     "label": "구분",
+     "value": "공용"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {},
+   "flags": [],
+   "extra": {
+    "상품번호": "1010107222"
+   }
+  },
+  "1010116533": {
+   "id": "1010116533",
+   "name": "에픽",
+   "brand": "에이비씨 셀렉트",
+   "price": 35000,
+   "priceText": "35,000",
+   "basePrice": 55000,
+   "discountRate": 36,
+   "image": "https://image.a-rt.com/art/product/2025/10/15491_1760319853289.jpg",
+   "productUrl": "https://abcmart.a-rt.com/product?prdtNo=1010116533",
+   "reviewUrl": "https://abcmart.a-rt.com/product?prdtNo=1010116533",
+   "rating": 0.0,
+   "reviews": 0,
+   "category": {
+    "large": "신발·패션",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "신발·패션",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "에이비씨 셀렉트"
+    },
+    {
+     "label": "구분",
+     "value": "키즈"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {},
+   "flags": [],
+   "extra": {
+    "상품번호": "1010116533"
+   }
+  },
+  "1010119183": {
+   "id": "1010119183",
+   "name": "아리쉬 V4 / WARISTE4",
+   "brand": "뉴발란스",
+   "price": 65000,
+   "priceText": "65,000",
+   "basePrice": 109000,
+   "discountRate": 40,
+   "image": "https://image.a-rt.com/art/product/2025/09/05957_1758594855567.jpg",
+   "productUrl": "https://abcmart.a-rt.com/product?prdtNo=1010119183",
+   "reviewUrl": "https://abcmart.a-rt.com/product?prdtNo=1010119183",
+   "rating": 0.0,
+   "reviews": 0,
+   "category": {
+    "large": "신발·패션",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "신발·패션",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "뉴발란스"
+    },
+    {
+     "label": "구분",
+     "value": "여성"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {},
+   "flags": [],
+   "extra": {
+    "상품번호": "1010119183"
+   }
+  },
+  "1010125317": {
+   "id": "1010125317",
+   "name": "나이키 코트 헤리티지 MS",
+   "brand": "나이키",
+   "price": 54000,
+   "priceText": "54,000",
+   "basePrice": 99000,
+   "discountRate": 45,
+   "image": "https://image.a-rt.com/art/product/2026/04/22347_1775810647668.jpg",
+   "productUrl": "https://abcmart.a-rt.com/product?prdtNo=1010125317",
+   "reviewUrl": "https://abcmart.a-rt.com/product?prdtNo=1010125317",
+   "rating": 0.0,
+   "reviews": 0,
+   "category": {
+    "large": "신발·패션",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "신발·패션",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "나이키"
+    },
+    {
+     "label": "구분",
+     "value": "남성"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {},
+   "flags": [],
+   "extra": {
+    "상품번호": "1010125317"
+   }
+  },
+  "1010131648": {
+   "id": "1010131648",
+   "name": "푸퍼 멜로우 2",
+   "brand": "휠라",
+   "price": 47000,
+   "priceText": "47,000",
+   "basePrice": 79900,
+   "discountRate": 41,
+   "image": "https://image.a-rt.com/art/product/2026/10/94867_1791338404256.jpg",
+   "productUrl": "https://abcmart.a-rt.com/product?prdtNo=1010131648",
+   "reviewUrl": "https://abcmart.a-rt.com/product?prdtNo=1010131648",
+   "rating": 0.0,
+   "reviews": 0,
+   "category": {
+    "large": "신발·패션",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "신발·패션",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "휠라"
+    },
+    {
+     "label": "구분",
+     "value": "공용"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {},
+   "flags": [],
+   "extra": {
+    "상품번호": "1010131648"
+   }
+  },
+  "1010116876": {
+   "id": "1010116876",
+   "name": "덴버",
+   "brand": "에이비씨 셀렉트",
+   "price": 41000,
+   "priceText": "41,000",
+   "basePrice": 69000,
+   "discountRate": 40,
+   "image": "https://image.a-rt.com/art/product/2025/10/64207_1761272743771.jpg",
+   "productUrl": "https://abcmart.a-rt.com/product?prdtNo=1010116876",
+   "reviewUrl": "https://abcmart.a-rt.com/product?prdtNo=1010116876",
+   "rating": 0.0,
+   "reviews": 0,
+   "category": {
+    "large": "신발·패션",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "신발·패션",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "에이비씨 셀렉트"
+    },
+    {
+     "label": "구분",
+     "value": "공용"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {},
+   "flags": [],
+   "extra": {
+    "상품번호": "1010116876"
+   }
+  },
+  "1010118093": {
+   "id": "1010118093",
+   "name": "프레쉬폼 아마스테 V1 / MAMASSK1",
+   "brand": "뉴발란스",
+   "price": 69000,
+   "priceText": "69,000",
+   "basePrice": 99000,
+   "discountRate": 30,
+   "image": "https://image.a-rt.com/art/product/2025/09/70818_1757897799180.jpg",
+   "productUrl": "https://abcmart.a-rt.com/product?prdtNo=1010118093",
+   "reviewUrl": "https://abcmart.a-rt.com/product?prdtNo=1010118093",
+   "rating": 0.0,
+   "reviews": 0,
+   "category": {
+    "large": "신발·패션",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "신발·패션",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "뉴발란스"
+    },
+    {
+     "label": "구분",
+     "value": "남성"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {},
+   "flags": [],
+   "extra": {
+    "상품번호": "1010118093"
+   }
+  },
+  "1010119393": {
+   "id": "1010119393",
+   "name": "푸마 터프 테라 스웨이드",
+   "brand": "푸마",
+   "price": 46000,
+   "priceText": "46,000",
+   "basePrice": 69000,
+   "discountRate": 33,
+   "image": "https://image.a-rt.com/art/product/2025/10/03693_1761009930922.jpg",
+   "productUrl": "https://abcmart.a-rt.com/product?prdtNo=1010119393",
+   "reviewUrl": "https://abcmart.a-rt.com/product?prdtNo=1010119393",
+   "rating": 0.0,
+   "reviews": 0,
+   "category": {
+    "large": "신발·패션",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "신발·패션",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "푸마"
+    },
+    {
+     "label": "구분",
+     "value": "공용"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {},
+   "flags": [],
+   "extra": {
+    "상품번호": "1010119393"
+   }
+  },
+  "1010100284": {
+   "id": "1010100284",
+   "name": "코트 버로우 로우 리크래프트 보이그레이드",
+   "brand": "나이키",
+   "price": 60000,
+   "priceText": "60,000",
+   "basePrice": 75000,
+   "discountRate": 20,
+   "image": "https://image.a-rt.com/art/product/2026/11/11675_1794815736201.jpg",
+   "productUrl": "https://abcmart.a-rt.com/product?prdtNo=1010100284",
+   "reviewUrl": "https://abcmart.a-rt.com/product?prdtNo=1010100284",
+   "rating": 0.0,
+   "reviews": 0,
+   "category": {
+    "large": "신발·패션",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "신발·패션",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "나이키"
+    },
+    {
+     "label": "구분",
+     "value": "키즈"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {},
+   "flags": [],
+   "extra": {
+    "상품번호": "1010100284"
+   }
+  },
+  "1010122085": {
+   "id": "1010122085",
+   "name": "푸마 클럽 II 에라",
+   "brand": "푸마",
+   "price": 50000,
+   "priceText": "50,000",
+   "basePrice": 79000,
+   "discountRate": 36,
+   "image": "https://image.a-rt.com/art/product/2026/01/72515_1769764228875.jpg",
+   "productUrl": "https://abcmart.a-rt.com/product?prdtNo=1010122085",
+   "reviewUrl": "https://abcmart.a-rt.com/product?prdtNo=1010122085",
+   "rating": 0.0,
+   "reviews": 0,
+   "category": {
+    "large": "신발·패션",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "신발·패션",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "푸마"
+    },
+    {
+     "label": "구분",
+     "value": "공용"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {},
+   "flags": [],
+   "extra": {
+    "상품번호": "1010122085"
+   }
+  },
+  "1010100285": {
+   "id": "1010100285",
+   "name": "코트 버로우 로우 리크래프트 보이그레이드",
+   "brand": "나이키",
+   "price": 60000,
+   "priceText": "60,000",
+   "basePrice": 75000,
+   "discountRate": 20,
+   "image": "https://image.a-rt.com/art/product/2026/11/81233_1794815690221.jpg",
+   "productUrl": "https://abcmart.a-rt.com/product?prdtNo=1010100285",
+   "reviewUrl": "https://abcmart.a-rt.com/product?prdtNo=1010100285",
+   "rating": 0.0,
+   "reviews": 0,
+   "category": {
+    "large": "신발·패션",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "신발·패션",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "나이키"
+    },
+    {
+     "label": "구분",
+     "value": "키즈"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {},
+   "flags": [],
+   "extra": {
+    "상품번호": "1010100285"
+   }
+  },
+  "1010102751": {
+   "id": "1010102751",
+   "name": "베이비 샤크 픽픽 3",
+   "brand": "에이비씨 셀렉트",
+   "price": 30000,
+   "priceText": "30,000",
+   "basePrice": 55000,
+   "discountRate": 45,
+   "image": "https://image.a-rt.com/art/product/2024/01/38620_1706088756298.gif",
+   "productUrl": "https://abcmart.a-rt.com/product?prdtNo=1010102751",
+   "reviewUrl": "https://abcmart.a-rt.com/product?prdtNo=1010102751",
+   "rating": 0.0,
+   "reviews": 0,
+   "category": {
+    "large": "신발·패션",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "신발·패션",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "에이비씨 셀렉트"
+    },
+    {
+     "label": "구분",
+     "value": "키즈"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {},
+   "flags": [],
+   "extra": {
+    "상품번호": "1010102751"
+   }
+  },
+  "1010119394": {
+   "id": "1010119394",
+   "name": "푸마 터프 테라 스웨이드",
+   "brand": "푸마",
+   "price": 46000,
+   "priceText": "46,000",
+   "basePrice": 69000,
+   "discountRate": 33,
+   "image": "https://image.a-rt.com/art/product/2025/10/89504_1761010068792.jpg",
+   "productUrl": "https://abcmart.a-rt.com/product?prdtNo=1010119394",
+   "reviewUrl": "https://abcmart.a-rt.com/product?prdtNo=1010119394",
+   "rating": 0.0,
+   "reviews": 0,
+   "category": {
+    "large": "신발·패션",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "신발·패션",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "푸마"
+    },
+    {
+     "label": "구분",
+     "value": "공용"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {},
+   "flags": [],
+   "extra": {
+    "상품번호": "1010119394"
+   }
+  },
+  "1010125017": {
+   "id": "1010125017",
+   "name": "하이마일즈",
+   "brand": "아키클래식",
+   "price": 114000,
+   "priceText": "114,000",
+   "basePrice": 149000,
+   "discountRate": 23,
+   "image": "https://image.a-rt.com/art/product/2026/03/43854_1773110005673.jpg",
+   "productUrl": "https://abcmart.a-rt.com/product?prdtNo=1010125017",
+   "reviewUrl": "https://abcmart.a-rt.com/product?prdtNo=1010125017",
+   "rating": 0.0,
+   "reviews": 0,
+   "category": {
+    "large": "신발·패션",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "신발·패션",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "아키클래식"
+    },
+    {
+     "label": "구분",
+     "value": "공용"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {},
+   "flags": [],
+   "extra": {
+    "상품번호": "1010125017"
+   }
+  },
+  "1010128162": {
+   "id": "1010128162",
+   "name": "나이키 메트로 TEK",
+   "brand": "나이키",
+   "price": 69000,
+   "priceText": "69,000",
+   "basePrice": 99000,
+   "discountRate": 30,
+   "image": "https://image.a-rt.com/art/product/2026/08/11679_1785741303075.jpg",
+   "productUrl": "https://abcmart.a-rt.com/product?prdtNo=1010128162",
+   "reviewUrl": "https://abcmart.a-rt.com/product?prdtNo=1010128162",
+   "rating": 0.0,
+   "reviews": 0,
+   "category": {
+    "large": "신발·패션",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "신발·패션",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "나이키"
+    },
+    {
+     "label": "구분",
+     "value": "남성"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {},
+   "flags": [],
+   "extra": {
+    "상품번호": "1010128162"
+   }
+  },
+  "1010130487": {
+   "id": "1010130487",
+   "name": "퍼피 스키퍼 칠드런",
+   "brand": "아디다스",
+   "price": 43000,
+   "priceText": "43,000",
+   "basePrice": 79000,
+   "discountRate": 45,
+   "image": "https://image.a-rt.com/art/product/2026/09/73166_1790569824026.jpg",
+   "productUrl": "https://abcmart.a-rt.com/product?prdtNo=1010130487",
+   "reviewUrl": "https://abcmart.a-rt.com/product?prdtNo=1010130487",
+   "rating": 0.0,
+   "reviews": 0,
+   "category": {
+    "large": "신발·패션",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "신발·패션",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "아디다스"
+    },
+    {
+     "label": "구분",
+     "value": "키즈"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {},
+   "flags": [],
+   "extra": {
+    "상품번호": "1010130487"
+   }
+  },
+  "1010131258": {
+   "id": "1010131258",
+   "name": "핸드볼 스페지알",
+   "brand": "아디다스",
+   "price": 71000,
+   "priceText": "71,000",
+   "basePrice": 159000,
+   "discountRate": 55,
+   "image": "https://image.a-rt.com/art/product/2026/09/70536_1789517310918.jpg",
+   "productUrl": "https://abcmart.a-rt.com/product?prdtNo=1010131258",
+   "reviewUrl": "https://abcmart.a-rt.com/product?prdtNo=1010131258",
+   "rating": 0.0,
+   "reviews": 0,
+   "category": {
+    "large": "신발·패션",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "신발·패션",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "아디다스"
+    },
+    {
+     "label": "구분",
+     "value": "공용"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {},
+   "flags": [],
+   "extra": {
+    "상품번호": "1010131258"
+   }
+  },
+  "1010132137": {
+   "id": "1010132137",
+   "name": "드림쿠션 클라이마웜",
+   "brand": "아디다스",
+   "price": 83000,
+   "priceText": "83,000",
+   "basePrice": 119000,
+   "discountRate": 30,
+   "image": "https://image.a-rt.com/art/product/2026/10/31172_1792716758580.jpg",
+   "productUrl": "https://abcmart.a-rt.com/product?prdtNo=1010132137",
+   "reviewUrl": "https://abcmart.a-rt.com/product?prdtNo=1010132137",
+   "rating": 0.0,
+   "reviews": 0,
+   "category": {
+    "large": "신발·패션",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "신발·패션",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "아디다스"
+    },
+    {
+     "label": "구분",
+     "value": "공용"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {},
+   "flags": [],
+   "extra": {
+    "상품번호": "1010132137"
+   }
+  },
+  "1010043166": {
+   "id": "1010043166",
+   "name": "척테일러 올스타 네이비 하이",
+   "brand": "컨버스",
+   "price": 75000,
+   "priceText": "75,000",
+   "basePrice": null,
+   "discountRate": 0,
+   "image": "",
+   "productUrl": "https://abcmart.a-rt.com/product?prdtNo=1010043166",
+   "reviewUrl": "https://abcmart.a-rt.com/product?prdtNo=1010043166",
+   "rating": 0.0,
+   "reviews": 0,
+   "category": {
+    "large": "신발·패션",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "신발·패션",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "컨버스"
+    },
+    {
+     "label": "구분",
+     "value": "공용"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {},
+   "flags": [],
+   "extra": {
+    "상품번호": "1010043166"
+   }
+  },
+  "1010075467": {
+   "id": "1010075467",
+   "name": "컴피쿠시 올드 스쿨 - 클래식 블랙/트루 화이트",
+   "brand": "반스",
+   "price": 57000,
+   "priceText": "57,000",
+   "basePrice": 89000,
+   "discountRate": 35,
+   "image": "https://image.a-rt.com/art/product/2020/05/37618_1589352639467.jpg",
+   "productUrl": "https://abcmart.a-rt.com/product?prdtNo=1010075467",
+   "reviewUrl": "https://abcmart.a-rt.com/product?prdtNo=1010075467",
+   "rating": 0.0,
+   "reviews": 0,
+   "category": {
+    "large": "신발·패션",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "신발·패션",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "반스"
+    },
+    {
+     "label": "구분",
+     "value": "공용"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {},
+   "flags": [],
+   "extra": {
+    "상품번호": "1010075467"
+   }
+  },
+  "1010081818": {
+   "id": "1010081818",
+   "name": "MR530KA",
+   "brand": "뉴발란스",
+   "price": 129000,
+   "priceText": "129,000",
+   "basePrice": null,
+   "discountRate": 0,
+   "image": "https://image.a-rt.com/art/product/2021/01/35440_1609813778456.jpg",
+   "productUrl": "https://abcmart.a-rt.com/product?prdtNo=1010081818",
+   "reviewUrl": "https://abcmart.a-rt.com/product?prdtNo=1010081818",
+   "rating": 0.0,
+   "reviews": 0,
+   "category": {
+    "large": "신발·패션",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "신발·패션",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "뉴발란스"
+    },
+    {
+     "label": "구분",
+     "value": "공용"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {},
+   "flags": [],
+   "extra": {
+    "상품번호": "1010081818"
+   }
+  },
+  "1010087217": {
+   "id": "1010087217",
+   "name": "나이키 플렉스 어드밴스 부츠 보이토들러",
+   "brand": "나이키",
+   "price": 38000,
+   "priceText": "38,000",
+   "basePrice": 59000,
+   "discountRate": 35,
+   "image": "https://image.a-rt.com/art/product/2022/11/30720_1669163147841.jpg",
+   "productUrl": "https://abcmart.a-rt.com/product?prdtNo=1010087217",
+   "reviewUrl": "https://abcmart.a-rt.com/product?prdtNo=1010087217",
+   "rating": 0.0,
+   "reviews": 0,
+   "category": {
+    "large": "신발·패션",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "신발·패션",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "나이키"
+    },
+    {
+     "label": "구분",
+     "value": "키즈"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {},
+   "flags": [],
+   "extra": {
+    "상품번호": "1010087217"
+   }
+  },
+  "1010107223": {
+   "id": "1010107223",
+   "name": "덴버",
+   "brand": "에이비씨 셀렉트",
+   "price": 41000,
+   "priceText": "41,000",
+   "basePrice": 69000,
+   "discountRate": 40,
+   "image": "https://image.a-rt.com/art/product/2024/12/90299_1733712444051.jpg",
+   "productUrl": "https://abcmart.a-rt.com/product?prdtNo=1010107223",
+   "reviewUrl": "https://abcmart.a-rt.com/product?prdtNo=1010107223",
+   "rating": 0.0,
+   "reviews": 0,
+   "category": {
+    "large": "신발·패션",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "신발·패션",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "에이비씨 셀렉트"
+    },
+    {
+     "label": "구분",
+     "value": "공용"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {},
+   "flags": [],
+   "extra": {
+    "상품번호": "1010107223"
+   }
+  },
+  "1010113291": {
+   "id": "1010113291",
+   "name": "나이키 이니시에이터 - 젤",
+   "brand": "나이키",
+   "price": 109000,
+   "priceText": "109,000",
+   "basePrice": null,
+   "discountRate": 0,
+   "image": "https://image.a-rt.com/art/product/2025/05/93615_1746667433396.jpg",
+   "productUrl": "https://abcmart.a-rt.com/product?prdtNo=1010113291",
+   "reviewUrl": "https://abcmart.a-rt.com/product?prdtNo=1010113291",
+   "rating": 0.0,
+   "reviews": 0,
+   "category": {
+    "large": "신발·패션",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "신발·패션",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "나이키"
+    },
+    {
+     "label": "구분",
+     "value": "공용"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {},
+   "flags": [],
+   "extra": {
+    "상품번호": "1010113291"
+   }
+  },
+  "1010116877": {
+   "id": "1010116877",
+   "name": "슬러그 2.5",
+   "brand": "누오보",
+   "price": 32000,
+   "priceText": "32,000",
+   "basePrice": 59000,
+   "discountRate": 45,
+   "image": "https://image.a-rt.com/art/product/2025/10/57578_1760945986858.jpg",
+   "productUrl": "https://abcmart.a-rt.com/product?prdtNo=1010116877",
+   "reviewUrl": "https://abcmart.a-rt.com/product?prdtNo=1010116877",
+   "rating": 0.0,
+   "reviews": 0,
+   "category": {
+    "large": "신발·패션",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "신발·패션",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "누오보"
+    },
+    {
+     "label": "구분",
+     "value": "여성"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {},
+   "flags": [],
+   "extra": {
+    "상품번호": "1010116877"
+   }
+  },
+  "1010119392": {
+   "id": "1010119392",
+   "name": "푸마 터프 테라",
+   "brand": "푸마",
+   "price": 37000,
+   "priceText": "37,000",
+   "basePrice": 69000,
+   "discountRate": 46,
+   "image": "https://image.a-rt.com/art/product/2025/10/03657_1760946189836.jpg",
+   "productUrl": "https://abcmart.a-rt.com/product?prdtNo=1010119392",
+   "reviewUrl": "https://abcmart.a-rt.com/product?prdtNo=1010119392",
+   "rating": 0.0,
+   "reviews": 0,
+   "category": {
+    "large": "신발·패션",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "신발·패션",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "푸마"
+    },
+    {
+     "label": "구분",
+     "value": "공용"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {},
+   "flags": [],
+   "extra": {
+    "상품번호": "1010119392"
+   }
+  },
+  "1010120587": {
+   "id": "1010120587",
+   "name": "나이키 코트 비전 로우 FL",
+   "brand": "나이키",
+   "price": 64000,
+   "priceText": "64,000",
+   "basePrice": 99000,
+   "discountRate": 35,
+   "image": "https://image.a-rt.com/art/product/2026/01/89599_1767846437743.jpg",
+   "productUrl": "https://abcmart.a-rt.com/product?prdtNo=1010120587",
+   "reviewUrl": "https://abcmart.a-rt.com/product?prdtNo=1010120587",
+   "rating": 0.0,
+   "reviews": 0,
+   "category": {
+    "large": "신발·패션",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "신발·패션",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "나이키"
+    },
+    {
+     "label": "구분",
+     "value": "공용"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {},
+   "flags": [],
+   "extra": {
+    "상품번호": "1010120587"
+   }
+  },
+  "1010121999": {
+   "id": "1010121999",
+   "name": "메디안 베이스",
+   "brand": "라코스테",
+   "price": 54000,
+   "priceText": "54,000",
+   "basePrice": 99000,
+   "discountRate": 45,
+   "image": "https://image.a-rt.com/art/product/2026/01/50477_1768889987436.jpg",
+   "productUrl": "https://abcmart.a-rt.com/product?prdtNo=1010121999",
+   "reviewUrl": "https://abcmart.a-rt.com/product?prdtNo=1010121999",
+   "rating": 0.0,
+   "reviews": 0,
+   "category": {
+    "large": "신발·패션",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "신발·패션",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "라코스테"
+    },
+    {
+     "label": "구분",
+     "value": "여성"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {},
+   "flags": [],
+   "extra": {
+    "상품번호": "1010121999"
+   }
+  },
+  "1010125174": {
+   "id": "1010125174",
+   "name": "소프트라이드 제로지 슬라이드",
+   "brand": "푸마",
+   "price": 41000,
+   "priceText": "41,000",
+   "basePrice": 59000,
+   "discountRate": 30,
+   "image": "https://image.a-rt.com/art/product/2026/03/07061_1773722246363.jpg",
+   "productUrl": "https://abcmart.a-rt.com/product?prdtNo=1010125174",
+   "reviewUrl": "https://abcmart.a-rt.com/product?prdtNo=1010125174",
+   "rating": 0.0,
+   "reviews": 0,
+   "category": {
+    "large": "신발·패션",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "신발·패션",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "푸마"
+    },
+    {
+     "label": "구분",
+     "value": "공용"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {},
+   "flags": [],
+   "extra": {
+    "상품번호": "1010125174"
+   }
+  },
+  "1010125347": {
+   "id": "1010125347",
+   "name": "나이키 에어 윈플로 12",
+   "brand": "나이키",
+   "price": 90000,
+   "priceText": "90,000",
+   "basePrice": 139000,
+   "discountRate": 35,
+   "image": "https://image.a-rt.com/art/product/2026/04/24979_1776740228258.jpg",
+   "productUrl": "https://abcmart.a-rt.com/product?prdtNo=1010125347",
+   "reviewUrl": "https://abcmart.a-rt.com/product?prdtNo=1010125347",
+   "rating": 0.0,
+   "reviews": 0,
+   "category": {
+    "large": "신발·패션",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "신발·패션",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "나이키"
+    },
+    {
+     "label": "구분",
+     "value": "남성"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {},
+   "flags": [],
+   "extra": {
+    "상품번호": "1010125347"
+   }
+  },
+  "1010126247": {
+   "id": "1010126247",
+   "name": "어센틱 - 니트 레이싱 레드",
+   "brand": "반스",
+   "price": 35000,
+   "priceText": "35,000",
+   "basePrice": 79000,
+   "discountRate": 55,
+   "image": "https://image.a-rt.com/art/product/2026/03/65503_1774499909437.jpg",
+   "productUrl": "https://abcmart.a-rt.com/product?prdtNo=1010126247",
+   "reviewUrl": "https://abcmart.a-rt.com/product?prdtNo=1010126247",
+   "rating": 0.0,
+   "reviews": 0,
+   "category": {
+    "large": "신발·패션",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "신발·패션",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "반스"
+    },
+    {
+     "label": "구분",
+     "value": "공용"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {},
+   "flags": [],
+   "extra": {
+    "상품번호": "1010126247"
+   }
+  },
+  "1010126571": {
+   "id": "1010126571",
+   "name": "크록밴드 러너",
+   "brand": "크록스",
+   "price": 39000,
+   "priceText": "39,000",
+   "basePrice": 84900,
+   "discountRate": 54,
+   "image": "https://image.a-rt.com/art/product/2026/04/60057_1776049378046.jpg",
+   "productUrl": "https://abcmart.a-rt.com/product?prdtNo=1010126571",
+   "reviewUrl": "https://abcmart.a-rt.com/product?prdtNo=1010126571",
+   "rating": 0.0,
+   "reviews": 0,
+   "category": {
+    "large": "신발·패션",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "신발·패션",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "크록스"
+    },
+    {
+     "label": "구분",
+     "value": "공용"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {},
+   "flags": [],
+   "extra": {
+    "상품번호": "1010126571"
+   }
+  },
+  "1010127000": {
+   "id": "1010127000",
+   "name": "P740677",
+   "brand": "뉴발란스",
+   "price": 119000,
+   "priceText": "119,000",
+   "basePrice": null,
+   "discountRate": 0,
+   "image": "https://image.a-rt.com/art/product/2026/04/97012_1776764696096.jpg",
+   "productUrl": "https://abcmart.a-rt.com/product?prdtNo=1010127000",
+   "reviewUrl": "https://abcmart.a-rt.com/product?prdtNo=1010127000",
+   "rating": 0.0,
+   "reviews": 0,
+   "category": {
+    "large": "신발·패션",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "신발·패션",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "뉴발란스"
+    },
+    {
+     "label": "구분",
+     "value": "키즈"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {},
+   "flags": [],
+   "extra": {
+    "상품번호": "1010127000"
+   }
+  },
+  "1010130200": {
+   "id": "1010130200",
+   "name": "카르멘 클래식",
+   "brand": "푸마",
+   "price": 50000,
+   "priceText": "50,000",
+   "basePrice": 79000,
+   "discountRate": 36,
+   "image": "https://image.a-rt.com/art/product/2026/09/67356_1790564212896.jpg",
+   "productUrl": "https://abcmart.a-rt.com/product?prdtNo=1010130200",
+   "reviewUrl": "https://abcmart.a-rt.com/product?prdtNo=1010130200",
+   "rating": 0.0,
+   "reviews": 0,
+   "category": {
+    "large": "신발·패션",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "신발·패션",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "푸마"
+    },
+    {
+     "label": "구분",
+     "value": "공용"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {},
+   "flags": [],
+   "extra": {
+    "상품번호": "1010130200"
+   }
+  },
+  "1010132057": {
+   "id": "1010132057",
+   "name": "클래식 언퍼게터블 스웨이드 클로그 키즈",
+   "brand": "크록스",
+   "price": 54000,
+   "priceText": "54,000",
+   "basePrice": 79900,
+   "discountRate": 32,
+   "image": "https://image.a-rt.com/art/product/2026/10/83210_1793091015945.jpg",
+   "productUrl": "https://abcmart.a-rt.com/product?prdtNo=1010132057",
+   "reviewUrl": "https://abcmart.a-rt.com/product?prdtNo=1010132057",
+   "rating": 0.0,
+   "reviews": 0,
+   "category": {
+    "large": "신발·패션",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "신발·패션",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "크록스"
+    },
+    {
+     "label": "구분",
+     "value": "키즈"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {},
+   "flags": [],
+   "extra": {
+    "상품번호": "1010132057"
+   }
+  },
+  "1010132363": {
+   "id": "1010132363",
+   "name": "푸퍼 버클 슬립 온",
+   "brand": "휠라",
+   "price": 55000,
+   "priceText": "55,000",
+   "basePrice": 79900,
+   "discountRate": 31,
+   "image": "https://image.a-rt.com/art/product/2026/11/54569_1793839134071.jpg",
+   "productUrl": "https://abcmart.a-rt.com/product?prdtNo=1010132363",
+   "reviewUrl": "https://abcmart.a-rt.com/product?prdtNo=1010132363",
+   "rating": 0.0,
+   "reviews": 0,
+   "category": {
+    "large": "신발·패션",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "신발·패션",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "휠라"
+    },
+    {
+     "label": "구분",
+     "value": "공용"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {},
+   "flags": [],
+   "extra": {
+    "상품번호": "1010132363"
+   }
+  }
+ }
+}

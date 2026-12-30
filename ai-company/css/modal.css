@@ -1,0 +1,24 @@
+.aico-modal-overlay{position:fixed;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.72);z-index:2147482000;padding:16px;overflow:auto;overscroll-behavior:contain;box-sizing:border-box}
+.aico-modal{position:relative;width:min(660px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:var(--bg-surface,#161B22);color:var(--text-primary,#E6EDF3);border:1px solid var(--border-strong,#3D4A5C);border-radius:var(--radius-lg,16px);box-shadow:var(--shadow-lg,0 18px 60px rgba(0,0,0,.5));padding:20px;box-sizing:border-box;font-family:Pretendard,system-ui,sans-serif;font-variant-numeric:tabular-nums;line-height:1.5}
+.aico-modal-content{display:block;min-width:0}
+.aico-modal-close{position:absolute;top:8px;right:8px;border:0!important;background:transparent!important;color:var(--text-secondary,#9BA8B7)!important;min-height:44px!important;min-width:44px!important;font-size:25px!important;line-height:1;cursor:pointer}
+.aico-modal h2{margin:0 38px 8px 0;font-size:21px;color:inherit;overflow-wrap:anywhere}
+.aico-modal h3{margin:22px 0 10px;font-size:16px;color:inherit}
+.aico-modal h4{margin:12px 0 5px;font-size:13px;color:inherit}
+.aico-modal p{margin:8px 0;overflow-wrap:anywhere}
+.aico-modal small{color:var(--text-secondary,#9BA8B7)}
+.aico-modal-header{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--border,#2D3642);padding:4px 35px 12px 0}
+.aico-modal-header h2{margin-right:0}
+.aico-modal-header p{font-size:13px;color:var(--text-secondary,#9BA8B7);margin:0}
+.aico-modal-body{padding:6px 0 12px}
+.aico-modal-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.aico-modal-stat{display:flex;gap:4px;flex-direction:column;padding:10px;background:var(--bg-elevated,#1F2630);border:1px solid var(--border,#2D3642);border-radius:var(--radius-md,10px);overflow-wrap:anywhere}
+.aico-modal-stat strong{font-size:15px;font-family:"JetBrains Mono",ui-monospace,monospace}
+.aico-modal-list{list-style:none;padding:0;margin:0;display:grid;gap:4px}
+.aico-modal-list li{display:flex;min-width:0;align-items:center;border-bottom:1px solid var(--border,#2D3642)}
+.aico-modal-footer{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;align-items:center;padding-top:14px;border-top:1px solid var(--border,#2D3642)}
+.aico-modal button:not(.aico-modal-close):not(.aico-agent-link),.aico-modal input,.aico-modal select,.aico-modal textarea{font:inherit;color:inherit;box-sizing:border-box;max-width:100%;border:1px solid var(--border-strong,#3D4A5C);border-radius:var(--radius-sm,6px);background:var(--bg-elevated,#1F2630)}
+.aico-modal button:not(.aico-modal-close):not(.aico-agent-link){min-height:40px;padding:6px 12px;cursor:pointer}
+.aico-modal button:disabled{opacity:.5;cursor:not-allowed!important}
+.aico-modal .aico-primary{color:#0D1117!important;background:#F2A93B!important;border-color:#F2A93B!important;font-weight:700!important}
+@media(max-width:600px){.aico-modal-overlay{padding:8px;place-items:center}.aico-modal{padding:16px;max-height:calc(100dvh - 16px);border-radius:12px}.aico-modal-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.aico-modal button:not(.aico-modal-close),.aico-modal input,.aico-modal select{min-height:44px}.aico-modal h2{font-size:19px}}

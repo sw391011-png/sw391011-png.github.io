@@ -1,0 +1,5 @@
+.aico-preset-share .aico-share-privacy{padding:12px;border:1px solid var(--status-warning,#D29922);background:var(--bg-elevated,#1F2630);border-radius:8px;color:var(--text-secondary,#9BA8B7);font-size:.9rem}
+.aico-preset-share textarea{resize:vertical;font-family:'JetBrains Mono',monospace;font-size:.82rem;line-height:1.5;overflow-wrap:anywhere}
+.aico-share-check,.aico-preset-share label.aico-share-check,.aico-shared-preview label.aico-share-check,.aico-preset-link label.aico-share-check{display:flex;min-height:44px;align-items:center;gap:8px;cursor:pointer}
+.aico-share-check input{accent-color:var(--accent-secondary,#A371F7);width:20px;height:20px;flex-shrink:0}
+.aico-share-status{font-size:.9rem;color:var(--text-secondary,#9BA8B7);min-height:1.3em}

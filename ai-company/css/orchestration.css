@@ -1,0 +1,32 @@
+/* The new tab has its own scrolling canvas; existing main and 5 legacy views unchanged. */
+.app.orch-wide{max-width:1440px}
+.tabbar{grid-template-columns:repeat(6,minmax(0,1fr))}
+#view-orchestration{overflow:auto;overscroll-behavior:contain}
+#aico-orchestration{background:var(--bg-base);padding:clamp(12px,2.4vw,28px);width:100%;min-height:100%;flex:1;min-width:0;overflow-wrap:anywhere}
+#aico-orchestration *{box-sizing:border-box;min-width:0}
+#aico-orchestration .orch-title{display:flex;gap:12px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;margin-bottom:16px}
+#aico-orchestration h1{font-size:clamp(24px,3.2vw,34px);letter-spacing:-.04em;margin:0 0 2px;line-height:1.3}
+#aico-orchestration h2{font-size:19px;margin:0 0 10px}
+#aico-orchestration .orch-eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:.14em;color:#A371F7;font-weight:800}
+#aico-orchestration .orch-sub{margin:0;color:var(--text-secondary);font-size:13px}
+#aico-orchestration .orch-switch{display:flex;overflow:auto;gap:6px;scrollbar-width:thin;margin:12px 0 20px;padding-bottom:4px}
+#aico-orchestration .orch-switch button{white-space:nowrap;flex:0 0 auto;min-height:44px;padding:8px 16px;background:var(--bg-surface);border:1px solid var(--border);border-radius:10px;color:var(--text-secondary);font-weight:700}
+#aico-orchestration .orch-switch button[aria-selected=true]{color:var(--text-primary);border-color:var(--accent-secondary);background:var(--bg-elevated);box-shadow:inset 0 -2px var(--accent-secondary)}
+#aico-orchestration .orch-source{padding:12px 14px;border-radius:10px;margin:10px 0;background:var(--bg-surface);border:1px solid var(--border-strong);color:var(--text-secondary);font-size:13px}
+#aico-orchestration .orch-source[data-mode=demo]{border-left:4px solid var(--status-warning);color:#F4D28D}
+#aico-orchestration .orch-source[data-mode=connected]{border-left:4px solid var(--status-info)}
+#aico-orchestration .orch-panel{min-width:0}
+#aico-orchestration .orch-section{margin:18px 0;padding:16px;background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-lg)}
+#aico-orchestration .orch-grid-two{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+#aico-orchestration .orch-note{color:var(--text-secondary);font-size:12px;line-height:1.6;margin:8px 0}
+#aico-orchestration #orch-refresh{min-height:44px;padding:8px 14px;border:1px solid var(--border-strong);border-radius:10px;background:var(--bg-elevated);color:var(--text-primary)}
+#aico-orchestration button:focus-visible,.aico-modal button:focus-visible{outline:2px solid var(--status-info);outline-offset:2px}
+@media(max-width:680px){#aico-orchestration .orch-grid-two{grid-template-columns:1fr}#aico-orchestration .orch-section{padding:12px}#aico-orchestration .orch-title{gap:8px}}
+@media(max-width:340px){.tabbar button{font-size:10px}.tabbar button span{font-size:17px}}
+@media(max-width:680px){#aico-orchestration .orch-switch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible;padding:0}#aico-orchestration .orch-switch button{white-space:normal;padding:8px 6px;font-size:12px;line-height:1.25}}
+/* Preserve the legacy theme everywhere else, but unify the chrome when viewing the dark operations console. */
+body[data-tab="orchestration"] .app-head,body[data-tab="orchestration"] .tabbar{background:#161B22;color:#E6EDF3;border-color:#2D3642}
+body[data-tab="orchestration"] .tabbar button{color:#9BA8B7}
+body[data-tab="orchestration"] .tabbar button.active{color:#E6EDF3;background:#1F2630}
+body[data-tab="orchestration"] .app-head .icon-btn{background:#1F2630;color:#E6EDF3;border-color:#2D3642}
+body[data-tab="orchestration"] .brand small{color:#9BA8B7}

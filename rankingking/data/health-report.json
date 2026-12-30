@@ -1,0 +1,87 @@
+{
+  "checkedAt": "2026-12-31T08:37:04+09:00",
+  "sourceUpdatedAt": "2026-12-31T08:09:58+09:00",
+  "scope": "Mall snapshots. History counts positive list-price dates for currently priced items. Names grouped within mall. No buySignal inference.",
+  "stats": {
+    "failRate": null,
+    "unknownRatio": null,
+    "signalDistribution": null,
+    "priceJumps": null,
+    "totalProducts": 3581,
+    "malls": 25,
+    "pricedProducts": 3550,
+    "stalePrices": 140,
+    "duplicateNames": 200,
+    "finalCoverage": 0.0,
+    "history7d": {
+      "atLeast7": 2458,
+      "under7": 1092
+    }
+  },
+  "alerts": [
+    {
+      "code": "empty_or_outdated",
+      "mall": "abcmart",
+      "updatedAt": "2026-12-30T09:09:02+09:00"
+    },
+    {
+      "code": "empty_or_outdated",
+      "mall": "tenbyten",
+      "updatedAt": "2026-12-30T09:08:56+09:00"
+    },
+    {
+      "code": "missing_today_price",
+      "count": 140
+    },
+    {
+      "code": "duplicate_names",
+      "count": 200
+    },
+    {
+      "code": "unavailable_metrics",
+      "fields": [
+        "failRate",
+        "unknownRatio",
+        "signalDistribution",
+        "priceJumps"
+      ]
+    }
+  ],
+  "samples": {
+    "stalePrices": [
+      "abcmart:1010093362",
+      "abcmart:1010093902",
+      "abcmart:1010095040",
+      "abcmart:1010094728",
+      "abcmart:1010107222"
+    ],
+    "duplicateNames": [
+      {
+        "mall": "daiso",
+        "name": "불소 코팅 튀김팬 24cm",
+        "count": 2
+      },
+      {
+        "mall": "naver",
+        "name": "[불스원] 울트라 매직그립 스프레이 체인 스노우체인",
+        "count": 2
+      },
+      {
+        "mall": "naver",
+        "name": "주영엔에스 관절엔 콘드로이친 1200 소연골 유래",
+        "count": 2
+      },
+      {
+        "mall": "naver",
+        "name": "껍질째 착즙한 당근주스 [100% nfc 착즙] 보넬드 아이엠",
+        "count": 2
+      },
+      {
+        "mall": "aliexpress",
+        "name": "abbree cs 전술 안테나 sma-암 듀얼 밴드 vhf uhf 144/430mhz 접이식 워키토키 baofeng uv-21 uv-5r quansheng k5",
+        "count": 2
+      }
+    ],
+    "priceJumps": null
+  }
+}

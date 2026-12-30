@@ -5,12 +5,12 @@ const byId = id => document.getElementById(id);
 const store = byId("store"), chart = byId("chart"), query = byId("query"), sort = byId("sort");
 const message = byId("status"), list = document.querySelector("ol");
 const stores = {
-  daiso:t("Daiso","ダイソー"), naver:"Naver", kakao:t("Kakao Gifts","カカオギフト"),
+  daiso:t("Daiso","ダイソー"), naver:"Naver", coupang:t("Coupang","クーパン"), kakao:t("Kakao Gifts","カカオギフト"),
   aliexpress:"AliExpress", oliveyoung:t("Olive Young","オリーブヤング"), hwahae:"Hwahae",
   costco:t("Costco","コストコ"), emart:"E-Mart", nobrand:"No Brand", kurly:"Market Kurly",
   uniqlo:t("Uniqlo","ユニクロ"), topten:"TOPTEN", musinsa:t("Musinsa","ムシンサ"),
   nike:t("Nike","ナイキ"), samsung:"Samsung", muji:t("MUJI","無印良品"), hanssem:"Hanssem",
-  yes24:"YES24", aladin:"Aladin", kia:"Kia", hyundai:t("Hyundai","ヒョンデ")
+  yes24:"YES24", aladin:"Aladin", tenbyten:"10x10", abcmart:"ABC-MART", kia:"Kia", hyundai:t("Hyundai","ヒョンデ")
 };
 const labels = {
   급상승:["Trending","急上昇"], 일간:["Daily","日間"], 주간:["Weekly","週間"],

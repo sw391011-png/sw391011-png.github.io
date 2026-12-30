@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>코인 터미널 — 비트코인·이더리움·리플 실시간 시세와 지표</title>
-<meta name="description" content="비트코인·이더리움·리플·도지코인·스텔라루멘·볼타·솔라나 등 국내 원화 시세를 실시간으로. RSI·MACD·볼린저밴드·스토캐스틱 RSI·피벗 지지저항·김치프리미엄·BTC 도미넌스·공포탐욕지수와 함께 비트코인 보유 순위(상장사·현물 ETF·국가)까지 한 화면에서 비교하는 무료 코인 지표 대시보드.">
-<meta name="keywords" content="비트코인 시세, 비트코인 보유 순위, 비트코인 ETF 보유량, 기관 비트코인 보유량, 이더리움 시세, 리플, 도지코인, 스텔라루멘, 볼타, 솔라나, 김치프리미엄, BTC 도미넌스, 전체 시가총액, 피벗, 지지선, 저항선, 스토캐스틱 RSI, RSI, MACD, 볼린저밴드, 공포탐욕지수, 코인 지표">
+<title>코인 터미널 — 업비트·빗썸 원화 시세·김프·지표 무료 대시보드</title>
+<meta name="description" content="비트코인·이더리움·리플 등 국내 원화 시세와 김치프리미엄을 무료로 보는 코인 대시보드. 가입·로그인 없이 RSI·MACD·볼린저밴드·공포탐욕지수, 데이터 출처와 기준 시각을 함께 확인하세요. 기준 거래소: 빗썸(기본)·업비트 선택.">
+<meta name="keywords" content="비트코인 시세, 김치프리미엄, 이더리움 시세, 리플, 도지코인, 솔라나, BTC 도미넌스, 전체 시가총액, 피벗, RSI, MACD, 볼린저밴드, 공포탐욕지수, 코인 대시보드">
 <meta name="theme-color" content="#0b0f16" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)">
 <meta name="color-scheme" content="dark light">
@@ -13,27 +13,125 @@
 
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="코인 터미널">
-<meta property="og:title" content="코인 터미널 — 실시간 시세·지표 대시보드">
-<meta property="og:description" content="국내 원화 시세, 김치프리미엄, RSI·MACD·볼린저밴드, 공포탐욕지수를 한 화면에서. 설치 없이 무료.">
+<meta property="og:title" content="코인 터미널 — 업비트·빗썸 원화 시세·김프·지표 무료 대시보드">
+<meta property="og:description" content="국내 원화 시세, 김치프리미엄, RSI·MACD·볼린저밴드, 공포탐욕지수를 한 화면에서. 가입 없이 무료, 데이터 출처·기준 시각 표시.">
 <meta property="og:url" content="https://sw391011-png.github.io/crypto/">
 <meta property="og:image" content="https://sw391011-png.github.io/crypto/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="코인 터미널 — 국내 원화 시세와 김치프리미엄·기술적 지표를 한 화면에 보여 주는 무료 대시보드 화면">
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="코인 터미널 — 실시간 시세·지표 대시보드">
-<meta name="twitter:description" content="비트코인부터 볼타까지, 원화 시세와 기술적 지표를 한 화면에서 비교하세요.">
+<meta name="twitter:title" content="코인 터미널 — 업비트·빗썸 원화 시세·김프·지표 무료 대시보드">
+<meta name="twitter:description" content="비트코인부터 알트코인까지, 원화 시세와 기술적 지표를 데이터 출처·기준 시각과 함께 확인하세요.">
 <meta name="twitter:image" content="https://sw391011-png.github.io/crypto/og-image.png">
 
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="style.css?v=1.0.43">
+<link rel="stylesheet" href="style.css?v=1.0.45">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://sw391011-png.github.io/crypto/#app",
+      "name": "코인 터미널",
+      "url": "https://sw391011-png.github.io/crypto/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any",
+      "browserRequirements": "JavaScript와 모던 브라우저가 필요합니다.",
+      "inLanguage": "ko",
+      "isAccessibleForFree": true,
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" },
+      "description": "빗썸·업비트 공개 시세로 국내 원화 시세와 김치프리미엄, RSI·MACD·볼린저밴드·ATR·스토캐스틱 RSI, 공포·탐욕 지수, 선물·청산 요약을 보여 주는 무료 정보 대시보드. 가입·로그인 없이 사용하며 각 데이터의 실제 출처와 기준 시각을 표시합니다. 투자 자문이 아닙니다.",
+      "publisher": { "@id": "https://sw391011-png.github.io/crypto/#org" },
+      "dateModified": "2026-12-24"
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://sw391011-png.github.io/crypto/#website",
+      "url": "https://sw391011-png.github.io/crypto/",
+      "name": "코인 터미널",
+      "inLanguage": "ko",
+      "publisher": { "@id": "https://sw391011-png.github.io/crypto/#org" }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://sw391011-png.github.io/crypto/#org",
+      "name": "생활 도구 모음",
+      "url": "https://sw391011-png.github.io/",
+      "founder": { "@type": "Person", "name": "하상욱" },
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "contactType": "오류 제보·문의",
+        "url": "https://github.com/sw391011-png/sw391011-png.github.io/issues"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://sw391011-png.github.io/crypto/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "김치프리미엄(김프)은 왜 생기나요?",
+          "acceptedAnswer": { "@type": "Answer", "text": "국내 거래소의 원화 가격이 해외 달러 가격에 환율을 곱한 값보다 높게 거래될 때 이를 김치프리미엄이라고 합니다. 국내 수요가 커지거나 해외로 코인을 옮기기 어려운 시기(입출금 제한, 환전·송금 규제)에 커지는 경향이 있습니다. 반대로 국내 가격이 더 낮으면 역프리미엄이라고 합니다. 이 화면의 김프는 수수료와 전송 비용을 반영하지 않은 참고용 괴리율입니다." }
+        },
+        {
+          "@type": "Question",
+          "name": "화면에 보이는 가격이 업비트 앱과 다른 이유는 무엇인가요?",
+          "acceptedAnswer": { "@type": "Answer", "text": "이 화면은 기본적으로 빗썸 공개 시세를 1순위로 쓰고, 설정에서 기준 거래소를 업비트로 바꿀 수 있습니다. 업비트는 브라우저에서 Origin 헤더가 있는 요청을 10초에 1번만 허용하기 때문에 같은 순간의 업비트 체결가와 몇 초 차이가 날 수 있습니다. 또한 표시 가격은 거래소 공개 API의 현재가이며 실제 주문은 거래소 공식 화면에서 이뤄집니다." }
+        },
+        {
+          "@type": "Question",
+          "name": "데이터는 얼마나 자주 갱신되나요? 실시간인가요?",
+          "acceptedAnswer": { "@type": "Answer", "text": "시세는 빗썸 전체 시세를 약 10초마다, 차트는 시간봉 기준 30초에서 5분마다 갱신합니다. 업비트 직접 호출은 정책상 10초당 1회 한도 안에서만 사용합니다. 그래서 이 화면은 실시간이 아니라 데이터 상태를 정상·지연·대체·오프라인 4단계로 표시합니다. 호가 패널에서 업비트 WebSocket이 연결되면 그때만 실시간(WebSocket)이라고 표시합니다." }
+        },
+        {
+          "@type": "Question",
+          "name": "RSI가 30 이하면 매수해야 하나요?",
+          "acceptedAnswer": { "@type": "Answer", "text": "아닙니다. RSI 30 이하는 최근 하락 폭이 컸다는 의미일 뿐, 가격이 더 내려갈 수 있는 구간이기도 합니다. 지표 요약은 자동 계산된 상태 설명이며 매수·매도 신호가 아닙니다. 추세·거래량·변동성을 함께 보고 판단 기준으로만 참고하세요." }
+        },
+        {
+          "@type": "Question",
+          "name": "가격 알림은 왜 오지 않나요?",
+          "acceptedAnswer": { "@type": "Answer", "text": "알림은 관심종목·보유·알림에 등록된 종목을 10초마다 확인해 도달하면 알려 줍니다. 브라우저 알림 권한이 허용이어야 하고, 탭을 닫으면 감시가 멈춥니다. 안드로이드 Chrome은 서비스워커 알림(showNotification)으로 표시하며, 화면 알림과 소리는 탭이 열려 있을 때 동작합니다. 알림은 가격 도달 안내일 뿐 주문을 실행하지 않습니다." }
+        },
+        {
+          "@type": "Question",
+          "name": "가상자산 세금은 언제부터 내나요?",
+          "acceptedAnswer": { "@type": "Answer", "text": "2026년 12월 2일 소득세법 개정으로 과세가 2년 더 유예되어 2029년 1월 1일 이후 양도·교환 분부터 적용됩니다. 개인 기본공제 연 250만 원, 세율 22%(소득세 20% + 지방세 2%), 손실 이월공제 3년이 적용될 예정입니다. 세금 안내·계산기는 기준일 2026-12-24 기준 참고용이며, 신고 전 국세청·세무사 안내를 확인하세요." }
+        },
+        {
+          "@type": "Question",
+          "name": "데이터 출처는 어디인가요?",
+          "acceptedAnswer": { "@type": "Answer", "text": "국내 시세·캔들은 빗썸 공개 API를 1순위로, 업비트 공개 API를 설정 선택과 대체용으로 씁니다. 해외 달러 가격은 CoinGecko·Coinbase, 전체 시장 시가총액·도미넌스는 CoinGecko(요청 한도 시 CoinPaprika 대체), 환율은 open.er-api.com, 공포·탐욕 지수는 Alternative.me, 선물·청산은 OKX 공개 API를 사용합니다. 각 패널과 상단 상태 배지에서 실제 출처와 기준 시각을 확인할 수 있습니다." }
+        },
+        {
+          "@type": "Question",
+          "name": "무료인가요? 회원가입이 필요한가요?",
+          "acceptedAnswer": { "@type": "Answer", "text": "무료이며 회원가입·로그인이 필요 없습니다. 거래소 계정 로그인이나 API 키를 요구하지 않습니다. 관심종목·알림·보유 기록은 서버로 보내지 않고 이 브라우저(localStorage)에만 저장되며, 설정에서 초기화할 수 있습니다." }
+        },
+        {
+          "@type": "Question",
+          "name": "김치프리미엄은 어떻게 계산하나요?",
+          "acceptedAnswer": { "@type": "Answer", "text": "김프 = (국내 기준 거래소 원화가 ÷ (해외 USD 가격 × USD/KRW 환율) − 1) × 100입니다. 해외 가격은 CoinGecko(없으면 Coinbase, 최후 업비트 USDT)를 쓰고, USDT 기준이면 그 태그를 붙입니다. 시세·해외가·환율 중 하나라도 기준 시각이 오래되면 숫자 대신 지연으로 표시합니다. 수수료·전송 비용은 반영하지 않았습니다." }
+        },
+        {
+          "@type": "Question",
+          "name": "가격·지표가 실제 거래와 다르거나 오류가 의심될 때는?",
+          "acceptedAnswer": { "@type": "Answer", "text": "이 화면은 공개 API 데이터를 가공한 참고용 도구이므로 지연·누락·오류가 있을 수 있습니다. 거래·세금 판단 전에는 반드시 거래소 공식 화면과 원문 자료를 확인하세요. 오류를 발견하면 GitHub 이슈(종목·시각·화면 캡처 포함)나 문의 페이지로 알려 주시면 확인 후 수정합니다." }
+        }
+      ]
+    }
+  ]
+}
+</script>
 </head>
-<body>
+<body data-mview="market">
 <a class="skip-link" href="#scannerTable">마켓 스캐너로 바로 가기</a>
 
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true" focusable="false">
@@ -52,17 +150,17 @@
 </svg>
 
 <div class="app">
-  <h1 class="sr-only">코인 터미널 — 비트코인·이더리움·리플 실시간 시세와 지표</h1>
+  <h1 class="sr-only">코인 터미널 — 업비트·빗썸 원화 시세·김치프리미엄·기술적 지표 무료 대시보드</h1>
   <header class="topbar">
     <div class="brand">
       <span class="brand-mark" aria-hidden="true">◈</span>
-      <span class="brand-text"><strong>코인 터미널</strong><small>실시간 시세 · 지표</small></span>
+      <span class="brand-text"><strong>코인 터미널</strong><small>시세 · 지표 · 출처 표시</small></span>
     </div>
     <div class="topbar-actions">
       <button class="icon-btn" id="searchBtn" title="코인 검색" aria-label="코인 검색"><svg width="18" height="18"><use href="#i-search"/></svg></button>
-      <div class="live-state" id="liveState" data-state="connecting">
+      <button class="live-state" id="liveState" type="button" data-state="connecting" aria-haspopup="dialog">
         <span class="dot"></span><span id="liveText">연결 중</span>
-      </div>
+      </button>
       <button class="icon-btn" id="refreshBtn" title="새로고침" aria-label="새로고침"><svg width="18" height="18"><use href="#i-refresh"/></svg></button>
       <button class="icon-btn" id="themeBtn" title="테마 전환" aria-label="테마 전환"><svg width="18" height="18"><use href="#i-sun"/></svg></button>
       <button class="icon-btn" id="settingsBtn" title="설정·데이터 안내" aria-label="설정"><svg width="18" height="18"><use href="#i-gear"/></svg></button>
@@ -80,6 +178,21 @@
       <strong class="mkt-value" data-price>—</strong>
       <span class="mkt-sub" data-change>—</span>
     </div>
+    <div class="mkt-chip" id="chipKimchi">
+      <span class="mkt-label">BTC 김프</span>
+      <strong class="mkt-value" data-value>—</strong>
+      <span class="mkt-sub" data-label>해외가·환율 대기</span>
+    </div>
+    <div class="mkt-chip" id="chipFng">
+      <span class="mkt-label">공포·탐욕</span>
+      <strong class="mkt-value" data-value>—</strong>
+      <span class="mkt-sub" data-label>—</span>
+    </div>
+    <div class="mkt-chip" id="chipBreadth">
+      <span class="mkt-label">상승/하락</span>
+      <strong class="mkt-value" data-value>—</strong>
+      <span class="mkt-sub" data-label>원화 마켓</span>
+    </div>
     <div class="mkt-chip" id="chipDom">
       <span class="mkt-label">BTC 도미넌스</span>
       <strong class="mkt-value" data-value>—</strong>
@@ -90,32 +203,20 @@
       <strong class="mkt-value" data-value>—</strong>
       <span class="mkt-sub" data-label>전체 시가총액</span>
     </div>
-    <div class="mkt-chip" id="chipBreadth">
-      <span class="mkt-label">상승/하락</span>
-      <strong class="mkt-value" data-value>—</strong>
-      <span class="mkt-sub" data-label>원화 마켓</span>
-    </div>
-    <div class="mkt-chip" id="chipFng">
-      <span class="mkt-label">공포·탐욕</span>
-      <strong class="mkt-value" data-value>—</strong>
-      <span class="mkt-sub" data-label>—</span>
-    </div>
     <div class="mkt-chip" id="chipFx">
       <span class="mkt-label">USD/KRW</span>
       <strong class="mkt-value" data-value>—</strong>
       <span class="mkt-sub" data-label>환율</span>
     </div>
-    <div class="mkt-chip" id="chipKimchi">
-      <span class="mkt-label">BTC 김프</span>
-      <strong class="mkt-value" data-value>—</strong>
-      <span class="mkt-sub" data-label>해외 대비</span>
-    </div>
   </section>
 
-  <!-- 관심종목: 차트 위 가로 바 -->
-  <section class="panel watchbar" id="watchPanel" aria-label="관심종목">
+  <p class="data-notice">참고용 데이터 · 투자 자문 아님 · 실제 거래 전 거래소 공식 화면 확인 · <button type="button" class="link-btn" id="openStatusInline">데이터 출처·기준 시각 보기</button></p>
+
+  <!-- 관심종목 -->
+  <section class="panel watchbar" id="watchPanel" data-mobile-view="market" aria-label="관심종목">
     <div class="wb-head">
       <h2>관심종목 <span class="count" id="watchCount">12</span></h2>
+      <span class="src-stamp" id="watchStamp">불러오는 중</span>
       <p class="wb-hint">종목을 누르면 차트가 바뀝니다 · ★는 스캐너 상단 고정</p>
       <div class="watch-search">
         <svg width="13" height="13" aria-hidden="true"><use href="#i-search"/></svg>
@@ -128,13 +229,13 @@
 
   <main class="grid">
     <!-- 좌: 차트 -->
-    <section class="panel chart-panel" id="chartPanel" aria-label="차트">
+    <section class="panel chart-panel" id="chartPanel" data-mobile-view="chart" aria-label="차트">
       <div class="chart-head">
         <div class="coin-id">
           <span class="coin-badge" id="chartSymbol">BTC</span>
           <div class="coin-title">
             <h2 id="chartName">비트코인</h2>
-            <span class="coin-meta" id="chartMeta">업비트 · 원화</span>
+            <span class="coin-meta" id="chartMeta">기준: 빗썸 · 원화 (KRW)</span>
           </div>
         </div>
         <div class="coin-price">
@@ -212,10 +313,10 @@
           <b class="ref-value" id="refPivotValue">—</b>
           <em class="ref-sub" id="refPivotNote">—</em>
         </div>
-        <div class="ref-cell" id="refBithumb">
-          <span class="ref-label">빗썸 <em>업비트 대비</em></span>
-          <b class="ref-value" id="refBithumbValue">—</b>
-          <em class="ref-sub" id="refBithumbNote">—</em>
+        <div class="ref-cell" id="refOther">
+          <span class="ref-label" id="refOtherLabel">다른 거래소 <em>기준 대비</em></span>
+          <b class="ref-value" id="refOtherValue">—</b>
+          <em class="ref-sub" id="refOtherNote">조회 대기</em>
         </div>
         <div class="ref-cell" id="refOverseas">
           <span class="ref-label">해외 환산 <em>USD×환율</em></span>
@@ -223,20 +324,22 @@
           <em class="ref-sub" id="refOverseasNote">—</em>
         </div>
       </div>
+      <p class="kimchi-basis" id="kimchiBasis" data-state="idle">김프 계산 근거 — 해외 USD 가격·환율을 불러오면 이 자리에 계산식과 기준 시각이 표시됩니다.</p>
     </section>
 
-    <!-- 우: 지표 진단 -->
-    <aside class="panel analysis" id="analysisPanel" aria-label="지표 분석">
+    <!-- 우: 지표 요약 -->
+    <aside class="panel analysis" id="analysisPanel" data-mobile-view="analysis" aria-label="지표 요약">
       <div class="panel-head analysis-head">
-        <h2>지표 진단</h2>
+        <h2>지표 요약 <em class="head-sub">자동 계산된 상태 · 매매 신호 아님</em></h2>
         <span class="badge-soft" id="analysisTf">1시간봉</span>
-        <div class="seg small" id="analysisMode" role="tablist" aria-label="진단 종류">
+        <div class="seg small" id="analysisMode" role="tablist" aria-label="요약 종류">
           <button data-mode="tech" class="active" role="tab" aria-selected="true">기술지표</button>
           <button data-mode="cycle" role="tab" aria-selected="false"><span class="tab-long">BTC 사이클</span><span class="tab-short">사이클</span> <b id="modeCycleDd">—</b></button>
           <button data-mode="holders" role="tab" aria-selected="false"><span class="tab-long">보유 순위</span><span class="tab-short">보유</span></button>
         </div>
       </div>
       <div id="techBody">
+      <p class="src-line" id="analysisSource">기준 캔들을 불러오면 계산 근거와 기준 시각을 표시합니다.</p>
       <div class="axis-list" id="axisList">
         <div class="axis-row" data-axis="trend"><span class="axis-name">추세</span><span class="axis-badge">—</span><em class="axis-note">계산 중</em></div>
         <div class="axis-row" data-axis="momentum"><span class="axis-name">모멘텀</span><span class="axis-badge">—</span><em class="axis-note">계산 중</em></div>
@@ -244,7 +347,7 @@
         <div class="axis-row" data-axis="volume"><span class="axis-name">거래량</span><span class="axis-badge">—</span><em class="axis-note">계산 중</em></div>
         <div class="axis-row" data-axis="sentiment"><span class="axis-name">심리</span><span class="axis-badge">—</span><em class="axis-note">계산 중</em></div>
       </div>
-      <p class="axis-summary" id="axisSummary">지표를 계산하고 있습니다.</p>
+      <p class="axis-summary" id="axisSummary">지표를 계산하고 있습니다. 이 요약은 자동 계산된 상태 설명이며 매매 신호가 아닙니다.</p>
 
       <div class="gauge-card">
         <div class="gauge-head"><h3>RSI (14)</h3><span id="rsiValue">—</span></div>
@@ -288,11 +391,11 @@
         <div class="fng-bar"><div class="fng-needle" id="fngNeedle"></div></div>
         <div class="fng-labels"><span>극단적 공포</span><span>중립</span><span>극단적 탐욕</span></div>
         <div class="fng-history" id="fngHistory" aria-label="최근 30일 추이"></div>
-        <p class="hint" id="fngNote">전체 암호화폐 시장 심리 지수(Alternative.me) · 모든 종목에 동일 적용</p>
+        <p class="hint" id="fngNote">전체 암호화폐 시장 심리 지수(Alternative.me) · 모든 종목에 동일 적용 · 30분 갱신</p>
       </div>
       </div>
 
-      <!-- 역대 BTC 사이클 & 연도별 패턴 (기술지표 탭과 전환) -->
+      <!-- 역대 BTC 사이클 & 연도별 패턴 -->
       <div id="cycleBody" hidden>
         <section class="cyc-hero" aria-label="현재 비트코인 사이클 위치">
           <div class="cyc-hero-top">
@@ -305,14 +408,15 @@
             <div class="cyc-kpi"><span>반감기 이후</span><b id="cycMonths">—</b><em id="cycDays">—</em></div>
             <div class="cyc-kpi"><span>고점 이후</span><b id="cycPeakDays">—</b><em>2025-10-06 ATH</em></div>
           </div>
-          <ol class="cyc-steps" id="cycSteps" aria-label="사이클 단계(잠정)">
+          <p class="cyc-warn">과거 3회 사이클은 미래를 보장하지 않습니다 · 참고용 경향이며 매매 신호가 아닙니다.</p>
+          <ol class="cyc-steps" id="cycSteps" aria-label="과거 사이클 기준 구간(잠정)">
             <li data-step="0"><i></i><span>상승</span><em>0~12개월</em></li>
-            <li data-step="1"><i></i><span>과열·고점</span><em>12~18개월</em></li>
+            <li data-step="1"><i></i><span>과열 구간(고점 형성)</span><em>12~18개월</em></li>
             <li data-step="2"><i></i><span>하락·저점</span><em>18개월~</em></li>
             <li data-step="3"><i></i><span>회복</span><em>구조 확인 후</em></li>
           </ol>
           <p class="cyc-status" id="cycStatus">계산 중…</p>
-          <p class="cyc-note">USD 기준 · ATH는 2025-10-06 장중 최고 $126,198 · 단계는 잠정 표시</p>
+          <p class="cyc-note">USD 기준 · ATH는 2025-10-06 장중 최고 $126,198 · 구간 표시는 잠정값이며 저점은 사후에만 확정됩니다</p>
         </section>
 
         <details class="cyc-fold">
@@ -341,7 +445,7 @@
           <div class="cyc-fold-body">
             <div class="cyc-years" id="cycYears"></div>
             <p class="cyc-legend"><i class="up"></i>상승 <i class="down"></i>하락 <b>◇</b>반감기 해 · 막대는 로그 스케일</p>
-            <p class="hint">연도를 누르면 시가·종가와 연중 고·저가가 펼쳐집니다. 2026년은 연말 확정치가 아니라 현재 YTD입니다.</p>
+            <p class="hint">연도를 누르면 시가·종가와 연중 고·저가가 펼쳐집니다. 2026년은 연말 확정치가 아니라 현재 YTD입니다. 과거 수익률은 미래 수익률을 보장하지 않습니다.</p>
           </div>
         </details>
 
@@ -354,7 +458,7 @@
               <div><dt>하락 기간</dt><dd>424일+ — 과거 364~406일보다 김</dd></div>
               <div><dt>연간 수익률</dt><dd>2025 -6.3% — 반감기 다음 해 첫 마이너스</dd></div>
             </dl>
-            <h4>다음에 확인할 것</h4>
+            <h4>추세 전환 확인 항목</h4>
             <ol class="cyc-checks">
               <li><b>가격 구조</b><span>이전 저점을 지키고 저점·고점이 함께 높아지는지</span></li>
               <li><b>200일 이동평균</b><span>일시 돌파가 아닌 회복 후 안착</span></li>
@@ -368,14 +472,14 @@
         <p class="cyc-src">데이터 CoinGlass · CoinGecko (2026-12-04) · USD 기준 · ATH는 장중 최고가</p>
       </div>
 
-      <!-- 비트코인 보유 순위 (기술지표·BTC 사이클과 전환) -->
+      <!-- 비트코인 보유 순위 -->
       <div id="holdersBody" hidden>
         <section class="hold-hero" aria-label="비트코인 보유 현황 요약">
           <div class="hold-hero-top">
             <span class="hold-hero-title">비트코인 보유 현황 <em>BTC · USD</em></span>
           </div>
           <div class="hold-cards" id="holdCards"></div>
-          <p class="hold-hero-note">비중은 발행 한도 2,100만 개 대비입니다. 보유량은 출처별 마지막 집계값이고, 평가액만 앱의 실시간 BTC 시세로 계산합니다.</p>
+          <p class="hold-hero-note">비중은 발행 한도 2,100만 개 대비입니다. 보유량은 출처별 마지막 집계값이고, 평가액만 앱의 최근 BTC 시세로 계산합니다.</p>
         </section>
         <div class="chips hold-filters" id="holdFilters" role="group" aria-label="보유 주체 범주">
           <button data-hcat="all" class="on">전체</button>
@@ -394,7 +498,7 @@
           <summary>출처 · 기준일 · 주의</summary>
           <div class="hold-src-body">
             <dl id="holdSrcList"></dl>
-            <p>보유량은 각 출처의 마지막 집계값이며 실시간이 아닙니다. 평가액만 앱의 실시간 BTC/USD 시세로 계산합니다.</p>
+            <p>보유량은 각 출처의 마지막 집계값이며 실시간이 아닙니다. 평가액만 앱의 최근 BTC/USD 시세로 계산합니다.</p>
             <p>현물 ETF 보유분은 펀드(신탁) 자산으로 운용사 자체 보유가 아니고, 국가 보유분에는 압수·몰수 자산이 포함됩니다. 범주마다 집계 기준과 소유 관계가 달라 네 범주를 단순 합산한 전체 점유율은 표시하지 않습니다.</p>
             <p class="hint">순위는 참고용이며 매수·매도 신호가 아닙니다.</p>
           </div>
@@ -403,7 +507,7 @@
     </aside>
 
     <!-- 매매 도구: 알림 · 계산기 · 호가·체결 · 보유·일지 -->
-    <section class="panel trade-panel" id="tradePanel" aria-label="매매 도구">
+    <section class="panel trade-panel" id="tradePanel" data-mobile-view="trade" aria-label="매매 도구">
       <div class="panel-head trade-head">
         <div class="trade-head-text">
           <h2>매매 도구 <span class="count" id="tradeCoin">BTC</span></h2>
@@ -426,16 +530,16 @@
                 <h3>가격 알림 등록 <em id="alertCoinName">비트코인 · BTC</em></h3>
               </div>
               <div class="field-row">
-                <label for="alertTarget">목표가 <small>이상</small></label>
+                <label for="alertTarget">알림 가격 (상한) <small>이상</small></label>
                 <div class="field-with-btn">
-                  <input id="alertTarget" type="number" inputmode="decimal" min="0" step="any" placeholder="예: 70000000" autocomplete="off" aria-label="목표가 (이상 도달 시 알림)">
+                  <input id="alertTarget" type="number" inputmode="decimal" min="0" step="any" placeholder="예: 70000000" autocomplete="off" aria-label="알림 가격 상한 (이상 도달 시 알림)">
                   <button class="mini-btn" data-fill-price="alertTarget" type="button">현재가</button>
                 </div>
               </div>
               <div class="field-row">
-                <label for="alertStop">손절가 <small>이하</small></label>
+                <label for="alertStop">알림 가격 (하한) <small>이하</small></label>
                 <div class="field-with-btn">
-                  <input id="alertStop" type="number" inputmode="decimal" min="0" step="any" placeholder="예: 62000000" autocomplete="off" aria-label="손절가 (이하 도달 시 알림)">
+                  <input id="alertStop" type="number" inputmode="decimal" min="0" step="any" placeholder="예: 62000000" autocomplete="off" aria-label="알림 가격 하한 (이하 도달 시 알림)">
                   <button class="mini-btn" data-fill-price="alertStop" type="button">현재가</button>
                 </div>
               </div>
@@ -445,10 +549,11 @@
                 <button class="mini-btn" id="alertNotifyBtn" type="button">브라우저 알림 허용</button>
                 <button class="mini-btn" id="alertTestBtn" type="button">테스트</button>
               </div>
-              <p class="tr-hint">관심종목·보유·알림 종목의 시세를 10초마다 확인해 도달하면 화면 알림·소리·브라우저 알림으로 알려 드립니다. 차트에 점선으로 표시되고, 브라우저를 닫으면 알림이 오지 않습니다.</p>
+              <p class="tr-hint">관심종목·보유·알림 종목의 시세를 10초마다 확인해 도달하면 화면 알림·소리·브라우저 알림으로 알려 드립니다. 차트에 점선으로 표시되고, 브라우저를 닫으면 알림이 오지 않습니다. 가격 도달 안내일 뿐 주문을 실행하지 않습니다.</p>
+              <p class="alert-watch-status" id="alertWatchStatus" role="status" aria-live="polite">브라우저 알림 권한: 확인 중 · 감시 0개 · 탭을 닫으면 감시가 멈춥니다 · 주문을 실행하지 않습니다</p>
               <div class="alert-persist" id="alertPersistNote">
                 <span class="ap-badge">지속성</span>
-                <p>알림 조건은 <b>이 브라우저(localStorage)에만 저장</b>되고, 탭을 열어 둘 때만 감시해요. 다른 기기·닫은 탭에서도 쓰려면 <b>조건 링크</b>로 저장·공유하세요 — 링크를 열면 조건이 복원돼요.</p>
+                <p>알림 조건은 <b>이 브라우저(localStorage)에만 저장</b>되고, 탭을 열어 둘 때만 감시해요. 안드로이드 Chrome은 서비스워커 알림(showNotification)으로 표시합니다. 다른 기기·닫은 탭에서도 쓰려면 <b>조건 링크</b>로 저장·공유하세요 — 링크를 열면 조건이 복원돼요.</p>
               </div>
               <div class="alert-share">
                 <button class="mini-btn" id="alertShareBtn" type="button" aria-label="현재 등록된 알림 조건을 담은 링크 복사">🔗 알림 조건 링크 복사</button>
@@ -475,7 +580,7 @@
           <div id="calcPos">
             <div class="tr-grid">
               <div class="tr-card">
-                <div class="tr-card-head"><h3>입력 <em>시드 → 손실 한도 → 진입 → 손절 → 목표</em></h3></div>
+                <div class="tr-card-head"><h3>입력 <em>시드 → 손실 한도 → 진입 → 하한 → 상한</em></h3></div>
                 <div class="field-row">
                   <label for="cpSeed">투자 시드 (원)</label>
                   <input id="cpSeed" type="number" inputmode="numeric" min="0" step="10000" value="1000000" autocomplete="off">
@@ -492,7 +597,7 @@
                   </div>
                 </div>
                 <div class="field-row">
-                  <label for="cpStop">손절가</label>
+                  <label for="cpStop">하한 가격(손절 가정)</label>
                   <div class="field-with-btn">
                     <input id="cpStop" type="number" inputmode="decimal" min="0" step="any" autocomplete="off">
                     <button class="mini-btn" id="cpStopAtr" type="button">ATR 1.5×</button>
@@ -503,7 +608,7 @@
                   </div>
                 </div>
                 <div class="field-row">
-                  <label for="cpTarget">목표가</label>
+                  <label for="cpTarget">상한 가격(목표 가정)</label>
                   <div class="field-with-btn">
                     <input id="cpTarget" type="number" inputmode="decimal" min="0" step="any" autocomplete="off">
                     <button class="mini-btn" data-pivot-fill="cpTarget" data-pivot="r1" type="button">피벗 R1</button>
@@ -513,7 +618,7 @@
                     <button class="mini-btn" data-pct-fill="cpTarget" data-pct="4" type="button">+4%</button>
                   </div>
                 </div>
-                <p class="tr-hint">수수료는 업비트 원화 0.05%를 매수·매도 양쪽(왕복 0.1%)에 반영합니다. ATR·피벗은 지금 차트의 시간봉 기준입니다.</p>
+                <p class="tr-hint">수수료는 업비트 원화 0.05%를 매수·매도 양쪽(왕복 0.1%)에 반영합니다. ATR·피벗은 지금 차트의 시간봉 기준입니다. 계산 결과는 참고용 예시이며 주문을 실행하지 않습니다.</p>
               </div>
               <div class="tr-card result-card" id="cpResult"></div>
             </div>
@@ -542,7 +647,7 @@
                     <button class="mini-btn" data-fill-price="caPrice" type="button">현재가</button>
                   </div>
                 </div>
-                <p class="tr-hint">추가 수량은 금액 ÷ 매수가로 계산합니다. 기존 보유가 없으면 신규 매수 기준으로 계산합니다.</p>
+                <p class="tr-hint">추가 수량은 금액 ÷ 매수가로 계산합니다. 기존 보유가 없으면 신규 매수 기준으로 계산합니다. 계산 결과는 참고용이며 주문을 실행하지 않습니다.</p>
               </div>
               <div class="tr-card result-card" id="caResult"></div>
             </div>
@@ -557,13 +662,17 @@
                 <h3>호가 10단계 <em id="bookCoin">BTC 비트코인</em></h3>
                 <span class="tr-live" id="bookState" data-state="idle">대기</span>
               </div>
-              <div class="book" id="orderbook"></div>
-              <p class="tr-hint">막대는 호가 잔량 크기입니다. 위쪽이 매도(파랑), 아래쪽이 매수(빨강). 업비트 WebSocket으로 실시간 수신하고, 연결이 막히면 5초 REST 조회로 대체합니다.</p>
+              <p class="book-state-detail" id="bookStateDetail">호가 패널을 열면 상태와 마지막 수신 시각을 표시합니다.</p>
+              <div class="book-wrap">
+                <div class="book" id="orderbook"></div>
+                <div class="book-stale" id="bookStale" hidden></div>
+              </div>
+              <p class="tr-hint">막대는 호가 잔량 크기입니다. 위쪽이 매도(파랑), 아래쪽이 매수(빨강). 업비트 WebSocket 연결을 먼저 시도하고, 연결이 막히면(요청 한도 등) 빗썸 공개 호가·체결로 대체해 5초마다 표시합니다.</p>
             </div>
             <div class="tr-card">
               <div class="tr-card-head">
                 <h3>잔량 · 체결강도</h3>
-                <span class="tr-asof" id="bookAsOf">업비트 공개 API</span>
+                <span class="tr-asof" id="bookAsOf">호가·체결 대기</span>
               </div>
               <div class="book-summary" id="bookSummary"></div>
               <h3 class="tape-title">최근 체결</h3>
@@ -634,123 +743,130 @@
     </section>
 
     <!-- 가상자산 세금 안내 -->
-    <section class="panel tax-panel" id="taxPanel" aria-label="가상자산 세금 안내">
+    <section class="panel tax-panel" id="taxPanel" data-mobile-view="trade" aria-label="가상자산 세금 안내">
       <div class="panel-head">
         <div>
           <h2>가상자산 세금 안내 <span class="badge-soft">2029.1.1 시행</span></h2>
-          <p class="panel-sub">2026.12.2 소득세법 개정으로 과세가 2년 추가 유예됐어요 · <b>2029년 1월 1일</b> 이후 양도·교환 분부터 적용</p>
+          <p class="panel-sub">2026.12.2 소득세법 개정으로 과세가 2년 추가 유예 · <b>2029년 1월 1일</b> 이후 양도·교환 분부터 적용 · 기준일 2026-12-24</p>
         </div>
       </div>
-      <div class="tax-grid">
-        <div class="tax-facts">
-          <div class="tax-fact"><span>시행일</span><b>2029.1.1</b><em>이후 양도·교환·대체 분</em></div>
-          <div class="tax-fact"><span>기본공제</span><b>연 250만원</b><em>개인별 · 이월 불가</em></div>
-          <div class="tax-fact"><span>세율</span><b>22%</b><em>소득세 20% + 지방세 2%</em></div>
-          <div class="tax-fact"><span>손실 이월</span><b>3년</b><em>다음 해부터 3년간 공제</em></div>
-          <div class="tax-fact"><span>신고·납부</span><b>다음 해 5월</b><em>5월 1~31일 홈택스</em></div>
-          <div class="tax-fact"><span>과세 대상</span><b>국내·해외 모두</b><em>가상자산 간 교환도 포함</em></div>
-        </div>
-        <div class="tax-calc tr-card">
-          <div class="tr-card-head"><h3>간이 세금 계산기</h3></div>
-          <div class="field-row">
-            <label for="taxProfit">연간 양도차익 <small>원</small></label>
-            <div class="field-with-btn">
-              <input id="taxProfit" type="number" inputmode="numeric" min="0" step="10000" placeholder="예: 10000000" autocomplete="off" aria-label="연간 가상자산 양도차익 (원)">
-              <button class="mini-btn" id="taxClearBtn" type="button" aria-label="세금 계산기 입력 지우기">지우기</button>
+      <details class="fold-mobile" id="taxFold" open>
+        <summary>가상자산 세금 안내 · 간이 계산기 펼치기</summary>
+        <div class="tax-grid">
+          <div class="tax-facts">
+            <div class="tax-fact"><span>시행일</span><b>2029.1.1</b><em>이후 양도·교환·대체 분</em></div>
+            <div class="tax-fact"><span>기본공제</span><b>연 250만원</b><em>개인별 · 이월 불가</em></div>
+            <div class="tax-fact"><span>세율</span><b>22%</b><em>소득세 20% + 지방세 2%</em></div>
+            <div class="tax-fact"><span>손실 이월</span><b>3년</b><em>다음 해부터 3년간 공제</em></div>
+            <div class="tax-fact"><span>신고·납부</span><b>다음 해 5월</b><em>5월 1~31일 홈택스</em></div>
+            <div class="tax-fact"><span>과세 대상</span><b>국내·해외 모두</b><em>가상자산 간 교환도 포함</em></div>
+          </div>
+          <div class="tax-calc tr-card">
+            <div class="tr-card-head"><h3>간이 세금 계산기 <em>참고용 예시</em></h3></div>
+            <div class="field-row">
+              <label for="taxProfit">연간 양도차익 <small>원</small></label>
+              <div class="field-with-btn">
+                <input id="taxProfit" type="number" inputmode="numeric" min="0" step="10000" placeholder="예: 10000000" autocomplete="off" aria-label="연간 가상자산 양도차익 (원)">
+                <button class="mini-btn" id="taxClearBtn" type="button" aria-label="세금 계산기 입력 지우기">지우기</button>
+              </div>
             </div>
+            <div class="field-row">
+              <label for="taxLoss">이월 공제 손실 <small>선택 · 원</small></label>
+              <input id="taxLoss" type="number" inputmode="numeric" min="0" step="10000" placeholder="없으면 비워 두세요" autocomplete="off" aria-label="이월 공제할 손실 (원)">
+            </div>
+            <p class="tax-result" id="taxOut" role="status" aria-live="polite">양도차익을 넣으면 예상 세금을 계산해요.</p>
+            <p class="tr-hint">양도차익 = 팔 때 가격 − 살 때 가격 − 거래 수수료 등 필요경비. 250만원 공제 후 22%를 곱한 간이 추정이며 <b>예시·참고용(세무사 확인 권장)</b>입니다. 해외 거래소·에어드랍·스테이킹 등 세부 과세 이벤트는 다루지 않습니다. 근거: 2026.12.2 소득세법 개정(국회예산정책처·기획재정부 자료) · 공식 안내: <a href="https://www.nts.go.kr" target="_blank" rel="noopener noreferrer">국세청</a>, <a href="https://www.moef.go.kr" target="_blank" rel="noopener noreferrer">기획재정부</a>. 입법이 바뀌면 달라질 수 있으니 신고 전 홈택스·세무사 안내를 확인하세요.</p>
           </div>
-          <div class="field-row">
-            <label for="taxLoss">이월 공제 손실 <small>선택 · 원</small></label>
-            <input id="taxLoss" type="number" inputmode="numeric" min="0" step="10000" placeholder="없으면 비워 두세요" autocomplete="off" aria-label="이월 공제할 손실 (원)">
-          </div>
-          <p class="tax-result" id="taxOut" role="status" aria-live="polite">양도차익을 넣으면 예상 세금을 계산해요.</p>
-          <p class="tr-hint">양도차익 = 팔 때 가격 − 살 때 가격 − 거래 수수료 등 필요경비. 250만원 공제 후 22%를 곱한 간이 추정이에요. 금융투자소득세 전환 등 입법이 바뀌면 달라질 수 있으니 신고 전 홈택스·세무사 안내를 확인하세요.</p>
         </div>
-      </div>
+      </details>
     </section>
 
     <script>
-(function () {
-  var p = document.getElementById('taxProfit');
-  var l = document.getElementById('taxLoss');
-  var out = document.getElementById('taxOut');
-  var clr = document.getElementById('taxClearBtn');
-  if (!p || !out) return;
-  function fmt(n) { return Math.round(n).toLocaleString('ko-KR') + '원'; }
-  function calc() {
-    var profit = Math.max(0, Number(p.value) || 0);
-    var loss = Math.max(0, Number(l ? l.value : 0) || 0);
-    if (!profit && !loss) { out.textContent = '양도차익을 넣으면 예상 세금을 계산해요.'; out.className = 'tax-result'; return; }
-    var net = Math.max(0, profit - loss);
-    var base = Math.max(0, net - 2500000);
-    var tax = Math.round(base * 0.22);
-    var local = Math.round(base * 0.02);
-    if (base <= 0) {
-      out.innerHTML = '이월 손실 공제 후 양도차익 ' + fmt(net) + ' → 기본공제 250만원 이하라 <b>세금 0원</b>';
-      out.className = 'tax-result ok';
-      return;
-    }
-    out.innerHTML = '과세표준 <b>' + fmt(base) + '</b> × 22% = 예상 세금 <b>' + fmt(tax) + '</b> <small>(소득세 ' + fmt(tax - local) + ' + 지방세 ' + fmt(local) + ')</small> · 세후 실수령 <b>' + fmt(profit - tax) + '</b>';
-    out.className = 'tax-result';
-  }
-  p.addEventListener('input', calc);
-  if (l) l.addEventListener('input', calc);
-  if (clr) clr.addEventListener('click', function () { p.value = ''; if (l) l.value = ''; calc(); p.focus(); });
-})();
-</script>
-<!-- 선물·청산 현황 -->
-    <section class="panel futures" id="futuresPanel" aria-label="선물·청산 현황">
+    (function () {
+      var p = document.getElementById('taxProfit');
+      var l = document.getElementById('taxLoss');
+      var out = document.getElementById('taxOut');
+      var clr = document.getElementById('taxClearBtn');
+      if (!p || !out) return;
+      function fmt(n) { return Math.round(n).toLocaleString('ko-KR') + '원'; }
+      function calc() {
+        var profit = Math.max(0, Number(p.value) || 0);
+        var loss = Math.max(0, Number(l ? l.value : 0) || 0);
+        if (!profit && !loss) { out.textContent = '양도차익을 넣으면 예상 세금을 계산해요.'; out.className = 'tax-result'; return; }
+        var net = Math.max(0, profit - loss);
+        var base = Math.max(0, net - 2500000);
+        var tax = Math.round(base * 0.22);
+        var local = Math.round(base * 0.02);
+        if (base <= 0) {
+          out.innerHTML = '이월 손실 공제 후 양도차익 ' + fmt(net) + ' → 기본공제 250만원 이하라 <b>세금 0원</b> <small>· 예시 추정</small>';
+          out.className = 'tax-result ok';
+          return;
+        }
+        out.innerHTML = '과세표준 <b>' + fmt(base) + '</b> × 22% = 예상 세금 <b>' + fmt(tax) + '</b> <small>(소득세 ' + fmt(tax - local) + ' + 지방세 ' + fmt(local) + ')</small> · 세후 실수령 <b>' + fmt(profit - tax) + '</b> <small>· 예시 추정(세무사 확인 권장)</small>';
+        out.className = 'tax-result';
+      }
+      p.addEventListener('input', calc);
+      if (l) l.addEventListener('input', calc);
+      if (clr) clr.addEventListener('click', function () { p.value = ''; if (l) l.value = ''; calc(); p.focus(); });
+    })();
+    </script>
+
+    <!-- 선물·청산 현황 -->
+    <section class="panel futures" id="futuresPanel" data-mobile-view="analysis" aria-label="선물·청산 현황">
       <div class="panel-head fut-head">
         <div>
           <h2>선물 · 청산 현황</h2>
-          <p class="panel-sub">OKX 무기한 선물 공개 데이터 · <b id="futUpdated">불러오는 중</b></p>
+          <p class="panel-sub">OKX 무기한 선물 공개 데이터 · <b id="futUpdated">패널이 보일 때 불러옵니다</b></p>
         </div>
         <div class="fut-links">
           <a class="mini-btn" href="https://www.coinglass.com/LiquidationData" target="_blank" rel="noopener noreferrer">코인글래스 청산 히트맵 ↗</a>
           <a class="mini-btn" href="https://coinank.com/liquidation" target="_blank" rel="noopener noreferrer">코인안크 청산 ↗</a>
         </div>
       </div>
-      <div class="fut-grid">
-        <div class="fut-card">
-          <div class="fut-card-head"><h3>선물 지표</h3><span class="badge-soft" id="futSymbol">BTC</span></div>
-          <div class="fut-kpi">
-            <span>펀딩비 (8시간)</span>
-            <b id="futFundingRate">—</b>
-            <em id="futFundingNote">OKX USDT 무기한</em>
+      <details class="fold-mobile" id="futuresFold" open>
+        <summary>선물 · 청산 현황 펼치기</summary>
+        <div class="fut-grid">
+          <div class="fut-card">
+            <div class="fut-card-head"><h3>선물 지표</h3><span class="badge-soft" id="futSymbol">BTC</span></div>
+            <div class="fut-kpi">
+              <span>펀딩비 (OKX 8시간 주기)</span>
+              <b id="futFundingRate">—</b>
+              <em id="futFundingNote">OKX USDT 무기한</em>
+            </div>
+            <div class="fut-kpi">
+              <span>미결제약정</span>
+              <b id="futOi">—</b>
+              <em id="futOiNote">OKX USDT 무기한</em>
+            </div>
+            <div class="fut-kpi">
+              <span>프리미엄 (선물−현물)</span>
+              <b id="futPremium">—</b>
+              <em>OKX 펀딩 기준가 괴리</em>
+            </div>
           </div>
-          <div class="fut-kpi">
-            <span>미결제약정</span>
-            <b id="futOi">—</b>
-            <em id="futOiNote">OKX USDT 무기한</em>
+          <div class="fut-card">
+            <div class="fut-card-head"><h3>최근 1시간 청산 주문</h3><span class="fut-coins" id="futCoins">BTC·ETH·SOL·XRP·DOGE</span></div>
+            <div class="fut-split">
+              <div class="fut-side down"><span>롱 청산</span><b id="futLongUsd">—</b><em id="futLongCnt">—</em></div>
+              <div class="fut-side up"><span>숏 청산</span><b id="futShortUsd">—</b><em id="futShortCnt">—</em></div>
+            </div>
+            <div class="fut-bar" aria-hidden="true"><i id="futLongBar"></i><u id="futShortBar"></u></div>
+            <p class="hint" id="futSummaryNote">OKX 청산 주문(체결) 기준입니다. 거래소 전체 합산이 아닙니다.</p>
           </div>
-          <div class="fut-kpi">
-            <span>프리미엄 (선물−현물)</span>
-            <b id="futPremium">—</b>
-            <em>OKX 펀딩 기준가 괴리</em>
+          <div class="fut-card fut-feed-card">
+            <div class="fut-card-head"><h3>대량 청산 피드</h3><span class="fut-coins">금액순</span></div>
+            <ol class="fut-feed" id="futFeed"><li class="fut-empty">패널이 화면에 보일 때 불러옵니다.</li></ol>
           </div>
         </div>
-        <div class="fut-card">
-          <div class="fut-card-head"><h3>최근 1시간 청산</h3><span class="fut-coins" id="futCoins">BTC·ETH·SOL·XRP·DOGE</span></div>
-          <div class="fut-split">
-            <div class="fut-side down"><span>롱 청산</span><b id="futLongUsd">—</b><em id="futLongCnt">—</em></div>
-            <div class="fut-side up"><span>숏 청산</span><b id="futShortUsd">—</b><em id="futShortCnt">—</em></div>
-          </div>
-          <div class="fut-bar" aria-hidden="true"><i id="futLongBar"></i><u id="futShortBar"></u></div>
-          <p class="hint" id="futSummaryNote">OKX 청산 주문(체결) 기준입니다. 거래소 전체 합산이 아닙니다.</p>
-        </div>
-        <div class="fut-card fut-feed-card">
-          <div class="fut-card-head"><h3>대량 청산 피드</h3><span class="fut-coins">금액순</span></div>
-          <ol class="fut-feed" id="futFeed"><li class="fut-empty">불러오는 중…</li></ol>
-        </div>
-      </div>
+      </details>
     </section>
 
     <!-- 하단: 스캐너 -->
-    <section class="panel scanner" id="scannerPanel" aria-label="마켓 스캐너">
+    <section class="panel scanner" id="scannerPanel" data-mobile-view="market" aria-label="마켓 스캐너">
       <div class="panel-head scanner-head">
         <div>
           <h2>마켓 스캐너</h2>
-          <p class="panel-sub">업비트 원화 시세 · 기술적 지표는 <b id="scannerBasis">빗썸 일봉</b> 기준</p>
+          <p class="panel-sub">시세 기준 <b id="scannerQuoteBasis">빗썸</b> · 기술적 지표는 <b id="scannerBasis">빗썸 일봉</b> 기준 · 지표는 표가 보일 때 불러옵니다</p>
         </div>
         <div class="scanner-tools">
           <div class="seg small" id="scannerTf" role="tablist" aria-label="지표 시간봉">
@@ -772,7 +888,7 @@
         <div class="radar-head">
           <div class="radar-title">
             <h3>시장 레이더</h3>
-            <span class="radar-note" id="radarNote">업비트 원화 전체 · 24h 거래대금 1억 이상</span>
+            <span class="radar-note" id="radarNote">원화 전체 · 24h 거래대금 1억 이상</span>
           </div>
           <div class="seg small" id="radarTabs" role="tablist" aria-label="랭킹 기준">
             <button data-rank="all" class="active" role="tab" aria-selected="true">전체</button>
@@ -796,50 +912,98 @@
           </div>
         </div>
       </div>
-      <div class="table-scroll">
-        <table class="scanner-table" id="scannerTable">
-          <thead>
-            <tr>
-              <th class="th-star" aria-label="관심"></th>
-              <th data-sort="symbol" class="sortable">종목</th>
-              <th data-sort="price" class="sortable num">현재가 (KRW)</th>
-              <th data-sort="change" class="sortable num">24h</th>
-              <th data-sort="value" class="sortable num">24h 거래대금</th>
-              <th data-sort="kimchi" class="sortable num">김치프리미엄</th>
-              <th data-sort="rsi" class="sortable num">RSI(14)</th>
-              <th data-sort="trend" class="sortable">이동평균 추세</th>
-              <th data-sort="volratio" class="sortable num">거래량 비율</th>
-              <th class="th-spark">24h 흐름</th>
-            </tr>
-          </thead>
-          <tbody id="scannerBody"></tbody>
-        </table>
-      </div>
-      <p class="table-note" id="scannerNote">업비트 원화 마켓 303개 중 관심종목을 표시합니다. 검색으로 원하는 코인을 추가하세요.</p>
+      <details class="fold-mobile" id="scannerFold" open>
+        <summary>관심종목 지표 표 펼치기 <em id="scannerFoldCount"></em></summary>
+        <div class="table-scroll">
+          <table class="scanner-table" id="scannerTable">
+            <thead>
+              <tr>
+                <th class="th-star" aria-label="관심"></th>
+                <th data-sort="symbol" class="sortable">종목</th>
+                <th data-sort="price" class="sortable num">현재가 (KRW)</th>
+                <th data-sort="change" class="sortable num">24h</th>
+                <th data-sort="value" class="sortable num">24h 거래대금</th>
+                <th data-sort="kimchi" class="sortable num">김치프리미엄</th>
+                <th data-sort="rsi" class="sortable num">RSI(14)</th>
+                <th data-sort="trend" class="sortable">이동평균 추세</th>
+                <th data-sort="volratio" class="sortable num">거래량 비율</th>
+                <th class="th-spark">최근 흐름</th>
+              </tr>
+            </thead>
+            <tbody id="scannerBody"></tbody>
+          </table>
+        </div>
+        <p class="table-note" id="scannerNote">관심종목을 표시합니다. 검색으로 원하는 코인을 추가하세요.</p>
+      </details>
+    </section>
+
+    <!-- 정적 본문: 사용법 · 계산식 · 출처 · 한계 · FAQ -->
+    <section class="panel guide" id="guidePanel" data-mobile-view="market" aria-label="사용법과 데이터 안내">
+      <details class="fold-mobile" id="guideFold" open>
+        <summary>코인 터미널 사용법 · 데이터 안내 · 자주 묻는 질문 펼치기</summary>
+        <div class="guide-body">
+          <h2>코인 터미널 — 사용법과 데이터 안내</h2>
+          <p>코인 터미널은 국내 거래소의 공개 시세 데이터를 가공해 <b>원화 시세·김치프리미엄·기술적 지표·시장 심리</b>를 한 화면에서 보여 주는 무료 정보 대시보드입니다. 회원가입과 로그인이 없고, 거래소 계정이나 API 키를 요구하지 않으며, 실제 주문 기능도 없습니다. 관심종목·가격 알림·보유 기록은 서버가 아니라 이 브라우저(localStorage)에만 저장됩니다.</p>
+
+          <h3>무엇을 보여 주나요</h3>
+          <p>첫 화면에는 비트코인(BTC)·이더리움(ETH) 시세, BTC 김치프리미엄, 공포·탐욕 지수, 원화 마켓 상승/하락 종목 수, BTC 도미넌스, 전체 시가총액, USD/KRW 환율이 나옵니다. 관심종목을 누르면 차트와 지표 요약이 그 종목으로 바뀌고, 아래 '마켓 스캐너'는 원화 마켓 전체의 거래대금·급등·급락 순위와 관심종목 지표를 보여 줍니다. '매매 도구' 탭에는 가격 도달 알림, 손익비·물타기 계산기, 호가·체결, 보유 평단·매매 일지가 있습니다. 모바일에서는 화면 아래 네 개의 탭(시세·차트·지표·매매)으로 화면을 전환합니다.</p>
+
+          <h3>데이터 출처와 갱신 방식</h3>
+          <p>국내 시세와 캔들은 <b>빗썸 공개 API</b>를 1순위로 사용하고, 설정에서 기준 거래소를 '업비트'로 바꾸면 업비트 공개 API를 사용합니다. 업비트는 개발자센터 정책상 브라우저(Origin 헤더 포함)에서 시세 REST·WebSocket을 10초에 1회만 허용하므로, 이 화면은 업비트 호출을 필요한 만큼만 10초 간격으로 보내고 나머지는 빗썸 데이터로 채웁니다. 해외 달러 가격은 CoinGecko(일괄) → Coinbase(개별) → 업비트 USDT 순으로 대체하며, 전체 시가총액·BTC 도미넌스는 CoinGecko, USD/KRW 환율은 open.er-api.com, 공포·탐욕 지수는 Alternative.me, 선물·청산 요약은 OKX 공개 API에서 가져옵니다.</p>
+          <p>화면 상단의 상태 배지는 데이터 상태를 <b>정상·지연·대체·오프라인</b> 4단계로 표시합니다. 배지를 누르면 모듈별 실제 출처, 마지막 갱신 시각, 대체 여부와 각 API의 요청 상태를 확인할 수 있습니다. '실시간'이라는 표현은 업비트 WebSocket으로 호가·체결을 직접 받고 있을 때만 사용합니다. 시세는 약 10초, 차트는 30초~5분, 해외 가격·환율은 1~60분, 전체 시장·심리 지수는 12~30분 주기로 갱신되며 브라우저 캐시를 함께 사용합니다.</p>
+
+          <h3>지표 계산식</h3>
+          <p>RSI(14)는 Wilder 방식으로 평균 상승 폭과 평균 하락 폭의 비율을 0~100으로 나타냅니다. MACD는 EMA(12)·EMA(26)의 차이와 그 9기간 EMA 시그널, 히스토그램으로 계산합니다. 볼린저밴드는 20봉 단순이동평균 ± 2×모집단 표준편차이고, %B는 밴드 안에서 현재가의 위치, 밴드폭은 밴드 상·하한 폭의 비율입니다. ATR(14)은 True Range의 14기간 평균, 스토캐스틱 RSI는 RSI(14)를 14구간으로 정규화한 %K를 3봉 평활하고 다시 3봉 평활해 %D를 구합니다(14·14·3·3). 피벗은 직전 확정봉의 고가·저가·종가로 P=(H+L+C)/3, R1=2P−L, S1=2P−H, R2=P+(H−L), S2=P−(H−L)를 계산합니다. 거래량 비율은 현재 거래량을 20봉 평균과 비교한 배수이며, 멀티 타임프레임 추세는 1시간·4시간·일봉·주봉 이동평균 배열로 판정합니다.</p>
+
+          <h3>읽는 법과 한계</h3>
+          <p>기술적 지표는 모두 과거 가격·거래량에서 계산한 <b>후행 지표</b>이며 미래 가격을 예측하지 못합니다. 과매도·과매수 구간은 추세가 강하면 오래 이어질 수 있습니다. 공포·탐욕 지수는 전체 시장 심리로 모든 종목에 동일하게 적용됩니다. 김치프리미엄은 국내 기준 거래소 원화가를 해외 USD(또는 USDT) 가격 × 환율과 비교한 값으로, 수수료·전송 비용·슬리피지를 반영하지 않은 참고용 괴리율입니다. 시세·해외가·환율 중 하나라도 기준 시각이 오래되면 숫자 대신 '지연'으로 표시해 오래된 값이 새 값처럼 보이지 않게 합니다. 모든 수치는 지연·누락·오류가 있을 수 있으니 실제 거래·세금 판단 전에는 반드시 거래소 공식 화면과 원문 자료를 확인하세요.</p>
+
+          <h3>자주 하는 오해</h3>
+          <p>① '업비트 앱과 가격이 다르다' — 기준 거래소(기본 빗썸)와 요청 시점이 다르기 때문이며, 설정에서 기준 거래소를 업비트로 바꿀 수 있습니다. ② 'RSI 30이면 매수 신호' — 아닙니다. 지표 요약은 자동 계산된 상태 설명이며 매매 신호가 아닙니다. ③ '알림이 오면 자동으로 주문된다' — 알림은 가격 도달 안내일 뿐 주문을 실행하지 않습니다. ④ '김프가 높으면 수익이 난다' — 수수료·전송 비용·세금·입출금 제한을 반영하지 않았고 차익거래를 권유하지 않습니다.</p>
+
+          <h3>운영자 · 문의 · 오류 제보</h3>
+          <p>운영: 하상욱(개인 운영, 생활 도구 모음). 회사나 기관이 아니며 거래소와 제휴 관계가 없습니다. 데이터 오류·계산 오류를 발견하면 <a href="https://github.com/sw391011-png/sw391011-png.github.io/issues/new" target="_blank" rel="noopener noreferrer">GitHub 이슈</a>(종목·시각·화면 캡처 포함) 또는 <a href="/contact.html">문의 페이지</a>로 알려 주세요. 확인 후 수정하고 변경 내용을 남깁니다. 기준일·마지막 검토: 2026-12-24.</p>
+
+          <h3 id="faq">자주 묻는 질문</h3>
+          <div class="faq-list">
+            <article class="faq-item"><h4>김치프리미엄(김프)은 왜 생기나요?</h4><p>국내 거래소의 원화 가격이 해외 달러 가격에 환율을 곱한 값보다 높게 거래될 때 이를 김치프리미엄이라고 합니다. 국내 수요가 커지거나 해외로 코인을 옮기기 어려운 시기(입출금 제한, 환전·송금 규제)에 커지는 경향이 있습니다. 반대로 국내 가격이 더 낮으면 역프리미엄이라고 합니다. 이 화면의 김프는 수수료와 전송 비용을 반영하지 않은 참고용 괴리율입니다.</p></article>
+            <article class="faq-item"><h4>화면에 보이는 가격이 업비트 앱과 다른 이유는 무엇인가요?</h4><p>이 화면은 기본적으로 빗썸 공개 시세를 1순위로 쓰고, 설정에서 기준 거래소를 업비트로 바꿀 수 있습니다. 업비트는 브라우저에서 Origin 헤더가 있는 요청을 10초에 1번만 허용하기 때문에 같은 순간의 업비트 체결가와 몇 초 차이가 날 수 있습니다. 또한 표시 가격은 거래소 공개 API의 현재가이며 실제 주문은 거래소 공식 화면에서 이뤄집니다.</p></article>
+            <article class="faq-item"><h4>데이터는 얼마나 자주 갱신되나요? 실시간인가요?</h4><p>시세는 빗썸 전체 시세를 약 10초마다, 차트는 시간봉 기준 30초에서 5분마다 갱신합니다. 업비트 직접 호출은 정책상 10초당 1회 한도 안에서만 사용합니다. 그래서 이 화면은 실시간이 아니라 데이터 상태를 정상·지연·대체·오프라인 4단계로 표시합니다. 호가 패널에서 업비트 WebSocket이 연결되면 그때만 실시간(WebSocket)이라고 표시합니다.</p></article>
+            <article class="faq-item"><h4>RSI가 30 이하면 매수해야 하나요?</h4><p>아닙니다. RSI 30 이하는 최근 하락 폭이 컸다는 의미일 뿐, 가격이 더 내려갈 수 있는 구간이기도 합니다. 지표 요약은 자동 계산된 상태 설명이며 매수·매도 신호가 아닙니다. 추세·거래량·변동성을 함께 보고 판단 기준으로만 참고하세요.</p></article>
+            <article class="faq-item"><h4>가격 알림은 왜 오지 않나요?</h4><p>알림은 관심종목·보유·알림에 등록된 종목을 10초마다 확인해 도달하면 알려 줍니다. 브라우저 알림 권한이 허용이어야 하고, 탭을 닫으면 감시가 멈춥니다. 안드로이드 Chrome은 서비스워커 알림(showNotification)으로 표시하며, 화면 알림과 소리는 탭이 열려 있을 때 동작합니다. 알림은 가격 도달 안내일 뿐 주문을 실행하지 않습니다.</p></article>
+            <article class="faq-item"><h4>가상자산 세금은 언제부터 내나요?</h4><p>2026년 12월 2일 소득세법 개정으로 과세가 2년 더 유예되어 2029년 1월 1일 이후 양도·교환 분부터 적용됩니다. 개인 기본공제 연 250만 원, 세율 22%(소득세 20% + 지방세 2%), 손실 이월공제 3년이 적용될 예정입니다. 세금 안내·계산기는 기준일 2026-12-24 기준 참고용이며, 신고 전 국세청·세무사 안내를 확인하세요. (<a href="https://www.nts.go.kr" target="_blank" rel="noopener noreferrer">국세청</a>, <a href="https://www.moef.go.kr" target="_blank" rel="noopener noreferrer">기획재정부</a>)</p></article>
+            <article class="faq-item"><h4>데이터 출처는 어디인가요?</h4><p>국내 시세·캔들은 빗썸 공개 API를 1순위로, 업비트 공개 API를 설정 선택과 대체용으로 씁니다. 해외 달러 가격은 CoinGecko·Coinbase, 전체 시장 시가총액·도미넌스는 CoinGecko(요청 한도 시 CoinPaprika 대체), 환율은 open.er-api.com, 공포·탐욕 지수는 Alternative.me, 선물·청산은 OKX 공개 API를 사용합니다. 각 패널과 상단 상태 배지에서 실제 출처와 기준 시각을 확인할 수 있습니다.</p></article>
+            <article class="faq-item"><h4>무료인가요? 회원가입이 필요한가요?</h4><p>무료이며 회원가입·로그인이 필요 없습니다. 거래소 계정 로그인이나 API 키를 요구하지 않습니다. 관심종목·알림·보유 기록은 서버로 보내지 않고 이 브라우저(localStorage)에만 저장되며, 설정에서 초기화할 수 있습니다.</p></article>
+            <article class="faq-item"><h4>김치프리미엄은 어떻게 계산하나요?</h4><p>김프 = (국내 기준 거래소 원화가 ÷ (해외 USD 가격 × USD/KRW 환율) − 1) × 100입니다. 해외 가격은 CoinGecko(없으면 Coinbase, 최후 업비트 USDT)를 쓰고, USDT 기준이면 그 태그를 붙입니다. 시세·해외가·환율 중 하나라도 기준 시각이 오래되면 숫자 대신 지연으로 표시합니다. 수수료·전송 비용은 반영하지 않았습니다.</p></article>
+            <article class="faq-item"><h4>가격·지표가 실제 거래와 다르거나 오류가 의심될 때는?</h4><p>이 화면은 공개 API 데이터를 가공한 참고용 도구이므로 지연·누락·오류가 있을 수 있습니다. 거래·세금 판단 전에는 반드시 거래소 공식 화면과 원문 자료를 확인하세요. 오류를 발견하면 GitHub 이슈(종목·시각·화면 캡처 포함)나 문의 페이지로 알려 주시면 확인 후 수정합니다.</p></article>
+          </div>
+        </div>
+      </details>
     </section>
   </main>
 
-  <footer class="footer">
+  <footer class="footer" data-mobile-view="market">
     <p class="disclaimer">
-      <b>투자 유의</b> 본 서비스는 공개 시세 데이터를 가공한 <b>정보 제공용 도구</b>이며, 특정 코인의 매수·매도를 권유하지 않습니다.
+      <b>투자 유의</b> 본 서비스는 공개 시세 데이터를 가공한 <b>정보 제공용 도구</b>이며, 투자 자문·유사투자자문이 아니고 특정 코인의 매수·매도를 권유하지 않습니다.
       모든 지표는 후행적이며 미래 가격을 예측하지 못합니다. 표시된 가격·지표에는 지연이나 오류가 있을 수 있으니
       실제 거래 전 거래소 공식 화면을 확인하세요. 투자 판단과 그 결과는 이용자 본인에게 있습니다.
     </p>
-    <p class="sources" id="sources">데이터: 업비트 · 빗썸 · CoinGecko(해외가·전체 시장) · Coinbase · OKX(선물·청산) · open.er-api.com · Alternative.me</p>
-    <p class="rk-crosslink" style="margin:12px 0 0;font-size:13px;line-height:1.5"><a href="/rankingking/" style="color:inherit;text-decoration:underline">🏆 오늘 17개 쇼핑몰에서 제일 많이 팔린 상품 — 랭킹킹</a></p>
+    <p class="sources" id="sources">출처: <a href="https://www.bithumb.com" target="_blank" rel="noopener noreferrer">빗썸</a> · <a href="https://www.upbit.com" target="_blank" rel="noopener noreferrer">업비트</a> · <a href="https://www.coingecko.com" target="_blank" rel="noopener noreferrer">CoinGecko</a> (Cryptocurrency data by CoinGecko) · <a href="https://coinpaprika.com" target="_blank" rel="noopener noreferrer">CoinPaprika</a> · <a href="https://www.coinbase.com" target="_blank" rel="noopener noreferrer">Coinbase</a> · <a href="https://www.okx.com" target="_blank" rel="noopener noreferrer">OKX</a> · <a href="https://open.er-api.com" target="_blank" rel="noopener noreferrer">open.er-api.com</a> · <a href="https://alternative.me/crypto/fear-and-greed-index/" target="_blank" rel="noopener noreferrer">Alternative.me</a>. 명칭은 사실적 인용이며 제휴·후원이 아닙니다.</p>
+    <p class="footer-note">운영: 하상욱(개인 운영) · 데이터 오류 신고: <a href="https://github.com/sw391011-png/sw391011-png.github.io/issues/new" target="_blank" rel="noopener noreferrer">GitHub 이슈</a>(종목·시각·화면) · 문의: <a href="/contact.html">문의 페이지</a> · 마지막 검토 2026-12-24</p>
+    <p class="rk-crosslink" style="margin:12px 0 0;font-size:13px;line-height:1.5"><a href="/rankingking/" style="color:inherit;text-decoration:underline">🏆 오늘 쇼핑몰에서 제일 많이 팔린 상품 — 랭킹킹</a></p>
   </footer>
 
   <div class="statusbar" id="statusBar">
     <span id="statusUpdate">업데이트 —</span>
     <span class="sep">·</span>
-    <span id="statusSource">출처 업비트</span>
+    <span id="statusSource">출처 —</span>
     <span class="sep">·</span>
     <span id="statusAuto">자동 갱신 10초</span>
   </div>
 </div>
 
 <nav class="mobile-nav" aria-label="화면 전환">
-  <button data-view="scanner" class="active"><svg width="18" height="18"><use href="#i-grid"/></svg><span>시세</span></button>
+  <button data-view="market" class="active" aria-current="page"><svg width="18" height="18"><use href="#i-grid"/></svg><span>시세</span></button>
   <button data-view="chart"><svg width="18" height="18"><use href="#i-chart"/></svg><span>차트</span></button>
   <button data-view="analysis"><svg width="18" height="18"><use href="#i-pulse"/></svg><span>지표</span></button>
   <button data-view="trade"><svg width="18" height="18"><use href="#i-wallet"/></svg><span>매매</span></button>
@@ -860,7 +1024,22 @@
       <input type="search" id="searchInput" placeholder="코인 이름 또는 심볼 (예: 수이, SUI, 볼타)" autocomplete="off" spellcheck="false" aria-label="코인 이름 또는 심볼 검색">
     </div>
     <ul class="search-results" id="searchResults"></ul>
-    <p class="hint">업비트 원화(KRW) 마켓 기준입니다. 선택하면 관심종목에 추가되고 차트가 열립니다.</p>
+    <p class="hint">업비트 원화(KRW) 마켓 목록 기준입니다. 선택하면 관심종목에 추가되고 차트가 열립니다.</p>
+  </div>
+</div>
+
+<!-- 데이터 상태 시트 -->
+<div class="modal" id="statusModal" hidden>
+  <div class="modal-card wide" role="dialog" aria-modal="true" aria-labelledby="statusTitle">
+    <div class="modal-head">
+      <h2 id="statusTitle">데이터 상태 · 출처 · 기준 시각</h2>
+      <button class="icon-btn" data-close aria-label="닫기"><svg width="16" height="16"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="status-body">
+      <p class="status-note">이 브라우저에서 마지막으로 받은 데이터의 실제 출처와 기준 시각입니다. 정상·지연·대체·오프라인 4단계로 표시하며, '실시간'은 업비트 WebSocket 수신 중일 때만 사용합니다.</p>
+      <div class="status-list" id="statusList"></div>
+      <p class="status-disclaimer">참고용 데이터 · 투자 자문 아님 · 실제 거래 전 거래소 공식 화면 확인</p>
+    </div>
   </div>
 </div>
 
@@ -872,6 +1051,15 @@
       <button class="icon-btn" data-close aria-label="닫기"><svg width="16" height="16"><use href="#i-x"/></svg></button>
     </div>
     <div class="settings-body">
+      <div class="set-row">
+        <span>기준 거래소</span>
+        <div class="seg small" id="sourceSeg">
+          <button data-source-opt="auto" class="active">자동(빗썸 우선)</button>
+          <button data-source-opt="upbit">업비트</button>
+          <button data-source-opt="bithumb">빗썸</button>
+        </div>
+      </div>
+      <p class="set-hint">시세·차트·스캐너 지표를 같은 거래소 기준으로 맞춥니다. 업비트는 공식 정책(Origin 요청 10초당 1회)을 지켜 호출하므로 응답이 늦거나 한도에 걸리면 빗썸으로 대체하고 화면에 '대체'로 표시합니다.</p>
       <div class="set-row">
         <span>테마</span>
         <div class="seg small" id="themeSeg">
@@ -896,27 +1084,29 @@
         </div>
       </div>
       <div class="set-note">
-        <h3>계산 방식</h3>
+        <h3>계산 방식 · 데이터 안내</h3>
         <ul>
-          <li><b>시세</b> — 업비트 원화 마켓(실패 시 빗썸) 10초 갱신.</li>
-          <li><b>김치프리미엄</b> — (업비트 원화가 ÷ (해외 USD 가격 × USD/KRW 환율) − 1) × 100. 해외 가격은 CoinGecko 우선, 없으면 Coinbase, 그래도 없으면 업비트 USDT 마켓 환산(괴리율 성격)입니다.</li>
-          <li><b>기술적 지표</b> — 스캐너는 빗썸 캔들, 차트는 업비트 캔들 기준. RSI는 Wilder 방식, MACD는 EMA(12,26,9), 볼린저밴드는 20봉 단순이동평균 ± 2×모집단 표준편차입니다.</li>
+          <li><b>시세</b> — 기준 거래소(자동=빗썸) 공개 API 10초 갱신. 업비트는 Origin 요청 10초당 1회 한도를 지켜 선택·대체용으로만 호출합니다. 요청은 호스트별 간격·중복 제거·회로차단으로 관리합니다.</li>
+          <li><b>김치프리미엄</b> — (기준 거래소 원화가 ÷ (해외 USD 가격 × USD/KRW 환율) − 1) × 100. 해외 가격은 CoinGecko 우선, 없으면 Coinbase, 그래도 없으면 업비트 USDT 마켓 환산(USDT 기준 태그 표시)입니다. 시세·해외가·환율 중 기준 시각이 오래되면 '지연'으로 표시하고, 수수료·전송 비용은 반영하지 않습니다.</li>
+          <li><b>기술적 지표</b> — 스캐너는 빗썸 캔들, 차트는 기준 거래소 캔들 기준. RSI는 Wilder 방식, MACD는 EMA(12,26,9), 볼린저밴드는 20봉 단순이동평균 ± 2×모집단 표준편차입니다.</li>
           <li><b>봉 개수</b> — 캔들은 최대 200봉을 사용하므로 MA120은 유효 구간(81봉)부터 표시됩니다.</li>
           <li><b>공포·탐욕</b> — Alternative.me 시장 전체 심리 지수(30분 갱신).</li>
-          <li><b>BTC 도미넌스·전체 시총</b> — CoinGecko 전체 시장 집계(12분 갱신). 전체 시총은 USD 값을 USD/KRW 환율로 환산해 표시합니다.</li>
-          <li><b>상승/하락</b> — 업비트 원화 마켓 전 종목(약 300개)의 24시간 등락 부호 집계. 보합은 0%입니다.</li>
+          <li><b>BTC 도미넌스·전체 시총</b> — CoinGecko 전체 시장 집계(12분 갱신), CoinGecko가 요청 한도에 걸리면 CoinPaprika 전체 시장으로 대체합니다(출처·대체 여부를 칩 설명과 상태 시트에 표시). 전체 시총은 USD 값을 USD/KRW 환율로 환산해 표시합니다.</li>
+          <li><b>상승/하락</b> — 기준 거래소 원화 마켓 전 종목의 24시간 등락 부호 집계. 보합은 0%입니다.</li>
           <li><b>피벗</b> — 직전 확정봉의 고가·저가·종가로 계산한 클래식 피벗(P=(H+L+C)/3, R1=2P−L, S1=2P−H, R2=P+(H−L), S2=P−(H−L)). 차트의 ‘피벗’ 토글로 지지·저항선을 표시합니다.</li>
           <li><b>가격 위치</b> — 현재 차트에 로드된 최근 봉(최대 200봉)의 최고가·최저가 사이에서 현재가가 차지하는 비율입니다.</li>
           <li><b>스토캐스틱 RSI</b> — RSI(14)를 14구간으로 정규화한 %K를 3봉 평활하고, 그 %K를 다시 3봉 평활해 %D를 계산합니다(14·14·3·3).</li>
-          <li><b>3사 가격</b> — 빗썸 원화 시세와 해외 USD 가격×환율을 업비트 원화가와 비교한 괴리율입니다. 수수료·호가 차이는 반영되지 않습니다.</li>
-          <li><b>BTC 사이클</b> — 반감기(2024-04-20)·사이클 ATH($126,198, 2025-10-06 장중 최고)·2025 종가($87,509)를 기준으로 현재 낙폭·2026 YTD·경과일을 USD로 계산합니다. 표와 연도별 수익률은 CoinGlass·CoinGecko(2026-12-04) 기준이며 현재가 행만 실시간으로 갱신됩니다. 단계 표시는 과거 사이클을 겹쳐 본 잠정값이고, 저점·회복은 사후에만 확정됩니다.</li>
-          <li><b>비트코인 보유 순위</b> — 기업·ETF·국가·비상장 보유량은 각 출처의 마지막 집계값(상장사 CoinGecko 2026-12-05, 미국 현물 ETF cryptoetf.today·발행사 공시 2026-12-04, 국가·비상장 bitbo.io 2026-12-03)입니다. 실시간 보유량이 아니며, 평가액만 앱의 실시간 BTC/USD 시세로 계산합니다. 2,100만 개 대비 비중은 보유량 ÷ 21,000,000입니다. 범주마다 소유·수탁 관계가 달라 전체 합산 점유율은 표시하지 않습니다.</li>
-          <li><b>시장 레이더</b> — 업비트 원화 전체 종목의 24시간 누적 거래대금과 등락률 순위입니다. 거래대금 1억 원 미만 종목은 급등·급락에서 제외합니다.</li>
-          <li><b>선물·청산</b> — OKX 무기한 선물 공개 API의 펀딩비·미결제약정·청산 주문(체결)입니다. 청산 금액은 계약 규격(ctVal)을 곱해 USD로 환산한 근사값이며, OKX 한 거래소의 최근 주문만 담깁니다(전체 거래소 합산 아님). 바이낸스·바이비트 공개 API는 접근이 차단되어 사용하지 않습니다.</li>
+          <li><b>다른 거래소 비교</b> — 기준 거래소의 반대 거래소(업비트↔빗썸) 현재가를 비교합니다. 업비트 조회는 10초 한도 안에서 드물게 호출하므로 '조회 대기'로 표시될 수 있습니다.</li>
+          <li><b>BTC 사이클</b> — 반감기(2024-04-20)·사이클 ATH($126,198, 2025-10-06 장중 최고)·2025 종가($87,509)를 기준으로 현재 낙폭·2026 YTD·경과일을 USD로 계산합니다. 표와 연도별 수익률은 CoinGlass·CoinGecko(2026-12-04) 기준이며 현재가 행만 갱신됩니다. 구간 표시는 과거 사이클을 겹쳐 본 잠정값이고, 저점·회복은 사후에만 확정됩니다.</li>
+          <li><b>비트코인 보유 순위</b> — 기업·ETF·국가·비상장 보유량은 각 출처의 마지막 집계값(상장사 CoinGecko 2026-12-05, 미국 현물 ETF cryptoetf.today·발행사 공시 2026-12-04, 국가·비상장 bitbo.io 2026-12-03)입니다. 실시간 보유량이 아니며, 평가액만 앱의 최근 BTC/USD 시세로 계산합니다.</li>
+          <li><b>시장 레이더</b> — 기준 거래소 원화 전체 종목의 24시간 누적 거래대금과 등락률 순위입니다. 거래대금 1억 원 미만 종목은 급등·급락에서 제외합니다.</li>
+          <li><b>선물·청산</b> — OKX 무기한 선물 공개 API의 펀딩비·미결제약정·청산 주문(체결)입니다. 청산 금액은 계약 규격(ctVal)을 곱해 USD로 환산한 근사값이며, OKX 한 거래소의 최근 주문만 담깁니다(전체 거래소 합산 아님). 패널이 화면에 보일 때만 호출합니다.</li>
           <li><b>매매 도구</b> — 가격 알림·보유 평단·매매 일지는 서버로 보내지 않고 이 브라우저(localStorage)에만 저장합니다. 알림은 관심종목·보유·알림 종목의 10초 시세로 확인하며, 브라우저를 닫으면 오지 않습니다. 손익 계산의 수수료는 업비트 원화 0.05%(매수·매도 왕복 0.1%)를 가정합니다.</li>
-          <li><b>호가·체결강도</b> — 업비트 공개 WebSocket(호가·체결)으로 실시간 수신하며, 연결이 막히면 업비트 호가 REST(5초)로 대체합니다. 잔량 비율은 전체 호가 잔량, 체결강도는 최근 50건 중 매수 체결 수량 비율입니다. 10호가 막대는 화면에 보이는 10단계 중 가장 큰 잔량을 100%로 한 상대 크기입니다.</li>
+          <li><b>호가·체결</b> — 업비트 공개 WebSocket(호가·체결)을 먼저 시도하고, 연결이 막히면(요청 한도 등) 빗썸 공개 호가·체결로 대체해 5초마다 표시합니다. 데이터가 지연되면 '지연 N초' 오버레이를 표시합니다. 잔량 비율은 표시된 호가 잔량 합, 체결강도는 최근 체결 중 매수 체결 수량 비율입니다.</li>
+          <li><b>차트 작도</b> — 프로 차트의 추세선·수평선·피보나치 작도는 종목·시간봉별로 이 브라우저(localStorage)에 최대 30개까지 저장됩니다.</li>
+          <li><b>보안·개인정보</b> — 로그인·계정 연결·API 키를 요구하지 않습니다. 모든 기록은 이 브라우저에만 저장되고, 설정에서 초기화할 수 있습니다. 데이터 오류 신고는 <a href="https://github.com/sw391011-png/sw391011-png.github.io/issues/new" target="_blank" rel="noopener noreferrer">GitHub 이슈</a>로 받습니다.</li>
         </ul>
-        <p class="hint">본 화면의 어떤 수치도 투자 권유가 아닙니다.</p>
+        <p class="hint">본 화면의 어떤 수치도 투자 권유·자문이 아니며, 주문을 실행하지 않습니다.</p>
       </div>
       <div class="set-actions">
         <button class="mini-btn" id="resetSettings">관심종목 초기화</button>
@@ -941,11 +1131,8 @@ window.addEventListener('unhandledrejection', function (e) {
   window.__bootError = msg;
 });
 </script>
-<script type="module" src="app.js?v=1.0.42"></script>
+<script type="module" src="app.js?v=1.0.45"></script>
 <script src="/visit.js" defer></script>
-<!-- site-legal:start -->
-<nav class="site-legal" aria-label="사이트 안내" style="display:block;clear:both;text-align:center;padding:14px 16px 28px;font-size:12.5px;line-height:1.8;opacity:.8"><a href="/" style="color:inherit;text-decoration:underline;margin:0 6px">생활 도구 모음</a>·<a href="/about.html" style="color:inherit;text-decoration:underline;margin:0 6px">소개</a>·<a href="/privacy.html" style="color:inherit;text-decoration:underline;margin:0 6px">개인정보처리방침</a>·<a href="/contact.html" style="color:inherit;text-decoration:underline;margin:0 6px">문의</a></nav>
-<!-- site-legal:end -->
 
 <nav class="site-trust" aria-label="사이트 운영 정보" style="max-width:900px;margin:0 auto;padding:14px 18px 26px;font-size:13px;line-height:1.7;color:#6b7280;text-align:center"><a href="/" style="color:#1d4ed8;text-decoration:none;margin:0 6px">홈</a> · <a href="/about.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">사이트 소개</a> · <a href="/privacy.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">개인정보처리방침</a> · <a href="/terms.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">이용약관</a> · <a href="/contact.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">문의·오류 신고</a></nav>
 </body>

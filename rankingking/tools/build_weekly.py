@@ -43,8 +43,13 @@ def _best_rank(mall, pid):
     return (min(ranks) if ranks else 9999), tab
 
 
-def compute(mall_keys):
-    """mall_keys: 사이트에 실린 몰 순서. 반환값은 페이지를 그리는 데 필요한 자료만 담는다."""
+def compute(mall_keys, window=None, until=None):
+    """mall_keys: 사이트에 실린 몰 순서. 반환값은 페이지를 그리는 데 필요한 자료만 담는다.
+
+    window: 비교 기간(일). 기본 WINDOW(7). 월간 결산은 그 달 1일까지의 일수를 넘긴다.
+    until: 이 날짜까지의 관측만 쓴다(지난달 결산용). 기본은 마지막 관측일.
+    """
+    WINDOW_ = window or WINDOW
     latest_day = None
     drops, rises, fresh = [], [], []
     for key in mall_keys:
@@ -53,17 +58,23 @@ def compute(mall_keys):
             continue
         hist = json.loads(hist_path.read_text())
         days = [date.fromisoformat(d) for d in hist["days"]]
+        cut = len(days)
+        if until is not None:
+            cut = sum(1 for d in days if d <= until)
+            days = days[:cut]
         if not days:
             continue
         mall = _load(f"data/{key}.json")
         last = days[-1]
         latest_day = max(latest_day or last, last)
-        win_start = last - timedelta(days=WINDOW)
-        before = [i for i, d in enumerate(days) if d < last - timedelta(days=WINDOW - 1)]
+        win_start = last - timedelta(days=WINDOW_)
+        before = [i for i, d in enumerate(days) if d < last - timedelta(days=WINDOW_ - 1)]
         for pid, p in mall["products"].items():
             if p.get("type") == "vehicle":
                 continue
             series = hist["series"].get(pid)
+            if series and until is not None:
+                series = series[:cut]
             if not series or len(series) != len(days) or not series[-1]:
                 continue
             now = int(series[-1])
@@ -97,7 +108,7 @@ def compute(mall_keys):
 
     return {
         "latest": latest_day,
-        "window_start": (latest_day - timedelta(days=WINDOW)) if latest_day else None,
+        "window_start": (latest_day - timedelta(days=WINDOW_)) if latest_day else None,
         "drops": drops[:30], "drop_count": len(drops),
         "rises": rises[:15], "rise_count": len(rises),
         "fresh": fresh_top[:30], "fresh_count": len(fresh),

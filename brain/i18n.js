@@ -144,6 +144,7 @@ window.BRAIN_I18N = {
 
     'related.eyebrow': '함께 쓰면 좋은', 'related.title': '다른 무료 도구',
     'related.sub': '설치·가입 없이 쓰는 같은 곳의 도구입니다.',
+    'ad.label': '광고',
     'related.b1': '번아웃 체크', 'related.s1': '20초 위험 진단',
     'related.b2': '상위 몇 %?', 'related.s2': '내 위치 감각 체크',
     'related.b3': '하루의 끝', 'related.s3': '저녁 3분 회고',
@@ -492,6 +493,7 @@ window.BRAIN_I18N = {
 
     'related.eyebrow': 'Good with this', 'related.title': 'Other free tools',
     'related.sub': 'No install or sign-up, from the same place.',
+    'ad.label': 'Advertisement',
     'related.b1': 'Burnout check', 'related.s1': '20-second risk scan',
     'related.b2': 'Top what %?', 'related.s2': 'Sense of where you stand',
     'related.b3': 'End of Day', 'related.s3': '3-minute evening review',
@@ -840,6 +842,7 @@ window.BRAIN_I18N = {
 
     'related.eyebrow': '一緒に使うなら', 'related.title': 'ほかの無料ツール',
     'related.sub': 'インストールも登録も不要、同じ場所のツールです。',
+    'ad.label': '広告',
     'related.b1': 'バーンアウトチェック', 'related.s1': '20秒リスク診断',
     'related.b2': '上位何%？', 'related.s2': '自分の位置感覚',
     'related.b3': '一日の終わり', 'related.s3': '夜3分の振り返り',

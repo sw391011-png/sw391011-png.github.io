@@ -1,5 +1,5 @@
 /* 본전뽑기 서비스워커 — 앱 껍데기를 캐시해서 오프라인에서도 열립니다 */
-const CACHE = 'bonjeon-v1.0.6';
+const CACHE = 'bonjeon-v1.0.7';
 const ASSETS = [
   './',
   './index.html',
@@ -23,7 +23,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith("bonjeon-") && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });

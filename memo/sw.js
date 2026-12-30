@@ -1,6 +1,6 @@
 /* 보이스노트 서비스워커 — 앱 껍데기를 캐시해 오프라인에서도 열립니다.
    새 버전을 배포할 때는 CACHE 이름의 버전을 올려 주세요. */
-const CACHE = 'voicenote-v1.1.0';
+const CACHE = 'voicenote-v1.1.1';
 const ASSETS = [
   './',
   './index.html',
@@ -26,7 +26,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith("voicenote-") && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });

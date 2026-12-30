@@ -5,9 +5,11 @@
    · 모든 기록은 이 브라우저(localStorage)에만 저장합니다. 거래소 주문은 하지 않습니다.
    ========================================================================== */
 
-import { atr, pivotLevels } from './indicators.js?v=1.0.40';
+import { atr, pivotLevels } from './indicators.js?v=1.0.45';
+import { fetchScheduled } from './api.js?v=1.0.45';
 
 const FEE = 0.0005; // 업비트 원화 마켓 매수·매도 수수료 0.05%
+const WS_COOLDOWN_MS = 60000; // 업비트 Origin 정책(10초당 1회)을 지키기 위한 WebSocket 재시도 간격
 const STORE = {
   alerts: 'coin.alerts',
   holds: 'coin.holds',
@@ -82,8 +84,9 @@ export class TradeDesk {
     this.soundMuted = false;
     this.editingSym = null;
     this.audio = null;
-    this.book = { sym: null, at: 0, data: null, trades: null, error: null, cycle: 0 };
+    this.book = { sym: null, at: 0, data: null, trades: null, error: null, cycle: 0, source: null, wsFails: 0, wsBlockedUntil: 0, wsReason: '', wsState: 'idle', nextAt: 0, fails: 0, tradeError: null, tradesAt: 0, busy: false };
     this.bookTimer = null;
+    this.uiTimer = null;
     this.lastGuides = '';
     this.autoEntry = true;
     this.lastPrice = new Map();
@@ -103,6 +106,7 @@ export class TradeDesk {
     this.setCoin(this.hooks.getSelected(), { fillEntry: true });
     this.startBookLoop();
     this.importAlertsFromUrl();
+    this.updateWatchStatus();
   }
 
   /* 알림 조건을 URL(?alerts=SYM:type:price,...)로 불러오고 내보낸다 */
@@ -120,7 +124,7 @@ export class TradeDesk {
       if (!sym || (type !== 'target' && type !== 'stop') || !Number.isFinite(price) || price <= 0) return;
       if (this.alerts.some((a) => a.sym === sym && a.type === type && Math.abs(a.price - price) < 1e-9 && !a.firedAt)) return;
       this.alerts.push({ id: uid(), sym, type, price, createdAt: Date.now(), firedAt: null, firedPrice: null });
-      added.push(sym + (type === 'target' ? ' 목표 ' : ' 손절 ') + fmtPrice(price) + '원');
+      added.push(sym + (type === 'target' ? ' 상한 ' : ' 하한 ') + fmtPrice(price) + '원');
     });
     try {
       const url = new URL(location.href);
@@ -278,6 +282,7 @@ export class TradeDesk {
     btn.title = perm === 'denied'
       ? '주소창 왼쪽 자물쇠 → 알림 → 허용으로 바꾸면 다시 쓸 수 있습니다.'
       : '알림을 허용하면 다른 탭을 보고 있을 때도 알려 드립니다.';
+    this.updateWatchStatus();
   }
 
   askNotify() {
@@ -299,13 +304,47 @@ export class TradeDesk {
     }).catch(() => {});
   }
 
-  notify(title, body) {
+  /** 안드로이드 Chrome은 new Notification 생성자를 지원하지 않아 서비스워커 showNotification을 사용한다 */
+  async notify(title, body) {
     if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    const options = { body, icon: 'icon-192.png', badge: 'icon-192.png', tag: 'coin-' + title + body, data: { url: location.href } };
     try {
-      const n = new Notification(title, { body, icon: 'icon-192.png', tag: 'coin-' + title + body });
+      if ('serviceWorker' in navigator) {
+        const reg = await Promise.race([navigator.serviceWorker.ready, new Promise((res) => setTimeout(() => res(null), 1500))]);
+        if (reg && reg.showNotification) { await reg.showNotification(title, options); return; }
+      }
+    } catch (e) { /* 아래 생성자 방식으로 폴백 */ }
+    try {
+      const n = new Notification(title, options);
       n.onclick = () => { window.focus(); n.close(); };
       setTimeout(() => n.close(), 12000);
     } catch (e) { /* noop */ }
+  }
+
+  /** 알림 탭 하단 상태: 권한 · 감시 개수 · 마지막/다음 확인 · 탭을 닫으면 중단 */
+  updateWatchStatus() {
+    const el = $('#alertWatchStatus');
+    if (!el) return;
+    const armed = this.alerts.filter((a) => !a.firedAt).length;
+    const perm = ('Notification' in window) ? Notification.permission : 'unsupported';
+    const permKo = perm === 'granted' ? '허용' : perm === 'denied' ? '차단' : perm === 'unsupported' ? '미지원' : '기본(허용 전)';
+    const info = this.hooks.getTickInfo ? this.hooks.getTickInfo() : { lastTickAt: 0, intervalSec: 10 };
+    const interval = info.intervalSec || 10;
+    const next = info.lastTickAt ? Math.max(0, Math.ceil((info.lastTickAt + interval * 1000 - Date.now()) / 1000)) : null;
+    el.textContent = `브라우저 알림 권한: ${permKo} · 감시 ${armed}개 · ${info.lastTickAt ? `마지막 확인 ${nowTime(info.lastTickAt)}` : '확인 대기'}${next != null ? ` · 다음 확인 ${next}초 후` : ''} · 탭을 닫으면 감시가 멈춥니다 · 주문을 실행하지 않습니다`;
+  }
+
+  /** 호가 상태(상태 시트 표시용) */
+  bookStatus() {
+    const b = this.book;
+    const live = this.wsLive();
+    const kind = live ? 'ok' : (b.data ? 'fallback' : (b.error ? 'offline' : 'idle'));
+    return {
+      state: kind,
+      source: live ? '업비트 WebSocket' : (b.source === 'bithumb' ? '빗썸 호가·체결(대체)' : '—'),
+      at: b.at || 0,
+      detail: live ? 'WebSocket 수신 중' : (b.wsReason || b.error || (b.source === 'bithumb' ? '업비트 WS 연결 제한으로 빗썸 REST 대체' : ''))
+    };
   }
 
   /* ================= ① 알림 ================= */
@@ -385,7 +424,7 @@ export class TradeDesk {
     const target = Number.isFinite(tEl.valueAsNumber) ? tEl.valueAsNumber : null;
     const stop = Number.isFinite(sEl.valueAsNumber) ? sEl.valueAsNumber : null;
     if (target == null && stop == null) {
-      this.toast('목표가나 손절가 중 하나는 입력해 주세요.', 'warn');
+      this.toast('알림 가격(상한)이나 알림 가격(하한) 중 하나는 입력해 주세요.', 'warn');
       tEl.focus();
       return;
     }
@@ -413,11 +452,11 @@ export class TradeDesk {
       this.toast('이미 등록된 같은 가격 알림이 있습니다.', 'warn');
       return;
     }
-    const label = added.map((a) => a.type === 'target' ? `목표 ${fmtPrice(a.v)}원` : `손절 ${fmtPrice(a.v)}원`).join(' · ');
-    this.toast(`<b>${esc(this.nameOf(sym))}</b> ${label} 알림을 등록했습니다.${price ? ` (현재 ${fmtPrice(price)}원)` : ''}`, 'ok');
+    const label = added.map((a) => a.type === 'target' ? `알림 가격(상한) ${fmtPrice(a.v)}원` : `알림 가격(하한) ${fmtPrice(a.v)}원`).join(' · ');
+    this.toast(`<b>${esc(this.nameOf(sym))}</b> ${label} 알림을 등록했습니다.${price ? ` (현재 ${fmtPrice(price)}원)` : ''} · 주문을 실행하지 않습니다.`, 'ok');
     if (price) {
-      if (target != null && price >= target) this.toast('현재가가 이미 목표가 이상입니다 — 다음 시세 갱신 때 바로 도달로 표시됩니다.', 'warn');
-      if (stop != null && price <= stop) this.toast('현재가가 이미 손절가 이하입니다 — 다음 시세 갱신 때 바로 도달로 표시됩니다.', 'warn');
+      if (target != null && price >= target) this.toast('현재가가 이미 알림 가격(상한) 이상입니다 — 다음 시세 갱신 때 도달로 표시됩니다.', 'warn');
+      if (stop != null && price <= stop) this.toast('현재가가 이미 알림 가격(하한) 이하입니다 — 다음 시세 갱신 때 도달로 표시됩니다.', 'warn');
     }
   }
 
@@ -428,6 +467,7 @@ export class TradeDesk {
     const armed = this.alerts.filter((a) => !a.firedAt).length;
     const hint = $('#alertStatusHint');
     if (hint) hint.textContent = this.alerts.length ? (armed ? `${armed}개 감시 중` : '모두 도달') : '감시 없음';
+    this.updateWatchStatus();
     if (!this.alerts.length) {
       list.innerHTML = '<li class="empty-note">등록된 알림이 없습니다. 위에서 목표가·손절가를 넣어 보세요.</li>';
       return;
@@ -441,7 +481,7 @@ export class TradeDesk {
         <div class="ar-top">
           <span class="ar-sym">${esc(a.sym)}</span>
           <span class="ar-name">${esc(this.nameOf(a.sym))}</span>
-          <span class="ar-type ${a.type}">${a.type === 'target' ? '목표 이상' : '손절 이하'}</span>
+          <span class="ar-type ${a.type}">${a.type === 'target' ? '상한 이상' : '하한 이하'}</span>
         </div>
         <div class="ar-fig">
           <b class="ar-price num">${fmtPrice(a.price)}원</b>
@@ -471,14 +511,14 @@ export class TradeDesk {
       const isTarget = a.type === 'target';
       const gap = (price / a.price - 1) * 100;
       this.toast(
-        `<b>${esc(this.nameOf(a.sym))} ${esc(a.sym)}</b> ${isTarget ? '목표가' : '손절가'} ${fmtPrice(a.price)}원 도달<br>` +
-        `<span class="toast-sub">현재 ${fmtPrice(price)}원 · ${fmtPct(gap, 2)} · ${nowTime()}</span>`,
+        `<b>${esc(this.nameOf(a.sym))} ${esc(a.sym)}</b> ${isTarget ? '알림 가격(상한)' : '알림 가격(하한)'} ${fmtPrice(a.price)}원 도달<br>` +
+        `<span class="toast-sub">현재 ${fmtPrice(price)}원 · ${fmtPct(gap, 2)} · ${nowTime()} · 참고용 알림이며 주문을 실행하지 않습니다</span>`,
         isTarget ? 'target' : 'stop'
       );
       this.beep(isTarget ? 'target' : 'stop');
       this.notify(
-        `${this.nameOf(a.sym)} ${a.sym} ${isTarget ? '목표가' : '손절가'} 도달`,
-        `설정 ${fmtPrice(a.price)}원 · 현재 ${fmtPrice(price)}원 (${fmtPct(gap, 2)})`
+        `${this.nameOf(a.sym)} ${a.sym} ${isTarget ? '알림 가격(상한)' : '알림 가격(하한)'} 도달`,
+        `설정 ${fmtPrice(a.price)}원 · 현재 ${fmtPrice(price)}원 (${fmtPct(gap, 2)}) · 참고용 알림(주문 실행 안 함)`
       );
       $('body').classList.add(isTarget ? 'alert-flash-up' : 'alert-flash-down');
       setTimeout(() => $('body').classList.remove('alert-flash-up', 'alert-flash-down'), 900);
@@ -695,21 +735,50 @@ export class TradeDesk {
   /* ================= ③ 호가·체결 ================= */
   startBookLoop() {
     if (this.bookTimer) clearInterval(this.bookTimer);
-    // WebSocket이 실시간 호가·체결을 받아오고, 끊기면 REST 폴링(5초)으로 넘어간다
+    if (this.uiTimer) clearInterval(this.uiTimer);
+    // WebSocket이 실시간 호가·체결을 받아오고, 연결이 막히면 빗썸 공개 호가·체결(5초)로 대체한다
     this.bookTimer = setInterval(() => {
       if (this.tab !== 'book' || document.hidden) return;
       if (this.wsLive()) return;
-      // WebSocket이 계속 안 되면 1분에 한 번 다시 시도한다
-      if (!this.ws && Date.now() - (this.book.wsTryAt || 0) > 60000) {
-        this.book.wsFails = 0;
+      // 쿨다운(60초)이 지나면 WebSocket 재연결을 한 번 시도한다
+      if (!this.ws && Date.now() >= (this.book.wsBlockedUntil || 0)) {
         this.openBookWS();
+        if (this.ws && this.ws.readyState === 0) return; // 연결 시도 중에는 REST를 잠시 멈춤
       }
       this.refreshBook();
     }, BOOK_MS);
+    // 1초마다 재시도 카운트다운·지연 오버레이·알림 감시 상태를 갱신
+    this.uiTimer = setInterval(() => this.tickUi(), 1000);
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) this.closeBookWS();
       else if (this.tab === 'book') this.openBookWS();
     });
+  }
+
+  tickUi() {
+    const now = Date.now();
+    if (this.tab === 'book') {
+      const box = $('#orderbook');
+      const staleEl = $('#bookStale');
+      const live = this.wsLive();
+      if (box && this.book.data && !live) {
+        const age = now - this.book.at;
+        const stale = age > 15000;
+        box.classList.toggle('is-stale', stale);
+        if (staleEl) {
+          staleEl.hidden = !stale;
+          if (stale) staleEl.textContent = `지연 ${Math.floor(age / 1000)}초 · 마지막 수신 ${nowTime(this.book.at)} — 새 데이터를 기다리는 중`;
+        }
+      } else {
+        box?.classList.remove('is-stale');
+        if (staleEl) staleEl.hidden = true;
+      }
+      if (this.ws && this.ws.readyState === 0) this.setBookState('connecting');
+      else if (live) this.setBookState('live');
+      else if (this.book.data) this.setBookState('fallback');
+      else if (this.book.error) this.setBookState('error');
+    }
+    if (this.tab === 'alert') this.updateWatchStatus();
   }
 
   wsLive() {
@@ -730,13 +799,22 @@ export class TradeDesk {
     const sym = this.hooks.getSelected();
     const codes = [sym];
     const key = sym;
-    // 이미 같은 목록을 구독 중이면 종목을 바꿔도 연결을 유지한다(실시간성·연결 한도 절약)
-    if (this.ws && this.ws.readyState === 1 && this.wsCodes === key) return;
-    if (this.ws && this.ws.readyState === 0 && this.wsCodes === key) return;
+    // 이미 같은 종목을 구독 중이면 종목을 바꿔도 연결을 유지한다
+    if (this.ws && (this.ws.readyState === 1 || this.ws.readyState === 0) && this.wsCodes === key) return;
+    if (!navigator.onLine) { this.book.wsReason = '오프라인'; this.setBookState('blocked'); return; }
+    // 업비트 WebSocket도 Origin 10초당 1회 제한 대상 → 실패 후 60초 동안은 재시도하지 않고 빗썸 호가로 대체
+    if (this.book.wsBlockedUntil && Date.now() < this.book.wsBlockedUntil) {
+      this.closeBookWS();
+      this.setBookState(this.book.data ? 'fallback' : 'connecting');
+      this.refreshBook({ force: true });
+      return;
+    }
     this.closeBookWS();
     this.wsCodes = key;
-    if (this.book.wsFails >= 3 || typeof WebSocket === 'undefined') {
-      this.setBookState('rest');
+    if (typeof WebSocket === 'undefined') {
+      this.book.wsReason = 'WebSocket 미지원 브라우저';
+      this.book.wsBlockedUntil = Date.now() + WS_COOLDOWN_MS;
+      this.setBookState('fallback');
       this.refreshBook({ force: true });
       return;
     }
@@ -744,21 +822,27 @@ export class TradeDesk {
     try {
       ws = new WebSocket('wss://api.upbit.com/websocket/v1');
     } catch (e) {
-      this.book.wsFails = 9;
-      this.setBookState('rest');
+      this.book.wsReason = 'WebSocket 연결 생성 실패';
+      this.book.wsBlockedUntil = Date.now() + WS_COOLDOWN_MS;
+      this.setBookState('fallback');
       this.refreshBook({ force: true });
       return;
     }
     ws.binaryType = 'arraybuffer';
     if (this.book.sym !== sym) {
       this.book.sym = sym; this.book.data = null; this.book.trades = null;
-      this.book.at = 0; this.book.tradesAt = 0; this.book.error = null;
+      this.book.at = 0; this.book.tradesAt = 0; this.book.error = null; this.book.tradeError = null; this.book.source = null;
       this.renderBook();
     }
     this.book.openAt = Date.now();
+    this.book.wsState = 'connecting';
+    this.setBookState('connecting');
     ws.onopen = () => {
       if (this.ws !== ws) return;
       this.book.wsFails = 0;
+      this.book.wsReason = '';
+      this.book.wsBlockedUntil = 0;
+      this.book.wsState = 'live';
       this.setBookState('live');
       try {
         ws.send(JSON.stringify([
@@ -776,11 +860,20 @@ export class TradeDesk {
     ws.onclose = (ev) => {
       if (this.ws !== ws) return;
       this.ws = null;
-      this.book.wsFails = (this.book.wsFails || 0) + 1;
-      this.book.wsError = `code ${ev && ev.code ? ev.code : '?'}${ev && ev.reason ? ' · ' + ev.reason : ''}`;
-      this.setBookState('error');
+      const wasLive = this.book.wsState === 'live';
+      this.book.wsState = 'error';
+      if (wasLive) {
+        this.book.wsReason = `연결 끊김${ev && ev.code ? ' (code ' + ev.code + ')' : ''}`;
+        this.book.wsBlockedUntil = Date.now() + 5000;
+      } else {
+        // 핸드셰이크 실패: 업비트 Origin 요청 한도(10초 1회)일 가능성이 가장 크다
+        this.book.wsFails = (this.book.wsFails || 0) + 1;
+        this.book.wsReason = '업비트 WebSocket 연결 제한(HTTP 429 추정)';
+        this.book.wsBlockedUntil = Date.now() + WS_COOLDOWN_MS;
+      }
       if (this.tab === 'book' && !document.hidden) {
-        setTimeout(() => { if (!this.ws && this.tab === 'book') this.openBookWS(); }, Math.min(20000, 3000 * this.book.wsFails));
+        this.setBookState(this.book.data ? 'fallback' : 'error');
+        this.refreshBook({ force: true });
       }
     };
     this.ws = ws;
@@ -824,51 +917,74 @@ export class TradeDesk {
     }, 260);
   }
 
-  async fetchJson(url) {
-    const res = await fetch(url, { cache: 'no-store', headers: { Accept: 'application/json' } });
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    return res.json();
-  }
-
-  /** WebSocket을 못 쓸 때의 대체 경로 — REST 호가(5초)·체결(25초) */
+  /** WebSocket을 못 쓸 때의 대체 경로: 빗썸 공개 호가·체결(5초) — 업비트 REST는 10초/1회 한도 때문에 쓰지 않는다 */
   async refreshBook({ force = false } = {}) {
     if (this.tab !== 'book' || document.hidden || !$('#orderbook')) return;
     if (this.book.busy) return;
-    if (this.ws && (this.ws.readyState === 0 || this.ws.readyState === 1)) return;
+    if (this.wsLive()) return;
+    if (this.ws && this.ws.readyState === 0 && Date.now() - (this.book.openAt || 0) < 4000) return; // 연결 시도 중
     const now = Date.now();
     if (!force && this.book.nextAt && now < this.book.nextAt) return;
     const sym = this.hooks.getSelected();
-    if (sym !== this.book.sym) { this.book.sym = sym; this.book.data = null; this.book.trades = null; this.book.cycle = 0; this.book.error = null; this.renderBook(); }
+    if (sym !== this.book.sym) {
+      this.book.sym = sym; this.book.data = null; this.book.trades = null; this.book.cycle = 0;
+      this.book.error = null; this.book.tradeError = null; this.book.source = null; this.renderBook();
+    }
     this.book.busy = true;
     this.book.cycle = (this.book.cycle || 0) + 1;
-    const wantTrades = force || !this.book.trades || this.book.cycle % 5 === 0;
+    const wantTrades = force || !this.book.trades || this.book.cycle % 2 === 0;
     let obOk = false;
     try {
-      const ob = await this.fetchJson(`https://api.upbit.com/v1/orderbook?markets=KRW-${sym}`);
+      const res = await fetchScheduled(`https://api.bithumb.com/public/orderbook/${sym}_KRW`, { priority: 1, retries: 1, backoff: 700, timeout: 8000 });
       if (this.book.sym !== sym) { this.book.busy = false; return; }
-      if (Array.isArray(ob) && ob[0]) {
-        this.book.data = ob[0];
-        this.book.at = Date.now();
-        this.book.error = null;
-        this.book.fails = 0;
-        obOk = true;
-      }
+      const d = res && res.status === '0000' ? res.data : null;
+      if (!d || !Array.isArray(d.bids) || !Array.isArray(d.asks)) throw new Error('호가 형식 오류');
+      const asks = d.asks.map((u) => ({ price: Number(u.price), size: Number(u.quantity) })).filter((u) => Number.isFinite(u.price) && u.price > 0).sort((a, b) => a.price - b.price);
+      const bids = d.bids.map((u) => ({ price: Number(u.price), size: Number(u.quantity) })).filter((u) => Number.isFinite(u.price) && u.price > 0).sort((a, b) => b.price - a.price);
+      const topAsks = asks.slice(0, 10);
+      const topBids = bids.slice(0, 10);
+      this.book.data = {
+        orderbook_units: topAsks.map((a, i) => ({
+          ask_price: a.price, ask_size: a.size,
+          bid_price: topBids[i] ? topBids[i].price : null, bid_size: topBids[i] ? topBids[i].size : 0
+        })),
+        total_ask_size: topAsks.reduce((s, u) => s + u.size, 0),
+        total_bid_size: topBids.reduce((s, u) => s + u.size, 0),
+        timestamp: Number(d.timestamp) || Date.now(),
+        _source: 'bithumb'
+      };
+      this.book.at = Date.now();
+      this.book.source = 'bithumb';
+      this.book.error = null;
+      this.book.fails = 0;
+      obOk = true;
     } catch (err) {
       this.book.fails = (this.book.fails || 0) + 1;
       this.book.error = (err && err.message) || '요청 실패';
+      this.book.source = null;
     }
     if (wantTrades && obOk) {
       try {
-        const ticks = await this.fetchJson(`https://api.upbit.com/v1/trades/ticks?market=KRW-${sym}&count=50`);
-        if (this.book.sym === sym && Array.isArray(ticks)) { this.book.trades = ticks; this.book.tradesAt = Date.now(); this.book.tradeError = null; }
+        const res = await fetchScheduled(`https://api.bithumb.com/public/transaction_history/${sym}_KRW`, { priority: 1, retries: 1, backoff: 700, timeout: 8000 });
+        const rows = res && res.status === '0000' && Array.isArray(res.data) ? res.data : [];
+        if (this.book.sym === sym && rows.length) {
+          this.book.trades = rows.slice(0, 50).map((r) => ({
+            trade_price: Number(r.price),
+            trade_volume: Number(r.units_traded),
+            ask_bid: r.type === 'bid' ? 'BID' : 'ASK',
+            time: String(r.transaction_date || '').slice(11, 19)
+          })).filter((t) => Number.isFinite(t.trade_price));
+          this.book.tradesAt = Date.now();
+          this.book.tradeError = null;
+        }
       } catch (err) {
         this.book.tradeError = (err && err.message) || '체결 요청 실패';
       }
     }
-    // 과도한 요청을 피하려고 연속 실패하면 간격을 늘린다(기본 5초 → 15~30초)
-    this.book.nextAt = Date.now() + (this.book.fails >= 3 ? 30000 : this.book.fails >= 1 ? 15000 : BOOK_MS);
+    // 연속 실패하면 간격을 늘린다(기본 5초 → 12~30초)
+    this.book.nextAt = Date.now() + (this.book.fails >= 3 ? 30000 : this.book.fails >= 1 ? 12000 : BOOK_MS);
     this.renderBook();
-    this.setBookState(obOk ? 'rest' : 'error');
+    this.setBookState(obOk ? (this.book.data ? 'fallback' : 'error') : 'error');
     this.book.busy = false;
   }
 
@@ -876,11 +992,28 @@ export class TradeDesk {
     const el = $('#bookState');
     if (!el) return;
     el.dataset.state = stateName;
-    el.textContent = stateName === 'live' ? '실시간(WebSocket)' : stateName === 'rest' ? 'REST 5초' : stateName === 'error' ? '연결 재시도' : '대기';
-    el.title = stateName === 'live'
-      ? '업비트 WebSocket으로 호가·체결을 실시간으로 받습니다.'
-      : stateName === 'rest' ? `WebSocket 대신 업비트 REST 호가를 5초마다 받습니다.${this.book.wsError ? ' (' + this.book.wsError + ')' : ''}`
-        : (this.book.wsError ? `WebSocket 연결: ${this.book.wsError}` : '');
+    const now = Date.now();
+    const wsIn = this.book.wsBlockedUntil > now ? Math.ceil((this.book.wsBlockedUntil - now) / 1000) : 0;
+    const nextIn = this.book.nextAt > now ? Math.ceil((this.book.nextAt - now) / 1000) : 0;
+    let label = '대기';
+    if (stateName === 'live') label = '실시간(WebSocket)';
+    else if (stateName === 'fallback') label = `빗썸 호가(대체)${wsIn ? ` · WS 재시도 ${wsIn}초 후` : ''}`;
+    else if (stateName === 'error') label = `불러오지 못함${nextIn ? ` · ${nextIn}초 후 재시도` : ''}`;
+    else if (stateName === 'connecting') label = 'WebSocket 연결 시도';
+    else if (stateName === 'blocked') label = '오프라인';
+    else if (stateName === 'rest') label = 'REST 대체';
+    el.textContent = label;
+    const detail = $('#bookStateDetail');
+    const parts = [];
+    if (stateName === 'live') parts.push('업비트 WebSocket 수신 중');
+    else if (stateName === 'fallback') parts.push(this.book.wsReason || '업비트 WebSocket 연결 제한', '빗썸 공개 호가로 대체');
+    else if (stateName === 'error') parts.push(this.book.error ? `사유: ${this.book.error}` : (this.book.wsReason || '요청 실패'));
+    else if (stateName === 'connecting') parts.push('업비트 WebSocket 연결을 시도합니다');
+    else if (stateName === 'blocked') parts.push(this.book.wsReason || '네트워크 연결 없음');
+    if (this.book.at) parts.push(`마지막 수신 ${nowTime(this.book.at)}`);
+    if (stateName !== 'live' && wsIn) parts.push(`WebSocket 재시도까지 ${wsIn}초`);
+    if (detail) detail.textContent = parts.join(' · ');
+    el.title = parts.join(' · ');
   }
 
   renderBook() {
@@ -891,13 +1024,18 @@ export class TradeDesk {
     const asOf = $('#bookAsOf');
     if (asOf) {
       asOf.textContent = this.book.at
-        ? `${this.wsLive() ? '업비트 실시간' : '업비트 호가'} · ${nowTime(this.book.at)}${this.book.tradesAt ? ` · 체결 ${nowTime(this.book.tradesAt)}` : ''}`
-        : '업비트 공개 API';
+        ? `${this.wsLive() ? '업비트 WebSocket' : (this.book.source === 'bithumb' ? '빗썸 호가(대체)' : '호가')} · ${nowTime(this.book.at)}${this.book.tradesAt ? ` · 체결 ${nowTime(this.book.tradesAt)}` : ''}`
+        : '호가·체결 대기';
     }
     const box = $('#orderbook');
     if (!box) return;
     if (!book || !Array.isArray(book.orderbook_units) || !book.orderbook_units.length) {
-      box.innerHTML = `<p class="calc-empty">${this.book.error ? `호가를 불러오지 못했습니다(${esc(this.book.error)}). 잠시 후 다시 시도합니다.` : (this.wsLive() ? '호가를 기다리는 중…' : '호가를 불러오는 중…')}</p>`;
+      const retryIn = this.book.nextAt > Date.now() ? Math.ceil((this.book.nextAt - Date.now()) / 1000) : 0;
+      if (this.book.error) {
+        box.innerHTML = `<div class="state-card"><b>호가를 불러오지 못했습니다</b><span>사유: ${esc(this.book.error)}${retryIn ? ` · ${retryIn}초 후 자동 재시도` : ''}</span><button type="button" class="mini-btn" data-book-retry>다시 시도</button></div>`;
+      } else {
+        box.innerHTML = `<div class="state-card"><span>${this.wsLive() ? '호가를 기다리는 중…' : (this.ws && this.ws.readyState === 0 ? '업비트 WebSocket 연결을 시도하고 있습니다…' : '빗썸 호가를 불러오는 중…')}</span></div>`;
+      }
       return;
     }
     const units = book.orderbook_units.slice(0, 10);
@@ -973,11 +1111,11 @@ export class TradeDesk {
             <span class="tp-side">${buy ? '매수' : '매도'}</span>
           </li>`;
         }).join('')
-        : `<li class="empty-note">${this.book.tradeError ? `체결 내역을 불러오지 못했습니다(${esc(this.book.tradeError)}). 잠시 후 다시 시도합니다.` : '체결 내역을 불러오는 중…'}</li>`;
+        : `<li class="empty-note">${this.book.tradeError ? `최근 체결을 불러오지 못했습니다(사유: ${esc(this.book.tradeError)}). 다음 확인 때 자동으로 다시 시도합니다.` : (this.book.data ? '최근 체결 내역을 기다리는 중…' : '체결 내역을 불러오는 중…')}</li>`;
     }
     const asOfEl = $('#bookAsOf');
     if (asOfEl && this.book.tradesAt && !this.book.at) {
-      asOfEl.textContent = `업비트 체결 ${nowTime(this.book.tradesAt)}`;
+      asOfEl.textContent = `빗썸 체결 ${nowTime(this.book.tradesAt)}`;
     }
   }
 
@@ -1180,7 +1318,7 @@ export class TradeDesk {
       list.push({
         price: a.price,
         color: a.type === 'target' ? this.cssVar('--up', '#f04452') : this.cssVar('--down', '#2f7bff'),
-        label: `${a.type === 'target' ? '목표' : '손절'} ${fmtPrice(a.price)}`,
+        label: `${a.type === 'target' ? '상한' : '하한'} ${fmtPrice(a.price)}`,
         symbol: sym
       });
     });
@@ -1245,7 +1383,8 @@ export class TradeDesk {
     if (this.tab === 'book') {
       if (this.book.sym !== sym) {
         this.book.sym = sym; this.book.data = null; this.book.trades = null;
-        this.book.at = 0; this.book.tradesAt = 0; this.book.error = null; this.book.tradeError = null;
+        this.book.at = 0; this.book.tradesAt = 0; this.book.error = null; this.book.tradeError = null; this.book.source = null;
+        this.book.nextAt = 0;
         this.renderBook();
       }
       this.openBookWS();
@@ -1275,6 +1414,14 @@ export class TradeDesk {
 
   /* ================= 이벤트 연결 ================= */
   bind() {
+    // 호가 다시 시도 버튼
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-book-retry]');
+      if (!btn) return;
+      this.book.nextAt = 0;
+      if (!this.ws && Date.now() >= (this.book.wsBlockedUntil || 0)) this.openBookWS();
+      this.refreshBook({ force: true });
+    });
     $('#tradeTabs')?.addEventListener('click', (e) => {
       const b = e.target.closest('[data-ttab]');
       if (b) this.setTab(b.dataset.ttab);

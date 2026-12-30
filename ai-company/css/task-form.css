@@ -1,0 +1,12 @@
+.aico-modal .aico-task-form{display:grid;gap:12px;margin-top:12px}
+.aico-modal .aico-task-form label{display:grid;gap:5px;font-size:13px;color:var(--text-secondary,#9BA8B7);min-width:0}
+.aico-modal .aico-task-form label>input:not([type=checkbox]),.aico-modal .aico-task-form select{min-height:44px;width:100%;border:1px solid var(--border,#2D3642);border-radius:6px;background:var(--bg-base,#0D1117);color:var(--text-primary,#E6EDF3);padding:8px}
+.aico-modal .aico-task-form .aico-deps-select{border:1px solid var(--border,#2D3642);border-radius:6px;padding:5px 9px}
+.aico-modal .aico-task-form .aico-deps-select summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
+.aico-modal .aico-task-form .aico-deps-select>div{max-height:190px;overflow:auto;margin:4px}
+.aico-modal .aico-task-form .aico-check{display:flex;align-items:center;gap:8px;min-height:44px;overflow-wrap:anywhere}
+.aico-modal .aico-task-form .aico-check input{flex:none}
+.aico-modal .aico-form-error{margin:0;color:var(--status-error,#F85149);font-size:13px}
+.aico-modal .aico-form-actions{display:flex;justify-content:flex-end;gap:6px;flex-wrap:wrap;margin-top:6px}
+.aico-modal .aico-form-actions button{min-height:44px}
+.aico-modal .aico-form-actions .aico-danger{margin-right:auto;color:var(--status-error,#F85149)}

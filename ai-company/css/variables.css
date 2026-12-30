@@ -1,0 +1,15 @@
+/* Scoped design system: old chat/Jarvis theme stays untouched. */
+#aico-orchestration,.aico-modal,.aico-modal-overlay,.aico-toast-container,#aico-toast-container,#aico-toasts {
+  --bg-base:#0D1117;--bg-surface:#161B22;--bg-elevated:#1F2630;--bg-hover:#262E3A;--border:#2D3642;--border-strong:#3D4A5C;
+  --text-primary:#E6EDF3;--text-secondary:#9BA8B7;--text-muted:#6B7684;--text-inverse:#0D1117;
+  --status-success:#3FB950;--status-warning:#D29922;--status-error:#F85149;--status-info:#58A6FF;--status-idle:#6B7684;
+  --accent-primary:#F2A93B;--accent-secondary:#A371F7;--accent-gradient:linear-gradient(135deg,#A371F7,#58A6FF);
+  --agent-muse:#A371F7;--agent-jarvis:#58A6FF;--agent-pickle:#3FB950;--agent-claude_code:#F0883E;--agent-gemini:#79C0FF;--agent-gpt:#2DD4BF;--agent-hark:#F778BA;--agent-grok:#8B949E;--agent-dot_chatgpt:#A5D6FF;--agent-duet:#FF7B72;
+  --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:20px;--space-6:24px;--space-7:28px;--space-8:32px;--space-9:36px;--space-10:40px;
+  --radius-sm:6px;--radius-md:10px;--radius-lg:16px;--radius-full:9999px;
+  --shadow-sm:0 1px 4px #0005;--shadow-md:0 6px 18px #0006;--shadow-lg:0 18px 44px #0008;
+  --font-sans:Pretendard,-apple-system,BlinkMacSystemFont,"Malgun Gothic",sans-serif;
+  --font-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Consolas,monospace;
+  font-family:var(--font-sans);font-variant-numeric:tabular-nums;color:var(--text-primary);color-scheme:dark;
+}
+#aico-orchestration :is(.number,.numeric,.kpi-value,code),.aico-modal :is(.number,.numeric,code){font-family:var(--font-mono);font-variant-numeric:tabular-nums}

@@ -1,0 +1,4 @@
+.aico-qr-preview{min-height:160px;display:grid;place-items:center;background:var(--bg-elevated,#1F2630);padding:10px;border:1px solid var(--border,#2D3642);border-radius:12px}
+.aico-qr-preview svg{display:block;width:min(100%,320px);height:auto;aspect-ratio:1}
+.aico-qr-filename{font-size:.85rem;color:var(--text-secondary,#9BA8B7);overflow-wrap:anywhere;font-family:'JetBrains Mono',monospace}
+.aico-qr-warning{color:var(--status-warning,#D29922);font-size:.89rem}

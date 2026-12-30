@@ -24,53 +24,63 @@
 <link rel="icon" href="/siemens/icon-192.png">
 <link rel="apple-touch-icon" href="/siemens/icon-180.png">
 <style>
-:root{--bg:#0b0f14;--panel:#111820;--line:#243040;--tx:#e7edf5;--dim:#93a3b8;--acc:#f5a524;--teal:#00c2a8;--warn:#ff6b6b}
-@media(prefers-color-scheme:light){:root{--bg:#f7f9fc;--panel:#fff;--line:#dde5ef;--tx:#16202c;--dim:#5b6b7f;--acc:#b45309;--teal:#087f6d}}
+/* PLC 닥터 v3.4 — 정적 코드 페이지(/siemens/code/{코드}/) 공용 인라인 스타일.
+   앱(style.css)과 같은 딥 슬레이트 #0f172a · 시그니처 틸 #009999 토큰을 씁니다.
+   tools/build_card_pages.js 가 이 파일을 읽어 <style> 로 넣습니다. */
+:root{--bg:#0f172a;--panel:#1e293b;--panel2:#253549;--line:#2b3c53;--line2:#3d5270;--tx:#f1f5f9;--dim:#9db0c5;--faint:#71859b;--brand:#009999;--acc:#2dd4bf;--teal:#2dd4bf;--warn:#f87171}
+@media(prefers-color-scheme:light){:root{--bg:#f4f7fb;--panel:#fff;--panel2:#f1f5fa;--line:#d6e0eb;--line2:#bccbdb;--tx:#0f172a;--dim:#506178;--faint:#74879c;--brand:#00807c;--acc:#007f79;--teal:#007e79;--warn:#c62828}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.7 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
-.wrap{max-width:52rem;margin:0 auto;padding:1rem 1rem 4rem}
-a{color:var(--teal)}
-header.top{border-bottom:1px solid var(--line);padding:.8rem 1rem;position:sticky;top:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);z-index:5}
-header.top .in{max-width:52rem;margin:0 auto;display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
-header.top b{font-size:1.02rem}
-header.top a{text-decoration:none;color:var(--tx)}
-header.top .tag{font-size:.72rem;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:.1rem .5rem}
-h1{font-size:1.55rem;line-height:1.35;margin:.4rem 0 .2rem}
-.codes{display:flex;flex-wrap:wrap;gap:.4rem;margin:.6rem 0}
-.code{font:600 .95rem/1 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--panel);border:1px solid var(--line);border-radius:.5rem;padding:.42rem .6rem;color:var(--acc)}
-.sub{color:var(--dim);font-size:.92rem}
-.lead{font-size:1.06rem;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:.6rem;padding:.9rem 1rem;margin:1rem 0}
-h2{font-size:1.14rem;margin:1.8rem 0 .6rem;padding-bottom:.35rem;border-bottom:1px solid var(--line)}
-ul,ol{padding-left:1.25rem}
-li{margin:.3rem 0}
-table{width:100%;border-collapse:collapse;font-size:.92rem}
-th,td{text-align:left;padding:.5rem .55rem;border-bottom:1px solid var(--line);vertical-align:top}
-th{color:var(--dim);font-weight:600;font-size:.82rem}
-details{background:var(--panel);border:1px solid var(--line);border-radius:.6rem;padding:.6rem .8rem;margin:.8rem 0}
-summary{cursor:pointer;font-weight:600}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.7 Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:52rem;margin:0 auto;padding:1.1rem 1.1rem 4rem}
+a{color:var(--teal);text-underline-offset:2px}
+header.top{border-bottom:1px solid var(--line);padding:.65rem 1rem;position:sticky;top:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);z-index:5}
+header.top .in{max-width:52rem;margin:0 auto;display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+header.top b{font-size:1.05rem;font-weight:800}
+header.top a{text-decoration:none;color:var(--tx);min-height:40px;display:inline-flex;align-items:center}
+header.top .tag{font-size:.78rem;color:var(--dim);border:1px solid var(--line2);border-radius:999px;padding:.2rem .65rem}
+header.top .tag:hover{border-color:var(--brand);color:var(--acc)}
+h1{font-size:1.6rem;line-height:1.3;letter-spacing:-.02em;margin:.6rem 0 .2rem;font-weight:800;word-break:keep-all}
+.codes{display:flex;flex-wrap:wrap;gap:.4rem;margin:.7rem 0}
+.code{font:700 .95rem/1 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--brand) 16%,var(--panel));border:1px solid color-mix(in srgb,var(--brand) 45%,var(--line));border-radius:.5rem;padding:.45rem .65rem;color:var(--acc);white-space:nowrap}
+.sub{color:var(--dim);font-size:.95rem}
+.sub a{text-decoration:none}
+.lead{font-size:1.06rem;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--brand);border-radius:.7rem;padding:.95rem 1.05rem;margin:1rem 0}
+h2{font-size:1.12rem;margin:1.9rem 0 .6rem;padding-bottom:.4rem;border-bottom:1px solid var(--line);letter-spacing:-.01em}
+ul,ol{padding-left:1.3rem}
+li{margin:.32rem 0}
+table{width:100%;border-collapse:collapse;font-size:.93rem;background:var(--panel);border:1px solid var(--line);border-radius:.6rem;overflow:hidden}
+th,td{text-align:left;padding:.55rem .65rem;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child th,tr:last-child td{border-bottom:0}
+th{color:var(--dim);font-weight:700;font-size:.82rem}
+table tbody th{white-space:nowrap}
+details{background:var(--panel);border:1px solid var(--line);border-radius:.6rem;padding:.6rem .85rem;margin:.8rem 0}
+summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
 .quote{white-space:pre-wrap;font-size:.9rem;color:var(--dim);margin:.6rem 0 0}
 .warn{border-left:4px solid var(--warn);background:color-mix(in srgb,var(--warn) 10%,transparent);padding:.7rem .9rem;border-radius:.5rem;margin:1rem 0;font-size:.94rem}
-.meta{display:flex;flex-wrap:wrap;gap:.4rem .9rem;font-size:.85rem;color:var(--dim);margin:.5rem 0}
-.nav{display:flex;justify-content:space-between;gap:.6rem;margin:2rem 0 0;font-size:.92rem}
-.nav a{text-decoration:none;border:1px solid var(--line);border-radius:.5rem;padding:.5rem .7rem;display:inline-block}
-.btn{font:inherit;background:var(--panel);color:var(--tx);border:1px solid var(--line);border-radius:.5rem;padding:.5rem .8rem;cursor:pointer;margin:.4rem .3rem 0 0}
+.meta{display:flex;flex-wrap:wrap;gap:.4rem .5rem;font-size:.86rem;color:var(--dim);margin:.5rem 0}
+.meta span{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:.15rem .65rem}
+.nav{display:flex;justify-content:space-between;gap:.6rem;margin:2rem 0 0;font-size:.92rem;flex-wrap:wrap}
+.nav a{text-decoration:none;border:1px solid var(--line2);border-radius:.55rem;padding:.5rem .85rem;display:inline-flex;align-items:center;min-height:44px;background:var(--panel)}
+.nav a:hover{border-color:var(--brand);color:var(--acc)}
+.btn{font:inherit;font-weight:700;background:var(--brand);color:#fff;border:1px solid var(--brand);border-radius:.55rem;padding:.5rem .9rem;cursor:pointer;margin:.4rem .3rem 0 0;min-height:44px}
+.btn:hover{filter:brightness(1.08)}
 .rel{display:flex;flex-wrap:wrap;gap:.4rem}
-.rel a{font-size:.88rem;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:.28rem .6rem;background:var(--panel)}
-footer.f{border-top:1px solid var(--line);margin-top:2.5rem;padding-top:1rem;font-size:.85rem;color:var(--dim)}
-.shock{position:sticky;top:0;z-index:9;background:#3a1113;color:#ffe6e6;border-bottom:2px solid var(--warn);font-size:.86rem;font-weight:600;line-height:1.5;padding:.55rem 1rem;text-align:center}
-@media(prefers-color-scheme:light){.shock{background:#fff1f1;color:#7a1414}}
+.rel a{font-size:.88rem;text-decoration:none;border:1px solid var(--line2);border-radius:999px;padding:.32rem .7rem;background:var(--panel);min-height:36px;display:inline-flex;align-items:center}
+.rel a:hover{border-color:var(--brand);color:var(--acc)}
+footer.f{border-top:1px solid var(--line);margin-top:2.5rem;padding-top:1rem;font-size:.86rem;color:var(--dim)}
 footer.f a{margin-right:.9rem}
+.shock{position:sticky;top:0;z-index:9;background:#3a1113;color:#ffe6e6;border-bottom:2px solid #e5484d;font-size:.86rem;font-weight:600;line-height:1.5;padding:.55rem 1rem;text-align:center}
+@media(prefers-color-scheme:light){.shock{background:#fff1f1;color:#7a1414}}
 @media print{
   header.top,.nav,.btn,.rel,.no-print{display:none!important}
   body{background:#fff;color:#000}
   .lead,details,table,.code{border-color:#999}
   a{color:#000;text-decoration:underline}
   details{page-break-inside:avoid}
-  details[open] summary::after{content:""}
   h2{page-break-after:avoid}
 }
 </style>
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "TechArticle", "headline": "F30017 전력부: 하드웨어 전류제한 반복 — 지멘스 알람 한글 해석", "inLanguage": "ko", "url": "https://sw391011-png.github.io/siemens/code/f30017/", "description": "해당 상의 하드웨어 전류 제한이 너무 자주 동작했습니다. 제어 파라미터·부하·전원 측 문제를 함께 봐야 합니다.", "about": [{"@type": "Thing", "name": "F30017"}, {"@type": "Thing", "name": "SINAMICS"}], "author": {"@type": "Organization", "name": "PLC 닥터"}, "publisher": {"@type": "Organization", "name": "PLC 닥터"}, "dateModified": "2026-12-16", "citation": ["https://cache.industry.siemens.com/dl/files/922/109817922/att_1133717/v1/G120C_list_man_0223_en-US.pdf", "https://cache.industry.siemens.com/dl/files/911/99682911/att_863921/v1/S120_S150_List_Manual_LH1_0414_eng.pdf", "https://cache.industry.siemens.com/dl/files/874/109781874/att_1031957/v1/S210_1FK2_op_instr_en-US.pdf"]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "F30017은 무슨 뜻인가요?", "acceptedAnswer": {"@type": "Answer", "text": "F30017는 G120C, S120, S210에서 'Power unit: Hardware current limit has responded too often'(전력부: 하드웨어 전류제한 반복)을 뜻합니다. 해당 상의 하드웨어 전류 제한이 너무 자주 동작했습니다. 제어 파라미터·부하·전원 측 문제를 함께 봐야 합니다."}}, {"@type": "Question", "name": "F30017 원인은 무엇인가요?", "acceptedAnswer": {"@type": "Answer", "text": "전류 제어기 설정 불량 / 부하가 인피드·모터 정격에 비해 큼 / 라인 리액터 누락·형식 불일치 / 전원 케이블 단락·지락 / 파워유닛 결함"}}, {"@type": "Question", "name": "F30017 조치는 어떻게 하나요?", "acceptedAnswer": {"@type": "Answer", "text": "1) 전류 제어기 설정을 확인하고 필요 시 자동 설정(p0340=2, p3410=5)을 수행합니다. 2) 부하를 줄이거나 용량이 큰 유닛을 검토합니다. 3) 라인 리액터 연결과 형식을 확인합니다. 4) 전원 케이블 단락·지락을 확인합니다. 5) 반복되면 파워유닛 교체를 검토합니다."}}]}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "PLC 닥터", "item": "https://sw391011-png.github.io/siemens/"}, {"@type": "ListItem", "position": 2, "name": "코드 전체 목록", "item": "https://sw391011-png.github.io/siemens/code/"}, {"@type": "ListItem", "position": 3, "name": "F30017", "item": "https://sw391011-png.github.io/siemens/code/f30017/"}]}]}</script><h2>한눈에 보기</h2><table><tbody><tr><th scope="row">알람 코드</th><td>F30017, 30017</td></tr><tr><th scope="row">적용 장비·공식 명칭</th><td>G120C · S120 · S210 · 공식 명칭: Power unit: Hardware current limit has responded too often</td></tr><tr><th scope="row">메시지 클래스</th><td>Power electronics faulted (5)</td></tr><tr><th scope="row">정지 반응</th><td>OFF2</td></tr><tr><th scope="row">리셋</th><td>IMMEDIATELY</td></tr><tr><th scope="row">수록 매뉴얼</th><td>S120 — Power unit: Hardware current limit has responded too often (p.2619) / S210 — Power unit: Hardware current limit has responded too often (p.620) / G120C — Power unit: Hardware current limit has responded too often (p.729)</td></tr></tbody></table>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "TechArticle", "headline": "F30017 전력부: 하드웨어 전류제한 반복 — 지멘스 알람 한글 해석", "inLanguage": "ko", "url": "https://sw391011-png.github.io/siemens/code/f30017/", "description": "해당 상의 하드웨어 전류 제한이 너무 자주 동작했습니다. 제어 파라미터·부하·전원 측 문제를 함께 봐야 합니다.", "about": [{"@type": "Thing", "name": "F30017"}, {"@type": "Thing", "name": "SINAMICS"}], "author": {"@type": "Organization", "name": "PLC 닥터"}, "publisher": {"@type": "Organization", "name": "PLC 닥터"}, "dateModified": "2026-12-16", "citation": ["https://cache.industry.siemens.com/dl/files/922/109817922/att_1133717/v1/G120C_list_man_0223_en-US.pdf", "https://cache.industry.siemens.com/dl/files/911/99682911/att_863921/v1/S120_S150_List_Manual_LH1_0414_eng.pdf", "https://cache.industry.siemens.com/dl/files/874/109781874/att_1031957/v1/S210_1FK2_op_instr_en-US.pdf"]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "F30017은 무슨 뜻인가요?", "acceptedAnswer": {"@type": "Answer", "text": "F30017는 G120C, S120, S210에서 'Power unit: Hardware current limit has responded too often'(전력부: 하드웨어 전류제한 반복)을 뜻합니다. 해당 상의 하드웨어 전류 제한이 너무 자주 동작했습니다. 제어 파라미터·부하·전원 측 문제를 함께 봐야 합니다."}}, {"@type": "Question", "name": "F30017 원인은 무엇인가요?", "acceptedAnswer": {"@type": "Answer", "text": "전류 제어기 설정 불량 / 부하가 인피드·모터 정격에 비해 큼 / 라인 리액터 누락·형식 불일치 / 전원 케이블 단락·지락 / 파워유닛 결함"}}, {"@type": "Question", "name": "F30017 조치는 어떻게 하나요?", "acceptedAnswer": {"@type": "Answer", "text": "1) 전류 제어기 설정을 확인하고 필요 시 자동 설정(p0340=2, p3410=5)을 수행합니다. 2) 부하를 줄이거나 용량이 큰 유닛을 검토합니다. 3) 라인 리액터 연결과 형식을 확인합니다. 4) 전원 케이블 단락·지락을 확인합니다. 5) 반복되면 파워유닛 교체를 검토합니다."}}]}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "PLC 닥터", "item": "https://sw391011-png.github.io/siemens/"}, {"@type": "ListItem", "position": 2, "name": "코드 전체 목록", "item": "https://sw391011-png.github.io/siemens/code/"}, {"@type": "ListItem", "position": 3, "name": "F30017", "item": "https://sw391011-png.github.io/siemens/code/f30017/"}]}]}</script>
 </head>
 <body>
 <div class="shock" role="note">⚡ 감전 주의: 전원 차단 후 DC링크 커패시터 방전(최소 5분 이상 대기 및 잔류전압 확인) 전까지 단자 접촉 금지</div><header class="top"><div class="in"><a href="/siemens/"><b>PLC 닥터</b></a>
@@ -79,7 +89,7 @@ footer.f a{margin-right:.9rem}
 <a class="tag" href="/siemens/#view=dict">파라미터·용어</a>
 <a class="tag" href="https://eeelect.tistory.com/" target="_blank" rel="noopener">전기전기전기 블로그</a>
 </div></header>
-<div class="wrap"><p class="sub"><a href="/siemens/code/">코드 전체 목록</a> › 전력부(파워유닛) › F30017</p><h1>F30017 — 전력부: 하드웨어 전류제한 반복</h1><div class="codes"><span class="code">F30017</span><span class="code">30017</span></div><div class="sub">G120C · S120 · S210 · 공식 명칭: Power unit: Hardware current limit has responded too often</div><div class="meta"><span>메시지 클래스: Power electronics faulted (5)</span><span>정지 반응: OFF2</span><span>리셋: IMMEDIATELY</span></div><div class="lead">해당 상의 하드웨어 전류 제한이 너무 자주 동작했습니다. 제어 파라미터·부하·전원 측 문제를 함께 봐야 합니다.</div><h2>발생 원인</h2><ul><li>전류 제어기 설정 불량</li><li>부하가 인피드·모터 정격에 비해 큼</li><li>라인 리액터 누락·형식 불일치</li><li>전원 케이블 단락·지락</li><li>파워유닛 결함</li></ul><h2>현장 조치 순서</h2><ol><li>전류 제어기 설정을 확인하고 필요 시 자동 설정(p0340=2, p3410=5)을 수행합니다.</li><li>부하를 줄이거나 용량이 큰 유닛을 검토합니다.</li><li>라인 리액터 연결과 형식을 확인합니다.</li><li>전원 케이블 단락·지락을 확인합니다.</li><li>반복되면 파워유닛 교체를 검토합니다.</li></ol><h2>확인 위치(TIA·패널)</h2><p>Startdrive → A30031/A30032/A30033(상별 전류제한), r0069.</p><h2>확인 파라미터</h2><div class="rel"><span class="code">p0340</span><span class="code">p3410</span><span class="code">r0069</span></div><h2>모델별 표기와 차이</h2><table><thead><tr><th>모델</th><th>공식 표기</th><th>쪽수</th><th>정지 반응 / 리셋</th></tr></thead><tbody><tr><td>V20</td><td colspan="3" style="color:var(--dim)">이 목록의 매뉴얼에는 같은 번호가 수록되어 있지 않습니다</td></tr><tr><td>G120C</td><td>Power unit: Hardware current limit has responded too often</td><td>p.729</td><td>OFF2 / IMMEDIATELY</td></tr><tr><td>G120</td><td colspan="3" style="color:var(--dim)">이 목록의 매뉴얼에는 같은 번호가 수록되어 있지 않습니다</td></tr><tr><td>S120</td><td>Power unit: Hardware current limit has responded too often</td><td>p.2619</td><td>OFF2 / IMMEDIATELY</td></tr><tr><td>S210</td><td>Power unit: Hardware current limit has responded too often</td><td>p.620</td><td>OFF2 / IMMEDIATELY</td></tr><tr><td>V90</td><td colspan="3" style="color:var(--dim)">이 목록의 매뉴얼에는 같은 번호가 수록되어 있지 않습니다</td></tr></tbody></table><h2>공식 매뉴얼 원문(영어)</h2><details><summary>S120 — Power unit: Hardware current limit has responded too often (p.2619)</summary><div class="quote"><b>Cause</b>
+<div class="wrap"><p class="sub"><a href="/siemens/code/">코드 전체 목록</a> › 전력부(파워유닛) › F30017</p><h1>F30017 — 전력부: 하드웨어 전류제한 반복</h1><div class="codes"><span class="code">F30017</span><span class="code">30017</span></div><div class="sub">G120C · S120 · S210 · 공식 명칭: Power unit: Hardware current limit has responded too often</div><div class="meta"><span>메시지 클래스: Power electronics faulted (5)</span><span>정지 반응: OFF2</span><span>리셋: IMMEDIATELY</span></div><div class="lead">해당 상의 하드웨어 전류 제한이 너무 자주 동작했습니다. 제어 파라미터·부하·전원 측 문제를 함께 봐야 합니다.</div><h2>한눈에 보기</h2><table><tbody><tr><th scope="row">알람 코드</th><td>F30017, 30017</td></tr><tr><th scope="row">적용 장비·공식 명칭</th><td>G120C · S120 · S210 · 공식 명칭: Power unit: Hardware current limit has responded too often</td></tr><tr><th scope="row">메시지 클래스</th><td>Power electronics faulted (5)</td></tr><tr><th scope="row">정지 반응</th><td>OFF2</td></tr><tr><th scope="row">리셋</th><td>IMMEDIATELY</td></tr><tr><th scope="row">수록 매뉴얼</th><td>S120 — Power unit: Hardware current limit has responded too often (p.2619) / S210 — Power unit: Hardware current limit has responded too often (p.620) / G120C — Power unit: Hardware current limit has responded too often (p.729)</td></tr></tbody></table><h2>발생 원인</h2><ul><li>전류 제어기 설정 불량</li><li>부하가 인피드·모터 정격에 비해 큼</li><li>라인 리액터 누락·형식 불일치</li><li>전원 케이블 단락·지락</li><li>파워유닛 결함</li></ul><h2>현장 조치 순서</h2><ol><li>전류 제어기 설정을 확인하고 필요 시 자동 설정(p0340=2, p3410=5)을 수행합니다.</li><li>부하를 줄이거나 용량이 큰 유닛을 검토합니다.</li><li>라인 리액터 연결과 형식을 확인합니다.</li><li>전원 케이블 단락·지락을 확인합니다.</li><li>반복되면 파워유닛 교체를 검토합니다.</li></ol><h2>확인 위치(TIA·패널)</h2><p>Startdrive → A30031/A30032/A30033(상별 전류제한), r0069.</p><h2>확인 파라미터</h2><div class="rel"><span class="code">p0340</span><span class="code">p3410</span><span class="code">r0069</span></div><h2>모델별 표기와 차이</h2><table><thead><tr><th>모델</th><th>공식 표기</th><th>쪽수</th><th>정지 반응 / 리셋</th></tr></thead><tbody><tr><td>V20</td><td colspan="3" style="color:var(--dim)">이 목록의 매뉴얼에는 같은 번호가 수록되어 있지 않습니다</td></tr><tr><td>G120C</td><td>Power unit: Hardware current limit has responded too often</td><td>p.729</td><td>OFF2 / IMMEDIATELY</td></tr><tr><td>G120</td><td colspan="3" style="color:var(--dim)">이 목록의 매뉴얼에는 같은 번호가 수록되어 있지 않습니다</td></tr><tr><td>S120</td><td>Power unit: Hardware current limit has responded too often</td><td>p.2619</td><td>OFF2 / IMMEDIATELY</td></tr><tr><td>S210</td><td>Power unit: Hardware current limit has responded too often</td><td>p.620</td><td>OFF2 / IMMEDIATELY</td></tr><tr><td>V90</td><td colspan="3" style="color:var(--dim)">이 목록의 매뉴얼에는 같은 번호가 수록되어 있지 않습니다</td></tr></tbody></table><h2>공식 매뉴얼 원문(영어)</h2><details><summary>S120 — Power unit: Hardware current limit has responded too often (p.2619)</summary><div class="quote"><b>Cause</b>
 The hardware current limitation in the relevant phase (see A30031, A30032, A30033) has responded too often. The number of times the limit has been exceeded depends on the design and type of power unit. For infeed units, the following applies: - closed-loop control is incorrectly parameterized. - load on the infeed is too high. - Voltage Sensing Module incorrectly connected. - line reactor missing or the incorrect type. - power unit defective. The following applies to Motor Modules: - closed-loop control is incorrectly parameterized. - fault in the motor or in the power cables. - the power cables exceed the maximum permissible length. - motor load too high - power unit defective. Fault value (r0949, interpret binary): Bit 0: Phase U Bit 1: Phase V Bit 2: Phase W</div><div class="quote"><b>Remedy</b>
 For infeed units, the following applies: - check the controller settings and reset and identify the controller if necessary (p0340 = 2, p3410 = 5) - reduce the load and increase the DC-link capacitance or use a higher-rating infeed if necessary - check the connection of the optional Voltage Sensing Module - check the connection and technical data of the line reactor - check the power cables for short-circuit or ground fault. - replace power unit. The following applies to Motor Modules: - check the motor data and if required, recalculate the controller parameters (p0340 = 3). As an alternative, run a motor data identification (p1910 = 1, p1960 = 1). - check the motor circuit configuration (star-delta). - check the motor load. - check the power cable connections. - check the power cables for short-circuit or ground fault. - check the length of the power cables. - replace power unit.</div></details><details><summary>S210 — Power unit: Hardware current limit has responded too often (p.620)</summary><div class="quote"><b>Cause</b>
 The hardware current limitation in the relevant phase (see A30031, A30032, A30033) has responded too often. The number of times the limit has been exceeded depends on the design and type of power unit. For infeed units, the following applies: - closed-loop control is incorrectly parameterized. - load on the infeed is too high. - line reactor missing or the incorrect type. - power unit defective. The following applies to Motor Modules: - closed-loop control is incorrectly parameterized. - fault in the motor or in the power cables. - the power cables exceed the maximum permissible length. - motor load too high - power unit defective. Fault value (r0949, interpret binary): Bit 3: phase U Bit 4: phase V Bit 5: phase W Additional bits: Only for internal Siemens troubleshooting. Note: Fault value = 0 means that the phase with current limiting is not recognized (e.g. for blocksize device). Faults and alarms 17.2 List of faults and alarms</div><div class="quote"><b>Remedy</b>

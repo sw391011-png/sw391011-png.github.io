@@ -16,7 +16,8 @@ python3 rankingking/tools/build_deal_signals.py   # 가격 신호·교차 비교
 - `total.html` — `<!-- JSONLD:start -->`·`<!-- JSONLD:end -->` 사이의 구조화 데이터(몰별 1위 21개 `ItemList`)만 다시 씁니다.
 - `about.html` — 몰별 원자료와 순위 기준 안내.
 - `index.html` — 홈 급상승 목록(`HOME-ITEMS`·`HOME-BASIS`)과 몰별 링크(`MALL-LINKS`).
-- `sitemap.xml` — 위에서 만든 정적 페이지 전체(`lastmod` 포함). 주간·아카이브·가격 페이지도 들어갑니다.
+- `sitemap.xml` — 허브 페이지(홈·몰·TOP 10·선물·시즌·주간·아카이브 등, `lastmod` 포함). 서치 콘솔에는 이것을 냅니다.
+- `sitemap-items.xml` — 상품별 기록(`item/`)·몰 간 비교(`compare/{슬러그}`)·날짜별 1등(`history/{날짜}/`)·가격(`price/`) 페이지. robots.txt와 IndexNow가 함께 읽습니다.
   가격 변동이 없어 `noindex` 한 `item/` 상품 페이지는 여기서 빠집니다.
 - `og/{몰}.png` — 몰별 공유 썸네일(1200×630, 오늘 1위 상품명·가격·몰 이름). `malls/*.html`의 `og:image`·`twitter:image`가 이 파일을 가리킵니다.
 - `archive/{YYYY}-{MM}-w{N}.html` — 달력 기준 주(1~7일=1주)의 인기상품 스냅샷. `archive/index.html`이 목록입니다.
@@ -151,6 +152,20 @@ Pillow로 1200×630 PNG를 굽습니다(몰 이름·오늘 1위 상품명·가�
 
 몰을 더하려면 `UNIT_PRICE_RULES`에 규칙을 넣으세요. 수집기(`work/daiso-ranking/build_site_data.py`, 이 저장소 밖)에서
 같은 처리를 하면 더 좋지만, 하지 않아도 빌드가 매번 같은 결과를 냅니다.
+
+## 급상승 모든 몰로 넓히기 (`mix_rising`, 2026-12-29 추가)
+
+외부 수집기가 만드는 `data/rising.json`은 전일 대비 순위를 화해만 담아 와서, 급상승이 화해 상품으로만 채워졌습니다.
+`build_static.py`가 빌드마다(`--check` 제외) 이 파일을 모든 몰로 넓혀 다시 씁니다.
+
+- 오늘(`rising.json`의 `date`) 수집된 몰마다 **같은 탭의 어제 순위**와 비교합니다. 탭별 기록은 `data/rank-history-tabs/{몰}.json`
+  (`{days, tabs: {탭: {상품ID: {날짜: 순위}}}}`, 8일 보관)이고, 탭이 하나뿐인 몰은 `data/rank-history`로도 비교합니다.
+- 빼는 것: 오늘 수집되지 않은 몰, 직전 기록이 3일보다 오래된 몰, 자동차 판매순위, 다이소 '급상승' 탭, 어제 목록에 없던 상품(신규 진입),
+  오늘 50위 밖, 목록 길이의 3%(최소 2계단) 미만 상승.
+- 순서: 목록 길이 대비 상승폭 순으로 몰마다 번갈아(몰별 1등 → 몰별 2등 …), 한 몰 4개·전체 50개까지.
+  홈 '오늘 급상승 TOP 5'와 SNS 글(`growth/common.rising_top`)은 이 순서를 그대로 씁니다(홈은 몰마다 1개).
+- 수집기 원본은 `srcItems`에 남겨 같은 날 다시 빌드해도 결과가 같고, 비교할 수 없는 몰은 수집기 값을 그대로 씁니다.
+- 몰 페이지의 ▲▼ 표시는 같은 탭의 급상승 값만 씁니다(다른 탭 변동이 섞이지 않게).
 
 ## 주제별 랭킹 (`topic/`, 2026-12-20 추가)
 

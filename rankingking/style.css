@@ -275,6 +275,9 @@ main{max-width:1200px;margin:0 auto;padding-bottom:12px}
 .was{font-size:11.5px;color:var(--muted-2);text-decoration:line-through;letter-spacing:-.01em}
 .metric-note{font-size:11px;color:var(--muted);font-weight:600;white-space:nowrap}
 .price-none{font-size:12px;color:var(--muted-2);font-weight:600}
+/* 아마존 US·JP: 현지 통화 가격과 참고 환율(원화 환산가) 안내 */
+.card-fx{font-size:11px;color:var(--muted-2);margin-top:2px;letter-spacing:-.01em;line-height:1.35}
+.fx-line{font-size:11.5px;color:var(--muted);margin-top:4px;line-height:1.45;letter-spacing:-.01em}
 .sub-row{display:flex;align-items:center;gap:6px;margin-top:3px;min-height:16px;flex-wrap:wrap}
 .rating{font-size:11.5px;color:var(--muted);display:inline-flex;align-items:center;gap:2px;white-space:nowrap}
 .rating .star{color:#F59E0B;font-size:10.5px}
@@ -1102,17 +1105,17 @@ body.has-cmp .footer{padding-bottom:calc(96px + var(--safe-b))}
 .intro a{color:var(--accent);font-weight:650}
 .intro-tops{margin-top:8px;font-size:12.5px}
 .intro-tops summary{cursor:pointer;font-weight:700;color:var(--text)}
-.intro-tops ul{margin-top:8px;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:4px 16px}
-.intro-tops li a{display:flex;gap:6px;align-items:baseline;color:var(--text-2);font-weight:400;min-width:0}
-.intro-tops li b{flex:0 0 auto;color:var(--text);font-weight:700}
-.intro-tops li span{flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.intro-tops li em{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;font-style:normal;color:var(--muted)}
 @media (min-width:700px){.intro{margin-left:24px;margin-right:24px}}
 @media (max-width:420px){.intro{margin-left:14px;margin-right:14px}}
 body.mode-rising .intro,body.mode-wish .intro,body.mode-coupon .intro,body.mode-event .intro{display:none}
 /* 쿠폰·이벤트 모드에서는 홈 홍보 섹션(테스트 배너·급상승·시즌 링크·지연 안내)을 숨겨 목록이 바로 보이게 한다 */
 body.mode-coupon .test-cta,body.mode-coupon .home-rising,body.mode-coupon .season-links,body.mode-coupon .stale-notice,
 body.mode-event .test-cta,body.mode-event .home-rising,body.mode-event .season-links,body.mode-event .stale-notice{display:none!important}
+/* 트렌드·내 활동에서도 홈 홍보 섹션(테스트 배너·급상승 TOP 5·시즌 링크·언어 안내)을 숨겨 그 화면의 상품이 바로 보이게 한다.
+   급상승 TOP 5는 트렌드 목록 맨 위 5개와 같아서 겹쳐 보였다. */
+body.mode-rising .test-cta,body.mode-rising .home-rising,body.mode-rising .season-links,body.mode-rising .lang-note,
+body.mode-wish .test-cta,body.mode-wish .home-rising,body.mode-wish .season-links,body.mode-wish .lang-note,
+body.mode-coupon .lang-note,body.mode-event .lang-note{display:none!important}
 /* 모바일: 몰·카테고리 줄이 옆으로 넘어간다는 것이 보이도록 오른쪽 흐림을 넓힌다 */
 @media (max-width:700px){
   .malls.fade-r,.tabs.fade-r,.chips.fade-r{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 48px),transparent 100%);mask-image:linear-gradient(90deg,#000 calc(100% - 48px),transparent 100%)}
@@ -1122,9 +1125,32 @@ body.mode-event .test-cta,body.mode-event .home-rising,body.mode-event .season-l
 .thumb.noimg,.hero-img.noimg{display:flex;align-items:center;justify-content:center}
 .thumb.noimg::after,.hero-img.noimg::after{content:"이미지 준비 중";font-size:12px;color:var(--muted-2);letter-spacing:-.02em}
 .hero-img.noimg::after{font-size:11px}
+/* 홈 '오늘 몰별 1위' — 사진 카드 (build_static.py intro_top_card). 넓은 화면은 격자, 좁은 화면은 옆으로 넘기는 줄 */
+.intro-tops .it-grid{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.intro-tops .it-grid.intro-cars{margin-top:6px;grid-template-columns:repeat(auto-fill,minmax(150px,180px))}
+.it-card{min-width:0}
+.it-card a{display:flex;flex-direction:column;height:100%;border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden;color:var(--text);font-weight:400;text-decoration:none;transition:border-color .15s,box-shadow .15s,transform .15s}
+.it-card a:hover{border-color:var(--line-strong);box-shadow:var(--shadow);transform:translateY(-1px)}
+.it-card a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.it-card .rk-thumb{position:relative;display:grid;place-items:center;width:100%;aspect-ratio:1/1;background:#fff;border-bottom:1px solid var(--line);overflow:hidden}
+.it-card .rk-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:8px;background:#fff}
+.it-card .rk-thumb-fb{font-size:34px;opacity:.55}
+.it-card .rk-thumb:not(.rk-thumb--empty) .rk-thumb-fb{visibility:hidden}
+.it-body{display:flex;flex-direction:column;gap:4px;padding:9px 10px 11px;min-width:0;flex:1 1 auto}
+.it-mall{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:750;color:var(--text);letter-spacing:-.02em}
+.it-mall small{font-size:10px;font-weight:800;color:#fff;background:var(--accent);border-radius:5px;padding:0 5px;line-height:16px}
+.it-name{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12px;line-height:1.45;color:var(--text-2);word-break:break-all;min-height:calc(12px*1.45*2)}
+.it-price{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-top:auto;padding-top:2px}
+.it-price em{font-style:normal;font-size:14px;font-weight:800;color:var(--text);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.it-swipe{display:none}
+@media (max-width:699px){
+  .intro-tops .it-grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:8px;margin-left:-16px;margin-right:-16px;padding:2px 16px 6px;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent)}
+  .intro-tops .it-grid::-webkit-scrollbar{display:none}
+  .intro-tops .it-card{flex:0 0 132px;scroll-snap-align:start}
+  .intro p.it-swipe{display:block;margin-top:2px;font-size:11px;color:var(--muted)}
+}
 .intro-cars-title{margin-top:10px;font-size:12.5px;font-weight:700;color:var(--text)}
 .intro-cars-title small{font-weight:500;color:var(--muted)}
-.intro-tops ul.intro-cars{margin-top:4px}
 /* 긴 상품명은 카드에서 2줄까지만 */
 .card .name{overflow-wrap:anywhere}
 /* 헤더 아이콘 옆 글자 */
@@ -1231,7 +1257,6 @@ body.mode-event .test-cta,body.mode-event .home-rising,body.mode-event .season-l
 @media (max-width:420px){.test-cta{margin-left:14px;margin-right:14px}}
 
 /* ── 🐔 치킨 환산: 홈 '오늘 몰별 1위' 한 줄에만 ─────────────── */
-.intro-tops li a{flex-wrap:wrap;row-gap:2px}
 .intro-tops li .chicken{flex:0 0 auto;font-style:normal;font-size:10.5px;font-weight:750;line-height:1.5;color:#8A4B00;background:#FFF4E5;border-radius:999px;padding:1px 6px;white-space:nowrap}
 .intro p.intro-chicken{margin-top:8px;font-size:11px;color:var(--muted-2)}
 .intro p.intro-chicken b{font-weight:700;color:var(--muted)}
@@ -1309,3 +1334,57 @@ body.mode-rising .home-hero,body.mode-wish .home-hero,body.mode-coupon .home-her
 body.mode-rising .other-firsts,body.mode-wish .other-firsts,body.mode-coupon .other-firsts,body.mode-event .other-firsts{display:none}
 @media (min-width:700px){.other-firsts{margin-left:24px;margin-right:24px}}
 @media (max-width:420px){.other-firsts{margin-left:14px;margin-right:14px}}
+
+/* 급상승 이유 한 줄(build_growth) */
+.hr-why{display:block;margin-top:2px;font-size:12px;line-height:1.4;color:#2548bb}
+
+/* ── 할인쿠폰 강화(coupon-plus.js): 도구 줄 · 마감 칩 · 카드 알림 버튼 · 오늘의 쿠폰 카드 ── */
+#rkCouponEnhance{margin:12px 16px 0;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+#rkCouponEnhance .rk-ce-acts{display:flex;gap:6px;flex-wrap:wrap}
+#rkCouponEnhance .rk-ce-btn{flex:1 1 auto;min-height:38px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--soft);font:inherit;font-size:12.5px;font-weight:800;letter-spacing:-.02em;color:var(--text-2);white-space:nowrap;cursor:pointer}
+#rkCouponEnhance .rk-ce-btn.primary{background:var(--text);border-color:var(--text);color:#fff}
+#rkCouponEnhance .rk-ce-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#rkCouponEnhance .rk-due{display:inline-block;margin-left:4px;padding:1px 6px;border-radius:999px;background:#FEF2F2;color:#B91C1C;font-size:10.5px}
+#rkCouponEnhance .rk-ce-note{margin-top:8px;font-size:11.5px;color:var(--text-2);line-height:1.45}
+#rkCouponEnhance .rk-ce-fine{margin-top:2px;font-size:10.5px;color:var(--muted-2);line-height:1.45}
+.cp-chip.cp-when-today:not(.is-on){color:#B91C1C}
+.cp-chip.cp-when-week:not(.is-on){color:#A16207}
+.cp-foot-act{display:inline-flex;align-items:center;gap:5px;flex:0 0 auto}
+.cp-alert{position:relative;z-index:2;height:32px;padding:0 9px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font:inherit;font-size:10.5px;font-weight:700;color:var(--muted);white-space:nowrap;cursor:pointer}
+.cp-alert.is-on{background:#FFFBEB;border-color:#FDE68A;color:#A16207}
+.cp-alert:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+#rkCpCardModal{position:fixed;inset:0;z-index:130;display:flex;align-items:center;justify-content:center;padding:16px}
+#rkCpCardModal[hidden]{display:none}
+#rkCpCardModal .rk-cm-back{position:absolute;inset:0;background:rgba(17,17,19,.55)}
+#rkCpCardModal .rk-cm-box{position:relative;width:min(440px,100%);max-height:calc(100vh - 32px);overflow:auto;background:var(--surface);border-radius:16px;padding:14px 14px 16px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+#rkCpCardModal .rk-cm-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+#rkCpCardModal .rk-cm-head h2{font-size:16px;font-weight:800;letter-spacing:-.04em}
+#rkCpCardModal .rk-cm-x{width:34px;height:34px;border:0;border-radius:8px;background:var(--soft);font-size:14px;cursor:pointer}
+#rkCpCardModal .rk-cm-stage{overflow-x:auto;display:flex;justify-content:center}
+#rkCpCardModal .rk-cm-status{min-height:18px;margin:8px 0 6px;font-size:11.5px;color:var(--muted);text-align:center}
+#rkCpCardModal .rk-cm-acts{display:flex;gap:6px;flex-wrap:wrap}
+#rkCpCardModal .rk-cm-btn{flex:1 1 30%;min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--soft);font:inherit;font-size:12.5px;font-weight:800;color:var(--text-2);cursor:pointer}
+#rkCpCardModal .rk-cm-btn.primary{background:var(--text);border-color:var(--text);color:#fff}
+#rkCpCardModal .rk-cm-btn:disabled{opacity:.5;cursor:default}
+/* 소셜 카드 본체: 400px 고정 폭(이미지로 구울 때 1080px) */
+.rk-sc{flex:0 0 400px;width:400px;box-sizing:border-box;padding:24px 22px 18px;border-radius:18px;background:linear-gradient(160deg,#FFF7ED 0%,#FFFFFF 46%,#EEF2FF 100%);color:#111113;font-family:inherit;letter-spacing:-.03em}
+.rk-sc-top{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:800}
+.rk-sc-date{color:#71717A;font-weight:700}
+.rk-sc-h{margin:14px 0 12px;font-size:26px;line-height:1.25;font-weight:900;letter-spacing:-.05em}
+.rk-sc-h span{color:#3157E8}
+.rk-sc-stats{display:flex;gap:6px;margin-bottom:14px}
+.rk-sc-stats span{flex:1;padding:8px 4px;border-radius:10px;background:rgba(255,255,255,.85);border:1px solid #ECECEF;text-align:center;font-size:11px;color:#3F3F46;font-weight:700}
+.rk-sc-stats b{display:block;font-size:19px;font-weight:900;color:#111113}
+.rk-sc-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+.rk-sc-list li{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:11px;background:#FFFFFF;border:1px solid #ECECEF}
+.rk-sc-list .e{font-size:20px;width:26px;text-align:center;flex:0 0 26px}
+.rk-sc-list .t{flex:1;min-width:0;display:flex;flex-direction:column}
+.rk-sc-list .t b{font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rk-sc-list .t em{font-style:normal;font-size:11.5px;color:#3F3F46;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rk-sc-list .d{flex:0 0 auto;font-size:10.5px;font-weight:800;padding:3px 7px;border-radius:999px;background:#EEF2FF;color:#3157E8}
+.rk-sc-list .d.today{background:#FEF2F2;color:#B91C1C}
+.rk-sc-list .d.d3{background:#FFF7ED;color:#C2410C}
+.rk-sc-list .d.week{background:#FFFBEB;color:#A16207}
+.rk-sc-foot{margin:14px 0 0;font-size:13px;font-weight:800;color:#3157E8;text-align:center;line-height:1.5}
+.rk-sc-foot small{display:block;font-size:9.5px;font-weight:600;color:#71717A;letter-spacing:-.01em}
+#rkCpCardModal .rk-sc-img{display:block;width:400px;max-width:100%;height:auto;border-radius:18px;box-shadow:0 2px 10px rgba(0,0,0,.08)}

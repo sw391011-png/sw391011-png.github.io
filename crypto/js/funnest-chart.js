@@ -1,9 +1,31 @@
 /* Funnest Charts adapter — local, pinned, Apache-2.0 library. The original
    TerminalChart remains the fallback and owns the existing indicator/guide data. */
-import { TerminalChart } from './chart.js?v=1.0.40';
+import { TerminalChart } from './chart.js?v=1.0.45';
 
 const VENDOR = '../vendor/funnest-core-0.11.112.js';
 const MODE_KEY = 'coin.chartMode';
+const DRAW_KEY = 'coin.drawings.v1';
+
+/* 작도(추세선·수평선·피보나치)를 브라우저에 보관해 새로고침 후에도 남긴다 (종목|시간봉별, 최대 30개) */
+function loadDrawings() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(DRAW_KEY) || '[]');
+    if (Array.isArray(raw)) {
+      const m = new Map();
+      raw.forEach((pair) => { if (Array.isArray(pair) && pair.length === 2 && typeof pair[0] === 'string') m.set(pair[0], pair[1]); });
+      return m;
+    }
+  } catch (e) { /* noop */ }
+  return new Map();
+}
+function persistDrawings(map) {
+  try {
+    let entries = [...map.entries()].slice(-30);
+    let raw = JSON.stringify(entries);
+    while (raw.length > 180000 && entries.length > 1) { entries = entries.slice(1); raw = JSON.stringify(entries); }
+    localStorage.setItem(DRAW_KEY, raw);
+  } catch (e) { /* 용량 초과 시 무시 */ }
+}
 const PERIODS = [5, 20, 60, 120];
 const CHART_TYPES = new Set(['candles', 'hollow', 'heikin', 'bars', 'line', 'area']);
 const DRAW_TOOLS = new Set(['trendline', 'horizontal', 'fibonacci']);
@@ -36,9 +58,13 @@ export class ProTerminalChart extends TerminalChart {
     this.mode = 'classic';
     this.chartType = 'candles';
     this.loadToken = 0;
-    this.drawingsByKey = new Map();
+    this.drawingsByKey = loadDrawings();
     this.proKey = '';
     this._syncModeUI();
+    // 작도 변경을 놓치지 않도록 포인터 종료·탭 숨김 시점에도 저장
+    this.host?.addEventListener('pointerup', () => { if (this.mode === 'pro') setTimeout(() => this._saveDrawings(), 40); });
+    window.addEventListener('pagehide', () => this._saveDrawings());
+    document.addEventListener('visibilitychange', () => { if (document.hidden) this._saveDrawings(); });
     this.modeButtons.forEach(b => b.addEventListener('click', () => this.setMode(b.dataset.chartMode)));
     this.controls?.addEventListener('change', e => {
       if (e.target.id === 'proChartType' && CHART_TYPES.has(e.target.value)) {
@@ -51,7 +77,7 @@ export class ProTerminalChart extends TerminalChart {
       if (!b || !this.pro) return;
       this._safe(() => {
         const tool = b.dataset.draw;
-        if (tool === 'clear') { this.pro.setDrawingTool(null); this.pro.clearDrawings(); }
+        if (tool === 'clear') { this.pro.setDrawingTool(null); this.pro.clearDrawings(); setTimeout(() => this._saveDrawings(), 0); }
         else if (tool === 'cursor') { this.pro.setDrawingTool(null); }
         else if (DRAW_TOOLS.has(tool)) { this.pro.setDrawingTool(tool); }
       });
@@ -74,10 +100,11 @@ export class ProTerminalChart extends TerminalChart {
   }
 
   _saveDrawings() {
-    if (this.pro && this.proKey) {
-      this.drawingsByKey.set(this.proKey, this.pro.getDrawings());
-      // Bound the amount of session memory used by switching between symbols.
-      if (this.drawingsByKey.size > 30) this.drawingsByKey.delete(this.drawingsByKey.keys().next().value);
+    if (this.pro && this.proKey && !this.proKey.startsWith('|')) {
+      try { this.drawingsByKey.set(this.proKey, this.pro.getDrawings()); } catch (e) { return; }
+      // 종목·시간봉별 작도를 최대 30개까지 보관하고 localStorage에 영속화한다.
+      while (this.drawingsByKey.size > 30) this.drawingsByKey.delete(this.drawingsByKey.keys().next().value);
+      persistDrawings(this.drawingsByKey);
     }
   }
   _classic(message = '', save = false) {

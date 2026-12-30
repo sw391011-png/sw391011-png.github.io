@@ -1,0 +1,11 @@
+const {chromium}=require('playwright'),assert=require('node:assert/strict'),{spawn}=require('node:child_process'),path=require('node:path');
+(async()=>{const server=spawn('python',['-m','http.server','8769','--bind','127.0.0.1'],{cwd:path.resolve(__dirname,'../..'),stdio:'ignore'});let b;
+try{b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});const c=await b.newContext({viewport:{width:390,height:844}}),p=await c.newPage();let errs=[];p.on('pageerror',e=>errs.push(e.message));
+await c.route('**/*',r=>r.request().url().startsWith('http://127.0.0.1:8769')?r.continue():r.fulfill({status:200,body:''}));
+await p.goto('http://127.0.0.1:8769/ai-company/?tab=orchestration');await p.locator('.aico-agent-card').first().waitFor();await p.waitForFunction(()=>!!navigator.serviceWorker.controller);
+const files=await p.evaluate(async()=>{let k=(await caches.keys()).find(x=>x.includes('v82'));let c=await caches.open(k);return (await c.keys()).map(x=>new URL(x.url).pathname)});
+assert.ok(files.some(x=>x.endsWith('/js/orchestration.bundle.js'))&&files.some(x=>x.endsWith('/css/orchestration.bundle.css')));
+await p.locator('[data-orch-panel="kanban"]').click();await p.locator('[data-move="T-004"]').selectOption('done');
+const usage=await p.evaluate(()=>{const before=AicoCore.usage();localStorage.setItem('qa-padding','x'.repeat(2540000));const denied=!AicoCore.set('aico_custom_tasks',['x'.repeat(100000)]);localStorage.removeItem('qa-padding');return {before,denied}});assert.ok(usage.denied);assert.ok(usage.before<5*1024*1024);
+await c.setOffline(true);await p.reload();await p.locator('.aico-agent-card').first().waitFor();await p.locator('[data-orch-panel="kanban"]').click();assert.equal(await p.locator('[data-column="done"] [data-task-id="T-004"]').count(),1);assert.equal(errs.length,0);console.log('PASS SW offline, persisted demo change, 5MiB guard; initial origin bytes '+usage.before);
+}finally{await b?.close();server.kill()}})().catch(e=>{console.error(e);process.exitCode=1});

@@ -1,0 +1,5 @@
+.aico-history-list{padding:0 0 0 20px;margin:12px 0;list-style:none;border-left:2px solid var(--border,#2D3642)}
+.aico-history-list li{position:relative;padding:9px 6px}
+.aico-history-list li::before{content:"";position:absolute;left:-25px;top:16px;background:var(--accent-secondary,#A371F7);width:8px;height:8px;border-radius:50%}
+.aico-history-list del{color:var(--text-muted,#6B7684)}
+.aico-history-list small{margin-top:4px}

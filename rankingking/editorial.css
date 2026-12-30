@@ -87,3 +87,6 @@ footer nav {
 .vs-table thead th { vertical-align: top; }
 .vs-table thead th span { display: block; margin-top: .35rem; font-weight: 600; }
 .vs-table tbody th { white-space: nowrap; text-align: left; }
+
+/* 쿠팡 파트너스 대가성 문구(쿠팡 링크가 있는 페이지 맨 위) */
+.coupang-disclosure { font-size: .85rem; color: #555; background: #f6f6f6; border-radius: 8px; padding: .5rem .75rem; margin: .5rem 0; }

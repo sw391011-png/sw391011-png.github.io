@@ -1,4 +1,4 @@
-"""가격 신호(관측 이후 최저·평균 대비·거품 할인)와 21개 몰 교차 비교 자료를 만든다.
+"""가격 신호(관측 이후 최저·평균 대비·거품 할인)와 23개 몰 교차 비교 자료를 만든다.
 
 매일 08:00 갱신 파이프라인이 `build_site_data.py`(JSON 갱신) 뒤에 이 스크립트를
 `build_static.py`를 통해 실행한다. 원자료만 다시 계산하므로 데이터가 덮어써져도
@@ -29,9 +29,10 @@ SIGNALS_PATH = DATA / "deal-signals.json"
 CROSS_PATH = DATA / "cross-mall.json"
 
 MALL_FILES = [
-    "daiso", "naver", "kakao", "aliexpress", "oliveyoung", "hwahae", "costco",
+    "daiso", "naver", "coupang", "kakao", "aliexpress", "amazonus", "amazonjp",
+    "oliveyoung", "hwahae", "costco",
     "emart", "nobrand", "kurly", "uniqlo", "topten", "musinsa", "nike", "samsung",
-    "muji", "hanssem", "yes24", "aladin", "kia", "hyundai",
+    "muji", "hanssem", "yes24", "aladin", "kia", "hyundai", "tenbyten", "abcmart",
 ]
 
 # ── 배지 판정 기준 ───────────────────────────────────────────────
@@ -73,12 +74,14 @@ UNIT_CANON = {
 }
 
 MALL_FAMILY = {
-    "daiso": "etc", "naver": "etc", "kakao": "etc", "aliexpress": "etc",
+    "daiso": "etc", "naver": "etc", "coupang": "etc", "kakao": "etc", "aliexpress": "etc",
+    "amazonus": "etc", "amazonjp": "etc",
     "oliveyoung": "beauty", "hwahae": "beauty", "costco": "etc",
     "emart": "food", "nobrand": "food", "kurly": "food",
     "uniqlo": "fashion", "topten": "fashion", "musinsa": "fashion", "nike": "fashion",
     "samsung": "digital", "muji": "etc", "hanssem": "home", "yes24": "book", "aladin": "book",
     "kia": "auto", "hyundai": "auto",
+    "tenbyten": "etc", "abcmart": "fashion",
 }
 
 # 카테고리 문구에서 계열을 찾는다(몰 기본값보다 우선).

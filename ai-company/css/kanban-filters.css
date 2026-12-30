@@ -1,0 +1,10 @@
+#aico-orchestration #kanban-filters{display:grid;gap:10px;padding:12px;border:1px solid var(--border,#2D3642);border-radius:var(--radius-md,10px);margin-block:12px;background:var(--bg-surface,#161B22)}
+#aico-orchestration .aico-filter-top{display:flex;gap:8px;justify-content:space-between;align-items:center}
+#aico-orchestration .aico-filter-top h3{margin:0}
+#aico-orchestration .aico-filter-group{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+#aico-orchestration .aico-filter-group>span{width:68px;font-size:13px;color:var(--text-secondary,#9BA8B7)}
+#aico-orchestration button.aico-filter-chip{border-radius:9999px;padding:7px 13px;min-height:44px}
+#aico-orchestration button.aico-filter-chip.active{border-color:var(--accent-primary,#F2A93B);background:#F2A93B22;color:var(--accent-primary,#F2A93B)}
+#aico-orchestration .aico-filter-search{display:flex;align-items:center;gap:8px;color:var(--text-secondary,#9BA8B7);font-size:13px}
+#aico-orchestration .aico-filter-search input{width:100%;min-width:0;min-height:44px}
+#aico-orchestration .aico-filter-summary{margin:0;color:var(--text-secondary,#9BA8B7);font-size:13px;font-variant-numeric:tabular-nums}

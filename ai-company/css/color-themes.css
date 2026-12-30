@@ -1,0 +1,7 @@
+.aico-theme-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.aico-theme-grid article{background:var(--bg-elevated,#1F2630);border:1px solid var(--border,#2D3642);border-radius:10px;padding:12px;min-width:0}
+.aico-theme-grid article.is-active{border:2px solid var(--accent-primary,#F2A93B)}
+.aico-theme-grid small{margin-top:4px}
+.aico-theme-swatches{display:flex;gap:3px;margin-top:10px;align-items:center}
+.aico-theme-swatches span{width:20%;height:24px;border-radius:4px}
+@media(max-width:350px){.aico-theme-grid{grid-template-columns:1fr}}

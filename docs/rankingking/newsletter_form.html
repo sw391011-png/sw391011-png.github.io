@@ -1,0 +1,19 @@
+<!-- 랭킹킹 주간 랭킹 구독 폼 조각(Buttondown).
+     쓰는 법: Buttondown 계정을 만든 뒤 아래 BUTTONDOWN_USERNAME 을 계정 이름으로 바꾸고,
+     홈(rankingking/index.html) 하단 'site-legal' 위에 붙여 넣으세요.
+     Buttondown 이 구독 확인 메일(더블 옵트인)을 보내고, 확인한 사람만 받습니다.
+     공개 전에 rankingking/privacy.html 에 아래 문단을 추가하세요.
+       "주간 랭킹 메일: 구독하면 이메일 주소가 메일 발송 서비스(Buttondown)에 저장되고 주간 랭킹 발송에만 쓰입니다.
+        모든 메일의 '수신 거부' 링크로 언제든 해지할 수 있고, 해지하면 발송 목록에서 빠집니다."
+     로컬 확인: 이 파일을 브라우저로 열고 주소를 넣어 '받아보기'를 누르면 Buttondown 구독 확인 화면으로 넘어갑니다. -->
+<section class="rk-newsletter" aria-labelledby="rkNlTitle" style="max-width:640px;margin:24px auto;padding:18px;border:1px solid #e5e7eb;border-radius:12px">
+  <h2 id="rkNlTitle" style="font-size:18px;margin:0 0 6px">주간 랭킹 받아보기</h2>
+  <p style="margin:0 0 12px;font-size:14px;color:#4b5563">매주 월요일, 가격이 많이 오른·내린 상품 TOP 10을 메일로 보내 드려요. 언제든 해지할 수 있어요.</p>
+  <form action="https://buttondown.com/api/emails/embed-subscribe/BUTTONDOWN_USERNAME" method="post" target="_blank" style="display:flex;gap:8px;flex-wrap:wrap">
+    <label for="rkNlEmail" style="position:absolute;left:-9999px">이메일 주소</label>
+    <input id="rkNlEmail" type="email" name="email" required autocomplete="email" placeholder="이메일 주소" style="flex:1 1 220px;padding:10px 12px;font-size:15px;border:1px solid #d1d5db;border-radius:8px">
+    <input type="hidden" name="tag" value="rankingking-weekly">
+    <button type="submit" style="padding:10px 16px;font-size:15px;border:0;border-radius:8px;background:#2548bb;color:#fff">받아보기</button>
+  </form>
+  <p style="margin:10px 0 0;font-size:12px;color:#6b7280">구독 전에 <a href="/rankingking/privacy.html">개인정보 처리 안내</a>를 확인해 주세요.</p>
+</section>

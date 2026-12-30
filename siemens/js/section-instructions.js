@@ -1,0 +1,4 @@
+(()=>{'use strict';const U=SiemensUI;const get=()=>U.items(window.PLC_INSTRUCTIONS?.items);const key=x=>String(x.id||x.key||x.name);
+function openInstructionModal(k){U.modalItem(get().find(x=>key(x)===k||x.name===k))}
+function render(c){if(!c)return;const groups=U.items(window.PLC_INSTRUCTIONS?.categories);c.innerHTML=U.sectionHead('📘 명령어 사전','명령어별 설명·파라미터·LAD/SCL 예시. 프로그램 예제는 격리된 실습용입니다.')+groups.map((g,i)=>{const a=get().filter(x=>x.category===g.id||x.category===g.key);return '<details class="dict-accordion" '+(i===0?'open':'')+'><summary><span>'+U.esc(g.icon||'')+' '+U.esc(g.title||g.name)+'</span><span>'+a.length+'개</span></summary><p class="dict-muted">'+U.esc(g.description||'')+'</p>'+U.cards(a,key)+'</details>'}).join('');c.onclick=e=>{const b=e.target.closest('[data-open]');if(b)openInstructionModal(b.dataset.open)}}
+window.SiemensInstructions={render,openInstructionModal,init:()=>render(U.$('instructions-section'))};})();

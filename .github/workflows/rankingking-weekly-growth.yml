@@ -1,0 +1,54 @@
+# 랭킹킹 주간 원고 만들기 (매주 월요일 09:00 KST = 월요일 00:00 UTC)
+# 네이버 블로그 원고·업로드 패키지, 영문 커뮤니티 초안, 주간 뉴스레터 HTML, 주간 유입 리포트를 만들어
+# Actions 아티팩트로 올립니다. 저장소에 커밋하지 않습니다(블로그 원고가 사이트에도 있으면 중복 문서가 됨).
+# 뉴스레터는 저장소 변수 NEWSLETTER_SEND 가 draft(임시 저장) 또는 send(발송)이고 Secrets 에 NEWSLETTER_API_KEY 가 있을 때만 Buttondown 에 올립니다.
+# 주간 결산 페이지(weekly/·report/)는 rankingking-build 가 매일 만들므로 여기서 따로 만들지 않습니다.
+name: rankingking-weekly-growth
+
+on:
+  schedule:
+    - cron: "0 0 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  weekly:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fonts
+        env:
+          HAS_GA4: ${{ secrets.GA4_CREDENTIALS_JSON != '' }}
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-noto-cjk
+          pip install -q Pillow
+          if [ "$HAS_GA4" = "true" ]; then pip install -q google-analytics-data; fi
+      - name: Cards for blog images
+        run: python3 rankingking/tools/growth/social_cards.py
+      - name: Naver draft and package
+        run: |
+          python3 rankingking/tools/growth/naver_content.py
+          python3 rankingking/tools/growth/naver_publish.py
+      - name: English community draft
+        run: python3 rankingking/tools/growth/reddit_post.py
+      - name: Newsletter (file only unless enabled)
+        env:
+          NEWSLETTER_SEND: ${{ vars.NEWSLETTER_SEND }}
+          NEWSLETTER_API_KEY: ${{ secrets.NEWSLETTER_API_KEY }}
+        run: python3 rankingking/tools/growth/newsletter.py
+      - name: Traffic report
+        env:
+          GA4_PROPERTY_ID: ${{ vars.GA4_PROPERTY_ID }}
+          GA4_CREDENTIALS_JSON: ${{ secrets.GA4_CREDENTIALS_JSON }}
+        run: python3 rankingking/tools/growth/traffic_report.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: weekly-growth-${{ github.run_id }}
+          path: growth-out/
+          retention-days: 30
