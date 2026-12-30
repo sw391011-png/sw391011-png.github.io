@@ -87,10 +87,11 @@
   <div class="search-row" id="searchRow" hidden>
     <label class="search" for="q">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4a6 6 0 1 0 3.5 10.9l4.3 4.3 1.4-1.4-4.3-4.3A6 6 0 0 0 10 4Zm0 2a4 4 0 1 1 0 8 4 4 0 0 1 0-8Z"/></svg>
-      <input id="q" type="search" aria-label="상품명 또는 브랜드" inputmode="search" autocomplete="off" placeholder="상품명·브랜드로 검색" />
+      <input id="q" type="search" aria-label="상품명, 브랜드 또는 품번" maxlength="120" aria-describedby="searchHelp" inputmode="search" autocomplete="off" placeholder="상품명·브랜드·품번" />
       <button class="search-clear" id="clearQ" type="button" aria-label="검색어 지우기" hidden>✕</button>
     </label>
     <button class="all-toggle" id="allToggle" type="button" aria-pressed="false" title="모든 몰에서 함께 검색">전체 통합</button>
+    <p id="searchHelp">띄어쓰면 순서와 상관없이 모두 찾아요. 빼려는 단어 앞에는 -를 붙이세요. 예) <b>선크림 수분 -톤업</b></p>
   </div>
 
   <div class="sticky-top" id="stickyTop">
@@ -536,7 +537,7 @@
 <button class="to-top" id="toTop" type="button" aria-label="맨 위로">↑</button>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app.js?v=41"></script>
+<script src="app.js?v=44"></script>
 <script src="coupon.js?v=6"></script>
 <script src="coupon-plus.js?v=1" defer></script>
 <script src="events.js?v=3"></script>
