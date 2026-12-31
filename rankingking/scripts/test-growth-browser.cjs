@@ -10,8 +10,9 @@ const root = path.resolve(__dirname, '../..');
 const out = path.join(root, 'rk-smoke-artifacts');
 const data = JSON.parse(fs.readFileSync(path.join(root, 'rankingking/data/daiso.json'), 'utf8'));
 const history = JSON.parse(fs.readFileSync(path.join(root, 'rankingking/data/price-history/daiso.json'), 'utf8'));
-const product = Object.values(data.products).find(p => related(p, data.products).length &&
+const candidates = Object.values(data.products).filter(p => related(p, data.products).length &&
   ((history.series || {})[p.id] || []).some(v => typeof v === 'number' && v > 0));
+const product = candidates.find(p => ((history.series || {})[p.id] || []).filter(v => typeof v === 'number' && v > 0).length >= 2) || candidates[0];
 assert(product, 'No current Daiso item with price history and a related candidate');
 
 const port = 8022;

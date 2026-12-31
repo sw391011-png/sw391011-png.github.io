@@ -31,6 +31,13 @@ jobs:
           node --test rankingking/scripts/test-growth-detail.cjs
       - name: Install browser test driver
         run: npm install --no-save --ignore-scripts --prefix "$RUNNER_TEMP/rk-smoke" playwright@1.62.1
+      - name: Install Korean fallback font if missing
+        run: |
+          if [ -z "$(fc-list :lang=ko family)" ]; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends fonts-noto-cjk
+            fc-cache -f
+          fi
       - name: Run isolated mobile and desktop smoke
         run: NODE_PATH="$RUNNER_TEMP/rk-smoke/node_modules" node rankingking/scripts/test-growth-browser.cjs
       - uses: actions/upload-artifact@v4
