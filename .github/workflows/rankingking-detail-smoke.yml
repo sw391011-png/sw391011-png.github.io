@@ -1,0 +1,49 @@
+# UI PR smoke test only. No schedule; data-only updates do not trigger it.
+name: rankingking-detail-smoke
+on:
+  pull_request:
+    paths:
+      - 'rankingking/app.js'
+      - 'rankingking/growth-detail.js'
+      - 'rankingking/index.html'
+      - 'rankingking/style.css'
+      - 'rankingking/scripts/test-growth-*.cjs'
+      - '.github/workflows/rankingking-detail-smoke.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: rankingking-detail-smoke-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check source and data logic
+        run: |
+          node --check rankingking/app.js
+          node --check rankingking/growth-detail.js
+          node --test rankingking/scripts/test-growth-detail.cjs
+      - name: Install browser test driver
+        run: npm install --no-save --ignore-scripts --prefix "$RUNNER_TEMP/rk-smoke" playwright@1.62.1
+      - name: Install Korean fallback font if missing
+        run: |
+          if [ -z "$(fc-list :lang=ko family)" ]; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends fonts-noto-cjk
+            fc-cache -f
+          fi
+      - name: Run isolated mobile and desktop smoke
+        run: NODE_PATH="$RUNNER_TEMP/rk-smoke/node_modules" node rankingking/scripts/test-growth-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rankingking-detail-screenshots
+          path: rk-smoke-artifacts/*.png
+          if-no-files-found: ignore
+          retention-days: 3
