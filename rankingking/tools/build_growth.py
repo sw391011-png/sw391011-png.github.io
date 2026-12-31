@@ -343,6 +343,6 @@ def report_index(bs):
     path = REPORT_DIR + "/"
     bs.page(path, "랭킹킹 결산 리포트 — 주간·월간 가격 변동과 몰별 1위 | 랭킹킹",
             "19개 쇼핑몰 랭킹을 매일 관측한 기록으로 만든 주간·월간 결산 리포트 목록입니다. 가격이 내린 상품, 오른 상품, 몰별 1위를 모아 봅니다.",
-            content, ranking=True)
+            content, ranking=True, noindex=True)   # 링크 목록뿐인 얇은 페이지 → 검색 제외(2027-01-01)
     bs.LAST_MOD[path] = bs.kst_now().date().isoformat()
     return path
