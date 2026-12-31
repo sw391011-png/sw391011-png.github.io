@@ -31,7 +31,12 @@
   <p>주소가 바뀌었거나, 기간이 끝나 정리된 페이지예요. 아래에서 찾던 내용을 다시 찾아보세요.</p>
   <p id="missing" hidden>찾은 주소: <code id="missing-path"></code></p>
 
-  <div class="card">
+  <div class="card" id="suggest" hidden>
+    <h2 style="margin-top:0">혹시 이 도구를 찾으셨나요?</h2>
+    <ul id="suggest-list"></ul>
+  </div>
+
+  <div class="card" id="rk-card">
     <h2 style="margin-top:0">🛍️ 랭킹킹 쇼핑 순위</h2>
     <a class="search" id="search-link" href="https://sw391011-png.github.io/rankingking/search.html">랭킹킹 상품 검색</a>
     <ul style="margin-top:14px">
@@ -44,11 +49,16 @@
     </ul>
   </div>
 
-  <div class="card">
+  <div class="card" id="tools-card">
     <h2 style="margin-top:0">🧰 생활 도구 모음</h2>
     <p>연말정산·실업급여·대출이자 계산기 같은 무료 도구를 한곳에 모아 두었어요.</p>
     <ul>
-      <li><a href="https://sw391011-png.github.io/">생활 도구 모음 홈</a></li>
+      <li><a href="https://sw391011-png.github.io/">생활 도구 모음 홈 (전체 도구 검색)</a></li>
+      <li><a href="https://sw391011-png.github.io/yearend/">13월의 월급: 연말정산 계산기</a></li>
+      <li><a href="https://sw391011-png.github.io/job-benefit/">실업급여 계산기</a></li>
+      <li><a href="https://sw391011-png.github.io/heating-bill/">전기요금·난방비 계산기</a></li>
+      <li><a href="https://sw391011-png.github.io/loan-interest/">대출이자 계산기</a></li>
+      <li><a href="https://sw391011-png.github.io/lotto/">로또 번호 추첨기</a></li>
       <li><a href="https://sw391011-png.github.io/contact.html">문의·오류 신고</a></li>
     </ul>
   </div>
@@ -63,6 +73,39 @@
       shown.textContent = path;
       document.getElementById("missing").hidden = false;
     }
+    /* 생활 도구 주소로 왔으면 비슷한 이름의 도구를 먼저 보여 준다 (오타·옛 주소) */
+    var TOOLS = {"rankingking":"랭킹킹","lotto":"로또 번호 추첨기","yearend":"13월의 월급 (연말정산)","job-benefit":"실업급여 계산기","burnout":"번아웃·수면 진단","coupon":"쿠폰픽","changes":"뭐가 바뀌었지?","gift":"선물 금액 판정소","wedding":"축의금 판정소","bonjeon":"본전뽑기","cheomyeon":"체면값 계산기","grant-radar":"지원금 레이더 PRO","young-farmer":"청년농 되기","loan-interest":"대출이자 계산기","cheongyak":"청약 계산기","jeonse":"집체크","carcost":"카체크","heating-bill":"전기요금·난방비 계산기","money":"돈샘체크","percent":"상위 몇 %?","crypto":"코인 터미널","evidence":"증거함","scamcheck":"사기체크","medcheck":"약체크","visit-note":"진료 전에 정리","notice-check":"공고 읽어주는 체크리스트","move-check":"입주 첫날 점검표","quote-compare":"이사 견적 비교표","home-manual":"우리집 사용설명서","life-tools-kr":"버리기도구","used-check":"중고거래 현장 체크","phone-help":"부모님 폰 설명서","memo":"보이스노트","menu-maker":"메뉴판 만들기","shift-note":"교대 인수인계 한 장","siemens":"지멘스 알람 한글 해석","lunch":"오늘 뭐 먹지?","ootd":"오늘 뭐 입지","seollal-guide":"설날 판정기","brain":"오늘 내 뇌 상태","yangsim":"양심 고백 테스트","haru":"하루의 끝","ai-company":"AI 회사"};
+    var MOVED = {"car-cost":"carcost","reflex":"brain","free":"coupon","aichat":"ai-company","kwh":"heating-bill","daiso":"rankingking","terms-watch":"changes"};
+    var seg = (path.split("/").filter(Boolean)[0] || "").toLowerCase().replace(/\.html?$/, "");
+    if (seg && seg !== "404" && seg !== "rankingking") {
+      var main = document.querySelector("main"), tc = document.getElementById("tools-card"), rk = document.getElementById("rk-card");
+      if (main && tc && rk) main.insertBefore(tc, rk);
+      var dist = function (a, b) {
+        var d = [], i, j;
+        for (i = 0; i <= a.length; i++) { d[i] = [i]; }
+        for (j = 1; j <= b.length; j++) d[0][j] = j;
+        for (i = 1; i <= a.length; i++) for (j = 1; j <= b.length; j++)
+          d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        return d[a.length][b.length];
+      };
+      var picks = [];
+      if (MOVED[seg] && TOOLS[MOVED[seg]]) picks.push(MOVED[seg]);
+      Object.keys(TOOLS).forEach(function (k) {
+        if (picks.indexOf(k) !== -1) return;
+        var close = dist(seg, k) <= Math.max(1, Math.floor(k.length / 3)) || (seg.length >= 4 && (k.indexOf(seg) === 0 || seg.indexOf(k) === 0));
+        if (close) picks.push(k);
+      });
+      if (picks.length) {
+        var ul = document.getElementById("suggest-list");
+        picks.slice(0, 3).forEach(function (k) {
+          var li = document.createElement("li"), a = document.createElement("a");
+          a.href = "https://sw391011-png.github.io/" + k + "/"; a.textContent = TOOLS[k];
+          li.appendChild(a); ul.appendChild(li);
+        });
+        document.getElementById("suggest").hidden = false;
+      }
+    }
+
     var m = path.match(/\/rankingking\/item\/[a-z0-9]+-[0-9A-Za-z]+-(.+)\.html$/);
     if (!m) return;
     var words = m[1].replace(/-/g, " ").trim();
