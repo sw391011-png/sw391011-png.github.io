@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-31T08:37:04+09:00",
+  "checkedAt": "2026-12-31T12:51:41+09:00",
   "sourceUpdatedAt": "2026-12-31T08:09:58+09:00",
   "scope": "Mall snapshots. History counts positive list-price dates for currently priced items. Names grouped within mall. No buySignal inference.",
   "stats": {
@@ -10,7 +10,7 @@
     "totalProducts": 3581,
     "malls": 25,
     "pricedProducts": 3550,
-    "stalePrices": 140,
+    "stalePrices": 40,
     "duplicateNames": 200,
     "finalCoverage": 0.0,
     "history7d": {
@@ -25,13 +25,8 @@
       "updatedAt": "2026-12-30T09:09:02+09:00"
     },
     {
-      "code": "empty_or_outdated",
-      "mall": "tenbyten",
-      "updatedAt": "2026-12-30T09:08:56+09:00"
-    },
-    {
       "code": "missing_today_price",
-      "count": 140
+      "count": 40
     },
     {
       "code": "duplicate_names",

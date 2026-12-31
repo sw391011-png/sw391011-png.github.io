@@ -3,8 +3,8 @@
  "label": "텐바이텐",
  "emoji": "🎀",
  "meta": {
-  "updatedAt": "2026-12-30T09:08:56+09:00",
-  "updatedLabel": "2026년 12월 30일 09:08",
+  "updatedAt": "2026-12-31T12:51:06+09:00",
+  "updatedLabel": "2026년 12월 31일 12:51",
   "basis": "텐바이텐 공식 베스트 랭킹",
   "sourceUrl": "https://www.10x10.co.kr/best-ranking/",
   "categories": [
@@ -26,224 +26,57 @@
    "count": 100,
    "items": [
     {
-     "id": "7755339",
+     "id": "7669654",
      "rank": 1,
      "delta": 1,
      "rise": 1,
      "badges": []
     },
     {
-     "id": "7669654",
+     "id": "7755339",
      "rank": 2,
      "delta": -1,
      "rise": 0,
      "badges": []
     },
     {
-     "id": "7732106",
-     "rank": 3,
-     "delta": 0,
-     "rise": 0,
-     "badges": []
-    },
-    {
      "id": "7708037",
+     "rank": 3,
+     "delta": 1,
+     "rise": 1,
+     "badges": []
+    },
+    {
+     "id": "7732106",
      "rank": 4,
-     "delta": 0,
-     "rise": 0,
-     "badges": []
-    },
-    {
-     "id": "7811925",
-     "rank": 5,
-     "delta": 0,
-     "rise": 0,
-     "badges": []
-    },
-    {
-     "id": "7669693",
-     "rank": 6,
-     "delta": 2,
-     "rise": 2,
-     "badges": []
-    },
-    {
-     "id": "6947586",
-     "rank": 7,
-     "delta": 3,
-     "rise": 3,
-     "badges": []
-    },
-    {
-     "id": "7772798",
-     "rank": 8,
-     "delta": 3,
-     "rise": 3,
-     "badges": []
-    },
-    {
-     "id": "7300984",
-     "rank": 9,
-     "delta": -3,
-     "rise": 0,
-     "badges": []
-    },
-    {
-     "id": "7287676",
-     "rank": 10,
-     "delta": 2,
-     "rise": 2,
-     "badges": []
-    },
-    {
-     "id": "7724200",
-     "rank": 11,
-     "delta": 24,
-     "rise": 24,
-     "badges": []
-    },
-    {
-     "id": "7836910",
-     "rank": 12,
-     "delta": -5,
-     "rise": 0,
-     "badges": []
-    },
-    {
-     "id": "7628555",
-     "rank": 13,
-     "delta": 26,
-     "rise": 26,
-     "badges": []
-    },
-    {
-     "id": "7677793",
-     "rank": 14,
-     "delta": 4,
-     "rise": 4,
-     "badges": []
-    },
-    {
-     "id": "6118653",
-     "rank": 15,
-     "delta": null,
-     "rise": 0,
-     "badges": [
-      "NEW"
-     ]
-    },
-    {
-     "id": "7732202",
-     "rank": 16,
-     "delta": 6,
-     "rise": 6,
-     "badges": []
-    },
-    {
-     "id": "7754402",
-     "rank": 17,
-     "delta": null,
-     "rise": 0,
-     "badges": [
-      "NEW"
-     ]
-    },
-    {
-     "id": "7811892",
-     "rank": 18,
-     "delta": 35,
-     "rise": 35,
-     "badges": []
-    },
-    {
-     "id": "7683302",
-     "rank": 19,
-     "delta": 7,
-     "rise": 7,
-     "badges": []
-    },
-    {
-     "id": "7756063",
-     "rank": 20,
-     "delta": 18,
-     "rise": 18,
-     "badges": []
-    },
-    {
-     "id": "7720663",
-     "rank": 21,
-     "delta": 27,
-     "rise": 27,
-     "badges": []
-    },
-    {
-     "id": "6598208",
-     "rank": 22,
-     "delta": -8,
-     "rise": 0,
-     "badges": []
-    },
-    {
-     "id": "6808178",
-     "rank": 23,
-     "delta": 50,
-     "rise": 50,
-     "badges": []
-    },
-    {
-     "id": "6566963",
-     "rank": 24,
-     "delta": 23,
-     "rise": 23,
-     "badges": []
-    },
-    {
-     "id": "7684095",
-     "rank": 25,
-     "delta": -8,
-     "rise": 0,
-     "badges": []
-    },
-    {
-     "id": "7768582",
-     "rank": 26,
-     "delta": -2,
-     "rise": 0,
-     "badges": []
-    },
-    {
-     "id": "7670092",
-     "rank": 27,
-     "delta": -6,
-     "rise": 0,
-     "badges": []
-    },
-    {
-     "id": "7901651",
-     "rank": 28,
-     "delta": null,
-     "rise": 0,
-     "badges": [
-      "NEW"
-     ]
-    },
-    {
-     "id": "6622449",
-     "rank": 29,
      "delta": -1,
      "rise": 0,
      "badges": []
     },
     {
-     "id": "7901176",
-     "rank": 30,
-     "delta": -10,
+     "id": "7683302",
+     "rank": 5,
+     "delta": 14,
+     "rise": 14,
+     "badges": []
+    },
+    {
+     "id": "7300984",
+     "rank": 6,
+     "delta": 3,
+     "rise": 3,
+     "badges": []
+    },
+    {
+     "id": "7669693",
+     "rank": 7,
+     "delta": -1,
      "rise": 0,
      "badges": []
     },
     {
-     "id": "7769633",
-     "rank": 31,
+     "id": "3953409",
+     "rank": 8,
      "delta": null,
      "rise": 0,
      "badges": [
@@ -252,114 +85,35 @@
     },
     {
      "id": "7683931",
-     "rank": 32,
-     "delta": -17,
-     "rise": 0,
+     "rank": 9,
+     "delta": 23,
+     "rise": 23,
      "badges": []
     },
     {
-     "id": "7888694",
-     "rank": 33,
-     "delta": null,
-     "rise": 0,
-     "badges": [
-      "NEW"
-     ]
-    },
-    {
-     "id": "7639358",
-     "rank": 34,
-     "delta": 60,
-     "rise": 60,
-     "badges": []
-    },
-    {
-     "id": "7750838",
-     "rank": 35,
-     "delta": 39,
-     "rise": 39,
-     "badges": []
-    },
-    {
-     "id": "7804457",
-     "rank": 36,
-     "delta": 32,
-     "rise": 32,
-     "badges": []
-    },
-    {
-     "id": "7722444",
-     "rank": 37,
-     "delta": -14,
-     "rise": 0,
-     "badges": []
-    },
-    {
-     "id": "7778846",
-     "rank": 38,
-     "delta": -8,
-     "rise": 0,
-     "badges": []
-    },
-    {
-     "id": "7669653",
-     "rank": 39,
+     "id": "7910720",
+     "rank": 10,
      "delta": 36,
      "rise": 36,
      "badges": []
     },
     {
-     "id": "7732183",
-     "rank": 40,
-     "delta": 18,
-     "rise": 18,
-     "badges": []
-    },
-    {
-     "id": "7811218",
-     "rank": 41,
-     "delta": 43,
-     "rise": 43,
-     "badges": []
-    },
-    {
-     "id": "7886327",
-     "rank": 42,
-     "delta": -10,
+     "id": "7811925",
+     "rank": 11,
+     "delta": -6,
      "rise": 0,
      "badges": []
     },
     {
-     "id": "7681980",
-     "rank": 43,
-     "delta": -12,
-     "rise": 0,
+     "id": "7684095",
+     "rank": 12,
+     "delta": 13,
+     "rise": 13,
      "badges": []
     },
     {
-     "id": "7732241",
-     "rank": 44,
-     "delta": -35,
-     "rise": 0,
-     "badges": []
-    },
-    {
-     "id": "7704108",
-     "rank": 45,
-     "delta": 42,
-     "rise": 42,
-     "badges": []
-    },
-    {
-     "id": "7910720",
-     "rank": 46,
-     "delta": 35,
-     "rise": 35,
-     "badges": []
-    },
-    {
-     "id": "7764658",
-     "rank": 47,
+     "id": "7064915",
+     "rank": 13,
      "delta": null,
      "rise": 0,
      "badges": [
@@ -367,221 +121,160 @@
      ]
     },
     {
-     "id": "7063862",
-     "rank": 48,
-     "delta": null,
-     "rise": 0,
-     "badges": [
-      "NEW"
-     ]
-    },
-    {
-     "id": "7598764",
-     "rank": 49,
-     "delta": 48,
-     "rise": 48,
-     "badges": []
-    },
-    {
-     "id": "6808176",
-     "rank": 50,
-     "delta": null,
-     "rise": 0,
-     "badges": [
-      "NEW"
-     ]
-    },
-    {
-     "id": "7722547",
-     "rank": 51,
-     "delta": null,
-     "rise": 0,
-     "badges": [
-      "NEW"
-     ]
-    },
-    {
-     "id": "7753555",
-     "rank": 52,
-     "delta": null,
-     "rise": 0,
-     "badges": [
-      "NEW"
-     ]
-    },
-    {
-     "id": "7754405",
-     "rank": 53,
-     "delta": null,
-     "rise": 0,
-     "badges": [
-      "NEW"
-     ]
-    },
-    {
-     "id": "7809678",
-     "rank": 54,
-     "delta": null,
-     "rise": 0,
-     "badges": [
-      "NEW"
-     ]
-    },
-    {
-     "id": "7300983",
-     "rank": 55,
-     "delta": 0,
+     "id": "7836910",
+     "rank": 14,
+     "delta": -2,
      "rise": 0,
      "badges": []
     },
     {
-     "id": "7767919",
-     "rank": 56,
-     "delta": null,
-     "rise": 0,
-     "badges": [
-      "NEW"
-     ]
-    },
-    {
-     "id": "5688544",
-     "rank": 57,
-     "delta": null,
-     "rise": 0,
-     "badges": [
-      "NEW"
-     ]
-    },
-    {
-     "id": "7111825",
-     "rank": 58,
-     "delta": null,
-     "rise": 0,
-     "badges": [
-      "NEW"
-     ]
-    },
-    {
-     "id": "7670388",
-     "rank": 59,
-     "delta": null,
-     "rise": 0,
-     "badges": [
-      "NEW"
-     ]
-    },
-    {
-     "id": "7542661",
-     "rank": 60,
-     "delta": 11,
-     "rise": 11,
-     "badges": []
-    },
-    {
-     "id": "7828327",
-     "rank": 61,
-     "delta": -17,
-     "rise": 0,
-     "badges": []
-    },
-    {
-     "id": "5655194",
-     "rank": 62,
-     "delta": -16,
-     "rise": 0,
-     "badges": []
-    },
-    {
-     "id": "6351947",
-     "rank": 63,
-     "delta": -23,
-     "rise": 0,
-     "badges": []
-    },
-    {
-     "id": "7240376",
-     "rank": 64,
-     "delta": -12,
-     "rise": 0,
-     "badges": []
-    },
-    {
-     "id": "7942869",
-     "rank": 65,
-     "delta": 5,
-     "rise": 5,
-     "badges": []
-    },
-    {
-     "id": "7750304",
-     "rank": 66,
-     "delta": 0,
-     "rise": 0,
-     "badges": []
-    },
-    {
-     "id": "7408808",
-     "rank": 67,
-     "delta": 12,
-     "rise": 12,
-     "badges": []
-    },
-    {
-     "id": "7838838",
-     "rank": 68,
-     "delta": null,
-     "rise": 0,
-     "badges": [
-      "NEW"
-     ]
-    },
-    {
-     "id": "7066102",
-     "rank": 69,
-     "delta": -26,
-     "rise": 0,
-     "badges": []
-    },
-    {
-     "id": "7772409",
-     "rank": 70,
+     "id": "7772798",
+     "rank": 15,
      "delta": -7,
      "rise": 0,
      "badges": []
     },
     {
-     "id": "7721390",
-     "rank": 71,
-     "delta": 19,
-     "rise": 19,
-     "badges": []
+     "id": "7949138",
+     "rank": 16,
+     "delta": null,
+     "rise": 0,
+     "badges": [
+      "NEW"
+     ]
     },
     {
      "id": "7883737",
-     "rank": 72,
-     "delta": -53,
-     "rise": 0,
+     "rank": 17,
+     "delta": 55,
+     "rise": 55,
      "badges": []
     },
     {
-     "id": "7328431",
-     "rank": 73,
+     "id": "7704108",
+     "rank": 18,
+     "delta": 27,
+     "rise": 27,
+     "badges": []
+    },
+    {
+     "id": "7240376",
+     "rank": 19,
+     "delta": 45,
+     "rise": 45,
+     "badges": []
+    },
+    {
+     "id": "7575287",
+     "rank": 20,
      "delta": null,
      "rise": 0,
      "badges": [
       "NEW"
      ]
+    },
+    {
+     "id": "6947586",
+     "rank": 21,
+     "delta": -14,
+     "rise": 0,
+     "badges": []
+    },
+    {
+     "id": "7732202",
+     "rank": 22,
+     "delta": -6,
+     "rise": 0,
+     "badges": []
+    },
+    {
+     "id": "7681492",
+     "rank": 23,
+     "delta": 70,
+     "rise": 70,
+     "badges": []
+    },
+    {
+     "id": "7942845",
+     "rank": 24,
+     "delta": null,
+     "rise": 0,
+     "badges": [
+      "NEW"
+     ]
+    },
+    {
+     "id": "7888694",
+     "rank": 25,
+     "delta": 8,
+     "rise": 8,
+     "badges": []
+    },
+    {
+     "id": "7722538",
+     "rank": 26,
+     "delta": null,
+     "rise": 0,
+     "badges": [
+      "NEW"
+     ]
+    },
+    {
+     "id": "5664610",
+     "rank": 27,
+     "delta": null,
+     "rise": 0,
+     "badges": [
+      "NEW"
+     ]
+    },
+    {
+     "id": "7840540",
+     "rank": 28,
+     "delta": null,
+     "rise": 0,
+     "badges": [
+      "NEW"
+     ]
+    },
+    {
+     "id": "7724200",
+     "rank": 29,
+     "delta": -18,
+     "rise": 0,
+     "badges": []
+    },
+    {
+     "id": "7721390",
+     "rank": 30,
+     "delta": 41,
+     "rise": 41,
+     "badges": []
+    },
+    {
+     "id": "7942869",
+     "rank": 31,
+     "delta": 34,
+     "rise": 34,
+     "badges": []
+    },
+    {
+     "id": "7750838",
+     "rank": 32,
+     "delta": 3,
+     "rise": 3,
+     "badges": []
     },
     {
      "id": "7683301",
-     "rank": 74,
-     "delta": 17,
-     "rise": 17,
+     "rank": 33,
+     "delta": 41,
+     "rise": 41,
      "badges": []
     },
     {
-     "id": "7779038",
-     "rank": 75,
+     "id": "7681113",
+     "rank": 34,
      "delta": null,
      "rise": 0,
      "badges": [
@@ -589,22 +282,8 @@
      ]
     },
     {
-     "id": "6997002",
-     "rank": 76,
-     "delta": 0,
-     "rise": 0,
-     "badges": []
-    },
-    {
-     "id": "7727227",
-     "rank": 77,
-     "delta": -20,
-     "rise": 0,
-     "badges": []
-    },
-    {
-     "id": "7728339",
-     "rank": 78,
+     "id": "6847009",
+     "rank": 35,
      "delta": null,
      "rise": 0,
      "badges": [
@@ -612,78 +291,8 @@
      ]
     },
     {
-     "id": "7326720",
-     "rank": 79,
-     "delta": null,
-     "rise": 0,
-     "badges": [
-      "NEW"
-     ]
-    },
-    {
-     "id": "7886594",
-     "rank": 80,
-     "delta": null,
-     "rise": 0,
-     "badges": [
-      "NEW"
-     ]
-    },
-    {
-     "id": "7754404",
-     "rank": 81,
-     "delta": null,
-     "rise": 0,
-     "badges": [
-      "NEW"
-     ]
-    },
-    {
-     "id": "7637665",
-     "rank": 82,
-     "delta": null,
-     "rise": 0,
-     "badges": [
-      "NEW"
-     ]
-    },
-    {
-     "id": "7811643",
-     "rank": 83,
-     "delta": -54,
-     "rise": 0,
-     "badges": []
-    },
-    {
-     "id": "7032686",
-     "rank": 84,
-     "delta": null,
-     "rise": 0,
-     "badges": [
-      "NEW"
-     ]
-    },
-    {
-     "id": "7705011",
-     "rank": 85,
-     "delta": null,
-     "rise": 0,
-     "badges": [
-      "NEW"
-     ]
-    },
-    {
-     "id": "5037447",
-     "rank": 86,
-     "delta": null,
-     "rise": 0,
-     "badges": [
-      "NEW"
-     ]
-    },
-    {
-     "id": "7772146",
-     "rank": 87,
+     "id": "7683788",
+     "rank": 36,
      "delta": null,
      "rise": 0,
      "badges": [
@@ -692,84 +301,95 @@
     },
     {
      "id": "7523229",
-     "rank": 88,
-     "delta": null,
-     "rise": 0,
-     "badges": [
-      "NEW"
-     ]
+     "rank": 37,
+     "delta": 51,
+     "rise": 51,
+     "badges": []
     },
     {
-     "id": "7719147",
-     "rank": 89,
-     "delta": null,
-     "rise": 0,
-     "badges": [
-      "NEW"
-     ]
-    },
-    {
-     "id": "7934375",
-     "rank": 90,
-     "delta": null,
-     "rise": 0,
-     "badges": [
-      "NEW"
-     ]
-    },
-    {
-     "id": "7895937",
-     "rank": 91,
-     "delta": null,
-     "rise": 0,
-     "badges": [
-      "NEW"
-     ]
-    },
-    {
-     "id": "6630439",
-     "rank": 92,
-     "delta": null,
-     "rise": 0,
-     "badges": [
-      "NEW"
-     ]
-    },
-    {
-     "id": "7681492",
-     "rank": 93,
-     "delta": null,
-     "rise": 0,
-     "badges": [
-      "NEW"
-     ]
-    },
-    {
-     "id": "7787153",
-     "rank": 94,
-     "delta": null,
-     "rise": 0,
-     "badges": [
-      "NEW"
-     ]
-    },
-    {
-     "id": "5710730",
-     "rank": 95,
-     "delta": -61,
+     "id": "7769633",
+     "rank": 38,
+     "delta": -7,
      "rise": 0,
      "badges": []
     },
     {
-     "id": "7064420",
-     "rank": 96,
+     "id": "7670092",
+     "rank": 39,
+     "delta": -12,
+     "rise": 0,
+     "badges": []
+    },
+    {
+     "id": "6538847",
+     "rank": 40,
+     "delta": null,
+     "rise": 0,
+     "badges": [
+      "NEW"
+     ]
+    },
+    {
+     "id": "3953466",
+     "rank": 41,
+     "delta": null,
+     "rise": 0,
+     "badges": [
+      "NEW"
+     ]
+    },
+    {
+     "id": "7722444",
+     "rank": 42,
+     "delta": -5,
+     "rise": 0,
+     "badges": []
+    },
+    {
+     "id": "7768582",
+     "rank": 43,
+     "delta": -17,
+     "rise": 0,
+     "badges": []
+    },
+    {
+     "id": "7066102",
+     "rank": 44,
+     "delta": 25,
+     "rise": 25,
+     "badges": []
+    },
+    {
+     "id": "7598764",
+     "rank": 45,
+     "delta": 4,
+     "rise": 4,
+     "badges": []
+    },
+    {
+     "id": "7804457",
+     "rank": 46,
      "delta": -10,
      "rise": 0,
      "badges": []
     },
     {
-     "id": "7753548",
-     "rank": 97,
+     "id": "7677793",
+     "rank": 47,
+     "delta": -33,
+     "rise": 0,
+     "badges": []
+    },
+    {
+     "id": "6566963",
+     "rank": 48,
+     "delta": -24,
+     "rise": 0,
+     "badges": []
+    },
+    {
+     "id": "7827439",
+     "rank": 49,
      "delta": null,
      "rise": 0,
      "badges": [
@@ -777,8 +397,78 @@
      ]
     },
     {
-     "id": "7910717",
-     "rank": 98,
+     "id": "6808176",
+     "rank": 50,
+     "delta": 0,
+     "rise": 0,
+     "badges": []
+    },
+    {
+     "id": "7838838",
+     "rank": 51,
+     "delta": 17,
+     "rise": 17,
+     "badges": []
+    },
+    {
+     "id": "7720663",
+     "rank": 52,
+     "delta": -31,
+     "rise": 0,
+     "badges": []
+    },
+    {
+     "id": "7669653",
+     "rank": 53,
+     "delta": -14,
+     "rise": 0,
+     "badges": []
+    },
+    {
+     "id": "7732241",
+     "rank": 54,
+     "delta": -10,
+     "rise": 0,
+     "badges": []
+    },
+    {
+     "id": "7811892",
+     "rank": 55,
+     "delta": -37,
+     "rise": 0,
+     "badges": []
+    },
+    {
+     "id": "6622449",
+     "rank": 56,
+     "delta": -27,
+     "rise": 0,
+     "badges": []
+    },
+    {
+     "id": "5710730",
+     "rank": 57,
+     "delta": 38,
+     "rise": 38,
+     "badges": []
+    },
+    {
+     "id": "7778846",
+     "rank": 58,
+     "delta": -20,
+     "rise": 0,
+     "badges": []
+    },
+    {
+     "id": "6598208",
+     "rank": 59,
+     "delta": -37,
+     "rise": 0,
+     "badges": []
+    },
+    {
+     "id": "7732205",
+     "rank": 60,
      "delta": null,
      "rise": 0,
      "badges": [
@@ -786,8 +476,26 @@
      ]
     },
     {
-     "id": "7792759",
-     "rank": 99,
+     "id": "7932145",
+     "rank": 61,
+     "delta": null,
+     "rise": 0,
+     "badges": [
+      "NEW"
+     ]
+    },
+    {
+     "id": "7642017",
+     "rank": 62,
+     "delta": null,
+     "rise": 0,
+     "badges": [
+      "NEW"
+     ]
+    },
+    {
+     "id": "7675825",
+     "rank": 63,
      "delta": null,
      "rise": 0,
      "badges": [
@@ -796,6 +504,292 @@
     },
     {
      "id": "6841461",
+     "rank": 64,
+     "delta": 36,
+     "rise": 36,
+     "badges": []
+    },
+    {
+     "id": "7874429",
+     "rank": 65,
+     "delta": null,
+     "rise": 0,
+     "badges": [
+      "NEW"
+     ]
+    },
+    {
+     "id": "7670388",
+     "rank": 66,
+     "delta": -7,
+     "rise": 0,
+     "badges": []
+    },
+    {
+     "id": "6351947",
+     "rank": 67,
+     "delta": -4,
+     "rise": 0,
+     "badges": []
+    },
+    {
+     "id": "7063862",
+     "rank": 68,
+     "delta": -20,
+     "rise": 0,
+     "badges": []
+    },
+    {
+     "id": "5208794",
+     "rank": 69,
+     "delta": null,
+     "rise": 0,
+     "badges": [
+      "NEW"
+     ]
+    },
+    {
+     "id": "7753555",
+     "rank": 70,
+     "delta": -18,
+     "rise": 0,
+     "badges": []
+    },
+    {
+     "id": "7653180",
+     "rank": 71,
+     "delta": null,
+     "rise": 0,
+     "badges": [
+      "NEW"
+     ]
+    },
+    {
+     "id": "7708241",
+     "rank": 72,
+     "delta": null,
+     "rise": 0,
+     "badges": [
+      "NEW"
+     ]
+    },
+    {
+     "id": "7287676",
+     "rank": 73,
+     "delta": -63,
+     "rise": 0,
+     "badges": []
+    },
+    {
+     "id": "7828102",
+     "rank": 74,
+     "delta": null,
+     "rise": 0,
+     "badges": [
+      "NEW"
+     ]
+    },
+    {
+     "id": "7949139",
+     "rank": 75,
+     "delta": null,
+     "rise": 0,
+     "badges": [
+      "NEW"
+     ]
+    },
+    {
+     "id": "7940843",
+     "rank": 76,
+     "delta": null,
+     "rise": 0,
+     "badges": [
+      "NEW"
+     ]
+    },
+    {
+     "id": "7811643",
+     "rank": 77,
+     "delta": 6,
+     "rise": 6,
+     "badges": []
+    },
+    {
+     "id": "7032686",
+     "rank": 78,
+     "delta": 6,
+     "rise": 6,
+     "badges": []
+    },
+    {
+     "id": "7767919",
+     "rank": 79,
+     "delta": -23,
+     "rise": 0,
+     "badges": []
+    },
+    {
+     "id": "7886327",
+     "rank": 80,
+     "delta": -38,
+     "rise": 0,
+     "badges": []
+    },
+    {
+     "id": "7732204",
+     "rank": 81,
+     "delta": null,
+     "rise": 0,
+     "badges": [
+      "NEW"
+     ]
+    },
+    {
+     "id": "5641076",
+     "rank": 82,
+     "delta": null,
+     "rise": 0,
+     "badges": [
+      "NEW"
+     ]
+    },
+    {
+     "id": "7859794",
+     "rank": 83,
+     "delta": null,
+     "rise": 0,
+     "badges": [
+      "NEW"
+     ]
+    },
+    {
+     "id": "7681980",
+     "rank": 84,
+     "delta": -41,
+     "rise": 0,
+     "badges": []
+    },
+    {
+     "id": "7750304",
+     "rank": 85,
+     "delta": -19,
+     "rise": 0,
+     "badges": []
+    },
+    {
+     "id": "7722547",
+     "rank": 86,
+     "delta": -35,
+     "rise": 0,
+     "badges": []
+    },
+    {
+     "id": "7542159",
+     "rank": 87,
+     "delta": null,
+     "rise": 0,
+     "badges": [
+      "NEW"
+     ]
+    },
+    {
+     "id": "7457771",
+     "rank": 88,
+     "delta": null,
+     "rise": 0,
+     "badges": [
+      "NEW"
+     ]
+    },
+    {
+     "id": "6630439",
+     "rank": 89,
+     "delta": 3,
+     "rise": 3,
+     "badges": []
+    },
+    {
+     "id": "7637665",
+     "rank": 90,
+     "delta": -8,
+     "rise": 0,
+     "badges": []
+    },
+    {
+     "id": "6876990",
+     "rank": 91,
+     "delta": null,
+     "rise": 0,
+     "badges": [
+      "NEW"
+     ]
+    },
+    {
+     "id": "7910717",
+     "rank": 92,
+     "delta": 6,
+     "rise": 6,
+     "badges": []
+    },
+    {
+     "id": "5610451",
+     "rank": 93,
+     "delta": null,
+     "rise": 0,
+     "badges": [
+      "NEW"
+     ]
+    },
+    {
+     "id": "7669898",
+     "rank": 94,
+     "delta": null,
+     "rise": 0,
+     "badges": [
+      "NEW"
+     ]
+    },
+    {
+     "id": "7896193",
+     "rank": 95,
+     "delta": null,
+     "rise": 0,
+     "badges": [
+      "NEW"
+     ]
+    },
+    {
+     "id": "7787153",
+     "rank": 96,
+     "delta": -2,
+     "rise": 0,
+     "badges": []
+    },
+    {
+     "id": "7542661",
+     "rank": 97,
+     "delta": -37,
+     "rise": 0,
+     "badges": []
+    },
+    {
+     "id": "7732207",
+     "rank": 98,
+     "delta": null,
+     "rise": 0,
+     "badges": [
+      "NEW"
+     ]
+    },
+    {
+     "id": "7754402",
+     "rank": 99,
+     "delta": -82,
+     "rise": 0,
+     "badges": []
+    },
+    {
+     "id": "7904906",
      "rank": 100,
      "delta": null,
      "rise": 0,
@@ -807,14 +801,62 @@
   }
  },
  "products": {
+  "7669654": {
+   "id": "7669654",
+   "name": "[무료배송] 루카랩 2027 메노피스 데일리 다이어리",
+   "brand": "루카랩",
+   "price": 25200,
+   "priceText": "25,200",
+   "basePrice": 28000,
+   "discountRate": 10,
+   "image": "https://webimage.10x10.co.kr/image/basic/766/B007669654-3.jpg",
+   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7669654",
+   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7669654",
+   "rating": 4.7,
+   "reviews": 69,
+   "category": {
+    "large": "디자인·문구",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "디자인·문구",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "루카랩"
+    },
+    {
+     "label": "배송",
+     "value": "텐텐배송 · 무료배송"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {
+    "rating": 4.7,
+    "reviews": 69
+   },
+   "flags": [
+    "무료배송"
+   ],
+   "extra": {
+    "상품번호": "7669654"
+   }
+  },
   "7755339": {
    "id": "7755339",
    "name": "[텐텐단독/무료배송][만년형] 레이오버 다이어리_GRAPE",
    "brand": "비온뒤",
-   "price": 26000,
-   "priceText": "26,000",
+   "price": 27625,
+   "priceText": "27,625",
    "basePrice": 32500,
-   "discountRate": 20,
+   "discountRate": 15,
    "image": "https://webimage.10x10.co.kr/image/basic/775/B007755339-3.jpg",
    "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7755339",
    "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7755339",
@@ -853,100 +895,6 @@
    ],
    "extra": {
     "상품번호": "7755339"
-   }
-  },
-  "7669654": {
-   "id": "7669654",
-   "name": "[무료배송] 루카랩 2027 메노피스 데일리 다이어리",
-   "brand": "루카랩",
-   "price": 22400,
-   "priceText": "22,400",
-   "basePrice": 28000,
-   "discountRate": 20,
-   "image": "https://webimage.10x10.co.kr/image/basic/766/B007669654-3.jpg",
-   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7669654",
-   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7669654",
-   "rating": 4.7,
-   "reviews": 68,
-   "category": {
-    "large": "디자인·문구",
-    "middle": "",
-    "small": ""
-   },
-   "categoryText": "디자인·문구",
-   "summary": "",
-   "use": "",
-   "tips": [],
-   "audience": "",
-   "pair": "",
-   "specs": [
-    {
-     "label": "브랜드",
-     "value": "루카랩"
-    },
-    {
-     "label": "배송",
-     "value": "텐텐배송 · 무료배송"
-    }
-   ],
-   "official": "",
-   "caution": "",
-   "reviewSample": [],
-   "stats": {
-    "rating": 4.7,
-    "reviews": 68
-   },
-   "flags": [
-    "무료배송"
-   ],
-   "extra": {
-    "상품번호": "7669654"
-   }
-  },
-  "7732106": {
-   "id": "7732106",
-   "name": "2027 딜라이트 로그 슬림 다이어리",
-   "brand": "워너디스",
-   "price": 10240,
-   "priceText": "10,240",
-   "basePrice": 12800,
-   "discountRate": 20,
-   "image": "https://webimage.10x10.co.kr/image/basic/773/B007732106.jpg",
-   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7732106",
-   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7732106",
-   "rating": 4.9,
-   "reviews": 46,
-   "category": {
-    "large": "디자인·문구",
-    "middle": "",
-    "small": ""
-   },
-   "categoryText": "디자인·문구",
-   "summary": "",
-   "use": "",
-   "tips": [],
-   "audience": "",
-   "pair": "",
-   "specs": [
-    {
-     "label": "브랜드",
-     "value": "워너디스"
-    },
-    {
-     "label": "배송",
-     "value": "텐텐배송"
-    }
-   ],
-   "official": "",
-   "caution": "",
-   "reviewSample": [],
-   "stats": {
-    "rating": 4.9,
-    "reviews": 46
-   },
-   "flags": [],
-   "extra": {
-    "상품번호": "7732106"
    }
   },
   "7708037": {
@@ -995,6 +943,328 @@
     "상품번호": "7708037"
    }
   },
+  "7732106": {
+   "id": "7732106",
+   "name": "2027 딜라이트 로그 슬림 다이어리",
+   "brand": "워너디스",
+   "price": 11520,
+   "priceText": "11,520",
+   "basePrice": 12800,
+   "discountRate": 10,
+   "image": "https://webimage.10x10.co.kr/image/basic/773/B007732106.jpg",
+   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7732106",
+   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7732106",
+   "rating": 4.8,
+   "reviews": 47,
+   "category": {
+    "large": "디자인·문구",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "디자인·문구",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "워너디스"
+    },
+    {
+     "label": "배송",
+     "value": "텐텐배송"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {
+    "rating": 4.8,
+    "reviews": 47
+   },
+   "flags": [],
+   "extra": {
+    "상품번호": "7732106"
+   }
+  },
+  "7683302": {
+   "id": "7683302",
+   "name": "[날짜형] 2027 오디너리 아카이브 다이어리",
+   "brand": "비온뒤",
+   "price": 9265,
+   "priceText": "9,265",
+   "basePrice": 10900,
+   "discountRate": 15,
+   "image": "https://webimage.10x10.co.kr/image/basic/768/B007683302-2.jpg",
+   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7683302",
+   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7683302",
+   "rating": 4.9,
+   "reviews": 10,
+   "category": {
+    "large": "디자인·문구",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "디자인·문구",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "비온뒤"
+    },
+    {
+     "label": "배송",
+     "value": "텐텐배송"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {
+    "rating": 4.9,
+    "reviews": 10
+   },
+   "flags": [],
+   "extra": {
+    "상품번호": "7683302"
+   }
+  },
+  "7300984": {
+   "id": "7300984",
+   "name": "루카랩 기록책 핸디 만년형 플래너/노트 (3종)",
+   "brand": "루카랩",
+   "price": 11520,
+   "priceText": "11,520",
+   "basePrice": 12800,
+   "discountRate": 10,
+   "image": "https://webimage.10x10.co.kr/image/basic/730/B007300984-3.jpg",
+   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7300984",
+   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7300984",
+   "rating": 4.9,
+   "reviews": 151,
+   "category": {
+    "large": "디자인·문구",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "디자인·문구",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "루카랩"
+    },
+    {
+     "label": "배송",
+     "value": "텐텐배송"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {
+    "rating": 4.9,
+    "reviews": 151
+   },
+   "flags": [],
+   "extra": {
+    "상품번호": "7300984"
+   }
+  },
+  "7669693": {
+   "id": "7669693",
+   "name": "루카랩 2027 레코드 아카이브 핸디 위클리 다이어리",
+   "brand": "루카랩",
+   "price": 10620,
+   "priceText": "10,620",
+   "basePrice": 12500,
+   "discountRate": 15,
+   "image": "https://webimage.10x10.co.kr/image/basic/766/B007669693-1.jpg",
+   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7669693",
+   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7669693",
+   "rating": 4.9,
+   "reviews": 17,
+   "category": {
+    "large": "디자인·문구",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "디자인·문구",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "루카랩"
+    },
+    {
+     "label": "배송",
+     "value": "텐텐배송"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {
+    "rating": 4.9,
+    "reviews": 17
+   },
+   "flags": [],
+   "extra": {
+    "상품번호": "7669693"
+   }
+  },
+  "3953409": {
+   "id": "3953409",
+   "name": "[피너츠] 미니파우치 (2종)",
+   "brand": "피너츠 X 텐바이텐",
+   "price": 10260,
+   "priceText": "10,260",
+   "basePrice": 12000,
+   "discountRate": 14,
+   "image": "https://webimage.10x10.co.kr/image/basic/395/B003953409-2.jpg",
+   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=3953409",
+   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=3953409",
+   "rating": 4.9,
+   "reviews": 78,
+   "category": {
+    "large": "디자인·문구",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "디자인·문구",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "피너츠 X 텐바이텐"
+    },
+    {
+     "label": "배송",
+     "value": "텐텐배송 · 5%쿠폰"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {
+    "rating": 4.9,
+    "reviews": 78
+   },
+   "flags": [],
+   "extra": {
+    "상품번호": "3953409"
+   }
+  },
+  "7683931": {
+   "id": "7683931",
+   "name": "[날짜형] 2027 매트북 데일리 미니다이어리",
+   "brand": "비온뒤",
+   "price": 12768,
+   "priceText": "12,768",
+   "basePrice": 16800,
+   "discountRate": 24,
+   "image": "https://webimage.10x10.co.kr/image/basic/768/B007683931-3.jpg",
+   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7683931",
+   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7683931",
+   "rating": 5.0,
+   "reviews": 18,
+   "category": {
+    "large": "디자인·문구",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "디자인·문구",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "비온뒤"
+    },
+    {
+     "label": "배송",
+     "value": "텐텐배송 · 5%쿠폰"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {
+    "rating": 5.0,
+    "reviews": 18
+   },
+   "flags": [],
+   "extra": {
+    "상품번호": "7683931"
+   }
+  },
+  "7910720": {
+   "id": "7910720",
+   "name": "[글렌] 라벨 조각 키스컷 테이프",
+   "brand": "글렌",
+   "price": 6000,
+   "priceText": "6,000",
+   "basePrice": null,
+   "discountRate": 0,
+   "image": "https://webimage.10x10.co.kr/image/basic/791/B007910720.jpg",
+   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7910720",
+   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7910720",
+   "rating": 5.0,
+   "reviews": 1,
+   "category": {
+    "large": "디자인·문구",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "디자인·문구",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "글렌"
+    },
+    {
+     "label": "배송",
+     "value": "텐텐배송"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {
+    "rating": 5.0,
+    "reviews": 1
+   },
+   "flags": [],
+   "extra": {
+    "상품번호": "7910720"
+   }
+  },
   "7811925": {
    "id": "7811925",
    "name": "[수키도키] 컬러 라벨 올인원팩",
@@ -1041,65 +1311,19 @@
     "상품번호": "7811925"
    }
   },
-  "7669693": {
-   "id": "7669693",
-   "name": "루카랩 2027 레코드 아카이브 핸디 위클리 다이어리",
-   "brand": "루카랩",
-   "price": 9370,
-   "priceText": "9,370",
-   "basePrice": 12500,
-   "discountRate": 25,
-   "image": "https://webimage.10x10.co.kr/image/basic/766/B007669693-1.jpg",
-   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7669693",
-   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7669693",
-   "rating": 4.9,
-   "reviews": 15,
-   "category": {
-    "large": "디자인·문구",
-    "middle": "",
-    "small": ""
-   },
-   "categoryText": "디자인·문구",
-   "summary": "",
-   "use": "",
-   "tips": [],
-   "audience": "",
-   "pair": "",
-   "specs": [
-    {
-     "label": "브랜드",
-     "value": "루카랩"
-    },
-    {
-     "label": "배송",
-     "value": "텐텐배송"
-    }
-   ],
-   "official": "",
-   "caution": "",
-   "reviewSample": [],
-   "stats": {
-    "rating": 4.9,
-    "reviews": 15
-   },
-   "flags": [],
-   "extra": {
-    "상품번호": "7669693"
-   }
-  },
-  "6947586": {
-   "id": "6947586",
-   "name": "murmur.zip 모눈 노트",
+  "7684095": {
+   "id": "7684095",
+   "name": "[날짜형] 2027 매트북 데일리 다이어리",
    "brand": "비온뒤",
-   "price": 8330,
-   "priceText": "8,330",
-   "basePrice": 9800,
-   "discountRate": 15,
-   "image": "https://webimage.10x10.co.kr/image/basic/694/B006947586-2.jpg",
-   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=6947586",
-   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=6947586",
-   "rating": 4.9,
-   "reviews": 576,
+   "price": 16568,
+   "priceText": "16,568",
+   "basePrice": 21800,
+   "discountRate": 24,
+   "image": "https://webimage.10x10.co.kr/image/basic/768/B007684095-1.jpg",
+   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7684095",
+   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7684095",
+   "rating": 5.0,
+   "reviews": 6,
    "category": {
     "large": "디자인·문구",
     "middle": "",
@@ -1118,52 +1342,6 @@
     },
     {
      "label": "배송",
-     "value": "텐텐배송"
-    }
-   ],
-   "official": "",
-   "caution": "",
-   "reviewSample": [],
-   "stats": {
-    "rating": 4.9,
-    "reviews": 576
-   },
-   "flags": [],
-   "extra": {
-    "상품번호": "6947586"
-   }
-  },
-  "7772798": {
-   "id": "7772798",
-   "name": "[날짜형] 프롬베니 2027 위클리 다이어리 양장",
-   "brand": "프롬베니",
-   "price": 16150,
-   "priceText": "16,150",
-   "basePrice": 17000,
-   "discountRate": 5,
-   "image": "https://webimage.10x10.co.kr/image/basic/777/B007772798.jpg",
-   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7772798",
-   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7772798",
-   "rating": 5.0,
-   "reviews": 17,
-   "category": {
-    "large": "디자인·문구",
-    "middle": "",
-    "small": ""
-   },
-   "categoryText": "디자인·문구",
-   "summary": "",
-   "use": "",
-   "tips": [],
-   "audience": "",
-   "pair": "",
-   "specs": [
-    {
-     "label": "브랜드",
-     "value": "프롬베니"
-    },
-    {
-     "label": "배송",
      "value": "텐텐배송 · 5%쿠폰"
     }
    ],
@@ -1172,26 +1350,26 @@
    "reviewSample": [],
    "stats": {
     "rating": 5.0,
-    "reviews": 17
+    "reviews": 6
    },
    "flags": [],
    "extra": {
-    "상품번호": "7772798"
+    "상품번호": "7684095"
    }
   },
-  "7300984": {
-   "id": "7300984",
-   "name": "루카랩 기록책 핸디 만년형 플래너/노트 (3종)",
-   "brand": "루카랩",
-   "price": 11520,
-   "priceText": "11,520",
-   "basePrice": 12800,
-   "discountRate": 10,
-   "image": "https://webimage.10x10.co.kr/image/basic/730/B007300984-3.jpg",
-   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7300984",
-   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7300984",
-   "rating": 4.9,
-   "reviews": 150,
+  "7064915": {
+   "id": "7064915",
+   "name": "오르빗 스프레드 만년 다이어리/노트-작은별",
+   "brand": "7321 디자인",
+   "price": 6615,
+   "priceText": "6,615",
+   "basePrice": 9800,
+   "discountRate": 33,
+   "image": "https://webimage.10x10.co.kr/image/basic/706/B007064915.jpg",
+   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7064915",
+   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7064915",
+   "rating": 4.6,
+   "reviews": 38,
    "category": {
     "large": "디자인·문구",
     "middle": "",
@@ -1206,115 +1384,23 @@
    "specs": [
     {
      "label": "브랜드",
-     "value": "루카랩"
+     "value": "7321 디자인"
     },
     {
      "label": "배송",
-     "value": "텐텐배송"
+     "value": "텐텐배송 · 10%쿠폰"
     }
    ],
    "official": "",
    "caution": "",
    "reviewSample": [],
    "stats": {
-    "rating": 4.9,
-    "reviews": 150
+    "rating": 4.6,
+    "reviews": 38
    },
    "flags": [],
    "extra": {
-    "상품번호": "7300984"
-   }
-  },
-  "7287676": {
-   "id": "7287676",
-   "name": "루카랩x졍바우홈 응원 키스컷 마스킹 테이프",
-   "brand": "루카랩",
-   "price": 6120,
-   "priceText": "6,120",
-   "basePrice": 6800,
-   "discountRate": 10,
-   "image": "https://webimage.10x10.co.kr/image/basic/728/B007287676-2.jpg",
-   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7287676",
-   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7287676",
-   "rating": 4.9,
-   "reviews": 102,
-   "category": {
-    "large": "디자인·문구",
-    "middle": "",
-    "small": ""
-   },
-   "categoryText": "디자인·문구",
-   "summary": "",
-   "use": "",
-   "tips": [],
-   "audience": "",
-   "pair": "",
-   "specs": [
-    {
-     "label": "브랜드",
-     "value": "루카랩"
-    },
-    {
-     "label": "배송",
-     "value": "텐텐배송"
-    }
-   ],
-   "official": "",
-   "caution": "",
-   "reviewSample": [],
-   "stats": {
-    "rating": 4.9,
-    "reviews": 102
-   },
-   "flags": [],
-   "extra": {
-    "상품번호": "7287676"
-   }
-  },
-  "7724200": {
-   "id": "7724200",
-   "name": "[대시앤도트] 2027 루미너리 먼슬리 다이어리 (날짜형)",
-   "brand": "대시앤도트",
-   "price": 6480,
-   "priceText": "6,480",
-   "basePrice": 7200,
-   "discountRate": 10,
-   "image": "https://webimage.10x10.co.kr/image/basic/772/B007724200.jpg",
-   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7724200",
-   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7724200",
-   "rating": 5.0,
-   "reviews": 13,
-   "category": {
-    "large": "디자인·문구",
-    "middle": "",
-    "small": ""
-   },
-   "categoryText": "디자인·문구",
-   "summary": "",
-   "use": "",
-   "tips": [],
-   "audience": "",
-   "pair": "",
-   "specs": [
-    {
-     "label": "브랜드",
-     "value": "대시앤도트"
-    },
-    {
-     "label": "배송",
-     "value": "텐텐배송"
-    }
-   ],
-   "official": "",
-   "caution": "",
-   "reviewSample": [],
-   "stats": {
-    "rating": 5.0,
-    "reviews": 13
-   },
-   "flags": [],
-   "extra": {
-    "상품번호": "7724200"
+    "상품번호": "7064915"
    }
   },
   "7836910": {
@@ -1365,575 +1451,19 @@
     "상품번호": "7836910"
    }
   },
-  "7628555": {
-   "id": "7628555",
-   "name": "[ONLY10X10] 리틀띵스 올시즌 드로잉 다이어리-큐피드에디션",
-   "brand": "라이브워크",
-   "price": 14240,
-   "priceText": "14,240",
-   "basePrice": 17800,
-   "discountRate": 20,
-   "image": "https://webimage.10x10.co.kr/image/basic/762/B007628555-1.jpg",
-   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7628555",
-   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7628555",
-   "rating": 5.0,
-   "reviews": 14,
-   "category": {
-    "large": "디자인·문구",
-    "middle": "",
-    "small": ""
-   },
-   "categoryText": "디자인·문구",
-   "summary": "",
-   "use": "",
-   "tips": [],
-   "audience": "",
-   "pair": "",
-   "specs": [
-    {
-     "label": "브랜드",
-     "value": "라이브워크"
-    },
-    {
-     "label": "배송",
-     "value": "텐텐배송"
-    }
-   ],
-   "official": "",
-   "caution": "",
-   "reviewSample": [],
-   "stats": {
-    "rating": 5.0,
-    "reviews": 14
-   },
-   "flags": [],
-   "extra": {
-    "상품번호": "7628555"
-   }
-  },
-  "7677793": {
-   "id": "7677793",
-   "name": "아이코닉 2027 두들 탁상달력 데스크 캘린더",
-   "brand": "아이코닉",
-   "price": 5460,
-   "priceText": "5,460",
-   "basePrice": 7800,
-   "discountRate": 30,
-   "image": "https://webimage.10x10.co.kr/image/basic/767/B007677793-2.jpg",
-   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7677793",
-   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7677793",
-   "rating": 5.0,
-   "reviews": 36,
-   "category": {
-    "large": "디자인·문구",
-    "middle": "",
-    "small": ""
-   },
-   "categoryText": "디자인·문구",
-   "summary": "",
-   "use": "",
-   "tips": [],
-   "audience": "",
-   "pair": "",
-   "specs": [
-    {
-     "label": "브랜드",
-     "value": "아이코닉"
-    },
-    {
-     "label": "배송",
-     "value": "텐텐배송"
-    }
-   ],
-   "official": "",
-   "caution": "",
-   "reviewSample": [],
-   "stats": {
-    "rating": 5.0,
-    "reviews": 36
-   },
-   "flags": [],
-   "extra": {
-    "상품번호": "7677793"
-   }
-  },
-  "6118653": {
-   "id": "6118653",
-   "name": "모듈가구 내맘대로 무빙 모듈트롤리_4단완성형",
-   "brand": "코튼인블루",
-   "price": 43800,
-   "priceText": "43,800",
-   "basePrice": 86700,
-   "discountRate": 49,
-   "image": "https://webimage.10x10.co.kr/image/basic/611/B006118653-3.jpg",
-   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=6118653",
-   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=6118653",
-   "rating": 4.6,
-   "reviews": 6,
-   "category": {
-    "large": "디자인·문구",
-    "middle": "",
-    "small": ""
-   },
-   "categoryText": "디자인·문구",
-   "summary": "",
-   "use": "",
-   "tips": [],
-   "audience": "",
-   "pair": "",
-   "specs": [
-    {
-     "label": "브랜드",
-     "value": "코튼인블루"
-    },
-    {
-     "label": "배송",
-     "value": "무료배송"
-    }
-   ],
-   "official": "",
-   "caution": "",
-   "reviewSample": [],
-   "stats": {
-    "rating": 4.6,
-    "reviews": 6
-   },
-   "flags": [
-    "무료배송"
-   ],
-   "extra": {
-    "상품번호": "6118653"
-   }
-  },
-  "7732202": {
-   "id": "7732202",
-   "name": "[대시앤도트] 2027 오디너리 오르빗 다이어리 (날짜형)",
-   "brand": "대시앤도트",
-   "price": 13680,
-   "priceText": "13,680",
-   "basePrice": 15200,
-   "discountRate": 10,
-   "image": "https://webimage.10x10.co.kr/image/basic/773/B007732202.jpg",
-   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7732202",
-   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7732202",
-   "rating": 5.0,
-   "reviews": 2,
-   "category": {
-    "large": "디자인·문구",
-    "middle": "",
-    "small": ""
-   },
-   "categoryText": "디자인·문구",
-   "summary": "",
-   "use": "",
-   "tips": [],
-   "audience": "",
-   "pair": "",
-   "specs": [
-    {
-     "label": "브랜드",
-     "value": "대시앤도트"
-    },
-    {
-     "label": "배송",
-     "value": "텐텐배송"
-    }
-   ],
-   "official": "",
-   "caution": "",
-   "reviewSample": [],
-   "stats": {
-    "rating": 5.0,
-    "reviews": 2
-   },
-   "flags": [],
-   "extra": {
-    "상품번호": "7732202"
-   }
-  },
-  "7754402": {
-   "id": "7754402",
-   "name": "murmur.zip X 텐텐 X 자파점",
-   "brand": "비온뒤",
-   "price": 8330,
-   "priceText": "8,330",
-   "basePrice": 9800,
-   "discountRate": 15,
-   "image": "https://webimage.10x10.co.kr/image/basic/775/B007754402-1.jpg",
-   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7754402",
-   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7754402",
-   "rating": 5.0,
-   "reviews": 3,
-   "category": {
-    "large": "디자인·문구",
-    "middle": "",
-    "small": ""
-   },
-   "categoryText": "디자인·문구",
-   "summary": "",
-   "use": "",
-   "tips": [],
-   "audience": "",
-   "pair": "",
-   "specs": [
-    {
-     "label": "브랜드",
-     "value": "비온뒤"
-    },
-    {
-     "label": "배송",
-     "value": "텐텐배송"
-    }
-   ],
-   "official": "",
-   "caution": "",
-   "reviewSample": [],
-   "stats": {
-    "rating": 5.0,
-    "reviews": 3
-   },
-   "flags": [],
-   "extra": {
-    "상품번호": "7754402"
-   }
-  },
-  "7811892": {
-   "id": "7811892",
-   "name": "[수키도키] 뜯어쓰는 메모지북",
-   "brand": "수키도키",
-   "price": 6240,
-   "priceText": "6,240",
-   "basePrice": 7800,
-   "discountRate": 20,
-   "image": "https://webimage.10x10.co.kr/image/basic/781/B007811892.jpg",
-   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7811892",
-   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7811892",
-   "rating": 4.9,
-   "reviews": 14,
-   "category": {
-    "large": "디자인·문구",
-    "middle": "",
-    "small": ""
-   },
-   "categoryText": "디자인·문구",
-   "summary": "",
-   "use": "",
-   "tips": [],
-   "audience": "",
-   "pair": "",
-   "specs": [
-    {
-     "label": "브랜드",
-     "value": "수키도키"
-    },
-    {
-     "label": "배송",
-     "value": "텐텐배송"
-    }
-   ],
-   "official": "",
-   "caution": "",
-   "reviewSample": [],
-   "stats": {
-    "rating": 4.9,
-    "reviews": 14
-   },
-   "flags": [],
-   "extra": {
-    "상품번호": "7811892"
-   }
-  },
-  "7683302": {
-   "id": "7683302",
-   "name": "[날짜형] 2027 오디너리 아카이브 다이어리",
-   "brand": "비온뒤",
-   "price": 9265,
-   "priceText": "9,265",
-   "basePrice": 10900,
-   "discountRate": 15,
-   "image": "https://webimage.10x10.co.kr/image/basic/768/B007683302-2.jpg",
-   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7683302",
-   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7683302",
-   "rating": 4.9,
-   "reviews": 10,
-   "category": {
-    "large": "디자인·문구",
-    "middle": "",
-    "small": ""
-   },
-   "categoryText": "디자인·문구",
-   "summary": "",
-   "use": "",
-   "tips": [],
-   "audience": "",
-   "pair": "",
-   "specs": [
-    {
-     "label": "브랜드",
-     "value": "비온뒤"
-    },
-    {
-     "label": "배송",
-     "value": "텐텐배송"
-    }
-   ],
-   "official": "",
-   "caution": "",
-   "reviewSample": [],
-   "stats": {
-    "rating": 4.9,
-    "reviews": 10
-   },
-   "flags": [],
-   "extra": {
-    "상품번호": "7683302"
-   }
-  },
-  "7756063": {
-   "id": "7756063",
-   "name": "2027 오브젝트 데일리 다이어리",
-   "brand": "라이브워크",
-   "price": 20160,
-   "priceText": "20,160",
-   "basePrice": 28800,
-   "discountRate": 30,
-   "image": "https://webimage.10x10.co.kr/image/basic/775/B007756063.jpg",
-   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7756063",
-   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7756063",
-   "rating": 5.0,
-   "reviews": 3,
-   "category": {
-    "large": "디자인·문구",
-    "middle": "",
-    "small": ""
-   },
-   "categoryText": "디자인·문구",
-   "summary": "",
-   "use": "",
-   "tips": [],
-   "audience": "",
-   "pair": "",
-   "specs": [
-    {
-     "label": "브랜드",
-     "value": "라이브워크"
-    },
-    {
-     "label": "배송",
-     "value": "텐텐배송 · 무료배송"
-    }
-   ],
-   "official": "",
-   "caution": "",
-   "reviewSample": [],
-   "stats": {
-    "rating": 5.0,
-    "reviews": 3
-   },
-   "flags": [
-    "무료배송"
-   ],
-   "extra": {
-    "상품번호": "7756063"
-   }
-  },
-  "7720663": {
-   "id": "7720663",
-   "name": "[만년형] 쉬폰 데일리 다이어리 + 양면 북밴드",
-   "brand": "플레플레",
-   "price": 17600,
-   "priceText": "17,600",
-   "basePrice": 22000,
-   "discountRate": 20,
-   "image": "https://webimage.10x10.co.kr/image/basic/772/B007720663.jpg",
-   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7720663",
-   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7720663",
-   "rating": 5.0,
-   "reviews": 6,
-   "category": {
-    "large": "디자인·문구",
-    "middle": "",
-    "small": ""
-   },
-   "categoryText": "디자인·문구",
-   "summary": "",
-   "use": "",
-   "tips": [],
-   "audience": "",
-   "pair": "",
-   "specs": [
-    {
-     "label": "브랜드",
-     "value": "플레플레"
-    },
-    {
-     "label": "배송",
-     "value": "텐텐배송"
-    }
-   ],
-   "official": "",
-   "caution": "",
-   "reviewSample": [],
-   "stats": {
-    "rating": 5.0,
-    "reviews": 6
-   },
-   "flags": [],
-   "extra": {
-    "상품번호": "7720663"
-   }
-  },
-  "6598208": {
-   "id": "6598208",
-   "name": "디스앤뎃 다꾸 날짜 요일 숫자 스티커 세트",
-   "brand": "워너디스",
-   "price": 6460,
-   "priceText": "6,460",
-   "basePrice": 6800,
+  "7772798": {
+   "id": "7772798",
+   "name": "[날짜형] 프롬베니 2027 위클리 다이어리 양장",
+   "brand": "프롬베니",
+   "price": 16150,
+   "priceText": "16,150",
+   "basePrice": 17000,
    "discountRate": 5,
-   "image": "https://webimage.10x10.co.kr/image/basic/659/B006598208.jpg",
-   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=6598208",
-   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=6598208",
-   "rating": 4.9,
-   "reviews": 190,
-   "category": {
-    "large": "디자인·문구",
-    "middle": "",
-    "small": ""
-   },
-   "categoryText": "디자인·문구",
-   "summary": "",
-   "use": "",
-   "tips": [],
-   "audience": "",
-   "pair": "",
-   "specs": [
-    {
-     "label": "브랜드",
-     "value": "워너디스"
-    },
-    {
-     "label": "배송",
-     "value": "텐텐배송"
-    }
-   ],
-   "official": "",
-   "caution": "",
-   "reviewSample": [],
-   "stats": {
-    "rating": 4.9,
-    "reviews": 190
-   },
-   "flags": [],
-   "extra": {
-    "상품번호": "6598208"
-   }
-  },
-  "6808178": {
-   "id": "6808178",
-   "name": "빼빼 알파벳 미니 키스컷 마테",
-   "brand": "워너디스",
-   "price": 6210,
-   "priceText": "6,210",
-   "basePrice": 6900,
-   "discountRate": 10,
-   "image": "https://webimage.10x10.co.kr/image/basic/680/B006808178-1.jpg",
-   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=6808178",
-   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=6808178",
-   "rating": 4.9,
-   "reviews": 442,
-   "category": {
-    "large": "디자인·문구",
-    "middle": "",
-    "small": ""
-   },
-   "categoryText": "디자인·문구",
-   "summary": "",
-   "use": "",
-   "tips": [],
-   "audience": "",
-   "pair": "",
-   "specs": [
-    {
-     "label": "브랜드",
-     "value": "워너디스"
-    },
-    {
-     "label": "배송",
-     "value": "텐텐배송"
-    }
-   ],
-   "official": "",
-   "caution": "",
-   "reviewSample": [],
-   "stats": {
-    "rating": 4.9,
-    "reviews": 442
-   },
-   "flags": [],
-   "extra": {
-    "상품번호": "6808178"
-   }
-  },
-  "6566963": {
-   "id": "6566963",
-   "name": "허기룸 모조지 스티커 팩 101호",
-   "brand": "워너디스",
-   "price": 7410,
-   "priceText": "7,410",
-   "basePrice": 7800,
-   "discountRate": 5,
-   "image": "https://webimage.10x10.co.kr/image/basic/656/B006566963.jpg",
-   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=6566963",
-   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=6566963",
-   "rating": 4.9,
-   "reviews": 177,
-   "category": {
-    "large": "디자인·문구",
-    "middle": "",
-    "small": ""
-   },
-   "categoryText": "디자인·문구",
-   "summary": "",
-   "use": "",
-   "tips": [],
-   "audience": "",
-   "pair": "",
-   "specs": [
-    {
-     "label": "브랜드",
-     "value": "워너디스"
-    },
-    {
-     "label": "배송",
-     "value": "텐텐배송"
-    }
-   ],
-   "official": "",
-   "caution": "",
-   "reviewSample": [],
-   "stats": {
-    "rating": 4.9,
-    "reviews": 177
-   },
-   "flags": [],
-   "extra": {
-    "상품번호": "6566963"
-   }
-  },
-  "7684095": {
-   "id": "7684095",
-   "name": "[날짜형] 2027 매트북 데일리 다이어리",
-   "brand": "비온뒤",
-   "price": 16568,
-   "priceText": "16,568",
-   "basePrice": 21800,
-   "discountRate": 24,
-   "image": "https://webimage.10x10.co.kr/image/basic/768/B007684095-1.jpg",
-   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7684095",
-   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7684095",
+   "image": "https://webimage.10x10.co.kr/image/basic/777/B007772798.jpg",
+   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7772798",
+   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7772798",
    "rating": 5.0,
-   "reviews": 6,
+   "reviews": 17,
    "category": {
     "large": "디자인·문구",
     "middle": "",
@@ -1948,7 +1478,7 @@
    "specs": [
     {
      "label": "브랜드",
-     "value": "비온뒤"
+     "value": "프롬베니"
     },
     {
      "label": "배송",
@@ -1960,26 +1490,69 @@
    "reviewSample": [],
    "stats": {
     "rating": 5.0,
-    "reviews": 6
+    "reviews": 17
    },
    "flags": [],
    "extra": {
-    "상품번호": "7684095"
+    "상품번호": "7772798"
    }
   },
-  "7768582": {
-   "id": "7768582",
-   "name": "[날짜형] 2027 리마인드 위클리 다이어리",
+  "7949138": {
+   "id": "7949138",
+   "name": "[사전예약] 서울플래너 2027 일반형(블랙)",
+   "brand": "서울마이소울샵",
+   "price": 9500,
+   "priceText": "9,500",
+   "basePrice": 10000,
+   "discountRate": 5,
+   "image": "https://webimage.10x10.co.kr/image/basic/794/B007949138.jpg",
+   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7949138",
+   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7949138",
+   "rating": 0.0,
+   "reviews": 0,
+   "category": {
+    "large": "디자인·문구",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "디자인·문구",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "서울마이소울샵"
+    },
+    {
+     "label": "배송",
+     "value": "텐텐배송 · 5%쿠폰"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {},
+   "flags": [],
+   "extra": {
+    "상품번호": "7949138"
+   }
+  },
+  "7883737": {
+   "id": "7883737",
+   "name": "컬러레시피 키스컷 테이프",
    "brand": "페이퍼리안",
-   "price": 9234,
-   "priceText": "9,234",
-   "basePrice": 10800,
-   "discountRate": 14,
-   "image": "https://webimage.10x10.co.kr/image/basic/776/B007768582.jpg",
-   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7768582",
-   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7768582",
-   "rating": 5.0,
-   "reviews": 5,
+   "price": 7500,
+   "priceText": "7,500",
+   "basePrice": null,
+   "discountRate": 0,
+   "image": "https://webimage.10x10.co.kr/image/basic/788/B007883737.jpg",
+   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7883737",
+   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7883737",
+   "rating": 4.8,
+   "reviews": 16,
    "category": {
     "large": "디자인·문구",
     "middle": "",
@@ -1998,779 +1571,6 @@
     },
     {
      "label": "배송",
-     "value": "텐텐배송 · 5%쿠폰"
-    }
-   ],
-   "official": "",
-   "caution": "",
-   "reviewSample": [],
-   "stats": {
-    "rating": 5.0,
-    "reviews": 5
-   },
-   "flags": [],
-   "extra": {
-    "상품번호": "7768582"
-   }
-  },
-  "7670092": {
-   "id": "7670092",
-   "name": "[A7] 도트블랭크북 (4type)",
-   "brand": "썸띵비러브드",
-   "price": 12350,
-   "priceText": "12,350",
-   "basePrice": 13000,
-   "discountRate": 5,
-   "image": "https://webimage.10x10.co.kr/image/basic/767/B007670092.jpg",
-   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7670092",
-   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7670092",
-   "rating": 5.0,
-   "reviews": 25,
-   "category": {
-    "large": "디자인·문구",
-    "middle": "",
-    "small": ""
-   },
-   "categoryText": "디자인·문구",
-   "summary": "",
-   "use": "",
-   "tips": [],
-   "audience": "",
-   "pair": "",
-   "specs": [
-    {
-     "label": "브랜드",
-     "value": "썸띵비러브드"
-    },
-    {
-     "label": "배송",
-     "value": "텐텐배송 · 5%쿠폰"
-    }
-   ],
-   "official": "",
-   "caution": "",
-   "reviewSample": [],
-   "stats": {
-    "rating": 5.0,
-    "reviews": 25
-   },
-   "flags": [],
-   "extra": {
-    "상품번호": "7670092"
-   }
-  },
-  "7901651": {
-   "id": "7901651",
-   "name": "컵 컵 컵 화지 키스컷 Cup Cup Cup Kisscut Tape",
-   "brand": "어라운드 모이",
-   "price": 7125,
-   "priceText": "7,125",
-   "basePrice": 7500,
-   "discountRate": 5,
-   "image": "https://webimage.10x10.co.kr/image/basic/790/B007901651.jpg",
-   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7901651",
-   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7901651",
-   "rating": 5.0,
-   "reviews": 3,
-   "category": {
-    "large": "디자인·문구",
-    "middle": "",
-    "small": ""
-   },
-   "categoryText": "디자인·문구",
-   "summary": "",
-   "use": "",
-   "tips": [],
-   "audience": "",
-   "pair": "",
-   "specs": [
-    {
-     "label": "브랜드",
-     "value": "어라운드 모이"
-    },
-    {
-     "label": "배송",
-     "value": "텐텐배송 · 5%쿠폰"
-    }
-   ],
-   "official": "",
-   "caution": "",
-   "reviewSample": [],
-   "stats": {
-    "rating": 5.0,
-    "reviews": 3
-   },
-   "flags": [],
-   "extra": {
-    "상품번호": "7901651"
-   }
-  },
-  "6622449": {
-   "id": "6622449",
-   "name": "(만년형) new 딜라이트 로그 데일리 타임플래너",
-   "brand": "워너디스",
-   "price": 15960,
-   "priceText": "15,960",
-   "basePrice": 16800,
-   "discountRate": 5,
-   "image": "https://webimage.10x10.co.kr/image/basic/662/B006622449-1.jpg",
-   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=6622449",
-   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=6622449",
-   "rating": 4.9,
-   "reviews": 87,
-   "category": {
-    "large": "디자인·문구",
-    "middle": "",
-    "small": ""
-   },
-   "categoryText": "디자인·문구",
-   "summary": "",
-   "use": "",
-   "tips": [],
-   "audience": "",
-   "pair": "",
-   "specs": [
-    {
-     "label": "브랜드",
-     "value": "워너디스"
-    },
-    {
-     "label": "배송",
-     "value": "텐텐배송"
-    }
-   ],
-   "official": "",
-   "caution": "",
-   "reviewSample": [],
-   "stats": {
-    "rating": 4.9,
-    "reviews": 87
-   },
-   "flags": [],
-   "extra": {
-    "상품번호": "6622449"
-   }
-  },
-  "7901176": {
-   "id": "7901176",
-   "name": "i ♥ strawberry diary",
-   "brand": "마찌",
-   "price": 13300,
-   "priceText": "13,300",
-   "basePrice": 14000,
-   "discountRate": 5,
-   "image": "https://webimage.10x10.co.kr/image/basic/790/B007901176.jpg",
-   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7901176",
-   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7901176",
-   "rating": 0.0,
-   "reviews": 0,
-   "category": {
-    "large": "디자인·문구",
-    "middle": "",
-    "small": ""
-   },
-   "categoryText": "디자인·문구",
-   "summary": "",
-   "use": "",
-   "tips": [],
-   "audience": "",
-   "pair": "",
-   "specs": [
-    {
-     "label": "브랜드",
-     "value": "마찌"
-    },
-    {
-     "label": "배송",
-     "value": "5%쿠폰"
-    }
-   ],
-   "official": "",
-   "caution": "",
-   "reviewSample": [],
-   "stats": {},
-   "flags": [],
-   "extra": {
-    "상품번호": "7901176"
-   }
-  },
-  "7769633": {
-   "id": "7769633",
-   "name": "[날짜형] 2027 도레미 데일리 다이어리",
-   "brand": "7321 디자인",
-   "price": 16200,
-   "priceText": "16,200",
-   "basePrice": 24000,
-   "discountRate": 33,
-   "image": "https://webimage.10x10.co.kr/image/basic/776/B007769633.jpg",
-   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7769633",
-   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7769633",
-   "rating": 5.0,
-   "reviews": 8,
-   "category": {
-    "large": "디자인·문구",
-    "middle": "",
-    "small": ""
-   },
-   "categoryText": "디자인·문구",
-   "summary": "",
-   "use": "",
-   "tips": [],
-   "audience": "",
-   "pair": "",
-   "specs": [
-    {
-     "label": "브랜드",
-     "value": "7321 디자인"
-    },
-    {
-     "label": "배송",
-     "value": "텐텐배송 · 10%쿠폰"
-    }
-   ],
-   "official": "",
-   "caution": "",
-   "reviewSample": [],
-   "stats": {
-    "rating": 5.0,
-    "reviews": 8
-   },
-   "flags": [],
-   "extra": {
-    "상품번호": "7769633"
-   }
-  },
-  "7683931": {
-   "id": "7683931",
-   "name": "[날짜형] 2027 매트북 데일리 미니다이어리",
-   "brand": "비온뒤",
-   "price": 12768,
-   "priceText": "12,768",
-   "basePrice": 16800,
-   "discountRate": 24,
-   "image": "https://webimage.10x10.co.kr/image/basic/768/B007683931-3.jpg",
-   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7683931",
-   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7683931",
-   "rating": 5.0,
-   "reviews": 17,
-   "category": {
-    "large": "디자인·문구",
-    "middle": "",
-    "small": ""
-   },
-   "categoryText": "디자인·문구",
-   "summary": "",
-   "use": "",
-   "tips": [],
-   "audience": "",
-   "pair": "",
-   "specs": [
-    {
-     "label": "브랜드",
-     "value": "비온뒤"
-    },
-    {
-     "label": "배송",
-     "value": "텐텐배송 · 5%쿠폰"
-    }
-   ],
-   "official": "",
-   "caution": "",
-   "reviewSample": [],
-   "stats": {
-    "rating": 5.0,
-    "reviews": 17
-   },
-   "flags": [],
-   "extra": {
-    "상품번호": "7683931"
-   }
-  },
-  "7888694": {
-   "id": "7888694",
-   "name": "Scrap Note (3종)",
-   "brand": "빗바이빗",
-   "price": 8500,
-   "priceText": "8,500",
-   "basePrice": null,
-   "discountRate": 0,
-   "image": "https://webimage.10x10.co.kr/image/basic/788/B007888694.jpg",
-   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7888694",
-   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7888694",
-   "rating": 5.0,
-   "reviews": 18,
-   "category": {
-    "large": "디자인·문구",
-    "middle": "",
-    "small": ""
-   },
-   "categoryText": "디자인·문구",
-   "summary": "",
-   "use": "",
-   "tips": [],
-   "audience": "",
-   "pair": "",
-   "specs": [
-    {
-     "label": "브랜드",
-     "value": "빗바이빗"
-    },
-    {
-     "label": "배송",
-     "value": "텐텐배송"
-    }
-   ],
-   "official": "",
-   "caution": "",
-   "reviewSample": [],
-   "stats": {
-    "rating": 5.0,
-    "reviews": 18
-   },
-   "flags": [],
-   "extra": {
-    "상품번호": "7888694"
-   }
-  },
-  "7639358": {
-   "id": "7639358",
-   "name": "[해플샵] 모양노트 반패턴 4종",
-   "brand": "해피스트플러피샵",
-   "price": 9800,
-   "priceText": "9,800",
-   "basePrice": null,
-   "discountRate": 0,
-   "image": "https://webimage.10x10.co.kr/image/basic/763/B007639358.jpg",
-   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7639358",
-   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7639358",
-   "rating": 5.0,
-   "reviews": 22,
-   "category": {
-    "large": "디자인·문구",
-    "middle": "",
-    "small": ""
-   },
-   "categoryText": "디자인·문구",
-   "summary": "",
-   "use": "",
-   "tips": [],
-   "audience": "",
-   "pair": "",
-   "specs": [
-    {
-     "label": "브랜드",
-     "value": "해피스트플러피샵"
-    },
-    {
-     "label": "배송",
-     "value": "텐텐배송"
-    }
-   ],
-   "official": "",
-   "caution": "",
-   "reviewSample": [],
-   "stats": {
-    "rating": 5.0,
-    "reviews": 22
-   },
-   "flags": [],
-   "extra": {
-    "상품번호": "7639358"
-   }
-  },
-  "7750838": {
-   "id": "7750838",
-   "name": "[날짜형] 2027 에브리 홀리데이 다이어리",
-   "brand": "7321 디자인",
-   "price": 7560,
-   "priceText": "7,560",
-   "basePrice": 12000,
-   "discountRate": 37,
-   "image": "https://webimage.10x10.co.kr/image/basic/775/B007750838.jpg",
-   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7750838",
-   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7750838",
-   "rating": 4.9,
-   "reviews": 541,
-   "category": {
-    "large": "디자인·문구",
-    "middle": "",
-    "small": ""
-   },
-   "categoryText": "디자인·문구",
-   "summary": "",
-   "use": "",
-   "tips": [],
-   "audience": "",
-   "pair": "",
-   "specs": [
-    {
-     "label": "브랜드",
-     "value": "7321 디자인"
-    },
-    {
-     "label": "배송",
-     "value": "텐텐배송 · 10%쿠폰"
-    }
-   ],
-   "official": "",
-   "caution": "",
-   "reviewSample": [],
-   "stats": {
-    "rating": 4.9,
-    "reviews": 541
-   },
-   "flags": [],
-   "extra": {
-    "상품번호": "7750838"
-   }
-  },
-  "7804457": {
-   "id": "7804457",
-   "name": "팅클트윙클 북밴드 2",
-   "brand": "워너디스",
-   "price": 5510,
-   "priceText": "5,510",
-   "basePrice": 5800,
-   "discountRate": 5,
-   "image": "https://webimage.10x10.co.kr/image/basic/780/B007804457.jpg",
-   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7804457",
-   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7804457",
-   "rating": 5.0,
-   "reviews": 9,
-   "category": {
-    "large": "디자인·문구",
-    "middle": "",
-    "small": ""
-   },
-   "categoryText": "디자인·문구",
-   "summary": "",
-   "use": "",
-   "tips": [],
-   "audience": "",
-   "pair": "",
-   "specs": [
-    {
-     "label": "브랜드",
-     "value": "워너디스"
-    },
-    {
-     "label": "배송",
-     "value": "텐텐배송"
-    }
-   ],
-   "official": "",
-   "caution": "",
-   "reviewSample": [],
-   "stats": {
-    "rating": 5.0,
-    "reviews": 9
-   },
-   "flags": [],
-   "extra": {
-    "상품번호": "7804457"
-   }
-  },
-  "7722444": {
-   "id": "7722444",
-   "name": "2027 온어데이 위클리 양장 다이어리",
-   "brand": "워너디스",
-   "price": 16910,
-   "priceText": "16,910",
-   "basePrice": 17800,
-   "discountRate": 5,
-   "image": "https://webimage.10x10.co.kr/image/basic/772/B007722444.jpg",
-   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7722444",
-   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7722444",
-   "rating": 5.0,
-   "reviews": 1,
-   "category": {
-    "large": "디자인·문구",
-    "middle": "",
-    "small": ""
-   },
-   "categoryText": "디자인·문구",
-   "summary": "",
-   "use": "",
-   "tips": [],
-   "audience": "",
-   "pair": "",
-   "specs": [
-    {
-     "label": "브랜드",
-     "value": "워너디스"
-    },
-    {
-     "label": "배송",
-     "value": "텐텐배송"
-    }
-   ],
-   "official": "",
-   "caution": "",
-   "reviewSample": [],
-   "stats": {
-    "rating": 5.0,
-    "reviews": 1
-   },
-   "flags": [],
-   "extra": {
-    "상품번호": "7722444"
-   }
-  },
-  "7778846": {
-   "id": "7778846",
-   "name": "[날짜형] 2027 새틴북 데일리 다이어리",
-   "brand": "비온뒤",
-   "price": 22050,
-   "priceText": "22,050",
-   "basePrice": 24500,
-   "discountRate": 10,
-   "image": "https://webimage.10x10.co.kr/image/basic/777/B007778846-1.jpg",
-   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7778846",
-   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7778846",
-   "rating": 4.8,
-   "reviews": 13,
-   "category": {
-    "large": "디자인·문구",
-    "middle": "",
-    "small": ""
-   },
-   "categoryText": "디자인·문구",
-   "summary": "",
-   "use": "",
-   "tips": [],
-   "audience": "",
-   "pair": "",
-   "specs": [
-    {
-     "label": "브랜드",
-     "value": "비온뒤"
-    },
-    {
-     "label": "배송",
-     "value": "텐텐배송 · 무료배송"
-    }
-   ],
-   "official": "",
-   "caution": "",
-   "reviewSample": [],
-   "stats": {
-    "rating": 4.8,
-    "reviews": 13
-   },
-   "flags": [
-    "무료배송"
-   ],
-   "extra": {
-    "상품번호": "7778846"
-   }
-  },
-  "7669653": {
-   "id": "7669653",
-   "name": "루카랩 2027 레코드 아카이브 B6 위클리 다이어리",
-   "brand": "루카랩",
-   "price": 9450,
-   "priceText": "9,450",
-   "basePrice": 13500,
-   "discountRate": 30,
-   "image": "https://webimage.10x10.co.kr/image/basic/766/B007669653-1.jpg",
-   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7669653",
-   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7669653",
-   "rating": 5.0,
-   "reviews": 6,
-   "category": {
-    "large": "디자인·문구",
-    "middle": "",
-    "small": ""
-   },
-   "categoryText": "디자인·문구",
-   "summary": "",
-   "use": "",
-   "tips": [],
-   "audience": "",
-   "pair": "",
-   "specs": [
-    {
-     "label": "브랜드",
-     "value": "루카랩"
-    },
-    {
-     "label": "배송",
-     "value": "텐텐배송"
-    }
-   ],
-   "official": "",
-   "caution": "",
-   "reviewSample": [],
-   "stats": {
-    "rating": 5.0,
-    "reviews": 6
-   },
-   "flags": [],
-   "extra": {
-    "상품번호": "7669653"
-   }
-  },
-  "7732183": {
-   "id": "7732183",
-   "name": "[날짜형] 2027 프로젝트 다이어리",
-   "brand": "비온뒤",
-   "price": 14350,
-   "priceText": "14,350",
-   "basePrice": 15900,
-   "discountRate": 10,
-   "image": "https://webimage.10x10.co.kr/image/basic/773/B007732183-1.jpg",
-   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7732183",
-   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7732183",
-   "rating": 5.0,
-   "reviews": 5,
-   "category": {
-    "large": "디자인·문구",
-    "middle": "",
-    "small": ""
-   },
-   "categoryText": "디자인·문구",
-   "summary": "",
-   "use": "",
-   "tips": [],
-   "audience": "",
-   "pair": "",
-   "specs": [
-    {
-     "label": "브랜드",
-     "value": "비온뒤"
-    },
-    {
-     "label": "배송",
-     "value": "텐텐배송 · 5%쿠폰"
-    }
-   ],
-   "official": "",
-   "caution": "",
-   "reviewSample": [],
-   "stats": {
-    "rating": 5.0,
-    "reviews": 5
-   },
-   "flags": [],
-   "extra": {
-    "상품번호": "7732183"
-   }
-  },
-  "7811218": {
-   "id": "7811218",
-   "name": "[마녀배달부 키키] 2027년 다이어리",
-   "brand": "스튜디오지브리",
-   "price": 9600,
-   "priceText": "9,600",
-   "basePrice": 12000,
-   "discountRate": 20,
-   "image": "https://webimage.10x10.co.kr/image/basic/781/B007811218.jpg",
-   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7811218",
-   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7811218",
-   "rating": 5.0,
-   "reviews": 3,
-   "category": {
-    "large": "디자인·문구",
-    "middle": "",
-    "small": ""
-   },
-   "categoryText": "디자인·문구",
-   "summary": "",
-   "use": "",
-   "tips": [],
-   "audience": "",
-   "pair": "",
-   "specs": [
-    {
-     "label": "브랜드",
-     "value": "스튜디오지브리"
-    }
-   ],
-   "official": "",
-   "caution": "",
-   "reviewSample": [],
-   "stats": {
-    "rating": 5.0,
-    "reviews": 3
-   },
-   "flags": [],
-   "extra": {
-    "상품번호": "7811218"
-   }
-  },
-  "7886327": {
-   "id": "7886327",
-   "name": "Pocket Tales 미니 불렛저널 도트 다이어리",
-   "brand": "플롯모션",
-   "price": 12240,
-   "priceText": "12,240",
-   "basePrice": 13600,
-   "discountRate": 10,
-   "image": "https://webimage.10x10.co.kr/image/basic/788/B007886327.jpg",
-   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7886327",
-   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7886327",
-   "rating": 5.0,
-   "reviews": 5,
-   "category": {
-    "large": "디자인·문구",
-    "middle": "",
-    "small": ""
-   },
-   "categoryText": "디자인·문구",
-   "summary": "",
-   "use": "",
-   "tips": [],
-   "audience": "",
-   "pair": "",
-   "specs": [
-    {
-     "label": "브랜드",
-     "value": "플롯모션"
-    }
-   ],
-   "official": "",
-   "caution": "",
-   "reviewSample": [],
-   "stats": {
-    "rating": 5.0,
-    "reviews": 5
-   },
-   "flags": [],
-   "extra": {
-    "상품번호": "7886327"
-   }
-  },
-  "7681980": {
-   "id": "7681980",
-   "name": "2027 라이프앤피시스 데일리 다이어리",
-   "brand": "라이브워크",
-   "price": 14000,
-   "priceText": "14,000",
-   "basePrice": 20000,
-   "discountRate": 30,
-   "image": "https://webimage.10x10.co.kr/image/basic/768/B007681980.jpg",
-   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7681980",
-   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7681980",
-   "rating": 4.8,
-   "reviews": 8,
-   "category": {
-    "large": "디자인·문구",
-    "middle": "",
-    "small": ""
-   },
-   "categoryText": "디자인·문구",
-   "summary": "",
-   "use": "",
-   "tips": [],
-   "audience": "",
-   "pair": "",
-   "specs": [
-    {
-     "label": "브랜드",
-     "value": "라이브워크"
-    },
-    {
-     "label": "배송",
      "value": "텐텐배송"
     }
    ],
@@ -2779,57 +1579,11 @@
    "reviewSample": [],
    "stats": {
     "rating": 4.8,
-    "reviews": 8
+    "reviews": 16
    },
    "flags": [],
    "extra": {
-    "상품번호": "7681980"
-   }
-  },
-  "7732241": {
-   "id": "7732241",
-   "name": "리틀띵스 올시즌 드로잉 다이어리 ver.4",
-   "brand": "라이브워크",
-   "price": 12460,
-   "priceText": "12,460",
-   "basePrice": 17800,
-   "discountRate": 30,
-   "image": "https://webimage.10x10.co.kr/image/basic/773/B007732241.jpg",
-   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7732241",
-   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7732241",
-   "rating": 5.0,
-   "reviews": 4,
-   "category": {
-    "large": "디자인·문구",
-    "middle": "",
-    "small": ""
-   },
-   "categoryText": "디자인·문구",
-   "summary": "",
-   "use": "",
-   "tips": [],
-   "audience": "",
-   "pair": "",
-   "specs": [
-    {
-     "label": "브랜드",
-     "value": "라이브워크"
-    },
-    {
-     "label": "배송",
-     "value": "텐텐배송"
-    }
-   ],
-   "official": "",
-   "caution": "",
-   "reviewSample": [],
-   "stats": {
-    "rating": 5.0,
-    "reviews": 4
-   },
-   "flags": [],
-   "extra": {
-    "상품번호": "7732241"
+    "상품번호": "7883737"
    }
   },
   "7704108": {
@@ -2878,836 +1632,6 @@
     "상품번호": "7704108"
    }
   },
-  "7910720": {
-   "id": "7910720",
-   "name": "[글렌] 라벨 조각 키스컷 테이프",
-   "brand": "글렌",
-   "price": 6000,
-   "priceText": "6,000",
-   "basePrice": null,
-   "discountRate": 0,
-   "image": "https://webimage.10x10.co.kr/image/basic/791/B007910720.jpg",
-   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7910720",
-   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7910720",
-   "rating": 5.0,
-   "reviews": 1,
-   "category": {
-    "large": "디자인·문구",
-    "middle": "",
-    "small": ""
-   },
-   "categoryText": "디자인·문구",
-   "summary": "",
-   "use": "",
-   "tips": [],
-   "audience": "",
-   "pair": "",
-   "specs": [
-    {
-     "label": "브랜드",
-     "value": "글렌"
-    },
-    {
-     "label": "배송",
-     "value": "텐텐배송"
-    }
-   ],
-   "official": "",
-   "caution": "",
-   "reviewSample": [],
-   "stats": {
-    "rating": 5.0,
-    "reviews": 1
-   },
-   "flags": [],
-   "extra": {
-    "상품번호": "7910720"
-   }
-  },
-  "7764658": {
-   "id": "7764658",
-   "name": "[날짜형] 2027 타임코멘트다이어리 (올인원 시간관리 플래너)",
-   "brand": "플레픽",
-   "price": 23840,
-   "priceText": "23,840",
-   "basePrice": 29800,
-   "discountRate": 20,
-   "image": "https://webimage.10x10.co.kr/image/basic/776/B007764658.jpg",
-   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7764658",
-   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7764658",
-   "rating": 5.0,
-   "reviews": 2,
-   "category": {
-    "large": "디자인·문구",
-    "middle": "",
-    "small": ""
-   },
-   "categoryText": "디자인·문구",
-   "summary": "",
-   "use": "",
-   "tips": [],
-   "audience": "",
-   "pair": "",
-   "specs": [
-    {
-     "label": "브랜드",
-     "value": "플레픽"
-    },
-    {
-     "label": "배송",
-     "value": "텐텐배송 · 무료배송"
-    }
-   ],
-   "official": "",
-   "caution": "",
-   "reviewSample": [],
-   "stats": {
-    "rating": 5.0,
-    "reviews": 2
-   },
-   "flags": [
-    "무료배송"
-   ],
-   "extra": {
-    "상품번호": "7764658"
-   }
-  },
-  "7063862": {
-   "id": "7063862",
-   "name": "[수키도키] 좋은느낌을주는낙서 스티커 올인원팩",
-   "brand": "수키도키",
-   "price": 6800,
-   "priceText": "6,800",
-   "basePrice": 8500,
-   "discountRate": 20,
-   "image": "https://webimage.10x10.co.kr/image/basic/706/B007063862.jpg",
-   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7063862",
-   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7063862",
-   "rating": 5.0,
-   "reviews": 118,
-   "category": {
-    "large": "디자인·문구",
-    "middle": "",
-    "small": ""
-   },
-   "categoryText": "디자인·문구",
-   "summary": "",
-   "use": "",
-   "tips": [],
-   "audience": "",
-   "pair": "",
-   "specs": [
-    {
-     "label": "브랜드",
-     "value": "수키도키"
-    },
-    {
-     "label": "배송",
-     "value": "텐텐배송"
-    }
-   ],
-   "official": "",
-   "caution": "",
-   "reviewSample": [],
-   "stats": {
-    "rating": 5.0,
-    "reviews": 118
-   },
-   "flags": [],
-   "extra": {
-    "상품번호": "7063862"
-   }
-  },
-  "7598764": {
-   "id": "7598764",
-   "name": "2027 프리즘 레더 B6 데일리 다이어리",
-   "brand": "인디고",
-   "price": 18560,
-   "priceText": "18,560",
-   "basePrice": 23800,
-   "discountRate": 22,
-   "image": "https://webimage.10x10.co.kr/image/basic/759/B007598764-2.jpg",
-   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7598764",
-   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7598764",
-   "rating": 5.0,
-   "reviews": 5,
-   "category": {
-    "large": "디자인·문구",
-    "middle": "",
-    "small": ""
-   },
-   "categoryText": "디자인·문구",
-   "summary": "",
-   "use": "",
-   "tips": [],
-   "audience": "",
-   "pair": "",
-   "specs": [
-    {
-     "label": "브랜드",
-     "value": "인디고"
-    }
-   ],
-   "official": "",
-   "caution": "",
-   "reviewSample": [],
-   "stats": {
-    "rating": 5.0,
-    "reviews": 5
-   },
-   "flags": [],
-   "extra": {
-    "상품번호": "7598764"
-   }
-  },
-  "6808176": {
-   "id": "6808176",
-   "name": "빼빼 한글 미니 키스컷 마테",
-   "brand": "워너디스",
-   "price": 6210,
-   "priceText": "6,210",
-   "basePrice": 6900,
-   "discountRate": 10,
-   "image": "https://webimage.10x10.co.kr/image/basic/680/B006808176-1.jpg",
-   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=6808176",
-   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=6808176",
-   "rating": 4.9,
-   "reviews": 771,
-   "category": {
-    "large": "디자인·문구",
-    "middle": "",
-    "small": ""
-   },
-   "categoryText": "디자인·문구",
-   "summary": "",
-   "use": "",
-   "tips": [],
-   "audience": "",
-   "pair": "",
-   "specs": [
-    {
-     "label": "브랜드",
-     "value": "워너디스"
-    },
-    {
-     "label": "배송",
-     "value": "텐텐배송"
-    }
-   ],
-   "official": "",
-   "caution": "",
-   "reviewSample": [],
-   "stats": {
-    "rating": 4.9,
-    "reviews": 771
-   },
-   "flags": [],
-   "extra": {
-    "상품번호": "6808176"
-   }
-  },
-  "7722547": {
-   "id": "7722547",
-   "name": "아이코닉 2027 브릴리언트 데일리 다이어리",
-   "brand": "아이코닉",
-   "price": 14250,
-   "priceText": "14,250",
-   "basePrice": 19000,
-   "discountRate": 25,
-   "image": "https://webimage.10x10.co.kr/image/basic/772/B007722547.jpg",
-   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7722547",
-   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7722547",
-   "rating": 4.9,
-   "reviews": 35,
-   "category": {
-    "large": "디자인·문구",
-    "middle": "",
-    "small": ""
-   },
-   "categoryText": "디자인·문구",
-   "summary": "",
-   "use": "",
-   "tips": [],
-   "audience": "",
-   "pair": "",
-   "specs": [
-    {
-     "label": "브랜드",
-     "value": "아이코닉"
-    },
-    {
-     "label": "배송",
-     "value": "텐텐배송"
-    }
-   ],
-   "official": "",
-   "caution": "",
-   "reviewSample": [],
-   "stats": {
-    "rating": 4.9,
-    "reviews": 35
-   },
-   "flags": [],
-   "extra": {
-    "상품번호": "7722547"
-   }
-  },
-  "7753555": {
-   "id": "7753555",
-   "name": "[2027 미니 다이어리 날짜형] twenty,twenty seven_mini",
-   "brand": "오롤리데이",
-   "price": 11875,
-   "priceText": "11,875",
-   "basePrice": 12500,
-   "discountRate": 5,
-   "image": "https://webimage.10x10.co.kr/image/basic/775/B007753555-2.jpg",
-   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7753555",
-   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7753555",
-   "rating": 5.0,
-   "reviews": 14,
-   "category": {
-    "large": "디자인·문구",
-    "middle": "",
-    "small": ""
-   },
-   "categoryText": "디자인·문구",
-   "summary": "",
-   "use": "",
-   "tips": [],
-   "audience": "",
-   "pair": "",
-   "specs": [
-    {
-     "label": "브랜드",
-     "value": "오롤리데이"
-    },
-    {
-     "label": "배송",
-     "value": "텐텐배송 · 5%쿠폰"
-    }
-   ],
-   "official": "",
-   "caution": "",
-   "reviewSample": [],
-   "stats": {
-    "rating": 5.0,
-    "reviews": 14
-   },
-   "flags": [],
-   "extra": {
-    "상품번호": "7753555"
-   }
-  },
-  "7754405": {
-   "id": "7754405",
-   "name": "murmur.zip X 텐텐 X 빵이",
-   "brand": "비온뒤",
-   "price": 8330,
-   "priceText": "8,330",
-   "basePrice": 9800,
-   "discountRate": 15,
-   "image": "https://webimage.10x10.co.kr/image/basic/775/B007754405-1.jpg",
-   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7754405",
-   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7754405",
-   "rating": 5.0,
-   "reviews": 1,
-   "category": {
-    "large": "디자인·문구",
-    "middle": "",
-    "small": ""
-   },
-   "categoryText": "디자인·문구",
-   "summary": "",
-   "use": "",
-   "tips": [],
-   "audience": "",
-   "pair": "",
-   "specs": [
-    {
-     "label": "브랜드",
-     "value": "비온뒤"
-    },
-    {
-     "label": "배송",
-     "value": "텐텐배송"
-    }
-   ],
-   "official": "",
-   "caution": "",
-   "reviewSample": [],
-   "stats": {
-    "rating": 5.0,
-    "reviews": 1
-   },
-   "flags": [],
-   "extra": {
-    "상품번호": "7754405"
-   }
-  },
-  "7809678": {
-   "id": "7809678",
-   "name": "[날짜형] 2027 별별일상 다이어리",
-   "brand": "비온뒤",
-   "price": 8750,
-   "priceText": "8,750",
-   "basePrice": 12500,
-   "discountRate": 30,
-   "image": "https://webimage.10x10.co.kr/image/basic/780/B007809678.jpg",
-   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7809678",
-   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7809678",
-   "rating": 5.0,
-   "reviews": 3,
-   "category": {
-    "large": "디자인·문구",
-    "middle": "",
-    "small": ""
-   },
-   "categoryText": "디자인·문구",
-   "summary": "",
-   "use": "",
-   "tips": [],
-   "audience": "",
-   "pair": "",
-   "specs": [
-    {
-     "label": "브랜드",
-     "value": "비온뒤"
-    },
-    {
-     "label": "배송",
-     "value": "텐텐배송"
-    }
-   ],
-   "official": "",
-   "caution": "",
-   "reviewSample": [],
-   "stats": {
-    "rating": 5.0,
-    "reviews": 3
-   },
-   "flags": [],
-   "extra": {
-    "상품번호": "7809678"
-   }
-  },
-  "7300983": {
-   "id": "7300983",
-   "name": "루카랩 기록책 B7 만년형 데일리 노트",
-   "brand": "루카랩",
-   "price": 10620,
-   "priceText": "10,620",
-   "basePrice": 11800,
-   "discountRate": 10,
-   "image": "https://webimage.10x10.co.kr/image/basic/730/B007300983-4.jpg",
-   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7300983",
-   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7300983",
-   "rating": 4.9,
-   "reviews": 43,
-   "category": {
-    "large": "디자인·문구",
-    "middle": "",
-    "small": ""
-   },
-   "categoryText": "디자인·문구",
-   "summary": "",
-   "use": "",
-   "tips": [],
-   "audience": "",
-   "pair": "",
-   "specs": [
-    {
-     "label": "브랜드",
-     "value": "루카랩"
-    },
-    {
-     "label": "배송",
-     "value": "텐텐배송"
-    }
-   ],
-   "official": "",
-   "caution": "",
-   "reviewSample": [],
-   "stats": {
-    "rating": 4.9,
-    "reviews": 43
-   },
-   "flags": [],
-   "extra": {
-    "상품번호": "7300983"
-   }
-  },
-  "7767919": {
-   "id": "7767919",
-   "name": "[대시앤도트] 2027 언노운 랜드 다이어리 (날짜형)",
-   "brand": "대시앤도트",
-   "price": 13320,
-   "priceText": "13,320",
-   "basePrice": 14800,
-   "discountRate": 10,
-   "image": "https://webimage.10x10.co.kr/image/basic/776/B007767919.jpg",
-   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7767919",
-   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7767919",
-   "rating": 4.7,
-   "reviews": 8,
-   "category": {
-    "large": "디자인·문구",
-    "middle": "",
-    "small": ""
-   },
-   "categoryText": "디자인·문구",
-   "summary": "",
-   "use": "",
-   "tips": [],
-   "audience": "",
-   "pair": "",
-   "specs": [
-    {
-     "label": "브랜드",
-     "value": "대시앤도트"
-    },
-    {
-     "label": "배송",
-     "value": "텐텐배송"
-    }
-   ],
-   "official": "",
-   "caution": "",
-   "reviewSample": [],
-   "stats": {
-    "rating": 4.7,
-    "reviews": 8
-   },
-   "flags": [],
-   "extra": {
-    "상품번호": "7767919"
-   }
-  },
-  "5688544": {
-   "id": "5688544",
-   "name": "파일로팩스 몰든 A7 오거나이저 다이어리",
-   "brand": "파일로팩스",
-   "price": 187000,
-   "priceText": "187,000",
-   "basePrice": null,
-   "discountRate": 0,
-   "image": "https://webimage.10x10.co.kr/image/basic/568/B005688544-8.jpg",
-   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=5688544",
-   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=5688544",
-   "rating": 4.7,
-   "reviews": 81,
-   "category": {
-    "large": "디자인·문구",
-    "middle": "",
-    "small": ""
-   },
-   "categoryText": "디자인·문구",
-   "summary": "",
-   "use": "",
-   "tips": [],
-   "audience": "",
-   "pair": "",
-   "specs": [
-    {
-     "label": "브랜드",
-     "value": "파일로팩스"
-    },
-    {
-     "label": "배송",
-     "value": "무료배송"
-    }
-   ],
-   "official": "",
-   "caution": "",
-   "reviewSample": [],
-   "stats": {
-    "rating": 4.7,
-    "reviews": 81
-   },
-   "flags": [
-    "무료배송"
-   ],
-   "extra": {
-    "상품번호": "5688544"
-   }
-  },
-  "7111825": {
-   "id": "7111825",
-   "name": "미라이트 도트 라인 노트",
-   "brand": "워너디스",
-   "price": 10260,
-   "priceText": "10,260",
-   "basePrice": 10800,
-   "discountRate": 5,
-   "image": "https://webimage.10x10.co.kr/image/basic/711/B007111825.jpg",
-   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7111825",
-   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7111825",
-   "rating": 4.7,
-   "reviews": 18,
-   "category": {
-    "large": "디자인·문구",
-    "middle": "",
-    "small": ""
-   },
-   "categoryText": "디자인·문구",
-   "summary": "",
-   "use": "",
-   "tips": [],
-   "audience": "",
-   "pair": "",
-   "specs": [
-    {
-     "label": "브랜드",
-     "value": "워너디스"
-    },
-    {
-     "label": "배송",
-     "value": "텐텐배송"
-    }
-   ],
-   "official": "",
-   "caution": "",
-   "reviewSample": [],
-   "stats": {
-    "rating": 4.7,
-    "reviews": 18
-   },
-   "flags": [],
-   "extra": {
-    "상품번호": "7111825"
-   }
-  },
-  "7670388": {
-   "id": "7670388",
-   "name": "[웨이투페치] 코지 무드 노트 (2종 선택)",
-   "brand": "웨이투페치",
-   "price": 8900,
-   "priceText": "8,900",
-   "basePrice": null,
-   "discountRate": 0,
-   "image": "https://webimage.10x10.co.kr/image/basic/767/B007670388-1.jpg",
-   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7670388",
-   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7670388",
-   "rating": 4.8,
-   "reviews": 81,
-   "category": {
-    "large": "디자인·문구",
-    "middle": "",
-    "small": ""
-   },
-   "categoryText": "디자인·문구",
-   "summary": "",
-   "use": "",
-   "tips": [],
-   "audience": "",
-   "pair": "",
-   "specs": [
-    {
-     "label": "브랜드",
-     "value": "웨이투페치"
-    },
-    {
-     "label": "배송",
-     "value": "텐텐배송"
-    }
-   ],
-   "official": "",
-   "caution": "",
-   "reviewSample": [],
-   "stats": {
-    "rating": 4.8,
-    "reviews": 81
-   },
-   "flags": [],
-   "extra": {
-    "상품번호": "7670388"
-   }
-  },
-  "7542661": {
-   "id": "7542661",
-   "name": "생각을 모으자! : 생각 수집 다이어리(ver2)",
-   "brand": "아무개씨",
-   "price": 23000,
-   "priceText": "23,000",
-   "basePrice": null,
-   "discountRate": 0,
-   "image": "https://webimage.10x10.co.kr/image/basic/754/B007542661.jpg",
-   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7542661",
-   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7542661",
-   "rating": 5.0,
-   "reviews": 3,
-   "category": {
-    "large": "디자인·문구",
-    "middle": "",
-    "small": ""
-   },
-   "categoryText": "디자인·문구",
-   "summary": "",
-   "use": "",
-   "tips": [],
-   "audience": "",
-   "pair": "",
-   "specs": [
-    {
-     "label": "브랜드",
-     "value": "아무개씨"
-    },
-    {
-     "label": "배송",
-     "value": "텐텐배송 · 무료배송"
-    }
-   ],
-   "official": "",
-   "caution": "",
-   "reviewSample": [],
-   "stats": {
-    "rating": 5.0,
-    "reviews": 3
-   },
-   "flags": [
-    "무료배송"
-   ],
-   "extra": {
-    "상품번호": "7542661"
-   }
-  },
-  "7828327": {
-   "id": "7828327",
-   "name": "Ribbon Tape ver.3(5 Col.)",
-   "brand": "재즈오어낫",
-   "price": 5500,
-   "priceText": "5,500",
-   "basePrice": null,
-   "discountRate": 0,
-   "image": "https://webimage.10x10.co.kr/image/basic/782/B007828327-1.jpg",
-   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7828327",
-   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7828327",
-   "rating": 5.0,
-   "reviews": 16,
-   "category": {
-    "large": "디자인·문구",
-    "middle": "",
-    "small": ""
-   },
-   "categoryText": "디자인·문구",
-   "summary": "",
-   "use": "",
-   "tips": [],
-   "audience": "",
-   "pair": "",
-   "specs": [
-    {
-     "label": "브랜드",
-     "value": "재즈오어낫"
-    },
-    {
-     "label": "배송",
-     "value": "텐텐배송"
-    }
-   ],
-   "official": "",
-   "caution": "",
-   "reviewSample": [],
-   "stats": {
-    "rating": 5.0,
-    "reviews": 16
-   },
-   "flags": [],
-   "extra": {
-    "상품번호": "7828327"
-   }
-  },
-  "5655194": {
-   "id": "5655194",
-   "name": "사라사나노0.3 빈티지 5색 세트",
-   "brand": "제브라",
-   "price": 8750,
-   "priceText": "8,750",
-   "basePrice": 12500,
-   "discountRate": 30,
-   "image": "https://webimage.10x10.co.kr/image/basic/565/B005655194-1.jpg",
-   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=5655194",
-   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=5655194",
-   "rating": 4.9,
-   "reviews": 441,
-   "category": {
-    "large": "디자인·문구",
-    "middle": "",
-    "small": ""
-   },
-   "categoryText": "디자인·문구",
-   "summary": "",
-   "use": "",
-   "tips": [],
-   "audience": "",
-   "pair": "",
-   "specs": [
-    {
-     "label": "브랜드",
-     "value": "제브라"
-    },
-    {
-     "label": "배송",
-     "value": "텐텐배송"
-    }
-   ],
-   "official": "",
-   "caution": "",
-   "reviewSample": [],
-   "stats": {
-    "rating": 4.9,
-    "reviews": 441
-   },
-   "flags": [],
-   "extra": {
-    "상품번호": "5655194"
-   }
-  },
-  "6351947": {
-   "id": "6351947",
-   "name": "[수키도키] 감정널뛰기 올인원팩",
-   "brand": "수키도키",
-   "price": 10800,
-   "priceText": "10,800",
-   "basePrice": 15000,
-   "discountRate": 28,
-   "image": "https://webimage.10x10.co.kr/image/basic/635/B006351947.jpg",
-   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=6351947",
-   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=6351947",
-   "rating": 4.9,
-   "reviews": 238,
-   "category": {
-    "large": "디자인·문구",
-    "middle": "",
-    "small": ""
-   },
-   "categoryText": "디자인·문구",
-   "summary": "",
-   "use": "",
-   "tips": [],
-   "audience": "",
-   "pair": "",
-   "specs": [
-    {
-     "label": "브랜드",
-     "value": "수키도키"
-    },
-    {
-     "label": "배송",
-     "value": "텐텐배송"
-    }
-   ],
-   "official": "",
-   "caution": "",
-   "reviewSample": [],
-   "stats": {
-    "rating": 4.9,
-    "reviews": 238
-   },
-   "flags": [],
-   "extra": {
-    "상품번호": "6351947"
-   }
-  },
   "7240376": {
    "id": "7240376",
    "name": "반짝 블러리 키스컷",
@@ -3754,19 +1678,203 @@
     "상품번호": "7240376"
    }
   },
-  "7942869": {
-   "id": "7942869",
-   "name": "산리오문방구 똑딱이 다이어리 바인더 1p 캐릭터 레트로무드 6공 A7",
+  "7575287": {
+   "id": "7575287",
+   "name": "글렌 은하수 키스컷 테이프",
+   "brand": "글렌",
+   "price": 7000,
+   "priceText": "7,000",
+   "basePrice": null,
+   "discountRate": 0,
+   "image": "https://webimage.10x10.co.kr/image/basic/757/B007575287.jpg",
+   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7575287",
+   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7575287",
+   "rating": 5.0,
+   "reviews": 102,
+   "category": {
+    "large": "디자인·문구",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "디자인·문구",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "글렌"
+    },
+    {
+     "label": "배송",
+     "value": "텐텐배송"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {
+    "rating": 5.0,
+    "reviews": 102
+   },
+   "flags": [],
+   "extra": {
+    "상품번호": "7575287"
+   }
+  },
+  "6947586": {
+   "id": "6947586",
+   "name": "murmur.zip 모눈 노트",
+   "brand": "비온뒤",
+   "price": 8330,
+   "priceText": "8,330",
+   "basePrice": 9800,
+   "discountRate": 15,
+   "image": "https://webimage.10x10.co.kr/image/basic/694/B006947586-2.jpg",
+   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=6947586",
+   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=6947586",
+   "rating": 4.9,
+   "reviews": 577,
+   "category": {
+    "large": "디자인·문구",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "디자인·문구",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "비온뒤"
+    },
+    {
+     "label": "배송",
+     "value": "텐텐배송"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {
+    "rating": 4.9,
+    "reviews": 577
+   },
+   "flags": [],
+   "extra": {
+    "상품번호": "6947586"
+   }
+  },
+  "7732202": {
+   "id": "7732202",
+   "name": "[대시앤도트] 2027 오디너리 오르빗 다이어리 (날짜형)",
+   "brand": "대시앤도트",
+   "price": 15200,
+   "priceText": "15,200",
+   "basePrice": null,
+   "discountRate": 0,
+   "image": "https://webimage.10x10.co.kr/image/basic/773/B007732202.jpg",
+   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7732202",
+   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7732202",
+   "rating": 3.6,
+   "reviews": 3,
+   "category": {
+    "large": "디자인·문구",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "디자인·문구",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "대시앤도트"
+    },
+    {
+     "label": "배송",
+     "value": "텐텐배송"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {
+    "rating": 3.6,
+    "reviews": 3
+   },
+   "flags": [],
+   "extra": {
+    "상품번호": "7732202"
+   }
+  },
+  "7681492": {
+   "id": "7681492",
+   "name": "[날짜형] 2027 위클리 스케줄러 플랜집",
+   "brand": "비온뒤",
+   "price": 9520,
+   "priceText": "9,520",
+   "basePrice": 11900,
+   "discountRate": 20,
+   "image": "https://webimage.10x10.co.kr/image/basic/768/B007681492-3.jpg",
+   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7681492",
+   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7681492",
+   "rating": 4.8,
+   "reviews": 58,
+   "category": {
+    "large": "디자인·문구",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "디자인·문구",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "비온뒤"
+    },
+    {
+     "label": "배송",
+     "value": "텐텐배송"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {
+    "rating": 4.8,
+    "reviews": 58
+   },
+   "flags": [],
+   "extra": {
+    "상품번호": "7681492"
+   }
+  },
+  "7942845": {
+   "id": "7942845",
+   "name": "산리오문방구 6칸 키캡스타일 스탬프 1p 다이어리꾸미기 칭찬도장",
    "brand": "제이웍스",
-   "price": 9500,
-   "priceText": "9,500",
-   "basePrice": 10000,
+   "price": 7600,
+   "priceText": "7,600",
+   "basePrice": 8000,
    "discountRate": 5,
-   "image": "https://webimage.10x10.co.kr/image/basic/794/B007942869.jpg",
-   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7942869",
-   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7942869",
-   "rating": 0.0,
-   "reviews": 0,
+   "image": "https://webimage.10x10.co.kr/image/basic/794/B007942845.jpg",
+   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7942845",
+   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7942845",
+   "rating": 5.0,
+   "reviews": 7,
    "category": {
     "large": "디자인·문구",
     "middle": "",
@@ -3791,25 +1899,28 @@
    "official": "",
    "caution": "",
    "reviewSample": [],
-   "stats": {},
+   "stats": {
+    "rating": 5.0,
+    "reviews": 7
+   },
    "flags": [],
    "extra": {
-    "상품번호": "7942869"
+    "상품번호": "7942845"
    }
   },
-  "7750304": {
-   "id": "7750304",
-   "name": "[날짜형] 2027 리마인드 먼슬리 다이어리",
-   "brand": "페이퍼리안",
-   "price": 9440,
-   "priceText": "9,440",
-   "basePrice": 11800,
-   "discountRate": 20,
-   "image": "https://webimage.10x10.co.kr/image/basic/775/B007750304.jpg",
-   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7750304",
-   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7750304",
-   "rating": 4.6,
-   "reviews": 3,
+  "7888694": {
+   "id": "7888694",
+   "name": "Scrap Note (3종)",
+   "brand": "빗바이빗",
+   "price": 8500,
+   "priceText": "8,500",
+   "basePrice": null,
+   "discountRate": 0,
+   "image": "https://webimage.10x10.co.kr/image/basic/788/B007888694.jpg",
+   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7888694",
+   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7888694",
+   "rating": 5.0,
+   "reviews": 18,
    "category": {
     "large": "디자인·문구",
     "middle": "",
@@ -3824,7 +1935,7 @@
    "specs": [
     {
      "label": "브랜드",
-     "value": "페이퍼리안"
+     "value": "빗바이빗"
     },
     {
      "label": "배송",
@@ -3835,27 +1946,27 @@
    "caution": "",
    "reviewSample": [],
    "stats": {
-    "rating": 4.6,
-    "reviews": 3
+    "rating": 5.0,
+    "reviews": 18
    },
    "flags": [],
    "extra": {
-    "상품번호": "7750304"
+    "상품번호": "7888694"
    }
   },
-  "7408808": {
-   "id": "7408808",
-   "name": "온어데이 불렛저널 A5 도트 노트",
+  "7722538": {
+   "id": "7722538",
+   "name": "2027 온어데이 미니 먼슬리 양장 다이어리",
    "brand": "워너디스",
-   "price": 16920,
-   "priceText": "16,920",
-   "basePrice": 18800,
+   "price": 13357,
+   "priceText": "13,357",
+   "basePrice": 14800,
    "discountRate": 10,
-   "image": "https://webimage.10x10.co.kr/image/basic/740/B007408808.jpg",
-   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7408808",
-   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7408808",
-   "rating": 5.0,
-   "reviews": 8,
+   "image": "https://webimage.10x10.co.kr/image/basic/772/B007722538.jpg",
+   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7722538",
+   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7722538",
+   "rating": 4.9,
+   "reviews": 19,
    "category": {
     "large": "디자인·문구",
     "middle": "",
@@ -3874,6 +1985,144 @@
     },
     {
      "label": "배송",
+     "value": "텐텐배송 · 5%쿠폰"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {
+    "rating": 4.9,
+    "reviews": 19
+   },
+   "flags": [],
+   "extra": {
+    "상품번호": "7722538"
+   }
+  },
+  "5664610": {
+   "id": "5664610",
+   "name": "Stickers Pack - Layered",
+   "brand": "셀더클래식",
+   "price": 5400,
+   "priceText": "5,400",
+   "basePrice": 9000,
+   "discountRate": 40,
+   "image": "https://webimage.10x10.co.kr/image/basic/566/B005664610-2.jpg",
+   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=5664610",
+   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=5664610",
+   "rating": 4.9,
+   "reviews": 84,
+   "category": {
+    "large": "디자인·문구",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "디자인·문구",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "셀더클래식"
+    },
+    {
+     "label": "배송",
+     "value": "텐텐배송"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {
+    "rating": 4.9,
+    "reviews": 84
+   },
+   "flags": [],
+   "extra": {
+    "상품번호": "5664610"
+   }
+  },
+  "7840540": {
+   "id": "7840540",
+   "name": "[오블러뮤] A7 6공 다이어리 무타공 내지 속지 양면 20매 세트",
+   "brand": "오블러뮤",
+   "price": 7268,
+   "priceText": "7,268",
+   "basePrice": 8500,
+   "discountRate": 14,
+   "image": "https://webimage.10x10.co.kr/image/basic/784/B007840540.jpg",
+   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7840540",
+   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7840540",
+   "rating": 5.0,
+   "reviews": 6,
+   "category": {
+    "large": "디자인·문구",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "디자인·문구",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "오블러뮤"
+    },
+    {
+     "label": "배송",
+     "value": "텐텐배송 · 5%쿠폰"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {
+    "rating": 5.0,
+    "reviews": 6
+   },
+   "flags": [],
+   "extra": {
+    "상품번호": "7840540"
+   }
+  },
+  "7724200": {
+   "id": "7724200",
+   "name": "[대시앤도트] 2027 루미너리 먼슬리 다이어리 (날짜형)",
+   "brand": "대시앤도트",
+   "price": 7200,
+   "priceText": "7,200",
+   "basePrice": null,
+   "discountRate": 0,
+   "image": "https://webimage.10x10.co.kr/image/basic/772/B007724200.jpg",
+   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7724200",
+   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7724200",
+   "rating": 5.0,
+   "reviews": 13,
+   "category": {
+    "large": "디자인·문구",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "디자인·문구",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "대시앤도트"
+    },
+    {
+     "label": "배송",
      "value": "텐텐배송"
     }
    ],
@@ -3882,26 +2131,26 @@
    "reviewSample": [],
    "stats": {
     "rating": 5.0,
-    "reviews": 8
+    "reviews": 13
    },
    "flags": [],
    "extra": {
-    "상품번호": "7408808"
+    "상품번호": "7724200"
    }
   },
-  "7838838": {
-   "id": "7838838",
-   "name": "2027 라이프앤피시스 메모 연력 세트(연력+스티커)",
+  "7721390": {
+   "id": "7721390",
+   "name": "2027 리틀띵스 투웨이 드로잉 플래너 탁상달력",
    "brand": "라이브워크",
-   "price": 11060,
-   "priceText": "11,060",
-   "basePrice": 15800,
+   "price": 7700,
+   "priceText": "7,700",
+   "basePrice": 11000,
    "discountRate": 30,
-   "image": "https://webimage.10x10.co.kr/image/basic/783/B007838838.jpg",
-   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7838838",
-   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7838838",
+   "image": "https://webimage.10x10.co.kr/image/basic/772/B007721390.jpg",
+   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7721390",
+   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7721390",
    "rating": 5.0,
-   "reviews": 1,
+   "reviews": 5,
    "category": {
     "large": "디자인·문구",
     "middle": "",
@@ -3928,11 +2177,613 @@
    "reviewSample": [],
    "stats": {
     "rating": 5.0,
+    "reviews": 5
+   },
+   "flags": [],
+   "extra": {
+    "상품번호": "7721390"
+   }
+  },
+  "7942869": {
+   "id": "7942869",
+   "name": "산리오문방구 똑딱이 다이어리 바인더 1p 캐릭터 레트로무드 6공 A7",
+   "brand": "제이웍스",
+   "price": 9500,
+   "priceText": "9,500",
+   "basePrice": 10000,
+   "discountRate": 5,
+   "image": "https://webimage.10x10.co.kr/image/basic/794/B007942869.jpg",
+   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7942869",
+   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7942869",
+   "rating": 5.0,
+   "reviews": 1,
+   "category": {
+    "large": "디자인·문구",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "디자인·문구",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "제이웍스"
+    },
+    {
+     "label": "배송",
+     "value": "5%쿠폰"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {
+    "rating": 5.0,
     "reviews": 1
    },
    "flags": [],
    "extra": {
-    "상품번호": "7838838"
+    "상품번호": "7942869"
+   }
+  },
+  "7750838": {
+   "id": "7750838",
+   "name": "[날짜형] 2027 에브리 홀리데이 다이어리",
+   "brand": "7321 디자인",
+   "price": 8100,
+   "priceText": "8,100",
+   "basePrice": 12000,
+   "discountRate": 33,
+   "image": "https://webimage.10x10.co.kr/image/basic/775/B007750838.jpg",
+   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7750838",
+   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7750838",
+   "rating": 4.9,
+   "reviews": 541,
+   "category": {
+    "large": "디자인·문구",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "디자인·문구",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "7321 디자인"
+    },
+    {
+     "label": "배송",
+     "value": "텐텐배송 · 10%쿠폰"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {
+    "rating": 4.9,
+    "reviews": 541
+   },
+   "flags": [],
+   "extra": {
+    "상품번호": "7750838"
+   }
+  },
+  "7683301": {
+   "id": "7683301",
+   "name": "[날짜형] 2027 오프닝 시퀀스 다이어리",
+   "brand": "비온뒤",
+   "price": 8680,
+   "priceText": "8,680",
+   "basePrice": 12400,
+   "discountRate": 30,
+   "image": "https://webimage.10x10.co.kr/image/basic/768/B007683301-1.jpg",
+   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7683301",
+   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7683301",
+   "rating": 5.0,
+   "reviews": 10,
+   "category": {
+    "large": "디자인·문구",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "디자인·문구",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "비온뒤"
+    },
+    {
+     "label": "배송",
+     "value": "텐텐배송"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {
+    "rating": 5.0,
+    "reviews": 10
+   },
+   "flags": [],
+   "extra": {
+    "상품번호": "7683301"
+   }
+  },
+  "7681113": {
+   "id": "7681113",
+   "name": "[날짜형] 2027 플랜비 위클리 플래너-가로형",
+   "brand": "7321 디자인",
+   "price": 7965,
+   "priceText": "7,965",
+   "basePrice": 11800,
+   "discountRate": 33,
+   "image": "https://webimage.10x10.co.kr/image/basic/768/B007681113.jpg",
+   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7681113",
+   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7681113",
+   "rating": 5.0,
+   "reviews": 10,
+   "category": {
+    "large": "디자인·문구",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "디자인·문구",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "7321 디자인"
+    },
+    {
+     "label": "배송",
+     "value": "텐텐배송 · 10%쿠폰"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {
+    "rating": 5.0,
+    "reviews": 10
+   },
+   "flags": [],
+   "extra": {
+    "상품번호": "7681113"
+   }
+  },
+  "6847009": {
+   "id": "6847009",
+   "name": "삐뚤빼뚤 낙서 키스컷 마테",
+   "brand": "워너디스",
+   "price": 6175,
+   "priceText": "6,175",
+   "basePrice": 6500,
+   "discountRate": 5,
+   "image": "https://webimage.10x10.co.kr/image/basic/684/B006847009.jpg",
+   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=6847009",
+   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=6847009",
+   "rating": 4.9,
+   "reviews": 250,
+   "category": {
+    "large": "디자인·문구",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "디자인·문구",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "워너디스"
+    },
+    {
+     "label": "배송",
+     "value": "텐텐배송"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {
+    "rating": 4.9,
+    "reviews": 250
+   },
+   "flags": [],
+   "extra": {
+    "상품번호": "6847009"
+   }
+  },
+  "7683788": {
+   "id": "7683788",
+   "name": "[A7] 6공 두더지 수-첩",
+   "brand": "아무개씨",
+   "price": 20900,
+   "priceText": "20,900",
+   "basePrice": 22000,
+   "discountRate": 5,
+   "image": "https://webimage.10x10.co.kr/image/basic/768/B007683788.jpg",
+   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7683788",
+   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7683788",
+   "rating": 5.0,
+   "reviews": 21,
+   "category": {
+    "large": "디자인·문구",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "디자인·문구",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "아무개씨"
+    },
+    {
+     "label": "배송",
+     "value": "텐텐배송 · 무료배송 · 5%쿠폰"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {
+    "rating": 5.0,
+    "reviews": 21
+   },
+   "flags": [
+    "무료배송"
+   ],
+   "extra": {
+    "상품번호": "7683788"
+   }
+  },
+  "7523229": {
+   "id": "7523229",
+   "name": "피스오브 포토 프레임 스티커 팩",
+   "brand": "워너디스",
+   "price": 8360,
+   "priceText": "8,360",
+   "basePrice": 8800,
+   "discountRate": 5,
+   "image": "https://webimage.10x10.co.kr/image/basic/752/B007523229.jpg",
+   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7523229",
+   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7523229",
+   "rating": 4.9,
+   "reviews": 30,
+   "category": {
+    "large": "디자인·문구",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "디자인·문구",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "워너디스"
+    },
+    {
+     "label": "배송",
+     "value": "텐텐배송"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {
+    "rating": 4.9,
+    "reviews": 30
+   },
+   "flags": [],
+   "extra": {
+    "상품번호": "7523229"
+   }
+  },
+  "7769633": {
+   "id": "7769633",
+   "name": "[날짜형] 2027 도레미 데일리 다이어리",
+   "brand": "7321 디자인",
+   "price": 16200,
+   "priceText": "16,200",
+   "basePrice": 24000,
+   "discountRate": 33,
+   "image": "https://webimage.10x10.co.kr/image/basic/776/B007769633.jpg",
+   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7769633",
+   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7769633",
+   "rating": 5.0,
+   "reviews": 8,
+   "category": {
+    "large": "디자인·문구",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "디자인·문구",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "7321 디자인"
+    },
+    {
+     "label": "배송",
+     "value": "텐텐배송 · 10%쿠폰"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {
+    "rating": 5.0,
+    "reviews": 8
+   },
+   "flags": [],
+   "extra": {
+    "상품번호": "7769633"
+   }
+  },
+  "7670092": {
+   "id": "7670092",
+   "name": "[A7] 도트블랭크북 (4type)",
+   "brand": "썸띵비러브드",
+   "price": 12350,
+   "priceText": "12,350",
+   "basePrice": 13000,
+   "discountRate": 5,
+   "image": "https://webimage.10x10.co.kr/image/basic/767/B007670092.jpg",
+   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7670092",
+   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7670092",
+   "rating": 5.0,
+   "reviews": 27,
+   "category": {
+    "large": "디자인·문구",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "디자인·문구",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "썸띵비러브드"
+    },
+    {
+     "label": "배송",
+     "value": "텐텐배송 · 5%쿠폰"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {
+    "rating": 5.0,
+    "reviews": 27
+   },
+   "flags": [],
+   "extra": {
+    "상품번호": "7670092"
+   }
+  },
+  "6538847": {
+   "id": "6538847",
+   "name": "[스티커] 100 Questions sticker",
+   "brand": "오롤리데이",
+   "price": 6500,
+   "priceText": "6,500",
+   "basePrice": null,
+   "discountRate": 0,
+   "image": "https://webimage.10x10.co.kr/image/basic/653/B006538847.jpg",
+   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=6538847",
+   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=6538847",
+   "rating": 4.9,
+   "reviews": 128,
+   "category": {
+    "large": "디자인·문구",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "디자인·문구",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "오롤리데이"
+    },
+    {
+     "label": "배송",
+     "value": "텐텐배송"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {
+    "rating": 4.9,
+    "reviews": 128
+   },
+   "flags": [],
+   "extra": {
+    "상품번호": "6538847"
+   }
+  },
+  "3953466": {
+   "id": "3953466",
+   "name": "[피너츠] 미니크로스백 (2종)",
+   "brand": "피너츠 X 텐바이텐",
+   "price": 20520,
+   "priceText": "20,520",
+   "basePrice": 24000,
+   "discountRate": 14,
+   "image": "https://webimage.10x10.co.kr/image/basic/395/B003953466-2.jpg",
+   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=3953466",
+   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=3953466",
+   "rating": 4.6,
+   "reviews": 22,
+   "category": {
+    "large": "디자인·문구",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "디자인·문구",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "피너츠 X 텐바이텐"
+    },
+    {
+     "label": "배송",
+     "value": "텐텐배송 · 무료배송 · 5%쿠폰"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {
+    "rating": 4.6,
+    "reviews": 22
+   },
+   "flags": [
+    "무료배송"
+   ],
+   "extra": {
+    "상품번호": "3953466"
+   }
+  },
+  "7722444": {
+   "id": "7722444",
+   "name": "2027 온어데이 위클리 양장 다이어리",
+   "brand": "워너디스",
+   "price": 16910,
+   "priceText": "16,910",
+   "basePrice": 17800,
+   "discountRate": 5,
+   "image": "https://webimage.10x10.co.kr/image/basic/772/B007722444.jpg",
+   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7722444",
+   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7722444",
+   "rating": 5.0,
+   "reviews": 1,
+   "category": {
+    "large": "디자인·문구",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "디자인·문구",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "워너디스"
+    },
+    {
+     "label": "배송",
+     "value": "텐텐배송"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {
+    "rating": 5.0,
+    "reviews": 1
+   },
+   "flags": [],
+   "extra": {
+    "상품번호": "7722444"
+   }
+  },
+  "7768582": {
+   "id": "7768582",
+   "name": "[날짜형] 2027 리마인드 위클리 다이어리",
+   "brand": "페이퍼리안",
+   "price": 9234,
+   "priceText": "9,234",
+   "basePrice": 10800,
+   "discountRate": 14,
+   "image": "https://webimage.10x10.co.kr/image/basic/776/B007768582.jpg",
+   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7768582",
+   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7768582",
+   "rating": 5.0,
+   "reviews": 7,
+   "category": {
+    "large": "디자인·문구",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "디자인·문구",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "페이퍼리안"
+    },
+    {
+     "label": "배송",
+     "value": "텐텐배송 · 5%쿠폰"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {
+    "rating": 5.0,
+    "reviews": 7
+   },
+   "flags": [],
+   "extra": {
+    "상품번호": "7768582"
    }
   },
   "7066102": {
@@ -3983,19 +2834,19 @@
     "상품번호": "7066102"
    }
   },
-  "7772409": {
-   "id": "7772409",
-   "name": "2027 라이프가드너 월 캘린더 (2종)",
-   "brand": "페이퍼리안",
-   "price": 10620,
-   "priceText": "10,620",
-   "basePrice": 11800,
-   "discountRate": 10,
-   "image": "https://webimage.10x10.co.kr/image/basic/777/B007772409.jpg",
-   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7772409",
-   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7772409",
+  "7598764": {
+   "id": "7598764",
+   "name": "2027 프리즘 레더 B6 데일리 다이어리",
+   "brand": "인디고",
+   "price": 20230,
+   "priceText": "20,230",
+   "basePrice": 23800,
+   "discountRate": 15,
+   "image": "https://webimage.10x10.co.kr/image/basic/759/B007598764-2.jpg",
+   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7598764",
+   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7598764",
    "rating": 5.0,
-   "reviews": 2,
+   "reviews": 5,
    "category": {
     "large": "디자인·문구",
     "middle": "",
@@ -4010,7 +2861,55 @@
    "specs": [
     {
      "label": "브랜드",
-     "value": "페이퍼리안"
+     "value": "인디고"
+    },
+    {
+     "label": "배송",
+     "value": "무료배송"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {
+    "rating": 5.0,
+    "reviews": 5
+   },
+   "flags": [
+    "무료배송"
+   ],
+   "extra": {
+    "상품번호": "7598764"
+   }
+  },
+  "7804457": {
+   "id": "7804457",
+   "name": "팅클트윙클 북밴드 2",
+   "brand": "워너디스",
+   "price": 5510,
+   "priceText": "5,510",
+   "basePrice": 5800,
+   "discountRate": 5,
+   "image": "https://webimage.10x10.co.kr/image/basic/780/B007804457.jpg",
+   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7804457",
+   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7804457",
+   "rating": 5.0,
+   "reviews": 10,
+   "category": {
+    "large": "디자인·문구",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "디자인·문구",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "워너디스"
     },
     {
      "label": "배송",
@@ -4022,24 +2921,348 @@
    "reviewSample": [],
    "stats": {
     "rating": 5.0,
-    "reviews": 2
+    "reviews": 10
    },
    "flags": [],
    "extra": {
-    "상품번호": "7772409"
+    "상품번호": "7804457"
    }
   },
-  "7721390": {
-   "id": "7721390",
-   "name": "2027 리틀띵스 투웨이 드로잉 플래너 탁상달력",
+  "7677793": {
+   "id": "7677793",
+   "name": "아이코닉 2027 두들 탁상달력 데스크 캘린더",
+   "brand": "아이코닉",
+   "price": 6240,
+   "priceText": "6,240",
+   "basePrice": 7800,
+   "discountRate": 20,
+   "image": "https://webimage.10x10.co.kr/image/basic/767/B007677793-2.jpg",
+   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7677793",
+   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7677793",
+   "rating": 5.0,
+   "reviews": 36,
+   "category": {
+    "large": "디자인·문구",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "디자인·문구",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "아이코닉"
+    },
+    {
+     "label": "배송",
+     "value": "텐텐배송"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {
+    "rating": 5.0,
+    "reviews": 36
+   },
+   "flags": [],
+   "extra": {
+    "상품번호": "7677793"
+   }
+  },
+  "6566963": {
+   "id": "6566963",
+   "name": "허기룸 모조지 스티커 팩 101호",
+   "brand": "워너디스",
+   "price": 7410,
+   "priceText": "7,410",
+   "basePrice": 7800,
+   "discountRate": 5,
+   "image": "https://webimage.10x10.co.kr/image/basic/656/B006566963.jpg",
+   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=6566963",
+   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=6566963",
+   "rating": 4.9,
+   "reviews": 177,
+   "category": {
+    "large": "디자인·문구",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "디자인·문구",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "워너디스"
+    },
+    {
+     "label": "배송",
+     "value": "텐텐배송"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {
+    "rating": 4.9,
+    "reviews": 177
+   },
+   "flags": [],
+   "extra": {
+    "상품번호": "6566963"
+   }
+  },
+  "7827439": {
+   "id": "7827439",
+   "name": "텍스트 일기 키스컷",
+   "brand": "레드빈 빌리지",
+   "price": 6000,
+   "priceText": "6,000",
+   "basePrice": null,
+   "discountRate": 0,
+   "image": "https://webimage.10x10.co.kr/image/basic/782/B007827439.jpg",
+   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7827439",
+   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7827439",
+   "rating": 5.0,
+   "reviews": 5,
+   "category": {
+    "large": "디자인·문구",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "디자인·문구",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "레드빈 빌리지"
+    },
+    {
+     "label": "배송",
+     "value": "텐텐배송"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {
+    "rating": 5.0,
+    "reviews": 5
+   },
+   "flags": [],
+   "extra": {
+    "상품번호": "7827439"
+   }
+  },
+  "6808176": {
+   "id": "6808176",
+   "name": "빼빼 한글 미니 키스컷 마테",
+   "brand": "워너디스",
+   "price": 6210,
+   "priceText": "6,210",
+   "basePrice": 6900,
+   "discountRate": 10,
+   "image": "https://webimage.10x10.co.kr/image/basic/680/B006808176-1.jpg",
+   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=6808176",
+   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=6808176",
+   "rating": 4.9,
+   "reviews": 775,
+   "category": {
+    "large": "디자인·문구",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "디자인·문구",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "워너디스"
+    },
+    {
+     "label": "배송",
+     "value": "텐텐배송"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {
+    "rating": 4.9,
+    "reviews": 775
+   },
+   "flags": [],
+   "extra": {
+    "상품번호": "6808176"
+   }
+  },
+  "7838838": {
+   "id": "7838838",
+   "name": "2027 라이프앤피시스 메모 연력 세트(연력+스티커)",
    "brand": "라이브워크",
-   "price": 7700,
-   "priceText": "7,700",
-   "basePrice": 11000,
+   "price": 11060,
+   "priceText": "11,060",
+   "basePrice": 15800,
    "discountRate": 30,
-   "image": "https://webimage.10x10.co.kr/image/basic/772/B007721390.jpg",
-   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7721390",
-   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7721390",
+   "image": "https://webimage.10x10.co.kr/image/basic/783/B007838838.jpg",
+   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7838838",
+   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7838838",
+   "rating": 5.0,
+   "reviews": 1,
+   "category": {
+    "large": "디자인·문구",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "디자인·문구",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "라이브워크"
+    },
+    {
+     "label": "배송",
+     "value": "텐텐배송"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {
+    "rating": 5.0,
+    "reviews": 1
+   },
+   "flags": [],
+   "extra": {
+    "상품번호": "7838838"
+   }
+  },
+  "7720663": {
+   "id": "7720663",
+   "name": "[만년형] 쉬폰 데일리 다이어리 + 양면 북밴드",
+   "brand": "플레플레",
+   "price": 20900,
+   "priceText": "20,900",
+   "basePrice": 22000,
+   "discountRate": 5,
+   "image": "https://webimage.10x10.co.kr/image/basic/772/B007720663.jpg",
+   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7720663",
+   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7720663",
+   "rating": 5.0,
+   "reviews": 6,
+   "category": {
+    "large": "디자인·문구",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "디자인·문구",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "플레플레"
+    },
+    {
+     "label": "배송",
+     "value": "텐텐배송 · 무료배송"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {
+    "rating": 5.0,
+    "reviews": 6
+   },
+   "flags": [
+    "무료배송"
+   ],
+   "extra": {
+    "상품번호": "7720663"
+   }
+  },
+  "7669653": {
+   "id": "7669653",
+   "name": "루카랩 2027 레코드 아카이브 B6 위클리 다이어리",
+   "brand": "루카랩",
+   "price": 11470,
+   "priceText": "11,470",
+   "basePrice": 13500,
+   "discountRate": 15,
+   "image": "https://webimage.10x10.co.kr/image/basic/766/B007669653-1.jpg",
+   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7669653",
+   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7669653",
+   "rating": 5.0,
+   "reviews": 6,
+   "category": {
+    "large": "디자인·문구",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "디자인·문구",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "루카랩"
+    },
+    {
+     "label": "배송",
+     "value": "텐텐배송"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {
+    "rating": 5.0,
+    "reviews": 6
+   },
+   "flags": [],
+   "extra": {
+    "상품번호": "7669653"
+   }
+  },
+  "7732241": {
+   "id": "7732241",
+   "name": "리틀띵스 올시즌 드로잉 다이어리 ver.4",
+   "brand": "라이브워크",
+   "price": 12460,
+   "priceText": "12,460",
+   "basePrice": 17800,
+   "discountRate": 30,
+   "image": "https://webimage.10x10.co.kr/image/basic/773/B007732241.jpg",
+   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7732241",
+   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7732241",
    "rating": 5.0,
    "reviews": 4,
    "category": {
@@ -4072,21 +3295,21 @@
    },
    "flags": [],
    "extra": {
-    "상품번호": "7721390"
+    "상품번호": "7732241"
    }
   },
-  "7883737": {
-   "id": "7883737",
-   "name": "컬러레시피 키스컷 테이프",
-   "brand": "페이퍼리안",
-   "price": 7500,
-   "priceText": "7,500",
-   "basePrice": null,
-   "discountRate": 0,
-   "image": "https://webimage.10x10.co.kr/image/basic/788/B007883737.jpg",
-   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7883737",
-   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7883737",
-   "rating": 4.8,
+  "7811892": {
+   "id": "7811892",
+   "name": "[수키도키] 뜯어쓰는 메모지북",
+   "brand": "수키도키",
+   "price": 6240,
+   "priceText": "6,240",
+   "basePrice": 7800,
+   "discountRate": 20,
+   "image": "https://webimage.10x10.co.kr/image/basic/781/B007811892.jpg",
+   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7811892",
+   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7811892",
+   "rating": 4.9,
    "reviews": 16,
    "category": {
     "large": "디자인·문구",
@@ -4102,7 +3325,7 @@
    "specs": [
     {
      "label": "브랜드",
-     "value": "페이퍼리안"
+     "value": "수키도키"
     },
     {
      "label": "배송",
@@ -4113,162 +3336,27 @@
    "caution": "",
    "reviewSample": [],
    "stats": {
-    "rating": 4.8,
+    "rating": 4.9,
     "reviews": 16
    },
    "flags": [],
    "extra": {
-    "상품번호": "7883737"
+    "상품번호": "7811892"
    }
   },
-  "7328431": {
-   "id": "7328431",
-   "name": "새틴 노트 M70 A6",
-   "brand": "비온뒤",
-   "price": 6030,
-   "priceText": "6,030",
-   "basePrice": 7100,
-   "discountRate": 15,
-   "image": "https://webimage.10x10.co.kr/image/basic/732/B007328431.jpg",
-   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7328431",
-   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7328431",
-   "rating": 5.0,
-   "reviews": 28,
-   "category": {
-    "large": "디자인·문구",
-    "middle": "",
-    "small": ""
-   },
-   "categoryText": "디자인·문구",
-   "summary": "",
-   "use": "",
-   "tips": [],
-   "audience": "",
-   "pair": "",
-   "specs": [
-    {
-     "label": "브랜드",
-     "value": "비온뒤"
-    },
-    {
-     "label": "배송",
-     "value": "텐텐배송"
-    }
-   ],
-   "official": "",
-   "caution": "",
-   "reviewSample": [],
-   "stats": {
-    "rating": 5.0,
-    "reviews": 28
-   },
-   "flags": [],
-   "extra": {
-    "상품번호": "7328431"
-   }
-  },
-  "7683301": {
-   "id": "7683301",
-   "name": "[날짜형] 2027 오프닝 시퀀스 다이어리",
-   "brand": "비온뒤",
-   "price": 8680,
-   "priceText": "8,680",
-   "basePrice": 12400,
-   "discountRate": 30,
-   "image": "https://webimage.10x10.co.kr/image/basic/768/B007683301-1.jpg",
-   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7683301",
-   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7683301",
-   "rating": 5.0,
-   "reviews": 10,
-   "category": {
-    "large": "디자인·문구",
-    "middle": "",
-    "small": ""
-   },
-   "categoryText": "디자인·문구",
-   "summary": "",
-   "use": "",
-   "tips": [],
-   "audience": "",
-   "pair": "",
-   "specs": [
-    {
-     "label": "브랜드",
-     "value": "비온뒤"
-    },
-    {
-     "label": "배송",
-     "value": "텐텐배송"
-    }
-   ],
-   "official": "",
-   "caution": "",
-   "reviewSample": [],
-   "stats": {
-    "rating": 5.0,
-    "reviews": 10
-   },
-   "flags": [],
-   "extra": {
-    "상품번호": "7683301"
-   }
-  },
-  "7779038": {
-   "id": "7779038",
-   "name": "먼작귀 2027데스크캘린더",
-   "brand": "플라잉 웨일즈",
-   "price": 9000,
-   "priceText": "9,000",
-   "basePrice": null,
-   "discountRate": 0,
-   "image": "https://webimage.10x10.co.kr/image/basic/777/B007779038.jpg",
-   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7779038",
-   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7779038",
-   "rating": 0.0,
-   "reviews": 0,
-   "category": {
-    "large": "디자인·문구",
-    "middle": "",
-    "small": ""
-   },
-   "categoryText": "디자인·문구",
-   "summary": "",
-   "use": "",
-   "tips": [],
-   "audience": "",
-   "pair": "",
-   "specs": [
-    {
-     "label": "브랜드",
-     "value": "플라잉 웨일즈"
-    },
-    {
-     "label": "배송",
-     "value": "텐텐배송"
-    }
-   ],
-   "official": "",
-   "caution": "",
-   "reviewSample": [],
-   "stats": {},
-   "flags": [],
-   "extra": {
-    "상품번호": "7779038"
-   }
-  },
-  "6997002": {
-   "id": "6997002",
-   "name": "팅클 트윙클 마스킹 테이프 세트",
+  "6622449": {
+   "id": "6622449",
+   "name": "(만년형) new 딜라이트 로그 데일리 타임플래너",
    "brand": "워너디스",
-   "price": 5626,
-   "priceText": "5,626",
-   "basePrice": 5800,
-   "discountRate": 3,
-   "image": "https://webimage.10x10.co.kr/image/basic/699/B006997002.jpg",
-   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=6997002",
-   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=6997002",
+   "price": 15960,
+   "priceText": "15,960",
+   "basePrice": 16800,
+   "discountRate": 5,
+   "image": "https://webimage.10x10.co.kr/image/basic/662/B006622449-1.jpg",
+   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=6622449",
+   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=6622449",
    "rating": 4.9,
-   "reviews": 86,
+   "reviews": 88,
    "category": {
     "large": "디자인·문구",
     "middle": "",
@@ -4295,26 +3383,72 @@
    "reviewSample": [],
    "stats": {
     "rating": 4.9,
-    "reviews": 86
+    "reviews": 88
    },
    "flags": [],
    "extra": {
-    "상품번호": "6997002"
+    "상품번호": "6622449"
    }
   },
-  "7727227": {
-   "id": "7727227",
-   "name": "[날짜형] 2027 닷유얼데이 다이어리",
+  "5710730": {
+   "id": "5710730",
+   "name": "[만년형] 리스트 투 리브바이 - 쓰리로우 플래너",
+   "brand": "페이퍼리안",
+   "price": 13320,
+   "priceText": "13,320",
+   "basePrice": 14800,
+   "discountRate": 10,
+   "image": "https://webimage.10x10.co.kr/image/basic/571/B005710730.jpg",
+   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=5710730",
+   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=5710730",
+   "rating": 4.9,
+   "reviews": 415,
+   "category": {
+    "large": "디자인·문구",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "디자인·문구",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "페이퍼리안"
+    },
+    {
+     "label": "배송",
+     "value": "텐텐배송"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {
+    "rating": 4.9,
+    "reviews": 415
+   },
+   "flags": [],
+   "extra": {
+    "상품번호": "5710730"
+   }
+  },
+  "7778846": {
+   "id": "7778846",
+   "name": "[날짜형] 2027 새틴북 데일리 다이어리",
    "brand": "비온뒤",
-   "price": 13200,
-   "priceText": "13,200",
-   "basePrice": 16500,
-   "discountRate": 20,
-   "image": "https://webimage.10x10.co.kr/image/basic/772/B007727227.jpg",
-   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7727227",
-   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7727227",
-   "rating": 5.0,
-   "reviews": 2,
+   "price": 22050,
+   "priceText": "22,050",
+   "basePrice": 24500,
+   "discountRate": 10,
+   "image": "https://webimage.10x10.co.kr/image/basic/777/B007778846-1.jpg",
+   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7778846",
+   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7778846",
+   "rating": 4.7,
+   "reviews": 14,
    "category": {
     "large": "디자인·문구",
     "middle": "",
@@ -4333,34 +3467,36 @@
     },
     {
      "label": "배송",
-     "value": "텐텐배송"
+     "value": "텐텐배송 · 무료배송"
     }
    ],
    "official": "",
    "caution": "",
    "reviewSample": [],
    "stats": {
-    "rating": 5.0,
-    "reviews": 2
+    "rating": 4.7,
+    "reviews": 14
    },
-   "flags": [],
+   "flags": [
+    "무료배송"
+   ],
    "extra": {
-    "상품번호": "7727227"
+    "상품번호": "7778846"
    }
   },
-  "7728339": {
-   "id": "7728339",
-   "name": "[책갈피 구성] 2027 미라이트 일기장 다이어리 ver.5",
+  "6598208": {
+   "id": "6598208",
+   "name": "디스앤뎃 다꾸 날짜 요일 숫자 스티커 세트",
    "brand": "워너디스",
-   "price": 11840,
-   "priceText": "11,840",
-   "basePrice": 14800,
-   "discountRate": 20,
-   "image": "https://webimage.10x10.co.kr/image/basic/772/B007728339.jpg",
-   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7728339",
-   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7728339",
-   "rating": 4.7,
-   "reviews": 4,
+   "price": 6460,
+   "priceText": "6,460",
+   "basePrice": 6800,
+   "discountRate": 5,
+   "image": "https://webimage.10x10.co.kr/image/basic/659/B006598208.jpg",
+   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=6598208",
+   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=6598208",
+   "rating": 4.9,
+   "reviews": 190,
    "category": {
     "large": "디자인·문구",
     "middle": "",
@@ -4386,27 +3522,121 @@
    "caution": "",
    "reviewSample": [],
    "stats": {
-    "rating": 4.7,
-    "reviews": 4
+    "rating": 4.9,
+    "reviews": 190
    },
    "flags": [],
    "extra": {
-    "상품번호": "7728339"
+    "상품번호": "6598208"
    }
   },
-  "7326720": {
-   "id": "7326720",
-   "name": "아이코닉 두들 다이어리 키스컷 테이프",
-   "brand": "아이코닉",
-   "price": 5525,
-   "priceText": "5,525",
-   "basePrice": 6500,
-   "discountRate": 15,
-   "image": "https://webimage.10x10.co.kr/image/basic/732/B007326720.jpg",
-   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7326720",
-   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7326720",
+  "7732205": {
+   "id": "7732205",
+   "name": "[산리오] 헬로키티 퀼팅 파우치",
+   "brand": "산리오 X 텐바이텐",
+   "price": 22000,
+   "priceText": "22,000",
+   "basePrice": 24500,
+   "discountRate": 10,
+   "image": "https://webimage.10x10.co.kr/image/basic/773/B007732205-1.jpg",
+   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7732205",
+   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7732205",
    "rating": 5.0,
-   "reviews": 83,
+   "reviews": 13,
+   "category": {
+    "large": "디자인·문구",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "디자인·문구",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "산리오 X 텐바이텐"
+    },
+    {
+     "label": "배송",
+     "value": "텐텐배송 · 무료배송"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {
+    "rating": 5.0,
+    "reviews": 13
+   },
+   "flags": [
+    "무료배송"
+   ],
+   "extra": {
+    "상품번호": "7732205"
+   }
+  },
+  "7932145": {
+   "id": "7932145",
+   "name": "금일의 응원 세트",
+   "brand": "미도리작업실",
+   "price": 12920,
+   "priceText": "12,920",
+   "basePrice": 16000,
+   "discountRate": 19,
+   "image": "https://webimage.10x10.co.kr/image/basic/793/B007932145-1.jpg",
+   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7932145",
+   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7932145",
+   "rating": 5.0,
+   "reviews": 1,
+   "category": {
+    "large": "디자인·문구",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "디자인·문구",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "미도리작업실"
+    },
+    {
+     "label": "배송",
+     "value": "텐텐배송 · 5%쿠폰"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {
+    "rating": 5.0,
+    "reviews": 1
+   },
+   "flags": [],
+   "extra": {
+    "상품번호": "7932145"
+   }
+  },
+  "7642017": {
+   "id": "7642017",
+   "name": "아이코닉 2027 월 캘린더 벽걸이달력",
+   "brand": "아이코닉",
+   "price": 8400,
+   "priceText": "8,400",
+   "basePrice": 12000,
+   "discountRate": 30,
+   "image": "https://webimage.10x10.co.kr/image/basic/764/B007642017.jpg",
+   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7642017",
+   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7642017",
+   "rating": 5.0,
+   "reviews": 13,
    "category": {
     "large": "디자인·문구",
     "middle": "",
@@ -4433,26 +3663,26 @@
    "reviewSample": [],
    "stats": {
     "rating": 5.0,
-    "reviews": 83
+    "reviews": 13
    },
    "flags": [],
    "extra": {
-    "상품번호": "7326720"
+    "상품번호": "7642017"
    }
   },
-  "7886594": {
-   "id": "7886594",
-   "name": "NOVELIST 2027 날짜형 데일리 다이어리",
-   "brand": "플롯모션",
-   "price": 15750,
-   "priceText": "15,750",
-   "basePrice": 17500,
-   "discountRate": 10,
-   "image": "https://webimage.10x10.co.kr/image/basic/788/B007886594.jpg",
-   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7886594",
-   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7886594",
+  "7675825": {
+   "id": "7675825",
+   "name": "[단독한정] 스파이 평범일지 다이어리",
+   "brand": "미도리 작업실",
+   "price": 12000,
+   "priceText": "12,000",
+   "basePrice": 13000,
+   "discountRate": 8,
+   "image": "https://webimage.10x10.co.kr/image/basic/767/B007675825-2.jpg",
+   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7675825",
+   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7675825",
    "rating": 5.0,
-   "reviews": 1,
+   "reviews": 3,
    "category": {
     "large": "디자인·문구",
     "middle": "",
@@ -4467,7 +3697,11 @@
    "specs": [
     {
      "label": "브랜드",
-     "value": "플롯모션"
+     "value": "미도리 작업실"
+    },
+    {
+     "label": "배송",
+     "value": "텐텐배송"
     }
    ],
    "official": "",
@@ -4475,26 +3709,26 @@
    "reviewSample": [],
    "stats": {
     "rating": 5.0,
-    "reviews": 1
+    "reviews": 3
    },
    "flags": [],
    "extra": {
-    "상품번호": "7886594"
+    "상품번호": "7675825"
    }
   },
-  "7754404": {
-   "id": "7754404",
-   "name": "murmur.zip X 텐텐 X 수키도키",
+  "6841461": {
+   "id": "6841461",
+   "name": "비온뒤 데코포켓 A6 6공바인더 PP 커버",
    "brand": "비온뒤",
-   "price": 8330,
-   "priceText": "8,330",
-   "basePrice": 9800,
-   "discountRate": 15,
-   "image": "https://webimage.10x10.co.kr/image/basic/775/B007754404-1.jpg",
-   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7754404",
-   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7754404",
-   "rating": 5.0,
-   "reviews": 1,
+   "price": 5800,
+   "priceText": "5,800",
+   "basePrice": null,
+   "discountRate": 0,
+   "image": "https://webimage.10x10.co.kr/image/basic/684/B006841461-1.jpg",
+   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=6841461",
+   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=6841461",
+   "rating": 4.9,
+   "reviews": 134,
    "category": {
     "large": "디자인·문구",
     "middle": "",
@@ -4520,27 +3754,349 @@
    "caution": "",
    "reviewSample": [],
    "stats": {
-    "rating": 5.0,
-    "reviews": 1
+    "rating": 4.9,
+    "reviews": 134
    },
    "flags": [],
    "extra": {
-    "상품번호": "7754404"
+    "상품번호": "6841461"
    }
   },
-  "7637665": {
-   "id": "7637665",
-   "name": "아이코닉 2027 레코드온 다이어리 프리위클리 B6",
-   "brand": "아이코닉",
-   "price": 7700,
-   "priceText": "7,700",
-   "basePrice": 11000,
-   "discountRate": 30,
-   "image": "https://webimage.10x10.co.kr/image/basic/763/B007637665.jpg",
-   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7637665",
-   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7637665",
+  "7874429": {
+   "id": "7874429",
+   "name": "2027 365일 일력 스티커 세트",
+   "brand": "워너디스",
+   "price": 7980,
+   "priceText": "7,980",
+   "basePrice": 8400,
+   "discountRate": 5,
+   "image": "https://webimage.10x10.co.kr/image/basic/787/B007874429.jpg",
+   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7874429",
+   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7874429",
+   "rating": 4.6,
+   "reviews": 10,
+   "category": {
+    "large": "디자인·문구",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "디자인·문구",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "워너디스"
+    },
+    {
+     "label": "배송",
+     "value": "텐텐배송"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {
+    "rating": 4.6,
+    "reviews": 10
+   },
+   "flags": [],
+   "extra": {
+    "상품번호": "7874429"
+   }
+  },
+  "7670388": {
+   "id": "7670388",
+   "name": "[웨이투페치] 코지 무드 노트 (2종 선택)",
+   "brand": "웨이투페치",
+   "price": 8900,
+   "priceText": "8,900",
+   "basePrice": null,
+   "discountRate": 0,
+   "image": "https://webimage.10x10.co.kr/image/basic/767/B007670388-1.jpg",
+   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7670388",
+   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7670388",
    "rating": 4.8,
-   "reviews": 25,
+   "reviews": 82,
+   "category": {
+    "large": "디자인·문구",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "디자인·문구",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "웨이투페치"
+    },
+    {
+     "label": "배송",
+     "value": "텐텐배송"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {
+    "rating": 4.8,
+    "reviews": 82
+   },
+   "flags": [],
+   "extra": {
+    "상품번호": "7670388"
+   }
+  },
+  "6351947": {
+   "id": "6351947",
+   "name": "[수키도키] 감정널뛰기 올인원팩",
+   "brand": "수키도키",
+   "price": 10800,
+   "priceText": "10,800",
+   "basePrice": 15000,
+   "discountRate": 28,
+   "image": "https://webimage.10x10.co.kr/image/basic/635/B006351947.jpg",
+   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=6351947",
+   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=6351947",
+   "rating": 4.9,
+   "reviews": 238,
+   "category": {
+    "large": "디자인·문구",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "디자인·문구",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "수키도키"
+    },
+    {
+     "label": "배송",
+     "value": "텐텐배송"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {
+    "rating": 4.9,
+    "reviews": 238
+   },
+   "flags": [],
+   "extra": {
+    "상품번호": "6351947"
+   }
+  },
+  "7063862": {
+   "id": "7063862",
+   "name": "[수키도키] 좋은느낌을주는낙서 스티커 올인원팩",
+   "brand": "수키도키",
+   "price": 6800,
+   "priceText": "6,800",
+   "basePrice": 8500,
+   "discountRate": 20,
+   "image": "https://webimage.10x10.co.kr/image/basic/706/B007063862.jpg",
+   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7063862",
+   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7063862",
+   "rating": 5.0,
+   "reviews": 118,
+   "category": {
+    "large": "디자인·문구",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "디자인·문구",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "수키도키"
+    },
+    {
+     "label": "배송",
+     "value": "텐텐배송"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {
+    "rating": 5.0,
+    "reviews": 118
+   },
+   "flags": [],
+   "extra": {
+    "상품번호": "7063862"
+   }
+  },
+  "5208794": {
+   "id": "5208794",
+   "name": "프리미엄 젤잉크펜 쥬스업 다색펜3 juice up3",
+   "brand": "파이롯트",
+   "price": 5900,
+   "priceText": "5,900",
+   "basePrice": 7500,
+   "discountRate": 21,
+   "image": "https://webimage.10x10.co.kr/image/basic/520/B005208794-1.jpg",
+   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=5208794",
+   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=5208794",
+   "rating": 4.9,
+   "reviews": 569,
+   "category": {
+    "large": "디자인·문구",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "디자인·문구",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "파이롯트"
+    },
+    {
+     "label": "배송",
+     "value": "텐텐배송"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {
+    "rating": 4.9,
+    "reviews": 569
+   },
+   "flags": [],
+   "extra": {
+    "상품번호": "5208794"
+   }
+  },
+  "7753555": {
+   "id": "7753555",
+   "name": "[2027 미니 다이어리 날짜형] twenty,twenty seven_mini",
+   "brand": "오롤리데이",
+   "price": 11875,
+   "priceText": "11,875",
+   "basePrice": 12500,
+   "discountRate": 5,
+   "image": "https://webimage.10x10.co.kr/image/basic/775/B007753555-2.jpg",
+   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7753555",
+   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7753555",
+   "rating": 5.0,
+   "reviews": 14,
+   "category": {
+    "large": "디자인·문구",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "디자인·문구",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "오롤리데이"
+    },
+    {
+     "label": "배송",
+     "value": "텐텐배송 · 5%쿠폰"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {
+    "rating": 5.0,
+    "reviews": 14
+   },
+   "flags": [],
+   "extra": {
+    "상품번호": "7753555"
+   }
+  },
+  "7653180": {
+   "id": "7653180",
+   "name": "MD Notebook Diary 2027 - A6",
+   "brand": "미도리",
+   "price": 15000,
+   "priceText": "15,000",
+   "basePrice": null,
+   "discountRate": 0,
+   "image": "https://webimage.10x10.co.kr/image/basic/765/B007653180.jpg",
+   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7653180",
+   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7653180",
+   "rating": 5.0,
+   "reviews": 2,
+   "category": {
+    "large": "디자인·문구",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "디자인·문구",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "미도리"
+    },
+    {
+     "label": "배송",
+     "value": "텐텐배송"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {
+    "rating": 5.0,
+    "reviews": 2
+   },
+   "flags": [],
+   "extra": {
+    "상품번호": "7653180"
+   }
+  },
+  "7708241": {
+   "id": "7708241",
+   "name": "아이코닉 2027 저널J 다이어리 위클리 B6",
+   "brand": "아이코닉",
+   "price": 13650,
+   "priceText": "13,650",
+   "basePrice": 21000,
+   "discountRate": 35,
+   "image": "https://webimage.10x10.co.kr/image/basic/770/B007708241.jpg",
+   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7708241",
+   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7708241",
+   "rating": 5.0,
+   "reviews": 2,
    "category": {
     "large": "디자인·문구",
     "middle": "",
@@ -4566,22 +4122,199 @@
    "caution": "",
    "reviewSample": [],
    "stats": {
-    "rating": 4.8,
-    "reviews": 25
+    "rating": 5.0,
+    "reviews": 2
    },
    "flags": [],
    "extra": {
-    "상품번호": "7637665"
+    "상품번호": "7708241"
+   }
+  },
+  "7287676": {
+   "id": "7287676",
+   "name": "루카랩x졍바우홈 응원 키스컷 마스킹 테이프",
+   "brand": "루카랩",
+   "price": 6120,
+   "priceText": "6,120",
+   "basePrice": 6800,
+   "discountRate": 10,
+   "image": "https://webimage.10x10.co.kr/image/basic/728/B007287676-2.jpg",
+   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7287676",
+   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7287676",
+   "rating": 4.9,
+   "reviews": 102,
+   "category": {
+    "large": "디자인·문구",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "디자인·문구",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "루카랩"
+    },
+    {
+     "label": "배송",
+     "value": "텐텐배송"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {
+    "rating": 4.9,
+    "reviews": 102
+   },
+   "flags": [],
+   "extra": {
+    "상품번호": "7287676"
+   }
+  },
+  "7828102": {
+   "id": "7828102",
+   "name": "크리스마스 파티 테이블 러너 연말 홈파티 성탄절 주방 식탁 매트",
+   "brand": "씨앤초이스",
+   "price": 5400,
+   "priceText": "5,400",
+   "basePrice": 7900,
+   "discountRate": 32,
+   "image": "https://webimage.10x10.co.kr/image/basic/782/B007828102.jpg",
+   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7828102",
+   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7828102",
+   "rating": 5.0,
+   "reviews": 7,
+   "category": {
+    "large": "디자인·문구",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "디자인·문구",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "씨앤초이스"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {
+    "rating": 5.0,
+    "reviews": 7
+   },
+   "flags": [],
+   "extra": {
+    "상품번호": "7828102"
+   }
+  },
+  "7949139": {
+   "id": "7949139",
+   "name": "[사전예약] 서울플래너 2027 포켓형(화이트)",
+   "brand": "서울마이소울샵",
+   "price": 5700,
+   "priceText": "5,700",
+   "basePrice": 6000,
+   "discountRate": 5,
+   "image": "https://webimage.10x10.co.kr/image/basic/794/B007949139.jpg",
+   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7949139",
+   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7949139",
+   "rating": 0.0,
+   "reviews": 0,
+   "category": {
+    "large": "디자인·문구",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "디자인·문구",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "서울마이소울샵"
+    },
+    {
+     "label": "배송",
+     "value": "텐텐배송 · 5%쿠폰"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {},
+   "flags": [],
+   "extra": {
+    "상품번호": "7949139"
+   }
+  },
+  "7940843": {
+   "id": "7940843",
+   "name": "[레리오하우스] 거리의 조각, 울타리 키스컷 2종",
+   "brand": "레리오하우스",
+   "price": 8000,
+   "priceText": "8,000",
+   "basePrice": null,
+   "discountRate": 0,
+   "image": "https://webimage.10x10.co.kr/image/basic/794/B007940843.jpg",
+   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7940843",
+   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7940843",
+   "rating": 5.0,
+   "reviews": 1,
+   "category": {
+    "large": "디자인·문구",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "디자인·문구",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "레리오하우스"
+    },
+    {
+     "label": "배송",
+     "value": "텐텐배송"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {
+    "rating": 5.0,
+    "reviews": 1
+   },
+   "flags": [],
+   "extra": {
+    "상품번호": "7940843"
    }
   },
   "7811643": {
    "id": "7811643",
    "name": "[이웃집 토토로] 2027년 다이어리",
    "brand": "스튜디오지브리",
-   "price": 9600,
-   "priceText": "9,600",
-   "basePrice": 12000,
-   "discountRate": 20,
+   "price": 12000,
+   "priceText": "12,000",
+   "basePrice": null,
+   "discountRate": 0,
    "image": "https://webimage.10x10.co.kr/image/basic/781/B007811643.jpg",
    "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7811643",
    "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7811643",
@@ -4662,199 +4395,19 @@
     "상품번호": "7032686"
    }
   },
-  "7705011": {
-   "id": "7705011",
-   "name": "기억보관함 스몰 일간 2027년",
-   "brand": "바이.풀디자인",
-   "price": 27000,
-   "priceText": "27,000",
-   "basePrice": 30000,
-   "discountRate": 10,
-   "image": "https://webimage.10x10.co.kr/image/basic/770/B007705011.jpg",
-   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7705011",
-   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7705011",
-   "rating": 5.0,
-   "reviews": 4,
-   "category": {
-    "large": "디자인·문구",
-    "middle": "",
-    "small": ""
-   },
-   "categoryText": "디자인·문구",
-   "summary": "",
-   "use": "",
-   "tips": [],
-   "audience": "",
-   "pair": "",
-   "specs": [
-    {
-     "label": "브랜드",
-     "value": "바이.풀디자인"
-    }
-   ],
-   "official": "",
-   "caution": "",
-   "reviewSample": [],
-   "stats": {
-    "rating": 5.0,
-    "reviews": 4
-   },
-   "flags": [],
-   "extra": {
-    "상품번호": "7705011"
-   }
-  },
-  "5037447": {
-   "id": "5037447",
-   "name": "프리미엄 젤잉크펜 쥬스업 파스텔,메탈릭,클래식글로시 칼라 6색세트",
-   "brand": "파이롯트",
-   "price": 11760,
-   "priceText": "11,760",
-   "basePrice": 16800,
-   "discountRate": 30,
-   "image": "https://webimage.10x10.co.kr/image/basic/503/B005037447-1.jpg",
-   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=5037447",
-   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=5037447",
-   "rating": 4.9,
-   "reviews": 585,
-   "category": {
-    "large": "디자인·문구",
-    "middle": "",
-    "small": ""
-   },
-   "categoryText": "디자인·문구",
-   "summary": "",
-   "use": "",
-   "tips": [],
-   "audience": "",
-   "pair": "",
-   "specs": [
-    {
-     "label": "브랜드",
-     "value": "파이롯트"
-    },
-    {
-     "label": "배송",
-     "value": "텐텐배송"
-    }
-   ],
-   "official": "",
-   "caution": "",
-   "reviewSample": [],
-   "stats": {
-    "rating": 4.9,
-    "reviews": 585
-   },
-   "flags": [],
-   "extra": {
-    "상품번호": "5037447"
-   }
-  },
-  "7772146": {
-   "id": "7772146",
-   "name": "아이코닉 2027 슬로우 벽걸이달력 월 캘린더",
-   "brand": "아이코닉",
-   "price": 8820,
-   "priceText": "8,820",
-   "basePrice": 9800,
-   "discountRate": 10,
-   "image": "https://webimage.10x10.co.kr/image/basic/777/B007772146-1.jpg",
-   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7772146",
-   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7772146",
-   "rating": 5.0,
-   "reviews": 3,
-   "category": {
-    "large": "디자인·문구",
-    "middle": "",
-    "small": ""
-   },
-   "categoryText": "디자인·문구",
-   "summary": "",
-   "use": "",
-   "tips": [],
-   "audience": "",
-   "pair": "",
-   "specs": [
-    {
-     "label": "브랜드",
-     "value": "아이코닉"
-    },
-    {
-     "label": "배송",
-     "value": "텐텐배송"
-    }
-   ],
-   "official": "",
-   "caution": "",
-   "reviewSample": [],
-   "stats": {
-    "rating": 5.0,
-    "reviews": 3
-   },
-   "flags": [],
-   "extra": {
-    "상품번호": "7772146"
-   }
-  },
-  "7523229": {
-   "id": "7523229",
-   "name": "피스오브 포토 프레임 스티커 팩",
-   "brand": "워너디스",
-   "price": 8360,
-   "priceText": "8,360",
-   "basePrice": 8800,
-   "discountRate": 5,
-   "image": "https://webimage.10x10.co.kr/image/basic/752/B007523229.jpg",
-   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7523229",
-   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7523229",
-   "rating": 4.9,
-   "reviews": 30,
-   "category": {
-    "large": "디자인·문구",
-    "middle": "",
-    "small": ""
-   },
-   "categoryText": "디자인·문구",
-   "summary": "",
-   "use": "",
-   "tips": [],
-   "audience": "",
-   "pair": "",
-   "specs": [
-    {
-     "label": "브랜드",
-     "value": "워너디스"
-    },
-    {
-     "label": "배송",
-     "value": "텐텐배송"
-    }
-   ],
-   "official": "",
-   "caution": "",
-   "reviewSample": [],
-   "stats": {
-    "rating": 4.9,
-    "reviews": 30
-   },
-   "flags": [],
-   "extra": {
-    "상품번호": "7523229"
-   }
-  },
-  "7719147": {
-   "id": "7719147",
-   "name": "2027 클래식 스케줄 먼슬리 플래너 M",
-   "brand": "워너디스",
-   "price": 8360,
-   "priceText": "8,360",
-   "basePrice": 8800,
-   "discountRate": 5,
-   "image": "https://webimage.10x10.co.kr/image/basic/771/B007719147.jpg",
-   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7719147",
-   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7719147",
+  "7767919": {
+   "id": "7767919",
+   "name": "[대시앤도트] 2027 언노운 랜드 다이어리 (날짜형)",
+   "brand": "대시앤도트",
+   "price": 14800,
+   "priceText": "14,800",
+   "basePrice": null,
+   "discountRate": 0,
+   "image": "https://webimage.10x10.co.kr/image/basic/776/B007767919.jpg",
+   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7767919",
+   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7767919",
    "rating": 4.7,
-   "reviews": 18,
+   "reviews": 8,
    "category": {
     "large": "디자인·문구",
     "middle": "",
@@ -4869,7 +4422,7 @@
    "specs": [
     {
      "label": "브랜드",
-     "value": "워너디스"
+     "value": "대시앤도트"
     },
     {
      "label": "배송",
@@ -4881,26 +4434,26 @@
    "reviewSample": [],
    "stats": {
     "rating": 4.7,
-    "reviews": 18
+    "reviews": 8
    },
    "flags": [],
    "extra": {
-    "상품번호": "7719147"
+    "상품번호": "7767919"
    }
   },
-  "7934375": {
-   "id": "7934375",
-   "name": "러빗띵스 라벨 펜홀더 - 도트",
-   "brand": "워너디스",
-   "price": 5000,
-   "priceText": "5,000",
-   "basePrice": null,
-   "discountRate": 0,
-   "image": "https://webimage.10x10.co.kr/image/basic/793/B007934375.jpg",
-   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7934375",
-   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7934375",
-   "rating": 0.0,
-   "reviews": 0,
+  "7886327": {
+   "id": "7886327",
+   "name": "Pocket Tales 미니 불렛저널 도트 다이어리",
+   "brand": "플롯모션",
+   "price": 12920,
+   "priceText": "12,920",
+   "basePrice": 13600,
+   "discountRate": 5,
+   "image": "https://webimage.10x10.co.kr/image/basic/788/B007886327.jpg",
+   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7886327",
+   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7886327",
+   "rating": 5.0,
+   "reviews": 5,
    "category": {
     "large": "디자인·문구",
     "middle": "",
@@ -4915,35 +4468,82 @@
    "specs": [
     {
      "label": "브랜드",
-     "value": "워너디스"
-    },
-    {
-     "label": "배송",
-     "value": "텐텐배송"
+     "value": "플롯모션"
     }
    ],
    "official": "",
    "caution": "",
    "reviewSample": [],
-   "stats": {},
+   "stats": {
+    "rating": 5.0,
+    "reviews": 5
+   },
    "flags": [],
    "extra": {
-    "상품번호": "7934375"
+    "상품번호": "7886327"
    }
   },
-  "7895937": {
-   "id": "7895937",
-   "name": "[웨이투페치] 실버 대즐 굿즈 키스컷 (3종 선택)",
+  "7732204": {
+   "id": "7732204",
+   "name": "[산리오] 헬로키티 퀼팅 다이어리커버",
+   "brand": "산리오 X 텐바이텐",
+   "price": 27360,
+   "priceText": "27,360",
+   "basePrice": 32000,
+   "discountRate": 14,
+   "image": "https://webimage.10x10.co.kr/image/basic/773/B007732204-1.jpg",
+   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7732204",
+   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7732204",
+   "rating": 5.0,
+   "reviews": 15,
+   "category": {
+    "large": "디자인·문구",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "디자인·문구",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "산리오 X 텐바이텐"
+    },
+    {
+     "label": "배송",
+     "value": "텐텐배송 · 무료배송 · 5%쿠폰"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {
+    "rating": 5.0,
+    "reviews": 15
+   },
+   "flags": [
+    "무료배송"
+   ],
+   "extra": {
+    "상품번호": "7732204"
+   }
+  },
+  "5641076": {
+   "id": "5641076",
+   "name": "[웨이투페치] 라벨 스티커 키스컷 테이프 2탄 (4종 선택)",
    "brand": "웨이투페치",
-   "price": 7000,
-   "priceText": "7,000",
+   "price": 5800,
+   "priceText": "5,800",
    "basePrice": null,
    "discountRate": 0,
-   "image": "https://webimage.10x10.co.kr/image/basic/789/B007895937-1.jpg",
-   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7895937",
-   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7895937",
-   "rating": 5.0,
-   "reviews": 1,
+   "image": "https://webimage.10x10.co.kr/image/basic/564/B005641076.jpg",
+   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=5641076",
+   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=5641076",
+   "rating": 4.9,
+   "reviews": 1445,
    "category": {
     "large": "디자인·문구",
     "middle": "",
@@ -4969,12 +4569,288 @@
    "caution": "",
    "reviewSample": [],
    "stats": {
-    "rating": 5.0,
-    "reviews": 1
+    "rating": 4.9,
+    "reviews": 1445
    },
    "flags": [],
    "extra": {
-    "상품번호": "7895937"
+    "상품번호": "5641076"
+   }
+  },
+  "7859794": {
+   "id": "7859794",
+   "name": "[글렌] 투명 테이프 키스컷 테이프",
+   "brand": "글렌",
+   "price": 7268,
+   "priceText": "7,268",
+   "basePrice": 8500,
+   "discountRate": 14,
+   "image": "https://webimage.10x10.co.kr/image/basic/785/B007859794.jpg",
+   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7859794",
+   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7859794",
+   "rating": 5.0,
+   "reviews": 4,
+   "category": {
+    "large": "디자인·문구",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "디자인·문구",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "글렌"
+    },
+    {
+     "label": "배송",
+     "value": "텐텐배송 · 5%쿠폰"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {
+    "rating": 5.0,
+    "reviews": 4
+   },
+   "flags": [],
+   "extra": {
+    "상품번호": "7859794"
+   }
+  },
+  "7681980": {
+   "id": "7681980",
+   "name": "2027 라이프앤피시스 데일리 다이어리",
+   "brand": "라이브워크",
+   "price": 14000,
+   "priceText": "14,000",
+   "basePrice": 20000,
+   "discountRate": 30,
+   "image": "https://webimage.10x10.co.kr/image/basic/768/B007681980.jpg",
+   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7681980",
+   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7681980",
+   "rating": 4.8,
+   "reviews": 8,
+   "category": {
+    "large": "디자인·문구",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "디자인·문구",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "라이브워크"
+    },
+    {
+     "label": "배송",
+     "value": "텐텐배송"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {
+    "rating": 4.8,
+    "reviews": 8
+   },
+   "flags": [],
+   "extra": {
+    "상품번호": "7681980"
+   }
+  },
+  "7750304": {
+   "id": "7750304",
+   "name": "[날짜형] 2027 리마인드 먼슬리 다이어리",
+   "brand": "페이퍼리안",
+   "price": 10620,
+   "priceText": "10,620",
+   "basePrice": 11800,
+   "discountRate": 10,
+   "image": "https://webimage.10x10.co.kr/image/basic/775/B007750304.jpg",
+   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7750304",
+   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7750304",
+   "rating": 4.6,
+   "reviews": 3,
+   "category": {
+    "large": "디자인·문구",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "디자인·문구",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "페이퍼리안"
+    },
+    {
+     "label": "배송",
+     "value": "텐텐배송"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {
+    "rating": 4.6,
+    "reviews": 3
+   },
+   "flags": [],
+   "extra": {
+    "상품번호": "7750304"
+   }
+  },
+  "7722547": {
+   "id": "7722547",
+   "name": "아이코닉 2027 브릴리언트 데일리 다이어리",
+   "brand": "아이코닉",
+   "price": 14250,
+   "priceText": "14,250",
+   "basePrice": 19000,
+   "discountRate": 25,
+   "image": "https://webimage.10x10.co.kr/image/basic/772/B007722547.jpg",
+   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7722547",
+   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7722547",
+   "rating": 4.9,
+   "reviews": 35,
+   "category": {
+    "large": "디자인·문구",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "디자인·문구",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "아이코닉"
+    },
+    {
+     "label": "배송",
+     "value": "텐텐배송"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {
+    "rating": 4.9,
+    "reviews": 35
+   },
+   "flags": [],
+   "extra": {
+    "상품번호": "7722547"
+   }
+  },
+  "7542159": {
+   "id": "7542159",
+   "name": "비온뒤맑음, 즐거운만남, 작고소중한마음 키스컷",
+   "brand": "고양이빵집",
+   "price": 6500,
+   "priceText": "6,500",
+   "basePrice": null,
+   "discountRate": 0,
+   "image": "https://webimage.10x10.co.kr/image/basic/754/B007542159-1.jpg",
+   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7542159",
+   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7542159",
+   "rating": 5.0,
+   "reviews": 152,
+   "category": {
+    "large": "디자인·문구",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "디자인·문구",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "고양이빵집"
+    },
+    {
+     "label": "배송",
+     "value": "텐텐배송"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {
+    "rating": 5.0,
+    "reviews": 152
+   },
+   "flags": [],
+   "extra": {
+    "상품번호": "7542159"
+   }
+  },
+  "7457771": {
+   "id": "7457771",
+   "name": "엔드오브 B6 모눈 양장 노트",
+   "brand": "워너디스",
+   "price": 9720,
+   "priceText": "9,720",
+   "basePrice": 10800,
+   "discountRate": 10,
+   "image": "https://webimage.10x10.co.kr/image/basic/745/B007457771.jpg",
+   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7457771",
+   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7457771",
+   "rating": 5.0,
+   "reviews": 8,
+   "category": {
+    "large": "디자인·문구",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "디자인·문구",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "워너디스"
+    },
+    {
+     "label": "배송",
+     "value": "텐텐배송"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {
+    "rating": 5.0,
+    "reviews": 8
+   },
+   "flags": [],
+   "extra": {
+    "상품번호": "7457771"
    }
   },
   "6630439": {
@@ -4989,7 +4865,7 @@
    "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=6630439",
    "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=6630439",
    "rating": 4.9,
-   "reviews": 327,
+   "reviews": 331,
    "category": {
     "large": "디자인·문구",
     "middle": "",
@@ -5016,26 +4892,26 @@
    "reviewSample": [],
    "stats": {
     "rating": 4.9,
-    "reviews": 327
+    "reviews": 331
    },
    "flags": [],
    "extra": {
     "상품번호": "6630439"
    }
   },
-  "7681492": {
-   "id": "7681492",
-   "name": "[날짜형] 2027 위클리 스케줄러 플랜집",
-   "brand": "비온뒤",
-   "price": 9520,
-   "priceText": "9,520",
-   "basePrice": 11900,
-   "discountRate": 20,
-   "image": "https://webimage.10x10.co.kr/image/basic/768/B007681492-3.jpg",
-   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7681492",
-   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7681492",
+  "7637665": {
+   "id": "7637665",
+   "name": "아이코닉 2027 레코드온 다이어리 프리위클리 B6",
+   "brand": "아이코닉",
+   "price": 7700,
+   "priceText": "7,700",
+   "basePrice": 11000,
+   "discountRate": 30,
+   "image": "https://webimage.10x10.co.kr/image/basic/763/B007637665.jpg",
+   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7637665",
+   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7637665",
    "rating": 4.8,
-   "reviews": 58,
+   "reviews": 25,
    "category": {
     "large": "디자인·문구",
     "middle": "",
@@ -5050,7 +4926,7 @@
    "specs": [
     {
      "label": "브랜드",
-     "value": "비온뒤"
+     "value": "아이코닉"
     },
     {
      "label": "배송",
@@ -5062,11 +4938,231 @@
    "reviewSample": [],
    "stats": {
     "rating": 4.8,
-    "reviews": 58
+    "reviews": 25
    },
    "flags": [],
    "extra": {
-    "상품번호": "7681492"
+    "상품번호": "7637665"
+   }
+  },
+  "6876990": {
+   "id": "6876990",
+   "name": "디스앤뎃 이지컷 기록 마스킹 테이프",
+   "brand": "워너디스",
+   "price": 5820,
+   "priceText": "5,820",
+   "basePrice": 6000,
+   "discountRate": 3,
+   "image": "https://webimage.10x10.co.kr/image/basic/687/B006876990.jpg",
+   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=6876990",
+   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=6876990",
+   "rating": 4.9,
+   "reviews": 135,
+   "category": {
+    "large": "디자인·문구",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "디자인·문구",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "워너디스"
+    },
+    {
+     "label": "배송",
+     "value": "텐텐배송"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {
+    "rating": 4.9,
+    "reviews": 135
+   },
+   "flags": [],
+   "extra": {
+    "상품번호": "6876990"
+   }
+  },
+  "7910717": {
+   "id": "7910717",
+   "name": "[글렌] 월화수목금토일 키스컷 테이프",
+   "brand": "글렌",
+   "price": 8000,
+   "priceText": "8,000",
+   "basePrice": null,
+   "discountRate": 0,
+   "image": "https://webimage.10x10.co.kr/image/basic/791/B007910717.jpg",
+   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7910717",
+   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7910717",
+   "rating": 5.0,
+   "reviews": 4,
+   "category": {
+    "large": "디자인·문구",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "디자인·문구",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "글렌"
+    },
+    {
+     "label": "배송",
+     "value": "텐텐배송"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {
+    "rating": 5.0,
+    "reviews": 4
+   },
+   "flags": [],
+   "extra": {
+    "상품번호": "7910717"
+   }
+  },
+  "5610451": {
+   "id": "5610451",
+   "name": "플러피 라벨 스트랩 화장품 파우치 - 블랙",
+   "brand": "김하찬",
+   "price": 20000,
+   "priceText": "20,000",
+   "basePrice": 25000,
+   "discountRate": 20,
+   "image": "https://webimage.10x10.co.kr/image/basic/561/B005610451-1.jpg",
+   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=5610451",
+   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=5610451",
+   "rating": 0.0,
+   "reviews": 0,
+   "category": {
+    "large": "디자인·문구",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "디자인·문구",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "김하찬"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {},
+   "flags": [],
+   "extra": {
+    "상품번호": "5610451"
+   }
+  },
+  "7669898": {
+   "id": "7669898",
+   "name": "아이코닉 2027 플로우 먼슬리 플래너 A4 탁상달력",
+   "brand": "아이코닉",
+   "price": 7840,
+   "priceText": "7,840",
+   "basePrice": 9800,
+   "discountRate": 20,
+   "image": "https://webimage.10x10.co.kr/image/basic/766/B007669898.jpg",
+   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7669898",
+   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7669898",
+   "rating": 4.7,
+   "reviews": 19,
+   "category": {
+    "large": "디자인·문구",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "디자인·문구",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "아이코닉"
+    },
+    {
+     "label": "배송",
+     "value": "텐텐배송"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {
+    "rating": 4.7,
+    "reviews": 19
+   },
+   "flags": [],
+   "extra": {
+    "상품번호": "7669898"
+   }
+  },
+  "7896193": {
+   "id": "7896193",
+   "name": "리락쿠마 2027미니캘린더",
+   "brand": "플라잉 웨일즈",
+   "price": 5000,
+   "priceText": "5,000",
+   "basePrice": null,
+   "discountRate": 0,
+   "image": "https://webimage.10x10.co.kr/image/basic/789/B007896193.jpg",
+   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7896193",
+   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7896193",
+   "rating": 0.0,
+   "reviews": 0,
+   "category": {
+    "large": "디자인·문구",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "디자인·문구",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "플라잉 웨일즈"
+    },
+    {
+     "label": "배송",
+     "value": "텐텐배송"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {},
+   "flags": [],
+   "extra": {
+    "상품번호": "7896193"
    }
   },
   "7787153": {
@@ -5115,111 +5211,67 @@
     "상품번호": "7787153"
    }
   },
-  "5710730": {
-   "id": "5710730",
-   "name": "[만년형] 리스트 투 리브바이 - 쓰리로우 플래너",
-   "brand": "페이퍼리안",
-   "price": 13320,
-   "priceText": "13,320",
-   "basePrice": 14800,
+  "7542661": {
+   "id": "7542661",
+   "name": "생각을 모으자! : 생각 수집 다이어리(ver2)",
+   "brand": "아무개씨",
+   "price": 23000,
+   "priceText": "23,000",
+   "basePrice": null,
+   "discountRate": 0,
+   "image": "https://webimage.10x10.co.kr/image/basic/754/B007542661.jpg",
+   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7542661",
+   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7542661",
+   "rating": 5.0,
+   "reviews": 3,
+   "category": {
+    "large": "디자인·문구",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "디자인·문구",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "아무개씨"
+    },
+    {
+     "label": "배송",
+     "value": "텐텐배송 · 무료배송"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {
+    "rating": 5.0,
+    "reviews": 3
+   },
+   "flags": [
+    "무료배송"
+   ],
+   "extra": {
+    "상품번호": "7542661"
+   }
+  },
+  "7732207": {
+   "id": "7732207",
+   "name": "[산리오] 헬로키티 퀼팅 펜케이스 북밴드",
+   "brand": "산리오 X 텐바이텐",
+   "price": 13500,
+   "priceText": "13,500",
+   "basePrice": 15000,
    "discountRate": 10,
-   "image": "https://webimage.10x10.co.kr/image/basic/571/B005710730.jpg",
-   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=5710730",
-   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=5710730",
-   "rating": 4.9,
-   "reviews": 414,
-   "category": {
-    "large": "디자인·문구",
-    "middle": "",
-    "small": ""
-   },
-   "categoryText": "디자인·문구",
-   "summary": "",
-   "use": "",
-   "tips": [],
-   "audience": "",
-   "pair": "",
-   "specs": [
-    {
-     "label": "브랜드",
-     "value": "페이퍼리안"
-    },
-    {
-     "label": "배송",
-     "value": "텐텐배송"
-    }
-   ],
-   "official": "",
-   "caution": "",
-   "reviewSample": [],
-   "stats": {
-    "rating": 4.9,
-    "reviews": 414
-   },
-   "flags": [],
-   "extra": {
-    "상품번호": "5710730"
-   }
-  },
-  "7064420": {
-   "id": "7064420",
-   "name": "[만년형] 딜라이트 로그 365 일기장",
-   "brand": "워너디스",
-   "price": 15010,
-   "priceText": "15,010",
-   "basePrice": 15800,
-   "discountRate": 5,
-   "image": "https://webimage.10x10.co.kr/image/basic/706/B007064420.jpg",
-   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7064420",
-   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7064420",
-   "rating": 4.5,
-   "reviews": 22,
-   "category": {
-    "large": "디자인·문구",
-    "middle": "",
-    "small": ""
-   },
-   "categoryText": "디자인·문구",
-   "summary": "",
-   "use": "",
-   "tips": [],
-   "audience": "",
-   "pair": "",
-   "specs": [
-    {
-     "label": "브랜드",
-     "value": "워너디스"
-    },
-    {
-     "label": "배송",
-     "value": "텐텐배송"
-    }
-   ],
-   "official": "",
-   "caution": "",
-   "reviewSample": [],
-   "stats": {
-    "rating": 4.5,
-    "reviews": 22
-   },
-   "flags": [],
-   "extra": {
-    "상품번호": "7064420"
-   }
-  },
-  "7753548": {
-   "id": "7753548",
-   "name": "[2027 다이어리 날짜형] twenty,twenty seven_big",
-   "brand": "오롤리데이",
-   "price": 14500,
-   "priceText": "14,500",
-   "basePrice": null,
-   "discountRate": 0,
-   "image": "https://webimage.10x10.co.kr/image/basic/775/B007753548-2.jpg",
-   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7753548",
-   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7753548",
+   "image": "https://webimage.10x10.co.kr/image/basic/773/B007732207-1.jpg",
+   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7732207",
+   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7732207",
    "rating": 5.0,
-   "reviews": 6,
+   "reviews": 9,
    "category": {
     "large": "디자인·문구",
     "middle": "",
@@ -5234,7 +5286,7 @@
    "specs": [
     {
      "label": "브랜드",
-     "value": "오롤리데이"
+     "value": "산리오 X 텐바이텐"
     },
     {
      "label": "배송",
@@ -5246,118 +5298,26 @@
    "reviewSample": [],
    "stats": {
     "rating": 5.0,
-    "reviews": 6
+    "reviews": 9
    },
    "flags": [],
    "extra": {
-    "상품번호": "7753548"
+    "상품번호": "7732207"
    }
   },
-  "7910717": {
-   "id": "7910717",
-   "name": "[글렌] 월화수목금토일 키스컷 테이프",
-   "brand": "글렌",
-   "price": 8000,
-   "priceText": "8,000",
-   "basePrice": null,
-   "discountRate": 0,
-   "image": "https://webimage.10x10.co.kr/image/basic/791/B007910717.jpg",
-   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7910717",
-   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7910717",
-   "rating": 5.0,
-   "reviews": 2,
-   "category": {
-    "large": "디자인·문구",
-    "middle": "",
-    "small": ""
-   },
-   "categoryText": "디자인·문구",
-   "summary": "",
-   "use": "",
-   "tips": [],
-   "audience": "",
-   "pair": "",
-   "specs": [
-    {
-     "label": "브랜드",
-     "value": "글렌"
-    },
-    {
-     "label": "배송",
-     "value": "텐텐배송"
-    }
-   ],
-   "official": "",
-   "caution": "",
-   "reviewSample": [],
-   "stats": {
-    "rating": 5.0,
-    "reviews": 2
-   },
-   "flags": [],
-   "extra": {
-    "상품번호": "7910717"
-   }
-  },
-  "7792759": {
-   "id": "7792759",
-   "name": "[해플샵] 미니프릴메모 키스컷 (3종)",
-   "brand": "해피스트플러피샵",
-   "price": 8500,
-   "priceText": "8,500",
-   "basePrice": null,
-   "discountRate": 0,
-   "image": "https://webimage.10x10.co.kr/image/basic/779/B007792759.jpg",
-   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7792759",
-   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7792759",
-   "rating": 4.9,
-   "reviews": 19,
-   "category": {
-    "large": "디자인·문구",
-    "middle": "",
-    "small": ""
-   },
-   "categoryText": "디자인·문구",
-   "summary": "",
-   "use": "",
-   "tips": [],
-   "audience": "",
-   "pair": "",
-   "specs": [
-    {
-     "label": "브랜드",
-     "value": "해피스트플러피샵"
-    },
-    {
-     "label": "배송",
-     "value": "텐텐배송"
-    }
-   ],
-   "official": "",
-   "caution": "",
-   "reviewSample": [],
-   "stats": {
-    "rating": 4.9,
-    "reviews": 19
-   },
-   "flags": [],
-   "extra": {
-    "상품번호": "7792759"
-   }
-  },
-  "6841461": {
-   "id": "6841461",
-   "name": "비온뒤 데코포켓 A6 6공바인더 PP 커버",
+  "7754402": {
+   "id": "7754402",
+   "name": "murmur.zip X 텐텐 X 자파점",
    "brand": "비온뒤",
-   "price": 5800,
-   "priceText": "5,800",
-   "basePrice": null,
-   "discountRate": 0,
-   "image": "https://webimage.10x10.co.kr/image/basic/684/B006841461-1.jpg",
-   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=6841461",
-   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=6841461",
-   "rating": 4.9,
-   "reviews": 134,
+   "price": 8330,
+   "priceText": "8,330",
+   "basePrice": 9800,
+   "discountRate": 15,
+   "image": "https://webimage.10x10.co.kr/image/basic/775/B007754402-1.jpg",
+   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7754402",
+   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7754402",
+   "rating": 5.0,
+   "reviews": 3,
    "category": {
     "large": "디자인·문구",
     "middle": "",
@@ -5383,12 +5343,58 @@
    "caution": "",
    "reviewSample": [],
    "stats": {
-    "rating": 4.9,
-    "reviews": 134
+    "rating": 5.0,
+    "reviews": 3
    },
    "flags": [],
    "extra": {
-    "상품번호": "6841461"
+    "상품번호": "7754402"
+   }
+  },
+  "7904906": {
+   "id": "7904906",
+   "name": "Cafe rosy pack",
+   "brand": "데인드문",
+   "price": 11400,
+   "priceText": "11,400",
+   "basePrice": 12000,
+   "discountRate": 5,
+   "image": "https://webimage.10x10.co.kr/image/basic/790/B007904906.jpg",
+   "productUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7904906",
+   "reviewUrl": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7904906",
+   "rating": 5.0,
+   "reviews": 1,
+   "category": {
+    "large": "디자인·문구",
+    "middle": "",
+    "small": ""
+   },
+   "categoryText": "디자인·문구",
+   "summary": "",
+   "use": "",
+   "tips": [],
+   "audience": "",
+   "pair": "",
+   "specs": [
+    {
+     "label": "브랜드",
+     "value": "데인드문"
+    },
+    {
+     "label": "배송",
+     "value": "텐텐배송 · 5%쿠폰"
+    }
+   ],
+   "official": "",
+   "caution": "",
+   "reviewSample": [],
+   "stats": {
+    "rating": 5.0,
+    "reviews": 1
+   },
+   "flags": [],
+   "extra": {
+    "상품번호": "7904906"
    }
   }
  }

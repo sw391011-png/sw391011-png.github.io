@@ -655,6 +655,19 @@
     },
     {
       "rank": 51,
+      "mall": "tenbyten",
+      "mallLabel": "텐바이텐",
+      "id": "7683931",
+      "name": "[날짜형] 2027 매트북 데일리 미니다이어리",
+      "price": 12768,
+      "mallRank": 9,
+      "tab": "베스트",
+      "tabKey": "best",
+      "score": 76.1,
+      "url": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7683931"
+    },
+    {
+      "rank": 52,
       "mall": "amazonjp",
       "mallLabel": "아마존 JP",
       "id": "B0DK4Y2YP3",
@@ -667,7 +680,7 @@
       "url": "https://www.amazon.co.jp/dp/B0DK4Y2YP3"
     },
     {
-      "rank": 52,
+      "rank": 53,
       "mall": "muji",
       "mallLabel": "무인양품",
       "id": "1002820",
@@ -680,7 +693,7 @@
       "url": "https://mujikorea.co.kr/products/view/1002820"
     },
     {
-      "rank": 53,
+      "rank": 54,
       "mall": "amazonjp",
       "mallLabel": "아마존 JP",
       "id": "B07V4Q2MG2",
@@ -693,7 +706,7 @@
       "url": "https://www.amazon.co.jp/dp/B07V4Q2MG2"
     },
     {
-      "rank": 54,
+      "rank": 55,
       "mall": "aliexpress",
       "mallLabel": "알리익스프레스",
       "id": "1005009916252136",
@@ -706,7 +719,7 @@
       "url": "https://ko.aliexpress.com/item/1005009916252136.html"
     },
     {
-      "rank": 55,
+      "rank": 56,
       "mall": "amazonjp",
       "mallLabel": "아마존 JP",
       "id": "B06X17VVNQ",
@@ -719,7 +732,7 @@
       "url": "https://www.amazon.co.jp/dp/B06X17VVNQ"
     },
     {
-      "rank": 56,
+      "rank": 57,
       "mall": "samsung",
       "mallLabel": "삼성",
       "id": "G002960011",
@@ -732,7 +745,7 @@
       "url": "https://www.samsung.com/sec/smartphones/galaxy-s26/"
     },
     {
-      "rank": 57,
+      "rank": 58,
       "mall": "topten",
       "mallLabel": "탑텐",
       "id": "MSG4PT1404BK",
@@ -745,7 +758,7 @@
       "url": "https://topten10.goodwearmall.com/product/MSG4PT1404BK/detail"
     },
     {
-      "rank": 58,
+      "rank": 59,
       "mall": "muji",
       "mallLabel": "무인양품",
       "id": "1004422",
@@ -758,7 +771,7 @@
       "url": "https://mujikorea.co.kr/products/view/1004422"
     },
     {
-      "rank": 59,
+      "rank": 60,
       "mall": "aliexpress",
       "mallLabel": "알리익스프레스",
       "id": "1005007345464796",
@@ -771,7 +784,7 @@
       "url": "https://ko.aliexpress.com/item/1005007345464796.html"
     },
     {
-      "rank": 60,
+      "rank": 61,
       "mall": "topten",
       "mallLabel": "탑텐",
       "id": "MKG4PT3402BK",
@@ -784,7 +797,7 @@
       "url": "https://topten10.goodwearmall.com/product/MKG4PT3402BK/detail"
     },
     {
-      "rank": 61,
+      "rank": 62,
       "mall": "aliexpress",
       "mallLabel": "알리익스프레스",
       "id": "1005006678129467",
@@ -797,7 +810,7 @@
       "url": "https://ko.aliexpress.com/item/1005006678129467.html"
     },
     {
-      "rank": 62,
+      "rank": 63,
       "mall": "topten",
       "mallLabel": "탑텐",
       "id": "MSG4JP2403SV",
@@ -810,7 +823,7 @@
       "url": "https://topten10.goodwearmall.com/product/MSG4JP2403SV/detail"
     },
     {
-      "rank": 63,
+      "rank": 64,
       "mall": "uniqlo",
       "mallLabel": "유니클로",
       "id": "E461013-000",
@@ -823,7 +836,7 @@
       "url": "https://www.uniqlo.com/kr/ko/products/E461013-000"
     },
     {
-      "rank": 64,
+      "rank": 65,
       "mall": "kurly",
       "mallLabel": "마켓컬리",
       "id": "5055950",
@@ -836,7 +849,7 @@
       "url": "https://www.kurly.com/goods/5055950"
     },
     {
-      "rank": 65,
+      "rank": 66,
       "mall": "aliexpress",
       "mallLabel": "알리익스프레스",
       "id": "1005007345036820",
@@ -849,7 +862,7 @@
       "url": "https://ko.aliexpress.com/item/1005007345036820.html"
     },
     {
-      "rank": 66,
+      "rank": 67,
       "mall": "hanssem",
       "mallLabel": "한샘",
       "id": "1138381",
@@ -860,19 +873,6 @@
       "tabKey": "ranking",
       "score": 74.9,
       "url": "https://store.hanssem.com/goods/1138381"
-    },
-    {
-      "rank": 67,
-      "mall": "tenbyten",
-      "mallLabel": "텐바이텐",
-      "id": "7708037",
-      "name": "[피너츠] 2027 스누피 데스크 캘린더",
-      "price": 7505,
-      "mallRank": 4,
-      "tab": "베스트",
-      "tabKey": "best",
-      "score": 74.8,
-      "url": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7708037"
     },
     {
       "rank": 68,
@@ -1084,6 +1084,19 @@
     },
     {
       "rank": 84,
+      "mall": "tenbyten",
+      "mallLabel": "텐바이텐",
+      "id": "7708037",
+      "name": "[피너츠] 2027 스누피 데스크 캘린더",
+      "price": 7505,
+      "mallRank": 3,
+      "tab": "베스트",
+      "tabKey": "best",
+      "score": 73.3,
+      "url": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7708037"
+    },
+    {
+      "rank": 85,
       "mall": "samsung",
       "mallLabel": "삼성",
       "id": "G002960007",
@@ -1094,19 +1107,6 @@
       "tabKey": "smartphone",
       "score": 73.2,
       "url": "https://www.samsung.com/sec/smartphones/galaxy-s26/"
-    },
-    {
-      "rank": 85,
-      "mall": "tenbyten",
-      "mallLabel": "텐바이텐",
-      "id": "7628555",
-      "name": "[ONLY10X10] 리틀띵스 올시즌 드로잉 다이어리-큐피드에디션",
-      "price": 14240,
-      "mallRank": 13,
-      "tab": "베스트",
-      "tabKey": "best",
-      "score": 73.2,
-      "url": "https://www.10x10.co.kr/shopping/category_prd.asp?itemid=7628555"
     },
     {
       "rank": 86,
