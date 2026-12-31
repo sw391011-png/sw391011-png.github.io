@@ -1272,7 +1272,7 @@ PLC 프로그램 백업은 이미 완료했습니다.
       const snippet = (n.sel && n.sel.headline ? n.summary.headline : '') || (n.points && n.points[0] ? n.points[0].text : '') || (n.transcript || '').slice(0, 80);
       const todoN = (n.todos || []).length;
       return `<li>
-        <button class="note-item" type="button" data-id="${n.id}" aria-label="${escapeHtml(n.title)} 열기">
+        <button class="note-item" type="button" data-id="${escapeHtml(n.id)}" aria-label="${escapeHtml(n.title)} 열기">
           <span class="top"><h3>${escapeHtml(n.title || '제목 없음')}</h3><span class="when">${fmtWhen(n.savedAt || n.createdAt)}</span></span>
           <span class="snippet">${escapeHtml(snippet)}</span>
           <span class="foot">
@@ -1379,7 +1379,7 @@ PLC 프로그램 백업은 이미 완료했습니다.
       ${n.sel && n.sel.headline && n.summary && n.summary.headline ? `<div class="card"><div class="summary-line" style="margin:0"><span class="lab">한 줄 핵심</span><p>${escapeHtml(n.summary.headline)}</p></div></div>` : ''}
 
       <div class="card">
-        ${sec('결정사항', n.decisions, (x) => atWrap(x, `${escapeHtml(x.text)}<span class="m">${x.kind || ''}</span>`))}
+        ${sec('결정사항', n.decisions, (x) => atWrap(x, `${escapeHtml(x.text)}<span class="m">${escapeHtml(x.kind || '')}</span>`))}
         ${sec('주요 포인트', n.points, (x) => atWrap(x, escapeHtml(x.text)))}
         ${sec('할 일', n.todos, (x) => atWrap(x, `${escapeHtml(x.text)}${x.due ? `<span class="m">· ${escapeHtml(x.due)}</span>` : ''}${x.owner ? `<span class="m">· ${escapeHtml(x.owner)}</span>` : ''}`, x.done ? 'done' : ''))}
         ${sec('원문에서 고른 문장', n.pickedSentences, (x) => atWrap(x, escapeHtml(x.text)))}
@@ -1622,7 +1622,7 @@ PLC 프로그램 백업은 이미 완료했습니다.
 
       <div class="card">
         <div class="card-head"><h2>${ic('save')}백업과 복원</h2></div>
-        <p class="modal-note" style="margin-bottom:10px">녹음 파일과 노트를 JSON 한 파일로 내려받습니다. 다른 기기나 브라우저로 옮길 때 사용하세요.</p>
+        <p class="modal-note" style="margin-bottom:10px">녹음 파일과 노트를 JSON 한 파일로 내려받습니다. 다른 기기나 브라우저로 옮길 때 사용하세요. 복원 시 기존 노트와 같은 ID는 덮어쓰지 않고 복사본으로 추가됩니다. 백업 파일에는 녹음·텍스트가 포함되므로 안전하게 보관하세요.</p>
         <div class="action-grid">
           <button class="btn primary" type="button" id="btnBackup">${ic('download')}전체 백업</button>
           <button class="btn" type="button" id="btnRestore">${ic('upload')}백업 복원</button>
@@ -1696,7 +1696,7 @@ PLC 프로그램 백업은 이미 완료했습니다.
       S.notes = await VNDB.allNotes();
       renderLibrary();
       closeData();
-      toast(res.total + '개 노트를 복원했어요', 'ok');
+      toast(res.total ? res.total + '개 복원 · 새 노트 ' + res.added + '개, 복사본 ' + res.updated + '개' : '복원할 노트가 없어요', 'ok');
     } catch (err) {
       console.error(err);
       toast('복원하지 못했어요: ' + (err && err.message ? err.message : '파일을 확인해 주세요'), 'err');

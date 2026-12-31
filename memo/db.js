@@ -124,30 +124,84 @@
       return out;
     },
     async importJSON(json) {
-      if (!json || json.app !== 'voicenote' || !Array.isArray(json.notes)) {
-        throw new Error('보이스노트 백업 파일이 아닙니다.');
+      if (!json || json.app !== 'voicenote' || json.version !== 1 || !Array.isArray(json.notes)) {
+        throw new Error('지원하는 보이스노트 v1 백업 파일이 아닙니다.');
       }
-      let added = 0, updated = 0;
-      for (const raw of json.notes) {
-        if (!raw || !raw.id) continue;
-        const note = Object.assign({}, raw);
-        if (raw.audio && raw.audio.data) {
-          const bin = base64ToBlob(raw.audio.data, raw.audio.mime || 'audio/webm');
-          note.audio = bin;
-        } else {
-          note.audio = null;
-        }
-        const exists = await this.getNote(note.id);
-        if (exists) {
-          note.id = note.id + '-copy-' + Date.now();
-          note.title = (note.title || '복원한 노트') + ' (복원)';
-        }
-        await this.putNote(note);
-        exists ? updated++ : added++;
-      }
-      return { added, updated, total: json.notes.length };
+      // 모든 노트/오디오를 먼저 검증한다. 잘못된 뒤쪽 항목 때문에 앞쪽만 저장되지 않는다.
+      const notes = json.notes.map(validateBackupNote);
+      if (!notes.length) return { added: 0, updated: 0, total: 0 };
+      const db = await open();
+      return new Promise((resolve, reject) => {
+        const t = db.transaction('notes', 'readwrite');
+        const store = t.objectStore('notes');
+        let added = 0, updated = 0, failure;
+        t.oncomplete = () => resolve({ added, updated, total: added + updated });
+        t.onabort = () => reject(failure || t.error || new Error('복원이 취소되었습니다.'));
+        const req = store.getAllKeys();
+        req.onsuccess = () => {
+          try {
+            const used = new Set(req.result);
+            for (const note of notes) {
+              if (used.has(note.id)) {
+                const original = note.id;
+                let suffix = 1;
+                while (used.has(original + '-copy-' + suffix)) suffix++;
+                note.id = original + '-copy-' + suffix;
+                note.title = (note.title || '복원한 노트') + ' (복원)';
+                updated++;
+              } else {
+                added++;
+              }
+              used.add(note.id);
+              // add는 예상하지 못한 충돌에서도 기존 노트를 덮어쓰지 않는다.
+              store.add(note);
+            }
+          } catch (err) {
+            failure = err;
+            t.abort();
+          }
+        };
+      });
     },
   };
+
+  function validateBackupNote(raw, index) {
+    const invalid = () => { throw new Error((index + 1) + '번째 노트의 형식이 잘못되었습니다. 기존 노트는 변경하지 않았습니다.'); };
+    const object = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+    const string = (v) => typeof v === 'string';
+    const strings = (v) => Array.isArray(v) && v.every(string);
+    if (!object(raw) || !string(raw.id) || !raw.id.trim()) invalid();
+    for (const k of ['title', 'transcript', 'mime']) {
+      if (raw[k] != null && !string(raw[k])) invalid();
+    }
+    for (const k of ['createdAt', 'savedAt', 'durationMs']) {
+      if (raw[k] != null && (!Number.isFinite(raw[k]) || raw[k] < 0)) invalid();
+    }
+    if (raw.tags != null && !strings(raw.tags)) invalid();
+    for (const k of ['lines', 'points', 'todos', 'decisions', 'pickedSentences', 'extra']) {
+      if (raw[k] != null && (!Array.isArray(raw[k]) || !raw[k].every((x) =>
+        object(x) && string(x.text) &&
+        (x.at == null || (Number.isFinite(x.at) && x.at >= 0)) &&
+        ['kind', 'due', 'owner'].every((key) => x[key] == null || string(x[key]))))) invalid();
+    }
+    if (raw.summary != null && (!object(raw.summary) ||
+      (raw.summary.headline != null && !string(raw.summary.headline)) ||
+      (raw.summary.facts != null && (!object(raw.summary.facts) ||
+        Object.values(raw.summary.facts).some((v) => !strings(v)))))) invalid();
+    if (raw.sel != null && !object(raw.sel)) invalid();
+    const note = { ...raw };
+    note.summary = Object.assign({ headline: '', facts: {} }, raw.summary || {});
+    note.summary.facts = note.summary.facts || {};
+    note.audio = null;
+    if (raw.audio != null) {
+      if (!object(raw.audio) || !string(raw.audio.data) ||
+        (raw.audio.mime != null && !string(raw.audio.mime)) ||
+        raw.audio.data.length % 4 !== 0 || !/^[A-Za-z0-9+/]*={0,2}$/.test(raw.audio.data)) invalid();
+      try { note.audio = base64ToBlob(raw.audio.data, raw.audio.mime || 'audio/webm'); }
+      catch (_) { invalid(); }
+    }
+    return note;
+  }
 
   function blobToBase64(blob) {
     return new Promise((resolve, reject) => {
