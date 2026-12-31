@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-31T12:51:41+09:00",
+  "checkedAt": "2027-01-01T06:50:09+09:00",
   "sourceUpdatedAt": "2026-12-31T08:09:58+09:00",
   "scope": "Mall snapshots. History counts positive list-price dates for currently priced items. Names grouped within mall. No buySignal inference.",
   "stats": {
@@ -10,7 +10,7 @@
     "totalProducts": 3581,
     "malls": 25,
     "pricedProducts": 3550,
-    "stalePrices": 40,
+    "stalePrices": 3550,
     "duplicateNames": 200,
     "finalCoverage": 0.0,
     "history7d": {
@@ -21,12 +21,132 @@
   "alerts": [
     {
       "code": "empty_or_outdated",
+      "mall": "daiso",
+      "updatedAt": "2026-12-31T08:07:27+09:00"
+    },
+    {
+      "code": "empty_or_outdated",
+      "mall": "naver",
+      "updatedAt": "2026-12-31T08:07:30+09:00"
+    },
+    {
+      "code": "empty_or_outdated",
+      "mall": "kakao",
+      "updatedAt": "2026-12-31T08:07:34+09:00"
+    },
+    {
+      "code": "empty_or_outdated",
+      "mall": "aliexpress",
+      "updatedAt": "2026-12-31T08:09:58+09:00"
+    },
+    {
+      "code": "empty_or_outdated",
+      "mall": "amazonus",
+      "updatedAt": "2026-12-31T08:07:47+09:00"
+    },
+    {
+      "code": "empty_or_outdated",
+      "mall": "amazonjp",
+      "updatedAt": "2026-12-31T08:07:41+09:00"
+    },
+    {
+      "code": "empty_or_outdated",
+      "mall": "oliveyoung",
+      "updatedAt": "2026-12-31T08:07:59+09:00"
+    },
+    {
+      "code": "empty_or_outdated",
+      "mall": "hwahae",
+      "updatedAt": "2026-12-31T08:07:29+09:00"
+    },
+    {
+      "code": "empty_or_outdated",
+      "mall": "costco",
+      "updatedAt": "2026-12-31T08:07:31+09:00"
+    },
+    {
+      "code": "empty_or_outdated",
+      "mall": "emart",
+      "updatedAt": "2026-12-31T08:07:34+09:00"
+    },
+    {
+      "code": "empty_or_outdated",
+      "mall": "nobrand",
+      "updatedAt": "2026-12-31T08:07:36+09:00"
+    },
+    {
+      "code": "empty_or_outdated",
+      "mall": "kurly",
+      "updatedAt": "2026-12-31T08:07:29+09:00"
+    },
+    {
+      "code": "empty_or_outdated",
+      "mall": "uniqlo",
+      "updatedAt": "2026-12-31T08:07:35+09:00"
+    },
+    {
+      "code": "empty_or_outdated",
+      "mall": "topten",
+      "updatedAt": "2026-12-31T08:07:36+09:00"
+    },
+    {
+      "code": "empty_or_outdated",
+      "mall": "musinsa",
+      "updatedAt": "2026-12-31T08:07:39+09:00"
+    },
+    {
+      "code": "empty_or_outdated",
+      "mall": "nike",
+      "updatedAt": "2026-12-31T08:07:30+09:00"
+    },
+    {
+      "code": "empty_or_outdated",
       "mall": "abcmart",
       "updatedAt": "2026-12-30T09:09:02+09:00"
     },
     {
+      "code": "empty_or_outdated",
+      "mall": "samsung",
+      "updatedAt": "2026-12-31T08:08:03+09:00"
+    },
+    {
+      "code": "empty_or_outdated",
+      "mall": "muji",
+      "updatedAt": "2026-12-31T08:07:29+09:00"
+    },
+    {
+      "code": "empty_or_outdated",
+      "mall": "tenbyten",
+      "updatedAt": "2026-12-31T12:51:06+09:00"
+    },
+    {
+      "code": "empty_or_outdated",
+      "mall": "hanssem",
+      "updatedAt": "2026-12-31T08:07:28+09:00"
+    },
+    {
+      "code": "empty_or_outdated",
+      "mall": "yes24",
+      "updatedAt": "2026-12-31T08:07:41+09:00"
+    },
+    {
+      "code": "empty_or_outdated",
+      "mall": "aladin",
+      "updatedAt": "2026-12-31T08:07:28+09:00"
+    },
+    {
+      "code": "empty_or_outdated",
+      "mall": "kia",
+      "updatedAt": "2026-12-31T08:07:29+09:00"
+    },
+    {
+      "code": "empty_or_outdated",
+      "mall": "hyundai",
+      "updatedAt": "2026-12-31T08:07:28+09:00"
+    },
+    {
       "code": "missing_today_price",
-      "count": 40
+      "count": 3550
     },
     {
       "code": "duplicate_names",
@@ -44,11 +164,11 @@
   ],
   "samples": {
     "stalePrices": [
-      "abcmart:1010093362",
-      "abcmart:1010093902",
-      "abcmart:1010095040",
-      "abcmart:1010094728",
-      "abcmart:1010107222"
+      "daiso:1045044",
+      "daiso:1021534",
+      "daiso:031386196",
+      "daiso:724020430",
+      "daiso:1064053"
     ],
     "duplicateNames": [
       {
