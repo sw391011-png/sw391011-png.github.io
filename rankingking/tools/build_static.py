@@ -5300,7 +5300,8 @@ TOPIC_DONE = {}     # 경로 → {"name", "count", "indexed", "desc"}
 
 PADDING_WORDS = ("패딩", "다운", "푸퍼", "PUFFTECH", "AIRTECH", "SUPER AIR", "슈퍼에어")
 # 낱말만 걸리고 패딩 옷이 아닌 것(이불·안대·부츠·플리스·스웨트)은 뺀다.
-PADDING_SKIP = ("이불", "마스크", "부츠", "신발", "슬리퍼", "플리스", "스웨트", "스웨터", "니트", "다운로드", "베개")
+PADDING_SKIP = ("이불", "마스크", "부츠", "신발", "슬리퍼", "플리스", "스웨트", "스웨터", "니트", "다운로드", "베개",
+                "다운시프터", "다운펌", "업앤다운", "스니커즈", "러닝화", "운동화")
 KIDS_MARKS = ("유아)", "여아)", "남아)", "KIDS", "키즈", "BABY", "GIRLS", "BOYS", "아동", "주니어")
 PADDING_BANDS = (
     ("under-100k", "10만 원 이하", lambda v: 0 < v <= 100000),
@@ -5599,7 +5600,9 @@ def torriden_anua_page(item_index):
     # 두 브랜드 모두 오늘 랭킹에 세럼이 하나 이상 있어야 '세럼 비교'가 된다.
     indexed = len(picks) >= 4 and all(any("세럼" in str(x["p"].get("name") or "") for x in by_brand[bid])
                                       for bid, _, _ in TA_BRANDS)
-    malls = []
+    # 국내 검색어에 답하는 페이지라 올리브영·화해를 먼저, 해외 몰(아마존 등)은 뒤에 놓는다.
+    home_first = ("oliveyoung", "hwahae")
+    malls = [k for k in home_first if any(x["m"] == k for x in picks)]
     for x in sorted(picks, key=lambda x: x["rank"]):
         if x["m"] not in malls:
             malls.append(x["m"])
@@ -5643,8 +5646,11 @@ def torriden_anua_page(item_index):
     table = (f'<section class="ranking-section" id="compare"><h2>한눈에 비교</h2>{summary}'
              f'<div class="cmp-table vs-table"><table><thead><tr><th scope="col">항목</th>{heads}</tr></thead>'
              f'<tbody>{"".join(body)}</tbody></table></div>'
-             '<p class="ranking-basis">올리브영은 판매 랭킹, 화해는 화해 랭킹 기준이라 두 몰 순위를 서로 견주면 안 됩니다. '
-             '기획 세트는 구성(리필·증정품)이 달라 표시가만으로 어느 쪽이 싸다고 말할 수 없습니다.</p></section>')
+             '<p class="ranking-basis">몰마다 랭킹 기준(올리브영 판매 랭킹, 화해 랭킹 등)이 달라 몰끼리 순위를 서로 견주면 안 됩니다. '
+             '기획 세트는 구성(리필·증정품)이 달라 표시가만으로 어느 쪽이 싸다고 말할 수 없습니다.'
+             + (' 아마존 가격은 참고 환율로 바꾼 원화 환산가이고 관세·배송비는 빠져 있습니다.'
+                if any(k in ("amazonus", "amazonjp") for k in malls) else '')
+             + '</p></section>')
     sections, jump = [], ['<a href="#compare">한눈에 비교</a>']
     for bid, label, _ in TA_BRANDS:
         group = by_brand[bid]
