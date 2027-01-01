@@ -1,5 +1,7 @@
 # 🛍️ 랭킹킹 자체 수집 몰: 쿠팡(파트너스 Open API) · 텐바이텐 · ABC마트(공개 베스트 목록)
-# - 외부 수집기(매일 08시쯤)가 끝난 뒤인 08:40(KST)에 하루 한 번만 돈다.
+# - 외부 수집기(매일 08시쯤)가 끝난 뒤인 08:40(KST)에 돈다. GitHub 예약 실행은 몇 시간 늦거나 아예 빠질 때가 있어서
+#   (12/31 은 12:50 에야 돌았고 1/1 08:40 은 10:20 까지 안 돌았다) 10:10·12:10 에 한 번씩 더 예약해 두고,
+#   오늘 이미 모은 몰은 건너뛴다. 그래서 몰마다 하루 한 번만 실제로 모은다.
 # - 쿠팡 키는 Settings > Secrets and variables > Actions 의 COUPANG_ACCESS_KEY / COUPANG_SECRET_KEY 에서만 읽는다.
 #   키가 없으면 쿠팡만 조용히 건너뛴다.
 # - 한 몰이 실패해도 다른 몰은 커밋한다(실패한 몰은 직전 자료 유지).
@@ -9,6 +11,8 @@ name: rankingking-self-collect
 on:
   schedule:
     - cron: "40 23 * * *"   # 매일 08:40 KST
+    - cron: "10 1 * * *"    # 10:10 KST — 앞 실행이 빠졌거나 실패했을 때만 실제로 모은다
+    - cron: "10 3 * * *"    # 12:10 KST — 〃
   workflow_dispatch:
 
 permissions:
@@ -33,11 +37,15 @@ jobs:
         env:
           COUPANG_ACCESS_KEY: ${{ secrets.COUPANG_ACCESS_KEY }}
           COUPANG_SECRET_KEY: ${{ secrets.COUPANG_SECRET_KEY }}
-        run: python3 rankingking/tools/collect_coupang.py
+        run: |
+          if python3 -c "import json,sys,datetime as d; j=json.load(open('rankingking/data/coupang.json')); sys.exit(0 if j['meta']['updatedAt'][:10] == d.datetime.now(d.timezone(d.timedelta(hours=9))).date().isoformat() else 1)" 2>/dev/null; then
+            echo "쿠팡은 오늘 이미 모음 — 건너뜀"; exit 0
+          fi
+          python3 rankingking/tools/collect_coupang.py
       - name: Collect 10x10 · ABC-MART best lists
         id: extra
         continue-on-error: true
-        run: python3 rankingking/tools/collect_extra_malls.py
+        run: python3 rankingking/tools/collect_extra_malls.py --skip-fresh
       - name: Build and commit if changed
         run: |
           FILES="coupang tenbyten abcmart"

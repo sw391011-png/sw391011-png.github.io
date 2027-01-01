@@ -8,7 +8,10 @@
   (www.10x10.co.kr/best-ranking/ 화면이 쓰는 베스트 목록, robots 허용·gateway 는 robots 없음)
 - ABC마트: abcmart.a-rt.com/display/ranking/list (랭킹 화면 기본 목록, robots 'Allow: /')
 
-실패한 몰은 직전 JSON 을 그대로 둔다(가짜 데이터로 덮지 않는다). 모든 몰이 실패하면 exit 1.
+실패한 몰은 직전 JSON 을 그대로 둔다(가짜 데이터로 덮지 않는다).
+한 몰 요청이 실패하면 잠깐 쉬었다가 두 번 더 시도한다(2026-12-31 ABC마트가 한 번 시간 초과로 하루를 놓쳤다).
+끝 코드: 모두 성공 0 · 일부만 실패 2 · 모두 실패 1 (Actions 에서 빨간불로 보이게).
+--skip-fresh: 오늘(KST) 이미 모은 몰은 건너뛴다(하루 여러 번 예약해 두고 한 번만 모으려고).
 출력: data/{몰}.json, data/price-history/{몰}.json
 """
 from datetime import datetime, timedelta, timezone
@@ -28,6 +31,8 @@ UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Sa
 
 TENBYTEN_API = "https://gateway.10x10.co.kr/exhibition/api/v2/home/best"
 TENBYTEN_PAGE = "https://www.10x10.co.kr/best-ranking/"
+TRIES = 3                   # 몰마다 최대 시도 횟수
+RETRY_WAIT = 20             # 재시도 전 기다림(초), 시도마다 늘어남
 TENBYTEN_TOP = 100          # 베스트 응답은 500개까지 오지만 상위 100개만 둔다
 ABC_LIST = "https://abcmart.a-rt.com/display/ranking/list"
 ABC_PAGE = "https://abcmart.a-rt.com/display/ranking/main?searchChnnlNo=10001&tabGbn=R&searchType=V&rowsPerPage=40"
@@ -201,21 +206,43 @@ def update_history(key, hist, products, day):
     return {"version": 1, "mall": key, "days": days, "series": series}
 
 
-def main(opener=urllib.request.urlopen, sleep=time.sleep, data_dir=None, only=None):
+def is_fresh(path, today):
+    """오늘(KST) 이미 모은 자료인지."""
+    return str(((load(path, {}) or {}).get("meta") or {}).get("updatedAt") or "")[:10] == today
+
+
+def fetch_rows(cfg, opener, sleep, key):
+    for attempt in range(1, TRIES + 1):
+        try:
+            return cfg["parse"](cfg["fetch"](opener))
+        except Exception as e:  # noqa: BLE001 — 시간 초과·일시 오류는 다시 시도
+            if attempt == TRIES:
+                raise
+            print(f"[{key}] {attempt}번째 시도 실패, {RETRY_WAIT * attempt}초 뒤 다시: {str(e)[:120]}")
+            sleep(RETRY_WAIT * attempt)
+
+
+def main(opener=urllib.request.urlopen, sleep=time.sleep, data_dir=None, only=None, skip_fresh=False):
     data_dir = Path(data_dir or DATA)
-    ok = 0
+    ok = failed = 0
+    today = datetime.now(KST).date().isoformat()
     for n, (key, cfg) in enumerate(MALLS.items()):
         if only and key not in only:
+            continue
+        out = data_dir / f"{key}.json"
+        if skip_fresh and is_fresh(out, today):
+            print(f"[{key}] 오늘 이미 모음 — 건너뜀")
+            ok += 1
             continue
         if n:
             sleep(3)
         try:
-            rows = cfg["parse"](cfg["fetch"](opener))
+            rows = fetch_rows(cfg, opener, sleep, key)
         except Exception as e:  # noqa: BLE001 — 한 몰의 실패가 다른 몰을 막지 않게
             print(f"[{key}] 실패 — 직전 자료 유지: {str(e)[:160]}")
+            failed += 1
             continue
         when = datetime.now(KST).replace(microsecond=0)
-        out = data_dir / f"{key}.json"
         obj = build(key, rows, load(out, {}), when)
         out.write_text(json.dumps(obj, ensure_ascii=False, indent=1), encoding="utf-8")
         hpath = data_dir / "price-history" / f"{key}.json"
@@ -224,8 +251,10 @@ def main(opener=urllib.request.urlopen, sleep=time.sleep, data_dir=None, only=No
         hpath.write_text(json.dumps(hist, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         ok += 1
         print(f"[{key}] {obj['meta']['itemCount']}개 저장")
-    return 0 if ok else 1
+    if not failed:
+        return 0
+    return 2 if ok else 1
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(skip_fresh="--skip-fresh" in sys.argv[1:]))
