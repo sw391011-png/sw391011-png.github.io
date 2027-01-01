@@ -1,5 +1,5 @@
 {
- "updatedAt": "2027-01-01T08:23:30+09:00",
+ "updatedAt": "2027-01-02T08:16:56+09:00",
  "mallCount": 4,
  "collected": [
   "cu",
@@ -32,7 +32,7 @@
    "key": "emart24",
    "label": "이마트24",
    "status": "ok",
-   "total": 107
+   "total": 190
   }
  ]
 }

@@ -1,104 +1,24 @@
 {
-  "checkedAt": "2027-01-02T06:45:10+09:00",
-  "sourceUpdatedAt": "2027-01-01T08:20:54+09:00",
+  "checkedAt": "2027-01-02T08:16:59+09:00",
+  "sourceUpdatedAt": "2027-01-02T08:15:18+09:00",
   "scope": "Mall snapshots. History counts positive list-price dates for currently priced items. Names grouped within mall. No buySignal inference.",
   "stats": {
     "failRate": null,
     "unknownRatio": null,
     "signalDistribution": null,
     "priceJumps": null,
-    "totalProducts": 3610,
+    "totalProducts": 3596,
     "malls": 25,
-    "pricedProducts": 3570,
-    "stalePrices": 3570,
-    "duplicateNames": 205,
+    "pricedProducts": 3555,
+    "stalePrices": 140,
+    "duplicateNames": 206,
     "finalCoverage": 0.0,
     "history7d": {
-      "atLeast7": 2448,
-      "under7": 1122
+      "atLeast7": 2545,
+      "under7": 1010
     }
   },
   "alerts": [
-    {
-      "code": "empty_or_outdated",
-      "mall": "daiso",
-      "updatedAt": "2027-01-01T08:08:32+09:00"
-    },
-    {
-      "code": "empty_or_outdated",
-      "mall": "naver",
-      "updatedAt": "2027-01-01T08:15:47+09:00"
-    },
-    {
-      "code": "empty_or_outdated",
-      "mall": "kakao",
-      "updatedAt": "2027-01-01T08:15:54+09:00"
-    },
-    {
-      "code": "empty_or_outdated",
-      "mall": "aliexpress",
-      "updatedAt": "2027-01-01T08:18:26+09:00"
-    },
-    {
-      "code": "empty_or_outdated",
-      "mall": "amazonus",
-      "updatedAt": "2027-01-01T08:18:42+09:00"
-    },
-    {
-      "code": "empty_or_outdated",
-      "mall": "amazonjp",
-      "updatedAt": "2027-01-01T08:19:09+09:00"
-    },
-    {
-      "code": "empty_or_outdated",
-      "mall": "oliveyoung",
-      "updatedAt": "2027-01-01T08:19:37+09:00"
-    },
-    {
-      "code": "empty_or_outdated",
-      "mall": "hwahae",
-      "updatedAt": "2027-01-01T08:19:39+09:00"
-    },
-    {
-      "code": "empty_or_outdated",
-      "mall": "costco",
-      "updatedAt": "2027-01-01T08:19:45+09:00"
-    },
-    {
-      "code": "empty_or_outdated",
-      "mall": "emart",
-      "updatedAt": "2027-01-01T08:19:53+09:00"
-    },
-    {
-      "code": "empty_or_outdated",
-      "mall": "nobrand",
-      "updatedAt": "2027-01-01T08:19:55+09:00"
-    },
-    {
-      "code": "empty_or_outdated",
-      "mall": "kurly",
-      "updatedAt": "2027-01-01T08:19:57+09:00"
-    },
-    {
-      "code": "empty_or_outdated",
-      "mall": "uniqlo",
-      "updatedAt": "2027-01-01T08:14:01+09:00"
-    },
-    {
-      "code": "empty_or_outdated",
-      "mall": "topten",
-      "updatedAt": "2027-01-01T08:15:30+09:00"
-    },
-    {
-      "code": "empty_or_outdated",
-      "mall": "musinsa",
-      "updatedAt": "2027-01-01T08:15:44+09:00"
-    },
-    {
-      "code": "empty_or_outdated",
-      "mall": "nike",
-      "updatedAt": "2027-01-01T08:20:00+09:00"
-    },
     {
       "code": "empty_or_outdated",
       "mall": "abcmart",
@@ -106,51 +26,16 @@
     },
     {
       "code": "empty_or_outdated",
-      "mall": "samsung",
-      "updatedAt": "2027-01-01T08:20:34+09:00"
-    },
-    {
-      "code": "empty_or_outdated",
-      "mall": "muji",
-      "updatedAt": "2027-01-01T08:20:38+09:00"
-    },
-    {
-      "code": "empty_or_outdated",
       "mall": "tenbyten",
       "updatedAt": "2027-01-01T12:59:18+09:00"
     },
     {
-      "code": "empty_or_outdated",
-      "mall": "hanssem",
-      "updatedAt": "2027-01-01T08:20:39+09:00"
-    },
-    {
-      "code": "empty_or_outdated",
-      "mall": "yes24",
-      "updatedAt": "2027-01-01T08:20:49+09:00"
-    },
-    {
-      "code": "empty_or_outdated",
-      "mall": "aladin",
-      "updatedAt": "2027-01-01T08:20:50+09:00"
-    },
-    {
-      "code": "empty_or_outdated",
-      "mall": "kia",
-      "updatedAt": "2027-01-01T08:20:53+09:00"
-    },
-    {
-      "code": "empty_or_outdated",
-      "mall": "hyundai",
-      "updatedAt": "2027-01-01T08:20:54+09:00"
-    },
-    {
       "code": "missing_today_price",
-      "count": 3570
+      "count": 140
     },
     {
       "code": "duplicate_names",
-      "count": 205
+      "count": 206
     },
     {
       "code": "unavailable_metrics",
@@ -164,11 +49,11 @@
   ],
   "samples": {
     "stalePrices": [
-      "daiso:1018036",
-      "daiso:1049659",
-      "daiso:1074155",
-      "daiso:1067210",
-      "daiso:1031649"
+      "abcmart:1010093362",
+      "abcmart:1010119183",
+      "abcmart:1010100839",
+      "abcmart:1010093902",
+      "abcmart:1010110440"
     ],
     "duplicateNames": [
       {
