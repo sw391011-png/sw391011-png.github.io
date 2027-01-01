@@ -75,12 +75,71 @@ async function check(browser, width, height) {
     throw e;
   } finally { await context.close(); }
 }
+
+async function checkShoppingStart(browser, width, height) {
+  const context = await browser.newContext({ viewport: { width, height }, serviceWorkers: 'block' });
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  await page.route('**/*', route => route.request().url().startsWith(base + '/') ? route.continue() : route.abort());
+  try {
+    await page.goto(base + '/rankingking/?notrack=1#m=daiso', { waitUntil: 'domcontentloaded' });
+    const nav = page.locator('#rkShoppingStart');
+    await nav.waitFor({ state: 'visible' });
+    await page.locator('#cards .card').first().waitFor({ state: 'visible' });
+    const geometry = await page.evaluate(() => ({
+      overflow: document.documentElement.scrollWidth > innerWidth + 1,
+      firstTop: document.querySelector('#cards .card').getBoundingClientRect().top,
+      tiles: [...document.querySelectorAll('.rks-tile')].filter(x => !x.hidden).map(x => x.getBoundingClientRect().height)
+    }));
+    assert(!geometry.overflow, 'Shopping start overflow');
+    assert(geometry.firstTop < height, 'First product no longer fits in initial viewport');
+    assert(geometry.tiles.length >= 3 && geometry.tiles.every(h => h >= 44), 'Touch targets too small');
+    for (const [action, route] of [['popular','/rankingking/total.html'],['drops','/rankingking/drops/'],['compare','/rankingking/compare/'],['history','/rankingking/item/']]) {
+      const href = await nav.locator('[data-rks-action="' + action + '"]').getAttribute('href');
+      assert.equal(new URL(href, page.url()).pathname, route);
+      assert((await fetch(base + route)).ok, 'Missing destination: ' + route);
+    }
+    // Stub only analytics at the app boundary; test no real metrics or outbound data.
+    await page.evaluate(() => {
+      window.precheckTestEvents = [];
+      window.rkTrack = (event, detail) => window.precheckTestEvents.push([event, detail]);
+    });
+    for (const [mode, panel] of [['coupon','#couponPanel'],['event','#eventPanel']]) {
+      const link = nav.locator('[data-rks-action="' + mode + '"]');
+      const button = page.locator('button[data-mode="' + mode + '"]');
+      if (await button.isVisible()) {
+        await link.waitFor({ state: 'visible' });
+        await link.click();
+        await page.locator(panel).waitFor({ state: 'visible' });
+        await nav.waitFor({ state: 'hidden' });
+        assert(await page.evaluate(mode => window.precheckTestEvents.some(([event, detail]) => event === 'shopping_precheck_click' && detail.destination === mode), mode));
+        await page.locator('button[data-mode="rank"]').click();
+        await nav.waitFor({ state: 'visible' });
+      } else {
+        await link.waitFor({ state: 'hidden' });
+      }
+    }
+    await page.locator('#searchBtn').click();
+    await page.locator('#searchRow').waitFor({ state: 'visible' });
+    await nav.waitFor({ state: 'hidden' });
+    await page.locator('#searchBtn').click();
+    await nav.waitFor({ state: 'visible' });
+    await page.screenshot({ path: path.join(out, width + '-shopping-start.png') });
+    assert.equal(errors.length, 0, 'Shopping start browser errors: ' + errors.join('; '));
+    console.log(width + 'px shopping-start passed ' + JSON.stringify(geometry));
+  } finally { await context.close(); }
+}
+
 (async () => {
   fs.mkdirSync(out, { recursive: true });
   let browser;
   try {
     await ready();
     browser = await chromium.launch({ headless: true, channel: 'chrome', args: ['--no-sandbox'] });
+    await checkShoppingStart(browser, 320, 844);
+    await checkShoppingStart(browser, 390, 844);
+    await checkShoppingStart(browser, 1280, 900);
     await check(browser, 390, 844);
     await check(browser, 1280, 900);
   } finally {

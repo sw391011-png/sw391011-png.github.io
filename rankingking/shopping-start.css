@@ -1,0 +1,20 @@
+/* 쇼핑 전 확인 길잡이 — 기존 모바일 첫 상품 가시성과 색상 유지 */
+.rk-shopping-start{margin:10px 16px 12px;padding:10px 12px 9px;background:var(--surface,#fff);border:1px solid var(--line-strong,#e1e1e5);border-radius:var(--radius,12px)}
+.rk-shopping-start .rks-heading{display:flex;align-items:baseline;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;margin-bottom:8px}
+.rk-shopping-start .rks-heading h2{font-size:16px;line-height:1.25;letter-spacing:-.04em}
+.rk-shopping-start .rks-heading>span{font-size:12px;color:var(--muted,#71717a)}
+.rk-shopping-start .rks-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.rk-shopping-start .rks-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:58px;padding:5px 1px;border:1px solid var(--line,#ececef);border-radius:8px;background:var(--bg,#fafafa);text-align:center;color:var(--text,#111113);min-width:0}
+.rk-shopping-start .rks-tile .rks-icon{font-size:16px;line-height:1.15}
+.rk-shopping-start .rks-tile b{font-size:13px;line-height:1.25;white-space:nowrap}
+.rk-shopping-start .rks-tile small{font-size:11px;color:var(--text-2,#3f3f46);line-height:1.25}
+.rk-shopping-start .rks-tile:hover,.rk-shopping-start .rks-tile:focus-visible{border-color:var(--accent,#3157e8);background:var(--accent-soft,#eef2ff)}
+.rk-shopping-start a:focus-visible{outline:2px solid var(--accent,#3157e8);outline-offset:2px}
+.rk-shopping-start .rks-more{display:flex;flex-wrap:wrap;align-items:center;gap:2px 9px;font-size:12px;color:var(--muted,#71717a)}
+.rk-shopping-start .rks-more a{color:var(--accent,#3157e8);display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:2px}
+.rk-shopping-start .rks-note{margin-left:auto}
+body.mode-rising .rk-shopping-start,body.mode-wish .rk-shopping-start,body.mode-coupon .rk-shopping-start,body.mode-event .rk-shopping-start{display:none!important}
+.appbar:has(#searchRow:not([hidden])) + main .rk-shopping-start{display:none!important}
+.rk-shopping-start [hidden]{display:none!important}
+@media(max-width:600px){.rk-shopping-start{margin:8px 12px;padding:8px 9px 4px}.rk-shopping-start .rks-tile small{display:none}.rk-shopping-start .rks-tile{min-height:46px}.rk-shopping-start .rks-heading{margin-bottom:7px}.rk-shopping-start .rks-note{font-size:11px;margin-left:auto}.rk-shopping-start .rks-more a{min-height:44px}}
+@media(max-width:340px){.rk-shopping-start .rks-heading>span{display:none}.rk-shopping-start .rks-grid{gap:4px}.rk-shopping-start .rks-tile b{font-size:12px}.rk-shopping-start .rks-more{gap:2px 5px}.rk-shopping-start .rks-note{flex-basis:100%;margin-left:0}}
