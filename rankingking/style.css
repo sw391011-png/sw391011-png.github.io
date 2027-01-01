@@ -1388,3 +1388,23 @@ body.mode-rising .other-firsts,body.mode-wish .other-firsts,body.mode-coupon .ot
 .rk-sc-foot{margin:14px 0 0;font-size:13px;font-weight:800;color:#3157E8;text-align:center;line-height:1.5}
 .rk-sc-foot small{display:block;font-size:9.5px;font-weight:600;color:#71717A;letter-spacing:-.01em}
 #rkCpCardModal .rk-sc-img{display:block;width:400px;max-width:100%;height:auto;border-radius:18px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+
+/* Detail growth — same-category discovery and observed-price summary. */
+.growth-price{margin:10px 20px 0;padding:13px 14px;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);min-width:0}
+.growth-price h3{font-size:14px;font-weight:750;margin-bottom:5px;color:var(--text)}
+.growth-price-text{font-weight:700;font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+.growth-basis{font-size:12px;line-height:1.55;color:var(--muted);overflow-wrap:anywhere;margin:5px 0 0}
+.growth-jump{display:inline-flex;min-height:44px;align-items:center;border:0;background:transparent;padding:0 5px 0 0;color:var(--accent);font-weight:700;font-size:13px;margin-top:3px}
+.growth-related-list{display:grid;gap:6px;margin-top:9px}
+.growth-related-item{width:100%;display:grid;grid-template-columns:52px minmax(0,1fr) 16px;gap:10px;align-items:center;text-align:left;padding:9px 10px;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);min-width:0;min-height:72px}
+.growth-related-item:hover{border-color:var(--accent)}
+.growth-related-item:focus-visible,.growth-jump:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.growth-thumb{width:52px;height:52px;background:var(--image);border-radius:8px;display:grid;place-items:center;overflow:hidden}
+.growth-thumb img{display:block;width:100%;height:100%;object-fit:contain}
+.growth-related-info{min-width:0;display:grid;gap:4px}
+.growth-name{font-size:13px;font-weight:650;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.4;overflow-wrap:anywhere}
+.growth-price-line{display:flex;gap:6px 9px;align-items:baseline;flex-wrap:wrap}
+.growth-price-line b{font-size:13px;color:var(--text);font-variant-numeric:tabular-nums}
+.growth-price-line small{font-size:11px;color:var(--muted)}
+.growth-arrow{font-size:22px;color:var(--muted)}
+@media(max-width:360px){.growth-related-item{grid-template-columns:44px minmax(0,1fr) 12px;gap:7px;padding:8px}.growth-thumb{width:44px;height:44px}}

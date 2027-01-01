@@ -85,6 +85,9 @@
     var days = day ? dayNum(day) - dayNum(today) : null;
     if (n.closed || (dl && now.getTime() >= dl.getTime()) || (days != null && days < 0))
       return { status: "expired", label: "마감", cls: "d-over", days: null };
+    /* 연도 예산 사업(programEnd)은 사업 기간이 끝나면 새해 공고가 나올 때까지 마감으로 봅니다. */
+    if (n.programEnd && dayNum(today) > dayNum(n.programEnd))
+      return { status: "expired", label: "사업 기간 종료", cls: "d-over", days: null };
     if (n.start && now.getTime() < new Date(n.start).getTime())
       return { status: "upcoming", label: "접수 예정", cls: "d-normal", days: null };
     if (n.budgetLimited || /예산\s*소진|선착순/.test(n.deadlineNote || ""))
@@ -289,11 +292,15 @@
 
     var urgent = open.filter(function (n) { return n.deadline; }).sort(function (a,b) { return urgencyKey(a)-urgencyKey(b); }).slice(0, 4);
     $("#urgentCount").textContent = open.filter(function (n) { var d = ddayInfo(n); return d.days != null && d.days <= 7; }).length;
-    $("#urgentList").innerHTML = urgent.map(function (n) {
+    $("#urgentList").innerHTML = urgent.length ? urgent.map(function (n) {
       var d = ddayInfo(n);
       var cls = d.cls === "d-hot" ? "" : (d.cls === "d-soon" ? " soon" : " open");
       return '<li><button type="button" class="bu-item" data-open="' + n.id + '"><span class="bu-dday' + cls + '">' + d.label + '</span><span class="bu-name">' + esc(n.title) + '</span></button></li>';
-    }).join("");
+    }).join("") :
+      /* 마감일이 잡힌 접수 중 공고가 없을 때(연말·연초): 빈 칸 대신 다음에 볼 곳을 안내 */
+      '<li class="bu-empty">지금은 마감일이 정해진 접수 중 공고가 없어요. 새해 지원사업 공고는 ' +
+      '<a href="https://www.bizinfo.go.kr/" target="_blank" rel="noopener noreferrer">기업마당</a>과 ' +
+      '<a href="https://www.sbiz24.kr/" target="_blank" rel="noopener noreferrer">소상공인24</a>에 차례로 올라와요.</li>';
 
     var f = noticeById("voucher-2026");
     if (f) {

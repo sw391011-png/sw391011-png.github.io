@@ -6395,15 +6395,17 @@ def home():
     path = "sitemap.xml"
     ns = "http://www.sitemaps.org/schemas/sitemap/0.9"
     ET.register_namespace("", ns)
-    paths = ["", "en/", "ja/", "total.html", "ott.html", "coffee.html", "guide.html", "privacy.html", "seller.html",
+    # en/·ja/(번역 소개)·test/·test/pick.html(쇼핑 성향 테스트)은 설명 글이 짧아 애드센스·검색에서
+    # 얇은 페이지로 보일 수 있다(2027-01-01). 페이지는 그대로 두고 noindex, follow 를 달아 사이트맵에서 뺀다.
+    paths = ["", "total.html", "ott.html", "coffee.html", "guide.html", "privacy.html", "seller.html",
              "daiso-storage.html", "market-notes.html",
-             "daiso-code/", "daiso-category/", "car-rank/", "daily-top1/", "daiso-checklist/", "test/", "test/pick.html", "gift/"]
+             "daiso-code/", "daiso-category/", "car-rank/", "daily-top1/", "daiso-checklist/", "gift/"]
     # 품번 검색·카테고리 1등·국산차 순위·날짜별 1등·매장 체크리스트는 data/*.json 을 브라우저에서 읽는
     # 손으로 만든 페이지다. 매일 다시 만드는 sitemap 에서 빠지지 않게 여기에 적고,
     # lastmod 는 원자료 갱신일을 쓴다.
     new_pages_day = str(data("index").get("updatedAt") or "")[:10]
     if new_pages_day:
-        for _np in ("en/", "ja/", "daiso-code/", "daiso-category/", "car-rank/", "daily-top1/", "daiso-checklist/", "test/", "test/pick.html", "gift/"):
+        for _np in ("daiso-code/", "daiso-category/", "car-rank/", "daily-top1/", "daiso-checklist/", "gift/"):
             LAST_MOD.setdefault(_np, new_pages_day)
     paths += GIFT_PATHS   # 🎁 예산별 선물 추천 5장(상품이 충분해 색인하는 페이지만)
     paths += TOP10_PATHS  # 🔟 몰별 인기템 TOP 10, 다이소 가격대별, 모아 보기(top10/)
@@ -6415,7 +6417,9 @@ def home():
     paths += sorted((f"weekly/{p.name}" for p in (ROOT / "weekly").glob("*-W*.html")
                      if f"weekly/{p.name}" not in OUTPUT), reverse=True)
     paths += [p for p in OUTPUT if p.startswith("weekly/") and p not in ("weekly/", SHARE_PATH)]
-    paths += sorted((p for p in OUTPUT if p.startswith(build_growth.REPORT_DIR + "/")), reverse=False)
+    # report/ 목록 페이지는 링크 모음뿐이라 noindex(build_growth.report_index). 월간 결산 본문만 넣는다.
+    paths += sorted((p for p in OUTPUT if p.startswith(build_growth.REPORT_DIR + "/")
+                     and p != build_growth.REPORT_DIR + "/"), reverse=False)
     paths += sorted((f"{build_growth.REPORT_DIR}/monthly/{p.name}" for p in (ROOT / build_growth.REPORT_DIR / "monthly").glob("*.html")
                      if f"{build_growth.REPORT_DIR}/monthly/{p.name}" not in OUTPUT), reverse=True)
     paths.append("archive/")

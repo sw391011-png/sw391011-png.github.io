@@ -525,3 +525,7 @@ summary{min-height:44px}
 .action-tool input[type=checkbox]{width:22px;height:22px}
 .vr-add{min-height:44px}
 .mode-tab,.tab,a[role="tab"],button[role="tab"]{min-width:44px}
+
+/* 마감 임박 목록이 비었을 때 안내 (2026-12-31) */
+.bu-list .bu-empty{padding:8px; font-size:.9rem; line-height:1.5; color:var(--muted, #5b6474)}
+.bu-list .bu-empty a{color:inherit; text-decoration:underline; text-underline-offset:2px}

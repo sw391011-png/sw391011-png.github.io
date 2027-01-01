@@ -154,6 +154,26 @@
     });
   }
 
+  /* 최근에 쓴 도구 (이 기기에만 저장, 서버로 보내지 않음) — 홈 화면 '최근에 쓴 도구'에서 씁니다.
+     도구 첫 화면(/도구/)만 최대 6개 기억합니다. 지우기: 홈의 '지우기' 또는 localStorage.recent_tools 삭제 */
+  function rememberRecent() {
+    try {
+      var raw = (location.pathname || "/").split("/").filter(Boolean);
+      if (!raw.length || /\.html?$/i.test(raw[0])) return;
+      var site = raw[0].toLowerCase();
+      if (!/^[a-z0-9-]{2,40}$/.test(site) || site === "hub" || site === "docs") return;
+      var path = "/" + site + "/";
+      var l = window.localStorage;
+      var list = [];
+      try { list = JSON.parse(l.getItem("recent_tools") || "[]"); } catch (e) { list = []; }
+      if (!Array.isArray(list)) list = [];
+      list = list.filter(function (x) { return x && x.p !== path; });
+      list.unshift({ p: path, t: Date.now() });
+      l.setItem("recent_tools", JSON.stringify(list.slice(0, 6)));
+    } catch (e) { /* 저장소를 못 쓰면 건너뜀 */ }
+  }
+  rememberRecent();
+
   if (disabled()) return;
   loadGA();
   /* 화면 표시를 막지 않도록 load 이후에 한 번만 보냅니다. */

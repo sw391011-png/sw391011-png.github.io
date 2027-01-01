@@ -1,41 +1,27 @@
 {
-  "checkedAt": "2026-12-31T08:37:04+09:00",
-  "sourceUpdatedAt": "2026-12-31T08:09:58+09:00",
+  "checkedAt": "2027-01-01T16:25:18+09:00",
+  "sourceUpdatedAt": "2027-01-01T08:20:54+09:00",
   "scope": "Mall snapshots. History counts positive list-price dates for currently priced items. Names grouped within mall. No buySignal inference.",
   "stats": {
     "failRate": null,
     "unknownRatio": null,
     "signalDistribution": null,
     "priceJumps": null,
-    "totalProducts": 3581,
+    "totalProducts": 3610,
     "malls": 25,
-    "pricedProducts": 3550,
-    "stalePrices": 140,
-    "duplicateNames": 200,
+    "pricedProducts": 3570,
+    "stalePrices": 0,
+    "duplicateNames": 205,
     "finalCoverage": 0.0,
     "history7d": {
-      "atLeast7": 2458,
-      "under7": 1092
+      "atLeast7": 2448,
+      "under7": 1122
     }
   },
   "alerts": [
     {
-      "code": "empty_or_outdated",
-      "mall": "abcmart",
-      "updatedAt": "2026-12-30T09:09:02+09:00"
-    },
-    {
-      "code": "empty_or_outdated",
-      "mall": "tenbyten",
-      "updatedAt": "2026-12-30T09:08:56+09:00"
-    },
-    {
-      "code": "missing_today_price",
-      "count": 140
-    },
-    {
       "code": "duplicate_names",
-      "count": 200
+      "count": 205
     },
     {
       "code": "unavailable_metrics",
@@ -48,37 +34,31 @@
     }
   ],
   "samples": {
-    "stalePrices": [
-      "abcmart:1010093362",
-      "abcmart:1010093902",
-      "abcmart:1010095040",
-      "abcmart:1010094728",
-      "abcmart:1010107222"
-    ],
+    "stalePrices": [],
     "duplicateNames": [
-      {
-        "mall": "daiso",
-        "name": "불소 코팅 튀김팬 24cm",
-        "count": 2
-      },
-      {
-        "mall": "naver",
-        "name": "[불스원] 울트라 매직그립 스프레이 체인 스노우체인",
-        "count": 2
-      },
       {
         "mall": "naver",
         "name": "주영엔에스 관절엔 콘드로이친 1200 소연골 유래",
         "count": 2
       },
       {
-        "mall": "naver",
-        "name": "껍질째 착즙한 당근주스 [100% nfc 착즙] 보넬드 아이엠",
+        "mall": "aliexpress",
+        "name": "abbree cs 전술 안테나 sma-암 듀얼 밴드 vhf uhf 144/430mhz 접이식 워키토키 baofeng uv-21 uv-5r quansheng k5",
         "count": 2
       },
       {
         "mall": "aliexpress",
-        "name": "abbree cs 전술 안테나 sma-암 듀얼 밴드 vhf uhf 144/430mhz 접이식 워키토키 baofeng uv-21 uv-5r quansheng k5",
+        "name": "bm310 소형 휴대 전화 잠금 해제 블루투스 이어폰 전화 저 방사선 자동 통화 녹음 듀얼 sim 소형 휴대 전화",
+        "count": 3
+      },
+      {
+        "mall": "aliexpress",
+        "name": "quansheng uv-k5 워키토키 안테나, na-771 sma-f uhf vhf, 136 ~ 174 mhz, 400 ~ 470mhz, 양방향 raido talki, baofeng uv-5r",
+        "count": 2
+      },
+      {
+        "mall": "aliexpress",
+        "name": "servo b25 버튼 미니 휴대 전화 2 sim 대기 bluetooth 다이얼링 서라운드 착용 블랙리스트 스포츠용 최소형 백업 핸드폰",
         "count": 2
       }
     ],

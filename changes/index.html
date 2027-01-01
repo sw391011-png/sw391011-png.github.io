@@ -748,6 +748,16 @@ const CHANGES = [
   }
 ];
 
+/* 시행일이 지난 '시행 예정' 항목은 한국 날짜 기준으로 자동으로 '시행 완료'로 바꿉니다. */
+(function(){
+  const todayKST = new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+  CHANGES.forEach(c=>{
+    if (c.status==="plan" && /^\d{4}-\d{2}-\d{2}$/.test(c.effective) && c.effective<=todayKST){
+      c.status="done"; c.statusText="시행 완료";
+    }
+  });
+})();
+
 const TARGETS = [
   {svc:"넷플릭스", cat:"OTT", url:"help.netflix.com/legal/termsofuse", mode:"auto", note:"help 고객센터 경로만 허용"},
   {svc:"유튜브 프리미엄", cat:"OTT", url:"support.google.com/youtube/answer/6308278", mode:"auto", note:"/t/terms는 Disallow, 고객센터 허용"},

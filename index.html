@@ -66,6 +66,13 @@
   .chip:hover{border-color:#9ca3af}
   .chip[aria-pressed="true"]{background:#111827;color:#fff;border-color:#111827}
   .chip small{font-weight:600;opacity:.75;margin-left:4px}
+  .recent{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 14px}
+  .recent[hidden]{display:none}
+  .recent h2{font-size:14px;margin:0 4px 0 0}
+  .recent-list{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}
+  .recent-list a{display:inline-flex;align-items:center;min-height:40px;padding:8px 13px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink);font-size:13.5px;font-weight:700}
+  .recent-list a:hover{border-color:#9ca3af;text-decoration:none}
+  .recent-clear{min-height:40px;padding:8px 10px;border:0;background:transparent;color:inherit;opacity:.7;font:inherit;font-size:13px;text-decoration:underline;cursor:pointer}
   .top5{list-style:none;margin:0;padding:0;display:grid;gap:6px;counter-reset:t5}
   .top5 li{counter-increment:t5}
   .top5 a{display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;color:inherit;background:#f8fafc}
@@ -108,12 +115,17 @@
 <main class="wrap">
 <nav class="chips" id="catChips" aria-label="분류 바로 가기"></nav>
 <p class="result-count" id="resultCount" role="status" aria-live="polite" hidden></p>
+<div class="recent" id="recentBox" hidden>
+<h2 id="recentTitle">최근에 쓴 도구</h2>
+<ul class="recent-list" id="recentList" aria-labelledby="recentTitle"></ul>
+<button type="button" class="recent-clear" id="recentClear">지우기</button>
+</div>
 <div class="card" id="top5Card">
 <h2>🔥 많이 찾는 도구 TOP 5</h2>
 <ol class="top5" id="top5">
 <li data-keywords="쇼핑 순위 랭킹 다이소 올리브영 무신사 코스트코 쿠팡 최저가 인기 가격"><a href="/rankingking/"><strong>랭킹킹</strong> <span>다이소·올리브영 등 쇼핑몰 인기 순위</span></a></li>
-<li data-keywords="로또 번호 추첨기 645 통계 회차"><a href="/lotto/"><strong>로또 번호 추첨기</strong> <span>1~1255회 통계와 추첨</span></a></li>
-<li data-keywords="연말정산 13월의월급 환급 세액공제 소득공제 세금 12월"><a href="/yearend/"><strong>13월의 월급 (연말정산)</strong> <span>12월에 더 돌려받는 법</span></a></li>
+<li data-keywords="로또 번호 추첨기 645 통계 회차"><a href="/lotto/"><strong>로또 번호 추첨기</strong> <span>역대 전 회차 통계와 추첨</span></a></li>
+<li data-keywords="연말정산 13월의월급 환급 세액공제 소득공제 세금 12월"><a href="/yearend/"><strong>13월의 월급 (연말정산)</strong> <span>예상 환급액과 빠진 공제 찾기</span></a></li>
 <li data-keywords="실업급여 구직급여 실업수당 퇴직 고용보험 수급"><a href="/job-benefit/"><strong>실업급여 계산기</strong> <span>2027년 기준 예상 지급액</span></a></li>
 <li data-keywords="번아웃 스트레스 수면 부족 호흡 테스트"><a href="/burnout/"><strong>번아웃·수면 진단</strong> <span>20초 자기점검과 1분 회복 호흡</span></a></li>
 </ol>
@@ -131,7 +143,7 @@
 </ul></section>
 <section aria-labelledby="g1"><h2 id="g1">돈·세금 계산</h2><ul class="list">
 <li data-keywords="실업급여 구직급여 실업수당 퇴직 고용보험 수급"><a href="/job-benefit/"><strong>실업급여 계산기</strong><span>1일 구직급여, 받는 날 수, 총액을 2027년 기준으로 계산해요.</span></a></li>
-<li data-keywords="연말정산 13월의월급 환급 세액공제 소득공제 세금 12월"><a href="/yearend/"><strong>13월의 월급 (연말정산)</strong><span>12월에 무엇을 더 하면 연말정산 환급이 늘어나는지 계산해요.</span></a></li>
+<li data-keywords="연말정산 13월의월급 환급 세액공제 소득공제 세금 12월"><a href="/yearend/"><strong>13월의 월급 (연말정산)</strong><span>연말정산 예상 환급액을 계산하고, 시기에 맞춰 더 받을 수 있는 공제를 알려 줘요.</span></a></li>
 <li data-keywords="지원금 정부지원 지자체 보조금 사업장 소상공인 창업"><a href="/grant-radar/"><strong>지원금 레이더 PRO</strong><span>내 사업장이 받을 수 있는 정부·지자체 지원사업 찾기</span></a></li>
 <li data-keywords="청년농 청년농업인 귀농 영농정착지원금 후계농 농사 농업 창업 농지 스마트팜"><a href="/young-farmer/"><strong>청년농 되기</strong><span>청년농업인 지원금·자금·농지 정리와 1분 자격 점검</span></a></li>
 <li data-keywords="대출 이자 원리금 금리 상환 계산 중도상환 수수료 체증식 DSR 한도"><a href="/loan-interest/"><strong>대출이자 계산기</strong><span>4가지 상환방식 비교 · 중도상환·금리변동·수수료 · DSR 한도</span></a></li>
@@ -188,7 +200,7 @@
 <section class="card editorial" aria-labelledby="guidePick">
 <h2 id="guidePick">자주 쓰는 도구, 이렇게 써 보세요</h2>
 <div class="guide-grid">
-<div class="guide"><h3>13월의 월급 (연말정산)</h3><p>12월에 남은 카드·연금·의료비를 다시 계산해 보는 도구예요. 총급여를 넣으면 소득공제·세액공제를 어디까지 채워야 환급이 늘어나는지 보여 줘요. 저소득 구간에서는 연금저축을 꽉 채우면 세액공제가 남아 손해일 수 있으니, 도구가 알려 주는 유효 상한을 먼저 확인하세요.</p><a href="/yearend/">연말정산 계산기 열기 →</a></div>
+<div class="guide"><h3>13월의 월급 (연말정산)</h3><p>총급여와 카드·연금·의료비를 넣어 연말정산 환급액을 미리 계산해 보는 도구예요. 12월에는 공제를 어디까지 채워야 환급이 늘어나는지, 1~2월에는 간소화 자료에 빠진 공제가 무엇인지 보여 줘요. 저소득 구간에서는 연금저축을 꽉 채우면 세액공제가 남아 손해일 수 있으니, 도구가 알려 주는 유효 상한을 먼저 확인하세요.</p><a href="/yearend/">연말정산 계산기 열기 →</a></div>
 <div class="guide"><h3>실업급여 계산기</h3><p>퇴직 전 평균임금과 근로일수·나이·장애 여부를 넣으면 1일 구직급여, 받는 날 수, 전체 예상액을 2027년 기준으로 계산해요. 퇴직 다음 날부터 12개월 안에 신청해야 하니, 금액이 잘 나왔더라도 관할 고용센터 상담은 한 번 받아 보세요.</p><a href="/job-benefit/">실업급여 계산기 열기 →</a></div>
 <div class="guide"><h3>전기요금·난방비 계산기</h3><p>온풍기·전기장판·히터를 하루 몇 시간 쓰는지 넣으면 누진제 구간까지 반영해 다음 달 전기요금을 가늠해 볼 수 있어요. 전기요금은 사용량 구간에 따라 단가가 뛰니, 같은 사용량이라도 난방 기기를 바꾸면 차이가 커요.</p><a href="/heating-bill/">전기요금·난방비 계산기 열기 →</a></div>
 <div class="guide"><h3>랭킹킹 (쇼핑몰 인기 순위)</h3><p>19개 쇼핑몰과 자동차 2개 브랜드의 공개 인기 순위를 한 화면에 모아 매일 갱신해요. 순위가 높다고 무조건 싼 건 아니니, 상품별 가격 기록과 '기록 중 최저가' 표시를 같이 보고 판단하세요.</p><a href="/rankingking/">랭킹킹 열기 →</a></div>
@@ -286,10 +298,32 @@
   clearBtn.addEventListener('click', function(){ q.value=''; apply(); q.focus(); });
   apply();
 
+  /* 최근에 쓴 도구 — visit.js가 이 기기 localStorage('recent_tools')에만 남긴 주소 중 이 목록에 있는 도구만 보여 줌 */
+  (function(){
+    var box = document.getElementById('recentBox'), ul = document.getElementById('recentList');
+    if (!box || !ul) return;
+    var names = {};
+    allLinks.forEach(function(li){ var a = li.querySelector('a'); var st = a && a.querySelector('strong'); if (a && st && !names[a.getAttribute('href')]) names[a.getAttribute('href')] = st.textContent.trim(); });
+    var list = [];
+    try { list = JSON.parse(localStorage.getItem('recent_tools') || '[]'); } catch(e) { list = []; }
+    if (!Array.isArray(list)) list = [];
+    list = list.filter(function(x){ return x && typeof x.p === 'string' && names[x.p]; }).slice(0, 5);
+    if (!list.length) return;
+    list.forEach(function(x){
+      var li = document.createElement('li'), a = document.createElement('a');
+      a.href = x.p; a.textContent = names[x.p]; li.appendChild(a); ul.appendChild(li);
+    });
+    box.hidden = false;
+    document.getElementById('recentClear').addEventListener('click', function(){
+      try { localStorage.removeItem('recent_tools'); } catch(e) {}
+      box.hidden = true; q.focus();
+    });
+  })();
+
   /* 많이 찾는 도구 TOP 5 — 방문 집계(익명)가 있으면 누적 조회순으로 다시 정렬. 실패하면 기본 목록 유지 */
   try {
     if (navigator.webdriver || /^(localhost|127\.)/.test(location.hostname)) return;
-    var TOP = [['daiso','/rankingking/','랭킹킹','다이소·올리브영 등 쇼핑몰 인기 순위'],['lotto','/lotto/','로또 번호 추첨기','1~1255회 통계와 추첨'],['yearend','/yearend/','13월의 월급 (연말정산)','12월에 더 돌려받는 법'],['job-benefit','/job-benefit/','실업급여 계산기','2027년 기준 예상 지급액'],['burnout','/burnout/','번아웃·수면 진단','20초 자기점검과 1분 회복 호흡'],['heating-bill','/heating-bill/','전기요금·난방비 계산기','누진제로 보는 난방 전기요금'],['cheongyak','/cheongyak/','청약 계산기','가점·특별공급·대출 자격'],['money','/money/','돈샘체크','새는 고정비 찾기'],['medcheck','/medcheck/','약체크','영양제·약 성분 중복'],['brain','/brain/','오늘 내 뇌 상태','30초 컨디션 체크']];
+    var TOP = [['daiso','/rankingking/','랭킹킹','다이소·올리브영 등 쇼핑몰 인기 순위'],['lotto','/lotto/','로또 번호 추첨기','역대 전 회차 통계와 추첨'],['yearend','/yearend/','13월의 월급 (연말정산)','예상 환급액과 빠진 공제 찾기'],['job-benefit','/job-benefit/','실업급여 계산기','2027년 기준 예상 지급액'],['burnout','/burnout/','번아웃·수면 진단','20초 자기점검과 1분 회복 호흡'],['heating-bill','/heating-bill/','전기요금·난방비 계산기','누진제로 보는 난방 전기요금'],['cheongyak','/cheongyak/','청약 계산기','가점·특별공급·대출 자격'],['money','/money/','돈샘체크','새는 고정비 찾기'],['medcheck','/medcheck/','약체크','영양제·약 성분 중복'],['brain','/brain/','오늘 내 뇌 상태','30초 컨디션 체크']];
     var sites = TOP.map(function(t){return t[0];});
     fetch('https://tzhbjhojehlomjwqyufi.supabase.co/rest/v1/rpc/get_hub_visit_stats',{method:'POST',cache:'no-store',headers:{'apikey':'sb_publishable_pirg3EnA1JhTNSN9CVRE7g_MhNz2Niu','Authorization':'Bearer sb_publishable_pirg3EnA1JhTNSN9CVRE7g_MhNz2Niu','Content-Type':'application/json'},body:JSON.stringify({p_sites:sites})}).then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
       if (!d || !Array.isArray(d.sites)) return;
