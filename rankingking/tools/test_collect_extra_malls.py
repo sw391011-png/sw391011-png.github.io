@@ -92,7 +92,7 @@ class ExtraMallsTest(unittest.TestCase):
     def test_one_mall_failing_keeps_previous_and_other_still_saves(self):
         cm.main(opener=opener(), sleep=lambda s: None, data_dir=self.dir)
         before = (self.dir / "abcmart.json").read_text()
-        self.assertEqual(cm.main(opener=opener(fail={"abcmart"}), sleep=lambda s: None, data_dir=self.dir), 0)
+        self.assertEqual(cm.main(opener=opener(fail={"abcmart"}), sleep=lambda s: None, data_dir=self.dir), 2)
         self.assertEqual((self.dir / "abcmart.json").read_text(), before)
         t = self.read("tenbyten")
         self.assertEqual(t["tabs"]["best"]["items"][0]["delta"], 0)
@@ -101,6 +101,37 @@ class ExtraMallsTest(unittest.TestCase):
         self.assertEqual(cm.main(opener=opener(fail={"abcmart", "tenbyten"}), sleep=lambda s: None,
                                  data_dir=self.dir), 1)
         self.assertFalse((self.dir / "tenbyten.json").exists())
+
+    def test_retries_after_timeout(self):
+        calls, waits = {"abcmart": 0}, []
+        base = opener()
+
+        def flaky(req, timeout=0):
+            if "a-rt.com" in req.full_url:
+                calls["abcmart"] += 1
+                if calls["abcmart"] < 3:
+                    raise OSError("<urlopen error timed out>")
+            return base(req, timeout)
+
+        self.assertEqual(cm.main(opener=flaky, sleep=waits.append, data_dir=self.dir), 0)
+        self.assertEqual(calls["abcmart"], 3)
+        self.assertEqual(self.read("abcmart")["meta"]["itemCount"], 2)
+        self.assertIn(cm.RETRY_WAIT, waits)
+
+    def test_gives_up_after_tries(self):
+        self.assertEqual(cm.main(opener=opener(fail={"abcmart"}), sleep=lambda s: None, data_dir=self.dir), 2)
+        self.assertFalse((self.dir / "abcmart.json").exists())
+
+    def test_skip_fresh_skips_today_but_collects_stale(self):
+        cm.main(opener=opener(), sleep=lambda s: None, data_dir=self.dir)
+        old = self.read("tenbyten")
+        old["meta"]["updatedAt"] = "2000-01-01T08:40:00+09:00"
+        (self.dir / "tenbyten.json").write_text(json.dumps(old))
+        before_abc = (self.dir / "abcmart.json").read_text()
+        self.assertEqual(cm.main(opener=opener(fail={"abcmart"}), sleep=lambda s: None, data_dir=self.dir,
+                                 skip_fresh=True), 0)
+        self.assertEqual((self.dir / "abcmart.json").read_text(), before_abc)
+        self.assertNotEqual(self.read("tenbyten")["meta"]["updatedAt"][:4], "2000")
 
     def test_empty_lists_are_failures(self):
         with self.assertRaises(ValueError):
