@@ -28,6 +28,7 @@ UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Sa
 
 TENBYTEN_API = "https://gateway.10x10.co.kr/exhibition/api/v2/home/best"
 TENBYTEN_PAGE = "https://www.10x10.co.kr/best-ranking/"
+TENBYTEN_TOP = 100          # 베스트 응답은 500개까지 오지만 상위 100개만 둔다
 ABC_LIST = "https://abcmart.a-rt.com/display/ranking/list"
 ABC_PAGE = "https://abcmart.a-rt.com/display/ranking/main?searchChnnlNo=10001&tabGbn=R&searchType=V&rowsPerPage=40"
 
@@ -73,7 +74,7 @@ def parse_tenbyten(text):
     if not rows:
         raise ValueError("텐바이텐 베스트 목록이 비어 있음")
     out = []
-    for n, r in enumerate(rows, 1):
+    for n, r in enumerate(rows[:TENBYTEN_TOP], 1):
         pid = to_int(r.get("itemId"))
         name = str(r.get("itemName") or "").strip()
         if not pid or not name:
