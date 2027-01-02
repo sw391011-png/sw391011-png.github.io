@@ -1,0 +1,8 @@
+(function(){
+'use strict';
+function update(){const b=document.getElementById('notif-toggle');if(!b)return;const d=NoticeDeadline,on=d.getNotifPermission()==='granted'&&d.isNotifEnabled();b.textContent=on?'🔔 알림':'🔕 알림';b.setAttribute('aria-label',on?'알림 설정, 켜짐':'알림 설정, 꺼짐');}
+function open(){const d=NoticeDeadline,u=NoticeUI,p=d.getNotifPermission();const html='<p>마감이 확정된 준비 중 공고만 3일 전, 1일 전, 당일 알림을 보냅니다. 브라우저를 열어 둔 동안 확인하며, 앱을 완전히 종료하면 알림을 보장하지 못해요. 캘린더 알림을 함께 사용하세요.</p>'+({unsupported:'<p>이 브라우저에서는 알림을 사용할 수 없습니다.</p>',default:'<button id="allow-notif" class="btn--primary">알림 권한 허용하기</button>',denied:'<p>브라우저의 사이트 설정에서 알림 권한을 허용해 주세요.</p>',granted:'<label class="notif-row"><input id="notif-enabled" type="checkbox" '+(d.isNotifEnabled()?'checked':'')+'> 마감 알림 받기</label><button id="test-notif">테스트 알림 보내기</button>'})[p];
+ u.modal('마감 알림 설정',html,box=>{const a=box.querySelector('#allow-notif');if(a)a.onclick=async()=>{try{const perm=await d.requestNotifPermission();if(perm==='granted')d.setNotifEnabled(true);box.close();open()}catch{Toast.show('알림 권한을 요청하지 못했어요.','error')}};const e=box.querySelector('#notif-enabled');if(e)e.onchange=()=>u.tryRun(()=>d.setNotifEnabled(e.checked));const t=box.querySelector('#test-notif');if(t)t.onclick=async()=>{try{await d.displayNotification(null,true);Toast.show('테스트 알림을 보냈어요.','success')}catch{Toast.show('알림을 표시하지 못했어요.','error')}};});}
+function init(){document.getElementById('notif-toggle').onclick=open;document.addEventListener('notice:notif-changed',update);window.addEventListener('focus',update);update();}
+window.NoticeNotifSettings={init,open,update};
+})();
