@@ -244,7 +244,7 @@
     var acq = C.acquisition(car);
     var acqNote = $("[data-acq-note]", p);
     if (acqNote) {
-      var red = acq.reduction > 0 ? " · 감면 " + man(acq.reduction) : (car.fuel === "ev" && Number(car.regYear) === 2027 ? " · 2027년 등록 감면 종료" : "");
+      var red = acq.reduction > 0 ? " · 감면 " + man(acq.reduction) : (car.fuel === "ev" && Number(car.regYear) === 2027 ? " · 2027년 등록 · 현행법 기준 감면 미반영" : "");
       acqNote.innerHTML = "취득세 <b>" + man(acq.payable) + "</b>" + red + " · 실구매가 <b>" + man(Number(car.price) * 10000 + acq.payable + Number(car.fee) * 10000) + "</b>";
     }
     var fuelNoteLine = $("[data-fuel-note-line]", p);
@@ -516,7 +516,7 @@
         '<div class="res-summary">' +
           '<div class="rs-label"><i></i>5년 총소유비용 비교</div>' +
           '<div class="rs-main"><strong>' + krw(Math.abs(diff)) + '</strong><span>차이</span></div>' +
-          '<p class="rs-caption">' + (cheaper === "a" ? "A" : "B") + "가 " + (cheaper === "a" ? "B" : "A") + "보다 5년에 " + krw(Math.abs(diff)) + " 적게 듭니다.</p>" +
+          '<p class="rs-caption">' + (diff === 0 ? "두 차량의 5년 총소유비용이 같습니다." : (cheaper === "a" ? "A" : "B") + "가 " + (cheaper === "a" ? "B" : "A") + "보다 5년에 " + krw(Math.abs(diff)) + " 적게 듭니다.") + "</p>" +
           '<div class="rs-grid">' +
             '<div class="rs-cell"><span>A · ' + typeLabel(state.a) + "</span><b>" + manNum(A.tco) + "<em>만원</em></b></div>" +
             '<div class="rs-cell"><span>B · ' + typeLabel(state.b) + "</span><b>" + manNum(B.tco) + "<em>만원</em></b></div>" +
@@ -527,13 +527,13 @@
     var car = state.a;
     var r5 = C.compute(car, 5);
     var runMonth = r5.monthlyRun;
-    var caption = (r5.loan.on ? "할부 이자 포함" : "할부 이자 없음") + " · 차량 원금 제외 · 연 " + krw(r5.runYear);
-    if (r5.loan.on) caption += '<br>할부 원리금까지 넣으면 월 <b>' + krw(r5.monthlyCash) + "</b>";
+    var caption = "5년 월평균 · " + (r5.loan.on ? "할부 이자 포함" : "할부 이자 없음") + " · 차량 원금 제외 · 연 " + krw(r5.monthlyRun * 12);
+    if (r5.loan.on) caption += '<br>할부 원리금 포함 5년 월평균 <b>' + krw(r5.monthlyCash) + "</b>";
     var badge = "";
     if (r5.acq.reduction > 0) {
       badge = '<span class="rs-badge">' + r5.acq.reason + ' 적용 · ' + r5.acq.until + "까지</span>";
     } else if (car.fuel === "ev" && Number(car.regYear) === 2027) {
-      badge = '<span class="rs-badge">2027년 등록 · 전기차 취득세 감면 종료 (감면 0원)</span>';
+      badge = '<span class="rs-badge">2027년 등록 · 현행법 기준 감면 미반영</span>';
     }
     box.innerHTML =
       '<div class="res-summary">' +
@@ -613,11 +613,11 @@
 
     box.innerHTML =
       '<div class="res-block">' +
-        '<div class="res-block-head"><h4>월 유지비 구성</h4><span>연간 기준 ÷ 12' + (r.loan.on ? " + 이자" : "") + "</span></div>" +
+        '<div class="res-block-head"><h4>월 유지비 구성</h4><span>5년 연평균 비용 (이자 포함 시 1회)' + "" + "</span></div>" +
         '<div class="donut-wrap">' +
           '<div class="donut" role="img" aria-label="월 유지비 구성 도넛 차트">' +
             '<svg viewBox="0 0 168 168">' + rings + "</svg>" +
-            '<div class="donut-center"><span>월 유지비</span><b>' + shortWon(total / 12 + (r.loan.on ? r.monthlyInterest : 0)) + '</b><em>원 / 월</em></div>' +
+            '<div class="donut-center"><span>월 유지비</span><b>' + nf.format(Math.round(total / 12)) + '</b><em>원 / 월</em></div>' +
           "</div>" +
           '<div class="paylist">' + legend + "</div>" +
         "</div>" +
@@ -666,7 +666,8 @@
           '<div><span>' + years + "년 뒤 예상 시세" + (r.resaleManual ? " <em>직접 입력</em>" : "") + "</span><b>" + man(r.resale) + " <small>(" + pct(r.resaleRate) + ")</small></b></div>" +
           '<div class="accent"><span>감가로 사라지는 돈</span><b>' + man(r.depreciation) + "</b></div>" +
         "</div>" +
-        '<p class="tco-note">TCO = 차량가 + 취득세·등록비 + ' + years + "년 유지비 + 이자 − 예상 매각가. 할부 원금은 차량가에 포함되어 중복 계산하지 않습니다.</p>" +
+        (r.remainingLoan > 0 ? '<p class="tco-note">기간 종료 시 할부 잔액: ' + man(r.remainingLoan) + "</p>" : "") +
+        '<p class="tco-note">TCO = 차량가 + 취득세·등록비 + ' + years + "년 유지비 + 이자 − 예상 매각가. 할부 원금은 차량가에 포함되어 중복 계산하지 않습니다. 매각 시 남은 대출원금은 별도 상환해야 하며, 이 계산의 비용에는 중복 가산하지 않습니다.</p>" +
       "</div>";
 
     $$("[data-horizon]", box).forEach(function (b) {
@@ -691,12 +692,12 @@
       text = "5년 동안 가장 크게 나가는 돈은 <b>감가상각 " + man(r.depreciation) + "</b>입니다. 같은 기간 유지비 총액(" + man(runTotal) + ")보다 큽니다.";
     } else if (top) {
       var share = top.value / parts.reduce(function (s, p) { return s + p.value; }, 0);
-      text = "5년 유지비 " + man(runTotal) + " 중 <b>" + top.name + "</b>가 <b>" + pct(share) + "</b>로 가장 큽니다.";
+      text = "5년 유지비·이자 " + man(runTotal + r.interestPeriod) + " 중 <b>" + top.name + "</b>가 <b>" + pct(share) + "</b>로 가장 큽니다.";
     } else {
       text = "입력값을 조금 더 채우면 비용 구조가 보입니다.";
     }
     if (r.loan.on) {
-      text += " 할부 이자로 " + man(r.interestPeriod > 0 ? r.interestPeriod : r.loan.totalInterest) + "을 더 내고, 원리금까지 포함한 월 지출은 " + krw(r.monthlyCash) + "입니다.";
+      text += " 할부 이자로 " + man(r.interestPeriod) + "을 더 내고, 원리금까지 포함한 5년 월평균 지출은 " + krw(r.monthlyCash) + "입니다.";
     } else if (car.fuel === "ev") {
       text += " 전기차 자동차세는 차령과 무관하게 연 13만원입니다.";
     } else if (r.acq.reduction > 0) {
@@ -717,7 +718,7 @@
     var max5 = Math.max(A5.tco, B5.tco) || 1;
     var max3 = Math.max(A3.tco, B3.tco) || 1;
     var winIsB = diff5 < 0;
-    var winner = winIsB ? "B" : "A";
+    var winner = diff5 === 0 ? "동일" : (winIsB ? "B" : "A");
     var winnerCar = winIsB ? state.b : state.a;
     var saveAmt = Math.abs(diff5);
     var win3 = Math.abs(diff3) < 10000 ? "" : (diff3 < 0 ? "B" : "A");
@@ -740,7 +741,7 @@
       } else {
         driverText = part1.replace(" 쓰고", " 씁니다");
       }
-      driverText += ". 그래서 5년 총액은 " + winner + "가 " + man(saveAmt) + " 적습니다.";
+      driverText += diff5 === 0 ? ". 5년 총액은 동일합니다." : ". 그래서 5년 총액은 " + winner + "가 " + man(saveAmt) + " 적습니다.";
     }
 
     function stackRow(car, r, years, max, letter, cls) {
@@ -804,7 +805,7 @@
           "</div>" +
         "</div>" +
         '<p class="cmp-note">' + line3 + "</p>" +
-        '<div class="cmp-win"><span>' + winner + ' · ' + typeLabel(winnerCar) + '를 고르면 5년에</span><strong>' + krw(saveAmt) + ' 절약</strong><small>월 평균 ' + krw(saveAmt / 60) + ' 차이 · 5년 기준</small></div>' +
+        '<div class="cmp-win"><span>' + (diff5 === 0 ? "5년 비용 동일" : winner + " · " + typeLabel(winnerCar) + "를 고르면 5년에") + '</span><strong>' + (diff5 === 0 ? "0원 차이" : krw(saveAmt) + " 절약") + '</strong><small>월 평균 ' + krw(saveAmt / 60) + ' 차이 · 5년 기준</small></div>' +
         (driverText ? '<p class="cmp-note">차이를 보면 ' + driverText + "</p>" : "") +
         '<p class="cmp-note">TCO는 차량가·취득세·유지비·이자에서 예상 매각가를 뺀 값입니다. 두 차의 주행거리·유가는 각각 입력값을 씁니다.</p>' +
       "</div>";
@@ -834,9 +835,9 @@
     if (state.mode === "compare") {
       var A = C.compute(state.a, 5), B = C.compute(state.b, 5);
       var diff = B.tco - A.tco;
-      var win = diff > 0 ? "B" : "A";
+      var win = diff > 0 ? "A" : "B";
       if (m) m.textContent = krw(Math.abs(diff));
-      if (s) s.textContent = "5년 TCO · " + win + "가 더 저렴";
+      if (s) s.textContent = diff === 0 ? "5년 TCO · 동일" : "5년 TCO · " + win + "가 더 저렴";
     } else {
       var r = C.compute(state.a, 5);
       if (m) m.textContent = krw(r.monthlyRun);
@@ -1025,12 +1026,12 @@
       var A = C.compute(state.a, 5), B = C.compute(state.b, 5);
       lines.push("A " + displayName(state.a) + ": 실구매가 " + man(A.purchaseCost) + " · 월 유지비 " + man(A.monthlyRun) + " · 5년 TCO " + man(A.tco));
       lines.push("B " + displayName(state.b) + ": 실구매가 " + man(B.purchaseCost) + " · 월 유지비 " + man(B.monthlyRun) + " · 5년 TCO " + man(B.tco));
-      lines.push("5년 차이: " + man(Math.abs(B.tco - A.tco)) + " (" + (B.tco > A.tco ? "A" : "B") + "가 저렴)");
+      lines.push("5년 차이: " + man(Math.abs(B.tco - A.tco)) + (B.tco === A.tco ? " (동일)" : " (" + (B.tco > A.tco ? "A" : "B") + "가 저렴)"));
     } else {
       var car = state.a, r = C.compute(car, state.horizon), r5 = C.compute(car, 5);
       lines.push("차량: " + displayName(car) + " · " + r5.price / 10000 + "만원");
       lines.push("실구매가: " + man(r5.purchaseCost) + " (취득세 " + man(r5.acq.payable) + " + 등록비 " + man(r5.fee) + ")");
-      lines.push("월 실질 유지비: " + man(r5.monthlyRun) + " (연 " + man(r5.runYear) + ")");
+      lines.push("월 실질 유지비: " + man(r5.monthlyRun) + " (연 " + man(r5.monthlyRun * 12) + ")");
       lines.push("TCO " + state.horizon + "년: " + man(r.tco) + " · 월 " + krw(r.tco / (state.horizon * 12)));
       lines.push("3년 TCO: " + man(r5.tco > 0 ? C.compute(car, 3).tco : 0) + " · 5년 TCO: " + man(r5.tco));
       lines.push("5년 뒤 예상 시세: " + man(r5.resale) + (r5.resaleManual ? " (직접 입력)" : ""));

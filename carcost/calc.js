@@ -29,10 +29,7 @@
     ]
   };
 
-  /* 시장 잔존가치 추정 곡선(국산 인기차 평균, 신차가=1).
-     행정안전부 시가표준액 잔가율(3년 51.8%, 5년 36.8%)은 세무용 기준이라
-     실제 거래 시세(3년 66~75%, 5년 52~60%)보다 낮습니다. 이 앱은 실제
-     매각을 가정하는 TCO이므로 시장 거래 기준 곡선을 씁니다. */
+  /* 비교용 잔존가치 가정. 실제 시세 또는 세무용 잔가율이 아닙니다. */
   var RESID = [
     1.000, 0.830, 0.760, 0.680, 0.610, 0.550, 0.495, 0.445, 0.400, 0.360,
     0.325, 0.293, 0.264, 0.238, 0.214, 0.193, 0.174, 0.157, 0.141, 0.127, 0.114
@@ -84,7 +81,7 @@
     }
     /* 전기차 취득세 140만원 감면은 2026-12-31 취득분까지.
        2027년 등록(regYear 2027)은 감면 종료를 반영해 감면 0원으로 계산한다. */
-    if (car.fuel === "ev" && Number(car.regYear) !== 2027) {
+    if (car.fuel === "ev" && Number(car.regYear) === 2026) {
       var evRed = Math.min(gross, RATES.evCap);
       if (evRed > reduction) {
         reduction = evRed;
@@ -153,15 +150,22 @@
     var price = won((Number(car.price) || 0) * 10000);
     var down = Math.min(price, won((Number(car.down) || 0) * 10000));
     var principal = Math.max(0, price - down);
-    var months = Math.max(1, Math.round(Number(car.months) || 60));
+    var months = Math.min(120, Math.max(1, Math.round(Number(car.months) || 60)));
     var rate = Math.max(0, Number(car.rate) || 0);
     if (!car.loan || principal <= 0) {
       return { on: false, down: down, principal: 0, months: 0, rate: rate, monthly: 0, total: 0, totalInterest: 0 };
     }
     var r = rate / 100 / 12;
-    var monthly = r === 0 ? principal / months : principal * r / (1 - Math.pow(1 + r, -months));
-    monthly = won(monthly);
-    var total = monthly * months;
+    var exactPayment = r === 0 ? principal / months : principal * r / (-Math.expm1(-months * Math.log1p(r)));
+    var monthly = won(exactPayment);
+    var schedule = [], balance = principal, total = 0, totalInterest = 0;
+    for (var m = 0; m < months; m++) {
+      var interest = won(balance * r);
+      var payment = m === months - 1 ? balance + interest : Math.min(balance + interest, Math.max(interest, monthly));
+      balance -= payment - interest;
+      total += payment; totalInterest += interest;
+      schedule.push({ payment: payment, interest: interest, balance: balance });
+    }
     return {
       on: true,
       down: down,
@@ -170,7 +174,8 @@
       rate: rate,
       monthly: monthly,
       total: total,
-      totalInterest: Math.max(0, total - principal)
+      totalInterest: totalInterest,
+      schedule: schedule
     };
   }
 
@@ -194,8 +199,12 @@
     var acq = acquisition(car);
     var fee = won((Number(car.fee) || 0) * 10000);
     var taxNow = annualTax(car);
-    var taxEnd = annualTax(Object.assign({}, car, { age: (Number(car.age) || 0) + years }));
-    var taxAvg = (taxNow.total + taxEnd.total) / 2;
+    // Full-year estimate using each ownership year separately, not endpoint average.
+    var taxTotal = 0;
+    for (var y = 0; y < years; y++) {
+      taxTotal += annualTax(Object.assign({}, car, { age: Math.max(0, Number(car.age)||0) + y })).total;
+    }
+    var taxAvg = taxTotal / years;
     var fuel = fuelAnnual(car);
     var ins = won((Number(car.ins) || 0) * 10000);
     var maint = won((Number(car.maint) || 0) * 10000);
@@ -203,13 +212,16 @@
     var runYear = fuel + ins + maint + park + taxAvg;
     var L = loan(car);
     var months = years * 12;
-    var interestPeriod = L.on ? L.totalInterest * Math.min(1, months / L.months) : 0;
+    var periodSchedule = L.on ? L.schedule.slice(0, months) : [];
+    var interestPeriod = periodSchedule.reduce(function(sum,row){return sum + row.interest;},0);
+    var paymentPeriod = periodSchedule.reduce(function(sum,row){return sum + row.payment;},0);
+    var remainingLoan = periodSchedule.length ? periodSchedule[periodSchedule.length-1].balance : 0;
     var resale = resaleValue(car, years);
     var acqTotal = acq.payable + fee;
     var tco = price + acqTotal + runYear * years + interestPeriod - resale;
     var depreciation = Math.max(0, price - resale);
-    var monthlyRun = runYear / 12 + (L.on ? L.totalInterest / L.months : 0);
-    var monthlyCash = runYear / 12 + (L.on ? L.monthly : 0);
+    var monthlyRun = runYear / 12 + interestPeriod / months;
+    var monthlyCash = runYear / 12 + paymentPeriod / months;
     var monthlyTotal = (tco / months);
 
     return {
@@ -236,7 +248,8 @@
       monthlyRun: monthlyRun,
       monthlyCash: monthlyCash,
       loan: L,
-      monthlyInterest: L.on ? L.totalInterest / L.months : 0,
+      monthlyInterest: interestPeriod / months,
+      paymentPeriod: paymentPeriod, remainingLoan: remainingLoan, taxTotal: taxTotal,
       interestPeriod: interestPeriod,
       resale: resale,
       resaleManual: (Number(car.sellPrice) || 0) > 0,
