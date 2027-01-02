@@ -33,6 +33,7 @@ import build_seollal  # noqa: E402  설 선물 페이지 보강(받는 사람별
 import build_weekly  # noqa: E402  주간 가격·순위 변동
 import build_cvs  # noqa: E402  편의점 행사상품 랭킹(cvs/)
 import build_travel  # noqa: E402  관광지 랭킹(travel/ — 공공데이터 API 키 연결 시)
+import sync_search_index  # noqa: E402  자체 수집 몰 통합 검색 및 단위 가격 동기화
 import price_sanity  # noqa: E402  원 단위가 아닌 가격(한샘 맞춤설계 '9만원대/자') 정리
 
 ROOT = Path(__file__).resolve().parents[1]          # rankingking/ — 만들어지는 페이지와 원자료(data/)
@@ -6100,8 +6101,19 @@ if __name__ == "__main__":
         for _mall, (_n, _v) in price_sanity.fix_files(DATA_ROOT / "data").items():
             print(f"[price-sanity] {_mall}: 상품 {_n}개 · 기록 값 {_v}개를 단위 가격으로 정리")
     index = data("index")
+    _original_index = json.dumps(index, ensure_ascii=False, separators=(",", ":"))
     for _key in SELF_MALLS:     # 🛍️ 자체 수집 몰(쿠팡·텐바이텐·ABC마트) 항목을 index.json 에 맞춘다
-        index = ensure_index_mall(index, _key, write=not args.check)
+        index = ensure_index_mall(index, _key, write=False)
+    sync_search_index.sync_totals(index)
+    _updated_index = json.dumps(index, ensure_ascii=False, separators=(",", ":"))
+    if _updated_index != _original_index:
+        if args.check:
+            parser.exit(1, "Outdated snapshot: data/index.json\n")
+        (DATA_ROOT / "data/index.json").write_text(_updated_index)
+    try:
+        sync_search_index.sync_file(DATA_ROOT / "data", SELF_MALLS, data, check=args.check)
+    except ValueError as exc:
+        parser.exit(1, f"{exc}\n")
     if not args.check:
         # 🏷️ 가격 신호(deal-signals.json) · ⚖️ 교차 비교(cross-mall.json)
         # data/price-history·data/*.json 만 읽으므로 데이터가 덮어쓰여도 매일 같이 다시 만든다.
