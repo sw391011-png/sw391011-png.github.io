@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="google-adsense-account" content="ca-pub-1228559005793652">
 <title>입주 첫날 점검표 — 방별 하자·계량기·열쇠 한 번에 기록</title>
-<meta name="description" content="입주 첫날 짐을 풀기 전에 공간별 상태와 계량기·열쇠를 기록하는 무료 점검표. 5개 공간 13개 항목, 사진 첨부, 전달 문구 만들기까지 회원가입 없이 이 기기에만 저장됩니다.">
+<meta name="description" content="입주 첫날 짐을 풀기 전에 공간별 상태와 계량기·열쇠를 기록하는 무료 점검표. 5개 공간 30개 항목, 사진 첨부, 전달 문구 만들기까지 회원가입 없이 이 기기에만 저장됩니다.">
 <meta name="keywords" content="입주 첫날 점검표, 입주 하자 점검, 전세 입주 체크리스트, 계량기 기록, 집 상태 점검, 하자 사진, 이사 점검">
 <meta name="theme-color" content="#202e45">
 <meta name="color-scheme" content="light">
@@ -25,11 +25,11 @@
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="입주 첫날 점검표 — 방별 하자·계량기·열쇠 기록">
-<meta name="twitter:description" content="5개 공간 13개 항목을 확인하고 전달 문구를 만드세요.">
+<meta name="twitter:description" content="5개 공간 30개 항목을 확인하고 전달 문구를 만드세요.">
 <meta name="twitter:image" content="https://sw391011-png.github.io/move-check/og.png">
 <link rel="icon" href="assets/app-icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css?v=2">
-<script defer src="app.js?v=2"></script>
+<script defer src="app.js?v=3"></script>
 <style>
 .action-tool { box-sizing:border-box; max-inline-size:min(100% - 24px, 65rem); margin:1rem auto; padding:.7rem .9rem; border:1px solid currentColor; border-color:color-mix(in srgb, currentColor 25%, transparent); border-radius:12px; overflow-wrap:anywhere; grid-column:1/-1; }
 .action-tool summary { cursor:pointer; font-weight:700; padding:.25rem 0; }
@@ -127,6 +127,9 @@
       <label for="move-date">입주일 (전입일)</label>
       <div class="date-row"><input id="move-date" type="date"><button type="button" class="outline small" id="after-ics">📅 입주 후 할 일 .ics 저장</button></div>
     </div>
+    <label for="contract-date">임대차 계약 체결일 (선택)</label>
+    <div class="date-row"><input id="contract-date" type="date" aria-describedby="contract-note"></div>
+    <p class="muted" id="contract-note">입주일과 계약일은 다를 수 있어요. 신고 대상인 경우 계약일 기준 30일 참고 목표일을 표시하며, 날짜를 모르면 이 일정은 내보내지 않습니다. 적용 지역·금액·예외 및 실제 기한은 <a href="https://www.law.go.kr/LSW/lsLinkCommonInfo.do?lsJoLnkSeq=1032068831" target="_blank" rel="noopener">부동산거래신고법 제6조의2(2026.12.17 시행)</a>와 관할 기관에서 확인하세요.</p>
     <ul class="after-list" id="after-list"></ul>
     <p class="muted" id="after-status" role="status"></p>
   </section>
@@ -134,7 +137,7 @@
   <section class="utility" id="report" aria-labelledby="report-title">
     <p class="eyebrow">직접 확인하고 보내기</p>
     <h2 id="report-title">전달 문구</h2>
-    <p>이상 항목과 계량기 기록을 문구로 만들어요. 확인하지 않은 항목은 따로 표시해요. 사진은 메시지에 자동 첨부되지 않아요.</p>
+    <p>이상 항목과 계량기 기록을 문구로 만들어요. 확인하지 않은 항목은 따로 표시해요. 사진은 메시지에 자동 첨부되지 않아요. 사진을 추가하거나 삭제하면 번호가 다시 매겨지므로 전달 전 사진과 문구의 번호를 대조하세요.</p>
     <label for="message">문구 미리보기 · 직접 수정 가능</label>
     <textarea id="message" rows="10" maxlength="25000" placeholder="‘문구 만들기’를 누르면 점검 내용이 여기에 정리돼요."></textarea>
     <div class="actions">

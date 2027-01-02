@@ -11,7 +11,7 @@
   const AFTER = [
     { id: 'jeonip', label: '전입신고 (주민센터·정부24)', due: 14, note: '입주한 날부터 14일 이내 · 신분증·임대차계약서 지참' },
     { id: 'hwak', label: '확정일자 받기 (주민센터·인터넷등기소)', due: 0, note: '임대차 계약서 지참 · 받는 날 바로' },
-    { id: 'lease-report', label: '주택 임대차계약 신고', due: 30, note: '계약 체결일부터 30일 이내 · 임대인·임차인 각각' },
+    { id: 'lease-report', label: '주택 임대차계약 신고 (대상인 경우)', due: 30, note: '신고 대상 계약은 체결일 기준 30일 이내 · 공동 신고 원칙. 지역·금액·예외는 공식 안내 확인' },
     { id: 'meter', label: '전기·수도·가스 계량기 지침 사진·문자 전달', due: 1, note: '입주 당일~다음 날 · 이사 전후 사용량 구분' },
     { id: 'apt', label: '관리사무소 입주 신고 · 주차 등록', due: 1, note: '관리규약·주차 스티커·출입카드 안내' },
     { id: 'key', label: '열쇠·카드·출입 비밀번호 변경 확인', due: 0, note: '이전 입주자·중개인 열쇠 회수 확인' },
@@ -22,9 +22,18 @@
   const fields = ['inspection-date', 'keys', 'electric', 'water', 'gas'];
   const label = { 'inspection-date': '점검일', keys: '열쇠·카드', electric: '전기 계량기', water: '수도 계량기', gas: '가스 계량기' };
   const textBy = { ok: '정상', issue: '이상 있음', na: '해당 없음', '': '미확인' };
-  const blank = () => ({ fields: {}, items: {}, after: { done: {}, moveDate: '' }, sample: false });
-  const normAfter = (a) => ({ done: (a && typeof a.done === 'object' && a.done) || {}, moveDate: (a && typeof a.moveDate === 'string') ? a.moveDate.slice(0, 10) : '' });
-  const isoDate = (s) => /^\d{4}-\d{2}-\d{2}$/.test(String(s || '')) ? String(s) : '';
+  const blank = () => ({ fields: {}, items: {}, after: { done: {}, moveDate: '', contractDate: '' }, sample: false });
+  const isoDate = (s) => {
+    const v = String(s || '');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(v) || v.startsWith('0000')) return '';
+    const d = new Date(v + 'T00:00:00Z');
+    return Number.isFinite(d.getTime()) && d.toISOString().slice(0, 10) === v ? v : '';
+  };
+  const normAfter = (a) => ({
+    done: (a && typeof a.done === 'object' && a.done) || {},
+    moveDate: isoDate(a && a.moveDate),
+    contractDate: isoDate(a && a.contractDate)
+  });
   const key = 'move-day-check:v1';
 
   let data;
@@ -103,6 +112,16 @@
     return row ? row[1] + ' / ' + row[2] : id;
   }
 
+  let photoRefsChanged = false;
+  function refreshPhotoRefs() {
+    // The numbering is across rooms, not per room. Refresh every displayed caption.
+    for (const [id, box] of picBoxes) picUI(id, box);
+    if ($('message').value.trim()) {
+      photoRefsChanged = true;
+      $('report-status').textContent = '사진 목록이 바뀌어 기존 문구의 사진 번호가 달라질 수 있어요. 문구를 다시 만들거나 번호를 직접 확인하세요.';
+    }
+  }
+
   function picUI(id, box) {
     for (const img of box.querySelectorAll('img')) {
       URL.revokeObjectURL(img.src);
@@ -131,13 +150,15 @@
       cap.textContent = '사진 #' + no + ' · ' + itemLabelOf(id);
       del.addEventListener('click', async () => {
         if (busy) return;
+        busy = true;
         try {
           await tx('readwrite', (s) => s.delete(pic.id));
           pics = pics.filter((p) => p.id !== pic.id);
-          picUI(id, box);
+          refreshPhotoRefs();
           update();
           status('사진을 삭제했어요.');
         } catch { status('사진을 삭제하지 못했어요.'); }
+        finally { busy = false; }
       });
       fig.append(img, cap, dl, del);
       box.append(fig);
@@ -188,10 +209,11 @@
 
   const addDays = (iso, n) => {
     if (!iso) return '';
-    const d0 = new Date(iso + 'T12:00:00');
-    const d1 = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + n);
-    return d1.getFullYear() + '-' + String(d1.getMonth() + 1).padStart(2, '0') + '-' + String(d1.getDate()).padStart(2, '0');
+    const d = new Date(iso + 'T00:00:00Z');
+    d.setUTCDate(d.getUTCDate() + n);
+    return Number.isFinite(d.getTime()) ? isoDate(d.toISOString().slice(0, 10)) : '';
   };
+  const afterDue = (it, md, cd) => addDays(it.id === 'lease-report' ? isoDate(cd) : isoDate(md), it.due);
   const ddayOf = (iso) => {
     if (!iso) return null;
     const t = new Date(); t.setHours(0, 0, 0, 0);
@@ -205,10 +227,11 @@
     const list = $('after-list'); if (!list) return;
     const md = moveDate();
     if ($('move-date') && document.activeElement !== $('move-date')) $('move-date').value = data.after.moveDate || md;
+    if ($('contract-date') && document.activeElement !== $('contract-date')) $('contract-date').value = data.after.contractDate;
     list.replaceChildren();
     let done = 0;
     AFTER.forEach((it) => {
-      const due = addDays(data.after.moveDate || md, it.due);
+      const due = afterDue(it, data.after.moveDate || md, data.after.contractDate);
       const n = ddayOf(due);
       const isDone = !!data.after.done[it.id];
       if (isDone) done++;
@@ -220,7 +243,9 @@
       cb.addEventListener('change', () => { data.after.done[it.id] = cb.checked; if (!cb.checked) delete data.after.done[it.id]; store(); renderAfter(); });
       const main = document.createElement('span'); main.className = 'ai-main';
       const tt = document.createElement('span'); tt.className = 'ai-title'; tt.textContent = it.label;
-      const sm = document.createElement('small'); sm.textContent = it.note + ' · 기한 ' + due + (it.due === 0 ? ' (입주일)' : ' (입주일+' + it.due + '일)');
+      const sm = document.createElement('small');
+      const basis = it.id === 'lease-report' ? '계약일+' + it.due + '일' : it.due === 0 ? '입주일' : '입주일+' + it.due + '일';
+      sm.textContent = it.note + (due ? ' · 확인 목표일 ' + due + ' (' + basis + ')' : ' · 계약일 미입력: 날짜 계산·달력 내보내기 보류');
       main.append(tt, sm);
       lab.append(cb, main);
       const badge = document.createElement('span'); badge.className = 'after-badge ' + ddayCls(n); badge.textContent = isDone ? '완료' : ddayText(n);
@@ -232,21 +257,23 @@
   }
   function icsAfter() {
     const md = data.after.moveDate || moveDate();
-    const pad2 = (n) => String(n).padStart(2, '0');
     const dstr = (iso) => iso.replace(/-/g, '');
-    const next = (iso) => { const d0 = new Date(iso + 'T12:00:00'); d0.setDate(d0.getDate() + 1); return '' + d0.getFullYear() + pad2(d0.getMonth() + 1) + pad2(d0.getDate()); };
+    const next = (iso) => dstr(addDays(iso, 1));
     const stamp = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
     const escI = (s) => String(s || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
     const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//move-check//after-move//KO', 'CALSCALE:GREGORIAN'];
+    let count = 0;
     AFTER.forEach((it) => {
-      const due = addDays(md, it.due);
+      const due = afterDue(it, md, data.after.contractDate);
+      if (!due || !next(due)) return;
+      count++;
       lines.push('BEGIN:VEVENT');
       lines.push('UID:move-after-' + it.id + '-' + dstr(due) + '@move-check');
       lines.push('DTSTAMP:' + stamp);
       lines.push('DTSTART;VALUE=DATE:' + dstr(due));
       lines.push('DTEND;VALUE=DATE:' + next(due));
       lines.push('SUMMARY:' + escI('[입주] ' + it.label + (data.after.done[it.id] ? ' (완료)' : '')));
-      lines.push('DESCRIPTION:' + escI(it.note + ' · 입주일 ' + md));
+      lines.push('DESCRIPTION:' + escI(it.note + (it.id === 'lease-report' ? ' · 계약일 ' + data.after.contractDate + ' · 참고 날짜(공식 기한 확인)' : ' · 입주일 ' + md)));
       lines.push('BEGIN:VALARM', 'TRIGGER:-P1D', 'ACTION:DISPLAY', 'DESCRIPTION:' + escI(it.label + ' 하루 전'), 'END:VALARM');
       lines.push('END:VEVENT');
     });
@@ -256,9 +283,10 @@
     a.href = URL.createObjectURL(blob); a.download = '입주후-할일-' + md.replace(/-/g, '') + '.ics';
     document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 1500);
-    if ($('after-status')) $('after-status').textContent = '입주 후 할 일 ' + AFTER.length + '개를 .ics 캘린더 파일로 저장했어요. (하루 전 알림 포함)';
+    if ($('after-status')) $('after-status').textContent = '입주 후 할 일 ' + count + '개를 .ics 파일로 저장했어요. (하루 전 알림 포함)' + (count < AFTER.length ? ' 계약일 미입력으로 임대차 신고 일정은 제외했어요.' : '');
   }
   if ($('move-date')) $('move-date').addEventListener('change', () => { data.after.moveDate = isoDate($('move-date').value) || today(); store(); renderAfter(); });
+  if ($('contract-date')) $('contract-date').addEventListener('change', () => { data.after.contractDate = isoDate($('contract-date').value); store(); renderAfter(); });
   if ($('after-ics')) $('after-ics').addEventListener('click', icsAfter);
 
   function update() {
@@ -363,7 +391,7 @@
             const p = { id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + '-' + Math.random(), item: id, blob };
             await tx('readwrite', (s) => s.put(p));
             pics.push(p);
-            picUI(id, pbox);
+            refreshPhotoRefs();
             update();
             pStatus.textContent = '사진을 이 기기에 저장했어요.';
           } catch {
@@ -439,11 +467,13 @@
     const next = make();
     if (message.value.trim() && message.value !== next && !window.confirm('직접 편집한 문구가 있다면 새 문구로 바뀌어요. 계속할까요?')) return;
     message.value = next;
+    photoRefsChanged = false;
     actions();
     message.focus();
     $('report-status').textContent = '문구를 만들었어요. 보내기 전에 직접 확인하세요.';
   });
   $('copy').addEventListener('click', async () => {
+    if (photoRefsChanged && !window.confirm('사진 목록 변경 후 작성한 문구의 사진 번호를 모두 확인했나요?')) return;
     try {
       await navigator.clipboard.writeText(message.value);
       $('report-status').textContent = '문구를 복사했어요.';
@@ -476,12 +506,13 @@
     return lines.join('\n');
   }
   $('print').addEventListener('click', () => {
+    if (photoRefsChanged && !window.confirm('사진 목록 변경 후 작성한 문구의 사진 번호를 모두 확인했나요?')) return;
     $('print-text').textContent = checklistText();
     window.print();
   });
 
   function anything() {
-    return fields.some((id) => data.fields[id]) || flat.some(([id]) => part(id).status || part(id).note) || pics.length > 0;
+    return fields.some((id) => data.fields[id]) || flat.some(([id]) => part(id).status || part(id).note) || pics.length > 0 || !!data.after.moveDate || !!data.after.contractDate || Object.keys(data.after.done).length > 0;
   }
 
   $('example').addEventListener('click', () => {
@@ -495,6 +526,7 @@
     data.fields = { 'inspection-date': today(), keys: '현관 카드 2장', electric: '00129 kWh' };
     data.items = { 'entry-0': { status: 'ok', note: '' }, 'living-0': { status: 'issue', note: '거실 창가 아래 벽지에 기존 긁힘이 있음' } };
     message.value = '';
+    photoRefsChanged = false;
     actions();
     store();
     render();
@@ -509,6 +541,7 @@
       data = blank();
       pics = [];
       message.value = '';
+      photoRefsChanged = false;
       actions();
       render();
       status('이 기기의 기록을 지웠어요.');
