@@ -283,8 +283,10 @@
     }
 
     var parts = [];
-    if (r.cheaper !== "same") {
-      parts.push("2년이면 " + C.wonShort(r.verdict.absTwoYear) + " 차이입니다.");
+    if (r.cheaperTwoYear === "same") {
+      parts.push("2년 총비용은 거의 같아요.");
+    } else {
+      parts.push("2년 총비용은 " + (r.cheaperTwoYear === "jeonse" ? "전세" : "월세") + "가 " + C.wonShort(r.verdict.absTwoYear) + " 저렴합니다.");
     }
     if (r.capitalDiff > 10000) {
       parts.push("전세를 택하려면 자기자금 " + C.wonShort(r.capitalDiff) + "이 더 필요합니다.");
@@ -292,7 +294,7 @@
       parts.push("월세를 택하면 보증금을 " + C.wonShort(-r.capitalDiff) + " 덜 묶을 수 있습니다.");
     }
     if (r.breakEven != null) {
-      parts.push("대출금리가 연 " + pct(r.breakEven) + "를 넘으면 " + (r.breakEven > r.jeonse.loanRate ? "전세 쪽 부담이" : "월세 쪽이") + " 더 커집니다.");
+      parts.push(r.breakEven < 0 ? "현재 가정에서는 대출금리가 0%여도 전세 월비용이 더 큽니다." : "대출금리가 연 " + pct(r.breakEven) + "를 넘으면 전세 월비용이 월세보다 커집니다.");
     }
     $("#verdictSub").textContent = parts.join(" ");
 
@@ -500,7 +502,8 @@
     lines.push("· 월세: 보증금 " + C.won(r.wolse.deposit) + " / 월세 " + C.won(r.wolse.rent) + " / 월 관리비 " + C.won(r.wolse.maint));
     lines.push("· 월 실질 주거비: 전세 " + C.won(r.jeonse.monthly) + " vs 월세 " + C.won(r.wolse.monthly));
     lines.push("· 2년 총비용: 전세 " + C.won(r.jeonse.twoYear) + " vs 월세 " + C.won(r.wolse.twoYear));
-    lines.push("· 결론: " + (r.cheaper === "same" ? "비슷함" : (r.cheaper === "jeonse" ? "전세" : "월세") + "가 월 " + C.wonShort(r.verdict.absMonthly) + " 저렴"));
+    lines.push("· 월비용: " + (r.cheaper === "same" ? "비슷함" : (r.cheaper === "jeonse" ? "전세" : "월세") + "가 월 " + C.wonShort(r.verdict.absMonthly) + " 저렴"));
+    lines.push("· 2년 총비용: " + (r.cheaperTwoYear === "same" ? "비슷함" : (r.cheaperTwoYear === "jeonse" ? "전세" : "월세") + "가 " + C.wonShort(r.verdict.absTwoYear) + " 저렴"));
     if (r.breakEven != null) lines.push("· 손익분기 전세대출 금리: 연 " + pct(r.breakEven));
     lines.push("· 필요 자기자금: 전세 " + C.won(r.jeonse.capital) + " / 월세 " + C.won(r.wolse.capital));
     lines.push("※ 참고용 시뮬레이션이며 실제 대출·계약 조건에 따라 달라집니다.");
@@ -866,19 +869,20 @@
       market: num("hugMarket"),
       deposit: num("hugDeposit"),
       monthly: num("hugMonthly"),
-      senior: num("hugSenior")
+      senior: num("hugSenior"),
+      conversionRate: $("#hugConversionRate").value === "auto" ? (new Date().getTime() >= Date.UTC(2026,11,31,15) ? "2027" : "2026") : $("#hugConversionRate").value
     });
     if ($("#hugMarketField")) $("#hugMarketField").hidden = $("#hugType").value !== "apartment";
 
     var fill = $("#hugGaugeFill");
-    var shown = Math.min(100, r.ratio / 90 * 100);
+    var shown = r.ready ? Math.min(100, r.ratio / 90 * 100) : 0;
     if (fill) {
       fill.style.width = Math.max(0, shown) + "%";
       fill.className = "gauge-fill" + (r.ratio > 90 ? " is-over" : (r.ratio > 80 ? " is-warn" : ""));
     }
-    $("#hugRatio").textContent = (Math.round(r.ratio * 10) / 10) + "%";
+    $("#hugRatio").textContent = r.ready ? (Math.round(r.ratio * 10) / 10) + "%" : "—";
 
-    $("#hugChecks").innerHTML = r.checks.map(function (c) {
+    $("#hugChecks").innerHTML = !r.ready ? "<li>주택가격과 계약 조건을 입력해 주세요.</li>" : r.checks.map(function (c) {
       var detail = c.ok
         ? (c.label + " · 한도 " + C.wonShort(c.limit))
         : (c.label + " · " + C.wonShort(Math.abs(c.value - c.limit)) + " 초과");
@@ -887,12 +891,12 @@
     }).join("");
 
     var note = $("#hugNote");
-    if (!num("hugOfficial") && !(r.type === "apartment" && num("hugMarket"))) {
-      note.textContent = "공시가격을 입력하면 가입 가능 여부를 계산합니다.";
+    if (!r.ready) {
+      note.textContent = "주택가격과 계약 보증금을 입력하면 숫자 기준을 확인합니다.";
     } else if (r.pass) {
-      note.textContent = "숫자 요건은 통과했어요. 보증금 " + C.wonShort(r.maxDeposit) + "까지 가능하며, 실제 가입은 HUG 심사로 결정됩니다.";
+      note.textContent = ("입력한 숫자 기준 충족 (월세 환산율 " + r.conversionRate + "%). 담보 한도 참고액 ") + C.wonShort(r.maxDeposit) + " (지역별 보증금 한도 및 추가 조건 별도). 실제 가입·계약 안전은 보장하지 않습니다.";
     } else {
-      note.textContent = "기준을 넘었어요. 보증금을 " + C.wonShort(Math.max(0, r.total - r.coverLimit)) + " 낮추거나 선순위 채권을 줄여야 합니다. 실제 심사 결과와 다를 수 있습니다.";
+      note.textContent = "초과 항목: " + r.failed.map(function(c){return c.label;}).join(", ") + ". 각 한도를 따로 확인하고 HUG 심사를 받으세요.";
     }
   }
 
@@ -905,7 +909,7 @@
     }
     if (r.eligible) {
       box.innerHTML = '<div class="sr-big ok">최대 ' + C.wonShort(r.protect) + '</div>' +
-        '<p>' + esc(r.region) + ' 소액임차인 범위(' + C.wonShort(r.limit) + ' 이하)에 들어갑니다. 경매 시 다른 담보권자보다 먼저 받을 수 있는 금액입니다.</p>';
+        '<p>' + esc(r.region) + ' 소액임차인 범위(' + C.wonShort(r.limit) + ' 이하)에 들어갑니다. 현행 기준의 최대 참고액이며 최초 담보권 설정일에 따라 종전 기준이 적용될 수 있어요. 대항요건·배당요구·주택가액 1/2 한도 등 실제 배당 조건은 별도 확인하세요.</p>';
     } else {
       box.innerHTML = '<div class="sr-big no">대상 아님</div>' +
         '<p>기준 ' + C.wonShort(r.limit) + '을 ' + C.wonShort(r.gap) + ' 초과했습니다. 주택가액의 1/2 한도와 다른 임차인 수에 따라 실제 금액은 달라집니다.</p>';
@@ -1145,6 +1149,7 @@
 
     $("#hugType").addEventListener("change", renderHug);
     $("#hugMetro").addEventListener("change", renderHug);
+    $("#hugConversionRate").addEventListener("change", renderHug);
     $("#smallRegion").addEventListener("change", renderSmall);
 
     $("#clauseList").addEventListener("click", function (e) {
