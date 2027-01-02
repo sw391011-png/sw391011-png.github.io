@@ -224,32 +224,32 @@
   function timeline(text, options = {}) {
     const day = parseDay(text);
     if (!day) return null;
-    const reportOffset = isInt(options.reportOffset) ? options.reportOffset : 3; // 실업 신고를 이직일 +3일에 한다고 가정
+    const reportOffset = isInt(options.reportOffset) && options.reportOffset >= 1 ? options.reportOffset : 3; // 실업 신고를 이직일 +3일에 한다고 가정
     const report = addDays(day, reportOffset);
-    const apply = addDays(report, 1);
-    const waitEnd = addDays(report, 7);
+    const apply = report; // 제42조: 실업 신고에는 구직 신청과 수급자격 인정신청 포함
+    const waitEnd = addDays(report, 6); // 신고일 포함 7일
     const firstCheck = addDays(apply, 14);
     const rows = [
       { key: 'leave', label: '이직일 (마지막 근무일)', date: formatDay(day), iso: isoDay(day), note: '상·하한액과 소정급여일수를 가르는 기준일이에요. 이 날짜의 연도 기준이 적용돼요.' },
       { key: 'lost', label: '피보험자격 상실일', date: formatDay(addDays(day, 1)), iso: isoDay(addDays(day, 1)), note: '이직한 날의 다음 날에 자격을 잃어요(고용보험법 제14조). 회사가 신고하는 상실일이에요.' },
       { key: 'confirm', label: '회사 이직확인서 제출 마감', date: '요청받은 날부터 10일 이내', iso: null, note: '퇴직자가 발급을 요청하거나 고용센터가 제출을 요청한 날을 기준으로 해요. 마지막 근무일만으로는 마감일을 계산할 수 없어요.' },
-      { key: 'register', label: '워크넷 구직등록·실업 신고', date: `${formatDay(report)} 전후`, iso: isoDay(report), note: '고용24에서 구직등록을 하고 실업을 신고해요. 이 신고일부터 대기기간 7일이 시작돼요.' },
-      { key: 'apply', label: '수급자격 인정 신청', date: `${formatDay(apply)} 전후`, iso: isoDay(apply), note: '실업 신고 뒤 관할 고용센터(또는 고용24)에 수급자격 인정을 신청해요. 이직 후 12개월이 지나면 신청할 수 없어요.' },
-      { key: 'first', label: '1차 실업인정일 (예상)', date: `${formatDay(firstCheck)} 전후`, iso: isoDay(firstCheck), note: '대기기간 7일이 지난 뒤 첫 실업인정일이 지정돼요. 보통 신청 후 1~2주이고, 실제 날짜는 고용센터가 정해요.' },
-      { key: 'pay', label: '1차 입금 (예상)', date: `${formatDay(addDays(firstCheck, 3))} 전후`, iso: isoDay(addDays(firstCheck, 3)), note: '1차는 인정대상 15일에서 대기기간 7일을 뺀 8일분이 지급돼요(회차표와 같아요).' }
+      { key: 'register', label: '고용24 구직등록·실업 신고', date: `${formatDay(report)} 전후`, iso: isoDay(report), note: '이직 후 지체없이 구직신청·수급자격 인정신청 등을 진행하세요. 예시는 일반 근로자의 실업 신고일부터 대기기간 7일을 가정해요.' },
+      { key: 'apply', label: '수급자격 인정 신청', date: `${formatDay(apply)} 전후`, iso: isoDay(apply), note: '실업 신고에 수급자격 인정신청이 포함돼요(제42조). 원칙적으로 이직 다음 날부터 12개월 안에 지급받으며, 법정 수급기간 연기 예외는 고용센터에 확인하세요(제48조).' },
+      { key: 'first', label: '1차 실업인정일 (예상)', date: `${formatDay(firstCheck)} 전후`, iso: isoDay(firstCheck), note: '일반 근로자의 예시 날짜예요. 실제 첫 실업인정일과 대기기간 예외는 고용센터에서 확인하세요.' },
+      { key: 'pay', label: '1차 입금 (예상)', date: `${formatDay(addDays(firstCheck, 3))} 전후`, iso: isoDay(addDays(firstCheck, 3)), note: '인정대상 15일 중 대기기간 7일을 뺀 8일분을 예시로 가정했어요. 실제 인정일수·지급일은 달라질 수 있어요.' }
     ];
     return {
       leave: isoDay(day),
       waitEnd: formatDay(waitEnd),
-      rows: rows.sort((a, b) => (a.iso < b.iso ? -1 : a.iso > b.iso ? 1 : 0))
+      rows
     };
   }
 
   /* ── 수급자격 간이 체크(5문항) ───────────────────────────── */
   const QUESTIONS = Object.freeze([
     Object.freeze({
-      id: 'insured', title: '이직 전 18개월 동안 고용보험 피보험단위기간이 180일 이상인가요?',
-      help: '임금을 받은 날(유급휴일 포함)을 합쳐 180일이에요. 달력 6개월과 같지 않아요.',
+      id: 'insured', title: '적용되는 기준기간 안의 고용보험 피보험단위기간이 180일 이상인가요?',
+      help: '일반 근로자는 이직 전 18개월이 기준이에요. 초단시간 근로자 등은 24개월 기준 또는 연장된 기준기간이 적용될 수 있어요(제40조). 유급일수를 합산하며 달력 6개월과 달라요.',
       options: [['yes', '예'], ['no', '아니요'], ['unknown', '모르겠어요']]
     }),
     Object.freeze({
@@ -269,7 +269,7 @@
     }),
     Object.freeze({
       id: 'deadline', title: '이직한 지 12개월이 지나지 않았나요?',
-      help: '수급자격 신청은 이직 후 12개월 이내에 해야 해요.',
+      help: '원칙적으로 이직 다음 날부터 12개월 안에 지급받아요. 임신·출산·육아 등 법정 연기 사유는 신고 등 요건에 따라 예외가 있어요(제48조).',
       options: [['yes', '예'], ['no', '아니요(1년 넘었어요)'], ['unknown', '모르겠어요']]
     })
   ]);
@@ -280,35 +280,36 @@
       const answer = map[q.id];
       if (q.id === 'insured') {
         if (answer === 'yes') return { id: q.id, state: 'pass', text: '피보험단위기간 180일 요건을 채웠어요.' };
-        if (answer === 'no') return { id: q.id, state: 'fail', text: '180일이 안 되면 원칙적으로 수급자격이 없어요. 이전 사업장 기간을 합산할 수 있는지 확인이 필요해요.' };
+        if (answer === 'no') return { id: q.id, state: 'check', text: '180일 요건이 부족할 수 있어요. 적용 기준기간, 이전 사업장 합산 및 법정 예외를 고용센터에서 확인하세요.' };
       }
       if (q.id === 'involuntary') {
         if (answer === 'yes') return { id: q.id, state: 'pass', text: '비자발적 이직으로 인정될 가능성이 높은 사유예요.' };
         if (answer === 'no') return { id: q.id, state: 'check', text: '자발적 퇴사는 원칙적으로 수급이 어려워요. 다만 정당한 사유가 있으면 인정될 수 있어요.' };
       }
       if (q.id === 'justCause') {
+        if (map.involuntary === 'yes') return { id: q.id, state: 'pass', text: '비자발적 이직으로 답했으므로 자발적 이직 사유 문항은 적용하지 않아요. 실제 이직 사유는 심사로 확인해요.' };
         if (answer === 'yes') return { id: q.id, state: 'pass', text: '정당한 사유가 있으면 자발적 퇴사도 인정될 수 있어요. 사유를 증빙할 자료를 준비하세요.' };
-        if (answer === 'na') return { id: q.id, state: 'pass', text: '회사 사정으로 그만뒀다면 이 문항은 상관없어요.' };
+        if (answer === 'na') return { id: q.id, state: 'check', text: '회사 사정으로 이직했는지 먼저 확인해 주세요.' };
         if (answer === 'no') return { id: q.id, state: 'check', text: '자발적 퇴사이면서 정당한 사유도 없다면 수급이 어려울 수 있어요.' };
       }
       if (q.id === 'able') {
         if (answer === 'yes') return { id: q.id, state: 'pass', text: '실업 상태와 재취업 의사 요건을 채웠어요.' };
-        if (answer === 'no') return { id: q.id, state: 'fail', text: '일할 의사·능력이 없으면 구직급여를 받을 수 없어요.' };
+        if (answer === 'no') return { id: q.id, state: 'check', text: '현재 근로 의사·능력 요건 확인이 필요해요. 취업 곤란 사유가 있다면 수급기간 연기 가능 여부도 상담하세요.' };
       }
       if (q.id === 'deadline') {
-        if (answer === 'yes') return { id: q.id, state: 'pass', text: '신청 기한(이직 후 12개월) 안에 있어요.' };
-        if (answer === 'no') return { id: q.id, state: 'fail', text: '이직 후 12개월이 지나면 원칙적으로 신청할 수 없어요.' };
+        if (answer === 'yes') return { id: q.id, state: 'pass', text: '일반적인 수급기간(이직 다음 날부터 12개월) 내로 답했어요. 남은 기간과 인정일수를 확인하세요.' };
+        if (answer === 'no') return { id: q.id, state: 'check', text: '일반적인 12개월 수급기간이 지났을 수 있어요. 법정 연기 신고 등 예외 적용 여부를 고용센터에 확인하세요.' };
       }
       return { id: q.id, state: 'unknown', text: '확인되지 않았어요. 고용24나 고용센터에서 확인해 보세요.' };
     });
     const fails = results.filter((r) => r.state === 'fail');
     const checks = results.filter((r) => r.state === 'check');
     const unknowns = results.filter((r) => r.state === 'unknown');
-    let level = 'high', title = '수급 가능성이 높아 보여요', tone = 'good';
+    let level = 'high', title = '간이 체크 응답에 뚜렷한 문제 없음 — 최종 확인 필요', tone = 'good';
     if (fails.length) { level = 'low'; title = '지금 답으로는 수급이 어려워 보여요'; tone = 'bad'; }
     else if (checks.length || unknowns.length >= 2) { level = 'mid'; title = '확인이 더 필요해요'; tone = 'mid'; }
-    else if (unknowns.length) { level = 'mid'; title = '거의 채웠어요 — 한 항목만 확인하면 돼요'; tone = 'mid'; }
-    return { level, title, tone, results, fails: fails.length, checks: checks.length, unknowns: unknowns.length, answered: Object.keys(map).filter((k) => QUESTIONS.some((q) => q.id === k)).length };
+    else if (unknowns.length) { level = 'mid'; title = '미확인 항목과 실제 요건을 확인해 주세요'; tone = 'mid'; }
+    return { level, title, tone, results, fails: fails.length, checks: checks.length, unknowns: unknowns.length, answered: QUESTIONS.filter(q => q.options.some(([v]) => v === map[q.id])).length };
   }
 
   const api = { calculate, compareLeave, timeline, checkEligibility, dailyFromBase, daysFor, roundsFor, rounds6For, rulesFor, RULES, TABLE, BAND_LABELS, MODES, QUESTIONS, parseDay, formatDay, addDays };

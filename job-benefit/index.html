@@ -30,8 +30,8 @@
 <meta name="twitter:description" content="2027년 기준 1일 구직급여·지급일수·예상 총액 계산. 12월 퇴사 vs 1월 퇴사, 수급자격 5문항, 신청 타임라인.">
 <meta name="twitter:image" content="https://sw391011-png.github.io/job-benefit/og.png">
 <link rel="stylesheet" href="./style.css?v=8">
-<script defer src="./calc.js?v=8"></script>
-<script defer src="./app.js?v=10"></script>
+<script defer src="./calc.js?v=9"></script>
+<script defer src="./app.js?v=20261227"></script>
 <style>
 .action-tool { box-sizing:border-box; max-inline-size:min(100% - 24px, 65rem); margin:1rem auto; padding:.7rem .9rem; border:1px solid currentColor; border-color:color-mix(in srgb, currentColor 25%, transparent); border-radius:12px; overflow-wrap:anywhere; grid-column:1/-1; }
 .action-tool summary { cursor:pointer; font-weight:700; padding:.25rem 0; }
@@ -309,7 +309,7 @@
   <section class="feature" id="insuredCalc" aria-labelledby="insuredTitle">
     <p class="kicker">FEATURE / 피보험단위기간</p>
     <h2 id="insuredTitle">피보험단위기간 180일 계산기</h2>
-    <p class="feature-lead">실업급여를 받으려면 이직 전 18개월 동안 <strong>피보험단위기간 180일</strong> 이상이어야 해요. 입사일·퇴사일·주 근무일수로 유급일수(임금 지급일 + 유급 주휴일)를 추정해 드려요.</p>
+    <p class="feature-lead">일반 근로자는 이직 전 18개월 동안 <strong>피보험단위기간 180일</strong> 이상이어야 해요. 입사일·퇴사일·주 근무일수로 유급일수(임금 지급일 + 유급 주휴일)를 추정해 드려요. 18개월은 548일 근사치이며 초단시간·법정 연장 등은 별도 확인이 필요해요.</p>
     <div class="mini-calc" id="insuredCalcBox">
       <div class="pair">
         <label>입사일 <input id="insStart" type="date"></label>
@@ -350,7 +350,7 @@
     <p class="feature-lead">위 <strong>마지막 근무일</strong>을 넣으면 예상 신청 일정이 나와요. 이직확인서 기한은 퇴사일이 아니라 요청받은 날을 기준으로 해요.</p>
     <div id="timelineEmpty" class="timeline-empty">위 입력란의 <strong>마지막 근무일(퇴사일)</strong>을 넣으면 예상 일정이 날짜로 표시돼요. <button type="button" class="ghost small" id="timelineToday">오늘 퇴사로 보기</button></div>
     <ol class="timeline" id="timelineList" hidden></ol>
-    <p class="notice" id="timelineNote" hidden>구직등록·신청일은 이직일 +3일을 가정했어요. 실제 실업인정일은 관할 고용센터가 지정하고, 대기기간 7일은 실업 신고일부터 계산돼요.</p>
+    <p class="notice" id="timelineNote" hidden>이직일 +3일 신고는 일정 예시일 뿐이며, 실제로는 이직 후 지체없이 신고하세요. 신고에 구직신청·수급자격 인정신청이 포함됩니다. 일반 대기기간은 신고일 포함 7일이고 예외가 있어요. 실제 인정일과 지급일은 고용센터가 정해요.</p>
   </section>
 
   <!-- 주 6일 지급 -->
@@ -529,6 +529,8 @@
     <p>입력값은 이 페이지에서만 계산하고 서버로 보내거나 저장하지 않아요. 정부 공식 서비스가 아닌 참고용 도구이고, 최종 금액은 관할 고용센터가 정해요.</p>
     <div>
       <a href="https://www.law.go.kr/LSW/flDownload.do?bylClsCd=110201&amp;flSeq=164378919&amp;gubun=" target="_blank" rel="noopener">고용보험법 별표 1 ↗</a>
+      <a href="https://www.law.go.kr/LSW/lsLinkCommonInfo.do?lsJoLnkSeq=1032427317" target="_blank" rel="noopener">고용보험법 제48조 수급기간·연기 ↗</a>
+      <a href="https://www.law.go.kr/LSW/lsPdfPrint.do?ancYnChk=0&amp;bylChaChk=N&amp;efGubun=Y&amp;efYd=20261127&amp;joAllCheck=Y&amp;joEfOutPutYn=on&amp;lsiSeq=286253&amp;mokChaChk=N" target="_blank" rel="noopener">고용보험법 제40조·제42조 등 (2026.11.27 시행) ↗</a>
       <a href="https://www.law.go.kr/LSW/admRulLsInfoP.do?admRulSeq=2100000283564" target="_blank" rel="noopener">2027년 적용 최저임금 고시 ↗</a>
       <a href="https://1350.moel.go.kr/rtmview.do?id=1000324861" target="_blank" rel="noopener">고용노동부 1350 상담 기준 ↗</a>
       <a href="https://www.work24.go.kr/cm/c/f/1100/selecSimulate.do?systClId=SC00000010&amp;systId=SI00000001" target="_blank" rel="noopener">고용24 모의계산 ↗</a>

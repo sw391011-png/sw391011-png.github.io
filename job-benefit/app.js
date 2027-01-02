@@ -269,7 +269,7 @@
     }
     const calDays = Math.round((e - s) / 86400000) + 1;
     const wd = Number($('insDays').value) || 5;
-    const holiday = Number($('insHoliday').value) === 1 && wd >= 3 ? 1 : 0;
+    const holiday = Number($('insHoliday').value) === 1 ? 1 : 0;
     const paidWeek = Math.min(7, wd + holiday);
     const in18 = Math.min(calDays, 548);
     const insured = Math.round(in18 * paidWeek / 7);
@@ -277,12 +277,12 @@
     const needDays = 180 - insured;
     const weeksNeeded = Math.ceil((180 * 7 / paidWeek) / 7);
     const short = Math.abs(insured - 180);
-    out.innerHTML = `<b class="big">약 ${fmt.format(insured)}일 · ${ok ? '180일 충족' : '180일 부족'}</b>` +
+    out.innerHTML = `<b class="big">약 ${fmt.format(insured)}일 · ${ok ? '추정 180일 이상' : '추정 180일 미만'}</b>` +
       '<ul>' +
-      `<li class="${ok ? 'pass' : 'fail'}">${ok ? '✓' : '✕'} ${ok ? '180일 이상이에요.' : `${fmt.format(needDays)}일 부족해요(약 ${Math.ceil(needDays / (paidWeek / 7) / 7 * 10) / 10}주 더 필요).`}</li>` +
-      `<li>기간 ${fmt.format(calDays)}일(18개월 상한 적용 ${fmt.format(in18)}일) × 주 유급 ${paidWeek}일 ÷ 7 = 약 ${fmt.format(insured)}일</li>` +
+      `<li class="${ok ? 'pass' : 'fail'}">${ok ? '✓' : '✕'} ${ok ? '추정상 180일 이상이에요. 실제 유급일수를 확인하세요.' : `${fmt.format(needDays)}일 부족해요(약 ${Math.ceil(needDays / (paidWeek / 7) / 7 * 10) / 10}주 더 필요).`}</li>` +
+      `<li>기간 ${fmt.format(calDays)}일(일반 18개월 548일 근사치 적용 ${fmt.format(in18)}일) × 주 유급 ${paidWeek}일 ÷ 7 = 약 ${fmt.format(insured)}일</li>` +
       `<li>180일을 채우려면 주 유급 ${paidWeek}일 기준 약 ${weeksNeeded}주(${(weeksNeeded / 4.345).toFixed(1)}개월)이 필요해요.</li>` +
-      (calDays > 548 ? '<li class="fail">입사~퇴사가 18개월을 넘어 최근 18개월분만 반영했어요.</li>' : '') +
+      (calDays > 548 ? '<li class="fail">일반 18개월을 548일로 근사했어요. 실제 달력 기준기간 및 법정 예외는 확인하세요.</li>' : '') +
       '</ul>';
   }
 
