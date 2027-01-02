@@ -57,32 +57,45 @@
     }
   }
   const norm = v => String(v ?? '').normalize('NFKC').toLowerCase().trim();
+  // 달력 날짜를 엄격히 검사하고, 없는 날짜를 다음 달로 넘기지 않아요.
+  const monthDays = (y, m) => new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const validDate = s => {
+    const m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!m) return false;
+    const [y, mo, da] = m.slice(1).map(Number);
+    return y >= 1900 && y <= 9999 && mo >= 1 && mo <= 12 && da >= 1 && da <= monthDays(y, mo);
+  };
   const isoDate = s => {
     const m = String(s || '').trim().match(/^(\d{4})[.\-\/\s]?(\d{1,2})[.\-\/\s]?(\d{1,2})\.?$/);
     if (!m) return '';
     const y = Number(m[1]), mo = Number(m[2]), da = Number(m[3]);
-    if (y < 1900 || y > 2100 || mo < 1 || mo > 12 || da < 1 || da > 31) return '';
-    return y + '-' + String(mo).padStart(2, '0') + '-' + String(da).padStart(2, '0');
+    const iso = y + '-' + String(mo).padStart(2, '0') + '-' + String(da).padStart(2, '0');
+    return y <= 2100 && validDate(iso) ? iso : '';
   };
   const match = (c, term, type) => (type === 'all' || c.type === type) && (space === 'all' || c.room === space) && norm(term).split(/\s+/).every(q => norm([c.title, c.place, c.memo, c.room, c.phone, types[c.type]].join(' ')).includes(q));
   const addMonths = (iso, m) => {
-    if (!iso) return '';
-    const p2 = iso.split('-').map(Number);
-    const dt = new Date(p2[0], p2[1] - 1 + m, p2[2]);
-    return dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0');
+    if (!validDate(iso) || !Number.isInteger(m) || m < 0) return '';
+    const [y, mo, da] = iso.split('-').map(Number);
+    const month = mo - 1 + m;
+    const nextY = y + Math.floor(month / 12), nextM = month % 12 + 1;
+    if (nextY > 9999) return '';
+    const nextD = Math.min(da, monthDays(nextY, nextM));
+    return nextY + '-' + String(nextM).padStart(2, '0') + '-' + String(nextD).padStart(2, '0');
   };
-  const daysUntil = iso => {
-    if (!iso) return null;
-    const t = new Date(); t.setHours(0, 0, 0, 0);
-    const d = new Date(iso + 'T00:00:00');
-    return Math.round((d - t) / 86400000);
+  const dayNumber = iso => {
+    const [y, m, day] = iso.split('-').map(Number);
+    return Date.UTC(y, m - 1, day) / 86400000;
+  };
+  const daysUntil = (iso, reference = today()) => {
+    if (!validDate(iso) || !validDate(reference)) return null;
+    return dayNumber(iso) - dayNumber(reference);
   };
   const ddayLabel = n => n === null ? '' : n < 0 ? 'D+' + (-n) + ' 지남' : n === 0 ? 'D-day' : 'D-' + n;
   const ddayCls = n => n === null ? '' : n < 0 ? 'over' : n === 0 ? 'today' : n <= 7 ? 'soon' : '';
   const dueDate = x => (x.cycle && x.checked) ? addMonths(x.checked, x.cycle) : '';
   const selection = () => cards.filter(x => selected.has(x.id));
   const name = x => x.title + (x.sample ? ' (예시)' : '');
-  const dateKo = iso => iso ? iso.slice(0, 4) + '.' + iso.slice(5, 7) + '.' + iso.slice(8, 10) : '';
+  const dateKo = iso => iso ? iso.slice(0, 4) + '.' + iso.slice(5, 7) + '.' + iso.slice(8, 10) + (validDate(iso) ? '' : ' (날짜 재확인 필요)') : '';
   const today = () => { const n = new Date(); return n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0'); };
 
   function render() {
@@ -109,7 +122,7 @@
         const n = daysUntil(dd);
         badgeRow.append(txt('span', '관리 ' + ddayLabel(n), 'badge-due ' + ddayCls(n)));
       }
-      if (x.warranty) {
+      if (x.warranty && validDate(x.warranty)) {
         const wn = daysUntil(x.warranty);
         badgeRow.append(txt('span', '보증 ' + ddayLabel(wn), 'badge-warranty ' + ddayCls(wn)));
       }
@@ -286,10 +299,10 @@
     if (!title) { $('#title').setCustomValidity('카드 이름을 입력하세요.'); $('#title').reportValidity(); return; }
     const checkedRaw = $('#checked').value.trim();
     const checked = isoDate(checkedRaw);
-    if (checkedRaw && !checked) { $('#checked').setCustomValidity('날짜는 2026-12-06처럼 입력해 주세요. 비워 두어도 됩니다.'); $('#checked').reportValidity(); return; }
+    if (checkedRaw && !checked) { $('#checked').setCustomValidity('실제로 있는 날짜를 입력해 주세요. 예: 2026-12-06. 비워 두어도 됩니다.'); $('#checked').reportValidity(); return; }
     const warrantyRaw = $('#warranty').value.trim();
     const warranty = isoDate(warrantyRaw);
-    if (warrantyRaw && !warranty) { $('#warranty').setCustomValidity('날짜는 2028-03-31처럼 입력해 주세요. 비워 두어도 됩니다.'); $('#warranty').reportValidity(); return; }
+    if (warrantyRaw && !warranty) { $('#warranty').setCustomValidity('실제로 있는 날짜를 입력해 주세요. 예: 2028-03-31. 비워 두어도 됩니다.'); $('#warranty').reportValidity(); return; }
     const c = clean({
       id: editedId || (globalThis.crypto?.randomUUID?.() || 'card-' + Date.now() + Math.random().toString(36).slice(2, 7)),
       type: $('#type').value, title,
