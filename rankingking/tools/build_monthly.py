@@ -2,9 +2,8 @@
 
 2026년 12월은 연말 결산(yearend/2026.html)이 맡고, 2027년 1월부터 달마다 한 장씩 쌓는다.
 - 이번 달(KST) 페이지만 매일 다시 쓰고, 지난 달 페이지는 건드리지 않고 보관한다(연말 결산과 같은 방식).
-- 계산은 연말 결산과 같다(build_static.yearend_changes 를 그 달 기간으로 부른다): 같은 몰·같은 상품 번호의
-  그 달 첫 관측가와 마지막 관측가, 3% 이상·100원 이상·50% 이하 변동, 오늘 랭킹에 남은 상품만.
-- 그 달 관측일이 7일보다 적은 동안(1일~7일)은 noindex·사이트맵 제외. 8일째부터 색인한다.
+- 같은 몰·상품 번호의 해당 달 첫/마지막 원화 표시가를 비교한다. 현재 수집가/날짜 일치, 옵션·환율 등의
+  제외 조건은 build_drops 와 동일하다. 기간 중 실제 관측한 서로 다른 날짜가 8일 이상일 때만 색인한다.
 - 허브 prices/index.html 은 월 페이지가 하나라도 생기면 만들고, 색인하는 월 페이지가 생기면 사이트맵에 넣는다.
 - 2027년 1월 1일 전에는 아무 페이지도, 어떤 링크도 내지 않는다(아직 없는 주소로 가는 링크를 만들지 않게).
 
@@ -12,6 +11,7 @@ build_static 을 다시 import 하지 않으려고 모듈 자체(bs)를 인자�
 """
 from datetime import date, timedelta
 from html import escape
+import build_drops
 
 PRICES_DIR = "prices"
 HUB = f"{PRICES_DIR}/"
@@ -56,19 +56,66 @@ def _per_mall(rows, n, cap=2):
     return out
 
 
+def collect_month(bs, first, last, today):
+    """기간 내 실제 관측일·비교 가능한 현재 상품만 집계한다(연말 결산은 별도 유지)."""
+    rows, tracked, changed, dates = [], 0, 0, set()
+    for key in bs.MALLS:
+        if key in build_drops.SKIP_MALLS:
+            continue
+        ranked, mall = build_drops._ranked(bs, key)
+        day = build_drops.source_day(mall)
+        if not ranked or not day or day > today or not first <= day <= last:
+            continue
+        for pid, (rank, tk, _) in ranked.items():
+            p = (mall.get("products") or {}).get(pid)
+            obs = build_drops.matched_observations(bs, key, pid, p, day)
+            obs = [(d, v) for d, v in obs if first.isoformat() <= d <= last.isoformat()]
+            if len(obs) < 2:
+                continue
+            dates.update(d for d, _ in obs)
+            tracked += 1
+            old, now = obs[0][1], obs[-1][1]
+            changed += len({v for _, v in obs}) > 1
+            change = (now - old) / old
+            if not (build_drops.MIN_PCT <= abs(change) <= build_drops.MAX_PCT
+                    and abs(now - old) >= build_drops.MIN_WON):
+                continue
+            rows.append({"mall": key, "label": mall.get("label") or key, "id": pid, "name": p["name"],
+                         "url": p.get("productUrl") or "", "old": old, "now": now, "change": change,
+                         "since": obs[0][0], "through": obs[-1][0], "rank": rank, "tab": tk})
+    drops = sorted((r for r in rows if r["change"] < 0), key=lambda r: (r["change"], r["rank"]))
+    rises = sorted((r for r in rows if r["change"] > 0), key=lambda r: (-r["change"], r["rank"]))
+    return {"drops": drops, "rises": rises, "tracked": tracked, "changed": changed,
+            "dates": sorted(dates)}
+
+
+def _dated_row(html, r):
+    """각 상품 관측 기간은 다를 수 있으므로 마지막 날짜를 따로 명시한다."""
+    tag = f'<p class="ranking-basis">관측 기간: {r["since"]} ~ {r["through"]} (표시가)</p>'
+    return html[:-5] + tag + "</li>" if html.endswith("</li>") else html
+
+
 def render_month(bs, first, last, today):
     """한 달 페이지를 OUTPUT 에 쓴다. (경로, 색인 여부, 관측일 수)를 돌려주고, 자료가 없으면 None."""
-    ch = bs.yearend_changes(first, last)
-    if not ch["latest"]:
-        return None
+    ch = collect_month(bs, first, last, today)
     path = month_path(first)
     canonical = bs.site_url(path)
-    latest = date.fromisoformat(ch["latest"])
-    starts = [r["since"] for r in ch["drops"] + ch["rises"]]
-    start = date.fromisoformat(min(starts)) if starts else first
-    obs_days = (latest - start).days + 1
-    indexed = obs_days >= MIN_DAYS_TO_INDEX
     ym = f"{first.year}년 {first.month}월"
+    if not ch["dates"]:
+        # 이전 페이지가 있다면 오래된 수치를 최신 월 집계로 제시하지 않는다.
+        # 최초에 확인된 비교 기록이 하나도 없다면 아직 주소를 만들지 않는다.
+        if not (bs.ROOT / path).exists():
+            return None
+        title = f"{ym} 쇼핑몰 가격 기록 — 자료 확인 중 | 랭킹킹"
+        desc = f"{ym}의 비교 가능한 원화 표시가 자료를 확인 중입니다."
+        bs.page(path, title, desc, f'<section><h1>{escape(title)}</h1><p>{escape(desc)}</p>'
+                '<p>기존 수치를 최신 기록으로 표시하지 않아요.</p></section>', ranking=True, noindex=True)
+        bs.LAST_MOD[path] = today.isoformat()
+        return path, False, 0
+    latest = date.fromisoformat(ch["dates"][-1])
+    start = date.fromisoformat(ch["dates"][0])
+    obs_days = len(ch["dates"])
+    indexed = obs_days >= MIN_DAYS_TO_INDEX
     span = f"{start.month}월 {start.day}일~{latest.month}월 {latest.day}일"
     pages = {(m["m"], str(m["id"])): m["path"] for m in bs.ITEM_MADE}
     top_drops = _per_mall(ch["drops"], 20)
@@ -80,28 +127,33 @@ def render_month(bs, first, last, today):
     pct = round(ch["changed"] / ch["tracked"] * 100) if ch["tracked"] else 0
     done = today > last
     title = f"{ym} 쇼핑몰 가격 기록 — 내린 상품·오른 상품 ({latest.month}월 {latest.day}일까지) | 랭킹킹"
-    desc = (f"랭킹킹이 {ym} 매일 아침 기록한 쇼핑몰 랭킹 상품 가격으로, 이번 달 가장 많이 내린 상품과 오른 상품을 "
-            f"정리했습니다. {span} 관측 기준이며 " + ("이 달 기록은 끝났어요." if done else "달이 끝날 때까지 매일 갱신해요."))
+    desc = (f"랭킹킹이 {ym} 수집한 비교 가능한 쇼핑몰 랭킹 표시가로, 많이 내린 상품과 오른 상품을 "
+            f"정리했습니다. {span} 중 실제 {obs_days}일 관측 기준이며 " + ("이 달 기록은 끝났어요." if done else "새 관측 기록이 들어오면 갱신해요."))
     facts = [
-        ("기록한 상품", f"{ch['tracked']:,}개", f"{span} 동안 이틀 이상 관측했고 지금도 랭킹에 있는 상품"),
+        ("실제 관측일", f"{obs_days}일", "비교 가능한 상품들의 관측일을 중복 없이 집계"),
+        ("기록한 상품", f"{ch['tracked']:,}개", f"{span} 동안 이틀 이상 관측했고 비교 조건을 충족한 상품"),
         ("한 번이라도 값이 바뀐 상품", f"{ch['changed']:,}개 ({pct}%)", "같은 몰·같은 상품 번호 기준"),
-        ("3% 넘게 내린 상품", f"{len(ch['drops']):,}개", "100원 미만·50% 넘는 변동은 뺐어요"),
-        ("3% 넘게 오른 상품", f"{len(ch['rises']):,}개", "기준은 내린 상품과 같아요"),
+        ("3% 이상 내린 상품", f"{len(ch['drops']):,}개", "100원 미만·50% 넘는 변동은 뺐어요"),
+        ("3% 이상 오른 상품", f"{len(ch['rises']):,}개", "기준은 내린 상품과 같아요"),
     ]
     fact_rows = "".join(
         f'<tr><th scope="row">{escape(a)}</th><td><strong>{escape(b)}</strong></td><td>{escape(c)}</td></tr>'
         for a, b, c in facts)
-    drop_html = "".join(bs.drop_card(i, r, pages) for i, r in enumerate(top_drops, 1))
-    rise_html = "".join(bs.weekly_row(r, n=i) for i, r in enumerate(top_rises, 1))
-    basis = f"{span} 관측가 비교 · 같은 몰·같은 상품 번호의 이 달 첫 관측가와 마지막 관측가"
+    drop_html = "".join(_dated_row(bs.drop_card(i, r, pages), r) for i, r in enumerate(top_drops, 1))
+    rise_html = "".join(_dated_row(bs.weekly_row(r, n=i), r) for i, r in enumerate(top_rises, 1))
+    basis = f"{span} 중 실제 {obs_days}일 관측 · 상품별 이 달 첫 표시가와 마지막 표시가"
     early = ("" if indexed else
-             f'<p class="stale-badge" role="status">이 달 기록이 아직 {obs_days}일이라 숫자가 적어요. '
-             f'{MIN_DAYS_TO_INDEX}일째부터 검색에 내보내요.</p>')
+             f'<p class="stale-badge" role="status">이 달의 비교 가능한 실제 관측일이 아직 {obs_days}일이라 숫자가 적어요. '
+             f'서로 다른 관측 날짜가 {MIN_DAYS_TO_INDEX}일 이상일 때 검색에 내보내요.</p>')
+    nav = '<a href="#numbers">숫자로 본 이번 달</a>'
+    if top_drops:
+        nav += '<a href="#drops">많이 내린 상품</a>'
+    if top_rises:
+        nav += '<a href="#rises">오른 상품</a>'
     content = (
         f'<section class="ranking-hero"><h1>📈 {ym} 쇼핑몰 가격 기록 — 많이 내린·오른 상품</h1>'
         f'<p>{escape(desc)}</p>{early}'
-        '<nav class="ranking-jump" aria-label="월별 가격 기록 바로가기"><a href="#numbers">숫자로 본 이번 달</a>'
-        '<a href="#drops">많이 내린 상품</a><a href="#rises">오른 상품</a></nav>'
+        f'<nav class="ranking-jump" aria-label="월별 가격 기록 바로가기">{nav}</nav>'
         f'<p class="ranking-links">{bs.link(HUB, "월별 가격 기록 모음")} · {bs.link("drops/", "오늘 가격 내린 상품")} · '
         f'{bs.link("weekly/", "주간 가격·순위 변동")} · {bs.link(bs.YEAREND_PATH, "2026년 12월(연말 결산)")}</p></section>'
         f'<section class="ranking-section" id="numbers"><h2>숫자로 본 {first.month}월</h2>'
@@ -115,8 +167,9 @@ def render_month(bs, first, last, today):
         + (f'<section class="ranking-section" id="rises"><h2>{first.month}월에 값이 오른 {len(top_rises)}개</h2>'
            f'<p class="ranking-basis">{escape(basis)}. 오른 비율이 큰 순서이고, 몰마다 2개까지 담았어요.</p>'
            f'<ol class="ranking-list" role="list">{rise_html}</ol></section>' if top_rises else "")
-        + '<section><h2>읽는 법</h2><p>가격은 랭킹킹이 매일 아침 각 몰 랭킹에서 관측한 표시가예요. 쿠폰·회원가·옵션·배송비에 '
-          '따라 실제 결제액은 다를 수 있으니 구매 전에 판매처에서 다시 확인하세요.</p>'
+        + '<section><h2>읽는 법</h2><p>가격은 랭킹킹이 매일 아침 각 몰 랭킹에서 관측한 원화 표시가예요. '
+          '마지막 수집일·가격이 실제 기록과 맞는 상품만 비교합니다. 옵션 선택·가격 범위 표기, 환율 환산 가격, 마켓플레이스, 품절 상품은 뺐어요. '
+          '같은 상품 번호라도 실제 옵션·결제 조건이 같다고 보장하지 않으니 판매처에서 확인하세요.</p>'
           f'<p>{bs.link("about.html", "서비스·데이터 출처")} · {bs.link("guide.html", "구매 가이드")}</p></section>'
     )
     bs.page(path, title, desc, content, ranking=True, noindex=not indexed, jsonld=bs.ld_json({
@@ -192,7 +245,8 @@ def build(bs, today=None):
     if not months:
         return []
     _hub(bs, months, indexed_paths)
-    _link_yearend(bs, FIRST_MONTH)
+    if FIRST_MONTH in months:
+        _link_yearend(bs, FIRST_MONTH)
     MONTHLY_DONE.update({"current": made[0] if made else "", "indexed": bool(indexed_paths),
                          "pages": sorted(month_path(m) for m in months)})
     return sorted(indexed_paths) + ([HUB] if indexed_paths else [])
