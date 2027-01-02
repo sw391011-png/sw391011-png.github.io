@@ -5,7 +5,8 @@
 window.ScamEngine = (() => {
   "use strict";
   const D = window.SCAM_DATA || {};
-  const official = new Set((D.officialDomains || []).map(s => s.toLowerCase()));
+  const suffixOnly = new Set(["go.kr","or.kr","ac.kr","gov",".gov.uk",".gouv.fr",".go.jp",".gov.vn",".gov"]);
+  const official = new Set((D.officialDomains || []).map(s => s.toLowerCase()).filter(s => !suffixOnly.has(s)));
   const shorteners = new Set((D.shorteners || []).map(s => s.toLowerCase()));
   const tlds = (D.suspiciousTlds || []).map(s => s.toLowerCase());
   const brands = D.brands || [];
@@ -14,7 +15,6 @@ window.ScamEngine = (() => {
   const hostMatch = (h, d) => {
     d = String(d || "").toLowerCase().replace(/^\.+/, "");
     if (!h || !d) return false;
-    if (d.endsWith(".gov") || d.endsWith(".gov.uk")) return h === d.slice(1) || h.endsWith(d);
     return h === d || h.endsWith("." + d);
   };
   const isOfficialHost = h => {
@@ -30,7 +30,7 @@ window.ScamEngine = (() => {
   const W = {
     cred: 30, remote: 35, apk: 35, ipHost: 30, crypto: 30, money: 25, lookalike: 25,
     idcard: 25, shortUrl: 25, threat: 22, impersonate: 20, family: 20, badTld: 20,
-    urgency: 18, invest: 18, port: 15, lure: 15, card: 14, wedding: 12, typo: 8, official: -15
+    urgency: 18, invest: 18, port: 15, lure: 15, card: 14, wedding: 12, typo: 8, unverifiedUrl: 20, official: 0
   };
   const HIGH = new Set(["cred", "remote", "apk", "ipHost", "crypto", "money", "lookalike", "idcard", "shortUrl", "threat"]);
 
@@ -128,12 +128,14 @@ window.ScamEngine = (() => {
     const rawUrls = text.match(URLRX) || [];
     for (const r of rawUrls) {
       const p = parseHost(r);
-      if (!p || seen.has(p.raw) || p.host.indexOf(".") < 0) continue;
+      if (!p || p.host.indexOf(".") < 0) { allOfficial = false; add("unverifiedUrl", ""); continue; }
+      if (seen.has(p.raw)) continue;
       seen.add(p.raw);
       const flags = [];
       const off = isOfficialHost(p.host);
       if (!off) {
         allOfficial = false;
+        add("unverifiedUrl", p.host);
         if (shorteners.has(p.host)) { flags.push("shortUrl"); add("shortUrl", p.host); }
         if (/^(\d{1,3}\.){3}\d{1,3}$/.test(p.host)) { flags.push("ipHost"); add("ipHost", p.host); }
         if (tlds.some(t => p.host.endsWith(t))) { flags.push("badTld"); add("badTld", p.host); }
@@ -167,8 +169,8 @@ window.ScamEngine = (() => {
       }
       if (urls.length < 5) urls.push({ raw: p.raw, host: p.host, official: off, flags });
     }
-    if (rawUrls.length === 0) allOfficial = false;
-    if (allOfficial) add("official", urls[0].host);
+    if (!rawUrls.length && /https?:\/\//i.test(text)) add("unverifiedUrl", "");
+    if (allOfficial && urls.length) add("official", urls[0].host);
 
     // --- 문구 신호
     for (const id in RX) {
@@ -183,9 +185,7 @@ window.ScamEngine = (() => {
     // --- 점수
     let score = 0;
     for (const [id, rec] of found) score += rec.weight;
-    if (found.size === 1 && found.has("official")) score = 4;
     score = Math.max(0, Math.min(100, Math.round(score)));
-    if (found.has("official") && score > 0 && found.size <= 2) score = Math.min(score, 19);
     const level = score >= 80 ? "danger" : score >= 50 ? "suspicious" : score >= 20 ? "caution" : "safe";
 
     const signals = [...found.values()].sort((a, b) => b.weight - a.weight).slice(0, 8);
@@ -202,5 +202,5 @@ window.ScamEngine = (() => {
     return { score, level, signals, urls, typeId, redacted: mask(raw) };
   }
 
-  return { analyze, mask, version: "1.0.0" };
+  return { analyze, mask, version: "1.0.1" };
 })();

@@ -137,12 +137,13 @@
           <path id="gaugeArc" d="M20 160 A130 130 0 0 1 280 160" fill="none" stroke="var(--safe)" stroke-width="24" stroke-linecap="round"
                 stroke-dasharray="408" stroke-dashoffset="408"/>
         </svg>
-        <div class="gauge-num"><b id="scoreNum">0</b><span id="riskLabel">사기 위험도</span></div>
+        <div class="gauge-num"><b id="scoreNum">0</b><span id="riskLabel">위험 신호 점수</span></div>
       </div>
       <div class="badge lv-safe" id="badge"><i>✅</i><span>안전</span></div>
       <div class="verdict" id="verdict"></div>
       <div class="typetag" id="typetag" hidden></div>
-      <div class="disc" id="disc">이 결과는 신호 기반 추정이에요. 확실하지 않으면 공식 번호로 직접 확인하세요.</div>
+      <div class="disc" id="disc">이 점수는 규칙 기반 참고값이며 실제 사기 확률이 아니에요. 도메인이 일치해도 안전을 보장하지 않아요. 공식 앱이나 번호로 별도 확인하세요.</div>
+      <p class="disc"><a href="https://www.krcert.or.kr/kr/subPage.do?menuNo=205116" target="_blank" rel="noopener noreferrer">KISA 보호나라 · Official smishing verification (Korea)</a></p>
     </div>
 
     <div class="card sig-card">
@@ -241,9 +242,9 @@
 
 <div class="toast" id="toast"></div>
 <script src="./data.js?v=1.0.1"></script>
-<script src="./i18n.js?v=1.0.1"></script>
-<script src="./engine.js?v=1.0.0"></script>
-<script src="./app.js?v=1.1.0"></script>
+<script src="./i18n.js?v=1.0.2"></script>
+<script src="./engine.js?v=1.0.1"></script>
+<script src="./app.js?v=1.1.1"></script>
 <script src="/bench-ux.js" defer></script>
 
 <nav class="site-trust" aria-label="사이트 운영 정보" style="max-width:900px;margin:0 auto;padding:14px 18px 26px;font-size:13px;line-height:1.7;color:#6b7280;text-align:center"><a href="/" style="color:#1d4ed8;text-decoration:none;margin:0 6px">홈</a> · <a href="/about.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">사이트 소개</a> · <a href="/privacy.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">개인정보처리방침</a> · <a href="/terms.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">이용약관</a> · <a href="/contact.html" style="color:#1d4ed8;text-decoration:none;margin:0 6px">문의·오류 신고</a></nav>
