@@ -689,7 +689,7 @@ function normalizeCase(c) {
     if (ev) {
       (ev.images || []).forEach(function (id) {
         var rec = imgCache[id];
-        if (rec) state.pending.push({ id: id, url: rec.url, name: rec.name, existing: true });
+        state.pending.push({ id: id, url: rec ? rec.url : null, name: rec ? rec.name : "불러오지 못한 사진", existing: true, missing: !rec });
       });
     }
     renderPreviews();
@@ -698,7 +698,7 @@ function normalizeCase(c) {
   function renderPreviews() {
     $("#evPreviews").innerHTML = state.pending.map(function (p, i) {
       return '<div class="img-prev">' +
-        (p.url ? '<img src="' + p.url + '" alt="첨부 미리보기">' : '<span style="display:grid;place-items:center;height:100%;color:#8d918a;font-size:10px">파일</span>') +
+        (p.url ? '<img src="' + p.url + '" alt="첨부 미리보기">' : '<span style="display:grid;place-items:center;height:100%;color:#8d918a;font-size:10px">' + (p.missing ? "사진 확인 필요" : "파일") + '</span>') +
         '<button type="button" data-rm="' + i + '" aria-label="첨부 삭제">✕</button>' +
         (p.existing ? "" : '<span class="img-new">새 파일</span>') + "</div>";
     }).join("");
@@ -706,6 +706,7 @@ function normalizeCase(c) {
 
   async function handleFiles(files) {
     if (!files || !files.length) return;
+    if (STORE.isFallback()) { toast("이 브라우저는 사진 저장을 지원하지 않습니다. 원본을 별도로 보관해 주세요.", true); return; }
     var added = 0, skipped = 0;
     for (var i = 0; i < files.length; i++) {
       var f = files[i];
@@ -774,34 +775,38 @@ function normalizeCase(c) {
     var date = $("#evDate").value;
     var time = $("#evTime").value || "00:00";
     var err = $("#eventError");
+    if (state.pending.some(function (p) { return !p.id; }) && STORE.isFallback()) { err.textContent = "사진을 저장할 수 없는 브라우저입니다."; err.hidden = false; return; }
     if (!date) { err.textContent = "날짜를 선택해 주세요."; err.hidden = false; return; }
     if (!title) { err.textContent = "제목을 입력해 주세요."; err.hidden = false; $("#evTitle").focus(); return; }
     err.hidden = true;
 
     var btn = $("#eventSubmit"); btn.disabled = true; btn.textContent = "저장 중…";
     try {
-      var ids = [];
+      var ids = [], added = [];
+      var next = JSON.parse(JSON.stringify(c));
+      var editingId = state.editingEventId;
+      var removed = state.removedIds.slice();
       for (var i = 0; i < state.pending.length; i++) {
         var p = state.pending[i];
         if (p.id) { ids.push(p.id); continue; }
         var rec = { id: "img-" + uid(), caseId: c.id, blob: p.blob, thumb: p.thumb || null, name: p.name || "photo.jpg", type: p.type || "image/jpeg", size: p.size || 0, w: p.w || 0, h: p.h || 0, createdAt: new Date().toISOString() };
-        await STORE.putImage(rec);
-        imgCache[rec.id] = { blob: rec.blob, thumbUrl: rec.thumb ? URL.createObjectURL(rec.thumb) : null, url: URL.createObjectURL(rec.blob), name: rec.name, size: rec.size, type: rec.type };
+        added.push(rec);
         ids.push(rec.id);
       }
-      for (var j = 0; j < state.removedIds.length; j++) {
-        await STORE.deleteImage(state.removedIds[j]);
-        delete imgCache[state.removedIds[j]];
-      }
-
       var at = date + "T" + time;
-      if (state.editingEventId) {
-        var ev = c.events.filter(function (x) { return x.id === state.editingEventId; })[0];
-        if (ev) { ev.at = at; ev.type = state.eventType; ev.title = title; ev.detail = $("#evDetail").value.trim(); ev.amount = Math.max(0, Number($("#evAmount").value) || 0); ev.images = ids; }
+      if (editingId) {
+        var ev = next.events.filter(function (x) { return x.id === editingId; })[0];
+        if (!ev) throw new Error("기록을 찾지 못했습니다.");
+        ev.at = at; ev.type = state.eventType; ev.title = title; ev.detail = $("#evDetail").value.trim(); ev.amount = Math.max(0, Number($("#evAmount").value) || 0); ev.images = ids;
       } else {
-        c.events.push({ id: "ev-" + uid(), at: at, type: state.eventType, title: title, detail: $("#evDetail").value.trim(), amount: Math.max(0, Number($("#evAmount").value) || 0), images: ids });
+        next.events.push({ id: "ev-" + uid(), at: at, type: state.eventType, title: title, detail: $("#evDetail").value.trim(), amount: Math.max(0, Number($("#evAmount").value) || 0), images: ids });
       }
-      await persist(c);
+      next.updatedAt = new Date().toISOString();
+      // 기존 화면의 사건은 트랜잭션 완료 후에만 갱신한다.
+      await STORE.commitEvent(next, added, removed);
+      state.cases = state.cases.map(function (item) { return item.id === next.id ? next : item; });
+      revokeUrls(); imgCache = {};
+      await loadImages(next.id);
       closeModal("modalEvent");
       renderAll(); switchTab("record");
       toast(state.editingEventId ? "기록을 수정했습니다." : "기록을 추가했습니다.");
@@ -1048,7 +1053,10 @@ function normalizeCase(c) {
       fr.readAsDataURL(blob);
     });
   }
-  function dataURLToBlob(data) { return fetch(data).then(function (r) { return r.blob(); }); }
+  function dataURLToBlob(data) {
+    if (typeof data !== "string" || !/^data:[^,]*;base64,/i.test(data)) return Promise.reject(new Error("지원하지 않는 첨부 형식"));
+    return fetch(data).then(function (r) { if (!r.ok) throw new Error("첨부 읽기 실패"); return r.blob(); });
+  }
 
   async function exportAll() {
     if (!state.cases.length) { toast("백업할 사건이 없습니다.", true); return; }
@@ -1059,7 +1067,9 @@ function normalizeCase(c) {
       for (var i = 0; i < state.cases.length; i++) {
         var c = state.cases[i];
         cases.push(JSON.parse(JSON.stringify(c)));
-        var recs = await STORE.getImages(c.id);
+        var recs = await STORE.getImages(c.id, true);
+        var available = new Set(recs.map(function (r) { return r.id; }));
+        if (c.events.some(function (e) { return (e.images || []).some(function (id) { return !available.has(id); }); })) throw new Error("첨부 사진 누락");
         for (var j = 0; j < recs.length; j++) {
           var r = recs[j];
           images.push({
@@ -1082,7 +1092,7 @@ function normalizeCase(c) {
       if (cur) { cur.backupAt = new Date().toISOString(); await persist(cur); renderChecklist(); renderSide(); }
       toast("백업 파일을 저장했습니다. " + (blob.size / 1024 / 1024).toFixed(2) + "MB");
     } catch (e) {
-      toast("백업에 실패했습니다. 저장 공간을 확인해 주세요.", true);
+      toast("백업에 실패했습니다. 첨부 사진과 저장 공간을 확인해 주세요. 기존 기록은 그대로입니다.", true);
     } finally { if (btn) btn.disabled = false; }
   }
 

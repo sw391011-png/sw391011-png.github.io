@@ -473,7 +473,7 @@
           <span class="field-label">사진 · 파일 <em>선택</em></span>
           <div class="dropzone" id="dropZone" tabindex="0" role="button" aria-label="사진 파일 첨부">
             <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4.6"/><path d="M7.6 8.8 12 4.4l4.4 4.4"/><path d="M4.6 19.6h14.8"/></svg>
-            <div><b>사진을 끌어다 놓거나 눌러서 선택</b><span>JPG · PNG · HEIC · GIF · WEBP · 장당 최대 20MB · 자동으로 크기 줄임</span></div>
+            <div><b>사진을 끌어다 놓거나 눌러서 선택</b><span>JPG · PNG · HEIC · GIF · WEBP · 장당 최대 20MB · 자동으로 크기 줄임 (원본은 별도 보관)</span></div>
             <input type="file" id="evFiles" accept="image/*" multiple hidden>
           </div>
           <div class="img-previews" id="evPreviews"></div>
@@ -572,7 +572,7 @@
     <div class="modal-body">
       <section class="backup-sec">
         <h3>내보내기</h3>
-        <p>모든 사건의 기록과 첨부 이미지를 하나의 JSON 파일로 저장합니다. 이 파일만 있으면 다른 기기에서 그대로 복원할 수 있습니다.</p>
+        <p>모든 사건의 기록과 첨부 이미지를 하나의 JSON 파일로 저장합니다. 첨부가 누락되면 백업하지 않고 알려 드립니다. 파일에는 개인정보와 사진이 포함되므로 안전하게 보관하세요.</p>
         <button class="btn primary" id="btnExport">
           <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7.6 10.8 12 15.2l4.4-4.4"/><path d="M4.6 19.4h14.8"/></svg>
           JSON 파일로 백업
@@ -645,9 +645,9 @@
 <noscript><p style="padding:24px;font-family:sans-serif">증거함을 사용하려면 브라우저에서 JavaScript를 허용해 주세요.</p></noscript>
 
 <script src="./templates.js?v=1.1.0"></script>
-<script src="./store.js?v=1.1.0"></script>
+<script src="./store.js?v=1.1.2"></script>
 <script src="./docs.js?v=1.1.0"></script>
-<script src="./app.js?v=1.1.0"></script>
+<script src="./app.js?v=1.1.2"></script>
 <script src="/visit.js" defer></script>
 <script src="/bench-ux.js" defer></script>
 

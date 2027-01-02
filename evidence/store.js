@@ -79,6 +79,35 @@ window.EBS = (function () {
         .catch(function () { fallback = true; lsPut(clean); return clean; });
     },
 
+    // 기록과 첨부 변경은 모두 성공하거나 모두 취소한다.
+    commitEvent: async function (obj, added, removed) {
+      var clean = JSON.parse(JSON.stringify(obj));
+      if (fallback) {
+        if (added.length || removed.length || clean.events.some(function (e) { return (e.images || []).length; })) {
+          throw new Error("이 브라우저에서는 사진 기록을 저장할 수 없습니다.");
+        }
+        lsPut(clean);
+        return clean;
+      }
+      var db = await openDB();
+      return new Promise(function (resolve, reject) {
+        var t = db.transaction(["cases", "images"], "readwrite");
+        t.oncomplete = function () { resolve(clean); };
+        t.onabort = function () { reject(t.error || new Error("기록 저장이 취소되었습니다.")); };
+        try {
+          var images = t.objectStore("images");
+          added.forEach(function (rec) { images.add(rec); });
+          // 다른 기록에서도 참조하는 사진은 유지한다.
+          var referenced = new Set(clean.events.flatMap(function (e) { return e.images || []; }));
+          removed.forEach(function (id) { if (!referenced.has(id)) images.delete(id); });
+          t.objectStore("cases").put(clean);
+        } catch (e) {
+          t.abort();
+          reject(e);
+        }
+      });
+    },
+
     deleteCase: function (id) {
       if (fallback) { lsDelete(id); return Promise.resolve(); }
       return tx("cases", "readwrite").then(function (s) { return reqToPromise(s.delete(id)); })
@@ -86,16 +115,16 @@ window.EBS = (function () {
     },
 
     putImage: function (rec) {
-      if (fallback) return Promise.resolve(rec);
+      if (fallback) return Promise.reject(new Error("사진 저장을 지원하지 않는 브라우저입니다."));
       return tx("images", "readwrite").then(function (s) { return reqToPromise(s.put(rec)); })
         .then(function () { return rec; });
     },
 
-    getImages: function (caseId) {
+    getImages: function (caseId, strict) {
       if (fallback) return Promise.resolve([]);
       return tx("images", "readonly").then(function (s) {
         return reqToPromise(s.index("caseId").getAll(caseId));
-      }).catch(function () { return []; });
+      }).catch(function (err) { if (strict) throw err; return []; });
     },
 
     deleteImage: function (id) {
