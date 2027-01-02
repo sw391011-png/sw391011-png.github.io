@@ -3,27 +3,32 @@
    · 이미지·아이콘은 캐시 우선(stale-while-revalidate)
    · 시세 API(다른 도메인)는 건드리지 않습니다.
    · 가격 알림은 알림 클릭 시 열려 있는 탭으로 이동합니다. */
-const VERSION = 'v1.0.45';
+const VERSION = 'v1.0.46';
 const CACHE = `coin-terminal-${VERSION}`;
 const CORE = [
   './',
   './index.html',
-  './style.css?v=1.0.45',
-  './app.js?v=1.0.45',
+  './style.css?v=1.0.46',
+  './app.js?v=1.0.46',
   './js/api.js?v=1.0.45',
   './js/chart.js?v=1.0.45',
   './js/funnest-chart.js?v=1.0.45',
   './vendor/funnest-core-0.11.112.js',
   './js/indicators.js?v=1.0.45',
   './js/holders.js?v=1.0.45',
-  './js/trade.js?v=1.0.45',
+  './js/trade.js?v=1.0.46',
   './manifest.webmanifest',
   './favicon.svg',
   './icon-192.png',
   './icon-512.png',
   './icon-maskable-512.png',
   './apple-touch-icon.png',
-  './og-image.png'
+  './og-image.png',
+  './scripts/crypto_snapshot.js?v=1.0.46',
+  './scripts/crypto_metrics.js?v=1.0.46',
+  './scripts/crypto_metrics.css?v=1.0.46',
+  './scripts/portfolio.js?v=1.0.46',
+  './scripts/portfolio.css?v=1.0.46'
 ];
 
 const abs = (path) => new URL(path, self.location).href;
@@ -101,6 +106,24 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+  if (url.pathname === '/data/crypto_snapshot.json') {
+    event.respondWith((async()=>{
+      const cache=await caches.open(CACHE),key=new Request(url.origin+url.pathname);
+      try{
+        const response=await fetch(request,{cache:'no-store'});
+        if(!response.ok)throw Error('snapshot HTTP '+response.status);
+        const parsed=await response.clone().json();
+        if(!parsed||!Number.isFinite(Date.parse(parsed.updated_at))||!parsed.exchanges||typeof parsed.exchanges!=='object')throw Error('invalid snapshot');
+        try{await cache.put(key,response.clone());}catch(e){/* network result remains usable even if cache is full */}
+        return response;
+      }catch(e){
+        const previous=await cache.match(key);
+        if(!previous)return new Response('{}',{status:503,headers:{'Content-Type':'application/json'}});
+        const h=new Headers(previous.headers);h.set('X-Crypto-Snapshot-Offline','1');
+        return new Response(previous.body,{status:200,headers:h});
+      }
+    })());return;
+  }
   if (!url.pathname.startsWith(new URL('./', self.location).pathname)) return;
 
   if (request.mode === 'navigate' || isCode(url.pathname)) {

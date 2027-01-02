@@ -1830,3 +1830,9 @@ details.fold-mobile > summary em { font-style: normal; font-weight: 500; color: 
   .site-legal { padding: 4px 10px calc(56px + env(safe-area-inset-bottom)) !important; }
   .footer .rk-crosslink { display: none; }
 }
+
+/* Snapshot basis and portfolio tab: existing UI unchanged outside requested controls. */
+#watchStamp,#scannerQuoteBasis{white-space:normal;overflow-wrap:anywhere;line-height:1.35}
+#legacyFngCard[hidden]{display:none!important}
+#tabPortfolio{min-width:0}
+.live-state[data-state="fallback"]{max-width:164px}

@@ -1,0 +1,20 @@
+/* Market metrics only; existing crypto tab/layout remains intact. */
+.crypto-metrics-card{background:#1A2A2E;color:#F0F4F5;border:1px solid #31464B;border-radius:14px;padding:14px;margin:12px 0;min-width:0}
+.crypto-metrics-card h3{margin:0 0 12px;font-size:16px;font-weight:800}
+.crypto-metrics-card h4{margin:0 0 9px;font-size:13px;font-weight:700}
+.crypto-metrics-card .cm-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.crypto-metrics-card .cm-part{min-width:0;background:#0F1A1C;border:1px solid #31464B;border-radius:12px;padding:12px}
+.crypto-metrics-card .cm-reading{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px;margin:0 0 7px}
+.crypto-metrics-card .cm-reading strong{font-size:clamp(22px,4vw,31px);font-variant-numeric:tabular-nums;line-height:1.12}
+.crypto-metrics-card .cm-reading strong.cm-premium{font-size:clamp(18px,3.5vw,28px)}
+.crypto-metrics-card .cm-reading span{font-size:12px;color:#D6E1E3;overflow-wrap:anywhere}
+.crypto-metrics-card .cm-note,.crypto-metrics-card .cm-basis{font-size:11px;line-height:1.58;color:#B7C5C8;overflow-wrap:anywhere;margin:6px 0}
+.crypto-metrics-card .cm-formula{font-size:12px;line-height:1.5;font-variant-numeric:tabular-nums;color:#F2A93B;overflow-wrap:anywhere;margin:9px 0}
+.crypto-metrics-card .cm-chart{min-height:87px;margin:4px 0;font-size:11px;color:#B7C5C8}
+.crypto-metrics-card .cm-chart-wrap svg{display:block;width:100%;height:auto;max-height:105px}
+.crypto-metrics-card .cm-chart-labels{font-size:10px;text-align:center;color:#A0AAAF}
+.crypto-metrics-card .cm-footer{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap;margin-top:9px}
+.crypto-metrics-card .cm-footer button{min-height:44px;min-width:82px;border:1px solid #506266;border-radius:9px;background:#263B40;color:#F0F4F5;font:inherit;font-size:12px;padding:8px 12px;cursor:pointer}
+.crypto-metrics-card button:focus-visible{outline:2px solid #F2A93B;outline-offset:2px}
+@media(max-width:420px){.crypto-metrics-card{padding:10px}.crypto-metrics-card .cm-part{padding:9px}.crypto-metrics-card .cm-grid{gap:7px}}
+@media(max-width:340px){.crypto-metrics-card .cm-grid{grid-template-columns:1fr}}

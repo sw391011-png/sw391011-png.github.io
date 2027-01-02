@@ -1,0 +1,67 @@
+/* All portfolio layout rules scoped to preserve existing market/trade styles. */
+.cp-portfolio {
+  color:#F0F4F5;background:#0F1A1C;border:1px solid #34454A;border-radius:14px;
+  padding:clamp(11px,2vw,20px);min-width:0;max-width:100%;font-variant-numeric:tabular-nums;
+}
+.cp-portfolio [hidden] {display:none!important}
+.cp-portfolio h2,.cp-portfolio h3,.cp-portfolio h4,.cp-portfolio p {margin:0}
+.cp-portfolio h2{font-size:1.35rem;line-height:1.25}
+.cp-portfolio h3,.cp-portfolio summary {font-size:1rem;font-weight:700}
+.cp-portfolio h4{font-size:.92rem;grid-column:1/-1}
+.cp-portfolio .cp-head {display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.cp-portfolio .cp-head p,.cp-portfolio small,.cp-portfolio .cp-note {color:#AABBC0;font-size:.8rem;line-height:1.6}
+.cp-portfolio .cp-note{margin-top:10px}
+.cp-portfolio .cp-status{font-size:.86rem;line-height:1.5;color:#4ADE80;margin:8px 0;min-height:1.4em}
+.cp-portfolio .cp-status[data-error="1"]{color:#F87171}
+.cp-portfolio .cp-migration{border:1px solid #6C542A;background:#28251C;padding:9px;border-radius:9px;font-size:.79rem;color:#F2D39B;margin:10px 0;line-height:1.6}
+.cp-portfolio .cp-kpis {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:10px 0}
+.cp-portfolio .cp-kpis>div {border:1px solid #34454A;background:#1A2A2E;padding:12px;border-radius:10px;min-width:0;display:flex;flex-direction:column;gap:5px}
+.cp-portfolio .cp-kpis span{font-size:.8rem;color:#C3CED1}
+.cp-portfolio .cp-kpis strong{font-size:clamp(.91rem,2vw,1.25rem);overflow-wrap:anywhere;line-height:1.4}
+.cp-portfolio .cp-kpis small{font-size:.74rem}
+.cp-portfolio .cp-card{border:1px solid #34454A;background:#1A2A2E;padding:12px;border-radius:10px;margin:10px 0;min-width:0}
+.cp-portfolio .cp-up{color:#4ADE80!important}
+.cp-portfolio .cp-down{color:#F87171!important}
+.cp-portfolio .cp-scroll{max-width:100%;overflow:auto;touch-action:pan-x pan-y;overscroll-behavior-x:contain;margin:10px 0}
+.cp-portfolio table{width:100%;min-width:680px;border-collapse:collapse;text-align:right;font-size:.8rem;white-space:nowrap}
+.cp-portfolio thead th{background:#20353A;color:#C3CED1;font-weight:600}
+.cp-portfolio td,.cp-portfolio th{padding:9px 8px;border-bottom:1px solid #34454A;text-align:right;font-variant-numeric:tabular-nums;vertical-align:middle}
+.cp-portfolio td:first-child,.cp-portfolio tbody th[scope=row],.cp-portfolio thead th:first-child{text-align:left}
+.cp-portfolio .cp-memo,.cp-portfolio .cp-quote{display:block;white-space:normal;max-width:160px;font-size:.69rem}
+.cp-portfolio .cp-badge{display:inline-block;color:#F2A93B;padding:2px 4px;background:#302A21;border:1px solid #5A4626;border-radius:4px;font-size:.68rem}
+.cp-portfolio button,.cp-portfolio input,.cp-portfolio select{font:inherit}
+.cp-portfolio button{min-height:44px;min-width:44px;color:#F0F4F5;background:#24373B;border:1px solid #465B61;border-radius:7px;padding:6px 9px;cursor:pointer}
+.cp-portfolio button:hover{border-color:#F2A93B}
+.cp-portfolio button:focus-visible,.cp-portfolio input:focus-visible,.cp-portfolio select:focus-visible,.cp-portfolio summary:focus-visible,.cp-portfolio .cp-scroll:focus-visible{outline:2px solid #F2A93B;outline-offset:2px}
+.cp-portfolio .cp-primary{color:#171A1B;background:#F2A93B;border-color:#F2A93B;font-weight:700}
+.cp-portfolio .cp-link{color:#F2A93B;background:transparent;border:0;text-decoration:underline;padding:0 3px;text-align:left}
+.cp-portfolio .cp-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;border-radius:9px;border:1px solid #34454A;background:#142326;padding:10px;margin-top:10px}
+.cp-portfolio .cp-form label{display:flex;flex-direction:column;min-width:0;gap:5px;color:#C3CED1;font-size:.78rem}
+.cp-portfolio input,.cp-portfolio select{min-height:44px;min-width:0;width:100%;box-sizing:border-box;border:1px solid #52696E;border-radius:6px;color:#F0F4F5;background:#0F1A1C;padding:7px;font-size:.84rem;color-scheme:dark}
+.cp-portfolio .cp-form-actions{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.cp-portfolio .cp-allocation{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:9px 0}
+.cp-portfolio .cp-allocation svg{width:128px;height:128px;flex-shrink:0}
+.cp-portfolio .cp-donut-text{font-size:12px;font-weight:bold;fill:#F0F4F5}
+.cp-portfolio .cp-allocation ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px;list-style:none;margin:0;padding:0;flex:1;min-width:160px}
+.cp-portfolio .cp-allocation li{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px;min-width:0;font-size:.8rem}
+.cp-portfolio .cp-allocation li b{overflow-wrap:anywhere}
+.cp-portfolio .cp-dot{width:9px;height:9px;border-radius:100%;background:var(--cp-slice)}
+.cp-portfolio summary{cursor:pointer;list-style-position:inside;min-height:44px;display:flex;align-items:center;gap:8px}
+.cp-portfolio summary:before{content:"▸";color:#F2A93B}
+.cp-portfolio details[open]>summary:before{content:"▾"}
+.cp-portfolio summary span{color:#9FB0B5;font-size:.75rem;font-weight:400}
+.cp-portfolio .cp-ledger-actions{font-size:.8rem;margin:8px 0}
+.cp-portfolio .cp-ledger-actions strong{flex:1 1 100%}
+.cp-portfolio dialog{color:#F0F4F5;background:#1A2A2E;border:1px solid #52696E;border-radius:12px;padding:18px;max-width:min(90vw,470px)}
+.cp-portfolio dialog::backdrop{background:rgba(0,0,0,.65)}
+.cp-portfolio dialog p{font-size:.86rem;line-height:1.6;margin:10px 0}
+.cp-portfolio .cp-confirm-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+@media(max-width:580px){
+  .cp-portfolio .cp-kpis{gap:5px}
+  .cp-portfolio .cp-kpis>div{padding:8px 6px;gap:5px}
+  .cp-portfolio .cp-kpis span{font-size:.74rem}
+  .cp-portfolio .cp-kpis small{font-size:.67rem;line-height:1.4}
+  .cp-portfolio .cp-form{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cp-portfolio .cp-allocation ul{grid-template-columns:1fr;min-width:90px}
+}
+@media(max-width:340px){.cp-portfolio .cp-kpis{grid-template-columns:1fr}.cp-portfolio .cp-form{grid-template-columns:1fr}}

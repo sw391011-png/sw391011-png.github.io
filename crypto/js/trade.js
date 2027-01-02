@@ -167,7 +167,7 @@ export class TradeDesk {
     if (typeof localStorage.getItem(STORE.sound) === 'string') this.soundMuted = localStorage.getItem(STORE.sound) === '1';
     if (typeof localStorage.getItem(STORE.fee) === 'string') this.feeOn = localStorage.getItem(STORE.fee) !== '0';
     const tab = localStorage.getItem(STORE.tab);
-    if (['alert', 'calc', 'book', 'hold'].includes(tab)) this.tab = tab;
+    if (['alert', 'calc', 'book', 'hold','portfolio'].includes(tab)) this.tab = tab;
     const c = readJSON(STORE.calc, null);
     if (c && typeof c === 'object') {
       const set = (id, v) => { const el = $('#' + id); if (el && Number.isFinite(Number(v)) && Number(v) !== 0) el.value = String(v); };
@@ -331,7 +331,7 @@ export class TradeDesk {
     const info = this.hooks.getTickInfo ? this.hooks.getTickInfo() : { lastTickAt: 0, intervalSec: 10 };
     const interval = info.intervalSec || 10;
     const next = info.lastTickAt ? Math.max(0, Math.ceil((info.lastTickAt + interval * 1000 - Date.now()) / 1000)) : null;
-    el.textContent = `브라우저 알림 권한: ${permKo} · 감시 ${armed}개 · ${info.lastTickAt ? `마지막 확인 ${nowTime(info.lastTickAt)}` : '확인 대기'}${next != null ? ` · 다음 확인 ${next}초 후` : ''} · 탭을 닫으면 감시가 멈춥니다 · 주문을 실행하지 않습니다`;
+    el.textContent = `브라우저 알림 권한: ${permKo} · 감시 ${armed}개 · ${info.lastTickAt ? `마지막 확인 ${nowTime(info.lastTickAt)}` : '확인 대기'}${next != null ? ` · 다음 확인 ${next}초 후` : ''} · 직접 API의 최근 시세로만 감시(스냅샷·시세 확인 실패 시 판정 보류) · 탭을 닫으면 감시가 멈춥니다 · 주문을 실행하지 않습니다`;
   }
 
   /** 호가 상태(상태 시트 표시용) */
@@ -501,7 +501,7 @@ export class TradeDesk {
     let changed = false;
     this.alerts.forEach((a) => {
       if (a.firedAt) return;
-      const price = this.priceOf(a.sym);
+      const price = this.hooks.alertPriceOf ? this.hooks.alertPriceOf(a.sym) : this.priceOf(a.sym);
       if (!price) return;
       const hit = a.type === 'target' ? price >= a.price : price <= a.price;
       if (!hit) return;
@@ -1344,7 +1344,7 @@ export class TradeDesk {
       b.classList.toggle('active', on);
       b.setAttribute('aria-selected', String(on));
     });
-    [['alert', '#tabAlert'], ['calc', '#tabCalc'], ['book', '#tabBook'], ['hold', '#tabHold']].forEach(([key, sel]) => {
+    [['alert', '#tabAlert'], ['calc', '#tabCalc'], ['book', '#tabBook'], ['hold', '#tabHold'], ['portfolio','#tabPortfolio']].forEach(([key, sel]) => {
       const el = $(sel);
       if (el) el.hidden = key !== name;
     });
@@ -1354,6 +1354,7 @@ export class TradeDesk {
     if (name === 'hold') { this.renderHolds(); this.renderJournal(); }
     if (name === 'alert') this.renderAlerts();
     if (name === 'calc') this.renderCalc();
+    if (name === 'portfolio') window.CryptoPortfolio?.refresh?.();
   }
 
   setCoin(sym, { fillEntry = false } = {}) {
@@ -1429,7 +1430,7 @@ export class TradeDesk {
     $('#tradeTabs')?.addEventListener('keydown', (e) => {
       if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
       e.preventDefault();
-      const order = ['alert', 'calc', 'book', 'hold'];
+      const order = ['alert', 'calc', 'book', 'hold','portfolio'];
       const i = order.indexOf(this.tab);
       const next = order[(i + (e.key === 'ArrowRight' ? 1 : -1) + order.length) % order.length];
       this.setTab(next);
