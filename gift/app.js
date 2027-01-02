@@ -11,6 +11,8 @@
   var last = null, judged = false;
   var $ = function (id) { return document.getElementById(id); };
   function clamp(n, a, b) { return Math.max(a, Math.min(b, n)); }
+  function money(n) { return Math.round(n * 10000) / 10000; }
+  function fmtExact(n) { return String(money(n)); }
   function r1(n) { return Math.round(n * 10) / 10; }
   function fmtM(n) {
     var v = r1(n);
@@ -48,7 +50,7 @@
       { n: "학급 대표의 공개 카네이션", w: "스승의 날 학생 대표가 공개적으로 드리는 꽃은 허용돼요(개인은 안 돼요)", price: "학급 공동" }
     ]) : [
       { n: "감사 인사 문자·메일", w: "금품 없이 마음만 전하면 문제없어요", price: "0원" },
-      { n: "업무 끝난 뒤로 미루기", w: "인허가·입찰·평가가 끝나 직무 관련이 사라진 뒤에 일반 기준(5만 원)을 따르세요", price: "나중에" },
+      { n: "업무 끝난 뒤로 미루기", w: "업무 종료 후에도 직무 관련성·기관 규정을 별도로 확인하세요", price: "나중에" },
       { n: "기관 공식 감사 창구", w: "칭찬 민원·감사 글은 금품이 아니라 안전해요", price: "0원" }
     ];
     var mines = teacher ? [
@@ -84,6 +86,9 @@
   /* 청탁금지법 관련 안내 문구 [{tone, text}] */
   function legalAlerts(s, planned) {
     var out = [];
+    if (isLegal(s) && !blockedTeacher(s) && !s.direct) {
+      out.push({ tone: "warn", text: "직무 관련 선물은 원칙적으로 금지예요. 사교·의례 또는 원활한 직무수행 등 예외 목적과 기관 규정을 먼저 확인하세요. 금액만으로 허용 여부를 판단할 수 없어요." });
+    }
     if (hardTeacher(s)) {
       out.push({ tone: "warn", text: "현재 담임·교과 선생님은 학생을 평가·지도하는 관계라, 청탁금지법상 가액과 상관없이 선물이 안 돼요. 학생이 직접 쓴 손편지·카드만 괜찮아요." });
       out.push({ tone: "info", text: "졸업하거나 진급해 평가 관계가 끝난 선생님께는 5만 원 이하 선물이 가능해요(현금·금액상품권 제외). 어린이집 교사는 청탁금지법 대상이 아니라 원 규정을 따르세요." });
@@ -115,14 +120,15 @@
     var hText = h ? (h.active ? "지금은 " + h.year + "년 " + h.name + " 특례 기간(" + h.label + ")이에요." : "다음 특례 기간은 " + h.year + "년 " + h.name + " " + h.label + "이에요.") : "";
     var agriCap = h && h.active ? LEGAL.agriHoliday : LEGAL.agri;
     if (planned > LEGAL.gift && planned <= agriCap && s.method !== "cash") {
-      out.push({ tone: "warn", text: planned + "만 원은 농수산물·농수산가공품(원료의 50% 넘게 농수산물)일 때만 돼요. 화장품·생활용품 같은 일반 선물은 " + LEGAL.gift + "만 원까지예요." });
+      out.push({ tone: "warn", text: planned + "만 원은 농수산물·농수산가공품(원료의 50% 넘게 농수산물) 특례 대상인지 별도 확인해야 해요. 화장품·생활용품 같은 일반 선물은 " + LEGAL.gift + "만 원까지예요." });
     }
     out.push({ tone: "info", text: "농수산물·농수산가공품은 " + LEGAL.agri + "만 원, 설·추석 전 24일부터 후 5일까지는 " + LEGAL.agriHoliday + "만 원까지 돼요. 다른 물품은 명절에도 " + LEGAL.gift + "만 원이에요. " + hText });
-    out.push({ tone: "info", text: "여러 명이 돈을 모아도 받는 사람 기준으로 합산해서 판단해요. 식사와 선물을 같이 주면 합친 금액이 5만 원 안이어야 해요." });
+    out.push({ tone: "info", text: "한 가지 공동 선물은 1인 분담액이 아니라 실제 선물 전체 가액을 확인하세요. 다른 금품과 함께 제공하거나 여러 사람이 각각 선물하는 경우는 구체적 사실관계에 따라 별도 확인이 필요해요." });
     return out;
   }
 
   function compute(s, planned) {
+    planned = Number.isFinite(Number(planned)) ? money(clamp(Number(planned), 0, 500)) : 0;
     if (blockedTeacher(s) || (isLegal(s) && s.direct)) return blocked(s, planned);
     var base = BASE[s.sit][s.rel];
     var mult = INT[s.intimacy].mult * METH[s.method].mult * BUD[s.budget].mult;
@@ -132,7 +138,6 @@
     if (s.method === "group") {
       var g = GROUP[s.group];
       typ = base[1] * mult * g.total / g.n;
-      totalAmt = r1(base[1] * mult * g.total);
       min = base[0] * mult * g.total / g.n;
       max = base[2] * mult * g.total / g.n;
       perNote = g.n;
@@ -171,22 +176,27 @@
     typ = rd(typ); min = rd(Math.min(min, typ * 0.8)); max = rd(Math.max(max, typ * 1.3));
     /* 법정·관행 상한은 반올림 뒤에도 다시 적용해 범위가 한도를 넘지 않게 */
     var cap = legal ? legalCap : softCap;
+    if (cap && perNote) cap = Math.floor(cap / perNote * 10) / 10;
     if (cap) { if (typ > cap) typ = cap; if (max > cap) max = cap; if (min > cap) min = cap; }
     if (min > typ) min = typ;
     if (max < typ) max = typ;
 
     var amount = planned > 0 ? planned : typ;
+    var assessedTotal = money(amount * (perNote || 1));
+    totalAmt = perNote ? assessedTotal : 0;
     var ratio = amount / typ;
     var grade;
     var hw = holidayNow(), agriCap = hw && hw.active ? LEGAL.agriHoliday : LEGAL.agri;
     if (legal && s.method === "cash") {
       grade = { name: "상품권 주의", desc: "현금·금액상품권은 안 되고 물품·용역 교환권만 5만 원까지 돼요", tone: "warn", head: "현금·금액상품권은 불가" };
-    } else if (legal && amount > 5 && amount <= agriCap) {
-      grade = { name: "조건부 가능", desc: "농수산물·농수산가공품일 때만 되는 금액이에요", tone: "warn", head: "농수산물이면 가능" };
-    } else if (legal && amount > 5) {
-      grade = { name: "한도 초과", desc: "청탁금지법상 선물 한도를 넘어요", tone: "warn", head: "법정 한도 초과" };
+    } else if (legal && assessedTotal > LEGAL.gift && assessedTotal <= agriCap) {
+      grade = { name: "특례 확인 필요", desc: "일반 선물 가액 초과 · 농수산물 특례와 예외 목적을 확인하세요", tone: "warn", head: "농수산물 특례 확인" };
+    } else if (legal && assessedTotal > LEGAL.gift) {
+      grade = { name: "가액 초과", desc: "입력 기준으로 일반·농수산물 선물 예외 가액을 넘어요", tone: "warn", head: "예외 가액 초과" };
+    } else if (legal) {
+      grade = { name: "확인 필요", desc: "가액만으로 허용 여부를 판단할 수 없어요. 예외 목적과 기관 규정을 확인하세요.", tone: "warn", head: "선물 전 규정 확인" };
     } else if (planned <= 0) {
-      grade = { name: "센스 만점", desc: "관계와 상황에 딱 맞는 정답 구간", tone: "good", head: "이 정도면 안전빵" };
+      grade = { name: "참고 추천", desc: "선택한 관계와 상황에 따른 관행 참고 구간", tone: "good", head: "예산 참고 금액" };
     } else if (amount < min * 0.7) {
       grade = GRADES[0];
     } else if (amount < min) {
@@ -212,19 +222,19 @@
       sense = clamp(86 - ((amount - max) / Math.max(max, 1)) * 70, 10, 86);
     }
     sense = Math.round(clamp(sense, 5, 100));
-    if (legal && (amount > 5 || s.method === "cash")) sense = Math.min(sense, 30);
+    if (legal) sense = null;
 
     return {
       sit: s.sit, rel: s.rel, intimacy: s.intimacy, taste: s.taste, method: s.method, group: s.group,
       planned: planned, budget: s.budget, past: s.past, legal: legal, direct: !!s.direct,
       base: base, mult: mult, typ: typ, min: min, max: max,
-      totalAmt: totalAmt, perNote: perNote, pastFloor: pastFloor, legalCap: legalCap, softCap: softCap,
+      totalAmt: totalAmt, perNote: perNote, assessedTotal: assessedTotal, pastFloor: pastFloor, legalCap: legalCap, softCap: softCap,
       amount: amount, ratio: ratio, grade: grade, sense: sense,
-      oneLine: pickLine(s, amount, typ, grade),
-      gifts: pickGifts(s.sit, s.method === "group" ? totalAmt : (planned > 0 ? amount : typ), s.taste),
+      oneLine: legal ? grade.desc : pickLine(s, amount, typ, grade),
+      gifts: legal ? [{ n: "감사 인사 문자", w: "금품 없이 마음을 전하는 방법", price: "0원" }, { n: "기관 공식 감사 창구", w: "기관 안내에 따라 감사 의견을 전하세요", price: "0원" }, { n: "선물 전 기관 규정 확인", w: "실제 물품 종류·가액과 예외 목적을 담당 부서에 문의하세요", price: "확인 필요" }] : pickGifts(s.sit, perNote ? totalAmt : amount, s.taste),
       mines: MINE[s.sit].slice(0, 3),
       msgs: MSG[s.sit],
-      alerts: legalAlerts(s, planned)
+      alerts: legalAlerts(s, assessedTotal)
     };
   }
 
@@ -347,7 +357,7 @@
     var legalNote = $("legalNote");
     if (legalNote) legalNote.textContent = (state.rel === "teacher" && state.sit === "daycare")
       ? "국공립·사립 유치원 담임·담당 교원은 평가·지도 관계라 5만 원 이하도 선물이 불가해요(0원 · 선물 불가, 손편지·카드만). 여러 명이 모아도 합산합니다."
-      : "직무와 관련된 사이라면 일반 선물은 5만 원까지예요. 여러 명이 모아도 합산합니다.";
+      : "직무 관련 선물은 원칙적으로 금지되며 예외 목적·기관 규정 확인이 필요해요. 공동 선물은 전체 가액을 확인하세요.";
     if (hardT) state.legal = false;
     if (lg) { lg.checked = isLegal(state); lg.disabled = state.rel === "official" || hardT; }
     if (dw) dw.hidden = !isLegal(state) || blockedTeacher(state);
@@ -431,21 +441,22 @@
     last = r;
     $("result").hidden = false;
     $("resHeadline").textContent = r.grade.head;
-    $("amountBig").textContent = r.block ? "0" : fmtM(r.amount);
-    $("amountUnit").textContent = r.block ? "원" : "만 원";
-    $("amountRange").textContent = r.block ? (r.block === "teacher" ? "가액과 상관없이 선물 불가 · 손편지·카드만" : "5만 원 이하라도 선물 불가") :
+    $("amountBig").textContent = r.block ? "0" : fmtExact(r.amount);
+    $("amountUnit").textContent = r.block ? "원" : r.perNote ? "만 원/인" : "만 원";
+    $("amountRange").textContent = r.block ? (r.block === "teacher" ? "가액과 상관없이 선물 불가 · 손편지·카드만" : "5만 원 이하라도 선물 불가") : r.legal ? "일반 선물 예외 가액 참고 · 허용 판정 아님" :
       "최소 " + fmtM(r.min) + "만 · 적정 " + fmtM(r.typ) + "만 · 여유 " + fmtM(r.max) + "만 원";
     $("gradeName").textContent = r.grade.name;
     $("gradeDesc").textContent = r.grade.desc;
     $("gradeStampTxt").innerHTML = r.grade.name.replace(" ", "<br>");
     $("judgeCard").setAttribute("data-tone", r.grade.tone);
 
-    $("gauge").hidden = !!r.block;
-    $("senseNum").textContent = r.sense + "%";
+    if (!r.block && r.perNote) $("amountRange").textContent += " · 예상 총 " + fmtExact(r.totalAmt) + "만 원 (" + r.perNote + "명 가정)";
+    $("gauge").hidden = !!r.block || r.legal;
+    $("senseNum").textContent = r.sense == null ? "" : r.sense + "/100";
     $("senseFill").style.width = "0%";
-    setTimeout(function () { $("senseFill").style.width = r.sense + "%"; }, 60);
-    $("senseNote").textContent = r.sense >= 85 ? "이 정도면 어디 내놔도 실례 없어요." :
-      r.sense >= 65 ? "무난한 선택이에요. 한 단계 차이는 취향 문제예요." :
+    setTimeout(function () { $("senseFill").style.width = (r.sense || 0) + "%"; }, 60);
+    $("senseNote").textContent = r.sense >= 85 ? "관행 참고 구간에 가까워요. 성공 확률이나 설문 점수가 아니에요." :
+      r.sense >= 65 ? "관행 참고 점수예요. 취향이나 성공 확률을 뜻하지 않아요." :
       r.sense >= 40 ? "애매한 금액이에요. 아래 추천 금액과 비교해 보세요." :
       "받는 분이 부담을 느낄 수 있어요. 금액을 한 번 더 보세요.";
 
@@ -477,11 +488,11 @@
       row("친밀도 (" + INT[r.intimacy].short + ")", "×" + INT[r.intimacy].mult.toFixed(2));
       row("전달 방식 (" + METH[r.method].short + ")", "×" + METH[r.method].mult.toFixed(2));
       if (r.budget !== "normal") row("예산 (" + BUD[r.budget].label + ")", r.budget === "tight" ? "−25%" : "+20%");
-      if (r.method === "group") row("공동 선물 (" + GROUP[r.group].label + ")", "총 " + fmtM(r.totalAmt) + "만 ÷ " + r.perNote + "명");
-      if (r.past > 0) row("받은 금액 반영", "적정 " + r.past + "만 이상");
-      if (r.legalCap) row("청탁금지법 한도", "일반 선물 최대 5만 원");
+      if (r.method === "group") row("공동 선물 (" + GROUP[r.group].label + ")", "예상 총 " + fmtExact(r.totalAmt) + "만 / " + r.perNote + "명 가정");
+      if (r.past > 0) row("받은 금액 참고", r.past + "만 원 · 가액 상한 우선");
+      if (r.legalCap) row("일반 선물 예외 가액", "전체 5만 원 · 허용 판정 아님");
       if (r.softCap) row("어린이집·유치원·학원 관행 상한", "최대 5만 원");
-      row("최종 추천", fmtM(r.typ) + "만 원", "total");
+      row(r.legal ? "가액 참고" : "최종 추천", fmtM(r.typ) + "만 원" + (r.perNote ? "/인" : ""), "total");
     }
 
     /* 청탁금지법·거래처 안내 */
@@ -510,7 +521,7 @@
       li.appendChild(head); li.appendChild(why);
       gl.appendChild(li);
     });
-    $("giftNote").textContent = r.block ? "금품 대신 마음을 전하는 방법이에요" : TASTE[r.taste].label + " 기준으로 가격대별로 골랐어요";
+    $("giftNote").textContent = (r.block || r.legal) ? "금품 대신 마음을 전하는 방법이에요" : TASTE[r.taste].label + " 기준으로 가격대별로 골랐어요";
 
     /* 랭킹킹 인기 선물 (실패해도 위 판정에는 영향 없음) */
     var promoBox = $("rkPromo");
@@ -735,8 +746,8 @@
     if (all) all.href = RK_HOME + RK_UTM + "all";
     var seq = ++rkSeq;
     list.innerHTML = "";
-    if (r.block) {
-      card.hidden = false;
+    if (r.block || r.legal) {
+      card.hidden = true;
       note.textContent = "선물 대신 마음을 전하는 경우예요. 오늘 많이 팔리는 선물 구경만 해도 좋아요.";
       var pb0 = $("rkPromo"); if (pb0) { pb0.hidden = true; pb0.innerHTML = ""; }
       return;
@@ -887,14 +898,15 @@
   }
   function buildText(kind) {
     var r = last;
-    if (!r) return "상황·관계만 고르면 적정 선물 금액과 실패 없는 선물 3종, 지뢰 선물, 복사용 멘트까지 한 번에 나와요.";
+    if (!r) return "상황·관계만 고르면 적정 선물 금액과 선물 아이디어 3종, 지뢰 선물, 복사용 멘트까지 한 번에 나와요.";
     var url = shareUrl();
-    if (r.block) return "[선물 금액 판정소] " + describe(r) + " → " + r.grade.name + ". " + r.grade.desc + "\n" + url;
+    if (r.block || r.legal) return "[선물 금액 판정소] " + describe(r) + " → " + r.grade.name + ". " + r.grade.desc + (!r.block && r.perNote ? "\n1인 " + fmtExact(r.amount) + "만 원 · 예상 총 " + fmtExact(r.totalAmt) + "만 원 (" + r.perNote + "명 가정)" : "") + "\n" + url;
+    if (r.perNote) return "[선물 금액 판정소] " + describe(r) + "\n1인 " + fmtExact(r.amount) + "만 원 · 예상 총 " + fmtExact(r.totalAmt) + "만 원 (" + r.perNote + "명 가정) · " + r.grade.name + "\n" + url;
     if (kind === "kakao") {
-      return "[선물 금액 판정소] " + describe(r) + " → " + fmtM(r.typ) + "만 원이 적정이래요.\n실패 없는 선물 3종이랑 지뢰 선물까지 같이 나와요 👉 " + url;
+      return "[선물 금액 판정소] " + describe(r) + " → " + fmtM(r.typ) + "만 원이 적정이래요.\n선물 아이디어 3종이랑 지뢰 선물까지 같이 나와요 👉 " + url;
     }
     if (kind === "thread") {
-      return "경조사나 집들이 선물 얼마 할지 매번 고민돼서 3초 만에 판정해 주는 거 만들어봤어 🎁\n금액만 던져주고 끝나는 게 아니라 실패 없는 추천 3종이랑 피해야 할 지뢰 선물, 복붙용 멘트까지 다 뽑아줌.\n선물 고민할 때마다 단톡방에 물어보는 친구들 이거 써봐 👉 " + url;
+      return "경조사나 집들이 선물 얼마 할지 매번 고민돼서 3초 만에 판정해 주는 거 만들어봤어 🎁\n금액만 던져주고 끝나는 게 아니라 추천 아이디어 3종이랑 피해야 할 지뢰 선물, 복붙용 멘트까지 다 뽑아줌.\n선물 고민할 때마다 단톡방에 물어보는 친구들 이거 써봐 👉 " + url;
     }
     return "[선물 금액 판정소] " + describe(r) + "\n적정 " + fmtM(r.typ) + "만 원 (" + fmtM(r.min) + "~" + fmtM(r.max) + "만) · " + r.grade.name + "\n" + url;
   }
@@ -984,14 +996,15 @@
     ctx.fillText(r.grade.head, 78, 246);
 
     ctx.fillStyle = "#ffffff"; ctx.font = "900 176px " + F;
-    var big = r.block ? "0" : fmtM(r.amount);
+    var big = r.block ? "0" : fmtExact(r.amount);
+    while (ctx.measureText(big).width > W - 380) { var size = parseInt(ctx.font.split(" ")[1], 10); if (!(size > 64)) break; ctx.font = "900 " + (size - 8) + "px " + F; }
     ctx.fillText(big, 72, 412);
     var aw = ctx.measureText(big).width;
     ctx.font = "800 52px " + F;
-    ctx.fillText(r.block ? "원" : "만 원", 76 + aw + 18, 412);
+    ctx.fillText(r.block ? "원" : r.perNote ? "만 원/인" : "만 원", 76 + aw + 18, 412);
 
     ctx.fillStyle = "rgba(255,255,255,.68)"; ctx.font = "600 28px " + F;
-    ctx.fillText(r.block ? r.grade.desc : "최소 " + fmtM(r.min) + "만 · 적정 " + fmtM(r.typ) + "만 · 여유 " + fmtM(r.max) + "만", 78, 466);
+    ctx.fillText(r.block ? "금품 없이 감사 표현" : r.perNote ? "예상 총 " + fmtExact(r.totalAmt) + "만 원 (" + r.perNote + "명 가정)" : r.legal ? "예외 가액 참고 · 허용 판정 아님" : "최소 " + fmtM(r.min) + "만 · 적정 " + fmtM(r.typ) + "만 · 여유 " + fmtM(r.max) + "만", 78, 466);
 
     /* 등급 스탬프 */
     ctx.save();
@@ -1013,7 +1026,7 @@
     ctx.fillStyle = "rgba(255,255,255,.08)";
     rr(ctx, 76, gy0, W - 152, 318, 26); ctx.fill();
     ctx.fillStyle = "rgba(255,217,143,.9)"; ctx.font = "800 26px " + F; ctx.textAlign = "left";
-    ctx.fillText("실패 확률 낮은 선물 3종", 108, gy0 + 48);
+    ctx.fillText(r.legal || r.block ? "금품 대신 마음 전하기" : "선물 아이디어 3종", 108, gy0 + 48);
     r.gifts.forEach(function (it, i) {
       var y = gy0 + 104 + i * 68;
       ctx.fillStyle = "rgba(255,255,255,.55)"; ctx.font = "700 24px " + F;
@@ -1038,14 +1051,14 @@
     /* 센스 지수 */
     var sy = 1106;
     ctx.fillStyle = "rgba(255,255,255,.7)"; ctx.font = "700 26px " + F;
-    ctx.fillText("센스 지수", 76, sy);
+    ctx.fillText(r.block ? "금품 없이 감사 표현" : r.legal ? "법적 허용 여부 별도 확인" : "관행 참고 점수 (확률 아님)", 76, sy);
     ctx.textAlign = "right"; ctx.fillStyle = "#fff"; ctx.font = "900 38px " + F;
-    ctx.fillText(r.sense + "%", W - 76, sy + 2);
+    if (!r.legal && !r.block) ctx.fillText(r.sense + "/100", W - 76, sy + 2);
     ctx.textAlign = "left";
     ctx.fillStyle = "rgba(255,255,255,.16)"; rr(ctx, 76, sy + 20, W - 152, 20, 10); ctx.fill();
     var sg = ctx.createLinearGradient(76, 0, W - 76, 0);
     sg.addColorStop(0, "#ff8e84"); sg.addColorStop(0.5, "#ffd166"); sg.addColorStop(1, "#6fe0b0");
-    ctx.fillStyle = sg; rr(ctx, 76, sy + 20, (W - 152) * (r.sense / 100), 20, 10); ctx.fill();
+    ctx.fillStyle = sg; rr(ctx, 76, sy + 20, (W - 152) * ((r.legal || r.block ? 0 : r.sense) / 100), 20, 10); ctx.fill();
 
     ctx.fillStyle = "rgba(255,217,143,.9)"; ctx.font = "800 26px " + F;
     ctx.fillText("sw391011-png.github.io/gift", 76, 1224);
@@ -1082,7 +1095,7 @@
     if (si >= SITK.length || ri >= RELK.length || ii >= INTK.length || mi >= METHK.length || gi >= GROUPK.length || bi >= BUDK.length || pi >= PAST.length || ti >= TASTEK.length) return null;
     var scen = { sit: SITK[si], rel: RELK[ri], intimacy: INTK[ii], method: METHK[mi], group: GROUPK[gi], budget: BUDK[bi], past: PAST[pi], legal: li, taste: TASTEK[ti], direct: di };
     var amt = Number(q.get("m"));
-    return { scen: scen, amount: isFinite(amt) && amt > 0 ? Math.round(amt * 10) / 10 : null };
+    return { scen: scen, amount: isFinite(amt) && amt > 0 ? money(clamp(amt, 0, 500)) : null };
   }
   function showBanner(info) {
     var r = compute(info.scen, info.amount || 0);
@@ -1094,7 +1107,7 @@
       return;
     }
     var friend = info.amount || r.typ;
-    $("sbMain").textContent = "친구는 " + fmtM(friend) + "만 원 — " + r.grade.name;
+    $("sbMain").textContent = "친구는 " + fmtExact(friend) + "만 원" + (r.perNote ? "/인 · 예상 총 " + fmtExact(r.totalAmt) + "만 원" : "") + " — " + r.grade.name;
     $("sbSub").textContent = describe(r) + " · 이 조건 추천은 " + fmtM(r.typ) + "만 원" +
       (friend === r.typ ? " (딱 맞음)" : friend > r.typ ? " (친구가 " + fmtM(friend - r.typ) + "만 원 많게)" : " (친구가 " + fmtM(r.typ - friend) + "만 원 적게)") + " · 너라면?";
     $("shareBanner").hidden = false;

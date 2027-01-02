@@ -462,7 +462,7 @@
   var GRADES = [
     { max: 0.60, name: "가벼운 마음", desc: "마음이 먼저인 사이, 조금 아쉬울 수 있어요", tone: "low", head: "조금 가벼운 쪽" },
     { max: 0.85, name: "알뜰한 센스", desc: "부담 없이 정성만 전하는 실속형", tone: "mid", head: "부담 없는 딱 좋은 선" },
-    { max: 1.15, name: "센스 만점",   desc: "관계와 상황에 딱 맞는 정답 구간", tone: "good", head: "이 정도면 안전빵" },
+    { max: 1.15, name: "참고 구간", desc: "관행에 따른 참고 금액", tone: "good", head: "예산 참고 구간" },
     { max: 1.50, name: "넉넉한 마음", desc: "받는 분이 고마움을 크게 느끼는 금액", tone: "good", head: "센스 챙긴 적정선" },
     { max: 2.00, name: "특별한 정성", desc: "각별한 사이에서만 통하는 금액이에요", tone: "high", head: "각별함이 보이는 금액" },
     { max: Infinity, name: "과유불급 주의", desc: "받는 분이 답례 부담을 느낄 수 있어요", tone: "warn", head: "조금 과한 쪽" }
