@@ -1,6 +1,6 @@
 'use strict';
 
-/* ---------- 체크리스트 (11개) ---------- */
+/* ---------- 체크리스트 (13개) ---------- */
 const items=[
  {id:'boot',group:'먼저 확인',critical:true,title:'전원이 켜지고 재부팅돼요',why:'화면이 켜져 있었던 것만으로 전원이 정상이라고 판단할 수 없어요.',
   steps:['판매자가 기기를 켜는 모습을 직접 봐요.','재시작 후 로그인 화면이 나오는지 확인해요. 판매자의 암호는 묻지 말고 본인이 입력하게 해요.']},
@@ -36,6 +36,14 @@ const items=[
 ];
 const LABELS={u:'미확인',p:'정상',f:'이상'};
 const CRITICAL=items.filter(i=>i.critical).length;
+const TOOL_ITEMS={pixel:'display',keys:'keys',speaker:'audio'};
+
+// 실측 이상은 수동 정상/미확인보다 우선. 정상 실측만으로 복합 항목 전체를 통과시키지 않음.
+function effectiveValues(values,tools){
+  const next=Object.fromEntries(items.map(i=>[i.id,Object.hasOwn(LABELS,values?.[i.id])?values[i.id]:'u']));
+  for(const [tool,id] of Object.entries(TOOL_ITEMS))if(tools?.[tool]==='f')next[id]='f';
+  return next;
+}
 
 function verdict(entries,data){
   const state=x=>data[x.id]||'u';
@@ -43,8 +51,8 @@ function verdict(entries,data){
   const pending=entries.filter(x=>state(x)==='u');
   const good=entries.length-fail.length-pending.length;
   if(fail.some(x=>x.critical))return {title:'결제 보류를 권해요',note:'필수 항목에서 이상이 있어요. 원인을 해소하고 현장에서 다시 확인하기 전에는 결제하지 않는 게 좋아요.',level:'hold',good,fail,pending,critFail:fail.filter(x=>x.critical).length};
-  if(pending.some(x=>x.critical))return {title:good+fail.length?'필수 항목을 먼저 확인하세요':'아직 확인하지 않았어요',note:'전원·계정 잠금·본체·사양·충전부터 확인하세요. 미확인은 정상이 아니에요.',level:'check',good,fail,pending};
   if(fail.length)return {title:'이상 항목을 다시 확인하세요',note:'이상이 기록된 항목을 판매자와 확인하세요. 확인된 하자와 미확인 항목을 따로 보세요.',level:'hold',good,fail,pending,critFail:0};
+  if(pending.some(x=>x.critical))return {title:good+fail.length?'필수 항목을 먼저 확인하세요':'아직 확인하지 않았어요',note:'전원·계정 잠금·본체·사양·충전부터 확인하세요. 미확인은 정상이 아니에요.',level:'check',good,fail,pending};
   if(pending.length)return {title:'필수 확인 완료, 미확인 남음',note:'필수 항목에서 이상은 없지만 확인하지 않은 부분이 남았어요.',level:'check',good,fail,pending,critFail:0};
   return {title:'확인한 항목에서 이상 없음',note:'보이지 않는 하자나 수명까지 보증하는 결과는 아니에요.',level:'ok',good,fail,pending,critFail:0};
 }
@@ -55,7 +63,7 @@ function askMessage(entries,data,osName,model){
   const pending=entries.filter(x=>state(x)==='u');
   const fail=entries.filter(x=>state(x)==='f');
   const head=`안녕하세요, ${osName}${model?' '+model:''} 현장 점검 기록을 정리했어요.`;
-  if(!pending.length&&!fail.length)return head+'\n확인한 '+entries.length+'개 항목에서 이상이 없었어요. 오늘 거래 진행하겠습니다. 감사합니다.';
+  if(!pending.length&&!fail.length)return head+'\n확인한 '+entries.length+'개 항목에서 이상이 없었어요. 이 기록을 바탕으로 거래 조건을 최종 확인하겠습니다. 감사합니다.';
   const lines=[head,'아래 항목은 아직 확인하지 못했거나 다시 봐야 해서, 결제 전에 확인을 부탁드려요.',''];
   if(pending.length){lines.push('[아직 확인하지 못한 항목]');pending.forEach(x=>lines.push('- '+x.title));lines.push('');}
   if(fail.length){lines.push('[이상이 있었던 항목]');fail.forEach(x=>lines.push('- '+x.title));lines.push('');}
@@ -63,7 +71,7 @@ function askMessage(entries,data,osName,model){
   return lines.join('\n');
 }
 
-if(typeof module==='object')module.exports={items,verdict,askMessage,LABELS,CRITICAL};
+if(typeof module==='object')module.exports={items,verdict,askMessage,effectiveValues,LABELS,CRITICAL};
 
 if(typeof document!=='undefined'){
   const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -99,10 +107,11 @@ if(typeof document!=='undefined'){
   const current=()=>app[app.os];
   const osName=()=>app.os==='mac'?'MacBook':'Windows';
   const val=i=>current().values[i.id]||'u';
+  const resultValues=()=>effectiveValues(current().values,current().tools);
   const create=(tag,content,cls)=>{const e=document.createElement(tag);if(content)e.textContent=content;if(cls)e.className=cls;return e;};
 
   function renderResult(){
-    const f=verdict(items,current().values);
+    const f=verdict(items,resultValues());
     $('.result').dataset.level=f.level;
     $('#result-heading').textContent=f.title;
     $('#result-note').textContent=f.note;
@@ -117,17 +126,20 @@ if(typeof document!=='undefined'){
   }
 
   function renderRows(focusId){
-    const rows=$('#rows'), only=$('#remaining').checked;
+    const rows=$('#rows'), only=$('#remaining').checked, effective=resultValues();
     rows.replaceChildren();
     let group='';
     for(const i of items){
       const existing=val(i);
-      if(only&&existing!=='u')continue;
+      if(only&&effective[i.id]!=='u')continue;
       if(group!==i.group){group=i.group;rows.append(create('h3',group,'stage'));}
       const art=create('article',null,'item');
       const head=create('h3',i.title);
       if(i.critical)head.append(create('span','필수','essential'));
       art.append(head,create('p',i.why));
+      if(effective[i.id]==='f' && Object.entries(TOOL_ITEMS).some(([tool,id])=>id===i.id && current().tools[tool]==='f')){
+        art.append(create('p','실측 테스트에 이상이 기록되어 최종 결과는 이상으로 집계돼요. 재검사 후 실측 결과를 변경하세요.','tips'));
+      }
       const details=create('details'),sum=create('summary','확인 방법'),steps=create('ol',null,'steps');
       for(const s of (app.os==='mac'?i.mac:i.win)||i.steps)steps.append(create('li',s));
       details.append(sum,steps);
@@ -139,7 +151,7 @@ if(typeof document!=='undefined'){
         b.setAttribute('aria-pressed',String(existing===v));
         b.onclick=()=>{
           current().values[i.id]=v;save();renderResult();
-          if($('#remaining').checked&&v!=='u'){renderRows(i.id);}
+          if($('#remaining').checked&&resultValues()[i.id]!=='u'){renderRows(i.id);}
           else{for(const x of opts.querySelectorAll('button'))x.setAttribute('aria-pressed',String(x===b));}
         };
         opts.append(b);
@@ -166,12 +178,12 @@ if(typeof document!=='undefined'){
   }
 
   function summary(){
-    const f=verdict(items,current().values), d=current().deal;
+    const f=verdict(items,resultValues()), d=current().deal;
     const date=d.date||new Date().toLocaleDateString('ko-KR');
     const lines=['중고 노트북 현장 점검 기록',`기종: ${osName()}${current().model?' · '+current().model:''}`,`점검일: ${date}`];
     if(d.price||d.place)lines.push(`거래 정보: ${[d.price?'판매가 '+d.price+'원':'',d.place].filter(Boolean).join(' · ')}`);
     lines.push(`판정: ${f.title}`,`정상 ${f.good} · 이상 ${f.fail.length} · 미확인 ${f.pending.length} · 필수 이상 ${f.critFail||0}`,'');
-    for(const i of items)lines.push(`[${LABELS[val(i)]}] ${i.title}${i.critical?' (필수)':''}`);
+    for(const i of items)lines.push(`[${LABELS[resultValues()[i.id]]}] ${i.title}${i.critical?' (필수)':''}`);
     const t=current().tools||{}, b=current().battery||{};
     const tLbl={p:'정상',f:'이상','':'미확인'};
     lines.push('',`실측 테스트: 불량화소 ${tLbl[t.pixel||'']} · 키보드 ${tLbl[t.keys||'']} · 스피커 ${tLbl[t.speaker||'']}`);
@@ -200,7 +212,7 @@ if(typeof document!=='undefined'){
   $('#deal-price').oninput=()=>{current().deal.price=$('#deal-price').value.replace(/[^\d]/g,'').slice(0,12);if($('#deal-price').value!==current().deal.price)$('#deal-price').value=current().deal.price;save();};
   $('#deal-place').oninput=()=>{current().deal.place=$('#deal-place').value;save();};
   $('#copy').onclick=()=>copyText(summary(),'점검 기록을 복사했어요.');
-  $('#ask').onclick=()=>copyText(askMessage(items,current().values,osName(),current().model),'판매자에게 보낼 문구를 복사했어요. 문자·카톡에 붙여넣으세요.');
+  $('#ask').onclick=()=>copyText(askMessage(items,resultValues(),osName(),current().model),'판매자에게 보낼 문구를 복사했어요. 문자·카톡에 붙여넣으세요.');
   $('#download').onclick=()=>{
     const url=URL.createObjectURL(new Blob(['\ufeff',summary()],{type:'text/plain;charset=utf-8'}));
     const a=create('a');a.href=url;a.download='중고노트북-현장점검.txt';
@@ -336,7 +348,7 @@ if(typeof document!=='undefined'){
     };
     $$('[data-tool]').forEach(b=>b.onclick=()=>{
       const k=b.dataset.tool, v=b.dataset.status;
-      current().tools[k]=(current().tools[k]===v)?'':v; save(); renderTools();
+      current().tools[k]=(current().tools[k]===v)?'':v; save(); renderTools(); renderRows(); renderResult();
       status('실측 테스트 결과를 저장했어요.');
     });
     const updBat=()=>{
