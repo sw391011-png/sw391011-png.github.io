@@ -17,6 +17,7 @@
     category: "전체",
     query: "",
     showExpired: false,
+    showUpcoming: false,
     sort: "deadline",
     keywords: loadJSON(KKW, []),
     kwOnly: false,
@@ -32,7 +33,9 @@
     clearSearch: document.getElementById("clearSearch"),
     sort: document.getElementById("sort"),
     showExpired: document.getElementById("showExpired"),
-    showExpiredLabel: document.querySelector(".switch span"),
+    showExpiredLabel: document.getElementById("showExpired").parentElement.querySelector("span"),
+    showUpcoming: document.getElementById("showUpcoming"),
+    showUpcomingLabel: document.getElementById("showUpcoming").parentElement.querySelector("span"),
     meta: document.getElementById("resultMeta"),
     empty: document.getElementById("emptyState"),
     reset: document.getElementById("resetFilters"),
@@ -63,22 +66,18 @@
 
   /* ---------- 날짜 (KST 기준) ---------- */
   function todayKST() {
-    try {
-      return new Intl.DateTimeFormat("en-CA", {
-        timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit"
-      }).format(new Date());
-    } catch (e) {
-      var d = new Date();
-      return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
-    }
+    // Korea Standard Time is UTC+09:00; avoid locale-dependent date strings.
+    var d = new Date(Date.now() + 9 * 3600000);
+    return d.getUTCFullYear() + "-" + pad(d.getUTCMonth() + 1) + "-" + pad(d.getUTCDate());
   }
 
   function pad(n) { return String(n).padStart(2, "0"); }
 
   function toUTC(iso) {
-    var p = String(iso || "").split("-");
-    if (p.length !== 3) return NaN;
-    return Date.UTC(+p[0], +p[1] - 1, +p[2]);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(iso || ""))) return NaN;
+    var p = iso.split("-");
+    var t = Date.UTC(+p[0], +p[1] - 1, +p[2]);
+    return new Date(t).toISOString().slice(0, 10) === iso ? t : NaN;
   }
 
   function dayDiff(fromISO, toISO) {
@@ -101,18 +100,23 @@
   function decorate(c, today) {
     var dLeft = dayDiff(today, c.expires_at);
     var dStart = c.starts_at ? dayDiff(today, c.starts_at) : null;
-    var expired = dLeft !== null && dLeft < 0;
-    var upcoming = !expired && dStart !== null && dStart > 0;
+    var unverified = dLeft === null || dStart === null || dStart > dLeft;
+    var expired = !unverified && dLeft < 0;
+    var upcoming = !unverified && dStart > 0;
+    var active = !unverified && !expired && !upcoming;
     return {
       data: c,
       expired: expired,
+      active: active,
+      unverified: unverified,
       upcoming: upcoming,
       dDay: dLeft,
-      urgency: expired ? "expired" : (dLeft === 0 ? "today" : (dLeft <= 7 ? "week" : "soon"))
+      urgency: unverified ? "unverified" : expired ? "expired" : upcoming ? "upcoming" : (dLeft === 0 ? "today" : (dLeft <= 7 ? "week" : "soon"))
     };
   }
 
   function deadlineLabel(item) {
+    if (item.unverified) return { cls: "", text: "기간 확인 필요" };
     if (item.expired) return { cls: "", text: "마감 " + fmtDot(item.data.expires_at) };
     if (item.upcoming) return { cls: "upcoming", text: fmtKorean(item.data.starts_at) + " 시작" };
     if (item.dDay === 0) return { cls: "today", text: "오늘 마감" };
@@ -132,16 +136,17 @@
   }
 
   function renderStats(items, today) {
-    var active = items.filter(function (i) { return !i.expired; });
+    var active = items.filter(function (i) { return i.active; });
     var todayCount = active.filter(function (i) { return i.dDay === 0; }).length;
     var weekCount = active.filter(function (i) { return i.dDay > 0 && i.dDay <= 7; }).length;
 
     el.statTotal.textContent = active.length;
     el.statToday.textContent = todayCount;
     el.statWeek.textContent = weekCount;
-    var updated = state.config.lastUpdated || today;
-    el.statUpdated.textContent = fmtKorean(updated);
-    el.footUpdated.textContent = updated.replace(/-/g, ".");
+    var updated = state.config.lastUpdated;
+    var validUpdate = !isNaN(toUTC(updated));
+    el.statUpdated.textContent = validUpdate ? fmtKorean(updated) : "미확인";
+    el.footUpdated.textContent = validUpdate ? updated.replace(/-/g, ".") : "미확인";
   }
 
   function renderChips(items) {
@@ -157,8 +162,8 @@
 
     el.chips.innerHTML = cats.map(function (cat) {
       var count = cat === "전체"
-        ? items.filter(function (i) { return !i.expired; }).length
-        : items.filter(function (i) { return !i.expired && i.data.category === cat; }).length;
+        ? items.filter(function (i) { return i.active; }).length
+        : items.filter(function (i) { return i.active && i.data.category === cat; }).length;
       var sel = state.category === cat;
       return '<button class="chip" type="button" role="tab" data-cat="' + esc(cat) + '"' +
         ' aria-selected="' + (sel ? "true" : "false") + '">' + esc(cat) +
@@ -187,8 +192,9 @@
       arr.sort(function (a, b) { return String(a.data.brand).localeCompare(String(b.data.brand), "ko"); });
     } else {
       arr.sort(function (a, b) {
-        if (a.expired !== b.expired) return a.expired ? 1 : -1;
-        var e = String(a.data.expires_at).localeCompare(String(b.data.expires_at));
+        var order = function (i) { return i.active ? 0 : i.upcoming ? 1 : 2; };
+        if (order(a) !== order(b)) return order(a) - order(b);
+        var e = String(a.upcoming ? a.data.starts_at : a.data.expires_at).localeCompare(String(b.upcoming ? b.data.starts_at : b.data.expires_at));
         return e !== 0 ? e : String(a.data.brand).localeCompare(String(b.data.brand), "ko");
       });
     }
@@ -205,7 +211,7 @@
     var hay = kwHay(item);
     return state.keywords.some(function (k) { return k && hay.indexOf(String(k).toLowerCase()) !== -1; });
   }
-  function kwMatches(items) { return items.filter(kwMatch); }
+  function kwMatches(items) { return items.filter(function (i) { return i.active && kwMatch(i); }); }
   function loadSeen() { var a = loadJSON(SEENW, []); return Array.isArray(a) ? a : []; }
   function renderKeywords(all) {
     if (!el.keywordChips) return;
@@ -224,7 +230,7 @@
         var seen = loadSeen();
         var fresh = hits.filter(function (x) { return seen.indexOf(x.data.id) === -1; });
         el.kwAlert.hidden = false;
-        el.kwAlert.innerHTML = '🔔 관심 키워드와 맞는 쿠폰 <b>' + hits.length + '개</b>' +
+        el.kwAlert.innerHTML = '🔔 관심 키워드와 맞는 진행 중 쿠폰 <b>' + hits.length + '개</b>' +
           (fresh.length ? ' · 새로 생긴 쿠폰 <b>' + fresh.length + '개</b>' : ' · 새 쿠폰 없음') +
           (fresh.length ? ' <button type="button" id="kwSeenBtn">새 쿠폰 확인 완료</button>' : '');
       }
@@ -244,7 +250,7 @@
   function markSeen() {
     var today = todayKST();
     var all = state.coupons.map(function (c) { return decorate(c, today); });
-    saveJSON(SEENW, kwMatches(all).map(function (x) { return x.data.id; }));
+    saveJSON(SEENW, Array.from(new Set(loadSeen().concat(kwMatches(all).map(function (x) { return x.data.id; })))));
     render();
     toast("관심 키워드 새 쿠폰을 확인 처리했어요");
   }
@@ -296,6 +302,8 @@
 
     if (item.expired) {
       action = '<button class="cta disabled" type="button" disabled>종료된 쿠폰</button>';
+    } else if (!item.active) {
+      action = url && item.upcoming ? '<a class="cta" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">시작 전 · 공식 안내 ↗</a>' : '<button class="cta disabled" type="button" disabled>기간 확인 필요</button>';
     } else if (c.code) {
       action = '<button class="cta code" type="button" data-copy="' + esc(c.code) + '"' +
         ' data-brand="' + esc(c.brand) + '">코드 복사</button>';
@@ -307,7 +315,7 @@
     }
 
     var st = state.box[c.id] || "";
-    var kwHit = kwMatch(item);
+    var kwHit = item.active && kwMatch(item);
     return '<article class="card' + (item.expired ? " is-expired" : "") + (kwHit ? " is-kw" : "") + '" data-id="' + esc(c.id) + '">' +
       '<div class="card-top">' +
         '<span class="brand-badge"><span class="emoji" aria-hidden="true">' + esc(c.emoji || "🏷️") + '</span>' +
@@ -340,7 +348,7 @@
     renderMyBox(all);
 
     var list = all.filter(function (i) {
-      if (i.expired && !state.showExpired) return false;
+      if (i.unverified || (i.upcoming && !state.showUpcoming) || (i.expired && !state.showExpired)) return false;
       if (state.category !== "전체" && i.data.category !== state.category) return false;
       if (state.kwOnly && !kwMatch(i)) return false;
       return matchesQuery(i, state.query);
@@ -351,20 +359,18 @@
     el.grid.hidden = list.length === 0;
     el.empty.hidden = list.length !== 0;
 
-    var activeCount = all.filter(function (i) { return !i.expired; }).length;
-    var expiredCount = all.length - activeCount;
+    var activeCount = all.filter(function (i) { return i.active; }).length;
+    var expiredCount = all.filter(function (i) { return i.expired; }).length;
+    var upcomingCount = all.filter(function (i) { return i.upcoming; }).length;
+    var unverifiedCount = all.filter(function (i) { return i.unverified; }).length;
     var msg = "<b>" + activeCount + "</b>개 진행 중";
-    if (state.showExpired && expiredCount) msg += " · 지난 쿠폰 " + expiredCount + "개 포함";
-    if (list.length !== activeCount && !(state.showExpired && list.length === all.length)) {
-      msg += " · 현재 " + list.length + "개 표시";
-    }
-    if (!state.showExpired && expiredCount) {
-      msg += " · 지난 쿠폰 " + expiredCount + "개는 숨김";
-    }
+    if (upcomingCount) msg += " · 시작 예정 " + upcomingCount + "개" + (state.showUpcoming ? " 포함" : " 숨김");
+    if (expiredCount) msg += " · 지난 쿠폰 " + expiredCount + "개" + (state.showExpired ? " 포함" : " 숨김");
+    if (unverifiedCount) msg += " · 기간 확인 필요 " + unverifiedCount + "개 제외";
+    msg += " · 현재 " + list.length + "개 표시";
     el.meta.innerHTML = msg;
-    el.showExpiredLabel.textContent = expiredCount
-      ? "지난 쿠폰 보기 (" + expiredCount + ")"
-      : "지난 쿠폰 보기";
+    el.showExpiredLabel.textContent = "지난 쿠폰 보기" + (expiredCount ? " (" + expiredCount + ")" : "");
+    el.showUpcomingLabel.textContent = "시작 예정 보기" + (upcomingCount ? " (" + upcomingCount + ")" : "");
 
     if (state.query) {
       el.clearSearch.hidden = false;
@@ -440,10 +446,17 @@
     render();
   });
 
+  el.showUpcoming.addEventListener("change", function () {
+    state.showUpcoming = el.showUpcoming.checked;
+    render();
+  });
+
   el.reset.addEventListener("click", function () {
     state.category = "전체";
     state.query = "";
     state.showExpired = false;
+    state.showUpcoming = false;
+    el.showUpcoming.checked = false;
     state.kwOnly = false;
     el.search.value = "";
     el.showExpired.checked = false;
@@ -582,5 +595,9 @@
       });
   }
 
+  // Refresh KST date after returning to a tab left open overnight.
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden && state.coupons.length) render();
+  });
   load();
 })();
