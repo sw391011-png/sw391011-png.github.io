@@ -1,0 +1,50 @@
+/* 경조사 캘린더 */
+#calendar-section .wc-panel{display:grid;gap:16px;color:var(--ink);background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);padding:clamp(12px,3vw,24px);box-shadow:var(--shadow);min-width:0}
+#calendar-section .wc-panel h2,#calendar-section .wc-panel h3,#calendar-section .wc-panel p{margin:0}
+#calendar-section .wc-help,.wc-dialog .wc-help{font-size:.88rem;color:var(--muted);line-height:1.55}
+#calendar-section button,.wc-dialog button{font:inherit;font-weight:600;min-height:44px;min-width:44px;padding:8px 12px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);border-radius:10px;cursor:pointer;touch-action:manipulation}
+#calendar-section button[disabled]{opacity:.55;cursor:default}
+#calendar-section button:focus-visible,.wc-dialog :focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+#calendar-section .wc-tabs,.wc-actions,.wc-list-head,.wc-badges,.wc-notification,.wc-month-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#calendar-section .wc-tabs>button{flex:1}
+#calendar-section .wc-tabs>button[aria-pressed=true],.wc-dialog .wc-primary{color:#fff;background:#a72c4d;border-color:#a72c4d}
+#calendar-section .wc-month-nav strong{flex:1;text-align:center;font-size:1.05rem}
+#calendar-section .wc-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;min-width:0}
+#calendar-section .wc-weekday{font-size:.83rem;font-weight:700;text-align:center;padding:6px 0;color:var(--muted)}
+#calendar-section .wc-cell{display:flex;gap:4px;flex-direction:column;align-items:center;justify-content:center;padding:4px 0;min-width:0;min-height:52px;line-height:1.1}
+#calendar-section .wc-outside{opacity:.48}
+#calendar-section :is(.wc-cell,.wc-weekday)[data-weekday="0"]{color:var(--bad)}
+#calendar-section :is(.wc-cell,.wc-weekday)[data-weekday="6"]{color:#3166bd}
+html[data-theme="dark"] #calendar-section :is(.wc-cell,.wc-weekday)[data-weekday="6"]{color:#9abffe}
+#calendar-section .wc-today{border:2px solid #3B82F6;background:#e6f1ff;color:#174698}
+#calendar-section .wc-selected{border:2px solid #3B82F6;background:#1d4ed8;color:white!important}
+#calendar-section .wc-dots{display:flex;align-items:center;justify-content:center;gap:2px;min-height:12px;max-width:100%;flex-wrap:wrap}
+#calendar-section .wc-dot{width:7px;height:7px;background:var(--wc-dot);border:1px solid currentColor;border-radius:100%;display:inline-block}
+#calendar-section .wc-dots small{font-size:.62rem}
+#calendar-section .wc-list-head h3{flex:1;font-size:1rem;min-width:100px}
+#calendar-section .wc-list{display:grid;gap:10px}
+#calendar-section .wc-event{padding:14px;border:1px solid var(--line);border-radius:var(--r-sm);display:grid;gap:8px;background:var(--bg-soft);overflow-wrap:anywhere}
+#calendar-section .wc-event-head{display:flex;justify-content:space-between;gap:10px;align-items:start}
+#calendar-section .wc-event-head strong{min-width:0}
+#calendar-section .wc-badges span,.wc-dday{display:inline-block;font-size:.79rem;font-weight:700;border-radius:999px;padding:4px 8px;background:var(--bg2);border:1px solid var(--line);white-space:nowrap}
+#calendar-section .wc-dday[data-tone=red]{background:var(--bad-soft);color:var(--bad);border-color:var(--bad)}
+#calendar-section .wc-dday[data-tone=yellow]{background:var(--warn-soft);color:var(--warn);border-color:var(--warn)}
+#calendar-section .wc-event p{font-size:.9rem;color:var(--muted);white-space:pre-wrap}
+#calendar-section .wc-past{opacity:.55}
+#calendar-section .wc-empty{padding:18px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}
+#calendar-section .wc-notification{padding-top:12px;border-top:1px solid var(--line)}
+#calendar-section .wc-notification p{font-size:.83rem;color:var(--muted);flex:1;min-width:150px}
+.wc-dialog{background:var(--bg2);color:var(--ink);border:1px solid var(--line);border-radius:var(--r);width:min(90vw,520px);max-height:90vh;padding:clamp(14px,3vw,24px);overflow:auto}
+.wc-dialog::backdrop{background:#0009}
+.wc-dialog form{display:grid;gap:12px}
+.wc-dialog form h2{font-size:1.25rem;margin:0}
+.wc-dialog form label{display:grid;gap:4px;font-size:.9rem;font-weight:600;min-width:0}
+.wc-dialog :is(input:not([type=checkbox]),select,textarea){box-sizing:border-box;width:100%;min-width:0;min-height:44px;border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit;color:var(--ink);background:var(--bg2)}
+.wc-dialog textarea{min-height:76px;resize:vertical}
+.wc-dialog .wc-form-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.wc-dialog fieldset{border:1px solid var(--line);border-radius:8px;padding:8px;min-width:0}
+.wc-dialog .wc-checks{display:flex;gap:6px;flex-wrap:wrap}
+.wc-dialog .wc-checks label{display:flex;align-items:center;gap:6px;min-height:44px}
+.wc-dialog .wc-checks input{width:20px;height:20px;accent-color:var(--rose)}
+.wc-dialog .wc-actions{justify-content:flex-end}
+@media(max-width:480px){#calendar-section .wc-panel{padding:10px;gap:12px}#calendar-section .wc-cell{min-height:46px}#calendar-section button{padding:6px 8px}#calendar-section .wc-cell{padding:4px 0}#calendar-section .wc-list-head h3{flex-basis:100%}.wc-dialog .wc-form-row{grid-template-columns:1fr}}

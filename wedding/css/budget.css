@@ -1,0 +1,26 @@
+#budget-section{color:var(--ink);max-width:var(--wrap);margin:24px auto;padding:0 16px}
+#budget-section .wb-heading>p,#budget-section p,#budget-section small{color:var(--muted)}
+#budget-section .wb-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;align-items:start}
+#budget-section .wb-card,#budget-section .wb-dialog{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--shadow)}
+#budget-section h2,#budget-section h3{margin:0 0 12px}
+#budget-section h3 small{display:block;font-weight:400}
+#budget-section .wb-sticky{position:sticky;top:110px}
+#budget-section .wb-fields{padding:0;border:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0}
+#budget-section label{display:block;min-width:0;font-size:.92rem;font-weight:600}
+#budget-section input:not([type=checkbox]){display:block;width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px;margin-top:4px}
+#budget-section .wb-chips,#budget-section .wb-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+#budget-section button{min-height:44px;cursor:pointer;padding:8px 12px;border-radius:10px;overflow-wrap:anywhere}
+#budget-section button:not(.btn){background:var(--bg-soft);border:1px solid var(--line)}
+#budget-section button[aria-pressed=true]{background:var(--rose-soft);border-color:var(--rose);color:var(--rose)}
+#budget-section .wb-cost{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;margin:10px 0;align-items:end}
+#budget-section .wb-result-row{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:10px 0;align-items:center}
+#budget-section .wb-result-row dd{font-weight:700;text-align:right;font-variant-numeric:tabular-nums;margin:0;overflow-wrap:anywhere}
+#budget-section .wb-bad dd{color:var(--bad)}
+#budget-section .wb-ok dd{color:var(--ok)}
+#budget-section .wb-note{background:var(--bg-soft);border-radius:12px;padding:12px}
+#budget-section .wb-dialog{color:var(--ink);width:min(440px,calc(100% - 32px));max-height:90vh}
+#budget-section .wb-dialog::backdrop{background:rgba(0,0,0,.5)}
+#budget-section .wb-dialog label{padding:8px 0;min-height:44px}
+#budget-section button:focus-visible,#budget-section input:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+@media(max-width:760px){#budget-section .wb-grid{grid-template-columns:1fr}#budget-section .wb-sticky{position:static}}
+@media(max-width:380px){#budget-section .wb-card{padding:12px}#budget-section .wb-cost{grid-template-columns:minmax(0,1fr) auto}#budget-section .wb-cost label:first-child{grid-column:1/-1}}

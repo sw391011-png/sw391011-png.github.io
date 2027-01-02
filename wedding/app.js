@@ -16,6 +16,7 @@
     { label: "10만 원", pct: 39.7, amt: 10 },
     { label: "그 외(20만 이상 등)", pct: 18.0, amt: 0 }
   ] };
+  window.WeddingLegacyData = Object.freeze({ region: REGION, distribution: DIST, meal: MEAL });
   var VENUE = {
     hall:    { label: "일반 웨딩홀·컨벤션", short: "일반 웨딩홀" },
     hotel:   { label: "5성급 호텔", short: "5성급 호텔" },
@@ -104,7 +105,15 @@
       cheongmoAdd = 0;
       pastFloor = s.past > 0 && forceAmount <= s.past ? s.past : 0;
     }
-    amount = clamp(Math.round(amount), 5, 50);
+    amount = clamp(Math.round(amount), 5, forced ? 90 : 50);
+    var defaultAmount = amount;
+    var condition = null;
+    if (!forced && window.WeddingCondition) {
+      condition = window.WeddingCondition.calculate(defaultAmount * 10000);
+      if (condition.active) {
+        amount = Math.max(s.past || 0, window.WeddingCondition.getAdjustedResult(defaultAmount * 10000) / 10000);
+      }
+    }
 
     var mealCost = round1(meal * meals);
     var coverage = mealCost > 0 ? amount / mealCost : 0;
@@ -132,9 +141,11 @@
 
     var spreadMin = meals > 0 ? 2 : 2;
     var spreadMax = rel.mult >= 1.2 ? 5 : 3;
-    var rangeMin = clamp(Math.round(amount - spreadMin), 5, 50);
-    var rangeMax = clamp(Math.round(amount + spreadMax), 5, 50);
-    if (s.att === "absent") { rangeMin = 5; rangeMax = clamp(Math.max(10, rangeMax), 5, 20); }
+    var rangeLimit = condition && condition.active || forced && amount > 50 ? 90 : 50;
+    var lowerLimit = condition && condition.active && amount < 5 ? amount : 5;
+    var rangeMin = clamp(Math.round(amount - spreadMin), lowerLimit, rangeLimit);
+    var rangeMax = clamp(Math.round(amount + spreadMax), lowerLimit, rangeLimit);
+    if (s.att === "absent") { rangeMin = lowerLimit; rangeMax = clamp(Math.max(10, rangeMax), lowerLimit, rangeLimit > 50 ? Math.max(amount, 20) : 20); }
 
     var net = round1(amount - mealCost);
 
@@ -142,7 +153,7 @@
       rel: s.rel, intimacy: s.intimacy, att: s.att, venue: s.venue,
       cheongmo: s.cheongmo, past: s.past, budget: s.budget,
       base: base, covAmt: round1(covAmt), cheongmoAdd: cheongmoAdd, pastFloor: pastFloor,
-      meal: meal, meals: meals, mealCost: mealCost, amount: amount,
+      meal: meal, meals: meals, mealCost: mealCost, amount: amount, defaultAmount: defaultAmount, condition: condition,
       rangeMin: rangeMin, rangeMax: rangeMax, coverage: coverage,
       grade: grade, safety: safety, net: net,
       oneLine: pickLine(s, amount, coverage, meal, meals, base),
@@ -279,6 +290,7 @@
     lastResult = r;
     $("result").hidden = false;
     $("amountBig").textContent = r.amount;
+    if (window.WeddingCondition) window.WeddingCondition.renderResultBadges("#judgeCard", r.defaultAmount * 10000, r.amount * 10000, r.condition || {active:false});
     $("amountRange").textContent = "최소 " + r.rangeMin + "만 ~ 넉넉 " + r.rangeMax + "만 원";
     $("gradeName").textContent = r.grade.name;
     $("gradeDesc").textContent = r.grade.desc;
@@ -348,6 +360,9 @@
     if (r.cheongmoAdd) row("청첩장 모임 대접", "+" + r.cheongmoAdd + "만");
     if (r.past > 0) row("과거 받은 금액", "최소 " + r.past + "만");
     if (r.budget !== "normal") row("예산 " + BUDGET[r.budget].label, r.budget === "light" ? "−15%" : "+15%");
+    if (r.condition && r.condition.active) {
+      row("내 조건 보정 (참고용 예시 ×" + Number(r.condition.factor.toFixed(3)) + ")", fmt(r.defaultAmount) + " → " + fmt(r.amount));
+    }
     row("최종 추천", fmt(r.amount), "total");
 
     updateDist(r.amount);
@@ -643,7 +658,7 @@
     if (ri >= rels.length || ii >= ints.length || ai >= atts.length || vi >= vens.length || pi >= PAST.length || bi >= buds.length) return null;
     var scen = { rel: rels[ri], intimacy: ints[ii], att: atts[ai], venue: vens[vi], cheongmo: cm, past: PAST[pi], budget: buds[bi] };
     var amt = Number(q.get("m"));
-    return { scen: scen, amount: isFinite(amt) && amt > 0 ? Math.round(amt) : null };
+    return { scen: scen, amount: isFinite(amt) && amt >= 5 && amt <= 90 ? Math.round(amt) : null };
   }
 
   function showBanner(info) {
@@ -653,7 +668,7 @@
     if (info.amount) {
       $("sbMain").textContent = "친구는 " + friendAmt + "만 원 — " + r.grade.name;
       var gap = own.amount - friendAmt;
-      $("sbSub").textContent = describe(r) + " · 이 조건 추천은 " + own.amount + "만 원" +
+      $("sbSub").textContent = describe(r) + (own.condition && own.condition.active ? " · 내 조건 반영 추천은 " : " · 이 조건 추천은 ") + own.amount + "만 원" +
         (gap === 0 ? " (딱 맞음)" : gap > 0 ? " (친구가 " + gap + "만 원 적게)" : " (친구가 " + Math.abs(gap) + "만 원 많게)") +
         " · 너라면?";
     } else {
@@ -828,6 +843,7 @@
       document.querySelectorAll("#formArea > *").forEach(function (el) { if (el.classList.contains("ev-tabs")) return; el.hidden = false; });
       $("evPanel").hidden = true;
       $("result").hidden = !judged;
+      if (judged && window.WeddingCondition) render(compute(state), false);
       return;
     }
     $("result").hidden = true;
@@ -958,6 +974,9 @@
 
     var info = decodeScenario();
     if (info) showBanner(info);
+    document.addEventListener("judge:recalculate", function () {
+      if (judged && estate.ev === "wedding" && state.rel && state.intimacy && state.att && state.venue) render(compute(state), false);
+    });
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
